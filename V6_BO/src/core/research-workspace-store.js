@@ -47,7 +47,10 @@ function checkedFile(file,maxBytes){
  if((receipt.stat.mode&0o077n)!==0n)throw Error('研究文件权限或容量无效');
  return receipt;
 }
-function readVerifiedEvents(root,{asOf=Date.now(),includeReceipt=false}={}){
+class WorkspaceSnapshotChanged extends Error{
+ constructor(){super('研究历史读取期间证据变化');this.code='WORKSPACE_SNAPSHOT_CHANGED';this.retryable=true;}
+}
+function readVerifiedEventsOnce(root,{asOf,includeReceipt},cost){
  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('研究查询时点无效');
  const dir=privateRoot(root);if(!fs.existsSync(dir))return {rows:[],bytes:0,...(includeReceipt?{availability:'not-present',asOf,observedAt:Date.now(),records:[]}:{} )};
  const before=fs.lstatSync(dir,STAT);
@@ -57,6 +60,7 @@ function readVerifiedEvents(root,{asOf=Date.now(),includeReceipt=false}={}){
  for(const [i,name]of names.entries()){
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('研究历史链缺失');
   const file=path.join(dir,name),receipt=checkedFile(file,Math.min(MAX_EVENT,MAX_TOTAL-bytes)),e=receipt.data;
+  cost.completeBufferReads++;cost.completeBufferBytes+=receipt.raw.length;
   bytes+=receipt.raw.length;identities.push([file,fileIdentity(receipt.stat)]);
   if(!e||typeof e!=='object'||Array.isArray(e))throw Error('研究历史完整性校验失败');
   const {hash,...body}=e,revisionMap=e.kind==='preset'?presets:revisions,revisionKey=e.kind==='preset'?e.data?.name:e.kind;
@@ -75,8 +79,27 @@ function readVerifiedEvents(root,{asOf=Date.now(),includeReceipt=false}={}){
  // during a successful read. Check earlier files too, not just the last one.
  for(const [file,id] of identities)if(fileIdentity(fs.lstatSync(file,STAT))!==id)throw Error('研究历史读取期间证据变化');
  const after=fs.lstatSync(dir,STAT),endNames=committedNames(dir);
- if(dirIdentity(before)!==dirIdentity(after)||endNames.length!==names.length||endNames.some((name,i)=>name!==names[i]))throw Error('研究历史读取期间证据变化');
+ if(dirIdentity(before)!==dirIdentity(after))throw Error('研究历史读取期间证据变化');
+ if(endNames.length!==names.length||endNames.some((name,i)=>name!==names[i])){
+  // Only a strict extension of the already verified names can be a concurrent
+  // append. Removal, reordering, changed files or invalid new records stay errors.
+  if(endNames.length>names.length&&names.every((name,i)=>endNames[i]===name))throw new WorkspaceSnapshotChanged();
+  throw Error('研究历史读取期间证据变化');
+ }
  return {rows:out,bytes,...(includeReceipt?{availability:'verified',asOf,observedAt:Date.now(),records}:{} )};
+}
+function readVerifiedEvents(root,{asOf=Date.now(),includeReceipt=false}={}){
+ // Freeze the original cutoff once. Retrying never promotes a later receipt
+ // into historical visibility and never skips any original integrity check.
+ const cost={completeBufferReads:0,completeBufferBytes:0};
+ for(let attempt=1;attempt<=3;attempt++){
+  try{const result=readVerifiedEventsOnce(root,{asOf,includeReceipt},cost);
+   return includeReceipt?{...result,readCost:{attempts:attempt,...cost}}:result;
+  }catch(error){
+   if(!(error instanceof WorkspaceSnapshotChanged))throw error;
+   if(attempt===3)throw Object.assign(error,{attempts:attempt,readCost:{attempts:attempt,...cost}});
+  }
+ }
 }
 function readEvents(root,options){return readVerifiedEvents(root,options).rows;}
 // Read-only receipt from the same strict chain pass, not a second directory scan.

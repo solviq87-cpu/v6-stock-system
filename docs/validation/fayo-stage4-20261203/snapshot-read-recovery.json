@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "workline": "stage4",
+  "improvementId": "S4-L03-RECOVERY-001",
+  "notCountedAsNewVulnerability": true,
+  "taskIds": [
+    "L03",
+    "L05",
+    "O07"
+  ],
+  "baselineSha": "2676e6a217e3b0a6caa5b22b56888846baa92374",
+  "sourceSha": null,
+  "preciseSourceReceipt": "external next/resource/recovery-after/checkpoint.json",
+  "implementationPaths": [
+    "V6_BO/src/core/research-workspace-store.js",
+    "V6_BO/src/core/research-storage-review.js",
+    "V6_BO/src/server/research-workspace-job.js"
+  ],
+  "consumer": "original /api/research/workspace -> research-workspace-job action=view -> workspaceView -> strict original store reader",
+  "contract": {
+    "retryOnly": "unchanged verified old file identities and directory identity plus strict committed-name prefix extension",
+    "totalCompleteReadAttemptsMaximum": 3,
+    "frozenAsOf": true,
+    "sleepAdded": false,
+    "allOriginalValidationRetained": true,
+    "stableOriginalOpensUnchanged": true,
+    "corruptOrPermissionOrDeletionRetry": false,
+    "exhaustedHTTP": 409,
+    "exhaustedCode": "WORKSPACE_SNAPSHOT_CHANGED",
+    "oldClientShape": {
+      "ok": false,
+      "error": "研究资料正在更新，请稍后重新读取",
+      "retryable": true,
+      "attempts": 3
+    }
+  },
+  "costFields": [
+    "readCost.attempts",
+    "readCost.completeBufferReads",
+    "readCost.completeBufferBytes"
+  ],
+  "before": {
+    "tests": 15,
+    "pass": 8,
+    "fail": 7
+  },
+  "preCommitAdjacent": {
+    "node22.16": {
+      "tests": 139,
+      "pass": 139,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "node22.6": {
+      "tests": 139,
+      "pass": 139,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "sourceFingerprints": {
+    "V6_BO/src/core/research-workspace-store.js": "d499480b8344788ce55fdde6f582e607eecb1990140628bd7b28ceea62ffe82b",
+    "V6_BO/src/core/research-storage-review.js": "809b1087aa332541dd52900c6c777281c33039479df290e8076dd4d4147641dd",
+    "V6_BO/src/server/research-workspace-job.js": "e3a89d607132e23d56fbc53ffdfa737db22815e4f03149bb5c433c089ca67a2e",
+    "V6_BO/tests/research-workspace-snapshot-recovery.test.js": "30f81432842cff57a3dbe3462a5e4573b0377d70d0941c71ee61f9fb488a2c07"
+  },
+  "commandsReceipt": "external recovery-after/*.json/TAP and replay results; exact committed source verified independently",
+  "fullRegression": null,
+  "deployment": false,
+  "physicalPhone": false,
+  "completedStage4Item": false,
+  "rollback": "Revert program only; preserve original hash chain, valid later private records and all guards/locks."
+}
