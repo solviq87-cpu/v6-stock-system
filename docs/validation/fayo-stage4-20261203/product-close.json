@@ -316,7 +316,8 @@
       "status": "local-evidence-passed",
       "limits": [
         "本原入口为JSON，不新增CSV/公共分享服务。",
-        "真实私有授权数据不复制到仓库。"
+        "真实私有授权数据不复制到仓库。",
+        "追加制度/存储接线依据additionalCheckpoints单独绑定；本台账不是最终统一SHA绿灯。"
       ],
       "next": "最终组合SHA再次实际下载对比；若未来新增CSV须另验公式转义与前导零。",
       "workLine": "stage4-product-acceptance",
@@ -329,7 +330,11 @@
         "realTrades": 0,
         "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
       },
-      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案",
+      "additionalCheckpointShas": [
+        "63751d16b28bf260e1f06867de34b17f32196fd9",
+        "ea39352dd378d3312e5651aff347e3f3295534f0"
+      ]
     },
     {
       "taskId": "J08",
@@ -365,7 +370,8 @@
       "status": "local-evidence-passed",
       "limits": [
         "账户日期化合同以b2d714d5+产品UI的临时组合验证；最终root准确SHA须重验。",
-        "所有其他模块卡片的全站与整机收口归根集成线。"
+        "所有其他模块卡片的全站与整机收口归根集成线。",
+        "追加制度/存储接线依据additionalCheckpoints单独绑定；本台账不是最终统一SHA绿灯。"
       ],
       "next": "最终组合全站原生浏览器/原117能力保护矩阵，制度来源折叠项待账户线准确合同。",
       "workLine": "stage4-product-acceptance",
@@ -378,7 +384,11 @@
         "realTrades": 0,
         "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
       },
-      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案",
+      "additionalCheckpointShas": [
+        "63751d16b28bf260e1f06867de34b17f32196fd9",
+        "ea39352dd378d3312e5651aff347e3f3295534f0"
+      ]
     },
     {
       "taskId": "K06",
@@ -472,6 +482,34 @@
         "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
       },
       "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    }
+  ],
+  "latestSavedCodeSha": "ea39352dd378d3312e5651aff347e3f3295534f0",
+  "additionalCheckpoints": [
+    {
+      "sourceSha": "63751d16b28bf260e1f06867de34b17f32196fd9",
+      "backendDependencySha": "36a09edbf54b1dc9e2c930c8b0239caa05856c8c",
+      "consumer": "原authority read→reconcile→制度依据与未验范围",
+      "evidence": [
+        "rule-ui-contract.tap",
+        "authority-rule-combined.log",
+        "operations-rule-browser.log"
+      ],
+      "result": "33合同/原19视图38窄布局及完整依赖组合PC1440/手机390原生展开通过；不放行。",
+      "finalAccepted": false
+    },
+    {
+      "sourceSha": "ea39352dd378d3312e5651aff347e3f3295534f0",
+      "backendDependencySha": "2676e6a217e3b0a6caa5b22b56888846baa92374",
+      "consumer": "原records同GET.storageReview/readCompatibility/defense未知",
+      "evidence": [
+        "records-legacy-before.log",
+        "records-storage-after.log",
+        "product-export-after-compatibility.log",
+        "intelligence-records-neighbour.log"
+      ],
+      "result": "旧200→null.id反例修复；原生双端读取/展开/标签0追加GET/原字段下载/切正常原run/当前持仓未知通过，旧接口导出与邻接界面通过。",
+      "finalAccepted": false
     }
   ]
 }
