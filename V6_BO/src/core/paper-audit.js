@@ -68,6 +68,9 @@ function auditAuthority(filename,input,{checkBackup=true}={}){
  let current;
  try{current=readAuthority(filename,input);}catch(e){return {ok:false,...flags,failures:['权威账户原生校验失败: '+e.message],warnings};}
  const reconciliation=require('./account-safety-state').reconcileAccountSnapshot(current,{tradeDate:require('./a-share-calendar').aShareCalendarDate(Date.now())});
+ if(reconciliation.corporateAmountEvidence?.requiresProtection||reconciliation.openingAmountEvidence?.requiresProtection){
+  failures.push('权威账户金额证据处于只读保护：'+reconciliation.reasonCodes.filter(code=>['CORPORATE_SETTLEMENT_AMOUNT_CONFLICT','CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED','OPENING_CASH_PRECISION_CONFLICT'].includes(code)).join(','));
+ }
  const backup={status:checkBackup?'not-present':'not-requested',checked:false,consecutiveRevision:null};
  if(checkBackup){
   try{
