@@ -45,3 +45,11 @@ test('I01 三层输出契约：缺证/未来证据/无假设推断一律拒答�
  const refused=validateResearchOutput({unknowns:['关键证据未取得，无法判断']},{asOf:NOW});
  assert.equal(refused.status,'ok','unknown-only output is an honest refusal, not an error');
 });
+test('L01 a reference is globally unique across different content and nested provenance stays immutable',()=>{
+ const r=createContentDedupRegistry(),meta={source:'s',fetchedAt:NOW,scope:'private',purpose:'research',context:{code:'000001'}};
+ const first=r.put('same-ref',Buffer.from('one'),meta);assert.equal(first.status,'ok');
+ assert.equal(r.put('same-ref',Buffer.from('two'),meta).reason,'ref-id-conflict');assert.equal(r.stats().contents,1);
+ meta.context.code='999999';assert.equal(r.read('same-ref').meta.context.code,'000001');
+ assert.throws(()=>{r.read('same-ref').meta.context.code='888888';});
+ assert.equal(r.verify('same-ref',null).status,'unknown');
+});

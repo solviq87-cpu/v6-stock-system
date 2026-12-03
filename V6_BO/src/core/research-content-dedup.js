@@ -5,9 +5,12 @@
 // 时发生：两只证券、两个交易日或不同授权范围即使字节相同也仅共享存储，
 // 引用互不合并且可独立核对；内容不同绝不合并。
 const crypto=require('node:crypto');
+const {snapshot}=require('./research-json-value');
+const {isDeepStrictEqual}=require('node:util');
 const time=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_.:/-]{1,128}$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
 function createContentDedupRegistry({maxContents=100000,maxRefsPerContent=10000}={}){
+ const refs=new Map();
  const contents=new Map(); // hash -> {bytes, refs: Map(refId -> meta)}
  const hashOf=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
  return {
@@ -15,6 +18,9 @@ function createContentDedupRegistry({maxContents=100000,maxRefsPerContent=10000}
    if(!id(refId)||!Buffer.isBuffer(bytes)||!bytes.length)return {status:'unknown',reason:'invalid-put'};
    if(!meta||!id(meta.source)||!time(meta.fetchedAt)||!id(meta.scope)||!id(meta.purpose))return {status:'unknown',reason:'invalid-meta'};
    const hash=hashOf(bytes);
+   const old=refs.get(refId);let copy;
+   try{copy=snapshot(meta);}catch{return {status:'unknown',reason:'invalid-meta'};}
+   if(old&&(old!==hash||!isDeepStrictEqual(contents.get(old).refs.get(refId),copy)))return {status:'unknown',reason:'ref-id-conflict'};
    let entry=contents.get(hash);
    if(!entry){
     if(contents.size>=maxContents)return {status:'unknown',reason:'content-budget'};
@@ -23,15 +29,16 @@ function createContentDedupRegistry({maxContents=100000,maxRefsPerContent=10000}
    if(entry.refs.size>=maxRefsPerContent&&!entry.refs.has(refId))return {status:'unknown',reason:'ref-budget'};
    if(entry.refs.has(refId)){
     const prev=entry.refs.get(refId);
-    if(JSON.stringify(prev)!==JSON.stringify(meta))return {status:'unknown',reason:'ref-id-conflict'}; // 同引用不同元数据属冲突
+    if(!isDeepStrictEqual(prev,copy))return {status:'unknown',reason:'ref-id-conflict'}; // 同引用不同元数据属冲突
     return {status:'ok',contentId:hash,deduplicated:true};
    }
-   entry.refs.set(refId,Object.freeze({...meta}));
+   entry.refs.set(refId,copy);refs.set(refId,hash);
    return {status:'ok',contentId:hash,deduplicated:entry.refs.size>1};
   },
   // 读取：返回内容与该引用自己的元数据；拿不到别的引用
   read(refId){
-   for(const [hash,entry] of contents)if(entry.refs.has(refId))return {status:'ok',contentId:hash,bytes:Buffer.from(entry.bytes),meta:entry.refs.get(refId)};
+   const hash=refs.get(refId),entry=contents.get(hash);
+   if(entry)return {status:'ok',contentId:hash,bytes:Buffer.from(entry.bytes),meta:entry.refs.get(refId)};
    return {status:'unknown',reason:'ref-not-found'};
   },
   refsOf(contentId){
@@ -40,6 +47,7 @@ function createContentDedupRegistry({maxContents=100000,maxRefsPerContent=10000}
    return {status:'ok',refs:[...e.refs.entries()].map(([refId,meta])=>({refId,...meta}))};
   },
   verify(refId,expectedBytes){
+   if(!Buffer.isBuffer(expectedBytes))return {status:'unknown',reason:'invalid-expected-bytes'};
    const r=this.read(refId);
    if(r.status!=='ok')return r;
    return {status:hashOf(expectedBytes)===r.contentId?'ok':'unknown',reason:hashOf(expectedBytes)===r.contentId?null:'content-mismatch',contentId:r.contentId};
