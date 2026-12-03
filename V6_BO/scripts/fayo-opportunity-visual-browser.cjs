@@ -140,6 +140,11 @@ async function run(){
    assert.ok(await proof.isVisible(),'clicking the marked day opens its archived evidence');
    await drawer.getByRole('button',{name:/首次发现/}).first().click();
    await drawer.getByRole('button',{name:'读取原始证据'}).click();await drawer.getByText(/"recordKind": "observation"/).waitFor();
+   const observedWindow=drawer.getByRole('region',{name:'按原候选身份的观测窗口'});
+   await observedWindow.getByText(/仅离散报价点，点间路径未留存/).waitFor();
+   const originalWindow=observedWindow.locator('details').first();await originalWindow.locator('summary').click();
+   await originalWindow.getByText(/实际知悉/).waitFor();assert.match(await originalWindow.innerText(),/连续路径未知/);
+   if(out)await capture(observedWindow,'fixture-observation-window-'+fileTag+'.png');
    const scores=drawer.locator('.fy-score-delta').first().locator('..');await scores.waitFor();assert.equal(await scores.locator('.fy-score-delta').count(),4);
    await scores.getByRole('button',{name:'查看趋势评分依据'}).click();await scores.getByText(/趋势 · 上次/).waitFor();
    if(measureThemes){
@@ -157,11 +162,19 @@ async function run(){
    await radar.getByLabel('雷达历史日期',{exact:true}).fill('2026-12-02');
    const historyRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/opportunity-radar/receiver'&&new URL(r.url()).searchParams.get('day')==='2026-12-02'&&r.request().method()==='GET');
    await radar.getByRole('button',{name:'查询历史机会',exact:true}).click();assert.equal((await historyRead).status(),200);
+   await panel.getByLabel('热力图分组',{exact:true}).selectOption('market');
+   await panel.getByLabel('热力图着色',{exact:true}).selectOption('score');
+   await panel.getByLabel('轮动板块',{exact:true}).selectOption(names[1]);
    await radar.getByRole('button',{name:'形态、强度与样本外研究',exact:true}).click();
    await page.waitForURL(/#\/lab\/backtest$/);await page.goBack();await radar.getByRole('searchbox',{name:'搜索机会雷达'}).waitFor();
    assert.equal(await radar.getByRole('searchbox',{name:'搜索机会雷达'}).inputValue(),'600000','native back navigation restores radar search');
    assert.equal(await radar.getByLabel('机会排序',{exact:true}).inputValue(),'latest');
    assert.equal(await radar.getByLabel('雷达历史日期',{exact:true}).inputValue(),'2026-12-02');
+   await panel.getByLabel('热力图分组',{exact:true}).waitFor();
+   assert.equal(await panel.getByLabel('热力图分组',{exact:true}).inputValue(),'market','native return restores heatmap grouping');
+   assert.equal(await panel.getByLabel('热力图着色',{exact:true}).inputValue(),'score');
+   await panel.getByLabel('轮动板块',{exact:true}).locator('option[value="'+names[1]+'"]').waitFor({state:'attached'});
+   assert.equal(await panel.getByLabel('轮动板块',{exact:true}).inputValue(),names[1]);
    if(out)await capture(radar,'fixture-radar-return-'+fileTag+'.png');
    const receiverPath='/api/opportunity-radar/receiver?day=2026-12-02',beforeFocus=(await fixture.request(receiverPath)).body.result;
    const linkedRow=beforeFocus.items.find(r=>r.code==='600000');assert.ok(linkedRow?.rootSignalId);
