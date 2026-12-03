@@ -5,7 +5,7 @@
   "baseSha": "0dfb8d43d96d7e193fb825b50445e425839929bd",
   "branch": "work/fayo-stage4-20261203",
   "inventoryAgentWrites": "only /workspace/fayo-resume-evidence/stage4; no Git/worktree modification",
-  "scope": "原远端21次提交及既有工程复用线索。根线当前未提交修复不计入此冻结初稿。",
+  "scope": "120 original tasks, original checkpoint inventory plus observed resume deltas; no full-task completion rate invented; sourceSha is implementation evidence, final aggregate validation uses exact combined manifest",
   "historicalReportedCounts": [
     {
       "source": "bc054964 HANDOFF",
@@ -22,14 +22,23 @@
     "total": 120,
     "fullTaskCertified": 0,
     "byImplementation": {
+      "saved-offline-research": 31,
+      "resume-offline-or-evidence": 8,
+      "resume-code-with-consumer": 3,
+      "not-located-in-this-inventory": 11,
+      "existing-assets-await-task-specific-verification": 62,
+      "saved-tests-on-existing-core": 5
+    },
+    "savedStage4TaskIds": 39,
+    "meaning": "0是尚未完成整条验收，不是没有真实代码。",
+    "resumeTaskIds": 11,
+    "savedByImplementation": {
       "saved-offline-research": 38,
       "existing-assets-await-task-specific-verification": 65,
       "saved-core-change-with-consumer": 1,
       "not-located-in-this-inventory": 11,
       "saved-tests-on-existing-core": 5
-    },
-    "savedStage4TaskIds": 39,
-    "meaning": "0是尚未完成整条验收，不是没有真实代码。"
+    }
   },
   "tasks": [
     {
@@ -643,7 +652,8 @@
         "nonTestMatches": [],
         "status": "existing-path-consumer-audit-pending",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [],
       "inputAndTime": {
@@ -660,32 +670,39 @@
           "kind": "saved-git-file",
           "path": "V6_BO/src/strategy/historical-session.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "e517eded13bb614cea59862425028a6577e7195a",
+          "result": "官方规则/暂缓附件和条文已读，rules-2026.json含来源哈希"
         }
       ],
       "status": {
-        "implementation": "existing-assets-await-task-specific-verification",
-        "offlineOnly": false,
-        "wired": "not-proven",
-        "directedTests": "not-located",
+        "implementation": "resume-offline-or-evidence",
+        "offlineOnly": true,
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "e517eded13bb614cea59862425028a6577e7195a",
       "commands": [],
       "results": {
         "executedByInventory": false,
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "官方规则/暂缓附件和条文已读，rules-2026.json含来源哈希"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "只核沪深指定条款；北交原件/盘后后续及全制度未完整认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -712,7 +729,10 @@
         ],
         "status": "source-reference-only-business-path-unverified",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": [
+          "V6_BO/src/core/advanced-account-risk.js"
+        ]
       },
       "testPaths": [
         "V6_BO/tests/a-share-price-limit-b.test.js"
@@ -731,20 +751,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/a-share-price-limit-b.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "e517eded13bb614cea59862425028a6577e7195a",
+          "result": "15项规则/原风险投影通过；旧Git对象8反例见独立evidence"
         }
       ],
       "status": {
-        "implementation": "saved-core-change-with-consumer",
+        "implementation": "resume-code-with-consumer",
         "offlineOnly": false,
-        "wired": "existing-source-callsite",
-        "directedTests": "located-not-rerun",
+        "wired": "identified-original-consumer",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "e517eded13bb614cea59862425028a6577e7195a",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/a-share-price-limit-b.test.js",
@@ -758,11 +783,13 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "15项规则/原风险投影通过；旧Git对象8反例见独立evidence"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "研究日期表不覆盖原limitFor；主板ST正式排除不变"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -786,7 +813,8 @@
         "nonTestMatches": [],
         "status": "no-non-test-consumer-found",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [
         "V6_BO/tests/research-stage4-b03-b06.test.js"
@@ -805,20 +833,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-b03-b06.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "e517eded13bb614cea59862425028a6577e7195a",
+          "result": "15项规则/原风险组合通过，原公式方向有官方反证"
         }
       ],
       "status": {
-        "implementation": "saved-offline-research",
+        "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "e517eded13bb614cea59862425028a6577e7195a",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-b03-b06.test.js",
@@ -832,12 +865,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "15项规则/原风险组合通过，原公式方向有官方反证"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "影子计算；未认证盘口实时，不接真实申报，北交/未知市场返回unknown"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -984,7 +1019,8 @@
         "nonTestMatches": [],
         "status": "no-non-test-consumer-found",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [
         "V6_BO/tests/research-stage4-b03-b06.test.js"
@@ -1003,20 +1039,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-b03-b06.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "e517eded13bb614cea59862425028a6577e7195a",
+          "result": "完整测试日历跨国庆，缺页/身份/未来证据反例通过"
         }
       ],
       "status": {
-        "implementation": "saved-offline-research",
+        "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "e517eded13bb614cea59862425028a6577e7195a",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-b03-b06.test.js",
@@ -1030,12 +1071,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "完整测试日历跨国庆，缺页/身份/未来证据反例通过"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "仅已核沪深IPO日期规则，重新上市/退市首日等仍未知，不推正式准入"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -1455,7 +1498,8 @@
         "authority": "2026-12-03用户双任务完整续接任务书第四章；此处是索引，不替代全文"
       },
       "implementationPaths": [
-        "V6_BO/src/research/shortline-pressure.js"
+        "V6_BO/src/research/shortline-pressure.js",
+        "V6_BO/public/nova/shortline/pressure.js"
       ],
       "savedStage4ImplementationPaths": [],
       "reuseLeadsOnly": true,
@@ -1463,7 +1507,10 @@
         "nonTestMatches": [],
         "status": "existing-path-consumer-audit-pending",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": [
+          "V6_BO/public/nova/shortline/pressure.js"
+        ]
       },
       "testPaths": [
         "V6_BO/tests/shortline-pressure.test.js"
@@ -1482,20 +1529,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/shortline-pressure.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "cd98d2a7077a5407c4eefb38306612ae7160cd64",
+          "result": "57项财报/档案/压力定向通过；原4新反例失败已留档"
         }
       ],
       "status": {
-        "implementation": "existing-assets-await-task-specific-verification",
+        "implementation": "resume-code-with-consumer",
         "offlineOnly": false,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "identified-original-consumer",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "cd98d2a7077a5407c4eefb38306612ae7160cd64",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/shortline-pressure.test.js",
@@ -1509,12 +1561,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "57项财报/档案/压力定向通过；原4新反例失败已留档"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "商誉比例不等于减值；业绩承诺和会计估计原文未取得"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -1596,7 +1650,8 @@
         "nonTestMatches": [],
         "status": "no-non-test-consumer-found",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [
         "V6_BO/tests/research-stage4-e06-c08.test.js"
@@ -1615,20 +1670,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-e06-c08.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "422b35223560e7939a0f718a38d4215ce7fcd596",
+          "result": "独立0e9原10反例失败；Node22.16/22.6相关25项各通过"
         }
       ],
       "status": {
-        "implementation": "saved-offline-research",
+        "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "422b35223560e7939a0f718a38d4215ce7fcd596",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-e06-c08.test.js",
@@ -1642,12 +1702,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "独立0e9原10反例失败；Node22.16/22.6相关25项各通过"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "离线；真实财报可比期间及不同币种单位不自动猜转换"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -2508,7 +2570,8 @@
         "nonTestMatches": [],
         "status": "no-non-test-consumer-found",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [
         "V6_BO/tests/research-stage4-e06-c08.test.js"
@@ -2527,20 +2590,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-e06-c08.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "422b35223560e7939a0f718a38d4215ce7fcd596",
+          "result": "独立0e9原10反例失败；Node22.16/22.6相关25项各通过"
         }
       ],
       "status": {
-        "implementation": "saved-offline-research",
+        "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "422b35223560e7939a0f718a38d4215ce7fcd596",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-e06-c08.test.js",
@@ -2554,12 +2622,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "独立0e9原10反例失败；Node22.16/22.6相关25项各通过"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "离线；只有明确同累计触达事件检查嵌套，缺语义未认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -3937,7 +4007,11 @@
         "nonTestMatches": [],
         "status": "existing-path-consumer-audit-pending",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": [
+          "V6_BO/src/core/cninfo-document-import.js",
+          "V6_BO/src/core/news-evidence-journal.js"
+        ]
       },
       "testPaths": [
         "V6_BO/tests/fayo-e3-financial-table.test.js",
@@ -3962,20 +4036,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/function-integration-financial-report.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "0948d1a978be82e3bc1f3a5d3de64921574e7fa2",
+          "result": "58项财报/原HTTP/档案/压力组合通过；编号反例原17项1失败"
         }
       ],
       "status": {
-        "implementation": "existing-assets-await-task-specific-verification",
+        "implementation": "resume-code-with-consumer",
         "offlineOnly": false,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "identified-original-consumer",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "0948d1a978be82e3bc1f3a5d3de64921574e7fa2",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/fayo-e3-financial-table.test.js tests/function-integration-financial-report.test.js",
@@ -3989,12 +4068,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "58项财报/原HTTP/档案/压力组合通过；编号反例原17项1失败"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "报告布局/OCR和所有供应商单位尚未全部认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -4076,7 +4157,8 @@
         "nonTestMatches": [],
         "status": "no-non-test-consumer-found",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [
         "V6_BO/tests/research-stage4-announce-h.test.js"
@@ -4095,20 +4177,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-announce-h.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "f4ec2dd3090ff7d2979082b7967418517aeff723",
+          "result": "4个旧新反例失败，10项证据辅助定向通过"
         }
       ],
       "status": {
-        "implementation": "saved-offline-research",
+        "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "f4ec2dd3090ff7d2979082b7967418517aeff723",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-announce-h.test.js",
@@ -4122,12 +4209,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "4个旧新反例失败，10项证据辅助定向通过"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "仍离线、未接原持久公告消费者；补充适用性仍需原文复核"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -4267,7 +4356,8 @@
         "nonTestMatches": [],
         "status": "no-non-test-consumer-found",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [
         "V6_BO/tests/research-stage4-announce-h.test.js"
@@ -4286,20 +4376,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-announce-h.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "f4ec2dd3090ff7d2979082b7967418517aeff723",
+          "result": "必需重验、异常保隔离、不可变值反例通过，10项组合"
         }
       ],
       "status": {
-        "implementation": "saved-offline-research",
+        "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "f4ec2dd3090ff7d2979082b7967418517aeff723",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-announce-h.test.js",
@@ -4313,12 +4408,14 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "必需重验、异常保隔离、不可变值反例通过，10项组合"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
-        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。"
+        "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
+        "仍离线、非全局生产字段隔离认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -5746,7 +5843,8 @@
         "nonTestMatches": [],
         "status": "no-non-test-consumer-found",
         "searchEvidence": "saved-checkpoint-inventory.json#consumerSearches",
-        "testsDoNotCount": true
+        "testsDoNotCount": true,
+        "resumePaths": []
       },
       "testPaths": [
         "V6_BO/tests/research-stage4-l01-i01.test.js"
@@ -5765,20 +5863,25 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-l01-i01.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "resume-directed-or-official-review",
+          "commit": "f4ec2dd3090ff7d2979082b7967418517aeff723",
+          "result": "全局引用ID冲突和嵌套快照反例通过，10项组合"
         }
       ],
       "status": {
-        "implementation": "saved-offline-research",
+        "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
-        "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "wired": "not-wired-to-production",
+        "directedTests": "passed-with-stated-limits",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "f4ec2dd3090ff7d2979082b7967418517aeff723",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-l01-i01.test.js",
@@ -5792,13 +5895,15 @@
         "pass": null,
         "fail": null,
         "skip": null,
-        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。"
+        "note": "历史HANDOFF30及模型46是报告线索，未作为本条验收分子。",
+        "resume": "全局引用ID冲突和嵌套快照反例通过，10项组合"
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
         "根负责人正在优先复核/修复；本草稿只冻结bff09ce9已保存状态，未接收未提交代码。",
-        "静态反例：同一refId绑定不同内容可在不同hash分桶中被重复接受，read返回先插入版本；根线待修。"
+        "静态反例：同一refId绑定不同内容可在不同hash分桶中被重复接受，read返回先插入版本；根线待修。",
+        "仍离线、未迁移原存储或证据档案"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
