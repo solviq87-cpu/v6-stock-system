@@ -31,6 +31,8 @@ async function checkAccountProtection({browser,output}){
     assert.equal(response.status(),200);assert.equal(body.ok,true);assert.equal(body.result.accountRevision,4);
     assert.equal(body.result.status,scenario==='conflict'?'restricted':'consistent');assert.equal(body.result.newExposureAllowed,scenario!=='conflict');
     assert.equal(body.result.corporateAmountEvidence.status,scenario==='conflict'?'conflict':'legacy-unversioned-amounts-only');
+    assert.equal(body.result.corporateAmountEvidence.legacyUnversioned,1);assert.equal(body.result.corporateAmountEvidence.strictV1,0);
+    assert.equal(body.result.corporateAmountEvidence.externalVerified,false);assert.equal(body.result.corporateAmountEvidence.accountMutated,false);
     assert.equal(requests.slice(start).filter(isReconcile).length,1,'this explicit read must finish one current reconciliation');
     const summary=page.locator('[data-authority-reconciliation="'+(scenario==='conflict'?'restricted':'consistent')+'"]');await summary.waitFor();
     const authority=await summary.innerText();
@@ -59,7 +61,7 @@ async function checkAccountProtection({browser,output}){
     const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(geometry.scroll<=geometry.width+2);
     if(output)await page.screenshot({path:path.join(output,'risk-protection-'+scenario+'-'+width+'.png'),fullPage:true});
     assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.deepEqual(fs.readFileSync(file),bytes);
-    results.push({scenario,width,originalNativeHTTP:true,completedReconcileRequests:1,completedAdvancedRiskRequests:1,restricted:scenario==='conflict',legacyAmountsNotCertified:true,accountBytesUnchanged:true,accountSha256:hash(bytes),actualAccountWrites:0,errors});await context.close();
+    results.push({scenario,width,originalNativeHTTP:true,completedReconcileRequests:1,completedAdvancedRiskRequests:1,restricted:scenario==='conflict',legacyAmountsNotCertified:body.result.corporateAmountEvidence.legacyUnversioned===1&&body.result.corporateAmountEvidence.strictV1===0&&body.result.corporateAmountEvidence.externalVerified===false,accountBytesUnchanged:true,accountSha256:hash(bytes),actualAccountWrites:0,errors});await context.close();
    }
    for(const token of ['',fixture.viewerToken]){
     for(const action of ['read','reconcile']){const denied=await fixture.request('/api/research/order-account','POST',{accountId:'pool',action},token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined);}
