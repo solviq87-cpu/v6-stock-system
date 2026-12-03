@@ -10,7 +10,7 @@
   "tasks": [
     {
       "taskId": "M01",
-      "state": "domain-partial-verification",
+      "state": "domain-targeted-passed-final-aggregate-pending",
       "implementationPaths": [
         "V6_BO/src/core/eastmoney-market-snapshot.js",
         "V6_BO/src/core/market-snapshot-quote-time.js",
@@ -23,7 +23,7 @@
       ],
       "inputAndTime": "Explicit synthetic HTTP bytes via127.0.0.1 mapped transport; native status/headers/body/gzip/abort. URL mapping is fixture-only, not provider identity attestation. now/clock injection never changes system clock.",
       "scope": "Actual loopback HTTP403/429/502, HTML body, truncated JSON,206, stalled abort; whole-market empty response classified unavailable; original native Response/json/parser/governor and research consumer retained.",
-      "result": "Original saved+adjacent68/68; new loopback16/16 before encoding counterexample.",
+      "result": "Original68 + real loopback18 =86/86 on Node22.6;0fail/cancelled/skipped/TODO. Exact saved-SHA rerun receipt is separate.",
       "evidenceRoot": "/workspace/fayo-resume-evidence/next/transport-clock",
       "limitations": "Actual supplier connection, other adapter families and final aggregate SHA remain unverified. Non-JSON MIME with valid JSON is not claimed to have a separate existing MIME gate.",
       "wholeTaskAccepted": false,
@@ -31,7 +31,7 @@
     },
     {
       "taskId": "M02",
-      "state": "domain-partial-verification",
+      "state": "domain-targeted-passed-final-aggregate-pending",
       "implementationPaths": [
         "V6_BO/src/core/eastmoney-market-snapshot.js",
         "V6_BO/src/core/market-snapshot-quote-time.js",
@@ -44,15 +44,15 @@
       ],
       "inputAndTime": "Explicit synthetic HTTP bytes via127.0.0.1 mapped transport; native status/headers/body/gzip/abort. URL mapping is fixture-only, not provider identity attestation. now/clock injection never changes system clock.",
       "scope": "Real gzip UTF8/BOM, numeric strings, unknown fields, null/dash vs explicit0; invalid critical numeric row reduces visible coverage; malformed encoding optional-name counterexample found.",
-      "result": "Valid original drift/clock/research cases pass. Malformed UTF8 case has real ERR_ASSERTION before fix,16pass/1fail.",
+      "result": "Original68 + real loopback18 =86/86 on Node22.6;0fail/cancelled/skipped/TODO. Exact saved-SHA rerun receipt is separate.",
       "evidenceRoot": "/workspace/fayo-resume-evidence/next/transport-clock",
-      "limitations": "S4-M02-001 requires root-coordinated source owner fix; do not publish replacement-character name as decoded company. Provider-original authorized drift samples beyond synthetic fixture remain unverified.",
+      "limitations": "Real authorized provider drift samples and final aggregate/production remain unverified; malformed UTF8 regression now passes without dropping legitimate row or inventing name/ST state.",
       "wholeTaskAccepted": false,
       "rollback": "Revert test/approved optional-name validation only; no accounts, configuration, clocks or archived data migrate."
     },
     {
       "taskId": "M03",
-      "state": "domain-partial-verification",
+      "state": "domain-targeted-passed-final-aggregate-pending",
       "implementationPaths": [
         "V6_BO/src/core/eastmoney-market-snapshot.js",
         "V6_BO/src/core/market-snapshot-quote-time.js",
@@ -65,7 +65,7 @@
       ],
       "inputAndTime": "Explicit synthetic HTTP bytes via127.0.0.1 mapped transport; native status/headers/body/gzip/abort. URL mapping is fixture-only, not provider identity attestation. now/clock injection never changes system clock.",
       "scope": "Frozen explicit clock on real loopback snapshots; rollback and China-midnight reject completed data; original supplier seconds reach original strict15s view/audit; existing timezone and authoritative auto-commit15,000/15,001ms original tests retained.",
-      "result": "Original68/68 on Node22.6; network clock and view15s cases pass.",
+      "result": "Original68 + real loopback18 =86/86 on Node22.6;0fail/cancelled/skipped/TODO. Exact saved-SHA rerun receipt is separate.",
       "evidenceRoot": "/workspace/fayo-resume-evidence/next/transport-clock",
       "limitations": "All clock-dependent services and natural trading-day production remain separate; quote-observation-view is only tested, never modified.",
       "wholeTaskAccepted": false,
@@ -79,9 +79,11 @@
     "path": "V6_BO/src/core/eastmoney-market-snapshot.js:textValue",
     "trigger": "Actual loopback HTTP JSON bytes contain0xFF atf14; native fetch.json replaces malformed UTF8 byU+FFFD and original textValue accepts it as name.",
     "beforeReceipt": "encoding-before.log:16pass/1ERR_ASSERTION",
-    "sourceStatus": "reported to root; not edited before file ownership approval",
+    "sourceStatus": "Root assigned this optional textValue field; minimal U+FFFD rejection implemented. Whole optional name becomes unknown, never spliced or guessed.",
     "requiredBehavior": "Reject invalid encoding or keep only optional name unknown; preserve valid UTF8 and other legitimate quote fields.",
-    "counting": "Unique stage4 defect, independent audit may cross-reference, do not duplicate."
+    "counting": "Unique stage4 defect, independent audit may cross-reference, do not duplicate.",
+    "after": "Original code/price/percent/time/coverage retained; original ST candidate remains blocked despite high score and missing supplier name; no isST:false flag or qualification generated.",
+    "diagnostics": "Original toStock has no per-field diagnostic container. Existing missing optional-field contract is retained; sourceCoverage timestamp diagnostics are not misused or a new wire protocol added."
   },
   "checkpoint": {
     "mergeable": false,
@@ -106,5 +108,28 @@
       "exitCode": 0,
       "receipt": "original-domain.log"
     }
+  },
+  "failedCheckpointSha": "80ec0a6a9acfdfc227c9186ad298a0530b255552",
+  "currentCandidate": {
+    "state": "fixed-domain-targeted-passed",
+    "newSuite": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "combined": {
+      "tests": 86,
+      "pass": 86,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "node": "22.6.0"
+    },
+    "sourceShaReceipt": "/workspace/fayo-resume-evidence/next/transport-clock/final-receipt.json after exact saved commit rerun",
+    "fullAggregateAccepted": false
   }
 }

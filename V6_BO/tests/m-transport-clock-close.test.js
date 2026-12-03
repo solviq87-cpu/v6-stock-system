@@ -94,6 +94,13 @@ test('M02 malformed UTF8 cannot be published as a decoded replacement-character 
  // A parser may reject invalid encoding or keep this optional name unknown;
  // either preserves the data boundary, unlike a purported decoded name.
  assert.ok(error||snapshot.stocks[0].name===undefined,'invalid UTF8 is unknown, not a replacement-character source name');
+ if(snapshot){
+  assert.equal(snapshot.stocks.length,1);assert.equal(snapshot.stocks[0].code,'600000');assert.equal(snapshot.stocks[0].pctChange,1.5);assert.equal(snapshot.stocks[0].latestPrice,10.5);
+  assert.equal(Object.hasOwn(snapshot.stocks[0],'isST'),false,'unknown name cannot create a non-ST claim');
+  const result=await researchLiveMarket({now:NOW,fetchSnapshot:async()=>snapshot,candidates:[{code:'600000',name:'*ST原风险',isST:true,finalScore:99}]});
+  assert.equal(result.riskEvidence.items[0].riskStatus,'blocked');assert.equal(result.riskEvidence.items[0].evidenceReady,false);
+  assert.equal(result.riskEvidence.items[0].canTrade,false);assert.equal(result.riskEvidence.canQualify,false);assert.equal(result.rankingModified,false);
+ }
  assert.equal(f.calls.length,1);
 });
 
