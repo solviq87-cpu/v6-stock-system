@@ -1,3 +1,4 @@
+import {deferredOpportunityMap} from './discovery-map.mjs';
 import {dabankePanels,closingLadder} from './dabanke-view.js';
 import {groupRoles,sectorRoles,roleBadge} from './stock-roles.js';
 import {h,button,empty,section,format,money,percent,dateTime,direction,safeLink} from './ui.js';
@@ -169,7 +170,7 @@ export function renderCloseReview(ctx,additional){
  const pool=renderSourceReviewPool({
   get state(){return ctx.state;},signal:ctx.signal,selectStock:(...args)=>ctx.selectStock(...args),onState:fn=>{updatePool=fn;}
  },stockCard);
- view.append(header,nav,cards,pool,additional);
+ view.append(header,nav,cards,pool,deferredOpportunityMap(ctx,{getDay:()=>selected||activeDay,review:true}),additional);
  let selected='',activeKey='',activeDay='',fingerprint='',renderedScope='';
  let selectedStock='',seatFilter='全部',latest='',listed=[],listKey='',listAt=0,listRequest=null;
  const receipts=new Map(),pending=new Map(),failures=new Map(),refreshAt=new Map();

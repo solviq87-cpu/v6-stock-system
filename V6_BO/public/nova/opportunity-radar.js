@@ -1,10 +1,34 @@
-import {discoveryMap} from './discovery-map.mjs';
+import {watchEditor} from './opportunity-watch.mjs';
+import {deferredOpportunityMap,discoveryMap} from './discovery-map.mjs';
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
 
 let radarAudio=null;
 export async function unlockRadarSound(){const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return false;radarAudio ||=new Audio();await radarAudio.resume();return radarAudio.state==='running';}
-export function createRadarNotifier(notify){let seeded=false;const versions=new Map();return {update(data){const prefs=data?.receiver?.preferences;if(!prefs||!Array.isArray(data.items)||![1,2,3].includes(prefs.minimumPriority)||['popup','sound','desktop'].some(k=>typeof prefs[k]!=='boolean'))return;let displayed=0;for(const row of data.items){if(!row||!/^[a-f0-9]{64}$/.test(row.rootSignalId||'')||typeof row.readVersion!=='string'||typeof row.unread!=='boolean')continue;const previous=versions.get(row.rootSignalId);versions.set(row.rootSignalId,row.readVersion);if(!seeded||previous===row.readVersion||!row.unread||(row.currentValid?2:3)>prefs.minimumPriority||!row.currentValid&&!(row.kind==='invalid'&&previous))continue;if(row.currentValid&&(!Number.isSafeInteger(row.currentQuoteAt)||row.currentQuoteAt>data.asOf||Math.max(Date.now(),data.asOf)-row.currentQuoteAt>15000))continue;if(displayed++>=3)continue;const title=(row.kind==='invalid'?'观察失效：':'新机会观察：')+row.name+' '+row.code;if(prefs.popup)notify(title,'info');if(prefs.sound&&radarAudio?.state==='running'){try{const o=radarAudio.createOscillator(),g=radarAudio.createGain();g.gain.value=.04;o.connect(g);g.connect(radarAudio.destination);o.frequency.value=660;o.start();o.stop(radarAudio.currentTime+.15);}catch{}}if(prefs.desktop&&globalThis.Notification?.permission==='granted'){try{new Notification('绯曜 FAYO · '+title,{body:'研究观察，非买卖指令；请核对原时点及风险。',tag:'fayo-radar-'+row.rootSignalId});}catch{}}}seeded=true;if(versions.size>1200){const keep=new Set(data.items.filter(Boolean).map(r=>r.rootSignalId));for(const id of versions.keys())if(!keep.has(id))versions.delete(id);}},stop(){versions.clear();seeded=false;if(radarAudio){void radarAudio.close();radarAudio=null;}}};}
+function originalRadarNotifier(notify){let seeded=false;const versions=new Map();return {update(data){const prefs=data?.receiver?.preferences;if(!prefs||!Array.isArray(data.items)||![1,2,3].includes(prefs.minimumPriority)||['popup','sound','desktop'].some(k=>typeof prefs[k]!=='boolean'))return;let displayed=0;for(const row of data.items){if(!row||!/^[a-f0-9]{64}$/.test(row.rootSignalId||'')||typeof row.readVersion!=='string'||typeof row.unread!=='boolean')continue;const previous=versions.get(row.rootSignalId);versions.set(row.rootSignalId,row.readVersion);if(!seeded||previous===row.readVersion||!row.unread||(row.currentValid?2:3)>prefs.minimumPriority||!row.currentValid&&!(row.kind==='invalid'&&previous))continue;if(row.currentValid&&(!Number.isSafeInteger(row.currentQuoteAt)||row.currentQuoteAt>data.asOf||Math.max(Date.now(),data.asOf)-row.currentQuoteAt>15000))continue;if(displayed++>=3)continue;const title=(row.kind==='invalid'?'观察失效：':'新机会观察：')+row.name+' '+row.code;if(prefs.popup)notify(title,'info');if(prefs.sound&&radarAudio?.state==='running'){try{const o=radarAudio.createOscillator(),g=radarAudio.createGain();g.gain.value=.04;o.connect(g);g.connect(radarAudio.destination);o.frequency.value=660;o.start();o.stop(radarAudio.currentTime+.15);}catch{}}if(prefs.desktop&&globalThis.Notification?.permission==='granted'){try{new Notification('绯曜 FAYO · '+title,{body:'研究观察，非买卖指令；请核对原时点及风险。',tag:'fayo-radar-'+row.rootSignalId});}catch{}}}seeded=true;if(versions.size>1200){const keep=new Set(data.items.filter(Boolean).map(r=>r.rootSignalId));for(const id of versions.keys())if(!keep.has(id))versions.delete(id);}},stop(){versions.clear();seeded=false;if(radarAudio){void radarAudio.close();radarAudio=null;}}};}
 
+// Coalesce private pool transitions into one ordinary receipt and one risk
+// receipt per update. The original notifier retains its delivery preferences.
+export function createRadarNotifier(notify){
+ const original=originalRadarNotifier(notify),versions=new Map();let initialized=false;
+ return {update(data){
+  original.update(data);const settings=data?.studyPreferences,prefs=data?.receiver?.preferences;
+  if(!settings||!Array.isArray(settings.watches)||!prefs){versions.clear();initialized=false;return;}
+  const now=Date.now(),ordinary=[],risks=[];
+  for(const w of settings.watches){
+   const previous=versions.get(w.id)||0,latest=new Map(w.log.map(e=>[e.code,e]));
+   if(initialized&&prefs.popup)for(const e of latest.values()){
+    if(e.sequence<=previous||!Number.isFinite(e.at)||e.at>now||now-e.at>15000)continue;
+    if(e.kind==='blocked'){risks.push(w.name+' '+e.code);continue;}
+    const quiet=settings.feedback?.[data.day+'/'+e.code]?.findLast(x=>x.kind==='quiet');
+    if(e.kind==='entered'&&now<w.end&&prefs.minimumPriority>=3&&(!quiet||now-quiet.at>=86400000))ordinary.push(w.name+' '+e.code);
+   }
+   versions.set(w.id,Math.max(previous,w.sequence));
+  }
+  for(const k of versions.keys())if(!settings.watches.some(w=>w.id===k))versions.delete(k);
+  for(const [items,label] of [[risks,'风险门禁失效'],[ordinary,'条件成立']])if(items.length)notify?.(label+' '+items.length+' 项 · '+items.slice(0,3).join('、'),'info');
+  initialized=true;
+ },stop(){original.stop();versions.clear();initialized=false;}};
+}
 export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const body=h('div',{class:'fy-stack'}),status=h('p',{class:'fy-muted',role:'status'});
  const category=h('select',{'aria-label':'雷达机会分类'},h('option',{value:''},'全部机会与风险'),h('option',{value:'@unread'},'未读提醒'),h('option',{value:'@focus'},'重点关注'));
@@ -43,7 +67,17 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}).then(show).catch(error=>{loaded=false;if(!ctx.signal?.aborted)result.textContent=error.message;});});
   (preview?content:host).append(settings);
  }
- const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar);
+ const feedbackNames={valuable:'有研究价值',late:'发现太晚',frequent:'提醒过于频繁',evidence:'判断依据不足',uninterested:'不关注该类机会',track:'加入重点跟踪',quiet:'24 小时减少普通提醒'};
+ let settings=ctx.state?.opportunityRadar?.studyPreferences;
+ async function mutate(payload){
+  try{const current=settings||((await ctx.api('/api/opportunity-radar',{signal:ctx.signal})).result);
+   const r=await ctx.api('/api/opportunity-radar',{method:'POST',body:{...payload,revision:current.revision},signal:ctx.signal});
+   if(!r.ok)throw Error(r.error);settings=r.result;await ctx.refresh(false);
+  }catch(e){if(!ctx.signal?.aborted)ctx.notify?.(e.message,'error');}
+ }
+ const watches=ctx.role==='edit'&&!preview?watchEditor(mutate,()=>ctx.api('/api/opportunity-radar?view=watch-groups',{signal:ctx.signal})):null;
+ if(watches)host.append(watches.host);
+ const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar,deferredOpportunityMap(ctx,{getDay:()=>historyDate.value}));
  if(map){
   content.insertBefore(map.panel,body);
   if(ctx.role==='edit')content.insertBefore(button('板块轮动与三线对比',()=>ctx.navigate('lab','learning'),'quiet'),body);
@@ -66,6 +100,10 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   if(!preferenceDraft&&radar?.receiver?.preferences){const p=radar.receiver.preferences;popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;minimum.value=String(p.minimumPriority);}
   if(preview){const plans=Array.isArray(ctx.decisionPayload?.cards)&&ctx.decisionPayload.cards.length>0;if(!chosen&&hadPlans!==plans)disclosure.open=!plans;hadPlans=plans;summary.textContent=(all[0]?'最新 '+all[0].name+' '+all[0].code+' · ':'')+'机会、筛选与跟踪';}
 
+  if(radar?.studyPreferences&&ctx.role==='edit'){
+   settings=radar.studyPreferences;watches?.paint(settings.watches);
+
+  }
   if(!categoriesLoaded&&radar?.categories){for(const name of radar.categories)category.append(h('option',{value:name},name));categoriesLoaded=true;}
   const filtered=all.filter(row=>(!selected||(selected==='@unread'?row.unread===true:selected==='@focus'?row.focused===true:row.categories.includes(selected)))&&(!search||[row.code,row.name,row.sector,row.strategyVersion,...(row.strategies||[])].join(' ').toLowerCase().includes(search)));
   filtered.sort((a,b)=>order.value==='latest'?b.firstDiscoveredAt-a.firstDiscoveredAt:Number(b.kind==='invalid')-Number(a.kind==='invalid')||Number(b.currentValid)-Number(a.currentValid)||b.observedAt-a.observedAt);
@@ -93,6 +131,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     h('p',{},'完整路径最大涨跌 '+(row.extremaReason||'待核验')+' · 概率暂不输出'),
     ...row.history.map(event=>h('small',{class:'fy-muted'},dateTime(event.at)+' · '+event.kind+' · '+(event.price===null?'价格未知':format(event.price))+' · '+event.signalId.slice(0,12))),
     h('p',{},'提醒记录 '+(row.notifications.length?row.notifications.map(n=>dateTime(n.at)+' '+n.status).join('；'):'原队列回执待核验')));
+   const feedback=ctx.role==='edit'&&!preview?h('details',{class:'fy-details'},h('summary',{},'个人研究反馈'),Object.entries(feedbackNames).map(([k,n])=>button(n,()=>mutate({action:'feedback',feedback:k,code:row.code,day:radar.day}),'quiet')),
+    h('small',{},feedbackNames[settings?.feedback?.[radar.day+'/'+row.code]?.at(-1)?.kind]||'尚无个人反馈')):null;
    const score=row.scoreReview;
    if(!preview&&score){
     const label=v=>v===true?'成立':v===false?'不成立':'未知';
@@ -111,7 +151,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
      observation.facts.map(f=>h('p',{},f.label+' · '+({yes:'成立',no:'不成立',conflict:'证据冲突',unknown:'未知'}[f.state]||'未知'),
       Number.isFinite(f.value)?'（'+format(f.value,2)+f.unit+'）':'',' · 条件 '+f.criteria.join('、')))));
    }
-   return h('article',{class:'fy-stack','data-radar-code':row.code},
+   return h('article',{class:'fy-stack','data-radar-code':row.code},feedback,
     button(row.name+' '+row.code,event=>ctx.selectStock(row.code,{...row,signalId:row.stateEvidenceId||row.rootSignalId},event.currentTarget),'quiet'),
     h('strong',{},label+' · '+(fresh||row.kind==='invalid'?row.stage:'阶段待重新核验')),
     h('small',{class:'fy-muted'},(row.strategies||row.categories).join(' · ')+' · '+(row.sector||'板块待核验')),
@@ -124,4 +164,16 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   updateReadout(body,...(rows.length?rows:[h('p',{class:'fy-muted'},radar?.status==='not-yet-observed'?'暂未取得可归档的研究机会，请结合扫描覆盖和数据状态查看。':'当前筛选没有记录。')]));
  }
  ctx.onState?.(paint);ctx.onDecisionCenter?.(paint);paint();return host;
+}
+
+export function opportunityEventLabel(e){
+ if(e.kind==='reference')return '研究参考';
+ if(e.kind==='risk')return '风险触发';
+ if(e.kind==='invalidated')return '机会失效';
+ if(e.kind==='discovery')return '首次发现';
+ if(e.kind==='enhanced')return '信号增强';
+ if(e.kind==='weakened')return '信号减弱';
+ if(e.kind==='near'||e.kind==='waiting')return '临界观察';
+ if(e.kind==='observed')return '条件确认';
+ return '条件更新';
 }

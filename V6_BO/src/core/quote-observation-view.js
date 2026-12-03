@@ -145,6 +145,8 @@ function klineObservation(snapshot,rows,{targetDate='',cacheLayer='unknown',cach
  const missingReason=!last?'missing-bars':!source?'missing-source':!date?'missing-bar-date':future?'future-bar-date':receivedAt>now?'future-received-time':targetDate&&date<targetDate?'source-behind-target':null;
  return {source,quoteAt:null,receivedAt,tradeDate:date,mode:'historical-bars',frequency:'1d',
    priceBasis:snapshot?.adjust||snapshot?.adjustment||snapshot?.priceBasis||'unverified',cacheLayer,
+   ...(metadataValid&&snapshot?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(snapshot?.amountMethod)?
+     {amountUnit:'CNY',amountMethod:snapshot.amountMethod}:{}),
    dailyFinality:finality?.status??'unknown',dailyBarFinalityUsable:finality?.usable===true,learningEligible,
    cacheAt:Number.isFinite(cacheAt)&&cacheAt>0?cacheAt:null,lastAttemptAt:Number.isFinite(lastAttemptAt)&&lastAttemptAt>0?lastAttemptAt:null,targetDate:targetDate||null,
    freshness:!last||!source||!date?'unknown':future||receivedAt>now?'future':targetDate&&date<targetDate?'source-lagging':'dated-bars',missingReason,

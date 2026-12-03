@@ -361,7 +361,10 @@ function _clampInt(v, lo, hi, dflt) {
 // 正式电脑/手机入口均由下方路由映射至 public/nova/index.html；服务、原生入口与 SW 同步升版。
 // public/index.html、mobile.html 与 assets/app.js 保留恢复证据原字节及历史版本。
 // 手机微信内置浏览器常缓存旧页，页面启动会比对服务端这个值，不一致就强制刷新，从根本上杜绝缓存旧页。
-const APP_VER = '20261203ad'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const radarScoreVersion=require('node:crypto').createHash('sha256')
+ .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
+ .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
+const APP_VER = '20261203av'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -4037,6 +4040,7 @@ function marketSnapshotRuntime() {
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
       if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication');
+      if(changed&&typeof publishOpportunityStudy==='function')publishOpportunityStudy(rows,at,true);
       if(changed)try{sseSend('market',{changed:true});}catch{/* Committed quotes remain authoritative. */}
     }
   }));
@@ -5433,7 +5437,7 @@ async function rebuildPool({follow = false} = {}) {
           leaderPct
         }
       }));
-      c.bazi = { total: r.total, stage: r.stage, verdict: r.verdict, line: r.line, advise: r.advise,
+      c.bazi = { version:radarScoreVersion, scoreWeights:r.scoreWeights, scoreCap:r.scoreCap, total: r.total, stage: r.stage, verdict: r.verdict, line: r.line, advise: r.advise,
         scoreKind: r.scoreKind, calibrationCertified: false, evidenceComplete: r.evidenceComplete,
         actionable: r.actionable, coverage: r.coverage, fundsEvidence: r.dims.fund.fundsEvidence || null };
       c.selectionEvidenceStatus = r.coverage.criticalMissing.length ? 'incomplete' : 'sufficient';
@@ -5518,6 +5522,9 @@ async function rebuildPool({follow = false} = {}) {
   if (follow) {
     try { await followSystemPicks(picked,tradeKey); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
+  }
+  if(typeof opportunityStudy==='function'&&!isReplica()){
+    try{opportunityStudy().recordScores(picked,S.stocks);}catch{console.warn('[opportunity-study] 原评分未归档');}
   }
   // ⛔ 陈旧监控接线（2026-10-27 选股体系会话）：精选池此前只登记 STALE_RULE(L3719) 却从不调 staleMark，
   //    导致面板恒显「未产出」(t=0) 掩盖真实产出。rebuildPool 跑完即标记 fresh(有票)/empty(宁缺毋滥空池)，
@@ -6646,6 +6653,26 @@ function opportunityRadar() {
     root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite:()=>!isReplica()});
   return _opportunityRadar;
 }
+let _opportunityStudy,_watchGroupCache;
+function originalRadarWatchGroups(now){
+ const root=require('./src/core/research-workspace-store').privateRoot(stockObservationOptions().workspaceRoot);
+ if(!fs.existsSync(root))return [];
+ // Preferences are append-only. Adding, replacing or removing a committed
+ // entry changes the directory generation, including from another process.
+ const stat=fs.lstatSync(root,{bigint:true}),identity=[root,stat.dev,stat.ino,stat.ctimeNs,stat.mtimeNs].join('|');
+ if(_watchGroupCache?.identity===identity&&_watchGroupCache.at<=now)return _watchGroupCache.groups;
+ const groups=require('./src/core/evolution-workflow').readEvolutionPreferences(root,{asOf:now}).value.groups;
+ _watchGroupCache={identity,at:now,groups};return groups;
+}
+function opportunityStudy(){
+ return _opportunityStudy ||= require('./src/server/opportunity-study').createOpportunityStudy({
+  root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),
+  file:path.join(__dirname,'data','opportunity-study','index.json'),canWrite:()=>!isReplica(),readGroups:originalRadarWatchGroups});
+}
+function publishOpportunityStudy(rows,now,full){
+ try{if(!isReplica()&&marketDisplaySession().trading)opportunityStudy().publish({quotes:rows,candidates:S.candidatePool,now,full,focus:()=>fastStockWatch.read().map(w=>w.code)});}
+ catch{console.warn('[opportunity-study] 原研究资料未更新');}
+}
 function replaceQueuedWatchObservation(row) {
   const previous=[...INTRADAY.buf.entries()].find(([,entry])=>entry.row.watchCondition?.key===row.watchCondition.key);
   if(!previous)return false;
@@ -6686,6 +6713,7 @@ function observePublicRadarQuotes(quotes,scope){
  });
 }
 function observeOpportunityRadar(now, watchQuotes=[]) {
+  publishOpportunityStudy(watchQuotes,now,false);
   opportunityRadar().observe({signals:S.signals,candidates:S.candidatePool,observations:[..._radarPublicObservations.values()],quotes:[...watchQuotes,...Object.values(participationQuotes()).filter(row=>!watchQuotes.some(q=>q.code===row.code))],
     newsReview:reviewRecommendationNews,now});
 }
@@ -12942,6 +12970,7 @@ function sharedMarketRead(kind,edit) {
   state.opportunityRadar=opportunityRadar().view({day:day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),
     quotes:Object.values(participationQuotes()),publicOnly:!edit,monitor:S.loop.monitor,listing:state.exchangeListing,pushes:edit?PUSH_LOG:[],
     queue:edit?{scope:'original-p03-merge-buffer',pendingSignals:INTRADAY.buf.size,pendingSegments:INTRADAY.parts.length,lastSubmittedAt:INTRADAY.lastSent||null}:null});
+  try{state.opportunityRadar.revision=opportunityStudy().frameAt()+'|'+state.opportunityRadar.items.map(r=>r.rootSignalId+'/'+r.revision).join(',');if(edit){const info=opportunityStudy().settings();state.opportunityRadar.studyPreferences=info;}}catch{state.opportunityRadar.studyUnavailable=true;}
   state.dabanke=sharedDabanke(session,day);
   state.auctionObservations=sessionAuctionDisplay(session,day,state.marketRecovery);
   state.intradayDiscoveries=require('./src/core/intraday-discoveries').intradayDiscoveries(S.signals,
@@ -23785,6 +23814,15 @@ function handle(req, res, u, body) {
   }
   // Project existing daily-funds receipts only; this read never starts a scan.
   if (p === '/api/selection-command/context' && req.method === 'GET') {
+    if(u.searchParams.get('view')==='conditions'){
+      res.setHeader('Cache-Control','private, no-store');
+      const display=marketDisplayState(),day=u.searchParams.get('day');
+      if(day!==display.meta.snapshotDay)return json(res,{ok:false,error:'选股范围与交易日不一致'},req);
+      const result=require('./src/core/command-selection-view').commandConditionContext({...S,candidatePool:display.state.candidatePool},{
+        day,now:Date.now(),isTradingDay:d=>isTradeDay(new Date(d+'T12:00:00+08:00')),
+        financials:u.searchParams.get('financials')==='1'&&isEditorReq(req,'')?(codes,at)=>decisionFinancialReader().read(codes,{now:at}):null});
+      return json(res,result,req);
+    }
     const raw=u.searchParams.get('days')||'5';
     if(!/^(?:[1-9]|10)$/.test(raw)){
       res.writeHead(422,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -26233,6 +26271,28 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(!requireEditor(res,req.__tok,req))return;
     if(req.method!=='GET'){res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:'仅允许GET'}));}
     return json(res,{ok:true,result:systemReadinessFor()},req);
+  }
+  if(p==='/api/opportunity-radar'){
+    res.setHeader('Cache-Control','private, no-store');
+    const edit=isEditorReq(req,''),role=edit?'edit':roleOf(req.__tok,clientIp(req));
+    if(!['edit','view'].includes(role))return json(res,{ok:false,locked:true,error:'请使用已授权设备'});
+    try{
+      const study=opportunityStudy();
+      if(req.method==='GET'&&u.searchParams.get('view')==='market-frame')
+        return json(res,{ok:true,frame:study.marketSnapshot(u.searchParams.get('day'))},req);
+      if(req.method==='GET'&&u.searchParams.get('view')==='research'){
+        return json(res,{ok:true,result:study.research({day:u.searchParams.get('day'),fromDay:u.searchParams.get('fromDay'),code:u.searchParams.get('code'),until:u.searchParams.has('until')?Number(u.searchParams.get('until')):Date.now(),step:u.searchParams.get('step'),publicOnly:!edit,pushes:edit?PUSH_LOG:[]})},req);
+      }
+      if(!edit)return json(res,{ok:false,error:'需要编辑授权'});
+      if(req.method==='GET'&&u.searchParams.get('view')==='watch-groups')
+        return json(res,{ok:true,groups:originalRadarWatchGroups(Date.now()).map(({id,name})=>({id,name}))},req);
+      if(req.method==='POST'){
+        if(isReplica()||!sameOriginOk(req))throw Error('研究写入未授权');
+        study.update(JSON.parse(body||'{}'),()=>isEditorReq(req,'')&&!isReplica());
+        sseSend('market',{changed:true});
+      }else if(req.method!=='GET')throw Error('研究请求无效');
+      return json(res,{ok:true,result:study.settings()},req);
+    }catch(e){res.writeHead(e.statusCode===409?409:400,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:e.statusCode===409?e.message:'研究资料或范围不可用，请核对原档案'}));}
   }
   if(p==='/api/opportunity-radar/receiver'){
     res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));

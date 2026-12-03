@@ -86,7 +86,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const mark=regular(path.join(sourceRoot,'mark.svg'),64*1024);
   if(!/^\s*<svg\b/i.test(mark)||/<script\b|\bon\w+\s*=|\b(?:href|src)\s*=/i.test(mark))throw Error('FAYO mark must be a passive self-contained SVG');
   const icon='data:image/svg+xml;base64,'+Buffer.from(mark).toString('base64');
-  const catalogRaw=regular(catalogFile),catalog=JSON.parse(catalogRaw);validateCatalog(catalog);
+  const catalogRaw=regular(catalogFile),catalog=JSON.parse(catalogRaw);validateCatalog(catalog);validateSensitiveContent(catalogRaw);
   const snapshots=new Map([
     ['index.html',hash(source)],...cssFiles.map((file,i)=>[file,hash(styles[i])]),['mark.svg',hash(mark)],
     ['../assets/model-library-catalog.json',hash(catalogRaw)]
@@ -129,7 +129,19 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   }
   const bundle=build.outputFiles[0].text;
   if(/import\s*\(|navigator\.serviceWorker\.register\(/.test(bundle))throw Error('FAYO artifact contains an unresolved runtime asset');
-  const wrapper=`(() => {\n'use strict';\nconst fayoPublicCatalog = ${safeJSON(catalog)};\nconst fayoNativeFetch = globalThis.fetch.bind(globalThis);\nconst fetch = (input,options={}) => {\n  const settings=options||{};\n  const address=typeof input==='string'?input:typeof input?.url==='string'?input.url:typeof input?.href==='string'?input.href:String(input);\n  const target=new URL(address,location.href);\n  const method=(settings.method||(typeof input?.method==='string'?input.method:'GET')).toUpperCase();\n  const signal=settings.signal||input?.signal;\n  if(target.origin===location.origin&&target.pathname==='/assets/model-library-catalog.json'&&method==='GET') {\n    if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));\n    return Promise.resolve(new Response(JSON.stringify(fayoPublicCatalog),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}}));\n  }\n  return fayoNativeFetch(input,options);\n};\n${bundle}\n})();`;
+  let catalogDeclaration='const fayoPublicCatalog = '+safeJSON(catalog)+';';
+  if(Buffer.byteLength(catalogRaw)>32768){
+    // Only non-executable public JSON is compressed. Source scanning, hashes,
+    // the offline CSP and the publication size gate still see their original inputs.
+    const webRoot=path.join(ROOT,'V6_WEB');
+    const codec=await esbuild.build({stdin:{contents:"export {inflateSync,strFromU8} from 'fflate';",resolveDir:webRoot},
+      bundle:true,write:false,format:'iife',globalName:'fayoCatalogCodec',platform:'browser',target:'es2020',minify:true,legalComments:'inline'});
+    const compressed=require('node:zlib').deflateRawSync(Buffer.from(JSON.stringify(catalog)),{level:9}).toString('base64');
+    const license=regular(path.join(webRoot,'node_modules/fflate/LICENSE'),8192);
+    catalogDeclaration='/* '+license.replace(/\*\//g,'* /')+' */\n'+codec.outputFiles[0].text+
+      '\nconst fayoPublicCatalog=JSON.parse(fayoCatalogCodec.strFromU8(fayoCatalogCodec.inflateSync(Uint8Array.from(atob('+safeJSON(compressed)+'),c=>c.charCodeAt(0)))));';
+  }
+  const wrapper=`(() => {\n'use strict';\n${catalogDeclaration}\nconst fayoNativeFetch = globalThis.fetch.bind(globalThis);\nconst fetch = (input,options={}) => {\n  const settings=options||{};\n  const address=typeof input==='string'?input:typeof input?.url==='string'?input.url:typeof input?.href==='string'?input.href:String(input);\n  const target=new URL(address,location.href);\n  const method=(settings.method||(typeof input?.method==='string'?input.method:'GET')).toUpperCase();\n  const signal=settings.signal||input?.signal;\n  if(target.origin===location.origin&&target.pathname==='/assets/model-library-catalog.json'&&method==='GET') {\n    if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));\n    return Promise.resolve(new Response(JSON.stringify(fayoPublicCatalog),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}}));\n  }\n  return fayoNativeFetch(input,options);\n};\n${bundle}\n})();`;
   const script=wrapper.replace(/<\/script/gi,'<\\/script');
   const cssSource=css.replace(/url\(\s*(['"]?)\/nova\/mark\.svg\1\s*\)/g,'url("'+icon+'")');
   // Compact only artifact whitespace, with the same pinned tool as the JS

@@ -2530,6 +2530,23 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 [data-operations-view] .fy-status:empty{display:none}
 [data-operations-view] .fy-status::before{display:none}
 
+.fy-radar-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fy-opportunity-visual svg{display:block;width:100%;max-height:24rem}
+.fy-opportunity-visual svg [role=button],.fy-opportunity-visual svg circle{cursor:pointer}
+.fy-opportunity-visual .fy-button{margin:.2rem}
+.fy-opportunity-visual input,.fy-opportunity-visual select{max-width:100%}
+.fy-score-delta{display:grid;grid-template-columns:3em 1fr auto;align-items:center;gap:.6rem}
+.fy-delta-track{position:relative;height:.8rem;background:linear-gradient(90deg,transparent 49.6%,currentColor 50%,transparent 50.4%)}
+.fy-delta-track i{position:absolute;height:100%;border-radius:2px}
+.fy-delta-track .positive{left:50%;background:#c45b96}
+.fy-delta-track .negative{right:50%;background:#3c9e86}
+
+.fy-archive-price-plot{height:260px;min-width:0;overflow:hidden}
+.fy-opportunity-visual figure{margin:1rem 0}
+.fy-score-delta{width:100%;color:inherit;background:transparent;border:0;border-bottom:1px solid #95819942;padding:.55rem 0;text-align:left;cursor:pointer;font:inherit;grid-template-columns:3em minmax(4em,1fr) minmax(7em,12em)}
+.fy-score-delta>span:last-child{text-align:right;font-size:.85em;font-variant-numeric:tabular-nums}
+.fy-score-delta:focus-visible{outline:2px solid #b16bd2;outline-offset:2px}
+.fy-stock-drawer:has(.fy-archive-price-plot) .fy-drawer-footer{position:static}
 /* FAYO shared pink-purple interaction palette (desktop + phone).
    Keep reference surface geometry and all market/risk semantic colors. */
 .fy-reference-shell {

@@ -174,3 +174,54 @@ export function syncedSeries(data,code){
   const timeline=days.map(([,list])=>list.find(r=>r.learningEligible)||list[0]);
   return {rows,samples:debounceLearningSamples(samples,timeline,{isVisible:(r,cutoff)=>!!stockAt(versions.get(r.date)||[],cutoff).row}),late,provisional,conflictDates,blockedSamples,marketDays:dates.size,market,sector:last?sectorAt(data,last,market,data.now):null};
 }
+
+// The three lines share dates, an explicit unadjusted basis and a single
+// constituent's archived sector. Revisions in conflict leave a gap.
+export function comparisonSeries(data,code,endDay='9999-12-31'){
+ const output=[];
+ const stocks=(data.stocks.get(code)||[]).filter(r=>r.date<=endDay);
+ const anchor=stocks.at(-1);
+ for(const stock of stocks){
+  if(!stock.learningEligible)continue;
+  const context=sectorAt(data,stock,marketAt(data,stock.date,data.now),data.now);
+  const name=stock.sector||context?.code||anchor?.sector;
+  if(!name)continue;
+  const sameClose=rows=>{
+   const valid=(rows||[]).filter(r=>r.priceBasis==='unadjusted'&&r.at<=data.now);
+   if(!valid.length||new Set(valid.map(r=>r.close)).size!==1)return null;
+   return latest(valid,data.now);
+  };
+  const sector=sameClose(data.sectors.get(name+'|'+stock.date)),index=sameClose(data.indexBars.get(stock.date));
+  if(sector&&index)output.push({time:stock.date,sectorName:name,identity:JSON.stringify([name,stock.source,sector.source,index.source]),stock:stock.close,sector:sector.close,index:index.close});
+ }
+ const latestIdentity=output.at(-1)?.identity;
+ const rows=output.slice(output.findLastIndex(r=>r.identity!==latestIdentity)+1);
+ if(rows.length<2)return [];
+ const first=rows[0];
+ return rows.map(r=>({...r,stock:100*r.stock/first.stock,sector:100*r.sector/first.sector,index:100*r.index/first.index}));
+}
+
+// Align identical close-to-close intervals. A missing bar must never turn one
+// security's two-day return into another security's one-day return.
+export function candidateCorrelations(data,codes,endDay){
+ const returns=new Map();
+ for(const code of [...new Set(codes)].slice(0,24)){
+  const rows=(data.stocks.get(code)||[]).filter(b=>b.date<=endDay).slice(-61),moves=new Map();
+  for(let i=1;i<rows.length;i++){
+   const a=rows[i-1],b=rows[i];
+   if(!a.learningEligible||!b.learningEligible||a.source!==b.source||a.exRights||b.exRights||a.corporateAction||b.corporateAction||a.suspended||b.suspended)continue;
+   const v=Math.log(b.close/a.close);if(Number.isFinite(v))moves.set(a.date+'/'+b.date,v);
+  }
+  returns.set(code,moves);
+ }
+ const symbols=[...returns.keys()],pairs=[];
+ for(let i=0;i<symbols.length;i++)for(const other of symbols.slice(i+1)){
+  const one=symbols[i],x=returns.get(one),y=returns.get(other),aligned=[...x].filter(([key])=>y.has(key));
+  if(aligned.length<20)continue;
+  const mx=aligned.reduce((a,[,v])=>a+v,0)/aligned.length,my=aligned.reduce((a,[k])=>a+y.get(k),0)/aligned.length;
+  let covariance=0,vx=0,vy=0;
+  for(const [key,value] of aligned){const dx=value-mx,dy=y.get(key)-my;covariance+=dx*dy;vx+=dx*dx;vy+=dy*dy;}
+  if(vx>0&&vy>0)pairs.push({one,other,r:Math.min(1,Math.max(-1,covariance/Math.sqrt(vx*vy))),n:aligned.length});
+ }
+ return pairs.sort((a,b)=>b.r-a.r);
+}
