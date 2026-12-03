@@ -227,20 +227,27 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "cross-agent-causal-fix",
+          "originalCommit": "dedb3fa44b0adc3eedaff545457d8bb292085bb7",
+          "inheritedCommit": "84a411096457cfc7167d9521266ef9fd7f1194f6",
+          "failure": "8 new counterexamples failed on original source",
+          "result": "20/20 on both supported Node paths; numeric oracle matches original normal samples"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "directedTests": "20 A-family tests passed on Node22.16 and22.6 for identical subbranch code; final aggregate pending",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "84a411096457cfc7167d9521266ef9fd7f1194f6",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-indicators-a2.test.js",
@@ -258,7 +265,8 @@
       },
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
-        "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
+        "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
+        "仅离线研究：固定初始化误差界不是金融稳定性或增益证明；完整任务未签收"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
@@ -375,20 +383,27 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "cross-agent-causal-fix",
+          "originalCommit": "dedb3fa44b0adc3eedaff545457d8bb292085bb7",
+          "inheritedCommit": "84a411096457cfc7167d9521266ef9fd7f1194f6",
+          "failure": "8 new counterexamples failed on original source",
+          "result": "20/20 on both supported Node paths; numeric oracle matches original normal samples"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
+        "directedTests": "20 A-family tests passed on Node22.16 and22.6 for identical subbranch code; final aggregate pending",
         "fullAcceptance": "not-run-for-resume-candidate",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
       },
       "completed": false,
-      "sourceSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+      "sourceSha": "84a411096457cfc7167d9521266ef9fd7f1194f6",
       "commands": [
         {
           "command": "node --test --test-reporter=tap tests/research-stage4-indicators-a2.test.js",
@@ -407,7 +422,8 @@
       "limits": [
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。",
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。",
-        "warmup评估使用完整输入选择warmupEnd，需进一步核查追加未来数据是否改变早期status。"
+        "warmup评估使用完整输入选择warmupEnd，需进一步核查追加未来数据是否改变早期status。",
+        "仅离线研究：固定初始化误差界不是金融稳定性或增益证明；完整任务未签收"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
       "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
