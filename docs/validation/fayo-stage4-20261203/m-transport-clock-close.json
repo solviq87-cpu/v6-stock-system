@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "workline": "stage4",
+  "baselineSha": "9eba09db47b8be593e7a268313cbdd6f78c979e5",
+  "branch": "work/fayo-stage4-transport-clock-close-20261203",
+  "externalRequests": 0,
+  "productionClockChanges": 0,
+  "newProductionProtocols": 0,
+  "newDependencies": 0,
+  "tasks": [
+    {
+      "taskId": "M01",
+      "state": "domain-partial-verification",
+      "implementationPaths": [
+        "V6_BO/src/core/eastmoney-market-snapshot.js",
+        "V6_BO/src/core/market-snapshot-quote-time.js",
+        "V6_BO/src/core/live-market-research.js"
+      ],
+      "testPath": "V6_BO/tests/m-transport-clock-close.test.js",
+      "consumers": [
+        "fetchEastmoneySnapshot -> parsePage/toStock -> researchLiveMarket -> breadth/candidateIntersection/riskEvidence",
+        "sourceQuoteTimeSeconds -> quoteObservationView/auditSnapshotQuoteTimes; original authoritative automatic commit tests"
+      ],
+      "inputAndTime": "Explicit synthetic HTTP bytes via127.0.0.1 mapped transport; native status/headers/body/gzip/abort. URL mapping is fixture-only, not provider identity attestation. now/clock injection never changes system clock.",
+      "scope": "Actual loopback HTTP403/429/502, HTML body, truncated JSON,206, stalled abort; whole-market empty response classified unavailable; original native Response/json/parser/governor and research consumer retained.",
+      "result": "Original saved+adjacent68/68; new loopback16/16 before encoding counterexample.",
+      "evidenceRoot": "/workspace/fayo-resume-evidence/next/transport-clock",
+      "limitations": "Actual supplier connection, other adapter families and final aggregate SHA remain unverified. Non-JSON MIME with valid JSON is not claimed to have a separate existing MIME gate.",
+      "wholeTaskAccepted": false,
+      "rollback": "Revert test/approved optional-name validation only; no accounts, configuration, clocks or archived data migrate."
+    },
+    {
+      "taskId": "M02",
+      "state": "domain-partial-verification",
+      "implementationPaths": [
+        "V6_BO/src/core/eastmoney-market-snapshot.js",
+        "V6_BO/src/core/market-snapshot-quote-time.js",
+        "V6_BO/src/core/live-market-research.js"
+      ],
+      "testPath": "V6_BO/tests/m-transport-clock-close.test.js",
+      "consumers": [
+        "fetchEastmoneySnapshot -> parsePage/toStock -> researchLiveMarket -> breadth/candidateIntersection/riskEvidence",
+        "sourceQuoteTimeSeconds -> quoteObservationView/auditSnapshotQuoteTimes; original authoritative automatic commit tests"
+      ],
+      "inputAndTime": "Explicit synthetic HTTP bytes via127.0.0.1 mapped transport; native status/headers/body/gzip/abort. URL mapping is fixture-only, not provider identity attestation. now/clock injection never changes system clock.",
+      "scope": "Real gzip UTF8/BOM, numeric strings, unknown fields, null/dash vs explicit0; invalid critical numeric row reduces visible coverage; malformed encoding optional-name counterexample found.",
+      "result": "Valid original drift/clock/research cases pass. Malformed UTF8 case has real ERR_ASSERTION before fix,16pass/1fail.",
+      "evidenceRoot": "/workspace/fayo-resume-evidence/next/transport-clock",
+      "limitations": "S4-M02-001 requires root-coordinated source owner fix; do not publish replacement-character name as decoded company. Provider-original authorized drift samples beyond synthetic fixture remain unverified.",
+      "wholeTaskAccepted": false,
+      "rollback": "Revert test/approved optional-name validation only; no accounts, configuration, clocks or archived data migrate."
+    },
+    {
+      "taskId": "M03",
+      "state": "domain-partial-verification",
+      "implementationPaths": [
+        "V6_BO/src/core/eastmoney-market-snapshot.js",
+        "V6_BO/src/core/market-snapshot-quote-time.js",
+        "V6_BO/src/core/live-market-research.js"
+      ],
+      "testPath": "V6_BO/tests/m-transport-clock-close.test.js",
+      "consumers": [
+        "fetchEastmoneySnapshot -> parsePage/toStock -> researchLiveMarket -> breadth/candidateIntersection/riskEvidence",
+        "sourceQuoteTimeSeconds -> quoteObservationView/auditSnapshotQuoteTimes; original authoritative automatic commit tests"
+      ],
+      "inputAndTime": "Explicit synthetic HTTP bytes via127.0.0.1 mapped transport; native status/headers/body/gzip/abort. URL mapping is fixture-only, not provider identity attestation. now/clock injection never changes system clock.",
+      "scope": "Frozen explicit clock on real loopback snapshots; rollback and China-midnight reject completed data; original supplier seconds reach original strict15s view/audit; existing timezone and authoritative auto-commit15,000/15,001ms original tests retained.",
+      "result": "Original68/68 on Node22.6; network clock and view15s cases pass.",
+      "evidenceRoot": "/workspace/fayo-resume-evidence/next/transport-clock",
+      "limitations": "All clock-dependent services and natural trading-day production remain separate; quote-observation-view is only tested, never modified.",
+      "wholeTaskAccepted": false,
+      "rollback": "Revert test/approved optional-name validation only; no accounts, configuration, clocks or archived data migrate."
+    }
+  ],
+  "confirmedDefect": {
+    "issueId": "S4-M02-001",
+    "severity": "P2",
+    "baselineSha": "9eba09db47b8be593e7a268313cbdd6f78c979e5",
+    "path": "V6_BO/src/core/eastmoney-market-snapshot.js:textValue",
+    "trigger": "Actual loopback HTTP JSON bytes contain0xFF atf14; native fetch.json replaces malformed UTF8 byU+FFFD and original textValue accepts it as name.",
+    "beforeReceipt": "encoding-before.log:16pass/1ERR_ASSERTION",
+    "sourceStatus": "reported to root; not edited before file ownership approval",
+    "requiredBehavior": "Reject invalid encoding or keep only optional name unknown; preserve valid UTF8 and other legitimate quote fields.",
+    "counting": "Unique stage4 defect, independent audit may cross-reference, do not duplicate."
+  },
+  "checkpoint": {
+    "mergeable": false,
+    "reason": "One deliberately retained failing malformed-UTF8 regression; production file ownership/fix coordinated with integration owner",
+    "newSuite": {
+      "tests": 18,
+      "pass": 17,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 1,
+      "receipt": "checkpoint-before.log"
+    },
+    "originalAdjacent": {
+      "tests": 68,
+      "pass": 68,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0,
+      "receipt": "original-domain.log"
+    }
+  }
+}
