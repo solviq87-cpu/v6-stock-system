@@ -79,6 +79,9 @@ function auditAuthority(filename,input,{checkBackup=true}={}){
    const previousInput=readAuditInput(filename+'.bak');
    if(inputFormat(previousInput)!==flags.format)throw Error('备份不是同格式权威账户');
    const previous=readAuthority(filename+'.bak',previousInput);
+   const previousCheck=require('./account-safety-state').reconcileAccountSnapshot(previous,{tradeDate:require('./a-share-calendar').aShareCalendarDate(Date.now())});
+   if(previousCheck.corporateAmountEvidence?.requiresProtection||previousCheck.openingAmountEvidence?.requiresProtection)
+    throw Error('备份金额证据处于只读保护：'+previousCheck.reasonCodes.filter(code=>['CORPORATE_SETTLEMENT_AMOUNT_CONFLICT','CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED','OPENING_CASH_PRECISION_CONFLICT'].includes(code)).join(','));
    Object.assign(backup,{status:'validated-authoritative-snapshot',checked:true,revision:previous.revision,consecutiveRevision:current.revision===previous.revision+1});
    if(!backup.consecutiveRevision)warnings.push('权威备份已单独校验，但不是当前快照的上一连续修订');
   }catch(e){if(e.code!=='ENOENT'){backup.status='invalid';failures.push('权威备份文件校验失败: '+e.message);}}
