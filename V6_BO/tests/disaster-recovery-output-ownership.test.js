@@ -103,3 +103,20 @@ test('plain backup and restore retain normal behavior when directory descriptors
  finally{t.mock.restoreAll();}
  assert.ok(denied>0);assert.equal(kernelPaths,0);assert.equal(fs.readFileSync(path.join(dest,'state.json'),'utf8'),'synthetic-private-state');
 });
+for(const phase of ['stage','published'])test('plain restore rejects an unlisted member arriving during '+phase+' byte verification',{skip:process.platform!=='linux'},t=>{
+ const {dir,input}=setup(t),saved=path.join(dir,'backup'),dest=path.join(dir,'out');backup([input],saved);
+ const read=fs.readSync;let injected=false,failure;
+ t.mock.method(fs,'readSync',function(fd,...args){
+  const count=read.call(fs,fd,...args);let file;
+  try{file=fs.readlinkSync('/proc/self/fd/'+fd);}catch{}
+  const container=file&&path.dirname(file),name=container&&path.basename(container);
+  if(!injected&&count&&path.basename(file||'')==='state.json'&&
+    (phase==='stage'?/^\.out\.restore-/.test(name):container===dest)){
+   injected=true;fs.writeFileSync(path.join(container,'unlisted.json'),'unexpected');
+  }
+  return count;
+ });
+ try{restore(saved,dest,{apply:true});}catch(error){failure=error;}finally{t.mock.restoreAll();}
+ assert.equal(injected,true);assert.ok(failure,'unexpected members must invalidate the claimed complete restore');
+ assert.equal(fs.existsSync(dest),false);assert.equal(fs.readFileSync(path.join(saved,'state.json'),'utf8'),'synthetic-private-state');
+});
