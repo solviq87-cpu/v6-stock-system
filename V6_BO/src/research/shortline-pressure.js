@@ -66,19 +66,36 @@ function financial(code,rows,day,knownAt){
   const eligible=[];
   for(const r of rows){
     const period=stamp(r.REPORT_DATE,knownAt),published=stamp(r.NOTICE_DATE,knownAt);
-    if(!period||!published||period>published||dayOf(period)<plus(day,-400)||dayOf(published)>day||
-       !finite(r.GOODWILL)||r.GOODWILL<0||!finite(r.SUMSHEQUITY)||r.SUMSHEQUITY<=0)continue;
-    const ratio=100*r.GOODWILL/r.SUMSHEQUITY;
-    if(!finite(ratio)||!finite(r.SUMSHEQUITY_RATIO)||Math.abs(r.SUMSHEQUITY_RATIO-ratio/100)>1e-5)continue;
-    eligible.push({period,published,ratio,r});
+    if(!period||!published||period>published||dayOf(period)<plus(day,-400)||dayOf(published)>day)continue;
+    eligible.push({period,published,r});
   }
   eligible.sort((a,b)=>b.period-a.period||b.published-a.published);
-  const first=eligible[0];if(!first)return [];
-  if(eligible.some(x=>x.period===first.period&&x.published===first.published&&x.ratio!==first.ratio))return [];
+  const first=eligible[0];
+  const unknown=(reason)=>({facts:first?[{id:'goodwill/'+code,code,category:'商誉',verified:false,status:'unknown',
+    description:'最新财报商誉比例未判定',source:'东方财富财报商誉明细',eventDay:dayOf(first.period),
+    publishedAt:first.published,knownAt,expires:plus(dayOf(first.period),400),value:null,unit:'%净资产',riskTag:'',reason}]:[],assessment:{status:'unknown',reason,period:first?dayOf(first.period):null,
+    publishedAt:first?.published??null,knownAt,source:'东方财富财报商誉明细',impairmentStatus:'not-assessed'}});
+  if(!first)return unknown('no-visible-statement');
+  // Choose the latest visible edition before judging its values. Rejecting a
+  // zero/negative/missing denominator must never revive an older normal ratio.
+  const fields=['GOODWILL','SUMSHEQUITY','SUMSHEQUITY_RATIO'];
+  if(eligible.some(x=>x.period===first.period&&x.published===first.published&&fields.some(k=>!Object.is(x.r[k],first.r[k]))))return unknown('conflicting-latest-statement');
+  const row=first.r;
+  if(!finite(row.GOODWILL)||row.GOODWILL<0)return unknown('invalid-goodwill');
+  if(!finite(row.SUMSHEQUITY))return unknown('missing-equity');
+  if(row.SUMSHEQUITY===0)return unknown('zero-equity');
+  if(row.SUMSHEQUITY<0)return unknown('negative-equity');
+  // Source amounts are CNY; a denominator below one yuan is a separate
+  // numerical sensitivity state, not a financial abnormality diagnosis.
+  if(row.SUMSHEQUITY<1)return unknown('tiny-positive-equity');
+  const ratio=100*row.GOODWILL/row.SUMSHEQUITY;
+  if(!finite(ratio)||!finite(row.SUMSHEQUITY_RATIO)||Math.abs(row.SUMSHEQUITY_RATIO-ratio/100)>1e-5)return unknown('ratio-conflict');
+  first.ratio=ratio;
   const p=dayOf(first.period),value=Math.round(first.ratio*100)/100;
-  return [{id:'goodwill/'+code,code,category:'商誉',description:'财报商誉 '+first.r.GOODWILL+' 元，占净资产 '+value+'%',source:'东方财富财报商誉明细',
+  return {assessment:{status:'reported-ratio',period:p,publishedAt:first.published,knownAt,
+    goodwillCny:row.GOODWILL,equityCny:row.SUMSHEQUITY,value,unit:'%净资产',impairmentStatus:'not-assessed'},facts:[{id:'goodwill/'+code,code,category:'商誉',description:'财报商誉 '+first.r.GOODWILL+' 元，占净资产 '+value+'%',source:'东方财富财报商誉明细',
     url:'https://data.eastmoney.com/sy/list.html',eventDay:p,publishedAt:first.published,knownAt,verified:true,expires:plus(p,400),
-    value,unit:'%净资产',riskTag:first.ratio>=30?'高商誉（≥30%净资产）':''}];
+    value,unit:'%净资产',riskTag:first.ratio>=30?'高商誉（≥30%净资产）':''}]};
 }
 function lift(code,r,day,knownAt){
   const date=String(r.FREE_DATE||'').slice(0,10),update=stamp(r.EUTIME,knownAt),shares=r.ABLE_FREE_SHARES;
@@ -103,11 +120,12 @@ function project(kind,code,rows,day,knownAt){
     if(!row)continue;
     const out=doc(code,row,day,knownAt);clues.push(...out.clues);facts.push(...out.facts);
   }
-  if(kind==='goodwill')facts.push(...financial(code,ex,day,knownAt));
+  const goodwill=kind==='goodwill'?financial(code,ex,day,knownAt):null;
+  if(goodwill)facts.push(...goodwill.facts);
   if(kind==='unlock'||kind==='reduction')for(const row of ex){
     const val=(kind==='unlock'?lift:reduceHolding)(code,row,day,knownAt);if(val)facts.push(val);
   }
-  return {facts,clues};
+  return {facts,clues,...(goodwill?{goodwillReview:goodwill.assessment}:{})};
 }
 function existingNotices(stock,code,day,cut){
   const rows=(stock.announcements||[]).filter(a=>a?.code===code&&stamp(a.knownAt??a.receivedAt,cut)&&stamp(a.publishedAt,cut)&&
@@ -179,15 +197,22 @@ function createShortlinePressureReader({pool=()=>[],now=Date.now,fetchImpl,reque
       all=await shared(codes.slice(group,group+GROUP),day);
     }
     const cutoff=readLive?now():explicit;
-    const clues=existingNotices(stock,code,day,cutoff),facts=[],coverage=[];
+    const clues=existingNotices(stock,code,day,cutoff),facts=[],coverage=[];let goodwillReview=null;
     for(const r of all){
       coverage.push({id:r.kind,code,label:r.label,status:r.status,knownAt:r.knownAt});
       // Resolve financial statements across the entire capped response, so only
       // the latest eligible period for this issuer contributes a risk tag.
       if(r.kind==='goodwill'&&r.pages.length){
         const pages=r.pages,rows=pages.flatMap(p=>p.data);
-        const f=project(r.kind,code,rows,day,Math.max(...pages.map(p=>p.knownAt))).facts;
-        facts.push(...f);continue;
+        const review=project(r.kind,code,rows,day,Math.max(...pages.map(p=>p.knownAt)));
+        facts.push(...review.facts);goodwillReview=review.goodwillReview;
+        if(goodwillReview.status==='unknown'){
+          const reasons={'zero-equity':'权益为零','negative-equity':'权益为负','tiny-positive-equity':'权益正值极小',
+            'missing-equity':'权益缺失','invalid-goodwill':'商誉缺失或无效','ratio-conflict':'比例与原始金额冲突',
+            'conflicting-latest-statement':'最新版本字段冲突','no-visible-statement':'未取得当时可见财报'};
+          coverage.at(-1).detail='最新财报商誉比例未知：'+reasons[goodwillReview.reason];
+        }
+        continue;
       }
       for(const p of r.pages){
         const out=project(r.kind,code,p.data,day,p.knownAt);clues.push(...out.clues);facts.push(...out.facts);
@@ -196,7 +221,7 @@ function createShortlinePressureReader({pool=()=>[],now=Date.now,fetchImpl,reque
     const {chipHistory}=await import('../../public/nova/shortline/pressure.mjs');
     const chipSeries=chipHistory(bars,code,day,cutoff);
     const unique=rows=>[...new Map(rows.map(r=>[r.id,r])).values()];
-    return {code,day,name:name(stock.name)||code,knownAt:cutoff,clues:unique(clues),facts:unique(facts),coverage,chipSeries,
+    return {code,day,name:name(stock.name)||code,knownAt:cutoff,clues:unique(clues),facts:unique(facts),coverage,chipSeries,goodwillReview,
       factorCodes:[...new Set(facts.map(f=>f.factorCode).filter(Boolean))],researchOnly:true};
   };
 }

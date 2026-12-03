@@ -132,3 +132,30 @@ test('周末补采以最新闭市日核验资格，回执保留周末时间；�
   const bad={...after,facts:after.facts.map(f=>({...f,eventDay:'2027-01-01',publishedAt:weekend+86400000}))};
   assert.equal(addPressureRiskFacts(bad,code,weekend,new Map()).size,0);
 });
+test('C06 latest invalid equity or missing goodwill cannot revive an older normal ratio',async()=>{
+ for(const [equity,reason] of [[0,'zero-equity'],[-100,'negative-equity'],[1e-10,'tiny-positive-equity']]){
+  const rows=packet();rows.financial.push({...rows.financial[0],REPORT_DATE:'2026-10-31',NOTICE_DATE:'2026-11-15',SUMSHEQUITY:equity,SUMSHEQUITY_RATIO:0});
+  const r=await fixtures({value:start},rows).reader({code,day});
+  assert.equal(r.facts.some(f=>f.category==='商誉'&&f.verified===true),false);
+  assert.equal(r.goodwillReview.reason,reason);assert.equal(r.goodwillReview.period,'2026-10-31');
+ }
+ const rows=packet();rows.financial.push({...rows.financial[0],REPORT_DATE:'2026-10-31',NOTICE_DATE:'2026-11-15',GOODWILL:null});
+ const r=await fixtures({value:start},rows).reader({code,day});assert.equal(r.facts.some(f=>f.category==='商誉'&&f.verified===true),false);
+ assert.equal(r.goodwillReview.reason,'invalid-goodwill');
+});
+test('C06 explicit zero goodwill is a disclosed zero, conflicting same-version amounts remain unknown',async()=>{
+ const rows=packet();rows.financial[0].GOODWILL=0;rows.financial[0].SUMSHEQUITY_RATIO=0;
+ let r=await fixtures({value:start},rows).reader({code,day});assert.equal(r.facts.find(f=>f.category==='商誉').value,0);
+ rows.financial.push({...rows.financial[0],GOODWILL:350,SUMSHEQUITY:1000,SUMSHEQUITY_RATIO:.35});
+ r=await fixtures({value:start},rows).reader({code,day});assert.equal(r.facts.some(f=>f.category==='商誉'&&f.verified===true),false);assert.equal(r.goodwillReview.reason,'conflicting-latest-statement');
+});
+test('C06 unknown latest ratio replaces old archive risk only after its actual receipt',async()=>{
+ const a=await mod,state={},time={value:start};
+ const old=await fixtures(time).reader({code,day});a.mergePressureHistory(state,old);
+ assert.ok(a.pressureLearningTags(state,{code,date:day},start).some(t=>t.includes('商誉')));
+ time.value+=1000;const rows=packet();rows.financial[0].SUMSHEQUITY=0;
+ const latest=await fixtures(time,rows).reader({code,day});a.mergePressureHistory(state,latest);
+ assert.ok(a.pressureLearningTags(state,{code,date:day},start).some(t=>t.includes('商誉')));
+ assert.equal(a.pressureLearningTags(state,{code,date:day},time.value).some(t=>t.includes('商誉')),false);
+ assert.equal(latest.goodwillReview.impairmentStatus,'not-assessed');
+});

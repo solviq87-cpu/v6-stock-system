@@ -15,6 +15,10 @@ const units=new Map([['元',0],['万元',4],['亿元',8]]);
 // sign and cents. Dash/not-applicable/blank are missing, never zero.
 function decimal(cell,scale){
  if(['','-','--','—','不适用','未披露'].includes(cell))return null;
+ // Accounting parentheses denote a negative amount, with the exact original
+ // cell still retained in its source location. Mixed signs/brackets fail closed.
+ if(/^\([\d,.]+\)$/.test(cell)||/^（[\d,.]+）$/.test(cell))cell='-'+cell.slice(1,-1);
+ cell=cell.replace(/^[−－]/,'-');
  if(!/^-?(?:\d{1,15}|\d{1,3}(?:,\d{3}){1,4})(?:\.\d{1,8})?$/.test(cell))throw Error('INVALID_NUMERIC_CELL');
  const clean=cell.replace(/,/g,''),negative=clean.startsWith('-'),[whole,fraction='']=(negative?clean.slice(1):clean).split('.');
  const digits=(whole+fraction).replace(/^0+(?=\d)/,'');
@@ -101,7 +105,7 @@ function extractFinancialReport({pages,source,symbol,asOf}={}){
    if(/^(?:合并|母公司)(?:资产负债表|利润表|现金流量表)$/.test(title)){
     active=null;
     const next=lines.slice(i+1,i+10),unit=next.find(x=>/^\s*单位\s*[:：]/.test(x.text));
-    const period=next[0],unitMatch=unit?.text.match(/单位\s*[:：]\s*(亿元|万元|元)\s+币种\s*[:：]\s*人民币/);
+    const period=next[0],unitMatch=unit?.text.match(/^\s*单位\s*[:：]\s*(亿元|万元|元)\s+币种\s*[:：]\s*人民币\s*$/);
     if(!unitMatch||!period){rejected.push({page:page.pageNumber,reason:'unbound-header'});continue;}
     let periods,columns;
     if(title.endsWith('资产负债表')){
@@ -131,11 +135,13 @@ function extractFinancialReport({pages,source,symbol,asOf}={}){
      locations:[line,period,unit,columns].map(x=>reportLocation(page,x.start,x.end)),after:unit.end};
     continue;
    }
-   if(/公司负责人[:：]/.test(line.text)){active=null;continue;}
+   // A different statement, even one this narrow adapter cannot parse, ends
+   // the preceding table's unit/period scope. A report page title does not.
+   if(/^(?:合并|母公司).{1,24}表(?:[（(]续[）)])?$/.test(title)||/公司负责人[:：]/.test(line.text)){active=null;continue;}
    if(!active)continue;
    if(page.pageNumber===active.headerPage&&line.start<=active.after)continue;
    if(/单位\s*[:：]|币种\s*[:：]/.test(line.text)){active=null;continue;}
-   const tokens=[...line.text.matchAll(/(?:^|\s{2,})(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|—|--|-|不适用)(?=\s{2,}|$)/g)]
+   const tokens=[...line.text.matchAll(/(?:^|\s{2,})([−－-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\([\d,.]+\)|（[\d,.]+）|—|--|-|不适用|未披露)(?=\s{2,}|$)/g)]
     .map(m=>({text:m[1],start:line.start+m.index+m[0].length-m[1].length,end:line.start+m.index+m[0].length}));
    if(!tokens.length)continue;
    const prefix=page.text.slice(line.start,tokens[0].start).trim(),parts=[];
