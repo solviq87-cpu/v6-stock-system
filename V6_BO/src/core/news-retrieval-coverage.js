@@ -33,7 +33,11 @@ function publicationSpan(rows,finishedAt){
 }
 function coherent(a){
  const {id,...body}=a,p=a.sourcePublicationSpan,returned=a.status.startsWith('returned-');
- if(id!==hash(body)||(p.min===null)!==(p.max===null)||p.min!==null&&p.min>p.max||a.returnedRows!==null&&(a.returnedRows>10000000||p.unknownCount>a.returnedRows))return false;
+ if(id!==hash(body)||(p.min===null)!==(p.max===null)||p.min!==null&&p.min>p.max||a.returnedRows!==null&&(a.returnedRows>0xffffffff||p.unknownCount>a.returnedRows))return false;
+ if(a.returnedRows!==null){
+  const known=a.returnedRows-p.unknownCount;
+  if((known>0)!==(p.min!==null)||p.truncated!==(a.returnedRows>2000)||p.unknownCount<Math.max(0,a.returnedRows-2000))return false;
+ }else if(p.truncated)return false;
  if(returned)return a.errorCode===null&&a.httpStatus===null&&a.returnedRows!==null&&(a.status==='returned-rows'?a.returnedRows>0:a.returnedRows===0&&p.min===null&&p.unknownCount===0);
  return a.returnedRows===null&&a.paginationEnd==='page-error'&&p.min===null&&p.max===null&&p.unknownCount===0&&(a.status==='schema-unavailable'?a.errorCode===null&&a.httpStatus===null:a.errorCode!==null);
 }

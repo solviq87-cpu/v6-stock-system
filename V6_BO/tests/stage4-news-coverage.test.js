@@ -1,6 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {createTracker,MAX_ATTEMPTS,MAX_BYTES}=require('../src/core/news-retrieval-coverage');
+const digest=require('../src/core/research-workspace-store').digest;
+const resign=a=>{const{id,...body}=a;a.id=digest(body);};
 const NOW=Date.parse('2026-12-03T03:00:00Z');
 const input=(patch={})=>({column:101,pageSize:100,sortEnd:'',context:{operationMode:'refresh-latest',pageOrdinal:0},requestedAt:NOW-100,finishedAt:NOW,result:{data:{fastNewsList:[],sortEnd:''}},...patch});
 test('H07 typed logical feed scope never records cursor/error/body secrets or invents physical HTTP acceptance',()=>{
@@ -22,7 +24,7 @@ test('H07 bounded snapshots, old unknown, historical cutoff and unsuccessful per
 test('H07 malformed diagnostic structures cannot turn an empty array into unknown rows or claim contradictory source counts',()=>{
  const original=createTracker({now:()=>NOW});original.record(input());const snapshot=original.snapshot();
  for(const mutate of [s=>s.attempts[0].returnedRows=null,s=>s.attempts[0].cursor.raw='NEVER_STORE',s=>s.attempts[0].sourcePublicationSpan.min=NOW+1,s=>s.completeWebsiteCoverage=true]){
-  const bad=structuredClone(snapshot);mutate(bad);const t=createTracker({now:()=>NOW});t.restore(bad);assert.equal(t.project().status,'invalid-snapshot');assert.equal(t.project().counts.visible,null);assert.equal(t.project().absenceClaim,null);assert.ok(!JSON.stringify(t.project()).includes('NEVER_STORE'));
+  const bad=structuredClone(snapshot);mutate(bad);for(const a of bad.attempts)resign(a);const t=createTracker({now:()=>NOW});t.restore(bad);assert.equal(t.project().status,'invalid-snapshot');assert.equal(t.project().counts.visible,null);assert.equal(t.project().absenceClaim,null);assert.ok(!JSON.stringify(t.project()).includes('NEVER_STORE'));
  }
 });
 test('H07 original fetchNewsPage keeps original transport outcome and counts one logical call despite transport internals',async()=>{
@@ -31,4 +33,17 @@ test('H07 original fetchNewsPage keeps original transport outcome and counts one
  class Clock extends Date{static now(){return NOW;}}
  const c=vm.createContext({Date:Clock,Math,encodeURIComponent,newsRetrievalCoverage:t,em:{get:async(url,timeout)=>{calls++;assert.equal(timeout,8000);const p=new URL(url).searchParams;assert.equal(p.get('fastColumn'),'101');assert.equal(p.get('pageSize'),'100');return body;}}});vm.runInContext(source.slice(start,end),c);
  assert.equal(await c.fetchNewsPage(101,'',100,{operationMode:'seed-limited-pagination',pageOrdinal:2,seenCursors:new Set()}),body);assert.equal(calls,1);assert.equal(t.project().attempts[0].paginationEnd,'page-budget');assert.equal(t.project().physicalAttemptCount,null);
+});
+
+test('H07 self-consistent metadata checksums cannot certify contradictory known spans or truncated rows',()=>{
+ const make=rows=>{const t=createTracker({now:()=>NOW});assert.equal(t.record(input({result:{data:{fastNewsList:rows}}})),true);return t.snapshot();};
+ const known=make([{showTime:'2026-12-03T02:59:00Z'}]),unknown=make([{showTime:null}]),large=make(Array.from({length:2001},()=>({showTime:null})));
+ const cases=[
+  [known,a=>a.sourcePublicationSpan.unknownCount=1],
+  [unknown,a=>a.sourcePublicationSpan.unknownCount=0],
+  [large,a=>a.sourcePublicationSpan.truncated=false],
+  [large,a=>{a.sourcePublicationSpan.unknownCount=0;a.sourcePublicationSpan.min=NOW-1000;a.sourcePublicationSpan.max=NOW-1000;}]
+ ];
+ for(const[base,mutate]of cases){const bad=structuredClone(base);mutate(bad.attempts[0]);resign(bad.attempts[0]);const t=createTracker({now:()=>NOW});t.restore(bad);assert.equal(t.project().status,'invalid-snapshot');assert.equal(t.project().absenceClaim,null);}
+ const valid=createTracker({now:()=>NOW});assert.equal(valid.record(input({result:{data:{fastNewsList:Array.from({length:101},()=>({showTime:null}))}}})),true);assert.equal(valid.project().counts.returnedRows,101,'actual returned rows are not capped at requested pageSize');
 });
