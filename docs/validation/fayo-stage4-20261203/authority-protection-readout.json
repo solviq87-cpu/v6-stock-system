@@ -1,0 +1,319 @@
+{
+  "workline": "stage4 original UI consumer continuation",
+  "taskIds": [
+    "J08",
+    "G08",
+    "O05"
+  ],
+  "crossReferences": [
+    "AUD-ACCOUNT-P1-001",
+    "AUD-ACCOUNT-P1-002"
+  ],
+  "baselineSha": "22715c6ed5d6af39bd638e6c6b77c8897608d27c",
+  "testedImplementationSha": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+  "before": {
+    "name": "account-protection-native-before",
+    "sourceSha": "22715c6ed5d6af39bd638e6c6b77c8897608d27c",
+    "command": [
+      "/home/agent/.npm/_npx/2ad0c2d1aba2dd61/node_modules/node/bin/node",
+      "/workspace/fayo-resume-evidence/next/product/account-protection/before-native-protection.cjs"
+    ],
+    "cwd": "/workspace/fayo-account-protection-readout/V6_BO",
+    "startedAt": "2026-12-03T16:18:41.719043+00:00",
+    "status": "completed",
+    "executionExitCode": 1,
+    "finishedAt": "2026-12-03T16:18:48.332603+00:00",
+    "sourceShaAfter": "22715c6ed5d6af39bd638e6c6b77c8897608d27c",
+    "sourceTreeCleanAfter": true,
+    "sourceIdentityPreserved": true,
+    "exitCode": 1
+  },
+  "beforeMeaning": "Both original native 1440/390 pages read restricted/newExposureAllowed:false/corporate conflict but displayed only generic success; expected visibility assertion failed after recording full UI and unchanged authority bytes.",
+  "commands": [
+    {
+      "name": "account-protection-readout-node226",
+      "sourceSha": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "command": [
+        "/home/agent/.npm/_npx/5ca9cbacda008a4c/node_modules/node/bin/node",
+        "--experimental-require-module",
+        "--test",
+        "--test-concurrency=1",
+        "tests/stage4-account-protection-readout.test.js",
+        "tests/fayo-r-shared-budget-view.test.js",
+        "tests/stage4-paper-account-readout.test.js",
+        "tests/fayo-account-readout.test.mjs"
+      ],
+      "cwd": "/workspace/fayo-account-protection-readout/V6_BO",
+      "startedAt": "2026-12-03T16:28:55.286120+00:00",
+      "status": "completed",
+      "executionExitCode": 0,
+      "finishedAt": "2026-12-03T16:28:56.958497+00:00",
+      "sourceShaAfter": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "sourceTreeCleanAfter": true,
+      "sourceIdentityPreserved": true,
+      "exitCode": 0,
+      "counts": {
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "account-protection-readout-node2216",
+      "sourceSha": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "command": [
+        "/home/agent/.npm/_npx/2ad0c2d1aba2dd61/node_modules/node/bin/node",
+        "--test",
+        "--test-concurrency=1",
+        "tests/stage4-account-protection-readout.test.js",
+        "tests/fayo-r-shared-budget-view.test.js",
+        "tests/stage4-paper-account-readout.test.js",
+        "tests/fayo-account-readout.test.mjs"
+      ],
+      "cwd": "/workspace/fayo-account-protection-readout/V6_BO",
+      "startedAt": "2026-12-03T16:28:55.391327+00:00",
+      "status": "completed",
+      "executionExitCode": 0,
+      "finishedAt": "2026-12-03T16:28:56.942550+00:00",
+      "sourceShaAfter": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "sourceTreeCleanAfter": true,
+      "sourceIdentityPreserved": true,
+      "exitCode": 0,
+      "counts": {
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "account-protection-native-browser",
+      "sourceSha": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "command": [
+        "/home/agent/.npm/_npx/2ad0c2d1aba2dd61/node_modules/node/bin/node",
+        "scripts/fayo-authority-cost-browser.cjs"
+      ],
+      "cwd": "/workspace/fayo-account-protection-readout/V6_BO",
+      "startedAt": "2026-12-03T16:28:55.374652+00:00",
+      "status": "completed",
+      "executionExitCode": 0,
+      "finishedAt": "2026-12-03T16:29:19.451728+00:00",
+      "sourceShaAfter": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "sourceTreeCleanAfter": true,
+      "sourceIdentityPreserved": true,
+      "exitCode": 0,
+      "counts": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "cancelled": null,
+        "skipped": null,
+        "todo": null
+      }
+    },
+    {
+      "name": "account-protection-advanced-safety-browser",
+      "sourceSha": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "command": [
+        "/home/agent/.npm/_npx/2ad0c2d1aba2dd61/node_modules/node/bin/node",
+        "scripts/fayo-advanced-safety-browser-check.js"
+      ],
+      "cwd": "/workspace/fayo-account-protection-readout/V6_BO",
+      "startedAt": "2026-12-03T16:28:55.290503+00:00",
+      "status": "completed",
+      "executionExitCode": 0,
+      "finishedAt": "2026-12-03T16:29:14.186453+00:00",
+      "sourceShaAfter": "5574e0a3cfbf3b0ecd226fd56f2c13ec27be6829",
+      "sourceTreeCleanAfter": true,
+      "sourceIdentityPreserved": true,
+      "exitCode": 0,
+      "counts": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "cancelled": null,
+        "skipped": null,
+        "todo": null
+      }
+    }
+  ],
+  "nativeResult": {
+    "scope": "native-HTTP-simulated-fills-to-original-authority-UI",
+    "actualDevice": false,
+    "realTrades": 0,
+    "externalMessages": 0,
+    "revisionUnchanged": true,
+    "results": [
+      {
+        "width": 1440,
+        "quantity": 200,
+        "cost": 2110,
+        "lots": 2,
+        "actualAccountWrites": 0,
+        "ruleExplanationTested": true,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "quantity": 200,
+        "cost": 2110,
+        "lots": 2,
+        "actualAccountWrites": 0,
+        "ruleExplanationTested": true,
+        "errors": []
+      }
+    ],
+    "protection": {
+      "scope": "native authorized HTTP/read-only original authority and risk views; old synthetic fixture bytes after normal isolated startup",
+      "actualDevice": false,
+      "realExternalMessages": 0,
+      "realTrades": 0,
+      "realApprovedViewerDenied": true,
+      "anonymousDenied": true,
+      "results": [
+        {
+          "scenario": "conflict",
+          "width": 1440,
+          "originalNativeHTTP": true,
+          "completedReconcileRequests": 1,
+          "completedAdvancedRiskRequests": 1,
+          "restricted": true,
+          "legacyAmountsNotCertified": true,
+          "accountBytesUnchanged": true,
+          "accountSha256": "3179ae7001635ca215ddb64bc4e3dfc3644c3edf03948559636c1fd7f32e4a7a",
+          "actualAccountWrites": 0,
+          "errors": []
+        },
+        {
+          "scenario": "conflict",
+          "width": 390,
+          "originalNativeHTTP": true,
+          "completedReconcileRequests": 1,
+          "completedAdvancedRiskRequests": 1,
+          "restricted": true,
+          "legacyAmountsNotCertified": true,
+          "accountBytesUnchanged": true,
+          "accountSha256": "3179ae7001635ca215ddb64bc4e3dfc3644c3edf03948559636c1fd7f32e4a7a",
+          "actualAccountWrites": 0,
+          "errors": []
+        },
+        {
+          "scenario": "valid",
+          "width": 1440,
+          "originalNativeHTTP": true,
+          "completedReconcileRequests": 1,
+          "completedAdvancedRiskRequests": 1,
+          "restricted": false,
+          "legacyAmountsNotCertified": true,
+          "accountBytesUnchanged": true,
+          "accountSha256": "fc3d264a1a1a60f37c9e18b5f7541c373432fb88c4867f07b7080840235a9142",
+          "actualAccountWrites": 0,
+          "errors": []
+        },
+        {
+          "scenario": "valid",
+          "width": 390,
+          "originalNativeHTTP": true,
+          "completedReconcileRequests": 1,
+          "completedAdvancedRiskRequests": 1,
+          "restricted": false,
+          "legacyAmountsNotCertified": true,
+          "accountBytesUnchanged": true,
+          "accountSha256": "fc3d264a1a1a60f37c9e18b5f7541c373432fb88c4867f07b7080840235a9142",
+          "actualAccountWrites": 0,
+          "errors": []
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/advanced/advanced-risk-1366.png",
+      "sha256": "70f2b838fe8c16bd044eb81fe6ff8002f73384340ef8db528281cb6178e7b1b6",
+      "bytes": 800207
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/advanced/advanced-risk-390.png",
+      "sha256": "3b2318262afc87baa4373fcd464aa4080193e9705255d91032e120de2ce35fa7",
+      "bytes": 615342
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-lot-cost-1440.png",
+      "sha256": "c0ba6d5b6544ee9c64609bbb4a8588fa784f5de12b33306ad8a62694e0c78337",
+      "bytes": 20492
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-lot-cost-390.png",
+      "sha256": "ef46f9e7df7eaa9d93ff4b478ad2f7ab91e6d131605668fbb044ba0b05eab9cf",
+      "bytes": 17048
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-protection-conflict-1440.png",
+      "sha256": "0e4b451ece09d3d5a21b1fe747812ab8080cde99d206c031b30dacf480544aa8",
+      "bytes": 254833
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-protection-conflict-390.png",
+      "sha256": "6fa88f68b723d2958e0954b48f61e38ce358f949e6ff5bef2296a87f6ee0df50",
+      "bytes": 178177
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-protection-valid-1440.png",
+      "sha256": "ce1a95643091982f2e7efd86dd23905daa7f8ec8e6943281b44b44fc66ee99a8",
+      "bytes": 246648
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-protection-valid-390.png",
+      "sha256": "30b120e82bc07371c656cf39d52e75235782c54952757c9ec73e7e855ed20f49",
+      "bytes": 168688
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-rule-source-1440.png",
+      "sha256": "7b72976978c3d4b4ae96c298c7e6be8a92e6e461a0b95ae3b9d1dedc7cbca516",
+      "bytes": 134401
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/authority-rule-source-390.png",
+      "sha256": "283d1c9f408975e5d0225ac182b64df427ceea2da9869cc3993c4fd096f684a3",
+      "bytes": 121713
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/risk-protection-conflict-1440.png",
+      "sha256": "057465515108890ba09c29ba43151261fb3909ed7ae7aba11de2c111d04f1196",
+      "bytes": 773575
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/risk-protection-conflict-390.png",
+      "sha256": "8cfee4b3a6136e38353a798fd6c35610e64bec3439f9699e0fa8bb6e73fdbafc",
+      "bytes": 610052
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/risk-protection-valid-1440.png",
+      "sha256": "36a0d5b56a59d5b3659b72d2589b203876124fe11640f9c21a174e69f1f26e5c",
+      "bytes": 764766
+    },
+    {
+      "relativeToSessionEvidenceRoot": "integrated/5574e0a3/account-protection/native/risk-protection-valid-390.png",
+      "sha256": "951abe29160a0afcb046fa3120ef8d59a98cbb164832124a102ce6c282ac1bb9",
+      "bytes": 602987
+    }
+  ],
+  "newDependencies": 0,
+  "newAPI": 0,
+  "newCards": 0,
+  "newBrowserCommands": 0,
+  "staticBundleSize": "final joint build pending",
+  "resourceBenchmark": "not measured by this scoped UI test",
+  "runtimeAccountOrPermissionRulesChanged": false,
+  "productionWrites": 0,
+  "realExternalMessages": 0,
+  "realTrades": 0,
+  "physicalDeviceCertified": false,
+  "wholeSystemAccepted": false,
+  "rollback": "Revert this original UI/test commit only. Keep all valid account, permission, history and configuration data."
+}
