@@ -11,3 +11,9 @@ S4-M02-001: malformed UTF8 f14 bytes are converted by native fetch.json() intoU+
 No whole-task, all-services clock, real provider, physical-device or production result is signed off. The original15-second/4-board/permission/account gates remain unchanged; quote-observation-view belongs to the quant line and is only read/tested here. Rollback reverts this bounded test/approved optional-field validation, never clocks, configuration, accounts or immutable evidence.
 
 Saved failed-regression checkpoint: new loopback18 tests /17 pass /1ERR_ASSERTION /0 skipped; actual Node exit1. This is explicitly not a mergeable or completed candidate. Original adjacent68/68 remain green. The failure is retained rather than skipped or weakened while the single production-field write is coordinated.
+
+## Minimal source correction
+
+After root assigned this single optional field, `textValue` now refusesU+FFFD and returns the entire name as unknown. It never removes/reassembles bad characters, drops the valid security row, changes numeric0/quotes or invents a non-ST flag. The real loopback counterexample now preserves code/price/percent/time and the original high-score ST candidate stays blocked, evidenceReady=false, canQualify=false/canTrade=false. There was no existing per-field name diagnostic container; the established absent-optional-field response stays compatible. No MIME-wide filter or new protocol is introduced.
+
+The failed checkpoint is preserved at `80ec0a6a9acfdfc227c9186ad298a0530b255552`. After correction, original68 plus actual loopback18 pass86/86 on minimumNode22.6,0failed/cancelled/skipped/TODO. Exact committed-SHA rerun and file hashes are in external `final-receipt.json`; final combined full regression/real provider/physical device remain unsigned.
