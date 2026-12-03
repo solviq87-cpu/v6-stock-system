@@ -63,3 +63,12 @@
 - 只接受原明确研究/权限旗标和一致日期；源码链接仅官方 HTTPS 主域/子域且不带凭据或查询串，原字节 hash 与源码/账户指纹分开表达。来源晚于历史时点必须标后验；不能伪装当时已知或逐股制度认证。
 - 33 个账户/投递只读合同反例通过，包括恶意链接、日期矛盾、批准旗标、来源晚于核验时间；原运维 19 视图/38 窄布局通过。完整账户 36a09edb 基线 + 本 UI 的 detached 组合原生浏览器双端实际读取账户并展开制度/首条官方依据，11条、历史后验状态、原成本和0账户写均通过；截图 `authority-rule-source-{1440,390}.png`，日志 `authority-rule-combined.log`。
 - 另保留一次不完整临时组合的启动失败日志 `authority-rule-incomplete-combination-failed.log`；该组合因未具备完整祖先依赖而失效，没有用作签收，改用完整 36a09edb 源码后通过。最终仍需根集成准确 SHA 重验；未部署、未外发、未交易。
+
+## 第七批：J07/J08 原研究档案的存储范围与遗留结构读回
+
+- 后台依赖库存/存储线 `2676e6a217e3b0a6caa5b22b56888846baa92374`（继承 `748c892a`、`8b98590a`）；产品线唯一修改原 `research-records.js:renderRecords`。没有新增 GET、重复扫盘、下载监听或清理服务。
+- 原生最小反例 `PROD-P2-005`：原 HTTP 已 200 保留原 runId 与 `conditions:[null] / evidence:[null] / systems:null`，旧 UI 点击读取却显示 `Cannot read properties of null (reading 'id')` 并丢失视图。现在先消费同次 `readCompatibility`，选中不可数值评估时“封存证据/体系分歧/市场位置”保留原身份、日期、来源和中文缺口，数值判断未知，不构建 AI 工具，不用旧可读结果替换当前原记录。
+- 同一原 GET 的 `storageReview` 在低优先折叠显示物理/截点可见/隐藏/选中数量、实际核验文件/JSON字节、可删0/保护范围、外部清单与引用未认证、实际写入日增长及本页原记录血缘。明确完整链核验后逻辑筛选，未称物理分区或历史磁盘容量；0 和未知分别表达。
+- 私密持仓原 `research-structure-unavailable` 读回清楚显示“当前研究未知（结构不完整）”与当前原 ID/此前可读 ID，不回退为旧正常判断；保留原反对证据。测试仅在原临时 `paper.json` 开仓夹具经原启动迁入账本，未接触用户账户/配置。
+- 原生回执 `records-legacy-before.log` 保存真实前端失败；完整 2676e6a2 + 本 UI 的 `records-storage-after.log/json` 两端实际读取、展开存储/写入日/血缘、切分歧/市场/持仓标签、展开未知持仓、下载原 legacy 字段、切回完整原 run 通过。读取计数绑定本次请求代次并有非零完成回执；本地标签追加 GET **0**，原已提交档案保持原字节/身份，无写入或删除。截图 `records-storage-legacy-{1440,390}.png`、`records-storage-{1440,390}.png`。
+- 原 JSON 导出 `product-export-after-compatibility.log` 双端继续通过；原 `fayo-intelligence-browser-check.js` 读回/权限/前向评测邻接流程通过（`intelligence-records-neighbour.log`）。Node 22 语法及 diff 检查通过。没有借此签收后台完整历史/外部对象或最终整机；最终组合准确 SHA 仍须统一重验。

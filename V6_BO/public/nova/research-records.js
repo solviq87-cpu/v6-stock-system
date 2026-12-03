@@ -101,6 +101,45 @@ export function renderRecords(ctx){
   if(!versions.length)deck.append(empty('暂无封存研究','可先在数据工作台采集真实股票，再比较已存资料。'));
   for(const run of versions){const item=button(`${run.name||run.symbol} · ${run.tradeDate||'日期未知'}`,()=>{selectedId=run.id;offset=0;read();});item.className='fy-button fy-record-choice';item.setAttribute('aria-pressed',String(run.id===selectedId));item.append(n('small',`${clock(run.recordedAt)} · ${run.id?.slice(0,10)||'未知版本'}`));deck.append(item);}
   const r=view.selectedRun;
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+  const reasonLabels={'schemaVersion-missing':'原结构版本未登记','schemaVersion-unsupported':'原结构版本尚不支持','asOf-missing-or-invalid':'原可用时点缺失或矛盾',
+   'symbol-missing-or-invalid':'证券身份缺失或无效','tradeDate-missing-or-invalid':'原交易日缺失或无效','provider-missing-or-unsupported':'来源缺失或尚不支持',
+   'priceBasis-missing-or-unsupported':'复权口径缺失或尚不支持','systems-missing-or-incompatible':'策略体系字段缺失或结构不兼容',
+   'conditions-missing-or-incompatible':'条件字段缺失或结构不兼容','evidence-missing-or-incompatible':'证据字段缺失或结构不兼容',
+   'bars-missing-or-incompatible':'历史行情字段缺失或结构不兼容','tradeDates-missing-or-incompatible':'原交易日期范围缺失或不兼容'};
+  const reasons=values=>list(values).filter(x=>typeof x==='string').map(x=>reasonLabels[x]||x);
+  const storage=view.storageReview,storagePanel=detail('档案覆盖与读取范围');storagePanel.setAttribute('data-storage-review','true');
+  if(storage?.schemaVersion===1&&storage.mode==='research-storage-review'&&storage.researchOnly===true&&storage.canTrade===false&&storage.canNotify===false){
+   const counts=storage.counts||{},cost=storage.readCost||{},retention=storage.retention||{},coverage=storage.coverage||{};
+   const consistent=['physicalCommitted','cutoffVisible','hiddenAfterCutoff','selected'].every(k=>count(counts[k])!==null)&&
+    counts.physicalCommitted===counts.cutoffVisible+counts.hiddenAfterCutoff&&counts.selected<=counts.cutoffVisible;
+   storagePanel.append(n('p',storage.availability==='not-present'?'尚无已提交档案；完整历史覆盖未知。':'本次实际读取当前物理链'+(cost.physicalPartitionRead===false?'：完整链核验后逻辑筛选，没有物理分区读取':'，物理分区范围尚未核验')+'；不代表历史时点的磁盘容量。','muted'),
+    facts({'查询截点':clock(storage.asOf),'实际读取时点':clock(storage.observedAt),'物理已提交':consistent?counts.physicalCommitted:null,
+     '截点可见':consistent?counts.cutoffVisible:null,'截点后隐藏':consistent?counts.hiddenAfterCutoff:null,'本次选中':consistent?counts.selected:null,
+     '实际核验文件':count(cost.verifiedFiles),'当前已提交 JSON 字节':count(cost.committedJsonBytes),'截点可见字节':count(cost.cutoffVisibleBytes),
+     '保护记录':count(retention.protectedCommittedRecords),'可删除记录':retention.automaticDeletionAuthorized===false&&retention.deletableCommittedRecords===0?0:null,
+     '预期完整记录数':coverage.expectedRecords===null?'未知（无外部完整清单）':null,'完整历史覆盖':coverage.completeHistoryCertified===false?'完整历史覆盖未知':'认证状态待核验',
+     '外部引用闭环':coverage.externalReferenceClosureCertified===false?'外部引用未认证':'认证状态待核验','结构隔离分析':count(view.readCompatibility?.quarantinedAnalysisCount)}),
+    n('p','只读范围报告；原记录保护状态见上方回执，本页没有自动清理、恢复账户或删除操作。','muted'),
+    detail('写入日增长（不是交易日）',n('p','按北京时间实际 recordedAt 写入日，不是交易日或每日行情增长率。','muted'),
+     ...list(storage.growth?.byRecordedDay).filter(object).map(x=>row(x.recordedDay||'写入日未知',`${value(count(x.records))} 条 · ${value(count(x.bytes))} 字节`))),
+    detail('本页原记录与血缘',facts({'本范围记录':count(storage.records?.total),'分页偏移':count(storage.records?.offset),'本页上限':count(storage.records?.limit)}),
+     ...list(storage.records?.rows).filter(object).map(x=>detail(`${x.symbol||'身份未知'} · ${x.kind||'类型未知'} · ${(x.runId||'').slice(0,12)}`,
+      facts({'原记录':x.runId,'原序号':x.sequence,'实际写入':clock(x.recordedAt),'原证据时点':clock(x.evidenceAsOf),'原交易日':x.tradeDate,'原文件字节':count(x.bytes),
+       '结构状态':x.compatibility?.status==='legacy-partial'?'旧记录结构不完整':'结构读回不等于证据验收','原条件条目（非通过数）':count(x.compatibility?.conditionCount),
+       '原证据条目':count(x.compatibility?.evidenceCount),'原来源引用条目':count(x.compatibility?.sourceReferenceCount),
+       '数值评估':x.compatibility?.analysisRead?.numericalEvaluation==='unavailable'?'未知':x.compatibility?.analysisRead?.numericalEvaluation==='available'?'原结构可读取（未证明有效）':'未知'}),
+      facts({'父记录':x.lineage?.parent?.runId,'父引用状态':x.lineage?.parent?.status==='resolved-in-visible-chain'?'本可见链中已找到':x.lineage?.parent?.status==='not-found-in-visible-chain'?'本可见链中未找到':'未知',
+       '输入摘要':x.lineage?.inputHash,'源码提交':x.lineage?.code?.commit,'源码指纹':x.lineage?.code?.fingerprint,'工作器身份':x.lineage?.workerIdentity,'随机种子':x.lineage?.randomSeed}),
+      n('p','哈希与声明引用不等于已重验外部对象、因果或完整可复现认证。','muted')))));
+  }else storagePanel.append(n('p','此响应尚无可核对的档案读取范围回执，覆盖和存储成本未知。','muted'));
+  body.append(storagePanel);
+  const compatibility=view.readCompatibility?.selected,localMissing=r&&['systems','conditions','evidence'].some(k=>!Array.isArray(r[k])||r[k].some(x=>!object(x)));
+  if(r&&['evidence','systems','market'].includes(activeTab)&&(compatibility?.numericalEvaluation==='unavailable'||localMissing)){
+   body.append(card('原记录结构待核验',facts({'原记录身份':r.id,'股票':r.symbol,'名称':r.name,'原交易日':r.tradeDate,'来源':r.provider,'原判断时点':clock(r.asOf),'原封存时点':clock(r.recordedAt)}),
+    n('p','原记录与字段保留；当前条件、体系及市场数值判断未知，不用此前可读结果替代，也不调用模型补造。','muted'),
+    ...reasons(compatibility?.reasons).map(x=>n('p',x)),localMissing?n('p','原显示所需的字段结构缺失或不兼容，尚不能安全评估。','muted'):null));sync();return;
+  }
   if((activeTab==='evidence'||activeTab==='market')&&view.dailyConclusion){
    const daily=view.dailyConclusion;
    const matchingScreen=Boolean(daily.sourceScreenId)&&daily.sourceScreenId===view.screening?.runId;
@@ -135,7 +174,7 @@ export function renderRecords(ctx){
      if(key==='history')try{const result=await similarEvidence(ctx,{run:r,asOf:view.asOf});if(turn===questionTurn&&answers.isConnected&&!ctx.signal?.aborted&&view?.selectedRun?.id===r.id)answers.replaceChildren(result);}catch(error){if(turn===questionTurn&&answers.isConnected)answers.append(n('p','相似历史样本未就绪：'+error.message,'muted'));}
    })));
    body.append(card('研究证据五问',n('p','规则解释与实际模型调用严格分开。只读原封存档案，不改变策略或交易。','muted'),ask,answers,model.node));
-   const refs=detail('原始来源与版本');for(const ref of list(r.sourceRefs))refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));body.append(refs);
+   const refs=detail('原始来源与版本');for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}body.append(refs);
   }else if(activeTab==='replay'){
    body.append(createResearchReplay(ctx,{symbol:r?.symbol||symbol.value,runId:r?.id,asOf:view.asOf,memory:ctx.viewMemory}));
   }else if(activeTab==='timeline'){
@@ -151,7 +190,7 @@ export function renderRecords(ctx){
    body.append(card('策略前向成绩',...list(view.scorecard?.groups).map(g=>detail(`${value(g.system)} · ${value(g.regime)} · ${g.horizon}日`,facts({'状态':g.status,'策略版本':g.version,'原始 / 通过 / 拒绝 / 未知':`${g.total} / ${g.passed} / ${g.rejected} / ${g.unknown}`,'待到期':g.pending,'缺少后续证据':g.missing,'可观察价格样本':g.observedPriceCount,'成本化样本':g.modeledCount,'独立股票数':g.distinctSymbols,'独立信号日':g.independentSignalDays,'非重叠窗口':g.nonOverlappingWindows,'平均价格变化 %':g.averagePriceReturnPct,'成本后估计 %':g.averageNetReturnPct,'同口径超额 %':g.excessReturnPct}))),...list(view.scorecard?.limitations).map(text=>n('p',text,'muted'))));
    const f=view.forecastEvaluation||{};body.append(card('模型前向评测',facts({'状态':f.status,'输入比较口径':f.inputComparison,'配置组数':f.groupTotal,'记录总数':f.total}),...list(f.groups).map(g=>detail(`${g.model?.id||'未知模型'} / ${g.model?.revision||'未知版本'} · ${g.horizon}日`,forecastGroupFacts(g))),...list(f.pairs?.rows).map(p=>detail(`${p.modelA?.id} ↔ ${p.modelB?.id} · ${p.horizon}日`,facts({'同输入配对样本':p.samples,'A 已观察 / 已冻结':p.coverageA?String(p.coverageA.observed)+' / '+p.coverageA.frozen:null,'B 已观察 / 已冻结':p.coverageB?String(p.coverageB.observed)+' / '+p.coverageB.frozen:null,'MAE A':p.maeA,'MAE B':p.maeB,'误差差值 A−B':p.deltaMaeAminusB}))),...list(f.rows).map(x=>row(`${x.symbol} ${x.targetDate}`,`${value(x.status)} · 预测 ${value(x.point)} / 实际 ${value(x.actual)} · 误差 ${value(x.absoluteError)}`)),n('p','子集覆盖只统计有效区间结果；缺失结果须结合全部到期覆盖边界查看。模型声明的价格区间目标不等于盈利概率或独立校准认证。','muted'),...list(f.limitations).map(text=>n('p',text,'muted'))));
   }else if(activeTab==='defense'){
-   body.append(card('持仓研究防守',...list(view.defense?.rows).map(p=>detail(`${p.name||p.symbol} · ${value(p.status)}`,facts({'账户':p.accountId,'原报价年龄 ms':p.quoteAgeMs,'判断数据日':p.currentTradeDate,'封存时间':clock(p.currentEvidenceAt),'成本变化 %':p.costChangePct,'集中度 %':p.weightPct,'锁仓':p.locked,'静默':p.muted,'原入选依据':p.entryRunId,'缺失证据':p.missing,'回避板块':p.avoidedBoards}),...list(p.invalidated).map(x=>row('原条件失效',x.name)))),facts({'说明':view.defense?.reason||view.defense?.meaning||'没有可读取的原账户资料，不能据此判断券商账户为空。'})));
+   body.append(card('持仓研究防守',...list(view.defense?.rows).filter(object).map(p=>detail(`${p.name||p.symbol} · ${p.status==='research-structure-unavailable'?'当前研究未知（结构不完整）':value(p.status)}`,facts({'账户':p.accountId,'原报价年龄 ms':p.quoteAgeMs,'判断数据日':p.currentTradeDate,'封存时间':clock(p.currentEvidenceAt),'成本变化 %':p.costChangePct,'集中度 %':p.weightPct,'锁仓':p.locked,'静默':p.muted,'原入选依据':p.entryRunId,'当前原记录':p.currentRunId,'此前可读记录':p.latestReadableRunId,'条件评估':p.conditionsEvaluation==='unavailable'?'未知，不回退此前正常结论':null,'结构缺口':reasons(p.researchReadCompatibility?.reasons).join('；')||null,'缺失证据':p.missing,'回避板块':p.avoidedBoards}),...list(p.invalidated).filter(object).map(x=>row('原条件失效',x.name)))),facts({'说明':view.defense?.reason||view.defense?.meaning||'没有可读取的原账户资料，不能据此判断券商账户为空。'})));
   }else if(activeTab==='diagnostics'){
    body.append(card('分析诊断',...list(view.quality?.sources).map(x=>row(x.source,`已知 ${x.known}/${x.total} · 缺失 ${x.missing}`)),...list(view.quality?.gaps).map(x=>row(x.field,`${x.affectedStrategies} 个体系 · ${value(x.reason)}`)),...list(view.diagnostics).map(d=>detail(`${clock(d.asOf)} · ${value(d.status)}`,...list(d.stages).map(x=>row(x.stage,`${value(x.status)}${x.durationMs!=null?' · '+x.durationMs+'ms':''}`)),row('继续条件',d.retry))),facts({'指标预热':view.inputAudit?.warmupStatus,'历史可得性':view.inputAudit?.pointInTime?.meaning}),...list(view.drift?.reports).map(d=>detail(`${d.before} → ${d.after}`,facts({'同股':d.matched,'新增':d.added,'移出':d.removed,'未知比例变化':`${value(d.beforeUnknownRate)} → ${value(d.afterUnknownRate)}`,'归因':d.attribution})))));
   }
