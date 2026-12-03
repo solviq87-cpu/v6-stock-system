@@ -6,28 +6,64 @@ const {validPublication}=require('./corporate-actions');
 const round=x=>Math.round((x+Number.EPSILON)*100)/100;
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+// Preserve the original number-valued API, but compare ledger money only as
+// safe integer cents. A submitted amount must round-trip exactly; derived lot
+// multiplication may contain only the machine representation error of cents.
+function cents(value,derived=false){
+ if(typeof value!=='number'||!Number.isFinite(value))throw Error('公司行为结算金额或成本须为安全整数分');
+ const scaled=value*100,units=Math.round(scaled);
+ const representationOnly=derived&&Math.abs(scaled-units)<.5&&Math.abs(scaled-units)<=Number.EPSILON*Math.max(1,Math.abs(scaled))*2;
+ if(!Number.isSafeInteger(units)||value!==units/100&&!representationOnly)throw Error('公司行为结算金额或成本须为安全整数分');
+ return units;
+}
+function sumCents(a,b){const total=a+b;if(!Number.isSafeInteger(total))throw Error('公司行为结算金额或成本超出安全整数分');return total;}
 function validateSettlement(e,{now=Date.now()}={}){
  if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(new Date(now).getTime()))throw Error('公司行为结算时钟无效');
  if(!e||!['cash-dividend','share-distribution','rights-subscription','delisting-cash','fractional-cash'].includes(e.kind)||!['eventId','actionId','sourceRecordId'].every(k=>typeof e[k]==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(e[k]))||typeof e.symbol!=='string'||!/^\d{6}$/.test(e.symbol)||e.source!=='imported'||typeof e.provider!=='string'||!e.provider.trim()||!validDate(e.effectiveDate)||!validPublication(e.publishedAt)||Date.parse(e.publishedAt)>now||Date.parse(e.effectiveDate+'T00:00:00+08:00')>now)throw Error('公司行为结算缺少有效来源、日期或已知证据');
  if(![e.cashDelta,e.basisDelta,e.expectedCostBasis].every(x=>typeof x==='number'&&Number.isFinite(x))||!Number.isSafeInteger(e.shareDelta)||!Number.isSafeInteger(e.expectedQuantity)||e.expectedQuantity<0||e.expectedCostBasis<0||Math.abs(e.cashDelta)>1e12||Math.abs(e.basisDelta)>1e12||Math.abs(e.shareDelta)>1e12)throw Error('公司行为结算金额、整股或期初证据无效');
+ if(e.amountContractVersion!==undefined&&e.amountContractVersion!==1)throw Error('公司行为结算金额契约版本无效');
+ const cash=cents(e.cashDelta),basis=cents(e.basisDelta),expectedBasis=cents(e.expectedCostBasis);
  if(['cash-dividend','fractional-cash'].includes(e.kind)&&(e.cashDelta<0||e.shareDelta!==0||e.basisDelta!==0))throw Error('净现金权益不得改变股份与成本');
  if(e.kind==='share-distribution'&&(e.shareDelta<=0||e.cashDelta!==0||e.basisDelta!==0))throw Error('送转股结算必须提供正整股');
- if(e.kind==='rights-subscription'&&(e.shareDelta<=0||e.cashDelta>=0||Math.abs(e.basisDelta+e.cashDelta)>.011))throw Error('配股结算必须提供认购扣款与成本');
- if(e.kind==='delisting-cash'&&(e.shareDelta!==-e.expectedQuantity||e.expectedQuantity<=0||e.cashDelta<0||Math.abs(e.basisDelta+e.expectedCostBasis)>.011))throw Error('退市清算必须完整核销持股与成本');
+ if(e.kind==='rights-subscription'&&(e.shareDelta<=0||cash>=0||basis!==-cash))throw Error('配股结算必须提供认购扣款与成本');
+ if(e.kind==='delisting-cash'&&(e.shareDelta!==-e.expectedQuantity||e.expectedQuantity<=0||cash<0||basis!==-expectedBasis))throw Error('退市清算必须完整核销持股与成本');
  return e;
 }
 function applySettlement(account,e,options={}){
- validateSettlement(e,options);const before=account.positions[e.symbol]||{quantity:0,lots:[]};const basis=(before.lots||[]).reduce((n,l)=>n+Number(l.cost??l.price*l.quantity),0);
- if(before.quantity!==e.expectedQuantity||Math.abs(basis-e.expectedCostBasis)>.011)throw Error('公司行为期初持仓/成本与结算证据不一致');
- const next=JSON.parse(JSON.stringify(account));next.cash=round(next.cash+e.cashDelta);if(next.cash<0)throw Error('配股认购资金不足');
+ validateSettlement(e,options);const before=account.positions[e.symbol]||{quantity:0,lots:[]};
+ const basisCents=(before.lots||[]).reduce((n,l)=>sumCents(n,cents(l.cost??l.price*l.quantity,true)),0),cashDelta=cents(e.cashDelta),basisDelta=cents(e.basisDelta);
+ if(before.quantity!==e.expectedQuantity||basisCents!==cents(e.expectedCostBasis))throw Error('公司行为期初持仓/成本与结算证据不一致');
+ const next=JSON.parse(JSON.stringify(account));next.cash=sumCents(cents(next.cash,true),cashDelta)/100;if(next.cash<0)throw Error('配股认购资金不足');
  const p=next.positions[e.symbol]||{quantity:0,lots:[],sellable:0};p.lots=p.lots||[];
- if(e.shareDelta>0){p.lots.push({buyDate:e.effectiveDate,sellableDate:e.effectiveDate,quantity:e.shareDelta,price:e.basisDelta/e.shareDelta,fee:0,cost:round(e.basisDelta),sourceActionId:e.eventId,sourceEventId:p.lots.length===1?p.lots[0].sourceEventId:null});p.quantity+=e.shareDelta;}
+ if(e.shareDelta>0){p.lots.push({buyDate:e.effectiveDate,sellableDate:e.effectiveDate,quantity:e.shareDelta,price:e.basisDelta/e.shareDelta,fee:0,cost:basisDelta/100,sourceActionId:e.eventId,sourceEventId:p.lots.length===1?p.lots[0].sourceEventId:null});p.quantity+=e.shareDelta;}
  if(e.shareDelta<0){p.quantity=0;p.lots=[];p.sellable=0;}
  p.sellable=p.lots.filter(l=>l.sellableDate?l.sellableDate<=e.effectiveDate:l.buyDate<e.effectiveDate).reduce((n,l)=>n+l.quantity,0);next.positions[e.symbol]=p;
- const record={...e,cashDelta:round(e.cashDelta),basisDelta:round(e.basisDelta),realizedPnl:e.kind==='delisting-cash'?round(e.cashDelta-basis):['cash-dividend','fractional-cash'].includes(e.kind)?round(e.cashDelta):0,requestHash:hash(e),verifiedExternal:false};
+ const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:e.kind==='delisting-cash'?sumCents(cashDelta,-basisCents)/100:['cash-dividend','fractional-cash'].includes(e.kind)?cashDelta/100:0,requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
  return {account:next,record};
 }
 module.exports={validateSettlement,applySettlement};
+// Inspect stored facts without replay, normalization, inferred opening basis or
+// writes. Unversioned historical records are never certified as the new writer.
+function inspectSettlementAmounts(events=[]){
+ const result={status:'not-applicable',checked:0,legacyUnversioned:0,strictV1:0,contradictions:0,unknown:0,requiresProtection:false,diagnostics:[],diagnosticsTruncated:false,externalVerified:false,accountMutated:false};
+ if(!Array.isArray(events))return {...result,status:'unknown',unknown:1,requiresProtection:true};
+ const note=(e,reason,conflict,protect=true)=>{
+  if(conflict)result.contradictions++;else result.unknown++;
+  if(protect)result.requiresProtection=true;
+  if(result.diagnostics.length<25)result.diagnostics.push({eventId:typeof e?.eventId==='string'?e.eventId.slice(0,100):null,reason});else result.diagnosticsTruncated=true;
+ };
+ for(const e of events){
+  result.checked++;
+  if(e?.amountContractVersion===undefined)result.legacyUnversioned++;else if(e.amountContractVersion===1)result.strictV1++;else{note(e,'UNSUPPORTED_AMOUNT_CONTRACT_VERSION',false);continue;}
+  let cash,basis,expected;
+  try{cash=cents(e.cashDelta);basis=cents(e.basisDelta);if(e.kind==='delisting-cash'||e.amountContractVersion===1)expected=cents(e.expectedCostBasis);}catch{note(e,'STORED_AMOUNT_NOT_SAFE_INTEGER_CENTS',false,e?.amountContractVersion===1);continue;}
+  if(e.kind==='rights-subscription'&&basis!==-cash)note(e,'RIGHTS_CASH_BASIS_CENT_MISMATCH',true);
+  else if(e.kind==='delisting-cash'&&basis!==-expected)note(e,'DELISTING_BASIS_CENT_MISMATCH',true);
+ }
+ result.status=result.contradictions?'conflict':result.unknown?'unknown':result.legacyUnversioned?'legacy-unversioned-amounts-only':result.strictV1?'strict-v1-amounts-only':'not-applicable';
+ return result;
+}
+module.exports.inspectSettlementAmounts=inspectSettlementAmounts;
 // Research tables are account-specific settlement evidence. Different entitlement
 // quantities must fail rather than be rescaled to improve a backtest result.
 function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey='shares',basisKey='costBasis'}){

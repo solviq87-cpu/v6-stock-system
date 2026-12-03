@@ -1,0 +1,191 @@
+{
+  "issueId": "AUD-ACCOUNT-P1-001",
+  "workLine": "independent-audit",
+  "crossReference": "G08",
+  "uniqueFix": true,
+  "severity": "P1",
+  "status": "fixed-directed-verified-final-combined-acceptance-pending",
+  "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "parentCheckpoint": "ae3931a5213a985d1df668d826c38b4388df903f",
+  "trigger": "rights-subscription cashDelta=-40, basisDelta=40.01 accepted by the original >.011 tolerance",
+  "consumer": {
+    "http": "POST /api/research/order-account",
+    "role": "original editor",
+    "originalUi": "public/nova/operations.js authority import/read controls (not changed or browser-verified by this batch)",
+    "ledger": "single original paper application and native ledger; no replacement"
+  },
+  "before": {
+    "cashProfitCents": 10442,
+    "realizedPnlCents": 10441,
+    "unexplainedCents": 1,
+    "newHttpAssertion": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "expected": "ok false, unchanged account",
+      "actual": "ok true, 40.01 posted cost"
+    },
+    "rawWitness": "docs/validation/fayo-stage4-20261203/account-close.AUD-ACCOUNT-P1-001.before.json"
+  },
+  "fix": {
+    "module": "corporate-settlements.js",
+    "newAmountContractVersion": 1,
+    "requestHash": "unchanged hash of original request, no added metadata injected into source request",
+    "newSourceAmounts": "canonical safe integer cents; zero and binary representation of 0.29 round-trip exactly",
+    "derivedLotAmounts": "only EPSILON-level multiplication representation may convert to integer cents",
+    "equations": "safe integer equality, no one-cent tolerance",
+    "legacyRead": "no replay/normalization or archive rewrite",
+    "legacyBadAccount": "exact facts diagnosed; original bytes preserved; original mutate rejects all writes before callback",
+    "legacyMissingEvidence": "unknown, not automatically a contradictory payment; no invented IDs or corrections"
+  },
+  "reconcileContract": {
+    "field": "corporateAmountEvidence",
+    "statuses": [
+      "not-applicable",
+      "legacy-unversioned-amounts-only",
+      "strict-v1-amounts-only",
+      "unknown",
+      "conflict"
+    ],
+    "diagnosticCap": 25,
+    "wholeRecordCountPreserved": true,
+    "externalVerified": false,
+    "restrictionReasons": [
+      "CORPORATE_SETTLEMENT_AMOUNT_CONFLICT",
+      "CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED"
+    ]
+  },
+  "after": {
+    "rejectedInputChangesAccountBytes": false,
+    "validRightsCashDelta": -40,
+    "validRightsBasisDelta": 40,
+    "finalCash": 100104.42,
+    "realizedPnl": 104.42,
+    "legacyOriginalFilesRewritten": false,
+    "legacyOriginalVersionSynthesized": false,
+    "protectedActionsActuallyRejectedViaHttp": [
+      "configure",
+      "submit",
+      "cancel",
+      "fill",
+      "settle"
+    ],
+    "anonymousAndApprovedViewerDenied": true
+  },
+  "tests": [
+    {
+      "node": "22.16.0",
+      "command": "node --test --test-concurrency=1 --test-reporter=tap tests/stage4-corporate-money-contract.test.js tests/stage4-account-g08-recovery-http.test.js tests/phase4-defensive-corporate-integrity.test.js",
+      "total": 26,
+      "passed": 26,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 11639.870017
+    },
+    {
+      "node": "22.6.0",
+      "command": "node --experimental-require-module --test --test-concurrency=1 --test-reporter=tap tests/stage4-account-g08-recovery-http.test.js tests/stage4-corporate-money-contract.test.js tests/stage4-paper-account-http.test.js tests/stage4-paper-account-readout.test.js tests/dated-fees-common-risk.test.js tests/corporate-settlements.test.js tests/corporate-source-linkage.test.js tests/phase4-defensive-corporate-integrity.test.js tests/fayo-a-trading-fee-integrity.test.js tests/fayo-ip-corporate-time-boundary.test.js tests/historical-corporate-pit.test.js tests/paper-application-service.test.js tests/paper-account-reconciliation.test.js tests/paper-account-ledger.test.js tests/paper-order-lifecycle.test.js tests/paper-crash-recovery.test.js",
+      "cpuAffinity": "0,1",
+      "total": 129,
+      "passed": 129,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 15853.511928
+    },
+    {
+      "node": "22.16.0",
+      "command": "npm run check",
+      "exitCode": 0,
+      "cpuAffinity": "0,1"
+    }
+  ],
+  "logs": [
+    {
+      "path": "docs/validation/fayo-stage4-20261203/account-close.g08-cent-settlement-before-test.log.gz",
+      "sha256Raw": "d916f0064ba596a64cf7a52d3a754cbe2229957477f4922fb43d3d3b70e7eb46",
+      "sha256Gzip": "d9bf8a3911d245d3eb96340ea0cb264e0498582f4959d38fe5b8f4d52c2b7fe5",
+      "rawBytes": 5761
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/account-close.g08-cent-protection-working.log.gz",
+      "sha256Raw": "634e6189e53e1b7ec44848eb4afdc45e856ded06bd9fa97aa0e8b6f4b3171d60",
+      "sha256Gzip": "ffe171eff4cc8bc9aba4c81674bdb28729981b8013e6c7b0651df7883bd4f54a",
+      "rawBytes": 6655
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/account-close.g08-money-final-node226.log.gz",
+      "sha256Raw": "0bf516be0251d04a0d033cb220b7336522617aa276e4f9a5322e384d660c4040",
+      "sha256Gzip": "0e0371da33e7ebfa06a9a8988d6e5bfe38841fe9cad7f22d76652e9e191268ab",
+      "rawBytes": 31532
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/account-close.g08-money-check.log.gz",
+      "sha256Raw": "1a678d49e63379dad1a00d520b35306d665970566d93e4bd8ce10cfb1f572da2",
+      "sha256Gzip": "68ed5ffad791b882868db3f78671c0740a727f5247fafddce12b5e6983cc25d9",
+      "rawBytes": 2735
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "valid",
+      "path": "V6_BO/tests/fixtures/stage4-original-corporate-valid.json.gz",
+      "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+      "producer": "actual original /api/research/order-account HTTP; synthetic account; original effective-date settlement",
+      "sha256Raw": "fc3d264a1a1a60f37c9e18b5f7541c373432fb88c4867f07b7080840235a9142",
+      "sha256Gzip": "e1d9eac34df88daf06ceda1753ab0a6ea0b3dfc9b1bab20d77f4fafde2285097",
+      "amountContractVersion": null,
+      "cash": 98955,
+      "basisDelta": 40
+    },
+    {
+      "kind": "conflict",
+      "path": "V6_BO/tests/fixtures/stage4-original-corporate-conflict.json.gz",
+      "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+      "producer": "actual original /api/research/order-account HTTP; synthetic account; original effective-date settlement",
+      "sha256Raw": "3179ae7001635ca215ddb64bc4e3dfc3644c3edf03948559636c1fd7f32e4a7a",
+      "sha256Gzip": "d64da7e38d8078b758d30d8ac02c25320a62332b389e6e7c71d3038ae0357555",
+      "amountContractVersion": null,
+      "cash": 98955,
+      "basisDelta": 40.01
+    }
+  ],
+  "runtimeSources": [
+    {
+      "path": "V6_BO/src/core/corporate-settlements.js",
+      "sha256": "2c139fba1ccd4ef31f7b0d09a5c2d16f2df06146523665d99752d4bf12bca66b"
+    },
+    {
+      "path": "V6_BO/src/core/account-safety-state.js",
+      "sha256": "ad046704b3ec3369e04fa65e40d6392feb18e3f9510557f1f517bb9325adf626"
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "sha256": "3d25435b0d9686fca0ebe44d490a18805f490dfd752ddfed93cbed1849a9af76"
+    }
+  ],
+  "cost": {
+    "newDependencies": 0,
+    "extraResidentService": false,
+    "actualExternalSends": 0,
+    "productionDataReadOrWritten": false,
+    "resourceBaselineMeasured": false,
+    "newMetadata": "amountContractVersion:1 on newly posted settlement records; no old record migration"
+  },
+  "limits": [
+    "No automatic repair of earlier contradictory ledger facts",
+    "Legacy unversioned or missing facts are not retrospectively certified",
+    "No independent payment-leg identity is invented",
+    "No receivable lifecycle or posted-fee correction capability added",
+    "No production/device/browser/full regression claims for this batch"
+  ],
+  "next": [
+    "Coordinator integrates exact checkpoint and reruns final full regression and complete-system acceptance",
+    "Only separately authorized evidence-led repair can release a historical contradictory account; never guess its missing cent",
+    "Original private UI may render new report diagnostics without adding authority"
+  ],
+  "rollback": "Revert code only in the candidate; preserve original events/account bytes and legal new data. Old code lacks this protection and is not a repair."
+}

@@ -3,6 +3,7 @@
 // no persistence, account, price source, order router or independent risk policy.
 const crypto=require('node:crypto');
 const {tradingFees}=require('./trading-fees');
+const {inspectSettlementAmounts}=require('./corporate-settlements');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const quantity=value=>Number.isSafeInteger(value)&&value>=0;
@@ -37,13 +38,15 @@ function pendingBuyOrderBudget(book,item,tradeDate=null){
 }
 function reconcileAccountSnapshot(book,{tradeDate=null}={}){
  const reasons=[],restrictions=[],fail=code=>{if(!reasons.includes(code))reasons.push(code);};
+ const corporateAmountEvidence=inspectSettlementAmounts(book?.corporateEvents);
+ if(corporateAmountEvidence.requiresProtection)restrictions.push(corporateAmountEvidence.contradictions?'CORPORATE_SETTLEMENT_AMOUNT_CONFLICT':'CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED');
  const result=()=>({mode:'original-account-reconciliation',status:reasons.length?'mismatch':restrictions.length?'restricted':'consistent',
   accountRevision:book?.revision??null,internallyConsistent:!reasons.length,
   quantityFlowVerified:!!book?.reconciliationOpening&&!reasons.length,completeExternalReconciliation:false,
   newExposureAllowed:!reasons.length&&!restrictions.length,reasonCodes:[...reasons,...restrictions],
   scope:['original-cash-and-order-validation','fill-identity-and-idempotency','lot-quantity-and-origin','pending-reservations',...(book?.reconciliationOpening?['opening-plus-fill-and-corporate-quantity-flow']:[])],
   missing:book?.reconciliationOpening?['独立外部托管或券商对账证据未接入']:['历史迁入期初数量未单独封存，不追认完整数量流水','独立外部托管或券商对账证据未接入'],
-  canTrade:false,writesAccount:false});
+  corporateAmountEvidence,canTrade:false,writesAccount:false});
  if(!plain(book?.account)||!finite(book.account.cash)||book.account.cash<0||!plain(book.account.positions)||!Array.isArray(book.account.events)||!plain(book.orders)||!plain(book.account.eventHashes)){
   fail('INVALID_ACCOUNT_STRUCTURE');return {...result(),reservedCash:null};
  }

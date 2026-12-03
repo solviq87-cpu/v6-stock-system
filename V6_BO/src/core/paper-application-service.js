@@ -8,7 +8,7 @@ const {validateEntryPolicy,evaluateEntryRisk,consecutiveLosses}=require('./commo
 const {openingAccount,projectLegacy}=require('./legacy-paper-projection');
 const {withAccountLock}=require('./account-process-lock');
 const {atomicWrite}=require('./market-data-center');
-const {applySettlement}=require('./corporate-settlements');
+const {applySettlement,inspectSettlementAmounts}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
 const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
@@ -103,6 +103,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
  function mutate(fn){if(readOnly)throw Error('只读账户服务禁止修改');return withAccountLock(file,()=>{
   rejectionAudit.read({limit:1});
   const s=fs.existsSync(file)?read():null;let result;
+  if(s&&inspectSettlementAmounts(s.corporateEvents).requiresProtection)throw Error('历史权益金额证据矛盾或未认证，账户进入只读保护；保留原账本并核验，不自动修复');
   try{result=fn(s);}catch(error){
    // Latch under this same original account lock, before another writer can
    // change the revision. Reload the untouched authoritative file: a rejected

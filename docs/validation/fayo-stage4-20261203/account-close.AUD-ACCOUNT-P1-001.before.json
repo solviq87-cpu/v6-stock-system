@@ -1,0 +1,44 @@
+{
+  "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "transport": "actual original HTTP",
+  "input": {
+    "eventId": "cent-rights",
+    "actionId": "cent-action",
+    "sourceRecordId": "cent-receipt",
+    "symbol": "600000",
+    "kind": "rights-subscription",
+    "source": "imported",
+    "provider": "isolated-not-certified",
+    "effectiveDate": "2026-11-17",
+    "publishedAt": "2026-11-16T16:00:00+08:00",
+    "expectedQuantity": 100,
+    "expectedCostBasis": 1005,
+    "cashDelta": -40,
+    "shareDelta": 10,
+    "basisDelta": 40.01
+  },
+  "cashBefore": 98995,
+  "afterRights": {
+    "cash": 98955,
+    "quantity": 110,
+    "cost": 1045.01
+  },
+  "finalCash": 100104.42,
+  "finalQuantity": 0,
+  "sell": [
+    {
+      "gross": 1155,
+      "fee": 5.58,
+      "costBasis": 1045.01,
+      "realizedPnl": 104.41
+    }
+  ],
+  "sumRealizedCents": 10441,
+  "cashProfitCents": 10442,
+  "unexplainedCents": 1,
+  "reconciliation": {
+    "internallyConsistent": true,
+    "completeExternalReconciliation": false
+  },
+  "actualExternalSends": 0
+}
