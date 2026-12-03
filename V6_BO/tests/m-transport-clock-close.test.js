@@ -23,7 +23,9 @@ async function loopback(t,handler){
   // body stream, compression and abort. This cannot attest provider identity.
   Object.defineProperty(response,'url',{value:target});return response;
  };
- return {calls,options:{fetchImpl,now:NOW,timeoutMs:250,pageSize:100,maxPages:1}};
+ // Positive transport cases allow CI scheduling jitter. The dedicated stall
+ // case still asserts the original150ms abort, independently of quote age.
+ return {calls,options:{fetchImpl,now:NOW,timeoutMs:2000,pageSize:100,maxPages:1}};
 }
 const json=(res,body,status=200,headers={})=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8',...headers});res.end(body);};
 
