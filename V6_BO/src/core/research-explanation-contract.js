@@ -65,7 +65,116 @@ function validateExplanation(value,{facts,citations,authority={}}={}){
   output.push({field:claim.field,citation:claim.citation,value:expected,kind,label,verifiedAgainst:'original-program-field',externalTruthCertified:false});
  }
  const rendered=output.map(c=>c.label+'：'+String(c.value)+' ['+c.citation+']').join('；');
- return {answer:value.answer+(rendered?'\n程序核对：'+rendered:''),claims:output,contractVersion:VERSION,
+ return {answer:value.answer+(rendered?'\n程序核对：'+rendered:''),qualitativeAnswer:value.answer,claims:output,contractVersion:VERSION,
   qualitativeProseIndependentTruthCertified:false,individualProbabilityCertified:false};
 }
-module.exports={VERSION,evidenceNeeds,explanationPrompt,validateExplanation};
+const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
+const stamp=(v,max)=>Number.isSafeInteger(v)&&v>0&&v<=max;
+const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const unit=v=>typeof v==='string'&&v.trim()&&v.length<=80?v:null;
+const scalar=v=>typeof v==='boolean'||typeof v==='string'&&v.length<=500||finite(v);
+const COMPARE=Object.freeze({'>':(a,b)=>a>b,'>=':(a,b)=>a>=b,'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'=':(a,b)=>a===b,'!=':(a,b)=>a!==b});
+const LAYER_LIMIT=200;
+// This classifies original PROGRAM values, not model prose. It neither accepts
+// a caller's assertion that a fact is true nor executes a supplied formula.
+function buildResearchLayers({event,review,asOf,model=null}={}){
+ const d=event?.data,base={protocol:'sealed-research-layers-v1',schemaVersion:1,runId:event?.hash??null,symbol:d?.symbol??null,asOf,
+  decisionAt:d?.asOf??null,facts:[],computations:[],inferences:[],unknowns:[],externalTruthCertified:false,canTrade:false,canNotify:false};
+ if(!hash(event?.hash)||!stamp(event.recordedAt,asOf)||!stamp(d?.asOf,event.recordedAt)||review?.runId!==event.hash||!Array.isArray(review.rows))
+  return {...base,status:'unknown',unknowns:[{reason:'matching-sealed-evidence-review-unavailable'}]};
+ const nodes=new Map(list(d.evidence).map(n=>[n.id,n])),certified=new Map(review.rows.map(r=>[r.conditionId,r])),seen=new Set();
+ let factTotal=0,computationTotal=0,unknownTotal=0;
+ const gap=(conditionId,reason)=>{unknownTotal++;if(base.unknowns.length<LAYER_LIMIT)base.unknowns.push({conditionId,reason});};
+ for(const c of list(d.conditions)){
+  const row=certified.get(c.id),backed=row&&['support','opposition'].includes(row.status)&&!row.correctionRequired;
+  if(!backed){gap(c.id,row?.correctionRequired?'original-source-requires-revalidation':'original-condition-not-source-backed');continue;}
+  for(const ref of row.refs){
+   const n=nodes.get(ref.id);if(!n||!scalar(n.value)||seen.has(n.id))continue;
+   seen.add(n.id);factTotal++;
+   if(base.facts.length<LAYER_LIMIT)base.facts.push({evidenceId:n.id,sourceRef:ref.ref,source:n.source,field:n.field??null,value:n.value,unit:unit(n.unit),
+    knownAt:ref.knownAt,sourceTimestamp:n.sourceTimestamp??null,periodEnd:n.periodEnd??null,origin:n.status,externalTruthCertified:false});
+  }
+  const n=row.refs.length===1?nodes.get(row.refs[0].id):null;
+  if(!n||!finite(c.value)||!finite(c.threshold)||!Object.hasOwn(COMPARE,c.op)||c.value!==n.value){gap(c.id,'original-rule-not-a-single-source-scalar-comparison');continue;}
+  const compatibleUnits=!unit(c.unit)||!unit(n.unit)||c.unit===n.unit;
+  if(!compatibleUnits)gap(c.id,'explicit-input-and-threshold-unit-conflict');
+  const value=COMPARE[c.op](c.value,c.threshold);computationTotal++;
+  if(value!==(c.status==='pass'))gap(c.id,'recomputed-comparison-disagrees-with-archived-verdict');
+  if(base.computations.length<LAYER_LIMIT)base.computations.push({conditionId:c.id,ruleVersion:c.version,
+   method:{id:'original-condition-scalar-compare',version:1,operator:c.op},
+   inputs:[{kind:'source-observation',evidenceId:n.id,sourceRef:row.refs[0].ref,value:c.value,unit:unit(n.unit),knownAt:row.refs[0].knownAt},
+    {kind:'frozen-rule-threshold',sourceRef:'condition:'+c.id,ruleVersion:c.version,value:c.threshold,unit:unit(c.unit)||unit(n.unit),knownAt:d.asOf}],
+   output:{value,unit:'boolean'},knownAt:Math.max(d.asOf,row.refs[0].knownAt),applicable:compatibleUnits,archivedStatus:c.status,consistentWithArchivedStatus:value===(c.status==='pass'),
+   financialUnitCertified:unit(n.unit)!==null&&(!unit(c.unit)||c.unit===n.unit),externalTruthCertified:false});
+ }
+ if(model?.status==='completed'&&model.modelCalled===true&&typeof model.model==='string'&&model.grounding?.contractVersion===VERSION&&
+  typeof model.grounding.qualitativeAnswer==='string'&&model.runId===event.hash&&model.asOf===asOf)
+  base.inferences.push({origin:'optional-model-qualitative-commentary',statement:model.grounding?.qualitativeAnswer??null,assumptions:['仅限程序筛选的同一封存版本条件与本次问题','引用关联不证明因果、预测增益或未来仍然成立'],
+   basedOn:list(model.citations).flatMap(c=>list(c.refs).map(r=>({evidenceId:r.id,sourceRef:r.ref,knownAt:r.knownAt}))),
+   verified:false,modelCalled:model.modelCalled===true,model:model.model??null});
+ else base.inferences.push({origin:'optional-model-qualitative-commentary',statement:null,assumptions:[],basedOn:[],verified:false,
+  modelCalled:false,reason:'no-accepted-model-inference; original-program-evidence-only'});
+ return {...base,status:'original-program-layers',scope:{conditions:list(d.conditions).length,facts:factTotal,computations:computationTotal,unknowns:unknownTotal,
+  displayedLimitPerSection:LAYER_LIMIT,truncated:factTotal>LAYER_LIMIT||computationTotal>LAYER_LIMIT||unknownTotal>LAYER_LIMIT,
+  formulaScope:'only explicitly supported original scalar comparison; composite native rules remain unknown',currentValidity:'archived-decision-only; not a current risk clearance'}};
+}
+function buildCounterEvidence({event,review,asOf,similar=null,layers}={}){
+ const d=event?.data,base={protocol:'sealed-counter-evidence-v1',schemaVersion:1,runId:event?.hash??null,symbol:d?.symbol??null,asOf,
+  decisionAt:d?.asOf??null,directions:[],confidence:'not-certified',allRisksRuledOut:false,canTrade:false,canNotify:false};
+ const valid=hash(event?.hash)&&stamp(event.recordedAt,asOf)&&stamp(d?.asOf,event.recordedAt)&&review?.runId===event.hash&&Array.isArray(review.rows);
+ const direction=(id,scope,expected,observations,unknownReasons=[])=>{
+  const checked=observations.filter(x=>x.known===true),found=checked.filter(x=>x.opposition===true);
+  return {id,scope,status:!checked.length?'unknown':checked.length<expected?'partial':'checked-within-scope',expected,checked:checked.length,found:found.length,
+   observations:observations.slice(0,60),observationsTruncated:observations.length>60,
+   evidenceIds:[...new Set(checked.flatMap(x=>list(x.evidenceIds)))].slice(0,200),
+   knownAt:checked.length?Math.max(...checked.map(x=>x.knownAt)):null,unknownReasons,absenceOfObservedOppositionIsNotGlobalSafety:true};
+ };
+ const reviewed=new Map(list(review?.rows).map(r=>[r.conditionId,r]));
+ const condition=id=>{
+  const c=list(d?.conditions).find(c=>c.id===id),r=reviewed.get(id),calc=list(layers?.computations).find(x=>x.conditionId===id);
+  const known=valid&&c&&['support','opposition'].includes(r?.status)&&!r.correctionRequired&&calc?.applicable!==false&&calc?.consistentWithArchivedStatus===true;
+  return {conditionId:id,known:known===true,opposition:known?r.status==='opposition':null,evidenceIds:known?r.refs.map(x=>x.id):[],
+   sourceRefs:known?r.refs.map(x=>x.ref):[],knownAt:known?calc.knownAt:null,reason:known?null:'original-source-or-explicit-comparison-not-confirmed'};
+ };
+ const risks=[],bar=list(d?.bars).at(-1),barKnown=valid&&hash(d.observationHash)&&bar?.date===d.tradeDate&&stamp(bar.knownAt,d.asOf)&&
+  stamp(bar.statusKnownAt,d.asOf)&&!['conflict','retracted','withdrawn','simulated','synthetic','mock','fixture'].some(k=>bar[k]===true);
+ for(const [field,badValue] of [['isST',true],['suspended',true],['tradable',false]]){
+  const known=barKnown&&typeof bar[field]==='boolean';
+  risks.push({field,known:known===true,value:known?bar[field]:null,opposition:known?bar[field]===badValue:null,
+   evidenceIds:known?[d.observationHash]:[],sourceRefs:known?['research:'+event.hash+'#bars/'+bar.date+'/'+field]:[],knownAt:known?Math.max(bar.knownAt,bar.statusKnownAt):null});
+ }
+ const riskCondition=condition('gpt:3:risk'),rc=list(d?.conditions).find(c=>c.id==='gpt:3:risk');
+ if(rc?.system!=='gpt'||rc.field!=='riskScore'||rc.op!=='<='||rc.threshold!==45)Object.assign(riskCondition,{known:false,opposition:null,evidenceIds:[],sourceRefs:[],knownAt:null});
+ risks.push(riskCondition);
+ base.directions.push(direction('knownRisks','原封存日线ST/停牌/可交易状态及原GPT质量体系riskScore；不代表完整公告/财务/监管风险检索',4,risks,
+  ['未据此认证公告、财务及监管风险检索完整；缺失不是无风险']));
+ const gate=condition('fourteen:11'),gc=list(d?.conditions).find(c=>c.id==='fourteen:11');
+ if(gc?.system!=='fourteen'||gc.field!=='11'||gc.op!=='<'||gc.threshold!==4)Object.assign(gate,{known:false,opposition:null,evidenceIds:[],sourceRefs:[],knownAt:null});
+ base.directions.push(direction('riskGate','原十四条四连板及以上排除条件；不替代当前15秒行情、账户/权限及完整正式风控',1,[gate],
+  ['当前实时报价/账户/权限门禁仍由原正式系统核验，本视图不放行']));
+ let linkage=null;
+ if(valid)try{linkage=normalizeMarketLinkageEvidence(d.context?.marketLinkageEvidence,{asOf:d.asOf,tradeDate:d.tradeDate,provider:d.provider,symbol:d.symbol});}catch{}
+ const boards=list(linkage?.boards).filter(b=>b.members.includes(d.symbol)),sector=boards.map(b=>({id:b.category+':'+b.code,known:finite(b.return),value:b.return,unit:'fraction',
+  opposition:finite(b.return)?b.return<0:null,evidenceIds:[d.observationHash].filter(hash),sourceRefs:['research:'+event.hash+'#context.marketLinkageEvidence.boards/'+b.category+':'+b.code],knownAt:Math.max(b.knownAt,linkage.knownAt),
+  window:linkage.window,classificationVersion:linkage.classification.version}));
+ base.directions.push(direction('sectorDecline','原有效成员与同窗口明确板块收益；不是整段行业退潮或因果认证',boards.length||1,sector,
+  boards.length?['只核验原已提供板块及其窗口；更长阶段历史未认证']:['没有同主体、有效成员、时点及口径齐备的原板块收益']));
+ const historical=valid&&similar?.runId===event.hash&&similar.symbol===d.symbol&&similar.asOf===asOf&&list(similar.groups).length<=20,examples=[],seen=new Set();let declared=0;
+ if(historical)for(const g of list(similar.groups)){
+  if(g.cohortBasis!=='same-version-condition-regime'||g.provider!==d.provider||g.regime!==d.regime||!list(d.systems).some(s=>s.id===g.system&&s.version===g.version&&s.verdict==='pass')||
+   !hash(g.conditionSignature)||![1,5,20,60].includes(g.horizon)||!Number.isSafeInteger(g.modeled)||g.modeled<0||list(g.samples).length>30)continue;
+  declared+=g.modeled;
+  for(const s of list(g.samples)){
+   const key=[s.runId,s.system,s.horizon].join('|');if(seen.has(key)||s.status!=='paper-estimate'||!finite(s.netReturnPct)||!hash(s.runId)||s.runId===event.hash||
+    !hash(s.entryOutcomeRunId)||!hash(s.exitOutcomeRunId)||!stamp(s.entryOutcomeRecordedAt,asOf)||!stamp(s.exitOutcomeRecordedAt,asOf))continue;
+   seen.add(key);examples.push({runId:s.runId,system:s.system,horizon:s.horizon,known:true,netReturnPct:s.netReturnPct,unit:'percent',opposition:s.netReturnPct<0,
+    evidenceIds:[s.runId,s.entryOutcomeRunId,s.exitOutcomeRunId],sourceRefs:['research:'+s.runId,'research:'+s.entryOutcomeRunId,'research:'+s.exitOutcomeRunId],knownAt:Math.max(s.entryOutcomeRecordedAt,s.exitOutcomeRecordedAt),
+    outcomeKind:'original-cost-modeled-paper-estimate; not actual-account-return'});
+  }
+ }
+ base.directions.push(direction('counterExamples','原同策略版本/条件签名/市场分组/来源的已成熟成本后样本；样本相关且不是个股预测',Math.max(1,declared),examples,
+  !historical?['原同条件成熟样本尚未读取']:!examples.length?['无可核对成熟成本后样本，不得推断没有失败案例']:examples.length<declared?['原每组展示上限保留；存在未展示/未核对样本，不把截断当完整反证']:['只核验原已归档同条件样本；不代表全部失败股票或独立样本外效果']));
+ return {...base,status:valid?'original-four-direction-review':'unknown',scope:'same archived opportunity and explicitly bounded original evidence; no global risk clearance',
+  completeDirectionCount:base.directions.filter(r=>r.status==='checked-within-scope').length,expectedDirections:4};
+}
+module.exports={VERSION,evidenceNeeds,explanationPrompt,validateExplanation,buildResearchLayers,buildCounterEvidence};

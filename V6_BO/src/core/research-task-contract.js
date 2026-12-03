@@ -42,10 +42,14 @@ function checkReverseEvidence(assessment){
  }
  if(!Array.isArray(assessment.unverifiedDirections)||!assessment.unverifiedDirections.every(x=>typeof x==='string'&&x.length<=200))return {status:'unknown',reason:'invalid-unverified-list'};
  const foundRisks=['knownRisks','riskGate','sectorDecline','counterExamples'].filter(k=>dc[k]==='checked-found');
+ // A missing direction is unknown even if the caller forgot to list it again.
+ // This offline schema is not a source verifier or a production confidence gate.
+ const unavailable=['knownRisks','riskGate','sectorDecline','counterExamples'].filter(k=>dc[k]==='not-available');
+ const unverified=[...new Set([...assessment.unverifiedDirections,...unavailable])];
  const highConfidence=assessment.confidence==='high';
  return {status:'ok',opportunityId:assessment.opportunityId,
-  risksFound:foundRisks,unverified:assessment.unverifiedDirections,
-  verdict:highConfidence&&(foundRisks.length>0||assessment.unverifiedDirections.length>0||!assessment.upsideEvidenceIds.length)
+  risksFound:foundRisks,unverified,
+  verdict:highConfidence&&(foundRisks.length>0||unverified.length>0||!assessment.upsideEvidenceIds.length)
    ?'confidence-downgrade-required':'consistent',
   note:'高置信判断要求四个反向方向均已核验且无发现、无未核验方向、且有正向证据；禁止捏造反向事件凑平衡'};
 }
