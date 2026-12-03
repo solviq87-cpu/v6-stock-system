@@ -13,6 +13,7 @@ const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
 const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
 const {projectPaperPositionReadout}=require('./paper-account-readout');
+const {accountRuleExplanation}=require('./research-trading-rule-evidence');
 const {directoryHandle,sameEntry}=require('./private-output-directory');
 const {openingReconciliationEvidence,pendingBuyOrderBudget,assertAccountReconciliation,reconcileAccountSnapshot,defensiveStatus,appendDefensiveEvent}=require('./account-safety-state');
 const runtimeTrace=require('./runtime-trace');
@@ -397,7 +398,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(event.cashDelta<0&&defensiveStatus(s).state==='restricted')throw Error('防御状态禁止新增认购支出');
   const result=applySettlement(s.account,event,{now:clock()});s.account=result.account;s.account.fingerprint=ledgerHash(s.account);s.corporateEvents=[...(s.corporateEvents||[]),{...result.record,accountRevision:s.revision+1}];s.lastTradeDate=event.effectiveDate;return {snapshot:s};
  });}
- function reconcile(){const s=read(),checkedAt=clock(),tradeDate=require('./a-share-calendar').aShareCalendarDate(checkedAt);return {...reconcileAccountSnapshot(s,{tradeDate}),defensive:defensiveStatus(s),checkedAt,positionReadout:projectPaperPositionReadout(s,{tradeDate,checkedAt})};}
+ function reconcile(){const s=read(),checkedAt=clock(),tradeDate=require('./a-share-calendar').aShareCalendarDate(checkedAt);return {...reconcileAccountSnapshot(s,{tradeDate}),defensive:defensiveStatus(s),checkedAt,positionReadout:projectPaperPositionReadout(s,{tradeDate,checkedAt}),ruleExplanation:accountRuleExplanation({asOf:tradeDate,checkedAt})};}
  function setDefensiveControl({expectedRevision,state,reason,acknowledge,actor='authorized-editor'}={}){return mutate(s=>{
   if(!s||s.revision!==expectedRevision)throw Error('防御审批账户版本冲突，请重新核对');
   if(!['open','restricted'].includes(state))throw Error('防御状态无效');

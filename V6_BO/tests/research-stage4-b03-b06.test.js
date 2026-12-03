@@ -8,7 +8,7 @@ test('B03 date-scoped main-board max/min and STAR percent-only boundaries match 
  assert.equal(c.regime,'SSE-2026-3.3.14');assert.equal(c.canTrade,false);
  assert.equal(priceCage({...scope,side:'buy',reference:{bestAsk:5}}).maxBidCents,15);
  const star=priceCage({...scope,market:'star',side:'buy',reference:{bestAsk:5}});
- assert.equal(star.maxBidCents,5);assert.equal(star.detail.tickBoundCents,null);
+ assert.equal(star.maxBidCents,6,'6.1仍适用3.3.17最小一tick位移');assert.equal(star.detail.tickBoundCents,null);
  const sell=priceCage({...scope,side:'sell',reference:{bestBid:1000}});assert.equal(sell.minAskCents,980);
  assert.equal(checkDeclaredPrice({side:'buy',priceCents:1020,cage:c}).withinCage,true);
  assert.equal(checkDeclaredPrice({side:'buy',priceCents:1021,cage:c}).withinCage,false);
