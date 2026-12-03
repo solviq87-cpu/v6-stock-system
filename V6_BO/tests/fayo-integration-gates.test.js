@@ -121,7 +121,9 @@ test('the required browser workflow must include dev and retain fail-fast execut
   const current = fs.readFileSync(path.join(root, uiFile), 'utf8');
   const prBranches = current.match(/  pull_request:\n(    branches: \[[^\n]+\])/)[1];
   replace(root, uiFile, prBranches, prBranches.replace(/(?:^|[ ,])dev(?=[,\]])/, ' missing-dev'));
-  replace(root, uiFile, '          set -euo pipefail\n          node scripts/fayo-browser-check.js', '          set +e\n          node scripts/fayo-browser-check.js');
+  const browserStep = current.match(/      - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports\n[\s\S]*?(?=\n      - |$)/)[0];
+  assert.match(browserStep, /          set -euo pipefail\n/);
+  replace(root, uiFile, browserStep, browserStep.replace('          set -euo pipefail\n', '          set +e\n'));
   rejects(root, 'required-check-dev-not-guaranteed');
   rejects(root, 'browser-script-can-ignore-failure');
 });
