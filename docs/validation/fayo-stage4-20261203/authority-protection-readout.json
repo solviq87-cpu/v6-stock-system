@@ -315,5 +315,23 @@
   "realTrades": 0,
   "physicalDeviceCertified": false,
   "wholeSystemAccepted": false,
-  "rollback": "Revert this original UI/test commit only. Keep all valid account, permission, history and configuration data."
+  "rollback": "Revert this original UI/test commit only. Keep all valid account, permission, history and configuration data.",
+  "receiptFlagFollowup": {
+    "name": "account-protection-receipt-bound-native",
+    "sourceSha": "ff97cf5eb0e4abb9f5c9518b33b64d20c154fb10",
+    "command": [
+      "/home/agent/.npm/_npx/2ad0c2d1aba2dd61/node_modules/node/bin/node",
+      "scripts/fayo-authority-cost-browser.cjs"
+    ],
+    "cwd": "/workspace/fayo-account-protection-readout/V6_BO",
+    "startedAt": "2026-12-03T16:41:56.993017+00:00",
+    "status": "completed",
+    "executionExitCode": 0,
+    "finishedAt": "2026-12-03T16:42:14.901674+00:00",
+    "sourceShaAfter": "ff97cf5eb0e4abb9f5c9518b33b64d20c154fb10",
+    "sourceTreeCleanAfter": true,
+    "sourceIdentityPreserved": true,
+    "exitCode": 0,
+    "meaning": "Legacy uncertified output is derived from and explicitly asserts the original legacyUnversioned/strictV1/externalVerified fields; same original native cases passed again, no runtime change."
+  }
 }
