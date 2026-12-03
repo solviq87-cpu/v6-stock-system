@@ -124,7 +124,9 @@ test('D06 preregistration requires original server freeze, exact objective/panel
  R.importCrossAssetEvidence({workspaceRoot,input:{asOf:T+31*86400000,source:'explicit-contract-review',sensitivity:[p]},now:T+31*86400000,requestId:'crossasset_driver_data_001',beforeCommit:()=>true});
  let r=R.buildCrossAssetResearch({events:S.readEvents(workspaceRoot),asOf:T+32*86400000}).items.find(x=>x.taskId==='D06').metrics.hypotheses[0];
  assert.equal(r.registeredBeforeObservations,true);assert.equal(r.registeredAt,T);assert.ok(r.registrationEvidenceId);assert.equal(r.expectedDenominator,21);
- const altered=structuredClone(p);altered.expectedPairIds=altered.expectedPairIds.slice(1);r=R.sensitivityReview([altered],T+32*86400000).metrics.hypotheses[0];assert.equal(r.registeredBeforeObservations,false);
+ const altered=structuredClone(p);altered.expectedPairIds.push('extra-unregistered-pair');
+ R.importCrossAssetEvidence({workspaceRoot,input:{asOf:T+32*86400000,source:'explicit-contract-review',sensitivity:[altered]},now:T+32*86400000,requestId:'crossasset_driver_changed_001',beforeCommit:()=>true});
+ r=R.buildCrossAssetResearch({events:S.readEvents(workspaceRoot),asOf:T+33*86400000}).items.find(x=>x.taskId==='D06').metrics.hypotheses.at(-1);assert.equal(r.registeredBeforeObservations,false);assert.deepEqual(r.missingExpectedIds,['extra-unregistered-pair']);
  const wrong=structuredClone(frozen);wrong.acceptance={metric:'heldout-mse-vs-best-frozen-baseline',minimumImprovementPct:0};assert.equal(R.validBlindPlan(wrong),false);
  const mixed=structuredClone(p);mixed.rows[0].driverBefore.seriesId=mixed.rows[0].driverAfter.seriesId='different-commodity';r=R.sensitivityReview([mixed],T+32*86400000).metrics.hypotheses[0];assert.equal(r.status,'conflicting-panel-identity');assert.equal(r.driverVsExcessCorrelation,null);
 });

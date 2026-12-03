@@ -97,7 +97,7 @@ def validate(data):
                 "x", "y", "evidenceHash", "sampleSet"}:
             raise ValueError("sample contract invalid")
         if (not isinstance(row["id"], str) or not row["id"] or row["id"] in ids or
-                not isinstance(row["symbol"], str) or not row["symbol"].isdigit() or len(row["symbol"]) != 6 or
+                not isinstance(row["symbol"], str) or len(row["symbol"]) != 6 or not all(c in "0123456789" for c in row["symbol"]) or
                 not hash_ok(row["evidenceHash"]) or
                 not all(stamp(row[x]) for x in ("signalAt", "featuresKnownAt", "labelMatureAt")) or
                 not row["featuresKnownAt"] <= row["signalAt"] < row["labelMatureAt"] <= data["asOf"] or
