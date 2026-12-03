@@ -9,19 +9,22 @@ const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 // t 统计量：slope/SE(slope)，n<5 返回 null
 function trendTStat(ys){
+ if(!Array.isArray(ys)||ys.some(y=>!finite(y)))return null;
  const n=ys.length;if(n<5)return null;
  const mx=(n-1)/2,my=ys.reduce((s,v)=>s+v,0)/n;
  let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(i-mx)*(ys[i]-my);sxx+=(i-mx)*(i-mx);}
- if(sxx<=0)return null;
+ if(sxx<=0||![mx,my,sxy,sxx].every(finite))return null;
  const slope=sxy/sxx,resid=ys.map((y,i)=>y-(my+slope*(i-mx)));
  const s2=resid.reduce((s,v)=>s+v*v,0)/(n-2),se=Math.sqrt(s2/sxx);
- return se>0?slope/se:null;
+ if(!finite(s2)||!finite(se))return null;
+ const value=se>0?slope/se:null;
+ return finite(value)?value:null;
 }
 function trendScanLabels(bars,{horizons=[5,10,20],minTStat=2,field='close'}={}){
  const base={status:'unknown',reason:null,labels:[]};
  if(!Array.isArray(bars)||bars.length>100000)return {...base,reason:'invalid-bars'};
  let prev='';
- for(const b of bars){if(!b||!day(b.day)||b.day<=prev||!finite(b[field]))return {...base,reason:'invalid-bars'};prev=b.day;}
+ for(const b of bars){if(!b||!day(b.day)||b.day<=prev||!finite(b[field])||b[field]<=0)return {...base,reason:'invalid-bars'};prev=b.day;}
  if(!Array.isArray(horizons)||!horizons.length||horizons.length>10||!horizons.every(h=>Number.isSafeInteger(h)&&h>=5&&h<=250))return {...base,reason:'invalid-horizons'};
  if(!finite(minTStat)||minTStat<0.5||minTStat>10)return {...base,reason:'invalid-tstat'};
  const n=bars.length,maxH=Math.max(...horizons),labels=[];
@@ -29,7 +32,7 @@ function trendScanLabels(bars,{horizons=[5,10,20],minTStat=2,field='close'}={}){
   if(t+maxH>=n){labels.push({day:bars[t].day,index:t,status:'immature',reason:'future-window-incomplete',labelKnownIndex:null,direction:0,tStat:null,horizon:null});continue;}
   let best=null;
   for(const h of horizons){
-   const ys=[];for(let k=1;k<=h;k++)ys.push(Math.log(bars[t+k][field]/bars[t][field]));
+   const ys=[];for(let k=1;k<=h;k++)ys.push(Math.log(bars[t+k][field])-Math.log(bars[t][field]));
    const ts=trendTStat(ys);
    if(ts!==null&&(best===null||Math.abs(ts)>Math.abs(best.tStat)))best={tStat:ts,horizon:h};
   }
@@ -37,7 +40,10 @@ function trendScanLabels(bars,{horizons=[5,10,20],minTStat=2,field='close'}={}){
   labels.push({day:bars[t].day,index:t,status:'ok',
    direction:Math.abs(best.tStat)>=minTStat?Math.sign(best.tStat):0,
    tStat:best.tStat,horizon:best.horizon,
-   labelKnownIndex:t+best.horizon,labelKnownDay:bars[t+best.horizon].day,
+   // Choosing the winner has inspected EVERY candidate window. Even when a
+   // short window wins, that choice is unknown until the longest one ends.
+   labelKnownIndex:t+maxH,labelKnownDay:bars[t+maxH].day,
+   selectedWindowEndIndex:t+best.horizon,selectedWindowEndDay:bars[t+best.horizon].day,
    maturityNote:'label not knowable before labelKnownDay; exclude from any earlier decision'});
  }
  return {status:'ok',horizons:[...horizons].sort((a,b)=>a-b),minTStat,labels,
