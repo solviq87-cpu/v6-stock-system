@@ -11,7 +11,7 @@ const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDe
 (async()=>{let app,browser,dir;try{
  app=await createFixture({count:0});dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-disclosure-ui-'));
  const at=Date.now()-10000,day=new Date(at+28800000).toISOString().slice(0,10),id='1234',url='https://static.cninfo.com.cn/finalpage/'+day+'/'+id+'.PDF';
- const title='隔离示例公司2026年第三季度报告',body='证券代码：600001\n'+title+'\n审计意见\n会计师对本公司财务报表出具了标准无保留意见的审计报告。\n业绩预告修正\n本次业绩预告修正了前次预计范围。\n分部信息\n分部收入含内部抵销，金额尚未核对。\n主要客户及供应商情况\n前五名客户销售比例需核对原表。\n利润分配方案\n公司拟派发现金红利，尚未实施。\n重大合同\n本公司已确认收入，但尚未回款。\n附件：审计报告及财务报表\n合并利润表\n2026 年 1—9 月\n编制单位：隔离示例公司\n单位：万元 币种：人民币\n2026 年前三季度    2025 年前三季度\n项目\n（1-9 月）    （1-9 月）\n净利润    100.12    80.50\n公司负责人：隔离\n合并现金流量表\n2026 年 1—9 月\n编制单位：隔离示例公司\n单位：元 币种：人民币\n2026 年前三季度    2025 年前三季度\n项目\n（1-9 月）    （1-9 月）\n经营活动产生的现金流量净额    2,002,400.00    805,000.00\n购建固定资产、无形资产和其他长期资产支付的现金    300.45    0\n公司负责人：隔离\f';
+ const title='隔离示例公司2026年第三季度报告',body='证券代码：600001\n'+title+'\n审计意见\n会计师对本公司2025年度合并财务报表出具了标准无保留意见的审计报告。\n业绩预告修正\n本次业绩预告修正了前次预计范围。\n分部信息\n分部收入含内部抵销，金额尚未核对。\n主要客户及供应商情况\n前五名客户销售比例需核对原表。\n利润分配方案\n公司拟派发现金红利，尚未实施。\n重大合同\n本公司已确认收入，但尚未回款。\n附件：审计报告及财务报表\n合并利润表\n2026 年 1—9 月\n编制单位：隔离示例公司\n单位：万元 币种：人民币\n2026 年前三季度    2025 年前三季度\n项目\n（1-9 月）    （1-9 月）\n净利润    100.12    80.50\n公司负责人：隔离\n合并现金流量表\n2026 年 1—9 月\n编制单位：隔离示例公司\n单位：元 币种：人民币\n2026 年前三季度    2025 年前三季度\n项目\n（1-9 月）    （1-9 月）\n经营活动产生的现金流量净额    2,002,400.00    805,000.00\n购建固定资产、无形资产和其他长期资产支付的现金    300.45    0\n公司负责人：隔离\f';
  const pdf=pdfFixture(body),catalogue=JSON.stringify({announcements:[{announcementId:id,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl:'finalpage/'+day+'/'+id+'.PDF',adjunctType:'PDF'}]});
  const receipt={permissionRef:'isolated-financial-ui-fixture',permissionScope:'private-research-archive',code:'600001',announcementId:id,url,catalogueSha256:sha(catalogue),pdfSha256:sha(pdf)};
  const files=['receipt.json','catalogue.json','source.pdf'].map(n=>path.join(dir,n));[JSON.stringify(receipt),catalogue,pdf].forEach((s,i)=>fs.writeFileSync(files[i],s));
@@ -48,7 +48,8 @@ const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDe
   assert.match(await originalCard.innerText(),/主体连续性、合并范围、会计基础版本、重述状态/);assert.match(await originalCard.innerText(),/未知；不以同一 PDF 上期列推定可比/);
   const panel=originalCard.locator('section').filter({has:page.getByRole('heading',{name:'财报与公告原文核对',exact:true})}).first();await panel.waitFor();
   await panel.getByText('审计与持续经营 · 原文待核',{exact:true}).click();await panel.getByText('第 1 页 · 原文片段 1',{exact:true}).first().click();
-  await panel.getByText('会计师对本公司财务报表出具了标准无保留意见的审计报告。',{exact:true}).waitFor();
+  await panel.getByText('会计师对本公司2025年度合并财务报表出具了标准无保留意见的审计报告。',{exact:true}).waitFor();
+  await panel.getByText('原文声明的意见类型',{exact:true}).waitFor();assert.match(await panel.innerText(),/无保留意见字样/);assert.match(await panel.innerText(),/2025年度/);assert.match(await panel.innerText(),/完整审计件及外部核验未完成/);
   assert.match(await panel.innerText(),/附件引用.*尚未核验/);assert.match(await panel.innerText(),/不代表未披露/);
   assert.equal(await panel.getByRole('link',{name:'打开 PDF 原文逐页核对',exact:true}).getAttribute('href'),url);
   await panel.getByText('订单与合同兑现 · 原文待核',{exact:true}).click();

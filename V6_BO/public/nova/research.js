@@ -454,13 +454,22 @@ function evidence(ctx){
           reading.append(links);
         }
         const stages={plan:'计划字样',intention:'意向字样','not-executed':'未实施字样','in-progress':'尚未实施完毕字样','conflicting-source-words':'同段正反声明冲突，待核','reported-execution':'已披露执行字样',cancelled:'取消或终止字样',
-          'contract-signed':'合同签订字样','revenue-recognized':'收入确认字样','cash-received':'现金回收字样','context-only':'上下文，进展未知'};
+          'contract-signed':'合同签订字样','revenue-recognized':'收入确认字样','cash-received':'现金回收字样','context-only':'上下文，进展未知',
+          'reported-audit-opinion':'审计意见原文声明，未认证','reported-going-concern-statement':'持续经营原文声明，未认证','reported-emphasis-statement':'强调事项原文声明，未认证'};
         const subjects={'issuer-declared':'公司自述，主体待核','related-party':'涉及子公司或关联方，不能归属发行人',unknown:'主体未知'};
         for(const section of arr(disclosure.sections)){
           if(!bound(section.heading)||!arr(section.excerpts).every(bound))continue;
-          const excerpts=arr(section.excerpts).map((ref,i)=>detail('第 '+ref.page+' 页 · 原文片段 '+(i+1),
-            n('p',ref.excerpt),facts([['来源页码',ref.page],['提取字符区间',ref.start+'–'+ref.end],['本页文本指纹',ref.pageTextHash],
-              ['主体范围',subjects[section.statements?.[i]?.subjectRole]||'未知'],['原文进展',stages[section.statements?.[i]?.stage]||'未知'],['金额、比例及经营结论','未核实，不由段落自动认定']])));
+          const excerpts=arr(section.excerpts).map((ref,i)=>{
+            const statement=section.statements?.[i]||{},auditTypes={unqualified:'无保留意见字样',qualified:'保留意见字样',adverse:'否定意见字样',disclaimer:'无法表示意见字样'};
+            const declared=value=>value===true?'原文明确提及，未认证':value===false?'原文明确否认，不代表无风险':'未知';
+            const audit=section.taskId==='C01'?[['原文声明的意见类型',auditTypes[statement.auditOpinionType]||'未知'],
+              ['该段明示期间',statement.auditPeriod?statement.auditPeriod.year+'年度':'未知'],['强调事项段声明',declared(statement.emphasisMatter)],
+              ['持续经营重大不确定性声明',declared(statement.goingConcernUncertainty)],['审计结论认证','未知；完整审计件及外部核验未完成']]:[];
+            return detail('第 '+ref.page+' 页 · 原文片段 '+(i+1),n('p',ref.excerpt),facts([
+              ['来源页码',ref.page],['提取字符区间',ref.start+'–'+ref.end],['本页文本指纹',ref.pageTextHash],
+              ['主体范围',subjects[statement.subjectRole]||'未知'],['原文进展',stages[statement.stage]||'未知'],...audit,
+              ['金额、比例及经营结论','未核实，不由段落自动认定']]));
+          });
           reading.append(detail(section.label+' · 原文待核',n('p','原文标题：'+section.heading.excerpt+'（第 '+section.heading.page+' 页）','fy-muted'),
             ...(excerpts.length?excerpts:[n('p','未取得可展示的对应段落，不代表没有披露。','fy-note')])));
         }

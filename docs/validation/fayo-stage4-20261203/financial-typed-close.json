@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "baselineSha": "2e9e1cc49b7eadd08e2bb1879dc7e182f12231fb",
+  "workline": "stage4",
+  "taskId": "C01",
+  "state": "additional-partial-wired-targeted-passed",
+  "wholeTaskAccepted": false,
+  "implementationPaths": [
+    "V6_BO/src/core/fayo-e3-financial-table.js#auditStatement",
+    "V6_BO/public/nova/research.js#financial-disclosure-excerpts"
+  ],
+  "consumer": "Original synthetic PDF -> bwrap/Poppler -> runDocumentCommand -> immutable news journal -> editor-only HTTP -> native evidence room1366/390",
+  "timeAndInput": "Original source revision/page/excerpt/issuer/local known-time; same-paragraph explicit closed fiscal year. No current/unknown opinion or complete original audit inferred from imported text.",
+  "fields": [
+    "auditOpinionType",
+    "auditPeriod",
+    "emphasisMatter",
+    "goingConcernUncertainty",
+    "auditConclusion:null",
+    "auditorFirmChange:null"
+  ],
+  "before": {
+    "tests": 14,
+    "pass": 10,
+    "fail": 4,
+    "exitCode": 1,
+    "failures": "ERR_ASSERTION in added requirements, not new confirmed old-dev defects"
+  },
+  "targeted": {
+    "node": "22.6.0",
+    "tests": 62,
+    "pass": 62,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exitCode": 0
+  },
+  "browser": {
+    "node": "22.16.0",
+    "viewports": [
+      1366,
+      390
+    ],
+    "originalSandbox": true,
+    "extractTextInjected": false,
+    "passed": true,
+    "externalRequests": 0,
+    "physicalDevice": false,
+    "currentFcfPreserved": true,
+    "comparabilityRemainsUnknown": true
+  },
+  "evidenceRoot": "/workspace/fayo-resume-evidence/next/financial-typed",
+  "sourceSha": "Bind exact saved commit in external receipt; parent final aggregate must rebind.",
+  "newDependencies": 0,
+  "cost": "Existing maximum8 excerpts/section; no new network or background work. Full static/CPU/memory/final aggregate remain parent gates.",
+  "limitations": [
+    "Complete original audit report/attachments and auditor identity chain unverified",
+    "Source declarations remain unverified; no regulatory findings",
+    "Synthetic fixtures are not public-company empirical evidence",
+    "No whole-system or production result"
+  ],
+  "next": "C02 same original source-chain numeric disclosure extraction, then independent full audit originals when available.",
+  "rollback": "Revert this additive financial reading/UI batch only; original journal/account/config/permissions unaffected."
+}

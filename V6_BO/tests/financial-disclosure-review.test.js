@@ -85,3 +85,39 @@ test('H06 a company-prefixed controlling shareholder remains a related-party act
  const rows=review('证券代码：600001\n示例公司2026年年度报告\n重大合同\n公司控股股东签订合同。\n本公司实际控制人已收到合同回款。\n本公司与供应商签订合同。').disclosureReview.sections[0].statements;
  assert.equal(rows[0].subjectRole,'related-party');assert.equal(rows[1].subjectRole,'related-party');assert.equal(rows[2].subjectRole,'issuer-declared');
 });
+
+function auditReview(line){
+ const body='证券代码：600001\n示例公司2025年年度报告\n审计意见\n'+line+'\f',e=evidence(body);e.title='示例公司2025年年度报告';
+ return F.reviewArchivedFinancialReport(e,{knownAt:at,asOf:at}).disclosureReview.sections[0].statements[0];
+}
+test('C01 typed original audit declaration retains fiscal period and remains uncertified',()=>{
+ const s=auditReview('会计师对本公司2025年度合并财务报表出具了标准无保留意见的审计报告。');
+ assert.equal(s.stage,'reported-audit-opinion');assert.equal(s.auditOpinionType,'unqualified');
+ assert.deepEqual(s.auditPeriod,{kind:'declared-fiscal-year',year:'2025'});
+ assert.equal(s.goingConcernUncertainty,null);assert.equal(s.emphasisMatter,null);
+ assert.equal(s.auditConclusion,null);assert.equal(s.verified,false);assert.equal(s.auditorFirmChange,null);
+});
+test('C01 typed qualified/adverse/disclaimer opinions do not collapse into ordinary unqualified',()=>{
+ for(const [text,type]of [['保留意见','qualified'],['否定意见','adverse'],['无法表示意见','disclaimer']]){
+  const s=auditReview('会计师对本公司2025年度合并财务报表出具了'+text+'的审计报告。');
+  assert.equal(s.auditOpinionType,type);assert.equal(s.auditConclusion,null);
+ }
+});
+test('C01 negative, prospective, related-party, missing and future periods stay unknown',()=>{
+ for(const line of ['会计师尚未对本公司2025年度合并财务报表出具标准无保留意见的审计报告。',
+  '会计师拟对本公司2025年度合并财务报表出具标准无保留意见的审计报告。',
+  '会计师对本公司控股子公司2025年度合并财务报表出具标准无保留意见的审计报告。',
+  '会计师对本公司财务报表出具标准无保留意见的审计报告。',
+  '会计师对本公司2027年度合并财务报表出具标准无保留意见的审计报告。']){
+  const s=auditReview(line);assert.equal(s.auditOpinionType,null,line);assert.equal(s.auditConclusion,null,line);
+ }
+});
+test('C01 going-concern and emphasis source statements preserve explicit no, unknown and conflicts',()=>{
+ const yes=auditReview('本公司2025年度审计报告指出，存在与持续经营相关的重大不确定性。');
+ assert.equal(yes.goingConcernUncertainty,true);assert.equal(yes.auditOpinionType,null);assert.equal(yes.auditConclusion,null);
+ assert.equal(auditReview('本公司2025年度审计报告指出，不存在与持续经营相关的重大不确定性。').goingConcernUncertainty,false);
+ assert.equal(auditReview('本公司2025年度审计报告包含强调事项段。').emphasisMatter,true);
+ assert.equal(auditReview('本公司2025年度审计报告不包含强调事项段。').emphasisMatter,false);
+ const conflict=auditReview('本公司2025年度审计报告指出，存在与持续经营相关的重大不确定性，但不存在与持续经营相关的重大不确定性。');
+ assert.equal(conflict.goingConcernUncertainty,null);assert.equal(conflict.stage,'conflicting-source-words');
+});
