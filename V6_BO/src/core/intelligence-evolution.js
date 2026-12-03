@@ -159,6 +159,17 @@ function stage4DiagnosticInputs(events,code,asOf){
  return {events:selected,code,asOf,inputCount:selected.length,
   fingerprint:fingerprint(selected.map(e=>[e.hash,e.recordedAt,e.data.asOf]))};
 }
+function validationDiagnosticInputs(archive,events,code,asOf){
+ const visible=causalArchive(archive,asOf);
+ const selected=events.filter(e=>e?.kind==='analysis'&&Number.isSafeInteger(e.recordedAt)&&e.recordedAt<=asOf&&
+  Number.isSafeInteger(e.data?.asOf)&&e.data.asOf<=e.recordedAt);
+ const validationArchive={candidates:visible.candidates,versions:visible.versions};
+ // The paired denominator is global. Another security's actual new evidence
+ // must invalidate this review even when the selected stock is unchanged.
+ return {events:selected,validationArchive,code,inputCount:selected.length,
+  fingerprint:fingerprint({protocol:'stage4-validation-input-v1',code,
+   events:selected.map(e=>[e.hash,e.recordedAt,e.data.asOf]),validationArchive})};
+}
 async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),calendar={},financials=null,financialMissing=null,latestQuote=null,ledger={},preferences=null,history=null,trialInputs=null,options={}}={}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('研究时点无效');
  if(code!==undefined&&code!==''&&!/^\d{6}$/.test(code))throw Error('研究证券无效');
@@ -184,12 +195,14 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
  const originalHistory=history||historyFrom(visibleEvents,code,asOf,calendar),ohlcSeries=volatilityInputs(visible.bars,code),historyFingerprint=ohlcSeries.length?fingerprint({history:originalHistory,ohlcSeries}):fingerprint(originalHistory);
  const nativeInputsFingerprint=fingerprint(require('./evolution-research-statistics').diagnosticInputsFromEvents(visibleEvents,originalHistory,{asOf}));
  const stage4Inputs=stage4DiagnosticInputs(visibleEvents,code,asOf);
+ const validationInputs=validationDiagnosticInputs(archive,visibleEvents,code,asOf);
  const trustedPython=require('./evolution-model-causality').readTrustedPythonConfig();
  const modelInputsFingerprint=await modelDiagnosticIdentity(archive,asOf,trustedPython,originalHistory);
  const implementationFingerprint=require('./evolution-diagnostic-version').diagnosticImplementationFingerprint();
  const diagnostic=visibleEvents.findLast(e=>e.kind==='diagnostic'&&e.data.protocol==='evolution-diagnostics-v1'&&e.data.code===code&&
   e.data.historyFingerprint===historyFingerprint&&e.data.nativeInputsFingerprint===nativeInputsFingerprint&&
   e.data.stage4InputsFingerprint===stage4Inputs.fingerprint&&
+  e.data.stage4ValidationInputsFingerprint===validationInputs.fingerprint&&
   e.data.modelInputsFingerprint===modelInputsFingerprint&&e.data.implementationFingerprint===implementationFingerprint&&e.data.horizon===(options.horizon||5));
  const statistics=await require('./evolution-research-statistics').buildEvolutionStatistics({archive:visible,events:visibleEvents,
   asOf,history:originalHistory,trialInputs,options:{...options,...(diagnostic?{diagnostics:diagnostic.data.result}:{})}});
@@ -207,12 +220,12 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
  require('./evolution-diagnostic-version').assertDiagnosticImplementationFingerprint(implementationFingerprint);
  const sources={archiveRevision:archive.revision??0,visibleBars:visible.bars.length,visibleChecks:visible.checks.length,visibleEvents:visibleEvents.length,
   observedThrough:visible.bars.reduce((d,b)=>b.date>d?b.date:d,''),selectedCode:code,day:chinaDay(asOf),barEvidence:visible.bars.evidenceDiagnostics,
-  implementationFingerprint,modelInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,pythonIdentity:trustedPython.identity,diagnosticRecord:diagnostic?.hash||null};
+  implementationFingerprint,modelInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,stage4ValidationInputsFingerprint:validationInputs.fingerprint,pythonIdentity:trustedPython.identity,diagnosticRecord:diagnostic?.hash||null};
  const result={schemaVersion:1,mode:'fayo-intelligence-evolution',asOf,code,symbols:[...symbols].map(([code,name])=>({code,name})),
   sources,market,similar,statistics,workflow,...flags};
  result.fingerprint=fingerprint(result);
  result.visibleEvidenceFingerprint=fingerprint({asOf,code,market,similar,statistics,workflow,
-  historyFingerprint,nativeInputsFingerprint,modelInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,implementationFingerprint});
+  historyFingerprint,nativeInputsFingerprint,modelInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,stage4ValidationInputsFingerprint:validationInputs.fingerprint,implementationFingerprint});
  return result;
 }
 async function readEvolutionReport({root,workspaceRoot,paths={},query={},calendar,latestQuote=null,replica=false,now=Date.now()}={}){
@@ -264,15 +277,16 @@ async function runStoredEvolutionDiagnostics({root,workspaceRoot,query={},input=
  const nativeInputs=statistics.diagnosticInputsFromEvents(events,history,{asOf});
  const nativeInputsFingerprint=fingerprint(nativeInputs);
  const stage4Inputs=stage4DiagnosticInputs(events,code,asOf);
+ const validationInputs=validationDiagnosticInputs(stored.state,events,code,asOf);
  const trustedPython=require('./evolution-model-causality').readTrustedPythonConfig();
  const modelInputsFingerprint=await modelDiagnosticIdentity(stored.state,asOf,trustedPython,history);
- const result=await statistics.runEvolutionDiagnostics({history:history?{...history,holdDays:horizon}:null,ohlcSeries,archive,trustedPython,asOf,stage4Inputs,...nativeInputs});
+ const result=await statistics.runEvolutionDiagnostics({history:history?{...history,holdDays:horizon}:null,ohlcSeries,archive,trustedPython,asOf,stage4Inputs,validationInputs,...nativeInputs});
  const verifyImplementation=()=>{require('./evolution-diagnostic-version').assertDiagnosticImplementationFingerprint(implementationFingerprint);return true;};
  // Recheck after async diagnostics and immediately before the original CAS
  // publishes the receipt. Reuse the existing journal guard, not another lock.
  verifyImplementation();
- const event=store.appendEvent(workspaceRoot,'diagnostic',{protocol:'evolution-diagnostics-v1',code,asOf,horizon,commandFingerprint,historyFingerprint,nativeInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,modelInputsFingerprint,implementationFingerprint,result},
+ const event=store.appendEvent(workspaceRoot,'diagnostic',{protocol:'evolution-diagnostics-v1',code,asOf,horizon,commandFingerprint,historyFingerprint,nativeInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,stage4ValidationInputsFingerprint:validationInputs.fingerprint,modelInputsFingerprint,implementationFingerprint,result},
   {requestId:input.requestId,now:Date.now(),beforeCommit,beforeCommitLocked:verifyImplementation});
  return {ok:true,result,recordedAt:event.recordedAt,recordId:event.hash,reused:event.reused,...flags};
 }
-module.exports={buildEvolutionReport,readEvolutionReport,runStoredEvolutionDiagnostics,causalArchive,evidenceBars,historyFrom,causalQuote,modelDiagnosticArchive,modelDiagnosticIdentity};
+module.exports={buildEvolutionReport,readEvolutionReport,runStoredEvolutionDiagnostics,causalArchive,evidenceBars,historyFrom,causalQuote,modelDiagnosticArchive,modelDiagnosticIdentity,validationDiagnosticInputs};
