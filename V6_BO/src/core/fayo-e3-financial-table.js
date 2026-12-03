@@ -271,6 +271,68 @@ module.exports.reviewFinancialReport=reviewFinancialReport;
 
 // Cross-document references are useful only with the literal issuer, period
 // and announcement number. A shared title/day is never enough to join reports.
+function disclosedProfitValues(evidence,accountingPeriod,stage,pages,knownAt,asOf){
+ const empty={forecastValue:null,flashValue:null,realizedProfit:null};
+ if(!accountingPeriod||evidence.attachment?.pages!==pages.length||pages.some(p=>!p.text.trim()))return empty;
+ const envelope={metric:'parent-net-profit',accountingPeriod,unit:'CNY',knownAt,midpointCnyDecimal:null,
+  expectationSurprise:null,comparisonCertified:false,...flags};
+ if(stage==='financial-report'){
+  // Reuse the existing two-column statement recognizer, never read a forecast
+  // as realized profit or borrow the prior/parent-only statement column.
+  try{
+   const parsed=extractFinancialReport({pages,symbol:evidence.securities[0],asOf,
+    source:{sourceUrl:evidence.url,rawSha256:evidence.sourceRevisionId,knownAt}});
+   const matches=parsed.rows.filter(r=>r.metric==='parent-net-profit'&&r.scope==='consolidated'&&r.column===0&&
+    r.valueCnyDecimal!==null&&r.period.start===accountingPeriod.start&&r.period.end===accountingPeriod.end);
+   if(matches.length!==1||parsed.rejected.some(r=>r.metric==='parent-net-profit'))return empty;
+   const row=matches[0],headers=row.locations.header,first=headers[0],last=headers.at(-1),page=pages[first.page-1];
+   // A cover's issuer code alone cannot bind a subsidiary's enclosed table.
+   // Require this table's compiler line to declare the same security itself;
+   // missing legal-name/issuer mappings are not guessed from a similar title.
+   if(headers.some(h=>h.page!==first.page))return empty;
+   const compiler=[...page.text.slice(first.end,last.end).matchAll(/^[ \t]*编制单位[：:][^\n\r\f]{1,160}$/gm)];
+   if(compiler.length!==1)return empty;
+   const codes=[...compiler[0][0].matchAll(/(?:证券代码|股票代码)[：:][ \t]*(\d{6})(?!\d)/g)].map(m=>m[1]);
+   if(!codes.length||codes.some(code=>code!==evidence.securities[0]))return empty;
+   const issuerLocation=reportLocation(page,first.end+compiler[0].index,first.end+compiler[0].index+compiler[0][0].length);
+   return {...empty,realizedProfit:{...envelope,status:'formal-statement-cell-unverified',valueKind:'exact',
+    exactValueCnyDecimal:row.valueCnyDecimal,lowerCnyDecimal:null,upperCnyDecimal:null,reportedUnit:row.reportedUnit,
+    locations:[row.locations.cell,issuerLocation],headerLocations:row.locations.header,auditedStatus:'unverified'}};
+  }catch{return empty;}
+ }
+ const candidates=[];let active=false;
+ const number='(?:[−－-]?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?|\\([\\d,.]+\\)|（[\\d,.]+）)';
+ const prefix=stage==='flash'?'本报告期':'本次预计';
+ const pattern=new RegExp('^'+prefix+'归属于(?:上市公司股东|母公司所有者|母公司股东)的净利润[：:](盈利|亏损)?(?:人民币)?('+number+')(亿元|万元|元)(?:(?:至|—|～)(?:人民币)?('+number+')(亿元|万元|元))?[。；]?$');
+ for(const page of pages)for(const line of page.text.matchAll(/[^\r\n]+/g)){
+  const text=compactText(line[0]),heading=text.replace(/^(?:[（(]?[一二三四五六七八九十百\d]+[）).、．])/,'').replace(/[：:]$/,'');
+  const found=disclosureHeadings.find(([, ,re])=>re.test(heading));
+  if(found){active=found[0]==='C02';continue;}
+  if(/^(?:子公司情况|关联方情况|附注|其他重要事项|合并.{0,24}表|母公司.{0,24}表)/.test(heading)){active=false;continue;}
+  if(!active||!text.includes('人民币')||line[0].length>400)continue;
+  const m=pattern.exec(text);if(!m)continue;
+  try{
+   let left=decimal(m[2],units.get(m[3])),right=m[4]===undefined?null:decimal(m[4],units.get(m[5]));
+   if(m[1]==='盈利'&&[left,right].some(v=>v?.startsWith('-')))return empty;
+   if(m[1]==='亏损'){
+    const values=[left,...(right===null?[]:[right])],negative=values.some(v=>v.startsWith('-')),positive=values.some(v=>!v.startsWith('-')&&v!=='0');
+    if(negative&&positive)return empty;
+    if(!negative){const negate=v=>v==='0'?'0':'-'+v;left=negate(left);if(right!==null){right=negate(right);[left,right]=[right,left];}}
+   }
+   if(right!==null&&cnyDifference(right,left).startsWith('-'))return empty;
+   if(stage==='flash'&&right!==null)return empty;
+   candidates.push({...envelope,status:stage==='flash'?'unaudited-flash-statement-unverified':'forecast-range-unverified',valueKind:right===null?'exact':'range',
+    exactValueCnyDecimal:right===null?left:null,lowerCnyDecimal:right===null?null:left,upperCnyDecimal:right,
+    reportedUnits:[m[3],...(right===null?[]:[m[5]])],locations:[reportLocation(page,line.index,line.index+line[0].length)]});
+   if(candidates.length>8)return empty;
+  }catch{return empty;}
+ }
+ if(!candidates.length)return empty;
+ const key=v=>JSON.stringify([v.valueKind,v.exactValueCnyDecimal,v.lowerCnyDecimal,v.upperCnyDecimal]);
+ if(new Set(candidates.map(key)).size!==1)return empty;
+ const value={...candidates[0],locations:candidates.flatMap(v=>v.locations)};
+ return {...empty,[stage==='flash'?'flashValue':'forecastValue']:value};
+}
 function forecastDocument(evidence,knownAt,asOf){
  if(!time(knownAt)||!time(asOf)||knownAt>asOf||evidence?.source!=='cninfo-operator-pdf'||evidence.kind!=='original'||
   evidence.bodyScope!=='pdf-text-layer'||evidence.securities?.length!==1||!/^\d{6}$/.test(evidence.securities[0])||
@@ -291,7 +353,8 @@ function forecastDocument(evidence,knownAt,asOf){
  const validRange=ranges.length&&ranges.every(r=>day(r.start)&&day(r.end)&&r.start<=r.end&&r.start.slice(0,4)===m[1]&&r.end.slice(0,4)===m[1])&&new Set(ranges.map(r=>r.start+'/'+r.end)).size===1;
  const accountingPeriod=validRange?{kind:'source-declared-range',start:ranges[0].start,end:ranges[0].end}:null;
  const stage=/业绩预告(?:修正|修订)/.test(title)?'revised-forecast':/业绩预告/.test(title)?'forecast':/业绩快报/.test(title)?'flash':'financial-report';
- const pages=evidence.body.split('\f').map((text,i)=>({text,pageNumber:i+1,textHash:sha(text)})),references=[];
+ const textPages=evidence.body.split('\f');if(!textPages.at(-1)?.trim())textPages.pop();
+ const pages=textPages.map((text,i)=>({text,pageNumber:i+1,textHash:sha(text)})),references=[];
  for(const page of pages){
   for(const match of page.text.matchAll(/(?:原|前次)业绩(?:预告|快报)(?:修正|修订)?公告编号[：:][ \t]*(20\d{2})[ \t]*[-－—][ \t]*(\d{1,4})(?!\d)/g)){
    references.push({number:match[1]+'-'+match[2],location:reportLocation(page,match.index,match.index+match[0].length)});
@@ -300,7 +363,8 @@ function forecastDocument(evidence,knownAt,asOf){
  }
  return {symbol:evidence.securities[0],announcementNumber:own[0][1]+'-'+own[0][2],announcementLocation:bodyRef(own[0].index,own[0][0].length),stage,
   accountingPeriod,periodLocations:validRange?ranges.map(r=>r.location):[],
-  publishedAt:evidence.publishedAt??null,knownAt,sourceUrl:evidence.url,sourceRevisionId:evidence.sourceRevisionId,references};
+  publishedAt:evidence.publishedAt??null,knownAt,sourceUrl:evidence.url,sourceRevisionId:evidence.sourceRevisionId,references,
+  disclosedProfit:disclosedProfitValues(evidence,accountingPeriod,stage,pages,knownAt,asOf)};
 }
 function linkForecastDisclosures(rows,{asOf}={}){
  if(!Array.isArray(rows)||rows.length>10000||!time(asOf))throw Error('INVALID_FORECAST_CHAIN_SCOPE');
@@ -332,9 +396,10 @@ function linkForecastDisclosures(rows,{asOf}={}){
   if(++steps>2000)throw Error('FORECAST_LINK_BUDGET');
   if(memo.has(doc.eventHash))return memo.get(doc.eventHash);
   const base={announcementNumber:doc.announcementNumber,announcementLocation:doc.announcementLocation,documentStage:doc.stage,accountingPeriod:doc.accountingPeriod,periodLocations:doc.periodLocations,
-   knownAt:doc.knownAt,publishedAt:doc.publishedAt,fieldGate:gateFor(doc),references:[],forecastValue:null,realizedProfit:null,sourceTimeCertified:false,...flags};
+   knownAt:doc.knownAt,publishedAt:doc.publishedAt,fieldGate:gateFor(doc),references:[],forecastValue:null,flashValue:null,realizedProfit:null,sourceTimeCertified:false,...flags};
   base.knownAt=Math.max(base.knownAt,base.fieldGate.knownAt);
   if(!base.fieldGate.allowed||path.has(doc.eventHash)||path.size>=16)return {...base,status:'conflicting-source-chain'};
+  Object.assign(base,doc.disclosedProfit);
   const nextPath=new Set(path);nextPath.add(doc.eventHash);let status=!doc.accountingPeriod?'incomplete-source-chain':doc.references.length?'source-reference-linked':doc.stage==='forecast'?'root-source':'incomplete-source-chain';
   for(const ref of doc.references){
    const peers=byNumber.get(JSON.stringify([doc.symbol,ref.number]))||[],matched=peers.filter(p=>p.accountingPeriod&&doc.accountingPeriod&&period(p)===period(doc));
@@ -350,6 +415,8 @@ function linkForecastDisclosures(rows,{asOf}={}){
    if(linkStatus.startsWith('conflicting'))status='conflicting-source-chain';else if(linkStatus!=='source-linked'&&status!=='conflicting-source-chain')status='incomplete-source-chain';
    base.references.push({...ref,status:linkStatus,eventHash:target?.eventHash??null,sourceUrl:target?.sourceUrl??null,knownAt:target?.knownAt??null});
   }
+  if(status==='conflicting-source-chain')Object.assign(base,{forecastValue:null,flashValue:null,realizedProfit:null});
+  if(doc.stage==='revised-forecast'&&status!=='source-reference-linked')base.forecastValue=null;
   const resolved={...base,status};memo.set(doc.eventHash,resolved);return resolved;
  }
  try{for(const doc of documents)result.byEventHash[doc.eventHash]=resolve(doc);}

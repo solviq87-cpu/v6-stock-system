@@ -442,8 +442,19 @@ function evidence(ctx){
           const links=box('业绩预告原文关联',states[chain.status]||'关联未核实',facts([
             ['本材料公告编号',chain.announcementNumber||'未知'],['材料阶段',types[chain.documentStage]||'未知'],
             ['原文明确期间',chain.accountingPeriod?chain.accountingPeriod.start+' 至 '+chain.accountingPeriod.end:'未知，不由季度标题推定单季或累计'],
-            ['全部所需材料可知时间',clock(chain.knownAt)],['预测值、实现利润与预期差','未计算，关联不代表口径可比或业绩兑现']]));
+            ['全部所需材料可知时间',clock(chain.knownAt)],['跨版本兑现与预期差','未计算，关联不代表口径可比或业绩兑现']]));
           for(const ref of arr(chain.periodLocations))if(bound(ref))links.append(detail('第 '+ref.page+' 页 · 期间原文',n('p',ref.excerpt)));
+          for(const [field,label]of [['forecastValue','本次预告原文金额（元）'],['flashValue','快报原文金额（元，未经审计认证）'],['realizedProfit','正式报表披露金额（元，未经独立认证）']]){
+            const value=chain[field],period=chain.accountingPeriod;
+            if(!value||value.claimVerified!==false||value.metric!=='parent-net-profit'||value.unit!=='CNY'||value.knownAt>asOf||
+              !period||value.accountingPeriod?.start!==period.start||value.accountingPeriod?.end!==period.end||
+              !arr(value.locations).length||!arr(value.locations).every(bound))continue;
+            const amount=value.valueKind==='range'?value.lowerCnyDecimal+' 至 '+value.upperCnyDecimal:value.exactValueCnyDecimal;
+            links.append(detail(label,facts([['归母净利润原文值',amount],['数值类型',value.valueKind==='range'?'原文范围，不取中位数':'原文精确值，含明确零值'],
+              ['明确会计期间',period.start+' 至 '+period.end],['来源页码',value.locations.map(ref=>ref.page).join('、')],
+              ['独立认证与收益','未认证，不等于模拟或实盘收益'],['预期差与中位数','未计算，不把披露变化称为真正预期差']]),
+              ...value.locations.map(ref=>detail('第 '+ref.page+' 页 · 金额原文',n('p',ref.excerpt)))));
+          }
           for(const ref of arr(chain.references)){
             if(!bound(ref.location))continue;
             const one=detail('原文引用 '+ref.number,n('p',ref.location.excerpt),facts([
