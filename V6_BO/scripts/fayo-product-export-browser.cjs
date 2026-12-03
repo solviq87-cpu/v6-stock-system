@@ -15,6 +15,7 @@ async function run(){
    systems:[],evidence:{},limitations:['隔离导出夹具，不是交易信号']},{requestId:'product_export_leading_zero_fixture',now:knownAt});
   const query=new URLSearchParams({symbol:'000001',runId:event.hash,export:'1'}),http=await fixture.request('/api/research/workspace?'+query);
   assert.equal(http.body?.ok,true,JSON.stringify(http.body));assert.equal(http.body.result.run.id,event.hash);
+  assert.equal((await fixture.request('/api/lock/status','GET',null,fixture.viewerToken)).body.role,'view','private export negative must use a valid original view role');
   const denied=await fixture.request('/api/research/workspace?'+query,'GET',null,fixture.viewerToken);
   assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined,'viewer cannot export private evidence');
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});

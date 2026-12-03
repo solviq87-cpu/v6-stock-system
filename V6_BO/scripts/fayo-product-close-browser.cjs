@@ -23,6 +23,7 @@ async function run(){
   assert.equal(actual.status,200);assert.equal(actual.body.log.length,2);
   assert.equal(actual.body.log[0].time,rows[0].time,'HTTP preserves original evidence instead of normalizing it');
   assert.equal(actual.body.log[0].receiverConfirmed,false);
+  assert.equal((await fixture.request('/api/lock/status','GET',null,fixture.viewerToken)).body.role,'view','permission negative must use a valid original view role');
   const denied=await fixture.request('/api/push-log?n=200','GET',null,fixture.viewerToken);
   assert.notEqual(denied.body?.ok,true,'notification history remains private');
   assert.equal(denied.body?.log,undefined,'viewer receives no private records');
@@ -32,7 +33,8 @@ async function run(){
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},fixture.token);
-   const page=await context.newPage(),errors=[],reads=[];
+   const page=await context.newPage(),errors=[],reads=[],requestIds=new WeakMap();let requestCount=0;
+   page.on('request',r=>{if(new URL(r.url()).pathname==='/api/push-log'&&r.method()==='GET')requestIds.set(r,++requestCount);});
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(new URL(r.url()).pathname==='/api/push-log'&&r.request().method()==='GET')reads.push(r.status());});
    await page.goto(origin+(width===390?'/m':'/')+'#/inbox/push');
@@ -48,13 +50,14 @@ async function run(){
    await page.locator('input[name=push-day]').dispatchEvent('change');
    await page.getByRole('heading',{name:'合成有效历史记录',exact:true}).waitFor();
    assert.equal(await page.getByRole('heading',{name:'合成错误日期记录',exact:true}).count(),0,'impossible date cannot enter a normalized date filter');
-   await page.getByRole('button',{name:'重新读取',exact:true}).click();
+   const beforeReload=requestCount,reloaded=page.waitForResponse(r=>(requestIds.get(r.request())||0)>beforeReload&&new URL(r.url()).pathname==='/api/push-log'&&r.request().method()==='GET');
+   await page.getByRole('button',{name:'重新读取',exact:true}).click();const reloadReceipt=await (await reloaded).json();assert.equal(reloadReceipt.ok,true);assert.equal(reloadReceipt.log.length,2);assert.equal(reloadReceipt.log[0].time,rows[0].time);
    await page.getByRole('heading',{name:'合成有效历史记录',exact:true}).waitFor();
    assert.match(await page.locator('.fy-push-history').innerText(),/000001/);
    assert.equal(await page.locator('body').evaluate(el=>el.scrollWidth>innerWidth),false,'no document horizontal overflow');
    if(out)await page.locator('.fy-push-history').screenshot({path:path.join(out,'filtered-notification-history-'+width+'.png')});
    assert.deepEqual(errors,[]);assert.ok(reads.length>=2&&reads.every(s=>s===200),'completed native GETs are observed');
-   results.push({width,nativeHistoryReads:reads.length,impossibleTime:'unknown',validCode:'000001',dateFilter:'2026-03-02',deviceReceipt:'unconfirmed',errors});
+   results.push({width,nativeHistoryReads:reads.length,impossibleTime:'unknown',validCode:'000001',dateFilter:'2026-03-02',deviceReceipt:'unconfirmed',reloadCompleted:true,reloadRequestId:requestCount,errors});
    await context.close();
   }
   const result={scope:'isolated-native-server-and-PC-mobile-browser-viewports',sourceBase:process.env.FAYO_SOURCE_SHA||null,
