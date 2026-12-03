@@ -355,7 +355,7 @@ export function learningSnapshot(state,options={}){
 // A view of the original five-stage/manual approval chain, not a new
 // approval or rollback route. Historic reads must not see a later decision.
 export function learningGovernanceReview(state,asOf=Date.now()){
-  const cut=instant(asOf),validTime=t=>Number.isFinite(instant(t))&&instant(t)>0&&instant(t)<=cut;
+  const cut=instant(asOf),validTime=t=>t!==undefined&&t!==null&&!(typeof t==='string'&&!t.trim())&&Number.isFinite(instant(t))&&instant(t)>0&&instant(t)<=cut;
   if(!Number.isFinite(cut)||cut<=0||cut>Date.now())throw Error('学习治理查询截点无效');
   const visible=(Array.isArray(state?.candidates)?state.candidates:[]).filter(c=>validTime(c?.createdAt)&&(state.scope==='demo'||c.sampleScope!=='demo'));
   const versions=(Array.isArray(state?.versions)?state.versions:[]).filter(v=>validTime(v?.approvedAt)&&v.weights&&(state.scope==='demo'||v.sampleScope!=='demo'));
