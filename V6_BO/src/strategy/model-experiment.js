@@ -14,30 +14,7 @@ const {validateModelFilters,evaluateModelFilters}=require('./model-selection-con
 const {scanUniverse}=require('./research-v2-universe-scanner');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 
-const {researchInstant}=require('../core/observed-market-timing');
-const {contextVisible}=require('./research-context-evidence');
-
-// Source observation does not establish receipt. Some native adapters stamp
-// knownAt while the original model importer stamped availableAt. A revision
-// cannot make the revised value visible before its actual local availability.
-const receiptFields=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
-const timeFields=[...receiptFields,'revisedAt','observedAt','sourceTimestamp'];
-function rawAvailableAt(bar){
-  const fields=timeFields.filter(key=>Object.hasOwn(bar,key));
-  if(!fields.length)return -Infinity;
-  if(!receiptFields.some(key=>Object.hasOwn(bar,key)))return Infinity;
-  const close=Date.parse(bar.date+'T15:00:00+08:00'),clocks={};
-  let latest=0;
-  for(const field of fields){
-    const value=researchInstant(bar[field]);
-    if(value===null||value<close)return Infinity;
-    clocks[field]=value;
-    latest=Math.max(latest,value);
-  }
-  // Use the existing source/receipt/recording order checks on the time
-  // declaration alone. The legacy simulation and price-basis contracts stay separate.
-  return contextVisible(clocks,latest)?latest:Infinity;
-}
+const {dailyModelClock}=require('./model-evidence-clock');
 
 const defaultModels=['ridge','extraTrees','histBoost'];
 const supportedModels=[...defaultModels,'lightgbm','xgboost','lightgbmRanker'];
@@ -73,7 +50,7 @@ function modelExperiment(options) {
     const availability=[];
     for(const bar of stock.bars.slice(0,end+1)){
       assertUnadjustedExecutionPriceBasis(bar);
-      const known=rawAvailableAt(bar);
+      const known=dailyModelClock(bar,-Infinity,source==='simulated');
       availability.push(known);
       if(known===-Infinity)legacyRawBars++;else declaredRawBars++;
       if(![bar.open,bar.high,bar.low,bar.close,bar.volume].every(Number.isFinite) ||

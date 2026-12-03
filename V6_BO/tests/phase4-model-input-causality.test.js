@@ -108,3 +108,25 @@ test('declared null, invalid and contradictory clocks never become a legacy samp
   assert.equal(r.protocol.rawAvailability.declaredBars,1);
  }
 });
+
+test('withdrawn, unfinished or malformed raw evidence stays excluded even without a legacy clock',()=>{
+ for(const patch of [{complete:false},{isClosed:null},{quality:null},{quality:{usable:null}},
+   {final:false},{retracted:true},{status:'withdrawn'},{sourceConflict:true},
+   {availableAt:'valid',receivedAt:'valid',revisedAt:'later'},
+   {knownAt:'valid',firstKnownAt:'later'}]){
+  const h=harness(),d=fixture(),bar=d.stocks[0].bars[59];
+  for(const [key,value] of Object.entries(patch))
+   bar[key]=value==='valid'?bar.date+'T15:10:00+08:00':value==='later'?bar.date+'T15:20:00+08:00':value;
+  const r=h.run(d);
+  assert.equal(r.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26,JSON.stringify(patch));
+  assert.ok(h.scans.every(group=>!group.includes('600000')));
+ }
+});
+
+test('the explicitly selected simulated legacy input preserves simulation provenance without overriding a withdrawal',()=>{
+ const d=fixture();
+ for(const b of d.stocks[0].bars)Object.assign(b,{source:'simulated',simulated:true,quality:{simulated:true}});
+ assert.equal(harness().run(d).trainingRows,130);
+ d.stocks[0].bars[59].withdrawn=true;
+ assert.equal(harness().run(d).trainingRows,104);
+});
