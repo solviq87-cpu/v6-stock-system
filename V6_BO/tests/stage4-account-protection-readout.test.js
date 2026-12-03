@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {gunzipSync}=require('node:zlib');
 const {createPaperApplicationService}=require('../src/core/paper-application-service');
+const {reconcileAccountSnapshot}=require('../src/core/account-safety-state');
 const readout=import('../public/nova/account-readout.mjs');
 function originalReport(t,name){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-protected-view-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
@@ -20,6 +21,24 @@ test('a valid old unversioned settlement stays readable without being certified 
  const report=originalReport(t,'stage4-original-corporate-valid'),{authorityReconciliationReadout}=await readout,value=authorityReconciliationReadout(report);
  assert.equal(value.state,'consistent');assert.equal(value.corporate,'旧权益金额未版本认证');
  assert.doesNotMatch(value.corporate,/矛盾|V1|外部已核验/);assert.match(value.exposure,/逐笔核验/);
+});
+test('the original quantity mismatch stays visible while the backend denies new exposure',async()=>{
+ const file=path.join(__dirname,'fixtures/stage4-original-corporate-valid.json.gz');
+ const book=JSON.parse(gunzipSync(fs.readFileSync(file)));
+ const options={tradeDate:'2026-11-17'};
+ assert.equal(reconcileAccountSnapshot(book,options).status,'consistent');
+ book.account.positions['600000'].quantity+=1;
+ const report=reconcileAccountSnapshot(book,options);
+ assert.equal(report.status,'mismatch');
+ assert.equal(report.internallyConsistent,false);
+ assert.equal(report.newExposureAllowed,false);
+ assert.ok(report.reasonCodes.includes('LOT_QUANTITY_MISMATCH'));
+ const {authorityReconciliationReadout}=await readout;
+ const view=authorityReconciliationReadout(report);
+ assert.equal(view.state,'mismatch');
+ assert.match(view.label,/核验异常/);
+ assert.match(view.exposure,/不允许新增风险/);
+ assert.ok(view.reasonCodes.includes('LOT_QUANTITY_MISMATCH'));
 });
 test('a backend denial cannot turn green because an older status or internal consistency field says consistent',async()=>{
  const {authorityReconciliationReadout}=await readout;
