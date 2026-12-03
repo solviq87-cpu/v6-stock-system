@@ -228,6 +228,73 @@ function reviewFinancialReport(options){
 module.exports.extractFinancialReport=extractFinancialReport;
 module.exports.reviewFinancialReport=reviewFinancialReport;
 
+// Source-located reading aids for the original PDF archive. These deliberately
+// retain text, not inferred accounting values or verified corporate events.
+const disclosureHeadings=[
+ ['C01','审计与持续经营',/^(?:审计意见|审计报告|持续经营|持续经营能力|非标准审计意见说明)$/],
+ ['C02','业绩预告与修订',/^(?:业绩预告(?:修正|修订)?|业绩预告修正说明|业绩快报|业绩预告及修正情况)$/],
+ ['C03','分部经营',/^(?:分行业、分产品、分地区情况|分部信息|主营业务分行业、分产品、分地区情况|分部收入|分业务经营情况)$/],
+ ['C04','客户与供应商',/^(?:主要客户及供应商情况|主要销售客户和主要供应商情况|前五名客户情况|前五名供应商情况|客户及供应商集中度)$/],
+ ['C05','资本配置与回报',/^(?:利润分配方案|利润分配及资本公积金转增股本预案|股份回购情况|回购股份情况|回购公司股份的实施情况|现金分红情况|资本开支情况)$/],
+ ['C07','订单与合同兑现',/^(?:重大合同|重大合同履行情况|重大订单|订单及产能情况|产能情况)$/]
+];
+function statementStage(taskId,quote){
+ const subjectRole=/^(?:本公司(?:的)?|公司(?:的)?)?(?:控股|全资)?(?:子公司|参股公司)|^(?:控股股东|关联方|供应商|客户公司)/.test(quote)?'related-party':/^(?:本公司|公司)/.test(quote)?'issuer-declared':'unknown';
+ const result={quote,subjectRole,stage:'context-only',amountCny:null,verified:false};
+ if(taskId!=='C05'&&taskId!=='C07')return result;
+ const negativeCash=/(?:尚未|暂未|未)(?:收到|收回|回收|回款|收款)/.test(quote),negativeRevenue=/(?:尚未|暂未|未)(?:确认|实现)(?:销售)?收入/.test(quote);
+ const cash=/已(?:经)?(?:收到|收回|回收).{0,12}(?:款|现金)|已(?:经)?回款/.test(quote)&&!negativeCash;
+ const revenue=/已(?:经)?(?:确认|实现)(?:销售)?收入/.test(quote)&&!negativeRevenue;
+ const planned=/拟|意向|计划|预计|将于/.test(quote);
+ const cancelled=/(?:取消|撤销|终止).{0,12}(?:合同|订单|回购|分红|方案|计划)|(?:合同|订单|回购|方案|计划).{0,12}(?:取消|撤销|终止)/.test(quote)&&!/(?:尚未|暂未|未|不|不会|不再)(?:取消|撤销|终止)/.test(quote);
+ if(taskId==='C07'){
+  const signed=/(?:签订|签署).{0,12}合同/.test(quote)&&!/(?:尚未|暂未|未)签(?:署|订)/.test(quote)&&!planned;
+  return {...result,stage:cancelled?'cancelled':cash?'cash-received':revenue?'revenue-recognized':signed?'contract-signed':planned?'intention':'context-only',
+   revenueConfirmed:revenue,cashReceived:cash,contractSigned:signed};
+ }
+ const negative=/(?:尚未|暂未|未)(?:实施|执行|回购|派发|分红)/.test(quote);
+ const executed=/已(?:经|累计)?(?:实施|执行|回购|派发)|实施完毕/.test(quote)&&!negative;
+ return {...result,stage:cancelled?'cancelled':planned?'plan':negative?'not-executed':executed?'reported-execution':'context-only',executionReported:executed};
+}
+function reviewDisclosureSections(evidence,{knownAt,asOf},pages){
+ const unknown=()=>({status:'unbound-document',sections:[],...flags});
+ if(!time(knownAt)||!time(asOf)||knownAt>asOf||evidence.receivedAt!=null&&(!time(evidence.receivedAt)||evidence.receivedAt>knownAt)||
+  !/^[a-f0-9]{64}$/.test(evidence.sourceRevisionId||'')||!/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i.test(evidence.url||'')||
+  !/^\d{6}$/.test(evidence.securities[0])||!pages.length||pages.some(p=>!p.text.trim())||evidence.attachment?.pages!==pages.length)return unknown();
+ const header=compactText(pages[0].text.slice(0,2400));
+ const codes=[...header.matchAll(/(?:证券代码|股票代码)[:：](\d{6})(?!\d)/g)].map(m=>m[1]);
+ if(!codes.length||codes.some(c=>c!==evidence.securities[0]))return unknown();
+ const sections=[],byTask=new Map(),attachmentReferences=[];let active=null,truncated=false;
+ for(const page of pages){
+  for(const match of page.text.matchAll(/[^\n\r]+/g)){
+   const raw=match[0],trim=raw.trim();if(!trim)continue;
+   const ref=reportLocation(page,match.index,match.index+raw.length);
+   const title=trim.replace(/^(?:[（(]?[一二三四五六七八九十百\d]+[）).、．]|[一二三四五六七八九十百]+、)\s*/,'').replace(/[：:]$/,'').trim();
+   const found=disclosureHeadings.find(([, ,re])=>re.test(title));
+   if(found){
+    const [taskId,label]=found;
+    if(!byTask.has(taskId)){active={taskId,label,status:'source-excerpt-unverified',heading:ref,headings:[],excerpts:[],statements:[],value:null,...flags};byTask.set(taskId,active);sections.push(active);}
+    active=byTask.get(taskId);active.headings.push(ref);continue;
+   }
+   if(/(?:另见|详见|参见|见)\s*附件|^附件[：:]/.test(trim)){
+    if(attachmentReferences.length<12)attachmentReferences.push(ref);else truncated=true;
+   }
+   // Explicit unsupported headings end section scope. In particular a
+   // subsidiary or another table never inherits the issuer's previous context.
+   if(/^(?:其他重要事项|子公司情况|关联方情况|附注|合并(?:资产负债|利润|现金流量)表|母公司(?:资产负债|利润|现金流量)表)$/.test(title)){active=null;continue;}
+   if(!active||/^(?:证券代码|股票代码)[：:]|年度报告$|季度报告$/.test(trim))continue;
+   if(active.excerpts.length>=8||raw.length>1200){truncated=true;continue;}
+   active.excerpts.push(ref);active.statements.push(statementStage(active.taskId,trim));
+  }
+ }
+ return {schemaVersion:1,status:sections.length?'source-excerpts':'no-supported-section',symbol:evidence.securities[0],knownAt,
+  publishedAt:evidence.publishedAt??null,sourceUrl:evidence.url,sourceRevisionId:evidence.sourceRevisionId,
+  sections,attachmentReferences,coverage:{importedPdfPages:pages.length,bodyScope:'pdf-text-layer',visualCompleteness:'unknown',
+   attachments:attachmentReferences.length?'referenced-not-resolved':'unknown',ocrPerformed:false,excerptsTruncated:truncated,
+   completeSourceCoverage:false,absenceClaim:null},
+  limitations:['仅列原文段落，未认证审计意见、会计期间、金额和比例','附件、扫描区域及跨文档修订链未核验','关联方字样不自动归属发行人；无对应段落不代表无披露或无风险'],...flags};
+}
+
 // Called only after the existing importer/journal has authenticated its local
 // receipts. These are source-located research clues, never verified statements.
 function reviewArchivedFinancialReport(evidence,{knownAt,asOf}={}){
@@ -237,7 +304,8 @@ function reviewArchivedFinancialReport(evidence,{knownAt,asOf}={}){
  const texts=evidence.body.split('\f');if(!texts.at(-1)?.trim())texts.pop();
  const options={pages:texts.map((text,i)=>({pageNumber:i+1,text,textHash:sha(text)})),
   symbol:evidence.securities[0],asOf,source:{sourceUrl:evidence.url,rawSha256:evidence.sourceRevisionId,knownAt}};
- try{const result=reviewFinancialReport(options);return {status:result.rows.length?'parsed-research-clues':'no-supported-table',...result};}
- catch{return {status:'unsupported-or-unbound-layout',parserVersion:'cninfo-two-column-continuation-v2',...flags};}
+ const disclosureReview=reviewDisclosureSections(evidence,{knownAt,asOf},options.pages);
+ try{const result=reviewFinancialReport(options);return {status:result.rows.length?'parsed-research-clues':'no-supported-table',...result,disclosureReview};}
+ catch{return {status:'unsupported-or-unbound-layout',parserVersion:'cninfo-two-column-continuation-v2',...flags,disclosureReview};}
 }
 module.exports.reviewArchivedFinancialReport=reviewArchivedFinancialReport;

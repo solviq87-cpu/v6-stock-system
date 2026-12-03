@@ -1,0 +1,47 @@
+'use strict';
+// Original operator import -> original immutable journal -> original authorized
+// HTTP -> native research page. PDF transport/text are explicit test fixtures.
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+const {chromium}=require('playwright'),{createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {runDocumentCommand}=require('../src/core/cninfo-document-import');
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDelivery:false,externalRequests:[],pageErrors:[],viewports:[]};
+(async()=>{let app,browser,dir;try{
+ app=await createFixture({count:0});dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-disclosure-ui-'));
+ const at=Date.now()-10000,day=new Date(at+28800000).toISOString().slice(0,10),id='1234',url='https://static.cninfo.com.cn/finalpage/'+day+'/'+id+'.PDF';
+ const title='隔离示例公司2026年年度报告',body='证券代码：600001\n'+title+'\n审计意见\n会计师对本公司财务报表出具了标准无保留意见的审计报告。\n业绩预告修正\n本次业绩预告修正了前次预计范围。\n分部信息\n分部收入含内部抵销，金额尚未核对。\n主要客户及供应商情况\n前五名客户销售比例需核对原表。\n利润分配方案\n公司拟派发现金红利，尚未实施。\n重大合同\n本公司已确认收入，但尚未回款。\n附件：审计报告及财务报表\f';
+ const pdf='%PDF-explicit-synthetic-fixture',catalogue=JSON.stringify({announcements:[{announcementId:id,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl:'finalpage/'+day+'/'+id+'.PDF',adjunctType:'PDF'}]});
+ const receipt={permissionRef:'isolated-financial-ui-fixture',permissionScope:'private-research-archive',code:'600001',announcementId:id,url,catalogueSha256:sha(catalogue),pdfSha256:sha(pdf)};
+ const files=['receipt.json','catalogue.json','source.pdf'].map(n=>path.join(dir,n));[JSON.stringify(receipt),catalogue,pdf].forEach((s,i)=>fs.writeFileSync(files[i],s));
+ const saved=runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at,extractText:()=>body});
+ assert.equal(saved.financialReview.disclosureReview.sections.length,6);
+ const good=await app.request('/api/research/news-evidence?symbol=600001');assert.equal(good.status,200);assert.equal(good.headers['cache-control'],'no-store');
+ assert.equal(good.body.result.rows[0].financialReview.disclosureReview.sourceRevisionId,sha(pdf));
+ for(const token of ['',app.viewerToken]){const denied=await app.request('/api/research/news-evidence?symbol=600001','GET',null,token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.raw.includes('标准无保留'),false);}
+ browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});const origin='http://127.0.0.1:'+app.port;
+ for(const width of [1366,390]){
+  const context=await browser.newContext({viewport:{width,height:960},serviceWorkers:'block'});
+  await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));
+  await context.addInitScript(({token})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});},{token:app.token});
+  const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));
+  const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+  await page.goto(origin+(width===390?'/m':'/')+'#/lab/evidence');await page.locator('.fy-main').waitFor();
+  const room=page.locator('.fy-main section').filter({has:page.getByRole('heading',{name:'原文证据室',exact:true})}).first();
+  const input=room.getByLabel('证券代码（留空查看全部）',{exact:true});await input.fill('600001');
+  const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/news-evidence'&&r.request().method()==='GET');
+  await room.getByRole('button',{name:'读取新闻与公告证据',exact:true}).click();assert.equal((await(await response).json()).ok,true);
+  const panel=room.locator('section').filter({has:page.getByRole('heading',{name:'财报与公告原文核对',exact:true})}).first();await panel.waitFor();
+  await panel.getByText('审计与持续经营 · 原文待核',{exact:true}).click();await panel.getByText('第 1 页 · 原文片段 1',{exact:true}).first().click();
+  await panel.getByText('会计师对本公司财务报表出具了标准无保留意见的审计报告。',{exact:true}).waitFor();
+  assert.match(await panel.innerText(),/附件引用.*尚未核验/);assert.match(await panel.innerText(),/不代表未披露/);
+  assert.equal(await panel.getByRole('link',{name:'打开 PDF 原文逐页核对',exact:true}).getAttribute('href'),url);
+  await panel.getByText('订单与合同兑现 · 原文待核',{exact:true}).click();
+  await panel.getByText('第 1 页 · 原文片段 1',{exact:true}).last().click();assert.match(await panel.innerText(),/收入确认字样/);assert.doesNotMatch(await panel.innerText(),/现金回收字样/);
+  const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));assert.ok(overflow<=1,'native disclosure must fit '+width+': '+overflow);
+  if(process.env.V6_UI_QA_DIR){fs.mkdirSync(process.env.V6_UI_QA_DIR,{recursive:true});await panel.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.V6_UI_QA_DIR,'financial-disclosure-'+width+'.png')});}
+  await input.fill('600002');assert.equal(await room.getByRole('heading',{name:'财报与公告原文核对',exact:true}).count(),0,'switching issuer clears private prior result');
+  report.viewports.push({width,overflow,realImport:true,immutableJournal:true,privateHttp:true,nativePanel:true,sourceLink:true,sourcePageAndHash:true,wrongIssuerCleared:true});await context.close();
+ }
+ assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);report.complete=true;
+}finally{await browser?.close();await app?.close();if(dir)fs.rmSync(dir,{recursive:true,force:true});if(process.env.V6_UI_QA_DIR)fs.writeFileSync(path.join(process.env.V6_UI_QA_DIR,'financial-disclosure-browser.json'),JSON.stringify(report,null,2)+'\n');}
+console.log(JSON.stringify(report,null,2));})().catch(error=>{console.error(error);process.exitCode=1;});
