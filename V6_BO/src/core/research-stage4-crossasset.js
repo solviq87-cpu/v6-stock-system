@@ -97,29 +97,37 @@ function pairedChanges(row,asOf){
   [[db,da],[ib,ia],[bb,ba]].some(([a,b])=>a.currency!==b.currency))return null;
  const driverChange=da.unit==='basis-points'?da.value-db.value:pct(db.value,da.value),industryReturn=pct(ib.value,ia.value),baselineReturn=pct(bb.value,ba.value);
  if([driverChange,industryReturn,baselineReturn].some(x=>!finite(x)))return null;
- return {id:row.id,signalAt:ib.valuationAt,endAt:ia.valuationAt,driverChange,industryReturn,baselineReturn,excessReturn:industryReturn-baselineReturn,...provenance(xs)};
+ return {id:row.id,signalAt:ib.valuationAt,endAt:ia.valuationAt,driverChange,industryReturn,baselineReturn,excessReturn:industryReturn-baselineReturn,
+  panelFingerprint:digest({driver:db.seriesId,driverUnit:db.unit,driverCurrency:db.currency||null,industry:ib.seriesId,industryUnit:ib.unit,industryCurrency:ib.currency||null,baseline:bb.seriesId,baselineUnit:bb.unit,baselineCurrency:bb.currency||null}),...provenance(xs)};
 }
 function correlation(xs,ys){
  if(xs.length<3)return null;const mx=xs.reduce((a,b)=>a+b/xs.length,0),my=ys.reduce((a,b)=>a+b/ys.length,0);
  let xx=0,yy=0,xy=0;for(let i=0;i<xs.length;i++){const x=xs[i]-mx,y=ys[i]-my;xx+=x*x;yy+=y*y;xy+=x*y;}
  const value=xy/Math.sqrt(xx*yy);return xx>0&&yy>0&&finite(value)?Math.max(-1,Math.min(1,value)):null;
 }
-function sensitivityReview(plans,asOf){
+function registeredReviewPlan(p,start,end,registrations,spec){
+ return registrations.find(r=>r.trialId===(p.hypothesisId||p.id)&&r.fingerprint===p.protocolFingerprint&&r.objective===spec.objective&&r.featureFingerprint===spec.featureFingerprint&&r.datasetFingerprint===spec.datasetFingerprint&&r.registeredAt<start&&r.testStart<=start&&end<=r.testEnd)||null;
+}
+function sensitivityReview(plans,asOf,registrations=[]){
  const values=list(plans).map(p=>{
   const all=list(p?.rows),counts=new Map(),valid=[],excluded=[];
   for(const r of all)counts.set(r?.id,(counts.get(r?.id)||0)+1);
   for(const r of all){const id=r?.id;if(!text(id)||counts.get(id)!==1){excluded.push({id:id||null,reason:'duplicate-or-missing-pair-id'});continue;}const v=teaching(p)?null:pairedChanges(r,asOf);if(v)valid.push(v);else excluded.push({id,reason:'unavailable-mismatched-or-not-known-before-target-open'});}
-  const dates=valid.map(x=>x.signalAt),registered=reference(p,asOf)&&time(p.registeredAt)&&p.registeredAt===p.receivedAt&&dates.length>0&&p.registeredAt<Math.min(...dates)&&['positive','negative','unspecified'].includes(p.direction);
-  const corr=valid.length>=20?correlation(valid.map(x=>x.driverChange),valid.map(x=>x.excessReturn)):null;
+  const panels=new Set(valid.map(x=>x.panelFingerprint)),dates=valid.map(x=>x.signalAt),ends=valid.map(x=>x.endAt),expected=list(p.expectedPairIds);
+  const declared=expected.length>0&&expected.length<=MAX_ROWS&&new Set(expected).size===expected.length&&expected.every(text)&&all.every(x=>expected.includes(x.id))&&['positive','negative','unspecified'].includes(p.direction);
+  const registered=dates.length&&panels.size===1&&declared?registeredReviewPlan(p,Math.min(...dates),Math.max(...ends),registrations,{objective:'industry-driver-matched-excess-correlation',
+   featureFingerprint:digest({method:'known-before-open-driver-excess-v1',panelFingerprint:valid[0].panelFingerprint,direction:p.direction}),datasetFingerprint:digest({method:'known-before-open-driver-excess-v1',expectedPairIds:expected.slice().sort()})}):null;
+  const corr=valid.length>=20&&panels.size===1?correlation(valid.map(x=>x.driverChange),valid.map(x=>x.excessReturn)):null;
   const classified=valid.map(x=>Math.sign(x.driverChange*x.excessReturn));
-  return {hypothesisId:p?.hypothesisId||null,status:corr===null?'insufficient-matched-evidence':'descriptive-matched-comparison',registeredBeforeObservations:registered,
-   denominator:all.length,matched:valid.length,excluded,driverVsExcessCorrelation:corr,positiveCoMovement:classified.filter(x=>x>0).length,oppositeCoMovement:classified.filter(x=>x<0).length,noSignedCoMovement:classified.filter(x=>x===0).length,
+  return {hypothesisId:p?.hypothesisId||null,status:panels.size>1?'conflicting-panel-identity':corr===null?'insufficient-matched-evidence':'descriptive-matched-comparison',registeredBeforeObservations:!!registered,registeredAt:registered?.registeredAt||null,registrationEvidenceId:registered?.recordHash||null,
+   denominator:all.length,expectedDenominator:declared?expected.length:null,missingExpectedIds:declared?expected.filter(id=>!valid.some(x=>x.id===id)):[],panelFingerprint:panels.size===1?valid[0].panelFingerprint:null,
+   matched:valid.length,excluded,driverVsExcessCorrelation:corr,positiveCoMovement:classified.filter(x=>x>0).length,oppositeCoMovement:classified.filter(x=>x<0).length,noSignedCoMovement:classified.filter(x=>x===0).length,
    pairs:valid,...aggregateProvenance(valid),causalInferenceVerified:false};
  });
  return out('D06',values.length?'research-only':'unknown',{metrics:{hypotheses:values},reason:values.length?null:'no-known-before-open-industry-driver-pairs',...aggregateProvenance(values),
-  limits:['价格型变量为百分比变化，利率使用基点变化；只比较公开时间早于目标开盘的资料。','相关性、相反关系和零变化并列；未证明因果、行业盈利影响或选股增益，未自动产生利好名单。']});
+  limits:['价格型变量为百分比变化，利率使用基点变化；只比较公开时间早于目标开盘的资料。','相关性、相反关系和零变化并列；未证明因果、行业盈利影响或选股增益，未自动产生利好名单。','手填registeredAt不证明事前登记；须匹配原journal实际接收的完整冻结试验指纹和观察区间。']});
 }
-function commonStressReview(plans,asOf){
+function commonStressReview(plans,asOf,registrations=[]){
  const kinds=['industry-concentration','index-contribution','cross-market-volatility','single-name-risk'];
  const values=list(plans).map(p=>{
   const declared=list(p?.expected),rows=list(p?.observations),ids=new Set(declared.map(x=>x?.id));
@@ -131,11 +139,13 @@ function commonStressReview(plans,asOf){
   });
   const baseline=reference(p.originalMarketModel,asOf)&&p.originalMarketModel.valuationAt===p.snapshotAt&&text(p.originalMarketModel.state)?p.originalMarketModel:null;
   const covered=cells.filter(x=>x.status==='observed').length;
+  const registered=registeredReviewPlan(p,p.snapshotAt,p.snapshotAt,registrations,{objective:'common-snapshot-stress-description',featureFingerprint:digest({method:'common-snapshot-stress-v1',expected:p.expected}),datasetFingerprint:digest({method:'common-snapshot-stress-v1',snapshotAt:p.snapshotAt})});
   return {planId:p.id,status:covered===declared.length&&baseline?'descriptive-common-snapshot':'incomplete-common-snapshot',snapshotAt:p.snapshotAt,denominator:declared.length,covered,cells,
+   registeredBeforeSnapshot:!!registered,registeredAt:registered?.registeredAt||null,registrationEvidenceId:registered?.recordHash||null,
    jointThreshold:covered===declared.length&&baseline?cells.every(x=>x.meets):null,originalMarketState:baseline?.state||null,...aggregateProvenance(cells),baselineEvidenceId:baseline?.hash||null,causalInferenceVerified:false};
  });
  return out('D08',values.length?'research-only':'unknown',{metrics:{snapshots:values},reason:values.length?null:'no-preregistered-common-snapshot-stress-scope',...aggregateProvenance(values),
-  limits:['共同截面必须覆盖事前全部指标和原市场模型，部分覆盖不认证共同压力。','压力门槛是登记假设，不自动修改正式方向、权重或风险权限。']});
+  limits:['共同截面必须覆盖所列全部指标和原市场模型，部分覆盖不认证共同压力。','事前登记只采信原journal匹配冻结协议的实际接收时点，手填时点不算；描述性共同变化不证明压力假设有效。','压力门槛是假设，不自动修改正式方向、权重或风险权限。']});
 }
 
 function protocolReview(events,asOf,imports=[]){
@@ -150,12 +160,17 @@ function protocolReview(events,asOf,imports=[]){
   limits:['原冻结协议保护纸面成本、日历、目标和身份；它不证明模型独立测试盲态。','模型试验须另行冻结假设/数据/基线/停止规则/阈值，并保留所有失败尝试；不能将事后注册改写为事前。']});
 }
 function validBlindPlan(p){
+ const a=p?.acceptance;
+ const accepted=plain(a)&&(
+  Object.keys(a).length===2&&a.metric==='heldout-mse-vs-best-frozen-baseline'&&finite(a.minimumImprovementPct)&&a.minimumImprovementPct>=0&&a.minimumImprovementPct<=50||
+  Object.keys(a).length===4&&a.metric==='matched-driver-excess-correlation'&&finite(a.minimumAbsoluteCorrelation)&&a.minimumAbsoluteCorrelation>=0&&a.minimumAbsoluteCorrelation<=1&&finite(a.maximumOppositeFraction)&&a.maximumOppositeFraction>=0&&a.maximumOppositeFraction<=1&&Number.isSafeInteger(a.minimumMatched)&&a.minimumMatched>=20&&a.minimumMatched<=MAX_ROWS||
+  Object.keys(a).length===3&&a.metric==='common-snapshot-coverage'&&a.minimumCoveragePct===100&&a.requiredKinds===4);
  return plain(p)&&Object.keys(p).every(k=>['trialId','hypothesis','objective','sourceSha','datasetFingerprint','featureFingerprint','baseline','trainStart','trainEnd','validationStart','validationEnd','testStart','testEnd','maxTrials','stoppingRule','acceptance'].includes(k))&&
   text(p.trialId)&&text(p.hypothesis)&&text(p.objective)&&/^[a-f0-9]{40}$/.test(p.sourceSha)&&hash(p.datasetFingerprint)&&hash(p.featureFingerprint)&&
-  Array.isArray(p.baseline)&&p.baseline.length>0&&p.baseline.length<=5&&new Set(p.baseline).size===p.baseline.length&&p.baseline.every(x=>['ridge','extraTrees','histBoost','original-four-strategies','momentum'].includes(x))&&
+  Array.isArray(p.baseline)&&p.baseline.length>0&&p.baseline.length<=5&&new Set(p.baseline).size===p.baseline.length&&p.baseline.every(x=>['ridge','extraTrees','histBoost','original-four-strategies','momentum','market-index','original-market-state'].includes(x))&&
   [p.trainStart,p.trainEnd,p.validationStart,p.validationEnd,p.testStart,p.testEnd].every(time)&&p.trainStart<=p.trainEnd&&p.trainEnd<p.validationStart&&p.validationStart<=p.validationEnd&&p.validationEnd<p.testStart&&p.testStart<p.testEnd&&
   Number.isSafeInteger(p.maxTrials)&&p.maxTrials>=1&&p.maxTrials<=16&&p.stoppingRule==='fixed-cutoff-or-max-trials'&&
-  plain(p.acceptance)&&Object.keys(p.acceptance).length===2&&p.acceptance.metric==='heldout-mse-vs-best-frozen-baseline'&&finite(p.acceptance.minimumImprovementPct)&&p.acceptance.minimumImprovementPct>=0&&p.acceptance.minimumImprovementPct<=50;
+  accepted&&(p.objective==='industry-driver-matched-excess-correlation'?a.metric==='matched-driver-excess-correlation':p.objective==='common-snapshot-stress-description'?a.metric==='common-snapshot-coverage':a.metric==='heldout-mse-vs-best-frozen-baseline');
 }
 function reviewBlindPlan(p,{recordedAt,recordHash,imports,asOf}){
  const valid=validBlindPlan(p),fingerprint=valid?digest(p):null;
@@ -220,15 +235,23 @@ function etfMonthlyEvidenceFromArchive({backgroundRoot,symbol,earlier,later,asOf
  const comparison=require('./szse-etf-monthly').compareArchivedMonths({root:backgroundRoot,symbol,earlier,later,decisionAt:asOf});
  return {asOf,source:'szse-fund-original-background-archive',etfMonthlyArchive:[comparison]};
 }
+function registeredPlans(records,asOf){
+ const imports=records.map(e=>({evidence:e.data.evidence,recordedAt:e.recordedAt,hash:e.hash}));
+ return imports.flatMap(x=>list(x.evidence.blindReviewPlans).map(p=>{
+  const r=reviewBlindPlan(p,{recordedAt:x.recordedAt,recordHash:x.hash,imports,asOf});
+  return r.status==='prospective-plan-frozen'?{...r,testStart:p.testStart,testEnd:p.testEnd,objective:p.objective,featureFingerprint:p.featureFingerprint,datasetFingerprint:p.datasetFingerprint}:null;
+ }).filter(Boolean));
+}
 function buildCrossAssetResearch({events=[],archive={},history=null,asOf=Date.now(),code}={}){
- if(!time(asOf)||!Array.isArray(events)||events.length>MAX_ROWS)throw Error('跨资产研究查询时点或事件数量无效');
+ if(!time(asOf)||asOf>Date.now()||!Array.isArray(events)||events.length>MAX_ROWS)throw Error('跨资产研究查询时点或事件数量无效');
  const seen=events.filter(e=>visible(e,asOf)),records=seen.filter(e=>{
   if(e.kind!=='diagnostic'||e.data.protocol!==PROTOCOL||!plain(e.data.evidence)||e.data.asOf!==e.data.evidence.asOf||!hash(e.data.inputFingerprint)||digest(e.data.evidence)!==e.data.inputFingerprint)return false;
   try{validateImport(e.data.evidence,e.recordedAt);return true;}catch{return false;}
  }),imports=records.map(e=>e.data.evidence);
  const get=k=>imports.flatMap(x=>list(x[k]));
  const scoped=seen.filter(e=>e.kind!=='analysis'||!code||e.data.symbol===code);
- const items=[etfReview(get('etfs'),asOf,get('etfMonthlyArchive')),ahReview(get('ah'),asOf),sensitivityReview(get('sensitivity'),asOf),commonStressReview(get('stress'),asOf),ebmReview(records),coverageReview(scoped,asOf),protocolReview(scoped,asOf,records.map(e=>({evidence:e.data.evidence,recordedAt:e.recordedAt,hash:e.hash})))];
+ const registrations=registeredPlans(records,asOf);
+ const items=[etfReview(get('etfs'),asOf,get('etfMonthlyArchive')),ahReview(get('ah'),asOf),sensitivityReview(get('sensitivity'),asOf,registrations),commonStressReview(get('stress'),asOf,registrations),ebmReview(records),coverageReview(scoped,asOf),protocolReview(scoped,asOf,records.map(e=>({evidence:e.data.evidence,recordedAt:e.recordedAt,hash:e.hash})))];
  return {schemaVersion:1,protocol:PROTOCOL,asOf,code:code||null,items,inputRecords:imports.length,inputFingerprint:digest(seen.map(e=>e.hash)),originalHistoryAvailable:!!history,originalModelArchiveAvailable:!!archive&&Object.keys(archive).length>0,...flags};
 }
 module.exports={PROTOCOL,TASKS,buildCrossAssetResearch,importCrossAssetEvidence,validateImport,etfReview,ahReview,sensitivityReview,commonStressReview,coverageReview,protocolReview,validBlindPlan,etfMonthlyEvidenceFromArchive};

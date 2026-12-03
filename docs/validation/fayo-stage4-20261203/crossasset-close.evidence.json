@@ -7,7 +7,7 @@
   "implementationFiles": {
     "V6_BO/src/core/research-stage4-crossasset-cli.js": "ae9a568fb70ea200b2ec94b3bd57c31462f7ad806dba05f1b9d80086e69026e2",
     "V6_BO/src/core/research-stage4-crossasset-ebm.py": "5dc67b53774be468e81a036ea963392474afb643b9a173d7a0474ed1135a9484",
-    "V6_BO/src/core/research-stage4-crossasset.js": "4b4f6859197d52d4fa22518796c88e66b7b985cb0ea59310fee7feb553a3931c"
+    "V6_BO/src/core/research-stage4-crossasset.js": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b"
   },
   "officialEtfChain": {
     "source": "SZSE original monthly HTML",
@@ -132,16 +132,28 @@
   },
   "directedVerification": {
     "node": {
-      "tests": 68,
-      "pass": 68,
+      "tests": 69,
+      "pass": 69,
       "fail": 0,
       "skipped": 0,
       "log": "node-adjacent.log",
       "scope": "domain + original ETF/protocol/workspace analytics; not full regression",
       "versions": [
-        "22.6.0",
-        "22.16.0",
-        "24.22.3"
+        {
+          "node": "22.6.0",
+          "pass": 69,
+          "log": "node226-adjacent.log"
+        },
+        {
+          "node": "22.16.0",
+          "pass": 68,
+          "log": "node22-adjacent.log"
+        },
+        {
+          "node": "24.22.3",
+          "pass": 68,
+          "log": "node-adjacent.log"
+        }
       ],
       "minimumVersionLog": "node226-adjacent.log"
     },
@@ -168,6 +180,14 @@
         "actual": 4,
         "expected": 0,
         "fix": "Reuse original teaching/sample-purpose exclusion before F06/F07."
+      },
+      {
+        "id": "XASSET-P2-03",
+        "beforeLog": "registration-clock-counterexample-before.log",
+        "beforeExitCode": 1,
+        "actual": true,
+        "expected": false,
+        "fix": "Only original journal receipt and exact frozen objective/panel/cohort/interval prove preregistration; hand-filled timestamp does not."
       }
     ]
   },
