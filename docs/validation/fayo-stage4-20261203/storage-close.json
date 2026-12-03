@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "workline": "stage4",
+  "scope": [
+    "L02",
+    "L03",
+    "L04",
+    "L05",
+    "L07"
+  ],
+  "baselineSha": "8b98590a7aa656461ad742495e2625c7fbd1cb33",
+  "completedItems": 0,
+  "items": [
+    {
+      "taskId": "L02",
+      "workline": "stage4",
+      "originalRequirement": "历史证据的保留与淘汰条件：区分缓存、研究原始证据、失败回执及权威账户，保留期限和引用检查，先只读预览，不得自动删除不可恢复或仍引用的记录。",
+      "implementationPaths": [
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-storage-review.js"
+      ],
+      "consumers": [
+        "V6_BO/src/server/research-workspace-job.js action=view -> original workspaceView -> storageReview",
+        "original authenticated /api/research/workspace, private no-store response; frontend summary next independent batch"
+      ],
+      "inputAndTime": "原追加链记录及引用；只读当前物理计数，与asOf可见记录分开。",
+      "evidence": [
+        "原私有不可变链全部保留，保护记录数与可删除0明确；无删除/清理接口。缓存TTL、stage和guard清理未知，不宣称已完成全域生命周期。",
+        "V6_BO/tests/stage4-storage-close.test.js",
+        "external receipts /workspace/fayo-resume-evidence/next/storage/"
+      ],
+      "status": {
+        "implementation": true,
+        "offlineOnly": false,
+        "wiredToOriginalHTTP": true,
+        "targeted": "114/114 pre-save adjacent; exact committed SHA rerun receipt external",
+        "fullRegression": "parent integration pending",
+        "dualWidth": "next batch",
+        "onsite": "not executed",
+        "completed": false
+      },
+      "baselineSha": "8b98590a7aa656461ad742495e2625c7fbd1cb33",
+      "sourceSha": null,
+      "sourceShaReceipt": "external checkpoint.json after commit/push readback",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-storage-close.test.js tests/research-workspace.test.js tests/research-workspace-store.test.js tests/research-workspace-durability.test.js tests/research-workspace-analytics.test.js tests/research-workspace-http.test.js tests/research-workspace-authority.test.js tests/e1-workspace-archive-integrity.test.js tests/model-forward-evaluation.test.js"
+      ],
+      "results": {
+        "preSaveAdjacent": {
+          "tests": 114,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "full": null
+      },
+      "limits": [
+        "原私有不可变链全部保留，保护记录数与可删除0明确；无删除/清理接口。缓存TTL、stage和guard清理未知，不宣称已完成全域生命周期。",
+        "原追加链记录及引用；只读当前物理计数，与asOf可见记录分开。",
+        "No account, production settings, backup scripts, deletion, external egress or model service changed."
+      ],
+      "nextStep": "按其他原档案类型补可信引用清单和保留规则；任何删除仍需独立审查。",
+      "rollback": "Revert this code batch only. Keep all original private JSON/hash chain and later valid user records unchanged."
+    },
+    {
+      "taskId": "L03",
+      "workline": "stage4",
+      "originalRequirement": "读取分区和数量核对：按证券、交易日、证据类型读取必要分区，统计读入、完整性、缺失范围；损坏重复缺页分别报告，不能以单分区宣称完整。",
+      "implementationPaths": [
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-storage-review.js"
+      ],
+      "consumers": [
+        "V6_BO/src/server/research-workspace-job.js action=view -> original workspaceView -> storageReview",
+        "original authenticated /api/research/workspace, private no-store response; frontend summary next independent batch"
+      ],
+      "inputAndTime": "事件recordedAt决定本地可见，data.asOf为原研究时点，tradeDate仅日期验证而非交易所认证。",
+      "evidence": [
+        "复用本次原验签读取，核对文件数/原始字节/截止可见与隐藏/选中记录及分页；提供按主证券/声明交易日/kind的逻辑分组。原单链仍须全链验证，明确无物理分区/无外部预期总数。",
+        "V6_BO/tests/stage4-storage-close.test.js",
+        "external receipts /workspace/fayo-resume-evidence/next/storage/"
+      ],
+      "status": {
+        "implementation": true,
+        "offlineOnly": false,
+        "wiredToOriginalHTTP": true,
+        "targeted": "114/114 pre-save adjacent; exact committed SHA rerun receipt external",
+        "fullRegression": "parent integration pending",
+        "dualWidth": "next batch",
+        "onsite": "not executed",
+        "completed": false
+      },
+      "baselineSha": "8b98590a7aa656461ad742495e2625c7fbd1cb33",
+      "sourceSha": null,
+      "sourceShaReceipt": "external checkpoint.json after commit/push readback",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-storage-close.test.js tests/research-workspace.test.js tests/research-workspace-store.test.js tests/research-workspace-durability.test.js tests/research-workspace-analytics.test.js tests/research-workspace-http.test.js tests/research-workspace-authority.test.js tests/e1-workspace-archive-integrity.test.js tests/model-forward-evaluation.test.js"
+      ],
+      "results": {
+        "preSaveAdjacent": {
+          "tests": 114,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "full": null
+      },
+      "limits": [
+        "复用本次原验签读取，核对文件数/原始字节/截止可见与隐藏/选中记录及分页；提供按主证券/声明交易日/kind的逻辑分组。原单链仍须全链验证，明确无物理分区/无外部预期总数。",
+        "事件recordedAt决定本地可见，data.asOf为原研究时点，tradeDate仅日期验证而非交易所认证。",
+        "No account, production settings, backup scripts, deletion, external egress or model service changed."
+      ],
+      "nextStep": "其他历史目录的外部可信期望清单和真实物理分区需另行按原接口验证。",
+      "rollback": "Revert this code batch only. Keep all original private JSON/hash chain and later valid user records unchanged."
+    },
+    {
+      "taskId": "L04",
+      "workline": "stage4",
+      "originalRequirement": "研究任务血缘补充：沿原本地档案关联输入证据、工作器、参数、输出，不部署额外服务，输出可追溯且不泄露路径。",
+      "implementationPaths": [
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-storage-review.js"
+      ],
+      "consumers": [
+        "V6_BO/src/server/research-workspace-job.js action=view -> original workspaceView -> storageReview",
+        "original authenticated /api/research/workspace, private no-store response; frontend summary next independent batch"
+      ],
+      "inputAndTime": "只用原记录实际已保存字段，workerIdentity/randomSeed/parameters缺失保留null，不以当前环境补历史。",
+      "evidence": [
+        "原hash/inputHash/jobKind、observationHash/bundleHash/sourceRefs、codeVersion、diagnostic.runId与阶段数量只读关联。父run仅在同截止可见链解析；外部source对象仅声明引用，未核验不标完整。",
+        "V6_BO/tests/stage4-storage-close.test.js",
+        "external receipts /workspace/fayo-resume-evidence/next/storage/"
+      ],
+      "status": {
+        "implementation": true,
+        "offlineOnly": false,
+        "wiredToOriginalHTTP": true,
+        "targeted": "114/114 pre-save adjacent; exact committed SHA rerun receipt external",
+        "fullRegression": "parent integration pending",
+        "dualWidth": "next batch",
+        "onsite": "not executed",
+        "completed": false
+      },
+      "baselineSha": "8b98590a7aa656461ad742495e2625c7fbd1cb33",
+      "sourceSha": null,
+      "sourceShaReceipt": "external checkpoint.json after commit/push readback",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-storage-close.test.js tests/research-workspace.test.js tests/research-workspace-store.test.js tests/research-workspace-durability.test.js tests/research-workspace-analytics.test.js tests/research-workspace-http.test.js tests/research-workspace-authority.test.js tests/e1-workspace-archive-integrity.test.js tests/model-forward-evaluation.test.js"
+      ],
+      "results": {
+        "preSaveAdjacent": {
+          "tests": 114,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "full": null
+      },
+      "limits": [
+        "原hash/inputHash/jobKind、observationHash/bundleHash/sourceRefs、codeVersion、diagnostic.runId与阶段数量只读关联。父run仅在同截止可见链解析；外部source对象仅声明引用，未核验不标完整。",
+        "只用原记录实际已保存字段，workerIdentity/randomSeed/parameters缺失保留null，不以当前环境补历史。",
+        "No account, production settings, backup scripts, deletion, external egress or model service changed."
+      ],
+      "nextStep": "可在原写入合同未来扩展真实运行元数据，先取得数据与原调用者契约；当前不改变任何原写入事件格式。",
+      "rollback": "Revert this code batch only. Keep all original private JSON/hash chain and later valid user records unchanged."
+    },
+    {
+      "taskId": "L05",
+      "workline": "stage4",
+      "originalRequirement": "历史结构版本逐记录兼容：旧年代档案/策略/枚举明确缺省；未知不变0或通过，新字段不让旧记录消失。",
+      "implementationPaths": [
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-storage-review.js"
+      ],
+      "consumers": [
+        "V6_BO/src/server/research-workspace-job.js action=view -> original workspaceView -> storageReview",
+        "original authenticated /api/research/workspace, private no-store response; frontend summary next independent batch"
+      ],
+      "inputAndTime": "外层原schema1/hash链仍严格拒绝损坏；仅内层缺字段/未知版本显式unknown，不捕获所有异常。",
+      "evidence": [
+        "S4-L05-001修复合法外层旧analysis缺systems导致原HTTP422。原runId/字段/目录保持，按一次显式结构分类隔离数值评估，原目录和storageReview仍可读；完整记录正常计算，watch/coverage-only及Sina原口径保留。",
+        "V6_BO/tests/stage4-storage-close.test.js",
+        "external receipts /workspace/fayo-resume-evidence/next/storage/"
+      ],
+      "status": {
+        "implementation": true,
+        "offlineOnly": false,
+        "wiredToOriginalHTTP": true,
+        "targeted": "114/114 pre-save adjacent; exact committed SHA rerun receipt external",
+        "fullRegression": "parent integration pending",
+        "dualWidth": "next batch",
+        "onsite": "not executed",
+        "completed": false
+      },
+      "baselineSha": "8b98590a7aa656461ad742495e2625c7fbd1cb33",
+      "sourceSha": null,
+      "sourceShaReceipt": "external checkpoint.json after commit/push readback",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-storage-close.test.js tests/research-workspace.test.js tests/research-workspace-store.test.js tests/research-workspace-durability.test.js tests/research-workspace-analytics.test.js tests/research-workspace-http.test.js tests/research-workspace-authority.test.js tests/e1-workspace-archive-integrity.test.js tests/model-forward-evaluation.test.js"
+      ],
+      "results": {
+        "preSaveAdjacent": {
+          "tests": 114,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "full": null
+      },
+      "limits": [
+        "S4-L05-001修复合法外层旧analysis缺systems导致原HTTP422。原runId/字段/目录保持，按一次显式结构分类隔离数值评估，原目录和storageReview仍可读；完整记录正常计算，watch/coverage-only及Sina原口径保留。",
+        "外层原schema1/hash链仍严格拒绝损坏；仅内层缺字段/未知版本显式unknown，不捕获所有异常。",
+        "No account, production settings, backup scripts, deletion, external egress or model service changed."
+      ],
+      "nextStep": "扩充真实合法历史版本脱敏样本；当前仅认证本次列举内层缺失/无效结构与完整原builder路径。",
+      "rollback": "Revert this code batch only. Keep all original private JSON/hash chain and later valid user records unchanged."
+    },
+    {
+      "taskId": "L07",
+      "workline": "stage4",
+      "originalRequirement": "档案增长与研究成本：按数据类型统计体积/每交易日增长/索引/读取量/存储压力，大附件沿原归档，不把私有数据提交Git。",
+      "implementationPaths": [
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-storage-review.js"
+      ],
+      "consumers": [
+        "V6_BO/src/server/research-workspace-job.js action=view -> original workspaceView -> storageReview",
+        "original authenticated /api/research/workspace, private no-store response; frontend summary next independent batch"
+      ],
+      "inputAndTime": "当前物理观察时间observedAt与历史查询asOf分开；历史回放不据当前物理体积生成过去信号。",
+      "evidence": [
+        "统计本次实际提交JSON原始字节、最大文件及写入北京时间日/kind汇总；明确写入日不等于交易日增长率，guard/stage/外部对象/分配磁盘/压缩体积未知。使用原2000事件/单条2MiB/总128MiB限制，不新增索引。",
+        "V6_BO/tests/stage4-storage-close.test.js",
+        "external receipts /workspace/fayo-resume-evidence/next/storage/"
+      ],
+      "status": {
+        "implementation": true,
+        "offlineOnly": false,
+        "wiredToOriginalHTTP": true,
+        "targeted": "114/114 pre-save adjacent; exact committed SHA rerun receipt external",
+        "fullRegression": "parent integration pending",
+        "dualWidth": "next batch",
+        "onsite": "not executed",
+        "completed": false
+      },
+      "baselineSha": "8b98590a7aa656461ad742495e2625c7fbd1cb33",
+      "sourceSha": null,
+      "sourceShaReceipt": "external checkpoint.json after commit/push readback",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-storage-close.test.js tests/research-workspace.test.js tests/research-workspace-store.test.js tests/research-workspace-durability.test.js tests/research-workspace-analytics.test.js tests/research-workspace-http.test.js tests/research-workspace-authority.test.js tests/e1-workspace-archive-integrity.test.js tests/model-forward-evaluation.test.js"
+      ],
+      "results": {
+        "preSaveAdjacent": {
+          "tests": 114,
+          "pass": 114,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "full": null
+      },
+      "limits": [
+        "统计本次实际提交JSON原始字节、最大文件及写入北京时间日/kind汇总；明确写入日不等于交易日增长率，guard/stage/外部对象/分配磁盘/压缩体积未知。使用原2000事件/单条2MiB/总128MiB限制，不新增索引。",
+        "当前物理观察时间observedAt与历史查询asOf分开；历史回放不据当前物理体积生成过去信号。",
+        "No account, production settings, backup scripts, deletion, external egress or model service changed."
+      ],
+      "nextStep": "现场长运行和其他档案增长/磁盘空间还须按实际节点只读验证。",
+      "rollback": "Revert this code batch only. Keep all original private JSON/hash chain and later valid user records unchanged."
+    }
+  ],
+  "confirmedDefects": [
+    {
+      "issueId": "S4-L05-001",
+      "owner": "stage4-storage",
+      "baselineSha": "8b98590a7aa656461ad742495e2625c7fbd1cb33",
+      "trigger": "legal outer schemaVersion=1 analysis data missing systems",
+      "path": "V6_BO/src/core/research-workspace-analytics.js:138 via original workspaceView",
+      "before": "d.systems is not iterable; actual original private HTTP 422",
+      "after": "original run identity retained with numericalEvaluation unavailable; complete later original analysis still evaluated",
+      "reproduction": "V6_BO/tests/stage4-storage-close.test.js L05 original HTTP",
+      "evidence": "external before/legacy-http.tap and before/new-cases.tap; after/adjacent.tap",
+      "severity": "P2",
+      "auditCounting": "unique stage4 fix; independent audit may cross-reference, do not duplicate defect count"
+    }
+  ],
+  "dependenciesAdded": [],
+  "sourceFingerprints": {
+    "V6_BO/src/core/research-workspace-store.js": "3e419ce7327516931b7de4edeb762d64a38fc5aecae24d3143c4a49de9f57f13",
+    "V6_BO/src/core/research-workspace.js": "bf97de07d174d46b4e8162e81d7c58975f58d9431cdb4d29b9a169ca1070e150",
+    "V6_BO/src/core/research-storage-review.js": "ce4b372bb823534552d2882a757c6b4f98decfecb5fc0915e4a7ff2b84953bf1"
+  },
+  "cost": "One existing full-chain validated read; zero additional committed-file opens asserted (3 records => 3 opens). Projection O(visible records), paginated lineage refs max100 each; original chain max2000/128MiB. Standalone comparison receipt external, no whole-system performance claim.",
+  "mergeOrDeploy": false
+}
