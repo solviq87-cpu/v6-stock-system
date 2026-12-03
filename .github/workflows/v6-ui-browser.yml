@@ -103,6 +103,8 @@ jobs:
           fi
           bwrap --version
           pdftotext -v
+      - name: Verify real offline PDF sandbox using a fixed synthetic document
+        run: node scripts/check-pdf-sandbox-runtime.js
       - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
