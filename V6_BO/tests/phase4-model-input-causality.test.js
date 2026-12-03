@@ -71,3 +71,40 @@ test('same-session declared daily availability and legacy omission preserve exis
  assert.equal(JSON.stringify(b.fits[0]),original);assert.equal(r.trainingRows,before.trainingRows);
  assert.equal(r.protocol.rawAvailability.declaredBars,520);assert.equal(r.protocol.rawAvailability.verifiedExternal,false);
 });
+
+test('native daily receipt aliases cannot bypass the existing raw feature or label cutoffs',()=>{
+ const keys=['knownAt','firstKnownAt','receivedAt','retrievedAt','recordedAt','revisedAt'];
+ for(const key of keys){
+  const h=harness(),d=fixture(),bar=d.stocks[0].bars[87];
+  bar.availableAt=bar.date+'T15:10:00+08:00';
+  bar[key]=d.tradingDates[d.splitDay]+'T00:00:00+08:00';
+  const r=h.run(d);
+  assert.equal(r.trainingRows,129,key);
+  assert.equal(r.sampleAudit.training.rejected.LABEL_NOT_KNOWN_BEFORE_SPLIT,1,key);
+  assert.equal(r.protocol.rawAvailability.declaredBars,1,key);
+ }
+ const h=harness(),d=fixture();
+ for(const bar of d.stocks[0].bars)bar.knownAt=d.tradingDates.at(-1)+'T16:05:00+08:00';
+ const r=h.run(d);
+ assert.equal(r.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26);
+ assert.equal(r.sampleAudit.evaluation.rejected.RAW_WINDOW_NOT_KNOWN,15);
+ assert.equal(r.protocol.rawAvailability.declaredBars,104);
+ assert.equal(r.protocol.rawAvailability.legacyUndeclaredBars,416);
+ assert.equal(r.latest.length,5);
+});
+
+test('declared null, invalid and contradictory clocks never become a legacy sample',()=>{
+ for(const patch of [
+  {availableAt:null,knownAt:'valid'}, {knownAt:null,availableAt:'valid'},
+  {retrievedAt:'2025-02-30T16:00:00+08:00'}, {recordedAt:'invalid'},
+  {sourceTimestamp:'valid'}, {revisedAt:'valid'}, {observedAt:'valid',receivedAt:'early'},
+  {receivedAt:'late',recordedAt:'valid'}
+ ]){
+  const h=harness(),d=fixture(),bar=d.stocks[0].bars[59];
+  for(const [key,value] of Object.entries(patch))
+   bar[key]=({valid:bar.date+'T16:00:00+08:00',early:bar.date+'T15:10:00+08:00',late:bar.date+'T18:00:00+08:00'})[value]??value;
+  const r=h.run(d);
+  assert.equal(r.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26,JSON.stringify(patch));
+  assert.equal(r.protocol.rawAvailability.declaredBars,1);
+ }
+});

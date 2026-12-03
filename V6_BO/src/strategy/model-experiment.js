@@ -14,15 +14,29 @@ const {validateModelFilters,evaluateModelFilters}=require('./model-selection-con
 const {scanUniverse}=require('./research-v2-universe-scanner');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 
-// Explicit availability of a complete raw daily bar is causal evidence.
-// Omitted metadata is the original legacy research contract, not a verified
-// observation. Invalid or contradictory declared clocks must stay unknown.
+const {researchInstant}=require('../core/observed-market-timing');
+const {contextVisible}=require('./research-context-evidence');
+
+// Source observation does not establish receipt. Some native adapters stamp
+// knownAt while the original model importer stamped availableAt. A revision
+// cannot make the revised value visible before its actual local availability.
+const receiptFields=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
+const timeFields=[...receiptFields,'revisedAt','observedAt','sourceTimestamp'];
 function rawAvailableAt(bar){
-  if(!Object.hasOwn(bar,'availableAt'))return -Infinity;
-  const v=bar.availableAt;
-  const at=typeof v==='number'&&Number.isSafeInteger(v)?v:
-    typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(v)?Date.parse(v):NaN;
-  return Number.isFinite(at)&&at>=Date.parse(bar.date+'T15:00:00+08:00')&&at<=8e15?at:Infinity;
+  const fields=timeFields.filter(key=>Object.hasOwn(bar,key));
+  if(!fields.length)return -Infinity;
+  if(!receiptFields.some(key=>Object.hasOwn(bar,key)))return Infinity;
+  const close=Date.parse(bar.date+'T15:00:00+08:00'),clocks={};
+  let latest=0;
+  for(const field of fields){
+    const value=researchInstant(bar[field]);
+    if(value===null||value<close)return Infinity;
+    clocks[field]=value;
+    latest=Math.max(latest,value);
+  }
+  // Use the existing source/receipt/recording order checks on the time
+  // declaration alone. The legacy simulation and price-basis contracts stay separate.
+  return contextVisible(clocks,latest)?latest:Infinity;
 }
 
 const defaultModels=['ridge','extraTrees','histBoost'];
@@ -137,7 +151,13 @@ function modelExperiment(options) {
       audit.accepted++;
     }
   }
-  if(x.length<40||trainingDays.size<20||!rows.length)throw Error('有效训练数据需至少40行、20个信号日，并有可评估样本');
+  if(x.length<40||trainingDays.size<20||!rows.length){
+    throw Error('有效训练数据需至少40行、20个信号日，并有可评估样本。'+
+      '实际训练 '+x.length+'/'+sampleAudit.training.considered+' 行、'+trainingDays.size+' 日，评估 '+
+      rows.length+'/'+sampleAudit.evaluation.considered+' 行；因原始日线可用时间排除训练 '+
+      (sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN||0)+' 行、评估 '+
+      (sampleAudit.evaluation.rejected.RAW_WINDOW_NOT_KNOWN||0)+' 行。');
+  }
   const fit=spawnSync(process.env.V6_MODEL_PYTHON||'python3',[path.join(__dirname,'../../tools/fit-market-models.py')],{
     input:JSON.stringify({x,y,test,models,...(models.includes('lightgbmRanker')?{groups:[...trainingDays.values()]}:{})}),encoding:'utf8',timeout:180000,maxBuffer:128*1024*1024,
     env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1'}});
