@@ -101,7 +101,8 @@ function extractFinancialReport({pages,source,symbol,asOf}={}){
   let offset=0;
   const lines=page.text.split('\n').map(text=>{const row={text,start:offset,end:offset+text.length};offset+=text.length+1;return row;});
   for(let i=0;i<lines.length;i++){
-   const line=lines[i],title=compactText(line.text);
+   const line=lines[i],title=compactText(line.text)
+    .replace(/^(?:[（(][一二三四五六七八九十百\d]+[）)]|[一二三四五六七八九十百\d]+[、.．])/,'');
    if(/^(?:合并|母公司)(?:资产负债表|利润表|现金流量表)$/.test(title)){
     active=null;
     const next=lines.slice(i+1,i+10),unit=next.find(x=>/^\s*单位\s*[:：]/.test(x.text));

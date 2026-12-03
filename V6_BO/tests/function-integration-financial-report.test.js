@@ -136,3 +136,9 @@ test('H03 another statement ends the inherited table unit and period',()=>{
  const q=texts();q[1]='合并所有者权益变动表\n'+q[1];
  assert.equal(run(q).operatingCashToProfit,null,'unrecognized new table must stop inherited profit units');
 });
+test('H03 numbered or continuation statement titles cannot carry the preceding table unit across scopes',()=>{
+ for(const title of ['（二）母公司利润表','7、合并所有者权益变动表','(2)母公司资产负债表','二、母公司利润表（续）']){
+  const q=texts();q[1]=title+'\n'+q[1];
+  assert.equal(run(q).operatingCashToProfit,null,title);
+ }
+});
