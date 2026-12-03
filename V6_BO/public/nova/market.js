@@ -1364,7 +1364,8 @@ const quoteCheckStatuses={'sources-agree-unverified':'可比来源一致','parti
  'source-price-or-time-conflict':'来源价格或时点有冲突','ambiguous-price-groups':'来源结果存在多组分歧',
  'insufficient-comparable-sources':'可比来源不足','duplicate-upstream-evidence':'来源上游重复',
  'session-closed':'非连续竞价时段，未联网核对','rate-limited':'核对请求较密，请稍后再试',unavailable:'暂时无法核对'};
-const providerNames={tencent:'腾讯行情',eastmoney:'东方财富',sina:'新浪财经'};
+const providerNames={tencent:'腾讯行情',eastmoney:'东方财富',sina:'新浪财经',ifind:'同花顺 iFinD'};
+const ifindReasons={'credentials-required':'待配置官方接口凭据','invalid-credential-format':'凭据格式无效','free-entitlement-or-budget-unconfirmed':'免费授权尚未确认','free-budget-unavailable':'免费额度不足或未核实','trading-calendar-unavailable':'交易日历未知','outside-research-trading-calendar':'非研究交易日','outside-weekday-session':'非连续竞价时段','provider-request-blocked':'请求受限','provider-or-contract-failure':'接口或数据校验未通过','replica-disabled':'只读副本不采集','quote-expired':'原报价已过期'};
 export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
  const output=h('div',{class:'fy-stack','aria-live':'polite'});
  const run=button('核对报价',async()=>{
@@ -1377,7 +1378,11 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
    if(readCode()!==code){output.replaceChildren();return;}
    if(result.code!==code)throw Error('返回股票与所选代码不一致');
    const sources=Array.isArray(result.sourceStatuses)?result.sourceStatuses:[];
+   const extra=result.ifindResearch?.sourceStatuses?.find(row=>row.provider==='ifind');
+   const probe=result.ifindProbe;
    output.replaceChildren(note(code+' · '+(quoteCheckStatuses[result.status]||'结果待核验')+' · '+dateTime(result.checkedAt)),
+    ...(probe?[note('同花顺 iFinD · '+(ifindReasons[probe.reason]||(extra?(quoteCheckStatuses[result.ifindResearch.status]||'结果待核验'):'待核实'))+(extra?'（补充研究核对）':''))]:[]),
+    ...(extra?[h('div',{class:'fy-item'},h('strong',{},'同花顺 iFinD'),h('p',{},format(extra.observedPrice)+' 元 · 前收 '+format(extra.observedPreviousClose)+' 元'),h('small',{class:'fy-muted'},dateTime(extra.quoteAt)+' · '+(extra.inConsensus?'参与补充研究核对':extra.status==='dated-snapshot'?'历史报价':'时效或一致性待核验')))]:[]),
     ...sources.map(source=>h('div',{class:'fy-item'},h('strong',{},providerNames[source.provider]||source.provider),
      h('p',{},format(source.observedPrice)+' 元 · 前收 '+format(source.observedPreviousClose)+' 元'),
      h('small',{class:'fy-muted'},dateTime(source.quoteAt)+' · '+(source.inConsensus?'参与一致结论':source.status==='dated-snapshot'?'历史、停牌或时点不可比':source.status==='eligible-for-comparison'?'未形成一致结论':'来源不可用或校验未通过')))));
@@ -1423,8 +1428,8 @@ export function createStockDrawer(ctx) {
   if(!record||radar.day!==chartDay||row?.historicalClose)return [];
   const labels={observed:'条件确认',waiting:'条件观察',invalid:'机会失效',conflict:'证据冲突',unknown:'条件待核验'};
   const transitions={near:'临界条件',confirmed:'条件确认',strengthened:'信号增强',weakened:'信号减弱',risk:'风险触发',invalidated:'机会失效'};
-  const history=(record.history||[]).flatMap(e=>(Array.isArray(e.eventTypes)?e.eventTypes.map(t=>transitions[t]):[labels[e.kind]]).map(label=>({at:e.at,label})));
-  return [{at:record.firstDiscoveredAt,label:'首次发现'},...history,
+  const history=(record.history||[]).flatMap(e=>(Array.isArray(e.eventTypes)?e.eventTypes.map(t=>transitions[t]):[labels[e.kind]]).map(label=>({at:e.at,price:e.price,label})));
+  return [{at:record.firstDiscoveredAt,price:record.firstPrice,label:'首次发现'},...history,
    ...(record.notifications||[]).map(n=>({at:n.at,label:n.status}))].filter(e=>e.label&&Number.isSafeInteger(e.at)&&e.at>0&&e.at<=Date.now()&&new Date(e.at+28800000).toISOString().slice(0,10)===chartDay)
    .map(e=>({...e,day:chartDay}));
  }
@@ -1530,9 +1535,9 @@ export function createStockDrawer(ctx) {
   }else if(tab==='chart'){
    const controls=h('div',{class:'fy-tabs'},[['day','日 K'],['month','月 K'],['year','年 K']].map(([key,label])=>h('button',{type:'button','data-period':key,'aria-pressed':String(period===key),onClick:()=>{period=key;paint();if(key!=='day')loadHistory(true);}},label)));
    const bars=aggregate(daily,period),markOutput=h('div',{class:'fy-stack','aria-live':'polite'});
-   const events=archivedEvents(),markRows=period==='day'?events:[];
-   const selectMarker=items=>markOutput.replaceChildren(...items.map(e=>note(dateTime(e.at)+' · '+e.label)),button('查看原始条件与证据',()=>{tab='visual';paint();}));
-   updateReadout(minuteSlot,intraday());body.replaceChildren(minuteSlot,controls,h('div',{class:'fy-chart'},chart(bars.slice(-90),markRows,selectMarker)),markOutput,h('p',{class:'fy-muted'},daily.length?'实际日线 '+daily.length+' 条 · '+(period==='day'?'原始日线':'仅聚合已有日线；当前周期可能尚未结束'):historyPending?'日 K 加载中…':'该股没有已返回的日 K 记录。'),button('加载更早的历史',()=>loadHistory(true),'quiet'));
+   const events=archivedEvents();
+   const selectMarker=items=>markOutput.replaceChildren(...items.map(e=>note(dateTime(e.at)+' · '+e.label+(Number.isFinite(e.price)?' · 原报价 '+format(e.price)+' 元':''))),button('查看原始条件与证据',()=>{tab='visual';paint();}));
+   updateReadout(minuteSlot,intraday());body.replaceChildren(minuteSlot,controls,h('div',{class:'fy-chart'},chart(bars.slice(-90),period==='day'?events:[],selectMarker)),markOutput,h('p',{class:'fy-muted'},daily.length?'实际日线 '+daily.length+' 条 · '+(period==='day'?'原始日线':'仅聚合已有日线；当前周期可能尚未结束'):historyPending?'日 K 加载中…':'该股没有已返回的日 K 记录。'),button('加载更早的历史',()=>loadHistory(true),'quiet'));
    if(events.length)body.append(h('details',{class:'fy-details'},h('summary',{},'查看图表归档事件 · '+events.length),
      events.sort((a,b)=>a.at-b.at).map(e=>h('p',{},dateTime(e.at)+' · '+e.label))));
   }else if(tab==='evidence'){

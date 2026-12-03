@@ -364,7 +364,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261203av'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261203az'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -13017,13 +13017,16 @@ function sharedMarketRead(kind,edit) {
 }
 const {createQuoteCrossCheck,supportsQuoteCheck}=require('./src/core/quote-cross-check');
 const decisionCrossChecks=new Map();
-const readStockCrossCheck=createQuoteCrossCheck({isOpenDay:at=>marketDisplaySession(at).openDay});
+const readBudgetedIfind=require('./src/core/ifind-stock-quote').createBudgetedIfindQuote();
+const readStockCrossCheck=createQuoteCrossCheck({isOpenDay:at=>marketDisplaySession(at).openDay,
+  readIfind:(code,opts)=>isReplica()?{id:'ifind',status:'unconfigured',reason:'replica-disabled',requestAttempted:false}:readBudgetedIfind(code,opts)});
 const checkStockQuote=async code=>{
   const result=await readStockCrossCheck(code);
   // Retain the diagnostic exactly as observed. It may exclude a centre input;
   // it can never certify a feed, replace a quote or grant trading permission.
   if(result?.mode==='multi-source-price-consensus-research'&&result.code===code){
-    decisionCrossChecks.set(code,result);
+    const {ifindResearch,ifindProbe,...originalPublicResult}=result;
+    decisionCrossChecks.set(code,originalPublicResult);
     while(decisionCrossChecks.size>60)decisionCrossChecks.delete(decisionCrossChecks.keys().next().value);
   }
   return result;
@@ -26272,6 +26275,19 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(req.method!=='GET'){res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:'仅允许GET'}));}
     return json(res,{ok:true,result:systemReadinessFor()},req);
   }
+  if(p==='/api/opportunity-radar/receiver'){
+    res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));
+    if(!['edit','view'].includes(actor))return json(res,{ok:false,locked:true,error:'需要已授权设备'});
+    try{
+      const day=u.searchParams.get('day'),today=require('./src/core/a-share-calendar').aShareCalendarDate();
+      if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))throw Error('历史日期无效');
+      const history=day&&day!==today?require('./src/server/opportunity-radar').createOpportunityRadar({root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}):null;
+      const read=()=>history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;
+      if(req.method==='POST'){if(isReplica()||!sameOriginOk(req))throw Error('当前实例或来源不允许修改');const revision=opportunityRadar().updateReceiver(actor,JSON.parse(body||'{}'),read().items);sseSend('signal',{opportunityReceiverRevision:revision});}
+      else if(req.method!=='GET')throw Error('仅支持GET或POST');
+      return json(res,{ok:true,result:read()});
+    }catch(e){res.writeHead(e.statusCode===409?409:400,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:e.statusCode===409?e.message:'接收状态或历史无法读取，请重新核对'}));}
+  }
   if(p==='/api/opportunity-radar'){
     res.setHeader('Cache-Control','private, no-store');
     const edit=isEditorReq(req,''),role=edit?'edit':roleOf(req.__tok,clientIp(req));
@@ -26293,19 +26309,6 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       }else if(req.method!=='GET')throw Error('研究请求无效');
       return json(res,{ok:true,result:study.settings()},req);
     }catch(e){res.writeHead(e.statusCode===409?409:400,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:e.statusCode===409?e.message:'研究资料或范围不可用，请核对原档案'}));}
-  }
-  if(p==='/api/opportunity-radar/receiver'){
-    res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));
-    if(!['edit','view'].includes(actor))return json(res,{ok:false,locked:true,error:'需要已授权设备'});
-    try{
-      const day=u.searchParams.get('day'),today=require('./src/core/a-share-calendar').aShareCalendarDate();
-      if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))throw Error('历史日期无效');
-      const history=day&&day!==today?require('./src/server/opportunity-radar').createOpportunityRadar({root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}):null;
-      const read=()=>history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;
-      if(req.method==='POST'){if(isReplica()||!sameOriginOk(req))throw Error('当前实例或来源不允许修改');const revision=opportunityRadar().updateReceiver(actor,JSON.parse(body||'{}'),read().items);sseSend('signal',{opportunityReceiverRevision:revision});}
-      else if(req.method!=='GET')throw Error('仅支持GET或POST');
-      return json(res,{ok:true,result:read()});
-    }catch(e){res.writeHead(e.statusCode===409?409:400,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:e.statusCode===409?e.message:'接收状态或历史无法读取，请重新核对'}));}
   }
   if (p === '/api/state') {
     return json(res, sharedMarketRead('state',isEditorReq(req,'')));

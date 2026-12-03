@@ -5,11 +5,11 @@ const {createQuoteCrossCheck}=require('../src/core/quote-cross-check');
 const {createMarketRequestGovernor}=require('../src/core/market-request-governor');
 
 const time=Date.parse('2026-11-20T10:00:00+08:00');
-function fixture() {
+function fixture(readIfind) {
   let now=time, openDay=true, prices={tencent:10,eastmoney:10}, limited=false, release;
   const reads=[];
   const governor=createMarketRequestGovernor({now:()=>now,minIntervalMs:0});
-  const check=createQuoteCrossCheck({clock:()=>now,isOpenDay:()=>openDay,governor,fetchImpl:async(url,options)=>{
+  const check=createQuoteCrossCheck({clock:()=>now,isOpenDay:()=>openDay,governor,readIfind,fetchImpl:async(url,options)=>{
     assert.equal(options.redirect,'manual');
     const provider=governor.state(url).provider;
     reads.push(provider);
@@ -108,4 +108,22 @@ test('cross-check consumes the original per-provider receipt instead of losing o
   assert.equal(expired.status,'cached-evidence-expired');
   assert.equal(expired.referencePrice,null);
   assert.deepEqual(expired.sourceStatuses,[]);
+});
+
+test('official source uses existing single flight; original public decision reference stays separate',async()=>{
+ let calls=0;
+ const f=fixture(async code=>{calls++;return {id:'ifind',status:'fresh-unverified',requestAttempted:true,dataVol:4,quote:{code,exchange:'SH',currency:'CNY',adjustment:'unadjusted',status:'market-state-unverified',price:10,previousClose:9.9,quoteAt:time-2000,receivedAt:time}};});
+ const release=f.delay(),a=f.check('600001'),b=f.check('600001');release();
+ const [first,joined]=await Promise.all([a,b]);
+ assert.deepEqual(first,joined);assert.equal(calls,1);assert.equal(first.referencePrice,10);assert.deepEqual(first.supportingProviders,['eastmoney','tencent']);
+ assert.ok(first.ifindResearch.supportingProviders.includes('ifind'));assert.equal(first.ifindResearch.canTrade,false);
+ f.setTime(time+13000);assert.ok((await f.check('600001')).ifindResearch);
+ f.setTime(time+13001);const result=await f.check('600001');assert.equal(result.referencePrice,10);assert.equal(result.ifindResearch,null);assert.equal(result.ifindProbe.status,'expired');assert.equal(calls,1);
+});
+test('optional provider failure preserves original public consensus',async()=>{
+ const f=fixture(async()=>{throw Error('optional provider failure');});
+ const r=await f.check('600001');assert.equal(r.referencePrice,10);assert.equal(r.ifindResearch,null);assert.equal(r.ifindProbe.status,'unavailable');assert.equal(r.canTrade,false);
+});
+test('closed market makes no optional calls',async()=>{
+ let calls=0;const f=fixture(async()=>{calls++;throw Error('should not call');});f.halt();assert.equal((await f.check('600001')).status,'session-closed');assert.equal(calls,0);
 });

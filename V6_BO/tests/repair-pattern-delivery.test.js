@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
-const {execFile} = require('node:child_process');
+const {execFile, spawn} = require('node:child_process');
+const {once} = require('node:events');
 const {promisify} = require('node:util');
 const {createRequire} = require('node:module');
 const {createRepairNoticeJournal, RETRY_COOLDOWN_MS, MAX_ATTEMPTS} = require('../src/server/repair-pattern-delivery');
@@ -182,6 +183,21 @@ test('independent processes racing for one event obtain exactly one durable send
   assert.equal(results.filter(result => result.reserved).length, 1);
   assert.equal(new Set(results.map(result => result.deliveryId).filter(Boolean)).size, 1,
     'a lock-busy loser may have no committed ID yet, but cannot invent a second reservation');
+  assert.equal(x.journal.read(x.event.eventId).revision, 1);
+});
+
+test('a brief shared reader releases the journal to the first private sender', async t => {
+  const x = fixture(t);
+  fs.mkdirSync(x.directory(), {recursive: true, mode: 0o700});
+  const guard = path.join(x.directory(), 'workspace.guard');
+  fs.closeSync(fs.openSync(guard, 'wx', 0o600));
+  const reader = spawn('flock', ['-s', guard, 'sh', '-c', 'echo ready && sleep 0.09'], {stdio: ['ignore', 'pipe', 'ignore']});
+  const closed = once(reader, 'close');
+  t.after(() => reader.kill());
+  await once(reader.stdout, 'data');
+  assert.equal(x.journal.reserve(x.event).reserved, true);
+  assert.equal((await closed)[0], 0);
+  assert.equal(x.journal.reserve(x.event).reserved, false);
   assert.equal(x.journal.read(x.event.eventId).revision, 1);
 });
 

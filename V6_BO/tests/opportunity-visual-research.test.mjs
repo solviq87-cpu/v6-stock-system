@@ -105,6 +105,33 @@ test('candidate correlation pairs require shared return intervals and variation'
  const pairs=candidateCorrelations(data,[...data.stocks.keys()],'2026-10-31');assert.equal(pairs.length,1);assert.ok(pairs[0].r>.9999);assert.equal(pairs[0].n,31);
  assert.deepEqual(candidateCorrelations(data,['600001','600002'],'2026-09-08'),[]);
 });
+
+test('cleared and risk-blocked watches reject delayed quotes after a serialized restart',()=>{
+ let watch={...validateWatch({name:'回撤',scope:'stock',target:'600001',metric:'price',value:10,op:'>=',unit:'元',band:0,seconds:0,end:at+86400000,rearm:true},at),states:{},log:[],sequence:0};
+ const send=(time,quoted,overrides)=>applyWatch(watch,[quote('600001',at+quoted,overrides)],{now:at+time,focus:new Set(),candidates:new Set(),duplicates:new Set(),full:false});
+ send(100,100,{});send(500,500,{price:9});watch=JSON.parse(JSON.stringify(watch));
+ send(600,200,{});assert.deepEqual(watch.log.map(x=>x.kind),['entered','cleared']);
+ send(800,800,{});send(1000,1000,{sourceConflict:true});
+ send(1200,900,{});assert.equal(watch.log.at(-1).kind,'blocked');
+ send(1400,1400,{});assert.equal(watch.log.at(-1).kind,'entered');
+});
+
+test('replay cutoff selects the last visible quote while discovery price and latency stay frozen',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'study-cutoff-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ let now=at;
+ const opts={root:path.join(dir,'journal'),file:path.join(dir,'index.json'),clock:()=>now,canWrite:()=>true};
+ const radar=createOpportunityRadar(opts),study=createOpportunityStudy(opts);
+ function observe(price,pct,id){
+  const q=quote('600001',now-100,{receivedAt:now-50,price,pct,canTrade:true});
+  radar.observe({signals:[{...q,ts:now,type:'趋势票',publicMarketDiscovery:true,signalId:id.repeat(64),evidenceArchiveStatus:'archived'}],quotes:[q]});
+ }
+ observe(10,0,'a');now+=1000;observe(11,10,'b');
+ const before=study.research({day,until:at}),after=study.research({day,until:now});
+ assert.equal(before.rows[0].liveQuote.price,10);
+ assert.deepEqual(after.rows[0].discoveryQuote,before.rows[0].discoveryQuote);
+ assert.equal(after.rows[0].liveQuote.price,11);assert.equal(after.rows[0].liveQuote.pct,10);
+ assert.equal(after.quality.meanIdentificationMs,50);
+});
 test('many later original records do not displace an earlier replay cutoff',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'long-journal-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const opts={root:path.join(root,'journal'),file:path.join(root,'study','index.json'),clock:()=>now,canWrite:()=>true};
@@ -147,4 +174,12 @@ test('original named group admission and removal changes only its own member sta
  context.now+=1000;context.groups.set('tech',new Set(['600002']));
  applyWatch(w,[quote('600002',context.now)],context);assert.deepEqual(Object.keys(w.states),['600002']);
  assert.deepEqual(w.log.map(x=>x.kind),['entered','removed','entered']);
+ const restored=JSON.parse(JSON.stringify(w)),removedAt=context.now;
+ context.now+=1000;context.groups.get('tech').add('600001');
+ applyWatch(restored,[quote('600001',removedAt-1),quote('600001',removedAt)],context);
+ assert.equal(restored.states['600001'],undefined);
+ assert.equal(restored.log.length,3);
+ applyWatch(restored,[quote('600001',context.now)],context);
+ assert.equal(restored.states['600001'].phase,'active');
+ assert.deepEqual(restored.log.map(x=>x.kind),['entered','removed','entered','entered']);
 });

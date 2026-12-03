@@ -2,7 +2,7 @@
 const fs=require('node:fs'),{spawnSync}=require('node:child_process');
 /** Stable Linux kernel guard shared by the original account and transaction writers.
  * The parent retains the open file description after flock exits. Never unlink the guard. */
-function acquireAccountGuard(file,message='账户正在处理其他请求',{expectedGuardIdentity}={}){
+function acquireAccountGuard(file,message='账户正在处理其他请求',{expectedGuardIdentity,waitForReaders=false}={}){
  // Existing settings authorities opt in to opening the exact guard, without
  // O_CREAT. Other original account/transaction callers retain their behavior.
  const flags=(expectedGuardIdentity===undefined?fs.constants.O_CREAT:0)|fs.constants.O_RDWR|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0);
@@ -17,7 +17,9 @@ function acquireAccountGuard(file,message='账户正在处理其他请求',{expe
     throw Error('原设置锁身份发生变化');
   };
   verifyGuard();
-  const result=spawnSync('flock',['-n','3'],{stdio:['ignore','ignore','ignore',fd],timeout:5000});
+  // Research journals may briefly share this guard with concurrent observation readers.
+  const lockArgs=waitForReaders===true?['-w','0.15','3']:['-n','3'];
+  const result=spawnSync('flock',lockArgs,{stdio:['ignore','ignore','ignore',fd],timeout:5000});
   if(result.error)throw Error('账户锁需要可用的系统util-linux flock工具');
   // 锁分类放在独立属性，保留各调用方已有的业务错误码和提示契约。
   if(result.status===1)throw Object.assign(Error(message),{lockCode:'ACCOUNT_BUSY'});

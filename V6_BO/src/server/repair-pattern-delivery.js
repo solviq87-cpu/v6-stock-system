@@ -160,8 +160,12 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
     try {
       store.privateRoot(rootPath, true);
       store.appendEvent(directory(ref.eventId), 'diagnostic', payload, {
-        requestId: 'reserve-' + deliveryId, expectedRevision: state.revision, now,
-        beforeCommit: () => isPrimary() === true && nowOf() >= now,
+        requestId: 'reserve-' + deliveryId, expectedRevision: state.revision, now, waitForReaders: true,
+        beforeCommit: () => {
+          const current = nowOf();
+          return isPrimary() === true && current >= now &&
+            (!['candidate', 'confirmed'].includes(ref.kind) || current < ref.validUntil);
+        },
         beforeCommitLocked: ({events}) => admission(decode(events, ref.eventId, now), ref, now) === null
       });
     } catch (error) {
@@ -198,7 +202,7 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
         deliveryId: attempt.deliveryId, queuedAt: attempt.queuedAt, receipt: normalized};
       try {
         store.appendEvent(directory(eventId), 'diagnostic', payload, {
-          requestId: 'receipt-' + store.digest([attempt.deliveryId, normalized]), expectedRevision: state.revision, now,
+          requestId: 'receipt-' + store.digest([attempt.deliveryId, normalized]), expectedRevision: state.revision, now, waitForReaders: true,
           beforeCommit: () => isPrimary() === true && nowOf() >= now,
           beforeCommitLocked: ({events}) => {
             const live = decode(events, eventId, now), retained = live.attempts.find(item => item.deliveryId === attempt.deliveryId);

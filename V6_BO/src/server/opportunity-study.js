@@ -37,10 +37,13 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
  }
  function addScores(data,scores){
   let changed=false;
+  if(!scores.length)return false;
+  const latest=new Map(data.scores.map(score=>[score.code,score]));
   for(const score of scores){
-   const prior=data.scores.findLast(s=>s.code===score.code);
-   if(prior&&prior.total===score.total&&prior.model===score.model&&prior.stage===score.stage&&JSON.stringify(prior.axes)===JSON.stringify(score.axes)&&JSON.stringify(prior.why)===JSON.stringify(score.why))continue;
-   data.scores.push(score);changed=true;
+   const prior=latest.get(score.code);
+   if(prior&&(score.at<prior.at||score.quoteAt<prior.quoteAt))continue;
+   if(prior&&prior.total===score.total&&prior.model===score.model&&prior.stage===score.stage&&prior.cap===score.cap&&JSON.stringify(prior.weights)===JSON.stringify(score.weights)&&JSON.stringify(prior.axes)===JSON.stringify(score.axes)&&JSON.stringify(prior.why)===JSON.stringify(score.why))continue;
+   data.scores.push(score);latest.set(score.code,score);changed=true;
   }
   if(data.scores.length>1800)data.scores=data.scores.slice(-1800);
   return changed;
@@ -86,7 +89,7 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
  }
  function settings(now=clock()){
   const {revision,watches,feedback}=load();
-  return {revision:load().settingsRevision||0,feedback,watches:watches.map(({states,fired,...w})=>({...w,log:w.log.slice(-12),active:Object.values(states).filter(st=>st.phase==='active'&&now>=st.last&&now-st.last<=15000&&now<w.end).length}))};
+  return {revision:load().settingsRevision||0,feedback,watches:watches.map(({states,fired,cutoffs,...w})=>({...w,log:w.log.slice(-12),active:Object.values(states).filter(st=>st.phase==='active'&&now>=st.last&&now-st.last<=15000&&now<w.end).length}))};
  }
  function update(input,authorize){
   if(!input||typeof input!=='object'||!authorize())throw Error('研究权限已改变');
@@ -139,8 +142,16 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
     quoteAt:valid?q.quoteAt:null,price:valid?q.price:null,reason:s.opposition.join('、')||s.invalidWhen,families:s.categories,strategies:s.strategies,funds:s.fundsEvidence||null,
     evidence:{signalId:e.signalId},conditions:s.conditions.map(c=>({label:c.label,reason:[c.value??'未知',c.operator,c.threshold??'未知'].join(' '),invalidWhen:s.invalidWhen}))}));
   });
-  const firstLiveAt=first.recordedAt,liveQuote={price:quote.price,quoteAt:quote.quoteAt??null,receivedAt:quote.receivedAt??null,pct:Number.isFinite(item.firstPct)?item.firstPct:null};
-  return {code,name:item.name,day:date,sector:item.sector,concepts:item.concepts||[],discoveredAt:firstLiveAt,firstLiveAt,discoveryQuote:liveQuote,liveQuote,events,queues:[],queue:null,scores:load().scores.filter(s=>s.code===code&&dayOf(s.at)===date&&s.at<=until)};
+  const firstLiveAt=item.firstDiscoveredAt;
+  const sameTrigger=quote.quoteAt===item.firstQuoteAt&&quote.price===item.firstPrice&&quote.quoteSource===item.firstSource;
+  const discoveryQuote={price:item.firstPrice,quoteAt:item.firstQuoteAt??null,receivedAt:sameTrigger?quote.receivedAt:null,
+   source:item.firstSource??null,pct:Number.isFinite(item.firstPct)?item.firstPct:null};
+  const last=visible.at(-1).evidence.quote;
+  const eligible=Number.isSafeInteger(last.quoteAt)&&last.quoteAt>0&&last.quoteAt<=last.receivedAt&&last.receivedAt<=until&&
+   last.price>0&&last.quoteSource&&!last.negativeEvidence?.length;
+  const liveQuote=eligible?{price:last.price,quoteAt:last.quoteAt,receivedAt:last.receivedAt,source:last.quoteSource,pct:last.pct}:
+   {price:null,quoteAt:null,receivedAt:null,source:null,pct:null};
+  return {code,name:item.name,day:date,sector:item.sector,concepts:item.concepts||[],discoveredAt:firstLiveAt,firstLiveAt,discoveryQuote,liveQuote,events,queues:[],queue:null,scores:load().scores.filter(s=>s.code===code&&dayOf(s.at)===date&&s.at<=until)};
  }
  function research({day,fromDay,code,until=clock(),step,publicOnly=true,pushes=[]}){
   const now=clock();day ||= dayOf(until);

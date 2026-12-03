@@ -50,14 +50,16 @@ function quoteSourceAllowsUse(row){
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
  const view=quoteObservationView(row,now);
- const day=aShareCalendarDate;
+ const sameDay=view.quoteAt!==null&&view.tradeDate===aShareCalendarDate(now);
  const eligible=view.quoteStatus==='recent-unverified'&&view.missingReason===null&&
-   view.receivedAt!==null&&day(view.quoteAt)===day(now)&&
+   view.receivedAt!==null&&sameDay&&
    quoteSourceAllowsUse(row);
- const missingReason=view.missingReason||(view.quoteAt!==null&&day(view.quoteAt)!==day(now)?'different-trade-date':
+ const missingReason=view.missingReason||(view.quoteAt!==null&&!sameDay?'different-trade-date':
    !eligible?'observation-only-source':row?.canTrade===false||row?.canNotify===false?'use-disabled-by-source':null);
- return {...view,missingReason,canTrade:eligible&&row?.canTrade===true,
-   canNotify:eligible&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true)};
+ view.missingReason=missingReason;
+ view.canTrade=eligible&&row?.canTrade===true;
+ view.canNotify=eligible&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
+ return view;
 }
 // Call while copying this row's price, before it becomes a scored pool row.
 // Never look up a different snapshot by code or grant execution permission.

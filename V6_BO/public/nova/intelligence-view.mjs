@@ -25,9 +25,10 @@ const panel=(title,...children)=>h('section',{class:'fy-intelligence-panel'},h('
 // Recursive partitions conserve area exactly. No missing or small security is
 // replaced with a fabricated "other" value, and labels never determine area.
 export function marketRectangles(items,{x=0,y=0,width=960,height=420,weight='marketCapYuan'}={}){
- const rows=list(items).filter(row=>finite(row[weight])&&row[weight]>0);
+ const valueOf=typeof weight==='function'?weight:row=>row[weight];
+ const rows=list(items).filter(row=>finite(valueOf(row))&&valueOf(row)>0);
  if(!rows.length)return [];
- const children=rows.map(row=>({value:row[weight]}));
+ const children=rows.map(row=>({value:valueOf(row)}));
  const total=children.reduce((sum,node)=>sum+node.value,0);
  if(!Number.isFinite(total))return [];
  binaryTile({children,value:total},x,y,x+width,y+height);

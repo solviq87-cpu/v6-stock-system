@@ -1,0 +1,113 @@
+{
+  "scope": "same local Chromium, native authenticated home, new browser context per run, service workers blocked; synthetic identical market publications",
+  "baseline": {
+    "publication": {
+      "rowsPerBatch": 3000,
+      "sectorCount": 40,
+      "scoreCandidates": 30,
+      "samplesMs": [
+        105.60621000000003,
+        41.40150900000003,
+        55.252463000000034,
+        66.67058799999995,
+        35.217123999999785,
+        23.486147000000074,
+        16.54193699999996,
+        25.22117400000002
+      ],
+      "cpuMicros": {
+        "user": 98603,
+        "system": 62820
+      },
+      "universeBytes": 682095,
+      "additionalArchiveBytes": 0
+    },
+    "home": [
+      {
+        "width": 1440,
+        "ms": 1436.446664,
+        "encodedCompletedResourceBytes": 1140413
+      },
+      {
+        "width": 390,
+        "ms": 1506.0838440000007,
+        "encodedCompletedResourceBytes": 1206350
+      },
+      {
+        "width": 1440,
+        "ms": 1802.8796279999988,
+        "encodedCompletedResourceBytes": 1206356
+      },
+      {
+        "width": 390,
+        "ms": 1360.5750340000013,
+        "encodedCompletedResourceBytes": 1206360
+      },
+      {
+        "width": 1440,
+        "ms": 1447.9226119999985,
+        "encodedCompletedResourceBytes": 1205258
+      },
+      {
+        "width": 390,
+        "ms": 1484.2021669999995,
+        "encodedCompletedResourceBytes": 1205254
+      }
+    ]
+  },
+  "candidate": {
+    "publication": {
+      "rowsPerBatch": 3000,
+      "sectorCount": 40,
+      "scoreCandidates": 30,
+      "samplesMs": [
+        52.87827200000015,
+        40.03227900000002,
+        34.37193400000001,
+        27.7316679999999,
+        27.263094000000137,
+        24.180565000000115,
+        27.071736999999985,
+        23.815650000000005
+      ],
+      "cpuMicros": {
+        "user": 188945,
+        "system": 56426
+      },
+      "universeBytes": 682095,
+      "additionalArchiveBytes": 113274
+    },
+    "home": [
+      {
+        "width": 1440,
+        "ms": 1593.7463579999994,
+        "encodedCompletedResourceBytes": 1170907
+      },
+      {
+        "width": 390,
+        "ms": 1340.279915000001,
+        "encodedCompletedResourceBytes": 1237439
+      },
+      {
+        "width": 1440,
+        "ms": 1190.0104549999996,
+        "encodedCompletedResourceBytes": 1238561
+      },
+      {
+        "width": 390,
+        "ms": 1620.4491989999988,
+        "encodedCompletedResourceBytes": 1237452
+      },
+      {
+        "width": 1440,
+        "ms": 1336.4321629999977,
+        "encodedCompletedResourceBytes": 1240269
+      },
+      {
+        "width": 390,
+        "ms": 992.9554439999993,
+        "encodedCompletedResourceBytes": 1237448
+      }
+    ]
+  }
+}

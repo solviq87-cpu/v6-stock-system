@@ -21,6 +21,8 @@ jobs:
   update-static-site:
     if: >-
       github.repository == 'solviq87-cpu/v6-stock-system' &&
+      github.event.repository.private == false &&
+      vars.V6_PUBLIC_LEGACY_RELEASE_DISABLED != '1' &&
       ((github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'dev' &&
@@ -119,6 +121,13 @@ jobs:
         with:
           ref: ${{ steps.gate.outputs.sha }}
           persist-credentials: false
+      - name: Refuse private source in legacy public release
+        if: steps.gate.outputs.approved == 'true'
+        run: |
+          if [ -e .fayo-private-release ] || [ -L .fayo-private-release ]; then
+            echo 'Private source requires the trusted private release pipeline.' >&2
+            exit 1
+          fi
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.gate.outputs.approved == 'true'
         with:

@@ -9,7 +9,7 @@ function worker(){
   async open(name){
    if(!stores.has(name))stores.set(name,new Map());
    const store=stores.get(name);
-   return {addAll:async()=>{},put:async(r,v)=>store.set(key(r),v.clone()),match:async r=>store.get(key(r))?.clone()};
+   return {addAll:async()=>{},delete:async r=>store.delete(key(r)),put:async(r,v)=>store.set(key(r),v.clone()),match:async r=>store.get(key(r))?.clone()};
   },async keys(){return [...stores.keys()];},async delete(name){return stores.delete(name);}
  };
  let network=async()=>new Response('fresh');
@@ -57,4 +57,13 @@ test('HTTP errors never silently fall back to old styles and cache quota failure
  const w=worker();await w.get('/assets/app.css');w.network(async()=>new Response('unavailable',{status:503}));assert.equal((await w.get('/assets/app.css')).status,503);
  w.caches.open=async()=>{throw Error('quota');};w.network(async()=>new Response('fresh-without-storage'));assert.equal(await(await w.get('/assets/app.css')).text(),'fresh-without-storage');
  w.network(async()=>{throw Error('offline');});assert.equal((await w.get('/assets/app.css')).status,503);
+});
+test('private representations evict prior shell copies and unlisted report paths stay network-only',async()=>{
+ const w=worker(),url='/nova/display.css';
+ await w.get(url);
+ w.network(async()=>new Response('restricted',{headers:{'Cache-Control':'private, no-store'}}));
+ assert.equal(await(await w.get(url)).text(),'restricted');
+ for(const route of ['/reports/account.html','/m?account=private'])await w.get(route);
+ w.network(async()=>{throw Error('offline');});
+ for(const route of [url,'/reports/account.html','/m?account=private'])assert.equal((await w.get(route)).status,503);
 });

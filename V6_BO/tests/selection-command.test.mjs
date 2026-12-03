@@ -253,3 +253,25 @@ test('shared template controls delete through the original endpoint and do not r
  resume();await pending;assert.equal(text(view).includes(raw),false);assert.deepEqual(ctx.viewMemory.commandTemplates,[]);
  controller.abort();
 });
+
+test('conflicting original quotes and future score receipts cannot select a security', () => {
+  const first=stock('600001'), changed={...first,price:first.price+1};
+  const rank=pool=>evaluateSelectionCommand('精选评分前5',{state:{pool},day,now});
+  for(const pool of [[first,changed],[changed,first],[{...first,sourceConflict:true}]]){
+    const result=rank(pool);
+    assert.equal(result.status,'evidence-conflict');
+    assert.equal(result.coverage.conflicting,1);
+    assert.deepEqual(result.items,[]);
+  }
+  assert.equal(rank([first,{...first}]).items.length,1);
+  const latest={...first,quoteAt:first.quoteAt+1,price:11,score:85};
+  for(const rows of [[first,changed,latest],[latest,first,changed]]){
+    const result=rank(rows);
+    assert.equal(result.status,'observed');assert.equal(result.items[0].commandValue,85);
+  }
+  const mixed=rank([first,changed,stock('600002')]);
+  assert.equal(mixed.status,'partial');assert.deepEqual(mixed.items.map(row=>row.code),['600002']);
+  for(const late of [{receivedAt:now+1},{strategyAt:now+1}]){
+    assert.equal(rank([{...first,...late}]).status,'data-missing');
+  }
+});

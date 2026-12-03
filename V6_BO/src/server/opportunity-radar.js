@@ -10,6 +10,8 @@ const {quoteUseEligibility,fundsObservationView} = require('../core/quote-observ
 const {publicSignals} = require('../core/intraday-discoveries');
 const dayOf = at => new Date(at + 28800000).toISOString().slice(0, 10);
 const finite = Number.isFinite;
+const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
+const validInstant=t=>Number.isSafeInteger(t)&&t>0&&t<=MAX_MARKET_INSTANT;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const entryKey=row=>(row.publicMarketDiscovery===true?'public:':'private:')+row.code;
 const signalFamily=type=>/竞价/.test(type)?'auction':/连板|涨停|反包/.test(type)?'relay':/龙头/.test(type)?'leader':/资金|大单|流入/.test(type)?'funds':/回踩|修复|弱转强/.test(type)?'repair':/趋势|突破/.test(type)?'trend':/板块|轮动/.test(type)?'sector':/公告|事件|业绩/.test(type)?'event':'intraday';
@@ -30,7 +32,7 @@ function conditionView(condition, now) {
   const known = finite(value) && finite(threshold) && Number.isSafeInteger(updatedAt) && updatedAt <= now && !!source;
   const operations = {'>':(a,b)=>a>b, '>=':(a,b)=>a>=b, '<':(a,b)=>a<b, '<=':(a,b)=>a<=b, '===':(a,b)=>a===b, '!==':(a,b)=>a!==b};
   return {id, label:label || id, value:known ? value : null, threshold:known ? threshold : null, operator,
-    satisfied:known && operations[operator] ? operations[operator](value, threshold) : null,
+    satisfied:known && Object.hasOwn(operations,operator) ? operations[operator](value, threshold) : null,
     gap:known ? Number((value-threshold).toFixed(6)) : null, updatedAt:updatedAt || null, source:source || null};
 }
 
@@ -75,7 +77,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
   }
   function restore(day) {
     if (loadedDay === day) return;
-    loadedDay=day; entries=new Map(); latestQuotes=new Map(); error=null;
+    loadedDay=day; entries=new Map(); latestQuotes=new Map(); confirmations.clear(); error=null;
     const directory=path.join(root,day);
     try {
       if (!fs.existsSync(directory)) return;
@@ -94,7 +96,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     } catch { error='原信号档案部分不可读，覆盖待核验'; }
   }
   function commit(next, quote) {
-    if(!canWrite())return;
+    if(!canWrite())return false;
     const row=evidence.createProductionSignalEvidence({code:next.code,type:'机会雷达状态',recordKind:'observation',
       triggerAt:next.observedAt,capturedAt:clock(),strategyVersion:next.strategyVersion||'original-candidate-observation',
       supersedes:next.rootSignalId,quote:quote||{},conditions:[],inputs:{metrics:{opportunityRadar:next}},
@@ -102,6 +104,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       supportingReasons:next.support,opposingReasons:next.opposition});
     journal.appendEvidence(root,row,{clock});
     entries.set(entryKey(next),{...next,stateEvidenceId:row.signalId});
+    return true;
   }
   function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock()}={}) {
     const day=dayOf(now);restore(day);let changed=false;
@@ -110,17 +113,21 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     const sources=new Map();
     for(const row of candidates)if(/^\d{6}$/.test(row?.code)&&row.conditionEvidence?.length) sources.set('public:'+row.code,{...row,publicMarketDiscovery:true,waiting:true});
     for(const observation of observations)if(observation.publicMarketDiscovery===true)sources.set('public:'+observation.code,observation);
-    for(const signal of [...signals].reverse())if((publicSignals([signal]).length||signal.watchCondition&&signal.evidenceArchiveStatus==='archived')&&dayOf(signal.ts)===day) {const prior=sources.get(entryKey(signal));if(!prior||!prior.observationSignature||signal.ts>=prior.ts||signal.retracted===true||signal.status==='withdrawn')sources.set(entryKey(signal),mergeSameQuote(prior,signal,now));}
+    for(const signal of [...signals].reverse())if((publicSignals([signal]).length||signal.watchCondition&&signal.evidenceArchiveStatus==='archived')&&validInstant(signal.ts)&&signal.ts<=now&&dayOf(signal.ts)===day) {const prior=sources.get(entryKey(signal));if(!prior||!prior.observationSignature||signal.ts>=prior.ts||signal.retracted===true||signal.status==='withdrawn')sources.set(entryKey(signal),mergeSameQuote(prior,signal,now));}
     const restoring=publicOnly?[...new Set(quotes.map(q=>q.code))].map(code=>['public:'+code,entries.get('public:'+code)]).filter(([,row])=>row):entries;
     for(const [key,old] of restoring)if(!sources.has(key))sources.set(key,{...old,restored:true});
     for(const [key,source] of sources) {
       const code=source.code,old=entries.get(key),quote=byQuote.get(code),rawTime=source.ts||source.quoteAt;
-      if(!old&&(!Number.isSafeInteger(rawTime)||rawTime>now||dayOf(rawTime)!==day||!finite(source.price)||source.price<=0))continue;
-      if(quote)latestQuotes.set(code,quote);
+      if(!source.restored&&(!validInstant(rawTime)||rawTime>now))continue;
+      if(!old&&(!validInstant(rawTime)||rawTime>now||dayOf(rawTime)!==day||!finite(source.price)||source.price<=0))continue;
+      // A delayed batch cannot replace a newer original price or its confirmation.
+      const lastAt=Math.max(old?.confirmedQuote?.quoteAt||0,latestQuotes.get(code)?.quoteAt||0);
+      if(validInstant(quote?.quoteAt)&&quote.quoteAt<lastAt&&!source.retracted&&source.status!=='withdrawn')continue;
+      if(quote&&validInstant(quote.quoteAt)&&quote.quoteAt<=now&&quote.quoteAt>=lastAt)latestQuotes.set(code,quote);
       if(source.observationSignature&&!source.retracted&&(!quote||quote.quoteAt!==source.quoteAt||quote.price!==source.price||quote.quoteSource!==source.quoteSource))continue;
       const rawConditions=source.conditionEvidence||old?.rawConditions||[];
       const use=quoteUseEligibility(quote||{},now),conditions=rawConditions.map(c=>conditionView(c,now));
-      const recentTrigger=Number.isSafeInteger(source.ts)&&now-source.ts<=15000;
+      const recentTrigger=validInstant(source.ts)&&source.ts<=now&&now-source.ts<=15000;
       if(source.watchCondition&&use.canNotify&&source.watchCondition.expiresAt>now){
         const c=conditions.find(c=>c.id==='user-price');
         if(c)Object.assign(c,{value:quote.price,updatedAt:use.quoteAt,satisfied:source.watchCondition.direction==='above'?quote.price>=source.watchCondition.price:quote.price<=source.watchCondition.price,gap:Number((quote.price-source.watchCondition.price).toFixed(6))});
@@ -128,7 +135,8 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const confirmed=conditions.length?conditions.every(c=>c.satisfied===true&&now-c.updatedAt<=15000):recentTrigger;
       const review=newsReview({code,name:source.name},now);
       const invalid=source.retracted===true||source.status==='withdrawn'||review.status==='blocked'||source.watchCondition?.state==='waiting'||
-        source.watchCondition?.expiresAt<=now||(old?.kind==='invalid'&&(!source.signalId||old.signalIds.includes(source.signalId))&&!(source.observationSignature&&use.canNotify&&quote.quoteAt>old.invalidAt));
+        source.watchCondition?.expiresAt<=now||(old?.kind==='invalid'&&!(use.canNotify&&source.quoteAt>old.invalidAt&&source.ts>old.invalidAt&&
+          (source.observationSignature||source.signalId&&!old.signalIds.includes(source.signalId))));
       const first=old?.firstDiscoveredAt||rawTime;
       const kind=invalid?'invalid':duplicates.has(code)?'conflict':!use.canNotify?'unknown':source.waiting||source.watchCondition?.state==='near'||!confirmed?'waiting':'observed';
       const categories=invalid?['已失效','风险警报']:source.watchCondition?.state==='near'?['即将触发']:source.waiting?['提前观察']:['刚刚发现'];
@@ -188,7 +196,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
           {version:1,signalId:source.signalId,at:source.ts,source:source.quoteSource,quoteAt:source.quoteAt,
            receivedAt:source.receivedAt,facts:discoveryRuleFacts(source)};
       }else if(old?.labEvidence)next.labEvidence=old.labEvidence;
-      try{commit(next,quote);changed=true;}catch{error='状态未保存，原记录保留';}
+      try{if(commit(next,quote))changed=true;}catch{error='状态未保存，原记录保留';}
     }
     scanReceipt={day,checkedAt:now,received:quotes.length,qualified:quotes.filter(q=>!duplicates.has(q.code)&&quoteUseEligibility(q,now).canNotify).length,scope:'original-monitor-input',fullMarketCertified:false};
     return changed;
@@ -209,11 +217,10 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const notifications=pushes.filter(p=>(p.signalRefs||p.extra?.signalRefs||[]).some(ref=>row.signalIds.includes(ref.signalId)));
       const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
       return {...row,kind,stage:kind==='invalid'?'失效':kind==='observed'?'原条件确认':kind==='waiting'?'等待确认':'待核验',conditions,currentQuoteSource:fresh?use.quoteSource:null,currentDayChangePct:fresh&&Number.isFinite(q.pct)?q.pct:null,currentPrice:price,currentPct:fresh&&finite(q.pct)?q.pct:null,currentQuoteAt:fresh?use.quoteAt:null,
-        changeSinceDiscoveryPct:price===null?null:Number(((price/row.firstPrice-1)*100).toFixed(3)),
         currentValid:kind==='observed'&&fresh&&currentConfirmed,canTrade:false,probability:null,performanceScope:'observed-price-change-only',
         maxFavorablePct:null,maxAdversePct:null,extremaReason:'完整后续价格路径尚未取得',
         notifications:notifications.map(p=>{const n=require('../core/notification-delivery-view').projectPushLogDelivery(p);return {at:p.ts,status:n.deliveryLabel,id:p.id||null,receiverConfirmed:n.receiverConfirmed};}),
-        waiting:conditions.filter(c=>c.satisfied!==true),timeInObservationMs:now-row.firstDiscoveredAt};
+        waiting:conditions.filter(c=>c.satisfied!==true)};
     }).sort((a,b)=>(b.kind==='invalid')-(a.kind==='invalid')||b.observedAt-a.observedAt);
     const merged=new Map();
     for(const row of projected){
@@ -227,7 +234,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     }
     const sectors=new Map();
     for(const row of merged.values())if(row.sector){const peers=sectors.get(row.sector)||[];peers.push(row.code);sectors.set(row.sector,peers);}
-    const rawItems=[...merged.values()].map(row=>({...row,peerCount:row.sector?sectors.get(row.sector).length:null,
+    const rawItems=[...merged.values()].map(row=>({...row,
+      changeSinceDiscoveryPct:row.currentPrice===null?null:Number(((row.currentPrice/row.firstPrice-1)*100).toFixed(3)),
+      timeInObservationMs:now-row.firstDiscoveredAt,peerCount:row.sector?sectors.get(row.sector).length:null,
       peerCodes:row.sector?sectors.get(row.sector).filter(code=>code!==row.code):[]}));
     const {items,receiver}=receiverProjection(rawItems,actor);
     return {schemaVersion:1,day,asOf:now,items,receiver,scanReceipt:scanReceipt?.day===day?scanReceipt:null,total:items.length,categories:CATEGORIES,error,

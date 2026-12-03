@@ -1,15 +1,15 @@
 // Only the public application shell is available offline. Private responses and
 // market prices must always come from the server, including after revocation.
-const APP_VER = '20261203av';
+const APP_VER = '20261203az';
 const CACHE_PREFIX = 'quant-dashboard-m-';
 const CACHE_NAME = CACHE_PREFIX + APP_VER + '-integration-audit-2-task5-offline-1-ui-home-candidate1-product2-participation1-unified-ui2-cards1-review1-archive1-dual-ui-remediation9-ux-depth8-combined1-history-scope1-unified-acceptance1-product-closure';
-const PRECACHE = ["/","/m","/manifest.json","/nova/mark.svg","/nova/product-shell.css","/nova/decision-brief.css","/nova/product-workspaces.mjs","/nova/decision-brief.mjs","/nova/daily-pick-review.mjs","/nova/capital-policy-workspaces.mjs","/nova/fayo.css?v=20261203av-integration-audit2","/nova/app.js?v=20261203av-integration-audit2","/nova/client.js","/nova/ui.js","/nova/push-log-readout.mjs","/nova/mobile-viewport.mjs","/nova/account-readout.mjs","/nova/opportunity-radar.js","/nova/opportunity-map.mjs","/nova/opportunity-watch.mjs","/nova/discovery-map.mjs","/nova/treemap-binary.mjs","/nova/relative-charts.mjs","/nova/market.js","/nova/market-evidence.js","/nova/review-pool.js","/nova/terminal-workbench.js","/nova/home-layout.js","/nova/home-session.mjs","/nova/home-pick-readout.mjs","/nova/system-picks.mjs","/nova/stock-timeline.js","/nova/close-review.js","/nova/tactics-view.js","/nova/tactics.js","/nova/evolution-view.js","/nova/deep-research.js","/nova/automatic-research.js","/nova/research-card-archive.mjs","/nova/stock-roles.js","/nova/dabanke-view.js","/nova/shortline/context.mjs","/nova/decision-view.mjs","/nova/decision-sector-context.mjs","/nova/execution-evidence.mjs","/nova/shortline/numeric-factors.js","/nova/shortline/numeric-factors.mjs","/nova/decision-mini-kline.mjs","/nova/decision-model.mjs","/nova/command-selection.mjs","/nova/intelligence-view.mjs","/nova/evidence-workbench.mjs","/nova/event-research.mjs","/nova/research-review.mjs","/nova/risk-workbench-view.mjs","/nova/risk-workbench-read-scope.mjs","/nova/index-continuity-view.mjs","/nova/market-expansion-view.mjs","/nova/turnover-crowding-view.mjs","/nova/participation-lifecycle.js"];
+const PRECACHE = ["/","/m","/manifest.json","/nova/mark.svg","/nova/product-shell.css","/nova/decision-brief.css","/nova/product-workspaces.mjs","/nova/decision-brief.mjs","/nova/daily-pick-review.mjs","/nova/capital-policy-workspaces.mjs","/nova/fayo.css?v=20261203az-integration-audit2","/nova/app.js?v=20261203az-integration-audit2","/nova/client.js","/nova/ui.js","/nova/push-log-readout.mjs","/nova/mobile-viewport.mjs","/nova/account-readout.mjs","/nova/opportunity-radar.js","/nova/discovery-map.mjs","/nova/treemap-binary.mjs","/nova/relative-charts.mjs","/nova/market.js","/nova/market-evidence.js","/nova/review-pool.js","/nova/terminal-workbench.js","/nova/home-layout.js","/nova/home-session.mjs","/nova/home-pick-readout.mjs","/nova/system-picks.mjs","/nova/stock-timeline.js","/nova/close-review.js","/nova/tactics-view.js","/nova/tactics.js","/nova/evolution-view.js","/nova/deep-research.js","/nova/automatic-research.js","/nova/research-card-archive.mjs","/nova/stock-roles.js","/nova/dabanke-view.js","/nova/shortline/context.mjs","/nova/decision-view.mjs","/nova/decision-sector-context.mjs","/nova/execution-evidence.mjs","/nova/shortline/sample-quality.js","/nova/shortline/sample-quality.mjs","/nova/shortline/pressure.js","/nova/shortline/pressure.mjs","/nova/shortline/numeric-factors.js","/nova/shortline/numeric-factors.mjs","/nova/decision-mini-kline.mjs","/nova/decision-model.mjs","/nova/command-selection.mjs","/nova/intelligence-view.mjs","/nova/evidence-workbench.mjs","/nova/event-research.mjs","/nova/research-review.mjs","/nova/risk-workbench-view.mjs","/nova/risk-workbench-read-scope.mjs","/nova/index-continuity-view.mjs","/nova/market-expansion-view.mjs","/nova/turnover-crowding-view.mjs","/nova/participation-lifecycle.js","/nova/opportunity-map.mjs","/nova/opportunity-watch.mjs"];
 
 self.addEventListener('install', event => {
   // A fresh cache name alone cannot invalidate the browser HTTP cache. Re-fetch
   // every public shell asset at install so an unchanged URL cannot seed the
   // new generation with pre-upgrade JavaScript or CSS.
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE.map(url => new Request(new URL(url, self.location.origin), {cache:'reload'}))))
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE.map(url => new Request(new URL(url, self.location.origin), {cache:'reload',credentials:'omit',redirect:'error'}))))
     .then(() => self.skipWaiting()));
 });
 
@@ -46,6 +46,14 @@ async function publicShell(request) {
     // Revalidate even unchanged resource URLs. A cache-first worker previously
     // kept old CSS/JS alive after a successful server deployment.
     const response = await fetch(request, {cache:'no-store'});
+    // A gateway redirect or a private representation of a public URL must
+    // not seed offline storage. Discard an earlier copy after revocation.
+    if (response.redirected || /(?:^|,)\s*private\b/i.test(response.headers.get('Cache-Control') || '') ||
+        response.status === 401 || response.status === 403) {
+      const cache = await caches.open(CACHE_NAME).catch(() => null);
+      if (cache) await cache.delete(request).catch(() => {});
+      return response;
+    }
     if (response.status === 200 && response.type !== 'opaque') {
       try {
         const cache = await caches.open(CACHE_NAME);
@@ -77,7 +85,12 @@ self.addEventListener('fetch', event => {
   const entry = ['/', '/index.html', '/m', '/mobile.html'].includes(url.pathname);
   const asset = /\.(?:html|mjs|js|css|png|jpg|jpeg|gif|svg|woff2?|ico)$/.test(url.pathname) ||
     url.pathname === '/manifest.json';
-  if (entry || asset) event.respondWith(publicShell(request));
+  if (entry || asset) {
+    const shellPath = entry || url.pathname === '/manifest.json' ||
+      url.pathname.startsWith('/nova/') || url.pathname.startsWith('/assets/');
+    const versionOnly = [...url.searchParams.keys()].every(key => key === 'v');
+    event.respondWith(shellPath && versionOnly ? publicShell(request) : networkOnly(request));
+  }
 });
 
 // Push requests have empty bodies. Device banners never include private market
@@ -94,7 +107,12 @@ self.addEventListener('notificationclick',event=>{
   event.waitUntil((async()=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const tab=windows.find(w=>new URL(w.url).origin===self.location.origin&&['/','/m','/index.html','/mobile.html'].includes(new URL(w.url).pathname));
-    if(tab){await tab.navigate(target);return tab.focus();}
+    if(tab){
+      const entry=new URL(tab.url);
+      const mobile=entry.pathname==='/m'||entry.pathname==='/mobile.html';
+      const next=await tab.navigate(mobile?new URL('/m#/lab/shortline-settings',self.location.origin).href:target);
+      return (next||tab).focus();
+    }
     return self.clients.openWindow(target);
   })());
 });

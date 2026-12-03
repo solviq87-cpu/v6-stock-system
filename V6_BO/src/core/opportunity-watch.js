@@ -16,6 +16,12 @@ function validateWatch(raw,now){
 }
 function applyWatch(w,quotes,{now,focus,candidates,duplicates,full,groups=new Map()}){
  let changed=false;
+ // Once a state is removed, retain its cutoff while a late quote could
+ // still satisfy the original 15-second gate, including across restarts.
+ const cutoffs=w.cutoffs||{};
+ for(const [symbol,at] of Object.entries(cutoffs)){
+  if(now-at>15000){delete cutoffs[symbol];changed=true;}
+ }
  const group=groups.get(w.target);
  const eligible=q=>w.scope==='stock'?q.code===w.target:w.scope==='focus'?focus.has(q.code):w.scope==='candidate'?candidates.has(q.code):w.scope==='group'?group?.has(q.code):q.sector===w.target;
  const record=(symbol,at,kind,q)=>{
@@ -26,6 +32,7 @@ function applyWatch(w,quotes,{now,focus,candidates,duplicates,full,groups=new Ma
  const remove=(c,kind)=>{
   if(!Object.hasOwn(w.states,c))return;
   if(w.states[c].phase==='active')record(c,now,kind,null);
+  w.cutoffs=cutoffs;cutoffs[c]=Math.max(now,cutoffs[c]||0);
   delete w.states[c];changed=true;
  };
  if(now>=w.end){for(const c of Object.keys(w.states))remove(c,'expired');return changed;}
@@ -40,13 +47,14 @@ function applyWatch(w,quotes,{now,focus,candidates,duplicates,full,groups=new Ma
   if(!eligible(q)){remove(c,'removed');continue;}
   const ok=!duplicates.has(c)&&q.revoked!==true&&!['invalidated','expired','rejected'].includes(q.status)&&quoteUseEligibility(q,now).canNotify&&finite(q[w.metric]);
   if(!ok){remove(c,'blocked');continue;}
-  if(prev&&q.quoteAt<=prev.last)continue;
+  if(q.quoteAt<=(cutoffs[c]||0)||prev&&q.quoteAt<=prev.last)continue;
   const gap=w.op==='>='?q[w.metric]-w.value:w.value-q[w.metric];
   if(prev?.phase==='done')continue;
   if(prev?.phase==='active'){
    if(gap>=-w.band){prev.last=q.quoteAt;changed=true;continue;}
    record(c,now,'cleared',q);
-   if(!w.rearm)w.states[c]={phase:'done',last:q.quoteAt};else delete w.states[c];
+   if(!w.rearm)w.states[c]={phase:'done',last:q.quoteAt};
+   else{w.cutoffs=cutoffs;cutoffs[c]=q.quoteAt;delete w.states[c];}
    changed=true;continue;
   }
   if(gap<0){remove(c,'cleared');continue;}

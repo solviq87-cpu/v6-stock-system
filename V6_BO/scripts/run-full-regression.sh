@@ -5,6 +5,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 NODE_BIN="$(command -v node)"
 if [[ -z "$NODE_BIN" ]]; then echo 'node is required' >&2; exit 2; fi
+# Node 22.6–22.11 gates synchronous ESM loading behind a startup switch.
+# Keep ordinary child CLIs on their own startup flags and stderr contracts.
+MODULE_FLAGS=()
+case "$("$NODE_BIN" -p 'process.versions.node')" in
+  22.6.*|22.7.*|22.8.*|22.9.*|22.10.*|22.11.*)
+    MODULE_FLAGS=(--experimental-require-module --experimental-detect-module) ;;
+esac
 if [[ -n "${V6_NATIVE_PYTHON:-}" ]]; then
   NATIVE_PYTHON="${V6_NATIVE_PYTHON}"
 elif [[ -x /usr/bin/python3 ]]; then
@@ -26,8 +33,8 @@ if [[ -z "${V6_MODEL_PYTHON:-}" && -x /opt/pyvenv/bin/python3 ]]; then
 fi
 printf 'Node: %s\nNative Python: %s\nML Python: %s\n' "$NODE_BIN" "$NATIVE_PYTHON" "${V6_MODEL_PYTHON:-python3 (may lack scikit-learn)}"
 if [[ "${V6_TEST_REPORTER:-tap}" == "tap" ]]; then
-  "$NODE_BIN" --test --test-reporter=tap --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=120000 tests/*.test.js tests/*.test.mjs | tee "$TMP_BIN/full.tap"
+  "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter=tap --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=120000 tests/*.test.js tests/*.test.mjs | tee "$TMP_BIN/full.tap"
   "$NODE_BIN" scripts/verify-tap-completeness.js "$TMP_BIN/full.tap"
 else
-  "$NODE_BIN" --test --test-reporter="${V6_TEST_REPORTER}" --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=120000 tests/*.test.js tests/*.test.mjs
+  "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter="${V6_TEST_REPORTER}" --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=120000 tests/*.test.js tests/*.test.mjs
 fi

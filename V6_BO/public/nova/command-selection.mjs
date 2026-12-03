@@ -111,16 +111,28 @@ function candidateRows(state, day, now) {
   const rows = Array.isArray(state?.pool) ? first : fallback;
   const poolDay = dayOf(state?.poolDay || state?.snapshotFieldDays?.candidatePool || state?.snapshotFieldDays?.pool ||
     state?.poolBasis?.day || state?.poolBasis?.date || (!Array.isArray(state?.pool) ? state?.dashboard?.snapshotDay : null));
-  const unique = new Map();
+  const unique = new Map(), conflicts = new Set();
+  const quoteTime = row => row?.vendorQuoteAt ?? row?.quoteAt ?? row?.quoteTimestamp ?? 0;
   for (const row of rows) {
     if (!eligiblePick(row) || !row.code || systemPickDay(row, poolDay, now) !== day) continue;
     const source = row.quoteSource || row.source;
     if (typeof source !== 'string' || !source.trim() || /synthetic|fixture|mock|demo/i.test(source)) continue;
     // One whole record owns its source and date. A duplicate must not lend its
     // quote timestamp to another row's score, sector, or funds value.
-    if (!unique.has(row.code)) unique.set(row.code, row);
+    const previous = unique.get(row.code);
+    const at = quoteTime(row), priorAt = quoteTime(previous);
+    if (previous && at < priorAt) continue;
+    if (!previous || at > priorAt) {
+      unique.set(row.code, row);
+      conflicts.delete(row.code);
+    }
+    if (row.sourceConflict === true || row.quoteSourceConflict === true || row.conflict === true ||
+        row.evidenceStatus === 'conflict' || row.quoteStatus === 'conflict' ||
+        (previous && priorAt === at && finite(previous.price) && finite(row.price) && previous.price !== row.price)) {
+      conflicts.add(row.code);
+    }
   }
-  return [...unique.values()];
+  return {rows: [...unique.values()], conflicts};
 }
 function themesOf(row) {
   return [...new Set([row.sector, row.industry, ...(Array.isArray(row.themes) ? row.themes : []),
@@ -179,8 +191,11 @@ function resonanceValue(row, day, resonanceByCode) {
 
 function conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context}){
   const metric=filter.metric;
-  if(metric==='score')return finite(row.score)&&row.score>=0&&row.score<=100?
-    {value:row.score,source:'原候选精选评分',sourceAt:row.strategyAt||row.quoteAt,knownAt:row.receivedAt||null}:null;
+  if(metric==='score'){
+    if(!finite(row.score)||row.score<0||row.score>100)return null;
+    if([row.strategyAt,row.receivedAt].some(t=>t!=null&&(!Number.isSafeInteger(t)||t<=0||t>now)))return null;
+    return {value:row.score,source:'原候选精选评分',sourceAt:row.strategyAt??row.quoteAt,knownAt:row.receivedAt??null};
+  }
   if(metric==='resonance')return resonanceValue(row,day,resonanceByCode);
   if(cachedFields[metric]){
     const fact=context?.day===day&&context.byCode?.[row.code]?.[metric];
@@ -223,11 +238,12 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   if (!dayOf(day) || day > new Date(now + 28800000).toISOString().slice(0, 10))
     return {ok: false, status: 'data-missing', query, day: null, items: [], message: '当前没有可核实的候选交易日。'};
   if (query.explicitAllMarket) return {ok:false,status:'unsupported-scope',query,day,items:[],message:'全市场覆盖尚未接入本工作台；请明确改为当前候选池后执行。',canTrade:false};
-  const rows = candidateRows(state, day, now), matched = rows.filter(row => themeMatch(row, query.theme));
-  let missing = 0,filtered = 0;
+  const {rows, conflicts} = candidateRows(state, day, now), matched = rows.filter(row => themeMatch(row, query.theme));
+  let missing = 0,filtered = 0,conflicting = 0;
   const missingConditions={},filters=Array.isArray(query.filters)?query.filters:[];
   const ranked = [];
   for (const row of matched) {
+    if(conflicts.has(row.code)){conflicting++;continue;}
     const checked=filters.map(filter=>({filter,evidence:conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context})}));
     const mandatory=checked.filter(c=>c.filter.op==='exclude'),numeric=checked.filter(c=>c.filter.op!=='exclude');
     const hits=numeric.filter(c=>c.evidence&&compares(c.evidence.value,c.filter)).length;
@@ -241,7 +257,7 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
     let evidence;
     if (query.metric === 'flow') evidence = historyFunds(row.code, flowContext, query.days, day, now) ||
       (query.days === 1 ? ownFunds(row, day, now) : null);
-    else if (query.metric === 'score') evidence = finite(row.score) && row.score >= 0 && row.score <= 100 ? {value: row.score, source: '原候选精选评分'} : null;
+    else if (query.metric === 'score') evidence = conditionEvidence(row,{metric:'score'},{now});
     else evidence = resonanceValue(row, day, resonanceByCode);
     if (!evidence) { missing++; continue; }
     if (query.metric === 'flow' && evidence.value <= 0) continue;
@@ -257,11 +273,11 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   }
   ranked.sort((a, b) => b.commandValue - a.commandValue || a.code.localeCompare(b.code));
   const items = ranked.slice(0, query.limit);
-  const status = items.length ? (missing ? 'partial' : 'observed') : matched.length && missing ? 'data-missing' : 'no-match';
-  const base = `${day} · 已接收候选 ${rows.length} 只 · 题材匹配 ${matched.length} 只 · 依据完整 ${matched.length - missing} 只`;
+  const status = items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
+  const base = `${day} · 已接收候选 ${rows.length} 只 · 题材匹配 ${matched.length} 只 · 依据完整 ${matched.length - missing - conflicting} 只`;
   const missingText = missing ? `；${missing} 只缺少${Object.keys(missingConditions).length?Object.keys(missingConditions).join('、')+'的原值、单位或时点':query.metric === 'flow' ? '完整 ' + query.days + ' 个交易日的资金日期、数值或来源' : metricNames[query.metric] + '依据'}` : '';
-  return {ok: true, status, query, day, items, coverage: {observed: rows.length, matched: matched.length, missing, filtered,missingConditions,ranked: ranked.length},
-    message: base + missingText +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : status === 'data-missing' ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
+  return {ok: true, status, query, day, items, coverage: {observed: rows.length, matched: matched.length, missing, conflicting, filtered,missingConditions,ranked: ranked.length},
+    message: base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
     scope: '当前已接收候选池，非全市场排名', canTrade: false};
 }
 
