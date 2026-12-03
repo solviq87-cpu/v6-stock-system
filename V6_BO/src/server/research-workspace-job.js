@@ -71,7 +71,7 @@ function runWorker(payload,authorize){
   }catch{void finish({ok:false,httpStatus:503,error:'研究档案任务无法启动'});}
  }));
 }
-if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',async()=>{
+if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{
  try{
   const authorizedCheckpoint=()=>requestCommit(p.__v6CenterCommitPermit,parentPort);
   if(p.action==='home-account-read'){
@@ -229,7 +229,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
   throw Error('invalid job');
  }catch(e){return {ok:false,httpStatus:e?.code==='WORKSPACE_AUTHORIZATION'?403:p.action==='settings'||p.action==='research-problem'&&e?.code==='PROBLEM_CONFLICT'?409:422,
   error:e?.code==='WORKSPACE_AUTHORIZATION'?e.message:p.action==='forecast'&&/^FORECAST_/.test(e.code||'')?e.message:p.action==='research-problem'&&/^PROBLEM_/.test(e.code||'')?e.message:p.action==='settings'?'设置无效或版本冲突，请重新读取后再保存':'研究查询、输入或私有档案校验失败，原档案保留'};}
-}).then(value=>parentPort.postMessage(value)).catch(()=>parentPort.postMessage({ok:false,httpStatus:503,error:'研究任务未完成，原档案保留'}));}
+})).then(value=>parentPort.postMessage(value)).catch(()=>parentPort.postMessage({ok:false,httpStatus:503,error:'研究任务未完成，原档案保留'}));}
 // Retry only the immutable input read, never the subsequent user action or a write.
 async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
  if(!['shortline','home-account-read','evolution'].includes(payload.action)||Object.hasOwn(payload,'input'))throw Error('只支持读取原档案');
