@@ -70,6 +70,10 @@ test('concurrent ticks reserve one delivery, retry honours supplier delay, gone 
  assert.equal(new Set(data.expiredDeviceAttempts.map(r=>r.attemptId)).size,2);
  assert.ok(data.expiredDeviceAttempts.every(r=>r.noticeIds.includes('review/'+day)));
  assert.ok(!JSON.stringify(data.expiredDeviceAttempts).includes(url));
+ const history=noticeView(x).notices[0].deliveryAttempts;
+ assert.deepEqual(history.map(r=>[r.gatewayStatusCode,r.gatewayStatus,r.channel]),[[429,'rejected','web-push'],[410,'rejected','web-push']]);
+ assert.ok(history.every(r=>!r.receiverConfirmed&&!r.readConfirmed&&!Object.hasOwn(r,'deviceId')));
+ assert.deepEqual(history.map(r=>r.attemptId),data.expiredDeviceAttempts.map(r=>r.attemptId));
 });
 test('muted categories retain private facts without sending; withdrawing a subscription cancels retries',async t=>{
  const x=fixture(t);addDevice(x);x.state.settingsHistory[0].config.mutedAlertTypes=['review'];
@@ -184,4 +188,31 @@ test('missing local push credentials are distinguished from a lost gateway respo
  assert.equal(calls,0);assert.equal(receipt.gatewayStatus,'not-submitted');assert.equal(receipt.attemptedAt,null);
  const ledger=JSON.parse(fs.readFileSync(path.join(x.dir,'research-notices-v1.json'),'utf8'));
  assert.deepEqual(ledger.devices[0].gatewayAttempts[0].noticeIds,['review/'+day]);
+});
+
+test('attempts are projected only onto the original account, notice, day and ledger epoch',async t=>{
+ const x=fixture(t),clock=t.mock.method(Date,'now',()=>now-1000);addDevice(x);
+ clock.mock.mockImplementation(()=>now+1000);
+ await tickWebNotices({...x,sendPush:async()=>201});
+ const file=path.join(x.dir,'research-notices-v1.json');
+ const data=JSON.parse(fs.readFileSync(file)),n=data.notices[0],receipt=data.devices[0].gatewayAttempts[0];
+ const {deliveryAttempts}=noticeView(x).notices[0];
+ assert.equal(deliveryAttempts[0].gatewayStatus,'accepted');assert.equal(deliveryAttempts[0].receiverConfirmed,false);
+ const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
+ data.expiredDeviceAttempts=[
+   {...receipt,attemptId:ids[0],noticeIds:['different-notice']},
+   {...receipt,attemptId:ids[1],day:'2024-01-22'},
+   {...receipt,attemptId:ids[2],endpoint:url,key:'fixture-secret',rawBody:'fixture-sensitive'}
+ ];
+ data.notices.push({...n,id:'later-notice',createdAt:n.createdAt+1});
+ fs.writeFileSync(file,JSON.stringify(data));
+ const result=noticeView(x),bound=result.notices.find(r=>r.id===n.id).deliveryAttempts;
+ assert.deepEqual(result.notices.find(r=>r.id==='later-notice').deliveryAttempts,[]);
+ assert.deepEqual(bound.map(r=>r.attemptId),[receipt.attemptId,ids[2]]);
+ assert.equal(bound[1].channel,null);
+ assert.deepEqual(Object.keys(bound[1]).sort(),['attemptId','attemptedAt','channel','gatewayStatus','gatewayStatusCode','readConfirmed','receiverConfirmed','recordedAt'].sort());
+ assert.doesNotMatch(JSON.stringify(result),/fixture-sensitive|fixture-secret|FakeTestEndpointForUnitTests/);
+ assert.equal(noticeView({...x,dir:x.root}).notices.length,0);
+ assert.equal(noticeView({...x,book:'demo'}).notices.length,0);
+ assert.ok(noticeView({...x,state:{...x.state,ledgerStartAt:now-100}}).notices.every(r=>!r.deliveryAttempts.length));
 });
