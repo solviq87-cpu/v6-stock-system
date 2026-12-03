@@ -48,7 +48,8 @@ function selectAdvancedRiskQuotes({codes,stocks,lastPx,now,limitFor}){
     // 原有 unverified 标注语义。
     const preCents=Math.round(row.preClose*100),rateBp=Math.round(limit*10000);
     const boundary=Math.abs(row.preClose*100-preCents)<=1e-6&&Number.isSafeInteger(rateBp)&&rateBp>0
-      ?require('./a-share-price-limit').roundToTickCents(preCents,rateBp,'down')/100
+      ?require('./a-share-price-limit').roundToTickCents(preCents,rateBp,'down',{minimumChange:
+        require('./a-share-price-limit').minimumChangeApplies({code,asOf:new Date(now+28800000).toISOString().slice(0,10)})})/100
       :Math.round(row.preClose*(1-limit)*100)/100;
     const special=row.noPriceLimit===true||row.ipoNoLimit===true||row.corporateAction!=null&&row.corporateAction!==false;
     const explicit=Object.hasOwn(row,'lowerLimit'),same=explicit&&num(row.lowerLimit)&&row.lowerLimit>0&&Math.abs(row.lowerLimit-boundary)<1e-8;

@@ -1,48 +1,69 @@
 'use strict';
-// B03 有效申报价格范围（俗称价格笼子，离线模拟边界）。
-// 与涨跌停限幅（B02）分开：笼子限制连续竞价阶段的申报价格偏离。
-// 基线口径：买入申报 ≤ min(即时揭示最低卖出价×1.02, 卖一+0.1元档)——
-// 深市/沪市主板与科创板细节存在差异且 2026 修订版待 B01 逐项核对，
-// 本模块显式建模"市场×制度版本"并要求调用方提供可信盘口参考价；
-// 盘口不足（无对手方报价）输出 unknown，绝不假设笼子上限为涨停价。
-const finite=x=>typeof x==='number'&&Number.isFinite(x);
-// reference: {bestAsk, bestBid}（整数分）；side: 'buy'|'sell'
-// rule: {kind:'pct-or-tick', pct:0.02, tickCents:10} 基线主板口径
-function priceCage({side,reference,rule={kind:'pct-or-tick',pct:0.02,tickCents:10}}){
- if(!['buy','sell'].includes(side))return {status:'unknown',reason:'invalid-side'};
- if(!rule||rule.kind!=='pct-or-tick'||!finite(rule.pct)||rule.pct<=0||rule.pct>0.2||!Number.isSafeInteger(rule.tickCents)||rule.tickCents<1||rule.tickCents>100)return {status:'unknown',reason:'invalid-rule'};
- if(!reference||typeof reference!=='object')return {status:'unknown',reason:'no-orderbook'};
- const refKey=side==='buy'?'bestAsk':'bestBid',ref=reference[refKey];
- // 盘口不足：对手方无报价时无法确定笼子，输出未知而非替代口径
- if(!Number.isSafeInteger(ref)||ref<=0)return {status:'unknown',reason:'insufficient-orderbook',side};
- const pctBound=Math.round(ref*(1+rule.pct));
- const tickBound=ref+(side==='buy'?rule.tickCents:-rule.tickCents);
- const bound=side==='buy'?Math.min(pctBound,tickBound):Math.max(Math.round(ref*(1-rule.pct)),tickBound);
- return {status:'ok',side,referenceCents:ref,
-  [side==='buy'?'maxBidCents':'minAskCents']:bound,
-  detail:{pctBoundCents:pctBound,tickBoundCents:side==='buy'?ref+rule.tickCents:ref-rule.tickCents},
-  regime:'baseline-cage-pending-2026-audit',
-  note:'笼子与涨跌停限幅独立校验；本结果只约束模拟申报，不改变原实际交易权限'};
-}
-function checkDeclaredPrice({side,priceCents,cage}){
- if(!cage||cage.status!=='ok')return {status:'unknown',reason:'cage-unavailable'};
- if(!Number.isSafeInteger(priceCents)||priceCents<=0)return {status:'unknown',reason:'invalid-price'};
- const ok=side==='buy'?priceCents<=cage.maxBidCents:priceCents>=cage.minAskCents;
- return {status:'ok',withinCage:ok,side,priceCents,
-  boundCents:side==='buy'?cage.maxBidCents:cage.minAskCents};
-}
-// ---- B06 上市阶段与状态（按日期核验）----
+// Date-scoped shadow calculations. None of these observations approve an
+// order or bypass the original quote, risk, account or device gates.
+const {createTradingCalendar}=require('./trading-calendar');
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
-function listingStageStatus({listDate,asOf,noLimitDays=5,riskWarning=false,delistingArrangement=false}){
- if(!day(listDate)||!day(asOf)||asOf<listDate)return {status:'unknown',reason:'invalid-dates'};
- if(!Number.isSafeInteger(noLimitDays)||noLimitDays<0||noLimitDays>10)return {status:'unknown',reason:'invalid-nolimit-days'};
- // 交易日计数须由调用方日历给出；此处按自然日近似并显式标注
- const calendarDays=Math.round((Date.parse(asOf)-Date.parse(listDate))/86400000);
- const inNoLimitWindow=calendarDays<noLimitDays*1.6; // 自然日近似上界，保守包含
- return {status:'ok',asOf,
-  stage:delistingArrangement?'delisting-arrangement':riskWarning?'risk-warning':inNoLimitWindow?'early-listing-possibly-no-limit':'normal',
-  noLimitApproximation:inNoLimitWindow?'自然日近似，须以交易日历复核':null,
-  riskWarning,delistingArrangement,
-  note:'原高风险过滤不得放宽；研究分层与正式准入是两件事；精确无涨跌幅天数须用交易日历重算'};
+const flags={researchOnly:true,canTrade:false,canNotify:false,ruleApprovalGranted:false};
+const RULES={
+ 'sh-main':{pctBp:200,ticks:10,clause:'SSE-2026-3.3.14'},
+ 'sz-main':{pctBp:200,ticks:10,clause:'SZSE-2026-3.3.16'},
+ chinext:{pctBp:200,ticks:10,clause:'SZSE-2026-3.3.16'},
+ star:{pctBp:200,ticks:0,clause:'SSE-2026-6.8'}
+};
+function priceCage({side,reference,market,asOf,phase,securityType='A-share',rule}={}){
+ const unknown=reason=>({status:'unknown',reason,...flags});
+ if(!['buy','sell'].includes(side))return unknown('invalid-side');
+ if(!day(asOf)||asOf<'2026-07-06'||!RULES[market]||securityType!=='A-share')return unknown('unverified-rule-scope');
+ if(phase!=='continuous')return unknown('phase-not-applicable');
+ if(rule!==undefined)return unknown('custom-rule-not-certified');
+ if(!reference||typeof reference!=='object')return unknown('no-orderbook');
+ const keys=side==='buy'?['bestAsk','bestBid','lastTrade','previousClose']:['bestBid','bestAsk','lastTrade','previousClose'];
+ let ref,referenceField;
+ for(const key of keys){
+  const v=reference[key];
+  if(v==null||v===0)continue;
+  if(!Number.isSafeInteger(v)||v<1)return unknown('invalid-reference-price');
+  ref=v;referenceField=key;break;
+ }
+ if(ref===undefined)return unknown('insufficient-orderbook');
+ const policy=RULES[market],signed=side==='buy'?1:-1;
+ // Integer half-up to one cent, no binary percentage rounding.
+ const pct=Number((BigInt(ref)*BigInt(10000+signed*policy.pctBp)+5000n)/10000n);
+ const tick=ref+signed*policy.ticks;
+ const bound=policy.ticks?(side==='buy'?Math.max(pct,tick):Math.min(pct,tick)):pct;
+ if(!Number.isSafeInteger(bound)||bound<1)return unknown('bound-out-of-range');
+ return {status:'ok',side,market,asOf,phase,referenceCents:ref,referenceField,
+  [side==='buy'?'maxBidCents':'minAskCents']:bound,
+  detail:{pctBoundCents:pct,tickBoundCents:policy.ticks?tick:null},
+  regime:policy.clause,effectiveFrom:'2026-07-06',evidenceStatus:'official-text-shadow-only',
+  referenceFreshnessCertified:false,...flags,
+  note:'价格笼子与涨跌停限幅分别核验；只读影子计算不证明盘口实时或获得申报权限'};
+}
+function checkDeclaredPrice({side,priceCents,cage}={}){
+ if(!['buy','sell'].includes(side))return {status:'unknown',reason:'invalid-side',...flags};
+ if(!cage||cage.status!=='ok'||cage.side!==side)return {status:'unknown',reason:'cage-unavailable-or-side-mismatch',...flags};
+ const bound=side==='buy'?cage.maxBidCents:cage.minAskCents;
+ if(!Number.isSafeInteger(priceCents)||priceCents<=0||!Number.isSafeInteger(bound)||bound<1)return {status:'unknown',reason:'invalid-price',...flags};
+ return {status:'ok',withinCage:side==='buy'?priceCents<=bound:priceCents>=bound,side,priceCents,boundCents:bound,...flags};
+}
+function listingStageStatus({listDate,asOf,market,calendarData,listingKind='ipo',riskWarning=false,delistingArrangement=false,noLimitDays}={}){
+ const base={asOf,riskWarning,delistingArrangement,...flags,note:'原高风险过滤不得放宽；研究分层与正式准入分开'};
+ const unknown=reason=>({status:'unknown',reason,stage:delistingArrangement?'delisting-arrangement':riskWarning?'risk-warning':'unknown',noPriceLimit:null,...base});
+ if(!day(listDate)||!day(asOf)||asOf<listDate)return unknown('invalid-dates');
+ if(typeof riskWarning!=='boolean'||typeof delistingArrangement!=='boolean')return unknown('invalid-security-state');
+ if(!RULES[market]||asOf<'2026-07-06'||listDate<'2026-07-06'||listingKind!=='ipo'||noLimitDays!==undefined&&noLimitDays!==5)return unknown('unverified-listing-regime');
+ if(!calendarData)return unknown('trading-calendar-required');
+ const expected=['sh-main','star'].includes(market)?'SSE':'SZSE';
+ const known=Date.parse(calendarData.firstObservedAt);
+ if(calendarData.exchange!==expected||!Number.isFinite(known)||known>Date.parse(asOf+'T23:59:59.999+08:00'))return unknown('calendar-identity-or-knowledge-invalid');
+ let calendar,sessions=0;
+ try{
+  calendar=createTradingCalendar(calendarData);
+  if(!calendar.isOpen(listDate))return unknown('listing-date-not-a-session');
+  for(let t=Date.parse(listDate);t<=Date.parse(asOf);t+=86400000)if(calendar.isOpen(new Date(t).toISOString().slice(0,10)))sessions++;
+ }catch{return unknown('calendar-coverage-incomplete');}
+ return {status:'ok',stage:delistingArrangement?'delisting-arrangement':riskWarning?'risk-warning':sessions<=5?'early-listing-no-limit':'normal',
+  noPriceLimit:delistingArrangement||riskWarning?null:sessions<=5,tradingSessionsSinceListing:sessions,
+  calendarFingerprint:calendar.metadata.sha256,calendarSource:calendar.metadata.source,...base};
 }
 module.exports={priceCage,checkDeclaredPrice,listingStageStatus};

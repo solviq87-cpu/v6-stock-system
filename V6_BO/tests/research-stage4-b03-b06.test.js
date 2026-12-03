@@ -1,37 +1,45 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {priceCage,checkDeclaredPrice,listingStageStatus}=require('../src/core/research-price-cage');
-test('B03 笼子取百分比与最小变动档位较严侧；盘口不足输出未知',()=>{
- // 卖一 10.00 元：×1.02=10.20；+0.10元=10.10 → 买入上限 10.10（取严）
- const c=priceCage({side:'buy',reference:{bestAsk:1000,bestBid:999}});
- assert.equal(c.status,'ok');assert.equal(c.maxBidCents,1010);
- assert.equal(c.detail.pctBoundCents,1020);
- assert.equal(c.regime,'baseline-cage-pending-2026-audit');
- // 低价股：卖一 0.05 元(5分)：×1.02=5.1→5分；+0.10元=105分 → 取严为5分
- const low=priceCage({side:'buy',reference:{bestAsk:5,bestBid:5}});
- assert.equal(low.maxBidCents,5,'low-price extreme: pct bound tighter');
- // 盘口不足
- const noBook=priceCage({side:'buy',reference:{bestAsk:null,bestBid:999}});
- assert.equal(noBook.status,'unknown');assert.equal(noBook.reason,'insufficient-orderbook');
- // 卖出方向
- const sell=priceCage({side:'sell',reference:{bestAsk:1001,bestBid:1000}});
- assert.equal(sell.minAskCents,990,'sell floor: max(×0.98=980, −0.10元=990)');
- // 申报校验
- assert.equal(checkDeclaredPrice({side:'buy',priceCents:1010,cage:c}).withinCage,true,'边界恰好相等允许');
- assert.equal(checkDeclaredPrice({side:'buy',priceCents:1011,cage:c}).withinCage,false);
- assert.equal(checkDeclaredPrice({side:'buy',priceCents:1000,cage:noBook}).reason,'cage-unavailable');
+const scope={market:'sh-main',asOf:'2026-12-03',phase:'continuous'};
+test('B03 date-scoped main-board max/min and STAR percent-only boundaries match official clauses',()=>{
+ const c=priceCage({...scope,side:'buy',reference:{bestAsk:1000,bestBid:999}});
+ assert.equal(c.status,'ok');assert.equal(c.maxBidCents,1020);assert.equal(c.detail.pctBoundCents,1020);
+ assert.equal(c.regime,'SSE-2026-3.3.14');assert.equal(c.canTrade,false);
+ assert.equal(priceCage({...scope,side:'buy',reference:{bestAsk:5}}).maxBidCents,15);
+ const star=priceCage({...scope,market:'star',side:'buy',reference:{bestAsk:5}});
+ assert.equal(star.maxBidCents,5);assert.equal(star.detail.tickBoundCents,null);
+ const sell=priceCage({...scope,side:'sell',reference:{bestBid:1000}});assert.equal(sell.minAskCents,980);
+ assert.equal(checkDeclaredPrice({side:'buy',priceCents:1020,cage:c}).withinCage,true);
+ assert.equal(checkDeclaredPrice({side:'buy',priceCents:1021,cage:c}).withinCage,false);
+ assert.equal(checkDeclaredPrice({side:'sell',priceCents:980,cage:sell}).withinCage,true);
+ assert.equal(checkDeclaredPrice({side:'sell',priceCents:979,cage:sell}).withinCage,false);
 });
-test('B06 上市阶段按日期核验；退市整理与风险警示独立；交易日口径如实标注',()=>{
- const early=listingStageStatus({listDate:'2026-11-30',asOf:'2026-12-03'});
- assert.equal(early.status,'ok');
- assert.equal(early.stage,'early-listing-possibly-no-limit');
- assert.ok(early.noLimitApproximation.includes('交易日历'),'natural-day approximation disclosed');
- const normal=listingStageStatus({listDate:'2025-01-02',asOf:'2026-12-03'});
- assert.equal(normal.stage,'normal');
- const st=listingStageStatus({listDate:'2025-01-02',asOf:'2026-12-03',riskWarning:true});
- assert.equal(st.stage,'risk-warning');
- const del=listingStageStatus({listDate:'2025-01-02',asOf:'2026-12-03',riskWarning:true,delistingArrangement:true});
- assert.equal(del.stage,'delisting-arrangement');
- assert.ok(del.note.includes('不得放宽'));
- assert.equal(listingStageStatus({listDate:'2026-12-03',asOf:'2026-12-01'}).reason,'invalid-dates','asOf 早于上市日拒绝');
+test('B03 rejects missing rule identity, incompatible phase, arbitrary overrides and side mismatch; reference fallback is explicit',()=>{
+ assert.equal(priceCage({side:'buy',reference:{bestAsk:1000}}).status,'unknown');
+ for(const patch of [{market:'bse'},{asOf:'2026-07-03'},{phase:'halted'},{phase:'auction'},{securityType:'ETF'},{rule:{pct:.02}}])assert.equal(priceCage({...scope,...patch,side:'buy',reference:{bestAsk:1000}}).status,'unknown');
+ for(const reference of [{},{bestAsk:-1},{bestAsk:1.5}])assert.equal(priceCage({...scope,side:'buy',reference}).status,'unknown');
+ const c=priceCage({...scope,side:'buy',reference:{bestAsk:0,bestBid:null,lastTrade:999,previousClose:800}});
+ assert.equal(c.status,'ok');assert.equal(c.referenceField,'lastTrade');assert.equal(c.referenceCents,999);
+ for(const side of ['sell','x',null])assert.equal(checkDeclaredPrice({side,priceCents:1000,cage:c}).status,'unknown');
+});
+function calendar(){
+ const from='2026-09-30',to='2026-10-20',open=new Set(['2026-09-30','2026-10-08','2026-10-09','2026-10-12','2026-10-13','2026-10-14','2026-10-15','2026-10-16','2026-10-19','2026-10-20']);
+ return {schemaVersion:1,exchange:'SSE',source:'explicit-test-calendar-not-market-certification',firstObservedAt:'2026-01-01T00:00:00Z',from,to,
+  sessions:Array.from({length:21},(_,i)=>{const date=new Date(Date.parse(from)+i*86400000).toISOString().slice(0,10);return {date,open:open.has(date)};})};
+}
+test('B06 needs a complete dated calendar; long holiday is not a natural-day approximation',()=>{
+ const context={listDate:'2026-09-30',market:'sh-main',asOf:'2026-10-08',calendarData:calendar()};
+ const r=listingStageStatus(context);assert.equal(r.status,'ok');assert.equal(r.tradingSessionsSinceListing,2);assert.equal(r.noPriceLimit,true);
+ assert.equal(listingStageStatus({...context,asOf:'2026-10-13'}).tradingSessionsSinceListing,5);
+ assert.equal(listingStageStatus({...context,asOf:'2026-10-14'}).noPriceLimit,false);
+ assert.equal(listingStageStatus({listDate:'2025-01-02',asOf:'2026-12-03'}).status,'unknown');
+ assert.equal(listingStageStatus({...context,calendarData:undefined}).reason,'trading-calendar-required');
+ const missing=calendar();missing.sessions.splice(2,1);assert.equal(listingStageStatus({...context,calendarData:missing}).status,'unknown');
+ assert.equal(listingStageStatus({...context,calendarData:{...calendar(),exchange:'SZSE'}}).status,'unknown');
+ assert.equal(listingStageStatus({...context,riskWarning:true}).stage,'risk-warning');
+ assert.equal(listingStageStatus({...context,delistingArrangement:true}).stage,'delisting-arrangement');
+ assert.equal(listingStageStatus({...context,riskWarning:true}).noPriceLimit,null);
+ assert.equal(listingStageStatus({...context,listingKind:'relisting'}).status,'unknown');
+ assert.equal(listingStageStatus({...context,asOf:'2026-09-29'}).reason,'invalid-dates');
 });

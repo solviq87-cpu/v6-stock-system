@@ -31,7 +31,9 @@ test('B02 板块与制度日期版本：创业板改革日、北交所开市日�
  assert.equal(bse.rateBp,3000);assert.equal(bse.limitUpCents,1300);
  assert.equal(exactLimitPrices({code:'830799',preClose:10,asOf:'2021-11-12'}).reason,'bse-not-listed-before-2021-11-15');
  const st=exactLimitPrices({code:'600000',preClose:10,st:true,asOf:'2026-12-03'});
- assert.equal(st.rateBp,500);assert.equal(st.limitUpCents,1050);
+ assert.equal(st.rateBp,1000);assert.equal(st.limitUpCents,1100);
+ const oldSt=exactLimitPrices({code:'600000',preClose:10,st:true,asOf:'2026-07-03'});
+ assert.equal(oldSt.rateBp,500);assert.equal(oldSt.limitUpCents,1050);
 });
 test('B02 边界恰好相等视为触及；证据状态不冒充2026认证；非法输入拒绝',()=>{
  const r=exactLimitPrices({code:'600000',preClose:10,asOf:'2026-12-03'});
@@ -45,4 +47,12 @@ test('B02 边界恰好相等视为触及；证据状态不冒充2026认证；非
  assert.equal(exactLimitPrices({code:'600000',preClose:10,asOf:'2026-13-01'}).reason,'invalid-as-of');
  const nl=exactLimitPrices({code:'688981',preClose:50,asOf:'2026-12-03',noLimit:true});
  assert.equal(nl.noLimit,true);assert.equal(nl.limitUpCents,null);
+});
+test('B02 2026 minimum tick delta, minimum one-cent price and safe integer arithmetic',()=>{
+ assert.equal(exactLimitPrices({code:'600000',preClose:.01,asOf:'2026-12-03'}).limitUpCents,2);
+ assert.equal(exactLimitPrices({code:'000001',preClose:.02,asOf:'2026-12-03'}).limitDownCents,1);
+ assert.equal(exactLimitPrices({code:'600000',preClose:.01,asOf:'2026-12-03'}).limitDownCents,1);
+ const c=1000000000001;assert.equal(roundToTickCents(c,1000,'up'),Number((BigInt(c)*11000n+5000n)/10000n));
+ assert.ok(Number.isNaN(roundToTickCents(Number.MAX_SAFE_INTEGER,9999,'up')));
+ assert.ok(Number.isNaN(roundToTickCents(10,1000,'invalid')));
 });

@@ -10,10 +10,22 @@
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 // rateBp: 涨跌幅的万分之一整数（10% → 1000）。限幅价=前收×(1±rate)，
 // 四舍五入到分：floor((cents×(10000±rateBp)+5000)/10000)。
-function roundToTickCents(cents,rateBp,direction){
+function roundToTickCents(cents,rateBp,direction,{minimumChange=false}={}){
+ if(!Number.isSafeInteger(cents)||cents<1||!Number.isSafeInteger(rateBp)||rateBp<1||rateBp>=10000||!['up','down'].includes(direction))return NaN;
  const mult=10000+(direction==='up'?rateBp:-rateBp);
- return Math.floor((cents*mult+5000)/10000);
+ let result=(BigInt(cents)*BigInt(mult)+5000n)/10000n;
+ if(minimumChange){
+  const base=BigInt(cents);
+  if(direction==='up'&&result<=base)result=base+1n;
+  if(direction==='down'&&result>=base)result=base-1n;
+  if(result<1n)result=1n;
+ }
+ return result<=BigInt(Number.MAX_SAFE_INTEGER)?Number(result):NaN;
 }
+function minimumChangeApplies({code,asOf}){
+ return day(asOf)&&asOf>='2026-07-06'&&['sh-main','sz-main','chinext','star'].includes(boardOf(code));
+}
+
 function boardOf(code){
  if(!/^\d{6}$/.test(code||''))return null;
  if(code.startsWith('688'))return 'star';
@@ -40,7 +52,7 @@ function rateBpFor({code,st,asOf}){
     ?{status:'unknown',reason:'bse-not-listed-before-2021-11-15'}
     :{status:'ok',board,rateBp:3000,regime:'bse-30pct-since-2021-11-15'};
   default:
-   return {status:'ok',board,rateBp:stFlag?500:1000,regime:'main-board-10pct-st-5pct'};
+   return {status:'ok',board,rateBp:stFlag&&asOf<'2026-07-06'?500:1000,regime:asOf<'2026-07-06'?'main-board-10pct-st-5pct':'main-board-2026-10pct-including-risk-warning'};
  }
 }
 function exactLimitPrices({code,preClose,st,asOf,noLimit=false}){
@@ -51,13 +63,16 @@ function exactLimitPrices({code,preClose,st,asOf,noLimit=false}){
  if(rate.status!=='ok')return rate;
  if(noLimit===true)return {status:'ok',board:rate.board,regime:rate.regime,noLimit:true,limitUpCents:null,limitDownCents:null,evidenceStatus:'baseline-table-pending-2026-audit'};
  const c=Math.round(cents);
+ const minimumChange=minimumChangeApplies({code,asOf});
+ const up=roundToTickCents(c,rate.rateBp,'up',{minimumChange}),down=roundToTickCents(c,rate.rateBp,'down',{minimumChange});
+ if(!Number.isSafeInteger(up)||!Number.isSafeInteger(down))return {status:'unknown',reason:'price-out-of-range'};
  return {status:'ok',board:rate.board,regime:rate.regime,noLimit:false,
-  limitUpCents:roundToTickCents(c,rate.rateBp,'up'),
-  limitDownCents:roundToTickCents(c,rate.rateBp,'down'),
+  limitUpCents:up,
+  limitDownCents:down,
   rateBp:rate.rateBp,stNote:rate.stNote??null,
   evidenceStatus:'baseline-table-pending-2026-audit'};
 }
 // 边界恰好相等视为触及涨/跌停（整数分比较，无浮点容差）。
 function isLimitUp(priceCents,limitUpCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitUpCents)&&priceCents>=limitUpCents;}
 function isLimitDown(priceCents,limitDownCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitDownCents)&&priceCents<=limitDownCents;}
-module.exports={exactLimitPrices,roundToTickCents,boardOf,rateBpFor,isLimitUp,isLimitDown};
+module.exports={exactLimitPrices,roundToTickCents,minimumChangeApplies,boardOf,rateBpFor,isLimitUp,isLimitDown};
