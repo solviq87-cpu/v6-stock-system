@@ -91,6 +91,8 @@ function documentInput(receipt, directoryBytes, pdf, {now, extractText = extract
     receivedAt: now, revisedAt: null};
 }
 function runDocumentCommand(mode, files, {root = journal.ROOT, clock = Date.now, extractText} = {}) {
+  if (['inspect-cninfo-components', 'import-cninfo-components'].includes(mode))
+    return runComponentCommand(mode, files, {root, clock, extractText});
   if (!['inspect-cninfo', 'import-cninfo'].includes(mode) || files.length !== 3) throw Error('EXPECTED_RECEIPT_CATALOGUE_PDF');
   const receipt = JSON.parse(localFile(files[0], 4096));
   const persist = mode === 'import-cninfo';
@@ -132,5 +134,113 @@ function runDocumentCommand(mode, files, {root = journal.ROOT, clock = Date.now,
     result.financialReview={status:'revision-needs-review',...journal.FLAGS}; }
   const saved = journal.appendBatch(root, [input], {now: recordedAt, requireCurrent: true}).results[0];
   return {...result, archived: true, reused: saved.reused, eventHash: saved.eventHash};
+}
+// Opt-in acquisition ledger. The legacy three-file path above, its primary
+// evidence and its four attachment fields remain byte-for-byte unchanged.
+function runComponentCommand(mode, files, {root, clock, extractText}) {
+  const path = require('node:path');
+  const contract = require('./cninfo-document-components');
+  const {readBoundedEvidenceBytes} = require('./bounded-evidence-json');
+  if (files.length !== 3) throw Error('EXPECTED_RECEIPT_CATALOGUE_PDF');
+  const directory = path.dirname(journal.safePath(files[0]));
+  if (files.some(file => path.dirname(journal.safePath(file)) !== directory) || (fs.statSync(directory).mode & 0o077) !== 0)
+    throw Error('PRIVATE_SAME_DIRECTORY_REQUIRED');
+  const read = (file, maxBytes) => {
+    const result = readBoundedEvidenceBytes(file, {maxBytes, minBytes:2, rejectPublic:true, localOnly:true});
+    if ((result.stat.mode & 0o077n) !== 0n) throw Error('PRIVATE_COMPONENT_FILE_REQUIRED');
+    return result.raw;
+  };
+  const receipt = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(read(files[0], 32768)));
+  const persist = mode === 'import-cninfo-components';
+  checkPermission(receipt, persist);
+  const expectedKeys = ['code','announcementId','url','catalogueSha256','pdfSha256','permissionScope','permissionRef','components'];
+  if (Object.keys(receipt).some(key => !expectedKeys.includes(key)) || !receipt.components ||
+      Object.keys(receipt.components).sort().join(',') !== 'entries,schemaVersion' || receipt.components.schemaVersion !== 1 ||
+      !Array.isArray(receipt.components.entries) || receipt.components.entries.length > contract.MAX_COMPONENTS)
+    throw Error('INVALID_COMPONENT_MANIFEST');
+  const catalogue = read(files[1], 2*1024*1024), pdf = read(files[2], 8*1024*1024), now = clock();
+  const input = documentInput(receipt, catalogue, pdf, {now, extractText});
+  const rows = JSON.parse(catalogue).announcements;
+  let totalBytes = pdf.length, lastObservedAt = now;
+  const components = receipt.components.entries.map(item => {
+    const entryKeys = ['componentId','role','announcementId','url','file','sha256','permissionScope','permissionRef'];
+    if (!item || Object.keys(item).sort().join(',') !== entryKeys.sort().join(',') ||
+        item.file !== null && (typeof item.file !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(item.file)) ||
+        item.sha256 !== null && !hash(item.sha256)) throw Error('INVALID_COMPONENT_MANIFEST_ENTRY');
+    checkPermission(item, persist);
+    const peers = rows.filter(row => row?.announcementId === item.announcementId), first = peers[0];
+    if (!first || peers.some(row => row.secCode !== receipt.code || row.adjunctType?.toUpperCase() !== 'PDF' ||
+        'https://static.cninfo.com.cn/' + row.adjunctUrl !== item.url || row.announcementTitle !== first.announcementTitle ||
+        row.announcementTime !== first.announcementTime || row.secName !== first.secName || revoked(row) || negativeMetadata(row) ||
+        row.conflict === true || row.sourceConflict === true || ['revokedAt','retractedAt','withdrawnAt','supersededAt'].some(key => row[key] != null) ||
+        !Number.isSafeInteger(row.announcementTime) || row.announcementTime < 946684800000 || row.announcementTime > now))
+      throw Error('COMPONENT_CATALOGUE_IDENTITY_CONFLICT');
+    const result = {componentId:item.componentId,role:item.role,announcementId:item.announcementId,url:item.url,
+      permissionRef:item.permissionRef,expectedSha256:item.sha256,status:'missing',reason:item.file === null?'local-file-not-provided':'local-file-not-found',
+      sha256:null,bytes:null,contentType:null,typeValidation:null,observedAt:now};
+    if (item.file !== null) {
+      let exists = true;
+      const filename = path.join(directory, item.file);
+      // Only an initially absent leaf is "missing". Disappearance during an
+      // opened descriptor/ancestry check is an unsafe changed read, not absence.
+      try { fs.lstatSync(filename); } catch (error) { if (error.code !== 'ENOENT') throw error; exists = false; }
+      const bytes = exists ? read(filename, contract.MAX_COMPONENT_BYTES) : null;
+      if (bytes) {
+        totalBytes += bytes.length;
+        if (totalBytes > contract.MAX_TOTAL_BYTES) throw Error('COMPONENT_TOTAL_BYTE_BUDGET');
+        if (!hash(item.sha256) || sha(bytes) !== item.sha256 || bytes.subarray(0,5).toString('ascii') !== '%PDF-')
+          throw Error('COMPONENT_HASH_OR_CONTENT_TYPE_MISMATCH');
+        const observedAt = clock();
+        if (!Number.isSafeInteger(observedAt) || observedAt < lastObservedAt) throw Error('DOCUMENT_CLOCK_ROLLBACK');
+        const parsed = require('./fayo-e3-pdf-pages').parsePdfDocument(bytes,
+          {sourceUrl:item.url,rawSha256:item.sha256,receivedAt:observedAt,knownAt:observedAt,asOf:observedAt});
+        if (!['text-extracted-review','text-unavailable'].includes(parsed.status) || parsed.limited !== false ||
+            parsed.parserWarnings !== false || !parsed.pages?.length)
+          throw Error('COMPONENT_PDF_CONTAINER_UNVERIFIED');
+        Object.assign(result,{status:'obtained',reason:null,sha256:sha(bytes),bytes:bytes.length,
+          contentType:'application/pdf',typeValidation:'sandboxed-pdf-container',observedAt});
+        lastObservedAt = observedAt;
+      }
+    }
+    return result;
+  });
+  const observedAt = clock();
+  if (!Number.isSafeInteger(observedAt) || observedAt < lastObservedAt) throw Error('DOCUMENT_CLOCK_ROLLBACK');
+  const body = {protocol:contract.PROTOCOL,primary:{source,eventId:input.eventId,pdfSha256:input.sourceRevisionId,
+    bodySha256:sha(input.body),catalogueSha256:receipt.catalogueSha256,symbol:receipt.code,url:input.url},
+    observedAt,manifestHash:null,components};
+  body.manifestHash = contract.fingerprint(contract.stableObservation(body));
+  contract.validateBody(body);
+  const auxiliary = {schemaVersion:1,source:contract.SOURCE,eventId:input.eventId,sourceRevisionId:body.manifestHash,kind:'original',supersedes:null,
+    url:input.url,title:'公告声明附件取得记录',body:JSON.stringify(body),bodyScope:'declared-body',securities:[],publishedAt:null,receivedAt:observedAt,revisedAt:null};
+  const primaryResult = {source,announcementId:input.eventId,symbol:receipt.code,url:input.url,pdfSha256:input.sourceRevisionId,
+    extractedTextSha256:sha(input.body),pages:input.attachment.pages,bodyScope:input.bodyScope,...journal.FLAGS};
+  const projected = parent => contract.projectDocumentComponents(parent,[{evidence:journal.normalize(auxiliary,{now:observedAt}),recordedAt:observedAt,eventHash:null}],{asOf:observedAt});
+  if (!persist) return {...primaryResult,archived:false,documentComponents:projected({current:true,evidence:journal.normalize(input,{now:observedAt})})};
+  const recordedAt = clock();
+  if (!Number.isSafeInteger(recordedAt) || recordedAt < observedAt) throw Error('DOCUMENT_CLOCK_ROLLBACK');
+  const events = journal.readJournal(root,{now:recordedAt});
+  const primaryChain = events.filter(event => event.evidence.source === source && event.evidence.eventId === input.eventId);
+  const last = primaryChain.at(-1), prior = primaryChain.find(event => event.evidence.sourceRevisionId === input.sourceRevisionId);
+  if (last && (last.evidence.kind === 'retracted' || last.evidence.url !== input.url || last.evidence.securities[0] !== receipt.code ||
+      last.evidence.publishedAt !== input.publishedAt || last.evidence.attachment?.publicationDate !== input.attachment.publicationDate))
+    throw Error('DOCUMENT_IDENTITY_CHANGED_OR_RETRACTED');
+  let primaryInput = input;
+  if (prior) {
+    if (prior !== last || prior.evidence.bodyHash !== sha(input.body) || prior.evidence.title !== input.title)
+      throw Error('DOCUMENT_SUPERSEDED_OR_EXTRACTION_CONFLICT');
+    const {bodyHash,uncertainty,...original} = prior.evidence; primaryInput = original;
+  } else if (last) { input.kind = 'revised'; input.supersedes = last.eventHash; }
+  const auxiliaryChain = events.filter(event => event.evidence.source === contract.SOURCE && event.evidence.eventId === input.eventId);
+  const latestAuxiliary = auxiliaryChain.at(-1), same = auxiliaryChain.find(event => event.evidence.sourceRevisionId === auxiliary.sourceRevisionId);
+  let auxiliaryInput = auxiliary;
+  if (same) {
+    if (same !== latestAuxiliary) throw Error('COMPONENT_OBSERVATION_SUPERSEDED');
+    const {bodyHash,uncertainty,...original} = same.evidence; auxiliaryInput = original;
+  } else if (latestAuxiliary) { auxiliary.kind = 'revised'; auxiliary.supersedes = latestAuxiliary.eventHash; }
+  const saved = journal.appendBatch(root,[primaryInput,auxiliaryInput],{now:recordedAt,requireCurrent:true}).results;
+  const visible = journal.queryAt(root,{symbol:receipt.code,asOf:recordedAt,now:recordedAt}).rows.find(row => row.eventHash === saved[0].eventHash);
+  return {...primaryResult,archived:true,reused:saved[0].reused,eventHash:saved[0].eventHash,
+    componentEventHash:saved[1].eventHash,componentsReused:saved[1].reused,documentComponents:visible?.documentComponents};
 }
 module.exports = {runDocumentCommand};

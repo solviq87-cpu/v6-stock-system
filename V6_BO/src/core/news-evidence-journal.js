@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {projectNewsAttention}=require('./fayo-news-attention');
 const {hasContent}=require('./news-sentiment');
+const documentComponents=require('./cninfo-document-components');
 const ROOT=path.resolve(__dirname,'../../data/news-evidence');
 const MAX_EVENTS=10000,MAX_FILE=128*1024,MAX_TOTAL=128*1024*1024;
 const FLAGS=Object.freeze({canTrade:false,canTrain:false,canNotify:false,
@@ -70,6 +71,9 @@ function normalize(input,{now=Date.now()}={}){
   documentFields.attachment={catalogueSha256:a.catalogueSha256,permissionRef:a.permissionRef,pages:a.pages,publicationDate:a.publicationDate};
  }else if(Object.hasOwn(input,'attachment'))throw Error('INVALID_PDF_PROVENANCE');
  const url=safeUrl(input.url),bodyHash=crypto.createHash('sha256').update(input.body).digest('hex');
+ // Validation only: do not add schema fields or uncertainty values. Earlier
+ // readers must recompute identical normalized evidence and original hashes.
+ if(input.source===documentComponents.SOURCE)documentComponents.parseEnvelope(input);
  const uncertainty=['SOURCE_NOT_INDEPENDENTLY_VERIFIED','LOCAL_CLOCK_NOT_ATTESTED'];
  if(publishedAt===null)uncertainty.push('UNKNOWN_ORIGINAL_PUBLICATION_TIME');
  if(input.kind!=='original'&&revisedAt===null)uncertainty.push('UNKNOWN_SOURCE_REVISION_TIME');
@@ -105,6 +109,7 @@ function indexEvent(index,event){
 }
 function buildChainIndex(events){const index=new Map();for(const event of events)indexEvent(index,event);return index;}
 function checkNext(index,evidence,{readingArchive=false}={}){
+ if(evidence.source===documentComponents.SOURCE)documentComponents.checkParent(index,evidence);
  const chain=index.get(key(evidence)),last=chain?.last;
  const same=chain?.revisions.get(evidence.sourceRevisionId);
  if(same){
@@ -279,7 +284,9 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
  if(symbol!==null&&(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))||!Number.isSafeInteger(limit)||limit<1||limit>200||
     !Number.isSafeInteger(offset)||offset<0||offset>MAX_EVENTS||!timestamp(asOf)||!timestamp(now)||asOf>now)
   throw Error('INVALID_NEWS_HISTORY_QUERY');
- const all=readJournal(root,{now}).filter(e=>e.recordedAt<=asOf);
+ const visible=readJournal(root,{now}).filter(e=>e.recordedAt<=asOf);
+ // Acquisition metadata cannot add news, source votes, attention or samples.
+ const all=visible.filter(e=>e.evidence.source!==documentComponents.SOURCE);
  const relevant=new Set(all.filter(e=>symbol===null||e.evidence.securities.includes(symbol)).map(e=>key(e.evidence)));
  const latest=new Map(all.map(e=>[key(e.evidence),e.eventHash]));
  const rows=all.filter(e=>relevant.has(key(e.evidence))).map(e=>{
@@ -308,6 +315,8 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
   duplicateStatements:eligibleStatements-groups.size,independentSourcesVerified:false};
  const selectedRows=rows.slice().reverse().slice(offset,offset+limit);
  for(const row of selectedRows){
+  if(row.evidence.source===documentComponents.PRIMARY&&row.evidence.bodyScope==='pdf-text-layer')
+   row.documentComponents=documentComponents.projectDocumentComponents(row,visible,{asOf});
   if(row.current&&row.associated&&row.evidence.kind==='original'&&
     row.evidence.source==='cninfo-operator-pdf'&&row.evidence.bodyScope==='pdf-text-layer'){
    row.financialReview=require('./fayo-e3-financial-table').reviewArchivedFinancialReport(row.evidence,{knownAt:row.recordedAt,asOf});
@@ -326,7 +335,7 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
    nextOffset:offset+limit<rows.length?offset+limit:null,rows:selectedRows,attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
    summary:{totalRevisions:rows.length,currentEvents:current.length,retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,
    eligibleForResearchSupport:current.filter(e=>e.eligibleForResearchSupport).length,unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
-   headHash:all.at(-1)?.eventHash||null,readonly:true,...FLAGS};
+   headHash:visible.at(-1)?.eventHash||null,readonly:true,...FLAGS};
 }
 
 module.exports={ROOT,FLAGS,hash,safePath,safeUrl,normalize,readJournal,appendBatch,query,queryAt,sourceTime,providerInput,captureProviderBatch};
