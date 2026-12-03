@@ -16,10 +16,10 @@ async function revealEvidence(target){
 (async()=>{
  const at=Date.parse('2026-12-01T10:30:00+08:00'),clockOffsetMs=at-Date.now();
  const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8'),anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';assert.equal(source.split(anchor).length,2);
- // Only input observations and the empty upstream transport response are
- // supplied; scanner, permissions, score and admission functions stay intact.
+ // This historical session has no flow observations from either supplier.
  const seed=`
  em.fetchBatchFlowEM=async()=>[];
+ em.fetchThsActive=async()=>null;
  const indexFields=Array(40).fill('0');indexFields[3]='100';indexFields[4]='99';indexFields[30]='20261201103000';
  em.requestQuoteBytes=async()=>Buffer.from(['sh000001','sz399001','sz399006','sh000688'].map(code=>'v_'+code+'="'+indexFields.join('~')+'";').join(''));
  const pathBars=Array.from({length:601},(_,i)=>({date:new Date(Date.now()-(600-i)*86400000).toISOString().slice(0,10),open:10,high:10.6,low:9.9,close:i===600?10.4:10,volume:i===600?100000:200000,amount:2000000,pct:4,turnover:6}));
@@ -30,7 +30,9 @@ async function revealEvidence(target){
  `;
  let f,browser;
  try{
-  f=await createFixture({count:250,clockOffsetMs,serverSource:source.replace(anchor,anchor+seed)});
+  // The governor loads its cooldown file when the temporary server imports em.
+  const isolateState="process.env.V6_MARKET_REQUEST_STATE_DIR = require('node:path').join(__dirname, 'market-request-state');\n";
+  f=await createFixture({count:250,clockOffsetMs,serverSource:isolateState+source.replace(anchor,anchor+seed)});
   fs.writeFileSync(path.join(f.tmp,'auction_log.json'),JSON.stringify([{code:'600000',date:'20261130',name:'synthetic-auction',score:88}]));
   const scanned=(await f.scan()).body;assert.equal(scanned.items.length,50);assert.equal(scanned.count,250);
   const matches=(await f.request('/api/v6/matches?limit=37')).body;assert.equal(matches.completeForScope,true);assert.equal(matches.coverage.fullMarketCertified,false);
@@ -48,10 +50,22 @@ async function revealEvidence(target){
    const kline=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/kline');await card.click();const candle=await(await kline).json();assert.ok(candle.rows.length>0);assert.ok(candle.rows.every(r=>r.date<='2026-12-01'));
    const drawer=page.getByRole('dialog',{name:'股票研究面板',exact:true});await drawer.waitFor();assert.match(await drawer.innerText(),new RegExp(first.code));
    report.cases.push({id:'kline',width,symbol:first.code,originalRows:candle.rows.length,noFutureBar:true,nativeDrawerVisible:true});
-   await drawer.getByRole('button',{name:'诊断',exact:true}).click();const analysis=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/analyze');await drawer.getByRole('button',{name:'读取分析',exact:true}).click();const analyzed=await(await analysis).json();
+   await drawer.getByRole('button',{name:'诊断',exact:true}).click();
+   const isAnalysisRequest=request=>{
+    const url=new URL(request.url());
+    return request.method()==='GET'&&url.origin===origin&&url.pathname==='/api/analyze'&&url.searchParams.get('code')===first.code;
+   };
+   let analysisRequests=0;
+   const countAnalysis=request=>{if(isAnalysisRequest(request))analysisRequests++;};
+   page.on('request',countAnalysis);
+   const analysis=page.waitForResponse(response=>isAnalysisRequest(response.request()));
+   await drawer.getByRole('button',{name:'读取分析',exact:true}).click();
+   const response=await analysis,analyzed=await response.json();
+   assert.equal(response.status(),200);assert.equal(analyzed.flow,null);assert.ok(analyzed.flowWhy);
    assert.equal(analyzed.code,first.code);assert.equal(analyzed.price,10.4);assert.ok(Math.abs(analyzed.ma.ma5-10.08)<1e-9);
    await drawer.locator('dt').getByText('ma',{exact:true}).locator('..').locator('summary').first().click();await drawer.getByText('ma5',{exact:true}).locator('..').getByText('10.08',{exact:true}).waitFor();
-   report.cases.push({id:'analyze',width,symbol:analyzed.code,price:analyzed.price,ma5:analyzed.ma.ma5,nativeMaVisible:true});
+   page.off('request',countAnalysis);assert.equal(analysisRequests,1);
+   report.cases.push({id:'analyze',width,symbol:analyzed.code,price:analyzed.price,ma5:analyzed.ma.ma5,nativeMaVisible:true,analysisRequests,httpStatus:response.status(),flowUnavailable:true});
    await drawer.getByRole('button',{name:'当日标记',exact:true}).click();await drawer.getByLabel('标记交易日',{exact:true}).fill('2026-11-30');
    const marked=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/kline-marks');await drawer.getByRole('button',{name:'读取原始标记',exact:true}).click();const marks=await(await marked).json();assert.equal(marks.asOf,'2026-11-30');assert.ok(marks.focus);
    await drawer.getByText('asOf',{exact:true}).locator('..').getByText('2026-11-30',{exact:true}).waitFor();report.cases.push({id:'marks',width,cutoff:marks.asOf,nativeCutoffVisible:true});
