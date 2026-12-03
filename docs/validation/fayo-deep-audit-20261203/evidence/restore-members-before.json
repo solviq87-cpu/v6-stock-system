@@ -1,0 +1,6 @@
+{
+  "sourceParentSha": "03391afc63415578832a0216cf37782f6de10426",
+  "workingSourcePrecommit": true,
+  "test": "extra archive member introduced during actual staged or published byte read",
+  "exitCode": 1
+}

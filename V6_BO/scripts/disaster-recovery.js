@@ -118,7 +118,11 @@ function restore(backupDir,destination,{apply=false}={}){
   check();const stagedNames=fs.readdirSync(logicalStage).sort(),expected=manifest.files.map(x=>x.name).sort();
   if(JSON.stringify(stagedNames)!==JSON.stringify(expected))throw Error('staged restore contents mismatch');
   for(const item of manifest.files){check();checkedBackupBytes(logicalStage,item);}
-  check();directory.sync();parent.check();noSymlinkAncestors(dest);
+  check();
+  // File reads can race with an additional member. A verified payload is the
+  // complete manifest set, not merely the subset whose checksums were read.
+  if(JSON.stringify(fs.readdirSync(logicalStage).sort())!==JSON.stringify(expected))throw Error('staged restore contents changed');
+  directory.sync();parent.check();noSymlinkAncestors(dest);
   if(initialDestination){
    if(!sameEntry(target,initialDestination)||fs.readdirSync(target).length)throw Error('restore destination changed');
    fs.rmdirSync(target);
@@ -126,6 +130,8 @@ function restore(backupDir,destination,{apply=false}={}){
   fs.renameSync(stage,target);published=true;
   parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
   for(const item of manifest.files)checkedBackupBytes(dest,item);
+  parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
+  if(JSON.stringify(fs.readdirSync(dest).sort())!==JSON.stringify(expected))throw Error('restored contents changed');
   // Without directory descriptors the stage's old logical name no longer
   // exists after publication; sync the verified new destination instead.
   syncDirectory(directory.fd===undefined?dest:directory.fd);parent.sync();
