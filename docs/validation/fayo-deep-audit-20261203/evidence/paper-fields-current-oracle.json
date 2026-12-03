@@ -1,0 +1,133 @@
+[
+  {
+    "name": "omitted",
+    "rawPatch": {},
+    "quoteReturned": true,
+    "filled": true,
+    "error": null,
+    "authorityBytesUnchanged": false,
+    "cash": 98995,
+    "status": {
+      "suspended": {
+        "origin": "S.lastPx.wireQuote",
+        "source": "fresh-price-cache",
+        "sourceTruncated": false,
+        "mode": "public-live-unverified",
+        "modeTruncated": false,
+        "quoteAt": null,
+        "receivedAt": null,
+        "rowQuoteAt": 1793930399000,
+        "rowReceivedAt": 1793930399500,
+        "timeScope": "row-metadata-only",
+        "value": false,
+        "rawBoolean": null,
+        "rawType": "undefined",
+        "present": false,
+        "defaulted": true
+      },
+      "tradable": {
+        "origin": "S.lastPx.wireQuote",
+        "source": "fresh-price-cache",
+        "sourceTruncated": false,
+        "mode": "public-live-unverified",
+        "modeTruncated": false,
+        "quoteAt": null,
+        "receivedAt": null,
+        "rowQuoteAt": 1793930399000,
+        "rowReceivedAt": 1793930399500,
+        "timeScope": "row-metadata-only",
+        "value": true,
+        "rawBoolean": null,
+        "rawType": "undefined",
+        "present": false,
+        "defaulted": true
+      }
+    }
+  },
+  {
+    "name": "typed-allowed",
+    "rawPatch": {
+      "suspended": false,
+      "tradable": true
+    },
+    "quoteReturned": true,
+    "filled": true,
+    "error": null,
+    "authorityBytesUnchanged": false,
+    "cash": 98995,
+    "status": {
+      "suspended": {
+        "origin": "S.lastPx.wireQuote",
+        "source": "fresh-price-cache",
+        "sourceTruncated": false,
+        "mode": "public-live-unverified",
+        "modeTruncated": false,
+        "quoteAt": null,
+        "receivedAt": null,
+        "rowQuoteAt": 1793930399000,
+        "rowReceivedAt": 1793930399500,
+        "timeScope": "row-metadata-only",
+        "value": false,
+        "rawBoolean": false,
+        "rawType": "boolean",
+        "present": true,
+        "defaulted": false
+      },
+      "tradable": {
+        "origin": "S.lastPx.wireQuote",
+        "source": "fresh-price-cache",
+        "sourceTruncated": false,
+        "mode": "public-live-unverified",
+        "modeTruncated": false,
+        "quoteAt": null,
+        "receivedAt": null,
+        "rowQuoteAt": 1793930399000,
+        "rowReceivedAt": 1793930399500,
+        "timeScope": "row-metadata-only",
+        "value": true,
+        "rawBoolean": true,
+        "rawType": "boolean",
+        "present": true,
+        "defaulted": false
+      }
+    }
+  },
+  {
+    "name": "typed-denied",
+    "rawPatch": {
+      "suspended": false,
+      "tradable": false
+    },
+    "quoteReturned": false,
+    "filled": false,
+    "error": "自动成交行情缺失、过期或触及交易限制",
+    "authorityBytesUnchanged": true,
+    "cash": 100000,
+    "status": null
+  },
+  {
+    "name": "malformed-both",
+    "rawPatch": {
+      "suspended": 0,
+      "tradable": "false"
+    },
+    "quoteReturned": false,
+    "filled": false,
+    "error": "自动成交行情缺失、过期或触及交易限制",
+    "authorityBytesUnchanged": true,
+    "cash": 100000,
+    "status": null
+  },
+  {
+    "name": "malformed-tradable",
+    "rawPatch": {
+      "tradable": "false"
+    },
+    "quoteReturned": false,
+    "filled": false,
+    "error": "自动成交行情缺失、过期或触及交易限制",
+    "authorityBytesUnchanged": true,
+    "cash": 100000,
+    "status": null
+  }
+]

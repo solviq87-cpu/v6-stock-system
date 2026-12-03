@@ -41,15 +41,30 @@ test('actual authority to saveLegacy preserves one cached raw row for price, vol
 test('missing price receipt rejects new fills; imported rows cannot contaminate valid cache or invent field clocks',t=>{
  const {q}=quote({quoteAt:undefined,receivedAt:undefined,quoteSource:undefined,mode:'imported'},true,{receivedAt:undefined,suspended:0,tradable:'false'}),x=fixture(t);
  const before=fs.readFileSync(x.file);assert.equal(q,undefined);assert.throws(()=>x.save(q),/自动成交行情缺失/);assert.deepEqual(fs.readFileSync(x.file),before);
- const valid=quote({quoteAt:undefined,receivedAt:undefined,quoteSource:undefined,mode:'imported'},true,{suspended:0,tradable:'false'}).q;
+ // Correcting the price receipt cannot turn an explicitly malformed trading
+ // status into permission. Re-reading or an older received row cannot do so.
+ const imported={quoteAt:undefined,receivedAt:undefined,quoteSource:undefined,mode:'imported'};
+ for(const clocks of [{},{quoteAt:now-2000,receivedAt:now-1500}]){
+  const invalid=quote(imported,true,{suspended:0,tradable:'false',...clocks});
+  assert.equal(invalid.q,undefined);assert.throws(()=>x.save(invalid.q),/自动成交行情缺失/);
+  x.make().read();assert.deepEqual(fs.readFileSync(x.file),before);
+  // The old v1 audit format can still describe its defaulted raw values;
+  // formatting that evidence does not authorize a new automatic fill.
+  const raw=invalid.tick.wireQuote,described=require(path.join(root,'src/core/paper-input-provenance')).createAutomaticInputProvenance({
+   stock:raw,observation:raw,stockOrigin:'S.lastPx.wireQuote',priceOrigin:'S.lastPx.wireQuote',limitPct:.1});
+  assert.equal(described.status.suspended.rawType,'number');assert.equal(described.status.suspended.defaulted,true);assert.equal(described.status.suspended.value,false);
+  assert.equal(described.status.tradable.rawType,'string');assert.equal(described.status.tradable.defaulted,true);assert.equal(described.status.tradable.value,true);
+ }
+ // Obtain an independent usable row for the original cache/provenance positive.
+ const valid=quote(imported,true,{suspended:false,tradable:true}).q;assert.ok(valid);
  const meta=x.save(valid).account.events[0].fillEvidence.inputProvenance;
  assert.equal(meta.price.quoteAt,now-1000);assert.equal(meta.price.receivedAt,now-500);
  for(const row of [meta.volume,meta.limits.preClose,meta.status.suspended,meta.status.tradable]){
   assert.equal(row.origin,'S.lastPx.wireQuote');assert.equal(row.source,'fresh-price-cache');assert.equal(row.mode,'public-live-unverified');assert.equal(row.quoteAt,null);assert.equal(row.receivedAt,null);
   assert.equal(row.rowQuoteAt,now-1000);assert.equal(row.rowReceivedAt,now-500);
  }
- assert.equal(meta.status.suspended.rawType,'number');assert.equal(meta.status.suspended.defaulted,true);assert.equal(meta.status.suspended.value,false);
- assert.equal(meta.status.tradable.rawType,'string');assert.equal(meta.status.tradable.defaulted,true);assert.equal(meta.status.tradable.value,true);
+ assert.equal(meta.status.suspended.rawType,'boolean');assert.equal(meta.status.suspended.defaulted,false);assert.equal(meta.status.suspended.value,false);
+ assert.equal(meta.status.tradable.rawType,'boolean');assert.equal(meta.status.tradable.defaulted,false);assert.equal(meta.status.tradable.value,true);
 });
 test('full-stock price fallback records its own row and explicit status without authenticating other fields at the price clock',t=>{
  const {q}=quote({name:'*STfixture',preClose:'10',price:10,quoteAt:now-1000,receivedAt:now-500,suspended:false,tradable:true},false),x=fixture(t);
