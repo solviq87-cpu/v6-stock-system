@@ -18,14 +18,12 @@ function run(t,input){
  });
  assert.equal(child.status,0,child.stderr||child.error?.message);return JSON.parse(child.stdout);
 }
-test('real original CLI excludes late knowledge or receipt even if availableAt claims an earlier date',{timeout:120000},t=>{
- for(const field of ['knownAt','recordedAt','receivedAt']){
+for(const field of ['knownAt','recordedAt','receivedAt','observedAt','sourceTimestamp','quoteAt'])test('real original CLI excludes late '+field+' even if availableAt claims an earlier date',{timeout:60000},t=>{
   const x=fixture(),bar=x.stocks[0].bars[59];bar.availableAt=bar.date+'T15:10:00+08:00';bar[field]='2026-01-01T15:10:00+08:00';
   const r=run(t,x);assert.equal(r.trainingRows,104,field+' must not enter the training matrix');
   assert.equal(r.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26);
   assert.equal(r.latest.length,4);assert.ok(r.latest.every(row=>row.symbol!=='600000'));
   assert.equal(r.autoTrade,false);
- }
 });
 test('real original CLI purges a pre-split price label received at the first evaluation boundary',{timeout:60000},t=>{
  const x=fixture(),bar=x.stocks[0].bars[87];bar.availableAt=bar.date+'T15:10:00+08:00';bar.recordedAt=x.tradingDates[88]+'T00:00:00+08:00';
@@ -40,7 +38,7 @@ test('real original CLI never normalizes invalid civil evidence dates or 24:00 i
 });
 test('explicit valid knownAt remains compatible with the original legacy omitted-clock matrices',{timeout:120000},t=>{
  const x=fixture(),legacy=run(t,x);
- for(const stock of x.stocks)for(const bar of stock.bars)bar.knownAt=bar.date+'T15:10:00+08:00';
+ for(const stock of x.stocks)for(const bar of stock.bars){bar.knownAt=bar.date+'T15:10:00+08:00';bar.sourceTimestamp=null;bar.quoteAt=null;}
  const qualified=run(t,x);assert.equal(qualified.trainingRows,legacy.trainingRows);assert.deepEqual(qualified.latest,legacy.latest);
  assert.equal(qualified.protocol.rawAvailability.declaredBars,520);assert.equal(qualified.protocol.rawAvailability.legacyUndeclaredBars,0);
  assert.equal(qualified.protocol.rawAvailability.verifiedExternal,false);
