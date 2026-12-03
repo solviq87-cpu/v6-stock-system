@@ -1,0 +1,107 @@
+{
+  "line": "stage4",
+  "taskIds": [
+    "B02"
+  ],
+  "issueId": "S4-B02-RAW-FIXTURE-001",
+  "baselineSha": "6dab1b937e63b245afefffdcab403c49fb71a463",
+  "branch": "work/fayo-stage4-raw-fixture-20261203",
+  "change": "test-only correction of an explicitly raw synthetic OHLC generator; all original assertions retained",
+  "diagnosis": {
+    "declaredDatasetPriceBasis": "unadjusted",
+    "declaredBarPriceBasis": "unadjusted",
+    "source": "simulated",
+    "originalOpening": 11.045,
+    "originalOpeningCents": 1104.5,
+    "actualGate": "未复权开盘价无法按整数分核验",
+    "oldWholeFile": {
+      "tests": 38,
+      "passed": 35,
+      "failed": 3
+    },
+    "oldThreeTests": {
+      "tests": 3,
+      "passed": 0,
+      "failed": 3,
+      "nodeExitCode": 1
+    }
+  },
+  "after": {
+    "node2216": {
+      "tests": 62,
+      "passed": 62,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "node226": {
+      "tests": 62,
+      "passed": 62,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "nodeExitCode": 0
+    },
+    "actualLedgerReceipt": {
+      "validRoundTrips": 1,
+      "validNetPnl": -2610,
+      "validFinalCash": 97390,
+      "validFinalEquity": 97390,
+      "invalidFractionalOpeningFills": 0,
+      "invalidFractionalReferenceFills": 0,
+      "invalidFinalCash": 100000
+    }
+  },
+  "runtimeChanges": 0,
+  "adapterChanges": 0,
+  "metadataOrStrictGateRelaxations": 0,
+  "newDependencies": 0,
+  "newStaticBytes": 0,
+  "sourceSha256": {
+    "V6_BO/src/strategy/historical-session.js": "9e488343e67eb87901ccae2905e7af824714af2b7409dd910e8b520f95269eeb",
+    "V6_BO/src/strategy/research-v2-position-ledger-backtest.js": "b37a759472bd1335f154a15948d8105dd71d56c82e2c55544aa97b78010df2c7",
+    "V6_BO/src/core/evolution-research-statistics.js": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+    "V6_BO/tests/evolution-statistics.test.js": "de0536fca87317334eb5445de49db0a482969617059bfae56e643b76daf5ece1"
+  },
+  "receipts": [
+    {
+      "file": "account-close.evolution-basis-6dab-before.log.gz",
+      "rawSha256": "061b1983b67c87fc9727d516bdfb3f424af08a7fc1682bd63a3456d67a5e6a4c",
+      "gzipSha256": "d3da4f189473313fc0489065dd9d5bc8f4c2f2d6f0ee5416ec7680b815177c6a"
+    },
+    {
+      "file": "account-close.evolution-basis-6dab-full-before.log.gz",
+      "rawSha256": "74aed0220b0973c2717bb4facc40720ba18c74f04b12b2e47642dc7302c29ceb",
+      "gzipSha256": "5f5e01d12d77eb733d37a4088b4278d1979d9e8d3aad1362d4e1d0c92bb9da64"
+    },
+    {
+      "file": "account-close.evolution-basis-6dab-rejection.json.gz",
+      "rawSha256": "98350c33ed21dc4a2aacc94d799683634a72828411b904df1ca031b63aefe755",
+      "gzipSha256": "a27487a8e4b0990dc47a7c6566be9165dfb506919b03b08bf05e2ba0807b925c"
+    },
+    {
+      "file": "account-close.evolution-basis-6dab-after2216.log.gz",
+      "rawSha256": "e2ea727370b5c21d07b82c1da387262b65f638f925ac91810d77559136341a76",
+      "gzipSha256": "9d2a1cf6c56c2d3ff463b6ead1fc3029bd31bda0ea1d4f577e0a01edbd748371"
+    },
+    {
+      "file": "account-close.evolution-basis-6dab-after226.log.gz",
+      "rawSha256": "b09fbdbe17b66143a0df4ec3d3b09fe875b1668059e365db71eb14b262cca12a",
+      "gzipSha256": "243402fe71b5616be13d6e5f9f7d9e825a0dd96aef506702a4227d3f369893b3"
+    },
+    {
+      "file": "account-close.evolution-basis-6dab-after-receipt.json.gz",
+      "rawSha256": "6c2a7c671bd5635aa58ee2e060ebf653efc392bd59a74c0d5136f58e8f68e1a2",
+      "gzipSha256": "16c7fbf3183389fa159edb109baf652018562d780e80a0e5ed82eee60278f4f0"
+    }
+  ],
+  "actualUserAccountReadsOrWrites": 0,
+  "actualExternalMessages": 0,
+  "limitations": [
+    "Synthetic price arithmetic and original research-ledger regression only; not exchange execution or return evidence",
+    "Final frozen combined SHA and full-system regression remain root-owned"
+  ],
+  "rollback": "revert only the test fixture and added counterexamples; never loosen real raw tick gates or alter production data"
+}
