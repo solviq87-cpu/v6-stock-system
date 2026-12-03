@@ -17,3 +17,13 @@
 ## 继续事项
 
 核验 J01—J08 与 K06 已有原生雷达、不可变信号、次日结果、五图、字段差异、关注隔离、跨日期与返回状态、研究导出消费者；每项补实际证据和限制。账户线确认的权威持仓批次成本原有数据不展示问题由本产品线独占修复相邻 UI，账户规则仍由账户线维护。
+
+## 第二批：J08 权威账户已有成本的实际展示
+
+- 交叉缺陷 `PROD-P2-002`（账户线发现、产品线唯一修复）：原 `operations.js:authority` 只读取不存在的 `costBasis/basis`，忽略权威剩余批次的 `lot.cost`，后台已有数值却显示 `—`。
+- 原合同：`lot.cost` 是人民币元的剩余批次总成本，已经包含归属买入费；`lot.fee` 不再重复加。明确 0 成本有效。缺成本、非法小数/溢出、批次股数不符均保持未知，不用 `price*quantity` 估算；兼容已有明确聚合成本字段。
+- 原生反例：`scripts/fayo-authority-cost-browser.cjs` 通过 `/api/research/order-account` 原提交/模拟撮合真实生成 100 股成本 1005 元和 100 股成本 1105 元。修复前原表 `000001 / 200 / — / 2`，成本断言失败；修复后两个视口均显示 2110 元，实际点击展开两批成本，保留代码前导零。
+- 当前可卖：不采信 `pos.sellable` 跨日旧缓存；本批显示明确未知，后续接账户线的原 `reconcile` 只读日期化回执，不由前端重算 T+1。
+- 定向：`tests/fayo-account-readout.test.mjs` 8/8；原 `fayo-operations-browser-check.js` 19 视图、38 窄屏布局及原断言通过。新增原生账户 UI 两端均无页面异常、UI 账户写操作 0、原 revision/事件数不变。全部为隔离模拟账户；真实交易 0、真实外发 0。
+- 日志/截图：`next/product/account-readout.tap`、`authority-cost-{before,after}.log`、`authority-cost-browser.json`、`authority-lot-cost-{1440,390}.png`、`operations-browser.log`。
+- 成本/回滚：无新依赖；增加可见行的只读批次求和，费用和账本仍由原服务控制。反向该批 `account-readout.mjs`/`operations.js` 改动即可，未迁移或改写账户。

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accountRows,ledgerReadout,accountOverview} from '../public/nova/account-readout.mjs';
+import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout} from '../public/nova/account-readout.mjs';
 
 test('only an explicit well-formed collection can be shown as an empty account',()=>{
  for(const value of [undefined,null,false,0,'',{},[null],[false],[1]])assert.equal(accountRows(value),null);
@@ -38,4 +38,27 @@ test('overview preserves independent account results and respects the private hi
  assert.deepEqual(accountOverview({pre}),{pool:null,pre,hidden:false});
  assert.deepEqual(accountOverview({pre,hidden:true}),{pool:null,pre:null,hidden:true});
  assert.equal(accountOverview({pool:false}).pool,null);
+});
+test('authority position displays remaining batch cost with fees once and leaves cached sellability unknown',()=>{
+ const p={quantity:300,sellable:100,lots:[{quantity:100,price:10,cost:1005,fee:5},{quantity:200,price:11,cost:2205,fee:5}]};
+ const before=JSON.stringify(p),view=authorityPositionReadout(p);
+ assert.equal(view.cost,3210);assert.equal(view.costSource,'remaining-lots');assert.equal(view.quantity,300);
+ assert.equal(view.currentSellable,null);assert.equal(JSON.stringify(p),before);
+ assert.equal(authorityPositionReadout({quantity:100,lots:[{quantity:100,cost:0,price:0}]}).cost,0,'explicit corporate zero cost is valid');
+ assert.equal(authorityPositionReadout({quantity:0,lots:[]}).cost,0,'explicit empty position is valid');
+ assert.equal(authorityPositionReadout({quantity:200,lots:[{quantity:100,cost:0.1},{quantity:100,cost:0.2}]}).cost,0.3,'add integer cents');
+});
+test('authority position will not estimate unknown costs or hide contradictory batch quantities',()=>{
+ for(const p of [null,{}, {quantity:100,lots:null},{quantity:100,lots:[]},
+  {quantity:100,lots:[{quantity:100,price:10,fee:5}]},
+  {quantity:100,lots:[{quantity:100,cost:null}]},
+  {quantity:100,lots:[{quantity:100,cost:-1}]},
+  {quantity:100,lots:[{quantity:100,cost:1.001}]},
+  {quantity:100,lots:[{quantity:200,cost:1005}]},
+  {quantity:100,lots:[{quantity:100,cost:Number.MAX_SAFE_INTEGER}]},
+  {quantity:100,costBasis:null,lots:[{quantity:100,cost:1005}]}]){
+  assert.equal(authorityPositionReadout(p).cost,null,JSON.stringify(p));
+ }
+ assert.equal(authorityPositionReadout({quantity:100,costBasis:0,lots:[{quantity:100,cost:1005}]}).cost,0);
+ assert.equal(authorityPositionReadout({quantity:100,basis:42.05,lots:[]}).cost,42.05,'compatible explicit account total');
 });

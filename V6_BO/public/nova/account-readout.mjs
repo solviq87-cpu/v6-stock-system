@@ -1,6 +1,30 @@
 // Read-only presentation of existing account responses. No writes, no derived
 // trading authority, and no replacement of missing accounting data with zero.
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const cents=value=>{
+ if(typeof value!=='number'||!Number.isFinite(value)||value<0)return null;
+ const result=Math.round(value*100);
+ return Number.isSafeInteger(result)&&result/100===value?result:null;
+};
+// Remaining lot cost already includes its allocated purchase fee. This is a
+// display sum only; never estimate missing costs from price or grant sellability.
+export function authorityPositionReadout(position={}){
+ position=record(position)?position:{};
+ const quantity=Number.isSafeInteger(position.quantity)&&position.quantity>=0?position.quantity:null;
+ const lots=accountRows(position.lots);
+ let totalQuantity=0,totalCents=0,complete=quantity!==null&&lots!==null;
+ for(const lot of lots||[]){
+  const cost=cents(lot.cost);
+  if(!Number.isSafeInteger(lot.quantity)||lot.quantity<=0||cost===null){complete=false;break;}
+  totalQuantity+=lot.quantity;totalCents+=cost;
+  if(!Number.isSafeInteger(totalQuantity)||!Number.isSafeInteger(totalCents)){complete=false;break;}
+ }
+ complete=complete&&totalQuantity===quantity;
+ const explicit=Object.hasOwn(position,'costBasis')?'costBasis':Object.hasOwn(position,'basis')?'basis':null;
+ const authoritative=explicit?cents(position[explicit]):null;
+ return {quantity,lots,cost:explicit?authoritative===null?null:authoritative/100:complete?totalCents/100:null,
+  costSource:explicit?'account-total':complete?'remaining-lots':'unknown',currentSellable:null};
+}
 export function accountRows(value,{keyed=false}={}){
  const rows=Array.isArray(value)?value:keyed&&record(value)?Object.values(value):null;
  return rows&&rows.every(record)?rows:null;
