@@ -92,20 +92,20 @@ function readState(root,retry=0){
  }
  if(bytes>MAX_BYTES)throw Error('byte capacity');return {base,intents,attemptRoot,jobs,bytes};
 }
-function publish(dir,name,record,max){
+function publish(dir,name,record,max,assertCurrent){
  const serialized=encode(record);if(Buffer.byteLength(serialized)>max)throw Error('record size');const file=path.join(dir,name),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;
- try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.linkSync(temp,file);}catch(e){if(e.code==='EEXIST')return false;throw e;}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
+ try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;assertCurrent?.();fs.linkSync(temp,file);}catch(e){if(e.code==='EEXIST')return false;throw e;}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
  const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}return true;
 }
 function view({event,attempts}){const last=attempts.at(-1),status=last?.status||'pending';return {id:event.id,...event.job,enqueuedAt:event.enqueuedAt,status,attempts:attempts.length,nextAttemptAt:status==='pending'?(last?.nextAttemptAt||Math.max(event.job.dueAt,event.enqueuedAt)):null,...(last?{completedAt:last.completedAt,...(last.reason?{reason:last.reason}:{}),...(last.proof?{proof:last.proof}:{})}:{}),...flags};}
-function scheduleStockResearchFollowup(root,input){
+function scheduleStockResearchFollowup(root,input,assertCurrent){
  try{
   const job=cleanJob(input),enqueuedAt=Date.now();if(job.createdAt>enqueuedAt)throw Error('future hypothesis');const id=hash(identity(job)),blocked=reason=>({scheduled:false,queued:false,id,reused:false,blocked:true,reason,...flags});
   const base=privateDir(root,true);privateDir(path.join(base,'intents'),true);privateDir(path.join(base,'attempts'),true);
   for(let retry=0;retry<5;retry++){
    const state=readState(root),same=state.jobs.find(j=>j.event.id===id);if(same){if(same.event.job.createdAt!==job.createdAt)throw Error('hypothesis timestamp conflict');return {scheduled:true,queued:true,id,reused:true,blocked:false,...flags};}
    if(state.jobs.length>=MAX_JOBS)return blocked('FOLLOWUP_CAPACITY');const payload={schemaVersion:1,...flags,id,queueRevision:state.jobs.length+1,previousHash:state.jobs.at(-1)?.event.recordHash||null,enqueuedAt,job},event={...payload,recordHash:hash(payload)},size=Buffer.byteLength(encode(event));
-   if(size>MAX_FILE||state.bytes+size>MAX_BYTES)return blocked('FOLLOWUP_BYTES_CAPACITY');if(publish(state.intents,String(payload.queueRevision).padStart(6,'0')+'.json',event,MAX_FILE))return {scheduled:true,queued:true,id,reused:false,blocked:false,...flags};
+   if(size>MAX_FILE||state.bytes+size>MAX_BYTES)return blocked('FOLLOWUP_BYTES_CAPACITY');if(publish(state.intents,String(payload.queueRevision).padStart(6,'0')+'.json',event,MAX_FILE,assertCurrent))return {scheduled:true,queued:true,id,reused:false,blocked:false,...flags};
   }return blocked('FOLLOWUP_PUBLICATION_CONFLICT');
  }catch{throw Error('研究复访参数、私有存储或完整性校验失败');}
 }

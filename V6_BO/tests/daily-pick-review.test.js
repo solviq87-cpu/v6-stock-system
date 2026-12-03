@@ -358,3 +358,20 @@ test('a legacy freeze is revalidated under its original receipt without a migrat
  const next=freezeBoard(legacyRoot,b,{now:at+300,authorize});assert.notEqual(next.hash,prior.hash);
  assert.equal(next.data.inputKeyVersion,2);
 });
+
+test('revoking and restoring primary during collection cannot record success or suppress a fresh epoch',async()=>{
+ const {revokeNoticeAuthority}=require('../src/research/shortline-notice-scheduler');
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let clock=after,calls=0,finish,started;
+ const ready=new Promise(resolve=>{started=resolve;});
+ const row={symbol:'600000',provider:'tencent'};
+ const rt=createDailyPickRuntime({enabled:()=>true,session:()=>({openDay:false}),now:()=>clock,options:()=>({}),
+  job:async()=>({ok:true,result:{needed:[row]}}),collect:async(input,{authorize})=>{
+   assert.equal(authorize(),true);
+   if(++calls===1){started();await new Promise(r=>{finish=r;});assert.equal(authorize(),false);}
+   return savedPickHistory(input);
+  }});
+ const first=rt.tick();await ready;revokeNoticeAuthority();finish();
+ assert.equal((await first).collection,'denied');
+ clock+=60000;assert.equal((await rt.tick()).collection,'saved');assert.equal(calls,2);
+});
