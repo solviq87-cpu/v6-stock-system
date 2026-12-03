@@ -42,12 +42,14 @@ const {chromium}=require('playwright');
   const start=performance.now();await drawer.getByRole('button',{name:'图层与归因'}).click();
   await drawer.locator('canvas').first().waitFor();await drawer.getByText(/条归档事件/).waitFor();
   const chartMs=performance.now()-start;await drawer.getByLabel(/[1-9][0-9]* 根原始日K，0 个归档标记/).waitFor();
-  await drawer.getByText('发现过程 · 日 K',{exact:true}).scrollIntoViewIfNeeded();
-  await drawer.locator('.fy-drawer-body').screenshot({path:path.join(out,'public-kline-'+width+'.png')});
   await drawer.getByRole('button',{name:'读取同口径对比'}).click();
   await drawer.getByText(/按期末已知板块归属回看/).waitFor();
   const plot=drawer.getByText(/按期末已知板块归属回看/).locator('..');
   await plot.locator('canvas').first().waitFor();await plot.scrollIntoViewIfNeeded();await plot.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await plot.screenshot({path:path.join(out,'public-comparison-'+width+'.png')});
+  const basis=drawer.getByText('日 K 价格口径 · 不复权 · 与三线使用相同交易日和原收盘价',{exact:true});
+  await basis.waitFor();
+  const candle=drawer.locator('.fy-archive-price-plot').first();await candle.scrollIntoViewIfNeeded();
+  await candle.screenshot({path:path.join(out,'public-kline-'+width+'.png')});
   results.push({width,homeMs,chartMs,errors,resource:await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('standalone.production')).map(r=>({bytes:r.encodedBodySize,ms:r.duration})))});
   assert.deepEqual(errors,[]);await ctx.close();
  }

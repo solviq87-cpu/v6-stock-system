@@ -146,3 +146,40 @@ test('many later original records do not displace an earlier replay cutoff',t=>{
  assert.deepEqual(study.research({day,until:at+1}),first);
  assert.equal(new Set(study.research({day,until:now}).rows[0].events.map(e=>e.evidence.signalId)).size,205);
 });
+test('the graphical editor uses the original streak, sealed funds, dated accounts and same-basis twenty-session bars',()=>{
+ const {commandConditionContext}=require('../src/core/command-selection-view');
+ const {parseFinancials}=require('../src/core/public-stock-financials');
+ const code='600001',q=quote(code,at,{score:82,tradeDate:day});
+ const dates=Array.from({length:34},(_,i)=>new Date(Date.parse(day)-(33-i)*86400000).toISOString().slice(0,10)).filter(d=>![0,6].includes(new Date(d).getUTCDay())).slice(-21);
+ const bars=dates.map(d=>({date:d,open:10,close:d===day?11:10,high:d===day?11:10,low:10,volume:100}));
+ const original={code,limitUpCount:2,sealAmount:1000000,src:'em',tradeDate:day,sourceTradeDate:day,sourceDateStatus:'matched',receivedAt:at,
+  factEvidence:{kind:'provider-limit-up-pool-record',source:'em',tradeDate:day,observedAt:at}};
+ const state={candidatePool:[q],ztPool:[original],klines:new Map([[code,{src:'em',adjust:'qfq',frequency:'1d',receivedAt:at,rows:bars}]])};
+ const period=parseFinancials(JSON.stringify({success:true,result:{data:[{SECURITY_CODE:code,SECUCODE:code+'.SH',CURRENCY:'CNY',ORG_TYPE:'通用',REPORT_DATE:'2026-09-30',NOTICE_DATE:'2026-10-30',UPDATE_DATE:'2026-10-30',ROEJQ:11}]}}),{symbol:code,kind:'period',receivedAt:at});
+ const financials=()=>({byCode:{[code]:{symbol:code,source:period.source,datasets:{period}}}});
+ const input={day,now:at,financials,isTradingDay:d=>![0,6].includes(new Date(d).getUTCDay())};
+ const raw='组合【原条件】全部：精选评分前10且连板数>=2板且封单额>=1000000元且距前20日均线>9%且距前20日高点>9%且报告期净资产收益率>=11%';
+ const match=context=>evaluateSelectionCommand(raw,{day,now:at,context,state:{pool:[q]}}).items;
+ const eligible=commandConditionContext(state,input);assert.equal(match(eligible).length,1);
+ assert.equal(match(commandConditionContext(state,{...input,now:at-1})).length,0);
+ state.ztPool.push({...original});assert.equal(match(commandConditionContext(state,input)).length,0);state.ztPool.pop();
+ bars[1].date=dates[0];assert.equal(match(commandConditionContext(state,input)).length,0);
+ assert.equal(parseSelectionCommand(raw.replace('>=2板','>=2手')).ok,false);
+});
+test('original named group admission and removal changes only its own member state',()=>{
+ const rule=validateWatch({name:'跟踪组',scope:'group',target:'tech',metric:'price',value:1,op:'>=',unit:'元',band:0,seconds:0,end:at+60000,rearm:true},at);
+ const w={...rule,states:{},log:[],sequence:0};
+ const context={now:at,focus:new Set(),candidates:new Set(),duplicates:new Set(),groups:new Map([['tech',new Set(['600001'])]])};
+ applyWatch(w,[quote('600001',at),quote('600002',at)],context);assert.deepEqual(Object.keys(w.states),['600001']);
+ context.now+=1000;context.groups.set('tech',new Set(['600002']));
+ applyWatch(w,[quote('600002',context.now)],context);assert.deepEqual(Object.keys(w.states),['600002']);
+ assert.deepEqual(w.log.map(x=>x.kind),['entered','removed','entered']);
+ const restored=JSON.parse(JSON.stringify(w)),removedAt=context.now;
+ context.now+=1000;context.groups.get('tech').add('600001');
+ applyWatch(restored,[quote('600001',removedAt-1),quote('600001',removedAt)],context);
+ assert.equal(restored.states['600001'],undefined);
+ assert.equal(restored.log.length,3);
+ applyWatch(restored,[quote('600001',context.now)],context);
+ assert.equal(restored.states['600001'].phase,'active');
+ assert.deepEqual(restored.log.map(x=>x.kind),['entered','removed','entered','entered']);
+});

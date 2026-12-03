@@ -1,0 +1,47 @@
+{
+  "code": "600000",
+  "session": "2026-12-03 上午连续竞价",
+  "transport": "环境配置的 HTTPS 出口，经原 public-market 解析器读取",
+  "canTrade": false,
+  "canNotify": false,
+  "exchangeVerified": false,
+  "sources": [
+    {
+      "id": "tencent",
+      "url": "https://qt.gtimg.cn/q=sh600000",
+      "code": "600000",
+      "startedAt": 1796264061299,
+      "httpStatus": 200,
+      "size": 519,
+      "responseSha256": "43f5d22b93f9e04f4112e72d1463b09a7079ffd225d5094be346ea19e925dbc6",
+      "receiptAt": 1796264063118,
+      "quoteAt": 1796264059000,
+      "price": 10.21,
+      "currency": "CNY",
+      "ageMs": 4118,
+      "status": "fresh-unverified"
+    },
+    {
+      "id": "sina",
+      "url": "https://hq.sinajs.cn/list=sh600000",
+      "code": "600000",
+      "startedAt": 1796264061309,
+      "httpStatus": 403,
+      "size": 9,
+      "responseSha256": "78342a0905a72ce44da083dcb5d23b8ea0c16992ba2a82eece97e033d76ba3d3",
+      "receiptAt": 1796264068140,
+      "status": "http-unavailable"
+    },
+    {
+      "id": "eastmoney",
+      "url": "https://push2.eastmoney.com/api/qt/stock/get?secid=1.600000&fltt=2&fields=f43,f47,f57,f60,f86",
+      "code": "600000",
+      "startedAt": 1796264061311,
+      "httpStatus": 502,
+      "size": 157,
+      "responseSha256": "24fe03fdb26088bfff8b1363911c29c79a19614bca42cdcdb9fefdf52917aeb1",
+      "receiptAt": 1796264062594,
+      "status": "http-unavailable"
+    }
+  ]
+}

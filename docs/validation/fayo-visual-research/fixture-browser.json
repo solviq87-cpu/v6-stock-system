@@ -7,6 +7,10 @@
       "frames": 4,
       "scoreSnapshots": 4,
       "drilldown": true,
+      "namedGroupTransitions": true,
+      "viewerGroupAccessDenied": true,
+      "candleClick": true,
+      "attributionClick": true,
       "frozenEvidence": true,
       "replayIsolation": true,
       "errors": []
@@ -17,6 +21,10 @@
       "frames": 4,
       "scoreSnapshots": 4,
       "drilldown": true,
+      "namedGroupTransitions": true,
+      "viewerGroupAccessDenied": true,
+      "candleClick": true,
+      "attributionClick": true,
       "frozenEvidence": true,
       "replayIsolation": true,
       "errors": []

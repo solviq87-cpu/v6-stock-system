@@ -43,3 +43,17 @@ export function archivedPatterns(source,{width=12,horizon=5}={}){
  }
  return {breaks,samples:samples.sort((a,b)=>a.distance-b.distance),last:bars.at(-1).date};
 }
+
+// Trailing, closed-bar comparison. Mutually exclusive windows (5 versus the
+// preceding 20 sessions) keep the reference population out of the recent mean.
+export function trailingRegime(source){
+ const bars=source.slice(-26);
+ if(bars.length!==26||bars.some((b,i)=>!b.learningEligible||!Number.isFinite(b.at)||!Number.isFinite(b.close)||b.close<=0||
+    b.suspended||b.exRights||b.corporateAction||b.priceBasis!=='unadjusted'||b.source!==bars[0].source||i&&b.date<=bars[i-1].date))return null;
+ const mean=v=>v.reduce((s,n)=>s+n,0)/v.length,returns=bars.slice(1).map((b,i)=>100*Math.log(b.close/bars[i].close));
+ const stats=v=>{const slope=mean(v);return {slope,volatility:Math.sqrt(mean(v.map(n=>(n-slope)**2)))};};
+ const prior=stats(returns.slice(0,20)),recent=stats(returns.slice(20));
+ const quantities=bars.slice(1).map(b=>b.volumeUnit==='shares'&&Number.isFinite(b.volume)&&b.volume>=0?b.volume:null);
+ const ratio=quantities.every(Number.isFinite)&&mean(quantities.slice(0,20))>0?mean(quantities.slice(20))/mean(quantities.slice(0,20)):null;
+ return {previous:prior,current:recent,volumeRatio:ratio,from:bars[0].date,to:bars.at(-1).date,knownAt:Math.max(...bars.map(b=>b.at))};
+}

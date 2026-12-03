@@ -803,7 +803,7 @@ export function renderOpportunities(route,ctx) {
   }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){current=[];cursor='';emptyReceipt='';}if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
    if(closeSessionDay(state)){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=closeSessionDay(state)+' · '+active[1]+'读取未完成：'+error.message+'；历史参考单独展示。';paint(background);}
    else if(auctionHost){strategyIssue=error.message.includes('行情未就绪')?'共振筛选正在等本交易日的个股与板块行情。':error.message;status.textContent='竞价共振策略';paint(background);}
-   else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));ctx.notify(error.message,'error');}}
+   else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));if(!background&&!/^正在计算[.。…]*$/.test(error.message))ctx.notify(error.message,'error');}}
   finally{if(turn===loadGeneration){loadMore.disabled=false;readingBoard=null;}}
  }
  ctx.onState?.((_,options)=>load(false,options?.manual===false));
@@ -1640,11 +1640,15 @@ export function createStockDrawer(ctx) {
     if(typeof result.offlineTheme==='string'){offlineTheme=result.offlineTheme;paintSummary();}
     if(!rows.length)break;
     const previous=daily.length;
-    const observed=aggregate(rows,'day').filter(b=>!cutoff||b.date<=cutoff);
+    const amounts=new Map(),quality=result.dataQuality;
+    if(quality?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(quality.amountMethod))
+     for(const bar of rows)if(Number.isFinite(bar.amount)&&bar.amount>=0)amounts.set(bar.date,{amount:bar.amount,amountMode:quality.amountMethod==='reported'?'供应商成交额':'收盘价乘量估算成交额'});
+    const observed=aggregate(rows,'day').filter(b=>!cutoff||b.date<=cutoff).map(bar=>({...bar,...amounts.get(bar.date)}));
     if(!observed.length)break;
     historyBasis=result.dataQuality?.priceBasis||'unverified';
     historySource=result.dataQuality?.source||result.source||historySource;
-    daily=aggregate([...daily,...observed],'day');
+    const combined=[...daily,...observed],metadata=new Map([...combined].reverse().map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
+    daily=aggregate(combined,'day').map(b=>({...b,...metadata.get(b.date)}));
     if(row?.historicalClose&&cutoff&&daily.at(-1)?.date===cutoff){
      quote.hidden=false;meta.hidden=false;quote.textContent=format(daily.at(-1).close);
      meta.textContent=[cutoff,'收盘价',historySource].filter(Boolean).join(' · ');

@@ -53,22 +53,24 @@ function parseRankingCommand(input) {
     explicitAllMarket: theme === '全市场', raw: input.trim()};
 }
 
-const filterLabels={score:'精选评分',resonance:'共振分',pct:'涨幅',turnover:'换手率',price:'股价',amount:'成交额',mktcap:'总市值',flow:'主力净额',lots:'成交量',relative:'个股超额',sectorMean:'板块涨幅',marketMean:'市场样本涨幅',notST:'排除ST',notHalted:'排除停牌'};
+const cachedFields={streak:['连板数','板'],seal:['封单额','元'],ma20:['距前20日均线','%'],high20:['距前20日高点','%'],roePct:['报告期净资产收益率','%'],debtAssetsPct:['资产负债率','%'],revenueGrowthPct:['单季营收同比','%']};
+const financialMetrics=new Set(['roePct','debtAssetsPct','revenueGrowthPct']);
+const filterLabels={...Object.fromEntries(Object.entries(cachedFields).map(([k,v])=>[k,v[0]])),score:'精选评分',resonance:'共振分',pct:'涨幅',turnover:'换手率',price:'股价',amount:'成交额',mktcap:'总市值',flow:'主力净额',lots:'成交量',relative:'个股超额',sectorMean:'板块涨幅',marketMean:'市场样本涨幅',notST:'排除ST',notHalted:'排除停牌'};
 const archiveMetrics=new Set(['relative','sectorMean','marketMean']);
-const filterMetric={主力净额:'flow',成交量:'lots',个股超额:'relative',板块涨幅:'sectorMean',市场样本涨幅:'marketMean',精选评分:'score',评分:'score',共振次数:'resonance',共振分:'resonance',共振:'resonance',涨跌幅:'pct',涨幅:'pct',换手率:'turnover',股价:'price',价格:'price',成交额:'amount',总市值:'mktcap',市值:'mktcap'};
+const filterMetric={...Object.fromEntries(Object.entries(cachedFields).map(([k,v])=>[v[0],k])),主力净额:'flow',成交量:'lots',个股超额:'relative',板块涨幅:'sectorMean',市场样本涨幅:'marketMean',精选评分:'score',评分:'score',共振次数:'resonance',共振分:'resonance',共振:'resonance',涨跌幅:'pct',涨幅:'pct',换手率:'turnover',股价:'price',价格:'price',成交额:'amount',总市值:'mktcap',市值:'mktcap'};
 const comparator={'不低于':'>=','至少':'>=','大于等于':'>=','≥':'>=','>=':'>=','不高于':'<=','至多':'<=','小于等于':'<=','≤':'<=','<=':'<=','大于':'>','超过':'>','>':'>','小于':'<','低于':'<','<':'<','等于':'=','=':'='};
 function parseFilter(text){
  if(/^(?:排除|不含|剔除)ST$|^非ST$/i.test(text))return {metric:'notST',op:'exclude',label:'排除ST'};
  if(/^(?:排除|不含|剔除)停牌(?:股)?$/.test(text))return {metric:'notHalted',op:'exclude',label:'排除停牌'};
- const m=/^(主力净额|成交量|个股超额|板块涨幅|市场样本涨幅|精选评分|评分|共振次数|共振分|共振|涨跌幅|涨幅|换手率|股价|价格|成交额|总市值|市值)(不低于|大于等于|小于等于|不高于|至少|至多|超过|大于|小于|低于|等于|>=|<=|≥|≤|>|<|=)([+-]?\d+(?:\.\d+)?)(亿元|万元|亿|万|元|％|%|分|个策略|个|次|手|百分点)?$/.exec(text);
+ const m=/^(连板数|封单额|距前20日均线|距前20日高点|报告期净资产收益率|资产负债率|单季营收同比|主力净额|成交量|个股超额|板块涨幅|市场样本涨幅|精选评分|评分|共振次数|共振分|共振|涨跌幅|涨幅|换手率|股价|价格|成交额|总市值|市值)(不低于|大于等于|小于等于|不高于|至少|至多|超过|大于|小于|低于|等于|>=|<=|≥|≤|>|<|=)([+-]?\d+(?:\.\d+)?)(亿元|万元|亿|万|元|％|%|分|个策略|个|次|手|百分点|板)?$/.exec(text);
  if(!m)return null;
  const metric=filterMetric[m[1]],unit=m[4]||'',raw=Number(m[3]);
- const allowed=metric==='lots'?['手']:metric==='relative'?['百分点']:archiveMetrics.has(metric)?['%','％']:metric==='score'?['','分']:metric==='resonance'?['','个策略','个','次']:['pct','turnover'].includes(metric)?['','%','％']:
+ const allowed=cachedFields[metric]?[cachedFields[metric][1]]:metric==='lots'?['手']:metric==='relative'?['百分点']:archiveMetrics.has(metric)?['%','％']:metric==='score'?['','分']:metric==='resonance'?['','个策略','个','次']:['pct','turnover'].includes(metric)?['','%','％']:
   metric==='price'?['','元']:['','元','万元','亿元','万','亿'];
- if(!allowed.includes(unit)||!finite(raw)||Math.abs(raw)>1e12||['resonance','lots'].includes(metric)&&!Number.isInteger(raw)||
-  ['lots','score','resonance','turnover','price','amount','mktcap'].includes(metric)&&raw<0||metric==='score'&&raw>100)return null;
- const value=raw*(/亿/.test(unit)?1e8:/万/.test(unit)?1e4:1),op=comparator[m[2]],displayUnit=metric==='lots'?'手':metric==='relative'?'百分点':['pct','turnover','sectorMean','marketMean'].includes(metric)?'%':
-  ['flow','amount','mktcap','price'].includes(metric)?'元':metric==='score'?'分':'个策略';
+ if(!allowed.includes(unit)||!finite(raw)||Math.abs(raw)>1e12||['resonance','lots','streak'].includes(metric)&&!Number.isInteger(raw)||
+  ['streak','seal','lots','score','resonance','turnover','price','amount','mktcap'].includes(metric)&&raw<0||metric==='score'&&raw>100)return null;
+ const value=raw*(/亿/.test(unit)?1e8:/万/.test(unit)?1e4:1),op=comparator[m[2]],displayUnit=cachedFields[metric]?.[1]||(metric==='lots'?'手':metric==='relative'?'百分点':['pct','turnover','sectorMean','marketMean'].includes(metric)?'%':
+  ['flow','amount','mktcap','price'].includes(metric)?'元':metric==='score'?'分':'个策略');
  return {metric,op,value,unit:displayUnit,label:filterLabels[metric]+' '+op+' '+value+' '+displayUnit};
 }
 
@@ -109,16 +111,28 @@ function candidateRows(state, day, now) {
   const rows = Array.isArray(state?.pool) ? first : fallback;
   const poolDay = dayOf(state?.poolDay || state?.snapshotFieldDays?.candidatePool || state?.snapshotFieldDays?.pool ||
     state?.poolBasis?.day || state?.poolBasis?.date || (!Array.isArray(state?.pool) ? state?.dashboard?.snapshotDay : null));
-  const unique = new Map();
+  const unique = new Map(), conflicts = new Set();
+  const quoteTime = row => row?.vendorQuoteAt ?? row?.quoteAt ?? row?.quoteTimestamp ?? 0;
   for (const row of rows) {
     if (!eligiblePick(row) || !row.code || systemPickDay(row, poolDay, now) !== day) continue;
     const source = row.quoteSource || row.source;
     if (typeof source !== 'string' || !source.trim() || /synthetic|fixture|mock|demo/i.test(source)) continue;
     // One whole record owns its source and date. A duplicate must not lend its
     // quote timestamp to another row's score, sector, or funds value.
-    if (!unique.has(row.code)) unique.set(row.code, row);
+    const previous = unique.get(row.code);
+    const at = quoteTime(row), priorAt = quoteTime(previous);
+    if (previous && at < priorAt) continue;
+    if (!previous || at > priorAt) {
+      unique.set(row.code, row);
+      conflicts.delete(row.code);
+    }
+    if (row.sourceConflict === true || row.quoteSourceConflict === true || row.conflict === true ||
+        row.evidenceStatus === 'conflict' || row.quoteStatus === 'conflict' ||
+        (previous && priorAt === at && finite(previous.price) && finite(row.price) && previous.price !== row.price)) {
+      conflicts.add(row.code);
+    }
   }
-  return [...unique.values()];
+  return {rows: [...unique.values()], conflicts};
 }
 function themesOf(row) {
   return [...new Set([row.sector, row.industry, ...(Array.isArray(row.themes) ? row.themes : []),
@@ -175,11 +189,19 @@ function resonanceValue(row, day, resonanceByCode) {
   return {value: strategies.length, strategies, source: '同日独立策略命中'};
 }
 
-function conditionEvidence(row,filter,{day,now,resonanceByCode,frame}){
+function conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context}){
   const metric=filter.metric;
-  if(metric==='score')return finite(row.score)&&row.score>=0&&row.score<=100?
-    {value:row.score,source:'原候选精选评分',sourceAt:row.strategyAt||row.quoteAt,knownAt:row.receivedAt||null}:null;
+  if(metric==='score'){
+    if(!finite(row.score)||row.score<0||row.score>100)return null;
+    if([row.strategyAt,row.receivedAt].some(t=>t!=null&&(!Number.isSafeInteger(t)||t<=0||t>now)))return null;
+    return {value:row.score,source:'原候选精选评分',sourceAt:row.strategyAt??row.quoteAt,knownAt:row.receivedAt??null};
+  }
   if(metric==='resonance')return resonanceValue(row,day,resonanceByCode);
+  if(cachedFields[metric]){
+    const fact=context?.day===day&&context.byCode?.[row.code]?.[metric];
+    if(!fact||!finite(fact.value)||!Number.isSafeInteger(fact.knownAt)||fact.knownAt>now||!fact.source)return null;
+    return fact.unit===filter.unit?fact:null;
+  }
   if(metric==='flow'){const funds=ownFunds(row,day,now);return funds?{...funds,unit:'元'}:null;}
   if(archiveMetrics.has(metric)){
     if(!frame||frame.day!==day||!Number.isSafeInteger(frame.at)||frame.at>now||!Number.isSafeInteger(row.quoteAt)||
@@ -210,18 +232,19 @@ function conditionEvidence(row,filter,{day,now,resonanceByCode,frame}){
 const compares=(value,filter)=>filter.op==='exclude'?value===true:filter.op==='>'?value>filter.value:filter.op==='>='?value>=filter.value:
  filter.op==='<'?value<filter.value:filter.op==='<='?value<=filter.value:filter.op==='='?value===filter.value:false;
 
-export function evaluateSelectionCommand(command, {state = {}, flowContext = null, frame = null, day = selectionCommandDay(state), now = Date.now(), resonanceByCode = null} = {}) {
+export function evaluateSelectionCommand(command, {state = {}, flowContext = null, frame = null, context = null, day = selectionCommandDay(state), now = Date.now(), resonanceByCode = null} = {}) {
   const query = typeof command === 'string' ? parseSelectionCommand(command) : command;
   if (!query?.ok) return {...query, items: []};
   if (!dayOf(day) || day > new Date(now + 28800000).toISOString().slice(0, 10))
     return {ok: false, status: 'data-missing', query, day: null, items: [], message: '当前没有可核实的候选交易日。'};
   if (query.explicitAllMarket) return {ok:false,status:'unsupported-scope',query,day,items:[],message:'全市场覆盖尚未接入本工作台；请明确改为当前候选池后执行。',canTrade:false};
-  const rows = candidateRows(state, day, now), matched = rows.filter(row => themeMatch(row, query.theme));
-  let missing = 0,filtered = 0;
+  const {rows, conflicts} = candidateRows(state, day, now), matched = rows.filter(row => themeMatch(row, query.theme));
+  let missing = 0,filtered = 0,conflicting = 0;
   const missingConditions={},filters=Array.isArray(query.filters)?query.filters:[];
   const ranked = [];
   for (const row of matched) {
-    const checked=filters.map(filter=>({filter,evidence:conditionEvidence(row,filter,{day,now,resonanceByCode,frame})}));
+    if(conflicts.has(row.code)){conflicting++;continue;}
+    const checked=filters.map(filter=>({filter,evidence:conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context})}));
     const mandatory=checked.filter(c=>c.filter.op==='exclude'),numeric=checked.filter(c=>c.filter.op!=='exclude');
     const hits=numeric.filter(c=>c.evidence&&compares(c.evidence.value,c.filter)).length;
     const need=query.minimum??numeric.length;
@@ -234,7 +257,7 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
     let evidence;
     if (query.metric === 'flow') evidence = historyFunds(row.code, flowContext, query.days, day, now) ||
       (query.days === 1 ? ownFunds(row, day, now) : null);
-    else if (query.metric === 'score') evidence = finite(row.score) && row.score >= 0 && row.score <= 100 ? {value: row.score, source: '原候选精选评分'} : null;
+    else if (query.metric === 'score') evidence = conditionEvidence(row,{metric:'score'},{now});
     else evidence = resonanceValue(row, day, resonanceByCode);
     if (!evidence) { missing++; continue; }
     if (query.metric === 'flow' && evidence.value <= 0) continue;
@@ -250,11 +273,11 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   }
   ranked.sort((a, b) => b.commandValue - a.commandValue || a.code.localeCompare(b.code));
   const items = ranked.slice(0, query.limit);
-  const status = items.length ? (missing ? 'partial' : 'observed') : matched.length && missing ? 'data-missing' : 'no-match';
-  const base = `${day} · 已接收候选 ${rows.length} 只 · 题材匹配 ${matched.length} 只 · 依据完整 ${matched.length - missing} 只`;
+  const status = items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
+  const base = `${day} · 已接收候选 ${rows.length} 只 · 题材匹配 ${matched.length} 只 · 依据完整 ${matched.length - missing - conflicting} 只`;
   const missingText = missing ? `；${missing} 只缺少${Object.keys(missingConditions).length?Object.keys(missingConditions).join('、')+'的原值、单位或时点':query.metric === 'flow' ? '完整 ' + query.days + ' 个交易日的资金日期、数值或来源' : metricNames[query.metric] + '依据'}` : '';
-  return {ok: true, status, query, day, items, coverage: {observed: rows.length, matched: matched.length, missing, filtered,missingConditions,ranked: ranked.length},
-    message: base + missingText +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : status === 'data-missing' ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
+  return {ok: true, status, query, day, items, coverage: {observed: rows.length, matched: matched.length, missing, conflicting, filtered,missingConditions,ranked: ranked.length},
+    message: base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
     scope: '当前已接收候选池，非全市场排名', canTrade: false};
 }
 
@@ -353,7 +376,9 @@ export function createCommandSelection(ctx) {
       const use=button(template.raw,()=>setCommand(template.raw),'quiet');
       const remove=button('删除模板',()=>removeTemplate(template),'quiet');
       remove.setAttribute('aria-label','删除 '+template.raw);remove.disabled=templateBusy||!sharedReady||!templateId(template);
-      return h('div',{class:'fy-inline','data-command-template':template.id||''},use,remove);
+      const q=parseSelectionCommand(template.raw);
+      const copies=q.ok&&q.templateName?[button('编辑条件',()=>editCombination(q,false),'quiet'),button('复制组合',()=>editCombination(q,true),'quiet')]:[];
+      return h('div',{class:'fy-inline','data-command-template':template.id||''},use,...copies,remove);
     }));
   }
   function previewCommand(){
@@ -379,13 +404,16 @@ export function createCommandSelection(ctx) {
 
   const fields=h('div'),label=h('input',{maxlength:20,'aria-label':'组合名称',placeholder:'组合名称'}),mode=h('select',{'aria-label':'满足条件数'},['全部','任一',...Array.from({length:6},(_,i)=>'至少'+(i+1)+'项')].map(x=>h('option',{value:x},x)));
   const ranking=h('select',{'aria-label':'排序规则'},['精选评分前10','共振分前10','主力净流入前10'].map(x=>h('option',{value:x},x)));
-  const metricUnits={成交量:'手',主力净额:'元',个股超额:'百分点',板块涨幅:'%',市场样本涨幅:'%',股价:'元',涨幅:'%',换手率:'%',成交额:'元',总市值:'元',精选评分:'分',共振分:'次'};
-  function addClause(){
+  const metricUnits={...Object.fromEntries(Object.values(cachedFields)),成交量:'手',主力净额:'元',个股超额:'百分点',板块涨幅:'%',市场样本涨幅:'%',股价:'元',涨幅:'%',换手率:'%',成交额:'元',总市值:'元',精选评分:'分',共振分:'次'};
+  function addClause(initial){
     if(fields.children.length>=6)return;
     const metric=h('select',{'aria-label':'条件指标'},Object.keys(metricUnits).map(v=>h('option',{value:v},v)));
     const op=h('select',{'aria-label':'比较符'},['>=','<=','>','<','='].map(v=>h('option',{value:v},v)));
     const amount=h('input',{type:'number',step:'any','aria-label':'条件数值'});
     const unit=h('span',{},metricUnits[metric.value]);metric.onchange=()=>unit.textContent=metricUnits[metric.value];
+    if(initial&&filterLabels[initial.metric]&&initial.op!=='exclude'){
+      metric.value=filterLabels[initial.metric];op.value=initial.op;amount.value=initial.value;unit.textContent=metricUnits[metric.value];
+    }
     const line=h('div',{class:'fy-inline'},metric,op,amount,unit,button('移除',()=>line.remove(),'quiet'));
     fields.append(line);
   }
@@ -396,17 +424,28 @@ export function createCommandSelection(ctx) {
      if(noST.checked)clauses.push('排除ST');if(noHalt.checked)clauses.push('排除停牌');
      setCommand('组合【'+(label.value.trim()||'我的观察')+'】'+mode.value+'：'+[ranking.value,...clauses].join('且'));
     }));
+  function editCombination(q,copy){
+    const text=q.raw.slice(q.raw.indexOf('：')+1),originalRank=text.split(/并且|而且|同时|且|[，,；;]/).find(c=>parseRankingCommand(c).ok);
+    if(!originalRank)return;
+    if(![...ranking.options].some(o=>o.value===originalRank))ranking.append(h('option',{value:originalRank},originalRank));
+    ranking.value=originalRank;label.value=copy?q.templateName.slice(0,17)+' 副本':q.templateName;
+    mode.value=q.raw.slice(q.raw.indexOf('】')+1,q.raw.indexOf('：'));
+    fields.replaceChildren();noST.checked=q.filters.some(f=>f.metric==='notST');noHalt.checked=q.filters.some(f=>f.metric==='notHalted');
+    for(const f of q.filters)if(f.op!=='exclude')addClause(f);
+    builder.open=true;label.focus();
+    sharedStatus.textContent='修改后点击「应用组合」和「保存本次条件」。原模板及审计记录继续保留。';
+  }
   builder.ontoggle=()=>{if(builder.open&&!fields.children.length)addClause();};
   const form = h('form', {class: 'fy-toolbar', onSubmit: event => {event.preventDefault();submit();}}, input, run);
   const host = h('details', {class: 'fy-details fy-command-selection'}, h('summary', {}, '一句话选股'),
     h('p', {class: 'fy-muted'}, '在已接收候选中排序，可用“且”连接评分、共振、涨幅、换手率、股价、成交额、市值及排除ST/停牌条件。按所选满足数量筛查，排除条件缺少依据的股票单列为缺数。'), form, builder,
     h('div', {class: 'fy-inline'}, ...['近5日主力净流入前5的芯片股', '精选评分前3且涨幅小于5%', '共振分前3且评分至少80'].map(example => button(example, () => setCommand(example), 'quiet')),readTemplates,save),sharedStatus,saved, preview, result);
-  let generation = 0, lastQuery = null, history = null, historyAt = 0, frame=null;
+  let generation = 0, lastQuery = null, history = null, historyAt = 0, frame=null, context=null;
   const alive = () => !ctx.signal?.aborted;
   input.addEventListener('input',invalidateCommand);paintSaved();
   function paint(query) {
     const state = {...(ctx.state || {}), ...(ctx.decisionPools ? {decisionPools: ctx.decisionPools} : {})};
-    const value = evaluateSelectionCommand(query, {state, frame, flowContext: history, resonanceByCode: ctx.decisionResonance});
+    const value = evaluateSelectionCommand(query, {state, frame, context, flowContext: history, resonanceByCode: ctx.decisionResonance});
     host.dataset.commandStatus = value.status || 'unsupported';
     if (!value.ok) {result.replaceChildren(note(value.error || value.message));return;}
     result.replaceChildren(note(value.message), h('small', {class: 'fy-muted'}, value.scope + ' · 观察结果，执行仍需原门禁'),
@@ -428,13 +467,24 @@ export function createCommandSelection(ctx) {
         if (alive() && turn === generation) {paint(query);result.prepend(note('共振回执读取未完成：' + error.message));}return;
       } finally {if (turn === generation) run.disabled = false;}
     }
+    if(query.filters?.some(f=>cachedFields[f.metric])){
+      context=null;const day=selectionCommandDay(ctx.state);
+      if(day){
+        run.disabled=true;
+        const queryString=new URLSearchParams({view:'conditions',day,financials:query.filters.some(f=>financialMetrics.has(f.metric))?'1':'0'});
+        try{const r=await ctx.api('/api/selection-command/context?'+queryString,{signal:ctx.signal});
+          if(!alive()||turn!==generation)return;
+          if(r.ok&&r.day===day)context=r;
+        }catch{if(!alive()||turn!==generation)return;}finally{if(turn===generation)run.disabled=false;}
+      }
+    }
     if(query.filters?.some(f=>archiveMetrics.has(f.metric))){
       const selected=selectionCommandDay(ctx.state);frame=null;
       if(selected){
         run.disabled=true;
-        try{const r=await ctx.api('/api/opportunity-radar?view=research&day='+selected,{signal:ctx.signal});
+        try{const r=await ctx.api('/api/opportunity-radar?view=market-frame&day='+selected,{signal:ctx.signal});
           if(!alive()||turn!==generation)return;
-          if(r.ok&&r.result.day===selected)frame=r.result.frames.at(-1)||null;
+          if(r.ok&&r.frame?.day===selected)frame=r.frame;
         }catch{if(!alive()||turn!==generation)return;}finally{if(turn===generation)run.disabled=false;}
       }
     }

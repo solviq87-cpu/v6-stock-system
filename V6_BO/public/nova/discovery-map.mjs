@@ -43,3 +43,20 @@ export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar,study
  panel.addEventListener('toggle',()=>{if(!panel.open&&study)study.open=false;paint();});
  return {panel,paint};
 }
+
+// The original disclosure owns focus and open/close state while the research
+// module is fetched. A collapsed panel never starts an archive read.
+export function deferredOpportunityMap(ctx,options){
+ const root=h('details',{class:'fy-details fy-opportunity-visual'},h('summary',{},options.review?'机会归档回放':'市场机会热力图与板块轮动'));
+ const status=h('p',{role:'status'});let loading=false;
+ async function activate(){
+  if(!root.open||loading||ctx.signal?.aborted)return;
+  loading=true;
+  try{
+   const {mountOpportunityMap}=await import('./opportunity-map.mjs');
+   if(!root.open||ctx.signal?.aborted)return;
+   root.removeEventListener('toggle',activate);status.remove();mountOpportunityMap(ctx,{...options,root});
+  }catch(e){status.textContent=e.message;root.append(status);}finally{loading=false;}
+ }
+ root.addEventListener('toggle',activate);return root;
+}
