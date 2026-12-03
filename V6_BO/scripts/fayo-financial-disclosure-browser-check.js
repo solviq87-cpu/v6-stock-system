@@ -18,17 +18,26 @@ const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDe
  const saved=runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at});
  assert.equal(saved.financialReview.disclosureReview.sections.length,6);assert.equal(saved.financialReview.freeCashflow.valueCnyDecimal,'2002099.55');assert.equal(saved.financialReview.statementComparability.status,'unknown');
  const saveForecast=(eventId,number,suffix,reference='')=>{
-  const title='隔离示例公司2026年第三季度业绩预告'+suffix,body='证券代码：600001\n公告编号：'+number+'\n'+title+'\n业绩预告期间：2026年7月1日至2026年9月30日\n业绩预告修正\n'+reference+'\n仅隔离测试材料，预告数值未核验，不能作为已经实现的利润。\f';
+  const title='隔离示例公司2026年第三季度业绩预告'+suffix,body='证券代码：600001\n公告编号：'+number+'\n'+title+'\n业绩预告期间：2026年7月1日至2026年9月30日\n业绩预告修正\n'+reference+'\n'+(suffix?'本次预计归属于上市公司股东的净利润：盈利人民币1,200万元至1,500万元。':'本次预计归属于上市公司股东的净利润：盈利人民币1,000万元至1,200万元。')+'\n仅隔离测试材料，预告数值未核验，不能作为已经实现的利润。\f';
   const pdf=pdfFixture(body),adjunctUrl='finalpage/'+day+'/'+eventId+'.PDF',catalogue=JSON.stringify({announcements:[{announcementId:eventId,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl,adjunctType:'PDF'}]});
   const receipt={permissionRef:'isolated-forecast-fixture',permissionScope:'private-research-archive',code:'600001',announcementId:eventId,url:'https://static.cninfo.com.cn/'+adjunctUrl,catalogueSha256:sha(catalogue),pdfSha256:sha(pdf)};
   [JSON.stringify(receipt),catalogue,pdf].forEach((s,i)=>fs.writeFileSync(files[i],s));
   return runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at});
  };
  const priorForecast=saveForecast('1235','2026-001',''),newForecast=saveForecast('1236','2026-002','修正公告','原业绩预告公告编号：2026-001');
+ const finalTitle='隔离示例公司2026年第三季度报告（正式报表数值合成例）';
+ const finalBody='证券代码：600001\n公告编号：2026-003\n'+finalTitle+'\n报告期间：2026年7月1日至2026年9月30日\n原业绩预告公告编号：2026-002\n合并利润表\n2026 年 7—9 月\n编制单位：隔离示例公司（证券代码：600001）\n单位：万元 币种：人民币\n2026 年第三季度    2025 年第三季度\n项目\n（7-9 月）    （7-9 月）\n归属于母公司所有者的净利润    0    99\n公司负责人：隔离\f';
+ const finalPdf=pdfFixture(finalBody),finalUrl='https://static.cninfo.com.cn/finalpage/'+day+'/1237.PDF';
+ const finalCatalogue=JSON.stringify({announcements:[{announcementId:'1237',secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:finalTitle,adjunctUrl:'finalpage/'+day+'/1237.PDF',adjunctType:'PDF'}]});
+ const finalReceipt={permissionRef:'isolated-final-table-fixture',permissionScope:'private-research-archive',code:'600001',announcementId:'1237',url:finalUrl,catalogueSha256:sha(finalCatalogue),pdfSha256:sha(finalPdf)};
+ [JSON.stringify(finalReceipt),finalCatalogue,finalPdf].forEach((v,i)=>fs.writeFileSync(files[i],v));runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at});
+
 
  const good=await app.request('/api/research/news-evidence?symbol=600001');assert.equal(good.status,200);assert.equal(good.headers['cache-control'],'no-store');
  assert.equal(good.body.result.rows.find(r=>r.eventHash===saved.eventHash).financialReview.disclosureReview.sourceRevisionId,sha(pdf));
- assert.equal(good.body.result.rows[0].financialReview.disclosureReview.forecastChain.references[0].eventHash,priorForecast.eventHash);
+ const correctedRow=good.body.result.rows.find(r=>r.evidence.eventId==='1236'),finalRow=good.body.result.rows.find(r=>r.evidence.eventId==='1237');
+ assert.equal(correctedRow.financialReview.disclosureReview.forecastChain.references[0].eventHash,priorForecast.eventHash);
+ assert.equal(correctedRow.financialReview.disclosureReview.forecastChain.forecastValue.lowerCnyDecimal,'12000000');assert.equal(finalRow.financialReview.disclosureReview.forecastChain.realizedProfit.exactValueCnyDecimal,'0');assert.equal(correctedRow.financialReview.disclosureReview.forecastChain.forecastValue.midpointCnyDecimal,null);assert.equal(finalRow.financialReview.disclosureReview.forecastChain.realizedProfit.canTrade,false);
  for(const token of ['',app.viewerToken]){const denied=await app.request('/api/research/news-evidence?symbol=600001','GET',null,token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.raw.includes('标准无保留'),false);}
  browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});const origin='http://127.0.0.1:'+app.port;
  for(const width of [1366,390]){
@@ -58,11 +67,14 @@ const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDe
   const chain=corrected.locator('section').filter({has:page.getByRole('heading',{name:'业绩预告原文关联',exact:true})}).first();await chain.waitFor();
   await chain.getByText('原文引用 2026-001',{exact:true}).click();assert.match(await chain.innerText(),new RegExp(priorForecast.eventHash));
   assert.match(await chain.innerText(),/2026-07-01 至 2026-09-30/);assert.match(await chain.innerText(),/未计算，关联不代表/);
+  await chain.getByText('本次预告原文金额（元）',{exact:true}).click();assert.match(await chain.innerText(),/12000000 至 15000000/);assert.match(await chain.innerText(),/原文范围，不取中位数/);
+  const finalCard=room.locator('section').filter({has:page.getByRole('heading',{name:finalTitle,exact:true})}).first();
+  await finalCard.getByText('正式报表披露金额（元，未经独立认证）',{exact:true}).click();assert.match(await finalCard.innerText(),/原文精确值，含明确零值/);assert.match(await finalCard.innerText(),/未认证，不等于模拟或实盘收益/);
   assert.equal(await chain.getByRole('link',{name:'查看对应原文',exact:true}).getAttribute('href'),'https://static.cninfo.com.cn/finalpage/'+day+'/1235.PDF');
   const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));assert.ok(overflow<=1,'native disclosure must fit '+width+': '+overflow);
   if(process.env.V6_UI_QA_DIR){fs.mkdirSync(process.env.V6_UI_QA_DIR,{recursive:true});await panel.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.V6_UI_QA_DIR,'financial-disclosure-'+width+'.png')});}
   await input.fill('600002');assert.equal(await room.getByRole('heading',{name:'财报与公告原文核对',exact:true}).count(),0,'switching issuer clears private prior result');
-  report.viewports.push({width,overflow,realImport:true,immutableJournal:true,privateHttp:true,nativePanel:true,sourceLink:true,sourcePageAndHash:true,wrongIssuerCleared:true,explicitForecastReference:true,noInferredQuarter:true,currentFcfPreserved:true,originalComparabilityGate:true});await context.close();
+  report.viewports.push({width,overflow,realImport:true,immutableJournal:true,privateHttp:true,nativePanel:true,sourceLink:true,sourcePageAndHash:true,wrongIssuerCleared:true,explicitForecastReference:true,noInferredQuarter:true,currentFcfPreserved:true,originalComparabilityGate:true,typedAuditSource:true,forecastRangeSource:true,formalProfitZeroSource:true,noMidpointOrSurprise:true});await context.close();
  }
  assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);report.complete=true;
 }finally{await browser?.close();await app?.close();if(dir)fs.rmSync(dir,{recursive:true,force:true});if(process.env.V6_UI_QA_DIR)fs.writeFileSync(path.join(process.env.V6_UI_QA_DIR,'financial-disclosure-browser.json'),JSON.stringify(report,null,2)+'\n');}

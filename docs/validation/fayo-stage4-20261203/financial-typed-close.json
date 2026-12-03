@@ -61,5 +61,58 @@
     "No whole-system or production result"
   ],
   "next": "C02 same original source-chain numeric disclosure extraction, then independent full audit originals when available.",
-  "rollback": "Revert this additive financial reading/UI batch only; original journal/account/config/permissions unaffected."
+  "rollback": "Revert this additive financial reading/UI batch only; original journal/account/config/permissions unaffected.",
+  "continuations": [
+    {
+      "taskId": "C02",
+      "state": "additional-partial-wired-targeted-passed",
+      "wholeTaskAccepted": false,
+      "baselineSha": "98106d9202b341899ddd7bae94b46872d0ddec14",
+      "implementation": "Original forecastDocument/resolve plus disclosedProfitValues reusing decimal/cnyDifference/extractFinancialReport",
+      "consumer": "Original numbered announcement chain -> immutable news read -> private HTTP -> original native financial evidence detail",
+      "inputAndTime": "Same issuer/header, explicit full accounting interval, source revision, current local known-time and original identity/reference gate. Explicit 本次预计/本报告期 inline attributable-profit CNY declarations only; table compiler security code separately bound.",
+      "values": "Exact/range separate; CNY exact decimal,0,accounting parentheses,loss bounds; forecast vs unaudited flash vs formal reported cell separate. No midpoint/surprise/earnings-quality/actual investment-return inference.",
+      "before": {
+        "tests": 15,
+        "pass": 11,
+        "fail": 4,
+        "exitCode": 1,
+        "reason": "3missing-value TypeError +1ERR_ASSERTION in new contract requirements; negative guards already passed."
+      },
+      "targeted": {
+        "node": "22.6.0",
+        "tests": 69,
+        "pass": 69,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0
+      },
+      "browser": {
+        "node": "22.16.0",
+        "viewports": [
+          1366,
+          390
+        ],
+        "originalSandboxAndFourMarkedSyntheticPdfs": true,
+        "extractTextInjected": false,
+        "immutableJournalAndPrivateHttp": true,
+        "sourceRangeVisible": true,
+        "formalZeroVisible": true,
+        "currentFcfAndC08Preserved": true,
+        "externalRequests": 0,
+        "physicalDevice": false
+      },
+      "cost": "No dependencies/services/network. Existing100 document/50000character/8literal value row bounds; formal cells reuse original bounded table recognizer. Final integrated CPU/static size remain separate.",
+      "limitations": [
+        "Only explicit inline CNY/current-period layout supported; ordinary multi-column forecast tables need independent layout/issuer evidence before admission",
+        "Formal table compiler must explicitly bind same security; unknown legal-name mapping leaves value null",
+        "Complete originals/attachments, independent audit certification, forecast-vs-realized comparability and empirical outcomes not certified",
+        "No midpoints,pre-event consensus surprise or actual strategy performance"
+      ],
+      "next": "Parent integrates and rebinds exact final SHA; further source layouts only with preserved original evidence.",
+      "rollback": "Revert additive numeric-disclosure/UI batch, preserve archived original records and all account/config/permissions."
+    }
+  ]
 }

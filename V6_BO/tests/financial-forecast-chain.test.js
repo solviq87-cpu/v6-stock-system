@@ -99,3 +99,60 @@ test('H08 a late conflicting identity raises conflict known-time and cannot back
  const late=F.linkForecastDisclosures([a,duplicate],{asOf:at+100}).byEventHash[a.eventHash];
  assert.equal(late.status,'conflicting-source-chain');assert.equal(late.knownAt,at+100);assert.equal(late.fieldGate.knownAt,at+100);
 });
+
+function numericDocument(line,title='2026年第三季度业绩预告',id='7101'){
+ const e=input(id,'2026-071',title);e.body=e.body.replace('\f','\n'+line+'\f');e.sourceRevisionId=sha(e.body);return e;
+}
+function numberRead(e){const r=row(e);return F.linkForecastDisclosures([r],{asOf:at}).byEventHash[r.eventHash];}
+test('C02 explicit CNY attributable-profit forecast ranges are exact source declarations, never midpoint or realized profit',()=>{
+ const e=numericDocument('本次预计归属于上市公司股东的净利润：盈利人民币1,000.50万元至1,500.25万元。'),r=numberRead(e),v=r.forecastValue;
+ assert.equal(v.valueKind,'range');assert.equal(v.lowerCnyDecimal,'10005000');assert.equal(v.upperCnyDecimal,'15002500');
+ assert.equal(v.exactValueCnyDecimal,null);assert.equal(v.midpointCnyDecimal,null);assert.equal(r.realizedProfit,null);
+ assert.equal(v.metric,'parent-net-profit');assert.equal(v.claimVerified,false);assert.equal(v.canTrade,false);
+ const loc=v.locations[0];assert.equal(e.body.split('\f')[loc.page-1].slice(loc.start,loc.end),loc.excerpt);
+});
+test('C02 explicit zero is an exact value and source parentheses/loss range keep correct signs and bounds',()=>{
+ const zero=numberRead(numericDocument('本次预计归属于上市公司股东的净利润：人民币0元。')).forecastValue;
+ assert.equal(zero.valueKind,'exact');assert.equal(zero.exactValueCnyDecimal,'0');assert.equal(zero.lowerCnyDecimal,null);
+ const loss=numberRead(numericDocument('本次预计归属于上市公司股东的净利润：亏损人民币1,000万元至1,500万元。')).forecastValue;
+ assert.equal(loss.lowerCnyDecimal,'-15000000');assert.equal(loss.upperCnyDecimal,'-10000000');
+ const negative=numberRead(numericDocument('本次预计归属于上市公司股东的净利润：人民币（1,200.50）万元至（1,000.25）万元。')).forecastValue;
+ assert.equal(negative.lowerCnyDecimal,'-12005000');assert.equal(negative.upperCnyDecimal,'-10002500');
+});
+test('C02 ambiguous currency/units/subject/conflicting or reversed forecast lines remain null',()=>{
+ for(const line of ['本次预计归属于上市公司股东的净利润：盈利1,000万元至1,500万元。',
+  '本次预计归属于上市公司股东的净利润：人民币1,000至1,500万元。',
+  '母公司净利润：人民币1,000万元至1,500万元。',
+  '本次预计归属于上市公司股东的净利润：盈利人民币1,500万元至1,000万元。',
+  '本次预计归属于上市公司股东的净利润：盈利人民币（1,000）万元至（500）万元。',
+  '本次预计归属于上市公司股东的净利润：人民币1,000万元至1,500万元（美元）。',
+  '本次预计归属于上市公司股东的净利润：人民币1,000万元至1,500万元。\n本次预计归属于上市公司股东的净利润：人民币2,000万元至2,500万元。'])assert.equal(numberRead(numericDocument(line)).forecastValue,null,line);
+});
+test('C02 a flash declaration is not a forecast or a formal-statement realized-profit disclosure',()=>{
+ const r=numberRead(numericDocument('本报告期归属于上市公司股东的净利润：人民币500万元。','2026年第三季度业绩快报'));
+ assert.equal(r.forecastValue,null);assert.equal(r.realizedProfit,null);assert.equal(r.flashValue.exactValueCnyDecimal,'5000000');
+});
+const finalTable='合并利润表\n2026 年 7—9 月\n编制单位：示例公司（证券代码：600001）\n单位：万元 币种：人民币\n2026 年第三季度    2025 年第三季度\n项目\n（7-9 月）    （7-9 月）\n归属于母公司所有者的净利润    0    99\n公司负责人：示例';
+test('C02 final disclosed exact profit reuses original unique consolidated current column and exact period',()=>{
+ const e=numericDocument(finalTable,'2026年第三季度报告'),r=numberRead(e);
+ assert.equal(r.forecastValue,null);assert.equal(r.flashValue,null);assert.equal(r.realizedProfit.exactValueCnyDecimal,'0');
+ assert.equal(r.realizedProfit.valueKind,'exact');assert.equal(r.realizedProfit.midpointCnyDecimal,null);
+ assert.equal(r.realizedProfit.claimVerified,false);assert.equal(r.realizedProfit.accountingPeriod.start,'2026-07-01');
+ const mismatch=numericDocument(finalTable,'2026年第三季度报告');mismatch.body=mismatch.body.replace('业绩预告期间：2026年7月1日至2026年9月30日','报告期间：2026年1月1日至2026年9月30日');
+ assert.equal(numberRead(mismatch).realizedProfit,null,'cumulative and single-quarter are different disclosure periods');
+ const parent=numericDocument(finalTable.replace('合并利润表','母公司利润表'),'2026年第三季度报告');assert.equal(numberRead(parent).realizedProfit,null);
+ for(const table of[finalTable.replace('（证券代码：600001）',''),finalTable.replace('（证券代码：600001）','（证券代码：600002）')])
+  assert.equal(numberRead(numericDocument(table,'2026年第三季度报告'))?.realizedProfit??null,null,'the table issuer itself must be source-bound or the entire document is quarantined');
+});
+test('C02 conflicting original identity still quarantines disclosed numbers, and incomplete PDF pages never certify values',()=>{
+ const a=row(numericDocument('本次预计归属于上市公司股东的净利润：人民币1万元至2万元。')),
+  b=row(numericDocument('本次预计归属于上市公司股东的净利润：人民币3万元至4万元。','2026年第三季度业绩预告','7102'));
+ const result=F.linkForecastDisclosures([a,b],{asOf:at});for(const r of[a,b]){assert.equal(result.byEventHash[r.eventHash].status,'conflicting-source-chain');assert.equal(result.byEventHash[r.eventHash].forecastValue,null);}
+ const bad=numericDocument('本次预计归属于上市公司股东的净利润：人民币1万元至2万元。');bad.attachment.pages=2;assert.equal(numberRead(bad).forecastValue,null);
+});
+test('C02 prior/related-party text and an unlinked revision cannot become the current forecast range',()=>{
+ for(const line of ['前次预计归属于上市公司股东的净利润：人民币1万元至2万元。',
+  '子公司情况\n本次预计归属于上市公司股东的净利润：人民币1万元至2万元。'])assert.equal(numberRead(numericDocument(line)).forecastValue,null);
+ const revised=numericDocument('本次预计归属于上市公司股东的净利润：人民币1万元至2万元。','2026年第三季度业绩预告修正公告');
+ assert.equal(numberRead(revised).forecastValue,null,'the explicit revision-reference gate must also succeed');
+});
