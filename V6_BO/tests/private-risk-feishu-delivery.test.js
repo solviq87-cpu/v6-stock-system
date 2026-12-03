@@ -86,3 +86,43 @@ test('stale/unknown-only prices do not trigger network delivery',()=>workspace(a
  assert.equal(a.status,'no-actionable-risk');
  assert.equal(fs.existsSync(stateFile),false);
 }));
+test('HTTP rejection cannot erase a contradictory or uncertain Feishu business receipt',async()=>{
+ for(const [status,payload] of [[403,{code:0,msg:'ok'}],[429,{code:0,StatusCode:19001}],
+  [400,{code:19001,msg:'timeout after submission'}]])await workspace(async stateFile=>{
+  let calls=0,reads=0;
+  const options={report:report(),webhookUrl:URL,stateFile,now:tick,enableDelivery:true,
+   fetchImpl:async()=>{calls++;return {ok:false,status,json:async()=>{reads++;return {...payload,privateText:'private-response-secret'};}};}};
+  const result=await sendPrivateRiskSummary(options);
+  assert.equal(result.status,'pending-unknown',JSON.stringify({status,payload}));
+  assert.equal(result.gatewayAccepted,false);assert.equal(result.deliveredToDevice,false);
+  assert.equal(reads,1,'non-2xx bodies still contribute evidence about uncertainty');
+  const repeated=await sendPrivateRiskSummary(options);
+  assert.equal(repeated.status,'deduplicated-pending-unknown');assert.equal(calls,1);
+  assert.doesNotMatch(JSON.stringify(result)+fs.readFileSync(stateFile,'utf8'),/private-response-secret|timeout after submission/);
+ });
+});
+test('explicit 4xx rejection survives a missing or non-JSON body while 2xx malformed and 5xx stay unknown',async()=>{
+ for(const [status,payload,expected] of [[403,{code:19001},'gateway-rejected'],[429,{code:19001,msg:'too many requests'},'gateway-rejected'],
+  [403,null,'gateway-rejected'],[200,null,'pending-unknown'],[502,{code:0},'pending-unknown']])await workspace(async stateFile=>{
+  const result=await sendPrivateRiskSummary({report:report(),webhookUrl:URL,stateFile,now:tick,enableDelivery:true,
+   fetchImpl:async()=>({ok:status>=200&&status<300,status,json:async()=>{if(payload===null)throw Error('not JSON');return payload;}})});
+  assert.equal(result.status,expected,String(status));assert.equal(result.deliveredToDevice,false);
+ });
+});
+test('actual local HTTP 403 JSON reaches the original risk sender and remains unknown across a repeated call',()=>workspace(async stateFile=>{
+ const http=require('node:http');let requests=0,submitted='';
+ const server=http.createServer((req,res)=>{
+  requests++;req.setEncoding('utf8');req.on('data',part=>submitted+=part);req.on('end',()=>{
+   res.writeHead(403,{'Content-Type':'application/json'});res.end(JSON.stringify({code:0,msg:'ok'}));
+  });
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ try{
+  const options={report:report(),webhookUrl:URL,stateFile,now:tick,enableDelivery:true,
+   fetchImpl:(official,init)=>{assert.equal(official,URL);return fetch('http://127.0.0.1:'+server.address().port,init);}};
+  assert.equal((await sendPrivateRiskSummary(options)).status,'pending-unknown');
+  assert.equal((await sendPrivateRiskSummary(options)).status,'deduplicated-pending-unknown');
+  assert.equal(requests,1);assert.doesNotMatch(submitted,/600001|private-123456/);
+  assert.equal(JSON.parse(fs.readFileSync(stateFile)).history.at(-1).status,'pending-unknown');
+ }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+}));

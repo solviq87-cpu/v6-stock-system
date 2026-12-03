@@ -1,0 +1,37 @@
+✔ private risk digest never reveals symbol or personal text and rejects stale evidence (3.030477ms)
+✔ only explicit opt-in may call an official Feishu gateway, and same digest is never resent (9.608921ms)
+✔ unknown network outcome is reserved and does not resend on process restart (2.854796ms)
+✔ invalid webhook, linked state file, corrupt record and stale lock fail closed (1.756092ms)
+✔ stale/unknown-only prices do not trigger network delivery (0.499615ms)
+✖ HTTP rejection cannot erase a contradictory or uncertain Feishu business receipt (6.623373ms)
+✔ explicit 4xx rejection survives a missing or non-JSON body while 2xx malformed and 5xx stay unknown (9.629172ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.810338
+
+✖ failing tests:
+
+test at V6_BO/tests/private-risk-feishu-delivery.test.js:89:1
+✖ HTTP rejection cannot erase a contradictory or uncertain Feishu business receipt (6.623373ms)
+  AssertionError [ERR_ASSERTION]: {"status":403,"payload":{"code":0,"msg":"ok"}}
+  + actual - expected
+  
+  + 'gateway-rejected'
+  - 'pending-unknown'
+  
+      at /workspace/fayo-audit/V6_BO/tests/private-risk-feishu-delivery.test.js:96:10
+      at async TestContext.<anonymous> (/workspace/fayo-audit/V6_BO/tests/private-risk-feishu-delivery.test.js:91:54)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'gateway-rejected',
+    expected: 'pending-unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

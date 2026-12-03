@@ -217,7 +217,13 @@ async function sendPrivateRiskSummary({report,webhookUrl,stateFile,
     headers:{'content-type':'application/json'},
     body:JSON.stringify({msg_type:'text',content:{text:summary.message}}),
     signal:controller.signal,redirect:'error'});
-   const payload=response?.ok?await response.json():null;
+   // HTTP 4xx can still carry a contradictory acceptance or timeout. Preserve
+   // that business evidence instead of turning an unknown outcome into a
+   // definitive rejection. Status-only 4xx denials retain their old contract.
+   let payload=null;
+   if(Number.isInteger(response?.status)&&response.status>=200&&response.status<500){
+    try{payload=await response.json();}catch{/* classify the HTTP status without a JSON body */}
+   }
    const receipt=classifyFeishuReceipt(response?.status,payload);
    if(receipt.status==='accepted'){status='gateway-accepted';accepted=true;}
    else if(receipt.status==='rejected')status='gateway-rejected';
