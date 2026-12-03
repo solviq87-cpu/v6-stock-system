@@ -42,3 +42,15 @@
 - **程序回退必须保留V1/V2兼容读回**：完全旧的reader不认识V2状态及其指纹，不能把旧程序直接指向已生成V2的新权威文件。需要回退新功能时保留此兼容读取和数学识别层，禁止用旧备份覆盖合法新增成交或权益数据。尚未进行任何生产迁移/部署。
 - 展示读回可回退到明确未知/上次缓存，不能回退为伪造当前可卖；现金、订单、费用、成本及原风险门禁不放宽。
 - 下一批：账户专属`authority-audit-backup.js`目录所有权竞态复现与修复、共享前端读回交叉验证、最终集成准确SHA全量及现场阻塞清单。
+
+## 账户备份恢复相邻修复（独立审计 AUD-P1-002 的同一缺陷续接）
+
+本批继承独立审计 `aa69ebfc57cb1b96c8dbd4f5c293bef5ffb1ba57`、`03391afc63415578832a0216cf37782f6de10426` 及 `0312883e2165f3e82a36c338dd3b4770dd697e67`，不把它们另计为账户工作线新发现。总管将底层恢复成功回执的最小兼容扩展及账户专属外层交给本分支单一修改。
+
+- 新最小反例3/3修复前失败：inner restore完成后替换外层stage、lower backup失败前替换metadata临时目录，会被外层finally误删foreign.txt；最终发布rename前替换父目录为符号链接，会把foreign目录发布为verified。均为临时目录故障注入，未操作生产。
+- `eb47e80517907cb44d057cc7ac2c70fcb1ffcfc0` 给底层成功restore增加 `publicationIdentity:{dev,ino}`，最后sync后再次核验原目录身份；预览/失败无成功身份。该回执不是令牌，不包含配置或秘密。
+- 外层 `authority-audit-backup.js` 复用审计线 `private-output-directory`，绑定原parent/临时stage的retained descriptor，清理前核验对象身份，最终发布后核验完整成员、原账户快照指纹、审计头和事件数。inner会合法替换初始空目录，外层必须消费底层发布身份，不能事后盲信lstat；缺身份即拒绝。
+- 同时保留初始目录描述符到清理完成，防止其被inner删除后inode立即复用、让foreign目录误匹配旧stat而被删除。没有保留描述符且身份不确定时留存受保护临时目录，不冒险递归删除。
+- 新5项外层/3项底层，以及原普通/加密备份、CLI、账户审计轮换、恢复、字节完整性、部分写入及SIGKILL相邻入口合计88/88，0失败/取消/跳过/TODO；完整TAP见 `account-close.authority-after.tap.gz`，修复前见 `account-close.authority-before.tap.gz`。
+- Linux/WSL受保护写入使用原目录描述符；另验证描述符不可用时普通备份/预览/恢复仍可运行。此模拟不冒充Windows现场或对恶意父目录的OS隔离保证。备份格式和现有账户状态未迁移；仍须最终组合SHA全量、正式恢复及独立介质现场验收。
+- 回退：保留共享目录身份防护和底层publicationIdentity，暂时停用受影响的账户审计包发布，不回滚账户/审计新增记录，也不退回裸路径递归清理。
