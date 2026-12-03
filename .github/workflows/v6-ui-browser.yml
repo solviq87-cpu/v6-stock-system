@@ -160,6 +160,7 @@ jobs:
           node scripts/fayo-product-close-browser.cjs
           node scripts/fayo-authority-cost-browser.cjs
           node scripts/fayo-product-export-browser.cjs
+          node scripts/fayo-records-storage-browser.cjs
           node scripts/fayo-opportunity-visual-browser.cjs
           node scripts/fayo-pick-review-browser.cjs
           node scripts/fayo-selection-template-browser.cjs
