@@ -39,7 +39,9 @@ function setup(t, kind) {
 }
 
 for (const kind of ['order-account','holdings','watchlist']) {
-  for (const failure of ['truncated-stage','directory-sync','published-readback']) {
+  const failures = ['truncated-stage','directory-sync','published-readback'];
+  if (kind === 'order-account') failures.push('published-directory-sync');
+  for (const failure of failures) {
     test(kind+' rejects '+failure+' without advancing the authority; retry preserves one result', t => {
       const x = setup(t, kind), opened = new Map();
       const open = fs.openSync, close = fs.closeSync, write = fs.writeFileSync, sync = fs.fsyncSync, read = fs.readFileSync, rename = fs.renameSync;
@@ -55,7 +57,8 @@ for (const kind of ['order-account','holdings','watchlist']) {
         return result;
       });
       t.mock.method(fs, 'fsyncSync', fd => {
-        if (failure === 'directory-sync' && !injected && opened.get(fd) === x.dir && fs.fstatSync(fd).isDirectory()) {
+        const rejectSync = failure === 'directory-sync' || (failure === 'published-directory-sync' && published);
+        if (rejectSync && !injected && opened.get(fd) === x.dir && fs.fstatSync(fd).isDirectory()) {
           injected = true; throw Object.assign(Error('isolated directory sync failure'), {code:'EIO'});
         }
         return sync(fd);
@@ -70,6 +73,9 @@ for (const kind of ['order-account','holdings','watchlist']) {
       assert.throws(x.save);
       t.mock.restoreAll();
       assert.equal(injected, true);
+      if (kind === 'order-account' && failure.endsWith('directory-sync')) {
+        assert.equal(published, failure === 'published-directory-sync');
+      }
       assert.deepEqual(fs.readFileSync(x.file), x.bytes);
       assert.deepEqual(x.read(), x.state);
       x.save();
