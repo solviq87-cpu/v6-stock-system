@@ -59,6 +59,22 @@ test('actual P03 preserves an unconfigured legacy user and original private rend
   assert.equal(h.jobs[0].options.priority,undefined);
 });
 
+test('K01 actual admitted producer and original renderer keep unknown percentage and risk distinct from zero and cleared risk',()=>{
+  const h=harness(),input=row('000001',{pct:null,risk:null});h.enqueueIntraday([input]);h.flushIntraday();
+  assert.equal(h.jobs.length,1);
+  assert.equal(require('../src/core/recommendation-evidence-review').reviewRecommendationEvidence(
+    h.jobs[0].options.recommendationRows[0],{purpose:'intraday-recommendation',now:NOW}).canRecommend,true,'counterexample reaches the original admitted delivery path');
+  assert.match(h.jobs[0].text,/涨跌幅未知/);assert.doesNotMatch(h.jobs[0].text,/\+0\.00%|暂无特殊风险/);
+  assert.match(h.jobs[0].text,/风险证据不足/);
+});
+test('K01 real zero and signed percentages remain exact and renderer does not promise a transport deadline',()=>{
+  for(const [pct,expected]of [[0,'+0.00%'],[-1.25,'-1.25%'],[1.25,'+1.25%']]){
+    const h=harness();h.enqueueIntraday([row('000001',{pct,risk:'原风险：高波动'})]);h.flushIntraday();
+    assert.equal(h.jobs.length,1);assert.ok(h.jobs[0].text.includes(expected));assert.match(h.jobs[0].text,/原风险：高波动/);
+    assert.doesNotMatch(h.jobs[0].text,/60 秒内必发|60秒内必发/);
+  }
+});
+
 for(const [name,patch] of [['disabled',{enabled:false}],['monitor off',{schedule:{monitor:false}}],['stock category off',{categories:{stock:false}}]])
 test('actual P03 obeys explicitly saved '+name+' on both entry points',()=>{
   const h=harness(configuration(patch)),r=row();
