@@ -1,6 +1,6 @@
 {
   "workline": "independent-deep-audit",
-  "scope": "有限模型研究与其原消费者；不是全仓完成认证",
+  "scope": "模型、历史准入与报价用途实际消费者的有限审计；不是全仓完成认证",
   "issues": [
     {
       "issueId": "AUD-QUANT-P1-001",
@@ -371,6 +371,60 @@
           "evidence": "evidence/quant-combined-after.tap.gz"
         }
       }
+    },
+    {
+      "issueId": "AUD-QUANT-P1-003",
+      "workline": "independent-deep-audit",
+      "baselineSha": "115a76c9ea436d3d1dfe9e02f572cea5e8a3a9a5",
+      "severity": "P1",
+      "title": "非布尔行情用途或交易状态被当作允许并在候选投影后丢失限制",
+      "implementationPaths": [
+        "V6_BO/src/core/quote-observation-view.js"
+      ],
+      "consumer": [
+        "watch-condition-alert.js:watchConditionAlert",
+        "opportunity-watch.js:applyWatch",
+        "account-equity-evidence.js:markOf",
+        "原quoteSnapshotFields到候选报价消费"
+      ],
+      "trigger": "声明suspended:\"true\"、tradable:\"false\"、canNotify:\"false\"、canTrade:null或非布尔来源状态；原false/true比较未拒绝，投影又丢掉非法flag。",
+      "impact": "用途未知报价仍产生价格条件提醒、维持active状态及进入账户观察估值；无实际外发、交易或改账。",
+      "fix": "原helper区分未声明旧字段与非布尔；共同状态无效阻断共同用途，canNotify无效仅阻断通知。原投影以false保留拒绝，不复制任意非法对象。真实价格/来源/时点只读值保留。",
+      "state": "fixed-targeted-current-source",
+      "before": {
+        "tests": 21,
+        "passed": 2,
+        "failed": 19,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "evidence": "evidence/quant-quote-flags-before.tap.gz"
+      },
+      "after": {
+        "tests": 157,
+        "passed": 157,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "evidence": "evidence/quant-quote-flags-adjacent.tap.gz",
+        "scope": "新22项含原关注和真实隔离账本估值；原VM/parity、报价、持仓观察、模拟计划等135项"
+      },
+      "commands": [
+        "node --test V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/quote-observation-view.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/pool-quote-provenance.test.js V6_BO/tests/account-equity-evidence.test.js V6_BO/tests/manual-holding-risk-watch.test.js V6_BO/tests/paper-plan-entry-check.test.js V6_BO/tests/paper-plan-entry-binding.test.js V6_BO/tests/paper-plan-observer.test.js V6_BO/tests/paper-decision-plan.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/recommendation-evidence-review.test.js"
+      ],
+      "limits": [
+        "合成报价与隔离模拟账户，不认证真实渠道、自然交易日或真实收益。",
+        "未声明旧flag兼容，undefined按旧遗漏处理，不发明肯定canTrade。",
+        "合法THS/腾讯/东财/新浪与原15秒边界正对照；四连板/策略阈值不变。",
+        "无浏览器helper镜像，原VM/parity仍消费同一helper。最终组合全量和双端另验。"
+      ],
+      "sourceFingerprintsAtSave": {
+        "V6_BO/src/core/quote-observation-view.js": "57ed278b4bcf19353167851615fd778550e7ff552a0f1f199735e420d98220f0",
+        "V6_BO/tests/quant-quote-use-flag-types.test.js": "1c8ef02261e1f338d81300d9ec2fdc8e17ef555832b063c215adbcac3cc93f1b"
+      },
+      "rollback": "仅回退本批程序及新测试，保留合法账本、档案和配置；旧非布尔用途不能因回退被重新认证。",
+      "next": "准确保存提交最低Node22.6与npm check；继续有限未审消费者。"
     }
   ],
   "coverage": [
@@ -478,6 +532,26 @@
       "path": "V6_BO/src/strategy/model-public-features.js",
       "scope": "原可选复权因子实际私有HTTP/worker及模型消费者；时点、身份、证据指纹",
       "result": "引用P1-001/P1-002同根因，旧失败/原公式独立矩/真实接线补证，不新增缺陷数"
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "scope": "全文件、原VM/parity共享报价用途及投影",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/core/watch-condition-alert.js",
+      "scope": "原价格条件提醒真实消费者",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/core/opportunity-watch.js",
+      "scope": "active状态失效反证",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/core/account-equity-evidence.js",
+      "scope": "只读markOf；其他账户业务由账户线所有",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
     }
   ],
   "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
@@ -494,32 +568,32 @@
     }
   ],
   "currentSave": {
-    "baselineSha": "f9f761a5ab309adaab34bec41adba30d2e576bc8",
-    "worktreeTargetedResult": "33/33 optional factors plus original adjacent; exact commit replay next",
+    "baselineSha": "115a76c9ea436d3d1dfe9e02f572cea5e8a3a9a5",
+    "worktreeTargetedResult": "157/157 quote use plus original adjacent; exact commit replay next",
     "commands": [
-      "V6_MODEL_PYTHON=<existing isolated Python> node --test V6_BO/tests/quant-model-clock-cli.test.js V6_BO/tests/quant-model-identity-cli.test.js V6_BO/tests/phase4-model-input-causality.test.js V6_BO/tests/quant-history-import-completeness.test.js V6_BO/tests/market-data-center-e2e.test.js V6_BO/tests/market-data-quality-gates.test.js V6_BO/tests/market-feed-consensus.test.js"
+      "node --test V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/quote-observation-view.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/pool-quote-provenance.test.js V6_BO/tests/account-equity-evidence.test.js V6_BO/tests/manual-holding-risk-watch.test.js V6_BO/tests/paper-plan-entry-check.test.js V6_BO/tests/paper-plan-entry-binding.test.js V6_BO/tests/paper-plan-observer.test.js V6_BO/tests/paper-decision-plan.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/recommendation-evidence-review.test.js"
     ],
     "counts": {
-      "confirmedP1": 2,
+      "confirmedP1": 3,
       "confirmedP2": 1,
       "otherSeverityConfirmed": 0
     },
     "notCompletionRate": true,
     "lastExactCheckpoint": {
-      "sourceSha": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487",
+      "sourceSha": "115a76c9ea436d3d1dfe9e02f572cea5e8a3a9a5",
       "node22.6": {
-        "tests": 95,
-        "passed": 95,
+        "tests": 123,
+        "passed": 123,
         "failed": 0,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "evidence": "evidence/quant-all-node22.6-a58bcd19.tap.gz"
+        "evidence": "evidence/quant-all-node22.6-115a76c9.tap.gz"
       },
       "syntax": {
         "command": "npm run check",
         "exitCode": 0,
-        "evidence": "evidence/quant-check-a58bcd19.log.gz"
+        "evidence": "evidence/quant-check-115a76c9.log.gz"
       }
     }
   }

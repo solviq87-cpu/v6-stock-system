@@ -40,27 +40,33 @@ function quoteModesAllowUse(row){
  return [row?.quoteMode,row?.mode].every(mode=>mode==null||
   typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode));
 }
+const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic'];
+const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended'];
+// An omitted legacy flag is unknown. A declared non-boolean must never grant
+// permission through truthiness or disappear when this quote is projected.
+const invalidBooleanFlags=(row,flags)=>flags.some(flag=>row?.[flag]!==undefined&&typeof row[flag]!=='boolean');
 function quoteSourceIsLiveObservation(row){
  const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
- return quoteModesAllowUse(row)&&
+ return quoteModesAllowUse(row)&&!invalidBooleanFlags(row,observationFlags)&&
    !/simulat|readOnlyBackup/i.test(source)&&!/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)&&
-   !['simulated','readOnlyBackup','imported','fixture','mock','synthetic'].some(flag=>row?.[flag]===true);
+   !observationFlags.some(flag=>row?.[flag]===true);
 }
 function quoteSourceAllowsUse(row){
- return row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true;
+ return !invalidBooleanFlags(row,['canTrade','tradable','suspended'])&&row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true;
 }
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
  const view=quoteObservationView(row,now);
  const sameDay=view.quoteAt!==null&&view.tradeDate===aShareCalendarDate(now);
+ const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
  const eligible=view.quoteStatus==='recent-unverified'&&view.missingReason===null&&
    view.receivedAt!==null&&sameDay&&
    quoteSourceAllowsUse(row);
  const missingReason=view.missingReason||(view.quoteAt!==null&&!sameDay?'different-trade-date':
-   !eligible?'observation-only-source':row?.canTrade===false||row?.canNotify===false?'use-disabled-by-source':null);
+   invalidUse?'invalid-quote-use-flags':!eligible?'observation-only-source':invalidNotify?'invalid-notification-use-flag':row?.canTrade===false||row?.canNotify===false?'use-disabled-by-source':null);
  view.missingReason=missingReason;
  view.canTrade=eligible&&row?.canTrade===true;
- view.canNotify=eligible&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
+ view.canNotify=eligible&&!invalidNotify&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
  return view;
 }
 // Call while copying this row's price, before it becomes a scored pool row.
@@ -70,15 +76,16 @@ function quoteSnapshotFields(row){
  const quoteAt=validPrice&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=MAX_MARKET_INSTANT?row.quoteAt:null;
  const source=validPrice&&typeof row?.quoteSource==='string'?row.quoteSource.trim().slice(0,100):'';
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
- const flags=Object.fromEntries(['simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']
+ const flags=Object.fromEntries([...observationFlags,'tradable','suspended']
    .filter(flag=>typeof row?.[flag]==='boolean').map(flag=>[flag,row[flag]]));
  const blockedMode=!quoteModesAllowUse(row);
- return {quoteAt,quoteSource:source||null,receivedAt,...(row?.canTrade===false||blockedMode||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
+ const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
+ return {quoteAt,quoteSource:source||null,receivedAt,...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
    ...flags,...(explicitQuoteConflict(row)||row?.tradeDate!=null&&typeof row.tradeDate!=='string'?{sourceConflict:true}:{}),
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),
-   ...(blockedMode||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{})};
+   ...(blockedMode||invalidUse||invalidNotify||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{})};
 }
 function fundsObservationView(row,now=Date.now()){
  if(!validObservationTime(now))throw Error('资金视图时钟无效');
