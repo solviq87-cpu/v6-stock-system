@@ -80,7 +80,11 @@ async function run(){
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'}),errors=[];
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await context.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:app.token,now});
-   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+(width===390?'/m':'/')+'#/lab/desk');
+   const page=await context.newPage(),reads=[],started=[];
+   page.on('request',r=>{const u=new URL(r.url());if(u.origin===origin&&r.method()==='GET'&&['/api/research/deep','/api/decision-center/pick-review'].includes(u.pathname))started.push(u.pathname);});
+   page.on('response',r=>{const u=new URL(r.url());if(u.origin===origin&&r.request().method()==='GET'&&['/api/research/deep','/api/decision-center/pick-review'].includes(u.pathname))reads.push(r.json().then(body=>({path:u.pathname,status:r.status(),ok:body.ok===true})));});
+   const readCount=async p=>(await Promise.all(reads)).filter(r=>r.path===p&&r.status===200&&r.ok).length;
+   page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+(width===390?'/m':'/')+'#/lab/desk');
    const panel=page.locator('[data-deep-research]');await readCurrent(panel,page);
    await panel.getByLabel('深度研究主题',{exact:true}).selectOption('portfolio');await panel.getByText('原历史证据与描述性参照',{exact:true}).click();
    if(process.env.FAYO_EVIDENCE_BASELINE==='1'){
@@ -88,31 +92,57 @@ async function run(){
     const matrix=raw.locator('details').filter({has:page.getByText('covariance',{exact:true})}).last();await matrix.locator('summary').first().click();await matrix.locator('details').first().locator('summary').click();
     assert.notEqual(Number(await matrix.locator('details').first().locator('p').first().innerText()),0,'nonzero original covariance must not be displayed as exact zero');
    }
-   const quality=panel.locator('[data-covariance-diagnostics]');await quality.locator('summary').first().click();assert.match(await quality.innerText(),/不是 Ledoit/);
+   const deepReadsBefore=await readCount('/api/research/deep');assert.ok(deepReadsBefore>0,'must observe this page completed a successful original private deep GET');const deepStartsBefore=started.filter(p=>p==='/api/research/deep').length;const quality=panel.locator('[data-covariance-diagnostics]');await quality.locator('summary').first().click();assert.match(await quality.innerText(),/不是 Ledoit/);
    await quality.getByText('原样本协方差与半正定诊断',{exact:true}).click();assert.match(await quality.innerText(),/e-\d+/);
    const pd=quality.locator('.fy-fact').filter({has:page.getByText('正定（PD）',{exact:true})});assert.equal(await pd.first().locator('dd').innerText(),'否');
    await quality.getByText('固定收缩强度对照',{exact:true}).click();assert.equal(await quality.locator('details').filter({has:page.getByText('固定收缩强度对照',{exact:true})}).first().locator('table').first().locator('tbody tr').count(),4);
    await quality.getByText('零阈值下行半协方差',{exact:true}).click();
    for(const intensity of [0,.25,.5,1])await quality.getByText('强度 '+intensity+' 的原矩阵',{exact:true}).click();
    if(width===390){const wrap=quality.locator('.fy-table-wrap').first();await wrap.evaluate(el=>{el.scrollLeft=el.scrollWidth;});assert.ok(await wrap.evaluate(el=>el.scrollWidth<=el.clientWidth||el.scrollLeft>0),'narrow matrix must permit horizontal reading inside its original table');}
+   assert.equal(await readCount('/api/research/deep'),deepReadsBefore,'folds must not add a completed deep GET');assert.equal(started.filter(p=>p==='/api/research/deep').length,deepStartsBefore,'folds must not start another deep GET, including a failed attempt');
    if(out)await quality.screenshot({path:path.join(out,'covariance-private-'+width+'.png')});
    await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');const review=page.getByRole('region',{name:'盘中新机会'});
    await review.locator('summary').filter({hasText:'上一交易日选股复盘'}).click();await review.getByLabel('冻结名单日期',{exact:true}).fill(day);
-   const manualCard=review.locator('article').filter({has:page.getByRole('heading',{name:/600000.*首次入选/})});await manualCard.locator('[data-observation-execution] summary').click();
+   await review.getByRole('heading',{name:/600000.*首次入选/}).waitFor();const reviewReadsBefore=await readCount('/api/decision-center/pick-review');assert.ok(reviewReadsBefore>0,'must observe this page completed a successful original private pick GET');const reviewStartsBefore=started.filter(p=>p==='/api/decision-center/pick-review').length;const manualCard=review.locator('article').filter({has:page.getByRole('heading',{name:/600000.*首次入选/})});await manualCard.locator('[data-observation-execution] summary').click();
    const manualDetail=manualCard.locator('[data-observation-execution]');assert.match(await manualDetail.innerText(),/人工对账净盈亏 67\.00 元/);assert.match(await manualDetail.innerText(),/原模拟账本净收益：未知/);assert.match(await manualDetail.innerText(),/交易所申报：未知/);
    const paperCard=review.locator('article').filter({has:page.getByRole('heading',{name:/000001.*首次入选/})});await paperCard.locator('[data-observation-execution] summary').click();
    assert.match(await paperCard.locator('[data-observation-execution]').innerText(),/原模拟入场 10\.00 元 × 100 股/);assert.match(await paperCard.locator('[data-observation-execution]').innerText(),/费用 未知/);assert.match(await paperCard.locator('[data-observation-execution]').innerText(),/人工净收益：未知/);
    const waiting=review.locator('article').filter({has:page.getByRole('heading',{name:/600002.*首次入选/})});await waiting.locator('[data-observation-execution] summary').click();assert.match(await waiting.locator('[data-observation-execution]').innerText(),/订单意图：原记录等待模拟条件/);assert.match(await waiting.locator('[data-observation-execution]').innerText(),/不认证当前仍可执行/);
    const unknown=review.locator('article').filter({has:page.getByRole('heading',{name:/000002.*首次入选/})});await unknown.locator('[data-observation-execution] summary').click();assert.match(await unknown.locator('[data-observation-execution]').innerText(),/交易所申报：未知/);assert.match(await unknown.locator('[data-observation-execution]').innerText(),/原模拟成交：未知/);
+   assert.equal(await readCount('/api/decision-center/pick-review'),reviewReadsBefore,'folds must not add a completed pick GET');assert.equal(started.filter(p=>p==='/api/decision-center/pick-review').length,reviewStartsBefore,'folds must not start another pick GET, including a failed attempt');
    if(out)await manualDetail.screenshot({path:path.join(out,'execution-manual-private-'+width+'.png')});assert.deepEqual(errors,[]);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   results.push({width,commonWindows:covariance.sampleCount,scientificCovariance:true,psd:true,positiveDefinite:false,manualNetPnlCny:67,paperEntryPrice:10,paperNetReturn:'unknown',submission:'unknown',errors});await context.close();
+   results.push({width,commonWindows:covariance.sampleCount,scientificCovariance:true,psd:true,positiveDefinite:false,manualNetPnlCny:67,paperEntryPrice:10,paperNetReturn:'unknown',submission:'unknown',completedDeepReads:deepReadsBefore,completedPickReads:reviewReadsBefore,startedDeepReads:deepStartsBefore,startedPickReads:reviewStartsBefore,foldAddedPrivateReads:0,errors});await context.close();
   }
   // A new original declaration without a complete second stock is a real
   // missing-data response, never a fabricated zero covariance matrix.
   const negative=await app.request('/api/research/deep/evidence','POST',{type:'portfolio',revision:deep.result.revision,requestId:'covariance_browser_missing_scope',records:[{id:'missing-common-scope',horizonDays:1,candidates:[{symbol:symbols[0]},{symbol:'600103'}]}]});assert.equal(negative.body.ok,true,JSON.stringify(negative.body));
   assert.equal((await app.request('/api/research/deep')).body.result.decisions.archiveEvidence.covarianceDiagnostics,null);
+  const negativeViews=[],missingViews=[];
+  for(const width of [1440,390]){
+   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+   await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await context.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:app.token,now});
+   const page=await context.newPage();await page.goto(origin+(width===390?'/m':'/')+'#/lab/desk');const panel=page.locator('[data-deep-research]');
+   await readCurrent(panel,page);await panel.getByLabel('深度研究主题',{exact:true}).selectOption('portfolio');await panel.getByText('原历史证据与描述性参照',{exact:true}).click();
+   const quality=panel.locator('[data-covariance-diagnostics]');await quality.locator('summary').first().click();assert.match(await quality.innerText(),/共同窗口协方差质量未知/);assert.equal(await quality.locator('table').count(),0);if(out)await quality.screenshot({path:path.join(out,'covariance-missing-'+width+'.png')});missingViews.push({width,originalReportRead:true,unknownRendered:true,matrixCount:0});await context.close();
+   for(const authorization of [{role:'view',token:viewToken},{role:'anonymous',token:''}]){
+    const denied=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+    await denied.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+    await denied.addInitScript(({token,now})=>{if(token){localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');}const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{...authorization,now});
+    const restricted=await denied.newPage();await restricted.goto(origin+(width===390?'/m':'/')+'#/lab/desk');
+    if(authorization.role==='view'){
+     const original=restricted.locator('[data-deep-research]');await original.getByText('需要原编辑者身份才能读取私有研究。',{exact:true}).waitFor();assert.equal(await original.getByRole('button',{name:'读取当前证据',exact:true}).isDisabled(),true);
+     assert.equal(await original.locator('[data-covariance-diagnostics]').count(),0);
+    }else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
+    assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67|original-calendar-aligned-gross/);
+    await restricted.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+    if(authorization.role==='view')await restricted.getByRole('region',{name:'盘中新机会'}).waitFor();else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
+    assert.equal(await restricted.locator('[data-observation-execution]').count(),0);assert.equal(await restricted.getByLabel('冻结名单日期',{exact:true}).count(),0);assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67/);
+    negativeViews.push({width,role:authorization.role,mountedBoundary:authorization.role==='view'?'readonly-deep-and-public-radar':'original-login-gate',privateFieldsAbsent:true});await denied.close();
+   }
+  }
   const sourceRevision=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{cwd:path.join(__dirname,'../..'),encoding:'utf8'}).trim(),consumerSha256=Object.fromEntries(['deep-research.js','daily-pick-review.mjs'].map(name=>[name,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(app.tmp,'public/nova',name))).digest('hex')]));
-  const result={sourceRevision,consumerSha256,scope:'native-private-HTTP-worker-original-archive-ledger-manual-and-browser',actualDevice:false,synthetic:true,viewerApproved:true,viewerAndAnonymousDenied:true,missingCovarianceDualWidth:true,foldAddedPrivateReads:0,externalMessages:0,realTrades:0,results};
+  const result={sourceRevision,consumerSha256,scope:'native-private-HTTP-worker-original-archive-ledger-manual-and-browser',actualDevice:false,synthetic:true,viewerApproved:true,viewerAndAnonymousDenied:negativeViews.length===4,negativeViews,missingCovarianceDualWidth:missingViews.length===2,missingViews,foldAddedPrivateReads:results.reduce((sum,r)=>sum+r.foldAddedPrivateReads,0),externalMessages:0,realTrades:0,results};
   if(out)fs.writeFileSync(path.join(out,'risk-execution-browser.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
  }finally{await browser?.close();await app?.close();fs.rmSync(base,{recursive:true,force:true});}
 }

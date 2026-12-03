@@ -83,3 +83,12 @@
 - 1440/390 两个原生视口实际点击原读取按钮、主题、所有新增诊断/矩阵折叠及四只股票的执行折叠；窄表可在原表容器横向读取，整页无横向溢出。同一次读取内折叠追加私密 GET 为0；缺第二只股票时原 API 真返回 null，页面未知且不渲染伪0矩阵。通过原 pending→编辑者批准→pending-status 取得真正 role=view 令牌，view/匿名原API与两个视口均无私密诊断/人工收益泄漏。
 - 回执：`risk-execution-before.log` 原生数值反例；`risk-execution-after.log/json`、`covariance-private-{1440,390}.png`、`covariance-missing-{1440,390}.png`、`execution-manual-private-{1440,390}.png`。原协方差/执行投影/真实HTTP/冻结复盘四文件定向26/26，0失败/取消/跳过/TODO；原 `fayo-deep-research-browser-check.js` 双宽证据导入/原报告导出/乱序/权限回归通过，`fayo-pick-review-browser.cjs` 双宽原名单/日期/失败隔离/权限回归通过，日志分别 `deep-risk-neighbour.log`、`pick-execution-neighbour.log`。Node22语法及diff检查通过。
 - 成本与回滚：无新依赖/服务/HTTP/扫描，最多12标的、60窗口的既有诊断只读呈现；反向本批两消费者即可，账本/档案/配置不回滚。最终静态2MiB、准确组合SHA全量与整机仍由集成线统一重验；真机、自然交易日、实际手机送达、独立在线/生产部署没有本批证据。真实外发0、真实交易0。
+
+
+### 第八批回执纠正与脚本交叉审查
+
+- `20d2795e` 保存脚本时有一处同步遗漏：原API权限正/负例、双宽正例、数值反例、原模拟/人工生产路径和26项测试确实执行，但“缺股双宽页面”“view/匿名双宽已挂载页面”“折叠GET=0”几组断言没有留在脚本，而输出仍含固定旗标。该旧回执不用于这些项目签收，保留原件 `risk-execution-incomplete-20d2795e.{log,json}`；不删除失败或拼接旧成功。
+- 后续脚本补回两端原缺资料页面真正读取/展开并断言未知和0矩阵；view必须等待原深研私密读取按钮禁用及原公开雷达挂载，匿名必须等待原登录门禁，随后才断言无私密字段。各宽原深研1次、原复盘2次完成HTTP200/ok:true是本次非零正见证，再核验展开折叠不新增完成GET。结果列表保留各宽/角色已挂载边界；最终回执由这些原断言通过后生成。
+- 已对本产品线5个新增浏览器脚本逐一复核输出旗标：通知未知日期/日期筛选绑定原完成GET与DOM；账户revisionUnchanged绑定末尾原read的revision/事件数；研究导出privateDataOmitted绑定下载逐字段比对/秘密哨兵/权限拒绝；存储legacyRawExportPreserved与tabReads绑定真实下载和非零本次GET代次。它们均有对应执行断言，不因空数组或未挂载页面自行报告结果。本次补遗漏的risk/execution脚本，并加强原通知重读按本次requestId等待完成回执、通知与导出先确认原seed设备真实role=view；未降低原断言或修改消费者。
+
+- 修正后实跑：`risk-execution-after.log/json` 两宽均 deep成功完成1/pick完成2，deep启动2（保留原busy一次重试）/pick启动2，折叠新增启动与完成GET均0；缺股两宽未知，4个已挂载权限/登录负例通过。通知 `product-browser-scope.log` 两端本次重读完成且requestId非零（2/3），导出 `product-export-view-role.log` 两端下载与有效view拒绝通过。
