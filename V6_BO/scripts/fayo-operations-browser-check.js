@@ -192,10 +192,13 @@ const server=http.createServer((req,res)=>{
   await page.getByText('合成资产甲',{exact:true}).waitFor();
   await page.getByRole('button',{name:'记录持仓',exact:true}).click();
   await page.locator('form input[name=cost]').fill('123.45');
-  const beforeDraftRefresh=await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/holdings').length);
+  // 资产簿读取自 2026-12-03 起带 ?view=declared 查询串；调用统计须按 pathname 归一，否则 0===0 空转。
+  const holdingsCallCount=()=>page.evaluate(()=>window.calls.filter(c=>new URL(c.path,location.origin).pathname==='/api/holdings').length);
+  const beforeDraftRefresh=await holdingsCallCount();
+  assert.ok(beforeDraftRefresh>0,'holdings route must have issued at least one observable read before the draft assertion');
   await page.evaluate(()=>window.stateListeners.forEach(fn=>fn()));await page.waitForTimeout(30);
   assert.equal(await page.locator('form input[name=cost]').inputValue(),'123.45','background state updates do not erase a holdings draft');
-  assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/holdings').length),beforeDraftRefresh,'dirty private forms are not silently reloaded');
+  assert.equal(await holdingsCallCount(),beforeDraftRefresh,'dirty private forms are not silently reloaded');
   await page.evaluate(()=>{window.setupMode=true;window.renderRoute('settings','security');});
   const setup=page.locator('form').filter({has:page.getByRole('heading',{name:'创建编辑口令',exact:true})});
   await setup.locator('input[name=password]').fill('fayo-first-synthetic-password');
