@@ -1,7 +1,7 @@
 {
   "README.md": {
-    "bytes": 12230,
-    "sha256": "045e627d918949e249a4d3525ec1a1707104b16564adf43e83dc13dbe94756ff"
+    "bytes": 12621,
+    "sha256": "8de09be30a81b107f5c56e8a82258e1986691635d92c6d73b479e37563581a97"
   },
   "batch2-combined.tap.gz": {
     "bytes": 4062,
@@ -26,6 +26,50 @@
   "fingerprint-before.tap.gz": {
     "bytes": 1756,
     "sha256": "56f54d010ef5e3db67dff471bfa57a06a87b03ebffcec7524fea7b31de5e2c96"
+  },
+  "integration-failures/diagnostic-after.tap.gz": {
+    "bytes": 1732,
+    "sha256": "2229020e88cc797f881110a804cd9aa2fb598068aeb3c3cca22e28751a7b9e74"
+  },
+  "integration-failures/diagnostic-before.tap.gz": {
+    "bytes": 513,
+    "sha256": "cdc5e69567db57ebcefba0aaba7db6e1daf612a746dda2765edb9e0012690325"
+  },
+  "integration-failures/full-4fb9.tap.gz": {
+    "bytes": 619663,
+    "sha256": "b631e5a3f88d92e890d378411f4e72ee8ae20336cbff4a2d94a293166dcc9fb7"
+  },
+  "integration-failures/import-22.6.tap.gz": {
+    "bytes": 2422,
+    "sha256": "ea8d91e9352ef47f0ddc33faaa9233ec596a2833e3daef4d409c130ce03a3345"
+  },
+  "integration-failures/import-after.tap.gz": {
+    "bytes": 2273,
+    "sha256": "a6ee76d0f334cbbb8dfc3b3c8062ff68dd7c04728a56db3e1208854a5b64ff48"
+  },
+  "integration-failures/import-before.tap.gz": {
+    "bytes": 1175,
+    "sha256": "7f33854987f31dd472cea1cd543d099bda0cb45e23ea1631dd99eb3dc6208c89"
+  },
+  "integration-failures/independent-original-failures.tap.gz": {
+    "bytes": 1454,
+    "sha256": "d7473e4ca9433f7062ad104f4725b1d987310bda8feb00dc964b312b9c97000b"
+  },
+  "integration-failures/issues.json": {
+    "bytes": 2938,
+    "sha256": "8cfd76b3a5747f763caaf9d428bf9f82cb60b9d175b62e0b68c63df4226d4876"
+  },
+  "integration-failures/paper-22.16.tap.gz": {
+    "bytes": 2038,
+    "sha256": "a92daa1e61579257f73d095938d119bb45691c69c6fc89261d783ca6a2539f86"
+  },
+  "integration-failures/paper-22.6.tap.gz": {
+    "bytes": 2009,
+    "sha256": "43cc61b162d36988d26aeaace6b8216c5ce09d04836c9f91221f2bde646b61e1"
+  },
+  "integration-failures/paper-related.tap.gz": {
+    "bytes": 3085,
+    "sha256": "3a9c57e30cc769bf8b1fc71027bf42be0cddba36496f14f9a98d2585e0fc393f"
   },
   "notice/baseline.tap.gz": {
     "bytes": 589,
@@ -60,8 +104,8 @@
     "sha256": "e8dfeb92f5b087ce30ed991d698f32d6bbbcf0732439339641e7a5b78c023bcc"
   },
   "performance/final-4fb9.md": {
-    "bytes": 7443,
-    "sha256": "e9a038492c2c3d6c56c3da457842cbf803dde4f98fb1ee137a60881d1333923d"
+    "bytes": 7613,
+    "sha256": "6d9d98815bcb71416bf62581d696d397f952b7ba3c5ec2c844b69881d5296edb"
   },
   "performance/fingerprint-evidence.zip": {
     "bytes": 276836,
