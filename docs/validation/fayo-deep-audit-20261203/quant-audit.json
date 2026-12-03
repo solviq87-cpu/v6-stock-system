@@ -11,7 +11,9 @@
       "implementationPaths": [
         "V6_BO/src/strategy/model-experiment.js:rawAvailableAt",
         "V6_BO/src/core/research-calendar-source.js:observedTime export",
-        "V6_BO/src/strategy/china-value.js"
+        "V6_BO/src/strategy/china-value.js",
+        "V6_BO/src/strategy/public-factor-features.js",
+        "V6_BO/src/strategy/model-public-features.js"
       ],
       "consumer": [
         "V6_BO/tools/research-runner.js models",
@@ -120,6 +122,54 @@
           "这里只证实财务时点、显式证券绑定和原ratio边界，不认证币种单位、TTM组成或真正收益增益",
           "两个原models真实10股CLI反例仍各有260行价格训练；只纠正原价值对照的不可用财务输入"
         ]
+      },
+      "optionalPublicFactorConsumerExtension": {
+        "baselineSha": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487",
+        "implementationPaths": [
+          "V6_BO/src/strategy/public-factor-features.js",
+          "V6_BO/src/strategy/model-public-features.js"
+        ],
+        "consumers": [
+          "原/api/research/public-factors私有HTTP→原worker→实际字段结果",
+          "原models CLI可选factorHistory→原估计器及账本"
+        ],
+        "before": {
+          "tests": 10,
+          "passed": 0,
+          "failed": 10,
+          "evidence": "evidence/quant-public-factor-before.tap.gz"
+        },
+        "after": {
+          "tests": 33,
+          "passed": 33,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-public-factor-after.tap.gz"
+        },
+        "fix": "同一原因子helper复用observedTime/barOwnersMatch，核stock、元数据、所用21日窗与可选factorHistory父证据的显式时点及证券身份；nullable源clock仍未知；模型适配器不再丢掉父证据；新消费clock/身份绑定原输入指纹。复权研究数列与原未复权成交价仍独立。",
+        "legacyCompatibility": {
+          "trustedOriginalSource": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487:V6_BO/src/strategy/public-factor-features.js",
+          "entireOutputDeepEqual": true,
+          "legacyInputFingerprintPreserved": true,
+          "evidence": "evidence/quant-public-factor-legacy-oracle.json"
+        },
+        "intermediateTestDriverFailure": {
+          "result": "30/31; only new viewer test assumed403 while existing error contract isHTTP200/ok:false/no result",
+          "fix": "独立请求证实原只读拒绝；只纠正新测试为原错误协议并断言无因子数据，不改权限/原断言/业务代码",
+          "evidence": "evidence/quant-public-factor-first-contract-failure.tap.gz"
+        },
+        "limits": [
+          "明确合成传输/股票数据；实际原私有HTTP/worker/估计器/账本，不冒充实源或收益",
+          "新增内部parentEvidence选项只传既有factorHistory，无新增服务、API、持久库或策略票数",
+          "同值且合法的receipt改变可不改变数值但会改变输入证据指纹；没有自动晋级",
+          "既有原始公式/默认参数/目录版本不改；新增校验不认证源授权、自然交易日或统计增益"
+        ],
+        "sourceFingerprintsAtSave": {
+          "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
+          "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a"
+        }
       }
     },
     {
@@ -130,7 +180,9 @@
       "title": "模型训练未复用原K线身份及显式闭合状态门禁",
       "implementationPaths": [
         "V6_BO/src/strategy/model-experiment.js",
-        "V6_BO/src/strategy/china-value.js"
+        "V6_BO/src/strategy/china-value.js",
+        "V6_BO/src/strategy/public-factor-features.js",
+        "V6_BO/src/strategy/model-public-features.js"
       ],
       "consumer": [
         "原research-runner models CLI",
@@ -208,6 +260,54 @@
           "这里只证实财务时点、显式证券绑定和原ratio边界，不认证币种单位、TTM组成或真正收益增益",
           "两个原models真实10股CLI反例仍各有260行价格训练；只纠正原价值对照的不可用财务输入"
         ]
+      },
+      "optionalPublicFactorConsumerExtension": {
+        "baselineSha": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487",
+        "implementationPaths": [
+          "V6_BO/src/strategy/public-factor-features.js",
+          "V6_BO/src/strategy/model-public-features.js"
+        ],
+        "consumers": [
+          "原/api/research/public-factors私有HTTP→原worker→实际字段结果",
+          "原models CLI可选factorHistory→原估计器及账本"
+        ],
+        "before": {
+          "tests": 10,
+          "passed": 0,
+          "failed": 10,
+          "evidence": "evidence/quant-public-factor-before.tap.gz"
+        },
+        "after": {
+          "tests": 33,
+          "passed": 33,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-public-factor-after.tap.gz"
+        },
+        "fix": "同一原因子helper复用observedTime/barOwnersMatch，核stock、元数据、所用21日窗与可选factorHistory父证据的显式时点及证券身份；nullable源clock仍未知；模型适配器不再丢掉父证据；新消费clock/身份绑定原输入指纹。复权研究数列与原未复权成交价仍独立。",
+        "legacyCompatibility": {
+          "trustedOriginalSource": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487:V6_BO/src/strategy/public-factor-features.js",
+          "entireOutputDeepEqual": true,
+          "legacyInputFingerprintPreserved": true,
+          "evidence": "evidence/quant-public-factor-legacy-oracle.json"
+        },
+        "intermediateTestDriverFailure": {
+          "result": "30/31; only new viewer test assumed403 while existing error contract isHTTP200/ok:false/no result",
+          "fix": "独立请求证实原只读拒绝；只纠正新测试为原错误协议并断言无因子数据，不改权限/原断言/业务代码",
+          "evidence": "evidence/quant-public-factor-first-contract-failure.tap.gz"
+        },
+        "limits": [
+          "明确合成传输/股票数据；实际原私有HTTP/worker/估计器/账本，不冒充实源或收益",
+          "新增内部parentEvidence选项只传既有factorHistory，无新增服务、API、持久库或策略票数",
+          "同值且合法的receipt改变可不改变数值但会改变输入证据指纹；没有自动晋级",
+          "既有原始公式/默认参数/目录版本不改；新增校验不认证源授权、自然交易日或统计增益"
+        ],
+        "sourceFingerprintsAtSave": {
+          "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
+          "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a"
+        }
       }
     },
     {
@@ -368,6 +468,16 @@
       "path": "V6_BO/src/strategy/china-value.js",
       "scope": "原模型研究财务价值基准的实际consumer及独立时点/主体反例",
       "result": "引用AUD-QUANT-P1-001/P1-002同根因扩展，不新增缺陷计数"
+    },
+    {
+      "path": "V6_BO/src/strategy/public-factor-features.js",
+      "scope": "原可选复权因子实际私有HTTP/worker及模型消费者；时点、身份、证据指纹",
+      "result": "引用P1-001/P1-002同根因，旧失败/原公式独立矩/真实接线补证，不新增缺陷数"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-public-features.js",
+      "scope": "原可选复权因子实际私有HTTP/worker及模型消费者；时点、身份、证据指纹",
+      "result": "引用P1-001/P1-002同根因，旧失败/原公式独立矩/真实接线补证，不新增缺陷数"
     }
   ],
   "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
@@ -385,7 +495,7 @@
   ],
   "currentSave": {
     "baselineSha": "f9f761a5ab309adaab34bec41adba30d2e576bc8",
-    "worktreeTargetedResult": "23/23 financial benchmark plus original adjacent; exact committed version to be replayed independently",
+    "worktreeTargetedResult": "33/33 optional factors plus original adjacent; exact commit replay next",
     "commands": [
       "V6_MODEL_PYTHON=<existing isolated Python> node --test V6_BO/tests/quant-model-clock-cli.test.js V6_BO/tests/quant-model-identity-cli.test.js V6_BO/tests/phase4-model-input-causality.test.js V6_BO/tests/quant-history-import-completeness.test.js V6_BO/tests/market-data-center-e2e.test.js V6_BO/tests/market-data-quality-gates.test.js V6_BO/tests/market-feed-consensus.test.js"
     ],
@@ -396,20 +506,20 @@
     },
     "notCompletionRate": true,
     "lastExactCheckpoint": {
-      "sourceSha": "f32d7355748da023138fbba050a1249f1ee5eb39",
+      "sourceSha": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487",
       "node22.6": {
-        "tests": 89,
-        "passed": 89,
+        "tests": 95,
+        "passed": 95,
         "failed": 0,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "evidence": "evidence/quant-all-node22.6-f32d7355.tap.gz"
+        "evidence": "evidence/quant-all-node22.6-a58bcd19.tap.gz"
       },
       "syntax": {
         "command": "npm run check",
         "exitCode": 0,
-        "evidence": "evidence/quant-check-f32d7355.log.gz"
+        "evidence": "evidence/quant-check-a58bcd19.log.gz"
       }
     }
   }

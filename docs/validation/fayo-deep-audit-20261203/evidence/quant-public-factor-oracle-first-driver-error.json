@@ -1,0 +1,1 @@
+{"stage":"driver-before-source-execution","error":"execFileSync options must be an object; initial driver passed utf8 string","productSourceChanged":false}
