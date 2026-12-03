@@ -425,7 +425,9 @@ test('original plan, holdings and manual execution routes import the lifecycle p
   const manual=fs.readFileSync(require.resolve('../public/nova/manual-loop.js'),'utf8');
   assert.match(operations,/renderParticipationLifecycle\(ctx,\{scope:'positions'\}\)/);
   assert.match(operations,/renderParticipationLifecycle\(ctx,\{scope:'plans'\}\)/);
-  assert.match(operations,/renderManualLoop\(ctx/);assert.match(operations,/request\(ctx,'\/api\/holdings'\)/);
+  assert.match(operations,/renderManualLoop\(ctx/);assert.match(operations,/request\(ctx,'\/api\/holdings\?view=declared'\)/);
+  const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
+  assert.match(server,/u\.searchParams\.get\('view'\) === 'declared' \? HD\.readForDisplay\(\) : HD\.compute\(\)/);
   assert.match(market,/sub==='plans'.*renderParticipationLifecycle\(ctx,\{scope:'candidates'\}\)/);
   assert.match(manual,/endpoint = '\/api\/research\/manual-loop'/);assert.match(manual,/onParticipationManualPlan/);
   assert.doesNotMatch(fs.readFileSync(require.resolve('../public/nova/participation-lifecycle.js'),'utf8'),/innerHTML|localStorage|sessionStorage|setInterval/);
