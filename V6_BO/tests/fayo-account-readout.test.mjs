@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout} from '../public/nova/account-readout.mjs';
+import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability} from '../public/nova/account-readout.mjs';
 
 test('only an explicit well-formed collection can be shown as an empty account',()=>{
  for(const value of [undefined,null,false,0,'',{},[null],[false],[1]])assert.equal(accountRows(value),null);
@@ -61,4 +61,19 @@ test('authority position will not estimate unknown costs or hide contradictory b
  }
  assert.equal(authorityPositionReadout({quantity:100,costBasis:0,lots:[{quantity:100,cost:1005}]}).cost,0);
  assert.equal(authorityPositionReadout({quantity:100,basis:42.05,lots:[]}).cost,42.05,'compatible explicit account total');
+});
+test('current available quantity requires original same snapshot, both fingerprints and dated readonly evidence',()=>{
+ const now=Date.parse('2026-11-17T10:00:00+08:00'),snapshot={revision:3,fingerprint:'a'.repeat(64),account:{fingerprint:'b'.repeat(64),positions:{'000001':{quantity:300,sellable:0}}}};
+ const receipt={version:1,accountRevision:3,snapshotFingerprint:snapshot.fingerprint,accountFingerprint:snapshot.account.fingerprint,
+  tradeDate:'2026-11-17',checkedAt:now,readOnly:true,canTrade:false,source:'original-authority-lots-and-orders',
+  positions:[{symbol:'000001',quantity:300,sellableQuantity:300,lotReservedQuantity:0,pendingSellQuantity:100,availableQuantity:200}]};
+ const view=authorityAvailability(snapshot,receipt,{now});assert.equal(view.positions.get('000001').availableQuantity,200);
+ for(const patch of [{version:2},{accountRevision:2},{snapshotFingerprint:'c'.repeat(64)},{accountFingerprint:'c'.repeat(64)},
+  {tradeDate:'2026-11-16'},{checkedAt:now+1},{readOnly:false},{canTrade:true},{positions:[]},
+  {positions:[{...receipt.positions[0],quantity:400}]},{positions:[{...receipt.positions[0],availableQuantity:null}]},
+  {positions:[{...receipt.positions[0],pendingSellQuantity:-1}]},{positions:[receipt.positions[0],receipt.positions[0]]}]){
+  assert.equal(authorityAvailability(snapshot,{...receipt,...patch},{now}),null,JSON.stringify(patch));
+ }
+ assert.equal(authorityAvailability(snapshot,receipt,{now:now+86400000}),null,'cross-day cached evidence is not current permission');
+ assert.equal(authorityAvailability(snapshot,null,{now}),null,'old server contract remains unknown');
 });

@@ -32,7 +32,7 @@ async function run(){
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await context.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:fixture.token,now});
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-   page.on('request',request=>{if(new URL(request.url()).pathname==='/api/research/order-account'){const body=request.postDataJSON();if(body.action!=='read')writes.push(body.action);}});
+   page.on('request',request=>{if(new URL(request.url()).pathname==='/api/research/order-account'){const body=request.postDataJSON();if(!['read','reconcile'].includes(body.action))writes.push(body.action);}});
    await page.goto(origin+(width===390?'/m':'/')+'#/assets/authority');
    await page.getByRole('button',{name:'读取账户',exact:true}).click();
    await page.getByText('主账户已读取 · 原始账务与委托相互核对。',{exact:true}).waitFor();
@@ -40,7 +40,11 @@ async function run(){
    assert.match(await row.innerText(),/2,110\.00/,'native lot cost must be visible, including each fee exactly once');
    await row.getByText('2 批',{exact:true}).click();
    assert.match(await row.innerText(),/1,005\.00/);assert.match(await row.innerText(),/1,105\.00/);
-   assert.match(await row.innerText(),/可卖数量未知/,'UI does not invent T+1 permission');
+   if(process.env.FAYO_EXPECT_POSITION_READOUT==='1'){
+    assert.equal(await row.locator('td').nth(4).innerText(),'0');
+    assert.equal(await row.locator('td').nth(7).innerText(),'0');
+    await page.getByText(/原账务核验 2026-11-16/).waitFor();
+   }else await page.getByText(/可卖数量未知：/).waitFor();
    if(out)await holdings.screenshot({path:path.join(out,'authority-lot-cost-'+width+'.png')});
    assert.deepEqual(writes,[],'read UI cannot mutate authoritative ledger');assert.deepEqual(errors,[]);
    results.push({width,quantity:200,cost:2110,lots:2,actualAccountWrites:writes.length,errors});await context.close();
