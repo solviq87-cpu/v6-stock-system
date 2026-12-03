@@ -18,13 +18,13 @@ const activeFlag=value=>value===true||value===1||(typeof value==='string'&&!!tex
 function reviewQuoteSnapshotFields(row){
  const input=row&&typeof row==='object'?row:{};
  const copied={...quoteSnapshotFields(input)};
- for(const field of ['mode','simulated','imported','fixture','mock','synthetic','readOnlyBackup','tradable','suspended','halt','riskWarning','isST','volume','amount','selectionEvidenceStatus','retracted','revoked','withdrawn','invalidated','superseded','expired','retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt','expiresAt','validUntil','kind','evidenceType','status','knownAt','availableAt','recordedAt']){
+  for(const field of ['mode','simulated','imported','fixture','mock','synthetic','readOnlyBackup','tradable','suspended','halt','riskWarning','isST','volume','amount','selectionEvidenceStatus','limitUpCount','streakCont','boardRiskEvidence','retracted','revoked','withdrawn','invalidated','superseded','expired','retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt','expiresAt','validUntil','kind','evidenceType','status','knownAt','availableAt','recordedAt']){
   if(Object.hasOwn(input,field))copied[field]=input[field];
  }
  return copied;
 }
 
-function reviewRecommendationEvidence(row,{purpose,now=Date.now()}={}){
+function reviewRecommendationEvidence(row,{purpose,now=Date.now(),boardRisk}={}){
  if(!time(now))throw Error('推荐证据审核时钟无效');
  const input=row&&typeof row==='object'?row:{};
  // Resolve the real module unconditionally: a missing dependency must fail visibly.
@@ -91,6 +91,8 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now()}={}){
 
  if(!PURPOSES.has(purpose))addMissing('UNKNOWN_PURPOSE','必须明确即时推荐、带日期观察或事实播报用途。');
  else if(purpose==='intraday-recommendation'){
+  boardRisk=boardRisk||require('./recommendation-board-risk').assessRecommendationBoardRisk(input,{now});
+  if(boardRisk.blocked===true)addContra('FOUR_CONSECUTIVE_LIMIT_UPS','当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。',{consecutiveLimitUps:boardRisk.maximumKnownConsecutive});
   reviewState(input,'QUOTE');
   if(input.selectionEvidenceStatus === 'incomplete')addMissing('INCOMPLETE_SELECTION_EVIDENCE','此候选关键选股证据不足，仅保留观察，不能作为即时推荐。');
   if(!text(input.quoteMode||input.mode))addMissing('MISSING_QUOTE_MODE','缺少同一原始报价行的用途模式。');
@@ -130,6 +132,7 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now()}={}){
  }
  const allowed=canRecommend||canObserve||canBroadcast;
  return {schemaVersion:1,purpose:typeof purpose==='string'?purpose:null,decision:allowed?'support':contra.length?'contra':'missing',support,contra,missing,
+  ...(purpose==='intraday-recommendation'?{boardRisk}:{}),
   reasons:[...new Set([...contra,...missing,...support].map(item=>item.message))],canRecommend,canObserve,canBroadcast,quote};
 }
 module.exports={reviewRecommendationEvidence,reviewQuoteSnapshotFields};

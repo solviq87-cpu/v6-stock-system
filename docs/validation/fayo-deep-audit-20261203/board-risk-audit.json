@@ -1,0 +1,20 @@
+{
+  "issueId": "AUD-QUANT-P1-004",
+  "workstream": "independent-audit",
+  "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "status": "core-fixed-targeted-working-source-tested-exact-commit-and-display-follow-up-pending",
+  "requirement": "原四连板及以上硬排除在盘中新发现的正式事件入口生效；评分与学习不能抵消，真实市场观察仍保留",
+  "trigger": "原A.limitUpStreak对完整已知日K读出4，而当日+5%/1秒原报价经原tick趋势条件、govTake仍被允许",
+  "actualConsumers": ["original full isolated HTTP server", "public-market.parse", "tick outside empty candidate pool", "trendsig", "govTake", "S.learn.signals", "P03 INTRADAY buffer", "production-signal-journal", "opportunity radar"],
+  "beforeEvidence": "evidence/board-risk-before.json",
+  "beforeResult": "三板和四板均生成正式trendsig、P03及学习样本；四板模型81且原门槛52，RESERVATION_ALLOWED",
+  "implementation": ["V6_BO/src/core/recommendation-board-risk.js", "V6_BO/src/core/recommendation-evidence-review.js", "V6_BO/server.js#reviewRecommendation", "V6_BO/server.js#reviewSnapshotFields", "V6_BO/src/core/signal-rule-manifest.js"],
+  "inputAndTime": "同一原报价用途、源码已有缓存日K、原交易日历及原A.limitUpStreak；显式source/receipt所有时点均不晚于审核，未声明历史clock保留legacy-clock-unverified；当日未完K不能抹昨天已完成4板",
+  "contract": "明确当时有效>=4硬否决，未知仅unknown而非低板通过认证；同日较低值不覆盖已冻结更高风险；后续明确完成的断板可产生新的适用结论，原冻结证明不改",
+  "testCommand": "NODE_OPTIONS=--experimental-require-module <Node22.6> --test --test-concurrency=1 V6_BO/tests/recommendation-board-risk.test.js V6_BO/tests/recommendation-evidence-review.test.js V6_BO/tests/recommendation-production-gate.test.js V6_BO/tests/recommendation-delivery.test.js V6_BO/tests/news-final-recommendation-gate.test.js",
+  "workingSourceResult": {"tests":98,"pass":98,"fail":0,"cancelled":0,"skipped":0,"todo":0},
+  "limitations": ["当前计数为开发工作源码结果，精确提交回执随后独立记录，不冒充b78原全量", "正式四板新事件已被拦，原无signalIds的研究观察仍可保留；原risk字段原因投影下一批补齐", "不认证来源真实性、真实收益、真机送达或生产部署", "未完整审完自主学习与所有生产入口"],
+  "cost": "无新增依赖/采集/调度器；最多8条原日K尾部，共享WeakMap缓存只保留每份原rows的最近一次计算，原缓存修订使其失效；尚无独立长时性能结论",
+  "rollback": "只回退本专项程序提交；不得删除已持久化的合法信号、账户或原私有配置",
+  "next": ["精确核心提交原定向回归", "原完整后台3/4/5板、日K计算无报价声明的HTTP反例入库", "复用原风险文本入口解释为何未正式入选", "继续只读区分自主学习既有授权自调与新模型晋级"]
+}

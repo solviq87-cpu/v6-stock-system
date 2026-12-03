@@ -113,7 +113,10 @@ function queuePushedStockObservations(text,codes,opts){
 }
 // Review this exact candidate row. Nothing here looks up another price by code.
 function reviewRecommendation(row, purpose = 'intraday-recommendation', now = Date.now()) {
-  return require('./src/core/recommendation-evidence-review').reviewRecommendationEvidence(row, { purpose, now });
+  const boardRisk=purpose==='intraday-recommendation'?require('./src/core/recommendation-board-risk').assessRecommendationBoardRisk(row,{now,
+    history:typeof S!=='undefined'?S.klines?.get(row?.code):null,
+    isTradeDay:typeof isTradeDay==='function'?isTradeDay:null,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null}):undefined;
+  return require('./src/core/recommendation-evidence-review').reviewRecommendationEvidence(row, { purpose, now, boardRisk });
 }
 function reviewedRows(items, purpose = 'intraday-recommendation', now = Date.now()) {
   return (Array.isArray(items) ? items : []).filter(row => {
@@ -123,7 +126,10 @@ function reviewedRows(items, purpose = 'intraday-recommendation', now = Date.now
   });
 }
 function reviewSnapshotFields(row) {
-  return require('./src/core/recommendation-evidence-review').reviewQuoteSnapshotFields(row);
+  return {...require('./src/core/recommendation-evidence-review').reviewQuoteSnapshotFields(row),
+    boardRiskEvidence:require('./src/core/recommendation-board-risk').assessRecommendationBoardRisk(row,{now:Date.now(),
+      history:typeof S!=='undefined'?S.klines?.get(row?.code):null,
+      isTradeDay:typeof isTradeDay==='function'?isTradeDay:null,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null})};
 }
 function researchSnapshotFields(snapshot, bar) {
   const raw = String(bar && bar.date || '');
