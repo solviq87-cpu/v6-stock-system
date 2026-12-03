@@ -2,8 +2,8 @@
 const {researchInstant}=require('../core/observed-market-timing');
 const {contextVisible}=require('./research-context-evidence');
 
-const receiptFields=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
-const clockFields=[...receiptFields,'observedAt','sourceTimestamp','revisedAt'];
+const receiptFields=Object.freeze(['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt']);
+const clockFields=Object.freeze([...receiptFields,'observedAt','sourceTimestamp','revisedAt']);
 
 // A missing clock has a caller-specific historical contract. An explicitly
 // invalid or withdrawn version is never eligible, including in legacy data.
@@ -53,4 +53,4 @@ function modelEvidenceClock(record,earliest,undeclared=Infinity,legacySimulation
 function dailyModelClock(bar,undeclared,legacySimulation){
   return modelEvidenceClock(bar,Date.parse(bar.date+'T15:00:00+08:00'),undeclared,legacySimulation);
 }
-module.exports={modelEvidenceClock,dailyModelClock,clockFields};
+module.exports={modelEvidenceClock,dailyModelClock,clockFields,receiptFields};

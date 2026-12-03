@@ -14,7 +14,7 @@ const {validateModelFilters,evaluateModelFilters}=require('./model-selection-con
 const {scanUniverse}=require('./research-v2-universe-scanner');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 
-const {dailyModelClock}=require('./model-evidence-clock');
+const {dailyModelClock,receiptFields}=require('./model-evidence-clock');
 
 const defaultModels=['ridge','extraTrees','histBoost'];
 const supportedModels=[...defaultModels,'lightgbm','xgboost','lightgbmRanker'];
@@ -195,6 +195,7 @@ function modelExperiment(options) {
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
         scope:'declared-daily-evidence-unverified',signalCutoff:'same-market-day-end',
+        knowledgeClocks:[...receiptFields],clockPolicy:'latest-explicit-clock; invalid-clock-unavailable; undeclared-legacy-unverified',
         trainingLabelCutoff:new Date(labelCutoff).toISOString(),purgedSignalSessions:2,
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],

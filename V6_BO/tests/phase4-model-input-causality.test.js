@@ -70,6 +70,8 @@ test('same-session declared daily availability and legacy omission preserve exis
  const b=harness(),r=b.run(d);
  assert.equal(JSON.stringify(b.fits[0]),original);assert.equal(r.trainingRows,before.trainingRows);
  assert.equal(r.protocol.rawAvailability.declaredBars,520);assert.equal(r.protocol.rawAvailability.verifiedExternal,false);
+ assert.deepEqual(r.protocol.rawAvailability.knowledgeClocks,['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt']);
+ assert.equal(r.protocol.rawAvailability.clockPolicy,'latest-explicit-clock; invalid-clock-unavailable; undeclared-legacy-unverified');
 });
 
 test('native daily receipt aliases cannot bypass the existing raw feature or label cutoffs',()=>{
