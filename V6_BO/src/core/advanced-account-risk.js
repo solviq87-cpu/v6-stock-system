@@ -43,7 +43,13 @@ function selectAdvancedRiskQuotes({codes,stocks,lastPx,now,limitFor}){
   if(use.canTrade&&num(row.preClose)&&row.preClose>0&&typeof row.name==='string'&&row.name.trim()&&typeof limitFor==='function'){
    const limit=limitFor(code,row.name);
    if(num(limit)&&limit>0&&limit<1){
-    const boundary=Math.round(row.preClose*(1-limit)*100)/100;
+    // B02：限幅边界用整数分精确计算，浮点 Math.round 近似在 2.65 等价位
+    // 会给出与十进制四舍五入相反的一分钱；非整分前收退回原近似并保留
+    // 原有 unverified 标注语义。
+    const preCents=Math.round(row.preClose*100),rateBp=Math.round(limit*10000);
+    const boundary=Math.abs(row.preClose*100-preCents)<=1e-6&&Number.isSafeInteger(rateBp)&&rateBp>0
+      ?require('./a-share-price-limit').roundToTickCents(preCents,rateBp,'down')/100
+      :Math.round(row.preClose*(1-limit)*100)/100;
     const special=row.noPriceLimit===true||row.ipoNoLimit===true||row.corporateAction!=null&&row.corporateAction!==false;
     const explicit=Object.hasOwn(row,'lowerLimit'),same=explicit&&num(row.lowerLimit)&&row.lowerLimit>0&&Math.abs(row.lowerLimit-boundary)<1e-8;
     // Keep the original server's legacy derived boundary separate from
