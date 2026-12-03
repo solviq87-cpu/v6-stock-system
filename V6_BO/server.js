@@ -11616,7 +11616,8 @@ function flushIntraday() {
 function buildAlertsReport(list, opt) {
   const ORDER = ['自选价格观察', '涨停概率预警', '大单流入', '趋势票信号', '涨停封板'];
   const GROUP = { '自选条件接近':'自选价格观察','自选条件成立':'自选价格观察','自选条件撤回':'自选价格观察', '后排涨停概率': '涨停概率预警', '大单快速流入': '大单流入', '🔁 持续大单流入': '大单流入', '趋势票': '趋势票信号', '涨停': '涨停封板' };
-  const pct = v => `${(v || 0) >= 0 ? '+' : ''}${(v || 0).toFixed(2)}%`;
+  const pct = v => typeof v==='number'&&Number.isFinite(v)
+    ? `${v >= 0 ? '+' : ''}${v.toFixed(2)}%` : '涨跌幅未知';
   // 强势信号会被重复推送，标上「第N次」让用户知道是加推而不是啰嗦
   const head = a => `${a.strong ? '🔥' : '▪'} ${a.name}(${a.code})`;
   const no = a => (a.pushNo && a.pushNo > 1) ? ` ·第${a.pushNo}次` : '';
@@ -11644,7 +11645,7 @@ function buildAlertsReport(list, opt) {
         + `\n${probLine(a)}`
         + fuseLine(a)
         + `\n  📌 选股逻辑: ${a.logic || (a.msg || '').slice(0, 80)}`
-        + `\n  ⚠️ ${a.risk || '暂无特殊风险'} | 参考止损 ${a.stopRef || '-'}${(a.stopRef && a.stopRef !== '-') ? stopRefNote() : ''}`
+        + `\n  ⚠️ ${typeof a.risk==='string'&&a.risk.trim()?a.risk:'风险证据不足，仍需核验'} | 参考止损 ${a.stopRef || '-'}${(a.stopRef && a.stopRef !== '-') ? stopRefNote() : ''}`
       );
     }
   }
@@ -11661,7 +11662,7 @@ function buildAlertsReport(list, opt) {
   lines.push(anyStrong
     ? '\n🔥=强势信号（封板/概率≥90/主力净占比>8）。'
     : '');
-  lines.push('盘中快报每 3 分钟最多一条（命中后 60 秒内必发）；同股同信号 10 分钟内不重复。');
+  lines.push('普通盘中快报按 3 分钟间隔合并；发送仍需通过时效、权限及通道核验，同股同信号 10 分钟内去重。');
   lines.push('⚠️ 概率为模型预判，非投资建议；务必带止损，跌破参考位即离场。');
   return lines.join('\n');
 }

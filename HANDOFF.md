@@ -1,3 +1,5 @@
+2026-12-03 · K01真实原消费者修复：缺涨跌幅不再显示+0.00%，缺风险不再称无特殊风险，移除无通道证据的60秒必发承诺；原producer/sender/公私传输/恢复124定向通过，0真实外发。保留所有实际节流和门禁，组合版号/全量后续统一，未部署。见docs/validation/fayo-stage4-20261203/notification-close.md。
+
 2026-12-03 · 跨资产与离线挑战接线：继承276f487b，7项原journal研究进现有诊断worker/私有API/nova；独立输入指纹与2000事件预算保护，原行情不变时新研究证据使缓存失效。47定向及1440/390原生页通过，真实样本外/现场不签收；组合精确SHA继续验，未部署。见docs/validation/fayo-stage4-20261203/crossasset-wiring.md。
 
 2026-12-03 · 原A01—A08/E01接线：共用原诊断worker/journal/私有HTTP/nova，严格日线身份时点及601根/4组预算；37项定向与1440/390真实浏览器展开、导出、授权、账户保护通过。仍为研究展示，未认证样本外增量或整机完成；最终统一SHA另验，未部署。见docs/validation/fayo-stage4-20261203/indicator-wiring.md。
