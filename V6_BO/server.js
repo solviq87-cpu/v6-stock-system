@@ -364,7 +364,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261203bb'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261203bc'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -5010,10 +5010,11 @@ function laLogic(c) {
 }
 
 const loadSystemPickRules = () => import('./public/nova/system-picks.mjs');
-async function followSystemPicks(picked, poolDay) {
+async function followSystemPicks(picked, poolDay, scanIsCurrent = () => true) {
   if (isReplica() || !isContinuousTrading()) return;
   const tradeDay = aShareCalendarDate();
   const {pickReasons, topSystemPicks, systemPickDay} = await loadSystemPickRules();
+  if (!scanIsCurrent() || isReplica() || !isContinuousTrading() || aShareCalendarDate()!==tradeDay) return;
   const now = Date.now();
   const ranked = topSystemPicks(picked.filter(row => systemPickDay(row,poolDay,now)===tradeDay &&
     reviewRecommendationNews(row,now).canRecommend && pickReasons(row).length));
@@ -5047,7 +5048,14 @@ async function rebuildPool({follow = false} = {}) {
   if (!S.stocks.length) { await trace.async('market.universe',async span=>{
     const rows=await refreshAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
   }); }
-  const universe = S.stocks, universeReceivedAt = S.stocksAt;
+  const universe = S.stocks, universeReceivedAt = S.stocksAt, snapshotVersion=S.stocksVersion;
+  const scanPaths=S.learn.paths, scanModel=laDb();
+  // The market writer, path calibration and model loader publish replacements
+  // independently of the scan queue. The original captured generation owns its effects.
+  const scanIsCurrent=()=>typeof snapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshotVersion)&&
+    universe===S.stocks&&universeReceivedAt===S.stocksAt&&snapshotVersion===S.stocksVersion&&
+    scanPaths===S.learn.paths&&scanModel===LA_DB;
+  const superseded=()=>{root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SCAN_INPUT_CHANGED'};};
   const {prescreenCandidates,twoDayTurnover,scanCoverage}=require('./src/core/candidate-scan-coverage');
   const tradeKey=await dataTradeDay();
   const roster=exchangeRoster.forDay(tradeKey);
@@ -5339,8 +5347,7 @@ async function rebuildPool({follow = false} = {}) {
   //   做法：机器给这只票估一个「次日封板概率」（学自全A股历史，带样本数和真实命中率），
   //   按相对全市场基准的溢价折算成分数；涨幅限制在 ±15 分以内，
   //   保证自学模型只是"加权"，不会单方面决定整个池。
-  const laDbNow = laDb();
-  const laBase = (laDbNow && laDbNow.base) || 0;   // 0 = 模型还没学出来（首次启动/刚重建），这步整段跳过
+  const laBase = (scanModel && scanModel.base) || 0;   // 0 = 模型还没学出来（首次启动/刚重建），这步整段跳过
   const laRowsCache = new Map();
   for (const c of scored) {
     if (laBase <= 0) break;
@@ -5501,6 +5508,24 @@ async function rebuildPool({follow = false} = {}) {
   const beforeCapN = picked.length;
   picked = picked.slice(0, POOL_CAP);
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
+  if(!scanIsCurrent())return superseded();
+  // Finish the existing asynchronous trend read before publishing or reserving notification capacity.
+  // 资金四级保障：① 东财三日主力净流入 → ② 东财当日主力净流入 → ③ 同花顺外盘/内盘(主动净买) → ④ 量价代理
+  // 东财资金接口被限流（fundDays 为空）时批量拉同花顺兜底，避免整池都退化成"量价代理·限流中"
+  let thsTrend = null;
+  // 只对「本来会退化成量价代理」的股票取同花顺（东财三日缺失 且 当日主力净流入不为正），不发无谓请求
+  const lackFund = t2.filter(({ s }) => {
+    const fd = S.fundDays.get(s.code);
+    return !(fd && fd.length >= 3) && !((s.mainInflow || 0) > 0);
+  });
+  if (lackFund.length) {
+    try {
+      const leaders = [...lackFund].sort((a,b)=>(b.s.amount||0)-(a.s.amount||0)).slice(0,THS_ACTIVE_SCAN_MAX);
+      thsTrend = await em.fetchThsActiveBatch(leaders.map(({s})=>s.code));
+      if (thsTrend && thsTrend.size) console.log(`[trend] 同花顺外盘/内盘兜底 ${thsTrend.size}/${lackFund.length} 只（东财资金接口限流中）`);
+    } catch (e) { console.error('[trend] 同花顺兜底失败:', e.message); }
+  }
+  if(!scanIsCurrent())return superseded();
   const stages=new Map();
   const coverage=scanCoverage({universe,prescreened:codes,scored},stages);
   if(listing){
@@ -5515,7 +5540,7 @@ async function rebuildPool({follow = false} = {}) {
   for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
   const scanReceipt = {
     coverage,
-      day:tradeKey, receivedAt:universeReceivedAt, finishedAt:Date.now(),
+      day:tradeKey, snapshotVersion, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),
       observed:coverage.uniqueReceived, eligible:all.length,
       prescreened:codes.length, scored:scored.length, currentHistory:codes.filter(code=>
@@ -5524,11 +5549,12 @@ async function rebuildPool({follow = false} = {}) {
   };
   trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   if (follow) {
-    try { await followSystemPicks(picked,tradeKey); }
+    try { await followSystemPicks(picked,tradeKey,scanIsCurrent); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
+    if(!scanIsCurrent())return superseded();
   }
   if(typeof opportunityStudy==='function'&&!isReplica()){
-    try{opportunityStudy().recordScores(picked,S.stocks);}catch{console.warn('[opportunity-study] 原评分未归档');}
+    try{opportunityStudy().recordScores(picked,universe);}catch{console.warn('[opportunity-study] 原评分未归档');}
   }
   // ⛔ 陈旧监控接线（2026-10-27 选股体系会话）：精选池此前只登记 STALE_RULE(L3719) 却从不调 staleMark，
   //    导致面板恒显「未产出」(t=0) 掩盖真实产出。rebuildPool 跑完即标记 fresh(有票)/empty(宁缺毋滥空池)，
@@ -5605,21 +5631,6 @@ async function rebuildPool({follow = false} = {}) {
   S.prevPoolCodes = new Set(picked.map(c => c.code));
 
   // ---------------- 趋势票池：全A除创业板/科创板/ST（候选集已过滤），资金流入+沿五日线震荡 ----------------
-  // 资金四级保障：① 东财三日主力净流入 → ② 东财当日主力净流入 → ③ 同花顺外盘/内盘(主动净买) → ④ 量价代理
-  // 东财资金接口被限流（fundDays 为空）时批量拉同花顺兜底，避免整池都退化成"量价代理·限流中"
-  let thsTrend = null;
-  // 只对「本来会退化成量价代理」的股票取同花顺（东财三日缺失 且 当日主力净流入不为正），不发无谓请求
-  const lackFund = t2.filter(({ s }) => {
-    const fd = S.fundDays.get(s.code);
-    return !(fd && fd.length >= 3) && !((s.mainInflow || 0) > 0);
-  });
-  if (lackFund.length) {
-    try {
-      const leaders = [...lackFund].sort((a,b)=>(b.s.amount||0)-(a.s.amount||0)).slice(0,THS_ACTIVE_SCAN_MAX);
-      thsTrend = await em.fetchThsActiveBatch(leaders.map(({s})=>s.code));
-      if (thsTrend && thsTrend.size) console.log(`[trend] 同花顺外盘/内盘兜底 ${thsTrend.size}/${lackFund.length} 只（东财资金接口限流中）`);
-    } catch (e) { console.error('[trend] 同花顺兜底失败:', e.message); }
-  }
   const trend = [];
   // 连续小阳线扫描（用户要求「你自己也都多看看有没有那种连续小阳线拉升的」）：
   // 系统自己全市场找，不等人喂。复用主循环里已经算过的 t，零额外请求。

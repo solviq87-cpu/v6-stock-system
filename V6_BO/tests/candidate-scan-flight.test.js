@@ -49,3 +49,54 @@ test('original rebuildPool acquires and traces each serialized run, including fa
  assert.equal(calls,2);assert.equal(maxActive,1);assert.equal(trace.read().active,0);
  assert.equal(trace.read().spans.filter(row=>row.stage==='task.pool').length,2);
 });
+
+test('real pool refuses superseded market or parameter inputs and the pending scan reads the new version',async()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const begin=src.indexOf('async function rebuildPool('),end=src.indexOf('\n}\n',begin)+2;
+ const realRequire=require('node:module').createRequire(require.resolve('../server.js'));
+ for(const change of ['universe','path-weights','model']){
+  const ready=deferred(),resume=deferred(),archive=[],follow=[],trace=realRequire('./src/core/runtime-trace').createRuntimeTrace();
+  const prior=[{code:'600010'}],s={stocks:[{code:'600001'}],stocksAt:100,stocksVersion:'a'.repeat(64),candidatePool:prior,klines:new Map(),learn:{paths:{}}};
+  let reads=0,model={base:0};
+  const context=vm.createContext({S:s,latestCandidateStages:null,console:{log(){},error(){}},
+   require:path=>path==='./src/core/runtime-trace'?trace:realRequire(path),dataTradeDay:async()=>{
+    reads++;if(reads===1){ready.resolve();await resume.promise;}return '2026-12-03';
+   },exchangeRoster:{forDay:()=>null},A:{isJunkName:()=>false},capTooSmall:()=>false,
+   todayStr:()=>'20261203',em:{pool:async()=>{}},fundHistoryCache:()=>({}),
+   laDb:()=>model,get LA_DB(){return model;},V6ReferenceStrategyStats:()=>({}),
+   isReplica:()=>false,followSystemPicks:async()=>{follow.push(s.candidateScanReceipt.receivedAt);},
+   opportunityStudy:()=>({recordScores:(_picked,stocks)=>archive.push(stocks)}),
+   staleMark(){throw Error('stop after verified publication');}});
+  vm.runInContext(src.slice(begin,end),context);
+  const first=context.rebuildPool({follow:true});
+  await ready.promise;
+  if(change==='universe')Object.assign(s,{stocks:[{code:'600002'}],stocksAt:200,stocksVersion:'b'.repeat(64)});
+  if(change==='path-weights')s.learn.paths={somePath:{adj:4}};
+  if(change==='model')model={base:0.1};
+  const second=context.rebuildPool({follow:true});
+  resume.resolve();
+  const settled=await Promise.allSettled([first,second]);
+  assert.deepEqual(follow,[s.stocksAt],change);
+  assert.equal(settled[0].status,'fulfilled',change);
+  assert.match(settled[1].reason.message,/stop after verified publication/);
+  assert.equal(archive.length,1,change);assert.equal(archive[0],s.stocks,change);
+  assert.equal(s.candidateScanReceipt.receivedAt,s.stocksAt,change);
+  assert.equal(s.candidateScanReceipt.snapshotVersion,s.stocksVersion,change);
+  assert.equal(trace.read().spans.filter(span=>span.stage==='candidate.publish').length,1,change);
+ }
+});
+
+test('system follow rechecks the original generation after its async rules read',async()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const begin=src.indexOf('async function followSystemPicks('),end=src.indexOf('\n}\n',begin)+2;
+ const ready=deferred(),resume=deferred();let current=true,paperReads=0;
+ const context=vm.createContext({isReplica:()=>false,isContinuousTrading:()=>true,aShareCalendarDate:()=> '2026-12-03',
+  loadSystemPickRules:async()=>{ready.resolve();await resume.promise;
+   return {systemPickDay:()=> '2026-12-03',pickReasons:()=>['研究'],topSystemPicks:rows=>rows};
+  },reviewRecommendationNews:()=>({canRecommend:true}),refreshPaperAuthority:()=>{paperReads++;},
+  PAPER:{pool:{trades:[],positions:{}}},paperPrices:()=>({}),paperBuy(){throw Error('superseded pick reached paper entry');}});
+ vm.runInContext(src.slice(begin,end),context);
+ const done=context.followSystemPicks([{code:'600001'}],'2026-12-03',()=>current);
+ await ready.promise;current=false;resume.resolve();await done;
+ assert.equal(paperReads,0);
+});

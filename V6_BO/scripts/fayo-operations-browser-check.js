@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
       if(p==='/api/research/order-account')return{ok:true,result:{revision:1,account:{cash:100000,positions:{},events:window.orderAccountEvents||[]},riskPolicy:{...window.accountPolicyFixture}}};
       return{ok:true,msg:'合成服务已确认'};
      }
-     if(p==='/api/holdings')return window.assetMode==='missing'?{...holdings,items:null}:window.assetMode==='no-risk-receipt'?{...holdings,items:holdings.items.map(({acts,...row})=>row)}:holdings;
+     if(p==='/api/holdings?view=declared')return window.assetMode==='missing'?{...holdings,items:null}:window.assetMode==='no-risk-receipt'?{...holdings,items:holdings.items.map(({acts,...row})=>row)}:holdings;
      if(p.startsWith('/api/holdings/ops'))return{ok:true,ops:[],snapshots:[]};
      if(p==='/api/paper')return{ok:true,paper:{pool:window.assetMode==='missing'?{...account,enabled:null,positions:null,trades:null}:account,pre:account}};
      if(p==='/api/paper/ledger')return{ok:true,paper:{pool:window.assetMode==='missing'?{accounting:{cash:0,realizedPnl:0,positions:null,auditStatus:'incomplete'},positions:[],events:null,ledger:[],audit:{ok:true}}:{accounting:{cash:100000,realizedPnl:0,positions:[],auditStatus:'passed'},events:[]},pre:{accounting:{cash:500000,positions:[],auditStatus:'passed'},events:[]}}};
@@ -128,6 +128,7 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('#mount').innerText(),/500,000\.00/,'the other authoritative account remains visible');
    await page.evaluate(()=>window.renderRoute('assets','holdings'));
    await page.getByText('资产簿状态待核验',{exact:true}).waitFor();
+   assert.ok(await page.evaluate(()=>window.calls.some(call=>call.method==='GET'&&call.path==='/api/holdings?view=declared')));
    assert.equal(await page.getByRole('button',{name:'清空资产簿',exact:true}).count(),0,'missing holdings do not offer a misleading zero-count destructive preview');
    await page.evaluate(()=>{window.assetMode='no-risk-receipt';window.renderRoute('assets','holdings');});
    await page.getByText('持仓处理条件待核验',{exact:true}).first().waitFor();

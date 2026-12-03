@@ -16,22 +16,8 @@ function observedTime(x){
     m[5]&&(Number(m[6])>23||Number(m[7])>59))return NaN;
  return observedTime(Date.parse(x));
 }
-function symbolExchange(symbol){
- if(symbol===undefined||symbol===null||symbol==='')return null;
- if(typeof symbol!=='string')throw Error('股票代码无效');
- const s=symbol.trim().toUpperCase();
- const infer=code=>/^(4|8|92)/.test(code)?'BSE':/^[569]/.test(code)?'SSE':/^[023]/.test(code)?'SZSE':null;
- const aliases={BJ:'BSE',BSE:'BSE',SH:'SSE',SSE:'SSE',SZ:'SZSE',SZSE:'SZSE'};
- const prefix=/^(BJ|BSE|SH|SSE|SZ|SZSE)[.:-]?(\d{6})$/.exec(s),
-  suffix=/^(\d{6})[.:-](BJ|BSE|SH|SSE|SZ|SZSE)$/.exec(s);
- if(prefix||suffix){
-  const code=prefix?prefix[2]:suffix[1],declared=aliases[prefix?prefix[1]:suffix[2]],actual=infer(code);
-  if(actual&&actual!==declared)throw Error('股票代码与声明交易所冲突');
-  return declared;
- }
- if(/^\d{6}$/.test(s)&&infer(s))return infer(s);
- throw Error('股票所属交易所未知');
-}
+const {aShareIdentity}=require('../strategy/kline-bar-validation');
+function symbolExchange(symbol){return aShareIdentity(symbol)?.exchange??null;}
 // This is an operator-only file option. HTTP callers must never forward a client
 // path here. No URL fetching, source discovery, or bar-derived calendar fallback.
 function readFile(file,isPrivate){

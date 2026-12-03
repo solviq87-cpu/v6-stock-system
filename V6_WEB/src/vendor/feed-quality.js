@@ -1,5 +1,6 @@
  'use strict';
 const {barsToIndicators}=require('./historical-indicators');
+const {barOwnersMatch}=require('./kline-bar-validation');
 const SOURCES=new Set(['eastmoney','tonghuashun','akshare','simulated','imported']);
 const num=x=>typeof x==='number'&&Number.isFinite(x);
 const scalarNumber=x=>num(x)||(typeof x==='string'&&x.trim()!==''&&Number.isFinite(Number(x)));
@@ -52,7 +53,8 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,in
   if(now-feed.timestamp>maxAgeMs)warnings.push('行情超过允许延迟');
  }
  if(!Array.isArray(bars)||bars.length<27)errors.push('历史K线少于27根');
- const ind=barsToIndicators(bars,indicatorContext);
+ const ind=barOwnersMatch(safeStock,bars)?barsToIndicators(bars,indicatorContext):
+  {valid:false,ready:false,reason:'历史K线证券或市场身份不一致'};
  if(!ind.valid)errors.push(ind.reason);
  if(ind.valid&&bars.length>=2){
   const last=bars.at(-1);

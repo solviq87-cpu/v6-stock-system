@@ -40,3 +40,36 @@ test('standalone browser feed quality mirrors the backend source and rejects fal
  assert.equal(browserFeed.validateFeed(feed(),{now,requireReal:true}).usable,true);
  assert.equal(read(path.join(webRoot,'src/vendor/feed-quality.js')),read(path.join(appRoot,'src/strategy/feed-quality.js')));
 });
+
+test('stock-tagged history binds every declared code and exchange before indicators, on server and browser',()=>{
+ const opts={now,requireReal:true,maxAgeMs:15000};
+ assert.equal(read(path.join(webRoot,'src/vendor/kline-bar-validation.js')),read(path.join(appRoot,'src/strategy/kline-bar-validation.js')));
+ const testFeed=(patch,outer={})=>{
+  const row={...feed(),code:'600001',...outer};
+  row.bars[0]={...row.bars[0],...patch};
+  const actual=backendFeed.validateFeed(row,opts);
+  assert.deepEqual(browserFeed.validateFeed(row,opts),actual);
+  return [actual.usable,actual.fresh,actual.indicatorReady];
+ };
+ for(const [patch,outer] of [
+  [{}, {code:'600000',market:'SZSE'}], [{}, {code:'SZ600000'}],
+  [{}, {code:undefined,market:'SZ',exchange:'SH'}], [{}, {code:'000001',exchange:'SSE'}],
+  [{code:'000001',name:'同名银行'}], [{symbol:'000001.SH'}], [{code:'600001',symbol:'000001'}],
+  [{symbol:'sz600001'}], [{code:'600001',market:'SZSE'}], [{code:'600001',exchange:'HK'}],
+  [{code:'600001',market:['SSE']}], [{code:1}], [{code:'600001'},{symbol:'000001'}], [{symbol:'600001'},{market:'HK'}],
+  [{symbol:'600001',market:'SZSE'},{market:'SSE'}],
+  [{code:'600001'},{code:undefined,name:'同名银行'}]
+ ]){
+  assert.deepEqual(testFeed(patch,outer),[false,false,false],JSON.stringify({patch,outer}));
+ }
+ for(const [patch,outer] of [
+  [{}, {code:'600000',market:'SH'}], [{}, {code:'000001',market:'main'}],
+  [{}, {code:undefined,symbol:undefined}], [{name:'旧名称但未声明证券身份'}], [{code:'600001',market:'main'},{market:'main'}],
+  [{symbol:'sh.600001',market:'SSE'},{code:'600001.SH'}],
+  [{code:'000001',symbol:'sz000001',market:'SZ'},{code:'000001',market:'main'}],
+  [{symbol:'BJ920001',exchange:'BSE'},{code:'920001'}],
+  [{symbol:'600001'},{code:undefined,symbol:'600001'}]
+ ]){
+  assert.deepEqual(testFeed(patch,outer),[true,true,true],JSON.stringify({patch,outer}));
+ }
+});
