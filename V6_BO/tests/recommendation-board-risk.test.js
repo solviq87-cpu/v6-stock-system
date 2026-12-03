@@ -85,7 +85,7 @@ test('the unchanged original 15-second quote boundary and dated/fact uses remain
 });
 test('bounded shared history calculation is reused, and in-place corrections invalidate the old result',t=>{
  const A=require('../analysis'),original=A.limitUpStreak;let calls=0;A.limitUpStreak=(...args)=>{calls++;return original(...args);};t.after(()=>A.limitUpStreak=original);
- const h=history(4);assert.equal(read(h).blocked,true);assert.equal(read(h).blocked,true);assert.equal(calls,1);
+ const h=history(4);assert.equal(read(h).blocked,true);assert.equal(read(h).blocked,true);assert.equal(read(h,quote(),now+100).blocked,true);assert.equal(calls,1);
  h.rows.at(-1).pct=0;assert.equal(read(h).maximumKnownConsecutive,0);assert.equal(calls,2);
 });
 test('all original central governance strategy/event types reject four boards before quota or learning writes',()=>{
@@ -96,5 +96,6 @@ test('all original central governance strategy/event types reject four boards be
   const c=vm.createContext({Date:Clock,require:realRequire,S:{klines:new Map([['600000',history(4)]])},isTradeDay:open,prevTradeDay:previous});
   vm.runInContext(take('reviewRecommendation')+'\n'+take('govTake'),c);const row=quote({score:100,prob:99.9});
   const result=c.govTake(row.code,type,true,99.9,row);assert.equal(result.ok,false,type);assert.match(result.why,/四连板/);assert.equal(result.governanceEvidence.decision.reason,'RECOMMENDATION_EVIDENCE_REJECTED');
+  assert.equal(result.governanceEvidence.review.boardRisk.blocked,true);assert.equal(result.governanceEvidence.review.boardRisk.maximumKnownConsecutive,4);
  }
 });

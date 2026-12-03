@@ -32,8 +32,8 @@ function cachedDaily(row,history,now,{isTradeDay,previousTradeDay}={}){
  if(typeof isTradeDay!=='function'||typeof previousTradeDay!=='function')return unknown('missing-original-trading-calendar');
  const today=day(now),tail=rows.slice(-8);
  let signature;
- try{signature=JSON.stringify([row.code,row.name,today,now,history.code,history.symbol,history.src,history.source,...sourceFields.map(k=>history[k]),...clockFields.map(k=>history[k]),tail]);}catch{return unknown('invalid-cached-daily-history');}
- const prior=tailCache.get(rows);if(prior?.signature===signature)return prior.result;
+ try{signature=JSON.stringify([row.code,row.name,today,now>=Date.parse(today+'T15:00:00+08:00'),history.code,history.symbol,history.src,history.source,...sourceFields.map(k=>history[k]),...clockFields.map(k=>history[k]),tail]);}catch{return unknown('invalid-cached-daily-history');}
+ const prior=tailCache.get(rows);if(prior?.signature===signature&&(prior.asOf===now||prior.result.status==='observed'&&now>=prior.asOf))return prior.result;
  const inspect=()=>{
   if(!record(history)||invalid(history)||!barOwnersMatch({code:row.code},[history,...tail]))return unknown('conflicting-cached-history-identity-or-state');
   const declared=[...sourceFields,...clockFields].some(k=>Object.hasOwn(history,k)&&!(history[k]===null&&['sourceTimestamp','quoteAt'].includes(k)));
@@ -74,7 +74,7 @@ function cachedDaily(row,history,now,{isTradeDay,previousTradeDay}={}){
    sourceObservedAt:null,knownAt:Math.max(received||0,...usable.map(x=>x.known||0))||null,
    receiptStatus:received===null?'legacy-clock-unverified':'explicit-clock-observed',originalDates:usable.map(x=>x.date)}};
  };
- const result=freeze(inspect());tailCache.set(rows,{signature,result});return result;
+ const result=freeze(inspect());tailCache.set(rows,{signature,asOf:now,result});return result;
 }
 function assessRecommendationBoardRisk(row,{history,now=Date.now(),isTradeDay,previousTradeDay}={}){
  const code=typeof row?.code==='string'?row.code:null,evidence=[],missing=[];
