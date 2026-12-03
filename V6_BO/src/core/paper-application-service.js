@@ -120,17 +120,26 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   return publish(result.snapshot,s?.revision||0,result.validateBeforeWrite);
  });}
  function stagedTransaction(account,order,event,date,prefix){
-  const parentPath=path.dirname(file),parent=directoryHandle(parentPath);let stage,owned,directory;
+  const parentPath=path.dirname(file),parent=directoryHandle(parentPath);let stage,owned,directory,verified=false;
   try{
    parent.check();stage=fs.mkdtempSync(parent.path(prefix));owned=fs.lstatSync(stage);
    const logicalStage=path.join(parentPath,path.basename(stage));directory=directoryHandle(stage,logicalStage);
    if(directory.owned.dev!==owned.dev||directory.owned.ino!==owned.ino)throw Error('账户成交暂存目录已变化');
    directory.check();const accountFile=directory.path('account.json');fs.writeFileSync(accountFile,JSON.stringify(account),{mode:0o600,flag:'wx'});
    const result=createPaperAccountLedger(accountFile).transact(order,event,date);
-   parent.check();directory.check();return result;
+   parent.check();directory.check();verified=true;return result;
   }finally{
-   if(owned)try{parent.retained();if(sameEntry(stage,owned)){fs.rmSync(stage,{recursive:true,force:true});parent.sync();}}catch{}
-   if(directory)directory.close();parent.close();
+   try{
+    if(owned){
+     parent.retained();
+     if(!sameEntry(stage,owned))throw Error('账户成交暂存目录已变化');
+     fs.rmSync(stage,{recursive:true,force:true});parent.sync();
+    }
+   }catch(cleanupError){
+    // The account has not been published. A verified fill must stop on a
+    // cleanup or directory I/O failure. Preserve an earlier rejection, if any.
+    if(verified)throw cleanupError;
+   }finally{try{directory?.close();}finally{parent.close();}}
   }
  }
  function evidenceFormat(s){if(s.fillEvidenceVersion===undefined){s.fillEvidenceVersion=1;s.legacyFillEvidenceCount=s.account.events.length;}}
