@@ -95,7 +95,8 @@
       "stage2Themes": [
         "S2-Q07"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-02",
@@ -114,7 +115,8 @@
       "stage2Themes": [
         "S2-P07"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-03",
@@ -133,7 +135,8 @@
       "stage2Themes": [
         "S2-Q08"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-04",
@@ -152,7 +155,8 @@
       "stage2Themes": [
         "S2-Q08"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-05",
@@ -251,6 +255,21 @@
           "V6_BO/server.js",
           "V6_BO/src/core/research-calendar-source.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/paper-application-service.js",
+          "V6_BO/src/core/research-calendar-source.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
       }
     },
     {
@@ -319,6 +338,16 @@
         "S2-K08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/server.js",
@@ -413,6 +442,15 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -467,6 +505,20 @@
         "702": [
           "V6_BO/server.js",
           "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js",
+          "V6_BO/src/core/research-workspace-store.js"
         ],
         "703": [
           "V6_BO/src/core/research-calendar-source.js"
@@ -561,6 +613,22 @@
           "V6_BO/server.js",
           "V6_BO/src/core/research-calendar-source.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-calendar-source.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
       }
     },
     {
@@ -615,6 +683,20 @@
         "702": [
           "V6_BO/server.js",
           "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js",
+          "V6_BO/src/core/research-workspace-store.js"
         ],
         "703": [
           "V6_BO/src/core/research-calendar-source.js"
@@ -685,6 +767,20 @@
           "V6_BO/server.js",
           "V6_BO/src/core/research-calendar-source.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
       }
     },
     {
@@ -727,6 +823,12 @@
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -746,7 +848,8 @@
       "stage2Themes": [
         "S2-Q07"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-14",
@@ -805,6 +908,12 @@
         "S2-D08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
@@ -871,6 +980,11 @@
         "702": [
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -907,7 +1021,8 @@
         "S2-D07",
         "S2-D08"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-17",
@@ -985,6 +1100,22 @@
           "V6_BO/server.js",
           "V6_BO/src/core/fayo-e3-financial-table.js",
           "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/research-calendar-source.js",
+          "V6_BO/src/core/research-workspace-store.js"
         ],
         "703": [
           "V6_BO/src/core/research-calendar-source.js"
@@ -1083,6 +1214,16 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -1149,6 +1290,16 @@
         "S2-C08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js",
@@ -1226,6 +1377,14 @@
         "704": [
           "V6_BO/src/core/fayo-e3-financial-table.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
       }
     },
     {
@@ -1259,7 +1418,8 @@
         "S2-E07",
         "S2-E08"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-22",
@@ -1312,6 +1472,11 @@
         "S2-F08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
@@ -1374,6 +1539,15 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
       }
@@ -1458,6 +1632,15 @@
           "V6_BO/public/nova/push-log-readout.mjs",
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/push-log-readout.mjs",
+          "V6_BO/src/core/research-interaction-workbench.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
       }
     },
     {
@@ -1534,6 +1717,15 @@
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -1598,6 +1790,18 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
       }
     },
     {
@@ -1641,6 +1845,15 @@
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -1682,6 +1895,15 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
       }
@@ -1748,6 +1970,18 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
       }
     },
     {
@@ -1808,6 +2042,15 @@
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -1845,6 +2088,11 @@
         "S2-J08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/push-log-readout.mjs"
         ]
@@ -1888,6 +2136,11 @@
         "702": [
           "V6_BO/public/nova/push-log-readout.mjs"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
       }
     },
     {
@@ -1925,6 +2178,11 @@
         "S2-J08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/push-log-readout.mjs"
         ]
@@ -1968,6 +2226,11 @@
         "702": [
           "V6_BO/public/nova/push-log-readout.mjs"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
       }
     },
     {
@@ -2005,6 +2268,11 @@
         "S2-J08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/push-log-readout.mjs"
         ]
@@ -2082,6 +2350,16 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -2129,6 +2407,14 @@
         "S2-H08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/server.js"
         ],
@@ -2196,6 +2482,14 @@
         "S2-L08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/server.js"
         ],
@@ -2364,6 +2658,25 @@
           "V6_BO/src/core/fayo-e3-financial-table.js",
           "V6_BO/src/core/research-calendar-source.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/paper-application-service.js",
+          "V6_BO/src/core/research-calendar-source.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
       }
     },
     {
@@ -2443,6 +2756,12 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -2507,6 +2826,12 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -2543,7 +2868,8 @@
         "S2-D07",
         "S2-D08"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-43",
@@ -2607,6 +2933,15 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
       }
     },
     {
@@ -2648,6 +2983,12 @@
         "S2-K08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
@@ -2735,6 +3076,13 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -2794,6 +3142,12 @@
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -2826,7 +3180,8 @@
         "S2-L07",
         "S2-L08"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S1-48",
@@ -2861,6 +3216,11 @@
         "S2-N08"
       ],
       "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "704": [
           "V6_BO/public/sw.js"
         ]
@@ -2915,6 +3275,11 @@
         "S2-M08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/push-log-readout.mjs"
         ]
@@ -3010,6 +3375,18 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/public/nova/opportunity-stock.mjs",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
       }
     },
     {
@@ -3045,6 +3422,11 @@
         "S2-N08"
       ],
       "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "704": [
           "V6_BO/public/sw.js"
         ]
@@ -3102,6 +3484,14 @@
         "704": [
           "V6_BO/public/sw.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
       }
     },
     {
@@ -3137,6 +3527,11 @@
         "S2-N08"
       ],
       "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "704": [
           "V6_BO/public/sw.js"
         ]
@@ -3188,6 +3583,14 @@
         "S2-Q08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/src/core/authority-audit-backup.js"
         ],
@@ -3261,6 +3664,14 @@
         "704": [
           "V6_BO/public/sw.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
       }
     },
     {
@@ -3296,6 +3707,11 @@
         "S2-N08"
       ],
       "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "704": [
           "V6_BO/public/sw.js"
         ]
@@ -3335,6 +3751,11 @@
         "702": [
           "V6_BO/src/core/authority-audit-backup.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
       }
     },
     {
@@ -3371,6 +3792,11 @@
         "702": [
           "V6_BO/src/core/authority-audit-backup.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
       }
     },
     {
@@ -3404,6 +3830,11 @@
         "S2-Q08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/src/core/authority-audit-backup.js"
         ]
@@ -3485,6 +3916,16 @@
         "704": [
           "V6_BO/public/sw.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
       }
     },
     {
@@ -3531,6 +3972,11 @@
         "S2-Q08"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/src/core/authority-audit-backup.js"
         ]
@@ -3594,6 +4040,15 @@
           "V6_BO/public/nova/operations.js",
           "V6_BO/src/core/authority-audit-backup.js",
           "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/research-interaction-workbench.js",
+          "V6_BO/src/core/research-workspace-store.js"
         ]
       }
     },
@@ -3669,6 +4124,13 @@
           "V6_BO/src/core/authority-audit-backup.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -3730,6 +4192,15 @@
           "V6_BO/src/core/authority-audit-backup.js",
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/research-interaction-workbench.js",
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
       }
     },
     {
@@ -3790,6 +4261,12 @@
           "V6_BO/src/core/authority-audit-backup.js",
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -3812,7 +4289,8 @@
         "S1-19",
         "S1-36"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-A02",
@@ -3834,7 +4312,8 @@
         "S1-19",
         "S1-36"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-A03",
@@ -3856,7 +4335,8 @@
         "S1-19",
         "S1-36"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-A04",
@@ -3878,7 +4358,8 @@
         "S1-19",
         "S1-36"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-A05",
@@ -3900,7 +4381,8 @@
         "S1-19",
         "S1-36"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-A06",
@@ -3922,7 +4404,8 @@
         "S1-19",
         "S1-36"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-A07",
@@ -3962,6 +4445,13 @@
           "V6_BO/scripts/fayo-evolution-browser-check.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/scripts/fayo-evolution-browser-check.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -3984,7 +4474,8 @@
         "S1-19",
         "S1-36"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-B01",
@@ -4006,7 +4497,8 @@
         "S1-18",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-B02",
@@ -4049,6 +4541,13 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
       }
     },
     {
@@ -4071,7 +4570,8 @@
         "S1-18",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-B04",
@@ -4093,7 +4593,8 @@
         "S1-18",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-B05",
@@ -4115,7 +4616,8 @@
         "S1-18",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-B06",
@@ -4137,7 +4639,8 @@
         "S1-18",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-B07",
@@ -4180,6 +4683,13 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
       }
     },
     {
@@ -4208,7 +4718,8 @@
         "S1-18",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-C01",
@@ -4230,7 +4741,8 @@
         "S1-20",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-C02",
@@ -4252,7 +4764,8 @@
         "S1-20",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-C03",
@@ -4294,6 +4807,14 @@
         "704": [
           "V6_BO/src/core/fayo-e3-financial-table.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
       }
     },
     {
@@ -4316,7 +4837,8 @@
         "S1-20",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-C05",
@@ -4338,7 +4860,8 @@
         "S1-20",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-C06",
@@ -4360,7 +4883,8 @@
         "S1-20",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-C07",
@@ -4382,7 +4906,8 @@
         "S1-20",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-C08",
@@ -4404,7 +4929,8 @@
         "S1-20",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D01",
@@ -4429,7 +4955,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D02",
@@ -4454,7 +4981,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D03",
@@ -4479,7 +5007,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D04",
@@ -4504,7 +5033,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D05",
@@ -4529,7 +5059,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D06",
@@ -4557,7 +5088,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D07",
@@ -4582,7 +5114,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-D08",
@@ -4607,7 +5140,8 @@
         "S1-25",
         "S1-42"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E01",
@@ -4630,7 +5164,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E02",
@@ -4653,7 +5188,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E03",
@@ -4676,7 +5212,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E04",
@@ -4699,7 +5236,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E05",
@@ -4722,7 +5260,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E06",
@@ -4745,7 +5284,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E07",
@@ -4768,7 +5308,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-E08",
@@ -4791,7 +5332,8 @@
         "S1-39",
         "S1-40"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-F01",
@@ -4821,6 +5363,11 @@
         "702": [
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -4845,7 +5392,8 @@
         "S1-43",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-F03",
@@ -4869,7 +5417,8 @@
         "S1-43",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-F04",
@@ -4902,6 +5451,11 @@
         "702": [
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
       }
     },
     {
@@ -4926,7 +5480,8 @@
         "S1-43",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-F06",
@@ -4969,6 +5524,11 @@
         "702": [
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
       }
     },
     {
@@ -4993,7 +5553,8 @@
         "S1-43",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-F08",
@@ -5017,7 +5578,8 @@
         "S1-43",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-G01",
@@ -5048,6 +5610,11 @@
         "S1-39"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
@@ -5093,6 +5660,17 @@
         "704": [
           "V6_BO/src/core/research-calendar-source.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
       }
     },
     {
@@ -5118,7 +5696,8 @@
         "S1-17",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-G04",
@@ -5143,7 +5722,8 @@
         "S1-17",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-G05",
@@ -5168,7 +5748,8 @@
         "S1-17",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-G06",
@@ -5211,6 +5792,14 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -5236,7 +5825,8 @@
         "S1-17",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-G08",
@@ -5266,7 +5856,12 @@
         "S1-17",
         "S1-39"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
+      }
     },
     {
       "id": "S2-H01",
@@ -5303,7 +5898,8 @@
         "S1-37",
         "S1-38"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-H02",
@@ -5340,7 +5936,8 @@
         "S1-37",
         "S1-38"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-H03",
@@ -5364,7 +5961,8 @@
         "S1-37",
         "S1-38"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-H04",
@@ -5388,7 +5986,8 @@
         "S1-37",
         "S1-38"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-H05",
@@ -5432,6 +6031,14 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -5456,7 +6063,8 @@
         "S1-37",
         "S1-38"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-H07",
@@ -5480,7 +6088,8 @@
         "S1-37",
         "S1-38"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-H08",
@@ -5504,7 +6113,8 @@
         "S1-37",
         "S1-38"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-I01",
@@ -5553,6 +6163,14 @@
           "V6_BO/src/core/evolution-research-statistics.js",
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/scripts/fayo-evolution-browser-check.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
       }
     },
     {
@@ -5579,7 +6197,12 @@
         "S1-30",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-map.mjs"
+        ]
+      }
     },
     {
       "id": "S2-I03",
@@ -5610,6 +6233,11 @@
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
       }
     },
     {
@@ -5636,7 +6264,12 @@
         "S1-30",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-stock.mjs"
+        ]
+      }
     },
     {
       "id": "S2-I05",
@@ -5668,6 +6301,11 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
       }
     },
     {
@@ -5694,7 +6332,12 @@
         "S1-30",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-stock.mjs"
+        ]
+      }
     },
     {
       "id": "S2-I07",
@@ -5720,7 +6363,8 @@
         "S1-30",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-I08",
@@ -5746,7 +6390,8 @@
         "S1-30",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-J01",
@@ -5772,7 +6417,8 @@
         "S1-35",
         "S1-49"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-J02",
@@ -5798,7 +6444,8 @@
         "S1-35",
         "S1-49"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-J03",
@@ -5824,7 +6471,8 @@
         "S1-35",
         "S1-49"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-J04",
@@ -5850,7 +6498,8 @@
         "S1-35",
         "S1-49"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-J05",
@@ -5876,7 +6525,8 @@
         "S1-35",
         "S1-49"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-J06",
@@ -5905,6 +6555,11 @@
         "S1-49"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/push-log-readout.mjs"
         ]
@@ -5939,7 +6594,8 @@
         "S1-35",
         "S1-49"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-J08",
@@ -5967,7 +6623,8 @@
         "S1-35",
         "S1-49"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-K01",
@@ -5992,7 +6649,8 @@
         "S1-60",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-K02",
@@ -6036,6 +6694,13 @@
           "V6_BO/scripts/fayo-evolution-browser-check.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/scripts/fayo-evolution-browser-check.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -6072,6 +6737,11 @@
         "S1-63"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
@@ -6119,6 +6789,11 @@
         "702": [
           "V6_BO/tests/ohlc-volatility-http.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
       }
     },
     {
@@ -6144,7 +6819,8 @@
         "S1-60",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-K06",
@@ -6175,7 +6851,8 @@
         "S1-60",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-K07",
@@ -6200,7 +6877,8 @@
         "S1-60",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-K08",
@@ -6225,7 +6903,8 @@
         "S1-60",
         "S1-63"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L01",
@@ -6249,7 +6928,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L02",
@@ -6273,7 +6953,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L03",
@@ -6297,7 +6978,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L04",
@@ -6321,7 +7003,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L05",
@@ -6345,7 +7028,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L06",
@@ -6369,7 +7053,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L07",
@@ -6393,7 +7078,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-L08",
@@ -6417,7 +7103,8 @@
         "S1-47",
         "S1-50"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M01",
@@ -6441,7 +7128,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M02",
@@ -6465,7 +7153,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M03",
@@ -6489,7 +7178,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M04",
@@ -6513,7 +7203,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M05",
@@ -6537,7 +7228,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M06",
@@ -6561,7 +7253,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M07",
@@ -6585,7 +7278,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-M08",
@@ -6609,7 +7303,8 @@
         "S1-55",
         "S1-61"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N01",
@@ -6640,7 +7335,8 @@
         "S1-56",
         "S1-60"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N02",
@@ -6666,7 +7362,8 @@
         "S1-56",
         "S1-60"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N03",
@@ -6697,7 +7394,8 @@
         "S1-56",
         "S1-60"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N04",
@@ -6723,7 +7421,8 @@
         "S1-56",
         "S1-60"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N05",
@@ -6749,7 +7448,8 @@
         "S1-56",
         "S1-60"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N06",
@@ -6775,7 +7475,8 @@
         "S1-56",
         "S1-60"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N07",
@@ -6801,7 +7502,8 @@
         "S1-56",
         "S1-60"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-N08",
@@ -6835,6 +7537,11 @@
         "704": [
           "V6_BO/public/sw.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
       }
     },
     {
@@ -6860,7 +7567,8 @@
         "S1-45",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-O02",
@@ -6885,7 +7593,8 @@
         "S1-45",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-O03",
@@ -6910,7 +7619,8 @@
         "S1-45",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-O04",
@@ -6935,7 +7645,8 @@
         "S1-45",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-O05",
@@ -6960,7 +7671,8 @@
         "S1-45",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-O06",
@@ -6985,7 +7697,8 @@
         "S1-45",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-O07",
@@ -7010,7 +7723,8 @@
         "S1-45",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-O08",
@@ -7046,6 +7760,11 @@
         "702": [
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -7072,6 +7791,11 @@
         "S1-64"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
@@ -7106,6 +7830,11 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
       }
     },
     {
@@ -7131,7 +7860,8 @@
         "S1-62",
         "S1-64"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-P04",
@@ -7156,7 +7886,8 @@
         "S1-62",
         "S1-64"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-P05",
@@ -7181,7 +7912,8 @@
         "S1-62",
         "S1-64"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-P06",
@@ -7211,7 +7943,12 @@
         "S1-62",
         "S1-64"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-workspace-store.js"
+        ]
+      }
     },
     {
       "id": "S2-P07",
@@ -7237,7 +7974,8 @@
         "S1-62",
         "S1-64"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-P08",
@@ -7263,6 +8001,11 @@
         "S1-64"
       ],
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/operations.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/operations.js"
         ]
@@ -7296,7 +8039,8 @@
         "S1-64",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-Q02",
@@ -7326,7 +8070,8 @@
         "S1-64",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-Q03",
@@ -7356,7 +8101,8 @@
         "S1-64",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-Q04",
@@ -7390,6 +8136,11 @@
         "702": [
           "V6_BO/src/core/authority-audit-backup.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
       }
     },
     {
@@ -7420,7 +8171,8 @@
         "S1-64",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-Q06",
@@ -7450,7 +8202,8 @@
         "S1-64",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-Q07",
@@ -7482,7 +8235,8 @@
         "S1-64",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S2-Q08",
@@ -7514,7 +8268,8 @@
         "S1-64",
         "S1-65"
       ],
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-A01",
@@ -7538,6 +8293,12 @@
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
       "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
@@ -7570,6 +8331,12 @@
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -7594,6 +8361,12 @@
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
       "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
@@ -7626,6 +8399,12 @@
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -7650,6 +8429,12 @@
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
       "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
@@ -7682,6 +8467,12 @@
           "V6_BO/public/nova/evolution-view.js",
           "V6_BO/src/core/evolution-research-statistics.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
       }
     },
     {
@@ -7707,6 +8498,11 @@
       "consumer": "V6_BO/src/core/ohlc-volatility-research.js；V6_BO/public/nova/evolution-view.js",
       "historicalTests": "V6_BO/tests/close-sequence-research.test.js；docs/validation/fayo-stage3/ad-archive.cjs",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/evolution-view.js"
         ]
@@ -7738,6 +8534,11 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
       }
     },
     {
@@ -7761,6 +8562,11 @@
       "consumer": "V6_BO/public/nova/research.js；V6_BO/public/nova/research-records.js",
       "historicalTests": "V6_BO/tests/close-sequence-research.test.js；V6_BO/tests/phase4-sector-position-integrity.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/research.js"
         ]
@@ -7788,6 +8594,11 @@
         "702": [
           "V6_BO/public/nova/research.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
       }
     },
     {
@@ -7808,7 +8619,8 @@
       "producer": "V6_BO/src/core/recent-market-expansion.js",
       "consumer": "V6_BO/src/core/live-market-research.js；V6_BO/public/nova/market-expansion-view.mjs",
       "historicalTests": "V6_BO/tests/recent-market-expansion-integration.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-D04",
@@ -7828,7 +8640,8 @@
       "producer": "V6_BO/src/strategy/sector-relations.js",
       "consumer": "V6_BO/src/core/sector-relations-capture-bridge.js",
       "historicalTests": "V6_BO/tests/phase4-sector-position-integrity.test.js；docs/validation/fayo-stage3/peer-study/replay.cjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-D05",
@@ -7857,6 +8670,11 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
       }
     },
     {
@@ -7876,7 +8694,8 @@
       "producer": "V6_BO/src/core/research-workspace-analytics.js",
       "consumer": "V6_BO/public/nova/research-records.js",
       "historicalTests": "V6_BO/tests/phase4-sector-position-integrity.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-D07",
@@ -7898,7 +8717,8 @@
       "producer": "V6_BO/src/strategy/sector-rotation-history.js；V6_BO/src/strategy/sector-cohort-rps.js",
       "consumer": "V6_BO/src/strategy/early-opportunity-research.js；V6_BO/src/core/research-workspace-analytics.js",
       "historicalTests": "V6_BO/tests/early-opportunity-sector-phase.test.js；V6_BO/tests/sector-rotation-history.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-D08",
@@ -7919,6 +8739,11 @@
       "consumer": "V6_BO/src/core/decision-research-pipeline.js；V6_BO/public/nova/research.js",
       "historicalTests": "V6_BO/tests/fayo-opportunity-density-and-path.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/research.js"
         ]
@@ -7948,6 +8773,11 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
       }
     },
     {
@@ -7971,6 +8801,11 @@
         "702": [
           "V6_BO/public/nova/research.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
       }
     },
     {
@@ -7988,7 +8823,8 @@
       "producer": "V6_BO/src/core/microstructure-evidence-review.js",
       "consumer": "研究中心盘口证据",
       "historicalTests": "microstructure-evidence-review、microstructure-cost-review",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-B04",
@@ -8006,7 +8842,8 @@
       "producer": "V6_BO/src/research/auction-cutoff.js、V6_BO/src/research/shortline-auction-observation.js",
       "consumer": "原竞价、开盘研究面板",
       "historicalTests": "shortline-auction-observation、auction-session-cache、auction-evidence-rules",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-B05",
@@ -8024,7 +8861,8 @@
       "producer": "V6_BO/src/server/assistant-seal-producer.js、V6_BO/src/strategy/limit-ladder-engine.js",
       "consumer": "原连板与辅助研究",
       "historicalTests": "assistant-seal-producer、limit-ladder-reference-price",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-B06",
@@ -8042,7 +8880,8 @@
       "producer": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js、V6_BO/src/core/microstructure-cost-review.js",
       "consumer": "模拟研究台与成本研究",
       "historicalTests": "daily-execution-bounds、microstructure-cost-review",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-B07",
@@ -8062,7 +8901,8 @@
       "producer": "V6_BO/src/core/live-market-research.js、V6_BO/src/core/recent-market-expansion.js、V6_BO/src/core/adjacent-market-path-review.js",
       "consumer": "原市场观察→market-phenomenon-review.js→市场研究",
       "historicalTests": "BC-B07-tests.tap.gz；两条原业务入口及其消费者等8个测试文件",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-B08",
@@ -8080,7 +8920,8 @@
       "producer": "V6_BO/src/server/opportunity-radar.js、V6_BO/src/core/microstructure-evidence-review.js",
       "consumer": "原机会雷达及研究详情",
       "historicalTests": "opportunity-radar、daily-execution-bounds",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-C01",
@@ -8105,6 +8946,11 @@
         "702": [
           "V6_BO/public/nova/evolution-view.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
       }
     },
     {
@@ -8123,7 +8969,8 @@
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "原财务健康及研究详情",
       "historicalTests": "financial-cash-ratio",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-C03",
@@ -8160,6 +9007,14 @@
         "704": [
           "V6_BO/src/core/fayo-e3-financial-table.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
       }
     },
     {
@@ -8178,7 +9033,8 @@
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "原财务健康及研究详情",
       "historicalTests": "financial-cash-ratio",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-C05",
@@ -8196,7 +9052,8 @@
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "财务健康风险",
       "historicalTests": "financial-cash-ratio、evolution-market-evidence",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-C06",
@@ -8214,7 +9071,8 @@
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "财务健康与估值研究",
       "historicalTests": "financial-cash-ratio、evolution-market-evidence",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-C07",
@@ -8231,7 +9089,8 @@
       "producer": "V6_BO/src/core/evolution-market-evidence.js financialValuation",
       "consumer": "原财务估值详情",
       "historicalTests": "evolution-market-evidence",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-C08",
@@ -8251,7 +9110,8 @@
       "producer": "V6_BO/src/strategy/issuer-event-linkage.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "原公告研究及财务风险详情",
       "historicalTests": "issuer-event-linkage、evolution-market-evidence",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E01",
@@ -8270,7 +9130,8 @@
       "producer": "V6_BO/src/core/fayo-model-evidence-audit.js",
       "consumer": "V6_BO/src/core/factor-shadow-evolution.js",
       "historicalTests": "V6_BO/tests/fayo-model-evidence-audit.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E02",
@@ -8289,7 +9150,8 @@
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
       "historicalTests": "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E03",
@@ -8308,7 +9170,8 @@
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
       "historicalTests": "V6_BO/tests/probability-reliability.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E04",
@@ -8327,7 +9190,8 @@
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
       "historicalTests": "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E05",
@@ -8346,7 +9210,8 @@
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/src/core/probability-reliability-store.js",
       "historicalTests": "V6_BO/tests/probability-reliability-store.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E06",
@@ -8366,7 +9231,8 @@
       "producer": "V6_BO/src/core/daily-pick-review.js",
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs",
       "historicalTests": "V6_BO/tests/daily-pick-review.test.js；docs/validation/fayo-stage3/maturity-readback.cjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E07",
@@ -8385,7 +9251,8 @@
       "producer": "V6_BO/src/core/fayo-model-evidence-audit.js",
       "consumer": "V6_BO/src/core/factor-shadow-evolution.js",
       "historicalTests": "V6_BO/tests/fayo-model-evidence-audit.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-E08",
@@ -8404,7 +9271,8 @@
       "producer": "V6_BO/src/core/fayo-model-evidence-audit.js",
       "consumer": "V6_BO/src/core/factor-shadow-evolution.js",
       "historicalTests": "V6_BO/tests/factor-model-comparison.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-N01",
@@ -8423,7 +9291,8 @@
       "producer": "V6_BO/src/core/native-strategy-daily-runner.js",
       "consumer": "V6_BO/src/core/strategy-evidence-replay.js",
       "historicalTests": "V6_BO/tests/native-strategy-daily.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-N02",
@@ -8443,6 +9312,11 @@
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
       "historicalTests": "V6_BO/tests/opportunity-radar.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
@@ -8470,7 +9344,8 @@
       "producer": "V6_BO/src/core/research-workspace-decision.js",
       "consumer": "V6_BO/src/core/decision-center.js",
       "historicalTests": "V6_BO/tests/phase4-workspace-decision-evidence.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-N04",
@@ -8489,7 +9364,8 @@
       "producer": "V6_BO/src/strategy/limit-ladder-engine.js",
       "consumer": "V6_BO/src/server/opportunity-radar.js",
       "historicalTests": "V6_BO/tests/legacy-ladder-consistency.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-N05",
@@ -8512,6 +9388,11 @@
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
       }
     },
     {
@@ -8531,7 +9412,8 @@
       "producer": "V6_BO/src/core/watch-condition-alert.js",
       "consumer": "V6_BO/src/server/opportunity-radar.js",
       "historicalTests": "V6_BO/tests/opportunity-radar.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-N07",
@@ -8550,7 +9432,8 @@
       "producer": "V6_BO/src/core/research-workspace-decision.js",
       "consumer": "V6_BO/public/nova/decision-view.mjs",
       "historicalTests": "V6_BO/tests/decision-evidence-integration.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-N08",
@@ -8569,7 +9452,8 @@
       "producer": "V6_BO/src/core/factor-shadow-evolution.js",
       "consumer": "V6_BO/src/research/shortline/store.mjs",
       "historicalTests": "V6_BO/tests/fayo-model-governance-integration.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-P03",
@@ -8589,7 +9473,8 @@
       "producer": "V6_BO/src/core/daily-pick-review.js",
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs",
       "historicalTests": "V6_BO/tests/daily-pick-review.test.js；docs/validation/fayo-stage3/maturity-readback.cjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-P04",
@@ -8608,7 +9493,8 @@
       "producer": "V6_BO/src/core/learning-outcome-integrity.js",
       "consumer": "V6_BO/src/server/decision-feedback-runtime.js",
       "historicalTests": "V6_BO/tests/learning-outcome-integrity.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-P05",
@@ -8627,7 +9513,8 @@
       "producer": "V6_BO/src/research/shortline/store.mjs",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
       "historicalTests": "V6_BO/tests/fayo-model-governance-integration.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-F01",
@@ -8654,6 +9541,14 @@
       "consumer": "V6_BO/src/server/opportunity-radar.js#view",
       "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/server.js"
         ],
@@ -8695,6 +9590,14 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -8717,7 +9620,8 @@
       "producer": "V6_BO/src/core/historical-validation.js | V6_BO/src/strategy/historical-refresh.js",
       "consumer": "V6_BO/src/strategy/cached-kline-adapter.js | V6_BO/src/research/automatic-research.js",
       "historicalTests": "V6_BO/tests/historical-corporate-pit.test.js (5 passed) | V6_BO/tests/historical-provider-identity.test.js (4 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-F04",
@@ -8736,7 +9640,8 @@
       "producer": "V6_BO/src/server/opportunity-radar.js#observe",
       "consumer": "V6_BO/src/server/opportunity-radar.js#view",
       "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/quote-source-window-quality.test.js (9 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-F05",
@@ -8759,7 +9664,8 @@
       "producer": "V6_BO/em.js#normalizeStock | V6_BO/src/core/quote-observation-view.js",
       "consumer": "V6_BO/src/core/discovery-rule-facts.js | V6_BO/src/server/opportunity-radar.js",
       "historicalTests": "V6_BO/tests/quote-observation-view.test.js (7 passed) | V6_BO/tests/e1-existing-consumer-evidence.test.js (4 passed) | V6_BO/tests/em-funds-unknown.test.js (3 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-F06",
@@ -8785,7 +9691,8 @@
       "producer": "V6_BO/src/strategy/historical-refresh.js | V6_BO/src/core/data-source-lineage.js | V6_BO/src/strategy/kline-bar-validation.js | V6_WEB/src/vendor/kline-bar-validation.js",
       "consumer": "V6_BO/src/strategy/cached-kline-adapter.js | V6_BO/em.js#fetchBatchSnapshot",
       "historicalTests": "V6_BO/tests/historical-provider-identity.test.js (4 passed) | V6_BO/tests/sector-member-identity-proof.test.js (7 passed) | V6_BO/tests/cloud-quote-consumption-integrity.test.js (15 passed) | V6_BO/tests/browser-contract-parity.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-F07",
@@ -8807,7 +9714,8 @@
       "producer": "V6_BO/em.js#fetchBatchSnapshotEM | V6_BO/em.js#normalizeStock",
       "consumer": "V6_BO/em.js#fetchBatchSnapshot | V6_BO/src/server/opportunity-radar.js",
       "historicalTests": "V6_BO/tests/quote-freshness-bj.test.js (3 passed) | V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/cloud-quote-consumption-integrity.test.js (15 passed) | V6_BO/tests/fayo-d06-d07-batch-source-integrity.test.js (9 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-F08",
@@ -8841,6 +9749,11 @@
         "702": [
           "V6_BO/src/core/news-evidence-journal.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/news-evidence-journal.js"
+        ]
       }
     },
     {
@@ -8871,6 +9784,15 @@
       "consumer": "V6_BO/public/nova/readiness-diagnostics.mjs | V6_BO/public/nova/opportunity-radar.js",
       "historicalTests": "V6_BO/tests/e1-system-readiness-gap-integration.test.js (1 passed) | V6_BO/tests/decision-evidence-runtime.test.js (14 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/server.js"
@@ -8917,6 +9839,14 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -8947,6 +9877,14 @@
       "consumer": "V6_BO/public/nova/client.js#followStateStream | V6_BO/src/server/opportunity-radar.js#updateReceiver",
       "historicalTests": "V6_BO/tests/sse-broadcast-revocation.test.js (5 passed) | V6_BO/tests/sse-immediate-revocation.test.js (2 passed) | V6_BO/tests/opportunity-radar-receiver.test.js (6 passed)",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/server.js"
         ],
@@ -8993,6 +9931,14 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -9014,7 +9960,8 @@
       "producer": "V6_BO/src/core/production-signal-journal.js | V6_BO/src/core/intraday-discoveries.js#signalStreamPayload",
       "consumer": "V6_BO/public/nova/client.js | V6_BO/src/core/intraday-discoveries.js",
       "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-L06",
@@ -9042,6 +9989,14 @@
       "consumer": "V6_BO/src/core/intraday-discoveries.js#signalStreamPayload | V6_BO/src/server/opportunity-radar.js#view",
       "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/production-signal-evidence.test.js (19 passed)",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/server.js"
         ],
@@ -9085,6 +10040,15 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -9108,7 +10072,8 @@
       "producer": "V6_BO/src/core/production-signal-journal.js | V6_BO/src/core/evidence-gap-ledger.js",
       "consumer": "V6_BO/public/nova/readiness-diagnostics.mjs | V6_BO/public/nova/client.js",
       "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/e1-system-readiness-gap-integration.test.js (1 passed) | V6_BO/tests/opportunity-radar.test.js (joined opportunities)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-M01",
@@ -9145,6 +10110,15 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -9168,7 +10142,8 @@
       "producer": "V6_BO/em.js#fetchBatchSnapshot | V6_BO/src/server/decision-center-background.js",
       "consumer": "V6_BO/src/core/evidence-gap-ledger.js | V6_BO/src/server/opportunity-radar.js",
       "historicalTests": "V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/e1-background-replenishment.test.js (4 passed) | V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-M03",
@@ -9189,7 +10164,8 @@
       "producer": "V6_BO/src/core/asset-transmission-review.js | V6_BO/src/core/deep-research-workspace.js",
       "consumer": "V6_BO/src/core/capital-policy-readout.js | V6_BO/public/nova/capital-policy-workspaces.mjs",
       "historicalTests": "V6_BO/tests/asset-transmission-review.test.js (11 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-M04",
@@ -9211,7 +10187,8 @@
       "producer": "V6_BO/src/core/observed-market-regime.js | V6_BO/src/core/sector-breadth-market-bridge.js",
       "consumer": "V6_BO/src/core/strategy-ensemble-research.js | V6_BO/src/core/live-market-research.js",
       "historicalTests": "V6_BO/tests/observed-market-regime.test.js (5 passed) | V6_BO/tests/phase4-market-weather-current-evidence.test.js (8 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-M05",
@@ -9234,7 +10211,12 @@
       "producer": "V6_BO/src/core/sector-breadth-market-bridge.js | V6_BO/src/strategy/sector-rotation-history.js",
       "consumer": "V6_BO/src/core/opportunity-visuals.js | V6_BO/public/nova/opportunity-map.mjs",
       "historicalTests": "V6_BO/tests/sector-breadth-market-bridge.test.js (7 passed) | V6_BO/tests/sector-rotation-history.test.js (7 passed) | V6_BO/tests/opportunity-visual-research.test.mjs (14 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-map.mjs"
+        ]
+      }
     },
     {
       "id": "S3-M06",
@@ -9278,6 +10260,15 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/news-evidence-journal.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -9300,7 +10291,8 @@
       "producer": "V6_BO/src/research/shortline-auction-observation.js | V6_BO/src/research/shortline-v6-data.js",
       "consumer": "V6_BO/src/research/automatic-research.js | V6_BO/public/nova/close-review.js",
       "historicalTests": "V6_BO/tests/shortline-auction-observation.test.js (3 passed) | V6_BO/tests/phase4-fourteen-replay-evidence.test.js (5 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-M08",
@@ -9324,7 +10316,8 @@
       "producer": "V6_BO/src/core/public-stock-status-evidence.js | V6_BO/src/core/corporate-source-linkage.js",
       "consumer": "V6_BO/src/server/exchange-roster.js | V6_BO/src/core/historical-validation.js",
       "historicalTests": "V6_BO/tests/public-stock-status-evidence.test.js (13 passed) | V6_BO/tests/corporate-source-linkage.test.js (14 passed) | V6_BO/tests/historical-corporate-pit.test.js (5 passed) | V6_BO/tests/corporate-settlements.test.js (8 passed)",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-G01",
@@ -9351,6 +10344,11 @@
         "702": [
           "V6_BO/src/core/research-interaction-workbench.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
       }
     },
     {
@@ -9374,7 +10372,8 @@
       "producer": "V6_BO/src/strategy/snapshot-normalizer.js + V6_BO/public/nova/system-picks.mjs",
       "consumer": "V6_BO/src/strategy/strategy-service.js；V6_BO/src/core/decision-model.mjs；原决策计划受限模拟入口",
       "historicalTests": "V6_BO/tests/phase4-strategy-input-integrity.test.js + V6_BO/tests/c-entry-veto-contract.test.js + V6_BO/tests/selection-command.test.mjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-G03",
@@ -9395,7 +10394,8 @@
       "producer": "V6_BO/public/nova/command-selection.mjs",
       "consumer": "V6_BO/public/nova/decision-view.mjs",
       "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/opportunity-visual-research.test.mjs + V6_BO/tests/phase4-order-state-input-boundaries.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-G04",
@@ -9416,7 +10416,8 @@
       "producer": "V6_BO/public/nova/command-selection.mjs + V6_BO/src/server/paper-execution-checklist-cache.js",
       "consumer": "原组合编辑器、执行清单",
       "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/fayo-view-expiry.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-G05",
@@ -9437,7 +10438,12 @@
       "producer": "V6_BO/src/core/opportunity-watch.js + V6_BO/src/server/opportunity-study.js",
       "consumer": "原机会雷达的受权观察与共享模板读回",
       "historicalTests": "V6_BO/tests/opportunity-visual-research.test.mjs + V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/paper-conditional-http.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/server/opportunity-study.js"
+        ]
+      }
     },
     {
       "id": "S3-G06",
@@ -9459,7 +10465,8 @@
       "producer": "ashare-strategy-lab/public/engine.mjs + V6_BO/src/core/strategy-engine.js",
       "consumer": "原研究台和 V6_BO/src/core/multi-strategy-engine.js",
       "historicalTests": "ashare-strategy-lab/tests/engine.test.mjs + V6_BO/tests/c-entry-veto-contract.test.js + V6_BO/tests/phase4-strategy-input-integrity.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-G07",
@@ -9478,7 +10485,8 @@
       "producer": "V6_BO/public/nova/command-selection.mjs",
       "consumer": "V6_BO/public/nova/decision-view.mjs 的原生候选按钮",
       "historicalTests": "V6_BO/tests/selection-command.test.mjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-G08",
@@ -9499,7 +10507,8 @@
       "producer": "V6_BO/public/nova/command-selection.mjs + ashare-strategy-lab/public/rules.mjs",
       "consumer": "原图形筛选及研究台",
       "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/phase4-strategy-input-integrity.test.js + ashare-strategy-lab/tests/engine.test.mjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-H01",
@@ -9520,7 +10529,8 @@
       "producer": "V6_BO/src/core/fund-history-cache.js + V6_BO/src/server/decision-financial-cache.js",
       "consumer": "原资金研究、决策中心财报缓存",
       "historicalTests": "V6_BO/tests/phase4-fund-cache-request-coalescing.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/refresh-cache-http-cycle.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-H02",
@@ -9557,6 +10567,14 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -9578,7 +10596,8 @@
       "producer": "V6_BO/src/server/paper-execution-checklist-cache.js + V6_BO/src/server/decision-financial-cache.js",
       "consumer": "执行清单及决策财务详情",
       "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/workbuddy-selection-freshness.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-H04",
@@ -9600,7 +10619,8 @@
       "producer": "V6_BO/src/core/runtime-trace.js + V6_BO/public/nova/ui.js",
       "consumer": "原运维诊断及原生页面日期单元格",
       "historicalTests": "V6_BO/tests/fayo-scheduler-liveness.test.js + V6_BO/tests/fayo-view-expiry.test.js + V6_BO/tests/system-readiness.test.js + V6_BO/tests/selection-command.test.mjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-H05",
@@ -9621,7 +10641,8 @@
       "producer": "V6_BO/src/server/paper-execution-checklist-cache.js + V6_BO/src/server/decision-financial-cache.js",
       "consumer": "原私有清单和财报读视图",
       "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/worker-admission-budget.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-H06",
@@ -9655,6 +10676,11 @@
         "702": [
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -9675,7 +10701,8 @@
       "producer": "V6_BO/src/server/worker-admission-budget.js",
       "consumer": "后台研究和原高级账户风控任务",
       "historicalTests": "V6_BO/tests/worker-admission-budget.test.js + V6_BO/tests/fayo-scheduler-liveness.test.js + V6_BO/tests/system-readiness.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-H08",
@@ -9696,7 +10723,8 @@
       "producer": "V6_BO/src/core/runtime-trace.js + V6_BO/public/nova/ui.js",
       "consumer": "原决策中心筛选；原运行摘要",
       "historicalTests": "V6_BO/tests/phase4-runtime-summary-resource.test.js + V6_BO/tests/system-readiness.test.js + docs/validation/fayo-stage3/rule-read-bench.mjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-P01",
@@ -9718,7 +10746,8 @@
       "producer": "V6_BO/src/server/paper-execution-checklist-cache.js + V6_BO/src/core/portfolio-risk-gate.js",
       "consumer": "原决策中心与私密账户视图",
       "historicalTests": "V6_BO/tests/advanced-account-risk-http.test.js + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/portfolio-risk-linkage.test.js + V6_BO/tests/paper-conditional-http.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-P02",
@@ -9751,6 +10780,11 @@
         "702": [
           "V6_BO/src/core/paper-application-service.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
       }
     },
     {
@@ -9774,7 +10808,8 @@
       "producer": "V6_BO/src/core/system-readiness.js + V6_BO/src/server/paper-execution-checklist-cache.js",
       "consumer": "V6_BO/public/nova/terminal-workbench.js；原执行清单",
       "historicalTests": "V6_BO/tests/system-readiness.test.js + V6_BO/tests/e1-system-readiness-gap-integration.test.js + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/fayo-scheduler-liveness.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-I01",
@@ -9797,6 +10832,12 @@
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs + V6_BO/public/nova/opportunity-radar.js",
       "historicalTests": "V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/tests/daily-pick-review.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-pick-review-browser.cjs"
@@ -9826,6 +10867,11 @@
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
       }
     },
     {
@@ -9848,6 +10894,11 @@
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs",
       "historicalTests": "V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/tests/daily-pick-review.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/scripts/fayo-pick-review-browser.cjs"
         ]
@@ -9879,6 +10930,13 @@
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
       }
     },
     {
@@ -9907,6 +10965,12 @@
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-pick-review-browser.cjs"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
       }
     },
     {
@@ -9930,6 +10994,12 @@
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/daily-pick-review.mjs",
       "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-pick-review-browser.cjs",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-pick-review-browser.cjs"
@@ -9962,6 +11032,14 @@
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/discovery-map.mjs",
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
       }
     },
     {
@@ -9988,6 +11066,13 @@
       "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
       "latestPrPathOverlap": {
         "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-map.mjs",
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
         ]
@@ -10027,6 +11112,19 @@
       "consumer": "V6_BO/src/core/notification-delivery-view.js + V6_BO/src/research/shortline/web-notices.mjs",
       "historicalTests": "V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/tests/notification-delivery-view.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/server.js",
           "V6_BO/src/core/private-risk-feishu-delivery.js"
@@ -10084,6 +11182,20 @@
           "V6_BO/server.js",
           "V6_BO/tests/private-risk-feishu-delivery.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
       }
     },
     {
@@ -10121,6 +11233,21 @@
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/src/research/shortline/web-notices.mjs",
       "historicalTests": "V6_BO/tests/private-risk-feishu-delivery.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/tests/notification-delivery-view.test.js + V6_BO/tests/dashboard-push-privacy.test.js + V6_BO/_test_push_unknown.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/src/core/private-risk-feishu-delivery.js",
@@ -10188,6 +11315,23 @@
           "V6_BO/src/core/private-risk-feishu-delivery.js",
           "V6_BO/tests/private-risk-feishu-delivery.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
       }
     },
     {
@@ -10236,6 +11380,21 @@
           "V6_BO/src/core/private-risk-feishu-delivery.js",
           "V6_BO/tests/private-risk-feishu-delivery.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
       }
     },
     {
@@ -10266,6 +11425,11 @@
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
       }
     },
     {
@@ -10289,6 +11453,11 @@
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/src/research/shortline/web-notices.mjs",
       "historicalTests": "V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/scripts/fayo-radar-card-browser-check.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
@@ -10331,6 +11500,15 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -10366,6 +11544,15 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -10391,6 +11578,14 @@
       "historicalTests": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js",
       "latestPrPathOverlap": {
         "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/discovery-map.mjs",
+          "V6_BO/public/nova/opportunity-map.mjs",
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
         ]
@@ -10425,6 +11620,14 @@
           "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
           "V6_BO/scripts/fayo-pick-review-browser.cjs"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
       }
     },
     {
@@ -10450,6 +11653,13 @@
       "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js",
       "latestPrPathOverlap": {
         "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-map.mjs",
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
         ]
@@ -10483,6 +11693,15 @@
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
       "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/notification-delivery-view.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/server.js"
@@ -10526,6 +11745,15 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -10554,6 +11782,11 @@
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/app.js",
       "historicalTests": "V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/tests/stream-recovery.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
@@ -10599,6 +11832,17 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-map.mjs",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -10620,7 +11864,8 @@
       "producer": "V6_BO/deploy/windows-host/host-runtime.js；docs/validation/fayo-stage3/hosting.json",
       "consumer": "V6_BO/deploy/windows-host/host-audit.js；原安装控制器",
       "historicalTests": "V6_BO/tests/windows-local-host.test.js；docs/validation/fayo-stage3/runtime-recovery.sh",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-K02",
@@ -10640,7 +11885,8 @@
       "producer": "ZERO_COST_HOST_DEPLOYMENT.md；docs/validation/fayo-stage3/hosting.json",
       "consumer": "原手机 /m、外部监测和授权提醒消费者",
       "historicalTests": "V6_BO/tests/cloud-background-lifecycle.test.js；V6_BO/tests/windows-host-network.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-K03",
@@ -10669,6 +11915,11 @@
         "704": [
           "V6_BO/tests/research-cache-version-parity.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "704": [
+          "V6_BO/tests/research-cache-version-parity.test.js"
+        ]
       }
     },
     {
@@ -10691,7 +11942,8 @@
       "producer": "V6_BO/scripts/build-fayo-static.js；V6_BO/scripts/build-complete-engineering-bundle.py；V6_BO/scripts/build-windows-host-bundle.py",
       "consumer": "WorkBuddy 静态前端；原主机控制器；原完整包校验器",
       "historicalTests": "V6_BO/scripts/build-fayo-static.test.js；V6_BO/tests/test_complete_engineering_bundle.py；V6_BO/scripts/workbuddy-static-browser-check.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-K05",
@@ -10719,6 +11971,12 @@
       "consumer": "原升级器、旧客户端、版本核验、研究任务读回",
       "historicalTests": "V6_BO/tests/service-worker-upgrade.test.js；V6_BO/tests/windows-host-safe-update.test.js；V6_BO/tests/research-cache-version-parity.test.js",
       "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js",
+          "V6_BO/tests/research-cache-version-parity.test.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "704": [
           "V6_BO/public/sw.js",
           "V6_BO/tests/research-cache-version-parity.test.js"
@@ -10757,6 +12015,18 @@
           "V6_BO/scripts/secure-backup.js",
           "V6_BO/tests/phase4-backup-restore-byte-integrity.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/scripts/disaster-recovery.js",
+          "V6_BO/scripts/secure-backup.js",
+          "V6_BO/tests/phase4-backup-restore-byte-integrity.test.js"
+        ],
+        "703": [
+          "V6_BO/scripts/disaster-recovery.js",
+          "V6_BO/scripts/secure-backup.js",
+          "V6_BO/tests/phase4-backup-restore-byte-integrity.test.js"
+        ]
       }
     },
     {
@@ -10779,7 +12049,8 @@
       "producer": "V6_BO/config/repository-auto-update-owner.json；V6_BO/src/core/repository-auto-update.js；V6_BO/deploy/windows-host/safe-updater.js",
       "consumer": ".github/workflows/workbuddy-auto-update.yml；原受控切换和回滚入口",
       "historicalTests": "V6_BO/tests/managed-repository-auto-update.test.js；V6_BO/tests/windows-host-update-watcher.test.js；V6_BO/tests/windows-host-safe-update.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-K08",
@@ -10799,7 +12070,8 @@
       "producer": "V6_BO/deploy/windows-host/host-audit.js；V6_BO/deploy/windows-host/host-runtime.js",
       "consumer": "维护人员及脱敏诊断 JSON；原 start/check/stop 恢复",
       "historicalTests": "V6_BO/tests/fayo-h01-host-resources.test.js；docs/validation/fayo-stage3/runtime-recovery.sh",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-P07",
@@ -10826,6 +12098,11 @@
         "704": [
           "V6_BO/tests/research-cache-version-parity.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "704": [
+          "V6_BO/tests/research-cache-version-parity.test.js"
+        ]
       }
     },
     {
@@ -10845,7 +12122,8 @@
       "producer": "docs/validation/fayo-opensource-20261202/capabilities/matrix.tsv；docs/validation/fayo-stage2-20261203/matrix.json；docs/validation/fayo-stage3/",
       "consumer": "开发评审、测试矩阵、原正式雷达和维护入口",
       "historicalTests": "V6_BO/scripts/fayo-capability-closure-browser-check.js；V6_BO/scripts/fayo-session-paths-browser-check.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-Q01",
@@ -10865,7 +12143,8 @@
       "producer": "Git dev 与相关 #698、#699 的提交图；package.json；V6_BO/package-lock.json；V6_WEB/package-lock.json",
       "consumer": "原 CI、双端、完整工程包、Windows/WSL 运行包",
       "historicalTests": "git merge-base --is-ancestor；V6_BO/scripts/build-complete-engineering-bundle.py verify",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-Q02",
@@ -10885,7 +12164,8 @@
       "producer": "package.json；V6_BO/package.json；V6_BO/scripts/run-full-regression.sh；V6_BO/scripts/verify-tap-completeness.js",
       "consumer": "PR 评审和构建门禁",
       "historicalTests": "npm run check；npm test；npm --prefix V6_WEB test；node --test ashare-strategy-lab/tests/*.test.mjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-Q03",
@@ -10913,6 +12193,14 @@
       "consumer": "原控制器；/、/m、授权 /api/state、机会/研究和私有设置读取",
       "historicalTests": "docs/validation/fayo-stage3/runtime-recovery.sh；docs/validation/fayo-stage3/session-replay.cjs",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/server.js"
         ],
@@ -10952,6 +12240,14 @@
         "704": [
           "V6_BO/server.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
       }
     },
     {
@@ -10974,7 +12270,8 @@
       "producer": "V6_BO/src/core/intraday-discoveries.js；V6_BO/src/core/native-strategy-daily-runner.js；V6_BO/src/server/opportunity-radar.js",
       "consumer": "/api/state、SSE、首页与雷达、原通知队列、历史归档",
       "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js；V6_BO/scripts/fayo-opportunity-radar-browser-check.js；四策略回放记录 model-real-replay.json",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-Q06",
@@ -10997,7 +12294,8 @@
       "producer": "ashare-strategy-lab/public/rules.mjs；ashare-strategy-lab/public/engine.mjs；V6_BO/public/nova/command-selection.mjs；V6_BO/src/core/native-strategy-daily-runner.js",
       "consumer": "原研究台、图形选股、正式筛选与四策略回放",
       "historicalTests": "ashare-strategy-lab/tests/engine.test.mjs；V6_BO/tests/selection-command.test.mjs；V6_BO/tests/phase4-strategy-input-integrity.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-Q07",
@@ -11019,6 +12317,13 @@
       "historicalTests": "V6_BO/scripts/fayo-session-paths-browser-check.js；V6_BO/scripts/fayo-opportunity-visual-browser.cjs；.github/workflows/v6-ui-browser.yml",
       "latestPrPathOverlap": {
         "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/discovery-map.mjs",
           "V6_BO/public/nova/opportunity-radar.js",
           "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
         ]
@@ -11066,6 +12371,19 @@
           "V6_BO/server.js",
           "V6_BO/tests/private-risk-feishu-delivery.test.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
       }
     },
     {
@@ -11088,7 +12406,8 @@
       "producer": "V6_BO/em.js；V6_BO/src/server/opportunity-radar.js；V6_BO/public/nova/command-selection.mjs",
       "consumer": "行情质量、四策略、雷达、图形筛选及时间线",
       "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js；V6_BO/tests/selection-command.test.mjs；V6_BO/tests/phase4-strategy-input-integrity.test.js",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-R02",
@@ -11111,6 +12430,11 @@
       "consumer": "雷达、账号检查清单、SSE、手机及电脑读回",
       "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js；V6_BO/tests/opportunity-radar-receiver.test.js；V6_BO/tests/paper-execution-reports.test.js",
       "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      },
+      "frozenPrPathOverlap": {
         "702": [
           "V6_BO/public/nova/opportunity-radar.js"
         ]
@@ -11144,6 +12468,14 @@
         "703": [
           "V6_BO/scripts/disaster-recovery.js"
         ]
+      },
+      "frozenPrPathOverlap": {
+        "702": [
+          "V6_BO/scripts/disaster-recovery.js"
+        ],
+        "703": [
+          "V6_BO/scripts/disaster-recovery.js"
+        ]
       }
     },
     {
@@ -11163,7 +12495,8 @@
       "producer": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/src/core/native-strategy-daily-runner.js",
       "consumer": "最终交付评审，原研究面板和账户门禁",
       "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；docs/validation/fayo-stage3/model-replay-benchmark.cjs",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-R05",
@@ -11183,7 +12516,8 @@
       "producer": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/scripts/build-fayo-static.js；V6_BO/scripts/build-windows-host-bundle.py",
       "consumer": "原构建器、主机控制器与发布评审",
       "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/scripts/fayo-opportunity-visual-benchmark.cjs；原静态/运行/源码打包器",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-R06",
@@ -11206,7 +12540,8 @@
       "producer": "V6_BO/em.js；V6_BO/src/server/opportunity-radar.js；V6_BO/src/core/native-strategy-daily-runner.js；V6_BO/public/nova/command-selection.mjs",
       "consumer": "原数据层、历史四策略、雷达归档、研究筛选及风险消费者",
       "historicalTests": "V6_BO/tests/opportunity-radar.test.js；V6_BO/tests/selection-command.test.mjs；docs/validation/fayo-stage3/model-validation.md",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-R07",
@@ -11226,7 +12561,8 @@
       "producer": "V6_BO/scripts/run-full-regression.sh；docs/validation/fayo-stage3/runtime-recovery.sh；V6_BO/scripts/fayo-session-paths-browser-check.js",
       "consumer": "原CI、交付包及授权发布评审",
       "historicalTests": "npm run check；npm test；docs/validation/fayo-stage3/session-replay.cjs；原双端回归",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     },
     {
       "id": "S3-R08",
@@ -11244,7 +12580,8 @@
       "producer": "docs/validation/fayo-stage3/；docs/validation/fayo-unified-acceptance-20261202/CAPABILITY_CLOSURE.md；docs/validation/fayo-stage2-20261203/matrix.json",
       "consumer": "用户、后续维护者和原唯一更新器的人工评审",
       "historicalTests": "最终工程ZIP verify、运行ZIP、静态门禁、原始 TAP、浏览器和恢复回执",
-      "latestPrPathOverlap": {}
+      "latestPrPathOverlap": {},
+      "frozenPrPathOverlap": {}
     }
   ],
   "subsequentReview": {
@@ -11256,5 +12593,17 @@
     "followupRuntimeAndTestSha": "b575284a567e83a0b5a30f94d23f2599c6cdc13c",
     "combinedCandidate": "bc05c03b1fdd2cb3fb4d0c99e6cfe87dd2c7ebaa",
     "note": "保留首次审计原heads及原状态。后续702/703共同新增6a6a705，与705更早的日线修复重叠；模型以共享helper逐语义融合并保留原clock协议及CLI反例，calendar-source沿用对方。server五处授权传递与对方版号/盘中通知正文分别保留。其他新增研究接线与审计修复归原PR，未据路径交集签收任务。"
+  },
+  "freezeReview": {
+    "sourceHeads": {
+      "702": "4d331824bb0da96a21f612e6d61b66de64d745a0",
+      "703": "0fe133db32c1467186352cc301f74160bee45607",
+      "704": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c"
+    },
+    "followupSourceAndCi": "a0247431aaee184cdc453f1fdd0b8f0f16cf25b8",
+    "combinedSource": "4fb9dff13b1045c79ec5856bacd85088012b1b4f",
+    "combinedTree": "29146e3273b4c087ba6d9e22e3a896beace6882b",
+    "integrationCiFix": "d828acb3e5e338ec0302f2b0d56d500983cb6f07",
+    "scope": "路径交叉核验仅定位消费者及协调责任，未重新签收原345项；冻结后的并行更新需统一集成重新验证。"
   }
 }
