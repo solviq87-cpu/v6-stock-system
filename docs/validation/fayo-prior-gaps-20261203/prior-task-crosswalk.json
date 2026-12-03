@@ -12624,7 +12624,12 @@
       "09ff471247145d8f440d12fb9aa57336fee9b9bc",
       "fc7146f550decbb80ab609b2f560950c98ad97a3"
     ],
-    "status": "complete-original-gates-running",
-    "evidenceScope": "Only new final source receipts may certify this candidate. Prior freezeReview is historical and rejected. Per-row inherited statuses and all remaining requirements are preserved."
+    "status": "51-original-gates-and-two-node-full-regressions-and-native-browser-acceptance-passed-in-isolation",
+    "evidenceScope": "Only new final source receipts may certify this candidate. Prior freezeReview is historical and rejected. Per-row inherited statuses and all remaining requirements are preserved.",
+    "acceptance": "final-d624/acceptance.json",
+    "laterRemoteHeadsNotCovered": {
+      "702": "9eba09db47b8be593e7a268313cbdd6f78c979e5",
+      "703": "8e1860ec79d37e534fee27a3ea00815d5e91149a"
+    }
   }
 }

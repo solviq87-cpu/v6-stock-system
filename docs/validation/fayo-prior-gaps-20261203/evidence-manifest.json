@@ -1,7 +1,11 @@
 {
+  "FINAL.md": {
+    "bytes": 6325,
+    "sha256": "cf3e22c8106cf98c6dd759d2fcb95f16d13242fe9171110e5e9926fe75bb52ac"
+  },
   "README.md": {
-    "bytes": 14400,
-    "sha256": "8d4157ea1503c9a7b5c322b8e3dd9737c19e9aecbac5ff7dc5f095fc025098ad"
+    "bytes": 14635,
+    "sha256": "2c182b5cc940b37e3663b0437506d803eadae51d1d76ec33549d278cffe13ec9"
   },
   "batch2-combined.tap.gz": {
     "bytes": 4062,
@@ -18,6 +22,54 @@
   "controls-replay.cjs": {
     "bytes": 2846,
     "sha256": "140601b3a23b4180050c9b7ca09372f5868be1df3979753ae1cc261e091927c1"
+  },
+  "final-d624/acceptance.json": {
+    "bytes": 2121,
+    "sha256": "ae06eb8085cb4c4753611d656e11af8b4c7fcda041ffa2bced13855d61ba60ce"
+  },
+  "final-d624/browser-probe-attempts.json": {
+    "bytes": 1036,
+    "sha256": "f2f9504971f18f44b94b4fe131c86ded31182a105176112033eb2a282a28d8e9"
+  },
+  "final-d624/commands.tsv": {
+    "bytes": 16743,
+    "sha256": "d5cdd5c9dad4c0a0c291b2c71626f4f1b515819c65fb2c04248969a287baccd1"
+  },
+  "final-d624/composition-identity.json": {
+    "bytes": 44634,
+    "sha256": "9005eb152d870eb1d642ff1a34f5242f44ff0bb6ca857a7a673ba46c7fae151d"
+  },
+  "final-d624/github-state-at-handoff.json": {
+    "bytes": 4336,
+    "sha256": "9c3a5f0532f567182a9e7278a961ddc8b250e017123b60790e42f354429c5d46"
+  },
+  "final-d624/native-browser.log.gz": {
+    "bytes": 304,
+    "sha256": "8ea46cbac8077345116a3e920327b274ffae653da86508f375ddc81a6b83195f"
+  },
+  "final-d624/node-22.16-full.tap.gz": {
+    "bytes": 618791,
+    "sha256": "f5bf38e690ae75ff90065094a0c54700461970aad36e94386b208e8e80f6db61"
+  },
+  "final-d624/node-22.6-full.tap.gz": {
+    "bytes": 626300,
+    "sha256": "c02071b586cce95dcd13908a6d124e5cf71566e6129b320ef33024cf734d8590"
+  },
+  "final-d624/notice-mobile.png": {
+    "bytes": 76687,
+    "sha256": "c7b3386daf74e4be095ec13774fef6e71a68e73c303da0073e7af90474b01869"
+  },
+  "final-d624/radar-desktop.png": {
+    "bytes": 265816,
+    "sha256": "6df92b3990eadfa7b871a3bb15b7dbc6cbb9f1a1b9117f03261c57fb217e6096"
+  },
+  "final-d624/radar-mobile.png": {
+    "bytes": 256456,
+    "sha256": "1745c9e7cc478d5e2fbcaf09e4ededa2f3c2ba7b2f7937ebdaea2136472b02cf"
+  },
+  "final-d624/summary.json": {
+    "bytes": 29580,
+    "sha256": "36d8cd556acf0a182d03ad59e1846b65a21602151c3840f4023989d158092538"
   },
   "fingerprint-after.tap.gz": {
     "bytes": 2876,
@@ -132,8 +184,8 @@
     "sha256": "a44d884273afada369ab0d1ad74cdd1ce9376561389ba6ad804744b99bec92d6"
   },
   "prior-task-crosswalk.json": {
-    "bytes": 467394,
-    "sha256": "e7ea3473550eeae7964ac5233d3dd8c01d7e855adbf968b1c6343eba3a32f9ed"
+    "bytes": 467664,
+    "sha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec"
   },
   "remaining-scope/inherited-345.tsv": {
     "bytes": 75259,
