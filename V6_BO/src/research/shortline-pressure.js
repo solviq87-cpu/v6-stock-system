@@ -63,8 +63,9 @@ function doc(code,row,day,knownAt){
   return {clues,facts};
 }
 function financial(code,rows,day,knownAt){
-  const eligible=[];
+  const eligible=[];let invalidDate=false;
   for(const r of rows){
+    if(!finite(at(r.REPORT_DATE))||!finite(at(r.NOTICE_DATE))){invalidDate=true;continue;}
     const period=stamp(r.REPORT_DATE,knownAt),published=stamp(r.NOTICE_DATE,knownAt);
     if(!period||!published||period>published||dayOf(period)<plus(day,-400)||dayOf(published)>day)continue;
     eligible.push({period,published,r});
@@ -75,6 +76,15 @@ function financial(code,rows,day,knownAt){
     description:'最新财报商誉比例未判定',source:'东方财富财报商誉明细',eventDay:dayOf(first.period),
     publishedAt:first.published,knownAt,expires:plus(dayOf(first.period),400),value:null,unit:'%净资产',riskTag:'',reason}]:[],assessment:{status:'unknown',reason,period:first?dayOf(first.period):null,
     publishedAt:first?.published??null,knownAt,source:'东方财富财报商誉明细',impairmentStatus:'not-assessed'}});
+  if(invalidDate){
+    const result=unknown('invalid-statement-date');
+    result.assessment.period=null;
+    // No known current period: a non-confirmed revision still suppresses the
+    // same field's old archive entry, without manufacturing a disclosure date.
+    if(!result.facts.length)result.facts.push({id:'goodwill/'+code,code,category:'商誉',verified:false,status:'unknown',
+      description:'财报日期未核实',source:'东方财富财报商誉明细',knownAt,reason:'invalid-statement-date'});
+    return result;
+  }
   if(!first)return unknown('no-visible-statement');
   // Choose the latest visible edition before judging its values. Rejecting a
   // zero/negative/missing denominator must never revive an older normal ratio.
@@ -209,7 +219,7 @@ function createShortlinePressureReader({pool=()=>[],now=Date.now,fetchImpl,reque
         if(goodwillReview.status==='unknown'){
           const reasons={'zero-equity':'权益为零','negative-equity':'权益为负','tiny-positive-equity':'权益正值极小',
             'missing-equity':'权益缺失','invalid-goodwill':'商誉缺失或无效','ratio-conflict':'比例与原始金额冲突',
-            'conflicting-latest-statement':'最新版本字段冲突','no-visible-statement':'未取得当时可见财报'};
+            'conflicting-latest-statement':'最新版本字段冲突','invalid-statement-date':'财报日期无效','no-visible-statement':'未取得当时可见财报'};
           coverage.at(-1).detail='最新财报商誉比例未知：'+reasons[goodwillReview.reason];
         }
         continue;

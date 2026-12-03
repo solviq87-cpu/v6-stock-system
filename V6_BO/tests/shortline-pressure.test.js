@@ -159,3 +159,8 @@ test('C06 unknown latest ratio replaces old archive risk only after its actual r
  assert.equal(a.pressureLearningTags(state,{code,date:day},time.value).some(t=>t.includes('商誉')),false);
  assert.equal(latest.goodwillReview.impairmentStatus,'not-assessed');
 });
+test('C06 malformed financial dates isolate goodwill instead of certifying an older normal edition',async()=>{
+ const rows=packet();rows.financial.push({...rows.financial[0],REPORT_DATE:'unknown-period',NOTICE_DATE:'2026-11-19'});
+ const r=await fixtures({value:start},rows).reader({code,day});
+ assert.equal(r.facts.some(f=>f.category==='商誉'&&f.verified===true),false);assert.equal(r.goodwillReview.reason,'invalid-statement-date');
+});
