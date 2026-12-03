@@ -241,3 +241,42 @@ test('actual user-condition digest contains state, exact reference price, eviden
  assert.match(h.jobs[0].text,/自选条件成立/);assert.match(h.jobs[0].text,/10.9 元/);assert.match(h.jobs[0].text,/不低于10.8元/);
  assert.match(h.jobs[0].text,/实际可成交性待核验/);assert.match(h.jobs[0].text,new RegExp(new Date(r.quoteAt).toISOString().replace(/\./g,'\\.')));assert.doesNotMatch(h.jobs[0].text,/概率.*%/);
 });
+
+test('stage4 K04 original digest preserves distinct same-stock strategy events and counts stocks independently of signals',()=>{
+ const h=harness(),identity=label=>crypto.createHash('sha256').update(label).digest('hex');
+ const limit=row('000001',{type:'涨停',signalId:identity('seal-original'),prob:95});
+ const trend=row('000001',{type:'趋势票',signalId:identity('trend-original'),prob:95});
+ const others=['000002','000003','000004'].map((code,i)=>row(code,{prob:90-i,signalId:identity(code)}));
+ h.enqueueIntraday([limit,trend,...others]);h.flushIntraday();
+ assert.equal(h.jobs.length,1);
+ const {text,options}=h.jobs[0],refs=clean(options.signalRefs);
+ assert.equal(options.private,true);assert.equal(options.public,false);
+ assert.equal(refs.length,4,'the existing four-item cap counts original signals');
+ assert.equal(new Set(refs.map(ref=>ref.code)).size,3);
+ assert.deepEqual(refs.filter(ref=>ref.code==='000001').map(ref=>ref.signalId),[limit.signalId,trend.signalId]);
+ for(const ref of refs){
+  const original=[limit,trend,...others].find(r=>r.signalId===ref.signalId);
+  assert.ok(original);assert.equal(ref.code,original.code);assert.equal(ref.type,original.type);assert.equal(ref.ts,original.ts);
+ }
+ assert.match(text,/共命中 4 只票 \/ 5 条信号/);
+ assert.match(text,/前 3 只（4 条）/);
+ assert.match(text,/其余 1 只/);
+ assert.match(text,/【涨停封板】/);assert.match(text,/【趋势票信号】/);
+ assert.doesNotMatch(text,/000004/);assert.ok(refs.every(ref=>ref.code!=='000004'));
+});
+
+test('stage4 K04 enhancement of one original event keeps its selected frozen snapshot and cannot be replaced by a weaker late row',()=>{
+ const h=harness(),signalId=crypto.createHash('sha256').update('one-original-trend-event').digest('hex');
+ const first=row('000001',{signalId,prob:60,ts:NOW-2000,quoteAt:NOW-2500,logic:'初次原观察'});
+ const enhanced=row('000001',{signalId,prob:90,ts:NOW-1000,quoteAt:NOW-1500,price:10.2,logic:'原事件增强'});
+ const late=row('000001',{signalId,prob:30,ts:NOW,quoteAt:NOW-500,price:9.8,logic:'迟到较弱观察'});
+ h.enqueueIntraday([first]);h.enqueueIntraday([enhanced]);h.enqueueIntraday([late]);
+ enhanced.price=999;enhanced.logic='调用者后续污染';enhanced.ts=NOW+99999;
+ h.flushIntraday();assert.equal(h.jobs.length,1);
+ const {text,options}=h.jobs[0];
+ assert.deepEqual(clean(options.signalRefs),[{code:'000001',type:'趋势票',ts:NOW-1000,signalId}]);
+ assert.equal(options.recommendationRows.length,1);
+ assert.equal(options.recommendationRows[0].price,10.2);assert.equal(options.recommendationRows[0].quoteAt,NOW-1500);
+ assert.match(text,/现价10\.2/);assert.match(text,/原事件增强/);
+ assert.doesNotMatch(text,/初次原观察|迟到较弱观察|调用者后续污染|现价999/);
+});

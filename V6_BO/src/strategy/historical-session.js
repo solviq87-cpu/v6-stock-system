@@ -1,5 +1,9 @@
 'use strict';
 
+// Keep the original caller's limit percentage; only reuse exact tick arithmetic
+// and the separately bounded minimum-displacement rule, never the rate table.
+const {roundToTickCents,minimumChangeApplies}=require('../core/a-share-price-limit');
+
 const boardLimits = {main:10, chinext:20, star:20, bse:30};
 function limitPct(stock) {
   if (stock.noPriceLimit === true || stock.ipoNoLimit === true) return null;
@@ -29,8 +33,13 @@ function atLockedLimit(bar, prior, stock, side) {
     const limit = limitPct(daily);
     const reference=bar.corporateAction?.referenceClose??prior?.close;
     if (!limit || !Number.isFinite(reference) || reference <= 0) return {blocked:true, reason:'缺少涨跌停制度或前收盘价'};
-    const pct = side === 'buy' ? limit : -limit;
-    boundary = Math.round(reference * (100 + pct) + 1e-9) / 100;
+    const rawCents=reference*100,cents=Math.round(rawCents),rawBp=limit*100,rateBp=Math.round(rawBp);
+    if (!Number.isSafeInteger(cents) || cents < 1 || Math.abs(rawCents-cents)>1e-6 ||
+        !Number.isSafeInteger(rateBp) || Math.abs(rawBp-rateBp)>1e-6)
+      return {blocked:true, reason:'前收盘参考价或限幅制度无法按整数分核验'};
+    const minimumChange=['main','chinext','star'].includes(daily.market) && minimumChangeApplies({
+      code:daily.code===undefined?daily.symbol:daily.code,asOf:bar.date});
+    boundary=roundToTickCents(cents,rateBp,side==='buy'?'up':'down',{minimumChange})/100;
   }
   if (!Number.isFinite(boundary) || boundary <= 0) return {blocked:true, reason:'涨跌停价格无效'};
   // Validate explicitly supplied opposite bounds, even when the requested
