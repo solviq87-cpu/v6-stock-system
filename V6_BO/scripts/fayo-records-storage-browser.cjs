@@ -41,7 +41,15 @@ async function run(){
    await records.getByText('原记录结构待核验',{exact:true}).waitFor();assert.match(await records.innerText(),new RegExp(legacy.hash));
    const storage=records.locator('[data-storage-review]');await storage.locator('summary').first().click();
    assert.match(await storage.innerText(),/完整链核验后逻辑筛选/);assert.match(await storage.innerText(),/没有物理分区读取/);
-   assert.match(await storage.innerText(),/完整历史覆盖未知/);assert.match(await storage.innerText(),/可删除记录[\s\S]*0/);
+   assert.match(await storage.innerText(),/完整历史覆盖未知/);
+   assert.equal(await storage.getByText('稳定视图文件数',{exact:true}).count(),1,'committed file count must describe the last stable physical view');
+   assert.match(await storage.innerText(),/提交 JSON 体积不是累计读取量/);
+   const cost=nativeBody.result.storageReview.readCost,counter=v=>Number.isSafeInteger(v)&&v>=0?String(v):'未知';
+   for(const [label,key]of [['稳定视图文件数','verifiedFiles'],['已提交 JSON 字节','committedJsonBytes'],['截点可见提交字节','cutoffVisibleBytes'],['读取尝试次数','attempts'],['累计完整缓冲读取次数','completeBufferReads'],['累计完整缓冲读取字节','completeBufferBytes']]){
+    const fact=storage.locator('.fy-fact').filter({has:page.getByText(label,{exact:true})});assert.equal(await fact.locator('dd').innerText(),counter(cost[key]),'same native GET must supply '+label);
+   }
+   if(process.env.FAYO_EXPECT_STORAGE_READ_COST==='1')for(const key of ['attempts','completeBufferReads','completeBufferBytes'])assert.ok(Number.isSafeInteger(cost[key])&&cost[key]>=0,'new native projection must provide '+key);
+   assert.match(await storage.innerText(),/可删除记录[\s\S]*0/);
    await storage.getByText('写入日增长（不是交易日）',{exact:true}).click();
    assert.match(await storage.innerText(),/写入日，不是交易日/);
    await storage.getByText('本页原记录与血缘',{exact:true}).click();
@@ -70,7 +78,7 @@ async function run(){
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'records metadata stays inside the native mobile viewport');
    if(out)await records.screenshot({path:path.join(out,'records-storage-'+width+'.png')});
    assert.deepEqual(errors,[]);assert.equal(calls.some(c=>c.method!=='GET'),false);
-   results.push({width,legacyRun:legacy.hash,validRun:valid.runId,legacyRawExportPreserved:true,tabReads:0,errors});await context.close();
+   results.push({width,legacyRun:legacy.hash,validRun:valid.runId,legacyRawExportPreserved:true,tabReads:0,stableViewFiles:cost.verifiedFiles,committedJsonBytes:cost.committedJsonBytes,readAttempts:cost.attempts??null,completeBufferReads:cost.completeBufferReads??null,completeBufferBytes:cost.completeBufferBytes??null,errors});await context.close();
   }
   assert.equal(JSON.stringify(S.readEvents(root)),original,'view/export does not rewrite or delete committed records');
   const result={scope:'native-workspace-GET-original-records-legacy-and-storage',actualDevice:false,synthetic:true,externalMessages:0,results};

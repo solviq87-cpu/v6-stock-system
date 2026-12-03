@@ -113,14 +113,15 @@ export function renderRecords(ctx){
    const counts=storage.counts||{},cost=storage.readCost||{},retention=storage.retention||{},coverage=storage.coverage||{};
    const consistent=['physicalCommitted','cutoffVisible','hiddenAfterCutoff','selected'].every(k=>count(counts[k])!==null)&&
     counts.physicalCommitted===counts.cutoffVisible+counts.hiddenAfterCutoff&&counts.selected<=counts.cutoffVisible;
-   storagePanel.append(n('p',storage.availability==='not-present'?'尚无已提交档案；完整历史覆盖未知。':'本次实际读取当前物理链'+(cost.physicalPartitionRead===false?'：完整链核验后逻辑筛选，没有物理分区读取':'，物理分区范围尚未核验')+'；不代表历史时点的磁盘容量。','muted'),
-    facts({'查询截点':clock(storage.asOf),'实际读取时点':clock(storage.observedAt),'物理已提交':consistent?counts.physicalCommitted:null,
+   storagePanel.append(n('p',storage.availability==='not-present'?'尚无已提交档案；完整历史覆盖未知。':'最后稳定的已提交物理视图'+(cost.physicalPartitionRead===false?'：完整链核验后逻辑筛选，没有物理分区读取':'，物理分区范围尚未核验')+'；提交 JSON 体积不是累计读取量，也不代表历史时点的磁盘容量。','muted'),
+    facts({'查询截点':clock(storage.asOf),'稳定视图观察时点':clock(storage.observedAt),'物理已提交':consistent?counts.physicalCommitted:null,
      '截点可见':consistent?counts.cutoffVisible:null,'截点后隐藏':consistent?counts.hiddenAfterCutoff:null,'本次选中':consistent?counts.selected:null,
-     '实际核验文件':count(cost.verifiedFiles),'当前已提交 JSON 字节':count(cost.committedJsonBytes),'截点可见字节':count(cost.cutoffVisibleBytes),
+     '稳定视图文件数':count(cost.verifiedFiles),'已提交 JSON 字节':count(cost.committedJsonBytes),'截点可见提交字节':count(cost.cutoffVisibleBytes),
+     '读取尝试次数':count(cost.attempts),'累计完整缓冲读取次数':count(cost.completeBufferReads),'累计完整缓冲读取字节':count(cost.completeBufferBytes),
      '保护记录':count(retention.protectedCommittedRecords),'可删除记录':retention.automaticDeletionAuthorized===false&&retention.deletableCommittedRecords===0?0:null,
      '预期完整记录数':coverage.expectedRecords===null?'未知（无外部完整清单）':null,'完整历史覆盖':coverage.completeHistoryCertified===false?'完整历史覆盖未知':'认证状态待核验',
      '外部引用闭环':coverage.externalReferenceClosureCertified===false?'外部引用未认证':'认证状态待核验','结构隔离分析':count(view.readCompatibility?.quarantinedAnalysisCount)}),
-    n('p','只读范围报告；原记录保护状态见上方回执，本页没有自动清理、恢复账户或删除操作。','muted'),
+    n('p','累计读耗仅统计该次原读取回执的完整缓冲读取（含有界重读），不是所有底层 I/O；旧回执缺失时保持未知。原记录保护状态见上方，本页没有自动清理、恢复账户或删除操作。','muted'),
     detail('写入日增长（不是交易日）',n('p','按北京时间实际 recordedAt 写入日，不是交易日或每日行情增长率。','muted'),
      ...list(storage.growth?.byRecordedDay).filter(object).map(x=>row(x.recordedDay||'写入日未知',`${value(count(x.records))} 条 · ${value(count(x.bytes))} 字节`))),
     detail('本页原记录与血缘',facts({'本范围记录':count(storage.records?.total),'分页偏移':count(storage.records?.offset),'本页上限':count(storage.records?.limit)}),

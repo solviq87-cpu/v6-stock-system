@@ -600,5 +600,46 @@
         }
       }
     }
+  ],
+  "storageReadCostCompatibility": [
+    {
+      "taskIds": [
+        "L03"
+      ],
+      "relatedProductTaskIds": [
+        "J07",
+        "J08"
+      ],
+      "workLine": "stage4-product-acceptance",
+      "sourceBaseSha": "4a9f2af751a1b33fa4900a0515b27a59e418435d",
+      "dependencySha": "8896488abc9d61f520f28680914d5f4f8ca7f19a",
+      "consumer": "原研究档案→档案覆盖与读取范围",
+      "implementation": "V6_BO/public/nova/research-records.js:renderRecords storageReview",
+      "consumerSha256": "c55e6a20bd465d8a605484c1d558f6f27db72b5da484b1536d7d27f98e9e2e03",
+      "api": "GET /api/research/workspace",
+      "inputAndTime": "同次已完成原GET的最后稳定物理视图、查询截点、观察时点与可选累计完整缓冲读取回执",
+      "status": "local-evidence-passed",
+      "finalAccepted": false,
+      "tests": {
+        "records-read-cost-before.log": "旧稳定视图文案反例失败",
+        "records-read-cost-new.log": "原生4a9f2af7双宽稳定文件2/提交86222字节，attempts1/buffer读2/86222；逐字段匹配本次原GET、原全部断言保持",
+        "records-read-cost-old.log": "原生完整2676e6a2双宽；三项累计字段缺失均未知",
+        "records-read-cost-old-incomplete.log": "本产品分支缺完整存储后台依赖原HTTP422；仅保留失败，不用于签收"
+      },
+      "cost": {
+        "newDependencies": 0,
+        "newApi": 0,
+        "newCards": 0,
+        "externalMessages": 0,
+        "realTrades": 0
+      },
+      "limits": [
+        "完整缓冲读计数不是全部底层I/O或历史磁盘用量",
+        "本浏览器夹具未注入真实并发append；有界重读算术由原存储线专项证据覆盖",
+        "浏览器视口与合成记录，未签收物理手机或最终整机"
+      ],
+      "rollback": "反向本批records消费者；不回滚账本/原档案",
+      "next": "根cherry后最终精确SHA统一全量/整机；本小批保存后暂停"
+    }
   ]
 }
