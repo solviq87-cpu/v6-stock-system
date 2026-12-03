@@ -79,14 +79,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -113,7 +118,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "A02",
@@ -153,14 +159,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -187,7 +198,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "A03",
@@ -234,14 +246,19 @@
           "inheritedCommit": "84a411096457cfc7167d9521266ef9fd7f1194f6",
           "failure": "8 new counterexamples failed on original source",
           "result": "20/20 on both supported Node paths; numeric oracle matches original normal samples"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "20 A-family tests passed on Node22.16 and22.6 for identical subbranch code; final aggregate pending",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -269,7 +286,8 @@
         "仅离线研究：固定初始化误差界不是金融稳定性或增益证明；完整任务未签收"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "A04",
@@ -309,14 +327,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -343,7 +366,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "A05",
@@ -390,14 +414,19 @@
           "inheritedCommit": "84a411096457cfc7167d9521266ef9fd7f1194f6",
           "failure": "8 new counterexamples failed on original source",
           "result": "20/20 on both supported Node paths; numeric oracle matches original normal samples"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "20 A-family tests passed on Node22.16 and22.6 for identical subbranch code; final aggregate pending",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -426,7 +455,8 @@
         "仅离线研究：固定初始化误差界不是金融稳定性或增益证明；完整任务未签收"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "A06",
@@ -466,14 +496,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -500,7 +535,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "A07",
@@ -540,14 +576,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -574,7 +615,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "A08",
@@ -614,14 +656,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -648,7 +695,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B01",
@@ -698,7 +746,7 @@
         "offlineOnly": true,
         "wired": "not-wired-to-production",
         "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -721,7 +769,8 @@
         "只核沪深指定条款；北交原件/盘后后续及全制度未完整认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B02",
@@ -772,14 +821,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "e517eded13bb614cea59862425028a6577e7195a",
           "result": "15项规则/原风险投影通过；旧Git对象8反例见独立evidence"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-code-with-consumer",
         "offlineOnly": false,
         "wired": "identified-original-consumer",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -808,7 +862,8 @@
         "研究日期表不覆盖原limitFor；主板ST正式排除不变"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B03",
@@ -854,14 +909,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "e517eded13bb614cea59862425028a6577e7195a",
           "result": "15项规则/原风险组合通过，原公式方向有官方反证"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
         "wired": "not-wired-to-production",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -891,7 +951,8 @@
         "影子计算；未认证盘口实时，不接真实申报，北交/未知市场返回unknown"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B04",
@@ -931,14 +992,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-session-g05.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -965,7 +1031,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B05",
@@ -995,7 +1062,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1014,7 +1081,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B06",
@@ -1060,14 +1128,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "e517eded13bb614cea59862425028a6577e7195a",
           "result": "完整测试日历跨国庆，缺页/身份/未来证据反例通过"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
         "wired": "not-wired-to-production",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1097,7 +1170,8 @@
         "仅已核沪深IPO日期规则，重新上市/退市首日等仍未知，不推正式准入"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B07",
@@ -1135,7 +1209,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1155,7 +1229,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "B08",
@@ -1193,7 +1268,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1213,7 +1288,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C01",
@@ -1251,7 +1327,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1271,7 +1347,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C02",
@@ -1309,7 +1386,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1329,7 +1406,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C03",
@@ -1367,7 +1445,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1387,7 +1465,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C04",
@@ -1425,7 +1504,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1445,7 +1524,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C05",
@@ -1483,7 +1563,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1503,7 +1583,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C06",
@@ -1550,14 +1631,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "cd98d2a7077a5407c4eefb38306612ae7160cd64",
           "result": "57项财报/档案/压力定向通过；原4新反例失败已留档"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-code-with-consumer",
         "offlineOnly": false,
         "wired": "identified-original-consumer",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1587,7 +1673,8 @@
         "商誉比例不等于减值；业绩承诺和会计估计原文未取得"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C07",
@@ -1625,7 +1712,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1645,7 +1732,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "C08",
@@ -1691,14 +1779,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "422b35223560e7939a0f718a38d4215ce7fcd596",
           "result": "独立0e9原10反例失败；Node22.16/22.6相关25项各通过"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
         "wired": "not-wired-to-production",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1728,7 +1821,8 @@
         "离线；真实财报可比期间及不同币种单位不自动猜转换"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D01",
@@ -1768,14 +1862,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-sector-d.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1802,7 +1901,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D02",
@@ -1842,14 +1942,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-sector-d.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1876,7 +1981,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D03",
@@ -1916,14 +2022,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-sector-d.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1950,7 +2061,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D04",
@@ -1980,7 +2092,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -1999,7 +2111,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D05",
@@ -2029,7 +2142,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2048,7 +2161,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D06",
@@ -2078,7 +2192,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2097,7 +2211,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D07",
@@ -2137,14 +2252,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-e01-d07.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2171,7 +2291,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "D08",
@@ -2201,7 +2322,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2220,7 +2341,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E01",
@@ -2260,14 +2382,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-e01-d07.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2294,7 +2421,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E02",
@@ -2324,7 +2452,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2343,7 +2471,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E03",
@@ -2383,14 +2512,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-group-e.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2417,7 +2551,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E04",
@@ -2457,14 +2592,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-g07-e04.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2491,7 +2631,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E05",
@@ -2531,14 +2672,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-e05-f03.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2565,7 +2711,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E06",
@@ -2611,14 +2758,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "422b35223560e7939a0f718a38d4215ce7fcd596",
           "result": "独立0e9原10反例失败；Node22.16/22.6相关25项各通过"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
         "wired": "not-wired-to-production",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2648,7 +2800,8 @@
         "离线；只有明确同累计触达事件检查嵌套，缺语义未认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E07",
@@ -2688,14 +2841,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-group-e.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2722,7 +2880,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "E08",
@@ -2762,14 +2921,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-group-e.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2796,7 +2960,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F01",
@@ -2836,14 +3001,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-stats-f.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2870,7 +3040,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F02",
@@ -2910,14 +3081,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-stats-f.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -2944,7 +3120,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F03",
@@ -2984,14 +3161,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-e05-f03.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3018,7 +3200,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F04",
@@ -3058,14 +3241,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-stats-f.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3092,7 +3280,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F05",
@@ -3132,14 +3321,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-stats-f.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3166,7 +3360,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F06",
@@ -3204,7 +3399,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3224,7 +3419,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F07",
@@ -3262,7 +3458,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3282,7 +3478,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "F08",
@@ -3322,14 +3519,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-stats-f.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3356,7 +3558,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G01",
@@ -3401,7 +3604,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3428,7 +3631,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G02",
@@ -3466,7 +3670,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3486,7 +3690,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G03",
@@ -3524,7 +3729,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3544,7 +3749,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G04",
@@ -3582,7 +3788,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3602,7 +3808,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G05",
@@ -3642,14 +3849,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-session-g05.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3676,7 +3888,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G06",
@@ -3716,14 +3929,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-covariance-g.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3750,7 +3968,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G07",
@@ -3790,14 +4009,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-g07-e04.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3824,7 +4048,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "G08",
@@ -3862,7 +4087,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3882,7 +4107,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H01",
@@ -3926,7 +4152,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -3946,7 +4172,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H02",
@@ -3984,7 +4211,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4004,7 +4231,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H03",
@@ -4057,14 +4285,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "0948d1a978be82e3bc1f3a5d3de64921574e7fa2",
           "result": "58项财报/原HTTP/档案/压力组合通过；编号反例原17项1失败"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-code-with-consumer",
         "offlineOnly": false,
         "wired": "identified-original-consumer",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4094,7 +4327,8 @@
         "报告布局/OCR和所有供应商单位尚未全部认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H04",
@@ -4132,7 +4366,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4152,7 +4386,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H05",
@@ -4198,14 +4433,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "f4ec2dd3090ff7d2979082b7967418517aeff723",
           "result": "4个旧新反例失败，10项证据辅助定向通过"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
         "wired": "not-wired-to-production",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4235,7 +4475,8 @@
         "仍离线、未接原持久公告消费者；补充适用性仍需原文复核"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H06",
@@ -4273,7 +4514,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4293,7 +4534,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H07",
@@ -4331,7 +4573,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4351,7 +4593,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "H08",
@@ -4397,14 +4640,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "f4ec2dd3090ff7d2979082b7967418517aeff723",
           "result": "必需重验、异常保隔离、不可变值反例通过，10项组合"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
         "wired": "not-wired-to-production",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4434,7 +4682,8 @@
         "仍离线、非全局生产字段隔离认证"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I01",
@@ -4474,14 +4723,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-l01-i01.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4508,7 +4762,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I02",
@@ -4546,7 +4801,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4566,7 +4821,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I03",
@@ -4606,14 +4862,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-i03-i05.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4640,7 +4901,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I04",
@@ -4678,7 +4940,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4698,7 +4960,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I05",
@@ -4738,14 +5001,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/research-stage4-i03-i05.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-offline-research",
         "offlineOnly": true,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4772,7 +5040,8 @@
         "已保存模块仅见测试引用，未找到非测试消费者；不等于生产接线或已证明A股增益。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I06",
@@ -4810,7 +5079,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4830,7 +5099,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I07",
@@ -4868,7 +5138,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4888,7 +5158,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "I08",
@@ -4918,7 +5189,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4937,7 +5208,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J01",
@@ -4975,7 +5247,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -4995,7 +5267,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J02",
@@ -5033,7 +5306,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5053,7 +5326,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J03",
@@ -5091,7 +5365,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5111,7 +5385,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J04",
@@ -5149,7 +5424,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5169,7 +5444,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J05",
@@ -5207,7 +5483,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5227,7 +5503,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J06",
@@ -5265,7 +5542,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5285,7 +5562,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J07",
@@ -5323,7 +5601,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5343,7 +5621,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "J08",
@@ -5381,7 +5660,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5401,7 +5680,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K01",
@@ -5431,7 +5711,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5450,7 +5730,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K02",
@@ -5488,7 +5769,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5508,7 +5789,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K03",
@@ -5546,7 +5828,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5566,7 +5848,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K04",
@@ -5596,7 +5879,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5615,7 +5898,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K05",
@@ -5645,7 +5929,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5664,7 +5948,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K06",
@@ -5702,7 +5987,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5722,7 +6007,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K07",
@@ -5760,7 +6046,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5780,7 +6066,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "K08",
@@ -5818,7 +6105,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5838,7 +6125,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L01",
@@ -5884,14 +6172,19 @@
           "kind": "resume-directed-or-official-review",
           "commit": "f4ec2dd3090ff7d2979082b7967418517aeff723",
           "result": "全局引用ID冲突和嵌套快照反例通过，10项组合"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "resume-offline-or-evidence",
         "offlineOnly": true,
         "wired": "not-wired-to-production",
-        "directedTests": "passed-with-stated-limits",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5922,7 +6215,8 @@
         "仍离线、未迁移原存储或证据档案"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L02",
@@ -5960,7 +6254,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -5980,7 +6274,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L03",
@@ -6018,7 +6313,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6038,7 +6333,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L04",
@@ -6076,7 +6372,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6096,7 +6392,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L05",
@@ -6134,7 +6431,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6154,7 +6451,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L06",
@@ -6192,14 +6490,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/cas-corruption-stage4.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-tests-on-existing-core",
         "offlineOnly": false,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6227,7 +6530,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L07",
@@ -6265,7 +6569,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6285,7 +6589,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "L08",
@@ -6323,7 +6628,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6343,7 +6648,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M01",
@@ -6381,14 +6687,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/http-transport-counterexamples.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-tests-on-existing-core",
         "offlineOnly": false,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6416,7 +6727,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M02",
@@ -6454,14 +6766,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/vendor-format-drift-stage4.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-tests-on-existing-core",
         "offlineOnly": false,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6489,7 +6806,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M03",
@@ -6533,14 +6851,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/deterministic-clock-stage4.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-tests-on-existing-core",
         "offlineOnly": false,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6568,7 +6891,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M04",
@@ -6606,7 +6930,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6626,7 +6950,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M05",
@@ -6670,14 +6995,19 @@
           "kind": "saved-git-file",
           "path": "V6_BO/tests/vendor-format-drift-stage4.test.js",
           "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+        },
+        {
+          "kind": "integrated-precommit-targeted",
+          "result": "178/178 passed; no failure/cancel/skip; final exact SHA full suite remains separate",
+          "phase": "working-source-precommit-20261203bd"
         }
       ],
       "status": {
         "implementation": "saved-tests-on-existing-core",
         "offlineOnly": false,
         "wired": "not-proven",
-        "directedTests": "located-not-rerun",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "directedTests": "included-in-178-test-integrated-precommit-pass",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6706,7 +7036,8 @@
         "已有资源测试仅两个离线函数/可选GC和单个堆增量上界，不能代替完整扫描RSS/CPU/事件循环/文件持续曲线。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M06",
@@ -6744,7 +7075,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6764,7 +7095,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M07",
@@ -6808,7 +7140,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6828,7 +7160,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "M08",
@@ -6866,7 +7199,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6886,7 +7219,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N01",
@@ -6924,7 +7258,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -6944,7 +7278,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N02",
@@ -6982,7 +7317,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7002,7 +7337,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N03",
@@ -7040,7 +7376,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7060,7 +7396,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N04",
@@ -7098,7 +7435,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7118,7 +7455,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N05",
@@ -7148,7 +7486,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7167,7 +7505,8 @@
         "未执行本条定向/完整/现场验收，不能依据文件或提交标题签收。"
       ],
       "nextStep": "在原工程定位适用入口及已有测试，按原条目补缺；数据/规则/设备不足单列，不造平行系统。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N06",
@@ -7205,7 +7544,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7225,7 +7564,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N07",
@@ -7263,7 +7603,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7283,7 +7623,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "N08",
@@ -7321,7 +7662,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7341,7 +7682,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "先运行原定向与必要失败反例，再核对真实消费者、独立样本/成本及最终组合SHA验收。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O01",
@@ -7379,7 +7721,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7399,7 +7741,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O02",
@@ -7443,7 +7786,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7463,7 +7806,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O03",
@@ -7501,7 +7845,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7521,7 +7865,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O04",
@@ -7565,7 +7910,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7585,7 +7930,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O05",
@@ -7623,7 +7969,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7643,7 +7989,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O06",
@@ -7681,7 +8028,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7701,7 +8048,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O07",
@@ -7739,7 +8087,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7759,7 +8107,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     },
     {
       "taskId": "O08",
@@ -7803,7 +8152,7 @@
         "offlineOnly": false,
         "wired": "not-proven",
         "directedTests": "not-located",
-        "fullAcceptance": "not-run-for-resume-candidate",
+        "fullAcceptance": "see-exact-final-manifest; whole-task-certificate-still-pending",
         "onSite": "not-executed-or-not-applicable-yet",
         "mergedToDev": false,
         "productionDeployed": false
@@ -7823,7 +8172,8 @@
         "implementationPaths为真实存在的复用线索，未逐项认证该路径满足本条全部要求。"
       ],
       "nextStep": "待两线有效小批次冻结，单一组合候选执行本条整机门禁并记录原始日志；不复用旧SHA绿灯。",
-      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。"
+      "rollback": "只撤销本条经审查程序差异，保留其他智能体已保存提交和最新合法数据、配置、权限、账本及研究历史。",
+      "finalValidation": "docs/validation/fayo-dual-resume-20261203/README.md + exact final external manifest"
     }
   ]
 }
