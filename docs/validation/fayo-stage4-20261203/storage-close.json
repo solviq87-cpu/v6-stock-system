@@ -300,9 +300,17 @@
   "dependenciesAdded": [],
   "sourceFingerprints": {
     "V6_BO/src/core/research-workspace-store.js": "3e419ce7327516931b7de4edeb762d64a38fc5aecae24d3143c4a49de9f57f13",
-    "V6_BO/src/core/research-workspace.js": "bf97de07d174d46b4e8162e81d7c58975f58d9431cdb4d29b9a169ca1070e150",
+    "V6_BO/src/core/research-workspace.js": "9ee13ddaf11265bab508d9be94d33bb286a19420942a853e548f590acf7d1e81",
     "V6_BO/src/core/research-storage-review.js": "ce4b372bb823534552d2882a757c6b4f98decfecb5fc0915e4a7ff2b84953bf1"
   },
   "cost": "One existing full-chain validated read; zero additional committed-file opens asserted (3 records => 3 opens). Projection O(visible records), paginated lineage refs max100 each; original chain max2000/128MiB. Standalone comparison receipt external, no whole-system performance claim.",
-  "mergeOrDeploy": false
+  "mergeOrDeploy": false,
+  "additionalCheckpoint": {
+    "baselineSha": "748c892af9e9613eacb783139881983a81a0709c",
+    "issueId": "S4-L05-001",
+    "scope": "Current holding research cannot silently fall back to a prior normal assessment after a newer same-security/source (or unknown-source) incompatible record. Preserve latestReadableRunId and prior opposition. Later complete records, unrelated symbols/providers and known-older historical backfills remain unaffected. Historical prefix excludes future receipts.",
+    "before": "original readonly holding result status observed-unverified, should research-structure-unavailable; before/legacy-current-assessment.tap",
+    "targeted": "29/29 storage + original analytics before save; exact SHA adjacent rerun pending",
+    "noAccountWriterChange": true
+  }
 }

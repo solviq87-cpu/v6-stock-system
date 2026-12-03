@@ -99,3 +99,35 @@ test('L05 supported original watch, coverage-only and Sina closed daily research
  assert.equal(v.readCompatibility.quarantinedAnalysisCount,0);assert.equal(v.selectedRun.systems[0].verdict,'watch');assert.equal(v.selectedRun.systems[1].verdict,'coverage-only');
  assert.ok(v.scorecard.attempts.length>0);assert.equal(v.readCompatibility.selected.evidenceCertified,false);
 });
+test('L05 newer incompatible research cannot make an earlier complete holding assessment appear current',t=>{
+ const {root}=setup(t),D=require('../src/core/research-workspace-decision'),data=D.buildWorkspaceDecision(fixture()),now=Date.now()-1000;
+ const original=S.appendEvent(root,'analysis',data,{now,requestId:'storage-defense-previous'});
+ const legacy=S.appendEvent(root,'analysis',{symbol:data.symbol,provider:data.provider,asOf:data.asOf+1,tradeDate:data.tradeDate},{now:now+1,requestId:'storage-defense-legacy'});
+ const clock=Date.now(),accounts={fourteen:{positions:{[data.symbol]:{name:'隔离持仓',shares:100,cost:10,buyTs:now}}}},before=JSON.stringify(accounts),quotes=new Map([[data.symbol,{wireQuote:{price:11,quoteAt:clock-1,receivedAt:clock,quoteSource:'tencent',canTrade:true}}]]);
+ const result=W.workspaceView(root,{runId:legacy.hash},{accounts,quotes,now:clock});
+ assert.equal(result.defense.rows[0].status,'research-structure-unavailable');assert.equal(result.defense.rows[0].currentRunId,legacy.hash);
+ assert.equal(result.defense.rows[0].latestReadableRunId,original.hash);assert.equal(result.defense.rows[0].conditionsEvaluation,'unavailable');
+ assert.equal(result.marketPosition.status,'unknown');assert.match(result.marketPosition.reason,/旧记录/);assert.equal(JSON.stringify(accounts),before);
+});
+test('L05 compatibility quarantine is scoped to current same-security/source and cannot clear a later valid holding read',t=>{
+ const D=require('../src/core/research-workspace-decision');
+ for(const scenario of ['later-complete','different-security','different-provider','known-older-backfill']){
+  const {root}=setup(t),data=D.buildWorkspaceDecision(fixture()),now=Date.now()-1000;
+  const first=S.appendEvent(root,'analysis',data,{now,requestId:'storage-scope-original'});
+  const bad={symbol:scenario==='different-security'?'600001':data.symbol,provider:scenario==='different-provider'?'eastmoney':data.provider,asOf:scenario==='known-older-backfill'?data.asOf-1:data.asOf+1,tradeDate:data.tradeDate};
+  const legacy=S.appendEvent(root,'analysis',bad,{now:now+1,requestId:'storage-scope-legacy'});let expected=first.hash;
+  if(scenario==='later-complete')expected=S.appendEvent(root,'analysis',{...data,asOf:data.asOf+2},{now:now+2,requestId:'storage-scope-later'}).hash;
+  const clock=Date.now(),accounts={fourteen:{positions:{[data.symbol]:{shares:100,cost:10,buyTs:now}}}},quotes=new Map([[data.symbol,{wireQuote:{price:11,quoteAt:clock-1,receivedAt:clock,quoteSource:'tencent',canTrade:true}}]]);
+  const result=W.workspaceView(root,{runId:scenario==='different-security'?first.hash:legacy.hash},{accounts,quotes,now:clock});
+  assert.equal(result.defense.rows[0].currentRunId,expected,scenario);assert.equal(result.defense.rows[0].status,'observed-unverified',scenario);
+  assert.equal(result.defense.rows[0].conditionsEvaluation,undefined,scenario);
+ }
+});
+test('L05 an unknown-source current incompatible record blocks fallback only inside its received cutoff',t=>{
+ const {root}=setup(t),D=require('../src/core/research-workspace-decision'),data=D.buildWorkspaceDecision(fixture()),now=Date.now()-1000;
+ const prior=S.appendEvent(root,'analysis',data,{now,requestId:'storage-source-prior'}),old=S.appendEvent(root,'analysis',{symbol:data.symbol,asOf:data.asOf+1,tradeDate:data.tradeDate},{now:now+1,requestId:'storage-source-unknown'});
+ const clock=Date.now(),accounts={fourteen:{positions:{[data.symbol]:{shares:100,cost:10,buyTs:now}}}},quotes=new Map([[data.symbol,{wireQuote:{price:11,quoteAt:clock-1,receivedAt:clock,quoteSource:'tencent',canTrade:true}}]]);
+ const current=W.workspaceView(root,{}, {accounts,quotes,now:clock});assert.equal(current.defense.rows[0].currentRunId,old.hash);assert.equal(current.defense.rows[0].latestReadableRunId,prior.hash);
+ const originalPrefix=W.workspaceView(root,{}, {accounts,quotes,now});assert.equal(originalPrefix.defense.rows[0].currentRunId,prior.hash);assert.notEqual(originalPrefix.defense.rows[0].status,'research-structure-unavailable');
+ assert.equal(originalPrefix.readCompatibility.quarantinedAnalysisCount,0);
+});
