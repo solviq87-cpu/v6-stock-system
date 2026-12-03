@@ -49,14 +49,6 @@ function validateImport(data,{provider,datasetId,now=Date.now()}={}){
     throw Error('历史日K已知或接收时点无效: '+label+'.'+field);
   }
  };
- knowledge(data,details.lastDate,'dataset');
- for(const stock of data.stocks){
-  const symbol=String(stock.symbol||stock.code);knowledge(stock,stock.bars.at(-1).date,symbol);
-  for(const bar of stock.bars){
-   if(['complete','closed','isClosed','final'].some(field=>bar[field]===false))throw Error('历史完整日K明确未闭合: '+symbol+'/'+bar.date);
-   knowledge(bar,bar.date,symbol+'/'+bar.date);
-  }
- }
  if(!/^\d{4}-\d{2}-\d{2}$/.test(data.asOf)||data.asOf<details.lastDate)throw Error('行情截至日期无效');
  // Imported historical snapshots cannot claim knowledge of a future trading day.
  const today=aShareCalendarDate(now);
@@ -66,6 +58,16 @@ function validateImport(data,{provider,datasetId,now=Date.now()}={}){
  // research upload and cached K-line adapters. This is not provider certification.
  const gate=assessDailyBarFinality(details.lastDate,{observedAt:data.observedAt??now,now});
  if(!gate.usable)throw Error(gate.reason||'日K完成度门禁未通过');
+ // Preserve the original source-time finality reason before inspecting the
+ // additional declared clocks. Both gates must pass before any handoff.
+ knowledge(data,details.lastDate,'dataset');
+ for(const stock of data.stocks){
+  const symbol=String(stock.symbol||stock.code);knowledge(stock,stock.bars.at(-1).date,symbol);
+  for(const bar of stock.bars){
+   if(['complete','closed','isClosed','final'].some(field=>bar[field]===false))throw Error('历史完整日K明确未闭合: '+symbol+'/'+bar.date);
+   knowledge(bar,bar.date,symbol+'/'+bar.date);
+  }
+ }
  return details;
 }
 function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=globalThis.fetch,timeoutMs=12000,maxBytes=30*1024*1024,clock=Date.now,secondaryFile,evidenceRoot,canWrite=()=>true}={}){
