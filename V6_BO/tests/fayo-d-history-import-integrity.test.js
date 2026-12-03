@@ -10,6 +10,16 @@ const raw=()=>Buffer.from(JSON.stringify(data()));
 function response(overrides={}){return {ok:true,status:200,headers:{get:()=>null},body:(async function*(){yield raw();})(),...overrides};}
 function fixture(t,fetchImpl,extra={}){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-d12-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const outputFile=path.join(dir,'history.json');return {outputFile,center:createMarketDataCenter({url:'https://example.org/history',outputFile,provider,datasetId,fetchImpl,clock:()=>now,...extra})};}
 test('source observation before close cannot be upgraded by later receipt',()=>{assert.throws(()=>validateImport(data(early),{provider,datasetId,now}),/15:10/);assert.doesNotThrow(()=>validateImport(data(),{provider,datasetId,now}));});
+test('late receipt retains the original close-gate reason in the quarantined raw receipt',async t=>{
+ const bytes=Buffer.from(JSON.stringify(data(early)));
+ const f=fixture(t,async()=>response({body:(async function*(){yield bytes;})()}));
+ const result=await f.center.sync();
+ assert.equal(result.updated,false);assert.match(result.error,/15:10/);
+ assert.equal(fs.existsSync(f.outputFile),false);
+ const records=require('../src/core/market-data-evidence').readReceipts(f.outputFile+'.evidence',{provider,datasetId,verifyRaw:true});
+ assert.equal(records.length,1);assert.equal(records[0].data.status,'quarantined');
+ assert.match(records[0].data.reason,/15:10/);assert.equal(records[0].data.sourceObservedAt,early);
+});
 test('invalid audit clock is rejected',()=>assert.throws(()=>validateImport(data(),{provider,datasetId,now:String(now)}),/时钟/));
 test('HTTP 206 cannot admit a historical dataset',async t=>{const f=fixture(t,async()=>response({status:206}));assert.match((await f.center.sync()).error,/HTTP/);assert.equal(fs.existsSync(f.outputFile),false);});
 test('hidden redirect rejected',async t=>{const f=fixture(t,async()=>response({redirected:true,url:'https://other.example.org/history'}));assert.match((await f.center.sync()).error,/重定向/);assert.equal(fs.existsSync(f.outputFile),false);});
