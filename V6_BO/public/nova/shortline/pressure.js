@@ -256,11 +256,11 @@ function renderPressure(ui){
     const combined=(code,k)=>latestVersions(rows.filter(r=>r.code===code).flatMap(r=>r[k]||[]),cutoff);
     const included=x=>!showCategory||x.category===showCategory;
     const cases=rows.length?codes.map(code=>{
-      const cf=combined(code,'facts').filter(included),cl=combined(code,'clues').filter(included);
+      const cf=combined(code,'facts').filter(f=>confirmedFact(f,code,day,cutoff)).filter(included),cl=combined(code,'clues').filter(included);
       const status=combined(code,'coverage');
-      return '<tr><td><button class="btn" data-symbol="'+escape(code)+'">'+escape(code)+'</button></td><td>'+escape(rows.find(r=>r.code===code)?.name||'—')+'</td><td>'+cf.length+'</td><td>'+cl.length+'</td><td>'+escape(status.map(c=>c.label+' '+c.status).join(' · ')||'待采集')+'</td></tr>';
+      return '<tr><td><button class="btn" data-symbol="'+escape(code)+'">'+escape(code)+'</button></td><td>'+escape(rows.find(r=>r.code===code)?.name||'—')+'</td><td>'+cf.length+'</td><td>'+cl.length+'</td><td>'+escape(status.map(c=>c.label+' '+c.status+(c.detail?' · '+c.detail:'')).join(' · ')||'待采集')+'</td></tr>';
     }).join(''):'';
-    const facts=combined(selected,'facts').filter(included),clues=combined(selected,'clues').filter(included);
+    const facts=combined(selected,'facts').filter(f=>confirmedFact(f,selected,day,cutoff)).filter(included),clues=combined(selected,'clues').filter(included);
     const item=x=>'<li><strong>'+escape(x.category)+'</strong> · '+escape(x.description||x.title)+'<br><small>'+escape(x.source)+' · '+escape(x.eventDay||'')+' · 首次可知 '+wall(x.knownAt)+'</small> '+(safeUrl(x.url)?'<a href="'+escape(x.url)+'" target="_blank" rel="noopener noreferrer">查看来源</a>':'')+'</li>';
     const candidates=reports.filter(r=>r.code===selected&&r.day<=day).flatMap(r=>r.chipSeries||[]).concat(chipHistory(realBars,selected,day,cutoff));
     const chips=latestVersions(candidates,cutoff).filter(x=>x.date<=day&&x.code===selected).sort((a,b)=>b.date.localeCompare(a.date)||a.kind.localeCompare(b.kind)).slice(0,60);

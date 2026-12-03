@@ -93,4 +93,4 @@ function readResearchCalendar({asOf=Date.now(),symbol,calendarFile}={}){
   return {status:'available',tradeDates,calendar,metadata,nextTradeDate:checked.next(today)};
  }catch(error){return unavailable(error.code||error instanceof SyntaxError?'日历文件不可用或格式无效':error.message);}
 }
-module.exports={readResearchCalendar,symbolExchange};
+module.exports={readResearchCalendar,symbolExchange,observedTime};

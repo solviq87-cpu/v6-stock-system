@@ -1,6 +1,9 @@
 'use strict';
 const {aShareCalendarDate,assessDailyBarFinality,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const validObservationTime=v=>Number.isSafeInteger(v)&&v>0&&v<=MAX_MARKET_INSTANT;
+// Omitted legacy flags remain unknown. Explicit malformed declarations must
+// neither grant use nor disappear when their observation is projected.
+const invalidBooleanFlags=(row,flags)=>flags.some(flag=>row?.[flag]!==undefined&&typeof row[flag]!=='boolean');
 const providerFamily=v=>typeof v==='string'?(/^(eastmoney|tencent|sina|ths)(?:$|[-_:])/i.exec(v.trim())?.[1]?.toLowerCase()||null):null;
 function conflictingQuoteIdentity(row){
  const source=providerFamily(row?.quoteSource),alias=providerFamily(row?.source);
@@ -11,7 +14,7 @@ function conflictingQuoteIdentity(row){
 }
 // A conflict is not an eligible original observation, even if its timestamp is fresh.
 function explicitQuoteConflict(row){
- return conflictingQuoteIdentity(row)||row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
+ return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','conflict'])||conflictingQuoteIdentity(row)||row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
 }
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
@@ -40,27 +43,30 @@ function quoteModesAllowUse(row){
  return [row?.quoteMode,row?.mode].every(mode=>mode==null||
   typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode));
 }
+const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic'];
+const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended'];
 function quoteSourceIsLiveObservation(row){
  const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
- return quoteModesAllowUse(row)&&
+ return quoteModesAllowUse(row)&&!invalidBooleanFlags(row,observationFlags)&&
    !/simulat|readOnlyBackup/i.test(source)&&!/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)&&
-   !['simulated','readOnlyBackup','imported','fixture','mock','synthetic'].some(flag=>row?.[flag]===true);
+   !observationFlags.some(flag=>row?.[flag]===true);
 }
 function quoteSourceAllowsUse(row){
- return row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true;
+ return !invalidBooleanFlags(row,['canTrade','tradable','suspended'])&&row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true;
 }
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
  const view=quoteObservationView(row,now);
  const sameDay=view.quoteAt!==null&&view.tradeDate===aShareCalendarDate(now);
+ const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
  const eligible=view.quoteStatus==='recent-unverified'&&view.missingReason===null&&
    view.receivedAt!==null&&sameDay&&
    quoteSourceAllowsUse(row);
  const missingReason=view.missingReason||(view.quoteAt!==null&&!sameDay?'different-trade-date':
-   !eligible?'observation-only-source':row?.canTrade===false||row?.canNotify===false?'use-disabled-by-source':null);
+   invalidUse?'invalid-quote-use-flags':!eligible?'observation-only-source':invalidNotify?'invalid-notification-use-flag':row?.canTrade===false||row?.canNotify===false?'use-disabled-by-source':null);
  view.missingReason=missingReason;
  view.canTrade=eligible&&row?.canTrade===true;
- view.canNotify=eligible&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
+ view.canNotify=eligible&&!invalidNotify&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
  return view;
 }
 // Call while copying this row's price, before it becomes a scored pool row.
@@ -70,15 +76,16 @@ function quoteSnapshotFields(row){
  const quoteAt=validPrice&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=MAX_MARKET_INSTANT?row.quoteAt:null;
  const source=validPrice&&typeof row?.quoteSource==='string'?row.quoteSource.trim().slice(0,100):'';
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
- const flags=Object.fromEntries(['simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']
+ const flags=Object.fromEntries([...observationFlags,'tradable','suspended']
    .filter(flag=>typeof row?.[flag]==='boolean').map(flag=>[flag,row[flag]]));
  const blockedMode=!quoteModesAllowUse(row);
- return {quoteAt,quoteSource:source||null,receivedAt,...(row?.canTrade===false||blockedMode||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
+ const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
+ return {quoteAt,quoteSource:source||null,receivedAt,...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
    ...flags,...(explicitQuoteConflict(row)||row?.tradeDate!=null&&typeof row.tradeDate!=='string'?{sourceConflict:true}:{}),
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),
-   ...(blockedMode||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{})};
+   ...(blockedMode||invalidUse||invalidNotify||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{})};
 }
 function fundsObservationView(row,now=Date.now()){
  if(!validObservationTime(now))throw Error('资金视图时钟无效');
@@ -96,7 +103,7 @@ function fundsObservationView(row,now=Date.now()){
  const receivedAt=validObservationTime(rawReceived)?rawReceived:null;
  const day=aShareCalendarDate;
  const tradeDate=quoteAt===null?null:day(quoteAt);
- const conflict=identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
+ const conflict=invalidBooleanFlags(row,['fundsSourceConflict','fundsConflict'])||identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
    unitAliases.some(v=>v!==unit)||amountAliases.some(v=>typeof v!=='number'||!Number.isFinite(v)||v!==value)||
    row?.fundsSourceTimestamp!=null&&row?.sourceTimestamp!=null&&row.fundsSourceTimestamp!==row.sourceTimestamp||
    row?.fundsRetrievedAt!=null&&row?.retrievedAt!=null&&row.fundsRetrievedAt!==row.retrievedAt||
@@ -112,7 +119,8 @@ function fundsObservationView(row,now=Date.now()){
  }else if(now-quoteAt>15000){freshness='stale';missingReason='stale-original-time';}
  else if(receivedAt===null)missingReason='missing-received-time';
  else freshness='recent-unverified';
- const unsupportedSource=!!source&&/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||
+ const unsupportedSource=invalidBooleanFlags(row,['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])||
+  !!source&&/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||
   ['simulated','mock','fixture','synthetic','imported','fundsSynthetic'].some(k=>row?.[k]===true);
  // A historical amount remains displayable; only the separately qualified
  // value can be consumed as current funds analysis. Never convert missing to 0.
@@ -128,7 +136,15 @@ function fundsObservationView(row,now=Date.now()){
    receivedAt!==null&&receivedAt<=now&&now-receivedAt<=15000&&day(receivedAt)===day(now)&&
    (row?.fundsTradeDate==null||row.fundsTradeDate===day(receivedAt))&&
    (rawAt==null||analysisMissingReason===null);
+ // A source-reported estimate may remain visible after its current-use window
+ // expires. Share this evidence contract with the original assistant; stale
+ // display never grants current analysis or certifies actual money movement.
+ const reportedEstimateEligible=!conflict&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
+   ['vendor-order-size-estimate','vendor-active-order-estimate'].includes(row?.fundsMethod)&&
+   ['recent-unverified','stale'].includes(freshness)&&quoteAt!==null&&receivedAt!==null&&
+   quoteAt<=receivedAt&&receivedAt<=now;
  return {value,source,quoteAt,receivedAt,tradeDate,mode:row?.fundsMethod||'unverified-funds',unit,freshness,
+   reportedEstimateEligible,
    receiptAnalysisEligible:receiptEligible,receiptAnalysisValue:receiptEligible?value:null,
    receiptBasis:receiptEligible?(quoteAt===null?'local-receipt-only':'original-time-and-receipt'):null,
    missingReason,analysisValue:analysisMissingReason===null?value:null,analysisEligible:analysisMissingReason===null,analysisMissingReason,

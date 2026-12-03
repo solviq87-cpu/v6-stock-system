@@ -127,3 +127,18 @@ test('cash purchases of long-lived assets support the original independent free-
  const p=withCash(label,'300.45');p[2]=p[2].replace('公司负责人：示例',label+'    301.45    0\n公司负责人：示例');
  assert.equal(run(p).freeCashflow,null);
 });
+test('H03 continuation cells accept accounting negatives and do not inherit units into another financial table',()=>{
+ const p=texts();p[1]=p[1].replace('100.12','(100.12)');
+ const negative=run(p).rows.find(r=>r.metric==='net-profit'&&r.column===0);
+ assert.equal(negative.valueCnyDecimal,'-1001200');assert.equal(negative.reportedUnit,'万元');
+});
+test('H03 another statement ends the inherited table unit and period',()=>{
+ const q=texts();q[1]='合并所有者权益变动表\n'+q[1];
+ assert.equal(run(q).operatingCashToProfit,null,'unrecognized new table must stop inherited profit units');
+});
+test('H03 numbered or continuation statement titles cannot carry the preceding table unit across scopes',()=>{
+ for(const title of ['（二）母公司利润表','7、合并所有者权益变动表','(2)母公司资产负债表','二、母公司利润表（续）']){
+  const q=texts();q[1]=title+'\n'+q[1];
+  assert.equal(run(q).operatingCashToProfit,null,title);
+ }
+});

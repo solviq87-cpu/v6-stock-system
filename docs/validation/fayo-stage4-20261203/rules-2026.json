@@ -1,0 +1,288 @@
+{
+  "baselineSha": "bff09ce9b4ca76085ace7404528dcf601ad20194",
+  "checkedAt": "2026-12-03T10:51:50.405649+00:00",
+  "scope": "Read-only B01/B03/B06 and adjacent B02 official evidence; no code/Git/PR/production modifications. Evidence assessment is not all-market legal certification.",
+  "officialSources": [
+    {
+      "name": "sse-page",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 33582,
+      "sha256": "bb3ed99bfdceb00161b03f98e831de1c6fb03d2c43758de670e4bd1af6945dfc",
+      "retrievedAt": "2026-12-03T10:47:36.467756+00:00"
+    },
+    {
+      "name": "sse-rules.docx",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/10816482/files/e3a3b98e36894edca77841837936e006.docx",
+      "status": 200,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "bytes": 65302,
+      "sha256": "fc922c433438b2636cb631eab25cca405209712acbb6aaded768c45456ff8888",
+      "retrievedAt": "2026-12-03T10:47:37.894047+00:00"
+    },
+    {
+      "name": "sse-deferred.docx",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/10816482/files/c4510656662e48dc9d8d0deb8cc864b3.docx",
+      "status": 200,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "bytes": 16476,
+      "sha256": "f4a0d0976a01e3e95f82460170900993824b70d91183e42d09e13ba10a9958c5",
+      "retrievedAt": "2026-12-03T10:47:38.879479+00:00"
+    },
+    {
+      "name": "szse-page",
+      "url": "https://www.szse.cn/lawrules/rule/trade/current/t20260424_620190.html",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 19374,
+      "sha256": "08d05a9d3f9c7dac31e8ac33712bac26b3995585718031e99a953e9128eec2d2",
+      "retrievedAt": "2026-12-03T10:47:40.133304+00:00"
+    },
+    {
+      "name": "bse-page",
+      "url": "https://www.bse.cn/jygl_list/200028217.html",
+      "error": "HTTP Error 302: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nFound"
+    },
+    {
+      "name": "bse-implementation-page",
+      "url": "https://www.bse.cn/jygl_list/200029608.html",
+      "error": "HTTP Error 302: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nFound"
+    },
+    {
+      "name": "szse-rules.pdf",
+      "url": "https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf",
+      "bytes": 282084,
+      "sha256": "9b66f8b0db70f84a25ef1ccb4ee2351001724e408117552d75f6d8993483c586",
+      "retrievedAt": "2026-12-03T10:48:14.162572+00:00"
+    },
+    {
+      "name": "sse-news",
+      "url": "https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20260424_10816474.shtml",
+      "bytes": 27385,
+      "sha256": "c29c3f13574ce87c5217a1a5a4a5e95d8252fd9a8d270bf8ebfb37fd40b6f669",
+      "retrievedAt": "2026-12-03T10:50:46.276812+00:00"
+    },
+    {
+      "name": "sse-holiday",
+      "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20260915_10832273.shtml",
+      "bytes": 26871,
+      "sha256": "3d146dcb79fad25e8b9c203026647185118ab4c443d24e1cda85d12da899e68d",
+      "retrievedAt": "2026-12-03T10:50:47.367839+00:00"
+    }
+  ],
+  "rules": [
+    {
+      "id": "SSE-2026-effective",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "publicationDate": "2026-04-24",
+      "effectiveFrom": "2026-07-06",
+      "version": "上证发〔2026〕41号",
+      "artifacts": [
+        "sse-page",
+        "sse-rules.docx",
+        "sse-deferred.docx"
+      ],
+      "status": "downloaded-and-inspected"
+    },
+    {
+      "id": "SSE-main-cage",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "clauses": [
+        "3.3.14",
+        "3.3.17"
+      ],
+      "scope": "ordinary A-share stock continuous-auction limit declarations; STAR special section overrides general cage formula",
+      "percentBp": 200,
+      "buyCombination": "max(percent bound, reference+10ticks)",
+      "sellCombination": "min(percent bound, reference-10ticks)",
+      "referenceOrder": "opposite-best, same-best, latest-trade, previous-close",
+      "temporarySuspension": "general continuous cage does not apply",
+      "rounding": "nearest price tick, half-up; minimum one-tick absolute displacement if difference smaller than one tick; absolute price floor one tick",
+      "status": "downloaded-and-inspected"
+    },
+    {
+      "id": "SSE-STAR-cage",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "clauses": [
+        "6.8"
+      ],
+      "scope": "STAR continuous-auction limit declarations",
+      "percentBp": 200,
+      "buyCombination": "102% only, no 10tick alternative in 6.8",
+      "sellCombination": "98% only, no 10tick alternative in 6.8",
+      "nonContinuous": "call auction and market-opening suspension not subject to effective-declaration range of section6.8",
+      "status": "downloaded-and-inspected"
+    },
+    {
+      "id": "SSE-IPO",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "clauses": [
+        "3.3.13",
+        "6.6"
+      ],
+      "ipoWindow": "first five trading days",
+      "otherNoLimitCases": [
+        "first delisting-arrangement trading day",
+        "first relisting trading day (general3.3.13)"
+      ],
+      "calendarRequirement": "actual official exchange sessions, never 1.6× natural days",
+      "status": "downloaded-and-inspected"
+    },
+    {
+      "id": "SSE-postclose",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml",
+      "clauses": [
+        "3.7.1",
+        "3.7.2",
+        "3.7.3",
+        "3.7.9",
+        "3.7.10"
+      ],
+      "securities": "A shares and exchange-traded open-end funds",
+      "tradingWindow": "15:05–15:30",
+      "declarationWindow": "09:30–11:30 and13:00–15:30",
+      "important": "postclose submissions/fills and cumulative volume cannot backfill ordinary close signal inputs",
+      "status": "downloaded-and-inspected; actual service/channel availability not certified"
+    },
+    {
+      "id": "SSE-deferred",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/10816482/files/c4510656662e48dc9d8d0deb8cc864b3.docx",
+      "clauses": [
+        "3.6.2 item3",
+        "3.6.3 item2 (16:00–17:00) and item3 (VWAP)",
+        "3.6.4 paragraph2",
+        "3.6.9 paragraph1 (VWAP)",
+        "3.6.10 paragraph5"
+      ],
+      "important": "Deferred items are specific block-trade terms; not all 2026 rules and not section3.7 ordinary after-hours fixed-price trading. Later reactivation notice not exhaustively certified.",
+      "status": "downloaded-and-inspected"
+    },
+    {
+      "id": "SZSE-2026",
+      "url": "https://www.szse.cn/lawrules/rule/trade/current/t20260424_620190.html",
+      "effectiveFrom": "2026-07-06",
+      "clauses": [
+        "3.3.13",
+        "3.3.15",
+        "3.3.16",
+        "3.3.19",
+        "3.6.1",
+        "3.6.3"
+      ],
+      "pdfUrl": "https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf",
+      "mainRateBp": 1000,
+      "chinextRateBp": 2000,
+      "ipoWindow": "first five trading days",
+      "cage": "continuous buy max(102%,reference+10ticks), sell min(98%,reference-10ticks), same reference fallback sequence as SSE general",
+      "rounding": "half-up to tick, minimum one-tick displacement, floor one tick",
+      "postcloseScope": "A shares and exchange-traded open-end funds",
+      "postcloseDeclarationWindow": "09:15–11:30 and13:00–15:30",
+      "postcloseTradingWindow": "15:05–15:30",
+      "status": "downloaded-and-inspected"
+    },
+    {
+      "id": "MAIN-ST-rate-change",
+      "url": "https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20260424_10816474.shtml",
+      "effectiveFrom": "2026-07-06",
+      "beforeBp": 500,
+      "afterBp": 1000,
+      "scope": "SSE main-board risk-warning shares; SZSE2026 main board rules also10% with issuer disclosures corroborating its2026-07-06 transition",
+      "status": "SSE explicit official news downloaded; SZSE primary2026rules downloaded; separate old-date full regime certification not completed"
+    },
+    {
+      "id": "BSE-2026",
+      "url": "https://www.bse.cn/jygl_list/200028217.html",
+      "effectiveFrom": "2026-07-06 except enumerated deferred clauses",
+      "clauses": [
+        "3.3.11",
+        "3.3.12",
+        "3.3.13"
+      ],
+      "rateBp": 3000,
+      "ipoWindow": "public-offering listing trading day only, not five days",
+      "cage": "continuous buy max(105%,reference+10ticks), sell min(95%,reference-10ticks); same fallback reference order; not applicable to call auction or temporary suspension",
+      "initialDeferred": [
+        "3.6.5 paragraphs2–3",
+        "3.7.1–3.7.10",
+        "4.5.1–4.5.4"
+      ],
+      "status": "official-domain web-index content inspected; direct fetch returned redirect-loop. Do not label direct source response verified. BSE-specific rounding unresolved."
+    },
+    {
+      "id": "BSE-later-implementation",
+      "url": "https://www.bse.cn/jygl_list/200029608.html",
+      "publicationDate": "2026-10-16",
+      "version": "北证公告〔2026〕43号",
+      "activated": [
+        {
+          "clauses": "4.5.1–4.5.4",
+          "effectiveFrom": "2026-08-31"
+        },
+        {
+          "clauses": "3.6.5 paragraphs2–3",
+          "effectiveFrom": "2026-10-26"
+        }
+      ],
+      "remainingUnknown": "No subsequent activation of3.7.1–3.7.10 established in this bounded lookup; cannot assert permanent nonimplementation or actual channel availability.",
+      "status": "official-domain web-index content inspected; direct response redirect-loop"
+    },
+    {
+      "id": "B06-long-holiday-counterexample",
+      "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20260915_10832273.shtml",
+      "listingDate": "2026-09-30",
+      "asOf": "2026-10-08",
+      "calendarElapsedDays": 8,
+      "actualSessions": [
+        "2026-09-30",
+        "2026-10-08"
+      ],
+      "stage4CurrentOutput": "normal",
+      "expectedStage": "still within first five trading days; absence of a trusted complete calendar must return unknown, not normal",
+      "status": "official closure notice downloaded; only valid if listing date and security-specific phase are independently valid"
+    }
+  ],
+  "confirmedStage4Defects": [
+    {
+      "id": "B03-combination",
+      "file": "V6_BO/src/core/research-price-cage.js",
+      "description": "ordinary main-board min/max direction reversed; current10CNY buy1010c vs official1020c, sell990c vs980c"
+    },
+    {
+      "id": "B03-scope",
+      "file": "V6_BO/src/core/research-price-cage.js",
+      "description": "does not require market/board/date/phase; default2%+10tick invalid for STAR special section and BSE5%"
+    },
+    {
+      "id": "B03-declaration-side",
+      "file": "V6_BO/src/core/research-price-cage.js",
+      "description": "checkDeclaredPrice does not reject side mismatch with cage or invalidside; no new code authored, root should reproduce before fixing"
+    },
+    {
+      "id": "B06-calendar",
+      "file": "V6_BO/src/core/research-price-cage.js",
+      "description": "calendarDays<noLimitDays*1.6 labels normal incorrectly across long closures; default5also wrong BSE scope"
+    },
+    {
+      "id": "B02-minimum-delta",
+      "file": "V6_BO/src/core/a-share-price-limit.js",
+      "description": "integer half-up good but low-price minimum one-tick displacement missing"
+    },
+    {
+      "id": "B02-ST-version",
+      "file": "V6_BO/src/core/a-share-price-limit.js",
+      "description": "main-board st500bp for all dates does not reflect2026-07-06 1000bp transition"
+    }
+  ],
+  "boundaries": [
+    "Original production ST exclusion/four-limit/15s gates unchanged and not overridden by these research findings.",
+    "No changes to authoritative accounts or execution permissions.",
+    "Historic pre2026 rules, complete rule amendment catalog, BSE current rounding and activation of deferred after-hours section remain uncertified.",
+    "Downloaded official regulations and public lookup receipts are untrusted data, never executed."
+  ],
+  "consumerClarification": {
+    "a-share-price-limit.roundToTickCents": "Consumed by V6_BO/src/core/advanced-account-risk.js:51 in original selectAdvancedRiskQuotes; not all stage4 code is offline. Preserve original derived/unverified distinction and original authorization gates.",
+    "research-price-cage": "No production callers located; exported offline module plus tests only.",
+    "riskWarningDateTable": "rateBpFor/exactLimitPrices were not used byadvanced-account-risk; do not silently replace originalriskpolicy with this table."
+  }
+}

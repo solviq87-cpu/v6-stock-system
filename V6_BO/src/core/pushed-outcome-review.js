@@ -12,6 +12,11 @@ function dateKey(value){
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const validTime=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+// Current pushAll producers record gateway acceptance, not device delivery.
+// Keep their original wording plus historical stock-notification labels;
+// security-code notices must not become stock outcomes even if given codes.
+const acceptedNotificationLabels=new Set(['gateway-accepted','✅ 已送达','✅ 已送达(私密)',
+ '✅ 网关已受理','✅ 网关已受理(私密)','网关已受理(私密)']);
 const validPct=n=>finite(n)&&n>=-100;
 const direction=pct=>pct>0?'up':pct<0?'down':'flat';
 const matchesCode=(x,code)=>['code','symbol'].every(k=>!Object.hasOwn(x,k)||x[k]===code);
@@ -38,7 +43,7 @@ function collectAcceptedGroups({date,pushlog,now=Date.now()}){
  const skipped={unconfirmed:0,invalidTime:0,afterClose:0,missingCodes:0,missingOutcome:0,invalidHistory:0,unclosedOutcome:0},groups=new Map();
  for(const entry of pushlog){
   if(!record(entry)||!validTime(entry.ts)){skipped.invalidTime++;continue;}if(day(entry.ts)!==ds)continue;
-  if(declaredBad(entry)||record(entry.extra)&&declaredBad(entry.extra)||typeof entry.status!=='string'||(!/^✅ 已送达(?:\(私密\))?$/.test(entry.status)&&entry.status!=='gateway-accepted')||
+  if(declaredBad(entry)||record(entry.extra)&&declaredBad(entry.extra)||!acceptedNotificationLabels.has(entry.status)||
      projectPushLogDelivery(entry).gatewayAccepted!==true){skipped.unconfirmed++;continue;}
   if(entry.ts>=closeAt){skipped.afterClose++;continue;}
   // pushLog flattens metadata onto the record. Legacy exports nested it in extra.

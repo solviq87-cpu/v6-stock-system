@@ -95,3 +95,13 @@ test('F24.3 a partial order uses fill-only current-day commission credit, resets
  const result=run(bad,day,now);eq(result.reservedCash,null);eq(result.availableCash,null);
  eq(result.reconciliation.reservedCash,null);assert.ok(result.alerts.some(a=>a.code==='CASH_RESERVATION_UNKNOWN'));
 });
+test('B02 original risk projection uses minimum tick delta without replacing approved rate or quote gates',()=>{
+ const now=Date.parse('2026-12-03T10:00:00+08:00'),code='600000';
+ const row={code,name:'示例',price:.02,preClose:.02,lowerLimit:.01,quoteAt:now-1000,receivedAt:now,quoteSource:'provider',canTrade:true};
+ const input={codes:[code],stocks:[row],lastPx:new Map(),now,limitFor:()=>.1};
+ const r=mod.selectAdvancedRiskQuotes(input)[code];eq(r.lowerLimit,.01);eq(r.limitDown,false);eq(r.limitEvidenceStatus,'original-rule-and-quote-agree');
+ eq(mod.selectAdvancedRiskQuotes({...input,stocks:[{...row,quoteAt:now-15001}]})[code].lowerLimit,null);
+ // The existing caller's explicitly supplied regime remains authoritative here.
+ const ordinary={...row,price:9.5,preClose:10,lowerLimit:9.5};
+ eq(mod.selectAdvancedRiskQuotes({...input,stocks:[ordinary],limitFor:()=>.05})[code].lowerLimit,9.5);
+});

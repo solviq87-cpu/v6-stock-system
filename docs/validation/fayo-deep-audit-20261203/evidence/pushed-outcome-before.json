@@ -1,0 +1,6 @@
+{
+  "sourceParentSha": "0b1be9237baab847200798abf543b61563b6a29c",
+  "workingSourcePrecommit": true,
+  "test": "current production gateway label cannot reach original close review and persisted task",
+  "exitCode": 1
+}

@@ -20,9 +20,20 @@ function safePath(value) {
 function checkQuery(date,code,id) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || !Number.isFinite(Date.parse(date+'T00:00:00Z')) || new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date || !/^\d{6}$/.test(code || '') || (id !== undefined && !/^[a-f0-9]{64}$/.test(id))) throw Error('信号证据查询身份无效');
 }
-function readFile(file) {
-  const fd = fs.openSync(safePath(file),fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
-  let raw;try { const st=fs.fstatSync(fd);if(!st.isFile()||st.size>MAX_FILE)throw Error('信号证据文件类型或大小无效');raw=fs.readFileSync(fd,'utf8'); } finally {fs.closeSync(fd);}
+function readFile(file,budget) {
+  const fd = fs.openSync(safePath(file),fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0));
+  let raw;try {
+    const st=fs.fstatSync(fd);if(!st.isFile()||st.size>MAX_FILE)throw Error('信号证据文件类型或大小无效');
+    if(budget&&st.size>budget.remaining)throw Error('信号证据读取达到容量上限');
+    // Bound the actual descriptor read too: a growing file must not allocate
+    // beyond its inspected size, even before the payload hash is checked.
+    const bytes=Buffer.alloc(st.size+1);let offset=0;
+    while(offset<bytes.length){const n=fs.readSync(fd,bytes,offset,bytes.length-offset,offset);if(!n)break;offset+=n;}
+    const after=fs.fstatSync(fd);
+    if(offset!==st.size||after.size!==st.size||after.ctimeMs!==st.ctimeMs||after.mtimeMs!==st.mtimeMs)throw Error('信号证据文件读取期间变化');
+    if(budget)budget.remaining-=offset;
+    raw=bytes.subarray(0,offset).toString('utf8');
+  } finally {fs.closeSync(fd);}
   const event=JSON.parse(raw),{archiveHash,...payload}=event;
   if (archiveHash!==hash(payload)||!validateProductionSignalEvidence(event.evidence).ok) throw Error('信号证据归档完整性校验失败');
   return event;
@@ -47,7 +58,8 @@ function readRecords(root,{date,code,id,limit=100},maximum) {
   if(!fs.existsSync(dir))return {schemaVersion:1,canTrade:false,records:[],total:0};
   const names=fs.readdirSync(dir).filter(name=>/^[a-f0-9]{64}\.json$/.test(name));
   if(names.length>MAX_RECORDS)throw Error('信号证据目录超过上限');
-  const events=names.map(name=>{const event=readFile(path.join(dir,name));if(event.evidence.signalId+'.json'!==name||event.evidence.code!==code||day(event.evidence.triggerAt)!==date)throw Error('信号证据身份不匹配');return event;}).sort((a,b)=>b.evidence.triggerAt-a.evidence.triggerAt||a.evidence.signalId.localeCompare(b.evidence.signalId));
+  const budget={remaining:MAX_BYTES};
+  const events=names.map(name=>{const event=readFile(path.join(dir,name),budget);if(event.evidence.signalId+'.json'!==name||event.evidence.code!==code||day(event.evidence.triggerAt)!==date)throw Error('信号证据身份不匹配');return event;}).sort((a,b)=>b.evidence.triggerAt-a.evidence.triggerAt||a.evidence.signalId.localeCompare(b.evidence.signalId));
   return {schemaVersion:1,canTrade:false,records:events.slice(0,limit),total:events.length};
 }
 function appendEvidence(root,evidence,{clock=Date.now}={}) {

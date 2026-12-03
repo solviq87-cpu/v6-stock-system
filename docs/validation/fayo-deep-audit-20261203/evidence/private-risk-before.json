@@ -1,0 +1,6 @@
+{
+  "sourceParentSha": "a030341ee8ca032bc725948f6ba19fcbf37f2e05",
+  "workingSourcePrecommit": true,
+  "test": "private-risk-feishu-delivery new contradictory HTTP counterexample",
+  "exitCode": 1
+}

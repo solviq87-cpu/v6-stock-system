@@ -1,8 +1,14 @@
 // Presentation only: never mutate history or authorize a send.
 export function pushLogTimestamp(value) {
  if (typeof value==='number') return Number.isSafeInteger(value)&&value>0&&value<8e15?value:null;
- if (typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value))return null;
- const at=Date.parse(value);return Number.isSafeInteger(at)&&at>0?at:null;
+ const parts=typeof value==='string'&&/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+ if(!parts)return null;
+ const [,year,month,day,hour,minute,second,,offsetHour,offsetMinute]=parts.map((v,i)=>i===0||i===7?v:v===undefined?0:Number(v));
+ const leap=year%4===0&&(year%100!==0||year%400===0),days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ // Date.parse normalizes e.g. February 30 and 24:00 to another date. Historical
+ // message identity and date filters must retain unknown time instead.
+ if(month<1||month>12||day<1||day>days[month-1]||hour>23||minute>59||second>59||offsetHour>23||offsetMinute>59)return null;
+ const at=Date.parse(value);return Number.isSafeInteger(at)&&at>0&&at<8e15?at:null;
 }
 
 export function pushLogDay(at) {

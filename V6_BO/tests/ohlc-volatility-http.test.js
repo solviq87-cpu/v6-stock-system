@@ -15,7 +15,11 @@ test('actual private worker archives descriptive late-receipt OHLC separately fr
   const r=await f.request('/api/research/evolution','POST',{action:'diagnostics',requestId:'ohlc_http_test_diagnostic',symbol:'600001'});
   assert.equal(r.status,200,r.raw);assert.equal(r.body.result.status,'not-evaluated','test/late-received history does not become a historical causal dataset');
   const value=r.body.result.volatilityResearch[0];assert.equal(value.status,'descriptive-only');assert.equal(value.samplePurpose,'synthetic-arithmetic');assert.equal(value.sample.returnObservations,3);assert.equal(value.canTrade,false);assert.equal(value.pointInTimeCertified,false);
+  const stage4=r.body.result.stage4Indicators;assert.equal(stage4.series[0].items.length,9);assert.equal(stage4.series[0].sampleSet,'test');
+  assert.ok(stage4.series[0].items.every(x=>x.canTrain===false&&x.canTrade===false&&x.canNotify===false));
+  assert.equal(stage4.series[0].items.find(x=>x.taskId==='A06').reason,'insufficient-history');
   const restored=await f.request('/api/research/evolution?symbol=600001');assert.equal(restored.status,200,restored.raw);assert.equal(restored.body.result.sources.diagnosticRecord,r.body.recordId);assert.deepEqual(restored.body.result.statistics.diagnostics.volatilityResearch[0],value);
+  assert.deepEqual(restored.body.result.statistics.diagnostics.stage4Indicators,stage4,'original worker result survives journal and private HTTP readback');
   const after=Date.now();store.appendEvent(workspace,'analysis',{...data,asOf:after,bars:bars.map((b,i)=>i===3?{...b,close:100.5,knownAt:after}:b)},{requestId:'ohlc_http_test_revision',now:after});
   const changed=await f.request('/api/research/evolution?symbol=600001');assert.equal(changed.status,200,changed.raw);assert.equal(changed.body.result.sources.diagnosticRecord,null,'changed raw descriptive evidence invalidates the old receipt even when causal history is still unavailable');
   assert.deepEqual(accounts.map(x=>digest(fs.readFileSync(x))),before);

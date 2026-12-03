@@ -24,9 +24,16 @@ test('backup cannot follow a symlinked ancestor of an otherwise regular source f
  assert.throws(()=>backup([path.join(alias,'state.json')],x.saved),/symlink/);assert.equal(fs.existsSync(x.saved),false);
 });
 test('staged bytes must match the verified manifest before publishing the restored directory',t=>{
- const x=fixture(t);backup([x.input],x.saved);const rename=fs.renameSync;
- t.mock.method(fs,'renameSync',(from,to)=>{const result=rename(from,to);if(String(to).includes('.restore-')&&path.basename(to)==='state.json')fs.writeFileSync(to,'replaced');return result;});
+ const x=fixture(t);backup([x.input],x.saved);const rename=fs.renameSync;let injected=false;
+ t.mock.method(fs,'renameSync',(from,to)=>{
+  const result=rename(from,to);
+  // Linux writes may use a retained /proc/self/fd path. Locate its actual
+  // staging directory so the corruption injection still reaches real bytes.
+  if(path.basename(to)==='state.json'&&fs.realpathSync(path.dirname(to)).includes('.restore-')){injected=true;fs.writeFileSync(to,'replaced');}
+  return result;
+ });
  try{assert.throws(()=>restore(x.saved,x.out,{apply:true}),/integrity mismatch|BACKUP_SOURCE_CHANGED/);}finally{t.mock.restoreAll();}
+ assert.equal(injected,true,'the mutation actually reached the original staging write');
  assert.equal(fs.existsSync(x.out),false);assert.equal(verify(x.saved).files.length,1);
 });
 test('normal dry run and explicit restore preserve all original bytes and schema',t=>{
