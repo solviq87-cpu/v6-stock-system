@@ -30,6 +30,7 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
    await fold.getByText('0',{exact:true}).waitFor();assert.match(await fold.innerText(),/2026-12-10/);assert.match(await fold.innerText(),/当前适用与实际现金到账/);assert.match(await fold.innerText(),/计量基数未认证/);
    const precision=await read('600000','tencent',()=>fold.getByLabel('分红证据档案来源',{exact:true}).selectOption('tencent'));
    assert.equal(precision.result.stockStatus.dividendEvents.records[0].pretaxBonusRmb,0.0001);await fold.getByText('0.0001',{exact:true}).waitFor();
+   if(output){fs.mkdirSync(output,{recursive:true});await fold.screenshot({path:path.join(output,'native-dividend-precision-'+width+'.png')});}
    // Hold the actual original server response; no body/status/headers are invented.
    async function holdOriginal(symbol,provider,trigger,whileHeld){
     let mark,release,finish;const held=new Promise(r=>{mark=r;}),gate=new Promise(r=>{release=r;}),done=new Promise(r=>{finish=r;});
@@ -53,7 +54,7 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
    });
    assert.match(await fold.innerText(),/合成分红计划 600001 eastmoney/);assert.doesNotMatch(await fold.innerText(),/合成分红计划 600000/);
    const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(geometry.scroll<=geometry.width+2);
-   if(output){fs.mkdirSync(output,{recursive:true});await page.screenshot({path:path.join(output,'native-dividend-'+width+'.png'),fullPage:true});}
+   if(output){fs.mkdirSync(output,{recursive:true});await fold.screenshot({path:path.join(output,'native-dividend-'+width+'.png')});}
    const currentFold=await fold.elementHandle(),revoked=await fixture.request('/api/lock/revoke','POST',{id:crypto.createHash('sha256').update(login.body.deviceToken).digest('hex')});assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
    await page.locator('.fy-gate').waitFor({state:'visible',timeout:12000});assert.doesNotMatch(await currentFold.evaluate(n=>n.textContent),/合成分红计划/);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
