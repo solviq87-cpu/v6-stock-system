@@ -174,3 +174,22 @@ test('optional attention evidence never inserts a null child or keeps a previous
  assert.doesNotMatch(view.textContent,/本地新闻与同期成交额配对|高关注低成交反例/);
  assert.match(view.textContent,/逐日数值/);assert.ok(walk(view).every(node=>node instanceof El));assert.equal(calls,2);
 });
+
+test('I07/I08 model panel shows the same sealed baseline and correction without claiming fees or predictive value',async t=>{
+ dom(t);const tools=createModelTools({role:'edit',api:async()=>modelResult({
+  baseline:{runId:run.id,asOf:cutoff,originalCounts:{support:1,opposition:0,missing:2}},
+  comparison:{sameFrozenRun:true,sameCutoff:true,modelCalls:1,requestBytes:100,responseBytes:70,elapsedMs:4.5,financialCost:null,predictiveGainCertified:false},
+  correctionContext:{runId:run.id,asOf:cutoff,correctionRequired:true,status:'review-required',affectedConditionIds:['original-condition'],originalConclusionPreserved:true,reanalysisPerformed:false}
+ })},{run,asOf:cutoff,question:()=> 'support'});
+ await trigger(byButton(tools.node,'明确调用已授权模型'));
+ assert.match(tools.node.textContent,/同一封存版本的程序与模型对照/);assert.match(tools.node.textContent,/未知：未取得费用回执/);
+ assert.match(tools.node.textContent,/尚无独立效果认证/);assert.match(tools.node.textContent,/原引用发生更正或撤销/);
+ assert.match(tools.node.textContent,/original-condition/);assert.match(tools.node.textContent,/不能抹去原始历史/);
+});
+test('I07 old or mismatched baseline cannot be displayed as a same-run comparison',async t=>{
+ dom(t);const tools=createModelTools({role:'edit',api:async()=>modelResult({
+  baseline:{runId:'b'.repeat(64),asOf:cutoff},comparison:{sameFrozenRun:true,sameCutoff:true,modelCalls:1}
+ })},{run,asOf:cutoff,question:()=> 'support'});
+ await trigger(byButton(tools.node,'明确调用已授权模型'));
+ assert.match(tools.node.textContent,/有引用的合成解释/);assert.doesNotMatch(tools.node.textContent,/程序与模型对照/);
+});
