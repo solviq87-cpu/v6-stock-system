@@ -2,7 +2,7 @@
 /** One atomic snapshot for order events and cash/lot ledger. Research paper only. */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createPaperAccountLedger,validateAccount}=require('./paper-account-ledger');
-const {reducePaperOrderEvents}=require('./paper-order-state-machine');
+const {reducePaperOrderEvents,rebuildPaperOrderState}=require('./paper-order-state-machine');
 const {tradingFees,validateFeeSchedules,validateFeePolicy}=require('./trading-fees');
 const {validateEntryPolicy,evaluateEntryRisk,consecutiveLosses}=require('./common-entry-risk');
 const {openingAccount,projectLegacy}=require('./legacy-paper-projection');
@@ -12,6 +12,7 @@ const {applySettlement}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
 const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
+const {projectPaperPositionReadout}=require('./paper-account-readout');
 const {openingReconciliationEvidence,pendingBuyOrderBudget,assertAccountReconciliation,reconcileAccountSnapshot,defensiveStatus,appendDefensiveEvent}=require('./account-safety-state');
 const runtimeTrace=require('./runtime-trace');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -71,7 +72,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
  const rejectionAudit=createRejectionAudit(file+'.audit.json');
  function read(){const st=fs.lstatSync(file);if(!st.isFile()||st.isSymbolicLink()||st.size>20*1024*1024)throw Error('账户快照文件无效');const s=JSON.parse(fs.readFileSync(file,'utf8'));
   const {fingerprint,...payload}=s;if(fingerprint!==hash(payload)||s.schemaVersion!==1||!Number.isSafeInteger(s.revision)||s.revision<1||s.account.fingerprint!==ledgerHash(s.account))throw Error('交易快照完整性校验失败');
-  for(const item of Object.values(s.orders)){const expected=reducePaperOrderEvents(item.order,item.events);if(hash(expected)!==hash(item.state))throw Error('订单与事件不一致');}
+  for(const item of Object.values(s.orders)){const expected=rebuildPaperOrderState(item.order,item.events,item.state);if(hash(expected)!==hash(item.state))throw Error('订单与事件不一致');}
   const corporateCash=(s.corporateEvents||[]).reduce((n,e)=>n+e.cashDelta,0);
   const cash=s.initialCash+corporateCash+s.account.events.reduce((n,e)=>n+(e.side==='buy'?-(e.gross+e.fee):e.gross-e.fee),0);if(!Number.isFinite(cash)||Math.abs(cash-s.account.cash)>.011)throw Error('资金与初始现金及成交流水不符');
   const fills=Object.values(s.orders).flatMap(x=>x.events.filter(e=>e.type==='fill'));
@@ -383,7 +384,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(event.cashDelta<0&&defensiveStatus(s).state==='restricted')throw Error('防御状态禁止新增认购支出');
   const result=applySettlement(s.account,event,{now:clock()});s.account=result.account;s.account.fingerprint=ledgerHash(s.account);s.corporateEvents=[...(s.corporateEvents||[]),{...result.record,accountRevision:s.revision+1}];s.lastTradeDate=event.effectiveDate;return {snapshot:s};
  });}
- function reconcile(){const s=read();return {...reconcileAccountSnapshot(s,{tradeDate:require('./a-share-calendar').aShareCalendarDate(clock())}),defensive:defensiveStatus(s),checkedAt:clock()};}
+ function reconcile(){const s=read(),checkedAt=clock(),tradeDate=require('./a-share-calendar').aShareCalendarDate(checkedAt);return {...reconcileAccountSnapshot(s,{tradeDate}),defensive:defensiveStatus(s),checkedAt,positionReadout:projectPaperPositionReadout(s,{tradeDate,checkedAt})};}
  function setDefensiveControl({expectedRevision,state,reason,acknowledge,actor='authorized-editor'}={}){return mutate(s=>{
   if(!s||s.revision!==expectedRevision)throw Error('防御审批账户版本冲突，请重新核对');
   if(!['open','restricted'].includes(state))throw Error('防御状态无效');
