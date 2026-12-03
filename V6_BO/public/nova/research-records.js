@@ -32,12 +32,13 @@ export function projectResearchLineage(lineage,{runId,asOf}={}){
  const known=bound&&e.status==='observed-local-worker'&&stamp(e.capturedAt)&&stamp(e.job?.startedAt)&&e.job.startedAt<=e.capturedAt&&validHash(e.fingerprint)&&validHash(e.job?.id)&&lineageActions.has(e.job?.action)&&
   w?.kind==='node-worker-thread'&&w.protocol==='research-workspace-job-v1'&&Number.isSafeInteger(w.threadId)&&w.threadId>0&&/^v\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(w.nodeVersion||'')&&
   w.jobId===e.job.id&&w.action===e.job.action&&p?.scope==='allowlisted-actual-fields-only'&&p.completeRequestRecorded===false&&
+  p.requested&&typeof p.requested==='object'&&!Array.isArray(p.requested)&&p.effective&&typeof p.effective==='object'&&!Array.isArray(p.effective)&&
   source?.runtimeReleaseSha===null&&source.runtimeReleaseStatus==='unknown-no-verified-runtime-release-receipt'&&e.randomness?.seed===null&&e.randomness.status==='no-seed-in-registered-job-contract';
  if(!known)return out;
  out.status='observed-local-worker';out.worker={kind:w.kind,protocol:w.protocol,threadId:w.threadId,nodeVersion:w.nodeVersion,traceId:trace(w.traceId),spanId:trace(w.spanId),jobId:w.jobId,action:w.action,startedAt:e.job.startedAt,capturedAt:e.capturedAt,fingerprint:e.fingerprint};
  out.parameters.known=true;
  for(const kind of ['requested','effective'])for(const [id,label]of Object.entries(lineageFields)){
-  const v=p[kind]?.[id];if(lineageParameter(id,v))out.parameters[kind].push({id,label,value:v});
+  const v=p[kind]?.[id];if(lineageParameter(id,v))out.parameters[kind].push({id,label,value:Array.isArray(v)?[...v]:v});
  }
  const modules=list(source.modules);
  if(source.status==='observed-runtime-module-files'&&validHash(source.implementationFingerprint)&&modules.length===3&&new Set(modules.map(m=>m?.id)).size===3&&modules.every(m=>['worker','metadata','store'].includes(m?.id)&&validHash(m.sha256)))

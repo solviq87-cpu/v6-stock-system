@@ -22,7 +22,13 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
     const n={symbol:d.symbol,source:id==='strength'?raw.source:d.provider,availableAt:d.asOf-1,receivedAt:d.asOf-1,sourceTimestamp:d.asOf-2,periodEnd:d.asOf-2,status:'observed-unverified',value,unit:'score-points',field,evidenceRef:id==='strength'?'news:'+original:d.observationHash};n.id=S.digest(n);d.evidence.push(n);
     d.conditions.push({id,system,version:'original-v1',field,value,op,threshold,status:'pass',evidenceIds:[n.id]});
    }
-   const event=S.appendEvent(root,'analysis',d,{now:d.asOf,requestId:'layers-native-browser'}),archived=JSON.stringify(S.readEvents(root)),origin='http://127.0.0.1:'+app.port;
+   const event=S.appendEvent(root,'analysis',d,{now:d.asOf,requestId:'layers-native-browser'}),origin='http://127.0.0.1:'+app.port;
+   const metadataSaved=await app.request('/api/research/workspace','POST',{action:'preferences',requestId:'lineage-native-settings',expectedRevision:0,value:{objective:'LINEAGE_FREE_REQUEST_NEVER_COPY',horizonDays:20,excludedSymbols:['600001'],unresolved:['LINEAGE_PRIVATE_NOTE_NEVER_COPY']}});
+   assert.equal(metadataSaved.status,200);assert.equal(metadataSaved.body.ok,true);
+   const metadataRead=await app.request('/api/research/workspace'),lineage=metadataRead.body.result.storageReview.records.rows.find(r=>r.runId===metadataSaved.body.recordId)?.lineage;
+   assert.equal(metadataRead.status,200);assert.equal(lineage.execution.status,'observed-local-worker');assert.equal(lineage.parameters.requested.expectedRevision,0);assert.equal(lineage.parameters.effective.horizonDays,20);assert.equal(lineage.output.recordHash,metadataSaved.body.recordId);
+   const oldLineage=metadataRead.body.result.storageReview.records.rows.find(r=>r.runId===event.hash)?.lineage;assert.equal(oldLineage.execution.status,'unknown');assert.equal(oldLineage.workerIdentity,null);
+   const archived=JSON.stringify(S.readEvents(root));
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'}),external=[],errors=[];
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(external.push(new URL(r.request().url()).origin),r.abort()));
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},app.token);
@@ -32,6 +38,18 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    const automaticRead=async()=>{const r=pending('/api/research/workspace');await page.evaluate(()=>{document.activeElement?.blur();dispatchEvent(new Event('online'));});await r;await settled();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));};
    await page.goto(origin+(width===390?'/m':'/')+'#/lab/records',{waitUntil:'domcontentloaded'});
    const initial=pending('/api/research/workspace');await page.getByRole('button',{name:'读取研究档案',exact:true}).click();await initial;await settled();await page.getByRole('button',{name:'读取研究档案',exact:true}).focus();
+   const storage=page.locator('[data-storage-review="true"]');await storage.locator(':scope > summary').click();await storage.getByText('本页原记录与血缘',{exact:true}).click();
+   const observed=storage.locator('[data-research-lineage="observed-local-worker"]');await observed.waitFor({state:'attached'});assert.equal(await observed.count(),1,'actual worker record is observed, not an empty test subset');
+   await observed.locator('..').locator(':scope > summary').click();await observed.locator(':scope > summary').click();
+   for(const title of ['白名单请求参数','白名单实际参数','本地源码与输出摘要'])await observed.getByText(title,{exact:true}).click();
+   const field=(label)=>observed.getByText(label,{exact:true}).locator('..').locator('dd');
+   assert.equal(await field('线程ID').innerText(),String(lineage.workerIdentity.threadId));assert.equal(await field('Node版本').innerText(),lineage.workerIdentity.nodeVersion);assert.equal(await field('原作业ID').innerText(),lineage.workerIdentity.jobId);assert.equal(await field('原traceId').innerText(),lineage.workerIdentity.traceId);
+   assert.equal(await field('预期版本').innerText(),'0');assert.equal(await field('原事件种类').innerText(),'preferences');assert.equal(await field('输出数据摘要').innerText(),lineage.output.dataHash);assert.equal(await field('输出记录摘要').innerText(),lineage.output.recordHash);
+   assert.equal(await field('原工作器模块').innerText(),lineage.execution.source.modules.find(m=>m.id==='worker').sha256);assert.match(await field('运行发布SHA').innerText(),/未知/);assert.match(await field('随机种子').innerText(),/未知/);
+   assert.doesNotMatch(await observed.innerText(),/LINEAGE_FREE_REQUEST|LINEAGE_PRIVATE_NOTE|\[object Object\]/);assert.ok(!(await observed.innerText()).includes(app.tmp));
+   const legacy=storage.locator('[data-research-lineage="unknown"]');assert.equal(await legacy.count(),1);await legacy.locator('..').locator(':scope > summary').click();await legacy.locator(':scope > summary').click();assert.match(await legacy.innerText(),/未知（旧记录/);assert.doesNotMatch(await legacy.innerText(),/node-worker-thread|\[object Object\]/);
+   const lineageGeometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(lineageGeometry.scroll<=lineageGeometry.width+2,'expanded actual lineage must fit PC and mobile');
+   await page.screenshot({path:path.join(output,'research-lineage-'+width+'.png'),fullPage:true});await storage.locator(':scope > summary').click();
    await page.getByRole('heading',{name:'研究证据五问',exact:true}).waitFor();await page.getByRole('button',{name:'为什么入选？',exact:true}).click();
    let release,markHeld;const held=new Promise(resolve=>{markHeld=resolve;}),gate=new Promise(resolve=>{release=resolve;});
    const routePattern='**/api/research/evidence-workbench';
@@ -59,9 +77,9 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    await page.getByRole('button',{name:'为什么入选？',exact:true}).click();const fresh=pending('/api/research/evidence-workbench','POST');await page.getByRole('button',{name:'明确调用已授权模型',exact:true}).click();await fresh;await page.getByText('事实、计算与研究推断',{exact:true}).waitFor();
    const access=JSON.parse(fs.readFileSync(path.join(app.tmp,'access.json'))),ids=Object.keys(access.devices);assert.equal(ids.length,1);
    const revoke=await app.request('/api/lock/revoke','POST',{id:ids[0]});assert.equal(revoke.body.ok,true);
-   await page.locator('.fy-gate').waitFor({state:'visible',timeout:12000});assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0,'revocation removes retained private detail');assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null);
-   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.deepEqual(S.readEvents(root).slice(0,1),JSON.parse(archived));
-   views.push({width,path:width===390?'/m#/lab/records':'/#/lab/records',originalHTTPAndWorker:true,originalResponseHeldWithoutBodyChanges:true,pendingAndCompletedSurviveSameSourceAutomaticRead:true,realSourceRetractionInvalidates:true,explicitRunChangeInvalidates:true,explicitCutoffChangeInvalidates:true,revocationClearsPrivateDOM:true,modelCalls:0,overflow:false});
+   await page.locator('.fy-gate').waitFor({state:'visible',timeout:12000});assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0,'revocation removes retained private detail');assert.equal(await page.locator('[data-research-lineage]').count(),0,'revocation removes retained private lineage');assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null);
+   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.deepEqual(S.readEvents(root).slice(0,JSON.parse(archived).length),JSON.parse(archived));
+   views.push({width,path:width===390?'/m#/lab/records':'/#/lab/records',actualWorkerLineageFromOriginalHTTP:true,allowlistedParametersZeroAndOutputMatchHTTP:true,oldRecordWorkerUnknown:true,noFreeRequestOrPrivatePathInLineage:true,noFakeReleaseOrSeed:true,originalHTTPAndWorker:true,originalResponseHeldWithoutBodyChanges:true,pendingAndCompletedSurviveSameSourceAutomaticRead:true,realSourceRetractionInvalidates:true,explicitRunChangeInvalidates:true,explicitCutoffChangeInvalidates:true,revocationClearsPrivateDOM:true,modelCalls:0,overflow:false});
    await context.close();await app.close();app=null;
   }
   const result={scope:'native PC/mobile routes and original isolated backend; synthetic source inputs, not physical iPhone or market effect',views,originalRecordsUnmodified:true,explicitFixtureNewRunAppended:true,originalNewsRetractionAppended:true,realNotificationsSent:0,productionDeployed:false};fs.writeFileSync(path.join(output,'result.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
