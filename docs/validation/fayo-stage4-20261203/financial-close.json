@@ -344,5 +344,95 @@
       ],
       "reason": "Literal announcement identity conflicts register source hashes/event hashes in original H08 and call its conclusionGate. Only affected same-issuer number is quarantined; unrelated issuer evidence remains usable. Conflict knowledge time uses all conflicting receipts; late conflicts do not backdate. No new archive, automatic resolution or production write. Existing original H08 tests retained."
     }
+  ],
+  "domainAcceptance": [
+    {
+      "taskId": "M04",
+      "state": "domain-targeted-passed",
+      "scope": "7 predefined mutations: original account4 retained plus finance unit/knownAt/null3; not whole-system mutation coverage",
+      "implementation": "V6_BO/scripts/check-critical-mutations.js; existing assertion/classifier tests retained",
+      "commands": [
+        "node --test V6_BO/tests/critical-mutation-classification.test.js V6_BO/tests/deployment-cli-mutation-audit.test.js",
+        "node V6_BO/scripts/check-critical-mutations.js"
+      ],
+      "result": "19/19 passed; all7 killed only by real ERR_ASSERTION diagnostics; finance failures2/1/2; no survivors/inconclusive; source hashes unchanged",
+      "evidence": "mutations7-tests.log; mutations-node226.json",
+      "wholeSystemAccepted": false
+    },
+    {
+      "taskId": "M06",
+      "state": "domain-targeted-passed",
+      "scope": "actual original isolated Linux PDF sandbox worker → operator CLI → immutable journal → private HTTP → native PC/mobile-width; synthetic PDFs clearly marked, not real vendor evidence",
+      "implementation": "existing fayo-financial-disclosure-browser-check.js + bounded synthetic PDF test helper; no extractText injection",
+      "result": "1366/390 pass on Node22.16 and Node22.6; actual bwrap/Poppler required; no external browser calls/messages, editor/viewer boundary/no-store and source/issuer checks preserved",
+      "evidence": "browser-real-pdf.log; browser-node226-real-pdf.log; financial-disclosure-browser.json",
+      "wholeSystemAccepted": false
+    },
+    {
+      "taskId": "M07",
+      "state": "domain-targeted-passed",
+      "scope": "minimum Node22.6.0 real finance/news/backend/browser path; original Python native bridge with system interpreter -I -S, no site/user third-party path",
+      "commands": [
+        "node22.6 --experimental-require-module --experimental-detect-module --test financial/forecast/integration/Python original test files",
+        "node22.6 --experimental-require-module --experimental-detect-module scripts/fayo-financial-disclosure-browser-check.js"
+      ],
+      "result": "Node22.6 domain47/47; original Python bridge/evidence11/11 with /usr/bin/python3 3.13.5 isolated/noSite;7/7 original mutation runner also passed Node22.6",
+      "evidence": "node226-domain.log; python-isolated-stdlib.log; python-runtime.json; mutations-node226.json",
+      "limitation": "Optional ML/provider environments, non-Linux deployment, complete build and2MiB package are not signed off by these domain tests; integration owner runs complete packaging",
+      "wholeSystemAccepted": false
+    },
+    {
+      "taskId": "M08",
+      "state": "saved-domain-counterexample-pointers",
+      "scope": "four saved batches below; first two are missing feature paths, last two are new candidate corrections, not invented pre-existing dev audit defects",
+      "sourceShas": [
+        "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+        "5d6c608814029645caa6b53b2f5e0a47fdf4d90a",
+        "362386f498d52f86a0332012bf796fba7384fa98",
+        "f0a7104b8df53aeb3840fa62f751e4c6bdfae721",
+        "7161dc2d187ce469d5046e67b2eacd11643b4370"
+      ],
+      "evidence": "failureReceipts below; raw logs external, exact baseline source + introduced test file locations preserved",
+      "limitation": "Historical TAP test sets grew. The historical count is a receipt; applying a later superset of tests to an older source may produce more failures. Do not call the differing counts a regression or completion percentage.",
+      "wholeSystemAccepted": false
+    }
+  ],
+  "failureReceipts": [
+    {
+      "sourceBaselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "fixedSha": "5d6c608814029645caa6b53b2f5e0a47fdf4d90a",
+      "counterexample": "original archived review has no source-location/coverage result",
+      "testFile": "V6_BO/tests/financial-disclosure-review.test.js",
+      "rawReceipt": "financial-disclosure-before.log",
+      "receiptSha256": "2002e4ef8860566eece676683724779f3eb260b7baa555a6d61161e0b46da828",
+      "replay": "Use isolated baseline source and introduced test fixture from fixed commit; never replace production files or weaken assertions."
+    },
+    {
+      "sourceBaselineSha": "5d6c608814029645caa6b53b2f5e0a47fdf4d90a",
+      "fixedSha": "362386f498d52f86a0332012bf796fba7384fa98",
+      "counterexample": "explicit forecast reference mechanism absent",
+      "testFile": "V6_BO/tests/financial-forecast-chain.test.js",
+      "rawReceipt": "financial/forecast-before.log",
+      "receiptSha256": "92c624be04550f9d21ac0daa049ca329e2e07bd58357343a013fae8f7d2d13b8",
+      "replay": "Use isolated baseline source and introduced test fixture from fixed commit; never replace production files or weaken assertions."
+    },
+    {
+      "sourceBaselineSha": "362386f498d52f86a0332012bf796fba7384fa98",
+      "fixedSha": "f0a7104b8df53aeb3840fa62f751e4c6bdfae721",
+      "counterexample": "unknown/negative/partial progress words must not imply execution",
+      "testFile": "V6_BO/tests/financial-disclosure-review.test.js",
+      "rawReceipt": "financial/negation-before.log",
+      "receiptSha256": "abcb5d50b6aa5a12baba514304af230580125c5de2837cc48cfd0d303a32d37e",
+      "replay": "Use isolated baseline source and introduced test fixture from fixed commit; never replace production files or weaken assertions."
+    },
+    {
+      "sourceBaselineSha": "f0a7104b8df53aeb3840fa62f751e4c6bdfae721",
+      "fixedSha": "7161dc2d187ce469d5046e67b2eacd11643b4370",
+      "counterexample": "same-number original identity itself must be quarantined",
+      "testFile": "V6_BO/tests/financial-forecast-chain.test.js",
+      "rawReceipt": "financial/registry-before.log",
+      "receiptSha256": "03979c9adbb4c52d7f5ead4353c8e2262ac1b61157545ab820bdb3be2ab7d1d2",
+      "replay": "Use isolated baseline source and introduced test fixture from fixed commit; never replace production files or weaken assertions."
+    }
   ]
 }
