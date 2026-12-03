@@ -5,8 +5,8 @@
   "inheritedFix": "0436ae96已修view=declared精确字符串计数；原问题与本次scope/timing补缺分开",
   "newConfirmedDefects": {
     "P0": 0,
-    "P1": 1,
-    "P2": 2,
+    "P1": 2,
+    "P2": 3,
     "P3": 0
   },
   "issues": [
@@ -89,7 +89,7 @@
       "trigger": "当前pushAll生成✅ 网关已受理及私密别名且detail=accepted，原复盘预筛只准旧✅ 已送达或gateway-accepted",
       "impact": "真实接受流水明明被投递投影承认，却被复盘忽略；全为新标签时原任务抛没有可核对记录，保留旧结果而无法纳入新股票",
       "fix": "补现行三种网关标签，仍逐行用既有投递投影验证accepted；缺回执/矛盾/不确定/安全验证码保持拒绝",
-      "state": "fixed-targeted-precommit",
+      "state": "fixed-targeted-exact-commit",
       "testCommands": [
         "node --test V6_BO/tests/pushed-outcome-review.test.js V6_BO/tests/fayo-a-pushed-outcome-integrity.test.js V6_BO/tests/notification-delivery-view.test.js V6_BO/tests/feishu-self-test-history.test.js"
       ],
@@ -101,7 +101,116 @@
       "result": "反例14通过/2失败；修复后43/43，含原持久化任务实际文件和幂等；始终trainEligible=false/device未认证",
       "limits": "不补写历史缺失特征或假造设备收到；现有结果库存不迁移，实际发送0条",
       "next": "精确提交重验、推送；最终组合整机核对",
-      "rollback": "仅回退消费者标签兼容代码，保留原推送流水与合法复盘文件"
+      "rollback": "仅回退消费者标签兼容代码，保留原推送流水与合法复盘文件",
+      "sourceSha": "7cb4d44ab5173c435065acf2ae1bdef2f164cf74"
+    },
+    {
+      "issueId": "AUD-P1-002",
+      "workline": "independent-deep-audit",
+      "baselineSha": "7cb4d44ab5173c435065acf2ae1bdef2f164cf74",
+      "severity": "P1",
+      "title": "普通备份/恢复输出身份未绑定，故障清理可删并发替换目录且父目录切换可重定向明文",
+      "files": [
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/scripts/secure-backup.js",
+        "V6_BO/src/core/private-output-directory.js"
+      ],
+      "consumer": [
+        "原disaster-recovery CLI",
+        "原secure-backup格式",
+        "authority-audit-backup通用内层"
+      ],
+      "trigger": "输出目录或stage创建后被rename并在原位置创建foreign.txt目录，下一写抛EIO；或首次写前替换父目录为symlink到另一已有目录",
+      "impact": "原catch裸rmSync删除替换后的无关目录；普通backup可向替换路径写入合成私有状态且报成功",
+      "fix": "提取复用原secure保留目录fd/inode机制，普通输出通过原目录句柄写入、发布及清理，只有同inode对象可被删除；新到达空目标也不替换",
+      "state": "fixed-targeted-exact-commit",
+      "testCommands": [
+        "node22.16 --test disaster-recovery-output-ownership.test.js disaster-recovery.test.js secure-backup-integrity.test.js rejection-audit-rotation.test.js phase4-backup-restore-byte-integrity.test.js phase4-paper-session-backup-commit.test.js"
+      ],
+      "evidence": [
+        "evidence/recovery-owner-before.json",
+        "evidence/recovery-owner-before.tap.gz",
+        "evidence/recovery-consumer-first-path-failure.tap.gz",
+        "evidence/recovery-consumer-after.tap.gz",
+        "evidence/recovery-consumer-portable-failure.tap.gz"
+      ],
+      "result": "原3个所有权反例失败；中间65/66路径注入适配、66/67portable失败均保留；最终修正后67/67定向（准确提交另重验）",
+      "limits": "Linux/WSL用保留fd防父路径切换；无目录fd平台只保留原路径检查，不声称等价OS沙箱。外层authority-audit-backup仍归账户线独立复核，不冒充全站灾备认证。",
+      "next": "外层账户恢复由账户线完成；最终集成复验",
+      "rollback": "回退程序并保留所有原配置、密文、备份源与合法恢复数据；不得重置账户或删除目录",
+      "intermediateRegression": {
+        "sourceSha": "aa69ebfc57cb1b96c8dbd4f5c293bef5ffb1ba57",
+        "tests": 67,
+        "passed": 66,
+        "failed": 1,
+        "cause": "新portable场景在stage发布rename后同步旧logicalStage导致ENOENT；保存文字曾误沿用前轮结果，现更正",
+        "fix": "保留fd可用时同步fd，否则同步已验证的新dest，不再调用旧stage路径",
+        "evidence": "evidence/recovery-consumer-portable-failure.tap.gz"
+      },
+      "sourceSha": "03391afc63415578832a0216cf37782f6de10426"
+    },
+    {
+      "issueId": "AUD-P2-003",
+      "workline": "independent-deep-audit",
+      "baselineSha": "03391afc63415578832a0216cf37782f6de10426",
+      "severity": "P2",
+      "title": "普通恢复读取期间新增的未列档案成员未被最终核验",
+      "files": [
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/tests/disaster-recovery-output-ownership.test.js"
+      ],
+      "consumer": [
+        "原disaster-recovery restore",
+        "原authority-audit-backup内层恢复"
+      ],
+      "trigger": "在实际stage或已发布目标的state.json字节readSync后注入unlisted.json，原函数仍报restored:true",
+      "impact": "恢复结果包含原清单之外成员，却被当作完整清单恢复；不改变原文件哈希即可逃过成员范围校验",
+      "fix": "逐文件读后再核stage成员集；发布后读回与输出inode检查后再核目标完整成员集",
+      "state": "fixed-targeted-precommit",
+      "testCommands": [
+        "node22.16 --test disaster-recovery-output-ownership.test.js disaster-recovery.test.js secure-backup-integrity.test.js rejection-audit-rotation.test.js phase4-backup-restore-byte-integrity.test.js phase4-paper-session-backup-commit.test.js"
+      ],
+      "evidence": [
+        "evidence/restore-members-before.json",
+        "evidence/restore-members-before.tap.gz",
+        "evidence/restore-members-after.tap.gz"
+      ],
+      "result": "原新两反例均失败（6通过/2失败）；修复后69/69，原源档案不变并清理本次自有输出",
+      "limits": "针对真实文件读写窗口的隔离故障，不是生产破坏实验；不声称抵抗任意拥有同UID系统权限的并发进程",
+      "next": "准确提交定向/语法验证并推送；继续其余安全/归档边界；总管统一整机",
+      "rollback": "仅回退程序，保留所有原始备份、最新合法恢复数据和权限"
+    },
+    {
+      "issueId": "AUD-P2-004",
+      "workline": "independent-deep-audit",
+      "baselineSha": "0fe133db32c1467186352cc301f74160bee45607",
+      "severity": "P2",
+      "title": "原信号同步读取未在open前防非普通文件阻塞，且读侧未执行原16MiB容量边界",
+      "files": [
+        "V6_BO/src/core/production-signal-journal.js",
+        "V6_BO/tests/production-signal-read-budget.test.js"
+      ],
+      "consumer": [
+        "server.js /api/signals/evidence 原同步HTTP读取",
+        "原机会雷达历史读取",
+        "原append幂等读回"
+      ],
+      "trigger": "隔离0700目录的合法信号文件名为FIFO时原readEvidence(limit1)5秒超时；35个各自合法且不足600KiB的归档超过写侧既有16MiB时读侧仍全读",
+      "impact": "异常或恢复后目录可能阻塞原HTTP事件循环、或突破本已规定的归档字节预算；不是通过公开接口创建FIFO的证明",
+      "fix": "O_NONBLOCK后验普通文件；实际descriptor读取受已查size+1约束并重核元数据；逐目录复用原MAX_BYTES累计预算，超限明确失败不截断分母",
+      "state": "fixed-targeted-precommit",
+      "testCommands": [
+        "node --test V6_BO/tests/production-signal-read-budget.test.js V6_BO/tests/production-signal-evidence.test.js V6_BO/tests/opportunity-radar-evidence.test.js"
+      ],
+      "evidence": [
+        "会话next/signal-reader/before.log",
+        "会话next/signal-reader/after.log",
+        "会话next/storage/readonly-signal-fifo-reproduction.json"
+      ],
+      "result": "原2反例均失败；修后22/22（0跳过），含增长文件反例及原档案/业务/雷达相邻保护",
+      "limits": "仅隔离文件系统故障；不宣称全系统安全或生产现场恢复完成，Windows FIFO不适用会显式skip，普通读回由原跨平台路径核验",
+      "next": "准确提交/最低Node/真实HTTP及最终统一全量继续",
+      "rollback": "仅回程序，原档案与异常证据保留，不删除用户目录或回滚合法数据"
     }
   ],
   "crossReferences": [
