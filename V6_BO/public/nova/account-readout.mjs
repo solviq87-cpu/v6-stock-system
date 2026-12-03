@@ -2,6 +2,29 @@
 // trading authority, and no replacement of missing accounting data with zero.
 import {pushLogTimestamp} from './push-log-readout.mjs';
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+// Display the original reconciliation verdict, never infer execution permission
+// from its narrower cash/order/quantity-consistency flag.
+export function authorityReconciliationReadout(report){
+ const unknown={state:'unknown',label:'账务核验未知',exposure:'新增风险条件待核验',reasonCodes:[],reasons:[],corporate:'权益金额版本证据未返回'};
+ if(!record(report)||report.mode!=='original-account-reconciliation')return unknown;
+ const reasonCodes=Array.isArray(report.reasonCodes)?[...new Set(report.reasonCodes.filter(x=>typeof x==='string'&&/^[A-Z0-9_]{1,80}$/.test(x)))].slice(0,20):[];
+ const evidence=record(report.corporateAmountEvidence)?report.corporateAmountEvidence:null;
+ const conflict=evidence?.status==='conflict'||reasonCodes.includes('CORPORATE_SETTLEMENT_AMOUNT_CONFLICT');
+ const restricted=conflict||evidence?.requiresProtection===true||report.status==='restricted'||report.newExposureAllowed===false;
+ const state=restricted?'restricted':report.status==='mismatch'?'mismatch':report.status==='consistent'&&report.internallyConsistent===true&&report.newExposureAllowed===true?'consistent':'unknown';
+ const label=state==='restricted'?'已限制新增风险':state==='mismatch'?'原账务核验异常':state==='consistent'?'原内部范围一致':unknown.label;
+ const corporate=conflict?'已证权益结算金额矛盾 · 只读保护':({
+  'legacy-unversioned-amounts-only':'旧权益金额未版本认证',
+  'strict-v1-amounts-only':'原 V1 金额约束已核对 · 非外部认证',
+  'not-applicable':'无适用权益金额记录',unknown:'权益金额证据未知'
+ })[evidence?.status]||unknown.corporate;
+ const labels={CORPORATE_SETTLEMENT_AMOUNT_CONFLICT:'权益结算现金与成本金额存在已证矛盾，原账户进入只读保护',
+  OPENING_CASH_PRECISION_CONFLICT:'原初始本金金额精度存在已证矛盾，原账户进入只读保护',
+  PENDING_CASH_RESERVATION_MISMATCH:'待买委托冻结资金与原账户现金不一致',PENDING_BUY_BUDGET_UNKNOWN:'待买委托含费预算未知',
+  PENDING_SELL_RESERVATION_MISMATCH:'待卖委托冻结数量与原持仓不一致',ORPHAN_SELL_RESERVATION:'待卖冻结缺少对应持仓'};
+ return {state,label,exposure:restricted?'原后台不允许新增风险':state==='consistent'?'仍须原授权、报价与风控逐笔核验':unknown.exposure,
+  reasonCodes,reasons:reasonCodes.map(code=>labels[code]||'原后台核验代码：'+code),corporate};
+}
 const ruleStatuses={'bounded-official-text-inspected':'有界官方原件已核读 · 非逐证券认证','source-observed-after-asof':'来源晚于该时点 · 仅后验参考',
  'outside-reviewed-date-range':'超出已审日期范围','invalid-observation-clock':'观察时钟矛盾'};
 export function authorityRuleReadout(value,{now=Date.now()}={}){

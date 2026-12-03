@@ -4,7 +4,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {previewPlanBatch}=require('../src/core/advanced-portfolio-evidence');
 const ui=fs.readFileSync(path.resolve(__dirname,'../public/nova/ui.js'),'utf8').replace(/^export /gm,'');
-const view=fs.readFileSync(path.resolve(__dirname,'../public/nova/advanced-risk-view.js'),'utf8').replace(/^import .*;\s*$/m,'').replace(/^export /gm,'');
+// Budget-only cases do not invoke reconciliation; retain the exact allowlist of
+// presentation imports instead of replacing the new real account projection.
+const view=fs.readFileSync(path.resolve(__dirname,'../public/nova/advanced-risk-view.js'),'utf8')
+ .replace(/^import \{authorityReconciliationReadout\} from '\.\/account-readout\.mjs';\r?\n/m,'')
+ .replace(/^import .*;\s*$/m,'').replace(/^export /gm,'');
 class Element{
  constructor(tag,data=''){this.tagName=tag;this.data=data;this.children=[];this.dataset={};this.className='';this.classList={remove:()=>{},add:()=>{}};}
  append(...nodes){this.children.push(...nodes);}appendChild(node){this.append(node);return node;}
