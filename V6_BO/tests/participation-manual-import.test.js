@@ -98,7 +98,16 @@ test('frozen-list return uses the original reconciled manual settlement and retr
     now:at('2026-11-03T10:06:00'),authorize:()=>true};
    const saved=dailyReview({...cfg,save:true}),reopened=dailyReview(cfg);
    assert.equal(saved.reviewHash,reopened.reviewHash);assert.equal(reopened.rows[0].freezeHash,frozen.hash);
-   return reopened.rows[0].execution.settledReturn;
+   const execution=reopened.rows[0].execution;
+   assert.equal(execution.observationExecution.discovery.price,10.22);
+   assert.equal(execution.observationExecution.submission,null);
+   assert.equal(execution.observationExecution.paperLedgerNetReturnPct,null);
+   if(execution.settledReturn.status==='reconciled-manual-outcome'){
+    assert.equal(execution.observationExecution.manualSettlement.netPnlCny,execution.settledReturn.netPnlCny);
+    assert.equal(execution.observationExecution.manualSettlement.feesCny,execution.settledReturn.feesCny);
+    assert.equal(execution.observationExecution.manualFills.length,2);
+   }else assert.equal(execution.observationExecution.manualSettlement,null);
+   return execution.settledReturn;
   };
   const sold=record(x,id);assert.equal(read().netReturnPct,null);
   match(x,id);const closed=read();assert.equal(closed.status,'reconciled-manual-outcome');
