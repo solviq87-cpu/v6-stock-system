@@ -19,8 +19,12 @@ function history(n = 84, count = 2) {
   return { source: 'simulated', priceBasis: 'unadjusted', asOf: day(n - 1), start: 60, topN: 2, initialCash: 100000,
     stocks: Array.from({ length: count }, (_, j) => ({ code: `60000${j}`, market: 'main', isST: false, suspended: false, tradable: true, limitPct: 10,
       bars: Array.from({ length: n }, (_, i) => {
-        const close = 10 + i * .015 + (i % 2 ? .15 : -.15) + j;
-        return { date: day(i), open: close - .02, high: close + .1, low: close - .1, close, volume: 1000000, amount: 1e8,
+        // This fixture explicitly declares raw A-share prices. Construct its
+        // synthetic prices in cents; do not waive the real tick contract just
+        // because the source is simulated or normalize a production adapter.
+        const closeCents = 1000 + Math.round(i * 1.5) + (i % 2 ? 15 : -15) + j * 100;
+        return { date: day(i), open: (closeCents - 2) / 100, high: (closeCents + 10) / 100,
+          low: (closeCents - 10) / 100, close: closeCents / 100, volume: 1000000, amount: 1e8,
           isST: false, suspended: false, tradable: true, priceBasis: 'unadjusted',
           factors: { ...Object.fromEntries(fields.map(k => [k, k === 'riskScore' ? 0 : 90])), amount: 1e8, riskScore: 0 },
           factorsPublishedAt: day(i) + 'T14:59:00+08:00' };
@@ -282,6 +286,37 @@ test('equal-weight covers the frozen five-name universe even when strategy topN 
   const result = S.benchmarkComparison(h, { frozenUniverse: { symbols: h.stocks.map(s => s.code), knownAt: at(59), source: 'frozen-five' } }).entries[1];
   assert.equal(result.targetWeightPct, 20); assert.equal(result.closedTrades, 5);
   assert.equal(result.orders.filter(o => o.side === 'buy' && o.status === 'filled').length, 5);
+});
+test('declared raw benchmark fixture uses legal ticks; actual ledgers reject fractional opens and prior closes without changing cash', () => {
+  const {ledgerBacktest} = require('../src/strategy/research-v2-position-ledger-backtest');
+  const h = history(70, 1), symbol = h.stocks[0].code;
+  assert.equal(h.priceBasis, 'unadjusted');
+  for (const bar of h.stocks[0].bars) {
+    assert.equal(bar.priceBasis, 'unadjusted');
+    for (const key of ['open','high','low','close']) assert.equal(Number(bar[key].toFixed(2)), bar[key]);
+  }
+  const run = input => ledgerBacktest({...input, end:63, feeBps:0, slippageBps:0, sellTaxBps:0,
+    selectCandidates: (_rows, index) => index === 60 ? [symbol] : []});
+  const before = JSON.stringify(h), valid = run(h);
+  assert.equal(valid.metrics.closedTrades, 1); assert.equal(valid.orders.filter(o => o.status === 'filled').length, 2);
+  let cash = 0;
+  for (const flow of valid.cashFlows) { cash += flow.amount; assert.ok(Math.abs(flow.balance - cash) < 1e-6); }
+  assert.ok(Math.abs(valid.cash - cash) < 1e-6); assert.equal(valid.openPositions.length, 0);
+  assert.ok(Math.abs(valid.metrics.finalEquity - valid.cash) < 1e-6);
+  assert.equal(JSON.stringify(h), before);
+  for (const invalid of ['opening','reference']) {
+    const bad = structuredClone(h);
+    if (invalid === 'opening') bad.stocks[0].bars[61].open += .005;
+    else bad.stocks[0].bars[60].close += .005;
+    const frozen = JSON.stringify(bad), rejected = run(bad);
+    assert.equal(rejected.orders.some(o => o.status === 'filled'), false);
+    assert.equal(rejected.metrics.closedTrades, 0); assert.equal(rejected.cash, h.initialCash);
+    assert.equal(rejected.openPositions.length, 0); assert.equal(rejected.cashFlows.length, 1);
+    assert.equal(rejected.cashFlows[0].amount, h.initialCash); assert.equal(rejected.cashFlows[0].balance, h.initialCash);
+    assert.ok(rejected.orders.some(o => o.status === 'blocked' && /整数分/.test(o.reason)));
+    assert.equal(rejected.limitEvidenceStatus, undefined, 'explicit raw errors cannot enter the undeclared legacy fallback');
+    assert.equal(JSON.stringify(bad), frozen);
+  }
 });
 test('non-synthetic benchmarks and perturbations cannot fabricate executable prices from missing open-status metadata', () => {
   const h = history(70, 1); h.source = 'imported';
