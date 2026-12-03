@@ -131,12 +131,22 @@
         "evidence/recovery-owner-before.json",
         "evidence/recovery-owner-before.tap.gz",
         "evidence/recovery-consumer-first-path-failure.tap.gz",
-        "evidence/recovery-consumer-after.tap.gz"
+        "evidence/recovery-consumer-after.tap.gz",
+        "evidence/recovery-consumer-portable-failure.tap.gz"
       ],
-      "result": "原3个所有权反例全部失败；修后67项组合通过，含新6个所有权/fallback反例、原加密兼容、真实账户+审计分片引用包读回与CLI",
+      "result": "原3个所有权反例失败；中间65/66路径注入适配、66/67portable失败均保留；最终修正后67/67定向（准确提交另重验）",
       "limits": "Linux/WSL用保留fd防父路径切换；无目录fd平台只保留原路径检查，不声称等价OS沙箱。外层authority-audit-backup仍归账户线独立复核，不冒充全站灾备认证。",
       "next": "准确提交定向及语法后推送；继续异常档案范围；最终整机由总管集中",
-      "rollback": "回退程序并保留所有原配置、密文、备份源与合法恢复数据；不得重置账户或删除目录"
+      "rollback": "回退程序并保留所有原配置、密文、备份源与合法恢复数据；不得重置账户或删除目录",
+      "intermediateRegression": {
+        "sourceSha": "aa69ebfc57cb1b96c8dbd4f5c293bef5ffb1ba57",
+        "tests": 67,
+        "passed": 66,
+        "failed": 1,
+        "cause": "新portable场景在stage发布rename后同步旧logicalStage导致ENOENT；保存文字曾误沿用前轮结果，现更正",
+        "fix": "保留fd可用时同步fd，否则同步已验证的新dest，不再调用旧stage路径",
+        "evidence": "evidence/recovery-consumer-portable-failure.tap.gz"
+      }
     }
   ],
   "crossReferences": [

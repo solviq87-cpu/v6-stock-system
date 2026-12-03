@@ -126,7 +126,9 @@ function restore(backupDir,destination,{apply=false}={}){
   fs.renameSync(stage,target);published=true;
   parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
   for(const item of manifest.files)checkedBackupBytes(dest,item);
-  directory.sync();parent.sync();
+  // Without directory descriptors the stage's old logical name no longer
+  // exists after publication; sync the verified new destination instead.
+  syncDirectory(directory.fd===undefined?dest:directory.fd);parent.sync();
  }catch(error){
   if(owned)try{parent.retained();const ownPath=published?target:stage;if(sameEntry(ownPath,owned)){fs.rmSync(ownPath,{recursive:true,force:true});parent.sync();}}catch{}
   throw error;
