@@ -212,7 +212,7 @@
         ],
         "sourceFingerprintAtSave": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d"
       },
-      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa",
+      "latestSourceCheckpointSha": "7cd03e11b6ec33329446e2879a4e6c64a15fe963",
       "originalSixLinkageConsumerExtension": {
         "baselineSha": "0595e23a6a1491c209a253a559960bd9a6d5f87d",
         "implementationPath": "V6_BO/src/strategy/signal-outcome-journal.js:timestamp",
@@ -388,7 +388,8 @@
           "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
           "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a"
         }
-      }
+      },
+      "latestSourceCheckpointSha": "7cd03e11b6ec33329446e2879a4e6c64a15fe963"
     },
     {
       "issueId": "AUD-QUANT-P2-001",
@@ -450,7 +451,8 @@
           "failed": 0,
           "evidence": "evidence/quant-combined-after.tap.gz"
         }
-      }
+      },
+      "latestSourceCheckpointSha": "7cd03e11b6ec33329446e2879a4e6c64a15fe963"
     },
     {
       "issueId": "AUD-QUANT-P1-003",
@@ -573,7 +575,7 @@
           "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
         }
       },
-      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa",
+      "latestSourceCheckpointSha": "7cd03e11b6ec33329446e2879a4e6c64a15fe963",
       "conflictBooleanExtension": {
         "baselineSha": "b79e905b66fe62b287a1ffabb01d7543a830517a",
         "implementationPath": "V6_BO/src/core/quote-observation-view.js",
@@ -809,7 +811,7 @@
   ],
   "currentSave": {
     "baselineSha": "0595e23a6a1491c209a253a559960bd9a6d5f87d",
-    "worktreeTargetedResult": "45/45 original journal CLI+adjacent; last code batch saved for root integration, exact commit replay next",
+    "worktreeTargetedResult": "exact clean 7cd03e11 Node22.6 531/531 selected unique-file combination and original npm check passed; root integration acceptance pending",
     "commands": [
       "node --test V6_BO/tests/quant-signal-journal-clock-cli.test.js V6_BO/tests/six-linkage-persistence.test.js V6_BO/tests/fayo-forward-session-horizon.test.js V6_BO/tests/signal-pool-holding-linkage.test.js V6_BO/tests/feed-scan-backtest.test.js V6_BO/tests/research-calendar-source.test.js"
     ],
@@ -820,21 +822,21 @@
     },
     "notCompletionRate": true,
     "lastExactCheckpoint": {
-      "sourceSha": "0595e23a6a1491c209a253a559960bd9a6d5f87d",
+      "sourceSha": "7cd03e11b6ec33329446e2879a4e6c64a15fe963",
       "node22.6": {
-        "tests": 486,
-        "passed": 486,
+        "tests": 531,
+        "passed": 531,
         "failed": 0,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "evidence": "evidence/quant-all-node22.6-0595e23a.tap.gz",
-        "metadata": "evidence/quant-all-node22.6-0595e23a.json"
+        "evidence": "evidence/quant-all-node22.6-7cd03e11.tap.gz",
+        "metadata": "evidence/quant-all-node22.6-7cd03e11.json"
       },
       "syntax": {
         "command": "npm run check",
         "exitCode": 0,
-        "evidence": "evidence/quant-check-0595e23a.log.gz"
+        "evidence": "evidence/quant-check-7cd03e11.log.gz"
       }
     },
     "sourceFingerprints": {
@@ -843,10 +845,11 @@
       "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
       "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a",
       "V6_BO/src/strategy/extended-factor-engine.js": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d",
+      "V6_BO/src/strategy/signal-outcome-journal.js": "82985898f11aae77f1859286d96bcf16536539530f0c6602f441d375101ba724",
       "V6_BO/src/core/market-data-center.js": "eb4161cae13341d9366c0e71719f8f53c5f69f2dc879783e14def382d99cd782",
-      "V6_BO/src/core/quote-observation-view.js": "259d4267a9715c3a4088b4512a08ed5466ca449b7a8e7e148aa660af64b78100",
+      "V6_BO/src/core/quote-observation-view.js": "af0111703d87a522e3695094748b6fbd7a101ea0b5f8767d6dc54a89b4ff7b0f",
       "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
     },
-    "next": "暂停新范围扫描；准确本批最低22.6组合及check后交总管统一整机"
+    "next": "已按总管协调冻结新增范围；由root吸收保存提交，按最终组合准确SHA全量/整机/双端验收，发现失败再定向修复"
   }
 }
