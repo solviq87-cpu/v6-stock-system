@@ -424,7 +424,8 @@
         "V6_BO/tests/quant-quote-use-flag-types.test.js": "1c8ef02261e1f338d81300d9ec2fdc8e17ef555832b063c215adbcac3cc93f1b"
       },
       "rollback": "仅回退本批程序及新测试，保留合法账本、档案和配置；旧非布尔用途不能因回退被重新认证。",
-      "next": "准确保存提交最低Node22.6与npm check；继续有限未审消费者。"
+      "next": "准确保存提交最低Node22.6与npm check；继续有限未审消费者。",
+      "fixCheckpointSha": "34683cf57e0387c2d8f583b4b56f909fbccd840d"
     }
   ],
   "coverage": [
@@ -552,6 +553,26 @@
       "path": "V6_BO/src/core/account-equity-evidence.js",
       "scope": "只读markOf；其他账户业务由账户线所有",
       "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/strategy/snapshot-normalizer.js",
+      "scope": "原风险flag归一及缺失评分语义，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/strategy/open-source-research-signals.js",
+      "scope": "原日线研究公式与两个原消费者，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/strategy/preopen-watch.js",
+      "scope": "原历史股票池和交易日期消费者，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/strategy/auction-evidence-rules.js",
+      "scope": "原竞价证券/时点/虚拟与实际量价隔离，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
     }
   ],
   "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
@@ -565,6 +586,11 @@
         "evidence/quant-history-import-before.tap.gz",
         "evidence/quant-history-import-after.tap.gz"
       ]
+    },
+    {
+      "title": "holding-signal-evidence单独60秒及弱身份可能直接发持仓提醒",
+      "result": "unwired-candidate-not-counted",
+      "reason": "rg当前server/src只见本文件导出与测试，未找到生产消费者；不把单独helper可疑行为说成实际通知漏洞，也未开发重复入口。"
     }
   ],
   "currentSave": {
@@ -580,20 +606,21 @@
     },
     "notCompletionRate": true,
     "lastExactCheckpoint": {
-      "sourceSha": "115a76c9ea436d3d1dfe9e02f572cea5e8a3a9a5",
+      "sourceSha": "34683cf57e0387c2d8f583b4b56f909fbccd840d",
       "node22.6": {
-        "tests": 123,
-        "passed": 123,
+        "tests": 280,
+        "passed": 280,
         "failed": 0,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "evidence": "evidence/quant-all-node22.6-115a76c9.tap.gz"
+        "evidence": "evidence/quant-all-node22.6-34683cf5.tap.gz",
+        "metadata": "evidence/quant-all-node22.6-34683cf5.json"
       },
       "syntax": {
         "command": "npm run check",
         "exitCode": 0,
-        "evidence": "evidence/quant-check-115a76c9.log.gz"
+        "evidence": "evidence/quant-check-34683cf5.log.gz"
       }
     }
   }
