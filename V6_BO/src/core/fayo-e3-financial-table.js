@@ -460,10 +460,25 @@ function auditStatement(quote,knownAt){
   out.emphasisMatter!==null?'reported-emphasis-statement':'context-only';
  return out;
 }
+function concentrationStatement(quote,knownAt){
+ // This is the percentage explicitly declared on this source line, not a
+ // reconstructed customer list, related-party check or verified risk factor.
+ const text=compactText(quote),m=text.match(/^(?:本公司|公司)(20\d{2})年度前五名(客户|供应商)合计(销售|采购)金额占年度(销售|采购)总额(?:的)?比例为(\d{1,3}(?:\.\d{1,8})?)[%％][。；]?$/);
+ if(!m||!time(knownAt)||m[2]==='客户'&&(m[3]!=='销售'||m[4]!=='销售')||
+  m[2]==='供应商'&&(m[3]!=='采购'||m[4]!=='采购')||Date.parse(m[1]+'-12-31T23:59:59.999+08:00')>knownAt)return null;
+ const ratio=decimal(m[5],0);if(cnyDifference('100',ratio).startsWith('-'))return null;
+ return {kind:m[2]==='客户'?'top-five-customer-sales':'top-five-supplier-procurement',period:{kind:'declared-fiscal-year',year:m[1]},
+  numerator:'前五名'+m[2]+'合计'+m[3]+'金额',denominator:'年度'+m[4]+'总额',ratioPctDecimal:ratio,unit:'percent',
+  amountCnyDecimal:null,accountingScope:null,relatedPartyRatioPctDecimal:null,identitiesVerified:false,statementCertification:'source-text-only'};
+}
 function statementStage(taskId,quote,{knownAt}={}){
  const subjectRole=/^(?:(?:本公司|公司)(?:的)?)?(?:(?:控股|全资)(?:的)?)?(?:子公司|参股公司)|^(?:(?:本公司|公司)(?:的)?)?(?:控股股东|实际控制人|关联方|供应商|客户公司)/.test(quote)?'related-party':/^(?:本公司|公司)/.test(quote)?'issuer-declared':'unknown';
  const result={quote,subjectRole,stage:'context-only',amountCny:null,verified:false};
  if(taskId==='C01')return {...result,...auditStatement(quote,knownAt)};
+ if(taskId==='C04'){
+  const declared=concentrationStatement(quote,knownAt);
+  return {...result,stage:declared?'reported-concentration-ratio':'context-only',concentrationStatement:declared};
+ }
  if(taskId!=='C05'&&taskId!=='C07')return result;
  const negativeCash=/(?:尚未|暂未|未)(?:收到|收回|回收|回款|收款)/.test(quote),negativeRevenue=/(?:尚未|暂未|未)(?:确认|实现)(?:销售)?收入/.test(quote);
  const positiveCash=/已(?:经)?(?:收到|收回|回收).{0,12}(?:款|现金)|已(?:经)?回款/.test(quote);
@@ -512,9 +527,18 @@ function reviewDisclosureSections(evidence,{knownAt,asOf},pages){
    // subsidiary or another table never inherits the issuer's previous context.
    if(/^(?:其他重要事项|子公司情况|关联方情况|附注|合并(?:资产负债|利润|现金流量)表|母公司(?:资产负债|利润|现金流量)表)$/.test(title)){active=null;continue;}
    if(!active||/^(?:证券代码|股票代码)[：:]|年度报告$|季度报告$/.test(trim))continue;
-   if(active.excerpts.length>=8||raw.length>1200){truncated=true;continue;}
+   if(active.excerpts.length>=8||raw.length>1200){truncated=true;active.excerptsTruncated=true;continue;}
    active.excerpts.push(ref);active.statements.push(statementStage(active.taskId,trim,{knownAt}));
   }
+ }
+ // The original bounded section is the evidence scope. Mutually inconsistent
+ // ratios for the same declared annual denominator, or a correction elsewhere
+ // in that scope, retain raw excerpts but cannot supply a definite typed value.
+ for(const section of sections.filter(s=>s.taskId==='C04')){
+  const claims=section.statements.filter(s=>s.concentrationStatement),groups=new Map();
+  for(const row of claims){const c=row.concentrationStatement,key=c.kind+':'+c.period.year,values=groups.get(key)||new Set();values.add(c.ratioPctDecimal);groups.set(key,values);}
+  const corrected=section.statements.some(s=>/更正|撤回|撤销|不属实|有误|转载|澄清|传闻/.test(s.quote));
+  for(const row of claims){const c=row.concentrationStatement;if(section.excerptsTruncated||corrected||groups.get(c.kind+':'+c.period.year).size>1){row.concentrationStatement=null;row.stage=section.excerptsTruncated?'context-only':'conflicting-source-words';}}
  }
  return {schemaVersion:1,status:sections.length?'source-excerpts':'no-supported-section',symbol:evidence.securities[0],knownAt,
   publishedAt:evidence.publishedAt??null,sourceUrl:evidence.url,sourceRevisionId:evidence.sourceRevisionId,

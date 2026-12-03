@@ -113,6 +113,71 @@
       ],
       "next": "Parent integrates and rebinds exact final SHA; further source layouts only with preserved original evidence.",
       "rollback": "Revert additive numeric-disclosure/UI batch, preserve archived original records and all account/config/permissions."
+    },
+    {
+      "taskId": "C04",
+      "state": "additional-partial-wired-targeted-passed",
+      "wholeTaskAccepted": false,
+      "baselineSha": "5e7b72bf88453ceb7276f22ecade6778bd21fb6f",
+      "implementation": "Existing statementStage/disclosureReview and original native financial excerpt details; exact decimal/cnyDifference reused",
+      "consumer": "Original marked synthetic PDF -> original bwrap/Poppler -> operator CLI -> immutable journal -> editor-only no-store HTTP -> native1366/390",
+      "inputAndTime": "Same-line company declaration, explicit closed fiscal year and matching top-five customer sales/annual total sales or supplier procurement/annual total procurement denominator. Percent is its own explicit unit; currency not inferred or required for a percentage.",
+      "values": "Canonical exact percent0..100; no stated amount, related-party share or accounting perimeter inferred. Same-period incompatible ratios, section corrections, truncated reading scope, multi-period/subject, quoted/prospective/negated or ambiguous input cannot supply typed values. Source excerpts remain.",
+      "before": {
+        "tests": 19,
+        "pass": 17,
+        "fail": 2,
+        "exitCode": 1,
+        "reason": "Two ERR_ASSERTION failures in new positive contract requirements; original and negative guards retained."
+      },
+      "targeted": {
+        "node": "22.6.0",
+        "tests": 91,
+        "pass": 91,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0
+      },
+      "browser": {
+        "node": "22.16.0",
+        "viewports": [
+          1366,
+          390
+        ],
+        "originalSandboxAndFourMarkedSyntheticPdfs": true,
+        "extractTextInjected": false,
+        "immutableJournalAndPrivateHttp": true,
+        "customerRatio12_34Visible": true,
+        "supplierZeroVisible": true,
+        "currentFcfC08AndC01C02Preserved": true,
+        "externalRequests": 0,
+        "physicalDevice": false
+      },
+      "cost": "No new dependency/source/service/API/network; original8 excerpt bound retained. Final combined static/CPU/memory checks belong to parent.",
+      "limitations": [
+        "Only an explicit same-line current reading layout, not generic report tables or full independent entity/annual report certification",
+        "Underlying customer/supplier identities, related parties, changes and concentration risk conclusions remain unknown",
+        "Synthetic fixture is not public-company empirical evidence or whole-system acceptance"
+      ],
+      "next": "Parent integrates and rebinds final SHA; C03 finite source-table feasibility separately reviewed.",
+      "rollback": "Revert additive financial source-reading/UI continuation; no migration and original immutable evidence/account/config/permissions retained."
     }
-  ]
+  ],
+  "dedupReview": {
+    "C05": {
+      "implementation": "V6_BO/public/nova/event-research.mjs#projectCapitalActivity",
+      "consumer": "V6_BO/public/nova/research.js original Shares and capital activity pane",
+      "evidence": [
+        "V6_BO/tests/fayo-capital-activity.test.mjs",
+        "V6_BO/tests/fayo-capital-time-basis.test.mjs"
+      ],
+      "result": "Existing typed source quantities already separate plan/cumulative/period/reported/non-executed, original money/share/price/ratio/duration units, explicit currency and dates. financial statement amountCny:null is not evidence of whole-task absence. No duplicate extraction added; full firm action/outcome chain remains partial."
+    },
+    "C07": "Existing source-only intention/contract/revenue/cash/cancel/negative/conflict stages are wired. Exact normalized scale relative to the company, contract identity and later fulfillment across original documents are still unimplemented/unaccepted, requiring matched source evidence; not inferred from a news keyword.",
+    "H02": "Existing imported PDF bytes/page count/hashes and attachment-reference-vs-acquired status are wired. A trustworthy multi-component attachment catalogue/parent-child manifest and actual completeness checks remain engineering+source gaps; same title/issuer cannot prove them.",
+    "H06": "Existing literal issuer/related actor distinction and original issuer-event-linkage prevent simple name-based transfer. No dated legal entity/control-relationship master or cross-document identity certification is claimed; genuine effective relationship evidence needed.",
+    "H07": "Existing no-supported-section/attachment/text-layer coverage/absenceClaim:null keeps failures/unknown distinct from no-risk. A structured original search-coverage receipt is handled by another agent; not duplicated here."
+  }
 }
