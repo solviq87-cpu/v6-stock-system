@@ -49,7 +49,7 @@ function projectTemplates(events){
   latest.set(d.name,e);
  }
  const ordered=[...latest.values()].sort((a,b)=>b.sequence-a.sequence);
- return {templates:ordered.filter(e=>e.data.removed!==true).map(e=>({id:e.data.name,raw:e.data.raw,revision:e.revision,recordedAt:e.recordedAt})),
+ return {templates:ordered.filter(e=>e.data.removed!==true).map(e=>({id:e.data.name,raw:e.data.raw,...(e.data.conditionSet?{conditionSet:e.data.conditionSet}:{}),revision:e.revision,recordedAt:e.recordedAt})),
   removed:ordered.filter(e=>e.data.removed===true).map(e=>({id:e.data.name,revision:e.revision,recordedAt:e.recordedAt})),...flags};
 }
 function readTemplates(root,{now=Date.now()}={}){
@@ -65,7 +65,8 @@ async function saveTemplate(root,input,{authorize=()=>false}={}){
  if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0)throw Error('需核对原模板版本');
  const raw=q.raw,id=S.digest(raw);
  if(!authorize())throw Object.assign(Error('设备授权或主实例角色已变化'),{httpStatus:403});
- const e=S.appendEvent(settingsRoot(root),'preset',{scope:'command-v1',name:id,raw},
+ const spec=q.tree?{conditionSet:{version:1,tree:q.tree,filters:q.filters}}:{};
+ const e=S.appendEvent(settingsRoot(root),'preset',{scope:'command-v1',name:id,raw,...spec},
   {expectedRevision:input.expectedRevision,requestId:input.requestId,beforeCommit:authorize,beforeCommitLocked:({events,reused})=>{
    const {templates}=projectTemplates(events);
    if(!reused&&!templates.some(t=>t.id===id)&&templates.length>=50)throw Error('模板数量已达50项，请归档后继续');

@@ -18,7 +18,10 @@ function fn(source,name){
 }
 function run(source,names,extra={}){
  const c=vm.createContext({Date:Clock,console:{log(){},error(){},warn(){}},
-  require:name=>{if(name==='./src/core/paper-realized-series')return require('../src/core/paper-realized-series');assert.equal(name,'./src/core/quote-observation-view');return contract;},...extra});
+  require:name=>{
+   assert.ok(['./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
+   return serverRequire(name);
+  },...extra});
  vm.runInContext(names.map(name=>fn(source,name)).join('\n'),c);return c;
 }
 
@@ -69,7 +72,7 @@ test('full-A EM uses its own f124 while price time never becomes funds time',()=
  const q=c.normalizeStock(input);
  assert.equal(q.quoteAt,now-1000);assert.equal(q.receivedAt,now);assert.equal(q.quoteSource,'eastmoney');
  assert.equal(q.canNotify,true);assert.equal(q.mainInflow,0);assert.equal(q.fundsSourceTimestamp,null);
- for(const at of [undefined,null,'-',Number.MAX_SAFE_INTEGER]){
+ for(const at of [undefined,null,'-',[now/1000],Number.MAX_SAFE_INTEGER]){
   const r=c.normalizeStock({...input,f124:at});assert.equal(r.quoteAt,null);assert.equal(r.canNotify,false);
  }
  for(const at of [now-16000,now+1000])assert.equal(c.normalizeStock({...input,f124:at/1000}).canNotify,false);

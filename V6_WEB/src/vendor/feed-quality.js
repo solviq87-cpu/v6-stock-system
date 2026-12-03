@@ -33,7 +33,7 @@ function validateHistoricalBars(bars,{requireDates=false}={}){
  if(dated!==0&&dated!==bars.length)errors.push('历史K线日期字段不一致');
  return {usable:errors.length===0,errors};
 }
-function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false}={}){
+function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,indicatorContext}={}){
  const errors=[],warnings=[],safeStock=stock&&typeof stock==='object'?stock:{},feed=safeStock.feed&&typeof safeStock.feed==='object'?safeStock.feed:{},bars=safeStock.bars;
  const validClock=validTime(now);
  const validTimestamp=validTime(feed.timestamp);
@@ -52,7 +52,7 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false}={
   if(now-feed.timestamp>maxAgeMs)warnings.push('行情超过允许延迟');
  }
  if(!Array.isArray(bars)||bars.length<27)errors.push('历史K线少于27根');
- const ind=barsToIndicators(bars);
+ const ind=barsToIndicators(bars,indicatorContext);
  if(!ind.valid)errors.push(ind.reason);
  if(ind.valid&&bars.length>=2){
   const last=bars.at(-1);

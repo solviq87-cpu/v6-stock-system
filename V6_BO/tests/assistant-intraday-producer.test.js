@@ -201,10 +201,11 @@ test('actual P03 only passes original reservation handles for included signals a
 });
 
 test('original digest stock links use only the included frozen signal references',()=>{
- const h=harness(),r=row();h.c.URL=URL;h.c.process={env:{QD_PUBLIC_URL:'https://fayo.example.invalid'}};
+ const h=harness(),r=row();h.c.URL=URL;h.c.aShareCalendarDate=require('../src/core/a-share-calendar').aShareCalendarDate;h.c.process={env:{QD_PUBLIC_URL:'https://fayo.example.invalid'}};
  h.enqueueIntraday([r]);h.flushIntraday();assert.equal(h.jobs.length,1);
  const target=new URL(h.jobs[0].text.match(/https:\/\/fayo\.example\.invalid\/[^\s]*/)[0]);
  assert.equal(target.searchParams.get('symbol'),r.code);assert.equal(target.searchParams.get('signal'),r.signalId);
+ assert.equal(target.searchParams.get('day'),h.c.aShareCalendarDate(r.ts));
  assert.equal(target.hash,'#/opportunities/intraday');
 });
 

@@ -909,6 +909,50 @@ module.exports = function createHoldings(dep) {
     _inflight = { gen: g, p, tok };
     return p;
   }
+  // A private browser can read its manual entries while the original shared
+  // valuation is in flight. This projection never enters the valuation cache.
+  function pendingDeclaration() {
+    const items = HOLD.items.map(h => ({
+      ...DECLARED_RECORD, code:h.code, name:h.name, cost:h.cost, shares:h.shares,
+      note:h.note, tags:[...(h.tags || [])], locked:!!h.locked, muted:!!h.mute,
+      price:null, floatPct:null, profitAmt:null, weight:null, dayPnl:null,
+      level:'unknown', valuationOnly:true, canNotify:false, acts:[]
+    }));
+    return {
+      ...DECLARED_RECORD, valuationStatus:'pending', level:'unknown', items,
+      allTags:[...new Set(items.flatMap(h => h.tags))],
+      summary:{...DECLARED_RECORD,count:items.length,capital:HOLD.capital,
+        market:null,profit:null,floatPct:null,positionPct:null,dayPnl:null},
+      cfg:{stopPct:HOLD.stopPct,reducePct:HOLD.reducePct,takePct:HOLD.takePct,maxPosPct:HOLD.maxPosPct}
+    };
+  }
+
+  async function readForDisplay() {
+    const generation = _gen;
+    let timer;
+    try {
+      const result = await Promise.race([
+        compute(),
+        new Promise(resolve => { timer = setTimeout(resolve, 750); })
+      ]);
+      if (!result || generation !== _gen) return pendingDeclaration();
+      // The legacy calculation uses zero as a numeric accumulator. A missing
+      // mark cannot value a private row or establish the portfolio denominator.
+      const priced = row => Number.isFinite(row.price) && row.price > 0;
+      if (result.items.every(priced)) return result;
+      return {
+        ...result, valuationStatus:'incomplete',
+        items:result.items.map(row => priced(row) ? {...row,weight:null} : {
+          ...row, price:null, pct:null, market:null, weight:null, floatPct:null,
+          profitAmt:null, dayPnl:null
+        }),
+        summary:{...result.summary,market:null,profit:null,floatPct:null,positionPct:null,dayPnl:null}
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function _computeCore(gen) {
     const items = HOLD.items || [];
     if (!items.length) {
@@ -1172,7 +1216,7 @@ module.exports = function createHoldings(dep) {
     applyRemoteRemoval, addRemoteItem, lastAddAt, lastRemoveAt,   // 线上→本地对账（治「删不干净」）
     add: addItem, update: updateItem, remove: removeItem, removeMany, clearAll,
     lock: lockItem, setLocked, setMute, setTags, PRESET_TAGS, normTags,
-    setCapital, setThresholds, compute, watch, checkNow, verdict,
+    setCapital, setThresholds, compute, readForDisplay, watch, checkNow, verdict,
     get raw() { return HOLD; }
   };
 };

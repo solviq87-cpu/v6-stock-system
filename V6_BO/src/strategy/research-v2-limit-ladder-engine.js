@@ -3,10 +3,10 @@ const {barsToIndicators}=require('./historical-indicators');
 const {historicalSecurityState,atLockedLimit,limitPct}=require('./historical-session');
 const {corporateAction}=require('../core/corporate-actions');
 const round=x=>+x.toFixed(2);
-function classifyLimitLadder(stock={}, {asOf}={}){
+function classifyLimitLadder(stock={}, {asOf,indicatorContext}={}){
  const {bars=[],market='main'}=stock;
  const context={...stock,market};
- const ind=barsToIndicators(bars);
+ const ind=barsToIndicators(bars,indicatorContext);
  if(!ind.valid)return {eligible:false,reason:ind.reason,indicators:ind};
  // Validate each dated boundary in the shared model. Current defaults must
  // neither discard no-limit flags nor veto explicitly supplied historical rules.

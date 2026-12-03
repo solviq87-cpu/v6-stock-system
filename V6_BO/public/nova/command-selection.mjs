@@ -98,11 +98,87 @@ function validateRequiredRanges(query){
  return query;
 }
 
+const groupModes=['全部','任一',...Array.from({length:6},(_,i)=>'至少'+(i+1)+'项')];
+const treeLimits={depth:3,nodes:12,leaves:6};
+
+// Child groups use Chinese parentheses and a list separator. Each accepted leaf
+// comes from the same unit-aware registry as the original flat command.
+function parseNestedSelection(raw,name,mode,body){
+ const [ranking,...clauses]=digits(body).replace(/\s+/g,'').split('且');
+ const query=parseRankingCommand(ranking);
+ if(!query.ok)return query;
+ const filters=[],seen=new Set();let nodes=0;
+ const fail=message=>{throw new Error(message);};
+ function args(text){
+  const values=[];let depth=0,start=0;
+  for(let i=0;i<text.length;i++){
+   if(text[i]==='（'){if(++depth>treeLimits.depth)fail('组合嵌套超过三层。');}
+   else if(text[i]==='）'){if(--depth<0)fail('分组括号不完整。');}
+   else if(text[i]==='、'&&!depth){values.push(text.slice(start,i));start=i+1;}
+  }
+  if(depth)fail('分组括号不完整。');
+  return [...values,text.slice(start)];
+ }
+ function register(filter){
+  if(!filter||filters.length>=treeLimits.leaves)fail('最多六个已登记条件，须使用适配单位。');
+  const key=JSON.stringify([filter.metric,filter.op,filter.value]);
+  if(seen.has(key))fail('重复条件不能重复计数。');
+  seen.add(key);return filters.push(filter)-1;
+ }
+ function group(label,parts,depth){
+  if(depth>treeLimits.depth||++nodes>treeLimits.nodes)fail('组合最多三层、十二个判断节点。');
+  const token=label==='全部'?'all':label==='任一'?'any':label==='取反'?'not':'count';
+  if(!parts.length||parts.some(p=>!p)||parts.length>6)fail('每个分组需要一至六个条件。');
+  if(token==='not'&&parts.length!==1)fail('取反只接受一个条件或分组。');
+  const n=token==='count'?Number(label[2]):0;
+  if(token==='count'&&(!groupModes.includes(label)||n>parts.length))fail('指定数量须在组内条件数之内。');
+  const children=parts.map(part=>{
+   const nested=/^(全部|任一|至少[1-6]项|取反)（(.+)）$/u.exec(part);
+   if(nested)return group(nested[1],args(nested[2]),depth+1);
+   const filter=parseFilter(part);
+   if(!filter||filter.op==='exclude')fail('组内须为已登记指标；排除ST和停牌只能作为全局条件。');
+   if(++nodes>treeLimits.nodes)fail('组合最多十二个判断节点。');
+   return {op:'leaf',index:register(filter)};
+  });
+  return token==='count'?{op:token,n,children}:{op:token,children};
+ }
+ try{
+  const globals=[],conditions=[];
+  for(const clause of clauses){const f=parseFilter(clause);if(f?.op==='exclude')globals.push(f);else conditions.push(clause);}
+  const tree=group(mode,conditions,1);
+  for(const f of globals)register(f);
+  // Required direct leaves cannot have mutually exclusive bounds. Only
+  // flatten groups whose every child must hold.
+  function required(node){
+   if(node.op==='leaf')return [filters[node.index]];
+   return node.op==='all'||node.op==='count'&&node.n===node.children.length?node.children.flatMap(required):[];
+  }
+  function check(node){
+   if(node.op==='leaf')return;
+   const ranges=validateRequiredRanges({ok:true,filters:required(node)});
+   if(!ranges.ok)fail(ranges.error);
+   node.children.forEach(check);
+  }
+  check(tree);
+  return {...query,raw,templateName:name,filters,tree,rankingRaw:ranking};
+ }catch(error){return unsupported(error.message);}
+}
+
+function treeTruth(node,checks){
+ if(node.op==='leaf')return checks[node.index].satisfied;
+ const states=node.children.map(child=>treeTruth(child,checks));
+ if(node.op==='not')return states[0]===null?null:!states[0];
+ const minimum=node.op==='all'?states.length:node.op==='any'?1:node.n;
+ const hit=states.filter(x=>x===true).length,unknown=states.filter(x=>x===null).length;
+ return hit>=minimum?true:hit+unknown<minimum?false:null;
+}
+
 export function parseSelectionCommand(input){
  if(typeof input!=='string'||!input.trim())return unsupported('请输入选股条件。');
+ if(input.length>160)return unsupported('指令最多160字。');
  const combination=/^组合【([\p{Script=Han}A-Za-z0-9 _-]{1,20})】(全部|任一|至少[1-6]项)：([^：]+)$/u.exec(input.trim());
  if(combination){
-  if(input.trim().length>160)return unsupported('指令最多160字。');
+  if(/[（）]/.test(combination[3]))return parseNestedSelection(input.trim(),combination[1],combination[2],combination[3]);
   const parsed=parseFlatSelection(combination[3]);
   if(!parsed.ok)return parsed;
   const positive=parsed.filters?.filter(f=>f.op!=='exclude')||[];
@@ -227,8 +303,9 @@ function conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context}){
   if(metric==='resonance')return resonanceValue(row,day,resonanceByCode);
   if(cachedFields[metric]){
     const fact=context?.day===day&&context.byCode?.[row.code]?.[metric];
-    if(!fact||!finite(fact.value)||!Number.isSafeInteger(fact.knownAt)||fact.knownAt>now||!fact.source)return null;
-    return fact.unit===filter.unit?fact:null;
+    if(!fact||!Number.isSafeInteger(fact.knownAt)||fact.knownAt<=0||fact.knownAt>now||!fact.source||fact.unit!==filter.unit)return null;
+    if(fact.conflict===true||fact.sourceConflict===true)return fact;
+    return finite(fact.value)?fact:null;
   }
   if(metric==='flow'){const funds=ownFunds(row,day,now);return funds?{...funds,unit:'元'}:null;}
   if(archiveMetrics.has(metric)){
@@ -261,7 +338,7 @@ const compares=(value,filter)=>filter.op==='exclude'?value===true:filter.op==='>
  filter.op==='<'?value<filter.value:filter.op==='<='?value<=filter.value:filter.op==='='?value===filter.value:false;
 
 export function evaluateSelectionCommand(command, {state = {}, flowContext = null, frame = null, context = null, day = selectionCommandDay(state), now = Date.now(), resonanceByCode = null} = {}) {
-  const query = typeof command === 'string' ? parseSelectionCommand(command) : command;
+  const query = typeof command === 'string' ? parseSelectionCommand(command) : command?.tree ? parseSelectionCommand(command.raw) : command;
   if (!query?.ok) return {...query, items: []};
   if (!dayOf(day) || day > new Date(now + 28800000).toISOString().slice(0, 10))
     return {ok: false, status: 'data-missing', query, day: null, items: [], message: '当前没有可核实的候选交易日。'};
@@ -273,13 +350,17 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   for (const row of matched) {
     if(conflicts.has(row.code)){conflicting++;continue;}
     const checked=filters.map(filter=>({filter,evidence:conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context})}));
+    if(checked.some(c=>c.evidence?.conflict===true||c.evidence?.sourceConflict===true)){
+      conflicting++;continue;
+    }
     for(const check of checked)check.satisfied=check.evidence?compares(check.evidence.value,check.filter):null;
     const mandatory=checked.filter(c=>c.filter.op==='exclude'),numeric=checked.filter(c=>c.filter.op!=='exclude');
     const hits=numeric.filter(c=>c.satisfied===true).length;
     const need=query.minimum??numeric.length;
     const unknown=numeric.filter(c=>c.satisfied===null).length;
-    if(mandatory.some(c=>c.satisfied===false)||hits+unknown<need){filtered++;continue;}
-    if(hits<need||mandatory.some(c=>!c.evidence)){
+    const truth=query.tree?treeTruth(query.tree,checked):hits>=need?true:hits+unknown<need?false:null;
+    if(mandatory.some(c=>c.satisfied===false)||truth===false){filtered++;continue;}
+    if(truth===null||mandatory.some(c=>!c.evidence)){
       missing++;for(const {filter} of checked.filter(c=>!c.evidence))missingConditions[filterLabels[filter.metric]]=(missingConditions[filterLabels[filter.metric]]||0)+1;
       continue;
     }
@@ -294,7 +375,7 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
     const amount = query.metric === 'flow' ? money(evidence.value) + ' 元' : String(evidence.value) + (query.metric === 'score' ? ' 分' : ' 个策略');
     const conditionReasons=checked.map(({filter,evidence,satisfied})=>!evidence?filter.label+'（未知）':filter.label+'（'+(satisfied?'成立':'不成立')+'，实际 '+evidence.value+(evidence.unit||'')+'；'+evidence.source+
       (evidence.sourceAt?'；原时点 '+dateTime(evidence.sourceAt):'')+'）');
-    const reason = [query.theme && '题材命中：' + themes.join(' / '),
+    const reason = [query.tree&&query.raw.slice(query.raw.indexOf('】')+1),query.theme && '题材命中：' + themes.join(' / '),
       label + ' ' + amount, evidence.from && evidence.from + ' 至 ' + evidence.to, evidence.source,...conditionReasons].filter(Boolean).join(' · ');
     ranked.push({...row, poolDay: day, selectionWhy: reason, commandEvidence: evidence, commandMetric: query.metric,
       commandConditions:checked.map(({filter,evidence,satisfied})=>({condition:filter,satisfied,...evidence})),
@@ -431,11 +512,16 @@ export function createCommandSelection(ctx) {
   }
   function invalidateCommand(){generation++;lastQuery=null;run.disabled=false;result.replaceChildren();previewCommand();}
 
-  const fields=h('div'),label=h('input',{maxlength:20,'aria-label':'组合名称',placeholder:'组合名称'}),mode=h('select',{'aria-label':'满足条件数'},['全部','任一',...Array.from({length:6},(_,i)=>'至少'+(i+1)+'项')].map(x=>h('option',{value:x},x)));
+  const fields=h('div'),label=h('input',{maxlength:20,'aria-label':'组合名称',placeholder:'组合名称'}),mode=h('select',{'aria-label':'满足条件数'},groupModes.map(x=>h('option',{value:x},x)));
   const ranking=h('select',{'aria-label':'排序规则'},['精选评分前10','共振分前10','主力净流入前10'].map(x=>h('option',{value:x},x)));
   const metricUnits={...Object.fromEntries(Object.values(cachedFields)),成交量:'手',主力净额:'元',个股超额:'百分点',板块涨幅:'%',市场样本涨幅:'%',股价:'元',涨幅:'%',换手率:'%',成交额:'元',总市值:'元',精选评分:'分',共振分:'次'};
-  function addClause(initial){
-    if(fields.children.length>=6)return;
+  const serial=new WeakMap();
+  const room=()=>fields.querySelectorAll('[data-condition-node]').length<treeLimits.nodes-1;
+  const pack=box=>[...box.children].map(child=>serial.get(child)());
+  function addClause(initial,box=fields){
+    if(!room()||box.children.length>=6||fields.querySelectorAll('[data-condition-leaf]').length>=treeLimits.leaves){
+      sharedStatus.textContent='最多六个指标条件、三层分组。';return;
+    }
     const metric=h('select',{'aria-label':'条件指标'},Object.keys(metricUnits).map(v=>h('option',{value:v},v)));
     const op=h('select',{'aria-label':'比较符'},['>=','<=','>','<','='].map(v=>h('option',{value:v},v)));
     const amount=h('input',{type:'number',step:'any','aria-label':'条件数值'});
@@ -443,31 +529,50 @@ export function createCommandSelection(ctx) {
     if(initial&&filterLabels[initial.metric]&&initial.op!=='exclude'){
       metric.value=filterLabels[initial.metric];op.value=initial.op;amount.value=initial.value;unit.textContent=metricUnits[metric.value];
     }
-    const line=h('div',{class:'fy-inline'},metric,op,amount,unit,button('移除',()=>line.remove(),'quiet'));
-    fields.append(line);
+    const line=h('div',{class:'fy-inline','data-condition-leaf':'1','data-condition-node':'1'},metric,op,amount,unit,button('移除',()=>line.remove(),'quiet'));
+    serial.set(line,()=>metric.value+op.value+amount.value+metricUnits[metric.value]);box.append(line);
+  }
+  const groupLabel=node=>node.op==='count'?'至少'+node.n+'项':({all:'全部',any:'任一',not:'取反'})[node.op];
+  function addGroup(parent,depth,node=null,parsed=[]){
+    if(!room()||depth>treeLimits.depth||parent.children.length>=6){sharedStatus.textContent='最多六个指标条件、三层分组。';return;}
+    const select=h('select',{'aria-label':'组内判断'},[...groupModes,'取反'].map(v=>h('option',{value:v},v)));
+    select.value=node?groupLabel(node):'任一';
+    const children=h('div',{class:'fy-stack'});
+    const group=h('fieldset',{'data-condition-node':'1',class:'fy-stack'},h('legend',{},'条件分组'),select,children,
+      h('div',{class:'fy-inline'},button('组内添加条件',()=>addClause(null,children),'quiet'),
+      ...(depth<treeLimits.depth?[button('组内添加分组',()=>addGroup(children,depth+1),'quiet')]:[]),
+      button('移除分组',()=>group.remove(),'quiet')));
+    serial.set(group,()=>select.value+'（'+pack(children).join('、')+'）');parent.append(group);
+    if(node){for(const child of node.children){if(child.op==='leaf')addClause(parsed[child.index],children);else addGroup(children,depth+1,child,parsed);}}
+    else addClause(null,children);
   }
   const noST=h('input',{type:'checkbox'}),noHalt=h('input',{type:'checkbox'});
-  const builder=h('details',{class:'fy-details'},h('summary',{},'图形化组合条件'),label,ranking,mode,fields,button('添加条件',addClause,'quiet'),
+  const builder=h('details',{class:'fy-details'},h('summary',{},'图形化组合条件'),label,ranking,mode,fields,button('添加条件',()=>addClause(),'quiet'),button('添加条件分组',()=>addGroup(fields,2),'quiet'),
     h('label',{},noST,'排除ST'),h('label',{},noHalt,'排除停牌'),button('应用组合',()=>{
-     const clauses=[...fields.children].map(line=>{const [m,op]=line.querySelectorAll('select');return m.value+op.value+line.querySelector('input').value+metricUnits[m.value];});
+     const clauses=pack(fields);
      if(noST.checked)clauses.push('排除ST');if(noHalt.checked)clauses.push('排除停牌');
      setCommand('组合【'+(label.value.trim()||'我的观察')+'】'+mode.value+'：'+[ranking.value,...clauses].join('且'));
     }));
   function editCombination(q,copy){
-    const text=q.raw.slice(q.raw.indexOf('：')+1),originalRank=text.split(/并且|而且|同时|且|[，,；;]/).find(c=>parseRankingCommand(c).ok);
+    const text=q.raw.slice(q.raw.indexOf('：')+1),originalRank=q.rankingRaw||text.split(/并且|而且|同时|且|[，,；;]/).find(c=>parseRankingCommand(c).ok);
     if(!originalRank)return;
     if(![...ranking.options].some(o=>o.value===originalRank))ranking.append(h('option',{value:originalRank},originalRank));
     ranking.value=originalRank;label.value=copy?q.templateName.slice(0,17)+' 副本':q.templateName;
     mode.value=q.raw.slice(q.raw.indexOf('】')+1,q.raw.indexOf('：'));
     fields.replaceChildren();noST.checked=q.filters.some(f=>f.metric==='notST');noHalt.checked=q.filters.some(f=>f.metric==='notHalted');
-    for(const f of q.filters)if(f.op!=='exclude')addClause(f);
+    if(q.tree){
+      for(const child of q.tree.children){
+        if(child.op==='leaf')addClause(q.filters[child.index]);
+        else addGroup(fields,2,child,q.filters);
+      }
+    }else for(const f of q.filters)if(f.op!=='exclude')addClause(f);
     builder.open=true;label.focus();
     sharedStatus.textContent='修改后点击「应用组合」和「保存本次条件」。原模板及审计记录继续保留。';
   }
   builder.ontoggle=()=>{if(builder.open&&!fields.children.length)addClause();};
   const form = h('form', {class: 'fy-toolbar', onSubmit: event => {event.preventDefault();submit();}}, input, run);
   const host = h('details', {class: 'fy-details fy-command-selection'}, h('summary', {}, '一句话选股'),
-    h('p', {class: 'fy-muted'}, '在已接收候选中排序，可用“且”连接评分、共振、涨幅、换手率、股价、成交额、市值及排除ST/停牌条件。按所选满足数量筛查，排除条件缺少依据的股票单列为缺数。'), form, builder,
+    h('p', {class: 'fy-muted'}, '在已接收候选中排序，可用“且”连接评分、共振、涨幅、换手率、股价、成交额、市值及排除ST/停牌条件。图形化条件可分组、按项数判断或取反。取反后缺失依据仍为未知，排除条件作用于整个组合。'), form, builder,
     h('div', {class: 'fy-inline'}, ...['近5日主力净流入前5的芯片股', '精选评分前3且涨幅小于5%', '共振分前3且评分至少80'].map(example => button(example, () => setCommand(example), 'quiet')),readTemplates,save),sharedStatus,saved, preview, result);
   let generation = 0, lastQuery = null, history = null, historyAt = 0, frame=null, context=null;
   const alive = () => !ctx.signal?.aborted;

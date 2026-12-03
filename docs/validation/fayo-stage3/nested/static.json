@@ -1,0 +1,6 @@
+{
+  "scope": "frontend-only-backend-required",
+  "artifactSha256": "222502f71cd8668c628ae4ff9534eef17df91d049d2cdcbaf8c69e2dff179453",
+  "sizeBytes": 1941727,
+  "esbuildVersion": "0.25.12"
+}

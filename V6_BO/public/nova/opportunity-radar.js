@@ -37,8 +37,9 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const query=h('input',{type:'search','aria-label':'搜索机会雷达',placeholder:'股票、板块或策略'});
  const counts=h('p',{class:'fy-muted','aria-live':'polite'}),summary=h('summary',{},'机会、筛选与跟踪'),content=h('div',{},
   button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),h('div',{class:'fy-inline'},query,category,order),status,body);
- const coverage=preview?h('details',{class:'fy-details'},h('summary',{},'采样范围与原行情时点')):null;
- if(coverage){coverage.append(status);content.append(coverage);}
+ const coverageText=preview?h('p',{class:'fy-muted'}):null;
+ const coverage=preview?h('details',{class:'fy-details'},h('summary',{},'采样范围与原行情时点'),coverageText):null;
+ if(coverage)content.append(coverage);
  const disclosure=preview?h('details',{class:'fy-details fy-radar-preview',open:true},summary,content):null;let chosen=false,hadPlans=null;summary.addEventListener('click',()=>{chosen=true;});
  const host=h('section',{class:'fy-panel fy-section fy-opportunity-radar','aria-label':'盘中新机会','data-opportunity-radar':true},
   h('header',{},h('h2',{},'实时机会雷达'),button('查看全部盘中记录',()=>ctx.navigate('opportunities','intraday'),'quiet')),counts,disclosure||content);
@@ -160,8 +161,9 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   }
   if(!all.length)status.textContent=({'scanning':'正在处理原行情观察，尚未完成本批扫描','valid-empty':'原批次已完成：当前采样范围零机会','data-unavailable':'行情暂不可用，不能当作零机会','not-yet-observed':'尚未完成机会扫描，不是零机会'})[radar?.status]||status.textContent;
   if(coverage){
-   if(!all.length||radar?.error){if(status.parentNode!==content)content.insertBefore(status,body);coverage.hidden=true;}
-   else{if(status.parentNode!==coverage)coverage.append(status);coverage.hidden=false;}
+   coverage.hidden=!all.length||Boolean(radar?.error);
+   status.hidden=!coverage.hidden;
+   coverageText.textContent=coverage.hidden?'':status.textContent;
   }
   expiry.watch(all.flatMap(row=>[row.currentQuoteAt,row.executionRestriction?.at]).filter(Number.isSafeInteger).map(at=>Date.now()+Math.max(0,at+15001-now)));
   const rows=filtered.slice(0,shown).map(row=>{

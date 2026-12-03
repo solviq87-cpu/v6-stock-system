@@ -7,7 +7,12 @@ const report={completed:false,scope:'native app, original local HTTP and isolate
  for(const width of [1366,390]){
   const extraToken=crypto.randomBytes(32).toString('hex'),extraId=crypto.createHash('sha256').update(extraToken).digest('hex');
   const clockOffsetMs=Date.parse('2026-12-02T10:30:00+08:00')-Date.now();
-  f=await createFixture({count:3,clockOffsetMs,seedDevices:{[extraId]:{role:'edit',fp:'fixture-secondary-device',name:'隔离撤权设备',ts:Date.now()}}});
+  const source=fs.readFileSync(require.resolve('../server.js'),'utf8'),anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+  assert.ok(source.includes(anchor));
+  // Keep missing upstream prices at the provider boundary. The native holdings,
+  // permissions, state mutations, risk checks and simulated ledger stay intact.
+  const providers='em.fetchBatchSnapshot=async()=>[];em.fetchThsActiveBatch=async()=>new Map();';
+  f=await createFixture({count:3,clockOffsetMs,serverSource:source.replace(anchor,anchor+providers),seedDevices:{[extraId]:{role:'edit',fp:'fixture-secondary-device',name:'隔离撤权设备',ts:Date.now()}}});
   const calendar=require('../src/core/trading-calendar').createTradingCalendar(require('../config/research-calendar-2026.json'));
   const seedAt=Date.parse('2026-12-01T10:30:00+08:00');
   const seedApp=require('../src/core/paper-application-service').createPaperApplicationService({file:path.join(f.tmp,'data/order-accounts/pool.json'),clock:()=>seedAt,calendar});

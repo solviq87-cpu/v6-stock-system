@@ -114,10 +114,12 @@ function holdingCards(ctx,host,items,reload,selected) {
 function holdings(ctx,risk=false) {
   const host=el('div',{class:'fy-stack'});if(!editor(ctx))return privateView();
   if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
-  host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings'),(data,reload)=>{
+  host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings?view=declared'),(data,reload)=>{
     const maintenanceOpen=host.querySelector('details[data-holdings-maintenance]')?.open===true;
     const items=accountRows(data?.items),summary=data?.summary||{},cfg=data?.cfg||{},selected=new Set();
     const wrap=el('div',{class:'fy-stack'},notice('原手工申报资产簿：保留既有录入与偏好。以下估值和盈亏按申报计算，不计入上方逐笔确认成交持仓；行情近高也不是本次持仓高点。'),el('div',{class:'fy-metrics'},metric('申报资产估值',yuan(summary.market)),metric('申报估算盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('申报仓位',pct(summary.positionPct)),metric('申报总资金',yuan(summary.capital))));
+    if(data.valuationStatus==='pending')wrap.append(notice('已读回申报记录，行情估值与风险仍待核验。'));
+    if(data.valuationStatus==='incomplete')wrap.append(notice('部分申报持仓缺少有效价格，总估值与盈亏待核验。'));
     if(items===null){wrap.append(panel('资产簿状态待核验','持仓集合未返回或格式异常；不代表空仓。',action('重新读取资产簿',reload)));return wrap;}
     const list=el('div');const search=input('holding-search','','search',{placeholder:'搜索股票、代码或标签','aria-label':'筛选资产'});const tags=select('holding-tag',[['','全部标签'],...arr(data.allTags).map(tag=>[tag,tag]),['__locked','只看锁仓'],['__muted','只看静音']]);
     const render=()=>{const q=search.value.trim().toLowerCase(),tag=tags.value;const rows=items.filter(item=>(!q||[item.name,item.code,...arr(item.tags)].join(' ').toLowerCase().includes(q))&&(!tag||tag==='__locked'?(!tag||item.locked):tag==='__muted'?item.muted:arr(item.tags).includes(tag)));list.replaceChildren(rows.length?holdingCards(ctx,host,rows,reload,selected):empty('当前分组没有资产','调整筛选，或记录第一笔持仓。'));};
@@ -131,7 +133,7 @@ function holdings(ctx,risk=false) {
         if(String(values.get('capital'))!=='')settings.capital=Number(values.get('capital'));
         return mutation(ctx,'/api/holdings',{action:'cfg',cfg:settings},reload);
       });
-      wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);return{msg:'巡检完成 · 触发 '+text(response.fired)+' 项；提醒送达请查看投递追踪。'};}),'primary')),items.filter(item=>item.level==='danger'||item.level==='warn').length?holdingCards(ctx,host,items.filter(item=>item.level==='danger'||item.level==='warn'),reload,selected):empty('当前未返回需要处理的资产','这不代表行情或风险已完成实时认证。')));
+      wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);return{msg:'巡检完成 · 触发 '+text(response.fired)+' 项；提醒送达请查看投递追踪。'};}),'primary')),items.filter(item=>item.level==='danger'||item.level==='warn').length?holdingCards(ctx,host,items.filter(item=>item.level==='danger'||item.level==='warn'),reload,selected):empty(data.valuationStatus?'行情估值完整后可核对风险':'当前未返回需要处理的资产','这不代表行情或风险已完成实时认证。')));
     }else wrap.append(panel('资产簿',data.time?'服务端更新时间 '+date(data.time):'同一服务端账户',tools,list));
     wrap.append(el('details',{class:'fy-advanced','data-holdings-maintenance':true,open:maintenanceOpen},el('summary',{},'资产簿维护'),el('p',{},'清空仅影响资产簿，保留总资金和风险边界。'),action('清空资产簿',()=>review(ctx,host,'清空全部持仓记录','将移除 '+items.length+' 条持仓记录。建议先在变更历史中确认可用快照；不会执行券商交易。',()=>mutation(ctx,'/api/holdings',{action:'clear'},reload)),'danger')));render();return wrap;
   }));return host;

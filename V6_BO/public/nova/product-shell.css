@@ -563,3 +563,88 @@
 .fy-actions .fy-button:has(.fy-radar-unread){position:relative}.fy-actions .fy-radar-unread{position:absolute;top:0;right:0;min-width:18px;padding:1px 4px;border-radius:12px;background:#a52563;color:white;font-size:11px}.fy-radar-unread[hidden]{display:none}
 .fy-discovery-map { position: relative; height: clamp(12rem, 36vw, 20rem); margin-block: .75rem; }
 .fy-discovery-map > button { position: absolute; overflow: hidden; min-height: 0; min-width: 0; border: 1px solid currentColor; background: var(--fy-panel, #36243f); }
+
+/* The product shell follows the device preference. Analytical cards that own
+   a dark surface retain their own paired chart and risk palettes. */
+@media (prefers-color-scheme: dark) {
+  .fayo-app.fy-product-shell {
+    color-scheme:dark;
+    --product-canvas:#16151b;
+    --product-paper:#24222a;
+    --product-ink:#f5eff4;
+    --product-muted:#c8bec8;
+    --product-line:#665d68;
+    --product-wine:#ffc4d9;
+    --product-raised:#342f39;
+    --fy-action-fill:#803754;
+    --fy-action-hover:#924563;
+    --fy-action-active:#78344f;
+    --fy-action-border:#bd8297;
+    --fy-action-focus:#ffce87;
+  }
+  .fayo-app.fy-product-shell .fy-main,
+  .fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-card,.fy-details,.fy-item,.fy-home-section,.fy-stock-grid button.fy-stock-card) {
+    --fy-read-up:#ff9bb0;
+    --fy-read-down:#83e5bf;
+  }
+  .fayo-app.fy-product-shell .fy-home-layout>:is(.fy-opportunity-radar,.fy-radar-market-weather),
+  .fayo-app.fy-product-shell .fy-main :is(.fy-empty,.fy-table td,.fy-table th),
+  .fayo-app.fy-product-shell .fy-snapshot,
+  .fayo-app.fy-product-shell[data-terminal-view] .fy-snapshot {
+    background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line);
+  }
+  .fayo-app.fy-product-shell .fy-main .fy-opportunity-radar :is(h2,p,summary,label,strong),
+  .fayo-app.fy-product-shell .fy-brief-board :is(.fy-brief-heading h1,.fy-brief-section-head h2,.fy-brief-accounts h2) { color:var(--product-ink) }
+  .fayo-app.fy-product-shell .fy-main .fy-opportunity-radar .fy-muted,
+  .fayo-app.fy-product-shell .fy-brief-board :is(.fy-brief-kicker,.fy-brief-section-head small) { color:var(--product-muted) }
+  .fayo-app.fy-product-shell .fy-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+    color-scheme:dark;background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line);
+  }
+  .fayo-app.fy-product-shell .fy-main .fy-button:is(.quiet,.secondary),
+  .fayo-app.fy-product-shell .fy-main .fy-tabs button:not([aria-pressed=true]):not([aria-current=page]),
+  .fayo-app.fy-product-shell :is(.fy-workspace-heading,.fy-workspace-nav) button,
+  .fayo-app.fy-product-shell .fy-dock button,
+  .fayo-app.fy-product-shell .fy-header .fy-reference-topnav button {
+    background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line);
+  }
+  .fayo-app.fy-product-shell .fy-header .fy-reference-topnav button:not([aria-current]) svg { color:var(--product-muted) }
+  .fayo-app.fy-product-shell .fy-header .fy-reference-topnav button[aria-current=page],
+  .fayo-app.fy-product-shell .fy-dock button[aria-current=page],
+  .fayo-app.fy-product-shell .fy-workspace-heading button[aria-pressed=true] {
+    background:var(--product-raised);color:var(--product-wine);
+  }
+  .fayo-app.fy-product-shell .fy-main :is(.fy-home-section button.fy-home-stock,.fy-stock-grid button.fy-stock-card):hover {
+    background:var(--product-raised);border-color:var(--fy-action-border);
+  }
+  .fayo-app.fy-product-shell .fy-product-sidebar,
+  .fayo-app.fy-product-shell .fy-product-version,
+  .fayo-app.fy-product-shell .fy-main .fy-home-tabs {
+    background:var(--product-paper);color:var(--product-muted);border-color:var(--product-line);
+  }
+  .fayo-app.fy-product-shell .fy-product-brand,
+  .fayo-app.fy-product-shell .fy-product-version code,
+  .fayo-app.fy-product-shell .fy-product-nav a,
+  .fayo-app.fy-product-shell .fy-product-nav .fy-product-group {color:var(--product-ink)}
+  .fayo-app.fy-product-shell .fy-product-nav a:is(:hover,[aria-current=page]),
+  .fayo-app.fy-product-shell .fy-main .fy-table tbody tr:is(:hover,:focus-within) td {
+    background:var(--product-raised);color:var(--product-ink);
+  }
+  .fayo-app.fy-product-shell .fy-main .fy-home-tabs button[aria-pressed=true] {
+    background:var(--fy-action-fill);color:var(--fy-action-text,#fff);
+  }
+  .fy-command:has(.fy-command-section),
+  .fy-command:has(.fy-command-section) :is(.fy-command-grid button.fy-button,.fy-note) {
+    background:#24222a;color:#f5eff4;border-color:#665d68;
+  }
+  .fy-command-section h3 {color:#c8bec8}
+  .fayo-app.fy-product-shell .fy-dock button {font-size:12px}
+  .fayo-app.fy-product-shell .fy-discovery-map>button {color:var(--product-ink);background:var(--product-raised)}
+  .fayo-app.fy-product-shell .fy-opportunity-visual svg [role=button] text {
+    paint-order:stroke;stroke:#332639;stroke-width:2.5px;stroke-linejoin:round;
+  }
+  .fy-stock-drawer,.fy-modal-content {color:#f5eff4;color-scheme:dark}
+  .fayo-app.fy-product-shell :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible,
+  :is(.fy-stock-drawer,.fy-modal) :is(a,button,input,select,summary,[tabindex]):focus-visible {
+    outline:2px solid #ffce87;outline-offset:2px;
+  }
+}

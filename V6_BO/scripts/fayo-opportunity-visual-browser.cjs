@@ -3,6 +3,35 @@
 // journal. The synthetic names stay visible on every engineering screenshot.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright'),{createFixture}=require('../tests/helpers/v6-studio-fixture');
+// Compare the real rendered foreground with the most frequent backdrop pixel
+// inside its visible label. This covers opaque, translucent and gradient cards.
+async function textProbe(locator,name) {
+ const encoded=(await locator.screenshot({animations:'disabled',timeout:8000})).toString('base64');
+ const metric=await locator.evaluate(async (node,encoded)=>{
+  const pic=new Image();pic.src='data:image/png;base64,'+encoded;await pic.decode();
+  const canvas=document.createElement('canvas');canvas.width=pic.width;canvas.height=pic.height;
+  const ctx=canvas.getContext('2d');ctx.drawImage(pic,0,0);
+  const pixels=ctx.getImageData(0,0,pic.width,pic.height).data,counts=new Map();
+  for(let i=0;i<pixels.length;i+=4){
+   const color=(pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2];
+   counts.set(color,(counts.get(color)||0)+1);
+  }
+  let backdrop=0,count=0;
+  for(const [color,n] of counts)if(n>count){backdrop=color;count=n;}
+  const style=getComputedStyle(node);
+  const foreground=(node instanceof SVGTextElement?style.fill:style.color).match(/[0-9.]+/g).slice(0,3).map(Number);
+  const background=[backdrop>>16,(backdrop>>8)&255,backdrop&255];
+  function luminance(rgb) {
+   const channels=rgb.map(channel=>{const c=channel/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
+   return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+  }
+  const a=luminance(background),b=luminance(foreground);
+  return {background,foreground,fontSize:parseFloat(style.fontSize),contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+ },encoded);
+ assert.ok(metric.fontSize>=11,name+' font '+metric.fontSize);
+ assert.ok(metric.contrast>=4.5,name+' text contrast '+JSON.stringify(metric));
+ return {name,...metric,contrast:Number(metric.contrast.toFixed(2))};
+}
 async function run(){
  const out=process.env.V6_UI_QA_DIR,temp=fs.mkdtempSync(path.join(os.tmpdir(),'visual-native-'));
  const clock=path.join(temp,'clock'),input=path.join(temp,'quotes');
@@ -49,12 +78,24 @@ async function run(){
   assert.ok(archive.rows.length>=4);assert.ok(archive.frames.length>=3);
   const stock=archive.rows.find(r=>r.code==='600000');assert.ok(stock.scores.length>=2);assert.ok(stock.events[0].evidence?.signalId);
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});
-  for(const width of [1440,390]){
-   const origin='http://127.0.0.1:'+fixture.port,ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+  const measureThemes=process.env.FAYO_QA_THEMES==='1';
+  for(const colorScheme of measureThemes?['light','dark']:['light'])for(const width of [1440,390]){
+   const probes=[];let focus=null;const fileTag=(colorScheme==='dark'?'dark-':'')+width;
+   const origin='http://127.0.0.1:'+fixture.port,ctx=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block'});
    await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await ctx.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:fixture.token,now});
    const page=await ctx.newPage();page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(origin+(width===390?'/m':'/'));await page.getByRole('button',{name:'查看全部盘中记录',exact:true}).click();
+   await page.goto(origin+(width===390?'/m':'/'));
+   const shell=page.locator('.fy-product-shell');
+   if(measureThemes){
+    assert.equal(await shell.evaluate(el=>getComputedStyle(el).colorScheme),colorScheme);
+    probes.push(await textProbe(page.locator('.fy-opportunity-radar h2').first(),'home radar heading'));
+    probes.push(await textProbe(page.locator('.fy-opportunity-radar>.fy-muted').first(),'radar source counts'));
+    if(width===390)probes.push(await textProbe(page.locator('.fy-dock button[aria-current=page]').first(),'current mobile destination'));
+    else probes.push(await textProbe(page.locator('.fy-product-nav a[aria-current=page]').first(),'current desktop destination'));
+    if(out)await page.locator('.fy-opportunity-radar').first().screenshot({path:path.join(out,'radar-theme-'+fileTag+'.png')});
+   }
+   await page.getByRole('button',{name:'查看全部盘中记录',exact:true}).click();
    const watches=page.locator('details').filter({has:page.getByText('全池条件提醒',{exact:true})}).last();
    await watches.locator('summary').first().click();await watches.getByText(/合成分组价位/).waitFor();
    await watches.getByText(/600000 · 移出股票池/).waitFor();await watches.locator('summary').first().click();
@@ -66,7 +107,24 @@ async function run(){
    const heat=panel.getByRole('group',{name:'按机会股票数分区的热力图'});
    const rotation=panel.getByRole('img',{name:'板块相对涨幅和变化轨迹'});
    await panel.getByLabel('轮动板块').selectOption(names[1]);await rotation.locator('circle').first().focus();
-   if(out){await capture(heat,'fixture-heat-'+width+'.png');await capture(rotation.locator('..'),'fixture-rotation-'+width+'.png');}
+   if(measureThemes){
+    probes.push(await textProbe(panel.getByLabel('热力图着色'),'heat map control'));
+    probes.push(await textProbe(rotation.locator('text').first(),'rotation quadrant label'));
+    probes.push(await textProbe(panel.getByRole('button',{name:'合成验证0 600000'}),'sector stock member'));
+    const axis=rotation.locator('circle').first();
+    await page.keyboard.press('Tab');await axis.focus();
+    focus=await axis.evaluate(el=>({visible:el.matches(':focus-visible'),width:parseFloat(getComputedStyle(el).outlineWidth),color:getComputedStyle(el).outlineColor}));
+    assert.ok(focus.visible&&focus.width>=2,'keyboard focus ring '+JSON.stringify(focus));
+    const backdrop=probes.find(p=>p.name==='rotation quadrant label').background;
+    const ring=focus.color.match(/[0-9.]+/g).slice(0,3).map(Number);
+    const levels=[backdrop,ring].map(rgb=>rgb.reduce((sum,c,i)=>{
+     const v=c/255;return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    },0)).sort((a,b)=>a-b);
+    focus.contrast=Number(((levels[1]+.05)/(levels[0]+.05)).toFixed(2));
+    assert.ok(focus.contrast>=3,'keyboard outline contrast '+JSON.stringify(focus));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'radar page overflows');
+   }
+   if(out){await capture(heat,'fixture-heat-'+fileTag+'.png');await capture(rotation.locator('..'),'fixture-rotation-'+fileTag+'.png');}
    await panel.getByRole('button',{name:'上个归档时点'}).click();await panel.getByRole('button',{name:/合成行业甲 \d+只/}).waitFor();
    await panel.getByRole('button',{name:'合成验证0 600000'}).click();await panel.getByText('合成验证0 · 当时可知的条件').waitFor();
    assert.equal(await page.getByRole('dialog',{name:'股票研究面板'}).count(),0);
@@ -84,10 +142,15 @@ async function run(){
    await drawer.getByRole('button',{name:'读取原始证据'}).click();await drawer.getByText(/"recordKind": "observation"/).waitFor();
    const scores=drawer.locator('.fy-score-delta').first().locator('..');await scores.waitFor();assert.equal(await scores.locator('.fy-score-delta').count(),4);
    await scores.getByRole('button',{name:'查看趋势评分依据'}).click();await scores.getByText(/趋势 · 上次/).waitFor();
-   if(out){await capture(scores,'fixture-score-'+width+'.png');await capture(drawer.locator('.fy-archive-price-plot').first(),'fixture-markers-'+width+'.png');}
+   if(measureThemes){
+    probes.push(await textProbe(drawer.locator('h2').first(),'stock dialog title'));
+    probes.push(await textProbe(scores.getByRole('button',{name:'查看趋势评分依据'}).locator('span').first(),'score attribution label'));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'stock dialog overflows');
+   }
+   if(out){await capture(scores,'fixture-score-'+fileTag+'.png');await capture(drawer.locator('.fy-archive-price-plot').first(),'fixture-markers-'+fileTag+'.png');}
    await scores.getByText('假设条件敏感性',{exact:true}).click();await scores.getByLabel('假设维度分').fill('30');
    await scores.getByText(/假设 趋势 为 30 分/).waitFor();assert.deepEqual(errors,[]);
-   results.push({width,heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,errors});await ctx.close();
+   results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,errors});await ctx.close();
   }
   const json=JSON.stringify({scope:'synthetic inputs through native publication; isolated browser engineering evidence',results},null,2)+'\n';
   if(out)fs.writeFileSync(path.join(out,'fixture-browser.json'),json);process.stdout.write(json);

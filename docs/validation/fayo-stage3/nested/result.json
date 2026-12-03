@@ -1,0 +1,80 @@
+{
+  "source": "isolated candidate population; actual native API, template journal and browser controls",
+  "views": [
+    {
+      "width": 1440,
+      "route": "/",
+      "codes": [
+        "600000"
+      ],
+      "reloadedGroupCount": 2,
+      "status": "partial"
+    },
+    {
+      "width": 390,
+      "route": "/m",
+      "codes": [
+        "600000"
+      ],
+      "reloadedGroupCount": 2,
+      "status": "partial"
+    }
+  ],
+  "raw": "组合【分组观察】全部：精选评分前10且股价>=9元且全部（精选评分>=75分、取反（涨幅>=5%））",
+  "revision": 1,
+  "conditionSet": {
+    "filters": [
+      {
+        "label": "股价 >= 9 元",
+        "metric": "price",
+        "op": ">=",
+        "unit": "元",
+        "value": 9
+      },
+      {
+        "label": "精选评分 >= 75 分",
+        "metric": "score",
+        "op": ">=",
+        "unit": "分",
+        "value": 75
+      },
+      {
+        "label": "涨幅 >= 5 %",
+        "metric": "pct",
+        "op": ">=",
+        "unit": "%",
+        "value": 5
+      }
+    ],
+    "tree": {
+      "children": [
+        {
+          "index": 0,
+          "op": "leaf"
+        },
+        {
+          "children": [
+            {
+              "index": 1,
+              "op": "leaf"
+            },
+            {
+              "children": [
+                {
+                  "index": 2,
+                  "op": "leaf"
+                }
+              ],
+              "op": "not"
+            }
+          ],
+          "op": "all"
+        }
+      ],
+      "op": "all"
+    },
+    "version": 1
+  },
+  "viewerDenied": true,
+  "invalidWriteRejected": true
+}

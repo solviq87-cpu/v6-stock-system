@@ -65,6 +65,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
         mkdtempSync(...args) { if (!prepared++) time.stall(prepDelayMs); return fs.mkdtempSync(...args); },
         rmSync(...args) { fs.rmSync(...args); if (cleanupFails) throw Error('mock cleanup failed'); }};
       if (['fs', 'path', 'os'].includes(name)) return require(name);
+      if (name === './src/core/market-snapshot-quote-time') return require('../src/core/market-snapshot-quote-time');
       if (name === './src/core/public-market') return require('../src/core/public-market');
       if (name === './src/core/kline-source-continuity') return require('../src/core/kline-source-continuity');
       throw Error('unexpected fixture require: ' + name);

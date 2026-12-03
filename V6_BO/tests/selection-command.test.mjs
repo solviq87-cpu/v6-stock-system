@@ -334,3 +334,52 @@ test('date cells share Shanghai formatting across browser time zones and reject 
   for(const n of times)assert.equal(dateTime(n),reference.format(n));
   for(const n of [1e18,NaN,null,'','invalid'])assert.equal(dateTime(n),'日期未知');
 });
+
+test('nested count/all/not preserves unknown and vetoes across the real selection path',()=>{
+ const raw='组合【复核】至少2项：评分前3且全部（股价>10元、取反（换手率>2%））且涨幅>5%且精选评分>=80分且排除停牌';
+ const parsed=parseSelectionCommand(raw);
+ assert.equal(parsed.ok,true);assert.equal(parsed.tree.op,'count');
+ for(const a of [true,false,null])for(const b of [true,false,null])for(const c of [true,false,null]){
+  const above=(state,limit)=>state===null?null:state?limit+1:limit;
+  const sample=stock('600001',{price:above(a,10),turnover:above(b,2),pct:above(c,5),suspended:false,receivedAt:now});
+  const state={marketClock:{day},pool:[sample]};
+  // The third count input is the known 80-point score. At least one of
+  // (a AND NOT b) or c must therefore be supported by actual evidence.
+  const first=a===false||b===true?false:a===true&&b===false?true:null;
+  const expected=first===true||c===true?'observed':first===false&&c===false?'no-match':'data-missing';
+  const r=evaluateSelectionCommand(raw,{state,now});
+  assert.equal(r.status,expected,JSON.stringify({a,b,c}));
+  for(const patch of [{suspended:true},{riskBlocked:true},{name:'*ST示例'}]){
+   assert.equal(evaluateSelectionCommand(parsed,{state:{...state,pool:[{...sample,...patch}]},now}).items.length,0);
+  }
+ }
+ const single='组合【未知】全部：评分前3且取反（换手率>2%）';
+ const row=stock('600001',{receivedAt:now});
+ const run=(q,pool,context)=>evaluateSelectionCommand(q,{state:{pool,marketClock:{day}},now,context});
+ assert.equal(run(single,[row]).status,'data-missing');
+ assert.equal(run(single,[{...row,sourceConflict:true}]).status,'evidence-conflict');
+ assert.equal(run(single,[row,{...row,price:12}]).status,'evidence-conflict');
+ const metric='组合【资料】任一：评分前3且涨幅>-8%且取反（报告期净资产收益率>5%）';
+ const context={day,byCode:{'600001':{roePct:{value:4,source:'归档财报',unit:'%',knownAt:now,conflict:true}}}};
+ for(const value of [4,null]){
+   context.byCode['600001'].roePct.value=value;
+   assert.equal(run(metric,[{...row,pct:3}],context).status,'evidence-conflict');
+ }
+ const negateGroup='组合【组内取反】全部：评分前3且取反（任一（涨幅>5%、换手率>2%））';
+ for(const [pct,turnover,expected] of [[0,0,'observed'],[8,null,'no-match'],[0,null,'data-missing']]){
+   assert.equal(run(negateGroup,[{...row,pct,turnover}]).status,expected);
+ }
+});
+
+test('bounded nested grammar refuses unknown nodes, duplicated evidence, in-group exclusions and impossible counts',()=>{
+ const prefix='组合【校验】全部：评分前3且';
+ for(const clause of ['取反（）','取反（股价>9元、换手率>2%）','未知（股价>9元）','任一（排除ST、股价>9元）',
+  '至少3项（股价>9元、涨幅>1%）','任一（股价>9元、取反（价格超过9元））','任一（股价>9元、、涨幅>1%）',
+  '任一（股价>9元、换手率>1%','任一（全部（取反（涨幅>1%）））','取反（未登记属性>0）',
+  '全部（股价>9元、股价<=9元）','全部（股价>9元、涨幅>1%、换手率>1%、共振分>1次、精选评分>5分、主力净额>0元、成交额>0元）']){
+  assert.equal(parseSelectionCommand(prefix+clause).ok,false,clause);
+ }
+ assert.equal(parseSelectionCommand(prefix+'任一（股价<9元、股价>20元）').ok,true);
+ const original='组合【旧式】任一：评分前3且股价<9元且股价>20元且排除ST';
+ const old=parseSelectionCommand(original);assert.equal(old.ok,true);assert.equal(old.raw,original);assert.equal(old.tree,undefined);
+});

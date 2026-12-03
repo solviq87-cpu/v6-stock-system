@@ -12,13 +12,15 @@
     "不适用"
   ],
   "prior65Reconciliation": {
-    "status": "blocked-exact-text-not-located",
+    "status": "65-row-acceptance-index-reconciled-by-topic",
     "retained": true,
     "doNotSubstitute": [
       "117 capabilities",
       "40/305 integration requirements",
       "95/363 research rules and 95/340 production rules"
-    ]
+    ],
+    "source": "prior65-index.json",
+    "scope": "PR #698 acceptance index found and all 136 tasks linked to overlapping topics; full original instruction text and independent acceptance remain separate."
   },
   "acceptanceAxes": [
     "code",
@@ -72,7 +74,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "十种自适应均线尚无同窗平滑、响应和独立贡献证据；不自动加入评分。",
-      "evidenceId": "8ac65d4fbb7a684750fac15df713e792d8ffc6e295879dea64725d87b062dd6f"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "16499ff92beec1ac6dd4ddd68d13bd46c75a4bfa5b09d4b510c72b4cf90e5f05"
     },
     {
       "id": "A02",
@@ -111,7 +120,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原情绪分层可复用；尚缺所列趋势族同样本误判及去重比较。",
-      "evidenceId": "885f3a71805391e59603e20ce8025ac304a8f0b6e2e893ab0e5f3cd9cb3e61fe"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "8020c5782d954dcc9f9d9d9b1b8547006448f55c84af8d38525851ae191208e1"
     },
     {
       "id": "A03",
@@ -150,7 +166,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原MACD可作为冻结基线；首次启动提前量、假启动率和成本未验证。",
-      "evidenceId": "bfec1dcd3fc5eabcbc9aac278278558d24663067520f7567104d0234ea7521fd"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f5df8f97f7513975e510a0ef351316cd7206b1b69c9e05df2e9e27a6122528d6"
     },
     {
       "id": "A04",
@@ -189,7 +212,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "修复研究保留；所列极值指标在板位/风格下的失败样本不足。",
-      "evidenceId": "a13f18232d855cb3721d62e0bfae2cace990a192410094c4b5ff662658f25629"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "ce8dcb56186a99b4bb693e70d1fcd66fb6db650af3fad2621e19d071a962d82f"
     },
     {
       "id": "A05",
@@ -227,7 +257,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "MAMA/Hilbert/Ehlers未接正式信号；需离线核验因果延迟，不使用对称未来窗口。",
-      "evidenceId": "6dccceb6b25b779b292823ebc9e3cdd32f6644e048fa6bfd5b307e2f3ebd799a"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "4d619c541de8bf77063eb7c48e839322fc1566c4fcb83d9b677772436aea14d7"
     },
     {
       "id": "A06",
@@ -263,7 +300,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原信号持续期及冻结记录可复用；趋势首次/二次确认的独立对照未认证。",
-      "evidenceId": "3a1adbd311c92017e862753e10a07aab451e63a5b8a36db478578fb2de720db8"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "790da3412324c32300c74f163ad7ede0222c7cecc4ee56166f49abbdbf2b8952"
     },
     {
       "id": "A07",
@@ -312,7 +356,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮补八个原输出公式、种子、单位、预热和可用时点并接原研究HTTP/双端；尚非全域全部指标字典。",
-      "evidenceId": "43c08fbae710b85cc6d1e65965218da3983fa9fd989ebed39287ef14e848cd09"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "ad4088739cc537f51c976b46560f56413f32793db34562ed5fc4d5a41e59cccc"
     },
     {
       "id": "A08",
@@ -348,7 +399,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原冗余与边际贡献模块可复用；所列新增指标族尚缺同窗聚类/消融/页面映射。",
-      "evidenceId": "fa59a3d241e136ffbf30364c3f281845f92144adb8d637b967b01027f36eeb2c"
+      "prior65Overlap": [
+        12,
+        18,
+        19,
+        36
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "e519cac7aa3c877587f2a4518ca2f80333d24c925f5f33e0af98bfa6043bc8ca"
     },
     {
       "id": "B01",
@@ -387,7 +445,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原布林/ATR规则仅研究；Squeeze、NR和低流动性失败对照缺可靠样本。",
-      "evidenceId": "28552dfdec26efe307e69a496052aeb1108a3f1115619cb068aea8f9c9d05833"
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "45ea1f052ba6015f6100a2f07d2f4443e7eb09a68c7e29835c92234a8112e718"
     },
     {
       "id": "B02",
@@ -437,8 +502,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。",
-      "evidenceId": "270f41153a194cad4cc1642163e3a3d5ce1c27dc02337a29aa7a5c8484cf6c73",
-      "dataScope": "有独立数学与描述性真实源读回，不代表样本外预测贡献或全市场适用"
+      "dataScope": "有独立数学与描述性真实源读回，不代表样本外预测贡献或全市场适用",
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "2c50e0e11f45427b4fc2b6dc9978220abcede64e03be578e8753a78befefa8ad"
     },
     {
       "id": "B03",
@@ -477,7 +549,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原量价及来源语义可复用；所列资金代理无真实资金增量对照，不称机构净流入。",
-      "evidenceId": "070aa475fb5d8ce9c48641dad883ab0a2c6a37fa316ebb043e8a235e5db5fcd5"
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "c37f4c7bfeb36ede7c4664611967a7ee2a5c8dec2cbc523b7e42c4e2e0e5c26b"
     },
     {
       "id": "B04",
@@ -513,7 +592,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原价格区间研究可复用；合法事件锚点及日K近似误差待独立验证。",
-      "evidenceId": "843ec4724970283ed2a4d14af6e0cae9633b94d4d0838f904ee25892cc3cc3f7"
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "2c9a813de091c7d91cace991c6f12dc2420aa2001f7a781c203a29bad051b9b2"
     },
     {
       "id": "B05",
@@ -551,7 +637,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原形态库保留；阶段、板块、波动及横盘/失败分层需同口径实证。",
-      "evidenceId": "f82192bc55807c593853583deeaff2abb8df6af6eec22fd812a25de0ba0845d1"
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "81344f7785ea765bd36b60f70ba27e9d1d3deec0fef303b9d8f323feba8ce917"
     },
     {
       "id": "B06",
@@ -587,7 +680,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原广度有范围语义；McClellan/TRIN/历史成员和长期均线分母未逐项认证。",
-      "evidenceId": "764d661b145541fe01a14ea5c999892c303af20d03b90ca2a6b431db54a3a474"
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "d16576d78edf58f0a80673796d7b6dbfcd373f7388074f0a30a356c68fb2d68d"
     },
     {
       "id": "B07",
@@ -634,8 +734,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。",
-      "evidenceId": "ed0e3ae60498c9753f5b7614fec111369f6f31517a9346c0c5361f42a1b51992",
-      "dataScope": "有独立数学与描述性真实源读回，不代表样本外预测贡献或全市场适用"
+      "dataScope": "有独立数学与描述性真实源读回，不代表样本外预测贡献或全市场适用",
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "17e62766b550412f77d3a88c4b8b2e3b65592c63ce060cc99ebfac34c2da4cab"
     },
     {
       "id": "B08",
@@ -677,7 +784,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮拒绝显式未完成K线及日期混杂/乱序/重复/非法；80前缀独立算术不替代ZigZag、一目和复权全域审计。",
-      "evidenceId": "0eede8f97bc340989745a5a01f2910f6a6c674083ad3e0ed783612edf8a7458d"
+      "prior65Overlap": [
+        9,
+        14,
+        18,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "6bc182419989111a9a5998c353dae407e950408594efbd2f0fb3b807dbb4c346"
     },
     {
       "id": "C01",
@@ -713,7 +827,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原排名基线可复用；MAD/行业标准化与异常源门禁、分母需要冻结样本对照。",
-      "evidenceId": "49237287d7796abf74caa8b4e1e9f17e7c29b2b3b1d724edbb8a867fa4b2e52a"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "60c995bc901b235e1778c767086014aff7a881f51051cdce43b31fe6510a7d8f"
     },
     {
       "id": "C02",
@@ -749,7 +870,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原披露财务可复用；F-Score九项完整PIT财报及金融行业分层不足。",
-      "evidenceId": "c6e5e3537c64605d743f843b308f4fdb9f3cd1166c0ff3ae92eca125754b34d2"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "ae6634ed981c8b6ebc79e5b85804513a8d02f7aecf089565b186b4d484f6f17b"
     },
     {
       "id": "C03",
@@ -785,7 +913,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原财报取证保留；单季/累计/TTM及合并口径的历史完整字段不足。",
-      "evidenceId": "9d240c19a12ecfaa51ee26839e79c16a160974a0465183c47ce3d7dd831e72e2"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f02b83dab5ee4814c4ab1a33fa6ca07e65c73d73feda1c3bc2f1f782ffc4b9f8"
     },
     {
       "id": "C04",
@@ -821,7 +956,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原事件窗口可复用；可靠事前预期和无影响对照不足，已披露增长不冒充预期差。",
-      "evidenceId": "6f97181bc30d72da16b3894286c1fd861e3243a8200a906f28ede929b60b5ffb"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "21a4b6fed69b8a4463eb355d610b4c42059c96dc6a357794f11b82ae8bef0549"
     },
     {
       "id": "C05",
@@ -857,7 +999,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原简单相对强度作基线；市场/行业Beta与残差样本外比较未认证。",
-      "evidenceId": "6bddd2c3c4425f3f856e351280b1c6f583851d46abf8c6c130a709a0a7fa3dbc"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "0c5e7301ce9f4da6108ad31f86b56d905498bb1c6632332915c3888de7ac58c9"
     },
     {
       "id": "C06",
@@ -893,7 +1042,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原高位及四连板门禁不变；彩票型风险与真实连板延续的匹配分布不足。",
-      "evidenceId": "64f94c959252cbc53b725f1cb0ab2bc4b9376731d6a71d3fadb3a4c51f7a637a"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "59a0f82217f4b792e53a1a49f4e2b6b4b228562ed9d19e8e5af3237a138b11b6"
     },
     {
       "id": "C07",
@@ -929,7 +1085,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原拥挤影子研究可复用；跨市场状态覆盖与风格反转的置信度不足。",
-      "evidenceId": "b4045618e1aecad1a33330dd0846dd517ce4a5eab6ace9377ce3ffc49fc4eca4"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "4f408b30ec81856b52135a65f37239d78f4a2fd6e7b9e9c1ded161f6c9d05a25"
     },
     {
       "id": "C08",
@@ -965,7 +1128,14 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原删减及边际贡献可复用；训练期拟合的正交化同样本成本/效果未认证。",
-      "evidenceId": "c432f4b983ab322db0775988b293ed399fc32c87e152eea4aec6f7c6a4a83f0b"
+      "prior65Overlap": [
+        17,
+        19,
+        20,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "8d6dc74014253a0035e347237291e2a7fa115e36e14ee4f0ba4973beda6be4d9"
     },
     {
       "id": "D01",
@@ -1001,7 +1171,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原首次冻结/后续确认可复用；首次与持续提醒的前向误报/时效样本不足。",
-      "evidenceId": "32ebabf03f08325d949f0750c845630f82dbc40df665c89ce17390817eeee63a"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "4249989983d71e093e855e3ab60dc3b8cd98c94f9e42255d16b559f3feaf69ff"
     },
     {
       "id": "D02",
@@ -1037,7 +1217,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原同时段语义保留；合法分钟历史覆盖不足，不由日K捏造精确分时因子。",
-      "evidenceId": "a17eab0334ec2a03c328a547a839ac3885eef49b1e1493f587340848c518d2e5"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "cd18390856746ad169745897170c26404705454cc715ae160039c2af2fc74342"
     },
     {
       "id": "D03",
@@ -1073,7 +1263,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "已有开盘缺口及盘中路径研究；除权与竞价匹配、次日隔离对照未全验。",
-      "evidenceId": "64dfeb57e00b97dc0a8630edae5301d4cf7f8445cfb2a378fc8e40a420e6f5f7"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "875af07003e5ac5629e7455b12f2619cadb83cb52abb36c24a5ee29a14dadf75"
     },
     {
       "id": "D04",
@@ -1109,7 +1309,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原修复与韧性可复用；匹配恐慌环境和二次破位失败对照不足。",
-      "evidenceId": "573403a12b6b360104ad5a3acc52215c99a24a4e00a5d188f9ef62539784e13a"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "3d9cf437538b6c19c86b7c3fca2851233f6eef51c775847fa59198cbedc35074"
     },
     {
       "id": "D05",
@@ -1145,7 +1355,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原关系研究可复用；有效日期成员和独立反例不足，不声明因果传导。",
-      "evidenceId": "8e35fbefbe03c0e3c79ec732fe166504f594a62108b6848eaba3e967c7d886e7"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "3010e61ca3be77d5310a88ffe8078c73fb26d70b2a0c951ac1547d6bdd67a56d"
     },
     {
       "id": "D06",
@@ -1181,7 +1401,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原历史限幅及风控保留；各证券历史制度证据与新股/ST/停复牌状态仍需全样本复核。",
-      "evidenceId": "8764e941d9757346933c3ef1394e83e2552f52e1807061f81997b00d8f45b128"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "2c258b3620223dd14393b1f3758fe1dce00a7373d8a489353d9ac2f25450dc5c"
     },
     {
       "id": "D07",
@@ -1219,7 +1449,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原相似形态浏览研究可复用；STUMPY未启用，独立非重叠样本价值未证明。",
-      "evidenceId": "2312cf5d8389428a06907eba301f11beb03866ab7e835f93a0fb7b8c0a5c747b"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f4a7401162e6661ec7794bc74b8416338d9c1e894b0c9ff35cb107a52bac9cfc"
     },
     {
       "id": "D08",
@@ -1255,7 +1495,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原拒绝审计/漏斗可复用；近失配阈值、预定义漏报目标与实际双端链需认证。",
-      "evidenceId": "273d444fa9fb8571ee36e3d14601e1a7feb1d89553d180152198ec367fcb5fe6"
+      "prior65Overlap": [
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        42
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "5ea9f602db86bcb21110237986f6881841a8407dc2e3ef4099edc76d7991e934"
     },
     {
       "id": "E01",
@@ -1293,7 +1543,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原路径标签可复用；同根双触界顺序不确定、T+1和可成交标签需统一验证。",
-      "evidenceId": "1c17b653276d23dcec2ae457d6a19790feb2af8ac9fe7b25ac4bcb58c56d9d1b"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "e2c3fd9e4a3da1a89c7ec6bfa7617c9816e27cd123feff16ada22ab44c9eb9e5"
     },
     {
       "id": "E02",
@@ -1331,7 +1589,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "不隐藏原四策略；尚缺同候选/提醒预算/市场条件样本外增量证据。",
-      "evidenceId": "6f46ac79975262e8270e939ec1ff40d2120765f018cf8e253b91a5d1dc45c2ad"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "decd47b066d22a989ea6b39c49e7a39eac10fdd5de432b4a70d00d3bce6be0b5"
     },
     {
       "id": "E03",
@@ -1369,7 +1635,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原共同样本可复用；跨证券/交易日唯一性和Sequential Bootstrap未认证。",
-      "evidenceId": "857e6915175d8d1ea205b164486fefc56a5ed0a1a940457b5ec19c272c0aab63"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "177f63b772db38ce56f3cfbf3741f66fbefc25ad3f0e52d4ca1e3fb048704340"
     },
     {
       "id": "E04",
@@ -1407,7 +1681,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "完整扫描继续保留；事件阈值预登记、过密/慢变/跨日重置对照缺失。",
-      "evidenceId": "65394a7d81304e43579c48f225b2d269c4fdf793e6d2473eff0a72bd0abfec2b"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "6413ad2efdaac4126faa77e096f8f38924f48fd2f45ca2603f30074cb8fdfd6b"
     },
     {
       "id": "E05",
@@ -1445,7 +1727,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原可靠性模块可复用；条件覆盖与极端行情样本不足，拒绝编造区间数值。",
-      "evidenceId": "dc008254044a4655877e00229f5a18adaed676b2321cdac4375999a2ae12397f"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "33d534e67c020e7885a4b0df58aa29a40accaa4acae2aad79d8a5d34adaabd0c"
     },
     {
       "id": "E06",
@@ -1481,7 +1771,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原前向评估保留；难负样本类别、Precision@K/召回及真实候选分母未冻结。",
-      "evidenceId": "f3c16a12de6a048cc8e3a313c0d9d7b89bbb023bab82970cea8baa2bf11720ec"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "6150ac6cf7a9400a25763f18357e61698f03fe05927b63db355598c03dc64ca2"
     },
     {
       "id": "E07",
@@ -1520,7 +1818,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原观察状态可复用；Markov/River尚未接线，过滤与平滑须分开且不回填。",
-      "evidenceId": "2a8c5635d4693ab5b1d1ce016c58fc9c9eb7c3e9fd7662cbbd15bde99ecfc7e3"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "305c5b2232750ad4b965eb5c7cf62563adc42d51b8ca54ca14faeb25a12a8416"
     },
     {
       "id": "E08",
@@ -1556,7 +1862,15 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原体系分歧保留；各可成交/寿命/封板标签独立样本和误差相关性不足。",
-      "evidenceId": "76b303f725ba50499714dcdf4c53f9432c4361bf6129237faefd4465f7755a3b"
+      "prior65Overlap": [
+        20,
+        21,
+        22,
+        39,
+        40
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7324eed0411adf4edc403b64e9d620c380cc5a8dadd694bdcc47c098e15fa4db"
     },
     {
       "id": "F01",
@@ -1594,7 +1908,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "已有DSR/PBO/区块方法；完整试验次数与同期净收益矩阵不足，不认证显著性。",
-      "evidenceId": "73df18326b03aca4f3cbcdf4dd7b9e5a913fabc6563402e43bbaec1bd6ade784"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "b3f2804800bdd8711f18c9b051f6e20ca68f39e85d6addf74575d30b39b649c0"
     },
     {
       "id": "F02",
@@ -1632,7 +1955,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原全局试验预算可复用；全部已启动/失败任务和预登记空间的一致治理待核。",
-      "evidenceId": "a233631ab8a320ff0b80143267e59e71cda1ea8b103109cee49b2c893fc9479a"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "1c2bf8e33383f47d91e3d4f57d67673aedbea48da30ea70708b5a301e202c03c"
     },
     {
       "id": "F03",
@@ -1668,7 +2000,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原保留/暂停档案可复用；全域负面查询与重复研究阻断需逐路径认证。",
-      "evidenceId": "96ed4f3236a08395558f3ea3f22f3d5b6dc85b6e81ef8431daa89d96beee11f1"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "8a3ed6c22f67215ff401d2fffd7c6c32eeedcb75cff8a119cccdea1d8b1ff3d9"
     },
     {
       "id": "F04",
@@ -1711,7 +2052,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原源码依赖指纹与journal可复用；全域数据/模型/依赖/种子闭环尚未逐项认证。",
-      "evidenceId": "6104843a84ec1e851102b7ef52bcbae626000dd646c1a6e180856eb7be5f56aa"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "79963a7aad1c90d2266301277ba71aff1ced9144b0df8398a9dc9c5e02848a86"
     },
     {
       "id": "F05",
@@ -1747,7 +2097,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原事件窗口可复用；估计窗口/重叠事件和市场行业对照的真实历史不足。",
-      "evidenceId": "752500a4db1ed942547a7ebf85d820cd4de0a4064c1b4613133bc1e82b7d85ab"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "d2bc4fa39fa288a18f9499589342117269d09e1a74797410bc5b39c4f1fc7cda"
     },
     {
       "id": "F06",
@@ -1775,7 +2134,9 @@
         "V6_BO/tests/stage2-indicator-contract.test.js",
         "V6_BO/tests/evolution-server-integration.test.js",
         "V6_BO/tests/ohlc-volatility-research.test.js",
-        "V6_BO/tests/ohlc-volatility-http.test.js"
+        "V6_BO/tests/ohlc-volatility-http.test.js",
+        "V6_BO/tests/historical-indicator-context.test.js",
+        "V6_BO/tests/candidate-scan-flight.test.js"
       ],
       "outOfSample": {
         "status": "not-certified",
@@ -1791,7 +2152,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "保留同源原生核心与浏览器字节镜像，本轮同步门禁；全因子线上字段与逐步重放待核。",
-      "evidenceId": "040d51428f31bdd0ec9af082befcd52b7fe40ed5ad87a50141f3985506043d6b"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "dfc005865aeaa379fefcf6f05f4509b0e89fcd955a936bd488273d5b7f35252a"
     },
     {
       "id": "F07",
@@ -1829,7 +2199,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "优先原消融/贡献分解；SHAP依赖与相关因子解释漂移尚无收益证据，不安装。",
-      "evidenceId": "05db4409663f12003e7c70f348b4ba22f1930e0221c1dc223af65a90747b2dd4"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "fb22aab815e4941e3b0f81ee3bb84bb83fb8d5302d45c42fe10f131118b0da5c"
     },
     {
       "id": "F08",
@@ -1865,7 +2244,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原审批/档案可复用；六状态及回退成熟度全链未逐路径认证，不扩大权限。",
-      "evidenceId": "b62174e57895668cc9502423a65d6f33053111e0d53df5d5c649c9b308861100"
+      "prior65Overlap": [
+        22,
+        39,
+        40,
+        41,
+        43,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7fe08d600e93c05406f500524d1a94f1c31803a5be702e0b73ae5d6181c5f120"
     },
     {
       "id": "G01",
@@ -1904,7 +2292,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原不可变证据与修订研究保留；字段级影响图、原始/修订重放全域未认证。",
-      "evidenceId": "c56ed63af3ba8b58bd6a76fbe2bd2981f50ddf2e92c8b4be31e2c3b4bd22cde4"
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "c8b6d19f410f6d20d5782112f92573909b7afbeb3517660b7ae12e980d13b603"
     },
     {
       "id": "G02",
@@ -1942,7 +2340,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原交易所日历证据可复用；临时停牌/历史竞价/限幅及跨UTC全域待证。",
-      "evidenceId": "579cf965530e4d579a14082505335d144374bc25fa2a6fe1951f38187b188f67"
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f382430e696a5d7b35ab97d4691ca4f3cf3aa914dc718f3a37a0333e578e89e0"
     },
     {
       "id": "G03",
@@ -1978,7 +2386,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原历史池/身份模块保留；代码复用/退市/有效名称和成员全数据覆盖不足。",
-      "evidenceId": "0038eefde7b1ce1bbba8274b009d72f1293404616c9ffd55f7afbd7fc996cc33"
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "8c74accd0c3a2665abcd362c3c807802d15d759e1371c7053a631a4a6c55454d"
     },
     {
       "id": "G04",
@@ -2014,7 +2432,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原来源/单位/null门禁可复用；全财务/盘口/成交额字段逐项口径仍待核验。",
-      "evidenceId": "35853519cdb48bdb3683c14fe75c4cdb298866569b6499bd89418c3256d1e0d3"
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "46fcf2340cfc9e734967186f418e23dc6bb45bae1dad417f3956e5f581362c9b"
     },
     {
       "id": "G05",
@@ -2050,7 +2478,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原上游家族/冲突留档可复用；主备用恢复及全部接口实际独立性待业务验证。",
-      "evidenceId": "cd41ca4159dd3a6ff5b6e3f16576d4eaa24a9bf6e5486ba2cc1d2b9f5332540a"
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "2bbb7e7f142d883a7b2a1258a65b8ae26291ce506a9fa21d064e2cb91ebabfd7"
     },
     {
       "id": "G06",
@@ -2061,17 +2499,23 @@
       "status": "pending-verification",
       "completed": false,
       "existingFiles": [
-        "V6_BO/src/core/candidate-scan-coverage.js"
+        "V6_BO/src/core/candidate-scan-coverage.js",
+        "V6_BO/src/server/exchange-roster.js",
+        "V6_BO/server.js"
       ],
-      "gapAndValue": "原漏斗明确source-rows-only且expectedListed=null；应有股票池版本及过期/未知分母未补全。",
+      "gapAndValue": "最新dev已接官方有效日期证券名册、缺行及未评分分母；更正旧矩阵仅source-rows-only的描述。",
       "references": [],
       "changes": [],
-      "interfaces": [],
-      "pageEntry": null,
+      "interfaces": [
+        "/api/decision-center?scanCode=600000"
+      ],
+      "pageEntry": "/ → 盘面 → 扫描覆盖",
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/real-world-candidate-funnel.test.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -2085,8 +2529,18 @@
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "原漏斗明确source-rows-only且expectedListed=null；应有股票池版本及过期/未知分母未补全。",
-      "evidenceId": "f8407e500f4fba7afae9fe1c7db0bf417bb8bd374d80e8c3c6caeb9a327b903e"
+      "unverifiedReason": "供应商自然交易时段覆盖、全漏斗新鲜度分层及排名变化的独立连续证据待验。",
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "2620de282160095e180b8f106be4b61eab268efbd750e38a45d7797771aa2fc9"
     },
     {
       "id": "G07",
@@ -2122,7 +2576,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原共享治理器及iFinD专用额度保留；响应头/全部家族和同股合并需故障对照。",
-      "evidenceId": "3670dd98b187c3798a23bb76c73697b74290dfe0fd89b834441a41c017518208"
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "d31f65d2120295f7ecc82bf0d6acecb6ad6dac2c633a2898083ff25fe95c729f"
     },
     {
       "id": "G08",
@@ -2158,7 +2622,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原私有研究与权威账户分离；损坏分片/按字段分区和恢复边界待完整演练。",
-      "evidenceId": "1643c6fe8489a21714d98727d8d65fd89d6ccdd35a841e747c35c5f3a616400a"
+      "prior65Overlap": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        17,
+        39
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "abcfed5908e342ac63b6d25eb9a7403c07b9683ac3f2ba3339ff96c7b16709c7"
     },
     {
       "id": "H01",
@@ -2166,22 +2640,33 @@
       "priority": "P0",
       "classification": "可复用",
       "classificationScope": "task-level gap, not an acceptance certificate",
-      "status": "pending-verification",
+      "status": "partial-implementation",
       "completed": false,
       "existingFiles": [
         "V6_BO/src/server/approved-factor-cache.js"
       ],
-      "gapAndValue": "已有有界推理复用；全指标表达式身份/复权窗口DAG尚未建立并证明收益。",
+      "gapAndValue": "部分原指标已接单次评估内13节点DAG，原扫描/行情校验/战法/连板共享；非全系统DAG，不跨证券、复权或持久数据版本缓存。",
       "references": [
         "S16"
       ],
-      "changes": [],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js",
+        "V6_BO/src/strategy/feed-quality.js",
+        "V6_BO/src/strategy/strategy-service.js",
+        "V6_BO/src/strategy/universe-scanner.js",
+        "V6_BO/src/strategy/research-v2-universe-scanner.js"
+      ],
       "interfaces": [],
       "pageEntry": null,
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/historical-indicator-context.test.js",
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/scripts/benchmark-indicator-context.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -2189,14 +2674,23 @@
       "cost": {
         "addedProductionDependencies": 0,
         "paidServicesCreated": 0,
-        "cpu": "not-measured-per-task",
-        "memory": "not-measured-per-task",
-        "latency": "not-measured-per-task"
+        "cpu": "see exact-source benchmark; initial retention experiment rejected",
+        "memory": "context <=2048 bars, explicitly released after each stock; no long-duration production certificate",
+        "latency": "five repetitions on frozen synthetic scanner load; not market latency"
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "已有有界推理复用；全指标表达式身份/复权窗口DAG尚未建立并证明收益。",
-      "evidenceId": "a128a0bd0559df2793f1020d78d38bffee7c6b577b5dd67c6fd9f265a49a83d6"
+      "unverifiedReason": "全因子图、稳定参数身份及全市场长期资源证据待补。",
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "445bdefb6b73d2afd293d64d31a71fbe349ca0550a417b32a8835093332434f1"
     },
     {
       "id": "H02",
@@ -2204,20 +2698,31 @@
       "priority": "P0",
       "classification": "可复用",
       "classificationScope": "task-level gap, not an acceptance certificate",
-      "status": "pending-verification",
+      "status": "partial-implementation",
       "completed": false,
       "existingFiles": [
         "V6_BO/src/strategy/persistent-research-cache.js"
       ],
-      "gapAndValue": "已有OHLCV指纹失效；字段/区间精确失效与旧代次防覆盖仍需完整比较。",
+      "gapAndValue": "已按close、high/low、volume依赖精确失效；修改/追加/纠错/回补与完整计算相等。",
       "references": [],
-      "changes": [],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js",
+        "V6_BO/src/strategy/feed-quality.js",
+        "V6_BO/src/strategy/strategy-service.js",
+        "V6_BO/src/strategy/universe-scanner.js",
+        "V6_BO/src/strategy/research-v2-universe-scanner.js"
+      ],
       "interfaces": [],
       "pageEntry": null,
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/historical-indicator-context.test.js",
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/scripts/benchmark-indicator-context.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -2225,14 +2730,23 @@
       "cost": {
         "addedProductionDependencies": 0,
         "paidServicesCreated": 0,
-        "cpu": "not-measured-per-task",
-        "memory": "not-measured-per-task",
-        "latency": "not-measured-per-task"
+        "cpu": "see exact-source benchmark; initial retention experiment rejected",
+        "memory": "context <=2048 bars, explicitly released after each stock; no long-duration production certificate",
+        "latency": "five repetitions on frozen synthetic scanner load; not market latency"
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "已有OHLCV指纹失效；字段/区间精确失效与旧代次防覆盖仍需完整比较。",
-      "evidenceId": "84de0f27db8fa72fdec2fbdc9da1d9f4d277ee098c7b28684260dfcb41e4e80b"
+      "unverifiedReason": "本实现对受影响节点完整重算，尚无时间区间内的增量递推及全因子失效认证。",
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "aa053e783dc76e2be51b824f30372bd066aea6d768abe4e8e196d9aab83eef61"
     },
     {
       "id": "H03",
@@ -2268,7 +2782,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原稳定统计可复用；全算法极端/常量误差未认证，统计容差不进入账本。",
-      "evidenceId": "59aa15fe1c9c859662d222194b36638611f56d5febf98011915b0bae952baf73"
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "b38974c55d2aaf376725d36a8df6e3f75eb506125b80733524d4afabe4217208"
     },
     {
       "id": "H04",
@@ -2304,7 +2827,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原排序可作为完整基线；Top-K优化须先测确定同分键和完整分母，不直接换算法。",
-      "evidenceId": "606e2e58f4cf5569ae7c362a6b82ddd13c90a17154c5123c1c641e2d31552adb"
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "540513c95690a7132d3de1c10008188635d71706bc43c52557a6d35f43ed7f74"
     },
     {
       "id": "H05",
@@ -2312,20 +2844,26 @@
       "priority": "P0",
       "classification": "可复用",
       "classificationScope": "task-level gap, not an acceptance certificate",
-      "status": "pending-verification",
+      "status": "partial-implementation",
       "completed": false,
       "existingFiles": [
         "V6_BO/src/core/stock-observation-queue.js"
       ],
-      "gapAndValue": "原队列/代次可复用；风险不可丢与低价值可替代分类和重启故障全链待验。",
+      "gapAndValue": "原rebuildPool串行执行，最多一个合并待刷新，等待任务开始时重新取得输入；补随访标志合并、失败释放及原入口并发测试。",
       "references": [],
-      "changes": [],
+      "changes": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/candidate-scan-flight.js"
+      ],
       "interfaces": [],
       "pageEntry": null,
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/candidate-scan-flight.test.js",
+        "V6_BO/tests/runtime-trace-integration.test.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -2334,13 +2872,22 @@
         "addedProductionDependencies": 0,
         "paidServicesCreated": 0,
         "cpu": "not-measured-per-task",
-        "memory": "not-measured-per-task",
+        "memory": "one active + one pending replaceable scan per runtime; no durable event removal",
         "latency": "not-measured-per-task"
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "原队列/代次可复用；风险不可丢与低价值可替代分类和重启故障全链待验。",
-      "evidenceId": "89790a959c696d21f178b2177c272219f40b7f334fca9bc1b1036031b0c1f5e2"
+      "unverifiedReason": "这只是可替代候选刷新；全系统持久风险/账户/消息队列、截止及重启矩阵待验。",
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "86de49c6f36cc3c1fd0b88f2c10480858af873554dd1110876a0a9f88690732b"
     },
     {
       "id": "H06",
@@ -2376,7 +2923,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原工作器/让出与取消保留；训练实质变化和无观看UI节能需真实延迟基线。",
-      "evidenceId": "5c26dfb0029187ff850c7e97666facd5fc82b29b465e59a49ba12c87b3207118"
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "923f35d861d31a95befcfd71ef2080dcc42e6f5d22cb41719925ac52030a4e03"
     },
     {
       "id": "H07",
@@ -2412,7 +2968,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原运行跟踪可复用；固定负载长时RSS/堆/句柄/SSE/磁盘满自然运行证据不足。",
-      "evidenceId": "da88e2f071b0910ffc72b08a81a0146583537b6ac8bbc2cf47de391699ece497"
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "92ea66584aa1b43aa866f0bd3f79af7394871bcf50845ec4abe86bb616f62283"
     },
     {
       "id": "H08",
@@ -2452,7 +3017,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "优先原分片布局；DuckDB/Arrow/Brotli新增依赖无测量增益，不迁移账本。",
-      "evidenceId": "3f53d6ef19df111eb679da12219149a2529e42d05c8dd0a2b060461824fd6186"
+      "prior65Overlap": [
+        6,
+        7,
+        18,
+        36,
+        37,
+        38
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "9d8a19697618a06e9d15e0d2d6336a330f1efda6895f693fc771e5c76d1e8ba9"
     },
     {
       "id": "I01",
@@ -2500,7 +3074,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮原研究页补公式/预热/未知口径；个股六族实值分位及策略关联尚未完整接线。",
-      "evidenceId": "1ba742d31a5cf1b5e725e096e1d54efc418b64a4f84fe52c581f66ceb1200cc6"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "37ae69e3e64c612765cd8759fcb0bd4137682d132d12d2f8a6d42a3f565f85dd"
     },
     {
       "id": "I02",
@@ -2536,7 +3121,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原雷达可视化可复用；相对强度×变化、真实成交额气泡需字段与页面专验。",
-      "evidenceId": "0e5eecacfd5859a59ba730dbf429af9528d047c099668ab4abae48e45a722419"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "96eea077b60ec7cebf6bbd14111bc012d6e66821b76fb00e37cdf2c6d7c1f9cb"
     },
     {
       "id": "I03",
@@ -2573,7 +3169,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原冻结条件及状态保留；近阈值/冲突与逐条件历史全链双端待验。",
-      "evidenceId": "7cc3b51379bd69b7618317fea781e81530f845747062b247ada9f4e9f0225086"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "1952f3e8ba6965dd80ba38dc9201553cd551e5a119b1485663ecfbb834f5aff3"
     },
     {
       "id": "I04",
@@ -2609,7 +3216,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原股/板块/指数比较可复用；同机会卡多股并列及排名差异解释未接完整路径。",
-      "evidenceId": "c0cdd6afae58741248520672b2134380657fd0b749530a8816ffcfdb97f06173"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "9fcf99084395402a7378fc8c764dcf72fb918f762af29d1d1c83521b364c1984"
     },
     {
       "id": "I05",
@@ -2645,7 +3263,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原双端偏好/CAS可复用；事件计划/实际/变更/取消和合法提醒未完整接线。",
-      "evidenceId": "138533e9a18a500914988c337c3b26dd9bccd02209992c7947d77ee6ff7ea2f7"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "ae5181e2411c9118e589d6e3e0d077863365614d0d7c5fa634aee2b503c32190"
     },
     {
       "id": "I06",
@@ -2681,7 +3310,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原五图/归档/只读情景保留；版本选择及失效点全域双端需原证据验收。",
-      "evidenceId": "4abb1034f0246b8737cf9d9e7e8d93efd1fc1ed0506ad9c1ac1970e0701e632a"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f58679868c58d802580c6d56563974a81ce8a60317f8d1038d10e01782a7d851"
     },
     {
       "id": "I07",
@@ -2721,7 +3361,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原列表/触控可复用；虚拟化收益、动态行高、焦点/读屏和深浅对比全验尚缺。",
-      "evidenceId": "3ead239caab1789d037fa5cdb205064f5031d3b243b323581b414c7a7be6a922"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "38fb0f6c9a6d16766fa66cfc837c7384d86e7910d69e6a4210f2c66a4719f36e"
     },
     {
       "id": "I08",
@@ -2757,7 +3408,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原证据链可复用；机会/个股/通知统一入口及各失败原因全链仍需核验。",
-      "evidenceId": "3780e3e0520ed168d40cd95e3d0c9d89c2fd94389d431c5682914032da15b4b9"
+      "prior65Overlap": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "303d9d4febc7092044a29124c244547d08c4b2ecdc718b95dd3e68426ad685e3"
     },
     {
       "id": "J01",
@@ -2795,7 +3457,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原队列/租约/信号档案保留；业务提交与外发原子性及不确定受理补偿需故障注入。",
-      "evidenceId": "0b6eab1654c3d604d48ce3c928217af3e7717938c253fab76e1e2e37da8d8d2e"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f68e682ca2799f6605f9467d53511e74b748b13ebcd14049e4a2ab914925c52e"
     },
     {
       "id": "J02",
@@ -2831,7 +3504,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原时点/失效和受理视图可复用；离线补发、更正与设备证据仍待实际验证。",
-      "evidenceId": "b1dfcfcf3f04a439b0084f329369e39129fba3ca7f312b8aa285cb692e0a9998"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "48b3abacb57373b4e9cbe9af7686c7ede4ef060364e7867921694ae1f78f84a3"
     },
     {
       "id": "J03",
@@ -2870,7 +3554,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "用户确认有真实苹果手机并授权飞书公共/私密各一条测试；目前未取得可用生产发送端与独立节点，尚未发送/实测。",
-      "evidenceId": "3f30dc9909521e576923203240d2ae210919f93d5386c697d53fccec722abc87"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "94e4a9ef63a04adff23f6787189d6796adc265599c84feee1edf5da7e5830216"
     },
     {
       "id": "J04",
@@ -2906,7 +3601,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原私密路由/授权保留；锁屏隐私及实际设备快捷入口需实机验证，不泄露长期令牌。",
-      "evidenceId": "51fbde3317e67e3e01926ef1b431c7dad9ce8404896bd39c34539bc6d3441e2b"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "9c7d8c88382df3e03b77d8583d902982565d0ba9948bf62befacefd11fb6a5df"
     },
     {
       "id": "J05",
@@ -2942,7 +3648,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原偏好/静默和幂等可复用；重要失效/撤权不被普通防抖延迟的全链未认证。",
-      "evidenceId": "51cc82723155801bbfb961b8d8577dfa59246a6ca280da0529f1a4ba14a2ab89"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "4a8b633998a48bae8715974610f8568ad75cd8773f809706f988735efdeefc4c"
     },
     {
       "id": "J06",
@@ -2978,7 +3695,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "用户确认有真实苹果手机并授权飞书公共/私密各一条测试；目前未取得可用生产发送端与独立节点，尚未发送/实测。",
-      "evidenceId": "c0042fea656bbf14b8ba1ad88d53481f13b8c9db27c8546561e821485a542a43"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "562010497fc781fe53e159cb75354859baa377ad09ba51d22c0475a1895a9611"
     },
     {
       "id": "J07",
@@ -3019,7 +3747,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "业务健康可复用；未发现已授权独立监测节点，后台整体停机告警不能保证。",
-      "evidenceId": "67b292b57a6d2e5baf01496b62d4b06870746677728f9f138c031867f32ba034"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "08c54838bc49cf99b52e14e4c9d1d12f93757c7fa49afa31845c4ec172c2ab9b"
     },
     {
       "id": "J08",
@@ -3055,7 +3794,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原中国时间及休市冻结保留；午休/时钟偏差/切网恢复与真实跨设备尚待验。",
-      "evidenceId": "09f49fbaccb8d3c0ae0767c2f2b0a0c1b2cc4b871cf6fca337b170ccc78ae0ae"
+      "prior65Overlap": [
+        7,
+        24,
+        31,
+        32,
+        33,
+        34,
+        35,
+        49
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "1033cd1c18d1eec0c3452721504c94a85aa7117133ca1a2aebe62a9e6c6d115e"
     },
     {
       "id": "K01",
@@ -3093,7 +3843,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "已有诊断依赖源码图；全模块研究→风控/前后端/恢复边界CI需基于实际图补足。",
-      "evidenceId": "3e6303d2371f114e7fd05347e402517068b7eb830dd751728aa14e070ab622a8"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "1a36dc86b9ad96d4464257fa7b6105ff24a5b0508db153baed7fcba6572d68d7"
     },
     {
       "id": "K02",
@@ -3141,7 +3901,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮字典为附加字段，旧后端前端有未知提示；全接口枚举/错误/旧客户端契约仍待全验。",
-      "evidenceId": "529a9e236d7bf032684e66841cda51d7f71f40d7350bf8ae798631b02d265b6e"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "68878dd12c87acc861e0fc387920b02b5291b448f84081cbf480ed867f75bc26"
     },
     {
       "id": "K03",
@@ -3189,7 +3959,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮八个原输出有独立算术；上游RSI/EMA种子差异已核查，非TA-Lib运行全库对照。",
-      "evidenceId": "48355a87934f43811690fed2fe654ea42ea8ae2ce97e8a82d3ed97664761916e"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f0d8c5c5de92743873d0af813335ff3986b0b83f459b948fa506cc8329c393c8"
     },
     {
       "id": "K04",
@@ -3219,7 +3999,9 @@
         "V6_BO/tests/stage2-indicator-contract.test.js",
         "V6_BO/tests/evolution-server-integration.test.js",
         "V6_BO/tests/ohlc-volatility-research.test.js",
-        "V6_BO/tests/ohlc-volatility-http.test.js"
+        "V6_BO/tests/ohlc-volatility-http.test.js",
+        "V6_BO/tests/historical-indicator-context.test.js",
+        "V6_BO/tests/candidate-scan-flight.test.js"
       ],
       "outOfSample": {
         "status": "not-certified",
@@ -3235,7 +4017,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮80前缀/比例/未知/输入不变通过定向；账本守恒、权限撤销和代次仍沿用原门禁另验。",
-      "evidenceId": "e1b65c36ea85756dbcec13955a0a157f6b83d36f15b9a7e1738d1a4c3b7c116d"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "04bb2a51944e3b02dfb0f84a35226ec5e8b96b12f8f245cb60981f6f16a15dc1"
     },
     {
       "id": "K05",
@@ -3271,7 +4063,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮仅明确日期/完成状态拒绝为预期变化；全机会/风控/订单/账户/消息隔离双版回放未完成。",
-      "evidenceId": "b157de85287ba34c91945f00d4ec7eed2ebb9c211552f93cbb21453df9c4f446"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "5cb728aafdc217f325492f4931587025e2a8e1dab119b51d561bfaccf588580e"
     },
     {
       "id": "K06",
@@ -3315,7 +4117,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮门禁反例须在父版本失败并新版本通过；保留原HTTP/浏览器，非全测试变异认证。",
-      "evidenceId": "b6ed95d651ac7bf9c220025a09d04ca31823a1413ef111508ae18d9f141fe2f8"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "781ab2e214ae431186882bddd9470f2e7d2f506ecce8655f4b876e9fbb756a1f"
     },
     {
       "id": "K07",
@@ -3354,7 +4166,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原workflow校验保留；本轮不新增脚本执行工具，全部部署入口静态/注入审计仍待证。",
-      "evidenceId": "a8bc2194843e8689f2a97f9ae61a04540aef3ec9e78da7873ce17205957609db"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "90793cfd38f8763364d338ae90e4aa3eb2286524bd5923375407689129b61a2d"
     },
     {
       "id": "K08",
@@ -3390,7 +4212,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原事务恢复/幂等可复用；磁盘满、升级中断、旧客户端等完整组合矩阵未全验。",
-      "evidenceId": "eca12ee4ac76c4d7a2422e64e4a6313f3922581f14f8df6d34bd17ac70f80cf3"
+      "prior65Overlap": [
+        6,
+        30,
+        44,
+        45,
+        46,
+        60,
+        63
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7585372f13182083c904d50e327e2196c8fe679c3d629ab629f305e2de3d7cb6"
     },
     {
       "id": "L01",
@@ -3428,7 +4260,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原供应商退避/预算保留；共享熔断探测及非幂等写入边界需实际故障矩阵。",
-      "evidenceId": "437b7e2cfad1de9ffee27020b032c4c21d844fc817a4fd1d5a153ae4d31d89ec"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7162a5be5bfd916a43811c70f458ebafd2ec2d75e3687af605d8ef605ae27d2b"
     },
     {
       "id": "L02",
@@ -3466,7 +4307,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原可选研究/权限保持；统一功能状态与降级原因未全域验收，安全门禁不得关闭。",
-      "evidenceId": "2e9bc593488ee717e6c1176b92d7d27af988cb2c63e720117f7c760d9ab1b143"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "32057a7ad86ff9faced92876df32caf88adce6cc719cd1cda393779d9a75c331"
     },
     {
       "id": "L03",
@@ -3502,7 +4352,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原运行与真实业务就绪度保留；盘中/休市层级及消息/设备证据仍需运行节点读回。",
-      "evidenceId": "96499be4d279c72afc92d91907a02e47a2a2896c6224f897d2d9f2253047932b"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "5c5709eeba552b111b0c9f4caa989ac4811fb9c2caa581ec7e5b520856cc641c"
     },
     {
       "id": "L04",
@@ -3538,7 +4397,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原追踪可复用；缺真实资源持续P50/P95/P99/超时与覆盖基线，不虚定SLO。",
-      "evidenceId": "7eca86c6e8d0cafce129943f3db9aa5183952f493bf54238a822dd7210fe39df"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "def9456266a9729d963fcf71b74c2374529af6358b7471cdfe807915afd6dd5c"
     },
     {
       "id": "L05",
@@ -3574,7 +4442,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原去敏/关联日志可复用；手机摘要和全阶段恢复归因待链路验证。",
-      "evidenceId": "63d3812e1d5d417f55e2e86fa977461731b4e6e3944a70feade24aed5620138f"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "a7dd487c65858398a3718c1bf32f112185f4fee35ea4ff784ff663684c227900"
     },
     {
       "id": "L06",
@@ -3610,7 +4487,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原权威损坏保护可复用；网络/缓存/工作器和账本权限配置分级全域故障仍待验。",
-      "evidenceId": "cf7c6436bf251a9490e3e7e33bd34870921862b5eed094ecd0d2fe695a523305"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "372ec48f03a7c38a99b95b2e455b3b723dd56ed4f3d486f103f018b8e2020406"
     },
     {
       "id": "L07",
@@ -3648,7 +4534,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原因子健康保留；ADWIN/Page-Hinkley误报与源变更区分缺成熟前向样本，不自动改权重。",
-      "evidenceId": "23dc7741a57be6fef2fd3aadd7ccd73d6450d78dff397525834a12118b8a330a"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "de6d3f5f1bd171db9a9b3fd8338dfcb743cd157a3004e938e2f53f331c94e18b"
     },
     {
       "id": "L08",
@@ -3684,7 +4579,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原零成本部署/安全更新手册保留；统一故障码及每类实际业务恢复读回未全部取证。",
-      "evidenceId": "e4c143f1ac2813e2cb98ea4543f3b377ac08037bf106e711e4fa864fea78e86e"
+      "prior65Overlap": [
+        7,
+        25,
+        38,
+        45,
+        47,
+        50
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f78b3feb6b2acaf98c143c3932a0f61b64a2fd89e29d7f1b0706b1d95f5aeeab"
     },
     {
       "id": "M01",
@@ -3722,7 +4626,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "现有密码/设备审批保留；无生产HTTPS/RP/恢复实测，Passkey候选不启用。",
-      "evidenceId": "8aaba1be2dab02d36df3ff7474eb181423ef94e0c9477c667d43b69703fd22e9"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7179ec779bc4049a8ede29445c20e3c1ae3668d84e3532dfd95cab693e4fc247"
     },
     {
       "id": "M02",
@@ -3758,7 +4671,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原持续鉴权/SSE撤权保留；长连接/旧页/消息深链/SW及网络恢复实机仍待验。",
-      "evidenceId": "4202c0f2aa7f8efc9856a05d69281e3ccad778642e27b1e9bd16eec234aa4026"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "e24e26c82d3059ffa8bb798211271393eb35fe24ffce8de3fabf220fca918635"
     },
     {
       "id": "M03",
@@ -3794,7 +4716,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原内容与结构解析可复用；全部新闻/模型/README入口的恶意指令反例尚未全链认证。",
-      "evidenceId": "e2bf74edf13f278510c94c2e2b38ef226a23764d64315260b8f8bc9f460b799e"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7849e963ac5e3222e8cfeefda298f2a246a70562edbd2c9ec9c77ec893a0d412"
     },
     {
       "id": "M04",
@@ -3830,7 +4761,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原有界加载/路径门禁可复用；模型固定哈希及压缩炸弹/链接逃逸全链仍待验。",
-      "evidenceId": "2697b399ead55f2b7b12c79ff757f0952adc7054b7e4b61fef036217e3800fed"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "4d6aa80a1d5e981444bc14aee645a1095952b175b69be0ca80905f653f2f836f"
     },
     {
       "id": "M05",
@@ -3868,7 +4808,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮37组来源登记固定SHA/许可证证据；依赖/CVE/来源构建和维护质量非仅元数据可认证。",
-      "evidenceId": "d6498b72817f1c074d333b3686031a08f76bf03a9e81aab15a8a7df03a81c2f5"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f1704532a939b18911573d7050ab3d79eb5f8e1533b9162ba162d0cf67709897"
     },
     {
       "id": "M06",
@@ -3904,7 +4853,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原私有配置/角色边界保留；各维护/研究/更新器权限与审计需真实主机验证。",
-      "evidenceId": "ffc9dd68fbcefe7639d46a38893475e4db199e19695532fc6bee9513a9bcf0c7"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "e4762deb03d32e9fe63b2ebda114a76bff63ea6d226ec2e0eeecdd791be858c2"
     },
     {
       "id": "M07",
@@ -3940,7 +4898,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原资源预算/限时可复用；所有搜索/上传/公式入口复杂度与未认证失败路径待核。",
-      "evidenceId": "ef9f9ea06be99db108900ccb95b1faa57b92d2d89b5e18a1d8f7a95fafd13273"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "b7cfeed5231c9cbf3179e3041281766688d5ffe7d9e98f4562c19aea883508fb"
     },
     {
       "id": "M08",
@@ -3976,7 +4943,16 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "沿用准确Git构建与单文件2MiB门禁；本次产物和运行安装包读回分别取证，生产未验。",
-      "evidenceId": "a99038b1d851d2db5f480f24d7c970bd6911ac0932425878e6ade46c1d5046fc"
+      "prior65Overlap": [
+        5,
+        46,
+        49,
+        50,
+        55,
+        61
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "0e0b7f5b086278a843fe61c4849d41b962f770ea20816265f480e3d9451ceabf"
     },
     {
       "id": "N01",
@@ -4015,7 +4991,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "仅有临时Cloud开发机及原Windows/WSL文档；无已授权独立在线节点/私有资源回执。",
-      "evidenceId": "275b80d718a9257c00811ac448016dede32dbc405b4941c65bc4104100efe4dd"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "c92f4bc31e840cf8ebfff41df68e4989e606c55debda6ef74c43a1ad0c0663fe"
     },
     {
       "id": "N02",
@@ -4051,7 +5038,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原单主后台/研究隔离可复用；个人电脑关机后的独立核心依赖实际节点，未具备。",
-      "evidenceId": "ff831264bc4856915987fe465f2848010b7f2d5679ed065cff3a7085e33b3f4e"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "4ce930ac292eec51a2a2bd6d8ac296bc4fd3236b77d0ed15a29308da2c8329cb"
     },
     {
       "id": "N03",
@@ -4090,7 +5088,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "已有Windows/WSL成本为现有设备；临时Cloud/静态站/隧道均非永久后台，无授权免费节点实证。",
-      "evidenceId": "74d1f9860fc990091f3cccb1f0e6c0f8fa0a7a1f6ec1a86366624a4f02fe4dac"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "09dcb00f3720fee0ac8de21264236d972c5172e0e91605ab539a0026d40804e5"
     },
     {
       "id": "N04",
@@ -4126,7 +5135,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "保留唯一更新器/Windows/WSL/systemd/Tailscale；独立主机没有权限/卷和HTTPS读回。",
-      "evidenceId": "1c060c0e15d641d4ea24235b13b346716e3941090cb4dd73a287f72e1ca6ebe8"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7b2c1eea95a87d28a2d0a368fb2cf4bf90a609a4d46ac8b5983463ad24fae4cc"
     },
     {
       "id": "N05",
@@ -4162,7 +5182,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "跨机flock不认证唯一写者；无可信协调与写入fencing，保持人工停旧/核验/启新流程。",
-      "evidenceId": "424571c833777577c6cab782d6277abbde7422ac11e7dcb2ba5f63768b7f5eda"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "3d2fb0094235855625b06f9977b4c3411735b266fcf95dbc50a80b6223fafe27"
     },
     {
       "id": "N06",
@@ -4198,7 +5229,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原只读环境/版本与健康可复用；本轮矩阵机器可读，不让聊天窗口代替长期后台。",
-      "evidenceId": "dd09f3efc7165c41d2c52d944668dd759ca35e0d69e2b138a0db8f925f0f1706"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "f0e2a46b80b93a5fd5aed491a10d56c607bce11a53853c3f8da20b596d793b88"
     },
     {
       "id": "N07",
@@ -4234,7 +5276,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "用户确认有真实苹果手机并授权飞书公共/私密各一条测试；目前未取得可用生产发送端与独立节点，尚未发送/实测。",
-      "evidenceId": "7771079d514f2ccc024fbbc53b661f6f3308ba988be43ef863adbb1e45876992"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "247e72b88d524c443bba5a459d88e394d149fc823fc27a8d9a27417157717244"
     },
     {
       "id": "N08",
@@ -4270,7 +5323,18 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "保留nova/PWA、敏感接口不缓存与2MiB限制；新旧SW/域名/HTTPS实机仍需现场。",
-      "evidenceId": "d1a7c13e38db8b12ee47ad95badbcdd25179753aa54ecdfb8c5e948f78026639"
+      "prior65Overlap": [
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "9265fde3df697d1f6f3a4c3aa5eaab00fca896dc352091c7a1a75fb5bff06e01"
     },
     {
       "id": "O01",
@@ -4306,7 +5370,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原盘口/成本研究可复用；合法买卖报价/逐笔方向不足，不将OHLC估计当真实价差。",
-      "evidenceId": "3286ba739209503e33deba190a705ba8a3e735376daabb381f6177b95c222837"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "fafcf423098f73ffdeba10018783b250ed6cdff7eac4be6bbdaac22daaccea32"
     },
     {
       "id": "O02",
@@ -4342,7 +5416,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原容量研究保留；真实成交额与订单规模成本分布不足，一字板等门禁不变。",
-      "evidenceId": "bf8b4eb4021687d26f44358579e19e85abcd6b3deaf3ee8ee09c77aa9bfe3d3a"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "24bf160fe44dbc1312d0a7e81f1063b3d07911817c5433b24bfdc6b6399e873d"
     },
     {
       "id": "O03",
@@ -4378,7 +5462,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原提交/可能/不可成交证据保留；实际模拟延迟、成本与排队上下界需真实路径对照。",
-      "evidenceId": "a8b15f9ea981ceb45321f4722871dabe4b04b44ba77c6fbc57c19ee13f7e6790"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "3ff2303781bbd642e615ccc97827a461dfe46cb2d266e4704d4d003edb447dc5"
     },
     {
       "id": "O04",
@@ -4416,7 +5510,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原只读组合研究可复用；cvxportfolio未装，行业/流动性/风险预算增量未证明。",
-      "evidenceId": "b09a346d04069ac2741cdc30215bf3ef39134bd2eca2c4f81c0772e35614fc7d"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "45f5c26dc90c6a6160600012c8c08e3b521c9e6784f9a083d77fe4ccef089970"
     },
     {
       "id": "O05",
@@ -4452,7 +5556,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原冻结压力研究保留；流动性枯竭/供应商延迟/不可卖情景匹配真实组合不足。",
-      "evidenceId": "17b72438615274267000fc675be8ed8c51bff74d5f9c3fbc86abea3c42a4fd4a"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "d7db9b4263539d8a9b69432adbcc29cef8bd4ecec81ca1d11e26c6d1f3257229"
     },
     {
       "id": "O06",
@@ -4488,7 +5602,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原四策略配对归因保留；缺真实历史持仓/基准时为未知，不填补个人业绩。",
-      "evidenceId": "a7150971ac4a7afdb9fe54a819804307cc04cd31920c77cbb5a493ec4e4f1cd4"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "14e8d927af25f755f417633aad5d21423721a2197582fe584950df0d3716d70e"
     },
     {
       "id": "O07",
@@ -4524,7 +5648,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原组合风险证据可复用；雷达候选×已授权持仓的私密诊断入口仍需接线认证。",
-      "evidenceId": "8cb381cc2b24891b9c8754e4da5d147b87658770e22f01e5ce21ce936a526bc2"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "e99cc28362b997dd5d233ad1a0e463ffbebe291e11b002ba9762c6201263d4a1"
     },
     {
       "id": "O08",
@@ -4560,7 +5694,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "保留原撮合/账户；部分成交/撤单/费用/重启/重复及账本守恒须精确候选全量和真实路径。",
-      "evidenceId": "89f929b7e1c75aca61855e8ec0788ce1f5c5806416926b5a55173cccbb5ae8a0"
+      "prior65Overlap": [
+        5,
+        15,
+        39,
+        40,
+        41,
+        45,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7e4a581e9a3627143156de2d547d346ae3af4ae4192f56d56a095c875b4830e6"
     },
     {
       "id": "P01",
@@ -4596,7 +5740,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原历史/交互可复用；组合检索、私密收藏/批注及跨端同步未完整验收。",
-      "evidenceId": "8158b948a0acebefdc298c38a572fe0bac730913941fe5431ed56a353ebf3184"
+      "prior65Overlap": [
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "7ca39146196d5254503688a053111d09593f2166388b03ffaca5692d6136a6d6"
     },
     {
       "id": "P02",
@@ -4632,7 +5786,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原路由/草稿/双端偏好保留；跨个股/板块/雷达的具体证据续看与过期校验待认证。",
-      "evidenceId": "a5367ce53c0c1019b8d4e987017b86ce2af0ac347206d1ee0e7cb88fe114b997"
+      "prior65Overlap": [
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "db2caf9752c06f982184562064e768b006d4f483e15b2d700aea0c8b0009d1dc"
     },
     {
       "id": "P03",
@@ -4668,7 +5832,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原关注池可复用；批量范围/失败保留/读屏触控真实浏览器未专项认证，不涉及交易。",
-      "evidenceId": "038e2d70ab4c289d12d7aa4faeb78adc2e378bf7d71b8f2af66501bb1c574189"
+      "prior65Overlap": [
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "ccfd3930e4172a6ecc7fc139beabdeb39a83da77405c3c913bfe775316edfcd2"
     },
     {
       "id": "P04",
@@ -4704,7 +5878,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原价值/迟到/频繁反馈保留；处理结果查询及只调研究优先级的全链待验。",
-      "evidenceId": "c0ef5fedc76340d1a02f642685064a0d55299e855e79f54b25fb2c95c74c289e"
+      "prior65Overlap": [
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "a64b85ee3a4067474319785f55ac20875c713ab4069e52e00a8c274a9f4dbddc"
     },
     {
       "id": "P05",
@@ -4740,7 +5924,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原私有报告导出保留；公开去敏/CSV前导零/公式注入及授权逐项仍待验。",
-      "evidenceId": "6526bb83bd1cdcd813b19538c3304183515854eec4b046a523b8bd76c4b3d1de"
+      "prior65Overlap": [
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "83ac20d270539167061280318c4f0b7f3f210cede5461de7c7b69951e0e47bfd"
     },
     {
       "id": "P06",
@@ -4776,7 +5970,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原可信档案可复用；长任务阶段游标/摘要/期限与版本兼容恢复尚未全验。",
-      "evidenceId": "b83e1ded0684ebb0b231e6729b819800646963ccbb2b16ac0d570eab5b27bc93"
+      "prior65Overlap": [
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "c4abfd6a6fbcb0540f938d638d0cf6aa28d35681db24795cc736f22d4bc68708"
     },
     {
       "id": "P07",
@@ -4784,12 +5988,12 @@
       "priority": "工程",
       "classification": "可复用",
       "classificationScope": "task-level gap, not an acceptance certificate",
-      "status": "partial-candidate",
+      "status": "pending-verification",
       "completed": false,
       "existingFiles": [
         "V6_BO/src/core/evolution-diagnostic-version.js"
       ],
-      "gapAndValue": "本轮固定dev和#698父SHA、独立分支及允许文件；活动PR重核与准确合并SHA需交付前再核。",
+      "gapAndValue": "已合入最新dev@359736ac，原#698已合并；本分支保留原工程及上游图表/模板/组操作，#699需按新准确SHA回归后更新。",
       "references": [],
       "changes": [],
       "interfaces": [],
@@ -4811,8 +6015,19 @@
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "本轮固定dev和#698父SHA、独立分支及允许文件；活动PR重核与准确合并SHA需交付前再核。",
-      "evidenceId": "993c4d663bb18ed1be57d6b3be810eed7c59180aa325121f7bc9ff388e51e6c6"
+      "unverifiedReason": "仍是草稿专项，未完成136项和现场交付；不能把上一提交绿灯移作本提交。",
+      "prior65Overlap": [
+        2,
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "b3f3b7863ddf6e7282060d0923c8099bc847476d3370689d67038c549559f5c8"
     },
     {
       "id": "P08",
@@ -4848,7 +6063,17 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原维护工作区保留；故障影响/安全状态/受权修复读回需手机实际验收，不开放任意Shell。",
-      "evidenceId": "4d401f1bb89c1b3569808e1466fbdb04a09ad4417bc0f3920265a80a9adec6b7"
+      "prior65Overlap": [
+        24,
+        26,
+        29,
+        43,
+        50,
+        62,
+        64
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "8febcc822b0d2618eeea6009b3e680a7e52ee2aaac319061cf7a1c284ea15dd3"
     },
     {
       "id": "Q01",
@@ -4884,7 +6109,22 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原唯一更新器/停写/校验保留；本次不具生产卷/授权发布端，正式切换与读回阻塞。",
-      "evidenceId": "49a2b202c8f1c04baad6abceb542b3914c3592fc0bbe80d481f484cbec5b4007"
+      "prior65Overlap": [
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "59e902ede424c5034914837c5dd9ea1f39505529e2e6df365300e87ee29b1d38"
     },
     {
       "id": "Q02",
@@ -4920,7 +6160,22 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮字典为附加字段，无配置迁移；原数据/飞书/权限/账户不重置，旧客户端全域需另验。",
-      "evidenceId": "0d8ae039259cffcc35ace4de07d7b6c4144b8077f3d292720fd46374df334920"
+      "prior65Overlap": [
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "6faa35d19fa5aee860fbbc22c7a051193f5258c48a3606ccb77830566d8fa6ac"
     },
     {
       "id": "Q03",
@@ -4956,7 +6211,22 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原升级事务保留；完整下载/磁盘满/中断/双主/回滚再次中断矩阵仍待隔离演练。",
-      "evidenceId": "a4b3b2915d34a3945e3560f20f097d499d6590096635e06409a08dd9abdaedc8"
+      "prior65Overlap": [
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "54536c84241120b86da1e66993942bff7d0a939eb132ebf432c794c87d7e5765"
     },
     {
       "id": "Q04",
@@ -4994,7 +6264,22 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原加密备份保留；无原机外备份/恢复证据，不强制迁SQLite或新增备份服务。",
-      "evidenceId": "6cd3482689299a23e5cccece78e3f4b233280c7d4fc53dac4c5b55ed10d8637c"
+      "prior65Overlap": [
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "fbdd356443ddfc1230e99b56675cde1a28920284334b3f8d73176a5bcb1e9817"
     },
     {
       "id": "Q05",
@@ -5030,7 +6315,22 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原版本/源码/构建回执可复用；本次实际安装包/运行读回缺现场，不用版号代替哈希。",
-      "evidenceId": "ec1f5de9101dcbbc973f5812c801942a94edf1935cca7c0842098fb7add7b718"
+      "prior65Overlap": [
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "9c45c0694a80b12dce37735caa5189ddb28078db3847149e1b785959788cb2a1"
     },
     {
       "id": "Q06",
@@ -5066,7 +6366,22 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮零新增生产依赖、体积重测和预期拒绝差异；全场景CPU/RSS/覆盖成本需运行基线。",
-      "evidenceId": "0e76170f6fc9e413745596d9e76c7111ec773fc6ba4c8c1fc8547965c917d11f"
+      "prior65Overlap": [
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "2618880857b7c2006dc440e83148d75b1002b81036c28ecf91cedf41f71e216d"
     },
     {
       "id": "Q07",
@@ -5102,7 +6417,24 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮136行及37组统一登记；前65原文未定位，不能以117/40/305现有清单冒充逐条去重完成。",
-      "evidenceId": "a7b0d274a2375234eaa4cbaf8247e2d4550cf1b53a5c3992b28248bbc5b991db"
+      "prior65Overlap": [
+        1,
+        13,
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "6af94f5a301dcea1c69c86bbd4846da90b09e5d7c80f695cb3478a2e1ff1b114"
     },
     {
       "id": "Q08",
@@ -5138,8 +6470,26 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮不预填全域成功；精确回归、双端软件证据与生产/实机/样本外/在线节点各轴交付。",
-      "evidenceId": "40e02ba5abf0ebca4e0f72df68abc70c157d426deb335dce3ab519587f196fb8"
+      "prior65Overlap": [
+        3,
+        4,
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "prior65Treatment": "复用同题原工程与入口，详见prior65-index.json；主题对应不等于原条目完整验收。",
+      "evidenceId": "6ef1b71ea9f925c93572cc6effb96a949bbea1c4465143f86eb2eeb0670e16b3"
     }
   ],
-  "coordinatedUpstreamHead": "1ad4028c43983ef8e6249fe02d9746eaf36ddf73"
+  "coordinatedUpstreamHead": "1ad4028c43983ef8e6249fe02d9746eaf36ddf73",
+  "currentIntegrationBase": "359736aca907a00b62fdfe49c74ccf3a8e84c511"
 }
