@@ -12604,6 +12604,27 @@
     "combinedSource": "4fb9dff13b1045c79ec5856bacd85088012b1b4f",
     "combinedTree": "29146e3273b4c087ba6d9e22e3a896beace6882b",
     "integrationCiFix": "d828acb3e5e338ec0302f2b0d56d500983cb6f07",
-    "scope": "路径交叉核验仅定位消费者及协调责任，未重新签收原345项；冻结后的并行更新需统一集成重新验证。"
+    "scope": "路径交叉核验仅定位消费者及协调责任，未重新签收原345项；冻结后的并行更新需统一集成重新验证。",
+    "status": "rejected-by-original-full-3-failures"
+  },
+  "repairFreezeReview": {
+    "source": "d624203cf4c278e9110ed9785fcd5cd7ab08aaa7",
+    "tree": "797b51c154efebe36fa4032055919e88dce35dae",
+    "parents": [
+      "229be1d2a8bcf2334b302e81370c0306082b5da9",
+      "ba0f935eccb92f9f71b0a0e35a21ba26413cb0a1"
+    ],
+    "originalSourceHeads": {
+      "702": "4d331824bb0da96a21f612e6d61b66de64d745a0",
+      "703": "0fe133db32c1467186352cc301f74160bee45607",
+      "704": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c"
+    },
+    "repairs": [
+      "18515507182427a126ef9980756b202500bdaf38",
+      "09ff471247145d8f440d12fb9aa57336fee9b9bc",
+      "fc7146f550decbb80ab609b2f560950c98ad97a3"
+    ],
+    "status": "complete-original-gates-running",
+    "evidenceScope": "Only new final source receipts may certify this candidate. Prior freezeReview is historical and rejected. Per-row inherited statuses and all remaining requirements are preserved."
   }
 }

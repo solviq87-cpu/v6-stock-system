@@ -1,7 +1,7 @@
 {
   "README.md": {
-    "bytes": 12621,
-    "sha256": "8de09be30a81b107f5c56e8a82258e1986691635d92c6d73b479e37563581a97"
+    "bytes": 14029,
+    "sha256": "5fc2bcb975e128d6a2691253fd83fdfaad2a1183364f370c09b58186c3f545cb"
   },
   "batch2-combined.tap.gz": {
     "bytes": 4062,
@@ -99,6 +99,14 @@
     "bytes": 3214,
     "sha256": "809e945e67ff0e16df08a4e737f58023338752ac9cd1df9afe649fef5f012b26"
   },
+  "performance/d624-evidence.zip": {
+    "bytes": 50268,
+    "sha256": "b0fefee6297cc557ac05f2d8096716a5258480720f385dd554e882ebdd42080c"
+  },
+  "performance/d624-source.md": {
+    "bytes": 3844,
+    "sha256": "e8b29b83adc0e30ec2847f12fa70eaf0eeca218252bc3afcc5c864ebfb5636eb"
+  },
   "performance/final-4fb9-evidence.zip": {
     "bytes": 246852,
     "sha256": "e8dfeb92f5b087ce30ed991d698f32d6bbbcf0732439339641e7a5b78c023bcc"
@@ -124,8 +132,8 @@
     "sha256": "a44d884273afada369ab0d1ad74cdd1ce9376561389ba6ad804744b99bec92d6"
   },
   "prior-task-crosswalk.json": {
-    "bytes": 466442,
-    "sha256": "1d2d27ba8ee056e12c524caeff5a28194c0d2997b61e16d7b2d7161614ee2799"
+    "bytes": 467394,
+    "sha256": "e7ea3473550eeae7964ac5233d3dd8c01d7e855adbf968b1c6343eba3a32f9ed"
   },
   "stock-observation-authority/README.md": {
     "bytes": 3220,
