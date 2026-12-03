@@ -2,7 +2,7 @@
   "issueId": "AUD-QUANT-P1-004",
   "workstream": "independent-audit",
   "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
-  "status": "core-exact-tested-display-and-durable-proof-added-final-exact-pending",
+  "status": "fixed-targeted-exact-verified-pending-root-integration-and-final-full",
   "requirement": "原四连板及以上硬排除在盘中新发现的正式事件入口生效；评分与学习不能抵消，真实市场观察仍保留",
   "trigger": "原A.limitUpStreak对完整已知日K读出4，而当日+5%/1秒原报价经原tick趋势条件、govTake仍被允许",
   "actualConsumers": [
@@ -45,9 +45,8 @@
   "cost": "无新增依赖/采集/调度器；最多8条原日K尾部，共享WeakMap缓存只保留每份原rows的最近一次计算，原缓存修订使其失效；尚无独立长时性能结论",
   "rollback": "只回退本专项程序提交；不得删除已持久化的合法信号、账户或原私有配置",
   "next": [
-    "第二批准确提交122项定向及原静态检查",
-    "准确提交3/4/5板原HTTP独立回放保存",
-    "交由总管整合与最终全量",
+    "根负责人独立审查并按最终组合准确SHA全量/双端验证",
+    "完整自然交易日、真实手机和生产现场另验",
     "继续自主学习/权限撤销的未覆盖消费者实际反例"
   ],
   "coreCommit": "07cd8241e7971525d8ae9f1b0e4eb8401bea2011",
@@ -84,5 +83,24 @@
   "newFiles": [
     "docs/validation/fayo-deep-audit-20261203/board-risk-replay.cjs",
     "V6_BO/tests/recommendation-board-risk-http.test.js"
-  ]
+  ],
+  "finalCodeSha": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+  "finalExactEvidence": {
+    "execution": "evidence/board-risk-5b01712d-execution.json",
+    "realBackend": "evidence/board-risk-5b01712d-real-backend.json",
+    "tests": 122,
+    "pass": 122,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "npmRunCheckExit": 0,
+    "wholeBackendReplayExit": 0,
+    "startEndHeadSame": true,
+    "checkoutClean": true,
+    "cpuAffinity": [
+      0,
+      1
+    ]
+  }
 }
