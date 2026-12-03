@@ -129,16 +129,24 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
   if(bytes<=maxBytes)historyCache.set(directory,{id,rows,bytes});return rows;
  }
  function readCode(date,code,until,publicOnly){
-  const visible=records(date,code).filter(record=>{const e=record.evidence,s=e.inputs.metrics.opportunityRadar;return record.recordedAt<=until&&e.capturedAt<=until&&s.observedAt<=until&&(!publicOnly||s.publicMarketDiscovery===true);});
+  const time=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
+  const visible=records(date,code).filter(record=>{const e=record.evidence,s=e.inputs.metrics.opportunityRadar;
+   return [record.recordedAt,e.capturedAt,s.observedAt].every(t=>time(t)&&t<=until)&&(!publicOnly||s.publicMarketDiscovery===true);});
   if(!visible.length)return null;
   const first=visible[0],item=first.evidence.inputs.metrics.opportunityRadar,quote=first.evidence.quote;
   const events=visible.flatMap(record=>{
    const e=record.evidence,s=e.inputs.metrics.opportunityRadar,q=e.quote,valid=Number.isSafeInteger(q.quoteAt)&&q.quoteAt<=s.observedAt;
+   const clocks=[record.recordedAt,e.capturedAt,s.observedAt],knownAt=clocks.every(time)?Math.max(...clocks):null;
+   const rootSignalId=/^[a-f0-9]{64}$/.test(s.rootSignalId||'')?s.rootSignalId:null;
+   const firstDiscovery=rootSignalId&&s.code===code&&time(s.firstDiscoveredAt)&&time(s.firstQuoteAt)&&
+    s.firstQuoteAt<=s.firstDiscoveredAt&&s.firstDiscoveredAt<=knownAt&&dayOf(s.firstDiscoveredAt)===date&&dayOf(s.firstQuoteAt)===date&&
+    Number.isFinite(s.firstPrice)&&s.firstPrice>0&&typeof s.firstSource==='string'&&s.firstSource.trim()?
+    {rootSignalId,code,day:date,at:s.firstDiscoveredAt,quoteAt:s.firstQuoteAt,price:s.firstPrice,source:s.firstSource}:null;
    const transitions={near:'near',confirmed:'observed',strengthened:'enhanced',weakened:'weakened',risk:'risk',invalidated:'invalidated'};
    const kinds=new Set(s.revision===1?['discovery']:[]);
    for(const type of s.eventTypes||[])if(transitions[type])kinds.add(transitions[type]);
    if(!kinds.size)kinds.add(s.kind==='invalid'?'invalidated':Array.isArray(s.eventTypes)?'update':s.kind);
-   return [...kinds].map(kind=>({at:record.recordedAt,observedAt:s.observedAt,version:s.revision,kind,status:s.kind==='observed'?'observing':s.kind==='invalid'?'invalidated':s.kind,
+   return [...kinds].map(kind=>({at:record.recordedAt,observedAt:s.observedAt,knownAt,rootSignalId,firstDiscovery,version:s.revision,kind,status:s.kind==='observed'?'observing':s.kind==='invalid'?'invalidated':s.kind,
     quoteAt:valid?q.quoteAt:null,price:valid?q.price:null,reason:s.opposition.join('、')||s.invalidWhen,families:s.categories,strategies:s.strategies,funds:s.fundsEvidence||null,
     evidence:{signalId:e.signalId},conditions:s.conditions.map(c=>({label:c.label,reason:[c.value??'未知',c.operator,c.threshold??'未知'].join(' '),invalidWhen:s.invalidWhen}))}));
   });

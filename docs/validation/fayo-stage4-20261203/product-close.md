@@ -37,3 +37,13 @@
 - 该 UI 与账户线 `b2d714d5f824fb0ac978fcf65dd8f2101d7dc634` 在临时 detached 组合目录核验通过，仍需最终集成准确 SHA 重验。本产品分支未复制或重复提交账户线代码。
 - 回执：`radar-return-before.log` 真实失败，`radar-return-after.log`、`radar-deeplink-focus.log` 两端通过；`opportunity-neighbours.tap` 25/25；`account-readout-dated.tap` 9/9；`authority-dated-combined.log` 原生两端通过；`operations-dated-browser.log` 原19视图/38窄布局通过；`frozen-next-day-browser.log` 原生两端通过；`frozen-next-day.tap` 33/33。`replay-boundaries.log` 的 320/390/1440 原图表、切股、时点、返回、离线清理、撤权与 30 次原档案读取通过。原进化工作台 `evolution.log` 双端原 HTTP+worker、布局、返回草稿、导出、角色隔离通过。
 - 限制：全部为明确合成冻结证据及浏览器视口；真机、自然交易日、真实送达尚未验。未把工程回执视为独立收益认证或全系统签收。无新依赖；回滚对应本批前端/脚本提交，原档案和账本不回滚。
+
+## 第四批：J02 独立候选观测窗口与 J06 图表筛选恢复
+
+- 原 `opportunity-study.readCode` 的同股日档案同时包含公开候选和私密观察，原输出没有各事件根候选身份与完整可知时钟。新增真实 journal/reader 反例在修改前不能区分两个原根，预期两份独立基线 10/20 元而失败；现在兼容附加 `rootSignalId`、被冻结状态原值 `firstDiscovery`、`knownAt=max(recordedAt,capturedAt,observedAt)`。三个必需时钟全部合法才读取，早查询/晚捕获/旧缺字段不提前可用；不重写原记录或推导缺失身份。
+- `opportunity-observation-window.mjs` 只接受证券、原根、原交易日和首点一致的事件。按真实可知时点截断，独立根互不拼接；冲突不输出极值，未来/过期/错日/错股/缺身份不补样本，失效或风险后的点不延长该根。单首点明确后续未知；数值溢出保持未知。任何窗口都标记 `continuous:false`。
+- 原 `opportunity-stock.mjs` 日 K 旁消费原 API：逐个原根显示首发现、留存报价范围、实际知悉范围、独立时点数和点间未覆盖。多点变化仅称“留存观测最大/最小变动”，明确不是完整路径 MFE/MAE 或全天最高收益；保留原五图与档案标记。
+- J06 相邻缺陷 `PROD-P2-004`：原生导航返回后热力图分组从 `market` 变 `sector`、着色/轮动选择丢失。原浏览器反例失败；`opportunity-map.mjs` 复用原 route memory 保存分组、着色、板块、质量分组、归档日期与冻结游标；返回重新授权读取，不缓存行情，不自动恢复播放；同一历史日读回不错误清除既有冻结游标。
+- 回执：`observation-identity-before.tap` 0/1；`observation-clock-boundaries.tap` 4/4；`map-window-neighbours.tap` 18/18；`product-final-targeted.tap` 27/27（含账户原合同）；`observation-window-browser.log` 与 `heatmap-return-after.log` 两端新窗口、真实 K 线、原五图、精确冻结通知、关注隔离与筛选恢复通过；`heatmap-return-before.log` 保存真实失败。
+- 账户独立复核：账户线只读复核成本/批次及双指纹合同，补提核验时间的中国日期须等于声明交易日；已加约束及前一天核验时间反例。后端明确 `null` 的预留/可用数量保持未知，不伪造 0，也不掩盖同回执其他已知数量。
+- 成本：无新依赖/服务；新增只读线性投影，窗口只展示最近 8 个，原记录全保留。最终静态 2 MiB、整机及准确组合 SHA 全量由集成线统一验收。回滚反向本批前端/兼容 reader 修改，原 journal 和账本不回滚。
