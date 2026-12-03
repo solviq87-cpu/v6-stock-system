@@ -135,11 +135,12 @@ function restore(backupDir,destination,{apply=false}={}){
   // Without directory descriptors the stage's old logical name no longer
   // exists after publication; sync the verified new destination instead.
   syncDirectory(directory.fd===undefined?dest:directory.fd);parent.sync();
+  parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
  }catch(error){
   if(owned)try{parent.retained();const ownPath=published?target:stage;if(sameEntry(ownPath,owned)){fs.rmSync(ownPath,{recursive:true,force:true});parent.sync();}}catch{}
   throw error;
  }finally{if(directory)directory.close();parent.close();}
- return {verified:true,restored:true,files:manifest.files.map(x=>x.name)};
+ return {verified:true,restored:true,files:manifest.files.map(x=>x.name),publicationIdentity:{dev:owned.dev,ino:owned.ino}};
 }
 if(require.main===module){try{const [action,...args]=process.argv.slice(2);let result;if(action==='backup'&&args.length>=2)result=backup(args.slice(1),args[0]);else if(action==='verify'&&args.length===1)result=verify(args[0]);else if(action==='restore'&&(args.length===2||args.length===3&&args[2]==='--apply'))result=restore(args[0],args[1],{apply:args[2]==='--apply'});else throw Error('usage: backup <new-dir> <state-file...> | verify <backup-dir> | restore <backup-dir> <empty-dir> [--apply]');console.log(JSON.stringify(result,null,2))}catch(e){console.error(e.message);process.exitCode=1}}
 module.exports={backup,verify,restore,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory};
