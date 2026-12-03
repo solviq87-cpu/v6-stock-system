@@ -1,27 +1,41 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const E=require('../src/core/intelligence-evolution');
-const S=require('../src/core/evolution-research-statistics');
-const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const store=require('../src/core/research-workspace-store');
 const asOf=Date.parse('2026-11-23T14:00:00+08:00');
-test('model diagnosis binds original visible numeric inputs, not later archive revisions or future records',async()=>{
- const archive={scope:'main',dictionaryVersion:'original',catalog:[],checks:[],trades:[],plans:[],bars:[]};
- const base=await E.buildEvolutionReport({archive,code:'600001',asOf});
- const diagnostic={kind:'diagnostic',recordedAt:asOf,hash:'a'.repeat(64),data:{protocol:'evolution-diagnostics-v1',code:'600001',asOf,horizon:5,
-  historyFingerprint:hash(null),nativeInputsFingerprint:hash(S.diagnosticInputsFromEvents([],null,{asOf})),
-  implementationFingerprint:base.sources.implementationFingerprint,modelInputsFingerprint:base.sources.modelInputsFingerprint,
-  result:{status:'not-evaluated',reason:'原档案尚无成熟样本'}}};
- const read=state=>E.buildEvolutionReport({archive:state,events:[diagnostic],code:'600001',asOf});
- assert.equal((await read(archive)).sources.diagnosticRecord,diagnostic.hash);
+test('model diagnosis binds original visible numeric inputs, not later archive revisions or future records',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:asOf});
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-diagnostic-cache-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const root=path.join(dir,'archive'),workspaceRoot=path.join(dir,'workspace'),code='600001';
+ const {shortlineJob}=await import('../src/research/shortline/store.mjs');
+ const stored=await shortlineJob({root,book:'main',replica:false});
+ assert.equal(stored.ok,true);const archive=stored.state;
+ const created=await E.runStoredEvolutionDiagnostics({root,workspaceRoot,query:{code,asOf},
+  input:{symbol:code,asOf,requestId:'model-cache-original-diagnosis'}});
+ assert.equal(created.ok,true);
+ // The original journal assigns the real commit time and all input fingerprints.
+ const cutoff=created.recordedAt,[diagnostic]=store.readEvents(workspaceRoot,{asOf:cutoff});
+ assert.equal(diagnostic.hash,created.recordId);
+ const read=(state,receipt=diagnostic)=>E.buildEvolutionReport({archive:state,events:[receipt],code,asOf:cutoff});
+ const base=await read(archive);
+ assert.equal(base.sources.diagnosticRecord,diagnostic.hash);
  const oldImplementation=structuredClone(diagnostic);oldImplementation.data.implementationFingerprint='0'.repeat(64);
- assert.equal((await E.buildEvolutionReport({archive,events:[oldImplementation],code:'600001',asOf})).sources.diagnosticRecord,null,'a different implementation cannot reuse the old diagnosis');
- const future=structuredClone(archive);future.revision=900;future.checks.push({id:'late',code:'600001',createdAt:asOf+1,asOf:asOf+1});
+ assert.equal((await read(archive,oldImplementation)).sources.diagnosticRecord,null,'a different implementation cannot reuse the old diagnosis');
+ const future=structuredClone(archive);future.revision=900;future.checks.push({id:'late',code:'600001',createdAt:cutoff+1,asOf:cutoff+1});
  assert.equal((await read(future)).sources.diagnosticRecord,diagnostic.hash);
  assert.equal((await read(future)).sources.modelInputsFingerprint,base.sources.modelInputsFingerprint);
- const changed=structuredClone(archive);changed.checks.push({id:'known',code:'600001',createdAt:asOf-1,asOf:asOf-1});
+ const changed=structuredClone(archive);changed.checks.push({id:'known',code:'600001',createdAt:cutoff-1,asOf:cutoff-1});
  assert.equal((await read(changed)).sources.diagnosticRecord,null,'changed learning inputs invalidate saved diagnosis');
  const unbound=structuredClone(diagnostic);delete unbound.data.modelInputsFingerprint;
- assert.equal((await E.buildEvolutionReport({archive,events:[unbound],code:'600001',asOf})).sources.diagnosticRecord,null,'old receipt cannot certify new actual model execution');
+ assert.equal((await read(archive,unbound)).sources.diagnosticRecord,null,'old receipt cannot certify new actual model execution');
+ const legacyData=structuredClone(diagnostic.data);delete legacyData.stage4InputsFingerprint;
+ const legacyRoot=path.join(dir,'legacy-workspace');
+ const saved=store.appendEvent(legacyRoot,'diagnostic',legacyData,{requestId:'legacy-cache-missing-stage4',now:cutoff});
+ const [legacy]=store.readEvents(legacyRoot,{asOf:cutoff});
+ assert.equal(legacy.hash,saved.hash);
+ assert.equal((await read(archive,legacy)).sources.diagnosticRecord,null,'a receipt without the cross-asset inputs cannot certify this diagnosis');
+ assert.deepEqual(store.readEvents(legacyRoot),[legacy],'the valid original journal entry remains readable and unchanged');
 });
 test('model cache binds safe operator identity and preserves teaching markers without exposing executable paths',async()=>{
  const archive={sampleScope:'test',checks:[],plans:[],trades:[],bars:[]};
