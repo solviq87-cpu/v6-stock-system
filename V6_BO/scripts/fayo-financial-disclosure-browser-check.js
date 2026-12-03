@@ -15,8 +15,18 @@ const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDe
  const files=['receipt.json','catalogue.json','source.pdf'].map(n=>path.join(dir,n));[JSON.stringify(receipt),catalogue,pdf].forEach((s,i)=>fs.writeFileSync(files[i],s));
  const saved=runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at,extractText:()=>body});
  assert.equal(saved.financialReview.disclosureReview.sections.length,6);
+ const saveForecast=(eventId,number,suffix,reference='')=>{
+  const title='隔离示例公司2026年第三季度业绩预告'+suffix,body='证券代码：600001\n公告编号：'+number+'\n'+title+'\n业绩预告期间：2026年7月1日至2026年9月30日\n业绩预告修正\n'+reference+'\n仅隔离测试材料，预告数值未核验，不能作为已经实现的利润。\f';
+  const pdf='%PDF-isolated-forecast-'+eventId,adjunctUrl='finalpage/'+day+'/'+eventId+'.PDF',catalogue=JSON.stringify({announcements:[{announcementId:eventId,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl,adjunctType:'PDF'}]});
+  const receipt={permissionRef:'isolated-forecast-fixture',permissionScope:'private-research-archive',code:'600001',announcementId:eventId,url:'https://static.cninfo.com.cn/'+adjunctUrl,catalogueSha256:sha(catalogue),pdfSha256:sha(pdf)};
+  [JSON.stringify(receipt),catalogue,pdf].forEach((s,i)=>fs.writeFileSync(files[i],s));
+  return runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at,extractText:()=>body});
+ };
+ const priorForecast=saveForecast('1235','2026-001',''),newForecast=saveForecast('1236','2026-002','修正公告','原业绩预告公告编号：2026-001');
+
  const good=await app.request('/api/research/news-evidence?symbol=600001');assert.equal(good.status,200);assert.equal(good.headers['cache-control'],'no-store');
- assert.equal(good.body.result.rows[0].financialReview.disclosureReview.sourceRevisionId,sha(pdf));
+ assert.equal(good.body.result.rows.find(r=>r.eventHash===saved.eventHash).financialReview.disclosureReview.sourceRevisionId,sha(pdf));
+ assert.equal(good.body.result.rows[0].financialReview.disclosureReview.forecastChain.references[0].eventHash,priorForecast.eventHash);
  for(const token of ['',app.viewerToken]){const denied=await app.request('/api/research/news-evidence?symbol=600001','GET',null,token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.raw.includes('标准无保留'),false);}
  browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});const origin='http://127.0.0.1:'+app.port;
  for(const width of [1366,390]){
@@ -30,17 +40,23 @@ const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDe
   const input=room.getByLabel('证券代码（留空查看全部）',{exact:true});await input.fill('600001');
   const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/news-evidence'&&r.request().method()==='GET');
   await room.getByRole('button',{name:'读取新闻与公告证据',exact:true}).click();assert.equal((await(await response).json()).ok,true);
-  const panel=room.locator('section').filter({has:page.getByRole('heading',{name:'财报与公告原文核对',exact:true})}).first();await panel.waitFor();
+  const originalCard=room.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
+  const panel=originalCard.locator('section').filter({has:page.getByRole('heading',{name:'财报与公告原文核对',exact:true})}).first();await panel.waitFor();
   await panel.getByText('审计与持续经营 · 原文待核',{exact:true}).click();await panel.getByText('第 1 页 · 原文片段 1',{exact:true}).first().click();
   await panel.getByText('会计师对本公司财务报表出具了标准无保留意见的审计报告。',{exact:true}).waitFor();
   assert.match(await panel.innerText(),/附件引用.*尚未核验/);assert.match(await panel.innerText(),/不代表未披露/);
   assert.equal(await panel.getByRole('link',{name:'打开 PDF 原文逐页核对',exact:true}).getAttribute('href'),url);
   await panel.getByText('订单与合同兑现 · 原文待核',{exact:true}).click();
   await panel.getByText('第 1 页 · 原文片段 1',{exact:true}).last().click();assert.match(await panel.innerText(),/收入确认字样/);assert.doesNotMatch(await panel.innerText(),/现金回收字样/);
+  const corrected=room.locator('section').filter({has:page.getByRole('heading',{name:'隔离示例公司2026年第三季度业绩预告修正公告',exact:true})}).first();
+  const chain=corrected.locator('section').filter({has:page.getByRole('heading',{name:'业绩预告原文关联',exact:true})}).first();await chain.waitFor();
+  await chain.getByText('原文引用 2026-001',{exact:true}).click();assert.match(await chain.innerText(),new RegExp(priorForecast.eventHash));
+  assert.match(await chain.innerText(),/2026-07-01 至 2026-09-30/);assert.match(await chain.innerText(),/未计算，关联不代表/);
+  assert.equal(await chain.getByRole('link',{name:'查看对应原文',exact:true}).getAttribute('href'),'https://static.cninfo.com.cn/finalpage/'+day+'/1235.PDF');
   const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));assert.ok(overflow<=1,'native disclosure must fit '+width+': '+overflow);
   if(process.env.V6_UI_QA_DIR){fs.mkdirSync(process.env.V6_UI_QA_DIR,{recursive:true});await panel.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.V6_UI_QA_DIR,'financial-disclosure-'+width+'.png')});}
   await input.fill('600002');assert.equal(await room.getByRole('heading',{name:'财报与公告原文核对',exact:true}).count(),0,'switching issuer clears private prior result');
-  report.viewports.push({width,overflow,realImport:true,immutableJournal:true,privateHttp:true,nativePanel:true,sourceLink:true,sourcePageAndHash:true,wrongIssuerCleared:true});await context.close();
+  report.viewports.push({width,overflow,realImport:true,immutableJournal:true,privateHttp:true,nativePanel:true,sourceLink:true,sourcePageAndHash:true,wrongIssuerCleared:true,explicitForecastReference:true,noInferredQuarter:true});await context.close();
  }
  assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);report.complete=true;
 }finally{await browser?.close();await app?.close();if(dir)fs.rmSync(dir,{recursive:true,force:true});if(process.env.V6_UI_QA_DIR)fs.writeFileSync(path.join(process.env.V6_UI_QA_DIR,'financial-disclosure-browser.json'),JSON.stringify(report,null,2)+'\n');}

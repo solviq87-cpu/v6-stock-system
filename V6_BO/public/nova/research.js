@@ -420,6 +420,25 @@ function evidence(ctx){
           ['正文与附件',coverage.attachments==='referenced-not-resolved'?'发现附件引用，尚未核验附件是否齐全':'附件完整性未知'],
           ['未检索到段落','不代表未披露、无风险或网络检索完整']]),n('p',arr(disclosure.limitations).join('；'),'fy-note'));
         if(coverage.excerptsTruncated)reading.append(n('p','本次原文片段达到展示上限，请打开完整来源继续核对。','fy-note'));
+        const chain=disclosure.forecastChain;
+        if(chain&&Number.isSafeInteger(chain.knownAt)&&chain.knownAt<=asOf){
+          const states={'root-source':'原始预告材料，原文未指向其他版本','source-reference-linked':'按原文明示编号关联，未经独立认证',
+            'incomplete-source-chain':'原件、期间或明确关联缺失','conflicting-source-chain':'编号、期间或时间顺序冲突，停止采信','budget-exceeded':'本次关联范围超出预算，未给结论'};
+          const types={forecast:'业绩预告','revised-forecast':'预告修正',flash:'业绩快报','financial-report':'正式报告字样'};
+          const links=box('业绩预告原文关联',states[chain.status]||'关联未核实',facts([
+            ['本材料公告编号',chain.announcementNumber||'未知'],['材料阶段',types[chain.documentStage]||'未知'],
+            ['原文明确期间',chain.accountingPeriod?chain.accountingPeriod.start+' 至 '+chain.accountingPeriod.end:'未知，不由季度标题推定单季或累计'],
+            ['全部所需材料可知时间',clock(chain.knownAt)],['预测值、实现利润与预期差','未计算，关联不代表口径可比或业绩兑现']]));
+          for(const ref of arr(chain.periodLocations))if(bound(ref))links.append(detail('第 '+ref.page+' 页 · 期间原文',n('p',ref.excerpt)));
+          for(const ref of arr(chain.references)){
+            if(!bound(ref.location))continue;
+            const one=detail('原文引用 '+ref.number,n('p',ref.location.excerpt),facts([
+              ['页码',ref.location.page],['本地对应版本',ref.eventHash||'未关联'],['关联状态',ref.status==='source-linked'?'同股、明确期间和唯一编号匹配；仍未核实':'缺失或冲突，不采信'],
+              ['对应材料可知时间',ref.knownAt?clock(ref.knownAt):'未知']]));
+            if(ref.eventHash&&ref.sourceUrl)one.append(linked('查看对应原文',ref.sourceUrl));links.append(one);
+          }
+          reading.append(links);
+        }
         const stages={plan:'计划字样',intention:'意向字样','not-executed':'未实施字样','reported-execution':'已披露执行字样',cancelled:'取消或终止字样',
           'contract-signed':'合同签订字样','revenue-recognized':'收入确认字样','cash-received':'现金回收字样','context-only':'上下文，进展未知'};
         const subjects={'issuer-declared':'公司自述，主体待核','related-party':'涉及子公司或关联方，不能归属发行人',unknown:'主体未知'};

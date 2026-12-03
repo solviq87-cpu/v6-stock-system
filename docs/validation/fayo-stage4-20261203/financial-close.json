@@ -42,7 +42,7 @@
       "state": "partial-wired-targeted-passed",
       "fullTaskAccepted": false,
       "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
-      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport + linkForecastDisclosures; news-evidence-journal.queryAt visible-prefix association",
       "consumers": [
         "cninfo-document-import.runDocumentCommand",
         "news-evidence-journal.queryAt",
@@ -54,13 +54,14 @@
         "V6_BO/tests/financial-disclosure-review.test.js",
         "V6_BO/tests/function-integration-financial-report.test.js",
         "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
-        "financial-close-public-source.json"
+        "financial-close-public-source.json",
+        "V6_BO/tests/financial-forecast-chain.test.js"
       ],
-      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "results": "Original CLI→journal→HTTP→native source-reference chain passed; exact issuer, one announcement number and explicit full accounting range required. Wrong/cyclic/future/late/missing/conflicting evidence and 100-document/2000-step budgets fail closed. Native 1366/390 source-chain shown. Forecast/realized values remain null; complete financial-quality task remains partial.",
       "sourceSha": "bind to batch commit and parent final combined SHA",
-      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "cost": "No new service/network/dependency. Maximum 100 eligible PDF documents, 8 refs/document, depth16, 2000 resolve steps and memoized reused nodes. Isolated100doc×50 passes measured67.13ms total; RSS delta15.5MiB includes allocation/GC, not a leak or production SLO claim.",
       "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
-      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "next": "Obtain valid complete forecast/flash/report originals and actual declared units/ranges; independently compare consistent projected vs realized values and outcomes. Do not infer single-quarter/cumulative period from title or derive midpoint as actual result.",
       "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
     },
     {
@@ -315,5 +316,9 @@
       "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
       "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
     }
+  ],
+  "checkpoints": [
+    "5d6c608814029645caa6b53b2f5e0a47fdf4d90a",
+    "C02 continuation: bind to exact saved commit and combined integration SHA"
   ]
 }
