@@ -1,6 +1,6 @@
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge} from './ui.js';
-import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout} from './account-readout.mjs';
+import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout} from './account-readout.mjs';
 import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader} from './push-log-readout.mjs';
 import {projectReadinessDiagnostics} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
@@ -1090,6 +1090,12 @@ function authority(ctx) {
   const call=async(p,action,extra={})=>{ensure(p);const r=await request(ctx,'/api/research/order-account',{method:'POST',body:{accountId:p.accountId,action,...extra}});ensure(p);return r.result;};
   const show=(data,reconciliation)=>{
     current=data;const root=data.account||{},availability=authorityAvailability(data,reconciliation?.positionReadout),positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
+    const receipt=reconciliation?.positionReadout;
+    const matched=reconciliation?.accountRevision===data.revision&&(!receipt||receipt.snapshotFingerprint===data.fingerprint&&receipt.accountFingerprint===root.fingerprint);
+    const safety=authorityReconciliationReadout(matched?reconciliation:null);
+    const safetySummary=el('div',{'data-authority-reconciliation':safety.state},notice('账务核验：'+safety.label+'；'+safety.exposure+'。'),
+      el('p',{},safety.corporate),...safety.reasons.map(reason=>el('p',{},reason)),
+      el('small',{},matched?'绑定原账户版本 '+data.revision+'；内部范围核验不代表独立券商对账。':'尚无同一账户版本的核验回执，不能沿用旧状态。'));
     const available=(r,key)=>{const value=availability?.positions.get(r.symbol)?.[key];return value==null?'待核验':fmt(value,0);};
     const rules=authorityRuleReadout(reconciliation?.ruleExplanation);
     const ruleDetails=el('details',{class:'fy-details','data-rule-explanation':true},el('summary',{},'制度依据与未验范围'),
@@ -1105,18 +1111,25 @@ function authority(ctx) {
         rules.total>rules.evidence.length?notice('显示前 '+rules.evidence.length+' / '+rules.total+' 项；其余依据未在此展开。'):null):notice('此服务尚无可核对的制度影子回执；不推断逐证券适用或放行。'));
     const batches=r=>r.readout.lots===null?'批次未知':el('details',{},el('summary',{},r.readout.lots.length+' 批'),
       r.readout.lots.map(lot=>el('p',{},text(lot.buyDate)+' · '+fmt(lot.quantity,0)+' 股 · 剩余成本 '+yuan(lot.cost)+' · 原费用已计入成本')));
-    output.replaceChildren(el('div',{class:'fy-metrics'},metric('账户现金',yuan(root.cash)),metric('快照版本',fmt(data.revision,0)),metric('持有资产',fmt(positions.filter(p=>number(p.quantity)>0).length,0)),metric('账务事件',fmt(arr(root.events).length,0))),
-      table([['资产',r=>action(r.symbol,()=>ctx.selectStock(r.symbol),'text')],['股数',r=>fmt(r.readout.quantity,0)],['剩余成本',r=>yuan(r.readout.cost)],['持仓批次',batches],['当前可卖',r=>available(r,'sellableQuantity')],['批次预留',r=>available(r,'lotReservedQuantity')],['未完成卖单',r=>available(r,'pendingSellQuantity')],['扣预留可用',r=>available(r,'availableQuantity')]],positions),
+    const holdings=table([['资产',r=>action(r.symbol,()=>ctx.selectStock(r.symbol),'text')],['股数',r=>fmt(r.readout.quantity,0)],['剩余成本',r=>yuan(r.readout.cost)],['持仓批次',batches],['当前可卖',r=>available(r,'sellableQuantity')],['批次预留',r=>available(r,'lotReservedQuantity')],['未完成卖单',r=>available(r,'pendingSellQuantity')],['扣预留可用',r=>available(r,'availableQuantity')]],positions);
+    // Keep stock identity and cents readable on narrow screens. The existing
+    // wrapper scrolls locally; no column or backend holding is discarded.
+    const holdingsTable=holdings.querySelector('table');
+    if(holdingsTable){holdingsTable.style.minWidth='840px';holdingsTable.style.tableLayout='auto';for(const cell of holdingsTable.querySelectorAll('th,td'))cell.style.whiteSpace='nowrap';}
+    output.replaceChildren(safetySummary,el('div',{class:'fy-metrics'},metric('账户现金',yuan(root.cash)),metric('快照版本',fmt(data.revision,0)),metric('持有资产',fmt(positions.filter(p=>number(p.quantity)>0).length,0)),metric('账务事件',fmt(arr(root.events).length,0))),
+      holdings,
       availability?notice('原账务核验 '+availability.tradeDate+' · '+date(availability.checkedAt)+'；数量已扣对应预留，申报仍须原授权与风控核验。'):
         notice('可卖数量未知：尚无同快照、当日账务核验回执；不沿用上次账务缓存作为当前可卖。'),
       notice('剩余批次成本包含已归属的买入费用；缺成本或批次数量不一致时显示未知。可卖权限以当前日期的原账务核验为准。'),
       el('h3',{},'委托状态'),table([['订单',r=>text(r.order?.orderId)],['资产',r=>text(r.order?.symbol)],['方向',r=>text(r.order?.side)],['状态',r=>text(r.state?.status||r.state?.phase)],['剩余数量',r=>fmt(r.state?.remainingQuantity,0)]],orders),
       el('h3',{},'账户事件'),table([['成交时间',accountEventTime],['方向',r=>text(r.side)],['资产',r=>text(r.symbol)],['数量',r=>fmt(r.quantity,0)],['成交价',r=>yuan(r.price)],['手续费',r=>yuan(r.fee)]],arr(root.events)),ruleDetails);
     for(const [key]of fields)policyInputs[key].value=data.riskPolicy?.[key]??'';
+    return safety;
   };
   const read=async()=>{const p=plan();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p))return;let reconciliation=null;
     try{reconciliation=await call(p,'reconcile');}catch{if(!live(p))return;}
-    if(!live(p))return;show(data,reconciliation);status.textContent='主账户已读取 · 原始账务与委托相互核对。';
+    if(!live(p))return;const safety=show(data,reconciliation);status.textContent=safety.state==='consistent'?'主账户已读取 · 原始账务与委托相互核对。':
+      safety.state==='restricted'?'主账户已读取 · 已限制新增风险，请查看原核验原因。':safety.state==='mismatch'?'主账户已读取 · 账务核验异常，请查看原核验原因。':'主账户已读取 · 账务核验未知，请核对当前版本。';
   }catch(error){if(live(p))status.textContent=error.message;}};
   account.addEventListener('change',()=>{generation++;preview=null;current=null;output.replaceChildren();for(const node of Object.values(policyInputs))node.value='';status.textContent='账户已切换，请重新读取；尚未发起任何账户写入。';});
   host.append(panel('权威账务工作台','这是既有模拟订单与资金的同一份权威快照，和研究预演账户分开。',el('div',{class:'fy-toolbar'},account,action('读取账户',read,'primary'),action('读取拒单审计',async()=>{const p=plan();try{const result=await call(p,'audit',{pagination:{limit:100}});if(!live(p))return;output.replaceChildren(notice('审计记录 '+text(result.total)+' 条 · 当前最多显示100条'),table([['时间',r=>date(r.at||r.recordedAt||r.ts)],['资产',r=>text(r.symbol||r.order?.symbol)],['原因',r=>arr(r.reasonCodes).join(' · ')||text(r.reason)],['依据',r=>text(r.note||r.message)]],arr(result.items||result.records)));status.textContent='已读取拒单审计';}catch(error){if(live(p))status.textContent=error.message;}})),status,output));

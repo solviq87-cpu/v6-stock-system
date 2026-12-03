@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {chromium}=require('playwright');
 const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {checkAccountProtection}=require('../tests/helpers/account-protection-browser.cjs');
 async function run(){
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-cost-ui-')),clockFile=path.join(temp,'clock');
  const now=Date.parse('2026-11-16T10:00:00+08:00'),day='2026-11-16',out=process.env.FAYO_PRODUCT_QA_DIR;
@@ -60,7 +61,8 @@ async function run(){
     ruleExplanationTested:process.env.FAYO_EXPECT_RULE_EXPLANATION==='1',errors});await context.close();
   }
   const after=await call('read');assert.equal(after.revision,revision);assert.equal(after.account.events.length,events);
-  const result={scope:'native-HTTP-simulated-fills-to-original-authority-UI',actualDevice:false,realTrades:0,externalMessages:0,revisionUnchanged:true,results};
+  const protection=await checkAccountProtection({browser,output:out});
+  const result={scope:'native-HTTP-simulated-fills-to-original-authority-UI',actualDevice:false,realTrades:0,externalMessages:0,revisionUnchanged:true,results,protection};
   if(out)fs.writeFileSync(path.join(out,'authority-cost-browser.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
  }finally{await browser?.close();await fixture?.close();fs.rmSync(temp,{recursive:true,force:true});}
 }

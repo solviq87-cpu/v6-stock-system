@@ -1,4 +1,5 @@
 import {h,button,section,field,note,empty,table,format,dateTime,professionalDetails} from './ui.js';
+import {authorityReconciliationReadout} from './account-readout.mjs';
 const arr=x=>Array.isArray(x)?x:[],finite=x=>typeof x==='number'&&Number.isFinite(x),val=x=>x==null?'未知':String(x);
 const num=x=>finite(x)?format(x,2):'未知',pct=x=>finite(x)?format(x*100,2)+'%':'未知';
 const facts=rows=>h('dl',{class:'fy-facts'},rows.map(([label,value])=>h('div',{class:'fy-fact'},h('dt',{},label),h('dd',{},val(value)))));
@@ -15,6 +16,7 @@ const reasons={
  FEWER_THAN_TWELVE_PAIRED_HORIZONS:'少于12个相互独立、期限相同的历史区间',MISSING_CONTINUOUS_DAILY_EQUITY_EVIDENCE:'缺少连续交易日的完整权益边界',
  PENDING_CASH_RESERVATION_MISMATCH:'待买委托含费冻结资金超出账户现金',PENDING_BUY_BUDGET_UNKNOWN:'待买委托含费预算未知',
  PENDING_SELL_RESERVATION_MISMATCH:'待卖委托冻结数量与持仓不一致',ORPHAN_SELL_RESERVATION:'待卖冻结没有对应持仓',
+ CORPORATE_SETTLEMENT_AMOUNT_CONFLICT:'权益结算现金与成本金额存在已证矛盾，原账户进入只读保护',
  SHARED_CASH_BUDGET_EXCEEDED:'共同可用资金不足',SHARED_GROSS_LIMIT_EXCEEDED:'共同总敞口超出原限额',
  SHARED_AFTER_FEE_GROSS_LIMIT_EXCEEDED:'含费后共同总敞口超出原限额',SHARED_AFTER_FEE_PLAN_CAP_EXCEEDED:'含费后原计划额度不足',
  SHARED_AFTER_FEE_SINGLE_LIMIT_EXCEEDED:'含费后单股额度不足',SHARED_SECTOR_BUDGET_RECHECK_REQUIRED:'共同行业额度仍需重新核验',
@@ -142,14 +144,15 @@ function portfolioView(r){
 }
 
 export function renderAdvancedAccountRisk(ctx,data,{onChanged=()=>{}}={}){
- const root=section('权威模拟账户 · 退出、对账与组合风险','沿用原账本、原报价和风险门禁；所有估计都有来源与缺项，成交能力不能由报告确认。');root.classList.remove('fy-panel');
+ const root=section('权威模拟账户 · 退出、对账与组合风险','沿用原账本、原报价和风险门禁；所有估计都有来源与缺项，成交能力不能由报告确认。');root.classList.remove('fy-panel','fy-section');
  if(ctx.role!=='edit'&&ctx.canEdit!==true){root.append(note('需要原编辑身份才能查看私有账户风险证据。'));return root;}
  if(data?.mode!=='advanced-account-risk-readonly'||data.canTrade!==false||data.writesAccount!==false){root.append(note('高级账户风险证据尚未取得，保持未知。'));return root;}
  root.append(facts([['读取状态',({observed:'已读取原账户证据',incomplete:'部分证据不足',replica:'副本，需在原主实例核对',busy:'已有读取任务，请稍后重试',timeout:'读取超时','role-changed':'实例角色已变化'})[data.status]||'证据不足'],['本进程读取样本',data.telemetry?.sampleCount],['读取 P50 / P95 (ms)',data.telemetry?.sampleCount?val(data.telemetry.p50Ms)+' / '+val(data.telemetry.p95Ms):'未知']]));
  for(const account of arr(data.accounts)){
   const name=account.account==='pool'?'精选模拟账户':'预选模拟账户',box=section(name,'原账户版本 '+val(account.revision)+' · '+dateTime(account.checkedAt));
-  box.classList.remove('fy-panel');const reconciliation=account.reconciliation;
-  box.append(...[facts([['原账本检查',account.originalReadValidation===true?'已通过':'未知 / 需核对'],['内部对账',reconciliation?.internallyConsistent===true?'一致（仅已列明范围）':'未知 / 异常'],['期初至当前数量流水',reconciliation?.quantityFlowVerified===true?'已核对':'历史凭据不足'],['现金',num(account.cash)],['冻结资金',num(account.reservedCash)],['可用资金',num(account.availableCash)],['原始报价权益估计',num(account.equity)]]),gaps(reconciliation?.missing),gaps(reconciliation?.reasonCodes)].filter(Boolean));
+  box.classList.remove('fy-panel','fy-section');const reconciliation=account.reconciliation;
+  const safety=authorityReconciliationReadout(reconciliation?.accountRevision===account.revision?reconciliation:null);
+  box.append(...[facts([['原账本检查',account.originalReadValidation===true?'已通过':'未知 / 需核对'],['账务核验状态',safety.label],['新增风险',safety.exposure],['权益金额证据',safety.corporate],['内部对账',safety.state==='consistent'?'一致（仅已列明范围）':safety.state==='restricted'?'当前受限；内部结构一致不能解除限制':'未知 / 异常'],['期初至当前数量流水',reconciliation?.quantityFlowVerified===true?'已核对':'历史凭据不足'],['现金',num(account.cash)],['冻结资金',num(account.reservedCash)],['可用资金',num(account.availableCash)],['原始报价权益估计',num(account.equity)]]),gaps(reconciliation?.missing),gaps(safety.reasonCodes)].filter(Boolean));
   const exits=new Map(arr(account.portfolioEvidence?.exits).map(row=>[row.symbol,row])),rows=arr(account.positions).map(row=>({...row,exit:exits.get(row.symbol)}));
   box.append(rows.length?table([{label:'代码',value:x=>x.symbol},{label:'持有 / 可卖批次',value:x=>val(x.quantity)+' / '+val(x.sellable)},{label:'卖单冻结',value:x=>val(x.orderFrozen)},{label:'退出费用',value:x=>num(x.estimatedFee)},{label:'冲击压力',value:x=>num(x.exit?.estimatedMarketImpact)},{label:'条件退出天数',value:x=>val(x.exit?.conditionalSessions)},{label:'原始报价',value:x=>x.quoteAt?dateTime(x.quoteAt):'未知'}],rows):empty(account.status==='observed-unverified'?'原账本暂无持仓':'持仓证据未知'));
   const alerts=[...arr(account.alerts),...rows.flatMap(row=>arr(row.alerts)),...arr(account.portfolioEvidence?.exits).flatMap(row=>arr(row.alerts))];
