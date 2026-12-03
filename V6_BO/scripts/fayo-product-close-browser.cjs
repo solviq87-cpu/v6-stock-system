@@ -45,7 +45,7 @@ async function run(){
    const send=invalid.locator('dt').filter({hasText:'发送时间'}).locator('xpath=following-sibling::dd[1]');
    assert.equal(await send.innerText(),'时间未知');
    assert.match(await invalid.innerText(),/未取得设备回执/);
-   if(out)await invalid.screenshot({path:path.join(out,'invalid-notification-time-'+width+'.png')});
+   if(out)await page.getByRole('heading',{name:'投递追踪',exact:true}).locator('xpath=..').screenshot({path:path.join(out,'invalid-notification-time-'+width+'.png')});
    await page.locator('input[name=push-day]').fill('2026-03-02');
    await page.locator('input[name=push-day]').dispatchEvent('change');
    await page.getByRole('heading',{name:'合成有效历史记录',exact:true}).waitFor();
@@ -55,7 +55,9 @@ async function run(){
    await page.getByRole('heading',{name:'合成有效历史记录',exact:true}).waitFor();
    assert.match(await page.locator('.fy-push-history').innerText(),/000001/);
    assert.equal(await page.locator('body').evaluate(el=>el.scrollWidth>innerWidth),false,'no document horizontal overflow');
-   if(out)await page.locator('.fy-push-history').screenshot({path:path.join(out,'filtered-notification-history-'+width+'.png')});
+   // The original history subtree is replaced by normal reload/SSE. Capture
+   // its stable original panel; all live record and request assertions remain.
+   if(out)await page.getByRole('heading',{name:'投递追踪',exact:true}).locator('xpath=..').screenshot({path:path.join(out,'filtered-notification-history-'+width+'.png')});
    assert.deepEqual(errors,[]);assert.ok(reads.length>=2&&reads.every(s=>s===200),'completed native GETs are observed');
    results.push({width,nativeHistoryReads:reads.length,impossibleTime:'unknown',validCode:'000001',dateFilter:'2026-03-02',deviceReceipt:'unconfirmed',reloadCompleted:true,reloadRequestId:requestCount,errors});
    await context.close();
