@@ -22,7 +22,7 @@ function publicFeaturesAt(stock,day,tradingDates,featureSet){
  // Never feed an adjusted close into the existing order/cost ledger.
  return featureObservation({symbol:String(stock.symbol||stock.code),bars:history?.bars}, {
   includeTrend:featureSet==='public-trend-path-v1',asOf:signal.date,observedAt:signal.availableAt,tradingDates,
-  metadata:history?.metadataByDate?.[signal.date]??history?.metadata
+  metadata:history?.metadataByDate?.[signal.date]??history?.metadata,parentEvidence:history
  });
 }
 const catalogFingerprint=createHash('sha256').update(JSON.stringify(catalog)).digest('hex');

@@ -179,6 +179,38 @@
       "limits": "针对真实文件读写窗口的隔离故障，不是生产破坏实验；不声称抵抗任意拥有同UID系统权限的并发进程",
       "next": "准确提交定向/语法验证并推送；继续其余安全/归档边界；总管统一整机",
       "rollback": "仅回退程序，保留所有原始备份、最新合法恢复数据和权限"
+    },
+    {
+      "issueId": "AUD-P2-004",
+      "workline": "independent-deep-audit",
+      "baselineSha": "0fe133db32c1467186352cc301f74160bee45607",
+      "severity": "P2",
+      "title": "原信号同步读取未在open前防非普通文件阻塞，且读侧未执行原16MiB容量边界",
+      "files": [
+        "V6_BO/src/core/production-signal-journal.js",
+        "V6_BO/tests/production-signal-read-budget.test.js"
+      ],
+      "consumer": [
+        "server.js /api/signals/evidence 原同步HTTP读取",
+        "原机会雷达历史读取",
+        "原append幂等读回"
+      ],
+      "trigger": "隔离0700目录的合法信号文件名为FIFO时原readEvidence(limit1)5秒超时；35个各自合法且不足600KiB的归档超过写侧既有16MiB时读侧仍全读",
+      "impact": "异常或恢复后目录可能阻塞原HTTP事件循环、或突破本已规定的归档字节预算；不是通过公开接口创建FIFO的证明",
+      "fix": "O_NONBLOCK后验普通文件；实际descriptor读取受已查size+1约束并重核元数据；逐目录复用原MAX_BYTES累计预算，超限明确失败不截断分母",
+      "state": "fixed-targeted-precommit",
+      "testCommands": [
+        "node --test V6_BO/tests/production-signal-read-budget.test.js V6_BO/tests/production-signal-evidence.test.js V6_BO/tests/opportunity-radar-evidence.test.js"
+      ],
+      "evidence": [
+        "会话next/signal-reader/before.log",
+        "会话next/signal-reader/after.log",
+        "会话next/storage/readonly-signal-fifo-reproduction.json"
+      ],
+      "result": "原2反例均失败；修后22/22（0跳过），含增长文件反例及原档案/业务/雷达相邻保护",
+      "limits": "仅隔离文件系统故障；不宣称全系统安全或生产现场恢复完成，Windows FIFO不适用会显式skip，普通读回由原跨平台路径核验",
+      "next": "准确提交/最低Node/真实HTTP及最终统一全量继续",
+      "rollback": "仅回程序，原档案与异常证据保留，不删除用户目录或回滚合法数据"
     }
   ],
   "crossReferences": [

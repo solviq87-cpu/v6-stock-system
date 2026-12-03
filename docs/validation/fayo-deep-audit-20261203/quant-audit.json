@@ -1,6 +1,6 @@
 {
   "workline": "independent-deep-audit",
-  "scope": "有限模型研究与其原消费者；不是全仓完成认证",
+  "scope": "模型、历史准入与报价用途实际消费者的有限审计；不是全仓完成认证",
   "issues": [
     {
       "issueId": "AUD-QUANT-P1-001",
@@ -10,7 +10,10 @@
       "title": "原模型研究仅信较早availableAt而忽略显式晚到知识及接收时点",
       "implementationPaths": [
         "V6_BO/src/strategy/model-experiment.js:rawAvailableAt",
-        "V6_BO/src/core/research-calendar-source.js:observedTime export"
+        "V6_BO/src/core/research-calendar-source.js:observedTime export",
+        "V6_BO/src/strategy/china-value.js",
+        "V6_BO/src/strategy/public-factor-features.js",
+        "V6_BO/src/strategy/model-public-features.js"
       ],
       "consumer": [
         "V6_BO/tools/research-runner.js models",
@@ -21,7 +24,7 @@
       "trigger": "完整日K的availableAt早于训练/标签截止，但knownAt、recordedAt或receivedAt更晚；另有不存在民用日期或24:00被Date.parse归一。",
       "impact": "尚未实际取得的原始行情进入训练或标签；非法时点恢复进入候选，污染研究排序与回测。未涉及生产交易权限。",
       "fix": "复用既有严格observedTime，以availableAt/knownAt/firstKnownAt/receivedAt/recordedAt/retrievedAt最晚有效值作为原始日K可用时点；任一显式无效时钟均未知，不据另一别名恢复；毫秒精度之外保守不可用；完全未声明保持原legacy-unverified。",
-      "state": "fixed-targeted-exact-checkpoint",
+      "state": "fixed-targeted-current-source",
       "before": {
         "tests": 4,
         "passed": 0,
@@ -72,7 +75,144 @@
         "V6_BO/src/strategy/model-experiment.js": "56ba128665a637e2a2beb9991b927802529850f19799ee30e00a31c75125bbde",
         "V6_BO/src/core/research-calendar-source.js": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
         "V6_BO/tests/quant-model-clock-cli.test.js": "661a18f90dcc25f6e07351a7285ec0a9b15736230970614032a2ca4a7a5e9a12"
-      }
+      },
+      "followup": {
+        "baselineSha": "f9f761a5ab309adaab34bec41adba30d2e576bc8",
+        "reason": "继续独立反例发现observedAt/sourceTimestamp/quoteAt仍可掩盖；属于原P1-001，不新增问题计数",
+        "before": {
+          "tests": 9,
+          "passed": 6,
+          "failed": 3,
+          "evidence": "evidence/quant-model-source-clock-before.tap.gz"
+        },
+        "fix": "observedAt并入完整日K观察/知识时钟；sourceTimestamp/quoteAt独立限制最早可用边界，合法null保持未知，不认证实际接收或来源真实性",
+        "after": {
+          "tests": 72,
+          "passed": 72,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-combined-after.tap.gz"
+        },
+        "sourceFingerprintAtSave": "9c211de316cdec3e690e2304c77c4347caf1b2302f7af0980759e7ad0dd0056e"
+      },
+      "financialBenchmarkConsumerExtension": {
+        "baselineSha": "f32d7355748da023138fbba050a1249f1ee5eb39",
+        "implementationPath": "V6_BO/src/strategy/china-value.js",
+        "consumer": "原modelExperiment的China-value财务基准→原Python价格模型平行比较→原隔日开盘账本",
+        "before": {
+          "tests": 6,
+          "passed": 1,
+          "failed": 5,
+          "evidence": "evidence/quant-china-value-before.tap.gz"
+        },
+        "after": {
+          "tests": 23,
+          "passed": 23,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-china-value-after.tap.gz"
+        },
+        "fix": "复用严格observedTime和原aShareIdentity；publishedAt不能遮盖显式晚到/无效知识或接收clock，财务code/symbol不得借其他证券；保持合法缺额外字段旧资料未认证兼容和原市值30%分位算法，不编造单位/最新有效性。比例超数值范围不生成值。",
+        "sourceFingerprintAtSave": "8c5853da6b416757f75a9c217af000c487d4747a13f975a99f7267d702aca84b",
+        "limits": [
+          "这里只证实财务时点、显式证券绑定和原ratio边界，不认证币种单位、TTM组成或真正收益增益",
+          "两个原models真实10股CLI反例仍各有260行价格训练；只纠正原价值对照的不可用财务输入"
+        ]
+      },
+      "optionalPublicFactorConsumerExtension": {
+        "baselineSha": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487",
+        "implementationPaths": [
+          "V6_BO/src/strategy/public-factor-features.js",
+          "V6_BO/src/strategy/model-public-features.js"
+        ],
+        "consumers": [
+          "原/api/research/public-factors私有HTTP→原worker→实际字段结果",
+          "原models CLI可选factorHistory→原估计器及账本"
+        ],
+        "before": {
+          "tests": 10,
+          "passed": 0,
+          "failed": 10,
+          "evidence": "evidence/quant-public-factor-before.tap.gz"
+        },
+        "after": {
+          "tests": 33,
+          "passed": 33,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-public-factor-after.tap.gz"
+        },
+        "fix": "同一原因子helper复用observedTime/barOwnersMatch，核stock、元数据、所用21日窗与可选factorHistory父证据的显式时点及证券身份；nullable源clock仍未知；模型适配器不再丢掉父证据；新消费clock/身份绑定原输入指纹。复权研究数列与原未复权成交价仍独立。",
+        "legacyCompatibility": {
+          "trustedOriginalSource": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487:V6_BO/src/strategy/public-factor-features.js",
+          "entireOutputDeepEqual": true,
+          "legacyInputFingerprintPreserved": true,
+          "evidence": "evidence/quant-public-factor-legacy-oracle.json"
+        },
+        "intermediateTestDriverFailure": {
+          "result": "30/31; only new viewer test assumed403 while existing error contract isHTTP200/ok:false/no result",
+          "fix": "独立请求证实原只读拒绝；只纠正新测试为原错误协议并断言无因子数据，不改权限/原断言/业务代码",
+          "evidence": "evidence/quant-public-factor-first-contract-failure.tap.gz"
+        },
+        "limits": [
+          "明确合成传输/股票数据；实际原私有HTTP/worker/估计器/账本，不冒充实源或收益",
+          "新增内部parentEvidence选项只传既有factorHistory，无新增服务、API、持久库或策略票数",
+          "同值且合法的receipt改变可不改变数值但会改变输入证据指纹；没有自动晋级",
+          "既有原始公式/默认参数/目录版本不改；新增校验不认证源授权、自然交易日或统计增益"
+        ],
+        "sourceFingerprintsAtSave": {
+          "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
+          "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a"
+        }
+      },
+      "originalFactorFusionConsumerExtension": {
+        "baselineSha": "b46db7240bb5c7c1bf2de2d833e52bfa98955a3c",
+        "implementationPath": "V6_BO/src/strategy/extended-factor-engine.js",
+        "consumer": "原strategy-service.evaluateCandidate→scoreExtendedFactors→verifyFactorEvidence→原20%上限扩展融合",
+        "actualProducerContract": "原factor-evidence-capture→factor-shadow-evolution.normalizeFactorObservation明确登记firstKnownAt、revisedAt；只读未改producer",
+        "before": {
+          "tests": 5,
+          "passed": 1,
+          "failed": 4,
+          "evidence": "evidence/quant-extended-first-known-before.tap.gz",
+          "example": "firstKnownAt晚1ms仍15项扩展、weight0.2、finalScore16而legacy0"
+        },
+        "revisionBefore": {
+          "tests": 9,
+          "passed": 6,
+          "failed": 3,
+          "evidence": "evidence/quant-extended-revision-before.tap.gz",
+          "state": "已补firstKnownAt，尚未补revisedAt的中间源码"
+        },
+        "after": {
+          "tests": 175,
+          "passed": 175,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-factor-assistant-after.tap.gz",
+          "scope": "两根因新测试加原冻结producer/策略融合/资金/消息消费者"
+        },
+        "fix": "原parseInstant与opt-in gate上仅补已登记firstKnownAt接收下界、revisedAt上界。合法修订可早于随后观察；未扩展任意At字段或expiry。",
+        "excludedInitialProbe": {
+          "field": "retrievedAt",
+          "reason": "未登记在此proof producer合同，可能是回放重读时间；最初9项1过8失败探针包含4个未证实语义假设，不能算8个有效反例。修正为登记时钟5项1过4失败，并保护未登记重读metadata兼容。",
+          "evidence": "evidence/quant-extended-factor-clocks-before.tap.gz"
+        },
+        "limits": [
+          "不改权重、默认未启用证据门禁评分、feed门禁或正式交易权限。",
+          "旧null未知/未声明仍按原兼容；verifiedLive仍false，不认证历史授权、源覆盖或收益。"
+        ],
+        "sourceFingerprintAtSave": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d"
+      },
+      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa"
     },
     {
       "issueId": "AUD-QUANT-P1-002",
@@ -81,7 +221,10 @@
       "severity": "P1",
       "title": "模型训练未复用原K线身份及显式闭合状态门禁",
       "implementationPaths": [
-        "V6_BO/src/strategy/model-experiment.js"
+        "V6_BO/src/strategy/model-experiment.js",
+        "V6_BO/src/strategy/china-value.js",
+        "V6_BO/src/strategy/public-factor-features.js",
+        "V6_BO/src/strategy/model-public-features.js"
       ],
       "consumer": [
         "原research-runner models CLI",
@@ -133,7 +276,81 @@
         "V6_BO/src/strategy/model-experiment.js": "845205040009be68581d62cdc9d6e79c95eb463138d6c4a656ac090e9275b2e8",
         "V6_BO/tests/quant-model-identity-cli.test.js": "d32787d7a21c20255b436d489d60bbac26e59041d9952b95a773b66f15d7291a"
       },
-      "fixCheckpointSha": "7e6bc40c75ebbd39b24d532ec07687c9e2273a29"
+      "fixCheckpointSha": "7e6bc40c75ebbd39b24d532ec07687c9e2273a29",
+      "financialBenchmarkConsumerExtension": {
+        "baselineSha": "f32d7355748da023138fbba050a1249f1ee5eb39",
+        "implementationPath": "V6_BO/src/strategy/china-value.js",
+        "consumer": "原modelExperiment的China-value财务基准→原Python价格模型平行比较→原隔日开盘账本",
+        "before": {
+          "tests": 6,
+          "passed": 1,
+          "failed": 5,
+          "evidence": "evidence/quant-china-value-before.tap.gz"
+        },
+        "after": {
+          "tests": 23,
+          "passed": 23,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-china-value-after.tap.gz"
+        },
+        "fix": "复用严格observedTime和原aShareIdentity；publishedAt不能遮盖显式晚到/无效知识或接收clock，财务code/symbol不得借其他证券；保持合法缺额外字段旧资料未认证兼容和原市值30%分位算法，不编造单位/最新有效性。比例超数值范围不生成值。",
+        "sourceFingerprintAtSave": "8c5853da6b416757f75a9c217af000c487d4747a13f975a99f7267d702aca84b",
+        "limits": [
+          "这里只证实财务时点、显式证券绑定和原ratio边界，不认证币种单位、TTM组成或真正收益增益",
+          "两个原models真实10股CLI反例仍各有260行价格训练；只纠正原价值对照的不可用财务输入"
+        ]
+      },
+      "optionalPublicFactorConsumerExtension": {
+        "baselineSha": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487",
+        "implementationPaths": [
+          "V6_BO/src/strategy/public-factor-features.js",
+          "V6_BO/src/strategy/model-public-features.js"
+        ],
+        "consumers": [
+          "原/api/research/public-factors私有HTTP→原worker→实际字段结果",
+          "原models CLI可选factorHistory→原估计器及账本"
+        ],
+        "before": {
+          "tests": 10,
+          "passed": 0,
+          "failed": 10,
+          "evidence": "evidence/quant-public-factor-before.tap.gz"
+        },
+        "after": {
+          "tests": 33,
+          "passed": 33,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-public-factor-after.tap.gz"
+        },
+        "fix": "同一原因子helper复用observedTime/barOwnersMatch，核stock、元数据、所用21日窗与可选factorHistory父证据的显式时点及证券身份；nullable源clock仍未知；模型适配器不再丢掉父证据；新消费clock/身份绑定原输入指纹。复权研究数列与原未复权成交价仍独立。",
+        "legacyCompatibility": {
+          "trustedOriginalSource": "a58bcd19e9e1cd4cafb5cf574f88282e5aa33487:V6_BO/src/strategy/public-factor-features.js",
+          "entireOutputDeepEqual": true,
+          "legacyInputFingerprintPreserved": true,
+          "evidence": "evidence/quant-public-factor-legacy-oracle.json"
+        },
+        "intermediateTestDriverFailure": {
+          "result": "30/31; only new viewer test assumed403 while existing error contract isHTTP200/ok:false/no result",
+          "fix": "独立请求证实原只读拒绝；只纠正新测试为原错误协议并断言无因子数据，不改权限/原断言/业务代码",
+          "evidence": "evidence/quant-public-factor-first-contract-failure.tap.gz"
+        },
+        "limits": [
+          "明确合成传输/股票数据；实际原私有HTTP/worker/估计器/账本，不冒充实源或收益",
+          "新增内部parentEvidence选项只传既有factorHistory，无新增服务、API、持久库或策略票数",
+          "同值且合法的receipt改变可不改变数值但会改变输入证据指纹；没有自动晋级",
+          "既有原始公式/默认参数/目录版本不改；新增校验不认证源授权、自然交易日或统计增益"
+        ],
+        "sourceFingerprintsAtSave": {
+          "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
+          "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a"
+        }
+      }
     },
     {
       "issueId": "AUD-QUANT-P2-001",
@@ -152,7 +369,7 @@
       "trigger": "首次导入的最新日K含complete:false/closed:false/isClosed:false/final:false，或数据集/股票/日K显式知识、接收或来源时钟在实际接收之后；双源数字一致仍获admitted/quality85。",
       "impact": "原始完整历史准入与输出对明确不完整或未来字段给出错误准入状态；不能因该质量分数认定资料可用。未证明实际生产订单受影响。",
       "fix": "只在历史完整日K validateImport中复用原严格observedTime，所有登记的显式知识/接收/观察时钟核对收盘下界及实际接收上界；sourceTimestamp/quoteAt允许合法null但不生成证据，其他显式无效值不被别名遮盖；明确未闭合日K隔离。原实时报价及未闭合图形入口不变。",
-      "state": "fixed-targeted-precommit",
+      "state": "fixed-targeted-current-source",
       "before": {
         "tests": 17,
         "passed": 2,
@@ -182,6 +399,173 @@
       "sourceFingerprintsAtSave": {
         "V6_BO/src/core/market-data-center.js": "eb4161cae13341d9366c0e71719f8f53c5f69f2dc879783e14def382d99cd782",
         "V6_BO/tests/quant-history-import-completeness.test.js": "b21f22da8590a11a2477642fb8f8703a97705a2d29867009530e69bff3d24f03"
+      },
+      "fixCheckpointSha": "f9f761a5ab309adaab34bec41adba30d2e576bc8",
+      "additionalBusinessEvidence": {
+        "originalRawReplay": [
+          "明确未闭合的原字节在隔离后次日复核仍quarantined，不产生历史输出",
+          "先于首次实际接收的未来知识记录不能通过等待后复核回填原始判断"
+        ],
+        "combined": {
+          "tests": 72,
+          "passed": 72,
+          "failed": 0,
+          "evidence": "evidence/quant-combined-after.tap.gz"
+        }
+      }
+    },
+    {
+      "issueId": "AUD-QUANT-P1-003",
+      "workline": "independent-deep-audit",
+      "baselineSha": "115a76c9ea436d3d1dfe9e02f572cea5e8a3a9a5",
+      "severity": "P1",
+      "title": "非布尔行情用途或交易状态被当作允许并在候选投影后丢失限制",
+      "implementationPaths": [
+        "V6_BO/src/core/quote-observation-view.js"
+      ],
+      "consumer": [
+        "watch-condition-alert.js:watchConditionAlert",
+        "opportunity-watch.js:applyWatch",
+        "account-equity-evidence.js:markOf",
+        "原quoteSnapshotFields到候选报价消费"
+      ],
+      "trigger": "声明suspended:\"true\"、tradable:\"false\"、canNotify:\"false\"、canTrade:null或非布尔来源状态；原false/true比较未拒绝，投影又丢掉非法flag。",
+      "impact": "用途未知报价仍产生价格条件提醒、维持active状态及进入账户观察估值；无实际外发、交易或改账。",
+      "fix": "原helper区分未声明旧字段与非布尔；共同状态无效阻断共同用途，canNotify无效仅阻断通知。原投影以false保留拒绝，不复制任意非法对象。真实价格/来源/时点只读值保留。",
+      "state": "fixed-targeted-current-source",
+      "before": {
+        "tests": 21,
+        "passed": 2,
+        "failed": 19,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "evidence": "evidence/quant-quote-flags-before.tap.gz"
+      },
+      "after": {
+        "tests": 157,
+        "passed": 157,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "evidence": "evidence/quant-quote-flags-adjacent.tap.gz",
+        "scope": "新22项含原关注和真实隔离账本估值；原VM/parity、报价、持仓观察、模拟计划等135项"
+      },
+      "commands": [
+        "node --test V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/quote-observation-view.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/pool-quote-provenance.test.js V6_BO/tests/account-equity-evidence.test.js V6_BO/tests/manual-holding-risk-watch.test.js V6_BO/tests/paper-plan-entry-check.test.js V6_BO/tests/paper-plan-entry-binding.test.js V6_BO/tests/paper-plan-observer.test.js V6_BO/tests/paper-decision-plan.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/recommendation-evidence-review.test.js"
+      ],
+      "limits": [
+        "合成报价与隔离模拟账户，不认证真实渠道、自然交易日或真实收益。",
+        "未声明旧flag兼容，undefined按旧遗漏处理，不发明肯定canTrade。",
+        "合法THS/腾讯/东财/新浪与原15秒边界正对照；四连板/策略阈值不变。",
+        "无浏览器helper镜像，原VM/parity仍消费同一helper。最终组合全量和双端另验。"
+      ],
+      "sourceFingerprintsAtSave": {
+        "V6_BO/src/core/quote-observation-view.js": "57ed278b4bcf19353167851615fd778550e7ff552a0f1f199735e420d98220f0",
+        "V6_BO/tests/quant-quote-use-flag-types.test.js": "1c8ef02261e1f338d81300d9ec2fdc8e17ef555832b063c215adbcac3cc93f1b"
+      },
+      "rollback": "仅回退本批程序及新测试，保留合法账本、档案和配置；旧非布尔用途不能因回退被重新认证。",
+      "next": "准确保存提交最低Node22.6与npm check；继续有限未审消费者。",
+      "fixCheckpointSha": "34683cf57e0387c2d8f583b4b56f909fbccd840d",
+      "fundsConsumerExtension": {
+        "baselineSha": "7b3130fe13bda2fce6908867594d0ea61a22e24a",
+        "reason": "同一已声明boolean用途合同扩展，不新增问题数；没有复制资金算法或变更原合法来源",
+        "implementationPath": "V6_BO/src/core/quote-observation-view.js:fundsObservationView",
+        "consumer": "原opportunity-visuals.marketFrame当前板块资金聚合",
+        "before": {
+          "tests": 31,
+          "passed": 1,
+          "failed": 30,
+          "evidence": "evidence/quant-funds-flags-before.tap.gz"
+        },
+        "after": {
+          "tests": 101,
+          "passed": 101,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-funds-flags-after.tap.gz"
+        },
+        "additionalConsumers": {
+          "tests": 92,
+          "passed": 92,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-funds-flags-consumers.tap.gz",
+          "scope": "原THS parser/资金来源语义/资金联动/资金监视/机会雷达/原assistant消息；与101部分重叠，不累计为193独立测试"
+        },
+        "fix": "同helper一行复用invalidBooleanFlags，六个明确非布尔资金来源状态拒绝current/receipt分析；保留raw value/source/time，合法0、负值、遗漏/false及四来源正对照。",
+        "limits": [
+          "AI消息projectAssistantFunds的documented分类由其他工作线核验，不越权改共享模块；该函数原只读资金观察标签不由本批认证。",
+          "报价/资金算法阈值与原真实权限不变；未实际供应商接通或发消息。"
+        ],
+        "sourceFingerprintAtSave": "f9a84c708ecb1c0d163c38c499862962011a44f99c27604f83dbe23409437fd1"
+      },
+      "assistantFundsConsumerExtension": {
+        "baselineSha": "b46db7240bb5c7c1bf2de2d833e52bfa98955a3c",
+        "implementationPaths": [
+          "V6_BO/src/core/quote-observation-view.js:reportedEstimateEligible",
+          "V6_BO/src/core/investment-assistant-message.js:projectAssistantFunds"
+        ],
+        "consumer": "原projectAssistantStock及原消息生产projectAssistantFunds",
+        "before": {
+          "tests": 31,
+          "passed": 1,
+          "failed": 30,
+          "evidence": "evidence/quant-assistant-funds-before.tap.gz"
+        },
+        "after": {
+          "tests": 175,
+          "passed": 175,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-factor-assistant-after.tap.gz",
+          "scope": "两根因新测试加原冻结producer/策略融合/资金/消息消费者"
+        },
+        "fix": "原资金helper集中原供应商估算可读证据合同并输出reportedEstimateEligible，原AI投影只读取此boolean，删除其重复regex/flag名单。过期来源估算仍可查看但currentValue=null，未核状态不冒充供应商实测，volume/amount继续独立turnover-proxy。",
+        "compatibility": "新helper返回字段为增加字段；不从row反读该字段授信。原字段/状态、价格源/时点及合法0/负值不变，无新依赖/后台/外发。",
+        "sourceFingerprintsAtSave": {
+          "V6_BO/src/core/quote-observation-view.js": "259d4267a9715c3a4088b4512a08ed5466ca449b7a8e7e148aa660af64b78100",
+          "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
+        }
+      },
+      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa",
+      "conflictBooleanExtension": {
+        "baselineSha": "b79e905b66fe62b287a1ffabb01d7543a830517a",
+        "implementationPath": "V6_BO/src/core/quote-observation-view.js",
+        "consumers": [
+          "原watchConditionAlert→quoteSnapshotFields候选投影",
+          "原marketFrame→资金分析",
+          "原projectAssistantStock→资金可读标签"
+        ],
+        "before": {
+          "tests": 119,
+          "passed": 84,
+          "failed": 35,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-conflict-types-before.tap.gz",
+          "scope": "84已有正反例仍过，35个新增非布尔冲突别名失败"
+        },
+        "after": {
+          "tests": 274,
+          "passed": 274,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-conflict-types-after.tap.gz"
+        },
+        "fix": "原既有quote的sourceConflict/quoteSourceConflict/conflict及funds的fundsSourceConflict/fundsConflict明确boolean声明非法时保守冲突，复用同一个invalidBooleanFlags，不扩展任意业务字段；投影仍沿既有sourceConflict保留拒绝。",
+        "compatibility": "三个报价和两个资金flag的false/未声明继续兼容；价格、来源、原时点和原资金值保留只读；没有源家族过滤、新权重、权限或外发。",
+        "sourceFingerprintAtSave": "af0111703d87a522e3695094748b6fbd7a101ea0b5f8767d6dc54a89b4ff7b0f"
       }
     }
   ],
@@ -275,6 +659,81 @@
       "path": "V6_BO/src/strategy/multihorizon-relative-strength.js",
       "scope": "同日历观察群、显式时点与分母",
       "result": "targeted-read; no separate confirmed defect"
+    },
+    {
+      "path": "V6_BO/src/strategy/china-value.js",
+      "scope": "原模型研究财务价值基准的实际consumer及独立时点/主体反例",
+      "result": "引用AUD-QUANT-P1-001/P1-002同根因扩展，不新增缺陷计数"
+    },
+    {
+      "path": "V6_BO/src/strategy/public-factor-features.js",
+      "scope": "原可选复权因子实际私有HTTP/worker及模型消费者；时点、身份、证据指纹",
+      "result": "引用P1-001/P1-002同根因，旧失败/原公式独立矩/真实接线补证，不新增缺陷数"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-public-features.js",
+      "scope": "原可选复权因子实际私有HTTP/worker及模型消费者；时点、身份、证据指纹",
+      "result": "引用P1-001/P1-002同根因，旧失败/原公式独立矩/真实接线补证，不新增缺陷数"
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "scope": "全文件、原VM/parity共享报价用途及投影",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/core/watch-condition-alert.js",
+      "scope": "原价格条件提醒真实消费者",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/core/opportunity-watch.js",
+      "scope": "active状态失效反证",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/core/account-equity-evidence.js",
+      "scope": "只读markOf；其他账户业务由账户线所有",
+      "result": "AUD-QUANT-P1-003; synthetic isolated targeted consumer evidence"
+    },
+    {
+      "path": "V6_BO/src/strategy/snapshot-normalizer.js",
+      "scope": "原风险flag归一及缺失评分语义，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/strategy/open-source-research-signals.js",
+      "scope": "原日线研究公式与两个原消费者，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/strategy/preopen-watch.js",
+      "scope": "原历史股票池和交易日期消费者，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/strategy/auction-evidence-rules.js",
+      "scope": "原竞价证券/时点/虚拟与实际量价隔离，定向阅读",
+      "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/core/opportunity-visuals.js",
+      "scope": "marketFrame真实current funds聚合及未知/0/负值正反例，其他图表段只读",
+      "result": "AUD-QUANT-P1-003 same-root extension; no write to consumer"
+    },
+    {
+      "path": "V6_BO/src/strategy/extended-factor-engine.js",
+      "scope": "原严格可选因子融合及与冻结producer对照",
+      "result": "same-root targeted extension; no additional issue count"
+    },
+    {
+      "path": "V6_BO/src/core/investment-assistant-message.js",
+      "scope": "原资金投影消费者，其他AI生产/权限不由本批认证",
+      "result": "same-root targeted extension; no additional issue count"
+    },
+    {
+      "path": "V6_BO/src/core/factor-shadow-evolution.js",
+      "scope": "只读normalizeFactorObservation已登记时钟合同",
+      "result": "same-root targeted extension; no additional issue count"
     }
   ],
   "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
@@ -288,6 +747,52 @@
         "evidence/quant-history-import-before.tap.gz",
         "evidence/quant-history-import-after.tap.gz"
       ]
+    },
+    {
+      "title": "holding-signal-evidence单独60秒及弱身份可能直接发持仓提醒",
+      "result": "unwired-candidate-not-counted",
+      "reason": "rg当前server/src只见本文件导出与测试，未找到生产消费者；不把单独helper可疑行为说成实际通知漏洞，也未开发重复入口。"
     }
-  ]
+  ],
+  "currentSave": {
+    "baselineSha": "b79e905b66fe62b287a1ffabb01d7543a830517a",
+    "worktreeTargetedResult": "274/274 quote/funds conflict declarations and original consumers; exact source commit replay next",
+    "commands": [
+      "node --test V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/quant-assistant-funds-contract.test.js V6_BO/tests/quote-observation-view.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/pool-quote-provenance.test.js V6_BO/tests/account-equity-evidence.test.js V6_BO/tests/manual-holding-risk-watch.test.js V6_BO/tests/recommendation-evidence-review.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/investment-assistant-message.test.js V6_BO/tests/fayo-third-batch-funds-monitor-evidence.test.js V6_BO/tests/sector-flow-semantics.test.js V6_BO/tests/ths-active-funds-integrity.test.js V6_BO/tests/funds-linkage-integrity.test.js V6_BO/tests/opportunity-radar.test.js"
+    ],
+    "counts": {
+      "confirmedP1": 3,
+      "confirmedP2": 1,
+      "otherSeverityConfirmed": 0
+    },
+    "notCompletionRate": true,
+    "lastExactCheckpoint": {
+      "sourceSha": "0dec000831c08883de351a9fa5104c596b9c43aa",
+      "node22.6": {
+        "tests": 451,
+        "passed": 451,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "evidence": "evidence/quant-all-node22.6-0dec0008.tap.gz",
+        "metadata": "evidence/quant-all-node22.6-0dec0008.json"
+      },
+      "syntax": {
+        "command": "npm run check",
+        "exitCode": 0,
+        "evidence": "evidence/quant-check-0dec0008.log.gz"
+      }
+    },
+    "sourceFingerprints": {
+      "V6_BO/src/strategy/model-experiment.js": "9c211de316cdec3e690e2304c77c4347caf1b2302f7af0980759e7ad0dd0056e",
+      "V6_BO/src/strategy/china-value.js": "8c5853da6b416757f75a9c217af000c487d4747a13f975a99f7267d702aca84b",
+      "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
+      "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a",
+      "V6_BO/src/strategy/extended-factor-engine.js": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d",
+      "V6_BO/src/core/market-data-center.js": "eb4161cae13341d9366c0e71719f8f53c5f69f2dc879783e14def382d99cd782",
+      "V6_BO/src/core/quote-observation-view.js": "259d4267a9715c3a4088b4512a08ed5466ca449b7a8e7e148aa660af64b78100",
+      "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
+    }
+  }
 }
