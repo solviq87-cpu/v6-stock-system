@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 1,
+  "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+  "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+  "branch": "work/fayo-stage4-product-close-20261203",
+  "taskIds": [
+    "J01",
+    "J02",
+    "J03",
+    "J04",
+    "J05",
+    "J06",
+    "J07",
+    "J08",
+    "K06",
+    "K07"
+  ],
+  "counts": {
+    "local-evidence-passed": 9,
+    "partial-evidence-limited": 1,
+    "finalAccepted": 0
+  },
+  "scope": "仅10项产品线独立可执行回执；不替代原120项分母或最终整机/真机验收。",
+  "evidenceRoot": "/workspace/fayo-resume-evidence/next/product",
+  "definitions": {
+    "local-evidence-passed": "已执行本项原真实消费者/接口/浏览器定向核验；仍待最终组合SHA统一回归及列明现场项。",
+    "partial-evidence-limited": "已完成本轮可证明的代码/读回，缺独立真实证据的统计保留未知。",
+    "finalAccepted": "只有最终组合全部适用门禁与真实现场证据满足才可置true，本产品台账当前均false。"
+  },
+  "entries": [
+    {
+      "taskId": "J01",
+      "requirement": "当前机会与观察后变化分栏",
+      "implementation": [
+        "V6_BO/public/nova/opportunity-radar.js:paint",
+        "V6_BO/src/server/opportunity-radar.js:view"
+      ],
+      "consumer": "原实时机会雷达卡片与个股面板",
+      "api": [
+        "GET /api/opportunity-radar/receiver",
+        "GET /api/state"
+      ],
+      "entry": [
+        "/#/opportunities/intraday",
+        "/m#/opportunities/intraday"
+      ],
+      "timing": "原firstDiscoveredAt/firstPrice/firstQuoteAt与currentPrice/currentQuoteAt分离；现价仍受原15秒门禁。",
+      "evidence": [
+        "primary-map-return-after.log",
+        "fixture-radar-return-1440.png",
+        "fixture-radar-return-390.png",
+        "opportunity-neighbours.tap"
+      ],
+      "test": "fayo-opportunity-visual-browser.cjs；opportunity-radar-ui-notifier.test.mjs；opportunity-visual-research.test.mjs",
+      "result": "双宽度实际打开卡片、读取原发现冻结证据；最新/历史身份分离。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "冻结合成行情；不是自然交易日或物理手机。"
+      ],
+      "next": "最终组合SHA再运行整机与全站双端。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "J02",
+      "requirement": "机会回放的真实观察窗口",
+      "implementation": [
+        "V6_BO/src/server/opportunity-study.js:readCode",
+        "V6_BO/public/nova/opportunity-observation-window.mjs:observationWindows",
+        "V6_BO/public/nova/opportunity-stock.mjs:refresh"
+      ],
+      "consumer": "原个股图层与归因里的发现过程日K旁观测窗口",
+      "api": [
+        "GET /api/opportunity-radar?view=research&code&day&fromDay"
+      ],
+      "entry": [
+        "个股研究面板 → 图层与归因 → 按原候选身份的观测窗口"
+      ],
+      "timing": "按code/day/rootSignalId/冻结首点；knownAt取实际写入、捕获、观察三时钟最大值，任一缺失不当0；只读until截断。",
+      "evidence": [
+        "observation-identity-before.tap",
+        "observation-clock-boundaries.tap",
+        "product-final-targeted.tap",
+        "primary-map-return-after.log",
+        "fixture-observation-window-1440.png",
+        "fixture-observation-window-390.png"
+      ],
+      "test": "product-observation-identity.test.mjs；fayo-opportunity-visual-browser.cjs",
+      "result": "旧输出身份缺口反例失败；4组原journal/reader与前端边界通过，双端实际展开独立窗口。稀疏报价不声称连续路径或全天MFE。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "只显示实际离散点；点间路径/完整分钟覆盖未知。",
+        "旧无身份记录不补造；每页最多展示最近8个独立窗口。"
+      ],
+      "next": "组合SHA重跑反例与原五图；自然分钟路径具备后才比较完整路径指标。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "J03",
+      "requirement": "下一交易日结果工作区",
+      "implementation": [
+        "V6_BO/public/nova/daily-pick-review.mjs:createDailyPickReview",
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/scripts/fayo-pick-review-browser.cjs"
+      ],
+      "consumer": "首页上一交易日复盘、雷达嵌入复盘",
+      "api": [
+        "GET /api/decision-center/pick-review?day",
+        "GET /api/decision-center/pick-review?day&code&revision"
+      ],
+      "entry": [
+        "首页 → 上一交易日选股复盘",
+        "雷达 → 上一交易日选股复盘"
+      ],
+      "timing": "原freezeHash/版本关联；成熟日历与原封存OHLC，不用当前名单替换原名单。",
+      "evidence": [
+        "frozen-next-day.tap",
+        "frozen-next-day-browser.log",
+        "隔离逐股复盘.json",
+        "逐股复盘-1440.png",
+        "逐股复盘-390.png"
+      ],
+      "test": "daily-pick-review.test.js；forward-tracking-store.test.js；forward-tracking-http.test.js；fayo-pick-review-browser.cjs",
+      "result": "33/33；两端切换两个交易日不同代码后返回原日，freezeHash/reviewHash不变。保留乱序/故障/权限/先后未知/无写入断言。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "合成冻结资料与交易日回放；真实次日自然观察待现场。"
+      ],
+      "next": "组合SHA再验真实后台队列/成熟结果与页面。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "J04",
+      "requirement": "关注和正式策略独立",
+      "implementation": [
+        "V6_BO/public/nova/opportunity-watch.mjs:watchEditor",
+        "V6_BO/public/nova/opportunity-radar.js:update",
+        "V6_BO/src/server/opportunity-study.js",
+        "V6_BO/src/server/opportunity-radar.js"
+      ],
+      "consumer": "原全池条件提醒、自选分组、雷达重点关注与原候选",
+      "api": [
+        "GET /api/opportunity-radar?view=watch-groups",
+        "POST /api/opportunity-radar (watch-save/watch-remove/feedback)",
+        "POST /api/opportunity-radar/receiver (preferences)"
+      ],
+      "entry": [
+        "雷达 → 全池条件提醒",
+        "机会卡片 → 重点关注/取消重点关注"
+      ],
+      "timing": "关注偏好独立版本；原策略原信号与历史身份保留。",
+      "evidence": [
+        "primary-map-return-after.log",
+        "fixture-browser.json",
+        "opportunity-neighbours.tap"
+      ],
+      "test": "fayo-opportunity-visual-browser.cjs；opportunity-visual-research.test.mjs",
+      "result": "实际保存分组提醒并核验入池/移出/另一股入池；两端点击重点关注前后原候选rootSignalId集合不变。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "只改隔离用户偏好，不涉及任何真实交易。"
+      ],
+      "next": "最终组合确认多策略同股仍统一卡片、关注变更不绕过风控。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "J05",
+      "requirement": "关键证据变化快速对比",
+      "implementation": [
+        "V6_BO/public/nova/opportunity-stock.mjs:scoreChart",
+        "V6_BO/public/nova/opportunity-radar.js:scoreReview"
+      ],
+      "consumer": "原四维评分变化归因图、机会卡片评分与依据变化",
+      "api": [
+        "GET /api/opportunity-radar?view=research"
+      ],
+      "entry": [
+        "个股 → 图层与归因 → 评分变化归因",
+        "机会卡片 → 评分与依据变化"
+      ],
+      "timing": "比较两份冻结归档的原值/权重/版本；变版不伪装同口径，情景只读。",
+      "evidence": [
+        "primary-map-return-after.log",
+        "fixture-score-1440.png",
+        "fixture-score-390.png"
+      ],
+      "test": "fayo-opportunity-visual-browser.cjs",
+      "result": "两端实际点击趋势评分依据、实际改变只读情景，原始分差/版本和冻结证据可追溯。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "不将解释视为因果，不把情景作为真实信号/成交。"
+      ],
+      "next": "组合SHA确认当前因子版本、单位变更与研究助手接线。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "J06",
+      "requirement": "市场全局到单股最短操作路径",
+      "implementation": [
+        "V6_BO/public/nova/opportunity-radar.js:remember",
+        "V6_BO/public/nova/opportunity-map.mjs:remember",
+        "V6_BO/public/nova/discovery-map.mjs:remember",
+        "V6_BO/public/nova/app.js:rememberView/restoreView（沿用）"
+      ],
+      "consumer": "原首页雷达、首层热力分组、五图与个股、回测间返回",
+      "api": [
+        "原授权雷达/research接口；返回时重新读取，不缓存行情"
+      ],
+      "entry": [
+        "雷达 → 热力图 → 原个股图层",
+        "雷达 → 形态、强度与样本外研究 → 浏览器返回"
+      ],
+      "timing": "route memory仅存筛选、日期、归档游标、选定分组及排序；证据重新走原授权读取；注销沿原统一清空。",
+      "evidence": [
+        "radar-return-before.log",
+        "heatmap-return-before.log",
+        "primary-map-return-before.log",
+        "primary-map-return-after.log",
+        "replay-boundaries.log"
+      ],
+      "test": "fayo-opportunity-visual-browser.cjs；fayo-replay-boundaries-browser-check.js",
+      "result": "3个真实丢状态反例已修；两个正式入口恢复搜索/排序/历史日、首层风险分组、深层市场分组/评分着色/轮动板块；320/390/1440原回放控件/返回/离线/撤权路径通过。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "浏览器视口；物理触屏与跨设备续看现场待验。"
+      ],
+      "next": "组合SHA重跑双端以及账户/财报新增卡片后的返回路径。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "J07",
+      "requirement": "可核验的研究导出",
+      "implementation": [
+        "V6_BO/public/nova/research-records.js:renderRecords/exportButton（沿用）",
+        "V6_BO/src/core/research-workspace.js:exportResearch（沿用）",
+        "V6_BO/scripts/fayo-product-export-browser.cjs"
+      ],
+      "consumer": "原研究档案导出、原进化工作台报告导出",
+      "api": [
+        "GET /api/research/workspace?symbol&runId&asOf&export=1",
+        "GET /api/research/evolution"
+      ],
+      "entry": [
+        "/#/lab/records → 读取研究档案 → 导出当前证据",
+        "/m#/lab/records"
+      ],
+      "timing": "下载绑定页面实际授权读回的同一run/id/asOf/版本。",
+      "evidence": [
+        "product-export-browser.log",
+        "product-export-browser.json",
+        "original-research-export-1440.png",
+        "original-research-export-390.png",
+        "evolution.log"
+      ],
+      "test": "fayo-product-export-browser.cjs；fayo-evolution-browser-check.js",
+      "result": "双端实际下载原JSON，整份run与页面该次API读回逐字段一致；000001、源版本、人民币单位和时间保留；公式样式字符串保持JSON文本；查看角色拒绝私密导出，文件无隔离凭据/私有路径。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "本原入口为JSON，不新增CSV/公共分享服务。",
+        "真实私有授权数据不复制到仓库。"
+      ],
+      "next": "最终组合SHA再次实际下载对比；若未来新增CSV须另验公式转义与前导零。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "J08",
+      "requirement": "最小有效信息与可读细节",
+      "implementation": [
+        "V6_BO/public/nova/operations.js:authority",
+        "V6_BO/public/nova/account-readout.mjs:authorityPositionReadout/authorityAvailability",
+        "V6_BO/public/nova/opportunity-radar.js",
+        "V6_BO/public/nova/push-log-readout.mjs"
+      ],
+      "consumer": "本产品线原雷达/账户/投递轨迹卡片，原19运维视图",
+      "api": [
+        "POST /api/research/order-account action=read/reconcile",
+        "GET /api/push-log",
+        "GET /api/opportunity-radar"
+      ],
+      "entry": [
+        "/#/assets/authority",
+        "/m#/assets/authority",
+        "原雷达与投递追踪"
+      ],
+      "timing": "原批次成本含费用，按分读回不叠加；当前可卖绑定revision/双指纹/当日checkAt；旧缓存、缺失、过期、未完成分别表达。",
+      "evidence": [
+        "authority-cost-before.log",
+        "authority-cost-after.log",
+        "authority-dated-combined.log",
+        "account-readout-dated.tap",
+        "operations-dated-browser.log",
+        "product-browser.json"
+      ],
+      "test": "fayo-authority-cost-browser.cjs；fayo-account-readout.test.mjs；fayo-operations-browser-check.js",
+      "result": "S4-ACC-002原后台成本2110原显示—，修后两端实际读/展开批次；只读界面不写账户，revision不变。原19视图/38窄布局通过，非法日期保留未知。账户线独立复核并补核验日期一致性反例。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "账户日期化合同以b2d714d5+产品UI的临时组合验证；最终root准确SHA须重验。",
+        "所有其他模块卡片的全站与整机收口归根集成线。"
+      ],
+      "next": "最终组合全站原生浏览器/原117能力保护矩阵，制度来源折叠项待账户线准确合同。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "K06",
+      "requirement": "通知深链身份与历史保护",
+      "implementation": [
+        "V6_BO/public/nova/opportunity-radar.js:linkedRow/queryHistory",
+        "V6_BO/server.js:既有intraday通知链接/信号证据权限（沿用）"
+      ],
+      "consumer": "原通知symbol+signal+day链接、冻结依据读取与最新状态",
+      "api": [
+        "GET /api/opportunity-radar/receiver?day",
+        "GET /api/signals/evidence?code&date&id"
+      ],
+      "entry": [
+        "/?symbol=600000&signal=<exact-journal-id>&day=2026-12-02#/opportunities/intraday",
+        "/m?symbol=...#/opportunities/intraday"
+      ],
+      "timing": "精确原signal/归档候选stateEvidenceId，不用同名/同股最新机会替代；权限沿原接口持续核验。",
+      "evidence": [
+        "primary-map-return-after.log",
+        "fixture-notification-identity-1440.png",
+        "fixture-notification-identity-390.png",
+        "operations-dated-browser.log"
+      ],
+      "test": "fayo-opportunity-visual-browser.cjs；原权限/撤权组合测试归集成线",
+      "result": "两个入口打开精确原归档并实际点击读取；原接口返回的evidence.signalId/code严格匹配。错误信号显示未找到，不回退最新同股；URL无长期凭据。",
+      "status": "local-evidence-passed",
+      "limits": [
+        "未真实外发；原链接由隔离浏览器直接打开。",
+        "设备撤权、网络恢复与最终组合统一安全验收仍须根线收口。"
+      ],
+      "next": "最终准确SHA重跑消息与页面身份/撤权反例，真实手机点击按既有授权现场验。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    },
+    {
+      "taskId": "K07",
+      "requirement": "提醒负担与用户价值统计",
+      "implementation": [
+        "V6_BO/public/nova/push-log-readout.mjs",
+        "V6_BO/public/nova/operations.js:pushHistory",
+        "V6_BO/src/core/opportunity-visuals.js:qualityOf",
+        "V6_BO/src/server/opportunity-study.js:feedback"
+      ],
+      "consumer": "原投递轨迹、通道诊断、机会质量与反馈",
+      "api": [
+        "GET /api/push-log?n=200",
+        "GET /api/settings/feishu",
+        "GET /api/opportunity-radar?view=research",
+        "POST /api/opportunity-radar action=feedback"
+      ],
+      "entry": [
+        "/#/inbox/push",
+        "/m#/inbox/push",
+        "机会图表 → 当日机会质量与集中风险"
+      ],
+      "timing": "记录时点不冒充事件/生成/提交/设备时间；失效与受理/失败/未发/未知分离；统计限真实读取范围。",
+      "evidence": [
+        "push-time-before.tap",
+        "push-time-after.tap",
+        "product-browser.json",
+        "operations-dated-browser.log",
+        "primary-map-return-after.log"
+      ],
+      "test": "fayo-push-log-readout.test.mjs；fayo-product-close-browser.cjs；fayo-opportunity-visual-browser.cjs",
+      "result": "已修非法民用日期被归一导致串日；23/23与原生双宽度日期筛选/重读通过。已显示真实样本接收/识别耗时、条件失效和服务商受理状态，设备明确未确认。",
+      "status": "partial-evidence-limited",
+      "limits": [
+        "没有真实设备收件证据，不能把网关受理当收到/已读。",
+        "原历史流水缺完整跨阶段时钟及按接收者/渠道配置代次的重复统计身份，不能从条数推断重复轰炸。",
+        "误报/价值需事前定义目标与成熟对照，点击/关注不能当收益标签。"
+      ],
+      "next": "最终组合检查已有通知治理与反馈归档；自然交易日、真实授权手机与可靠成熟标签具备后补全送达前失效/重复/价值统计，当前保持未知。",
+      "workLine": "stage4-product-acceptance",
+      "sourceSha": "8e05ac4832648caea0ab6d16c3774a643545deca",
+      "finalAccepted": false,
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "externalMessages": 0,
+        "realTrades": 0,
+        "bundleAndPerformance": "由准确最终集成SHA按原门禁测量，不借旧结果"
+      },
+      "rollback": "反向本产品分支对应提交；不回滚或重写原权威账本/不可变档案"
+    }
+  ]
+}
