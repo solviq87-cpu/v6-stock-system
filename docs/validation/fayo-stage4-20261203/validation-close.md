@@ -32,4 +32,14 @@ The inherited `0ccc2ae0` E03/E07/F05/F08 repairs are retained. Actual old failur
 
 The planned bounded projection is read-only and uses the original diagnostic worker/journal through root's integration. It adds no model service, package or trading permission. Raw private data and model paths stay outside Git and output.
 
+## S4-E05-001 / P2: original pending-candidate governance read
+
+Owner is the stage-four research line; the independent audit should cross-reference this single fix. An actual `learningAction(state,'learn:candidate')` followed by `learningGovernanceReview` threw at `c.decision.at` for a normal unapproved candidate. The original `validTime(undefined)` invoked `instant` → `cutAt(input=Date.now())`, so missing decision time became the current minute and passed the guard. The same fallback could make a missing candidate timestamp appear visible.
+
+The original `learning.mjs` guard now explicitly rejects undefined, null and blank strings before timestamp parsing. Valid explicit ISO/integer representations remain compatible. No decision remains awaiting manual review when the five original gates passed; failed gates, source revalidation, actual approval identity and original versions remain authoritative. Nothing supplies a current timestamp or authorizes approval.
+
+Three new original-reducer/reader cases: **2 failed / 1 passed before**, **3 passed after**. The original numeric causality, governance and model-governance adjacent group passed **30/30** under Node 22.6.0 with its `--experimental-require-module` test-loader option. The first unflagged minimum-Node group had **25 passed / 1 failed file** because an inherited CommonJS test requires `.mjs` (ERR_REQUIRE_ESM), not because the application regression failed. That raw invocation is retained; no existing assertion or CI gate was removed. New tests and the new projection use dynamic ESM import and run under unflagged Node 22.6.0.
+
+Evidence: `learning-time-before.log`, `learning-time-directed.log`, `learning-time-directed-compatible.log`, plus the actual original-consumer exception in `validation-projection-first.log` / `validation-e05-debug.log`, under the external evidence directory.
+
 Rollback: revert the domain checkpoint and its root projection binding; retain immutable original study/decision evidence and do not reset accounts, permissions, source configurations or later legitimate records.
