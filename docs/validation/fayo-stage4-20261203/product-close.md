@@ -47,3 +47,9 @@
 - 回执：`observation-identity-before.tap` 0/1；`observation-clock-boundaries.tap` 4/4；`map-window-neighbours.tap` 18/18；`product-final-targeted.tap` 27/27（含账户原合同）；`observation-window-browser.log` 与 `heatmap-return-after.log` 两端新窗口、真实 K 线、原五图、精确冻结通知、关注隔离与筛选恢复通过；`heatmap-return-before.log` 保存真实失败。
 - 账户独立复核：账户线只读复核成本/批次及双指纹合同，补提核验时间的中国日期须等于声明交易日；已加约束及前一天核验时间反例。后端明确 `null` 的预留/可用数量保持未知，不伪造 0，也不掩盖同回执其他已知数量。
 - 成本：无新依赖/服务；新增只读线性投影，窗口只展示最近 8 个，原记录全保留。最终静态 2 MiB、整机及准确组合 SHA 全量由集成线统一验收。回滚反向本批前端/兼容 reader 修改，原 journal 和账本不回滚。
+
+## 第五批：J07 原授权导出与 J06 首层机会分组
+
+- J07 没有另造导出服务：`fayo-product-export-browser.cjs` 启动原完整隔离后台，在原 `#/lab/records` 实际点击“读取研究档案”及“导出当前证据”。两个视口的下载文件与该页实际授权读回的整份 `selectedRun` 逐字段一致，原 hash、时点、来源版本、人民币单位及 `000001` 前导零保留；原导出为 JSON，公式样式文本 `=1+1` 保持字符串，不进入表格执行。查看角色不能读到私密导出；文件不含隔离令牌/口令/路径，URL 无令牌。源 SHA 仍由最终组合复验绑定。
+- J06 首层 `discovery-map` 分组也会在原生返回时丢失，反例 `sector !== risk` 已保存。就地复用原 route memory 只保存分组、所选分组和其交易日，日期改变仍清除旧分组；注销沿原统一清理。双端原生返回后保留首层风险分组和深层热力图市场分组/评分着色/轮动板块，不缓存候选数据。
+- 原始回执：`product-export-browser.{log,json}`、`original-research-export-{1440,390}.png`、`research-export-{1440,390}.json`；`primary-map-return-before.log` 失败、`primary-map-return-after.log` 两端原五图/窗口/精确通知/关注/返回全链通过。真实外发和真实交易均 0，实际手机仍待验。
