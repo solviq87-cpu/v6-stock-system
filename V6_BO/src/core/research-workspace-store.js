@@ -188,8 +188,9 @@ function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),b
   if(expectedRevision!==undefined&&expectedRevision!==revision)throw Object.assign(Error('研究设置版本冲突，请重新读取'),{workspaceConflict:'revision'});
   if(events.length>=MAX_EVENTS)throw Error('研究档案达到容量，请归档后继续');
   const previous=events.at(-1);if(previous&&now<previous.recordedAt)throw Error('研究记录时钟回退，未改写历史');
+  const executionReceipt=require('./research-job-metadata').createExecutionReceipt({kind,data:clean,inputHash});
   const body={schemaVersion:1,sequence:events.length+1,previousHash:previous?.hash,
-   kind,requestId,inputHash,recordedAt:now,revision:revision+1,...FLAGS,data:clean};
+   kind,requestId,inputHash,recordedAt:now,revision:revision+1,...FLAGS,data:clean,...(executionReceipt?{executionReceipt}:{})};
   // Absence is represented consistently as null in the first record.
   body.previousHash=previous?.hash??null;
   const event={...body,hash:digest(body)},raw=encode(event);
