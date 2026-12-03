@@ -4,6 +4,11 @@
  */
 const {availableLotQuantity}=require('./paper-account-ledger');
 function projectPaperPositionReadout(book,{tradeDate,checkedAt}){
+ const pendingSells=new Map();
+ for(const item of Object.values(book.orders))if(!item.state.terminal&&item.state.side==='sell'){
+  const previous=pendingSells.get(item.state.symbol)??0,total=previous+item.state.remainingQuantity;
+  pendingSells.set(item.state.symbol,pendingSells.get(item.state.symbol)===null||!Number.isSafeInteger(total)?null:total);
+ }
  const positions=Object.entries(book.account.positions).sort(([a],[b])=>a.localeCompare(b)).map(([symbol,position])=>{
   let costCents=0,quantity=0,costKnown=true,sellableQuantity=0,lotReservedQuantity=0,unreservedSellable=0;
   for(const lot of position.lots){
@@ -18,10 +23,10 @@ function projectPaperPositionReadout(book,{tradeDate,checkedAt}){
    lotReservedQuantity+=lot.reserved??0;
   }
   if(quantity!==position.quantity)costKnown=false;
-  const pendingSellQuantity=Object.values(book.orders).filter(item=>!item.state.terminal&&item.state.side==='sell'&&item.state.symbol===symbol).reduce((sum,item)=>sum+item.state.remainingQuantity,0);
+  const pendingSellQuantity=pendingSells.has(symbol)?pendingSells.get(symbol):0;
   return {symbol,quantity:position.quantity,remainingCost:costKnown?costCents/100:null,costKnown,lotCount:position.lots.length,
    recordedSellableQuantity:position.sellable??null,sellableQuantity,lotReservedQuantity,pendingSellQuantity,
-   availableQuantity:Math.max(0,unreservedSellable-pendingSellQuantity)};
+   availableQuantity:pendingSellQuantity===null?null:Math.max(0,unreservedSellable-pendingSellQuantity)};
  });
  return {version:1,accountRevision:book.revision,snapshotFingerprint:book.fingerprint,accountFingerprint:book.account.fingerprint,
   tradeDate,checkedAt,readOnly:true,canTrade:false,source:'original-authority-lots-and-orders',positions};
