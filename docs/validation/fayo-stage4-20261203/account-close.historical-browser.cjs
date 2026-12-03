@@ -39,9 +39,30 @@ const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
   assert.equal(report.trades[0].exit,.02);assert.equal(report.trades[0].netPnl,-1);
   assert.equal(report.metrics.finalEquity,9);assert.equal(report.metrics.fees,0);
   assert.equal(report.autoTrade,false);assert.equal(report.liveVerified,false);
+  const legacyInput=structuredClone(input);
+  legacyInput.stocks[0].bars=dates.map((date,index)=>{
+   const close=(index<20||index>=24?10:10.5)+.000123;
+   return {date,open:close,close,high:close,low:close,volume:1000000,amount:10000000};
+  });
+  const legacy=await page.evaluate(({input,options})=>{
+   const run=value=>globalThis.V6Research.runStrategyResearch(value,{...options,initialCash:10000});
+   return {report:run(input),denied:['unadjusted','qfq','hfq','unknown',null].map(priceBasis=>{
+    const report=run({...input,priceBasis});return {priceBasis,closedTrades:report.metrics.closedTrades,
+     fills:report.orders.filter(order=>order.status==='filled').length,approximation:report.limitEvidenceStatus??null};
+   })};
+  },{input:legacyInput,options});
+  assert.ok(legacy.report.metrics.closedTrades>0);
+  assert.equal(legacy.report.limitEvidenceStatus,'legacy-undeclared-approximation');
+  assert.equal(legacy.report.executionCertified,false);assert.equal(legacy.report.metrics.executionCertified,false);
+  assert.ok(legacy.report.orders.filter(order=>order.status==='filled').every(order=>order.limitEvidenceStatus==='legacy-undeclared-approximation'&&order.executionCertified===false));
+  assert.ok(legacy.report.trades.every(trade=>trade.limitEvidenceStatus==='legacy-undeclared-approximation'&&trade.executionCertified===false));
+  for(const denied of legacy.denied){assert.equal(denied.closedTrades,0);assert.equal(denied.fills,0);assert.equal(denied.approximation,null);}
+  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
   console.log(JSON.stringify({fixtureOnly:true,node:process.version,chromium:browser.version(),
    bundleBytes:bundle.length,bundleSha256:sha(bundle),inputSha256:sha(JSON.stringify(input)),
    buy,trade:report.trades[0],metrics:report.metrics,requests:requests.length,pageErrors:errors.length,
-   inputUnchanged:result.inputUnchanged,liveVerified:false,autoTrade:false},null,2));
+   inputUnchanged:result.inputUnchanged,liveVerified:false,autoTrade:false,
+   legacy:{limitEvidenceStatus:legacy.report.limitEvidenceStatus,executionCertified:legacy.report.executionCertified,
+    metrics:legacy.report.metrics,orders:legacy.report.orders,trades:legacy.report.trades,denied:legacy.denied}},null,2));
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

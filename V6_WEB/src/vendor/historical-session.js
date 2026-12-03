@@ -3,6 +3,15 @@
 // Keep the original caller's limit percentage; only reuse exact tick arithmetic
 // and the separately bounded minimum-displacement rule, never the rate table.
 const {roundToTickCents,minimumChangeApplies}=require('../core/a-share-price-limit');
+const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
+const legacyLimitStatus='legacy-undeclared-approximation';
+function historicalLimitEvidence(value){
+  const legacy=row=>row?.limitEvidenceStatus===legacyLimitStatus&&row.executionCertified===false;
+  return (Array.isArray(value)?value.some(legacy):legacy(value))
+    ?{limitEvidenceStatus:legacyLimitStatus,executionCertified:false}:{};
+}
+const centAligned=value=>Number.isFinite(value)&&Number.isSafeInteger(Math.round(value*100))&&
+  Math.abs(value*100-Math.round(value*100))<=1e-6;
 
 const boardLimits = {main:10, chinext:20, star:20, bse:30};
 function limitPct(stock) {
@@ -22,9 +31,21 @@ function historicalSecurityState(stock, bar = {}) {
 }
 
 // A later intraday unlock is unavailable to a simulated opening order.
-function atLockedLimit(bar, prior, stock, side) {
+function atLockedLimit(bar, prior, stock, side, dataset) {
   if (!['buy','sell'].includes(side)) return {blocked:true, reason:'委托方向无效'};
   if (!(Number.isFinite(bar?.open) && bar.open > 0)) return {blocked:true, reason:'开盘价无效'};
+  let declared=false;
+  try{
+    for(const record of [dataset,stock,prior,bar]){
+      // Project only the current basis declarations. Passing stock.bars here
+      // would let a later bar change an earlier opening decision.
+      const basis=assertUnadjustedExecutionPriceBasis({priceBasis:record?.priceBasis,
+        priceAdjustment:record?.priceAdjustment,provider:record?.provider});
+      if(basis.basis==='declared-unadjusted-unverified')declared=true;
+    }
+  }catch(error){return {blocked:true,reason:error.message};}
+  if(declared&&!centAligned(bar.open))return {blocked:true,reason:'未复权开盘价无法按整数分核验'};
+  let legacyApproximation=!declared&&!centAligned(bar.open);
   const daily = {...stock, ...historicalSecurityState(stock,bar)};
   if (daily.noPriceLimit === true || daily.ipoNoLimit === true)
     return {blocked:true, reason:'该交易日无涨跌幅限制，当前限价撮合模型不适用'};
@@ -34,14 +55,24 @@ function atLockedLimit(bar, prior, stock, side) {
     const reference=bar.corporateAction?.referenceClose??prior?.close;
     if (!limit || !Number.isFinite(reference) || reference <= 0) return {blocked:true, reason:'缺少涨跌停制度或前收盘价'};
     const rawCents=reference*100,cents=Math.round(rawCents),rawBp=limit*100,rateBp=Math.round(rawBp);
-    if (!Number.isSafeInteger(cents) || cents < 1 || Math.abs(rawCents-cents)>1e-6 ||
+    if (!Number.isSafeInteger(cents) || cents < 1 ||
         !Number.isSafeInteger(rateBp) || Math.abs(rawBp-rateBp)>1e-6)
       return {blocked:true, reason:'前收盘参考价或限幅制度无法按整数分核验'};
-    const minimumChange=['main','chinext','star'].includes(daily.market) && minimumChangeApplies({
-      code:daily.code===undefined?daily.symbol:daily.code,asOf:bar.date});
-    boundary=roundToTickCents(cents,rateBp,side==='buy'?'up':'down',{minimumChange})/100;
+    if(!centAligned(reference)){
+      if(declared)return {blocked:true,reason:'未复权前收盘参考价无法按整数分核验'};
+      // Original undeclared mathematical research only. Never round an
+      // adjusted or declared raw input into a certified market reference.
+      const pct=side==='buy'?limit:-limit;
+      boundary=Math.round(reference*(100+pct)+1e-9)/100;legacyApproximation=true;
+    }else{
+      const minimumChange=['main','chinext','star'].includes(daily.market) && minimumChangeApplies({
+        code:daily.code===undefined?daily.symbol:daily.code,asOf:bar.date});
+      boundary=roundToTickCents(cents,rateBp,side==='buy'?'up':'down',{minimumChange})/100;
+    }
   }
   if (!Number.isFinite(boundary) || boundary <= 0) return {blocked:true, reason:'涨跌停价格无效'};
+  if(declared&&!centAligned(boundary))return {blocked:true,reason:'未复权涨跌停价格无法按整数分核验'};
+  if(!declared&&!centAligned(boundary))legacyApproximation=true;
   // Validate explicitly supplied opposite bounds, even when the requested
   // side is known. The opposite boundary itself is not a queue restriction;
   // a price outside it or a contradictory pair is impossible evidence.
@@ -49,10 +80,13 @@ function atLockedLimit(bar, prior, stock, side) {
   if (opposite !== undefined && (!Number.isFinite(opposite) || opposite <= 0 ||
       (side === 'buy' ? opposite >= boundary : opposite <= boundary)))
     return {blocked:true, reason:'涨跌停上下界无效或矛盾'};
+  if(opposite!==undefined&&declared&&!centAligned(opposite))return {blocked:true,reason:'未复权涨跌停价格无法按整数分核验'};
+  if(opposite!==undefined&&!declared&&!centAligned(opposite))legacyApproximation=true;
   if (opposite !== undefined && (side === 'buy' ? bar.open < opposite : bar.open > opposite))
     return {blocked:true, reason:'开盘价超出明确的涨跌停区间'};
   const blocked = side === 'buy' ? bar.open >= boundary : bar.open <= boundary;
-  return {blocked, boundary, reason:blocked ? '开盘触及涨跌停，无法确认排队成交' : null};
+  return {blocked, boundary, reason:blocked ? '开盘触及涨跌停，无法确认排队成交' : null,
+    ...(legacyApproximation?{limitEvidenceStatus:legacyLimitStatus,executionCertified:false}:{})};
 }
 
 function validInstant(value){
@@ -99,4 +133,4 @@ function assertAligned(stocks, stop, tradingDates) {
     }
   }
 }
-module.exports = {historicalSecurityState,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors};
+module.exports = {historicalSecurityState,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};
