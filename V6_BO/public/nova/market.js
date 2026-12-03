@@ -13,6 +13,7 @@ import {sectorRoles,roleBadge,observedBadge} from './stock-roles.js';
 import {renderSourceReviewPool} from './review-pool.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import { stockTactics } from './tactics-view.js';
+import {archivedDividendPanel} from './dividend-evidence-view.mjs';
 import {aggregateCandles,movingAverages,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence} from './market-evidence.js';
 export {projectDecisionBrief};
 import {h,updateReadout,createExpiryRepaint,button,empty,section,field,format,money,percent,direction,dateTime,dayLabel,note,icon,safeLink,table,plainResearchMeaning,professionalDetails} from './ui.js';
@@ -1563,7 +1564,9 @@ export function createStockDrawer(ctx) {
   }else if(tab==='leadership'){
    paintLeadership();
   }else if(tab==='company'){
-   const issuer=row?.issuerEvidence;body.replaceChildren(section('公司原始公告','公告时间与价格时点分别核验',issuer?.events?.length?h('div',{class:'fy-stack'},issuer.events.map(item=>h('article',{class:'fy-item'},safeLink(item.url,item.title),h('p',{class:'fy-muted'},dateTime(item.publishedAt)+' · '+(item.reason||'标题线索'))))):empty('没有匹配的公告证据','没有记录不代表该公司没有风险。')));
+   const issuer=row?.issuerEvidence,requested=code,turn=generation,signal=controller.signal;
+   body.replaceChildren(section('公司原始公告','公告时间与价格时点分别核验',issuer?.events?.length?h('div',{class:'fy-stack'},issuer.events.map(item=>h('article',{class:'fy-item'},safeLink(item.url,item.title),h('p',{class:'fy-muted'},dateTime(item.publishedAt)+' · '+(item.reason||'标题线索'))))):empty('没有匹配的公告证据','没有记录不代表该公司没有风险。'),
+    archivedDividendPanel(ctx,{symbol:requested,signal,isCurrent:()=>turn===generation&&requested===code&&tab==='company'&&!drawer.hidden})));
   }else if(tab==='sources'){
    const requested=code,signal=controller.signal,output=h('div',{class:'fy-stack','aria-live':'polite'});
    const good=new Set(ctx.state?.goodNews?.items||[]),bad=new Set(ctx.state?.badNews?.items||[]);

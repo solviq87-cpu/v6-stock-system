@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright');
 const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {verifyNativeDividends}=require('../tests/helpers/dividend-native-browser.cjs');
 const report={completed:false,scope:'synthetic past trading session; original native product and HTTP; not a real-data or return validation',cases:[],pageErrors:[],externalRequests:[]};
 async function revealEvidence(target){
  for(let n=0;n<8&&!await target.isVisible();n++){
@@ -33,6 +34,7 @@ async function revealEvidence(target){
   // The governor loads its cooldown file when the temporary server imports em.
   const isolateState="process.env.V6_MARKET_REQUEST_STATE_DIR = require('node:path').join(__dirname, 'market-request-state');\n";
   f=await createFixture({count:250,clockOffsetMs,serverSource:isolateState+source.replace(anchor,anchor+seed)});
+  require('node:child_process').execFileSync(process.execPath,['--require',path.join(f.tmp,'deny-external.cjs'),path.join(__dirname,'../tests/helpers/dividend-archive-fixture.cjs'),path.resolve(__dirname,'../..'),f.tmp],{encoding:'utf8',timeout:15000});
   fs.writeFileSync(path.join(f.tmp,'auction_log.json'),JSON.stringify([{code:'600000',date:'20261130',name:'synthetic-auction',score:88}]));
   const scanned=(await f.scan()).body;assert.equal(scanned.items.length,50);assert.equal(scanned.count,250);
   const matches=(await f.request('/api/v6/matches?limit=37')).body;assert.equal(matches.completeForScope,true);assert.equal(matches.coverage.fullMarketCertified,false);
@@ -132,6 +134,7 @@ async function revealEvidence(target){
    report.cases.push({id:'backtestRead',width,samples:savedResult.总样本,sameRecordedAt:true,nativeReadback:true,persistenceCertified:false});
    await context.close();
   }
+  report.dividends=await verifyNativeDividends({fixture:f,browser,clockOffsetMs,output:process.env.FAYO_CAPABILITY_MARKET_OUTPUT?path.join(path.dirname(process.env.FAYO_CAPABILITY_MARKET_OUTPUT),'dividends'):null});
   assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);report.completed=true;
  }finally{await browser?.close();await f?.close();if(process.env.FAYO_CAPABILITY_MARKET_OUTPUT)fs.writeFileSync(process.env.FAYO_CAPABILITY_MARKET_OUTPUT,JSON.stringify(report,null,2)+'\n');}
  console.log(JSON.stringify(report,null,2));
