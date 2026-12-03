@@ -433,6 +433,7 @@ const disclosureHeadings=[
  ['C03','分部经营',/^(?:分行业、分产品、分地区情况|分部信息|主营业务分行业、分产品、分地区情况|分部收入|分业务经营情况)$/],
  ['C04','客户与供应商',/^(?:主要客户及供应商情况|主要销售客户和主要供应商情况|前五名客户情况|前五名供应商情况|客户及供应商集中度)$/],
  ['C05','资本配置与回报',/^(?:利润分配方案|利润分配及资本公积金转增股本预案|股份回购情况|回购股份情况|回购公司股份的实施情况|现金分红情况|资本开支情况)$/],
+ ['C06','商誉、减值与承诺',/^(?:商誉及减值|商誉减值|资产减值|信用减值|商誉减值测试|业绩承诺完成情况|重大会计估计变更|会计估计变更)$/],
  ['C07','订单与合同兑现',/^(?:重大合同|重大合同履行情况|重大订单|订单及产能情况|产能情况)$/]
 ];
 function auditStatement(quote,knownAt){
@@ -470,6 +471,30 @@ function concentrationStatement(quote,knownAt){
  return {kind:m[2]==='客户'?'top-five-customer-sales':'top-five-supplier-procurement',period:{kind:'declared-fiscal-year',year:m[1]},
   numerator:'前五名'+m[2]+'合计'+m[3]+'金额',denominator:'年度'+m[4]+'总额',ratioPctDecimal:ratio,unit:'percent',
   amountCnyDecimal:null,accountingScope:null,relatedPartyRatioPctDecimal:null,identitiesVerified:false,statementCertification:'source-text-only'};
+}
+function impairmentStatement(quote,knownAt){
+ const out={stage:'context-only',impairmentStatement:null,commitmentStatement:null,estimateChangeStatement:null},
+  text=compactText(quote).replace(/[。；]$/,''),prefix=text.match(/^(?:本公司|公司)(20\d{2})年度(.+)$/);
+ if(!prefix||!time(knownAt)||Date.parse(prefix[1]+'-12-31T23:59:59.999+08:00')>knownAt||
+  /子公司|关联方|控股股东|实际控制人|传闻|报道|预计|计划|假设|拟|尚未|暂未|并非|否认|更正|撤回/.test(text))return out;
+ const period={kind:'declared-fiscal-year',year:prefix[1]},tail=prefix[2],metrics={商誉:'goodwill-impairment',资产:'asset-impairment',信用:'credit-impairment'},
+  amount=tail.match(/^(计提|冲回|转回)(商誉|资产|信用)减值损失人民币(.{1,48}?)(亿元|万元|元)$/),no=tail.match(/^未计提(商誉|资产|信用)减值损失$/);
+ if(amount||no){
+  if(amount&&amount[1]!=='计提'&&amount[2]!=='资产')return out;
+  let value=null;if(amount)try{value=decimal(amount[3],units.get(amount[4]));}catch{return out;}
+  out.impairmentStatement={metric:metrics[amount?amount[2]:no[1]],period,
+   operation:no?'nonrecognition-declared':amount[1]==='计提'?'recognition-declared':'reversal-declared',
+   amountCnyDecimal:value,unit:amount?'CNY':null,reportedUnit:amount?.[4]??null,
+   signInterpretation:'source-signed-not-mapped-to-pnl',pnlImpactCnyDecimal:null,netImpairmentCnyDecimal:null,accountingValidity:'not-assessed',statementCertification:'source-text-only'};
+  out.stage='reported-impairment-statement';
+ }else if(/^业绩承诺(?:已完成|未完成)$/.test(tail)){
+  out.commitmentStatement={period,status:tail==='业绩承诺已完成'?'completed-declared':'not-completed-declared',contractId:null,obligorIdentity:null,targetProfitCnyDecimal:null,
+   actualProfitCnyDecimal:null,auditedConclusion:null,statementCertification:'source-text-only'};out.stage='reported-commitment-statement';
+ }else if(/^(?:发生|未发生)重大会计估计变更$/.test(tail)){
+  out.estimateChangeStatement={period,occurred:tail==='发生重大会计估计变更',effectiveAt:null,pnlImpactCnyDecimal:null,auditedConclusion:null,statementCertification:'source-text-only'};
+  out.stage='reported-estimate-statement';
+ }
+ return out;
 }
 function segmentTable(section,symbol,knownAt){
  const unknown=reason=>({status:'unknown',reason,rows:[],completeSourceCoverage:false,sumOfSegments:null,growth:null,...flags});
@@ -509,6 +534,7 @@ function statementStage(taskId,quote,{knownAt}={}){
  const subjectRole=/^(?:(?:本公司|公司)(?:的)?)?(?:(?:控股|全资)(?:的)?)?(?:子公司|参股公司)|^(?:(?:本公司|公司)(?:的)?)?(?:控股股东|实际控制人|关联方|供应商|客户公司)/.test(quote)?'related-party':/^(?:本公司|公司)/.test(quote)?'issuer-declared':'unknown';
  const result={quote,subjectRole,stage:'context-only',amountCny:null,verified:false};
  if(taskId==='C01')return {...result,...auditStatement(quote,knownAt)};
+ if(taskId==='C06')return {...result,...impairmentStatement(quote,knownAt)};
  if(taskId==='C04'){
   const declared=concentrationStatement(quote,knownAt);
   return {...result,stage:declared?'reported-concentration-ratio':'context-only',concentrationStatement:declared};
@@ -575,6 +601,17 @@ function reviewDisclosureSections(evidence,{knownAt,asOf},pages){
   for(const row of claims){const c=row.concentrationStatement;if(section.excerptsTruncated||corrected||groups.get(c.kind+':'+c.period.year).size>1){row.concentrationStatement=null;row.stage=section.excerptsTruncated?'context-only':'conflicting-source-words';}}
  }
  for(const section of sections.filter(s=>s.taskId==='C03'))section.segmentTable=segmentTable(section,evidence.securities[0],knownAt);
+ for(const section of sections.filter(s=>s.taskId==='C06')){
+  const groups=new Map(),review=section.statements.some(s=>/更正|重述|撤回|不属实|有误|转载|澄清|传闻/.test(s.quote));
+  for(const row of section.statements)for(const field of ['impairmentStatement','commitmentStatement','estimateChangeStatement']){
+   const claim=row[field];if(!claim)continue;const key=field+':'+(claim.metric||'')+':'+claim.period.year,group=groups.get(key)||[];group.push({row,field,claim});groups.set(key,group);
+  }
+  for(const group of groups.values()){
+   const byOperation=new Map();for(const {claim}of group){const op=claim.operation||'source-enum',values=byOperation.get(op)||new Set();values.add(JSON.stringify([claim.amountCnyDecimal??null,claim.status??null,claim.occurred??null]));byOperation.set(op,values);}
+   const conflict=[...byOperation.values()].some(values=>values.size>1)||byOperation.has('nonrecognition-declared')&&byOperation.has('recognition-declared');
+   if(section.excerptsTruncated||review||conflict)for(const {row,field}of group){row[field]=null;row.stage=section.excerptsTruncated?'context-only':'conflicting-source-words';}
+  }
+ }
  return {schemaVersion:1,status:sections.length?'source-excerpts':'no-supported-section',symbol:evidence.securities[0],knownAt,
   publishedAt:evidence.publishedAt??null,sourceUrl:evidence.url,sourceRevisionId:evidence.sourceRevisionId,
   sections,attachmentReferences,coverage:{importedPdfPages:pages.length,bodyScope:'pdf-text-layer',visualCompleteness:'unknown',

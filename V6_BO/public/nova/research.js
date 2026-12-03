@@ -467,7 +467,8 @@ function evidence(ctx){
         const stages={plan:'计划字样',intention:'意向字样','not-executed':'未实施字样','in-progress':'尚未实施完毕字样','conflicting-source-words':'原文声明冲突或更正，待核','reported-execution':'已披露执行字样',cancelled:'取消或终止字样',
           'contract-signed':'合同签订字样','revenue-recognized':'收入确认字样','cash-received':'现金回收字样','context-only':'上下文，进展未知',
           'reported-audit-opinion':'审计意见原文声明，未认证','reported-going-concern-statement':'持续经营原文声明，未认证','reported-emphasis-statement':'强调事项原文声明，未认证',
-          'reported-concentration-ratio':'集中比例原文声明，未认证'};
+          'reported-concentration-ratio':'集中比例原文声明，未认证','reported-impairment-statement':'减值原文声明，未认证',
+          'reported-commitment-statement':'承诺完成情况原文声明，未认证','reported-estimate-statement':'估计变更原文声明，未认证'};
         const subjects={'issuer-declared':'公司自述，主体待核','related-party':'涉及子公司或关联方，不能归属发行人',unknown:'主体未知'};
         for(const section of arr(disclosure.sections)){
           if(!bound(section.heading)||!arr(section.excerpts).every(bound))continue;
@@ -481,9 +482,17 @@ function evidence(ctx){
             const ratio=c?[['原文声明的集中比例',c.ratioPctDecimal+'%（百分比，非金额）'],['该段明示年度',c.period.year+'年度'],
               ['分子口径（材料声明）',c.numerator],['分母口径（材料声明）',c.denominator],['关联方比例与名单核实','未知；未提及不等于零'],
               ['主体及会计范围认证','未认证；不自动形成集中风险结论']]:[];
+            const loss=section.taskId==='C06'&&statement.impairmentStatement,commitment=section.taskId==='C06'&&statement.commitmentStatement,
+              estimate=section.taskId==='C06'&&statement.estimateChangeStatement;
+            const c06=loss?[['减值类别（原文字样）',{'goodwill-impairment':'商誉减值','asset-impairment':'资产减值','credit-impairment':'信用减值'}[loss.metric]||'未知'],
+              ['该段明示年度',loss.period.year+'年度'],['原文动作',{'recognition-declared':'计提声明','reversal-declared':'资产冲回或转回声明','nonrecognition-declared':'明确未计提，金额未知'}[loss.operation]||'未知'],
+              ['减值原文金额（元）',loss.amountCnyDecimal??'未知；未计提不等于零金额'],['原文金额符号','按来源保留；不据负号推定冲回'],
+              ['净额、损益影响与会计认证','未知，不计算净额或风险分，不据此认定财务异常']]:commitment?[['业绩承诺原文状态',commitment.status==='completed-declared'?'已完成字样，未认证':'未完成字样，未认证'],
+              ['该段明示年度',commitment.period.year+'年度'],['承诺合同、责任主体与审计结论','未知，不由完成字样补齐']]:estimate?[['重大会计估计变更声明',estimate.occurred===true?'发生字样，未认证':estimate.occurred===false?'未发生字样，未认证':'未知'],
+              ['该段明示年度',estimate.period.year+'年度'],['生效时点、损益影响与审计结论','未知，不从年度或措辞推算']]:[];
             return detail('第 '+ref.page+' 页 · 原文片段 '+(i+1),n('p',ref.excerpt),facts([
               ['来源页码',ref.page],['提取字符区间',ref.start+'–'+ref.end],['本页文本指纹',ref.pageTextHash],
-              ['主体范围',subjects[statement.subjectRole]||'未知'],['原文进展',stages[statement.stage]||'未知'],...audit,...ratio,
+              ['主体范围',subjects[statement.subjectRole]||'未知'],['原文进展',stages[statement.stage]||'未知'],...audit,...ratio,...c06,
               ['金额、比例及经营结论','未核实，不由段落自动认定']]));
           });
           const sectionDetail=detail(section.label+' · 原文待核',n('p','原文标题：'+section.heading.excerpt+'（第 '+section.heading.page+' 页）','fy-muted'),
