@@ -21,7 +21,7 @@ async function main(){
   assert.equal(original.ok,true,JSON.stringify(original));
   assert.equal(original.result.workflow.lifecycle.current.length,2);
   const received=Date.now();store.appendEvent(workspace,'analysis',{symbol:'600001',name:'隔离算术样本',asOf:received,provider:'tencent',priceBasis:'unadjusted',sampleSet:'test',
-   bars:[100,99,101,100].map((close,i)=>({date:'2025-01-0'+(i+1),open:close,high:close+1,low:close-1,close,volume:100,knownAt:received,complete:true}))},
+   bars:Array.from({length:300},(_,i)=>{const close=100+i*.1+Math.sin(i)*.2;return {date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),open:close-.05,high:close+.3,low:close-.3,close,volume:100,knownAt:received,complete:true};})},
    {requestId:'browser_ohlc_arithmetic_only',now:received});
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   let savedRevision=0;
@@ -110,6 +110,22 @@ async function main(){
    report.checks.push(id+': original worker high-low estimate separates records with unverified price-limit bounds');
    await page.screenshot({path:path.join(output,id+'-ohlc-research.png'),fullPage:false});
    report.checks.push(id+': actual private worker descriptive OHLC result, explicit synthetic label and no causal promotion');
+   await root.getByText('第四阶段指标与成熟标签',{exact:true}).click();
+   const stage4=root.getByText('第四阶段指标与成熟标签',{exact:true}).locator('..');
+   await stage4.locator('details').first().evaluate(el=>el.open=true);
+   for(const taskId of ['A01','A02','A03','A04','A05','A06','A07','A08','E01']){
+    const item=stage4.locator('summary').filter({hasText:new RegExp('^'+taskId+' · ')});
+    assert.equal(await item.count(),1);await item.evaluate(el=>el.parentElement.open=true);
+   }
+   assert.match(await stage4.innerText(),/252|百分比|中期动量/);
+   assert.match(await stage4.innerText(),/mature-label-only|未来成熟/);
+   const readback=(await fixture.request('/api/research/evolution?symbol=600001')).body.result.statistics.diagnostics.stage4Indicators;
+   assert.equal(readback.series[0].items.length,9);assert.equal(readback.canTrade,false);
+   assert.equal(readback.series[0].items.find(i=>i.taskId==='A06').status,'ok');
+   assert.equal(readback.series[0].items.find(i=>i.taskId==='E01').status,'mature-label-only');
+   await stage4.screenshot({path:path.join(output,id+'-stage4-indicators.png')});
+   report.checks.push(id+': nine original stage-four formulas use private worker, immutable journal, HTTP readback and native expandable evidence; no votes or future labels as inputs');
+
    const downloaded=page.waitForEvent('download');await root.getByRole('button',{name:'导出私有报告',exact:true}).click();const download=await downloaded;
    const file=path.join(output,id+'-report.json');await download.saveAs(file);const exported=JSON.parse(fs.readFileSync(file));assert.equal(exported.canTrade,false);assert.equal(exported.mode,'fayo-intelligence-evolution');
    assert.equal(exported.statistics.diagnostics.modelCausality.python.status,'not-evaluated');
