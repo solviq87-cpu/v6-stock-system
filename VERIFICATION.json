@@ -1,0 +1,12 @@
+{
+  "ciUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47022648221",
+  "filename": "V6_FULL_359736aca907.zip",
+  "gitTrackedFiles": 7739,
+  "productionDeployed": false,
+  "schemaVersion": 1,
+  "scope": "full-Git-tracked-project",
+  "sourceBytes": 303577270,
+  "sourceSha": "359736aca907a00b62fdfe49c74ccf3a8e84c511",
+  "zipBytes": 162875134,
+  "zipSha256": "299710df8d05a37b6a7aab6792745b8c217265a554fe7ce1903ee3a8387d0fe8"
+}
