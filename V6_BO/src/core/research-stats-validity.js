@@ -18,14 +18,19 @@ function neweyWest(xs,{lags=null}={}){
  if(!Array.isArray(xs)||xs.length<8||xs.length>500000||!xs.every(finite))return {status:'unknown',reason:'invalid-series'};
  const n=xs.length,L=lags===null?Math.min(Math.floor(4*Math.pow(n/100,2/9)),n-2):lags;
  if(!Number.isSafeInteger(L)||L<0||L>=n-1)return {status:'unknown',reason:'invalid-lags'};
- const m=mean(xs),e=xs.map(x=>x-m);
+ if(n*(L+1)>20000000)return {status:'unknown',reason:'operation-budget-exceeded',n,lags:L,maxProducts:20000000};
+ const m=xs.every(x=>x===xs[0])?xs[0]:mean(xs),e=xs.map(x=>x-m);
+ if(!finite(m)||e.some(x=>!finite(x)))return {status:'unknown',reason:'numerical-overflow'};
  let gamma0=0;for(const v of e)gamma0+=v*v/n;
+ if(!finite(gamma0))return {status:'unknown',reason:'numerical-overflow'};
  let s=gamma0;const autocovs=[gamma0];
  for(let l=1;l<=L;l++){
   let g=0;for(let t=l;t<n;t++)g+=e[t]*e[t-l]/n;
   autocovs.push(g);s+=2*(1-l/(L+1))*g;
+  if(!finite(g)||!finite(s))return {status:'unknown',reason:'numerical-overflow'};
  }
  const hacSE=Math.sqrt(Math.max(s,0)/n),iidSE=Math.sqrt(gamma0/n);
+ if(!finite(hacSE)||!finite(iidSE)||iidSE>0&&!finite(hacSE/iidSE))return {status:'unknown',reason:'numerical-overflow'};
  return {status:'ok',n,lags:L,mean:m,hacSE,iidSE,inflation:iidSE>0?hacSE/iidSE:null,autocovs};
 }
 // ---- F05 同日聚类配对区间 ----
@@ -57,7 +62,7 @@ function pairedClusterInterval(rows,{confidence=0.95}={}){
 // 个交易日，仍落在合法交易日且不与其他真实事件重合；无法满足约束的事件
 // 记入 skipped，不静默丢弃。
 function placeboShift(events,calendar,{shiftDays=5,seed=1}={}){
- if(!Array.isArray(events)||!events.length||events.length>100000||!Array.isArray(calendar)||calendar.length<10||!calendar.every(day))return {status:'unknown',reason:'invalid-input'};
+ if(!Array.isArray(events)||!events.length||events.length>100000||!Array.isArray(calendar)||calendar.length<10||calendar.length>500000||!calendar.every((d,i)=>day(d)&&(!i||d>calendar[i-1])))return {status:'unknown',reason:'invalid-input'};
  if(!Number.isSafeInteger(shiftDays)||shiftDays<1||shiftDays>=calendar.length||!Number.isSafeInteger(seed))return {status:'unknown',reason:'invalid-params'};
  const idx=new Map(calendar.map((d,i)=>[d,i])),realDays=new Set(events.map(e=>e?.day));
  const rand=mulberry32(seed),pseudo=[],skipped=[];
@@ -77,6 +82,8 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
  if(!Array.isArray(rows)||rows.length<10||rows.length>200000)return {status:'unknown',reason:'invalid-rows'};
  for(const r of rows)if(!r||typeof r.stratum!=='string'||!r.stratum||!finite(r.value)||!['treat','control'].includes(r.group))return {status:'unknown',reason:'invalid-rows'};
  if(!Number.isSafeInteger(perms)||perms<100||perms>100000)return {status:'unknown',reason:'invalid-perms'};
+ if(!Number.isSafeInteger(seed))return {status:'unknown',reason:'invalid-seed'};
+ if(rows.length*(perms+1)>5000000)return {status:'unknown',reason:'operation-budget-exceeded',rows:rows.length,perms,maxAssignments:5000000};
  const strata=new Map();
  for(const r of rows){if(!strata.has(r.stratum))strata.set(r.stratum,[]);strata.get(r.stratum).push(r);}
  for(const [k,v] of strata)if(!v.some(r=>r.group==='treat')||!v.some(r=>r.group==='control'))return {status:'unknown',reason:'stratum-missing-group',stratum:k};
@@ -90,6 +97,7 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
   return sd/sw;
  };
  const identity=new Map(rows.map(r=>[r,r.group])),observed=stat(identity),rand=mulberry32(seed);
+ if(!finite(observed))return {status:'unknown',reason:'numerical-overflow'};
  let exceed=0;
  for(let p=0;p<perms;p++){
   const assignment=new Map();
@@ -98,7 +106,9 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
    for(let i=labels.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[labels[i],labels[j]]=[labels[j],labels[i]];}
    v.forEach((r,i)=>assignment.set(r,labels[i]));
   }
-  if(Math.abs(stat(assignment))>=Math.abs(observed))exceed++;
+  const sampled=stat(assignment);
+  if(!finite(sampled))return {status:'unknown',reason:'numerical-overflow'};
+  if(Math.abs(sampled)>=Math.abs(observed))exceed++;
  }
  return {status:'ok',observed,perms,pValue:(exceed+1)/(perms+1),strata:strata.size,rows:rows.length,seed};
 }
