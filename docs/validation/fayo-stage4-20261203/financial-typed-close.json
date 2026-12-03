@@ -163,6 +163,58 @@
       ],
       "next": "Parent integrates and rebinds final SHA; C03 finite source-table feasibility separately reviewed.",
       "rollback": "Revert additive financial source-reading/UI continuation; no migration and original immutable evidence/account/config/permissions retained."
+    },
+    {
+      "taskId": "C03",
+      "state": "additional-partial-wired-targeted-passed",
+      "wholeTaskAccepted": false,
+      "baselineSha": "b53897a53dddd28708048ac1cdf1c2bc69436217",
+      "implementation": "Original disclosureReview.segmentTable finite same-page adapter; original excerpt bounds/reportLocation/decimal/cnyDifference reused",
+      "consumer": "Original marked synthetic PDF -> unchanged bwrap/Poppler -> original operator import -> immutable journal -> private HTTP -> original native financial detail1366/390",
+      "inputAndTime": "Single same-page original section; its own compiler same-code declaration, explicit closed fiscal year, consolidated/parent-only declaration, own CNY unit and unique business/revenue/cost columns. Every header/row/column has exact original page/hash/character offsets. No cover/table cross-inheritance.",
+      "values": "Exact CNY revenue/cost,0/unknown/parentheses separate. Difference gross profit is explicitly program-computed revenue minus cost with both input locations, never reported net profit. Internal eliminations/reported totals/unclassified adjustment names are separate roles; no segment sum/growth/contribution/margin inference.",
+      "before": {
+        "tests": 23,
+        "pass": 21,
+        "fail": 2,
+        "exitCode": 1,
+        "reason": "Two added positive requirement failures; original/negative guards retained."
+      },
+      "targeted": {
+        "node": "22.6.0",
+        "tests": 120,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0,
+        "scope": "Financial domain tests, not120stage4 task acceptance"
+      },
+      "browser": {
+        "node": "22.16.0",
+        "viewports": [
+          1366,
+          390
+        ],
+        "originalSandboxAndFourMarkedSyntheticPdfs": true,
+        "extractTextInjected": false,
+        "immutableJournalAndPrivateHttp": true,
+        "originalRevenueCostColumnsVisible": true,
+        "eliminationAndReportedTotalSeparate": true,
+        "computedGrossProfitNotNetProfit": true,
+        "currentFcfC08C01C02C04Preserved": true,
+        "externalRequests": 0,
+        "physicalDevice": false
+      },
+      "cost": "No dependency/service/API/source/network. Original8 source-excerpt bound retained, so large or multiple/reloaded-page tables remain unknown rather than partial values masquerading as complete. Full integrated static/resource checks separate.",
+      "limitations": [
+        "Only the explicitly documented finite same-page layout is accepted; generic real report tables and multi-page reload/continuation remain unsupported/unknown",
+        "Source code/period/accounting-scope declarations are not external issuer or audit certification",
+        "No quantitative empirical business-quality study, comparable history, contribution or company outcome accepted; marked synthetic fixtures only"
+      ],
+      "next": "Root integrates and binds final SHA; future real-layout support needs independent source fixtures and original full table scope. H02/H07 typed contracts will use the existing UI separately.",
+      "rollback": "Revert additive same-page source adapter/UI; original journal/account/config/permission/FCF paths unchanged."
     }
   ],
   "dedupReview": {

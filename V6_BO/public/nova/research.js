@@ -486,8 +486,25 @@ function evidence(ctx){
               ['主体范围',subjects[statement.subjectRole]||'未知'],['原文进展',stages[statement.stage]||'未知'],...audit,...ratio,
               ['金额、比例及经营结论','未核实，不由段落自动认定']]));
           });
-          reading.append(detail(section.label+' · 原文待核',n('p','原文标题：'+section.heading.excerpt+'（第 '+section.heading.page+' 页）','fy-muted'),
-            ...(excerpts.length?excerpts:[n('p','未取得可展示的对应段落，不代表没有披露。','fy-note')])));
+          const sectionDetail=detail(section.label+' · 原文待核',n('p','原文标题：'+section.heading.excerpt+'（第 '+section.heading.page+' 页）','fy-muted'),
+            ...(excerpts.length?excerpts:[n('p','未取得可展示的对应段落，不代表没有披露。','fy-note')]));
+          const segment=section.taskId==='C03'&&section.segmentTable;
+          if(segment?.status==='reported-table-clues'&&segment.unit==='CNY'&&segment.claimVerified===false&&arr(segment.headerLocations).length===4&&segment.headerLocations.every(bound)){
+            const table=detail('同页分部表 · 原文金额，未认证',facts([
+              ['表内明确年度',segment.period.year+'年度'],['表内声明会计范围',segment.scope==='consolidated'?'合并口径，未独立核实':'母公司口径，未独立核实'],
+              ['原单位与展示单位',segment.reportedUnit+' → 人民币元'],['分部加总、增长与贡献','未计算；抵销、合计和业务行分别保留']]),
+              n('p','原始金额不等于经核实的业务事实；差额毛利仅为收入减成本，不能当净利润。','fy-note'));
+            for(const row of arr(segment.rows)){
+              if(!row.locations||!Object.values(row.locations).every(bound))continue;
+              const roles={segment:'业务披露行',elimination:'内部抵销披露行','reported-total':'报告合计行（不自动加总）'},computed=row.computedGrossProfit,
+                gross=computed?.kind==='program-computed-difference'&&computed.formula==='revenue-minus-cost'&&arr(computed.inputLocations).length===2&&computed.inputLocations.every(bound)?computed.valueCnyDecimal:'未知';
+              table.append(detail(row.label+' · '+(roles[row.role]||'口径未知'),facts([
+                ['营业收入原文值（元）',row.revenueCnyDecimal??'未知'],['营业成本原文值（元）',row.costCnyDecimal??'未知'],['程序差额毛利（元，非净利润）',gross],
+                ['来源页码',row.locations.label.page]]),...Object.entries(row.locations).map(([key,ref])=>n('p',({label:'原行名',revenue:'收入原列',cost:'成本原列'}[key]||'原列')+'：'+ref.excerpt+'（第 '+ref.page+' 页，字符 '+ref.start+'–'+ref.end+'）'))));
+            }
+            sectionDetail.append(table);
+          }else if(section.taskId==='C03')sectionDetail.append(n('p','同页分部表口径未知；需要本表主体、年度、币种单位和唯一列对应，未从其他报表补齐。','fy-note'));
+          reading.append(sectionDetail);
         }
         if(!arr(disclosure.sections).length)reading.append(n('p','本次没有受支持的章节；请核对原文和检索范围。','fy-note'));
         if(e.url)reading.append(linked('打开 PDF 原文逐页核对',e.url));

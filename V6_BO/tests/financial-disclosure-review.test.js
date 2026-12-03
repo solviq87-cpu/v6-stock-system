@@ -178,3 +178,45 @@ test('C04 incompatible same-period source declarations and section corrections q
  const limited='本公司2025年度前五名客户合计销售金额占年度销售总额比例为10%。\n'+Array(8).fill('其他原文信息，无法据此排除未取得的更正。').join('\n');
  assert.equal(concentrationReview(limited).concentrationStatement??null,null,'truncated source scope cannot supply a definite typed ratio');
 });
+
+const segmentText='证券代码：600001\n示例公司2025年年度报告\n分部信息\n编制单位：示例公司（证券代码：600001）\n2025年度 合并口径\n单位：万元 币种：人民币\n业务    营业收入    营业成本\n产品甲    120.50    80.25\n内部抵销    (20.50)    (10.25)\n合计    100.00    70.00';
+const segmentReview=body=>review(body).disclosureReview.sections.find(s=>s.taskId==='C03')?.segmentTable;
+test('C03 same-page explicitly bound segment amounts keep eliminations and reported totals separate',()=>{
+ const table=segmentReview(segmentText);assert.equal(table?.status,'reported-table-clues');
+ assert.equal(table.unit,'CNY');assert.equal(table.reportedUnit,'万元');assert.equal(table.scope,'consolidated');
+ assert.deepEqual(table.period,{kind:'declared-fiscal-year',year:'2025'});
+ assert.deepEqual(table.rows.map(r=>r.role),['segment','elimination','reported-total']);
+ assert.equal(table.rows[0].revenueCnyDecimal,'1205000');assert.equal(table.rows[0].costCnyDecimal,'802500');
+ assert.equal(table.rows[0].computedGrossProfit.valueCnyDecimal,'402500');
+ assert.equal(table.rows[1].revenueCnyDecimal,'-205000');assert.equal(table.rows[1].computedGrossProfit.valueCnyDecimal,'-102500');
+ assert.equal(table.sumOfSegments,null);assert.equal(table.growth,null);assert.equal(table.canTrade,false);assert.equal(table.claimVerified,false);
+ for(const row of table.rows)for(const ref of Object.values(row.locations)){
+  assert.equal(segmentText.slice(ref.start,ref.end),ref.excerpt);assert.equal(ref.pageTextHash,sha(segmentText));
+ }
+ assert.deepEqual(table.rows[0].computedGrossProfit.inputLocations,[table.rows[0].locations.revenue,table.rows[0].locations.cost]);
+ assert.equal(segmentReview(segmentText.replace('内部抵销','抵销调整')).rows[1].role,'unclassified-source-row');
+ assert.equal(segmentReview(segmentText.replace('2025年度 合并口径','2025年度 母公司口径')).scope,'parent-only');
+ assert.equal(segmentReview(segmentText.replace('(20.50)    (10.25)','（20.50）    （10.25）')).rows[1].computedGrossProfit.valueCnyDecimal,'-102500');
+});
+test('C03 exact source zeros, missing values and accounting negatives do not become fake net profit',()=>{
+ const table=segmentReview(segmentText.replace('120.50    80.25','0    —'));
+ assert.equal(table?.rows[0].revenueCnyDecimal,'0');assert.equal(table?.rows[0].costCnyDecimal,null);
+ assert.equal(table?.rows[0].computedGrossProfit,null);assert.equal(table?.rows[0].netProfitCnyDecimal,null);
+ const bothZero=segmentReview(segmentText.replace('120.50    80.25','0    0')).rows[0];
+ assert.equal(bothZero.computedGrossProfit.valueCnyDecimal,'0');assert.equal(bothZero.marginPct,null);
+});
+test('C03 unknown table identity, future year, currency, column or subsidiary scope never borrow other report headers',()=>{
+ for(const [from,to]of [['编制单位：示例公司（证券代码：600001）','编制单位：示例公司'],
+  ['编制单位：示例公司（证券代码：600001）','编制单位：示例子公司（证券代码：600001）'],
+  ['2025年度 合并口径','2027年度 合并口径'],['2025年度 合并口径','2025年度'],
+  ['单位：万元 币种：人民币','单位：万元'],['币种：人民币','币种：美元'],
+  ['业务    营业收入    营业成本','业务    营业成本    营业收入'],['120.50    80.25','120.50    80.25    99'],
+  ['120.50    80.25','120.50'],['120.50    80.25','120.50x    80.25']]){
+  const table=segmentReview(segmentText.replace(from,to));assert.notEqual(table?.status,'reported-table-clues',from);assert.deepEqual(table?.rows??[],[],from);
+ }
+});
+test('C03 cross-page continuation without repeated bound headers and conflicting duplicate rows stay unknown',()=>{
+ for(const body of [segmentText.replace('产品甲','\f产品甲'),segmentText.replace('内部抵销    (20.50)    (10.25)','产品甲    1.00    1.00'),segmentText+'\n另有分部行但阅读范围不足。\n其他行']){
+  const table=segmentReview(body);assert.notEqual(table?.status,'reported-table-clues');assert.deepEqual(table?.rows??[],[]);
+ }
+});

@@ -471,6 +471,40 @@ function concentrationStatement(quote,knownAt){
   numerator:'前五名'+m[2]+'合计'+m[3]+'金额',denominator:'年度'+m[4]+'总额',ratioPctDecimal:ratio,unit:'percent',
   amountCnyDecimal:null,accountingScope:null,relatedPartyRatioPctDecimal:null,identitiesVerified:false,statementCertification:'source-text-only'};
 }
+function segmentTable(section,symbol,knownAt){
+ const unknown=reason=>({status:'unknown',reason,rows:[],completeSourceCoverage:false,sumOfSegments:null,growth:null,...flags});
+ const refs=section.excerpts;
+ // Reuse the original bounded excerpts and exact decimal arithmetic. This
+ // finite layout has its own issuer/period/scope/unit/columns, never headers
+ // borrowed from the cover or another statement. Unbound continuations stay raw.
+ if(section.headings.length!==1||section.excerptsTruncated||refs.length<5||
+  refs.some(r=>r.page!==section.heading.page)||!time(knownAt))return unknown('incomplete-same-page-table');
+ if(refs.some(r=>/更正|重述|撤回|不属实|有误/.test(r.excerpt)))return unknown('source-requires-review');
+ const text=refs.map(r=>r.excerpt.trim()),compiler=compactText(text[0]),code=compiler.match(/^编制单位[:：].{1,80}[（(](?:证券代码|股票代码)[:：](\d{6})[）)]$/),
+  period=compactText(text[1]).match(/^(20\d{2})年度(合并|母公司)口径$/),unit=text[2].match(/^单位\s*[:：]\s*(亿元|万元|元)\s+币种\s*[:：]\s*人民币$/);
+ if(!code||code[1]!==symbol||/子公司|参股公司|控股股东|关联方/.test(compiler)||
+  [...compiler.matchAll(/(?:证券代码|股票代码)[:：](\d{6})/g)].length!==1)return unknown('unbound-table-issuer');
+ if(!period||Date.parse(period[1]+'-12-31T23:59:59.999+08:00')>knownAt||!unit||
+  text[3].split(/\s{2,}|\t+/).join('|')!=='业务|营业收入|营业成本')return unknown('unbound-period-unit-or-columns');
+ const rows=[],labels=new Set();
+ for(let i=4;i<refs.length;i++){
+  const ref=refs[i],cells=text[i].split(/\s{2,}|\t+/),label=cells[0];
+  if(cells.length!==3||!label||label.length>60||labels.has(label)||/[\r\n\f]/.test(label))return unknown('unbound-or-duplicate-row');
+  labels.add(label);let revenue,cost;
+  try{revenue=decimal(cells[1],units.get(unit[1]));cost=decimal(cells[2],units.get(unit[1]));}catch{return unknown('invalid-numeric-cell');}
+  let offset=0;const locations={};
+  for(const [key,cell]of [['label',label],['revenue',cells[1]],['cost',cells[2]]]){
+   const index=ref.excerpt.indexOf(cell,offset);if(index<0)return unknown('unbound-cell-offset');
+   locations[key]={...ref,start:ref.start+index,end:ref.start+index+cell.length,excerpt:cell};offset=index+cell.length;
+  }
+  rows.push({label,role:/^(?:内部|分部间)抵销$/.test(label)?'elimination':/^(?:合计|总计)$/.test(label)?'reported-total':/合计|总计|抵销|抵消/.test(label)?'unclassified-source-row':'segment',
+   revenueCnyDecimal:revenue,costCnyDecimal:cost,locations,netProfitCnyDecimal:null,marginPct:null,
+   computedGrossProfit:revenue===null||cost===null?null:{kind:'program-computed-difference',formula:'revenue-minus-cost',
+    valueCnyDecimal:cnyDifference(revenue,cost),unit:'CNY',inputLocations:[locations.revenue,locations.cost]}});
+ }
+ return {status:'reported-table-clues',period:{kind:'declared-fiscal-year',year:period[1]},scope:period[2]==='合并'?'consolidated':'parent-only',
+  reportedUnit:unit[1],unit:'CNY',headerLocations:refs.slice(0,4),rows,completeSourceCoverage:false,sumOfSegments:null,growth:null,...flags};
+}
 function statementStage(taskId,quote,{knownAt}={}){
  const subjectRole=/^(?:(?:本公司|公司)(?:的)?)?(?:(?:控股|全资)(?:的)?)?(?:子公司|参股公司)|^(?:(?:本公司|公司)(?:的)?)?(?:控股股东|实际控制人|关联方|供应商|客户公司)/.test(quote)?'related-party':/^(?:本公司|公司)/.test(quote)?'issuer-declared':'unknown';
  const result={quote,subjectRole,stage:'context-only',amountCny:null,verified:false};
@@ -540,6 +574,7 @@ function reviewDisclosureSections(evidence,{knownAt,asOf},pages){
   const corrected=section.statements.some(s=>/更正|撤回|撤销|不属实|有误|转载|澄清|传闻/.test(s.quote));
   for(const row of claims){const c=row.concentrationStatement;if(section.excerptsTruncated||corrected||groups.get(c.kind+':'+c.period.year).size>1){row.concentrationStatement=null;row.stage=section.excerptsTruncated?'context-only':'conflicting-source-words';}}
  }
+ for(const section of sections.filter(s=>s.taskId==='C03'))section.segmentTable=segmentTable(section,evidence.securities[0],knownAt);
  return {schemaVersion:1,status:sections.length?'source-excerpts':'no-supported-section',symbol:evidence.securities[0],knownAt,
   publishedAt:evidence.publishedAt??null,sourceUrl:evidence.url,sourceRevisionId:evidence.sourceRevisionId,
   sections,attachmentReferences,coverage:{importedPdfPages:pages.length,bodyScope:'pdf-text-layer',visualCompleteness:'unknown',
