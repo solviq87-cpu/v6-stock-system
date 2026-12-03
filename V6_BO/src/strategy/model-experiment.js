@@ -14,12 +14,14 @@ const {validateModelFilters,evaluateModelFilters}=require('./model-selection-con
 const {scanUniverse}=require('./research-v2-universe-scanner');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 const {observedTime}=require('../core/research-calendar-source');
+const {barOwnersMatch}=require('./kline-bar-validation');
 
 // Explicit availability of a complete raw daily bar is causal evidence.
 // Omitted metadata is the original legacy research contract, not a verified
 // observation. Invalid or contradictory declared clocks must stay unknown.
 const RAW_KNOWLEDGE_CLOCKS=Object.freeze(['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt']);
 function rawAvailableAt(bar){
+  if(['complete','closed','isClosed','final'].some(key=>bar[key]===false))return Infinity;
   const declared=RAW_KNOWLEDGE_CLOCKS.filter(key=>Object.hasOwn(bar,key));
   if(!declared.length)return -Infinity;
   const close=Date.parse(bar.date+'T15:00:00+08:00');
@@ -66,6 +68,12 @@ function modelExperiment(options) {
   const labelCutoff=Date.parse(dates[splitDay]+'T00:00:00+08:00');
   for(const stock of stocks){
     assertUnadjustedExecutionPriceBasis(stock);
+    // Match the original scanner's declared same-security contract before
+    // constructing ANY model matrix. A foreign bar cannot be relabelled by
+    // the enclosing stock or revive after it leaves a feature window.
+    const identity={...stock};
+    for(const field of ['code','symbol'])if(identity[field]!=null)identity[field]=String(identity[field]);
+    if(!barOwnersMatch(identity,stock.bars.slice(0,end+1)))throw Error('原始日K证券或市场身份不一致');
     const availability=[];
     for(const bar of stock.bars.slice(0,end+1)){
       assertUnadjustedExecutionPriceBasis(bar);
@@ -208,7 +216,7 @@ function modelExperiment(options) {
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
         scope:'declared-daily-evidence-unverified',signalCutoff:'same-market-day-end',
-        knowledgeClocks:[...RAW_KNOWLEDGE_CLOCKS],clockPolicy:'latest-explicit-clock; invalid-clock-unavailable; undeclared-legacy-unverified',
+        knowledgeClocks:[...RAW_KNOWLEDGE_CLOCKS],clockPolicy:'latest-explicit-clock; invalid-clock-or-incomplete-bar-unavailable; undeclared-legacy-unverified',
         trainingLabelCutoff:new Date(labelCutoff).toISOString(),purgedSignalSessions:2,
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],
