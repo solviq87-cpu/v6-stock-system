@@ -1,0 +1,48 @@
+{
+  "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "runtimeChanges": 0,
+  "transport": "actual original /api/research/order-account HTTP",
+  "environment": "disposable complete original backend; external network denied",
+  "classification": "source-payment-leg-identity-contract-unverified",
+  "confirmedDefect": false,
+  "idempotencyScope": "operator eventId with exact request content",
+  "sourceRecordIdRole": "operator-declared source row; not certified payment leg",
+  "cash": {
+    "opening": 98995,
+    "afterFirst": 99005,
+    "afterDifferentEventId": 99015
+  },
+  "eventCount": 2,
+  "records": [
+    {
+      "eventId": "source-cash-1",
+      "actionId": "source-action",
+      "sourceRecordId": "operator-announcement-row",
+      "kind": "cash-dividend",
+      "provider": "isolated-not-certified",
+      "source": "imported",
+      "cashDelta": 10,
+      "verifiedExternal": false
+    },
+    {
+      "eventId": "source-cash-2",
+      "actionId": "source-action",
+      "sourceRecordId": "operator-announcement-row",
+      "kind": "cash-dividend",
+      "provider": "isolated-not-certified",
+      "source": "imported",
+      "cashDelta": 10,
+      "verifiedExternal": false
+    }
+  ],
+  "reconciliation": {
+    "internallyConsistent": true,
+    "quantityFlowVerified": true,
+    "completeExternalReconciliation": false
+  },
+  "sameEventReplayChangedBytes": false,
+  "conflictingSameEventRejectedWithoutWrite": true,
+  "restartedCompleteServer": true,
+  "actualExternalSends": 0,
+  "limitation": "Two accepted operator statements cannot prove one payment was duplicated. Announcement-row identity can cover legitimate installments. No payment-leg guard or new ID field was added."
+}
