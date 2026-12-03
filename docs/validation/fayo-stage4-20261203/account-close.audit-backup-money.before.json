@@ -1,0 +1,49 @@
+{
+  "sourceSha": "d4512132da6ae45db51235a71a6e511b84c0d6ec",
+  "scope": "original native authority → original CLI and original local-only read-only audit HTTP; disposable synthetic account",
+  "currentRevision": 5,
+  "backupRevision": 4,
+  "directBackupAudit": {
+    "ok": false,
+    "status": "restricted",
+    "amountEvidence": {
+      "status": "conflict",
+      "checked": 1,
+      "legacyUnversioned": 1,
+      "strictV1": 0,
+      "contradictions": 1,
+      "unknown": 0,
+      "requiresProtection": true,
+      "diagnostics": [
+        {
+          "eventId": "cent-rights",
+          "reason": "RIGHTS_CASH_BASIS_CENT_MISMATCH"
+        }
+      ],
+      "diagnosticsTruncated": false,
+      "externalVerified": false,
+      "accountMutated": false
+    },
+    "failures": [
+      "权威账户金额证据处于只读保护：CORPORATE_SETTLEMENT_AMOUNT_CONFLICT"
+    ]
+  },
+  "auditWithBackup": {
+    "ok": true,
+    "backup": {
+      "status": "validated-authoritative-snapshot",
+      "checked": true,
+      "consecutiveRevision": true,
+      "revision": 4
+    },
+    "failures": [],
+    "warnings": []
+  },
+  "cliExit": 0,
+  "cliOk": true,
+  "httpStatus": 200,
+  "httpOk": true,
+  "currentBytesUnchanged": true,
+  "backupBytesUnchanged": true,
+  "actualExternalSends": 0
+}
