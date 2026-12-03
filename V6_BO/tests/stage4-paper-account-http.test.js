@@ -17,8 +17,8 @@ async function setup(t,id){
  const unchanged=async(action,extra,pattern)=>{const before=fs.readFileSync(file),r=await request(action,extra);assert.equal(r.body.ok,false);if(pattern)assert.match(r.body.error,pattern);assert.deepEqual(fs.readFileSync(file),before,'rejected '+action+' cannot change the authority snapshot');};
  const order=(orderId,side,quantity,limitPrice=side==='buy'?11:9)=>({orderId,symbol:'600000',side,quantity,limitPrice,tradeDate:day()});
  const quote=(price,volume,extra={})=>({symbol:'600000',tradeDate:day(),timestamp:now(),source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume,price,lowerLimit:8,upperLimit:13,...extra});
- const advance=async date=>{
-  fs.writeFileSync(clockFile,String(Date.parse(date+'T10:00:00+08:00')));
+ const advance=async(date,time='10:00:00')=>{
+  fs.writeFileSync(clockFile,String(Date.parse(date+'T'+time+'+08:00')));
   // A cross-day clock correctly expires the existing editor session. Renew
   // through the original password route rather than extending/bypassing auth.
   const login=await fixture.request('/api/lock/unlock','POST',{role:'edit',password:fixture.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
@@ -47,6 +47,18 @@ test('G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill eviden
  assert.equal(book.orders.weighted.state.status,'filled');assert.equal(book.orders.weighted.state.averageFillPrice,10.0171);
  assert.equal(book.account.cash,85911);assert.equal(book.account.events.length,13);
  assert.equal((await f.call('reconcile')).internallyConsistent,true);
+});
+test('B01/B08 original HTTP reconciliation carries dated public-rule references without private/account writes or rule approval',{timeout:45000},async t=>{
+ const f=await setup(t,'stage4_rule_reference');await f.advance('2026-12-03','20:00:00');
+ const before=fs.readFileSync(f.file),book=await f.call('read'),report=await f.call('reconcile'),rules=report.ruleExplanation;
+ assert.equal(rules.asOf,f.day());assert.equal(rules.checkedAt,f.now());assert.equal(rules.scope,'exchange-rule-shadow-reference');
+ assert.equal(rules.canTrade,false);assert.equal(rules.ruleApprovalGranted,false);assert.equal(rules.originalExecutionGatesUnchanged,true);
+ assert.equal(rules.availability.priceCage,'input-not-certified');assert.equal(rules.availability.listingStage,'input-not-certified');
+ const official=require('../../docs/validation/fayo-stage4-20261203/rules-2026.json').officialSources;
+ for(const item of rules.evidence){const source=official.find(row=>row.url===item.sourceUrl);assert.ok(source,item.sourceUrl);assert.equal(item.sourceSha256,source.sha256);assert.equal(item.status,'bounded-official-text-inspected');}
+ assert.equal(report.accountRevision,book.revision);assert.deepEqual(fs.readFileSync(f.file),before);
+ for(const token of ['',f.viewerToken])assert.notEqual((await f.request('reconcile',{},token)).body?.ok,true);
+ assert.deepEqual(fs.readFileSync(f.file),before);
 });
 test('B07/G01/G02/G03/G04/G08 actual HTTP multiday partial fills conserve fees, FIFO basis, reservations, rights and odd-lot exits',{timeout:45000},async t=>{
  const f=await setup(t,'stage4_multiday');
