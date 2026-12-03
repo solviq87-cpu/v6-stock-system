@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "scope": "11 domain tasks, not 11 completed tasks",
+  "counts": {
+    "assigned": 11,
+    "partialWired": 11,
+    "fullAccepted": 0
+  },
+  "rows": [
+    {
+      "taskId": "C01",
+      "workLine": "stage4",
+      "originalRequirement": "审计意见、强调事项、持续经营和报告原文",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "C02",
+      "workLine": "stage4",
+      "originalRequirement": "预告修订链、范围/精确值和实际披露时间",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport + linkForecastDisclosures; news-evidence-journal.queryAt visible-prefix association",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json",
+        "V6_BO/tests/financial-forecast-chain.test.js"
+      ],
+      "results": "Original CLI→journal→HTTP→native source-reference chain passed; exact issuer, one announcement number and explicit full accounting range required. Wrong/cyclic/future/late/missing/conflicting evidence and 100-document/2000-step budgets fail closed. Native 1366/390 source-chain shown. Forecast/realized values remain null; complete financial-quality task remains partial.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "No new service/network/dependency. Maximum 100 eligible PDF documents, 8 refs/document, depth16, 2000 resolve steps and memoized reused nodes. Isolated100doc×50 passes measured67.13ms total; RSS delta15.5MiB includes allocation/GC, not a leak or production SLO claim.",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Obtain valid complete forecast/flash/report originals and actual declared units/ranges; independently compare consistent projected vs realized values and outcomes. Do not infer single-quarter/cumulative period from title or derive midpoint as actual result.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "C03",
+      "workLine": "stage4",
+      "originalRequirement": "分部收入/利润和抵销口径",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "C04",
+      "workLine": "stage4",
+      "originalRequirement": "真实客户供应商集中度与关联关系",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "C05",
+      "workLine": "stage4",
+      "originalRequirement": "分红/回购计划、批准、实际完成分开",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research. New candidate correction: unknown revenue/cash/execution stays null; explicit partial execution, intended vs declared termination and contradictory words stay separate; company-prefixed controlling-shareholder/actual-controller actors remain related-party. No authority or decision permission.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "C07",
+      "workLine": "stage4",
+      "originalRequirement": "意向/合同/收入/现金分阶段",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research. New candidate correction: unknown revenue/cash/execution stays null; explicit partial execution, intended vs declared termination and contradictory words stay separate; company-prefixed controlling-shareholder/actual-controller actors remain related-party. No authority or decision permission.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "H01",
+      "workLine": "stage4",
+      "originalRequirement": "文档/原链/页码/提取方式/证据摘要",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "H02",
+      "workLine": "stage4",
+      "originalRequirement": "附件、修订文件、指纹和部分覆盖",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "H04",
+      "workLine": "stage4",
+      "originalRequirement": "扫描/OCR/文本层可信边界",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "H06",
+      "workLine": "stage4",
+      "originalRequirement": "发行人/子公司/关联方身份与适用日期",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research. New candidate correction: unknown revenue/cash/execution stays null; explicit partial execution, intended vs declared termination and contradictory words stay separate; company-prefixed controlling-shareholder/actual-controller actors remain related-party. No authority or decision permission.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    },
+    {
+      "taskId": "H07",
+      "workLine": "stage4",
+      "originalRequirement": "检索覆盖/失败/无披露区别",
+      "state": "partial-wired-targeted-passed",
+      "fullTaskAccepted": false,
+      "baselineSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "implementation": "V6_BO/src/core/fayo-e3-financial-table.js#reviewArchivedFinancialReport",
+      "consumers": [
+        "cninfo-document-import.runDocumentCommand",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence (editor, no-store)",
+        "native /#/lab/evidence and /m#/lab/evidence"
+      ],
+      "inputAndTime": "original cninfo PDF text-layer archive; issuer code/header, PDF SHA256, knownAt<=asOf; page text SHA256 + UTF-16 exact offsets; no future or revised document research revive",
+      "evidence": [
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/function-integration-financial-report.test.js",
+        "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "financial-close-public-source.json"
+      ],
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "sourceSha": "bind to batch commit and parent final combined SHA",
+      "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
+      "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
+      "next": "Use valid original receipts through same CLI; verify original report/table/period/subject and support quantitative/chain facts only after source validation. Parent final combined SHA reruns full system.",
+      "rollback": "revert financial-close batch; archived records unchanged, new computed fields additive/read-only; no account/config migration"
+    }
+  ],
+  "checkpoints": [
+    "5d6c608814029645caa6b53b2f5e0a47fdf4d90a",
+    "C02 continuation: bind to exact saved commit and combined integration SHA",
+    "362386f498d52f86a0332012bf796fba7384fa98"
+  ],
+  "reuseAssessment": [
+    {
+      "taskId": "H05",
+      "originalPath": "V6_BO/src/core/research-announcement-chain.js#createAnnouncementChain",
+      "sourceSha": "f4ec2dd3090ff7d2979082b7967418517aeff723",
+      "originalCoverage": "Explicit single-parent original/supplement/correction/revocation with point-in-time visible history; tests7 cases across H05/H08. Prior runtime consumers: none (tests only).",
+      "decision": "not-used-as-C02-reference-graph",
+      "reason": "H05 supersedes is an effective-edition replacement relationship, requiring exact publishedAt and one parent. C02 is source-literal reference linkage, can refer to multiple prior forecasts and later flash/report documents, has independent forecast vs realized stages, and retains date-only publication uncertainty. Mapping these into supersedes would discard missing-time material or falsely claim replacement/effective forecast. Original immutable journal remains authoritative for local replacements/retractions."
+    },
+    {
+      "taskId": "H08",
+      "originalPath": "V6_BO/src/core/research-announcement-chain.js#createConflictRegistry",
+      "sourceSha": "f4ec2dd3090ff7d2979082b7967418517aeff723",
+      "decision": "reuse-original-field-registry-in-existing-financial-consumer",
+      "actualConsumers": [
+        "fayo-e3-financial-table.linkForecastDisclosures",
+        "news-evidence-journal.queryAt",
+        "GET /api/research/news-evidence",
+        "native evidence room forecast reference panel"
+      ],
+      "reason": "Literal announcement identity conflicts register source hashes/event hashes in original H08 and call its conclusionGate. Only affected same-issuer number is quarantined; unrelated issuer evidence remains usable. Conflict knowledge time uses all conflicting receipts; late conflicts do not backdate. No new archive, automatic resolution or production write. Existing original H08 tests retained."
+    }
+  ]
+}

@@ -8,6 +8,7 @@ const S=require('./research-workspace-store');
 const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
 const {scorecards}=require('./research-workspace-analytics');
 const {createSingleModelInterface}=require('./single-model-interface');
+const Explanation=require('./research-explanation-contract');
 const Journal=require('./news-evidence-journal');
 const {reviewSealedNewsReferences}=require('./evidence-reference-review');
 const {projectWorkspaceEvidence,reviewRun}=require('./evidence-workspace-review');
@@ -223,7 +224,12 @@ function readEvidenceGaps(roots,query,{now=Date.now()}={}){
   const news=Journal.readJournal(roots.newsRoot,{now}),expectedHead=news.filter(e=>e.recordedAt<=asOf).at(-1)?.eventHash??null;
   newsReview=reviewSealedNewsReferences(selected,news,{symbol,asOf,expectedHead});
  }catch{}
- return {...projectWorkspaceEvidence(events,selected,{asOf,newsReview}),symbol,newsReferenceReviewStatus:newsReview.status};
+ const projection=projectWorkspaceEvidence(events,selected,{asOf,newsReview});
+ const needs=Explanation.evidenceNeeds(projection.selected);
+ return {...projection,symbol,newsReferenceReviewStatus:newsReview.status,evidenceNeeds:needs.slice(0,200),
+  evidenceNeedCount:needs.length,priorityMeaning:'对应原研究条件的证据优先级，不改变正式交易准入',
+  correctionContext:{runId:selected?.hash??null,asOf,status:newsReview.status,correctionRequired:newsReview.correctionRequired===true,
+   affectedConditionIds:newsReview.affectedConditionIds||[],references:newsReview.rows||[],originalConclusionPreserved:true,reanalysisPerformed:false}};
 }
 async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  only(query,['symbol','runId','asOf','window','board']);
@@ -599,32 +605,44 @@ function localAdapter({fetchImpl=global.fetch,id=modelName()}={}){
  }};
 }
 const allowedQuestions=new Set(['support','opposition','missing','invalidation','history']);
-async function explain(root,input,{authorize=()=>false,adapter=localAdapter()}={}){
+async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),newsRoot}={}){
  only(input,['action','symbol','runId','asOf','question']);
  if(!allowedQuestions.has(input.question)||!hash(input.runId))throw Error('未知问题或研究版本');
  const {selected}=readRuns(root,input.symbol,input.runId,input.asOf);
  if(!selected)throw Error('封存研究不可用');
  const d=selected.data,model=createSingleModelInterface({adapter}),base={symbol:d.symbol,runId:selected.hash,asOf:input.asOf,question:input.question,kind:'model-generated',...flags};
- if(!model.status().configured)return {...base,status:'unconfigured',modelCalled:false,model:null,reason:'未配置语言模型，保留原规则解释'};
+ const review=readEvidenceGaps({root,newsRoot},{symbol:input.symbol,runId:input.runId,asOf:input.asOf});
+ const certified=new Map((review.selected?.rows||[]).map(r=>[r.conditionId,r]));
+ const baseline={kind:'original-deterministic-condition-review',runId:selected.hash,asOf:input.asOf,
+  originalCounts:review.selected?.counts||null,evidenceNeedCount:review.evidenceNeedCount,originalConclusionPreserved:true,
+  ruleWeightsChanged:false,source:'original-private-research-archive'};
+ const comparison=(calls=0,details={})=>({elapsedScope:'model-request-and-output-validation',sameFrozenRun:true,sameCutoff:true,modelCalls:calls,modelCallsKind:'explicit-adapter-invocations-not-inference-certification',actualInferenceCertified:false,predictiveGainCertified:false,
+  incrementalInformationCertified:false,financialCost:null,costReason:'没有可核验费用或实际模型资源回执',requestBytes:0,responseBytes:0,...details});
+ const context={baseline,correctionContext:review.correctionContext};
+ if(!model.status().configured)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'unconfigured',modelCalled:false,model:null,reason:'未配置语言模型，保留原规则解释'};
  // No source article, user free text, account data, instructions or raw
  // provider content is transmitted. The model receives only typed facts and
  // ordinal citations; IDs are resolved back to the original archive server-side.
  const {explainSealedResearch}=await import('../../public/nova/research-review.mjs');
  const projected=explainSealedResearch({selectedRun:{...d,id:selected.hash,recordedAt:selected.recordedAt},asOf:input.asOf},input.question);
  const facts=[],citations=[];
- for(const c of projected.rows){
+ const priority=new Map((review.evidenceNeeds||[]).map((r,i)=>[r.conditionId,i]));
+ const ordered=input.question==='missing'?[...projected.rows].sort((a,b)=>(priority.get(a.id)??10000)-(priority.get(b.id)??10000)):projected.rows;
+ for(const c of ordered){
   if(input.question==='history'||facts.length>=60||c.coverageOnly)continue;
   const refs=c.evidence;
-  const id='R'+(facts.length+1),backed=['pass','fail'].includes(c.status)&&refs.length>0;
+  const assessed=certified.get(c.id);
+  const id='R'+(facts.length+1),backed=['pass','fail'].includes(c.status)&&refs.length>0&&
+   assessed&&['support','opposition'].includes(assessed.status)&&!assessed.correctionRequired;
   const evidenceStatus=refs.length?(backed?'observed':'incomplete'):'missing';
   // An unknown projection can retain its archived numeric display value even
   // when the source arrived after the cutoff. Do not transmit that value to a
   // model through the missing-evidence or invalidation question.
-  facts.push({id,system:['fourteen','bazi','gpt','python','research36'].includes(c.system)?c.system:'other',status:c.status,
+  facts.push({id,field:['close','price'].includes(c.field)?c.field:null,system:['fourteen','bazi','gpt','python','research36'].includes(c.system)?c.system:'other',status:backed?c.status:'unknown',archivedStatus:c.status,
     value:backed&&finite(c.value)?c.value:null,threshold:backed&&finite(c.threshold)?c.threshold:null,op:backed&&['>','>=','<','<=','=','!='].includes(c.op)?c.op:null,
-    currentValidity:'unknown',evidenceStatus});
+    currentValidity:assessed?.correctionRequired?'review-required':'unknown',evidenceStatus});
   citations.push({id,ruleId:text(c.id),rule:text(c.name||c.id),version:text(c.version)||null,
-    evidenceStatus,missingReason:backed?null:text(c.missing)||'该封存条件缺少可核对的原始证据',
+    evidenceStatus,missingReason:backed?null:assessed?.correctionRequired?'原引用已更正或撤销，后续适用性需要重验':text(c.missing)||'该封存条件缺少可核对的原始证据',
     refs:refs.map(e=>({id:e.id,source:e.source,knownAt:Math.max(e.availableAt,e.receivedAt),ref:e.evidenceRef}))});
  }
  if(input.question==='history'){
@@ -637,20 +655,31 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter()}={
     refs:g.samples.slice(0,6).map(x=>({id:x.runId,source:g.provider,knownAt:x.exitOutcomeRecordedAt,ref:x.exitOutcomeRunId}))});
   }
  }
- if(!facts.length)return {...base,status:'not-ready',modelCalled:false,model:model.status().model,reason:'没有可供模型解释的封存条件'};
+ if(!facts.length)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'not-ready',modelCalled:false,model:model.status().model,reason:'没有可供模型解释的封存条件'};
  if(!authorize())return {...base,status:'denied',modelCalled:false,reason:'授权已变化'};
+ const prompt=Explanation.explanationPrompt(input.question,facts),started=require('node:perf_hooks').performance.now();
+ const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts});let responseBytes=0;
+ if(Buffer.byteLength(prompt)>16384)return {...base,...context,status:'not-ready',modelCalled:false,
+  comparison:comparison(0,{inputFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
+ const measured=()=>comparison(1,{inputFingerprint,requestBytes:Buffer.byteLength(prompt),responseBytes,
+  elapsedMs:Math.max(0,require('node:perf_hooks').performance.now()-started)});
  try{
-  const r=await model.complete({prompt:'只做研究解释。不得建议或触发交易，不得改变原规则。只用以下结构化条件，不猜测缺失信息。输出JSON {"answer":"中文简述","citations":["R1"]}，引用编号必须存在。不根据缺少权重的反证排序，不输出买卖指令。问题类型 '+input.question+'。条件：'+JSON.stringify(facts)});
-  const x=JSON.parse(r.text);
-  only(x,['answer','citations']);
-  if(typeof x.answer!=='string'||!x.answer.trim()||x.answer.length>1800||!Array.isArray(x.citations)||!x.citations.length||x.citations.length>20||
-    new Set(x.citations).size!==x.citations.length||x.citations.some(id=>!citations.some(c=>c.id===id)))throw Error('模型引用无效');
+  const r=await model.complete({prompt});responseBytes=Buffer.byteLength(r.text);
+  const x=JSON.parse(r.text),last=list(d.bars).at(-1),authority={code:d.symbol,
+   historicalClose:validBar(last,selected,input.asOf)?{value:last.close,day:last.date,priceBasis:d.priceBasis}:null};
+  const checked=Explanation.validateExplanation(x,{facts,citations,authority});
   if(!authorize())return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};
-  return {...base,status:'completed',modelCalled:true,model:r.model,answer:x.answer,citations:citations.filter(c=>x.citations.includes(c.id)),reason:'模型生成内容未独立核实；原规则解释保留，不能用于执行'};
- }catch{return {...base,status:'failed',modelCalled:true,model:model.status().model,reason:'模型调用或引用核验失败，保留原规则解释'};}
+  return {...base,...context,status:'completed',modelCalled:true,model:r.model,answer:checked.answer,
+   grounding:checked,comparison:measured(),citations:citations.filter(c=>x.citations.includes(c.id)),
+   reason:'模型定性文字未独立核实；结构字段仅与原封存程序值核对，原规则解释保留，不能用于执行'};
+ }catch(error){
+  if(!authorize())return {...base,status:'denied',modelCalled:true,model:model.status().model,reason:'模型回执后授权已变化，未返回私有内容'};
+  return {...base,...context,status:'failed',modelCalled:true,model:model.status().model,comparison:measured(),
+   validationReason:error?.reasonCode||'model-or-response-unavailable',reason:'模型调用、字段或引用核验失败，保留原规则解释'};
+ }
 }
 async function run(roots,query,input,{authorize=()=>false}={}){
- if(input){if(input.action==='save-feedback')return Feedback.saveFeedback(roots.root,input,{authorize});if(input.action==='save-template')return saveTemplate(roots.root,input,{authorize});if(input.action==='delete-template')return deleteTemplate(roots.root,input,{authorize});if(input.action==='explain')return explain(roots.root,input,{authorize});throw Error('未知研究操作');}
+ if(input){if(input.action==='save-feedback')return Feedback.saveFeedback(roots.root,input,{authorize});if(input.action==='save-template')return saveTemplate(roots.root,input,{authorize});if(input.action==='delete-template')return deleteTemplate(roots.root,input,{authorize});if(input.action==='explain')return explain(roots.root,input,{authorize,newsRoot:roots.newsRoot});throw Error('未知研究操作');}
  if(query.mode==='feedback'){only(query,['mode','symbol','runId','asOf']);return Feedback.readFeedback(roots.root,{symbol:query.symbol,runId:query.runId,...(query.asOf===undefined?{}:{asOf:query.asOf})});}
  if(query.mode==='templates'){only(query,['mode']);return readTemplates(roots.root);}
  if(query.mode==='model-status'){only(query,['mode']);return modelStatus();}

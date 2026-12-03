@@ -13,7 +13,8 @@ test('E01 趋势扫描标签携带成熟时点，末端窗口不完整的点标 
  assert.ok(up.status==='ok'&&up.direction===1,'rising leg labelled up');
  const downPt=r.labels[80];
  assert.ok(downPt.status==='ok'&&downPt.direction===-1,'falling leg labelled down');
- assert.equal(up.labelKnownIndex,30+up.horizon);
+ assert.equal(up.labelKnownIndex,30+20);
+ assert.equal(up.selectedWindowEndIndex,30+up.horizon);
  assert.ok(dates.indexOf(up.labelKnownDay)>dates.indexOf(up.day),'label matures strictly later');
  // 无趋势段方向为 0（低于阈值）
  const flat=trendScanLabels(barsFromCloses(Array(60).fill(100).map((v,i)=>v*(1+((i%3)-1)*1e-6))),{horizons:[5,10],minTStat:2});

@@ -1,0 +1,15 @@
+{
+  "scope": "One existing public CNINFO PDF, read-only, no private configuration, no production append; operator catalogue returned no usable rows and was not fabricated.",
+  "url": "https://static.cninfo.com.cn/finalpage/2026-11-11/1225664838.PDF",
+  "bytes": 140330,
+  "sha256": "9632e97bf4d7fe5c14ea5df8a21e934361cebd9ca77f41313f53ca39cc9bf533",
+  "parserStatus": "text-extracted-review",
+  "pages": 4,
+  "parserWarnings": false,
+  "limited": false,
+  "catalogueResponse": "announcements:null; source-response-unavailable; absenceClaim:null",
+  "actualOriginalCliImport": false,
+  "reason": "No currently retrieved matching official catalogue row; importer catalogue/source binding retained. Synthetic business chain is separately tested; public PDF parser result does not prove archived business intake.",
+  "productionMessages": 0,
+  "canTrade": false
+}

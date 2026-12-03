@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "title": "第四阶段AI研究五项原入口收口记录（非全阶段完成报告）",
+  "tasks": [
+    {
+      "workline": "stage4",
+      "sourceBaseline": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "sourceSha": null,
+      "sourceShaReceipt": "/workspace/fayo-resume-evidence/next/ai/checkpoint.json（保存后按实际Git HEAD及远端读回写入）",
+      "permissions": "原editor-only/private/no-store HTTP、主实例同源POST及原worker代次检查，模型回执后再次授权；无交易/消息写权限",
+      "inputAndTime": "原封存runId+symbol+请求asOf；原source/availableAt/receivedAt/node哈希与news修订在此截点关联，未知不填零",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-ai-explanation-close.test.js tests/fayo-evidence-workbench.test.js tests/fayo-research-discipline-boundaries.test.js tests/fayo-evidence-continuation-backend.test.js tests/e1-workspace-evidence-review.test.js tests/fayo-evidence-continuation-client.test.mjs",
+        "NODE_PATH=<pinned Playwright> node tests/helpers/stage4-ai-browser-check.cjs"
+      ],
+      "results": "见原始TAP/exitCode及准确SHA receipts；预提交通过不代替最终组合验收",
+      "limits": [
+        "原生组件双宽度/合成adapter不是苹果实机或真实AI效果。",
+        "现有本地模型未启用，本轮没有开启模型服务/新增API或实际模型服务调用。",
+        "模型自然语言定性评论仍不具独立外部真实性认证；程序只返回符合字段/引用约束的只读研究输出。",
+        "无法证明来源/字段的price/pct/sector/eventDate/probability拒绝；历史price只在同字段/值/原收盘来源绑定时可核。"
+      ],
+      "nextStep": "根线在最终组合SHA验整机/双端和全部相邻业务；实际AI增益仅在原授权模型/真实冻结数据及独立结果具备后比较。",
+      "rollback": "只回退本批代码，保留最新合法配置、权限、账户、原研究和更正链；没有状态迁移。",
+      "completed": false,
+      "taskId": "I02",
+      "originalRequirement": "模型回答的逐字段认证",
+      "implementationPaths": [
+        "V6_BO/src/core/research-explanation-contract.js",
+        "V6_BO/src/core/research-interaction-workbench.js"
+      ],
+      "consumers": "原POST /api/research/evidence-workbench action=explain → runWorkspaceJob → workbench.explain → validateExplanation → 原createModelTools",
+      "status": "已接原消费者；反例及HTTP/组件验收"
+    },
+    {
+      "workline": "stage4",
+      "sourceBaseline": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "sourceSha": null,
+      "sourceShaReceipt": "/workspace/fayo-resume-evidence/next/ai/checkpoint.json（保存后按实际Git HEAD及远端读回写入）",
+      "permissions": "原editor-only/private/no-store HTTP、主实例同源POST及原worker代次检查，模型回执后再次授权；无交易/消息写权限",
+      "inputAndTime": "原封存runId+symbol+请求asOf；原source/availableAt/receivedAt/node哈希与news修订在此截点关联，未知不填零",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-ai-explanation-close.test.js tests/fayo-evidence-workbench.test.js tests/fayo-research-discipline-boundaries.test.js tests/fayo-evidence-continuation-backend.test.js tests/e1-workspace-evidence-review.test.js tests/fayo-evidence-continuation-client.test.mjs",
+        "NODE_PATH=<pinned Playwright> node tests/helpers/stage4-ai-browser-check.cjs"
+      ],
+      "results": "见原始TAP/exitCode及准确SHA receipts；预提交通过不代替最终组合验收",
+      "limits": [
+        "原生组件双宽度/合成adapter不是苹果实机或真实AI效果。",
+        "现有本地模型未启用，本轮没有开启模型服务/新增API或实际模型服务调用。",
+        "模型自然语言定性评论仍不具独立外部真实性认证；程序只返回符合字段/引用约束的只读研究输出。",
+        "未新建采集器或自动发任意补证请求；返回原来源/引用及针对条件的下一步，正式准入不变。"
+      ],
+      "nextStep": "根线在最终组合SHA验整机/双端和全部相邻业务；实际AI增益仅在原授权模型/真实冻结数据及独立结果具备后比较。",
+      "rollback": "只回退本批代码，保留最新合法配置、权限、账户、原研究和更正链；没有状态迁移。",
+      "completed": false,
+      "taskId": "I04",
+      "originalRequirement": "证据缺口优先选择",
+      "implementationPaths": [
+        "V6_BO/src/core/research-interaction-workbench.js",
+        "V6_BO/src/core/research-explanation-contract.js"
+      ],
+      "consumers": "原GET mode=evidence-gaps → reviewRun/projectWorkspaceEvidence → evidenceNeeds；原missing问题按此优先输入，原完整性门禁对应字段不送值",
+      "status": "已接原来源/缺口入口"
+    },
+    {
+      "workline": "stage4",
+      "sourceBaseline": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "sourceSha": null,
+      "sourceShaReceipt": "/workspace/fayo-resume-evidence/next/ai/checkpoint.json（保存后按实际Git HEAD及远端读回写入）",
+      "permissions": "原editor-only/private/no-store HTTP、主实例同源POST及原worker代次检查，模型回执后再次授权；无交易/消息写权限",
+      "inputAndTime": "原封存runId+symbol+请求asOf；原source/availableAt/receivedAt/node哈希与news修订在此截点关联，未知不填零",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-ai-explanation-close.test.js tests/fayo-evidence-workbench.test.js tests/fayo-research-discipline-boundaries.test.js tests/fayo-evidence-continuation-backend.test.js tests/e1-workspace-evidence-review.test.js tests/fayo-evidence-continuation-client.test.mjs",
+        "NODE_PATH=<pinned Playwright> node tests/helpers/stage4-ai-browser-check.cjs"
+      ],
+      "results": "见原始TAP/exitCode及准确SHA receipts；预提交通过不代替最终组合验收",
+      "limits": [
+        "原生组件双宽度/合成adapter不是苹果实机或真实AI效果。",
+        "现有本地模型未启用，本轮没有开启模型服务/新增API或实际模型服务调用。",
+        "模型自然语言定性评论仍不具独立外部真实性认证；程序只返回符合字段/引用约束的只读研究输出。",
+        "合成传输验证不证明任何模型一定服从提示；输出仍强制程序认证。"
+      ],
+      "nextStep": "根线在最终组合SHA验整机/双端和全部相邻业务；实际AI增益仅在原授权模型/真实冻结数据及独立结果具备后比较。",
+      "rollback": "只回退本批代码，保留最新合法配置、权限、账户、原研究和更正链；没有状态迁移。",
+      "completed": false,
+      "taskId": "I06",
+      "originalRequirement": "提示与模板回归",
+      "implementationPaths": [
+        "V6_BO/src/core/research-explanation-contract.js",
+        "V6_BO/tests/stage4-ai-explanation-close.test.js"
+      ],
+      "consumers": "原explain使用版本化固定prompt、仅受限字段/状态/数字；原文章/名称/任意指令不送模型",
+      "status": "已接模板及程序反例"
+    },
+    {
+      "workline": "stage4",
+      "sourceBaseline": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "sourceSha": null,
+      "sourceShaReceipt": "/workspace/fayo-resume-evidence/next/ai/checkpoint.json（保存后按实际Git HEAD及远端读回写入）",
+      "permissions": "原editor-only/private/no-store HTTP、主实例同源POST及原worker代次检查，模型回执后再次授权；无交易/消息写权限",
+      "inputAndTime": "原封存runId+symbol+请求asOf；原source/availableAt/receivedAt/node哈希与news修订在此截点关联，未知不填零",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-ai-explanation-close.test.js tests/fayo-evidence-workbench.test.js tests/fayo-research-discipline-boundaries.test.js tests/fayo-evidence-continuation-backend.test.js tests/e1-workspace-evidence-review.test.js tests/fayo-evidence-continuation-client.test.mjs",
+        "NODE_PATH=<pinned Playwright> node tests/helpers/stage4-ai-browser-check.cjs"
+      ],
+      "results": "见原始TAP/exitCode及准确SHA receipts；预提交通过不代替最终组合验收",
+      "limits": [
+        "原生组件双宽度/合成adapter不是苹果实机或真实AI效果。",
+        "现有本地模型未启用，本轮没有开启模型服务/新增API或实际模型服务调用。",
+        "模型自然语言定性评论仍不具独立外部真实性认证；程序只返回符合字段/引用约束的只读研究输出。",
+        "会商llmInvoked=false不能当作AI。",
+        "modelCalls是显式adapter尝试，不证明推理成功/令牌/账单；financialCost始终无认证数值。",
+        "没有真实冻结行情上的实际模型独立增益，不扩大AI调用。"
+      ],
+      "nextStep": "根线在最终组合SHA验整机/双端和全部相邻业务；实际AI增益仅在原授权模型/真实冻结数据及独立结果具备后比较。",
+      "rollback": "只回退本批代码，保留最新合法配置、权限、账户、原研究和更正链；没有状态迁移。",
+      "completed": false,
+      "taskId": "I07",
+      "originalRequirement": "程序基线与AI辅助对照",
+      "implementationPaths": [
+        "V6_BO/src/core/research-interaction-workbench.js",
+        "V6_BO/public/nova/evidence-workbench.mjs"
+      ],
+      "consumers": "同原run/asOf的baseline/comparison → 原createModelTools；原未配置状态也显示程序基线、0请求尝试与费用未知",
+      "status": "工程已接线；真实AI增量阻塞"
+    },
+    {
+      "workline": "stage4",
+      "sourceBaseline": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c",
+      "sourceSha": null,
+      "sourceShaReceipt": "/workspace/fayo-resume-evidence/next/ai/checkpoint.json（保存后按实际Git HEAD及远端读回写入）",
+      "permissions": "原editor-only/private/no-store HTTP、主实例同源POST及原worker代次检查，模型回执后再次授权；无交易/消息写权限",
+      "inputAndTime": "原封存runId+symbol+请求asOf；原source/availableAt/receivedAt/node哈希与news修订在此截点关联，未知不填零",
+      "commands": [
+        "node --test --test-reporter=tap tests/stage4-ai-explanation-close.test.js tests/fayo-evidence-workbench.test.js tests/fayo-research-discipline-boundaries.test.js tests/fayo-evidence-continuation-backend.test.js tests/e1-workspace-evidence-review.test.js tests/fayo-evidence-continuation-client.test.mjs",
+        "NODE_PATH=<pinned Playwright> node tests/helpers/stage4-ai-browser-check.cjs"
+      ],
+      "results": "见原始TAP/exitCode及准确SHA receipts；预提交通过不代替最终组合验收",
+      "limits": [
+        "原生组件双宽度/合成adapter不是苹果实机或真实AI效果。",
+        "现有本地模型未启用，本轮没有开启模型服务/新增API或实际模型服务调用。",
+        "模型自然语言定性评论仍不具独立外部真实性认证；程序只返回符合字段/引用约束的只读研究输出。",
+        "不另建更正服务/档案，不覆盖原判断，不因AI意见直接修订真实机会。",
+        "原机会/消息跨渠道更正仍走原radar/production-signal/通知机制，由产品/审计线合并验。"
+      ],
+      "nextStep": "根线在最终组合SHA验整机/双端和全部相邻业务；实际AI增益仅在原授权模型/真实冻结数据及独立结果具备后比较。",
+      "rollback": "只回退本批代码，保留最新合法配置、权限、账户、原研究和更正链；没有状态迁移。",
+      "completed": false,
+      "taskId": "I08",
+      "originalRequirement": "纠错与版本归因",
+      "implementationPaths": [
+        "V6_BO/src/core/research-interaction-workbench.js",
+        "V6_BO/public/nova/evidence-workbench.mjs"
+      ],
+      "consumers": "原roots.newsRoot传至explain → readEvidenceGaps/reviewSealedNewsReferences → 同runId correctionContext → 原模型面板；原journal只读保留历史",
+      "status": "已接原修订链消费者"
+    }
+  ],
+  "sourceFingerprints": {
+    "V6_BO/src/core/research-explanation-contract.js": "e1636400e0ea252e034957cfc53d02e7a720a262573c3f8f2ee4b0dab0fabe93",
+    "V6_BO/src/core/research-interaction-workbench.js": "3dbcce8ebad651a2416a8174561d4cea95dcc57508861efef15dc20d15cdf63a",
+    "V6_BO/public/nova/evidence-workbench.mjs": "376181db15080d6f3ef850c5933e17f7666cf14062d585bf4f8e26cbfddd9cdb"
+  },
+  "newProductionDependencies": 0,
+  "realModelServiceCalls": 0,
+  "realMessagesSent": 0,
+  "accountWrites": 0,
+  "fullStage4Acceptance": false
+}

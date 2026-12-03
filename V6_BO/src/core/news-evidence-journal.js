@@ -308,6 +308,15 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
    row.financialReview=require('./fayo-e3-financial-table').reviewArchivedFinancialReport(row.evidence,{knownAt:row.recordedAt,asOf});
   }
  }
+ // Reconcile explicit forecast references against the same visible archive
+ // prefix, including originals beyond this page. It cannot fetch or backfill.
+ if(selectedRows.some(row=>row.financialReview?.disclosureReview?.symbol)){
+  const chains=require('./fayo-e3-financial-table').linkForecastDisclosures(rows,{asOf});
+  for(const row of selectedRows){const review=row.financialReview?.disclosureReview;if(!review)continue;
+   if(chains.byEventHash[row.eventHash])review.forecastChain=chains.byEventHash[row.eventHash];
+   else if(chains.status==='budget-exceeded')review.forecastChain={status:'budget-exceeded',references:[],knownAt:row.recordedAt,...FLAGS};
+  }
+ }
  return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,contentCoverage,
    nextOffset:offset+limit<rows.length?offset+limit:null,rows:selectedRows,attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
    summary:{totalRevisions:rows.length,currentEvents:current.length,retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,

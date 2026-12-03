@@ -13,16 +13,26 @@ const {validateExecutionRisk,executionCapacity}=require('../core/execution-risk'
 const {validateModelFilters,evaluateModelFilters}=require('./model-selection-conditions');
 const {scanUniverse}=require('./research-v2-universe-scanner');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
+const {observedTime}=require('../core/research-calendar-source');
 
 // Explicit availability of a complete raw daily bar is causal evidence.
 // Omitted metadata is the original legacy research contract, not a verified
 // observation. Invalid or contradictory declared clocks must stay unknown.
+const RAW_KNOWLEDGE_CLOCKS=Object.freeze(['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt']);
 function rawAvailableAt(bar){
-  if(!Object.hasOwn(bar,'availableAt'))return -Infinity;
-  const v=bar.availableAt;
-  const at=typeof v==='number'&&Number.isSafeInteger(v)?v:
-    typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(v)?Date.parse(v):NaN;
-  return Number.isFinite(at)&&at>=Date.parse(bar.date+'T15:00:00+08:00')&&at<=8e15?at:Infinity;
+  const declared=RAW_KNOWLEDGE_CLOCKS.filter(key=>Object.hasOwn(bar,key));
+  if(!declared.length)return -Infinity;
+  const close=Date.parse(bar.date+'T15:00:00+08:00');
+  const times=declared.map(key=>{
+    const value=bar[key];
+    // Preserve this consumer's millisecond contract. Sub-ms timestamps cannot
+    // be rounded down to make a not-yet-known observation enter a cutoff.
+    if(typeof value==='string'&&/\.\d{4,}/.test(value))return NaN;
+    return observedTime(value);
+  });
+  // A source's earlier publication is weaker than a later actual receipt.
+  // No explicitly invalid clock may be erased by another valid alias.
+  return times.every(at=>Number.isFinite(at)&&at>=close&&at<=8e15)?Math.max(...times):Infinity;
 }
 
 const defaultModels=['ridge','extraTrees','histBoost'];
@@ -198,6 +208,7 @@ function modelExperiment(options) {
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
         scope:'declared-daily-evidence-unverified',signalCutoff:'same-market-day-end',
+        knowledgeClocks:[...RAW_KNOWLEDGE_CLOCKS],clockPolicy:'latest-explicit-clock; invalid-clock-unavailable; undeclared-legacy-unverified',
         trainingLabelCutoff:new Date(labelCutoff).toISOString(),purgedSignalSessions:2,
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],
