@@ -20,9 +20,18 @@ for(const value of ['false',0,null])test('malformed notification permission '+JS
  const q={...quote(),canNotify:value};
  for(const input of [q,{...quote(),...snapshot(q)}]){assert.equal(use(input,now).canNotify,false);assert.equal(use(input,now).canTrade,true);assert.equal(watchConditionAlert(item,input,{now}),null);}
 });
+for(const flag of ['sourceConflict','quoteSourceConflict','conflict'])for(const value of ['true','false',1,0,null])
+test('malformed original conflict '+flag+'='+JSON.stringify(value)+' survives snapshot and blocks actual watch',()=>{
+ const row={...quote(),[flag]:value};
+ for(const q of [row,{...quote(),...snapshot(row)}]){
+  assert.equal(use(q,now).canTrade,false);assert.equal(use(q,now).canNotify,false);
+  assert.equal(watchConditionAlert(item,q,{now}),null);assert.equal(q.price,11);
+  assert.equal(view(q,now).quoteAt,now-1000);assert.equal(view(q,now).quoteSource,'tencent');
+ }
+});
 test('typed positive and negative declarations, omitted legacy flags and all existing lawful source labels remain compatible',()=>{
  for(const quoteSource of ['tencent','eastmoney','sina','ths']){
-  const q={...quote(),quoteSource,simulated:false,readOnlyBackup:false,imported:false,fixture:false,mock:false,synthetic:false,suspended:false,tradable:true};
+  const q={...quote(),quoteSource,simulated:false,readOnlyBackup:false,imported:false,fixture:false,mock:false,synthetic:false,suspended:false,tradable:true,sourceConflict:false,quoteSourceConflict:false,conflict:false};
   assert.equal(use(q,now).canTrade,true);assert.equal(use(q,now).canNotify,true);assert.ok(watchConditionAlert(item,q,{now}));
  }
  const q=quote();delete q.canNotify;assert.equal(use(q,now).canNotify,true);

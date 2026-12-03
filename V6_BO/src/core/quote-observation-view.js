@@ -1,6 +1,9 @@
 'use strict';
 const {aShareCalendarDate,assessDailyBarFinality,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const validObservationTime=v=>Number.isSafeInteger(v)&&v>0&&v<=MAX_MARKET_INSTANT;
+// Omitted legacy flags remain unknown. Explicit malformed declarations must
+// neither grant use nor disappear when their observation is projected.
+const invalidBooleanFlags=(row,flags)=>flags.some(flag=>row?.[flag]!==undefined&&typeof row[flag]!=='boolean');
 const providerFamily=v=>typeof v==='string'?(/^(eastmoney|tencent|sina|ths)(?:$|[-_:])/i.exec(v.trim())?.[1]?.toLowerCase()||null):null;
 function conflictingQuoteIdentity(row){
  const source=providerFamily(row?.quoteSource),alias=providerFamily(row?.source);
@@ -11,7 +14,7 @@ function conflictingQuoteIdentity(row){
 }
 // A conflict is not an eligible original observation, even if its timestamp is fresh.
 function explicitQuoteConflict(row){
- return conflictingQuoteIdentity(row)||row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
+ return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','conflict'])||conflictingQuoteIdentity(row)||row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
 }
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
@@ -42,9 +45,6 @@ function quoteModesAllowUse(row){
 }
 const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic'];
 const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended'];
-// An omitted legacy flag is unknown. A declared non-boolean must never grant
-// permission through truthiness or disappear when this quote is projected.
-const invalidBooleanFlags=(row,flags)=>flags.some(flag=>row?.[flag]!==undefined&&typeof row[flag]!=='boolean');
 function quoteSourceIsLiveObservation(row){
  const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
  return quoteModesAllowUse(row)&&!invalidBooleanFlags(row,observationFlags)&&
@@ -103,7 +103,7 @@ function fundsObservationView(row,now=Date.now()){
  const receivedAt=validObservationTime(rawReceived)?rawReceived:null;
  const day=aShareCalendarDate;
  const tradeDate=quoteAt===null?null:day(quoteAt);
- const conflict=identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
+ const conflict=invalidBooleanFlags(row,['fundsSourceConflict','fundsConflict'])||identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
    unitAliases.some(v=>v!==unit)||amountAliases.some(v=>typeof v!=='number'||!Number.isFinite(v)||v!==value)||
    row?.fundsSourceTimestamp!=null&&row?.sourceTimestamp!=null&&row.fundsSourceTimestamp!==row.sourceTimestamp||
    row?.fundsRetrievedAt!=null&&row?.retrievedAt!=null&&row.fundsRetrievedAt!==row.retrievedAt||
