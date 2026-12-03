@@ -252,3 +252,53 @@ test('shared PC and mobile view labels reconciled, zero, nonexecuted and unknown
  assert.match(settledReturnText({...row,status:'not-executed'}),/未执行/);
  assert.equal(settledReturnText(undefined),'人工记录净收益未知');
 });
+
+function backfillRuntime(collect,needed=[{provider:'tencent',symbol:'600000'}]){
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let clock=after,enabled=true;
+ const runtime=createDailyPickRuntime({enabled:()=>enabled,session:()=>({openDay:false}),options:()=>({}),now:()=>clock,
+  collect,job:async()=>({ok:true,result:{day,needed}})});
+ return {tick:()=>runtime.tick(),advance:minutes=>{clock+=minutes*60000;},enable:value=>{enabled=value;}};
+}
+function savedPickHistory(row){
+ return {ok:true,result:{stock:{symbol:row.symbol,provider:row.provider,priceBasis:'unadjusted'},
+  workspace:{status:'saved',runId:'a'.repeat(64)}}};
+}
+test('review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads',async()=>{
+ let finish,started,calls=0;const ready=new Promise(resolve=>{started=resolve;});
+ const flow=backfillRuntime(async row=>{calls++;if(calls===1){started();await new Promise(resolve=>{finish=resolve;});
+  return {ok:false,code:'WORKSPACE_BUSY'};}return savedPickHistory(row);});
+ const first=flow.tick();await ready;const second=flow.tick();assert.equal(second,first);assert.equal(calls,1);
+ finish();await Promise.all([first,second]);
+ flow.advance(1);await flow.tick();
+ assert.equal(calls,2,'a worker which never started cannot reserve the six-hour success cooldown');
+ flow.advance(1);await flow.tick();assert.equal(calls,2);
+ flow.advance(360);await flow.tick();assert.equal(calls,3);
+});
+test('review backfill separates permission refusal, incomplete archive and short recoverable failure',async()=>{
+ for(const response of [()=>({ok:true,result:{workspace:{status:'failed'}}}),()=>({ok:false}),
+  row=>savedPickHistory({...row,symbol:'000001'})]){
+  let calls=0;const flow=backfillRuntime(row=>{calls++;return calls===1?response(row):savedPickHistory(row);});
+  await flow.tick();flow.advance(1);await flow.tick();assert.equal(calls,1);
+  flow.advance(4);await flow.tick();assert.equal(calls,2);
+ }
+ let stopped=0;const throws=backfillRuntime(row=>{if(++stopped===1)throw Error('collector stopped');return savedPickHistory(row);});
+ await assert.rejects(throws.tick(),/collector stopped/);
+ throws.advance(1);await throws.tick();assert.equal(stopped,1);
+ throws.advance(4);assert.equal((await throws.tick()).collection,'saved');
+ let denied=0;const flow=backfillRuntime(()=>{denied++;return {ok:false,httpStatus:403};});
+ assert.equal((await flow.tick()).collection,'denied');flow.advance(5);await flow.tick();assert.equal(denied,1);
+ flow.enable(false);flow.advance(360);await flow.tick();assert.equal(denied,1);
+ flow.enable(true);await flow.tick();assert.equal(denied,2);
+});
+
+test('one repeatedly failed source does not occupy another source for the same stock',async()=>{
+ const calls=[],needed=['tencent','eastmoney'].map(provider=>({symbol:'600000',provider}));
+ const flow=backfillRuntime(row=>{calls.push(row.provider);return row.provider==='eastmoney'?savedPickHistory(row):{ok:false};},needed);
+ assert.equal((await flow.tick()).collection,'failed');
+ flow.advance(1);assert.equal((await flow.tick()).collection,'saved');
+ flow.advance(4);assert.equal((await flow.tick()).collection,'failed');
+ flow.advance(5);assert.equal(await flow.tick(),undefined);
+ flow.advance(5);assert.equal((await flow.tick()).collection,'failed');
+ assert.deepEqual(calls,['tencent','eastmoney','tencent','tencent']);
+});
