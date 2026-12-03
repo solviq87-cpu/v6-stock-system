@@ -101,6 +101,7 @@ async function run(){
    await watches.getByText(/600000 · 移出股票池/).waitFor();await watches.locator('summary').first().click();
    const panel=page.getByText('市场机会热力图与板块轮动',{exact:true}).locator('..');
    await page.getByText('机会热力图',{exact:true}).click();
+   await page.getByLabel('机会分组',{exact:true}).selectOption('risk');
    await panel.locator('summary').first().click();
    const cell=panel.getByRole('button',{name:/合成行业甲 \d+只/});
    await cell.click();await panel.getByLabel('热力图着色').selectOption('pct');
@@ -170,6 +171,7 @@ async function run(){
    assert.equal(await radar.getByRole('searchbox',{name:'搜索机会雷达'}).inputValue(),'600000','native back navigation restores radar search');
    assert.equal(await radar.getByLabel('机会排序',{exact:true}).inputValue(),'latest');
    assert.equal(await radar.getByLabel('雷达历史日期',{exact:true}).inputValue(),'2026-12-02');
+   assert.equal(await page.getByLabel('机会分组',{exact:true}).inputValue(),'risk','native return restores the primary opportunity-map grouping');
    await panel.getByLabel('热力图分组',{exact:true}).waitFor();
    assert.equal(await panel.getByLabel('热力图分组',{exact:true}).inputValue(),'market','native return restores heatmap grouping');
    assert.equal(await panel.getByLabel('热力图着色',{exact:true}).inputValue(),'score');
