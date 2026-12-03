@@ -211,7 +211,8 @@
           "旧null未知/未声明仍按原兼容；verifiedLive仍false，不认证历史授权、源覆盖或收益。"
         ],
         "sourceFingerprintAtSave": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d"
-      }
+      },
+      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa"
     },
     {
       "issueId": "AUD-QUANT-P1-002",
@@ -533,7 +534,8 @@
           "V6_BO/src/core/quote-observation-view.js": "259d4267a9715c3a4088b4512a08ed5466ca449b7a8e7e148aa660af64b78100",
           "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
         }
-      }
+      },
+      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa"
     }
   ],
   "coverage": [
@@ -723,7 +725,7 @@
   ],
   "currentSave": {
     "baselineSha": "b46db7240bb5c7c1bf2de2d833e52bfa98955a3c",
-    "worktreeTargetedResult": "175/175 declared clocks, original frozen producer and funds/assistant consumers; exact commit replay next",
+    "worktreeTargetedResult": "exact clean 0dec0008 Node22.6 451/451 targeted unique-file combination and original npm check passed; root final integration acceptance pending",
     "commands": [
       "node --test V6_BO/tests/quant-assistant-funds-contract.test.js V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/quant-extended-factor-clocks.test.js V6_BO/tests/factor-evidence-gate.test.js V6_BO/tests/factor-feed-integration.test.js V6_BO/tests/factor-evidence-integration.test.js V6_BO/tests/factor-evidence-batch-isolation.test.js V6_BO/tests/extended-factor-fusion.test.js V6_BO/tests/factor-evidence-capture.test.js V6_BO/tests/investment-assistant-message.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/fayo-third-batch-funds-monitor-evidence.test.js V6_BO/tests/sector-flow-semantics.test.js V6_BO/tests/ths-active-funds-integrity.test.js V6_BO/tests/funds-linkage-integrity.test.js V6_BO/tests/opportunity-radar.test.js"
     ],
@@ -734,22 +736,32 @@
     },
     "notCompletionRate": true,
     "lastExactCheckpoint": {
-      "sourceSha": "34683cf57e0387c2d8f583b4b56f909fbccd840d",
+      "sourceSha": "0dec000831c08883de351a9fa5104c596b9c43aa",
       "node22.6": {
-        "tests": 280,
-        "passed": 280,
+        "tests": 451,
+        "passed": 451,
         "failed": 0,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "evidence": "evidence/quant-all-node22.6-34683cf5.tap.gz",
-        "metadata": "evidence/quant-all-node22.6-34683cf5.json"
+        "evidence": "evidence/quant-all-node22.6-0dec0008.tap.gz",
+        "metadata": "evidence/quant-all-node22.6-0dec0008.json"
       },
       "syntax": {
         "command": "npm run check",
         "exitCode": 0,
-        "evidence": "evidence/quant-check-34683cf5.log.gz"
+        "evidence": "evidence/quant-check-0dec0008.log.gz"
       }
+    },
+    "sourceFingerprints": {
+      "V6_BO/src/strategy/model-experiment.js": "9c211de316cdec3e690e2304c77c4347caf1b2302f7af0980759e7ad0dd0056e",
+      "V6_BO/src/strategy/china-value.js": "8c5853da6b416757f75a9c217af000c487d4747a13f975a99f7267d702aca84b",
+      "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
+      "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a",
+      "V6_BO/src/strategy/extended-factor-engine.js": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d",
+      "V6_BO/src/core/market-data-center.js": "eb4161cae13341d9366c0e71719f8f53c5f69f2dc879783e14def382d99cd782",
+      "V6_BO/src/core/quote-observation-view.js": "259d4267a9715c3a4088b4512a08ed5466ca449b7a8e7e148aa660af64b78100",
+      "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
     }
   }
 }
