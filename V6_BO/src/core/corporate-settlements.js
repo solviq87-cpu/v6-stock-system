@@ -17,6 +17,11 @@ function cents(value,derived=false){
  return units;
 }
 function sumCents(a,b){const total=a+b;if(!Number.isSafeInteger(total))throw Error('公司行为结算金额或成本超出安全整数分');return total;}
+function storedAmount(units){
+ const amount=units/100;
+ if(cents(amount)!==units)throw Error('公司行为结算金额无法按整数分精确写回');
+ return amount;
+}
 function validateSettlement(e,{now=Date.now()}={}){
  if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(new Date(now).getTime()))throw Error('公司行为结算时钟无效');
  if(!e||!['cash-dividend','share-distribution','rights-subscription','delisting-cash','fractional-cash'].includes(e.kind)||!['eventId','actionId','sourceRecordId'].every(k=>typeof e[k]==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(e[k]))||typeof e.symbol!=='string'||!/^\d{6}$/.test(e.symbol)||e.source!=='imported'||typeof e.provider!=='string'||!e.provider.trim()||!validDate(e.effectiveDate)||!validPublication(e.publishedAt)||Date.parse(e.publishedAt)>now||Date.parse(e.effectiveDate+'T00:00:00+08:00')>now)throw Error('公司行为结算缺少有效来源、日期或已知证据');
@@ -33,15 +38,15 @@ function applySettlement(account,e,options={}){
  validateSettlement(e,options);const before=account.positions[e.symbol]||{quantity:0,lots:[]};
  const basisCents=(before.lots||[]).reduce((n,l)=>sumCents(n,cents(l.cost??l.price*l.quantity,true)),0),cashDelta=cents(e.cashDelta),basisDelta=cents(e.basisDelta);
  if(before.quantity!==e.expectedQuantity||basisCents!==cents(e.expectedCostBasis))throw Error('公司行为期初持仓/成本与结算证据不一致');
- const next=JSON.parse(JSON.stringify(account));next.cash=sumCents(cents(next.cash,true),cashDelta)/100;if(next.cash<0)throw Error('配股认购资金不足');
+ const next=JSON.parse(JSON.stringify(account));next.cash=storedAmount(sumCents(cents(next.cash,true),cashDelta));if(next.cash<0)throw Error('配股认购资金不足');
  const p=next.positions[e.symbol]||{quantity:0,lots:[],sellable:0};p.lots=p.lots||[];
  if(e.shareDelta>0){p.lots.push({buyDate:e.effectiveDate,sellableDate:e.effectiveDate,quantity:e.shareDelta,price:e.basisDelta/e.shareDelta,fee:0,cost:basisDelta/100,sourceActionId:e.eventId,sourceEventId:p.lots.length===1?p.lots[0].sourceEventId:null});p.quantity+=e.shareDelta;}
  if(e.shareDelta<0){p.quantity=0;p.lots=[];p.sellable=0;}
  p.sellable=p.lots.filter(l=>l.sellableDate?l.sellableDate<=e.effectiveDate:l.buyDate<e.effectiveDate).reduce((n,l)=>n+l.quantity,0);next.positions[e.symbol]=p;
- const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:e.kind==='delisting-cash'?sumCents(cashDelta,-basisCents)/100:['cash-dividend','fractional-cash'].includes(e.kind)?cashDelta/100:0,requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
+ const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:e.kind==='delisting-cash'?storedAmount(sumCents(cashDelta,-basisCents)):['cash-dividend','fractional-cash'].includes(e.kind)?cashDelta/100:0,requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
  return {account:next,record};
 }
-module.exports={validateSettlement,applySettlement};
+module.exports={validateSettlement,applySettlement,cents};
 // Inspect stored facts without replay, normalization, inferred opening basis or
 // writes. Unversioned historical records are never certified as the new writer.
 function inspectSettlementAmounts(events=[]){

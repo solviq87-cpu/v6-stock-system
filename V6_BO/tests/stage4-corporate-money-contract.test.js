@@ -1,6 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {validateSettlement,applySettlement,inspectSettlementAmounts}=require('../src/core/corporate-settlements');
+const {createPaperApplicationService}=require('../src/core/paper-application-service');
 const now=Date.parse('2026-11-17T10:00:00+08:00');
 const event=extra=>({eventId:'money-event',actionId:'money-action',sourceRecordId:'money-record',symbol:'600000',kind:'cash-dividend',source:'imported',provider:'isolated-not-certified',effectiveDate:'2026-11-17',publishedAt:'2026-11-16T16:00:00+08:00',expectedQuantity:0,expectedCostBasis:0,cashDelta:0,shareDelta:0,basisDelta:0,...extra});
 test('new money contract preserves explicit zero and canonical cent numbers including binary 0.29',()=>{
@@ -51,4 +53,43 @@ test('stored opening cash inspection separates proved half-cent amounts from unk
  assert.equal(inspectOpeningAmount({initialCash:.1+.2}).status,'legacy-representation-unknown');assert.equal(inspectOpeningAmount({initialCash:.1+.2}).requiresProtection,false);
  for(const initialCash of [undefined,null,'100000',NaN])assert.equal(inspectOpeningAmount({initialCash}).requiresProtection,false,'unknown legacy input is not guessed into a proved monetary contradiction');
  const old={initialCash:100000.005},before=JSON.stringify(old);inspectOpeningAmount(old);assert.equal(JSON.stringify(old),before);
+});
+
+function isolatedAccount(t){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-account-cent-boundary-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'account.json');
+ return {app:createPaperApplicationService({file,clock:()=>now}),bytes:()=>fs.readFileSync(file)};
+}
+
+test('settlement refuses an unrepresentable final cent before publishing the authority snapshot',t=>{
+ const {app,bytes}=isolatedAccount(t);
+ let book=app.initialize(1e12);
+ function pay(cashDelta){
+  book=app.settle(event({eventId:'dividend-'+book.revision,cashDelta}),book.revision);
+ }
+ const boundary=2**46;
+ while(book.account.cash<boundary)pay(Math.min(1e12,boundary-book.account.cash));
+ pay(0);
+ assert.equal(book.account.cash,boundary);
+ const original=bytes();
+ assert.throws(()=>pay(.01),/整数分/);
+ assert.deepEqual(bytes(),original);
+ assert.equal(app.read().account.cash,boundary);
+ pay(.02);
+ assert.equal(Math.round(app.read().account.cash*100),boundary*100+2);
+});
+
+for(const action of ['reset','setInitial'])test(action+' rejects a new half-cent opening before archiving a valid legacy account',t=>{
+ const {app,bytes}=isolatedAccount(t);
+ const legacy={initial:100000.005,cash:100000,positions:{},trades:[],realized:0,enabled:true};
+ const opening=app.adoptLegacy(legacy),original=bytes();
+ assert.equal(opening.legacy.initial,legacy.initial);
+ assert.throws(()=>app.saveLegacy({...legacy,cash:legacy.initial},opening.revision,{action}),/初始资金|整数分/);
+ assert.deepEqual(bytes(),original);
+ assert.equal(app.read().revision,opening.revision);
+ const valid=app.saveLegacy({...legacy,initial:100000.29,cash:100000.29},opening.revision,{action});
+ assert.equal(valid.archives.length,1);
+ assert.equal(valid.archives[0].legacy.initial,legacy.initial);
+ assert.equal(app.read().account.cash,100000.29);
 });

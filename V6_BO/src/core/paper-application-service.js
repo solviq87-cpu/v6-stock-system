@@ -8,7 +8,7 @@ const {validateEntryPolicy,evaluateEntryRisk,consecutiveLosses}=require('./commo
 const {openingAccount,projectLegacy}=require('./legacy-paper-projection');
 const {withAccountLock}=require('./account-process-lock');
 const {atomicWrite}=require('./market-data-center');
-const {applySettlement,inspectSettlementAmounts}=require('./corporate-settlements');
+const {applySettlement,inspectSettlementAmounts,cents}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
 const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
@@ -20,6 +20,20 @@ const runtimeTrace=require('./runtime-trace');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const ledgerHash=a=>hash({cash:a.cash,positions:a.positions,events:a.events});
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+// Recheck a floating-point discrepancy against the recorded components.
+// Historical sub-cent values cannot establish this exact proof.
+function recordedCashMatchesInCents(book){
+ const units=value=>BigInt(cents(value));
+ try{
+  let balance=units(book.initialCash);
+  for(const event of book.corporateEvents||[])balance+=units(event.cashDelta);
+  for(const event of book.account.events){
+   const gross=units(event.gross),fee=units(event.fee);
+   balance+=(event.side==='buy'?-gross:gross)-fee;
+  }
+  return balance===units(book.account.cash);
+ }catch{return false;}
+}
 // The legacy adapter can prepare a quote before acquiring the account lock.
 // Recheck the original clock for new automatic fills; persisted evidence and
 // explicit manual research fills retain their existing historical contract.
@@ -76,7 +90,8 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   const {fingerprint,...payload}=s;if(fingerprint!==hash(payload)||s.schemaVersion!==1||!Number.isSafeInteger(s.revision)||s.revision<1||s.account.fingerprint!==ledgerHash(s.account))throw Error('交易快照完整性校验失败');
   for(const item of Object.values(s.orders)){const expected=rebuildPaperOrderState(item.order,item.events,item.state);if(hash(expected)!==hash(item.state))throw Error('订单与事件不一致');}
   const corporateCash=(s.corporateEvents||[]).reduce((n,e)=>n+e.cashDelta,0);
-  const cash=s.initialCash+corporateCash+s.account.events.reduce((n,e)=>n+(e.side==='buy'?-(e.gross+e.fee):e.gross-e.fee),0);if(!Number.isFinite(cash)||Math.abs(cash-s.account.cash)>.011)throw Error('资金与初始现金及成交流水不符');
+  const cash=s.initialCash+corporateCash+s.account.events.reduce((n,e)=>n+(e.side==='buy'?-(e.gross+e.fee):e.gross-e.fee),0);
+  if(!Number.isFinite(cash)||(Math.abs(cash-s.account.cash)>.011&&!recordedCashMatchesInCents(s)))throw Error('资金与初始现金及成交流水不符');
   const fills=Object.values(s.orders).flatMap(x=>x.events.filter(e=>e.type==='fill'));
   const accountEvents=new Map(s.account.events.map(event=>[event.eventId,event]));
   if(accountEvents.size!==s.account.events.length||fills.length!==s.account.events.length||fills.some(e=>{const a=accountEvents.get(e.eventId);return !a||a.orderId!==e.orderId||a.quantity!==e.quantity||a.price!==e.price||a.fee!==e.fee;}))throw Error('订单与资金成交不一致');
@@ -145,7 +160,10 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   }
  }
  function evidenceFormat(s){if(s.fillEvidenceVersion===undefined){s.fillEvidenceVersion=1;s.legacyFillEvidenceCount=s.account.events.length;}}
- function initialize(cash){if(typeof cash!=='number'||!Number.isFinite(cash)||cash<=0||cash>1e12||inspectOpeningAmount({initialCash:cash}).status!=='safe-integer-cents')throw Error('初始资金须为限额内正数且为安全整数分');return mutate(s=>{if(s)throw Error('账户已经存在');const account={schemaVersion:1,cash,positions:{},events:[],eventHashes:{}};account.fingerprint=ledgerHash(account);return {snapshot:{schemaVersion:1,initialCash:cash,feePolicy:{...feePolicy},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'empty-initialization',at:clock()}),paperOnly:true,brokerConnected:false}};});}
+ function requireOpeningCash(cash){
+  if(typeof cash!=='number'||!Number.isFinite(cash)||cash<=0||cash>1e12||inspectOpeningAmount({initialCash:cash}).status!=='safe-integer-cents')throw Error('初始资金须为限额内正数且为安全整数分');
+ }
+ function initialize(cash){requireOpeningCash(cash);return mutate(s=>{if(s)throw Error('账户已经存在');const account={schemaVersion:1,cash,positions:{},events:[],eventHashes:{}};account.fingerprint=ledgerHash(account);return {snapshot:{schemaVersion:1,initialCash:cash,feePolicy:{...feePolicy},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'empty-initialization',at:clock()}),paperOnly:true,brokerConnected:false}};});}
  function feeFor(s,side,quantity,price,date,priorFills=[]){return tradingFees({side,quantity,price,tradeDate:date,policy:s.feePolicy,schedules:s.feeSchedules||null,priorFills});}
  function checkRisk(s,order,context=null,excludeId=null){
   const enforceDefense=()=>{if(order.side!=='sell'&&defensiveStatus(s).state==='restricted'){const error=Error('防御状态已限制新增风险；需原账户明确审批解除');error.reasonCodes=['DEFENSIVE_RESTRICTION'];throw error;}};
@@ -349,6 +367,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(s.revision!==expectedRevision)throw Error('权威账户版本冲突，请重新读取');
   if(entryBinding!==null&&action!=='sync')throw Error('原冻结计划绑定只能用于同次模拟买入');
   if(['reset','setInitial'].includes(action)){
+   requireOpeningCash(legacy?.cash);
    const previous={revision:s.revision,account:s.account,orders:s.orders,legacy:s.legacy,corporateEvents:s.corporateEvents||[],riskEvidence:s.riskEvidence||[],...(s.reconciliationOpening?{reconciliationOpening:s.reconciliationOpening}:{}),...(s.fillEvidenceVersion!==undefined?{fillEvidenceVersion:s.fillEvidenceVersion,legacyFillEvidenceCount:s.legacyFillEvidenceCount}:{})};
    s.archives=[...(s.archives||[]),previous];s.account=openingAccount(legacy);s.initialCash=s.account.cash;s.reconciliationOpening=openingReconciliationEvidence(s.account,{kind:'account-reset',at:clock(),sourceFingerprint:hash(legacy)});s.orders={};s.corporateEvents=[];s.riskEvidence=[];delete s.fillEvidenceVersion;delete s.legacyFillEvidenceCount;s.legacy=legacy;s.legacyOpeningTrades=legacy.trades;s.legacyOpeningRealized=legacy.realized||0;return {snapshot:s};
   }

@@ -11,7 +11,10 @@ export function authorityReconciliationReadout(report){
  const evidence=record(report.corporateAmountEvidence)?report.corporateAmountEvidence:null;
  const conflict=evidence?.status==='conflict'||reasonCodes.includes('CORPORATE_SETTLEMENT_AMOUNT_CONFLICT');
  const restricted=conflict||evidence?.requiresProtection===true||report.status==='restricted'||report.newExposureAllowed===false;
- const state=restricted?'restricted':report.status==='mismatch'?'mismatch':report.status==='consistent'&&report.internallyConsistent===true&&report.newExposureAllowed===true?'consistent':'unknown';
+ let state='unknown';
+ if(report.status==='mismatch')state='mismatch';
+ else if(restricted)state='restricted';
+ else if(report.status==='consistent'&&report.internallyConsistent===true&&report.newExposureAllowed===true)state='consistent';
  const label=state==='restricted'?'已限制新增风险':state==='mismatch'?'原账务核验异常':state==='consistent'?'原内部范围一致':unknown.label;
  const corporate=conflict?'已证权益结算金额矛盾 · 只读保护':({
   'legacy-unversioned-amounts-only':'旧权益金额未版本认证',
