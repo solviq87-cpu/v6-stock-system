@@ -10,7 +10,8 @@
       "title": "原模型研究仅信较早availableAt而忽略显式晚到知识及接收时点",
       "implementationPaths": [
         "V6_BO/src/strategy/model-experiment.js:rawAvailableAt",
-        "V6_BO/src/core/research-calendar-source.js:observedTime export"
+        "V6_BO/src/core/research-calendar-source.js:observedTime export",
+        "V6_BO/src/strategy/china-value.js"
       ],
       "consumer": [
         "V6_BO/tools/research-runner.js models",
@@ -93,6 +94,32 @@
           "evidence": "evidence/quant-combined-after.tap.gz"
         },
         "sourceFingerprintAtSave": "9c211de316cdec3e690e2304c77c4347caf1b2302f7af0980759e7ad0dd0056e"
+      },
+      "financialBenchmarkConsumerExtension": {
+        "baselineSha": "f32d7355748da023138fbba050a1249f1ee5eb39",
+        "implementationPath": "V6_BO/src/strategy/china-value.js",
+        "consumer": "原modelExperiment的China-value财务基准→原Python价格模型平行比较→原隔日开盘账本",
+        "before": {
+          "tests": 6,
+          "passed": 1,
+          "failed": 5,
+          "evidence": "evidence/quant-china-value-before.tap.gz"
+        },
+        "after": {
+          "tests": 23,
+          "passed": 23,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-china-value-after.tap.gz"
+        },
+        "fix": "复用严格observedTime和原aShareIdentity；publishedAt不能遮盖显式晚到/无效知识或接收clock，财务code/symbol不得借其他证券；保持合法缺额外字段旧资料未认证兼容和原市值30%分位算法，不编造单位/最新有效性。比例超数值范围不生成值。",
+        "sourceFingerprintAtSave": "8c5853da6b416757f75a9c217af000c487d4747a13f975a99f7267d702aca84b",
+        "limits": [
+          "这里只证实财务时点、显式证券绑定和原ratio边界，不认证币种单位、TTM组成或真正收益增益",
+          "两个原models真实10股CLI反例仍各有260行价格训练；只纠正原价值对照的不可用财务输入"
+        ]
       }
     },
     {
@@ -102,7 +129,8 @@
       "severity": "P1",
       "title": "模型训练未复用原K线身份及显式闭合状态门禁",
       "implementationPaths": [
-        "V6_BO/src/strategy/model-experiment.js"
+        "V6_BO/src/strategy/model-experiment.js",
+        "V6_BO/src/strategy/china-value.js"
       ],
       "consumer": [
         "原research-runner models CLI",
@@ -154,7 +182,33 @@
         "V6_BO/src/strategy/model-experiment.js": "845205040009be68581d62cdc9d6e79c95eb463138d6c4a656ac090e9275b2e8",
         "V6_BO/tests/quant-model-identity-cli.test.js": "d32787d7a21c20255b436d489d60bbac26e59041d9952b95a773b66f15d7291a"
       },
-      "fixCheckpointSha": "7e6bc40c75ebbd39b24d532ec07687c9e2273a29"
+      "fixCheckpointSha": "7e6bc40c75ebbd39b24d532ec07687c9e2273a29",
+      "financialBenchmarkConsumerExtension": {
+        "baselineSha": "f32d7355748da023138fbba050a1249f1ee5eb39",
+        "implementationPath": "V6_BO/src/strategy/china-value.js",
+        "consumer": "原modelExperiment的China-value财务基准→原Python价格模型平行比较→原隔日开盘账本",
+        "before": {
+          "tests": 6,
+          "passed": 1,
+          "failed": 5,
+          "evidence": "evidence/quant-china-value-before.tap.gz"
+        },
+        "after": {
+          "tests": 23,
+          "passed": 23,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-china-value-after.tap.gz"
+        },
+        "fix": "复用严格observedTime和原aShareIdentity；publishedAt不能遮盖显式晚到/无效知识或接收clock，财务code/symbol不得借其他证券；保持合法缺额外字段旧资料未认证兼容和原市值30%分位算法，不编造单位/最新有效性。比例超数值范围不生成值。",
+        "sourceFingerprintAtSave": "8c5853da6b416757f75a9c217af000c487d4747a13f975a99f7267d702aca84b",
+        "limits": [
+          "这里只证实财务时点、显式证券绑定和原ratio边界，不认证币种单位、TTM组成或真正收益增益",
+          "两个原models真实10股CLI反例仍各有260行价格训练；只纠正原价值对照的不可用财务输入"
+        ]
+      }
     },
     {
       "issueId": "AUD-QUANT-P2-001",
@@ -309,6 +363,11 @@
       "path": "V6_BO/src/strategy/multihorizon-relative-strength.js",
       "scope": "同日历观察群、显式时点与分母",
       "result": "targeted-read; no separate confirmed defect"
+    },
+    {
+      "path": "V6_BO/src/strategy/china-value.js",
+      "scope": "原模型研究财务价值基准的实际consumer及独立时点/主体反例",
+      "result": "引用AUD-QUANT-P1-001/P1-002同根因扩展，不新增缺陷计数"
     }
   ],
   "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
@@ -326,7 +385,7 @@
   ],
   "currentSave": {
     "baselineSha": "f9f761a5ab309adaab34bec41adba30d2e576bc8",
-    "worktreeTargetedResult": "72/72; exact committed version to be replayed independently",
+    "worktreeTargetedResult": "23/23 financial benchmark plus original adjacent; exact committed version to be replayed independently",
     "commands": [
       "V6_MODEL_PYTHON=<existing isolated Python> node --test V6_BO/tests/quant-model-clock-cli.test.js V6_BO/tests/quant-model-identity-cli.test.js V6_BO/tests/phase4-model-input-causality.test.js V6_BO/tests/quant-history-import-completeness.test.js V6_BO/tests/market-data-center-e2e.test.js V6_BO/tests/market-data-quality-gates.test.js V6_BO/tests/market-feed-consensus.test.js"
     ],
@@ -335,6 +394,23 @@
       "confirmedP2": 1,
       "otherSeverityConfirmed": 0
     },
-    "notCompletionRate": true
+    "notCompletionRate": true,
+    "lastExactCheckpoint": {
+      "sourceSha": "f32d7355748da023138fbba050a1249f1ee5eb39",
+      "node22.6": {
+        "tests": 89,
+        "passed": 89,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "evidence": "evidence/quant-all-node22.6-f32d7355.tap.gz"
+      },
+      "syntax": {
+        "command": "npm run check",
+        "exitCode": 0,
+        "evidence": "evidence/quant-check-f32d7355.log.gz"
+      }
+    }
   }
 }
