@@ -6,7 +6,7 @@
   "newConfirmedDefects": {
     "P0": 0,
     "P1": 2,
-    "P2": 3,
+    "P2": 4,
     "P3": 0
   },
   "issues": [
@@ -222,6 +222,13 @@
       "finding": "编号标题（（二）母公司利润表、7、合并所有者权益变动表）未终止前表单位/主体，仍可产出旧consolidated万元利润与现金流比2",
       "fixOwner": "task-one-stage4",
       "countedAsNewAuditFix": false
+    },
+    {
+      "reference": "PR705",
+      "owner": "work/fayo-prior-gaps-performance-20261203 and its repaired candidate d624203cf4c278e9110ed9785fcd5cd7ab08aaa7",
+      "scope": "来源/模型时钟与本线AUD-QUANT-P1-001交叉，工作器原子提交撤权/补采退避/实质信号版本/私密通知展示为其他工作线成果；目录同步EIO、真实producer缓存测试、原导入完成度错误原因有独立原失败与修复。根组合逐文件保留双方，不在本线重复计问题。",
+      "state": "integration-in-progress-not-final-certified",
+      "integrationTarget": "integration/fayo-final-be-20261203"
     }
   ]
 }
