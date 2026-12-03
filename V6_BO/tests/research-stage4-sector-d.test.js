@@ -17,12 +17,27 @@ test('D01 成分增删造成口径变化与价格变化分列；新增成分不�
  const r=decomposeSectorChange(['A','B','C'],['A','B','D'],{A:10,B:-2,C:-20,D:40});
  assert.equal(r.status,'ok');
  assert.deepEqual(r.added,['D']);assert.deepEqual(r.removed,['C']);
- assert.equal(r.fixedMembershipReturnPct,4,'stayed members A,B: (10-2)/2');
+ assert.equal(r.fixedMembershipReturnPct,-4,'full original basket A,B,C: (10-2-20)/3');
+ assert.equal(r.stayedMembershipReturnPct,4,'intersection remains separately named, never substituted for original members');
  assert.equal(r.currentBasketReturnPct,16,'current basket A,B,D: (10-2+40)/3');
- assert.equal(r.membershipEffectPct,12,'membership change contributes +12pp');
+ assert.equal(r.membershipEffectPct,20,'composition versus fixed original basket contributes +20pp');
  assert.ok(r.note.includes('不回填'));
  const miss=decomposeSectorChange(['A','B'],['A','B'],{A:1});
  assert.equal(miss.reason,'missing-return-for-stayed-member','missing member return is not zero-filled');
+});
+test('D01 removed member missing stays unknown; complete nonoverlapping baskets remain comparable',()=>{
+ const missing=decomposeSectorChange(['A','B','C'],['A','B','D'],{A:10,B:-2,D:40});
+ assert.equal(missing.status,'unknown');assert.equal(missing.fixedMembershipReturnPct,null);assert.equal(missing.membershipEffectPct,null);assert.equal(missing.currentBasketReturnPct,16);assert.equal(missing.stayedMembershipReturnPct,4);
+ assert.deepEqual(missing.missingOriginalMembers,['C']);
+ const replaced=decomposeSectorChange(['A','B'],['C','D'],{A:-10,B:-20,C:10,D:20});
+ assert.equal(replaced.status,'ok');assert.equal(replaced.fixedMembershipReturnPct,-15);assert.equal(replaced.currentBasketReturnPct,15);assert.equal(replaced.membershipEffectPct,30);assert.equal(replaced.stayedMembershipReturnPct,null);
+ assert.equal(decomposeSectorChange(['A','A'],['A'],{A:1}).reason,'duplicate-member-identity');
+});
+test('D02 duplicate identity cannot create participation; finite extreme weights remain scale invariant',()=>{
+ assert.equal(herfindahl([{code:'A',weight:1},{code:'A',weight:1}]).reason,'duplicate-identity');
+ const r=herfindahl([{code:'A',weight:Number.MAX_VALUE},{code:'B',weight:Number.MAX_VALUE}]);
+ assert.equal(r.status,'ok');assert.equal(r.hhi,.5);assert.equal(r.effectiveN,2);
+ const small=herfindahl([{code:'A',weight:1e-300},{code:'B',weight:1e-300}]);assert.equal(small.hhi,r.hhi);
 });
 test('D03 成分贡献与未解释残差；等权口径并列；权重不超指数',()=>{
  const r=indexContribution([{code:'A',weight:0.4,returnPct:10},{code:'B',weight:0.3,returnPct:-5},{code:'C',weight:0.2,returnPct:2}],3.4);
@@ -33,4 +48,6 @@ test('D03 成分贡献与未解释残差；等权口径并列；权重不超指�
  assert.ok(Math.abs(r.equalWeightedReturnPct-(10-5+2)/3)<1e-12,'equal-weight shown separately');
  assert.equal(indexContribution([{code:'A',weight:0.7,returnPct:1},{code:'B',weight:0.5,returnPct:1}],1).reason,'weights-exceed-index');
  assert.ok(r.note.includes('不等于实际资金流入'));
+ assert.equal(indexContribution([{code:'A',weight:.4,returnPct:10},{code:'A',weight:.4,returnPct:10}],8).reason,'duplicate-identity');
+ assert.equal(indexContribution([{code:'A',weight:0,returnPct:10}],8).reason,'zero-total-weight');
 });
