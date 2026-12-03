@@ -55,10 +55,10 @@ test('D08 joint snapshot retains complete denominator, missing member and old re
  const p=stress();let r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.status,'descriptive-common-snapshot');assert.equal(r.jointThreshold,true);assert.equal(r.denominator,4);assert.equal(r.covered,4);
  p.observations.pop();r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.covered,3);assert.equal(r.denominator,4);assert.equal(r.jointThreshold,null);
  p.observations.push(m(3,{id:'s3',kind:'single-name-risk',unit:'percentage-points'}));p.originalMarketModel.valuationAt--;
- r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.status,'incomplete-common-snapshot');assert.equal(r.originalMarketState,null);
+ r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.status,'incomplete-common-snapshot');assert.equal(r.originalMarketState,null);assert.equal(r.jointThreshold,null);
 });
 test('F06/F07 consume original strategy decision and frozen protocol; missing classifications stay unknown',()=>{
- const d=D.buildWorkspaceDecision(fixture(),native());d.evaluationProtocol=P.buildEvaluationProtocol(d,{recordedAt:at(70)});const e=event(d,70,at(70));
+ const d=D.buildWorkspaceDecision(fixture(),native());d.name='隔离合同证券';d.evaluationProtocol=P.buildEvaluationProtocol(d,{recordedAt:at(70)});const e=event(d,70,at(70));
  const r=R.buildCrossAssetResearch({events:[e],asOf:at(71)}),coverage=r.items.find(x=>x.taskId==='F06'),blind=r.items.find(x=>x.taskId==='F07');
  assert.deepEqual(r.items.map(x=>x.taskId),R.TASKS);assert.equal(coverage.metrics.attempts,4);assert.equal(coverage.metrics.candidateDenominator,1);assert.equal(coverage.metrics.coverageMap.industry[0].stratum,'unknown');assert.equal(coverage.metrics.coverageMap.industry[0].attempts,4);assert.equal(coverage.metrics.independentTestVerified,false);
  assert.equal(blind.metrics.registered,1);assert.equal(blind.metrics.rows[0].protocolHash,d.evaluationProtocol.fingerprint);
@@ -98,5 +98,20 @@ test('explicit local producer imports bounded file into original journal then re
  const {main}=require('../src/core/research-stage4-crossasset-cli');
  const r=main(['import','--workspace',workspaceRoot,'--input',inputFile,'--request-id','crossasset_cli_001']);assert.equal(r.ok,true);
  const read=main(['review','--workspace',workspaceRoot]);assert.deepEqual(read.items.map(x=>x.taskId),R.TASKS);assert.equal(read.items[0].metrics.covered,1);
- assert.throws(()=>main(['import','--workspace',workspaceRoot,'--input',inputFile,'--request-id','crossasset_cli_001','--as-of',String(T)]),/服务端时间/);
+ assert.throws(()=>main(['import','--workspace',workspaceRoot,'--input',inputFile,'--request-id','crossasset_cli_001','--as-of',String(T)]),/参数无效/);
+});
+test('D04 original ETF monthly values remain descriptive turnover with explicit unknown NAV and historical availability',()=>{
+ const comparison={symbol:'159915',exchange:'SZSE',decisionAt:T,unit:'万元人民币',frequency:'calendar-month',months:[{month:'2025-03',receipt:H('march'),availableAt:T-1,row:{symbol:'159915',trackingIndex:'399006',monthlyTurnoverWanCny:100}},{month:'2025-04',receipt:H('april'),availableAt:T,row:{symbol:'159915',trackingIndex:'399006',monthlyTurnoverWanCny:150}}]};
+ let r=R.etfReview([],T,[comparison]);assert.equal(r.metrics.covered,0);assert.equal(r.metrics.monthlyCovered,1);assert.equal(r.metrics.monthlyComparisons[0].turnoverRatio,1.5);assert.equal(r.metrics.monthlyComparisons[0].nav,null);assert.equal(r.metrics.monthlyComparisons[0].sourcePublishedAt,null);assert.equal(r.inputKnownAt,T);
+ r=R.etfReview([],T-1,[comparison]);assert.equal(r.metrics.monthlyCovered,0);assert.equal(r.metrics.monthlyComparisons[0].turnoverRatio,null);
+ comparison.months[0].row.monthlyTurnoverWanCny=0;r=R.etfReview([],T,[comparison]);assert.equal(r.metrics.monthlyCovered,0);assert.equal(r.metrics.monthlyComparisons[0].turnoverRatio,null);
+ comparison.months[0].row.monthlyTurnoverWanCny=100;comparison.months[1].row.trackingIndex='000300';r=R.etfReview([],T,[comparison]);assert.equal(r.metrics.monthlyCovered,0);
+});
+test('original teaching markers and synthetic security identity cannot inflate F06/F07 observations',()=>{
+ const d=D.buildWorkspaceDecision(fixture(),native()),e=event(d,70,at(70));
+ let r=R.buildCrossAssetResearch({events:[e],asOf:at(71)});assert.equal(r.items.find(x=>x.taskId==='F06').metrics.attempts,0);assert.equal(r.items.find(x=>x.taskId==='F07').metrics.rows.length,0);
+ d.name='隔离合同证券';d.testSample=true;r=R.buildCrossAssetResearch({events:[e],asOf:at(71)});assert.equal(r.items.find(x=>x.taskId==='F06').metrics.attempts,0);
+ assert.equal(R.coverageReview([e],at(71)).metrics.attempts,0);
+ const fund=etf();fund.synthetic=true;assert.equal(R.etfReview([fund],T).metrics.covered,0);
+ const sameIssuer=ah();sameIssuer.testSample=true;assert.equal(R.ahReview([sameIssuer],T).metrics.covered,0);
 });

@@ -96,6 +96,8 @@ class Contract(unittest.TestCase):
         self.assertEqual(set(r["metrics"]["test"]), {"ebm", "ridge", "extraTrees", "histBoost"})
         self.assertFalse(r["independentEffectVerified"])
         self.assertFalse(r["promotionApproved"])
+        self.assertEqual(r["sampleSet"], "synthetic-method-check")
+        self.assertEqual(r["implementation"]["runnerSha256"], R.hashlib.sha256(P.read_bytes()).hexdigest())
         # Alter only the sealed final targets: model/prediction training and
         # validation-based baseline selection must remain exactly unchanged.
         changed = copy.deepcopy(d)

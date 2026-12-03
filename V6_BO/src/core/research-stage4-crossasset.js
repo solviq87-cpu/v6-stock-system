@@ -4,6 +4,7 @@
 const {digest,canonical,appendEvent,readEvents,FLAGS}=require('./research-workspace-store');
 const {scorecards}=require('./research-workspace-analytics');
 const {validateEvaluationProtocol}=require('./research-evaluation-protocol');
+const {isLearningTestSample}=require('../../public/nova/shortline/sample-quality.js');
 const PROTOCOL='stage4-crossasset-evidence-v1';
 const TASKS=['D04','D05','D06','D08','E02','F06','F07'];
 const MAX_ROWS=2000;
@@ -21,7 +22,7 @@ function untrusted(x,depth=0){
  if(Array.isArray(x))return x.some(v=>untrusted(v,depth+1));
  return plain(x)&&Object.entries(x).some(([k,v])=>/^(?:password|passwd|secret|authorization|cookie|token|credentials|privateKey|shell|command|script)$/i.test(k)||untrusted(v,depth+1));
 }
-function teaching(x){return !!x&&(x.synthetic===true||x.simulated===true||x.mock===true||['test','demo','fixture','synthetic'].includes(x.sampleSet));}
+function teaching(x){return !!x&&(isLearningTestSample(x)||['fixture','synthetic-method-check'].includes(x.sampleSet)||/^合成验证股票/.test(x.name||''));}
 function visible(e,asOf){return hash(e?.hash)&&time(e.recordedAt)&&e.recordedAt<=asOf&&time(e.data?.asOf)&&e.data.asOf<=e.recordedAt&&!teaching(e)&&!teaching(e.data);}
 function reference(x,cutoff){
  return plain(x)&&hash(x.hash)&&text(x.source)&&time(x.publishedAt)&&time(x.receivedAt)&&
@@ -34,10 +35,10 @@ function provenance(xs){return {inputKnownAt:xs.length?Math.max(...xs.map(x=>x.r
 function unknown(taskId,reason,fields={}){return out(taskId,'unknown',{reason,...fields});}
 function pct(a,b){const v=100*(b/a-1);return a>0&&b>0&&finite(v)?v:null;}
 
-function etfReview(rows,asOf){
+function etfReview(rows,asOf,monthlyComparisons=[]){
  const values=list(rows).map(r=>{
   const base={symbol:r?.symbol||null,trackingIndex:r?.trackingIndex||null,premiumPct:null,shareChange:null,turnover:null,status:'unknown',reason:null};
-  if(!/^\d{6}$/.test(r?.symbol)||!reference(r.identity,asOf)||r.identity.symbol!==r.symbol)return {...base,reason:'fund-identity-not-evidenced'};
+  if(teaching(r)||!/^\d{6}$/.test(r?.symbol)||!reference(r.identity,asOf)||r.identity.symbol!==r.symbol)return {...base,reason:'fund-identity-not-evidenced'};
   const p=r.price,n=r.nav,s=r.shares,previous=r.previousShares,t=r.turnover;
   const refs=[r.identity],good=x=>metric(x,asOf)&&x.symbol===r.symbol;
   let premiumReason='same-valuation-price-and-nav-unavailable';
@@ -52,8 +53,19 @@ function etfReview(rows,asOf){
   return {...base,status:base.premiumPct===null?'partial-evidence':'descriptive-imported',reason:premiumReason,...provenance(refs),
    valuationAt:base.premiumPct===null?null:p.valuationAt,netSubscriptions:null,realTimeFundFlow:null};
  });
- return out('D04',values.length?'research-only':'unknown',{metrics:{rows:values,covered:values.filter(x=>x.premiumPct!==null).length,denominator:values.length},reason:values.length?null:'no-original-etf-evidence',
-  ...aggregateProvenance(values),limits:['月成交额不是净申赎；份额变化不是实时资金流。','价格与净值须同一估值时点、币种和每份单位；导入资料未认证实时或供应商独立性。']});
+ const monthly=list(monthlyComparisons).map(r=>{
+  const base={symbol:r?.symbol||null,status:'unknown',turnoverRatio:null,months:[],inputKnownAt:null,evidenceIds:[],sourcePublishedAt:null};
+  if(teaching(r)||!/^\d{6}$/.test(r?.symbol)||r.exchange!=='SZSE'||!time(r.decisionAt)||r.decisionAt>asOf||r.unit!=='万元人民币'||r.frequency!=='calendar-month'||!Array.isArray(r.months)||r.months.length!==2||r.months.some(x=>teaching(x)||teaching(x?.row)))return {...base,reason:'invalid-original-monthly-comparison'};
+  const months=r.months.map(x=>({month:x?.month,receipt:x?.receipt,availableAt:x?.availableAt,row:x?.row}));
+  const valid=months.every(x=>/^20\d{2}-(?:0[1-9]|1[0-2])$/.test(x.month)&&hash(x.receipt)&&time(x.availableAt)&&x.availableAt<=r.decisionAt&&x.row?.symbol===r.symbol&&finite(x.row.monthlyTurnoverWanCny)&&x.row.monthlyTurnoverWanCny>=0);
+  const number=x=>Number(x.slice(0,4))*12+Number(x.slice(5)),[a,b]=months;
+  if(!valid)return {...base,months,reason:'monthly-archive-or-fund-unavailable-at-query'};
+  const ratio=a.row.monthlyTurnoverWanCny>0&&number(b.month)===number(a.month)+1&&text(a.row.trackingIndex)&&a.row.trackingIndex===b.row.trackingIndex?b.row.monthlyTurnoverWanCny/a.row.monthlyTurnoverWanCny:null;
+  return {...base,status:ratio===null?'partial-monthly-evidence':'descriptive-monthly-turnover',months,turnoverRatio:ratio,reason:ratio===null?'non-adjacent-changed-index-or-zero-denominator':null,
+   inputKnownAt:Math.max(a.availableAt,b.availableAt),evidenceIds:[a.receipt,b.receipt],premiumPct:null,nav:null,netSubscriptions:null,realTimeFundFlow:null,unit:'万元人民币',frequency:'calendar-month',pointInTimeBacktestReady:false};
+ });
+ return out('D04',values.length||monthly.length?'research-only':'unknown',{metrics:{rows:values,covered:values.filter(x=>x.premiumPct!==null).length,denominator:values.length,monthlyComparisons:monthly,monthlyCovered:monthly.filter(x=>x.turnoverRatio!==null).length},reason:values.length||monthly.length?null:'no-original-etf-evidence',
+  ...aggregateProvenance([...values,...monthly]),limits:['月成交额不是净申赎；份额变化不是实时资金流。','价格与净值须同一估值时点、币种和每份单位；导入资料未认证实时或供应商独立性。','原月报归档以真实接收时间首次可知；历史报告月份不是历史公开时点，不能回填当月实时策略。']});
 }
 function sessionAt(s,at,market,cutoff){
  return reference(s,cutoff)&&s.market===market&&time(s.openAt)&&time(s.closeAt)&&s.openAt<s.closeAt&&s.openAt<=at&&at<=s.closeAt&&s.publishedAt<=s.openAt;
@@ -62,7 +74,7 @@ function ahReview(rows,asOf){
  const values=list(rows).map(r=>{
   const a=r?.a,h=r?.h,fx=r?.fx,m=r?.mapping;
   const fail=reason=>({aSymbol:a?.symbol||null,hSymbol:h?.symbol||null,premiumPct:null,status:'unknown',reason});
-  if(!reference(m,asOf)||!text(m.issuerId)||m.aSymbol!==a?.symbol||m.hSymbol!==h?.symbol||!/^\d{6}$/.test(a?.symbol)||!/^\d{5}$/.test(h?.symbol)||
+  if(teaching(r)||!reference(m,asOf)||!text(m.issuerId)||m.aSymbol!==a?.symbol||m.hSymbol!==h?.symbol||!/^\d{6}$/.test(a?.symbol)||!/^\d{5}$/.test(h?.symbol)||
     m.aCurrency!=='CNY'||m.hCurrency!=='HKD'||m.shareRightsComparable!==true||!finite(m.hUnitsPerAUnit)||m.hUnitsPerAUnit<=0||!time(m.validFrom)||!time(m.validThrough)||m.validFrom>m.validThrough)return fail('issuer-or-share-rights-mapping-unavailable');
   if(!metric(a,asOf)||!metric(h,asOf)||a.value<=0||h.value<=0||a.currency!=='CNY'||h.currency!=='HKD'||a.unit!=='currency-per-share'||h.unit!==a.unit||a.priceBasis!=='unadjusted'||h.priceBasis!=='unadjusted')return fail('price-currency-or-adjustment-unavailable');
   if(a.valuationAt!==h.valuationAt||a.valuationAt<m.validFrom||a.valuationAt>m.validThrough||!sessionAt(r.aSession,a.valuationAt,'CN',asOf)||!sessionAt(r.hSession,h.valuationAt,'HK',asOf))return fail('asynchronous-or-closed-market-observation');
@@ -76,11 +88,13 @@ function ahReview(rows,asOf){
 }
 function aggregateProvenance(rows){return {inputKnownAt:rows.some(x=>time(x.inputKnownAt))?Math.max(...rows.filter(x=>time(x.inputKnownAt)).map(x=>x.inputKnownAt)):null,evidenceIds:[...new Set(rows.flatMap(x=>list(x.evidenceIds)))]};}
 function pairedChanges(row,asOf){
+ if(teaching(row))return null;
  const xs=['driverBefore','driverAfter','industryBefore','industryAfter','baselineBefore','baselineAfter'].map(k=>row?.[k]);
  if(xs.some(x=>!metric(x,asOf)))return null;
  const [db,da,ib,ia,bb,ba]=xs;
  if(db.unit!==da.unit||db.seriesId!==da.seriesId||!text(db.seriesId)||db.valuationAt>=da.valuationAt||da.receivedAt>ib.valuationAt||db.receivedAt>ib.valuationAt||
-  ib.valuationAt>=ia.valuationAt||ib.valuationAt!==bb.valuationAt||ia.valuationAt!==ba.valuationAt||ib.unit!==ia.unit||bb.unit!==ba.unit||ib.seriesId!==ia.seriesId||bb.seriesId!==ba.seriesId||!text(ib.seriesId)||!text(bb.seriesId))return null;
+  ib.valuationAt>=ia.valuationAt||ib.valuationAt!==bb.valuationAt||ia.valuationAt!==ba.valuationAt||ib.unit!==ia.unit||bb.unit!==ba.unit||ib.seriesId!==ia.seriesId||bb.seriesId!==ba.seriesId||!text(ib.seriesId)||!text(bb.seriesId)||
+  [[db,da],[ib,ia],[bb,ba]].some(([a,b])=>a.currency!==b.currency))return null;
  const driverChange=da.unit==='basis-points'?da.value-db.value:pct(db.value,da.value),industryReturn=pct(ib.value,ia.value),baselineReturn=pct(bb.value,ba.value);
  if([driverChange,industryReturn,baselineReturn].some(x=>!finite(x)))return null;
  return {id:row.id,signalAt:ib.valuationAt,endAt:ia.valuationAt,driverChange,industryReturn,baselineReturn,excessReturn:industryReturn-baselineReturn,...provenance(xs)};
@@ -94,7 +108,7 @@ function sensitivityReview(plans,asOf){
  const values=list(plans).map(p=>{
   const all=list(p?.rows),counts=new Map(),valid=[],excluded=[];
   for(const r of all)counts.set(r?.id,(counts.get(r?.id)||0)+1);
-  for(const r of all){const id=r?.id;if(!text(id)||counts.get(id)!==1){excluded.push({id:id||null,reason:'duplicate-or-missing-pair-id'});continue;}const v=pairedChanges(r,asOf);if(v)valid.push(v);else excluded.push({id,reason:'unavailable-mismatched-or-not-known-before-target-open'});}
+  for(const r of all){const id=r?.id;if(!text(id)||counts.get(id)!==1){excluded.push({id:id||null,reason:'duplicate-or-missing-pair-id'});continue;}const v=teaching(p)?null:pairedChanges(r,asOf);if(v)valid.push(v);else excluded.push({id,reason:'unavailable-mismatched-or-not-known-before-target-open'});}
   const dates=valid.map(x=>x.signalAt),registered=reference(p,asOf)&&time(p.registeredAt)&&p.registeredAt===p.receivedAt&&dates.length>0&&p.registeredAt<Math.min(...dates)&&['positive','negative','unspecified'].includes(p.direction);
   const corr=valid.length>=20?correlation(valid.map(x=>x.driverChange),valid.map(x=>x.excessReturn)):null;
   const classified=valid.map(x=>Math.sign(x.driverChange*x.excessReturn));
@@ -118,7 +132,7 @@ function commonStressReview(plans,asOf){
   const baseline=reference(p.originalMarketModel,asOf)&&p.originalMarketModel.valuationAt===p.snapshotAt&&text(p.originalMarketModel.state)?p.originalMarketModel:null;
   const covered=cells.filter(x=>x.status==='observed').length;
   return {planId:p.id,status:covered===declared.length&&baseline?'descriptive-common-snapshot':'incomplete-common-snapshot',snapshotAt:p.snapshotAt,denominator:declared.length,covered,cells,
-   jointThreshold:covered===declared.length?cells.every(x=>x.meets):null,originalMarketState:baseline?.state||null,...aggregateProvenance(cells),baselineEvidenceId:baseline?.hash||null,causalInferenceVerified:false};
+   jointThreshold:covered===declared.length&&baseline?cells.every(x=>x.meets):null,originalMarketState:baseline?.state||null,...aggregateProvenance(cells),baselineEvidenceId:baseline?.hash||null,causalInferenceVerified:false};
  });
  return out('D08',values.length?'research-only':'unknown',{metrics:{snapshots:values},reason:values.length?null:'no-preregistered-common-snapshot-stress-scope',...aggregateProvenance(values),
   limits:['共同截面必须覆盖事前全部指标和原市场模型，部分覆盖不认证共同压力。','压力门槛是登记假设，不自动修改正式方向、权重或风险权限。']});
@@ -153,7 +167,7 @@ function reviewBlindPlan(p,{recordedAt,recordHash,imports,asOf}){
   maxTrials:valid?p.maxTrials:null,startedAttempts:attempts.length,failedAttempts:attempts.filter(x=>x?.status==='failed').length,independentTestVerified:false,evaluationCutoff:valid?p.testEnd:null,asOf};
 }
 function coverageReview(events,asOf){
- const projected=scorecards(events,{asOf}),runs=new Map(events.filter(e=>e.kind==='analysis'&&visible(e,asOf)).map(e=>[e.hash,e]));
+ const eligible=events.filter(e=>visible(e,asOf)),projected=scorecards(eligible,{asOf}),runs=new Map(eligible.filter(e=>e.kind==='analysis').map(e=>[e.hash,e]));
  const attempts=projected.attempts.filter(x=>x.horizon===5),dimensions=['regime','industry','liquidity','board','period'];
  const maps=Object.fromEntries(dimensions.map(k=>[k,new Map()]));
  for(const a of attempts){
@@ -169,14 +183,14 @@ function coverageReview(events,asOf){
   limits:['分母保留未成熟、缺失、风险否决与无效协议；每个策略/版本尝试不是独立股票样本。','行业、流动性、板位缺当时已知分类时保留unknown，不从现有成分或代码猜测。','没有冻结独立测试及充分分层覆盖时拒绝优越性认证。']});
 }
 function validateImport(input,now){
- if(!plain(input)||Object.keys(input).some(k=>!['asOf','source','etfs','ah','sensitivity','stress','blindReviewPlans','ebm','sampleSet'].includes(k))||!time(now)||!time(input.asOf)||input.asOf>now||!text(input.source)||teaching(input)||untrusted(input))throw Error('跨资产研究导入字段、时点、样本或安全边界无效');
- for(const k of ['etfs','ah','sensitivity','stress','blindReviewPlans'])if(input[k]!==undefined&&(!Array.isArray(input[k])||input[k].length>100))throw Error('跨资产研究导入超过范围');
+ if(!plain(input)||Object.keys(input).some(k=>!['asOf','source','etfs','etfMonthlyArchive','ah','sensitivity','stress','blindReviewPlans','ebm','sampleSet'].includes(k))||!time(now)||!time(input.asOf)||input.asOf>now||!text(input.source)||teaching(input)||untrusted(input))throw Error('跨资产研究导入字段、时点、样本或安全边界无效');
+ for(const k of ['etfs','etfMonthlyArchive','ah','sensitivity','stress','blindReviewPlans'])if(input[k]!==undefined&&(!Array.isArray(input[k])||input[k].length>100))throw Error('跨资产研究导入超过范围');
  if(input.ebm!==undefined){
   const e=input.ebm;
   if(!plain(e)||!['offline-method-check','unverified-independent-research','not-evaluated','failed'].includes(e.status)||
    ['canTrade','canNotify','autoPromotion','independentEffectVerified','promotionApproved','trainingEligible'].some(k=>e[k]!==undefined&&e[k]!==false)||
    !Array.isArray(e.attempts)||e.attempts.length>16||e.attempts.some(x=>!plain(x)||!text(x.trialId)||!text(x.attemptId)||!['failed','completed','not-evaluated'].includes(x.status)))throw Error('离线挑战回执、尝试身份或权限边界无效');
-  if(['offline-method-check','unverified-independent-research'].includes(e.status)&&(!/^[a-f0-9]{40}$/.test(e.sourceSha)||!hash(e.inputFingerprint)||!hash(e.datasetFingerprint)||!hash(e.planFingerprint)||e.upstream?.sourceSha!=='8436c972bf67128f17319963ef4a917b1532538c'||e.upstream.version!=='0.7.8'||e.upstream.license!=='MIT'))throw Error('离线挑战缺少精确来源及冻结输入指纹');
+  if(['offline-method-check','unverified-independent-research'].includes(e.status)&&(!/^[a-f0-9]{40}$/.test(e.sourceSha)||!hash(e.inputFingerprint)||!hash(e.datasetFingerprint)||!hash(e.planFingerprint)||!hash(e.implementation?.runnerSha256)||!hash(e.implementation?.originalBaselineSha256)||e.upstream?.sourceSha!=='8436c972bf67128f17319963ef4a917b1532538c'||e.upstream.version!=='0.7.8'||e.upstream.license!=='MIT'))throw Error('离线挑战缺少精确来源及冻结输入指纹');
  }
  if(list(input.blindReviewPlans).some(p=>!validBlindPlan(p)))throw Error('盲态研究协议未冻结完整目标、数据、基线、时段、预算和验收阈值');
  const clean=canonical(input),bytes=Buffer.byteLength(JSON.stringify(clean));if(bytes>1024*1024)throw Error('跨资产研究导入超过1MiB');
@@ -195,10 +209,16 @@ function importCrossAssetEvidence({workspaceRoot,input,requestId,now=Date.now(),
  const event=appendEvent(workspaceRoot,'diagnostic',{protocol:PROTOCOL,asOf:clean.asOf,evidence:clean,inputFingerprint:digest(clean),...flags},{requestId,now,beforeCommit,beforeCommitLocked:assertFrozen});
  return {ok:true,recordId:event.hash,recordedAt:event.recordedAt,reused:event.reused||false,...flags};
 }
-function ebmReview(imports){
- const r=imports.map(x=>x.ebm).filter(Boolean).at(-1);
- return out('E02',r?.status==='offline-method-check'?'offline-method-check':'unknown',{metrics:r&&plain(r)?r:null,reason:r?null:'no-frozen-independent-model-challenge',
+function ebmReview(records){
+ const e=records.findLast(x=>x.data.evidence.ebm),r=e?.data.evidence.ebm;
+ return out('E02',r?.status==='offline-method-check'?'offline-method-check':r?.status==='unverified-independent-research'?'research-only':'unknown',{metrics:r&&plain(r)?r:null,
+  inputKnownAt:e?.recordedAt||null,evidenceIds:e?[e.hash]:[],reason:r?['failed','not-evaluated'].includes(r.status)?r.reason||'offline-challenger-not-evaluated':null:'no-frozen-independent-model-challenge',
   limits:['InterpretML 0.7.8 / MIT，源8436c972bf67128f17319963ef4a917b1532538c，仅隔离离线候选。','离线方法检查和合成反例不认证A股样本外增益，未取得原独立测试时不晋级、不生成概率。']});
+}
+function etfMonthlyEvidenceFromArchive({backgroundRoot,symbol,earlier,later,asOf=Date.now()}={}){
+ if(!time(asOf)||asOf>Date.now())throw Error('原ETF月报归档查询需要实际已知截点');
+ const comparison=require('./szse-etf-monthly').compareArchivedMonths({root:backgroundRoot,symbol,earlier,later,decisionAt:asOf});
+ return {asOf,source:'szse-fund-original-background-archive',etfMonthlyArchive:[comparison]};
 }
 function buildCrossAssetResearch({events=[],archive={},history=null,asOf=Date.now(),code}={}){
  if(!time(asOf)||!Array.isArray(events)||events.length>MAX_ROWS)throw Error('跨资产研究查询时点或事件数量无效');
@@ -208,7 +228,7 @@ function buildCrossAssetResearch({events=[],archive={},history=null,asOf=Date.no
  }),imports=records.map(e=>e.data.evidence);
  const get=k=>imports.flatMap(x=>list(x[k]));
  const scoped=seen.filter(e=>e.kind!=='analysis'||!code||e.data.symbol===code);
- const items=[etfReview(get('etfs'),asOf),ahReview(get('ah'),asOf),sensitivityReview(get('sensitivity'),asOf),commonStressReview(get('stress'),asOf),ebmReview(imports),coverageReview(scoped,asOf),protocolReview(scoped,asOf,records.map(e=>({evidence:e.data.evidence,recordedAt:e.recordedAt,hash:e.hash})))];
+ const items=[etfReview(get('etfs'),asOf,get('etfMonthlyArchive')),ahReview(get('ah'),asOf),sensitivityReview(get('sensitivity'),asOf),commonStressReview(get('stress'),asOf),ebmReview(records),coverageReview(scoped,asOf),protocolReview(scoped,asOf,records.map(e=>({evidence:e.data.evidence,recordedAt:e.recordedAt,hash:e.hash})))];
  return {schemaVersion:1,protocol:PROTOCOL,asOf,code:code||null,items,inputRecords:imports.length,inputFingerprint:digest(seen.map(e=>e.hash)),originalHistoryAvailable:!!history,originalModelArchiveAvailable:!!archive&&Object.keys(archive).length>0,...flags};
 }
-module.exports={PROTOCOL,TASKS,buildCrossAssetResearch,importCrossAssetEvidence,validateImport,etfReview,ahReview,sensitivityReview,commonStressReview,coverageReview,protocolReview,validBlindPlan};
+module.exports={PROTOCOL,TASKS,buildCrossAssetResearch,importCrossAssetEvidence,validateImport,etfReview,ahReview,sensitivityReview,commonStressReview,coverageReview,protocolReview,validBlindPlan,etfMonthlyEvidenceFromArchive};
