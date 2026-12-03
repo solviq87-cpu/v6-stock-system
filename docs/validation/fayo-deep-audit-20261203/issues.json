@@ -30,8 +30,8 @@
         "NODE_PATH=/tmp/fayo-stage2/browser-driver/node_modules V6_UI_BROWSER=/usr/bin/chromium node V6_BO/scripts/fayo-operations-browser-check.js"
       ],
       "evidence": [
-        "evidence/701-delayed-1000-before.log",
-        "evidence/701-delayed-1000-after.log"
+        "evidence/701-delayed-1000-before.txt",
+        "evidence/701-delayed-1000-after.txt"
       ],
       "result": "原脚本变异exit0；新脚本同变异exit1且在dirty断言失败；未变异新脚本exit0，2个采样反例通过",
       "limits": "1000ms受控观察并非任意未来时长的无请求证明；最终组合SHA完整回归由总管执行",
