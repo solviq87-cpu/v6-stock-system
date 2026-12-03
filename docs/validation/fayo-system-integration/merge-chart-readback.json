@@ -1,0 +1,38 @@
+{
+  "source": "Tencent sh600000 unadjusted day bars; isolated research archive with separate adjusted native quote data when supplied. No production opportunity journal supplied.",
+  "first": "2026-09-01",
+  "last": "2026-12-02",
+  "count": 61,
+  "originHashes": {
+    "sh600000-qfq": "b938b00411d7b0deb1079fa96cdb960b78c753f664e8c1a2fd082894614b3192",
+    "sh600000": "527bbcab64cba110532a25b22b1558fe76d9447c6dcdef2005fee272e335cf45",
+    "sz399986": "c9977ee82bd0893925ec60f95944652cd9a995c61c0440d1b294473e14b8e4e8",
+    "sh000985": "5db648b3457a92c74b704f2edd8d72ad87b9ddfeb3963f2bb03124c3553d58bb"
+  },
+  "results": [
+    {
+      "width": 1440,
+      "homeMs": 1412.4214980000006,
+      "chartMs": 1174.8534600000003,
+      "errors": [],
+      "resource": [
+        {
+          "bytes": 182216,
+          "ms": 13.300000000745058
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "homeMs": 1611.4249880000007,
+      "chartMs": 1083.2098450000012,
+      "errors": [],
+      "resource": [
+        {
+          "bytes": 182216,
+          "ms": 14
+        }
+      ]
+    }
+  ]
+}
