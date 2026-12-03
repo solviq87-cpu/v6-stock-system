@@ -12,6 +12,9 @@ test('real private route reads, saves with CAS, restores on both entries and pre
    const denied=await f.request('/api/research/evolution','GET',null,token);assert.ok([401,403].includes(denied.status)||denied.body?.locked||denied.body?.needAuth,denied.raw);assert.ok(!denied.body?.result);
   }
   const read=await f.request('/api/research/evolution?symbol=600001');assert.equal(read.status,200,read.raw);
+  const dictionary=read.body.result.statistics.indicatorDictionary;
+  assert.equal(dictionary.indicators.length,8);assert.match(dictionary.fingerprint,/^[a-f0-9]{64}$/);
+  assert.match(dictionary.indicators.find(r=>r.field==='rsi14').caveat,/NOT Wilder/);
   assert.equal(read.body.result.mode,'fayo-intelligence-evolution');assert.equal(read.body.result.canTrade,false);assert.equal(read.body.result.workflow.preferences.revision,0);
   assert.equal(read.body.result.market.financialHealth.status,'unknown');assert.match(read.headers['cache-control'],/no-store/);
   const value={...read.body.result.workflow.preferences.value,selectedCode:'600001',groups:[{id:'watch',name:'核心观察',symbols:['600001','600002']}],activeGroup:'watch',search:'600001',expanded:['market','lifecycle'],density:'compact'};

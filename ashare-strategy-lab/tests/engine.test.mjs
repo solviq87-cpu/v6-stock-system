@@ -148,3 +148,15 @@ test('illustrative stop loss rounds no boundary and a gap follows the recorded b
   assert.equal(rule(result, 95).status, 'matched');
   assert.equal(result.advice.status, 'block');
 });
+
+test('all 363 catalog conditions have a reachable manual branch and retain their unknown state when omitted',()=>{
+  const catalog=evaluate({}).rules;
+  const ids=catalog.flatMap(rule=>rule.clauses.flatMap(clause=>clause.criteria.map(c=>c.id)));
+  assert.equal(catalog.length,95);assert.equal(ids.length,363);assert.equal(new Set(ids).size,363);
+  for(const [value,expected] of [['yes','matched'],['no','unmatched'],['unknown','unknown']]){
+    const input={evidence:Object.fromEntries(ids.map(id=>[id,value]))};
+    const results=evaluate(input);
+    assert.equal(results.rules.length,95);assert.ok(results.rules.every(row=>row.status===expected));
+    assert.equal(results.summary.knownCriteria,value==='unknown'?0:363);
+  }
+});

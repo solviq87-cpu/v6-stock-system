@@ -16,3 +16,81 @@ test('same original tick with a corrected price or cumulative amount invalidates
 test('tied leaders remain unknown, not chosen by arbitrary row ordering',()=>{const b=make(t+60000,1);b.stocks[0].pctChange=5;const r=both(make(t),b).sectorTransitions.rows.find(r=>r.id==='industry|BK0');assert.equal(r.currentLeader,null);assert.equal(r.leaderChanged,null);});
 test('unverified or withdrawn original quote flags cannot create the paired observation',()=>{const b=make(t+60000,1);b.stocks.slice(0,3).forEach(r=>r.withdrawn=true);assert.equal(both(make(t),b).status,'invalid-snapshot');});
 test('the original phenomenon consumer turns qualified paired evidence into unregistered hypotheses only',()=>{const b=make(t+60000,1),sectorBreadth=bridgeExistingMarketSector(b,members(),{asOf:t+60000});const expansion=both(make(t),b);const result=require('../src/core/market-phenomenon-review').reviewMarketPhenomena(b,{asOf:t+60000,expansion,sectorBreadth});assert.ok(result.observations.some(x=>x.type==='price-turnover-progression'));assert.ok(result.observations.some(x=>x.type==='sector-transition'));assert.ok(result.hypotheses.every(h=>h.registered===false&&h.canTrade===false));assert.equal(result.independentValueVerified,false);});
+
+function counterSnapshot(at, amount, lots) {
+ const snapshot = make(at);
+ snapshot.sourceCoverage.volumeUnit = 'provider-lots-not-shares';
+ for (const row of snapshot.stocks) {
+  row.amount = amount;
+  row.volumeLots = lots;
+ }
+ return snapshot;
+}
+
+test('same-session counter falls and the rebound cannot be reported as new activity', () => {
+ const tracker = createRecentMarketExpansion();
+ const step = (n, amount, lots) => tracker.observe(counterSnapshot(t+n*60000,amount,lots));
+ step(0, 1000, 100);
+ const fall = step(1, 100, 101);
+ assert.equal(fall.status, 'observed-unverified');
+ assert.equal(fall.priceTurnoverPath.turnoverDeltaCny, null);
+ assert.equal(fall.priceTurnoverPath.volume.deltaLots, 10);
+ const stillBelow = step(2, 150, 25).priceTurnoverPath;
+ assert.equal(stillBelow.turnoverDeltaCny, null);
+ assert.equal(stillBelow.volume.deltaLots, null);
+ const recovery = step(3, 1050, 105).priceTurnoverPath;
+ assert.equal(recovery.turnoverDeltaCny, null);
+ assert.equal(recovery.volume.deltaLots, null);
+ const clean = step(4, 1055, 106).priceTurnoverPath;
+ assert.equal(clean.turnoverDeltaCny, 50);
+ assert.equal(clean.volume.deltaLots, 10);
+ assert.equal(clean.volume.unit, 'provider-lots-not-shares');
+});
+
+test('counter declines quarantine only the affected securities and fields', () => {
+ const tracker=createRecentMarketExpansion();
+ tracker.observe(counterSnapshot(t,1000,100));
+ const change=counterSnapshot(t+60000,1001,101);
+ change.stocks[0].amount=0; change.stocks[1].volumeLots=0;
+ let path=tracker.observe(change).priceTurnoverPath;
+ assert.equal(path.turnoverDeltaCny,9);
+ assert.equal(path.volume.deltaLots,9);
+ assert.equal(path.quarantinedAmountPairs,1);
+ assert.equal(path.volume.quarantinedPairs,1);
+ const next=counterSnapshot(t+120000,1002,102);
+ next.sourceCoverage.volumeUnit='shares';
+ path=tracker.observe(next).priceTurnoverPath;
+ assert.equal(path.turnoverDeltaCny,9);
+ assert.equal(path.volume.deltaLots,null);
+});
+
+test('normal source, trading-day, lunch and long collection breaks establish fresh counter baselines', () => {
+ for (const [start,end,kind] of [
+  [t,t+60000,'source'],[t,t+86400000,'day'],
+  [Date.parse('2026-11-05T11:29:00+08:00'),Date.parse('2026-11-05T13:01:00+08:00'),'lunch'],
+  [t,t+6*60000,'gap']
+ ]) {
+  const tr=createRecentMarketExpansion();
+  tr.observe(counterSnapshot(start,1000,100));
+  const changed=counterSnapshot(end,10,1);
+  if(kind==='source') changed.source='other-source';
+  if(kind==='day') changed.date='2026-11-06';
+  assert.equal(tr.observe(changed).status,'baseline-reset',kind);
+ }
+});
+
+test('a missing counter and recovery across a lunch or collection gap cannot recreate a lower baseline', () => {
+ for(const [first,second] of [[t,t+60000],[t,t+360000],
+  [Date.parse('2026-11-05T11:29:00+08:00'),Date.parse('2026-11-05T13:01:00+08:00')]]){
+  const tracker=createRecentMarketExpansion();
+  tracker.observe(counterSnapshot(first,1000,100));
+  tracker.observe(counterSnapshot(second,undefined,undefined));
+  tracker.observe(counterSnapshot(second+60000,5,2));
+  const rebound=tracker.observe(counterSnapshot(second+120000,1100,104)).priceTurnoverPath;
+  assert.equal(rebound.turnoverDeltaCny,null);
+  assert.equal(rebound.volume.deltaLots,null);
+  const next=tracker.observe(counterSnapshot(second+180000,1101,105)).priceTurnoverPath;
+  assert.equal(next.turnoverDeltaCny,10);
+  assert.equal(next.volume.deltaLots,10);
+ }
+});

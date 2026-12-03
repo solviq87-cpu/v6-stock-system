@@ -9,9 +9,22 @@ test('old primary success falls through per symbol to a fresh secondary quote',a
 });
 test('Eastmoney batch rows reject unknown or old original timestamps',async()=>{
  const source=fs.readFileSync(require.resolve('../em.js'),'utf8'),start=source.indexOf('async function fetchBatchSnapshotEM(codes)'),end=source.indexOf('// 个股资金流历史',start),now=Date.now();
- const c={EM:'https://example.test',get:async()=>({data:{diff:[{f12:'600519',f2:10,f124:Math.floor((now-60000)/1000)}]}}),normalizeStock:d=>({code:d.f12,price:d.f2}),Date};c.require=c.require||require('node:module').createRequire(require.resolve('../server.js'));vm.createContext(c);vm.runInContext(source.slice(start,end),c);
+ const c={EM:'https://example.test',get:async()=>({data:{diff:[{f12:'600519',f2:10,f124:Math.floor((now-60000)/1000)}]}}),Date,require:require('node:module').createRequire(require.resolve('../server.js'))};
+ vm.createContext(c);
+ vm.runInContext(source.slice(source.indexOf('function normalizeStock(d)'),source.indexOf('function observedFlowCount('))+
+   source.slice(source.indexOf('function batchQuoteAtPublication('),source.indexOf('function batchQuoteWarn('))+
+   source.slice(start,end),c);
  let rows=await c.fetchBatchSnapshotEM(['600519']);assert.equal(rows[0].quoteFreshness,'stale');assert.equal(rows[0].canTrade,false);
  c.get=async()=>({data:{diff:[{f12:'600519',f2:10}]}});rows=await c.fetchBatchSnapshotEM(['600519']);assert.equal(rows[0].quoteFreshness,'unknown');assert.equal(rows[0].canTrade,false);
+ const ts=Math.floor(now/1000);
+ c.get=async()=>({data:{diff:[{f12:'600519',f2:10,f124:[ts]}]}});
+ rows=await c.fetchBatchSnapshotEM(['600519']);
+ assert.equal(rows[0].canTrade,false);assert.equal(rows[0].quoteAt,null);
+ c.get=async()=>({data:{diff:[null,{f12:'600519',f2:10,f124:ts,f6:{value:2},f8:0}]}});
+ rows=await c.fetchBatchSnapshotEM(['600519']);
+ assert.equal(rows.length,1);assert.equal(rows[0].canTrade,true);assert.equal(rows[0].turnover,0);
+ assert.equal(rows[0].amount,null);assert.equal(rows[0].fieldIssues.f6,'object');
+
 });
 test('provider old, missing and future clocks never write or remain readable as fresh account prices',()=>{
  const source=fs.readFileSync(require.resolve('../server.js'),'utf8'),start=source.indexOf('function ingestPx(rows)'),end=source.indexOf('// ⛔ 2026-10-28 补（用户「买卖都按正常 A 股逻辑」',start);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const { spawnSync } = require('node:child_process');
-const { dependencies } = require('./host-runtime.js');
+const { dependencies, main: hostCommand } = require('./host-runtime.js');
 const os = require('node:os'), fs = require('node:fs');
 const { performance } = require('node:perf_hooks');
 const { setTimeout: delay } = require('node:timers/promises');
@@ -71,8 +71,32 @@ async function runAudit() {
   if (before && performance.now() - before.at < 120) await delay(120);
   return { ...report, resources: inspectResources(before) };
 }
-if (require.main === module) runAudit().then(report => console.log(JSON.stringify(report))).catch(() => {
+// Only the original read-only check may supply the installed/runtime identity.
+async function runtimeDiagnostic(args, check = hostCommand) {
+  if (args.length && (args.length !== 2 || args[0] !== '--home' || !args[1])) throw Error('usage');
+  const result = await check(['check', ...args]);
+  const checked = ['running','stopped'].includes(result.code);
+  const running = result.code === 'running';
+  return {
+    schemaVersion: 1, scope: 'local-host-controller', observedAt: Date.now(),
+    module: 'host-runtime', state: result.code,
+    installedSha: checked ? result.sourceSha : null,
+    runningSha: running ? result.sourceSha : null,
+    lastVerifiedStage: running ? (result.health ? 'health-response' : 'process-identity') :
+      result.code === 'stopped' ? 'installation-metadata' : null,
+    privateDirectoryChecks: checked ? 'passed' :
+      result.code === 'unsafe-private-permissions' ? 'denied' : 'unverified',
+    mode: running && ['normal','smoke'].includes(result.mode) ? result.mode : null,
+    health: checked ? result.health : null
+  };
+}
+if (require.main === module) (async () => {
+  const args = process.argv.slice(2);
+  if (args[0] === '--runtime') return runtimeDiagnostic(args.slice(1));
+  if (args.length) throw Error('usage');
+  return runAudit();
+})().then(report => console.log(JSON.stringify(report))).catch(() => {
   console.log(JSON.stringify({ code: 'host-audit-failed', tasksChanged: false, startupVerified: false, phoneConnected: false }));
   process.exitCode = 2;
 });
-module.exports = { inspectUnits, cpuSnapshot, cpuObservation, inspectResources, runAudit };
+module.exports = { inspectUnits, cpuSnapshot, cpuObservation, inspectResources, runAudit, runtimeDiagnostic };

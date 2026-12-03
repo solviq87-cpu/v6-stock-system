@@ -29,7 +29,7 @@ export async function enableDevice(ui,ctx,book=activeBook()){
   const on=currentDeviceId&&(list.deviceIds||[]).includes(currentDeviceId);
   if(!active(ctx)||activeBook()!==book)return;
   const receipt=on&&(list.deliveryEvidence||[]).find(r=>r.deviceId===currentDeviceId);
-  const deliveryText=receipt?.gatewayStatus==='accepted'?'最近网关已受理；终端接收及已读未确认。':receipt?.gatewayStatus==='rejected'?'最近网关拒绝；终端状态未知。':'尚无可核验的网关受理记录；终端接收及已读未知。';
+  const deliveryText=receipt?.gatewayStatus==='accepted'?'最近网关已受理；终端接收及已读未确认。':receipt?.gatewayStatus==='rejected'?'最近网关拒绝；终端状态未知。':receipt?.gatewayStatus==='not-submitted'?'本次未提交至网关，请检查设备通知配置。':'尚无可核验的网关受理记录；终端接收及已读未知。';
   const fg=foreground.has(book);
   const barkDevices=(list.deliveryEvidence||[]).filter(r=>r.channel==='bark');
   const barkOptions=barkDevices.map(r=>'<option value="remove/'+escape(r.deviceId)+'">关闭 Bark '+escape(r.deviceId.slice(-6))+'（'+({accepted:'网关已受理',rejected:'网关拒绝'}[r.gatewayStatus]||'网关状态未知')+'）</option>').join('');

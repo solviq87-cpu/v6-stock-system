@@ -19,3 +19,37 @@ const receipt=(extra={})=>({inputFingerprint:'frozen',modelKey:'m',symbol:'60000
 test('F50 full registered denominator distinguishes not submitted and calendar unavailable',()=>{const r=A.forwardScopeReport([receipt()],Date.parse('2026-01-10T00:00:00Z'));assert.equal(r.expectedCalendarCoveredHorizons,2);assert.equal(r.submittedHorizons,1);assert.equal(r.dueNotSubmittedHorizons,1);assert.equal(r.calendarUnknownHorizons,2);assert.equal(r.declaredLatencySamples,1);assert.equal(r.realShadowRuns,null);assert.equal(r.verifiedRuntimeCost,null);});
 test('F50 duplicate receipt does not expand expected horizons, other model remains separate',()=>{const r=A.forwardScopeReport([receipt(),receipt({rows:[{horizon:1,status:'repeated-origin'},{horizon:5,status:'pending'}]}),receipt({modelKey:'m2',rows:[{horizon:5,status:'input-unavailable'}]})],Date.parse('2026-01-06T00:00:00Z'));assert.equal(r.registeredModelInputs,2);assert.equal(r.expectedCalendarCoveredHorizons,4);assert.equal(r.submittedHorizons,3);assert.equal(r.observedHorizons,1);assert.equal(r.unusableOrRepeatedHorizons,1);assert.equal(r.pendingHorizons,1);assert.equal(r.receiptCount,3);assert.equal(r.notSubmittedHorizons,1);assert.equal(r.canTrade,false);});
 test('F50 empty archive does not claim any real runtime',()=>{const r=A.forwardScopeReport([],Date.now());assert.equal(r.status,'no-registered-input');assert.equal(r.realShadowRuns,null);assert.equal(r.approvedForProduction,false);});
+
+test('fixed alert budget uses binary gross labels, tie-averaged DCG and common maturity dates',()=>{
+ const d=days()[0];
+ // Top ranks have one positive in a two-way tie, then a second positive.
+ d.rows.forEach((r,i)=>{r.values={a:[80,80,60,40,20][i],b:[80,80,60,40,20][i]};r.returnPct=[-1,1,2,0,0][i];});
+ const original=()=>A.researchScorecard([d],ics(),['a','b'],weights).ranking.rows[0].alertBudgets.map(b=>b.variants.original);
+ const [one,three]=original();
+ assert.equal(one.status,'tied-cutoff');assert.equal(one.hits,null);
+ assert.equal(three.hits,2);assert.equal(three.falseAlerts,1);assert.equal(three.missed,0);
+ assert.equal(three.precision,.666667);assert.equal(three.recall,1);
+ const ideal=1+1/Math.log2(3),expected=(ideal/2+1/Math.log2(4))/ideal;
+ assert.ok(Math.abs(three.ndcg-expected)<1e-6);
+ d.rows.reverse();assert.deepEqual(original(),[one,three]);
+ d.rows.forEach(r=>{r.returnPct=0;});
+ assert.deepEqual(original()[1],{k:3,status:'observed',candidates:5,positives:0,hits:0,falseAlerts:3,missed:0,precision:0,recall:null,ndcg:null});
+});
+
+test('paired top-three additions and omissions retain realized price labels from the same candidate set',()=>{
+ const d=days()[0];
+ d.rows.forEach((row,i)=>{row.values={a:20*i,b:80-20*i};});
+ const comparison=A.researchScorecard([d],ics(),['a','b'],[{a:3,b:1},{a:3,b:1},{a:1,b:3}]);
+ assert.deepEqual(comparison.ranking.rows[0].proposedVsOriginalTop3,{
+  entered:[{symbol:'600000',grossPriceReturnPct:-2},{symbol:'600001',grossPriceReturnPct:-1}],
+  left:[{symbol:'600004',grossPriceReturnPct:2},{symbol:'600003',grossPriceReturnPct:1}]});
+ assert.equal(comparison.ranking.executionVerified,false);
+});
+
+test('top-one remains comparable if the original top-three cutoff is tied',()=>{
+ const d=days()[0];
+ d.rows.forEach((r,i)=>{r.values={a:[90,80,70,70,10][i],b:[90,80,70,70,10][i]};});
+ const day=A.researchScorecard([d],ics(),['a','b'],weights).ranking.rows[0];
+ assert.equal(day.alertBudgets[0].paired,true);assert.equal(day.alertBudgets[1].paired,false);
+ assert.equal(day.ranking,null);assert.equal(day.proposedVsOriginalTop3,undefined);
+});

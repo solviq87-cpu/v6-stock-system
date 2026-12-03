@@ -1,11 +1,11 @@
 'use strict';
 // Read-only adjacent cross-section research. No new collection requests.
 const {classifyQuoteTime, chinaMarketWindowHint}=require('./market-snapshot-quote-time');
-const {freezeSectorProjection,compareAdjacentPath,compareSectorPath}=require('./adjacent-market-path-review');
+const {freezeSectorProjection,advanceCounterFloors,compareAdjacentPath,compareSectorPath}=require('./adjacent-market-path-review');
 const CODE=/^\d{6}$/;
 const MIN_INTERVAL=30000, MAX_INTERVAL=300000, MAX_ROWS=15000;
 const crypto=require('node:crypto');
-const digest=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const digest=(value,fields)=>crypto.createHash('sha256').update(JSON.stringify(value,fields)).digest('hex');
 const flags=['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','expired'];
 const disputed=row=>flags.some(key=>row?.[key]===true)||['conflict','withdrawn','retracted','revoked','expired','invalid'].some(s=>[row?.evidenceStatus,row?.quoteStatus,row?.status].includes(s))||['test','demo','synthetic','fixture'].includes(row?.sampleSet);
 const chinaDate=ms=>new Date(ms+28800000).toISOString().slice(0,10);
@@ -39,10 +39,10 @@ function capture(snapshot,minCoverage,evaluatedAt,sectorBreadth){
   // Keep original receipt separate from the independently supplied decision clock.
   const t=classifyQuoteTime(row,{requestDate:date,retrievedAt:evaluatedAt,originalRetrievedAt:asOf});
   if(t.quoteTimeStatus!=='recent-source-unverified'||chinaMarketWindowHint(t.quoteAt).window!==session.window)continue;
-  rows.set(id,{up:row.pctChange>0,pct:row.pctChange,at:t.quoteAt,gap:openingGap(row),price:Number.isFinite(row.latestPrice)&&row.latestPrice>0?row.latestPrice:null,amount:Number.isFinite(row.amount)&&row.amount>=0?row.amount:null});
+  rows.set(id,{up:row.pctChange>0,pct:row.pctChange,at:t.quoteAt,gap:openingGap(row),price:Number.isFinite(row.latestPrice)&&row.latestPrice>0?row.latestPrice:null,amount:Number.isFinite(row.amount)&&row.amount>=0?row.amount:null,volumeLots:Number.isSafeInteger(row.volumeLots)&&row.volumeLots>=0?row.volumeLots:null});
  }
  if(!rows.size||rows.size/universeSize<minCoverage)return null;
- return {asOf,evaluatedAt,startAt,date,source,universeSize,window:session.window,minCoverage,rows,unit:snapshot.sourceCoverage?.monetaryUnit??null,sectors:freezeSectorProjection(sectorBreadth,{date,source,universeSize,asOf:evaluatedAt,rows})};
+ return {asOf,evaluatedAt,startAt,date,source,universeSize,window:session.window,minCoverage,rows,unit:snapshot.sourceCoverage?.monetaryUnit??null,volumeUnit:snapshot.sourceCoverage?.volumeUnit??null,sectors:freezeSectorProjection(sectorBreadth,{date,source,universeSize,asOf:evaluatedAt,rows})};
 }
 const positivePrice=x=>typeof x==='number'&&Number.isFinite(x)&&x>0&&x<=1e9;
 function openingGap(row){
@@ -108,7 +108,7 @@ function scenarioResearch(current,baseline,metrics){
  const body={schemaVersion:1,mode:'matched-market-scenario-evidence-v1',status:'descriptive-only',
   source:current.source,tradeDate:current.date,window:current.window,baselineAt:baseline.asOf,observedAt:current.asOf,decisionAt:current.evaluatedAt,
   universeSize:current.universeSize,observed:pairs.length,coverage:pairs.length/current.universeSize,
-  sampleFingerprint:digest(pairs.map(p=>p.id)),observationFingerprint:digest(pairs),
+  sampleFingerprint:digest(pairs.map(p=>p.id)),observationFingerprint:digest(pairs,['id','before','row','up','pct','at','gap','price','amount']),
   facts,hypotheses,limitations:['仅相邻同样本供应商报价；不是交易所认证、因果归因或趋势预测',
    '开盘缺口使用原f17/f18与当前原报价的一致性；字段不足或版本不一致保持未知',
    '震荡、轮动、预期差及实际确认须独立历史证据，不能由当前两次观察代替',
@@ -119,7 +119,11 @@ function scenarioResearch(current,baseline,metrics){
 const sameDomain=(a,b)=>a.date===b.date&&a.source===b.source&&a.universeSize===b.universeSize&&a.window===b.window&&a.minCoverage===b.minCoverage;
 const sameMembers=(a,b)=>a.rows.size===b.rows.size&&[...a.rows.keys()].every(id=>b.rows.has(id));
 function createRecentMarketExpansion(){
- let previous=null,lastCompletion=null;
+ let previous=null,lastCompletion=null,lastCounterGap=null;
+ // Order by the originating request. A late failure cannot invalidate a new capture.
+ function markCounterGap(requestAt){
+  if(Number.isSafeInteger(requestAt)&&(lastCounterGap===null||requestAt>lastCounterGap))lastCounterGap=requestAt;
+ }
  function observe(snapshot,minCoverage=0.8,options={}){
   const decisionCutoff=Object.hasOwn(options,'asOf');
   const completion=clock(snapshot?.retrievedAt);
@@ -141,22 +145,33 @@ function createRecentMarketExpansion(){
   if(completion===lastCompletion){
    if(previous?.asOf===completion&&(!current||!sameDomain(previous,current)||!sameMembers(previous,current)||
       [...previous.rows].some(([id,r])=>r.at!==current.rows.get(id).at||r.pct!==current.rows.get(id).pct||r.gap!==current.rows.get(id).gap||r.price!==current.rows.get(id).price||r.amount!==current.rows.get(id).amount)))previous=null;
-   if(previous?.asOf===completion&&current){if(previous.unit!==current.unit)previous.unit=null;if(previous.sectors?.fingerprint!==current.sectors?.fingerprint)previous.sectors=null;}
+   if(previous?.asOf===completion&&current){
+    if(previous.volumeUnit!==current.volumeUnit||[...previous.rows].some(([id,row])=>row.volumeLots!==current.rows.get(id).volumeLots))previous.volumeUnit=null;
+    if(previous.unit!==current.unit)previous.unit=null;if(previous.sectors?.fingerprint!==current.sectors?.fingerprint)previous.sectors=null;}
    return empty('repeated-completion',current);
   }
   if(!current){previous=null;return empty('invalid-snapshot');}
   lastCompletion=completion;
   if(!previous){previous=current;return empty('baseline-required',current);}
   const baseline=previous,elapsed=current.asOf-baseline.asOf;
-  if(!sameDomain(baseline,current)||elapsed>MAX_INTERVAL){previous=current;return empty('baseline-reset',current);}
-  if(!sameMembers(baseline,current)){previous=current;return empty('sample-changed',current);}
+  if(!sameDomain(baseline,current)||elapsed>MAX_INTERVAL||!sameMembers(baseline,current)){
+   const sameSession=sameDomain(baseline,current)&&elapsed<=MAX_INTERVAL;
+   // A new comparison window never computes a cross-break difference. A known
+   // fall in the same provider's day counters still requires reconciliation.
+   if(current.date===baseline.date&&current.source===baseline.source)current.counterFloors=advanceCounterFloors(baseline,current);
+   previous=current;
+   return empty(sameSession?'sample-changed':'baseline-reset',current);
+  }
   if(current.startAt<baseline.asOf)return empty('overlapping-capture',current,baseline);
   // A backwards or contradictory original tick is not a new observation.
   let advanced=true;
   for(const [id,row] of current.rows){
    const old=baseline.rows.get(id);
    if(row.at<old.at||row.at===old.at&&(row.pct!==old.pct||row.gap!==old.gap||row.price!==old.price||row.amount!==old.amount)){previous=null;return empty('disputed-quote',current,baseline);}
-   if(row.at===old.at)advanced=false;
+   if(row.at===old.at){
+    if(row.volumeLots!==old.volumeLots)baseline.volumeUnit=null;
+    advanced=false;
+   }
   }
   if(elapsed<MIN_INTERVAL)return empty('interval-too-short',current,baseline);
   if(!advanced)return empty('quotes-not-advanced',current,baseline);
@@ -167,14 +182,16 @@ function createRecentMarketExpansion(){
    if(row.up&&!old.up)enteredUp++;
    if(!row.up&&old.up)leftUp++;
   }
+  const afterGap=lastCounterGap!==null&&lastCounterGap>=baseline.startAt&&lastCounterGap<=current.asOf;
+  current.counterFloors=advanceCounterFloors(baseline,current);
   previous=current;
   const n=current.rows.size,delta=100*(after-before)/n;
   const result={...empty('observed-unverified',current,baseline),sampleElapsedMs:elapsed,
     previousUpShare:before/n,currentUpShare:after/n,enteredUp,leftUp,
     upShareDeltaPctPoints:delta,upShareDeltaPctPointsPerMinute:delta/(elapsed/60000),
-    priceTurnoverPath:compareAdjacentPath(baseline,current),sectorTransitions:compareSectorPath(baseline,current)};
+    priceTurnoverPath:compareAdjacentPath(baseline,current,afterGap),sectorTransitions:compareSectorPath(baseline,current)};
   return {...result,scenarioResearch:scenarioResearch(current,baseline,result)};
  }
- return {observe};
+ return {observe,markCounterGap};
 }
 module.exports={createRecentMarketExpansion};

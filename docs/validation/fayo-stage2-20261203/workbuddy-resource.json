@@ -1,0 +1,16 @@
+[
+  {
+    "url": "https://af3c7822e6aafc135.app.workbuddy.host/",
+    "status": "unavailable-without-existing-authorization-context",
+    "reason": "HTTP Error 403: Forbidden",
+    "readOnly": true,
+    "privateConfigRead": false
+  },
+  {
+    "url": "https://af3c7822e6aafc135.app.workbuddy.host/console",
+    "status": "unavailable-without-existing-authorization-context",
+    "reason": "HTTP Error 403: Forbidden",
+    "readOnly": true,
+    "privateConfigRead": false
+  }
+]

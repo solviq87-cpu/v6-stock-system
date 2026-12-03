@@ -17,7 +17,8 @@ export function opportunityPoolGroups(pools,role){
  return membership.map(([label,keys],i)=>[label,allowed.filter(row=>keys.includes(row[0])||i===1&&!known.has(row[0]))]);
 }
 export function eligiblePick(row) {
-  return !!row && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(row.name || '') &&
+  return !!row && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name || '').trim()) &&
+    !['suspended','halted'].includes(row.tradeStatus) &&
     !['excluded','blocked','bad','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','heldRecord'].some(key => row[key] === true) &&
     !row.heldRecord && row.canOpen !== false && row.currentSourceConfirmed !== false &&
     row.tradable !== false && row.selectionEvidenceStatus !== 'incomplete' && row.cap !== '空仓' && row.decisionReview?.action !== 'sell';

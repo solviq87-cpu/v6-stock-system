@@ -100,19 +100,32 @@ test('real public push callbacks retain QQ outcomes with exact signal identity w
  assert.ok(start>=0&&end>start);
  assert.ok(deliveryStart>=0&&deliveryEnd>deliveryStart);
  const reference={code:'000001',type:'趋势票',ts:Date.now()-1000};
- for(const mailSucceeds of [true,false]){
+ for(const [feishu,mail] of [['rejected','accepted'],['rejected','rejected'],['rejected','timeout'],['timeout','rejected'],['timeout','timeout'],['accepted','timeout']]){
+  const mailSucceeds=mail==='accepted';
   const logs=[];
   const context={S:{config:{qqMail:{}}},redactSecrets:value=>value,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>false,
    msgGate:()=>({ok:true}),inQuietHours:()=>false,sseSend(){},mailReady:()=>true,feishuReady:()=>true,
-   feishuSend:(_text,callback)=>callback(false,'explicit rejection'),sendResultUnknown:()=>false,
-   sendQQMail:()=>mailSucceeds?Promise.resolve():Promise.reject(Error('explicit mail rejection')),
+   feishuSend:(_text,callback)=>callback(feishu==='accepted',feishu),sendResultUnknown:value=>value==='timeout',
+   sendQQMail:()=>mailSucceeds?Promise.resolve():Promise.reject(Error(mail)),
    pushLog:(status,title,extra)=>logs.push({status,title,...extra}),_pushLast:null,console:{log(){},error(){}}};
   vm.createContext(context);vm.runInContext(src.slice(deliveryStart,deliveryEnd)+'\n'+src.slice(start,end),context);
   context.pushAll('000001 fixture market signal',false,{public:true,signalRefs:[reference]});
   await delay(0);
-  const mail=logs.find(log=>log.channel==='邮箱');assert.ok(mail,'QQ callback must persist its own outcome');
-  assert.equal(mail.status.startsWith('✅'),mailSucceeds);
-  assert.deepEqual(JSON.parse(JSON.stringify(mail.extra.signalRefs)),[reference]);
-  assert.equal(context._pushLast.sent,mailSucceeds);
+  const attempts=logs.filter(log=>['邮箱','飞书'].includes(log.channel));
+  assert.equal(attempts.length,2,'one receipt per channel attempt, without a synthetic aggregate submission');
+  for(const [channel,outcome] of [['邮箱',mail],['飞书',feishu]]){
+   const receipt=attempts.find(log=>log.channel===channel);
+   const projected=require('../src/core/notification-delivery-view').projectPushLogDelivery(receipt);
+   assert.deepEqual(JSON.parse(JSON.stringify(receipt.extra.signalRefs)),[reference]);
+   assert.equal(receipt.status,outcome==='accepted'?'✅ 网关已受理':outcome==='timeout'?'⚠️ 送达结果未知':'❌ 发送失败');
+   assert.equal(projected.gatewayAccepted,outcome==='accepted'?true:null);
+   assert.equal(projected.receiverConfirmed,false);
+  }
+  assert.equal(context._pushLast.sent,mailSucceeds||feishu==='accepted');
+  if(!context._pushLast.sent&&[mail,feishu].includes('timeout')){
+   assert.match(context._pushLast.why,/送达结果未知/);
+   assert.equal(context._pushLast.why.includes('邮箱'),mail==='timeout');
+   assert.equal(context._pushLast.why.includes('飞书'),feishu==='timeout');
+  }
  }
 });

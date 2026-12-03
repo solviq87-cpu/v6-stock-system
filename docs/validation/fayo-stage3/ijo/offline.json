@@ -1,0 +1,16 @@
+{
+  "scope": "synthetic original source publication, native HTTP/SSE/archive; not production or gateway delivery",
+  "outsidePremarket": true,
+  "independentCard": true,
+  "widths": [
+    1366,
+    390
+  ],
+  "sameAuthorityReadAndFocus": true,
+  "realBrowserOfflineExpiryAndRecovery": true,
+  "invalidation": true,
+  "elapsedJourneyMs": 5292.148686,
+  "sourceAt": 1796265090900,
+  "archiveId": "dfecb076115a0d6c6314bdd6efa874a662cac4350db87d7bc0c10c3f1295c7db",
+  "errors": []
+}

@@ -47,7 +47,8 @@ function normalizeStock(raw={}) {
     closeStrengthScore, turnoverQualityScore, breakoutScore, maAlignmentScore,
     fundFlowScore, liquidityScore, oversoldScore, reversalScore,
     invalidScoreFields,
-    isST: danger('isST','st'), suspended: danger('suspended','isSuspended'),
+    isST: danger('isST','st') || typeof raw.name==='string'&&/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(raw.name.trim()),
+    suspended: danger('suspended','isSuspended','halt') || ['suspended','halted'].includes(raw.tradeStatus),
     tradable
   };
 }

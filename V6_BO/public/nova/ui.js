@@ -195,11 +195,13 @@ export function safeLink(url,label) {
     return h('a',{href:parsed.href,target:'_blank',rel:'noopener noreferrer'},label||parsed.hostname,' ↗');
   } catch { return h('span',{},label||'来源未知'); }
 }
+let shanghaiDateTime;
 export function dateTime(value) {
   if(value==null||value==='')return '日期未知';
   const at=typeof value==='number'?value:Date.parse(value);
-  if(!Number.isFinite(at)||at<=0)return '日期未知';
-  return new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',dateStyle:'short',timeStyle:'medium',hour12:false}).format(at);
+  if(!Number.isFinite(at)||at<=0||at>8.64e15)return '日期未知';
+  shanghaiDateTime??=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',dateStyle:'short',timeStyle:'medium',hour12:false});
+  return shanghaiDateTime.format(at);
 }
 export function dayLabel(value) {
   if(typeof value==='string'&&/^\d{8}$/.test(value)) return value.slice(0,4)+'-'+value.slice(4,6)+'-'+value.slice(6);

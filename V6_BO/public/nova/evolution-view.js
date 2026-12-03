@@ -13,6 +13,7 @@ Object.assign(label,{'requires-revalidation':'需要重新核验','research-vali
  nativeStrategy:'原策略同窗结果',netReturnDifferencePct:'净收益差（百分点）',maxDrawdownDifferencePct:'回撤差（百分点）',
  predefinedFusionConfigurations:'事先定义的融合配置数',meanCostDragPct:'平均成本拖累（百分点）',accountEquity:'是否为权威账户净值',
  independentObservations:'是否已证明统计独立',source:'来源',reason:'原因',status:'状态',evidence:'证据',coverage:'覆盖范围'});
+Object.assign(label,{'descriptive-only':'描述性统计'});
 const sections={workflow:'交易日研究流程',market:'市场、财务与信号',lifecycle:'候选与反向证据',research:'检验、竞争与融合',trades:'成交深度复盘',ai:'AI 质量与安全'};
 const columns={code:'代码',name:'名称',status:'状态',relativeStrength:'相对强度',risk:'风险原因',score:'原评分',date:'观察日期',strategy:'策略',source:'来源',knownAt:'取得时间'};
 const priorityNames={risk:'风险与失效条件',workflow:'当前研究阶段',candidates:'候选跟踪',market:'市场相对强度',research:'验证进度',trades:'成交复盘'};
@@ -173,10 +174,20 @@ export function renderEvolution(ctx){
      arr(row.originalRiskItems).length?section('原日报未解决风险','',evidence(row.originalRiskItems)):null),
     button('打开相关记录',()=>ctx.navigate('lab',row.id==='post-market'?'shortline-review':'records'),'quiet')))),details('阶段来源与时点',evidence(w.workflow)));
   const rs=m.relativeStrength||{},mt=m.multiTimeframe||{},fin=m.financialHealth||{},valid=m.signalValidity||{};
+  const op=fin.operatingReview;
   const market=panel('market',text(rs.status)+' · '+text(valid.status),
    section('相对强弱',reportSummary(rs),rowTable([['基准',x=>x.label+' '+x.id],['窗口',x=>x.window+' 日'],['个股',x=>pct(x.stockReturnPct)],['基准收益',x=>pct(x.benchmarkReturnPct)],['超额百分点',x=>finite(x.excessPct)?format(x.excessPct):'待证据'],['识别 / 缺失',x=>arr(x.tags).join('、')||arr(x.missing).join('；')||text(x.status)]],rs.comparisons),details('因子与独立增量验证',evidence(rs.independentGain))),
    section('多周期确认与冲突',reportSummary(mt),rowTable([['周期',x=>text(x.period)],['状态',x=>text(x.status)],['方向',x=>text(x.direction)],['变化',x=>pct(x.returnPct)],['最后闭合',x=>x.latest?.cycleEnd||'待证据'],['未闭合 / 缺失',x=>arr(x.incompleteCycles).join('、')||'—']],mt.frames),list(mt.conflicts),details('多周期独立增量验证',evidence(mt.independentGain))),
-   section('财务健康',`${countText(fin.coverage?.observed)} / ${countText(fin.coverage?.total)} 项有原始证据`,rowTable([['指标',x=>x.label],['数值',x=>finite(x.value)?format(x.value)+' '+(x.unit||''):'未知'],['风险',x=>text(x.risk)],['报告 / 可得时间',x=>x.evidence?x.evidence.reportDate+' · '+dateTime(x.evidence.availableAt):'缺少原始回执']],fin.metrics),details('财报修订及原有九轴证据',evidence(fin))),
+   section('财务健康',`${countText(fin.coverage?.observed)} / ${countText(fin.coverage?.total)} 项有原始证据`,rowTable([['指标',x=>x.label],['数值',x=>finite(x.value)?format(x.value)+' '+(x.unit||''):'未知'],['风险',x=>text(x.risk)],['报告 / 可得时间',x=>x.evidence?x.evidence.reportDate+' · '+dateTime(x.evidence.availableAt):'缺少原始回执']],fin.metrics),op?details('同报告期经营指标',facts([
+    ['报告期 / 本地取得',op.reportDate+' / '+dateTime(op.receivedAt)],
+    ['净利率 × 总资产周转率 × 权益乘数',op.dupont?format(op.dupont.productPct)+'%（披露比率乘积）':'未知'],
+    ['按净利率、周转率、权益乘数顺序替换的同比变化',op.dupont?.contributionsPct?.map(x=>format(x)+' 个百分点').join('、')||'未知'],
+    ['应收天数 + 存货天数 − 应付天数',op.cashConversion?format(op.cashConversion.cycleDays)+' 天（供应商周转口径）':'未知'],
+    ['扣非归母净利润（元）',op.recurring?format(op.recurring.adjustedParentNetProfitCny):'未知'],
+    ['归母净利润减扣非归母净利润（元）',op.recurring?format(op.recurring.excludedProfitCny):'未知'],
+    ['利息保障倍数',finite(op.reportedInterestCoverage)?format(op.reportedInterestCoverage):'未知'],
+    ['扣非基本每股收益（元/股）',finite(op.adjustedBasicEps)?format(op.adjustedBasicEps):'未知']
+   ])):null,details('财报修订及原有九轴证据',evidence(fin))),
    section('财务披露与风险','审计、股权变化、减值和重大风险分别核验；公告标题保留为线索。',
     rowTable([['类别',x=>x.label],['核验状态',x=>text(x.status)],['已核对内容',x=>arr(x.items).map(i=>i.auditLabel||i.description).join('；')||x.missingReason||'未知'],['线索',x=>arr(x.clues).map(i=>i.title).join('；')||'未取得'],['原始来源',x=>details('披露及修订回执',evidence(x))]],fin.disclosures?.categories)),
    section('估值与行业对照','仅比较同期、同口径并有归属版本的行业样本。',
@@ -194,7 +205,26 @@ export function renderEvolution(ctx){
   const research=panel('research',reportSummary(s.competition),
    section('历史相似案例','相似度用于检索；收益分布只来自已成熟且合格的标签。',facts([['可比样本',similar.coverage?.comparable],['相似样本',similar.coverage?.matched],['已成熟',similar.coverage?.mature],['尚未成熟 / 不合格',similar.coverage?.unavailable]]),rowTable([['代码 / 日期',x=>x.code+' · '+x.date],['相似度',x=>pct(x.similarity*100)],['五日收盘',x=>x.available?pct(x.outcome?.close):'尚不可结算'],['区间最高 / 最低',x=>x.available?pct(x.outcome?.high)+' / '+pct(x.outcome?.low):'待证据']],arr(similar.neighbours).slice(0,20)),details('分布、失败样本与维度',evidence({distributions:similar.distributions,failures:similar.failure,excursions:similar.excursions,missing:similar.missing,optionalMissing:similar.optionalMissing,dimensions:similar.dimensions}))),
    ...[['competition','四策略竞争'],['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),professionalDetails('专业指标、原始样本与检验限制',evidence(s[id])))),
-   section('未来泄漏审计与指标预热','使用原策略函数检查截断、未来扰动、增量更新及重启恢复。',diagnosticButton,evidence(diagnostics||s.diagnostics)));
+   section('未来泄漏审计与指标预热','使用原策略函数检查截断、未来扰动、增量更新及重启恢复。',diagnosticButton,evidence(diagnostics||s.diagnostics)),
+   details('波动与价格路径研究',h('p',{class:'fy-muted'},'运行原诊断后可读取。OHLC估计无法还原逐笔波动；隔夜跳空、日内波动及日收盘路径分别列示。'),
+    ...arr((diagnostics||s.diagnostics)?.volatilityResearch).map(x=>details(x.symbol+' · '+(x.samplePurpose==='synthetic-arithmetic'?'合成算术样本':'来源观察，未经独立认证')+' · '+text(x.status),
+     x.reason?h('p',{},x.reason):facts([['观察收益数',x.sample?.returnObservations],['起止',x.sample?.from+' → '+x.sample?.to],['复权口径',({unadjusted:'不复权',qfq:'前复权',hfq:'后复权'})[x.priceBasis]||'未知'],['当时可得性已认证',false]]),
+     rowTable([['估计',r=>r.name],['日对数收益方差',r=>r.value?.dailyVariance],['年化波动',r=>pct(r.value?.annualizedVolatilityPct)]],Object.entries(x.estimates||{}).map(([name,value])=>({name,value}))),
+     x.estimatedSpread?details('日高低价差估算',facts([
+      ['有涨跌幅边界且两日均在界内',finite(x.estimatedSpread.verifiedInsideLimitsMeanBps)?format(x.estimatedSpread.verifiedInsideLimitsMeanBps)+' 基点':'未知'],
+      ['缺制度价格边界的样本',finite(x.estimatedSpread.limitsUnavailableMeanBps)?format(x.estimatedSpread.limitsUnavailableMeanBps)+' 基点':'未知'],
+      ['两组相邻日对数',x.estimatedSpread.counted.verifiedInsideLimits+' / '+x.estimatedSpread.counted.limitsUnavailable],
+      ['前收在次日区间外 / 日期断档',x.estimatedSpread.counted.outsidePriorClose+' / '+x.estimatedSpread.counted.dateGap],
+      ['负估计按零截断的日对数',x.estimatedSpread.negativeEstimates]
+     ])):null,
+     details('隔夜、日内与价格风险',evidence({decomposition:x.decomposition,pathRisk:x.pathRisk})),x.sequenceResearch&&details('连续交易日的收益结构',
+      x.sequenceResearch.reason?h('p',{},x.sequenceResearch.reason):facts([['连续正收益段（最长）',x.sequenceResearch.longestPositive],['连续负收益段（最长）',x.sequenceResearch.longestNegative],['方向翻转 / 有效相邻对',x.sequenceResearch.flips+' / '+x.sequenceResearch.comparablePairs],['三日收盘排列熵（0–1）',finite(x.sequenceResearch.permutationEntropy?.normalized)?format(x.sequenceResearch.permutationEntropy.normalized,3):null],['剔除最大上涨日的对数收益',finite(x.sequenceResearch.logReturnExcludingLargestGain)?format(x.sequenceResearch.logReturnExcludingLargestGain,4):null]]),
+      professionalDetails('自相关、方差比及有效样本',evidence(x.sequenceResearch))),details('公式及适用边界',evidence({formulas:x.formulas,limitations:x.limitations}))))),
+   details('原指标公式与可用时点',h('p',{class:'fy-muted'},'原 RSI14 使用窗口涨跌和，不能与 Wilder RSI 混用；量比为此前五根日线口径。未完成 K 线不用于此历史计算。'),
+    ...arr(s.indicatorDictionary?.indicators).map(x=>details(x.label,
+     facts([['唯一标识',x.id],['单位',x.unit],['首次数值所需K线',x.warmupBars],['种子',x.seed]]),
+     h('p',{},x.formula),h('p',{class:'fy-muted'},x.caveat||''),h('p',{class:'fy-muted'},x.availability))),
+    s.indicatorDictionary?evidence({formulaFingerprint:s.indicatorDictionary.fingerprint,limitations:s.indicatorDictionary.limitations}):h('p',{},'当前后端未提供公式字典。')));
   const tr=w.trades||{};
   const trades=panel('trades',rowCountText(tr.rows)+' 笔可核对结算',
    h('p',{class:'fy-muted'},tr.note),rowTable([['成交',x=>x.code+' · '+x.id],['来源',x=>x.settlementSource],['净盈亏',x=>format(x.netPnl)],['费用',x=>format(x.fees)],['净回报',x=>pct(x.netReturnPct)],['持有小时',x=>format(x.holdingHours)],['证据',x=>details('成交路径与计划偏差',evidence(x))]],tr.rows),

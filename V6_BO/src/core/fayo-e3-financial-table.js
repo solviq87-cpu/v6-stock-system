@@ -7,6 +7,8 @@ const time=x=>Number.isSafeInteger(x)&&x>=946684800000&&x<4102444800000;
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const flags=Object.freeze({researchOnly:true,canTrade:false,canNotify:false,canTrain:false,claimVerified:false,actualOperatingFact:false});
 const metrics=new Map([['营业收入','revenue'],['净利润','net-profit'],['归属于母公司所有者的净利润','parent-net-profit'],['经营活动产生的现金流量净额','operating-cash-flow'],['资产总计','total-assets'],['负债合计','total-liabilities'],['存货','inventory'],['货币资金','cash-and-bank']]);
+metrics.set('购建固定资产、无形资产和其他长期资产支付的现金','long-lived-asset-cash-purchases');
+const cashFlowMetrics=new Set(['operating-cash-flow','long-lived-asset-cash-purchases']);
 const periodKind=m=>['total-assets','total-liabilities','inventory','cash-and-bank'].includes(m)?'point':'interval';
 const units=new Map([['元',0],['万元',4],['亿元',8]]);
 // Exact decimal in CNY, not binary float: preserves large financial values,
@@ -47,7 +49,7 @@ function extractFinancialTable({pageText,pageNumber,pageTextHash,source,asOf,tab
   const lineStart=pageText.lastIndexOf('\n',label.start-1)+1,lineEnd=pageText.indexOf('\n',cell.end);
   if(label.start<periodLocation.end||pageText.slice(lineStart,label.start).trim()||pageText.slice(cell.end,lineEnd<0?pageText.length:lineEnd).trim()||label.end>cell.start||/[\n\r\f]/.test(pageText.slice(label.end,cell.start))||!/^\s{1,40}$/.test(pageText.slice(label.end,cell.start)))throw Error('AMBIGUOUS_TABLE_ALIGNMENT');
   if(!metric||periodKind(metric)!==period.kind)continue;
-  if(scope.excerpt.endsWith('利润表')&&!['revenue','net-profit','parent-net-profit'].includes(metric)||scope.excerpt.endsWith('现金流量表')&&metric!=='operating-cash-flow'||scope.excerpt.endsWith('资产负债表')&&periodKind(metric)!=='point')continue;
+  if(scope.excerpt.endsWith('利润表')&&!['revenue','net-profit','parent-net-profit'].includes(metric)||scope.excerpt.endsWith('现金流量表')&&!cashFlowMetrics.has(metric)||scope.excerpt.endsWith('资产负债表')&&periodKind(metric)!=='point')continue;
   const value=decimal(cell.excerpt,units.get(unit.excerpt));
   if(seen.has(metric)){conflicts.add(metric);continue;}
   const row={metric,valueCnyDecimal:value,unit:'CNY',reportedUnit:unit.excerpt,scope:scope.excerpt.startsWith('合并')?'consolidated':'parent-only',period:{kind:period.kind,start:period.start,end:period.end},location:{page:pageNumber,label,cell,scope,currency,unit,period:periodLocation},status:value===null?'not-disclosed':'reported-cell-clue',...flags};
@@ -147,7 +149,7 @@ function extractFinancialReport({pages,source,symbol,asOf}={}){
    const metric=reportMetric(label);
    if(!metric||periodKind(metric)!==active.periods[0].kind)continue;
    if(active.kind.endsWith('利润表')&&!['revenue','net-profit','parent-net-profit'].includes(metric)||
-    active.kind.endsWith('现金流量表')&&metric!=='operating-cash-flow')continue;
+    active.kind.endsWith('现金流量表')&&!cashFlowMetrics.has(metric))continue;
    if(tokens.length!==2||page.text.slice(tokens[0].end,tokens[1]?.start).trim()||page.text.slice(tokens.at(-1).end,line.end).trim()){
     rejected.push({page:page.pageNumber,metric,reason:'unbound-value-columns'});continue;
    }
@@ -163,6 +165,18 @@ function extractFinancialReport({pages,source,symbol,asOf}={}){
  }
  return {schemaVersion:1,source:{...source},symbol,rows:records.filter(r=>!conflicts.has(JSON.stringify([r.scope,r.metric,r.period]))),
   conflicts:[...conflicts],rejected,complete:false,...flags};
+}
+// Source cells are exact CNY decimals with at most eight fractional digits.
+function cnyDifference(left,right){
+ function scaled(value){
+  const [whole,frac='']=value.replace(/^-/,'').split('.');
+  const units=BigInt(whole+frac.padEnd(8,'0'));
+  return value.startsWith('-')?-units:units;
+ }
+ const amount=scaled(left)-scaled(right);
+ const digits=(amount<0n?-amount:amount).toString().padStart(9,'0');
+ const fraction=digits.slice(-8).replace(/0+$/,'');
+ return (amount<0n?'-':'')+digits.slice(0,-8)+(fraction?'.'+fraction:'');
 }
 function reviewFinancialReport(options){
  const parsed=extractFinancialReport(options);
@@ -180,10 +194,29 @@ function reviewFinancialReport(options){
   evidenceId:options.source.rawSha256+':'+sha(JSON.stringify([cash,profit])),
   observedAt:options.source.knownAt,availableAt:options.source.knownAt,recordedAt:options.source.knownAt,
   accountingPeriod:cash.period,dataTimeBasis:'accounting-period-date',expiresAt}:null;
- const research=engine.evaluateResearch36({stock:{code:options.symbol,bars:[],
-  features:feature?{operatingCashToProfit:feature}:{}},asOf:options.asOf});
- return {...parsed,operatingCashToProfit:feature,originalCashflowResearch:research.evaluations.find(r=>r.id==='cashflow')??null,
-  parserVersion:'cninfo-two-column-continuation-v1',interpretation:'source-located-table-clues',...flags};
+ // A cash purchase line is a narrower definition than aggregate investing cash flow.
+ // Never substitute a net disposal, an acquisition or a prior-year column.
+ const operating=candidates.filter(r=>r.metric==='operating-cash-flow');
+ const purchases=candidates.filter(r=>r.metric==='long-lived-asset-cash-purchases');
+ const capex=operating.length===1&&purchases.length===1&&
+  purchases[0].period.start===operating[0].period.start&&purchases[0].period.end===operating[0].period.end&&
+  !purchases[0].valueCnyDecimal.startsWith('-')?purchases[0]:null;
+ let freeCashflow=null;
+ if(capex){
+  const operatingCash=operating[0],amount=cnyDifference(operatingCash.valueCnyDecimal,capex.valueCnyDecimal);
+  freeCashflow={code:options.symbol,source:'cninfo-operator-pdf',value:Number(amount),valueCnyDecimal:amount,unit:'CNY',
+   operatingCashCny:operatingCash.valueCnyDecimal,capexCashCny:capex.valueCnyDecimal,
+   evidenceId:options.source.rawSha256+':'+sha(JSON.stringify([operatingCash,capex])),
+   cellLocations:[operatingCash.locations.cell,capex.locations.cell],accountingPeriod:capex.period,
+   observedAt:options.source.knownAt,availableAt:options.source.knownAt,recordedAt:options.source.knownAt,
+   expiresAt:Date.parse(capex.period.end+'T00:00:00+08:00')+age,dataTimeBasis:'accounting-period-date'};
+ }
+ const fields={};
+ if(feature)fields.operatingCashToProfit=feature;
+ if(freeCashflow)fields.freeCashflow=freeCashflow;
+ const research=engine.evaluateResearch36({stock:{code:options.symbol,bars:[],features:fields},asOf:options.asOf});
+ return {...parsed,freeCashflow,operatingCashToProfit:feature,originalCashflowResearch:research.evaluations.find(r=>r.id==='cashflow')??null,
+  parserVersion:'cninfo-two-column-continuation-v2',interpretation:'source-located-table-clues',...flags};
 }
 module.exports.extractFinancialReport=extractFinancialReport;
 module.exports.reviewFinancialReport=reviewFinancialReport;
@@ -198,6 +231,6 @@ function reviewArchivedFinancialReport(evidence,{knownAt,asOf}={}){
  const options={pages:texts.map((text,i)=>({pageNumber:i+1,text,textHash:sha(text)})),
   symbol:evidence.securities[0],asOf,source:{sourceUrl:evidence.url,rawSha256:evidence.sourceRevisionId,knownAt}};
  try{const result=reviewFinancialReport(options);return {status:result.rows.length?'parsed-research-clues':'no-supported-table',...result};}
- catch{return {status:'unsupported-or-unbound-layout',parserVersion:'cninfo-two-column-continuation-v1',...flags};}
+ catch{return {status:'unsupported-or-unbound-layout',parserVersion:'cninfo-two-column-continuation-v2',...flags};}
 }
 module.exports.reviewArchivedFinancialReport=reviewArchivedFinancialReport;

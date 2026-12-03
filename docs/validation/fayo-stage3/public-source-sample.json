@@ -1,0 +1,44 @@
+{
+  "purpose": "one-off research only; existing public-market parser over configured HTTPS egress",
+  "canTrade": false,
+  "canNotify": false,
+  "sources": [
+    {
+      "source": "tencent",
+      "security": "SH.600000",
+      "requestedAt": 1796266688707,
+      "url": "https://qt.gtimg.cn/q=sh600000",
+      "httpStatus": 200,
+      "receivedAt": 1796266690469,
+      "rawSha256": "dea5c6308ef27e3a5f4b32dcc4c72a36917cbba5770fc48962c95d6aeaf1e1d6",
+      "originalAt": 1796266687000,
+      "price": 10.26,
+      "currency": "CNY",
+      "ageMs": 3469,
+      "validForFreshnessResearch": true
+    },
+    {
+      "source": "sina",
+      "security": "SH.600000",
+      "requestedAt": 1796266688729,
+      "url": "https://hq.sinajs.cn/list=sh600000",
+      "httpStatus": 403,
+      "receivedAt": 1796266695409,
+      "status": "provider-error"
+    },
+    {
+      "source": "eastmoney",
+      "security": "SH.600000",
+      "requestedAt": 1796266688710,
+      "url": "https://push2.eastmoney.com/api/qt/stock/get?secid=1.600000&fltt=2&fields=f43,f47,f57,f60,f86",
+      "httpStatus": 200,
+      "receivedAt": 1796266691717,
+      "rawSha256": "4da2898bd5aae4b2842dff2de0ec60b92d807243b3c90ef45976016532efd047",
+      "originalAt": 1796266690000,
+      "price": 10.26,
+      "currency": "CNY",
+      "ageMs": 1717,
+      "validForFreshnessResearch": true
+    }
+  ]
+}

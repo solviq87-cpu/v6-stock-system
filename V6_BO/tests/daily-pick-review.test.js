@@ -54,6 +54,20 @@ test('lost sources, verified empty, no freeze and late snapshots stay distinct',
  assert.throws(()=>freezeBoard(cfg.root,b,{now:after,authorize}));
  assert.throws(()=>freezeBoard(cfg.root,b,{now:at,authorize:()=>false}));
 });
+test('a pending receipt stops certifying the read view when a trading-day outcome first becomes due',t=>{
+ const cfg=setup(t);
+ freezeBoard(cfg.root,board(),{now:at,authorize});
+ const pending=dailyReview({...cfg,now:at+1000,save:true});
+ assert.equal(dailyReview({...cfg,now:at+2000}).reviewHash,pending.reviewHash);
+ const due=dailyReview({...cfg,now:after});
+ assert.equal(due.rows[0].windows[0].status,'awaiting-review');
+ assert.equal(due.reviewHash,null);
+ observe(cfg.workspaceRoot,{},after+500);
+ const refreshed=dailyReview({...cfg,now:after+1000,save:true});
+ assert.notEqual(refreshed.reviewHash,pending.reviewHash);
+ assert.equal(dailyReview({...cfg,now:after+2000}).reviewHash,refreshed.reviewHash);
+ assert.equal(refreshed.rows[0].windows[0].status,'observed');
+});
 test('missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection',t=>{
  const cfg=setup(t);freezeBoard(cfg.root,board(),{now:at,authorize});
  const missing=dailyReview({...cfg,now:after,save:true});assert.equal(missing.counts.unknown,1);

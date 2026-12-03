@@ -11,12 +11,20 @@ export function settledReturnText(result){
  return '人工记录已对账 · 净盈亏 '+format(result.netPnlCny,2)+' 元 · 净收益率 '+format(result.netReturnPct,2)+'% · 买入含费成本 '+
   format(result.costBasisCny,2)+' 元 · 买卖费用 '+format(result.feesCny,2)+' 元 · 券商核验未知';
 }
-export function createDailyPickReview(ctx){
+export function createDailyPickReview(ctx,{embedded=false}={}){
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{'aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
  const body=h('div'),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
  const detail=h('details',{class:'fy-details'},h('summary',{},'逐股依据和后续走势'),day,filter,body);
- const node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
- let data=null,sequence=0,limit=15,requested='';
+ let node;
+ if(embedded){
+  detail.firstElementChild.replaceChildren(title);
+  detail.insertBefore(summary,day);
+  summary.textContent='展开读取冻结名单与后续走势';node=detail;
+ }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
+ let data=null,sequence=0,limit=15,requested='',busyRetry=null;
+ const retry=h('button',{type:'button',onClick:()=>{void refresh();}},'重新读取冻结名单');retry.hidden=true;detail.append(retry);
+ function cancelRetry(){clearTimeout(busyRetry);busyRetry=null;}
+ ctx.signal?.addEventListener('abort',cancelRetry,{once:true});
  const redraw=()=>{
   body.replaceChildren();
   if(!data?.counts||!Array.isArray(data.rows))return;
@@ -78,7 +86,7 @@ export function createDailyPickReview(ctx){
     h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));
    body.append(section);
   }
-  if(!rows.length)body.append(h('p',{},'当前筛选没有匹配记录'));
+  if(!rows.length)body.append(h('p',{},term?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':'当日没有可展示的冻结记录。'));
   if(rows.length>limit)body.append(h('button',{type:'button',onClick:()=>{limit+=15;redraw();}},'显示更多记录'));
  };
  function paint(){
@@ -90,8 +98,8 @@ export function createDailyPickReview(ctx){
      data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
    redraw();
  }
- async function refresh(){
-  const id=++sequence;
+ async function refresh(attempt=0){
+  cancelRetry();retry.hidden=true;const id=++sequence;
   if(ctx.role!=='edit'||ctx.signal?.aborted||typeof ctx.api!=='function'){data=null;detail.hidden=true;summary.textContent=ctx.role!=='edit'?'仅编辑可见':'复盘读取通道不可用';redraw();return;}
   detail.hidden=false;
   try{
@@ -100,11 +108,18 @@ export function createDailyPickReview(ctx){
    if(response?.ok!==true||!response.result)throw Error();
    data=response.result;
    paint();
-  }catch{if(id===sequence&&!ctx.signal?.aborted){data=null;summary.textContent='冻结名单读取失败';redraw();}}
+  }catch(error){
+   if(id!==sequence||ctx.signal?.aborted)return;
+   data=null;redraw();const busy=error.body?.code==='WORKSPACE_BUSY';
+   summary.textContent=busy?'研究档案正在处理其他请求':'冻结名单读取失败';
+   if(busy&&attempt<2&&detail.open){
+    busyRetry=setTimeout(()=>{if(id===sequence&&detail.open&&!ctx.signal?.aborted)void refresh(attempt+1);},(attempt+1)*600);
+   }else retry.hidden=false;
+  }
  }
  day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;summary.textContent='正在读取所选日期';redraw();void refresh();});
  filter.addEventListener('input',()=>{limit=15;redraw();});
- detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();});
+ detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();else if(!detail.open)cancelRetry();});
  detail.hidden=ctx.role!=='edit';
  return {node,snapshot(value){
   if(ctx.role!=='edit'||ctx.signal?.aborted||requested||detail.open)return;

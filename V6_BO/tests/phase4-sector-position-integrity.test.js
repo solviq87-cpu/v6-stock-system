@@ -98,3 +98,13 @@ test('stale member identities or duplicate board selection are not valid rank de
  const e=ranked(),list=e[0].data.context.sectorContext.current.boards;list.push({...list[0]});
  assert.equal(position(e).boards.length,0);
 });
+
+test('missing same-day members widen possible full-cohort rank without changing the observed tie or sample dispersion',()=>{
+ const input=ranked([5,5,3,2,1]);
+ for(const e of input)for(const b of e.data.context.sectorContext.current.boards)b.members.push('600006');
+ const board=marketPosition(input,target,asOf).boards[0];
+ assert.deepEqual(board.rankRange,{best:1,worst:2});
+ assert.deepEqual(board.fullMembershipRankBounds,{best:1,worst:3});
+ assert.equal(board.observedMembers,5);assert.equal(board.memberCount,6);
+ assert.ok(Math.abs(board.returnDispersion.returnIqrPctPoints-3)<1e-8);
+});

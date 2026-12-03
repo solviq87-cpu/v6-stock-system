@@ -1,0 +1,106 @@
+{
+  "protocolSha256": "2d382cd1ed33f3efa70eb88e8672fde4b312757ee1047a16785ac7cde997048c",
+  "source": [
+    {
+      "code": "600000",
+      "name": "浦发银行",
+      "firstDate": "2026-06-10",
+      "lastDate": "2026-12-03",
+      "count": 120,
+      "retrievedAt": 1796285193213,
+      "sourceTimestamp": null,
+      "rawSha256": "ca506a422bf38eb3e6c09e9d33a25a2e8f3e4fc82d412b8fd21322a1268bac41",
+      "endpoint": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600000%2Cday%2C%2C%2C120%2C",
+      "supplierFinalityConfirmed": false,
+      "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    {
+      "code": "600036",
+      "name": "招商银行",
+      "firstDate": "2026-06-10",
+      "lastDate": "2026-12-03",
+      "count": 120,
+      "retrievedAt": 1796285194346,
+      "sourceTimestamp": null,
+      "rawSha256": "236d049e9f9fb9c8b1af342421b2df4992dc840dae2457f9762a0537b3855a5c",
+      "endpoint": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600036%2Cday%2C%2C%2C120%2C",
+      "supplierFinalityConfirmed": false,
+      "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    {
+      "code": "601166",
+      "name": "兴业银行",
+      "firstDate": "2026-06-10",
+      "lastDate": "2026-12-03",
+      "count": 120,
+      "retrievedAt": 1796285195438,
+      "sourceTimestamp": null,
+      "rawSha256": "6b58fa6bfdce587928eb340c6149bc23dd1f5ff1a796e3c1b80ab36d71ba7613",
+      "endpoint": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601166%2Cday%2C%2C%2C120%2C",
+      "supplierFinalityConfirmed": false,
+      "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    },
+    {
+      "code": "000001",
+      "name": "平安银行",
+      "firstDate": "2026-06-10",
+      "lastDate": "2026-12-03",
+      "count": 120,
+      "retrievedAt": 1796285197403,
+      "sourceTimestamp": null,
+      "rawSha256": "185eec8959eb4b323e2517d6788d4926c50c348366dffb8bd1b7d3ab8a820ca5",
+      "endpoint": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000001%2Cday%2C%2C%2C120%2C",
+      "supplierFinalityConfirmed": false,
+      "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+    }
+  ],
+  "sessionsWithAllInputsReportedBefore1530": 0,
+  "grouping": {
+    "days": 100,
+    "positiveCandidateOccurrences": 238,
+    "similarEdges": 72,
+    "disjointPairs": 37,
+    "daysWithPairs": 34,
+    "slotsAfterGrouping": 201,
+    "omittedStocks": 0,
+    "edgesByPair": {
+      "000001/600000": 13,
+      "600036/601166": 13,
+      "000001/600036": 16,
+      "000001/601166": 11,
+      "600000/601166": 7,
+      "600000/600036": 12
+    }
+  },
+  "matched": {
+    "possiblePairDays": 600,
+    "withinFiveSessionTolerance": 122,
+    "matchedPairDays": 35,
+    "distinctDays": 30,
+    "byPair": {
+      "000001/601166": 9,
+      "600000/601166": 4,
+      "000001/600036": 6,
+      "600036/601166": 12,
+      "600000/600036": 3,
+      "000001/600000": 1
+    },
+    "pathEfficiency": {
+      "unavailable": 0,
+      "tiedMetric": 0,
+      "pending": 1,
+      "higherLater": 23,
+      "equalLater": 0,
+      "lowerLater": 11
+    },
+    "relativeVolume": {
+      "unavailable": 0,
+      "tiedMetric": 0,
+      "pending": 1,
+      "higherLater": 20,
+      "equalLater": 0,
+      "lowerLater": 14
+    }
+  },
+  "independentProfitOrDeliverySampleCount": 0
+}

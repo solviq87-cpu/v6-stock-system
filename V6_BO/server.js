@@ -364,7 +364,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261203az'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261203ba'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -6699,7 +6699,11 @@ function observePublicRadarQuotes(quotes,scope){
    const now=Date.now(),evaluate=require('./src/strategy/opportunity-observations').createOpportunityEvaluator({quotes:rows,now,getHistory:code=>S.klines.get(code),getFundDays:code=>S.fundDays.get(code),candidateRows:S.candidatePool}),counts=new Map();
    for(const q of rows)counts.set(q.code,(counts.get(q.code)||0)+1);
    for(const q of rows){if(counts.get(q.code)!==1||!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify)continue;
-    const key=JSON.stringify([q.quoteAt,q.quoteSource,q.price,q.pct,q.speed,q.amount,q.turnover,q.floatCap,evaluate.contextFor(q)]),prior=_radarEvaluatedQuotes.get(q.code),matches=prior?.key===key?prior.matches:evaluate(q);_radarEvaluatedQuotes.set(q.code,{key,matches});
+    const prior=_radarEvaluatedQuotes.get(q.code);
+    if(prior && q.quoteAt<prior.quoteAt)continue;
+    const key=JSON.stringify([q.quoteAt,q.quoteSource,q.price,q.pct,q.speed,q.amount,q.turnover,q.floatCap,evaluate.contextFor(q)]);
+    const matches=prior?.key===key?prior.matches:evaluate(q);
+    _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt});
     if(!matches.length){const old=_radarPublicObservations.get(q.code);if(old)_radarPublicObservations.set(q.code,{...old,...q,ts:now,status:'withdrawn',retracted:true});continue;}
     _radarPublicObservations.set(q.code,{...q,ts:now,type:matches.map(m=>m.label).join(' / '),publicMarketDiscovery:true,logic:matches.map(m=>m.reason).join('；'),risk:matches.map(m=>m.risk).filter(Boolean).join('；'),invalidWhen:matches.map(m=>m.invalidWhen).filter(Boolean).join('；'),matchedStrategies:matches.map(m=>({id:m.id,label:m.label,family:m.family})),observationSignature:matches.map(m=>m.id).sort().join('|'),conditionEvidence:[],strategyVersion:productionSignalVersion()});
    }
@@ -7025,13 +7029,12 @@ async function tick() {
     if (fired.length) {
       enqueueIntraday(fired,firedReservations);   // 原占位随同一事件进入合并器；确定未发送才退回。
       // 实时触达面板（尤其"后排涨停概率"这类秒级机会）
-      const publicRows=require('./src/core/intraday-discoveries').publicSignals(fired),publicSet=new Set(publicRows);
-      const privateRows=fired.filter(row=>!publicSet.has(row));
-      const event=rows=>({time:new Date().toLocaleTimeString('zh-CN'),
-        items:rows.slice(0,8).map(a=>({type:a.type,name:a.name,code:a.code,price:a.price,pct:a.pct,prob:a.prob}))});
+      const {signalStreamPayload}=require('./src/core/intraday-discoveries');
+      const publicEvent=signalStreamPayload(fired,'public',now);
+      const privateEvent=signalStreamPayload(fired,'editor',now);
       try{observeOpportunityRadar(now,watchQuotes);}catch{console.warn?.('[opportunity-radar] 状态待核验');}
-      if(publicRows.length)sseSend('signal',event(publicRows));
-      if(privateRows.length)sseSendEdit('signal',event(privateRows));
+      if(publicEvent.items.length)sseSend('signal',publicEvent);
+      if(privateEvent.items.length)sseSendEdit('signal',privateEvent);
     }
     // 模拟盘实时巡检：全量持仓喂最新价（修复②：以前只喂候选池前100的tick价，
     // 池外持仓价格冻结在买入价 → 止盈止损对假价格执行）
@@ -10971,15 +10974,13 @@ function pushAll(text, force, opts) {
     if (_fsOk || _mailOk) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; return; }
     // ⛔⛔ fz 轮：任一通道是「结果未知」（超时/断连）就**不许撤销去重占位**。
     //    消息很可能已经躺在用户手机上了，撤销 = 下一轮再发一遍 = 用户看到两条。
-    const _unknown = (_fsOk === false && sendResultUnknown(_fsInfo))
-      || (_mailOn && _mailOk === false && sendResultUnknown(_mailInfo));
+    const unknownChannels = [];
+    if (sendResultUnknown(_fsInfo)) unknownChannels.push('飞书');
+    if (_mailOn && sendResultUnknown(_mailInfo)) unknownChannels.push('邮箱');
+    const _unknown = unknownChannels.length > 0;
     if (_unknown) {
-      _pushLast = { ret: true, sent: false, why: '送达结果未知（未重推，避免重复）', t: Date.now() };
-      pushLog('⚠️ 送达结果未知', text, _extra({
-        channel: _fsOk === false ? '飞书' : '邮箱',
-        error: _fsOk === false ? _fsInfo : _mailInfo,
-        note: '超时/网络异常：消息可能已经送到，只是没拿到回执。为免重复推送，本轮不撤销去重、不再重推；确实没收到可在面板手动补发'
-      }));
+      // Each transport has already recorded its own outcome. Settlement is not a further send.
+      _pushLast = { ret: true, sent: false, why: unknownChannels.join('、')+'送达结果未知（未重推，避免重复）', t: Date.now() };
       return;   // ⛔ 注意：这里**故意不调 _release**
     }
     _pushLast = { ret: true, sent: false, why: _mailOn ? '飞书与邮箱都没送到' : '飞书未送达', t: Date.now() };
@@ -10987,15 +10988,18 @@ function pushAll(text, force, opts) {
   };
   _pushLast = { ret: true, sent: null, why: '异步发送中', t: Date.now() };
   feishuSend(text, (ok, info) => {
-    if (ok) pushLog('✅ 已送达', text, _extra({ channel: '飞书' }));
-    else pushLog('❌ 发送失败', text, _extra({ channel: '飞书', error: info }));
+    if (ok) pushLog('✅ 网关已受理', text, _extra({ channel: '飞书', detail: 'accepted' }));
+    else pushLog(sendResultUnknown(info) ? '⚠️ 送达结果未知' : '❌ 发送失败', text, _extra({ channel: '飞书', error: info }));
     _fsOk = !!ok; _fsInfo = String(info || ''); _settle();
   }, _newsBeforeSend ? {beforeSend:_newsBeforeSend} : undefined);
   const _mailReview=_mailOn&&_newsBeforeSend?_newsBeforeSend():{ok:true};
-  if (_mailOn && !_mailReview.ok) { _mailOk=false;_mailInfo=_mailReview.why;_settle(); }
+  if (_mailOn && !_mailReview.ok) {
+    pushLog('派发前核验未通过·未发送', text, _extra({channel:'邮箱',note:_mailReview.why}));
+    _mailOk=false;_mailInfo=_mailReview.why;_settle();
+  }
   if (_mailOn && _mailReview.ok) {
     sendQQMail({ user: m.user, authCode: m.authCode, to: m.to, subject: '【量化看盘】实时信号', text })
-      .then(() => { pushLog('✅ 已送达', text, _extra({ channel: '邮箱' })); _mailOk = true; _settle(); })
+      .then(() => { pushLog('✅ 网关已受理', text, _extra({ channel: '邮箱', detail: 'accepted' })); _mailOk = true; _settle(); })
       .catch(e => { console.error('[mail]', e && e.message); pushLog(sendResultUnknown(e && e.message) ? '⚠️ 送达结果未知' : '❌ 发送失败', text, _extra({ channel: '邮箱', error: String((e && e.message) || e) })); _mailOk = false; _mailInfo = String((e && e.message) || e); _settle(); });
   }
   // ⛔ 判据必须与 mailReady() 同一把尺子（2026-10-07）：原来这里只查 user+authCode、漏了收件人 to，
@@ -11582,6 +11586,7 @@ function flushIntraday() {
     if(['https:','http:'].includes(base.protocol)&&!base.username&&!base.password)
       msg+='\n'+(opt.signalRefs||[]).filter(row=>/^[a-f0-9]{64}$/.test(row.signalId||'')).map(row=>{
         const link=new URL('/',base);link.searchParams.set('symbol',row.code);link.searchParams.set('signal',row.signalId);
+        if(Number.isSafeInteger(row.ts)&&row.ts>0&&row.ts<=Date.now())link.searchParams.set('day',aShareCalendarDate(row.ts));
         link.hash='/opportunities/intraday';return row.code+' 发现依据 '+link.href;
       }).join('\n');
   } catch { /* An unconfigured public origin cannot invent a stock link. */ }

@@ -26,6 +26,7 @@ const SEEDS=Object.freeze([
  'analysis.js','myrules.js','bazi.js',
  'strategies/a-share-strategy-pack.json',
  'strategies/extended-factor-pack.json',
+ 'config/research-calendar-2026.json',
  'package.json','package-lock.json'
 ].sort());
 const MAX_FILES=512,MAX_FILE=8*1024*1024,MAX_TOTAL=64*1024*1024;

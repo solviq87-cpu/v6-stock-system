@@ -8,6 +8,7 @@ const pct=x=>finite(x)&&Math.abs(x)<=100;
 const seal=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const real=x=>!!x&&!['synthetic','simulated','fixture','mock','testSample','quoteSourceConflict','conflict','sourceConflict','retracted','withdrawn','revoked','expired'].some(k=>x[k]===true)&&!['conflict','retracted','withdrawn','revoked','expired','invalid'].some(s=>[x.status,x.evidenceStatus,x.quoteStatus].includes(s))&&!['test','demo','synthetic','fixture','simulated'].includes(x.sampleSet);
 const source='eastmoney-clist-unverified-live',unit='provider-CNY-unverified';
+const lotUnit='provider-lots-not-shares';
 const flags={canTrade:false,canNotify:false,causalInferenceVerified:false,independentValueVerified:false,completePath:false};
 const avg=a=>a.length?a.reduce((s,n)=>s+n/a.length,0):null;
 const q=x=>finite(x)?+x.toFixed(8):null;
@@ -27,20 +28,62 @@ function freezeSectorProjection(p,{date,source,universeSize,asOf,rows}){
  }
  return {provider:p.membershipProvider,version:p.classificationVersion,rows:byId,fingerprint:digest([p.membershipProvider,p.classificationVersion,[...byId].sort(([a],[b])=>a.localeCompare(b))])};
 }
-function compareAdjacentPath(a,b){
- const empty={mode:'paired-original-price-turnover-v1',status:'unknown',reason:null,baselineAt:a.asOf,through:b.asOf,observed:a.rows.size,usablePairs:0,coverage:null,turnoverDeltaCny:null,meanPriceReturnPct:null,meanAbsolutePriceReturnPct:null,returnPerMillionCny:null,zeroTurnoverPriceChanges:null,patterns:null,evidenceHash:null,scope:'two sampled provider quotes and cumulative turnover differences; not traded direction or realized impact',...flags};
- if(a.source!==source||b.source!==source||a.unit!==unit||b.unit!==unit)return {...empty,reason:'same-provider-monetary-unit-unavailable'};
- const pairs=[];
+// A fall has no known cause. Preserve the last credible counter through the
+// decline and exclude the interval that first regains it. Keep only exceptions.
+function advanceCounterFloors(a,b){
+ const floors=new Map();
+ for(const [id,row] of b.rows){
+  const before=a.rows.get(id),prior=a.counterFloors?.get(id);
+  if(!before)continue;
+  for(const field of ['amount','volumeLots']){
+   const sameUnit=field==='amount'?a.unit===unit&&b.unit===unit:a.volumeUnit===lotUnit&&b.volumeUnit===lotUnit;
+   const floor=prior?.[field]??before[field];
+   if(!sameUnit||floor==null||row[field]!=null&&row[field]>=floor)continue;
+   if(!floors.has(id))floors.set(id,{});
+   floors.get(id)[field]=floor;
+  }
+ }
+ return floors;
+}
+function compareAdjacentPath(a,b,afterGap=false){
+ const volume={unit:lotUnit,deltaLots:null,usablePairs:0,quarantinedPairs:0,coverage:null,evidenceHash:null};
+
+ const empty={mode:'paired-original-price-turnover-v1',status:'unknown',reason:null,baselineAt:a.asOf,through:b.asOf,observed:a.rows.size,usablePairs:0,coverage:null,turnoverDeltaCny:null,meanPriceReturnPct:null,meanAbsolutePriceReturnPct:null,returnPerMillionCny:null,zeroTurnoverPriceChanges:null,patterns:null,evidenceHash:null,volume,quarantinedAmountPairs:0,scope:'two sampled provider quotes and cumulative turnover differences; not traded direction or realized impact',...flags};
+ if(afterGap)return {...empty,reason:'counter-baseline-required-after-gap'};
+ if(a.source!==source||b.source!==source)return {...empty,reason:'same-provider-monetary-unit-unavailable'};
+ const pairs=[],lotPairs=[];
+ let totalLots=0;
+ const knownLotUnit=a.volumeUnit===lotUnit&&b.volumeUnit===lotUnit;
+ const hasCoverage=n=>n>0&&n/b.rows.size>=Math.max(.8,b.minCoverage)&&n/b.universeSize>=b.minCoverage;
  for(const [id,r] of b.rows){
   const old=a.rows.get(id);
-  if(!old||!finite(old.price)||old.price<=0||!finite(r.price)||r.price<=0||!finite(old.amount)||old.amount<0||!finite(r.amount)||r.amount<old.amount||r.at<=old.at)continue;
+  if(!old||r.at<=old.at)continue;
+  const prior=a.counterFloors?.get(id),next=b.counterFloors?.get(id);
+  if(knownLotUnit){
+   if(prior?.volumeLots!=null||next?.volumeLots!=null)volume.quarantinedPairs++;
+   else if(old.volumeLots!=null&&r.volumeLots!=null&&r.volumeLots>=old.volumeLots){
+    lotPairs.push([id,old.at,r.at,old.volumeLots,r.volumeLots]);
+    totalLots+=r.volumeLots-old.volumeLots;
+   }
+  }
+  if(prior?.amount!=null||next?.amount!=null){empty.quarantinedAmountPairs++;continue;}
+  if(!finite(old.price)||old.price<=0||!finite(r.price)||r.price<=0||!finite(old.amount)||old.amount<0||!finite(r.amount)||r.amount<old.amount||r.at<=old.at)continue;
   const change=100*(r.price/old.price-1),turnover=r.amount-old.amount;
   if(!finite(change)||!finite(turnover)||Math.abs(change)>100)continue;
   pairs.push({id,oldAt:old.at,at:r.at,oldPrice:old.price,price:r.price,oldAmount:old.amount,amount:r.amount,change,turnover});
  }
+ if(knownLotUnit){
+  volume.usablePairs=lotPairs.length;
+  volume.coverage=volume.usablePairs/b.universeSize;
+  if(hasCoverage(volume.usablePairs)&&Number.isSafeInteger(totalLots)){
+   volume.deltaLots=totalLots;
+   volume.evidenceHash=digest(lotPairs.sort(([left],[right])=>left.localeCompare(right)));
+  }
+ }
+ if(a.unit!==unit||b.unit!==unit)return {...empty,reason:'same-provider-monetary-unit-unavailable'};
  // Do not impute unknown cumulative turnover as zero or select only favorable rows.
  const coverage=pairs.length/b.universeSize;
- if(!pairs.length||pairs.length/b.rows.size<Math.max(.8,b.minCoverage)||coverage<b.minCoverage)return {...empty,reason:'paired-price-turnover-coverage-insufficient',usablePairs:pairs.length,coverage};
+ if(!hasCoverage(pairs.length))return {...empty,reason:'paired-price-turnover-coverage-insufficient',usablePairs:pairs.length,coverage};
  const total=pairs.reduce((s,r)=>s+r.turnover,0),returns=pairs.map(r=>r.change),mean=avg(returns),absolute=avg(returns.map(Math.abs));
  const zeroChanges=pairs.filter(r=>r.turnover===0&&r.change!==0).length;
  // A changed quote with no increase in cumulative turnover is a data limitation,
@@ -61,4 +104,4 @@ function compareSectorPath(a,b){
  out.sort((x,y)=>x.id.localeCompare(y.id));
  return {...base,status:out.length?'descriptive-unverified':'unknown',comparableSectors:out.length,unknownSectors:ids.size-out.length,rows:out,evidenceHash:out.length?digest(out):null,reason:out.length?null:'no-matched-sector-membership'};
 }
-module.exports={freezeSectorProjection,compareAdjacentPath,compareSectorPath};
+module.exports={freezeSectorProjection,advanceCounterFloors,compareAdjacentPath,compareSectorPath};

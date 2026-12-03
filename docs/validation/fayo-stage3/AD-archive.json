@@ -1,0 +1,377 @@
+{
+  "peerCoverage": {
+    "scope": "two archived public daily-history inputs",
+    "histories": [
+      {
+        "file": "docs/validation/fayo-strategy-comparison-20261128/history.json",
+        "sha256": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+        "symbols": [
+          "600000"
+        ]
+      },
+      {
+        "file": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+        "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+        "symbols": [
+          "600000"
+        ]
+      }
+    ],
+    "distinctSymbols": [
+      "600000"
+    ],
+    "possibleDistinctSecurityPairs": 0,
+    "matchedIndustryGroups": null,
+    "reason": "same stock across archives; no contemporaneous cross-stock membership or matched peer outcomes"
+  },
+  "source": "archived-sina-unadjusted; retrospective calculation at known receipt",
+  "inputFile": "docs/validation/fayo-strategy-comparison-20261128/history.json",
+  "inputSha256": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+  "originalRetrievedAt": 1795794481090,
+  "original": {
+    "formulaVersion": "fayo.close-sequence.v1",
+    "status": "descriptive-only",
+    "observations": 119,
+    "firstAvailableAt": 1795794481090,
+    "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "from": "2026-06-04",
+    "to": "2026-11-27",
+    "longestPositive": 7,
+    "longestNegative": 5,
+    "flips": 66,
+    "comparablePairs": 114,
+    "flipFraction": 0.5789473684210527,
+    "permutationEntropy": {
+      "embedding": 3,
+      "delay": 1,
+      "usableTriplets": 109,
+      "tiedTriplets": 9,
+      "minimumUsable": 30,
+      "normalized": 0.9835108260741797
+    },
+    "serial": [
+      {
+        "lag": 1,
+        "autocorrelation": -0.12793498363410225,
+        "ljungBoxQ": 1.9972340438928633
+      },
+      {
+        "lag": 2,
+        "autocorrelation": 0.08441626486956558,
+        "ljungBoxQ": 2.8742323092555817
+      },
+      {
+        "lag": 3,
+        "autocorrelation": 0.027241243842000495,
+        "ljungBoxQ": 2.9663468539615154
+      },
+      {
+        "lag": 4,
+        "autocorrelation": -0.028329419848618916,
+        "ljungBoxQ": 3.0668338475353005
+      },
+      {
+        "lag": 5,
+        "autocorrelation": 0.0007433143031333366,
+        "ljungBoxQ": 3.0669036342027614
+      }
+    ],
+    "varianceRatios": [
+      {
+        "q": 2,
+        "overlappingWindows": 118,
+        "ratio": 0.876395631070871
+      },
+      {
+        "q": 5,
+        "overlappingWindows": 115,
+        "ratio": 0.941398828943781
+      }
+    ],
+    "returnSpread": {
+      "returnIqrPctPoints": 1.86842355807878,
+      "returnPopulationSdPctPoints": 1.4492848780907424
+    },
+    "completedRecoveries": 7,
+    "latestRecovery": {
+      "peak": "2026-11-17",
+      "trough": "2026-11-19",
+      "confirmedAtClose": "2026-11-20",
+      "declineSessions": 2,
+      "recoverySessions": 1,
+      "newClosingHigh": true,
+      "declineLogPerSession": -0.007421286518964426,
+      "recoveryLogPerSession": 0.015762959665257554
+    },
+    "responseReplay": {
+      "version": "fayo.close-response.v1",
+      "eligibility": "first rising edge after both rules have a complete prior-20-close reference",
+      "label": "later session close vs signal close; gross unadjusted-or-declared-price-basis observation",
+      "sampleUnit": "one stock/session/rule start; horizon cohorts overlap",
+      "decisionCutoff": "15:30 Asia/Shanghai",
+      "eligibleSessions": 99,
+      "rules": {
+        "positiveRun3": {
+          "starts": 5,
+          "completeEpisodes": 5,
+          "completedSessionTotal": 13,
+          "ongoingSessions": 0,
+          "availableAtOriginalDecision": 0,
+          "firstStart": {
+            "session": "2026-07-29",
+            "asReportedKnownAt": 1795794481090,
+            "signalClose": 9.28
+          },
+          "horizons": {
+            "1": {
+              "mature": 5,
+              "positive": 4,
+              "flat": 0,
+              "negative": 1,
+              "pending": 0
+            },
+            "3": {
+              "mature": 5,
+              "positive": 4,
+              "flat": 0,
+              "negative": 1,
+              "pending": 0
+            },
+            "5": {
+              "mature": 5,
+              "positive": 3,
+              "flat": 0,
+              "negative": 2,
+              "pending": 0
+            }
+          }
+        },
+        "priorHigh20": {
+          "starts": 8,
+          "completeEpisodes": 8,
+          "completedSessionTotal": 19,
+          "ongoingSessions": 0,
+          "availableAtOriginalDecision": 0,
+          "firstStart": {
+            "session": "2026-07-30",
+            "asReportedKnownAt": 1795794481090,
+            "signalClose": 9.71
+          },
+          "horizons": {
+            "1": {
+              "mature": 8,
+              "positive": 5,
+              "flat": 0,
+              "negative": 3,
+              "pending": 0
+            },
+            "3": {
+              "mature": 8,
+              "positive": 4,
+              "flat": 0,
+              "negative": 4,
+              "pending": 0
+            },
+            "5": {
+              "mature": 8,
+              "positive": 4,
+              "flat": 0,
+              "negative": 4,
+              "pending": 0
+            }
+          }
+        }
+      },
+      "sameRun": {
+        "comparableBaselines": 2,
+        "averageLeadSessions": 1
+      },
+      "fiveSessionConditionalResponse": {
+        "amountPairs": 0,
+        "volumePairs": 99,
+        "missingComparableAmount": 99,
+        "previousVol": "previous five vs previous twenty close log-return population volatility before the signal day",
+        "breadthStatus": "no-point-in-time-matched-market-breadth",
+        "groups": {
+          "volume/up/at-or-below/increased": {
+            "mature": 26,
+            "positive": 15,
+            "flat": 0,
+            "negative": 11,
+            "pending": 0
+          },
+          "volume/down/at-or-below/flat-or-decreased": {
+            "mature": 13,
+            "positive": 6,
+            "flat": 0,
+            "negative": 7,
+            "pending": 2
+          },
+          "volume/up/at-or-below/flat-or-decreased": {
+            "mature": 8,
+            "positive": 5,
+            "flat": 0,
+            "negative": 3,
+            "pending": 1
+          },
+          "volume/down/at-or-below/increased": {
+            "mature": 12,
+            "positive": 10,
+            "flat": 0,
+            "negative": 2,
+            "pending": 1
+          },
+          "volume/up/higher/increased": {
+            "mature": 7,
+            "positive": 3,
+            "flat": 0,
+            "negative": 4,
+            "pending": 0
+          },
+          "volume/down/higher/flat-or-decreased": {
+            "mature": 8,
+            "positive": 2,
+            "flat": 0,
+            "negative": 6,
+            "pending": 1
+          },
+          "volume/up/higher/flat-or-decreased": {
+            "mature": 12,
+            "positive": 6,
+            "flat": 0,
+            "negative": 6,
+            "pending": 0
+          },
+          "volume/down/higher/increased": {
+            "mature": 7,
+            "positive": 4,
+            "flat": 0,
+            "negative": 3,
+            "pending": 0
+          },
+          "volume/flat/at-or-below/flat-or-decreased": {
+            "mature": 1,
+            "positive": 1,
+            "flat": 0,
+            "negative": 0,
+            "pending": 0
+          }
+        }
+      },
+      "withinStockStrengthControl": {
+        "grouping": "five-session return in frozen ±2% bands and sign flips; descriptive, no cross-stock matches",
+        "groups": {
+          "above-2pct/multiple-flips": {
+            "mature": 22,
+            "positive": 10,
+            "flat": 0,
+            "negative": 12,
+            "pending": 0
+          },
+          "within-2pct/multiple-flips": {
+            "mature": 37,
+            "positive": 19,
+            "flat": 0,
+            "negative": 18,
+            "pending": 4
+          },
+          "below-minus-2pct/multiple-flips": {
+            "mature": 12,
+            "positive": 7,
+            "flat": 0,
+            "negative": 5,
+            "pending": 1
+          },
+          "above-2pct/at-most-one-flip": {
+            "mature": 13,
+            "positive": 7,
+            "flat": 0,
+            "negative": 6,
+            "pending": 0
+          },
+          "within-2pct/at-most-one-flip": {
+            "mature": 9,
+            "positive": 8,
+            "flat": 0,
+            "negative": 1,
+            "pending": 0
+          },
+          "below-minus-2pct/at-most-one-flip": {
+            "mature": 1,
+            "positive": 1,
+            "flat": 0,
+            "negative": 0,
+            "pending": 0
+          }
+        }
+      },
+      "canTrain": false,
+      "canNotify": false,
+      "canTrade": false
+    },
+    "ongoingDrawdown": {
+      "peak": "2026-11-20",
+      "lowestObserved": "2026-11-27",
+      "sessions": 5
+    },
+    "largestGainDate": "2026-07-30",
+    "largestPositiveLogReturn": 0.04529473550512443,
+    "logReturnExcludingLargestGain": 0.09271518804935534
+  },
+  "contemporaneousCorrelation": {
+    "windowReturns": 40,
+    "overlapping": true,
+    "securityCount": 1,
+    "byMetric": {
+      "flipFraction": {
+        "windows": 80,
+        "correlation": -0.7315328720052368
+      },
+      "entropy": {
+        "windows": 80,
+        "correlation": -0.7085190741997565
+      },
+      "longestPositive": {
+        "windows": 80,
+        "correlation": 0.8600403867639194
+      },
+      "withoutLargest": {
+        "windows": 80,
+        "correlation": 0.994212412659345
+      }
+    }
+  },
+  "benchmark": {
+    "node": "v22.16.0",
+    "warmups": 5,
+    "iterations": 50,
+    "elapsedMs": 212.63564400000007,
+    "cpuUserMs": 314.678,
+    "cpuSystemMs": 33.417,
+    "scope": "complete OHLC diagnostic with calendar validation, 120 archived bars, one machine"
+  },
+  "worker": {
+    "post": 200,
+    "get": 200,
+    "unauthorized": 403,
+    "archiveId": "4aa981e3a99335f6cb977716a3e20249b9a7f4ba63914528d08bdc1431c50961",
+    "serverReceipt": 1796284670354,
+    "rights": {
+      "canTrade": false,
+      "canNotify": false
+    },
+    "historicalDecisionVerified": false
+  },
+  "browser": [
+    {
+      "width": 1440,
+      "route": "#/lab/evolution",
+      "text": "连续交易日的收益结构\n连续正收益段（最长）\n7\n连续负收益段（最长）\n5\n方向翻转 / 有效相邻对\n66 / 114\n三日收盘排列熵（0–1）\n0.984\n剔除最大上涨日的对数收益\n0.0927\n自相关、方差比及有效样本"
+    },
+    {
+      "width": 390,
+      "route": "#/lab/evolution",
+      "text": "连续交易日的收益结构\n连续正收益段（最长）\n7\n连续负收益段（最长）\n5\n方向翻转 / 有效相邻对\n66 / 114\n三日收盘排列熵（0–1）\n0.984\n剔除最大上涨日的对数收益\n0.0927\n自相关、方差比及有效样本"
+    }
+  ]
+}

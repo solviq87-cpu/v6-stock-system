@@ -98,15 +98,15 @@ ok('⛔ 通道结算里只有 1 处 _release，且只在确认失败那一行（
   (settleBody.match(/_release\(/g) || []).length === 1, String((settleBody.match(/_release\(/g) || []).length));
 
 group('[3] 私密通道：结果未知不许退回群机器人');
-const iPriv = PA.indexOf('if (opts && opts.private && privReady())');
+const iPriv = PA.indexOf('if (opts && opts.private) {');
 ok('私密分支在', iPriv > 0);
-const privBody = PA.slice(iPriv, iPriv + 2600);
+const privBody = bodyAt(PA, iPriv);
 ok('私密分支判了 sendResultUnknown', /sendResultUnknown\(r && r\.msg\)/.test(privBody));
 ok('⛔ 私密未知时 return，不再 feishuSend（否则同一条来两遍 + 私密内容广播到群）',
   /sendResultUnknown\(r && r\.msg\)\)\s*\{[\s\S]{0,900}?return;/.test(privBody));
 ok('私密未知分支写了「未退回群」的说明', /未退回群|不再改发群机器人/.test(privBody));
 // ⛔ 括号配平取 catch 块，不许正则硬撸（源码是 .catch(e => { 无空格，写死 `catch \(e` 会假红）
-const privAll = PA.slice(iPriv);
+const privAll = privBody;
 const iCatch = privAll.indexOf('.catch(e => {');
 const catchBody = (() => {
   if (iCatch < 0) return '';
@@ -124,7 +124,9 @@ ok('catch 分支同样区分未知（超时不是代码错误，别一律退回�
 const catchUnkBody = bodyAt(catchBody, catchBody.indexOf('if (sendResultUnknown(e && e.message)) {'));
 ok('⛔ catch 未知分支**没有**退回群机器人（异常里也有超时，退回=重复）',
   catchUnkBody.length > 40 && !/feishuSend\(/.test(catchUnkBody), catchUnkBody.slice(0, 120).replace(/\s+/g, ' '));
-ok('catch 非未知路径仍可退回群（别把兜底能力一起删了）', /feishuSend\(text/.test(catchBody));
+ok('私密通道拒绝、异常及未配置时都不能改发公共飞书或邮箱',
+  privBody.includes('feishuSendPrivate(') && !/\b(feishuSend|sendQQMail)\s*\(/.test(privBody) &&
+  catchBody.includes('禁止公开退回') && privBody.includes('私密通道未配置'));
 
 group('[4] pushedToday：「结果未知」也算今天已外发（跨进程那半边）');
 // 上面的 [2][3] 只保住**本进程**（内存闭锁还在）。线上多 worker / 冷启动 / 回退发布包是常态，

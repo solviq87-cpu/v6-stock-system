@@ -65,6 +65,11 @@ test('concurrent ticks reserve one delivery, retry honours supplier delay, gone 
  assert.equal(hasDueWebNotices({...x,now:now+180000}),true);
  const retry=await tickWebNotices({...x,now:now+180000,sendPush:async()=>410});assert.equal(retry.sent,0);
  assert.equal(noticeView(x).devices,0);assert.equal(hasDueWebNotices({...x,now:now+800000}),false);
+ const data=JSON.parse(fs.readFileSync(path.join(x.dir,'research-notices-v1.json'),'utf8'));
+ assert.deepEqual(data.expiredDeviceAttempts.map(r=>r.status),[429,410]);
+ assert.equal(new Set(data.expiredDeviceAttempts.map(r=>r.attemptId)).size,2);
+ assert.ok(data.expiredDeviceAttempts.every(r=>r.noticeIds.includes('review/'+day)));
+ assert.ok(!JSON.stringify(data.expiredDeviceAttempts).includes(url));
 });
 test('muted categories retain private facts without sending; withdrawing a subscription cancels retries',async t=>{
  const x=fixture(t);addDevice(x);x.state.settingsHistory[0].config.mutedAlertTypes=['review'];
@@ -137,4 +142,46 @@ test('Bark provider response must contain an application acceptance; payload has
  });
  assert.equal(await send('{"code":200}'),200);assert.equal(await send('{"code":400}'),0);
  assert.equal(await send('x'.repeat(4100)),0);await assert.rejects(()=>send('not-json'));
+});
+
+test('a lost review receipt or permanent refusal does not resubmit the ordinary prompt',async t=>{
+ for(const result of [0,400,403]){
+  const x=fixture(t);addDevice(x);let sends=0;
+  const sendPush=async()=>{sends++;if(!result)throw Error('receipt unavailable');return result;};
+  await tickWebNotices({...x,sendPush});
+  await tickWebNotices({...x,now:now+190000,sendPush});
+  assert.equal(sends,1);
+  const ledger=JSON.parse(fs.readFileSync(path.join(x.dir,'research-notices-v1.json'),'utf8'));
+  const device=ledger.devices[0];
+  assert.equal(device.pending,undefined);assert.equal(device.gatewayAttempts.length,1);
+  assert.match(device.lastGatewayReceipt.attemptId,/^[0-9a-f-]{36}$/);
+  assert.equal(device.lastGatewayReceipt.status,result||null);
+  assert.equal(ledger.notices[0].id,'review/'+day);
+ }
+});
+test('an expired dispatch fence cannot repeat a pending push after restart',async t=>{
+ const x=fixture(t);addDevice(x);let sends=0,beforeReply;
+ const file=path.join(x.dir,'research-notices-v1.json');
+ await tickWebNotices({...x,sendPush:async()=>{
+  sends++;beforeReply=fs.readFileSync(file,'utf8');return 201;
+ }});
+ fs.writeFileSync(file,beforeReply);
+ const before=JSON.parse(beforeReply).devices[0];
+ assert.equal(before.pending.phase,'submitting');
+ assert.equal(before.lastGatewayReceipt.status,null);
+ await tickWebNotices({...x,now:now+180000,sendPush:async()=>{sends++;return 201;}});
+ assert.equal(sends,1);
+ const after=JSON.parse(fs.readFileSync(file,'utf8')).devices[0];
+ assert.equal(after.pending,undefined);assert.equal(after.gatewayAttempts.length,1);
+ assert.equal(after.lastGatewayReceipt.attemptId,before.pending.token);
+ assert.equal(after.lastGatewayReceipt.status,null);
+});
+
+test('missing local push credentials are distinguished from a lost gateway response',async t=>{
+ const x=fixture(t);addDevice(x);fs.unlinkSync(path.join(x.root,'research-vapid-key-v1.json'));
+ let calls=0;await tickWebNotices({...x,sendPush:async()=>{calls++;return 201;}});
+ const [receipt]=noticeView(x).deliveryEvidence;
+ assert.equal(calls,0);assert.equal(receipt.gatewayStatus,'not-submitted');assert.equal(receipt.attemptedAt,null);
+ const ledger=JSON.parse(fs.readFileSync(path.join(x.dir,'research-notices-v1.json'),'utf8'));
+ assert.deepEqual(ledger.devices[0].gatewayAttempts[0].noticeIds,['review/'+day]);
 });

@@ -74,19 +74,47 @@ function parseFilter(text){
  return {metric,op,value,unit:displayUnit,label:filterLabels[metric]+' '+op+' '+value+' '+displayUnit};
 }
 
+// Intersect numeric bounds only when every comparison must hold. Mutually
+// exclusive ranges are legitimate alternatives in an any/count template.
+function validateRequiredRanges(query){
+ if(!query.ok||!query.filters)return query;
+ const filters=query.filters.filter(f=>f.op!=='exclude');
+ if(query.minimum!=null&&query.minimum<filters.length)return query;
+ const ranges=new Map();
+ for(const {metric,op,value} of filters){
+  const bounds=ranges.get(metric)||{min:-Infinity,max:Infinity,openMin:false,openMax:false};
+  if(op==='='||op==='>'||op==='>='){
+   if(value>bounds.min){bounds.min=value;bounds.openMin=op==='>';}
+   else if(value===bounds.min&&op==='>')bounds.openMin=true;
+  }
+  if(op==='='||op==='<'||op==='<='){
+   if(value<bounds.max){bounds.max=value;bounds.openMax=op==='<';}
+   else if(value===bounds.max&&op==='<')bounds.openMax=true;
+  }
+  if(bounds.min>bounds.max||bounds.min===bounds.max&&(bounds.openMin||bounds.openMax))
+   return unsupported(filterLabels[metric]+'的阈值互斥，无法全部满足。');
+  ranges.set(metric,bounds);
+ }
+ return query;
+}
+
 export function parseSelectionCommand(input){
  if(typeof input!=='string'||!input.trim())return unsupported('请输入选股条件。');
  const combination=/^组合【([\p{Script=Han}A-Za-z0-9 _-]{1,20})】(全部|任一|至少[1-6]项)：([^：]+)$/u.exec(input.trim());
  if(combination){
   if(input.trim().length>160)return unsupported('指令最多160字。');
-  const parsed=parseSelectionCommand(combination[3]);
+  const parsed=parseFlatSelection(combination[3]);
   if(!parsed.ok)return parsed;
   const positive=parsed.filters?.filter(f=>f.op!=='exclude')||[];
   const minimum=combination[2]==='全部'?positive.length:combination[2]==='任一'?1:Number(combination[2][2]);
   if(!positive.length||minimum>positive.length)return unsupported('指定数量须在可比较条件数量之内。');
   if(new Set(positive.map(f=>f.metric+f.op+f.value)).size!==positive.length)return unsupported('重复条件不能重复计数。');
-  return {...parsed,raw:input.trim(),templateName:combination[1],minimum};
+  return validateRequiredRanges({...parsed,raw:input.trim(),templateName:combination[1],minimum});
  }
+ return validateRequiredRanges(parseFlatSelection(input));
+}
+
+function parseFlatSelection(input){
  const normalized=digits(input).trim().replace(/[。！!？?]+$/g,'').replace(/\s+/g,'');
  if(/^(?:并且|而且|同时|且|[，,；;])|(?:并且|而且|同时|且|[，,；;])$|(?:并且|而且|同时|且|[，,；;])(?:并且|而且|同时|且|[，,；;])/.test(normalized))return unsupported('存在空白条件，请补齐或删除后再执行。');
  if(normalized.length>160)return unsupported('指令最多160字，可使用一个排序条件和至多6个筛选条件。');
@@ -222,7 +250,7 @@ function conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context}){
   if(!['pct','turnover','price','amount','mktcap'].includes(metric)||!finite(row[metric])||
     !Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>now||new Date(row.quoteAt+28800000).toISOString().slice(0,10)!==day||
     !Number.isSafeInteger(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>now)return null;
-  if(['amount','mktcap'].includes(metric)&&row[metric]<0)return null;
+  if(metric==='price'&&row.price<=0||['turnover','amount','mktcap'].includes(metric)&&row[metric]<0)return null;
   if(['amount','mktcap'].includes(metric)){
     const unit=row[metric+'Unit'];
     if(unit!=null?unit!=='CNY':!(/^(eastmoney|tencent|sina)$/.test(row.quoteSource||'')&&row.quoteMode==='public-live-unverified'))return null;
@@ -245,11 +273,12 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   for (const row of matched) {
     if(conflicts.has(row.code)){conflicting++;continue;}
     const checked=filters.map(filter=>({filter,evidence:conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context})}));
+    for(const check of checked)check.satisfied=check.evidence?compares(check.evidence.value,check.filter):null;
     const mandatory=checked.filter(c=>c.filter.op==='exclude'),numeric=checked.filter(c=>c.filter.op!=='exclude');
-    const hits=numeric.filter(c=>c.evidence&&compares(c.evidence.value,c.filter)).length;
+    const hits=numeric.filter(c=>c.satisfied===true).length;
     const need=query.minimum??numeric.length;
-    const unknown=numeric.filter(c=>!c.evidence).length;
-    if(mandatory.some(c=>c.evidence&&!compares(c.evidence.value,c.filter))||hits+unknown<need){filtered++;continue;}
+    const unknown=numeric.filter(c=>c.satisfied===null).length;
+    if(mandatory.some(c=>c.satisfied===false)||hits+unknown<need){filtered++;continue;}
     if(hits<need||mandatory.some(c=>!c.evidence)){
       missing++;for(const {filter} of checked.filter(c=>!c.evidence))missingConditions[filterLabels[filter.metric]]=(missingConditions[filterLabels[filter.metric]]||0)+1;
       continue;
@@ -263,12 +292,12 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
     if (query.metric === 'flow' && evidence.value <= 0) continue;
     const themes = themesOf(row), label = query.metric === 'flow' ? `近 ${query.days} 个交易日主力净流入` : metricNames[query.metric];
     const amount = query.metric === 'flow' ? money(evidence.value) + ' 元' : String(evidence.value) + (query.metric === 'score' ? ' 分' : ' 个策略');
-    const conditionReasons=checked.map(({filter,evidence})=>!evidence?filter.label+'（未知）':filter.label+'（实际 '+evidence.value+(evidence.unit||'')+'；'+evidence.source+
+    const conditionReasons=checked.map(({filter,evidence,satisfied})=>!evidence?filter.label+'（未知）':filter.label+'（'+(satisfied?'成立':'不成立')+'，实际 '+evidence.value+(evidence.unit||'')+'；'+evidence.source+
       (evidence.sourceAt?'；原时点 '+dateTime(evidence.sourceAt):'')+'）');
     const reason = [query.theme && '题材命中：' + themes.join(' / '),
       label + ' ' + amount, evidence.from && evidence.from + ' 至 ' + evidence.to, evidence.source,...conditionReasons].filter(Boolean).join(' · ');
     ranked.push({...row, poolDay: day, selectionWhy: reason, commandEvidence: evidence, commandMetric: query.metric,
-      commandConditions:checked.map(({filter,evidence})=>({condition:filter,...evidence})),
+      commandConditions:checked.map(({filter,evidence,satisfied})=>({condition:filter,satisfied,...evidence})),
       commandValue: evidence.value, commandDay: day, canTrade: false, commandObservation: true});
   }
   ranked.sort((a, b) => b.commandValue - a.commandValue || a.code.localeCompare(b.code));

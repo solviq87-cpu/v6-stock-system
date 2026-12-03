@@ -69,3 +69,11 @@ test('legal original strategy pack and score aliases preserve normal output',()=
  assert.equal(r.finalScore,82.2);assert.equal(r.pass,true);
  assert.equal(r.strategies.some(s=>s.configurationValid===false),false);
 });
+
+test('candidate normalization retains a named ST or suspended trading status despite a normal boolean alias',()=>{
+ for(const danger of [{name:'　*ST测试',isST:false},{tradeStatus:'halted',suspended:false},{tradeStatus:'suspended',halt:false},{halt:true,suspended:false}]){
+  const raw={riskScore:0,score:100,tradable:true,...danger};
+  const r=applyRiskFilter(normalizeStock(raw));assert.equal(r.pass,false);assert.equal(r.hardBlock,true);
+ }
+ assert.equal(applyRiskFilter(normalizeStock({name:'普通股票',tradeStatus:'normal',halt:false})).pass,true);
+});

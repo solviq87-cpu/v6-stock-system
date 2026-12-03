@@ -22,6 +22,28 @@ function pairedDrift(before,after,field,b,s){
   note:'同证券且两期原输入有效的分数差；样本增减、覆盖变化与分数变化分别披露。原冻结协议没有计量单位/数据方法版本，不能由漂移推断收益衰减。',...flags};
 }
 const regimes=['systemic-selloff','not-systemic-selloff','unknown'];
+// Only the existing 5-session gross price label is used. A missed fill or a
+// quoted price increase cannot supply evidence of net profit.
+function alertBudget(scores, k, positives) {
+ const result={k,status:'tied-cutoff',candidates:scores.length,positives,
+  hits:null,falseAlerts:null,missed:null,precision:null,recall:null,ndcg:null};
+ if(scores[k-1].score===scores[k]?.score)return result;
+ let hits=0,dcg=0;
+ for(let start=0;start<k;){
+  let end=start+1;
+  while(end<k&&scores[end].score===scores[start].score)end++;
+  const groupHits=scores.slice(start,end).filter(row=>row.label>0).length;
+  // Expected gain over every permutation of equal scores within the budget.
+  const gain=groupHits/(end-start);
+  for(let i=start;i<end;i++)dcg+=gain/Math.log2(i+2);
+  hits+=groupHits;start=end;
+ }
+ let ideal=0;
+ for(let i=0;i<Math.min(k,positives);i++)ideal+=1/Math.log2(i+2);
+ return {...result,status:'observed',hits,falseAlerts:k-hits,missed:positives-hits,
+  precision:round(hits/k),recall:positives?round(hits/positives):null,ndcg:ideal?round(dcg/ideal):null};
+}
+
 function researchScorecard(days,icRows,ids,weights){
  // The caller already evaluated these same dates with its frozen IC scorer.
  const byRegime=Object.fromEntries(regimes.map(r=>[r,[]]));
@@ -30,18 +52,33 @@ function researchScorecard(days,icRows,ids,weights){
  const daily=days.map((d,i)=>{
   const regime=regimes.includes(d.regime)?d.regime:'unknown',ic=icRows[i],rows=d.rows;
   const out={day:d.day,targetDate:d.targetDate??null,regime,sampleCount:Array.isArray(rows)?rows.length:null,originalIC:ic.originalIC,acceptedIC:ic.acceptedIC,proposedIC:ic.proposedIC,
-   ranking:null};
+   ranking:null,alertBudgets:null};
   byRegime[regime].push(out);
   // Fixed top-3 reference, not a new model or a fitted hyperparameter.
   if(!Array.isArray(rows)||rows.length<5||rows.length>500||rows.some(r=>!symbol(r?.symbol)||!finite(r.returnPct)||r.returnPct<=-100||r.targetDate!==d.targetDate||ids.some(id=>!finite(r.values?.[id])||r.values[id]<0||r.values[id]>100))||new Set(rows.map(r=>r.symbol)).size!==rows.length)return out;
   const ranked=weights.map(w=>{
    const total=ids.reduce((n,id)=>n+w[id],0);if(!finite(total)||total<=0)return null;
    const scores=rows.map(r=>({symbol:r.symbol,score:ids.reduce((n,id)=>n+r.values[id]*(w[id]/total),0),label:r.returnPct})).sort((a,b)=>b.score-a.score||a.symbol.localeCompare(b.symbol));
-   if(scores.some(r=>!finite(r.score))||scores[2].score===scores[3].score)return null;
-   return {symbols:scores.slice(0,3).map(r=>r.symbol),meanGrossPriceReturnPct:round(mean(scores.slice(0,3).map(r=>r.label))),netReturnPct:null,fees:null};
+   if(scores.some(r=>!finite(r.score)))return null;
+   const positives=scores.filter(row=>row.label>0).length;
+   return {budgets:[1,3].map(k=>alertBudget(scores,k,positives)),
+    selection:{symbols:scores.slice(0,3).map(r=>r.symbol),meanGrossPriceReturnPct:round(mean(scores.slice(0,3).map(r=>r.label))),netReturnPct:null,fees:null}};
+
   });
   if(ranked.some(r=>!r))return out;
-  pairedRankDays++;out.ranking=Object.fromEntries(variants.map((k,j)=>[k,ranked[j]]));return out;
+  out.alertBudgets=[1,3].map((k,index)=>({
+   k,paired:ranked.every(r=>r.budgets[index].status==='observed'),
+   variants:Object.fromEntries(variants.map((name,j)=>[name,ranked[j].budgets[index]]))
+  }));
+  if(!out.alertBudgets[1].paired)return out;
+  pairedRankDays++;out.ranking=Object.fromEntries(variants.map((k,j)=>[k,ranked[j].selection]));
+  const {original,proposed}=out.ranking;
+  const changes=(current,prior)=>current.symbols.filter(s=>!prior.symbols.includes(s)).map(s=>{
+   const row=rows.find(r=>r.symbol===s);
+   return {symbol:s,grossPriceReturnPct:row.returnPct};
+  });
+  out.proposedVsOriginalTop3={entered:changes(proposed,original),left:changes(original,proposed)};
+  return out;
  });
  const environment=regimes.map(regime=>{
   const a=byRegime[regime];return {regime,signalDays:a.length,independentTradingDays:null,firstDay:a[0]?.day??null,lastDay:a.at(-1)?.day??null,
@@ -49,7 +86,7 @@ function researchScorecard(days,icRows,ids,weights){
    pairedRankingDays:a.filter(r=>r.ranking).length,netReturnPct:null};
  });
  const selected=daily.filter(r=>r.ranking);
- return {status:'same-matured-input-descriptive',environment,ranking:{topK:3,expectedDays:days.length,pairedDays:pairedRankDays,unavailableDays:days.length-pairedRankDays,
+ return {status:'same-matured-input-descriptive',environment,ranking:{topK:3,budgetSizes:[1,3],relevantLabel:'5-session-gross-price-return-positive',evaluationUnit:'one-symbol-per-frozen-matured-signal-day',expectedDays:days.length,pairedDays:pairedRankDays,unavailableDays:days.length-pairedRankDays,
   variants:Object.fromEntries(variants.map(k=>[k,{meanGrossPriceReturnPct:round(mean(selected.map(r=>r.ranking[k].meanGrossPriceReturnPct))),netReturnPct:null}])),
   rows:daily,executionVerified:false,independenceCertified:false,netBenefitVerified:false,
   note:'仅原5日价格标签的等权Top-3参考，不模拟成交；边界并列或覆盖不完整的日期三版本同时弃权。费用、滑点、实际净收益、高级模型增益仍未知。'},

@@ -59,6 +59,15 @@ async function run(){
    const privateKeys=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes('pick-review')||k.includes('account-summary')));
    assert.deepEqual(privateKeys,[]);
    views.push({route,width,summaryClicks:0,detailClicks:1,outOfOrder:'selected day retained',failedPrivateRead:'isolated card failure',external,writes});assert.deepEqual(external,[]);
+   await page.goto(origin+route+'#/opportunities/intraday');
+   const radar=page.getByRole('region',{name:'盘中新机会',exact:true});
+   await radar.locator('summary').filter({hasText:'上一交易日选股复盘'}).click();
+   await radar.getByRole('heading',{name:/600000.*首次入选/}).waitFor();
+   assert.match(await radar.innerText(),/T\+1.*已回验.*收 9.60/);
+   await radar.getByLabel('按股票或策略筛选').fill('000001');
+   await radar.getByText(/已核对 1 条冻结记录/).waitFor();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.deepEqual(external,[]);
    assert.equal(writes.some(p=>/paper|push|save|order|trade/.test(p)),false);await context.close();
   }
   fs.writeFileSync(path.join(out,'隔离逐股复盘.json'),JSON.stringify({source:'isolated-native-journal-and-browser-fixture',freezeHash:freeze.hash,

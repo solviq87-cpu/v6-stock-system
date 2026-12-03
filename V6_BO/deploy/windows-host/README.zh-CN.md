@@ -139,3 +139,7 @@ tailscale serve status
 交付报告分别记录源码 SHA、包哈希、脚本测试、本机 Linux 隔离启动、Windows localhost、手机 HTTPS、关浏览器持续采集、重启持久化及恢复。未现场验证的项目保持未验证。
 
 参考：[微软 WSL 安装](https://learn.microsoft.com/windows/wsl/install)、[WSL 的 systemd](https://learn.microsoft.com/windows/wsl/systemd)、[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve)。
+
+### 本机运行诊断
+
+在 WSL 运行 `sh host-audit.sh --runtime`。自定义安装目录可加 `--home <安装目录>`。JSON 的 `installedSha` 来自检查过的安装记录；`runningSha` 还要求运行进程身份匹配。健康检查、最近核实的阶段与目录权限分别报告。该命令只读，可用于比较恢复前后的结果。

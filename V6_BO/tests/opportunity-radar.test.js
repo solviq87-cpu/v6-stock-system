@@ -94,3 +94,152 @@ test('unknown operator names stay unknown',()=>{
   assert.equal(conditionView({value:1,threshold:1,source:'test',updatedAt:base,operator},base).satisfied,null);
  }
 });
+
+test('late prices cannot preempt a current sector news veto or become its event price',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const first={...signal(base),sector:'银行'};
+ r.observe({signals:[first],quotes:[quote(base)]});
+ f.advance(1000);
+ const review=stock=>({status:stock.sector==='银行'?'blocked':'available'});
+ r.observe({signals:[first],quotes:[quote(base-1000)],newsReview:review});
+ const row=r.view({day}).items[0];
+ assert.equal(row.kind,'invalid');
+ assert.deepEqual(row.history.at(-1).eventTypes,['risk','invalidated']);
+ assert.equal(row.history.at(-1).price,null);
+ assert.equal(row.firstPrice,10);
+});
+
+test('batch receipt reports only eligible unique original times including zero spread',t=>{
+ const f=fixture(t),r=createOpportunityRadar(f);
+ const first=quote(base),last={...first,code:'000002',quoteAt:base-200};
+ const duplicate={...first,code:'000003'};
+ const stale={...first,code:'000004',quoteAt:base-16000};
+ r.observe({publicOnly:true,quotes:[first,last,duplicate,duplicate,stale]});
+ const receipt=r.view({day}).scanReceipt;
+ assert.equal(receipt.qualified,2);
+ assert.equal(receipt.firstQuoteAt,first.quoteAt);
+ assert.equal(receipt.lastQuoteAt,last.quoteAt);
+ assert.equal(receipt.spanMs,300);
+ for (const [quotes,span] of [[[first],0],[[stale],null]]){
+  r.observe({publicOnly:true,quotes});
+  assert.equal(r.view({day}).scanReceipt.spanMs,span);
+ }
+});
+
+test('a journal failure does not publish confirmation for an uncommitted revision',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ f.advance(1000);
+ const folder=path.join(f.root,day,'600001'),backup=folder+'.backup';
+ fs.renameSync(folder,backup);fs.writeFileSync(folder,'unavailable');
+ const update={...signal(f.clock()),signalId:'c'.repeat(64)};
+ assert.equal(r.observe({signals:[update],quotes:[quote(f.clock())]}),false);
+ assert.equal(r.view({day}).items[0].currentValid,false);
+ assert.equal(r.view({day}).status,'partial');
+ fs.unlinkSync(folder);fs.renameSync(backup,folder);
+ assert.equal(r.observe({signals:[update],quotes:[quote(f.clock())]}),true);
+ assert.equal(r.view({day}).items[0].currentValid,true);
+ assert.equal(r.view({day}).error,null);
+});
+
+test('journal event references survive retries and are isolated by original visibility',()=>{
+ const {signalStreamPayload}=require('../src/core/intraday-discoveries');
+ const pub={...signal(base),strategyVersion:'v1',account:'private-fixture'};
+ const privateSignal={...pub,publicMarketDiscovery:false,signalId:'b'.repeat(64)};
+ const missing={...pub,evidenceArchiveStatus:'unavailable',signalId:'d'.repeat(64)};
+ const rows=[pub,privateSignal,pub,missing,{...pub,ts:base+1,signalId:'e'.repeat(64)}];
+ const first=signalStreamPayload(rows,'public',base),retry=signalStreamPayload(rows,'public',base+1);
+ assert.deepEqual(first.items.map(i=>i.event.id),[pub.signalId]);
+ assert.deepEqual(first.items[0].event,retry.items[0].event);
+ assert.deepEqual(first.items[0].event.data,{scope:'public',tradeDate:day,quoteAt:pub.quoteAt,receivedAt:base,strategyVersion:'v1'});
+ assert.equal(JSON.stringify(first).includes('private-fixture'),false);
+ assert.deepEqual(signalStreamPayload(rows,'editor',base).items.map(i=>i.event.id),[privateSignal.signalId]);
+ assert.equal(signalStreamPayload(rows,'unknown',base).items.length,0);
+});
+
+test('a failed private watch update cannot certify its newer quote or leak the failure to public viewers',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const watch={key:'original-private-watch',state:'confirmed',direction:'above',price:9,expiresAt:base+60000};
+ const first={...signal(base),watchCondition:watch,publicMarketDiscovery:false};
+ r.observe({signals:[first],quotes:[quote(base)]});
+ assert.equal(r.view({day,publicOnly:false}).items[0].currentValid,true);
+ f.advance(1000);
+ const dir=path.join(f.root,day,'600001'),backup=dir+'.backup';
+ fs.renameSync(dir,backup);fs.writeFileSync(dir,'unavailable');
+ const changed={...first,...quote(f.clock()),ts:f.clock(),signalId:'f'.repeat(64)};
+ r.observe({signals:[changed],quotes:[quote(f.clock())]});
+ assert.equal(r.view({day,publicOnly:false}).items[0].currentValid,false);
+ assert.equal(r.view({day}).error,null);
+ fs.unlinkSync(dir);fs.renameSync(backup,dir);
+ r.observe({signals:[changed],quotes:[quote(f.clock())]});
+ const restored=r.view({day,publicOnly:false});assert.equal(restored.error,null);
+ assert.equal(restored.items[0].currentValid,true);
+});
+
+test('radar separates observation, an explicit same-quote trading restriction and unknown fills',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const q=quote(base);
+ r.observe({signals:[signal(base)],quotes:[q]});
+ const read=(quotes,now=base)=>r.view({day,now,quotes}).items[0];
+ assert.equal(read([q]).currentValid,true);
+ assert.equal(read([q]).canTrade,false);
+ assert.equal(read([q]).executionRestriction,null);
+ for(const [flags,reason] of [[{suspended:true},'suspended'],[{tradable:false},'source-untradable']]){
+  const restricted={...q,...flags};
+  const row=read([restricted]);
+  assert.deepEqual(row.executionRestriction,{reason,at:q.quoteAt,source:q.quoteSource});
+  assert.equal(row.currentValid,false);
+  assert.equal(row.canTrade,false);
+  for(const quotes of [[{...restricted,fixture:true}],[{...restricted,sourceConflict:true}],[restricted,{...restricted}],[{...restricted,code:'600002'}]]){
+   assert.equal(read(quotes).executionRestriction,null);
+  }
+  assert.equal(read([restricted],base+16000).executionRestriction,null);
+ }
+});
+
+test('merged source conclusions retain their own first quote, scope, strategy and read generation',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const read=(edit)=>r.view({day,quotes:[quote(f.clock())],publicOnly:!edit,actor:edit?'edit':'view'}).items[0];
+ const pub={...signal(base),strategyVersion:'original-A',matchedStrategies:[{id:'trend-A',label:'趋势A',family:'trend'}]};
+ r.observe({signals:[pub],quotes:[quote(base)]});
+ const marked=read(true);
+ r.updateReceiver('edit',{action:'read',revision:0,items:[{id:marked.rootSignalId,version:marked.readVersion}]});
+ f.advance(1500);
+ const privateSignal={...signal(f.clock()),publicMarketDiscovery:false,signalId:'b'.repeat(64),type:'私密条件',
+  watchCondition:{state:'near',direction:'above',price:11,expiresAt:base+60000},strategyVersion:'private-B'};
+ r.observe({signals:[pub,privateSignal],quotes:[quote(f.clock())]});
+ const member=read(true),visible=read(false),parts=member.sourceConclusions;
+ assert.equal(member.sinceRead.status,'changed');assert.ok(member.sinceRead.kinds.includes('discovery'));
+ assert.equal(parts.length,2);
+ const p=parts.find(v=>v.scope==='public'),w=parts.find(v=>v.scope==='private');
+ assert.equal(p.firstDiscoveredAt,base);assert.equal(p.strategyVersion,'original-A');
+ assert.deepEqual(p.strategyEvidence,[{id:'trend-A',label:'趋势A',firstSeenAt:base,quoteAt:pub.quoteAt,source:'tencent',version:'original-A',targetHorizon:null}]);
+ assert.equal(w.firstDiscoveredAt,privateSignal.ts);assert.equal(w.firstQuoteAt,privateSignal.quoteAt);
+ assert.equal(w.rootSignalId,privateSignal.signalId);assert.equal(w.strategyVersion,'private-B');
+ assert.equal(visible.sourceConclusions.length,1);
+ for(const secret of [privateSignal.signalId,'private-B','私密条件'])assert.ok(!JSON.stringify(visible).includes(secret));
+ assert.equal(visible.sinceRead.status,'first');
+ r.updateReceiver('edit',{revision:1,action:'read',items:[{id:member.rootSignalId,version:member.readVersion}]});
+ f.advance(1000);
+ r.observe({signals:[pub,privateSignal],quotes:[quote(f.clock())],newsReview:()=>({status:'blocked'})});
+ const changes=read(true).sinceRead;
+ assert.equal(changes.status,'changed');assert.equal(changes.complete,true);assert.ok(changes.kinds.includes('risk'));assert.ok(changes.kinds.includes('invalidated'));
+});
+
+test('joined opportunities retain both notification attempts and scope each receipt to the visible security',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const pub=signal(base);r.observe({signals:[pub],quotes:[quote(base)]});f.advance(1000);
+ const privateSignal={...signal(f.clock()),publicMarketDiscovery:false,signalId:'b'.repeat(64),type:'私密条件',
+   watchCondition:{state:'near',direction:'above',price:11,expiresAt:base+60000}};
+ r.observe({signals:[pub,privateSignal],quotes:[quote(f.clock())]});
+ const refs=([s,code=s.code])=>({code,signalId:s.signalId,ts:s.ts});
+ const attempt=(id,...signals)=>({id,ts:f.clock(),status:'queued',signalRefs:signals.map(refs)});
+ const pushes=[attempt('public',[pub]),attempt('private',[privateSignal]),attempt('batch',[pub],[privateSignal]),
+  attempt('wrong-code',[pub,'000001']),{...attempt('future',[pub]),ts:f.clock()+1}];
+ const read=edit=>r.view({day,quotes:[quote(f.clock())],publicOnly:!edit,actor:edit?'edit':'view',pushes}).items[0];
+ const joined=read(true);
+ assert.deepEqual(joined.notifications.map(x=>x.id),['public','private','batch']);
+ assert.equal(joined.notifications.every(x=>x.deliveryStatus==='queued'&&x.receiverConfirmed===false),true);
+ assert.equal(joined.sourceConclusions.every(x=>/^[a-f0-9]{64}$/.test(x.stateEvidenceId)),true);
+ assert.deepEqual(read(false).notifications,[]);
+});

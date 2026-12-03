@@ -134,6 +134,21 @@ function historyFrom(events,code,asOf,calendar={}){
  const tradeDates=Array.isArray(calendar?.tradeDates)?calendar.tradeDates:rows(latest.data.tradeDates);
  return causalHistory({...latest.data,bars},tradeDates);
 }
+// A recently obtained old bar cannot train or certify a past decision, but it
+// can describe a price path as of its REAL receipt. Keep that input separate
+// from causalHistory and include it in the existing diagnostic cache identity.
+function volatilityInputs(bars,code){
+ const groups=new Map();
+ for(const b of bars){
+  if(b.code!==code||b.role!=='stock'||b.period!=='日K'||!['unadjusted','qfq','hfq'].includes(b.priceBasis))continue;
+  const source=typeof b.provider==='string'?b.provider:typeof b.source==='string'?b.source:'unknown';
+  const sampleSet=b.sampleSet==='test'?'test':'source-observation-unverified',key=JSON.stringify([source,b.priceBasis,sampleSet]);
+  if(!groups.has(key))groups.set(key,{symbol:code,source,priceBasis:b.priceBasis,sampleSet,bars:[]});
+  groups.get(key).bars.push(b);
+ }
+ if(groups.size>4)return [{symbol:code,source:'source-group-budget',priceBasis:'unadjusted',sampleSet:'unknown',bars:[],inputIssue:'描述性OHLC来源与样本组超过4组，未计算；原研究报告继续可读'}];
+ return [...groups.values()].map(s=>({...s,bars:s.bars.slice(-601)}));
+}
 async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),calendar={},financials=null,financialMissing=null,latestQuote=null,ledger={},preferences=null,history=null,trialInputs=null,options={}}={}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('研究时点无效');
  if(code!==undefined&&code!==''&&!/^\d{6}$/.test(code))throw Error('研究证券无效');
@@ -156,7 +171,7 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
   latestQuote:causalQuote(latestQuote,code,asOf),latestObservation,
   latestEvidence:visible.checks.filter(c=>c.code===code).at(-1),calendar});
  if(financialMissing&&!financials)market.financialHealth={...market.financialHealth,sourceReason:financialMissing};
- const originalHistory=history||historyFrom(visibleEvents,code,asOf,calendar),historyFingerprint=fingerprint(originalHistory);
+ const originalHistory=history||historyFrom(visibleEvents,code,asOf,calendar),ohlcSeries=volatilityInputs(visible.bars,code),historyFingerprint=ohlcSeries.length?fingerprint({history:originalHistory,ohlcSeries}):fingerprint(originalHistory);
  const nativeInputsFingerprint=fingerprint(require('./evolution-research-statistics').diagnosticInputsFromEvents(visibleEvents,originalHistory,{asOf}));
  const trustedPython=require('./evolution-model-causality').readTrustedPythonConfig();
  const modelInputsFingerprint=await modelDiagnosticIdentity(archive,asOf,trustedPython,originalHistory);
@@ -231,14 +246,14 @@ async function runStoredEvolutionDiagnostics({root,workspaceRoot,query={},input=
  const prefs=require('./evolution-workflow').readEvolutionPreferences(workspaceRoot,{asOf});
  const visible=causalArchive(stored.state,asOf);
  const code=query.code||prefs.value.selectedCode||visible.v6Observation?.code||visible.checks.at(-1)?.code||events.findLast(e=>e.kind==='analysis')?.data.symbol||'';
- const history=historyFrom(events,code,asOf,calendar),historyFingerprint=fingerprint(history),horizon=query.horizon||5;
+ const history=historyFrom(events,code,asOf,calendar),ohlcSeries=volatilityInputs(evidenceBars(visible,events,asOf),code),historyFingerprint=ohlcSeries.length?fingerprint({history,ohlcSeries}):fingerprint(history),horizon=query.horizon||5;
  const implementationFingerprint=require('./evolution-diagnostic-version').diagnosticImplementationFingerprint();
  const statistics=require('./evolution-research-statistics');
  const nativeInputs=statistics.diagnosticInputsFromEvents(events,history,{asOf});
  const nativeInputsFingerprint=fingerprint(nativeInputs);
  const trustedPython=require('./evolution-model-causality').readTrustedPythonConfig();
  const modelInputsFingerprint=await modelDiagnosticIdentity(stored.state,asOf,trustedPython,history);
- const result=await statistics.runEvolutionDiagnostics({history:history?{...history,holdDays:horizon}:null,archive,trustedPython,asOf,...nativeInputs});
+ const result=await statistics.runEvolutionDiagnostics({history:history?{...history,holdDays:horizon}:null,ohlcSeries,archive,trustedPython,asOf,...nativeInputs});
  const verifyImplementation=()=>{require('./evolution-diagnostic-version').assertDiagnosticImplementationFingerprint(implementationFingerprint);return true;};
  // Recheck after async diagnostics and immediately before the original CAS
  // publishes the receipt. Reuse the existing journal guard, not another lock.

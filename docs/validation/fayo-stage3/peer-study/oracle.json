@@ -1,0 +1,9 @@
+{
+  "pandas": "2.2.3",
+  "numpy": "2.3.5",
+  "check": "matched",
+  "positiveStockDays": 238,
+  "eligiblePairDays": 35,
+  "disjointPairs": 37,
+  "performanceSampleCount": 0
+}

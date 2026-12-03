@@ -35,3 +35,27 @@ test('original research consumer keeps scenario evidence on its real decision cl
  assert.equal(expired.marketExpansion.scenarioResearch,null);
  assert.equal(expired.rankingModified,false);
 });
+
+test('failed collection breaks counter continuity; a delayed older failure cannot reset newer counters', async () => {
+ const tracker = createRecentMarketExpansion();
+ const read = (at, fetchSnapshot) => researchLiveMarket({now:at,expansionTracker:tracker,fetchSnapshot:fetchSnapshot??(async()=>{
+  const snapshot=snap(at,[1,-1,1,-1]);
+  snapshot.sourceCoverage={monetaryUnit:'provider-CNY-unverified',volumeUnit:'provider-lots-not-shares'};
+  snapshot.stocks.forEach(row=>Object.assign(row,{latestPrice:10,amount:1000+(at-t)/6000,volumeLots:100+(at-t)/60000}));
+  return snapshot;
+ })});
+ await read(t);
+ let reject;
+ const oldRequest=read(t+30000,()=>new Promise((resolve,rejectRequest)=>{reject=rejectRequest;}));
+ await assert.rejects(read(t+60000,async()=>{throw Error('provider unavailable');}),/provider unavailable/);
+ const resumed=await read(t+120000);
+ assert.equal(resumed.marketExpansion.status,'observed-unverified');
+ assert.equal(resumed.marketExpansion.priceTurnoverPath.turnoverDeltaCny,null);
+ assert.equal(resumed.marketExpansion.priceTurnoverPath.reason,'counter-baseline-required-after-gap');
+ assert.equal(resumed.marketExpansion.priceTurnoverPath.volume.deltaLots,null);
+ reject(Error('late older failure'));
+ await assert.rejects(oldRequest,/late older failure/);
+ const next=await read(t+180000);
+ assert.equal(next.marketExpansion.priceTurnoverPath.turnoverDeltaCny,40);
+ assert.equal(next.marketExpansion.priceTurnoverPath.volume.deltaLots,4);
+});

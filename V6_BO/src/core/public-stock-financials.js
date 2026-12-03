@@ -82,7 +82,7 @@ function parseFinancials(raw,{symbol,kind,receivedAt,period}){
   const values=Object.fromEntries(['ROEJQ','ZCFZL','PARENTNETPROFITTZ','TOTALOPERATEREVETZ','NCO_NETPROFIT'].map(k=>[k,finite(r[k])?r[k]:null]));
   // Optional F10 fields retain supplier units and the exact same revision
   // receipt. Never infer a missing cash-flow/profit ratio from another field.
-  for(const k of ['JYXJLYYSR','TOTALOPERATEREVE','XSMLL','XSJLL','EPSJB','MGJYXJJE','YSZKZZTS','CHZZTS','LD','SD'])if(Object.hasOwn(r,k))values[k]=finite(r[k])?r[k]:null;
+  for(const k of ['JYXJLYYSR','TOTALOPERATEREVE','XSMLL','XSJLL','EPSJB','MGJYXJJE','YSZKZZTS','CHZZTS','LD','SD','QYCS','TOAZZL','PAYABLE_TDAYS','KCFJCXSYJLR','PARENTNETPROFIT','INTEREST_COVERAGE_RATIO','EPSKCJB'])if(Object.hasOwn(r,k))values[k]=finite(r[k])?r[k]:null;
   records.push({reportDate,publicationDate,updatedDate,...(kind==='period'&&r.ORG_TYPE==='通用'?{organizationType:'通用'}:{}),periodKind:kind,currency:'CNY',publicationBasis:kind==='quarter'?'same-report-period-receipt':'supplier-row',values});
  }
  records.sort((a,b)=>a.reportDate.localeCompare(b.reportDate));
@@ -146,4 +146,55 @@ function financialFeatures(financials,{code,asOf}){
  }
  return output;
 }
-module.exports={targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures,latestCashRatioCheck};
+// Compare only supplier-reported fields from the same locally available
+// revision. The DuPont product is distinct from weighted, published ROE.
+function periodOperatingReview(versions,{code,asOf}){
+ const rows=[];
+ for(const version of versions){
+  const d=version?.datasets?.period;
+  if(!usableFinancialSource(version,code)||!validFinancialDataset(d,code,'period',asOf))continue;
+  const row=d.records.at(-1),yearAgo=(Number(row.reportDate.slice(0,4))-1)+row.reportDate.slice(4);
+  rows.push({row,prior:d.records.find(r=>r.reportDate===yearAgo),hash:d.rawHash,receivedAt:d.receivedAt});
+ }
+ rows.sort((a,b)=>b.row.reportDate.localeCompare(a.row.reportDate)||b.row.updatedDate.localeCompare(a.row.updatedDate)||b.receivedAt-a.receivedAt||a.hash.localeCompare(b.hash));
+ const latest=rows[0];
+ if(!latest)return null;
+ const {row,prior}=latest;
+ const peers=rows.filter(e=>e.row.reportDate===row.reportDate&&e.row.updatedDate===row.updatedDate);
+ function values(keys,period='row'){
+  const anchor=latest[period];
+  if(anchor?.organizationType!=='通用')return null;
+  const result=keys.map(k=>anchor.values[k]);
+  if(!result.every(finite))return null;
+  return peers.every(peer=>{const r=peer[period];return r&&r.organizationType===anchor.organizationType&&
+   r.updatedDate===anchor.updatedDate&&keys.every((k,i)=>r.values[k]===result[i]);})?result:null;
+ }
+ const components=period=>{const v=values(['XSJLL','TOAZZL','QYCS'],period);return v&&v[1]>0&&v[2]>0?v:null;};
+ const a=components('prior'),b=components('row');
+ let dupont=null;
+ if(b){
+  const [margin,turnover,leverage]=b;
+  const productPct=margin*turnover*leverage;
+  if(finite(productPct))dupont={netMarginPct:margin,assetTurnover:turnover,equityMultiplier:leverage,productPct};
+  if(dupont&&a){
+   // Decompose in a fixed, disclosed substitution order. The contributions
+   // sum to the change in the same product and never claim causal attribution.
+   const contributionsPct=[(margin-a[0])*a[1]*a[2],margin*(turnover-a[1])*a[2],margin*turnover*(leverage-a[2])];
+   if(contributionsPct.every(finite))Object.assign(dupont,{priorReportDate:prior.reportDate,contributionsPct});
+  }
+ }
+ const cycle=values(['YSZKZZTS','CHZZTS','PAYABLE_TDAYS']);
+ const cycleDays=cycle&&cycle.every(x=>x>=0)?cycle[0]+cycle[1]-cycle[2]:null;
+ const profit=values(['PARENTNETPROFIT','KCFJCXSYJLR']);
+ const profitCents=profit?.map(v=>Math.round(v*100));
+ const sameCents=profitCents?.every((c,i)=>Number.isSafeInteger(c)&&c/100===profit[i]);
+ const gapCents=sameCents?profitCents[0]-profitCents[1]:null;
+ const excludedProfit=Number.isSafeInteger(gapCents)?gapCents/100:null;
+ return {code,reportDate:row.reportDate,publicationDate:row.publicationDate,updatedDate:row.updatedDate,receivedAt:latest.receivedAt,
+  source:'eastmoney-financials',rawHashes:[...new Set(peers.map(p=>p.hash))],scope:row.organizationType==='通用'?'general-enterprise':'industry-unverified',
+  dupont,cashConversion:finite(cycleDays)?{receivableDays:cycle[0],inventoryDays:cycle[1],payableDays:cycle[2],cycleDays}:null,
+  recurring:finite(excludedProfit)?{parentNetProfitCny:profit[0],adjustedParentNetProfitCny:profit[1],excludedProfitCny:excludedProfit}:null,
+  reportedInterestCoverage:values(['INTEREST_COVERAGE_RATIO'])?.[0]??null,
+  basicEps:values(['EPSJB'])?.[0]??null,adjustedBasicEps:values(['EPSKCJB'])?.[0]??null,...flags};
+}
+module.exports={targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures,latestCashRatioCheck,periodOperatingReview};

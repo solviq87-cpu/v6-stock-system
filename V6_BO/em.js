@@ -322,17 +322,29 @@ async function fetchAllStocksTx(base, universeRows = base) {
 
 function normalizeStock(d) {
   const receivedAt = Date.now();
-  const seconds=typeof d.f124==='number'||typeof d.f124==='string'&&/^\d+$/.test(d.f124)?Number(d.f124):null;
-  const quoteAt = Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 8e12 ? seconds * 1000 : null;
-  const observation = batchQuoteAtPublication({price:d.f2,quoteSource:'eastmoney',quoteAt,receivedAt,canTrade:true},receivedAt);
+  const quoteAt = require('./src/core/market-snapshot-quote-time').sourceQuoteTimeSeconds(d.f124);
+  // The fltt=2 contract supplies JSON numbers. Preserve nulls and real zeroes;
+  // record only the registered field name and observed type for unexpected shapes.
+  let fieldIssues;
+  function numeric(field) {
+    const raw = d[field];
+    if (raw == null || raw === '-') return null;
+    if (Number.isFinite(raw)) return raw;
+    (fieldIssues ||= {})[field] = Array.isArray(raw) ? 'array' : typeof raw;
+    return null;
+  }
+  const price = numeric('f2');
+  if (d.f124 != null && d.f124 !== '-' && quoteAt === null)
+    (fieldIssues ||= {}).f124 = Array.isArray(d.f124) ? 'array' : typeof d.f124;
+  const observation = batchQuoteAtPublication({price,quoteSource:'eastmoney',quoteAt,receivedAt,canTrade:true},receivedAt);
   return {
     code: d.f12, name: d.f14,
-    price: d.f2, pct: d.f3,           // 现价 / 涨跌幅%
-    volume: d.f5, amount: d.f6,       // 成交量(手) / 成交额
-    turnover: d.f8,                   // 换手率%
-    high: d.f15, low: d.f16, open: d.f17, preClose: d.f18,
-    mktcap: d.f20, floatCap: d.f21,   // 总市值/流通市值
-    speed: d.f22,                     // 涨速
+    price, pct: numeric('f3'),
+    volume: numeric('f5'), amount: numeric('f6'),
+    turnover: numeric('f8'),
+    high: numeric('f15'), low: numeric('f16'), open: numeric('f17'), preClose: numeric('f18'),
+    mktcap: numeric('f20'), floatCap: numeric('f21'), speed: numeric('f22'),
+    ...(fieldIssues ? {fieldIssues} : {}),
     listedDate: d.f26,                // 上市日期 yyyymmdd
     mainInflow: observedFlowNumber(d.f62), mainPct: observedFlowNumber(d.f184),
     fundsSource: 'eastmoney', fundsMethod: 'vendor-order-size-estimate',fundsUnit:'CNY',
@@ -1364,12 +1376,8 @@ async function fetchBatchSnapshotEM(codes) {
   try { j = await get(u); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
   if (!j || !j.data || !j.data.diff) j = await curlGet(u, 8000);
   if (!j || !j.data || !j.data.diff) throw new Error('snapshot EM+curl 双通道均无数据');
-  return j.data.diff.map(d => {
-    const receivedAt = Date.now(), seconds = Number(d.f124);
-    const quoteAt = Number.isSafeInteger(seconds) && seconds > 0 ? seconds * 1000 : null;
-    const quoteFreshness = quoteAt === null ? 'unknown' : quoteAt > receivedAt ? 'future' : receivedAt - quoteAt > 15000 ? 'stale' : 'recent-unverified';
-    return {...normalizeStock(d), quoteSource:'eastmoney', quoteAt, receivedAt, quoteFreshness, canTrade:quoteFreshness === 'recent-unverified'};
-  });
+  if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
+  return j.data.diff.filter(d => d && typeof d.f12 === 'string' && /^\d{6}$/.test(d.f12)).map(normalizeStock);
 }
 
 // 个股资金流历史（日K级），返回最近 n 天主力净流入

@@ -109,3 +109,21 @@ test('new receipt clocks cannot renew an expired accounting period in the origin
  assert.ok(r.operatingCashToProfit.expiresAt<later);assert.equal(r.originalCashflowResearch.support.length,0);
  assert.equal(r.originalCashflowResearch.checks[0].missing,'证据超过有效期限');assert.equal(r.originalCashflowResearch.score,null);
 });
+
+test('cash purchases of long-lived assets support the original independent free-cash-flow rule with exact CNY cells',()=>{
+ const label='购建固定资产、无形资产和其他长期资产支付的现金';
+ const withCash=(line,amount)=>{const p=texts();p[2]=p[2].replace('公司负责人：示例',line+'    '+amount+'    0\n公司负责人：示例');return p;};
+ for(const [amount,expected] of [['300.45','2002099.55'],['2,002,400.00','0'],['2,002,400.01','-0.01'],['—',null],['-9',null]]){
+  const result=run(withCash(label,amount));
+  assert.equal(result.freeCashflow?.valueCnyDecimal??null,expected);
+  if(expected!==null){
+   assert.equal(result.freeCashflow.source,'cninfo-operator-pdf');assert.equal(result.freeCashflow.cellLocations.length,2);
+   assert.equal(result.freeCashflow.expiresAt,result.operatingCashToProfit.expiresAt);
+   assert.equal(result.originalCashflowResearch.checks.find(c=>c.field==='freeCashflow').value,Number(expected));
+   assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
+  }
+ }
+ assert.equal(run(withCash('投资活动现金流出小计','300.45')).freeCashflow,null);
+ const p=withCash(label,'300.45');p[2]=p[2].replace('公司负责人：示例',label+'    301.45    0\n公司负责人：示例');
+ assert.equal(run(p).freeCashflow,null);
+});

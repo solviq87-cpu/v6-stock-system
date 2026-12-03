@@ -19,7 +19,7 @@ const labels={policyStudy:'政策实施与经营传导',macroStudy:'宏观信用
  industry:'产业链经营证据',businessPaths:'业务路径',conceptObservations:'概念线索（非业务）',revenueShare:'同口径收入占比',orderEvidence:'订单声明',realizedRevenue:'已实现收入',costDirection:'成本传导假设',profitImpact:'实际利润影响',catalyst:'催化日历',plannedAt:'计划时间',actualAt:'实际发生时点',previousPlannedAt:'原计划时间',policyExpectation:'政策原文对照',textBaseline:'原文引用线索',negationHint:'否定句线索',microstructure:'盘口与成交分层',microstructureSessions:'分时段原记录覆盖',pressureKind:'压力证据种类',pressure:'压力代理',declaredDirectionalProxy:'未认证方向代理',priceImpact:'价格冲击',realizedSlippage:'实际滑点',opportunityCost:'同条件机会成本',differenceFromHold:'相对持有方案差额',differenceFromCash:'相对现金方案差额',
  expectation:'事前预期',actual:'披露结果',surprise:'预期差',classification:'分类',assessment:'判断',value:'值',metric:'指标',period:'所属期间',
  from:'关系起点',to:'关系终点',relation:'关系类型',relationClass:'业务关系类别',strength:'证据强度',validFrom:'生效时点',validUntil:'失效时点',edges:'关系',paths:'潜在传导路径',
- granularity:'数据粒度',capabilities:'能够支持的分析',spreadBps:'买卖价差（基点）',imbalance:'可见深度失衡',quoteAt:'原始报价时点',receivedAt:'取得时点',
+ granularity:'数据粒度',capabilities:'能够支持的分析',spreadBps:'买卖价差（基点）',microprice:'一档微价格（原报价单位）',bookImbalance:'挂单数量失衡',imbalance:'可见深度失衡',quoteAt:'原始报价时点',receivedAt:'取得时点',
  session:'交易时段',strategy:'策略',system:'策略体系',regime:'市场状态',netReturnPct:'成本后变化 %',grossReturnPct:'成本前变化 %',unassigned:'未能归属四套策略的样本',
  name:'名称',concentration:'成交集中程度',hhi:'成交集中指数',coverage:'覆盖',account:'原账户敞口',theme:'主题',members:'已知成员',
  action:'研究选择',candidate:'候选方案',current:'原方案',equalWeight:'等权参照',weights:'研究权重',weight:'目标权重',currentWeight:'当前权重',

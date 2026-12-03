@@ -29,3 +29,16 @@ test('a queued public observation cannot be confirmed by an unrelated newer quot
  f.radar.observe({observations:[observation],quotes:[old],publicOnly:true});const newer=quote(0,{quoteAt:now-20,price:9});f.radar.observe({observations:[observation],quotes:[newer],publicOnly:true});
  const row=f.radar.view({day:'2026-12-03',quotes:[newer]}).items[0];assert.equal(row.currentValid,false);assert.equal(row.kind,'waiting');assert.equal(row.currentPrice,9);assert.equal(row.firstPrice,10);assert.equal(row.history.length,1);
 });
+
+test('a later arrival with an older original quote cannot retract the public match',async t=>{
+ const f=fixture(t), newer=quote(0);
+ f.enqueue([newer]);await f.drain();
+ const day='2026-12-03',before=f.radar.view({day}).items[0];
+ assert.equal(before.currentValid,true);
+ const late=quote(0,{quoteAt:now-500,receivedAt:now,price:9.5,pct:-5,amount:0,speed:0,turnover:0});
+ f.enqueue([late]);await f.drain();
+ const after=f.radar.view({day}).items[0];
+ assert.equal(after.currentValid,true);
+ assert.equal(after.revision,before.revision);
+ assert.equal(after.currentPrice,newer.price);
+});

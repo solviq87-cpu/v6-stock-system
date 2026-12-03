@@ -40,12 +40,14 @@ function quoteModesAllowUse(row){
  return [row?.quoteMode,row?.mode].every(mode=>mode==null||
   typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode));
 }
-function quoteSourceAllowsUse(row){
+function quoteSourceIsLiveObservation(row){
  const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
- return row?.canTrade!==false&&quoteModesAllowUse(row)&&
+ return quoteModesAllowUse(row)&&
    !/simulat|readOnlyBackup/i.test(source)&&!/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)&&
-   !['simulated','readOnlyBackup','imported','fixture','mock','synthetic'].some(flag=>row?.[flag]===true)&&
-   row?.tradable!==false&&row?.suspended!==true;
+   !['simulated','readOnlyBackup','imported','fixture','mock','synthetic'].some(flag=>row?.[flag]===true);
+}
+function quoteSourceAllowsUse(row){
+ return row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true;
 }
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
@@ -173,4 +175,4 @@ function valuationObservation(state,code,price,position,provided,now=Date.now())
  return {...quoteObservationView({price,quoteSource:carried?'position-last-price':'position-cost',quoteMode:kind},now),
    valuationKind:kind,missingReason:carried?'last-mark-time-unavailable':'cost-basis-fallback'};
 }
-module.exports={quoteObservationView,quoteSnapshotFields,quoteSourceAllowsUse,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

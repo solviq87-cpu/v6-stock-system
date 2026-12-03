@@ -97,6 +97,24 @@ function labelClockValid(y,f,now){
 }
 // Fixed descriptive thresholds, never selected from the holdout.
 const ratio=(n,d)=>d?n/d:null;
+// Noninterpolated average precision. Each distinct forecast value contributes
+// one precision-recall step, so the order of equally scored names is irrelevant.
+function averagePrecision(rows,positives){
+ if(!positives)return null;
+ const counts=new Map();
+ for(const {p,y} of rows){
+  let bin=counts.get(p);
+  if(!bin){bin={rows:0,positives:0};counts.set(p,bin);}
+  bin.rows++;bin.positives+=y;
+ }
+ let seen=0,hits=0,weightedPrecision=0;
+ for(const score of [...counts.keys()].sort((a,b)=>b-a)){
+  const bin=counts.get(score);
+  seen+=bin.rows;hits+=bin.positives;
+  weightedPrecision+=bin.positives*(hits/seen);
+ }
+ return weightedPrecision/positives;
+}
 function classification(rows){
  let tp=0,tn=0,fp=0,fn=0,highConfidenceSamples=0,highConfidenceErrors=0;
  for(const r of rows){
@@ -106,6 +124,7 @@ function classification(rows){
  }
  const recall=ratio(tp,tp+fn),specificity=ratio(tn,tn+fp);
  return {threshold:.5,highConfidenceThreshold:.8,truePositive:tp,trueNegative:tn,falsePositive:fp,falseNegative:fn,
+  positiveSamples:tp+fn,baseEventRate:ratio(tp+fn,rows.length),averagePrecision:averagePrecision(rows,tp+fn),
   accuracy:ratio(tp+tn,rows.length),precision:ratio(tp,tp+fp),recall,specificity,
   balancedAccuracy:recall===null||specificity===null?null:(recall+specificity)/2,
   highConfidenceSamples,highConfidenceErrors,highConfidenceErrorRate:ratio(highConfidenceErrors,highConfidenceSamples)};
@@ -138,7 +157,7 @@ function frequencyPoint(bucket,i){
   const rate=(positives-d.positives)/(n-d.samples);
   min=Math.min(min,rate);max=Math.max(max,rate);
  }
- return {lower:i/POLICY.bins,upper:(i+1)/POLICY.bins,samples:n,days:byDay.size,
+ return {lower:i/POLICY.bins,upper:(i+1)/POLICY.bins,samples:n,positives,days:byDay.size,
   meanPrediction:ratio(predicted,n),observedFrequency:ratio(positives,n),
   observedFrequencyLeaveOneSignalDayOutRange:byDay.size>1?[min,max]:null};
 }

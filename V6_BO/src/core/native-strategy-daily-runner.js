@@ -47,6 +47,16 @@ function availableWithinSession(row,date,{funds=false}={}){
  }
  return true;
 }
+// A finalized OHLCV bar can be revised or delivered several sessions later.
+function barVisibleAt(bar,symbol,decisionDay,allowSynthetic){
+ const close=Date.parse(bar.date+'T15:00:00+08:00');
+ return !contradictory(bar,allowSynthetic)&&bar.closed!==false&&bar.isClosed!==false&&
+  bar.suspended!==true&&bar.volume>0&&bar.retractedAt==null&&bar.supersededAt==null&&
+  ['symbol','code'].every(k=>!own(bar,k)||bar[k]===symbol)&&
+  (!own(bar,'tradeDate')||normalizeDate(bar.tradeDate)===bar.date)&&
+  ['knownAt','availableAt','recordedAt','receivedAt','retrievedAt'].every(k=>!own(bar,k)||explicitTime(bar[k])>=close)&&
+  availableWithinSession(bar,decisionDay);
+}
 function legacyReceiptTimesVisible(row,date){
  if(!row)return true;
  const cutoff=Date.parse(date+'T23:59:59.999+08:00');
@@ -147,49 +157,60 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
   for(const key of Object.keys(collection))if(!allowed.has(key))throw Error(kind+'包含未知股票、非交易日或未来日期: '+key);
  }
  if(dates.some(x=>!x))throw Error('原生逐日回放要求完整交易日期');
+ const allowSynthetic=['fixture','simulated'].includes(history.source);
  const signals=[],coverage={fourteen:{evaluated:0,unknown:0},bazi:{evaluated:0,unknown:0},gpt:{evaluated:0,unknown:0},python:{evaluated:0,unknown:0}};
  const details=[];
  const maxSignals=ds.stocks*ds.barsPerStock*4;
  for(const stock of history.stocks){
   const symbol=String(stock.symbol||stock.code);
+  const gaps=[];
   for(let i=0;i<dates.length;i++){
-   const date=dates[i],bars=stock.bars.slice(0,i+1),last=bars.at(-1);
+   const date=dates[i],last=stock.bars[i];
+   // Last unavailable bar splits the visible history. Earlier gaps may become
+   // available later, without changing any result already emitted.
+   while(gaps.length&&barVisibleAt(stock.bars[gaps.at(-1)],symbol,date,allowSynthetic))gaps.pop();
+   if(!barVisibleAt(last,symbol,date,allowSynthetic))gaps.push(i);
+   const bars=stock.bars.slice((gaps.at(-1)??-1)+1,i+1);
    const key=`${symbol}/${date}`;
    const extra=snapshots[key];
    if(extra!==undefined && (!extra||typeof extra!=='object'||Array.isArray(extra)||extra.observedThrough!==date||extra.symbol!==symbol))throw Error('快照来源或观察日期无效: '+key);
    // Never infer free-float, order flow, auction, sector or fundamentals from OHLCV.
    if(extra&&['rows','bars','price','code','ctx','stock'].some(k=>own(extra,k)))
     throw Error('快照不得覆盖原生证券身份、历史K线或收盘价: '+key);
-   const allowSynthetic=['fixture','simulated'].includes(history.source);
    const context=legacyReceiptTimesVisible(extra,date)&&availableWithinSession(extra,date)&&(!extra||!contradictory(
     Object.fromEntries(Object.entries(extra).filter(([k])=>!k.startsWith('funds'))),allowSynthetic))?extra||{}:{};
    const inputGaps={fourteen:[],bazi:[],gpt:[],python:[]};
    if(extra&&context!==extra)for(const system of ['fourteen','bazi','gpt'])inputGaps[system].push('snapshot');
    const fourContext=fourteenContext(context,date,symbol,allowSynthetic,inputGaps.fourteen);
-   const rows=bars.map((b,j)=>({...b,pct:j?100*(b.close/bars[j-1].close-1):0}));
+   const rows=bars.map((b,j)=>({...b,pct:j?100*(b.close/bars[j-1].close-1):null}));
    const four=projectFourteenEvidence(fourContext,{symbol,date,cutoff:Date.parse(date+'T23:59:59.999+08:00'),allowSynthetic});
    if(own(fourContext,'fourteenEvidence')&&!four)inputGaps.fourteen.push('fourteenEvidence');
    const stockInfo={code:symbol,name:context.name||symbol,price:last.close,...(fourContext.floatCap===undefined?{}:{floatCap:fourContext.floatCap}),...(four?.stock||{})};
    const results={};
-   try{
-    const r=fourteen.evaluateOne({stock:stockInfo,rows,sector:fourContext.sector,auction:fourContext.auction,profitRatio:fourContext.profitRatio,...(four?.sections||{})},undefined);
-    const excludedKnown=r.items.some(x=>x.i===11&&!x.unknown);
-    const sufficientlyObserved=excludedKnown&&r.known>=6;
-    const verdict=r.excluded.length?'fail':sufficientlyObserved?r.verdict:'unknown';
-    results.fourteen={verdict,hits:r.hits,known:r.known,unknown:r.unknown,excluded:r.excluded,
-     exclusionPending:r.exclusionPending,evaluatorVersion:r.evaluatorVersion,
-     snapshotEvidence:four?{status:'declared-same-session',source:four.source,knownAt:four.knownAt}:null};
-   }catch(err){results.fourteen={verdict:'unknown',reason:'原生评估异常: '+err.message};}
-   try{
-    const r=bazi.evaluate({...baziContext(context,date,symbol,allowSynthetic,inputGaps.bazi),code:symbol,rows,price:last.close});
-    const insufficient=r.insufficient||[],criticalMissing=r.coverage?.criticalMissing||[];
-    // '观察' is neither a completed entry condition nor a confirmed rejection.
-    // Keep the native score for diagnosis, but do not admit partial evidence.
-    const verdict=insufficient.length||criticalMissing.length||r.verdict==='观察'?'unknown':
-     r.verdict==='可介入'?'pass':r.verdict==='回避'?'fail':'unknown';
-    results.bazi={verdict,score:r.total,insufficient,criticalMissing,nativeVerdict:r.verdict,
-     evidenceComplete:insufficient.length===0&&criticalMissing.length===0};
-   }catch(err){results.bazi={verdict:'unknown',reason:'原生评估异常: '+err.message};}
+   if(!rows.length){
+    results.fourteen={verdict:'unknown',reason:'当日收盘K线在决策时点不可用'};
+    results.bazi={verdict:'unknown',reason:'当日收盘K线在决策时点不可用'};
+   }else{
+    try{
+     const r=fourteen.evaluateOne({stock:stockInfo,rows,sector:fourContext.sector,auction:fourContext.auction,profitRatio:fourContext.profitRatio,...(four?.sections||{})},undefined);
+     const excludedKnown=r.items.some(x=>x.i===11&&!x.unknown);
+     const sufficientlyObserved=excludedKnown&&r.known>=6;
+     const verdict=r.excluded.length?'fail':sufficientlyObserved?r.verdict:'unknown';
+     results.fourteen={verdict,hits:r.hits,known:r.known,unknown:r.unknown,excluded:r.excluded,
+      exclusionPending:r.exclusionPending,evaluatorVersion:r.evaluatorVersion,
+      snapshotEvidence:four?{status:'declared-same-session',source:four.source,knownAt:four.knownAt}:null};
+    }catch(err){results.fourteen={verdict:'unknown',reason:'原生评估异常: '+err.message};}
+    try{
+     const r=bazi.evaluate({...baziContext(context,date,symbol,allowSynthetic,inputGaps.bazi),code:symbol,rows,price:last.close});
+     const insufficient=r.insufficient||[],criticalMissing=r.coverage?.criticalMissing||[];
+     // '观察' is neither a completed entry condition nor a confirmed rejection.
+     // Keep the native score for diagnosis, but do not admit partial evidence.
+     const verdict=insufficient.length||criticalMissing.length||r.verdict==='观察'?'unknown':
+      r.verdict==='可介入'?'pass':r.verdict==='回避'?'fail':'unknown';
+     results.bazi={verdict,score:r.total,insufficient,criticalMissing,nativeVerdict:r.verdict,
+      evidenceComplete:insufficient.length===0&&criticalMissing.length===0};
+    }catch(err){results.bazi={verdict:'unknown',reason:'原生评估异常: '+err.message};}
+   }
    // GPT rules require separately observed factor inputs. OHLCV alone cannot supply
    // flow/quality/market-state features. Never substitute zeros or neutral scores.
    if(context.gptSnapshot && context.gptSnapshotObservedThrough===date){
@@ -208,12 +229,16 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
    }else results.gpt={verdict:'unknown',reason:'没有同日GPT因子快照'};
    // Python has a separate runtime and three-round provenance requirement; do not fake it.
    const py=pythonEvidence[key];
-   const evaluatedPython=evaluatePythonEvidence(py,{symbol,date});
    const pythonVisible=visibleInput(py,{date,symbol,allowSynthetic})&&legacyReceiptTimesVisible(py,date)&&
     (!py||Array.isArray(py.rounds)&&py.rounds.every(r=>nestedSessionEvidence(r,symbol,date,py)));
    if(!pythonVisible)inputGaps.python.push('pythonEvidence');
-   results.python=pythonVisible?evaluatedPython:
-    {verdict:'unknown',reason:'Python回执或三轮原始证据的时点、身份或来源无效'};
+   try{
+    results.python=pythonVisible?evaluatePythonEvidence(py,{symbol,date}):
+     {verdict:'unknown',reason:'Python回执或三轮原始证据的时点、身份或来源无效'};
+   }catch(error){
+    inputGaps.python.push('pythonEvidence');
+    results.python={verdict:'unknown',reason:'Python三轮证据未通过原校验：'+error.message};
+   }
    // A known negative result may still be retained; an invalid optional input
    // cannot help a strategy turn into a positive signal. Keep native scores
    // for diagnostics without presenting the rejected evidence as admitted.

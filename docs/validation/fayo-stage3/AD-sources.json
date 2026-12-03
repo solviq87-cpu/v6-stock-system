@@ -1,0 +1,88 @@
+[
+  {
+    "name": "catch22",
+    "repo": "DynamicsAndNeuralSystems/catch22",
+    "sha": "08b4b3b40b167807a863047887e3385d517cb8a5",
+    "path": "C/SB_BinaryStats.c",
+    "blob": "3df0d770db81734a15ca5610695ed611d09ad3fb",
+    "sourceSha256": "e7a2551ba077ccce87879e1b1000a173517373293917f66e503409effad33b0c",
+    "license": "GPL-3.0",
+    "licensePath": "LICENSE",
+    "licenseBlob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "licenseFirstLines": [
+      "                    GNU GENERAL PUBLIC LICENSE",
+      "                       Version 3, 29 June 2007",
+      ""
+    ],
+    "disposition": "数学定义与边界对照；未引入上游源码或依赖"
+  },
+  {
+    "name": "tsfresh",
+    "repo": "blue-yonder/tsfresh",
+    "sha": "655cddf015827ecae1eec0cb6858256e76b6fc11",
+    "path": "tsfresh/feature_extraction/feature_calculators.py",
+    "blob": "4e67337bc635ee9db226d4248d9f7e80f10e01b6",
+    "sourceSha256": "653bb21933d82056fa56d15c134685c1a2e465ec713e2bb780600a6da50fd3a8",
+    "license": "MIT",
+    "licensePath": "LICENSE.txt",
+    "licenseBlob": "8bfb04f23477f39c877dfa93054f1c50ec0198b3",
+    "licenseFirstLines": [
+      "MIT LICENCE",
+      "",
+      "Copyright (c) 2016 Maximilian Christ, Blue Yonder GmbH"
+    ],
+    "disposition": "数学定义与边界对照；未引入上游源码或依赖"
+  },
+  {
+    "name": "statsmodels",
+    "repo": "statsmodels/statsmodels",
+    "sha": "e7cfee9d38640e7f76dc1ba0bb50213c7e067444",
+    "path": "statsmodels/stats/diagnostic.py",
+    "blob": "97ef588eb80ce841bb5376c0cf2cd00373eac620",
+    "sourceSha256": "40c89c8dd52a85b0a740b945f4cee4311e4f52ca0ef8f213aad6c49383d674da",
+    "license": "BSD-3-Clause",
+    "licensePath": "LICENSE.txt",
+    "licenseBlob": "47cd54eec489af242da0e1a9fe00f1ed15cf2e69",
+    "licenseFirstLines": [
+      "Copyright (C) 2006, Jonathan E. Taylor",
+      "All rights reserved.",
+      ""
+    ],
+    "disposition": "数学定义与边界对照；未引入上游源码或依赖"
+  },
+  {
+    "name": "arch",
+    "repo": "bashtage/arch",
+    "sha": "615506f718640d7bac2900b6705445bd148f1c1e",
+    "path": "arch/unitroot/unitroot.py",
+    "blob": "ba85e953ac36bfe2c37a7aac5a7eefd105da338b",
+    "sourceSha256": "de3d509392664378fee676a8667d0dde6e8fe405b5efaa29e1cdaaa486b26b5c",
+    "license": "NOASSERTION",
+    "licensePath": "LICENSE.md",
+    "licenseBlob": "055e717a770ec788cd75d5ebdaeec7a2424733d9",
+    "licenseFirstLines": [
+      "# License",
+      "",
+      "**Copyright (c) 2017 Kevin Sheppard. All rights reserved.**"
+    ],
+    "disposition": "数学定义与边界对照；未引入上游源码或依赖",
+    "licenseNotes": "仓库检测字段 NOASSERTION。原 LICENSE.md 明列源码/二进制须保留著作权、条件及免责声明，未经书面许可不得以作者或贡献者名义背书。本次仅对照公式与运行隔离研究工具。"
+  },
+  {
+    "name": "antropy",
+    "repo": "raphaelvallat/antropy",
+    "sha": "93f681449ae0f55b888ace059363d65171678108",
+    "path": "src/antropy/entropy.py",
+    "blob": "9fc307f1e32c965abf24b2575bde1f68a60e9128",
+    "sourceSha256": "67e333ae35af28588aa4fc9f2e02c7bd4c0b6370a43667a5c8085d9b7c0b27a7",
+    "license": "BSD-3-Clause",
+    "licensePath": "LICENSE",
+    "licenseBlob": "daf99efb1e4ea6f42687d88aef4ec71f2be313fb",
+    "licenseFirstLines": [
+      "BSD 3-Clause License",
+      "",
+      "Copyright (c) 2018-2021, Raphael Vallat"
+    ],
+    "disposition": "数学定义与边界对照；未引入上游源码或依赖"
+  }
+]

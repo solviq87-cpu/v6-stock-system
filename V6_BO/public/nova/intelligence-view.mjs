@@ -184,6 +184,8 @@ function probabilityResearchPanel(value){
    row.metrics?table([{label:'样本阶段',value:r=>r.label},{label:'样本/信号日',value:r=>(r.samples??'未知')+' / '+(r.days??'未知')},
     {label:'Brier 分数',value:r=>finite(r.brier)?format(r.brier,4):'未评价'},
     {label:'对数损失',value:r=>finite(r.logLoss)?format(r.logLoss,4):'未评价'},
+    {label:'平均精确率 AP',value:r=>finite(r.classification?.averagePrecision)?format(r.classification.averagePrecision,4):'未评价'},
+    {label:'事件数 / 样本',value:r=>Number.isInteger(r.classification?.positiveSamples)?r.classification.positiveSamples+' / '+r.samples:'待核验'},
     {label:'分箱校准误差',value:r=>finite(r.ece)?format(r.ece*100,2)+'%':'未评价'}],metricRows(row.metrics)):null,
    row.metrics?paragraph(row.metrics.comparisonOnIdenticalRows===true?'原估计和校准映射使用相同保留集；这仍是描述性研究结果。':'原估计与校准映射的合格样本不完整，不能据此比较改进。'):null,
    row.metrics?detail('可靠性分箱与按日敏感性',h('div',{},

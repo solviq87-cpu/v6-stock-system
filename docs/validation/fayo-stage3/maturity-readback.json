@@ -1,0 +1,75 @@
+{
+  "selection": "isolated frozen fixture; original live selection and delivery unverified",
+  "priceSource": "sina",
+  "priceBasis": "unadjusted",
+  "file": "docs/validation/fayo-strategy-comparison-20261128/history.json",
+  "inputSha256": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+  "providerResponseSha256": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+  "historicalReceivedAt": 1795794481090,
+  "day": "2026-11-20",
+  "code": "600000",
+  "freezeHash": "d4fd93a475276f1065d48b179b75d8b07f76d359d19c87e049cd9cad11b61d50",
+  "reviewHash": "216e4e9f2b83d4a317abba6498fe00cb3cf3116c729c572748b8e3bac1391a85",
+  "beforeFirstClose": [
+    "pending-close",
+    "pending-close",
+    "pending-close"
+  ],
+  "firstCloseBeforeWorker": {
+    "status": "awaiting-review",
+    "reviewHash": null
+  },
+  "beforeHistoricalReceipt": [
+    "missing-bar",
+    "missing-bar",
+    "missing-bar"
+  ],
+  "windows": [
+    {
+      "days": 1,
+      "target": "2026-11-23",
+      "status": "corporate-action-unknown",
+      "ohlc": {
+        "close": 10.75,
+        "high": 10.86,
+        "low": 10.64,
+        "open": 10.8
+      },
+      "receivedAt": 1795794481090,
+      "changePct": null,
+      "netReturn": null
+    },
+    {
+      "days": 3,
+      "target": "2026-11-25",
+      "status": "corporate-action-unknown",
+      "ohlc": {
+        "close": 10.67,
+        "high": 10.79,
+        "low": 10.52,
+        "open": 10.74
+      },
+      "receivedAt": 1795794481090,
+      "changePct": null,
+      "netReturn": null
+    },
+    {
+      "days": 5,
+      "target": "2026-11-27",
+      "status": "corporate-action-unknown",
+      "ohlc": {
+        "close": 10.55,
+        "high": 10.72,
+        "low": 10.44,
+        "open": 10.69
+      },
+      "receivedAt": 1795794481090,
+      "changePct": null,
+      "netReturn": null
+    }
+  ],
+  "endpoint": "/api/decision-center/pick-review?day=2026-11-20",
+  "authorizedStatus": 200,
+  "viewerLocked": true,
+  "independentExecutedOrForwardSamples": 0
+}

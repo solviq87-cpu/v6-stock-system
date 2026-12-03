@@ -144,3 +144,15 @@ test('one per-record formal journal digest cannot represent two securities, whil
   }
  }
 });
+
+test('average precision groups ties and preserves the frozen event base rate and withheld outcomes',()=>{
+ const fs=[.9,.9,.2,.1].map((value,i)=>freeze(32,i,value)),ys=fs.map((f,i)=>label(f,i%2===0));
+ const r=run(fs,ys),c=r.validationRaw.classification;
+ assert.equal(c.positiveSamples,2);near(c.baseEventRate,.5);near(c.averagePrecision,(.5+2/3)/2);
+ assert.equal(r.validationRaw.curve.reduce((n,b)=>n+b.positives,0),2);
+ near(run([...fs].reverse(),ys).validationRaw.classification.averagePrecision,c.averagePrecision);
+ const neg=run(fs,fs.map(f=>label(f,false))).validationRaw.classification;
+ assert.equal(neg.baseEventRate,0);assert.equal(neg.averagePrecision,null);
+ const withheld=run(fs,ys,time(55)).validationRaw.classification;
+ assert.equal(withheld.averagePrecision,null);assert.equal(withheld.baseEventRate,null);
+});

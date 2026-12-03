@@ -27,4 +27,25 @@ function intradayDiscoveries(signals,day,now){
 function publicSignals(rows){
  return (rows||[]).filter(row=>row?.publicMarketDiscovery===true&&row.evidenceArchiveStatus==='archived'&&row.signalId);
 }
-module.exports={intradayDiscoveries,publicSignals};
+// Only committed journal records receive durable identities. The transport adds
+// its own opaque SSE ID, so a retry can refer to the same business event.
+function signalStreamPayload(rows,scope,now) {
+ const items=[],seen=new Set();
+ const {aShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
+ for(const row of rows){
+  if(row?.evidenceArchiveStatus!=='archived'||!/^\d{6}$/.test(row.code)||!/^[a-f0-9]{64}$/.test(row.signalId)||
+    !Number.isSafeInteger(row.ts)||row.ts<=0||row.ts>MAX_MARKET_INSTANT||row.ts>now||seen.has(row.signalId))continue;
+  const isPublic=row.publicMarketDiscovery===true;
+  if(scope!==(isPublic?'public':'editor'))continue;
+  seen.add(row.signalId);
+  const quoteAt=Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&row.quoteAt<=row.ts?row.quoteAt:null;
+  const receivedAt=quoteAt!==null&&Number.isSafeInteger(row.receivedAt)&&row.receivedAt>=quoteAt&&row.receivedAt<=row.ts?row.receivedAt:null;
+  items.push({type:row.type,name:row.name,code:row.code,price:row.price,pct:row.pct,prob:row.prob,
+    event:{specversion:'1.0',id:row.signalId,source:'/fayo/signal-journal',type:'fayo.signal.archived',
+      subject:row.code,time:new Date(row.ts).toISOString(),
+      data:{scope,tradeDate:aShareCalendarDate(row.ts),quoteAt,receivedAt,strategyVersion:row.strategyVersion||null}}});
+  if(items.length===8)break;
+ }
+ return {time:new Date(now).toLocaleTimeString('zh-CN'),items};
+}
+module.exports={intradayDiscoveries,publicSignals,signalStreamPayload};

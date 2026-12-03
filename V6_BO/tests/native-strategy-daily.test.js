@@ -46,3 +46,40 @@ test('default native clock is an explicit undated deterministic reconstruction, 
  assert.equal(explicit.replay.generationTimeStatus,undefined);
  assert.deepEqual(explicit.signals,a.signals);
 });
+
+test('a delayed close never enters earlier price-rule replay and does not suppress independent strategies',()=>{
+ const old=runNativeDaily(history);
+ const delayed=structuredClone(history),day=24,later=day+2;
+ delayed.stocks[0].bars[day].knownAt=dates[later]+'T15:01:00+08:00';
+ const changed=runNativeDaily(delayed);
+ assert.deepEqual(changed.details.slice(0,day),old.details.slice(0,day));
+ for(const key of ['fourteen','bazi']){
+  assert.match(changed.details[day].results[key].reason,/收盘K线在决策时点不可用/);
+  assert.deepEqual(changed.details[later].results[key],old.details[later].results[key]);
+ }
+ for (const key of ['gpt','python'])assert.deepEqual(changed.details[day].results[key],old.details[day].results[key]);
+ // The intervening day can see only its own bar, never both sides of the gap.
+ const afterGap=changed.details[day+1].results;
+ assert.deepEqual(afterGap.bazi.insufficient,old.details[0].results.bazi.insufficient);
+ assert.ok(afterGap.fourteen.known<=old.details[day+1].results.fourteen.known);
+});
+test('unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts',()=>{
+ for(const fields of [{isClosed:false},{code:'600000'},{knownAt:dates[10]+'T11:22:00+08:00'},{suspended:true},{volume:0},{knownAt:null}]){
+  const h=structuredClone(history);Object.assign(h.stocks[0].bars[10],fields);
+  const r=runNativeDaily(h).details[10].results;
+  for(const system of ['fourteen','bazi'])assert.equal(r[system].verdict,'unknown');
+  assert.match(r.fourteen.reason,/收盘K线在决策时点不可用/);
+ }
+});
+
+test('a malformed Python result is quarantined for its own security-day while the other verdicts survive',()=>{
+ const date=dates[13],other=runNativeDaily(history).details[13].results;
+ const malformed={symbol:'000001',date,observedThrough:date,evaluatorVersion:'invalid',rounds:[]};
+ const r=runNativeDaily(history,{pythonEvidence:{['000001/'+date]:malformed}});
+ const v=r.details[13].results;
+ assert.equal(r.signals.length,dates.length*4);
+ for(const system of ['fourteen','bazi','gpt'])assert.deepEqual(v[system],other[system]);
+ assert.equal(v.python.verdict,'unknown');assert.deepEqual(v.python.rejectedDataInputs,['pythonEvidence']);
+ assert.match(v.python.reason,/Python评估器版本无效/);
+ assert.equal(r.canTrade,false);
+});

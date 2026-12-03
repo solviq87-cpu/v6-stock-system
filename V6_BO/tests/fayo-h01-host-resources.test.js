@@ -48,3 +48,18 @@ test('H01.9 real local Node OS and filesystem sample is read-only and bounded', 
   if (r.memory.totalBytes !== null) assert.ok(r.memory.freeBytes <= r.memory.totalBytes);
   if (r.disk.totalBytes !== null) assert.ok(r.disk.availableBytes <= r.disk.totalBytes);
 });
+
+test('runtime diagnostic separates checked installation and running identity without exporting private fields', async () => {
+  const { runtimeDiagnostic } = require('../deploy/windows-host/host-audit');
+  const sha = 'a'.repeat(40);
+  for (const state of ['running','stopped','unsafe-private-permissions','running-source-mismatch']) {
+    const diagnostic = await runtimeDiagnostic(['--home','/private/test'], async args => {
+      assert.deepEqual(args, ['check','--home','/private/test']);
+      return {code:state, sourceSha:sha, health:state==='running', mode:'smoke', path:'/private/test', token:'private-test-only'};
+    });
+    assert.equal(diagnostic.runningSha, state==='running' ? sha : null);
+    assert.equal(diagnostic.installedSha, ['running','stopped'].includes(state) ? sha : null);
+    assert.doesNotMatch(JSON.stringify(diagnostic), /private-test-only|\/private\/test/);
+  }
+  await assert.rejects(runtimeDiagnostic(['stop']), /usage/);
+});

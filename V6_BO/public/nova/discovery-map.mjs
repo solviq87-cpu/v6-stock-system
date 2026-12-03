@@ -29,7 +29,7 @@ export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar,study
   const show=()=>{
    const rows=groups.get(selected)||[];
    list.replaceChildren(...(rows.length?[h('strong',{},selected+' · '+rows.length+' 只'),...rows.map(row=>
-    button(row.code+' · '+row.name,e=>ctx.selectStock(row.code,{...row,signalId:row.rootSignalId},e.currentTarget),'quiet'))]:
+    button(row.code+' · '+row.name,e=>ctx.selectStock(row.code,{...row,poolDay:data.day,radarDay:data.day,historicalClose:data!==ctx.state?.opportunityRadar&&data.day!==ctx.state?.opportunityRadar?.day,signalId:row.stateEvidenceId||row.rootSignalId},e.currentTarget),'quiet'))]:
     [h('p',{},groups.size?'面积表示所选日期雷达已归档的股票数。选择分组查看股票。':'所选日期尚无可见归档记录。')]));
   };
   const buttons=marketRectangles(weights,{width:100,height:100,weight:'count'}).map(cell=>{

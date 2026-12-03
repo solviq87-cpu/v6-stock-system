@@ -12,6 +12,8 @@ test('diagnostic identity includes the actual native models, indicators, risk, f
  const m=manifest(),files=new Set(m.files.map(f=>f.path));
  for(const required of ['src/core/evolution-research-statistics.js','src/core/research-causal-diagnostics.js','src/core/native-strategy-daily-runner.js','src/core/python-three-round-evidence.js','myrules.js','bazi.js','src/core/multi-strategy-engine.js','src/core/strategy-engine.js','src/strategy/historical-indicators.js','src/core/trading-fees.js','src/core/execution-risk.js','src/core/portfolio-risk-gate.js','src/core/common-entry-risk.js','src/core/corporate-settlements.js','src/core/historical-universe.js','src/strategy/research-v2-position-ledger-backtest.js','strategies/a-share-strategy-pack.json','package-lock.json'])assert.ok(files.has(required),required);
  assert.equal(files.size,m.files.length);assert.equal(m.runtime.node,process.versions.node);assert.match(m.fingerprint,/^[a-f0-9]{64}$/);assert.ok(m.files.every(f=>!path.isAbsolute(f.path)&&!f.path.startsWith('data/')));
+ assert.ok(files.has('src/strategy/historical-indicator-dictionary.js'));
+ assert.ok(files.has('src/core/ohlc-volatility-research.js'));
 });
 test('transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code',t=>{
  const {root,write}=sources(t);

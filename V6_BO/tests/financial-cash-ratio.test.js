@@ -90,3 +90,32 @@ test('two internally consistent but different values under one day-precision rev
   assert.equal(conflict.supplierCheck.status, 'source-field-conflict');
   assert.deepEqual(new Set(conflict.supplierCheck.rawHashes), new Set([first.datasets.period.rawHash, second.datasets.period.rawHash]));
 });
+
+test('a typed copy from the same F10 source cannot replace withdrawn or missing corroboration', () => {
+  const supplemental = {code,source:'eastmoney-financials',reportDate:'2026-09-30',
+    publishedAt:receivedAt-5000,updatedAt:receivedAt-4000,recordedAt:receivedAt,availableAt:receivedAt,
+    evidenceHash:'c'.repeat(64),revisionId:'copied',unit:'ratio',value:99};
+  for(const [sourceFields,expected] of [[{},1.2],[{NCO_NETPROFIT:null},null],[{XSJLL:0},null],[{ORG_TYPE:'银行'},null]]){
+    const version=receipt(sourceFields);version.features={operatingCashToProfit:supplemental};
+    assert.equal(metric([version],receivedAt).value,expected);
+  }
+});
+
+test('same-report operating diagnostics require general industry, explicit fields and as-of revisions',()=>{
+ const fields={QYCS:2,TOAZZL:0.5,XSJLL:12,CHZZTS:45,YSZKZZTS:30,PAYABLE_TDAYS:25,
+  PARENTNETPROFIT:1000,KCFJCXSYJLR:800,EPSJB:1,EPSKCJB:0.8,INTEREST_COVERAGE_RATIO:2};
+ const current=receipt(fields),d=current.datasets.period;
+ d.records.unshift({...d.records[0],reportDate:'2025-09-30',publicationDate:'2025-10-27',updatedDate:'2025-10-27',
+  values:{...d.records[0].values,QYCS:1.5,TOAZZL:0.4,XSJLL:10}});
+ const review=(versions,asOf=receivedAt)=>buildFinancialHealthEvidence({code,asOf,financials:{versions}}).operatingReview;
+ const r=review([current]);assert.equal(r.dupont.productPct,12);
+ const diff=r.dupont.contributionsPct.reduce((s,x)=>s+x,0);assert.ok(Math.abs(diff-6)<1e-12);
+ assert.equal(r.cashConversion.cycleDays,50);assert.equal(r.recurring.excludedProfitCny,200);assert.equal(r.canTrade,false);
+ assert.equal(review([current],receivedAt-1),null);
+ const conflict=receipt({...fields,KCFJCXSYJLR:710},receivedAt+1);
+ const c=review([current,conflict],receivedAt+1);assert.equal(c.recurring,null);assert.equal(c.cashConversion.cycleDays,50);
+ assert.equal(review([receipt({...fields,ORG_TYPE:'银行'})]).dupont,null);
+ assert.equal(review([receipt({...fields,QYCS:-1})]).dupont,null);
+ assert.equal(review([receipt({...fields,PAYABLE_TDAYS:null})]).cashConversion,null);
+ assert.equal(review([receipt({...fields,KCFJCXSYJLR:0})]).recurring.adjustedParentNetProfitCny,0);
+});

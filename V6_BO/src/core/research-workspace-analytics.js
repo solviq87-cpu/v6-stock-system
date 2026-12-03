@@ -4,6 +4,7 @@ const {conditionChanges}=require('./research-workspace-decision');
 const {describeTail,environmentEvidence}=require('./research-review-metrics');
 const evaluationProtocol=require('./research-evaluation-protocol');
 const {quoteUseEligibility,quoteObservationView}=require('./quote-observation-view');
+const {returnDistribution}=require('./return-distribution');
 const finite=x=>typeof x==='number'&&Number.isFinite(x),array=x=>Array.isArray(x)?x:[];
 const average=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 const round=x=>finite(x)?+x.toFixed(4):null;
@@ -83,6 +84,8 @@ function marketPosition(events,symbol,asOf){
   out.boards.push({code:board.code,name:board.name,category:board.category,tradeDate:board.quoteDate,quoteAt:board.quoteAt,membersObservedAt:board.membersObservedAt,
    memberHash,memberCount:board.members.length,observedMembers:ranked.length,coveragePct:round(coverage*100),
    rank:role==='unknown'||best!==worst?null:best,rankRange:eligibleRank?{best,worst}:null,
+   fullMembershipRankBounds:eligibleRank?{best,worst:worst+board.members.length-ranked.length}:null,
+   returnDispersion:ranked.length>=5&&coverage>=.8?returnDistribution(ranked.map(r=>r.changePct).reverse()):null,
    phase,role,history:last3,phaseBasis:'截止最新交易日同身份同成员连续3个交易日涨幅变化，仅描述性观察',
    roleBasis:'已封存同日同价基成员涨幅相对位置，并列跨分位时保持未知，不认证龙头或补涨',
    changePct:finite(board.changePct)&&board.changePct>=-100?board.changePct:null,

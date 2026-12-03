@@ -113,7 +113,10 @@ function renderReport(result,ctx,includeRules=true){
         ['涨跌幅中位数',number(structure.medianReturnPct)+'%'],
         ['样本等权涨跌幅',number(structure.equalWeightReturnPct)+'%'],
         ['近期样本上涨占比',number(structure.upShare*100)+'%'],
-        ['全池成交集中度（HHI）',finite(structure.turnoverHHI)?number(structure.turnoverHHI):'分母不足']
+        ['样本涨跌幅四分位距',finite(structure.returnIqrPctPoints)?number(structure.returnIqrPctPoints)+' 个百分点':'样本不足'],
+        ['样本涨跌幅标准差',finite(structure.returnPopulationSdPctPoints)?number(structure.returnPopulationSdPctPoints)+' 个百分点':'样本不足'],
+        ['全池成交集中度（HHI）',finite(structure.turnoverHHI)?number(structure.turnoverHHI):'分母不足'],
+        ...(finite(structure.observedAmountHHI)&&structure.amountObserved<structure.universeSize?[['已知成交额样本 HHI（'+structure.amountObserved+' 只）',number(structure.observedAmountHHI)]]:[])
       ]),n('p',plainResearchMeaning('成交集中度（HHI）'),'fy-muted')));
     }else el.append(box('近期报价覆盖不足',sample));
   }
@@ -396,6 +399,15 @@ function evidence(ctx){
       const row=event.row;
       const e=row.evidence||{},card=box(e.title||'无标题',val(e.source)+' · '+event.revisionStatus,facts([['正文范围',e.bodyScope==='provider-summary'?'摘要或节选':'导入原文，未独立核实'],['发布',clock(e.publishedAt)],['接收',clock(e.receivedAt)],['归档可知时间',clock(event.knownAt)],['修订/撤稿',clock(e.revisedAt)],['证券主体',event.subjects.join('、')],['正式披露',event.formalDisclosure],...(!event.indexAdjustment?[['生效日期（原文声明，非核验时点）',event.effectiveDate?event.effectiveDate+' · '+event.effectiveQuote:'未知']]:[]),...(!event.capitalActivity?[['原文金额字样（非核定金额）',event.amounts.join('、')||'未知']]:[]),['修订链',event.chainComplete?'返回范围内连续':'不完整']]));
       if(arr(event.missing).length)card.append(n('p','待核验事项：'+arr(event.missing).join('；')+'。影响：本条仍需原证据核对，不能据此确认买卖依据。','fy-note'));
+      const financial=row.financialReview,flow=financial?.freeCashflow;
+      if(flow&&financial.symbol===e.securities[0]&&flow.code===financial.symbol&&flow.recordedAt===event.knownAt&&flow.recordedAt<=asOf){
+        card.append(detail('披露口径自由现金流',facts([
+          ['合并报表期间',flow.accountingPeriod.start+' 至 '+flow.accountingPeriod.end],
+          ['经营活动现金净额（元）',flow.operatingCashCny],['购建长期资产支付的现金（元）',flow.capexCashCny],
+          ['两项相减（元）',flow.valueCnyDecimal],['原表页码',flow.cellLocations.map(c=>c.page).join('、')],
+          ['归档时点',clock(flow.recordedAt)],['行业与资本开支质量','需结合同业及季节性核验']
+        ])));
+      }
       const adjustment=event.indexAdjustment;
       if(adjustment){
         const states={'future-date':'计划日期未到','date-reached-unverified':'已到计划日期，实施未核实','date-passed-unverified':'已过计划日期，实施未核实','unknown-date':'计划日期不明确','manual-review':'存在澄清或计划变更，待复核',inactive:'该截点不作为有效计划'};

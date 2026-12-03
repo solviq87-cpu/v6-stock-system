@@ -95,8 +95,10 @@ export function noticeView({dir,state,book}){
   const deliveryEvidence=data.devices.map(d=>{
     const r=d.lastGatewayReceipt,valid=r&&typeof r.day==='string'&&Number.isSafeInteger(r.attemptedAt)&&Number.isSafeInteger(r.recordedAt)&&r.attemptedAt<=r.recordedAt&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
     const code=valid&&Number.isInteger(r.status)&&r.status>=100&&r.status<=599?r.status:null;
-    return {deviceId:d.id,...(d.channel==='bark'?{channel:'bark'}:{}),day:valid?r.day:null,attemptedAt:valid?r.attemptedAt:null,recordedAt:valid?r.recordedAt:null,
-      gatewayStatus:code===null?'unknown':code>=200&&code<300?'accepted':code>=400&&code<500&&code!==408?'rejected':'unknown',
+    const localFailure=r?.disposition==='not-submitted'&&Number.isSafeInteger(r.recordedAt)&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
+    return {deviceId:d.id,...(d.channel==='bark'?{channel:'bark'}:{}),day:valid||localFailure?r.day:null,attemptedAt:valid?r.attemptedAt:null,recordedAt:valid||localFailure?r.recordedAt:null,
+      attemptId:valid||localFailure?r.attemptId??null:null,
+      gatewayStatus:localFailure?'not-submitted':code===null?'unknown':code>=200&&code<300?'accepted':code>=400&&code<500&&code!==408?'rejected':'unknown',
       gatewayStatusCode:code,receiverConfirmed:false,readConfirmed:false};
   });
   return {devices:data.devices.length,deviceIds:data.devices.map(d=>d.id),deliveryEvidence,notices:data.notices.filter(n=>n.createdAt>=(state?.ledgerStartAt||0)).slice(-50).reverse().map(n=>({...n,muted:muted.includes(n.type)}))};
@@ -114,8 +116,8 @@ export function resetNoticeArchive({dir}){
   const safe=workspace.privateRoot(dir);
   if(!fs.existsSync(ledger(safe)))return;
   return guarded(safe,()=>{
-    const data=load(safe);data.notices=[];data.checkedDay='';
-    for(const d of data.devices){delete d.pending;delete d.lastGatewayReceipt;}
+    const data=load(safe);data.notices=[];data.checkedDay='';delete data.expiredDeviceAttempts;
+    for(const d of data.devices){delete d.pending;delete d.lastGatewayReceipt;delete d.gatewayAttempts;}
     write(ledger(safe),data);
     const prev=read(schedule(safe),null);
     if(prev)write(schedule(safe),{time:prev.time,checkedDay:'',retryAt:0});
@@ -130,6 +132,15 @@ export function hasDueWebNotices({dir,day,now=Date.now()}){
 function retryMarker(dir,time,data,day){
   const pending=data.devices.map(d=>d.pending).filter(p=>p?.day===day);
   write(schedule(dir),{time,checkedDay:day,retryAt:pending.length?Math.min(...pending.map(p=>Math.max(p.at,p.lease||0))):0});
+}
+// The same attempt ID survives a crash between transport submission and receipt.
+function recordAttempt(device, pending, status, recordedAt, disposition) {
+  const attemptId=pending.token;
+  const receipt={attemptId,day:pending.day,attemptedAt:pending.submittedAt??null,recordedAt,status,
+    disposition,noticeIds:(pending.noticeRefs||[]).filter(n=>pending.types.includes(n.type)).map(n=>n.id)};
+  device.lastGatewayReceipt=receipt;
+  const previous=device.gatewayAttempts||[];
+  device.gatewayAttempts=[...previous.filter(row=>row.attemptId!==attemptId).slice(-31),receipt];
 }
 function makeNotices(state,day,now){
   const review=buildReview(state,{date:day,period:'day',depth:'brief',quality:'all',set:'research'});
@@ -187,8 +198,8 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
     if(!isPrimary()||!isCurrent())return {generated:0,deliveries:[]};
     const data=load(safe),epoch=state.ledgerStartAt||0;
     if(epoch>(data.epoch||0)){
-      data.epoch=epoch;data.notices=data.notices.filter(n=>n.createdAt>=epoch);data.checkedDay='';
-      for(const d of data.devices){delete d.pending;delete d.lastGatewayReceipt;}
+      data.epoch=epoch;data.notices=data.notices.filter(n=>n.createdAt>=epoch);data.checkedDay='';delete data.expiredDeviceAttempts;
+      for(const d of data.devices){delete d.pending;delete d.lastGatewayReceipt;delete d.gatewayAttempts;}
     }
     const fresh=data.checkedDay===day?[]:makeNotices(state,day,now).filter(n=>!data.notices.some(p=>p.id===n.id));
     const capturedReview=reviewAuthority();
@@ -198,32 +209,52 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
     const types=[...new Set(fresh.map(n=>n.type).filter(t=>!muted.includes(t)))];
     for(const d of data.devices){
       if(d.pending?.day!==day)delete d.pending;
-      if(types.length)d.pending={day,types:[...types],attempts:0,at:now,lease:0,...(types.includes('review')?{reviewAuthority:{...capturedReview}}:{})};
+      const pending=d.pending;
+      if(pending?.token && pending.lease<=now && pending.phase!=='reserved'){
+        // A legacy in-flight lease does not distinguish reservation from dispatch.
+        // The remote side may already have accepted it. Keep the in-app fact.
+        recordAttempt(d,pending,null,Date.now(),'unknown');
+        delete d.pending;
+      }
+      if(types.length)d.pending={day,types:[...types],noticeRefs:fresh.map(({id,type})=>({id,type})),attempts:0,at:now,lease:0,...(types.includes('review')?{reviewAuthority:{...capturedReview}}:{})};
       retainTypes(d);
     }
-    // Reserve delivery before network I/O. Expired leases recover after a crash.
+    // An expired reservation is safe to reclaim before the submission boundary.
     const deliveries=data.devices.filter(d=>d.pending?.at<=now&&(d.pending.lease||0)<=now).slice(0,2);
-    for(const d of deliveries){d.pending.lease=now+90000;d.pending.token=randomUUID();}
+    for(const d of deliveries){d.pending.lease=now+90000;d.pending.token=randomUUID();d.pending.phase='reserved';}
     if(!isPrimary()||!isCurrent())return {generated:0,deliveries:[]};
     write(keyfile,data);retryMarker(safe,time,data,day);
     return {generated:fresh.length,deliveries:deliveries.map(d=>({id:d.id,endpoint:d.endpoint,channel:d.channel,key:d.key,token:d.pending.token}))};
   });
   let sent=0;
   await Promise.all(batch.deliveries.map(async task=>{
+    if(!isPrimary()||!isCurrent())return;
+    let keys,deviceKey,prepared=true;
+    try {
+      if(task.channel==='bark')deviceKey=barkKey(task.key);
+      else keys=keyFor(root,false);
+    } catch { prepared=false; }
+    const permitted=guarded(safe,()=>{
+      if(!isPrimary()||!isCurrent())return false;
+      const data=load(safe),device=data.devices.find(d=>d.id===task.id&&d.pending?.token===task.token);
+      if(!device)return false;
+      retainTypes(device);
+      if(device.pending){
+        if(prepared){
+          device.pending.phase='submitting';device.pending.submittedAt=now;
+          recordAttempt(device,device.pending,null,Date.now(),'unknown');
+        }else{
+          recordAttempt(device,device.pending,null,Date.now(),'not-submitted');
+          delete device.pending;
+        }
+      }
+      write(keyfile,data);retryMarker(safe,time,data,day);
+      return Boolean(device.pending)&&isPrimary()&&isCurrent();
+    });
+    if(!permitted)return;
     let status=0,retryAt=0;
-    try{
-      // Recheck role and subscription immediately before dispatch.
-      if(!isPrimary()||!isCurrent())return;
-      const permitted=guarded(safe,()=>{
-        if(!isPrimary()||!isCurrent())return false;
-        const data=load(safe),device=data.devices.find(d=>d.id===task.id&&d.pending?.token===task.token);
-        if(!device)return false;
-        retainTypes(device);
-        write(keyfile,data);retryMarker(safe,time,data,day);
-        return Boolean(device.pending)&&isPrimary()&&isCurrent();
-      });
-      if(!permitted)return;
-      const res=task.channel==='bark'?await sendBark(barkKey(task.key)):await sendPush(task.endpoint,keyFor(root,false),hash(book+'/'+day),now);
+    try {
+      const res=task.channel==='bark'?await sendBark(deviceKey):await sendPush(task.endpoint,keys,hash(book+'/'+day),now);
       status=typeof res==='number'?res:res?.status;if(!Number.isInteger(status)||status<100||status>599)status=0;retryAt=Number.isFinite(res?.retryAt)?res.retryAt:0;
     }catch{status=0;}
     guarded(safe,()=>{
@@ -232,13 +263,23 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
       if(device?.pending?.token!==task.token)return;
       // This is the gateway's response to an empty push, not evidence of a
       // device receipt or a user's reading. Never resurrect revoked devices.
-      device.lastGatewayReceipt={day,attemptedAt:now,recordedAt:Date.now(),status:Number.isInteger(status)&&status>=100&&status<=599?status:null};
+      recordAttempt(device,device.pending,status||null,Date.now(),status?'gateway-response':'unknown');
       if(status>=200&&status<300){delete device.pending;sent++;}
-      else if([404,410].includes(status))data.devices=data.devices.filter(d=>d.id!==task.id);
+      else if([404,410].includes(status)){
+        const previous=data.expiredDeviceAttempts||[];
+        const archived=device.gatewayAttempts.map(receipt=>({...receipt,deviceId:device.id}));
+        data.expiredDeviceAttempts=previous.concat(archived).slice(-128);
+        data.devices=data.devices.filter(d=>d.id!==task.id);
+      }
       else{
         const p=device.pending;p.attempts++;
-        if(p.attempts>=5)delete device.pending;
-        else{p.at=Math.max(retryAt,now+Math.min(3600000,60000*2**(p.attempts-1)));delete p.token;delete p.lease;}
+        const temporary=status===429||status>=500;
+        // Preserve one same-device risk prompt if the provider response was lost.
+        // An ordinary review, or an explicit permanent rejection, needs no replay.
+        const retryRisk=(status===0||status===408)&&p.types.includes('risk')&&!p.uncertainRiskRetried;
+        if(retryRisk){p.types=['risk'];p.uncertainRiskRetried=true;}
+        if((!temporary&&!retryRisk)||p.attempts>=5)delete device.pending;
+        else{p.at=Math.max(retryAt,now+Math.min(3600000,60000*2**(p.attempts-1)));delete p.token;delete p.lease;delete p.phase;delete p.submittedAt;}
       }
       retainTypes(device);
       write(keyfile,data);retryMarker(safe,time,data,day);

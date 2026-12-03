@@ -2,7 +2,7 @@
 // Pure projections over the existing archive. Receipt time, source identity and
 // closed periods are retained; these views cannot approve or execute an order.
 const {createHash}=require('node:crypto');
-const {financialFeatures,latestCashRatioCheck}=require('./public-stock-financials');
+const {financialFeatures,latestCashRatioCheck,periodOperatingReview}=require('./public-stock-financials');
 const {performanceStatistics}=require('./performance-statistics');
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
 const {confirmedFact}=require('../../public/nova/shortline/pressure.js');
@@ -356,6 +356,9 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
   // Supplementary typed observations must carry their own disclosed revision,
   // unit and receipt. No unverified supplier numeric alias is interpreted here.
   for(const [key,,unit] of FINANCIAL_FIELDS){
+   // The original F10 check owns this supplier field when its report is
+   // present. A typed copy cannot substitute for a withdrawn or missing ratio.
+   if(key==='operatingCashToProfit'&&latest&&version?.features?.[key]?.source===latest.source)continue;
    const e=version?.features?.[key],received=receipt(e),available=instant(e?.availableAt),publication=instant(e?.publishedAt)||instant(e?.publicationDate,true),updated=instant(e?.updatedAt)||instant(e?.updatedDate,true);
    if(version?.symbol===String(code)&&!isTest(version)&&version.retracted!==true&&!isTest(e)&&e?.code===String(code)&&source(e)&&e.unit===unit&&finite(e.value)&&dayOK(e.reportDate)&&publication!==null&&updated!==null&&received!==null&&available!==null&&instant(e.reportDate)<=publication&&publication<=updated&&updated<=received&&updated<=available&&received<=at&&available<=at&&/^[a-f0-9]{64}$/.test(e.evidenceHash||'')&&typeof e.revisionId==='string'&&e.revisionId.length)fields[key]={...e,recordedAt:received,availableAt:available};
   }
@@ -377,7 +380,7 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
  const disclosures=financialDisclosures({versions,archive,code:String(code||''),asOf:at}),valuation=financialValuation({versions,code:String(code||''),asOf:at});
  const disclosureRisks=disclosures.categories.flatMap(c=>c.items.filter(e=>e.risk).map(e=>({id:c.id,reason:e.risk,evidence:e.evidence})));
  const missing=[...metrics.filter(m=>m.status==='unknown').map(m=>m.label),...disclosures.categories.filter(c=>c.status!=='observed').map(c=>c.label),...valuation.metrics.filter(m=>m.status==='unknown').map(m=>m.label),...valuation.metrics.filter(m=>m.industryComparison.status!=='comparable').map(m=>m.label+'行业对照')];
- return {version:VERSION,asOf:at,code:String(code||''),status:count===0&&disclosures.coverage.observed===0&&valuation.coverage.observed===0?'unknown':missing.length?'partial':'observed-research-only',coverage:{observed:count,total:metrics.length},metrics,disclosures,valuation,risks:[...risks,...disclosureRisks],missing,conflictingFields:[...new Set(conflicts)],revisions:used.sort((a,b)=>a.recordedAt-b.recordedAt||a.field.localeCompare(b.field)),
+ return {version:VERSION,asOf:at,code:String(code||''),status:count===0&&disclosures.coverage.observed===0&&valuation.coverage.observed===0?'unknown':missing.length?'partial':'observed-research-only',coverage:{observed:count,total:metrics.length},metrics,disclosures,valuation,operatingReview:periodOperatingReview(visibleVersions,{code:String(code),asOf:at}),risks:[...risks,...disclosureRisks],missing,conflictingFields:[...new Set(conflicts)],revisions:used.sort((a,b)=>a.recordedAt-b.recordedAt||a.field.localeCompare(b.field)),
   existingRadar:radar===undefined?null:structuredClone(radar),thresholdVersion:'financial-health-1',thresholdBasis:'透明研究提示，行业阈值未经独立增益验证',...flags};
 }
 function signalPriceReview({signal,latestQuote,latestObservation,asOf,decisionAt}){

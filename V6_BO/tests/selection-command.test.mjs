@@ -275,3 +275,62 @@ test('conflicting original quotes and future score receipts cannot select a secu
     assert.equal(rank([{...first,...late}]).status,'data-missing');
   }
 });
+
+test('hard suspension and padded ST labels exclude candidates before ranking or a favorable OR condition',()=>{
+  for(const risk of [{tradeStatus:'suspended'},{tradeStatus:'halted'},{name:'　*ST测试'}]){
+    const row=stock('600001',{receivedAt:now,pct:3,score:99,...risk});
+    const state={pool:[row],marketClock:{day}};
+    for(const query of ['精选评分前5','组合【测试】任一：精选评分前5且涨幅>0%且股价>9元']){
+      assert.deepEqual(evaluateSelectionCommand(query,{state,now}).items,[]);
+    }
+  }
+});
+
+test('counted conditions retain each executed comparison and reject impossible prices or negative turnover',()=>{
+  const raw='组合【观察】任一：评分前3且股价>9元且换手率>=2%且涨幅>5%';
+  const state={pool:[stock('600001',{receivedAt:now,turnover:-1,pct:2})],marketClock:{day}};
+  const first=evaluateSelectionCommand(raw,{state,now}).items[0];
+  assert.deepEqual(first.commandConditions.map(c=>c.satisfied),[true,null,false]);
+  assert.match(first.selectionWhy,/不成立，实际 2%/);
+  for(const price of [0,-1]){
+    state.pool[0].price=price;
+    assert.equal(evaluateSelectionCommand('评分前3且股价<1元',{state,now}).status,'data-missing');
+  }
+});
+
+test('graphical all, any and counted clauses enumerate unknowns and mandatory exclusion independently',()=>{
+  const values=[false,true,null];
+  for(const minimum of [1,2,3]){
+    const mode=minimum===1?'任一':minimum===2?'至少2项':'全部';
+    const raw='组合【考察】'+mode+'：评分前3且股价>10元且换手率>2%且涨幅>5%且排除停牌';
+    for(const a of values)for(const b of values)for(const c of values)for(const halt of [false,null]){
+      const set=(value,threshold)=>value===null?null:threshold+(value?1:0);
+      const state={marketClock:{day},pool:[stock('600001',{receivedAt:now,price:set(a,10),turnover:set(b,2),pct:set(c,5),suspended:halt})]};
+      const r=evaluateSelectionCommand(raw,{now,state}),facts=[a,b,c];
+      const yes=facts.filter(v=>v===true).length,unknown=facts.filter(v=>v===null).length;
+      const expected=yes+unknown<minimum?'no-match':halt===null||yes<minimum?'data-missing':'observed';
+      assert.equal(r.status,expected,JSON.stringify({minimum,a,b,c,halt}));
+      if(expected==='observed')assert.deepEqual(r.items[0].commandConditions.map(v=>v.satisfied),[...facts,true]);
+    }
+  }
+});
+
+test('exclusive bounds and equality reject unreachable full conjunctions while alternatives remain reachable',()=>{
+  for(const [lo,hi] of [['>','<='],['>=','<'],['=','<'],['>','=']]){
+    const comparison='精选评分前5且成交额'+lo+'1亿元且成交额'+hi+'10000万元';
+    for(const prefix of ['','组合【边界】全部：','组合【边界】至少2项：']){
+      const result=parseSelectionCommand(prefix+comparison);
+      assert.equal(result.ok,false);assert.match(result.error,/阈值互斥/);
+    }
+    assert.equal(parseSelectionCommand('组合【区间外】任一：'+comparison).ok,true);
+  }
+  assert.equal(parseSelectionCommand('精选评分前5且评分>=80且评分<=80').ok,true);
+});
+
+test('date cells share Shanghai formatting across browser time zones and reject invalid epochs',async()=>{
+  const {dateTime}=await import('../public/nova/ui.js');
+  const reference=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',dateStyle:'short',timeStyle:'medium',hour12:false});
+  const times=[Date.parse('2026-12-01T15:59:59Z'),Date.parse('2026-12-01T16:00:00Z'),Date.parse('2026-12-02T16:00:00Z')];
+  for(const n of times)assert.equal(dateTime(n),reference.format(n));
+  for(const n of [1e18,NaN,null,'','invalid'])assert.equal(dateTime(n),'日期未知');
+});

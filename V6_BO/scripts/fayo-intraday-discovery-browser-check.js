@@ -49,7 +49,13 @@ function instrument({token,offset}){
      const {value,done}=await reader.read();if(done)return;
      tail=(tail+decoder.decode(value,{stream:true})).slice(-16384);
      if(tail.includes('\n'))window.discoveryStream.connected=true;
-     if(tail.includes('event: signal')){window.discoveryStream.signalAt=Date.now();return;}
+     const frames=tail.split('\n\n');tail=frames.pop();
+     for(const frame of frames){
+      if(!frame.startsWith('event: signal\n'))continue;
+      const dataLine=frame.split('\n').find(line=>line.startsWith('data: '));
+      const item=dataLine&&JSON.parse(dataLine.slice(6)).items?.find(row=>row.code==='600321'&&row.event);
+      if(item){window.discoveryStream={connected:true,signalAt:Date.now(),event:item.event};return;}
+     }
     }
    })().catch(()=>{});
   }
@@ -65,6 +71,15 @@ function instrument({token,offset}){
  try{
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const origin='http://127.0.0.1:'+f.port,clients=[];
+  const oldAt=Date.parse('2026-11-30T10:32:00+08:00');
+  const archive=require('../src/server/opportunity-radar').createOpportunityRadar({
+   root:path.join(f.tmp,'data','signal-evidence'),clock:()=>oldAt,canWrite:()=>true
+  });
+  const q={code:'600322',name:'历史隔离样本',price:9.8,quoteAt:oldAt-200,receivedAt:oldAt,quoteSource:'tencent',canTrade:true,canNotify:true};
+  archive.observe({signals:[{...q,ts:oldAt,signalId:'c'.repeat(64),type:'趋势票',publicMarketDiscovery:true,
+   evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},logic:'隔离冻结条件'}],quotes:[q]});
+
+  const frozenArchive=archive.view({day:'2026-11-30',quotes:[q]}).items[0];
   for(const [width,route] of [[1440,'/#/pulse/overview'],[390,'/m#/opportunities/intraday']]){
    const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
@@ -83,9 +98,12 @@ function instrument({token,offset}){
    assert.equal(items.length,1);const item=items[0];
    assert.equal(item.code,'600321');assert.equal(item.price,11);assert.equal(await stock.count(),1);
    assert.match(await panel.innerText(),/原始触发记录/);
-   const signalFrameAt=await page.evaluate(()=>window.discoveryStream.signalAt);
+   await page.waitForFunction(id=>window.discoveryStream.event?.id===id,item.signalId);
+   const {signalAt:signalFrameAt,event}=await page.evaluate(()=>window.discoveryStream);
+   assert.equal(event.subject,item.code);assert.equal(event.data.quoteAt,item.quoteAt);
+   assert.equal(event.data.receivedAt,item.receivedAt);assert.equal(Date.parse(event.time),item.discoveredAt);
    assert.ok(signalFrameAt>=item.discoveredAt);
-   return {width,route,visibleAt,delayFromOriginalMs:visibleAt-item.quoteAt,signalFrameAt,
+   return {width,route,visibleAt,delayFromOriginalMs:visibleAt-item.quoteAt,signalFrameAt,event,
     code:item.code,signalId:item.signalId,quoteAt:item.quoteAt,receivedAt:item.receivedAt,discoveredAt:item.discoveredAt};
   }));
   // The full radar shares its archive with the home preview on both clients.
@@ -100,6 +118,7 @@ function instrument({token,offset}){
    await record.getByText('依据、条件与跟踪历史',{exact:true}).click();
    await record.locator('summary').filter({hasText:'原规则条件'}).click();
    assert.match(await record.innerText(),/累计成交额至少 3 亿元 · 成立/);
+   assert.match(await record.innerText(),/成交可行性未知/);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    if(process.env.FAYO_DISCOVERY_QA_DIR)await radar.screenshot({path:path.join(process.env.FAYO_DISCOVERY_QA_DIR,'radar-'+width+'.png')});
    await radar.getByLabel('雷达历史日期').fill('2026-12-01');
@@ -109,6 +128,37 @@ function instrument({token,offset}){
    assert.equal(await record.count(),0);
    await radar.getByRole('button',{name:'返回当日机会'}).click();
    await tile.waitFor();await record.waitFor();
+   // Release a genuine, authorized history response after returning to live.
+   let release,received;
+   const hold=new Promise(resolve=>{release=resolve;}),seen=new Promise(resolve=>{received=resolve;});
+   const url='**/api/opportunity-radar/receiver?day=2026-11-30';
+   await page.route(url,async route=>{
+    const response=await route.fetch();received();await hold;await route.fulfill({response});
+   });
+   await radar.getByLabel('雷达历史日期').fill('2026-11-30');
+   await radar.getByRole('button',{name:'查询历史机会'}).click();await seen;
+   await radar.getByRole('button',{name:'返回当日机会'}).click();
+   const delivered=page.waitForResponse(r=>r.url().endsWith('receiver?day=2026-11-30'));
+   release();await (await delivered).finished();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.equal(await record.count(),1);
+   await page.unroute(url);
+   await radar.getByLabel('雷达历史日期').fill('2026-11-30');
+   await radar.getByRole('button',{name:'查询历史机会'}).click();
+   await radar.getByRole('button',{name:'历史隔离样本 600322',exact:true}).click();
+   const drawer=page.getByRole('dialog',{name:'股票研究面板'});
+   await drawer.getByText(/历史价格.原记录展示/).waitFor();
+   await page.getByRole('button',{name:'关闭股票研究面板'}).click();
+   await radar.getByRole('button',{name:'返回当日机会'}).click();
+   await record.waitFor();
+   const linked=new URL(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+   linked.search=new URLSearchParams({symbol:'600322',day:'2026-11-30',signal:frozenArchive.stateEvidenceId});
+   await page.goto(linked.href);await radar.getByRole('button',{name:'读取通知引用的冻结依据'}).click();
+   await radar.getByText(/original-candidate-observation/).last().waitFor();
+   assert.ok((await radar.innerText()).includes(frozenArchive.stateEvidenceId));
+   linked.searchParams.set('signal','d'.repeat(64));await page.goto(linked.href);
+   await radar.getByText('当前日期与权限下未找到通知所引用的机会。',{exact:true}).waitFor();
+   assert.equal(await radar.locator('[data-radar-code]').count(),0);
   }
   const result=JSON.parse(fs.readFileSync(path.join(f.tmp,'discovery-result'),'utf8'));
   assert.deepEqual(result,{rejectedSignals:0,monitored:true,freshNews:'available'});

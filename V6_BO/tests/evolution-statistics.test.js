@@ -403,6 +403,11 @@ test('manual expectancy consumes the real canonical-hash journal importer and re
 test('async diagnostic orchestration runs actual native/indicator/ledger paths with bounded options', async () => {
   const input = nativeInputs(history(70, 1));
   const result = await S.runEvolutionDiagnostics({ ...input, asOf: at(100), options: { sensitivity: { scenarios: [{ id: 'baseline' }] } } });
+  assert.equal(result.volatilityResearch.length,input.history.stocks.length);
+  assert.equal(result.volatilityResearch[0].status,'descriptive-only');
+  assert.equal(result.volatilityResearch[0].sample.returnObservations,input.history.stocks[0].bars.length-1);
+  assert.equal(result.volatilityResearch[0].pointInTimeCertified,false);
+  assert.equal(result.volatilityResearch[0].canTrade,false);
   assert.equal(result.causal.status, 'pass'); assert.equal(result.indicators[0].status, 'pass');
   assert.equal(result.benchmarks.entries[0].metrics.returnPct, 0); assert.equal(result.robustness.variants.length, 1);
   assert.equal(result.inspectedConfigurations, 1); assert.equal(result.canTrade, false);

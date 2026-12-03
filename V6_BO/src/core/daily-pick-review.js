@@ -148,6 +148,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
  const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
  const receipts=new Map((latest?.data.facts||[]).map(([freeze,code,role,windows])=>[[freeze,code,role].join('/'),windows]));
+ let allOutcomesFromReceipt=true;
  const calendars=new Map(),openingByDay=new Map();
  const fills=save&&first.size?readExecutionSources({manualRoot,executionRoot,day,now}):{};
  const rows=[...first.values()].map(row=>{
@@ -156,7 +157,12 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
   const old=receipts.get([row.freezeHash,row.code,row.role].join('/'));
   const windows=horizons.map((h,i)=>{
-   if(!save&&old&&old[i].target===sessions[h-1]&&old[i].status!=='pending-close')return old[i];
+   if(!save){
+    const saved=old?.[i],target=sessions[h-1]||null;
+    if(saved&&saved.target===target&&(saved.status!=='pending-close'||(target&&now<close(target))))return saved;
+    // Crossing a close boundary changes the displayed facts before a worker has committed a new receipt.
+    allOutcomesFromReceipt=false;
+   }
    const w=stockWindow(row,sessions,h,history,now);
    if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,old?.[i]?.benchmark)};
@@ -189,7 +195,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   const fills=rows.filter(r=>r.decisionId).map(r=>({id:r.decisionId,evidence:r.execution}));
   const key=store.digest([last.hash,facts,scenarios,fills,diagnostics.pairedDay,diagnostics.recent,prior||null]);
   result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,pairedDay:diagnostics.pairedDay,lastFreezeHash:last.hash,counts,facts,scenarios,fills,health:diagnostics.recent,priorHealth:prior||null},authorize,now).hash;
- }else result.reviewHash=latest?.data.lastFreezeHash===last.hash?latest.hash:null;
+ }else result.reviewHash=allOutcomesFromReceipt&&latest?.data.lastFreezeHash===last.hash?latest.hash:null;
  return result;
 }
 module.exports={freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision};

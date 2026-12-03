@@ -15,7 +15,10 @@ function levelOneReview(row,receipt){
  const b=row.bids[0],a=row.asks[0];if(a.price<=b.price||!Number.isSafeInteger(a.quantity+b.quantity))return null;
  const spread=a.price-b.price,midpoint=b.price/2+a.price/2,spreadBps=spread/midpoint*10000;
  if(!positive(spread)||!positive(spreadBps))return null;
- return {mode:'declared-l1-top-of-book',bestBid:b.price,bestAsk:a.price,bidQuantity:b.quantity,askQuantity:a.quantity,spread:round(spread),spreadBps:round(spreadBps),bookImbalance:round((b.quantity-a.quantity)/(b.quantity+a.quantity)),tradeImbalance:null,completeOrderBook:false,measuredLevels:{bid:1,ask:1},executionCapacity:null,canTrade:false,canNotify:false};
+ // Size weights belong to the opposite price. This is a snapshot statistic.
+ const bidShare=b.quantity/(a.quantity+b.quantity);
+ const microprice=b.price+spread*bidShare;
+ return {mode:'declared-l1-top-of-book',microprice:round(microprice),bestBid:b.price,bestAsk:a.price,bidQuantity:b.quantity,askQuantity:a.quantity,spread:round(spread),spreadBps:round(spreadBps),bookImbalance:round((b.quantity-a.quantity)/(b.quantity+a.quantity)),tradeImbalance:null,completeOrderBook:false,measuredLevels:{bid:1,ask:1},executionCapacity:null,canTrade:false,canNotify:false};
 }
 function sessionAt(at){if(!time(at))return 'unknown';const d=new Date(at+28800000),m=d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60;return m<480||m>=900?'overnight':m<555?'premarket':m<570?'auction':m<600?'opening':m<690?'morning':m<780?'break':m<870?'afternoon':'closing';}
 function microstructureReview(row,metrics,session){

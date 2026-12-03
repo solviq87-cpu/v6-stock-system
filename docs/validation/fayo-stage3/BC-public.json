@@ -1,0 +1,81 @@
+{
+  "sample": "public-source-observation",
+  "permission": "existing-public-read-adapter",
+  "financialReview": {
+    "code": "600519",
+    "reportDate": "2026-09-30",
+    "publicationDate": "2026-10-31",
+    "updatedDate": "2026-10-31",
+    "receivedAt": 1796266205362,
+    "source": "eastmoney-financials",
+    "rawHashes": [
+      "c6cb34d4f3ab4169b5fbe99c97fbc12bcf880d0d91efb61e35a2bb73ed9d229c"
+    ],
+    "scope": "general-enterprise",
+    "dupont": {
+      "netMarginPct": 50.9404935478,
+      "assetTurnover": 0.428468541124,
+      "equityMultiplier": 1.135093989052,
+      "productPct": 24.77501425597464,
+      "priorReportDate": "2025-09-30",
+      "contributionsPct": [
+        -0.5668281765684136,
+        -0.30472883581437826,
+        -0.2577723996609496
+      ]
+    },
+    "cashConversion": {
+      "receivableDays": 0.378442534551,
+      "inventoryDays": 1215.06700044507,
+      "payableDays": 69.596211281051,
+      "cycleDays": 1145.84923169857
+    },
+    "recurring": {
+      "parentNetProfitCny": 64467425981.95,
+      "adjustedParentNetProfitCny": 64324824599.18,
+      "excludedProfitCny": 142601382.77
+    },
+    "reportedInterestCoverage": null,
+    "basicEps": 51.53,
+    "adjustedBasicEps": null,
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "verifiedExternal": false
+  },
+  "financeProviderArchiveAsOf": "2026-12-03T02:50:05.362Z",
+  "financialRowCount": 12,
+  "priorObservation": null,
+  "daily": {
+    "source": "eastmoney",
+    "status": "observed-unverified",
+    "upstream": "eastmoney",
+    "rows": 119,
+    "inputDigest": "feac19615005ff72bc9818dd0c79e3c091f72a0a30161c6bba6cebc1547208c2",
+    "first": "2026-06-10",
+    "last": "2026-12-02",
+    "output": {
+      "mode": "two-day-high-low-estimate",
+      "priceBasis": "unadjusted",
+      "statisticUnit": "bps",
+      "counted": {
+        "verifiedInsideLimits": 0,
+        "limitsUnavailable": 76,
+        "priceLimitOrFlat": 0,
+        "outsidePriorClose": 17,
+        "dateGap": 25
+      },
+      "verifiedInsideLimitsMeanBps": null,
+      "limitsUnavailableMeanBps": 53.928433642114726,
+      "negativeEstimates": 27,
+      "executableQuote": false,
+      "continuousCalendarCertified": false
+    },
+    "unavailable": null
+  },
+  "originalCurrentAuthority": false,
+  "independentFinancialVerification": false,
+  "bookEntitlement": false,
+  "executedOrders": 0,
+  "production": false
+}

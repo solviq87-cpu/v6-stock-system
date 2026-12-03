@@ -1,0 +1,20 @@
+{
+  "sha": "33ee270a3eba6a10686f3b429d76d98818ea7b26",
+  "scope": "two loopback authorized SSE clients",
+  "archiveId": "5d10c64ae70d42ad72774736b5eff4f9f8d7db87f1e6bbd2d6c8aedabb8ddf02",
+  "originalAt": 1796178603000,
+  "roles": {
+    "editor": {
+      "matchingItems": 1,
+      "durableBusinessId": "5d10c64ae70d42ad72774736b5eff4f9f8d7db87f1e6bbd2d6c8aedabb8ddf02",
+      "transportCursorPresent": true,
+      "publishedDay": "2026-12-02"
+    },
+    "viewer": {
+      "matchingItems": 1,
+      "durableBusinessId": "5d10c64ae70d42ad72774736b5eff4f9f8d7db87f1e6bbd2d6c8aedabb8ddf02",
+      "transportCursorPresent": true,
+      "publishedDay": "2026-12-02"
+    }
+  }
+}

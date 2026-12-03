@@ -323,3 +323,39 @@ test('read-only checklist and score expose a paper fill only from its execution 
   assert.ok(uncertainScore.facts.every(fact => fact.status === '资料不足'));
   assert.equal(JSON.stringify(ledger), original);
 });
+
+test('primary authority revision fences cached and already scheduled private checklist reads',async t=>{
+  const {revokeNoticeAuthority}=require('../src/research/shortline-notice-scheduler');
+  const x=fixture(t,stamp(entryDay,'10:01:00'));
+  let resolveArchive,wait=false,bookReads=0;
+  const response={ok:true,state:{plans:[plan()],revision:1}};
+  const cache=createPaperExecutionChecklistCache({clock:()=>x.state.now,isPrimary:()=>x.state.primary,enabled:()=>x.state.enabled,
+    readArchive:()=>wait?new Promise(resolve=>{resolveArchive=resolve;}):response,
+    readConditionalOrders:()=>({orders:[]}),readBook:()=>{bookReads++;return book(true);},readDailyReport:()=>null});
+  const query={day:entryDay,candidates:[card()]};
+  cache.read(query);await cache.tick();assert.equal(cache.read(query).items[0].state,'executed');
+  revokeNoticeAuthority();assert.equal(cache.read(query).items[0].state,'unknown');
+  wait=true;const pending=cache.tick();revokeNoticeAuthority();resolveArchive(response);await pending;
+  assert.equal(bookReads,1);assert.equal(cache.read(query).items[0].state,'unknown');
+  wait=false;await cache.tick();assert.equal(cache.read(query).items[0].state,'executed');
+  x.state.enabled=false;assert.equal(cache.read(query).status,'disabled-or-replica');
+  x.state.enabled=true;assert.equal(cache.read(query).items[0].state,'unknown');
+});
+
+test('out-of-order plan observations keep the latest quote and invalid batches cannot commit a prefix',async t=>{
+  const at=stamp(entryDay,'10:01:00'),x=fixture(t,at),b=book();
+  const cache=createPaperExecutionChecklistCache({clock:()=>x.state.now,isPrimary:()=>true,enabled:()=>true,
+    readArchive:()=>({ok:true,state:{plans:[plan()]}}),readConditionalOrders:()=>({orders:[]}),readBook:()=>b,readDailyReport:()=>null});
+  const older=observed(b,entryDay,at-3000),newer=observed(b,entryDay,at-2000);
+  cache.observe({records:[...newer,...older]});
+  assert.throws(()=>cache.observe({records:[...observed(b,entryDay,at-1000),{}]}));
+  cache.read({day:entryDay});await cache.tick();
+  assert.equal(cache.read({day:entryDay}).items[0].observation.lastObservedAt,at-2000);
+});
+
+test('homepage checklist diagnostics with private storage failures expose no raw error details',async t=>{
+  const x=fixture(t),cache=createPaperExecutionChecklistCache({clock:()=>x.state.now,isPrimary:()=>true,enabled:()=>true,
+    readArchive:()=>{throw Error('internal-path-fixture');},readConditionalOrders:()=>({orders:[]}),readBook:()=>book(),readDailyReport:()=>null});
+  cache.read({day:entryDay});await cache.tick();assert.doesNotMatch(JSON.stringify([cache.read({day:entryDay}),cache.status()]),/internal-path-fixture/);
+  assert.match(cache.status().lastError,/暂不可用/);
+});

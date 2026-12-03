@@ -21,13 +21,19 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
  const sampleClock=clock??(fetchSnapshot===fetchEastmoneySnapshot?Date.now:()=>now);
  if(typeof sampleClock!=='function'||!Number.isSafeInteger(now)||researchInstant(now)===null)
   throw Error('市场研究采样时钟无效');
- const snapshot=await fetchSnapshot({now,clock:sampleClock});
+ const expansion=expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion());
+ let snapshot;
+ try{snapshot=await fetchSnapshot({now,clock:sampleClock});}
+ catch(error){expansion.markCounterGap?.(now);throw error;}
  const decisionAt=sampleClock();
- if(!Number.isSafeInteger(decisionAt)||researchInstant(decisionAt)===null||decisionAt<now)
+ if(!Number.isSafeInteger(decisionAt)||researchInstant(decisionAt)===null||decisionAt<now){
+  expansion.markCounterGap?.(now);
   throw Error('市场研究决策时钟无效或倒退');
+ }
  const options={asOf:decisionAt,minCoverage};
  const snapshotTiming=assessObservedTiming(snapshot,{},decisionAt);
  const blockedCapture=snapshotTiming.status==='blocked';
+ if(blockedCapture)expansion.markCounterGap?.(now);
  const unavailable=mode=>({mode,status:'unknown',reason:snapshotTiming.reason,canTrade:false,canNotify:false});
  const observedBreadth=analyzeMarketBreadth(snapshot,options);
  const breadth=blockedCapture?{...observedBreadth,usable:false,decisionUsable:false,reason:snapshotTiming.reason}:observedBreadth;
@@ -48,8 +54,7 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
    {...summarizeRecentStructure({...snapshot,stocks:[]},minCoverage,{asOf:timingClock}),reason:snapshotTiming.reason}:
    summarizeRecentStructure(snapshot,minCoverage,{asOf:timingClock});
  const marketExpansion=blockedCapture?unavailable('adjacent-same-sample-expansion-v1'):
-   (expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion()))
-   .observe(snapshot,Math.max(0.8,minCoverage),{asOf:timingClock,sectorBreadth});
+   expansion.observe(snapshot,Math.max(0.8,minCoverage),{asOf:timingClock,sectorBreadth});
  return {verifiedLive:false,rankingModified:false,
   snapshotMetadata:{date:snapshot.date,source:snapshot.source,verifiedLive:false,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,
    universeSize:snapshot.universeSize,pages:snapshot.pages,
