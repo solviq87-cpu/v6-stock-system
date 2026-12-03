@@ -49,7 +49,7 @@ class Contract(unittest.TestCase):
             R.validate(refreshed(d))
 
     def test_future_feature_null_duplicate_and_hash_mutation_fail(self):
-        for defect in ("future", "null", "duplicate", "fingerprint"):
+        for defect in ("future", "null", "duplicate", "fingerprint", "unicode-symbol"):
             with self.subTest(defect=defect):
                 d = fixture()
                 if defect == "future":
@@ -58,6 +58,8 @@ class Contract(unittest.TestCase):
                     d["rows"][0]["x"][0] = None
                 elif defect == "duplicate":
                     d["rows"][1]["id"] = d["rows"][0]["id"]
+                elif defect == "unicode-symbol":
+                    d["rows"][0]["symbol"] = "６０００００"
                 else:
                     d["rows"][0]["y"] += .01
                 if defect != "fingerprint":

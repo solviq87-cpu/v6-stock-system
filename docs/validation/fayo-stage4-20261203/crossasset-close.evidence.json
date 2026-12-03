@@ -6,7 +6,7 @@
   "finalCombinedSha": "owned-by-root-integration; not-yet-certified",
   "implementationFiles": {
     "V6_BO/src/core/research-stage4-crossasset-cli.js": "ae9a568fb70ea200b2ec94b3bd57c31462f7ad806dba05f1b9d80086e69026e2",
-    "V6_BO/src/core/research-stage4-crossasset-ebm.py": "5dc67b53774be468e81a036ea963392474afb643b9a173d7a0474ed1135a9484",
+    "V6_BO/src/core/research-stage4-crossasset-ebm.py": "cfb2f13010a0b0c3f6a829b5d88242c13ae6d261fe283be6d5afb27171f9dade",
     "V6_BO/src/core/research-stage4-crossasset.js": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b"
   },
   "officialEtfChain": {
@@ -188,8 +188,23 @@
         "actual": true,
         "expected": false,
         "fix": "Only original journal receipt and exact frozen objective/panel/cohort/interval prove preregistration; hand-filled timestamp does not."
+      },
+      {
+        "id": "XASSET-P2-04",
+        "beforeLog": "unicode-identity-counterexample-before.log",
+        "beforeExitCode": 1,
+        "actual": "full-width security symbol accepted",
+        "expected": "ValueError",
+        "fix": "Match original Node security identity with six ASCII digits."
       }
-    ]
+    ],
+    "mutation": {
+      "changedCondition": "registered cohort fingerprint equality removed",
+      "businessPath": "original journal import -> buildCrossAssetResearch -> D06 preregistration",
+      "exitCode": 1,
+      "status": "mutant-rejected; original source bytes restored",
+      "log": "cohort-guard-mutation.log"
+    }
   },
   "ebmMethodCheck": {
     "upstreamSha": "8436c972bf67128f17319963ef4a917b1532538c",
@@ -215,7 +230,32 @@
     },
     "independentEffectVerified": false,
     "netExecutableReturnVerified": false,
-    "modelPromotionApproved": false
+    "modelPromotionApproved": false,
+    "exactCheckpointRun": {
+      "sourceSha": "6372e9019c37f9f4cb96c6267a4bea47bb0ca4d6",
+      "sampleSet": "synthetic-method-check",
+      "resources": {
+        "sourceSha": "6372e9019c37f9f4cb96c6267a4bea47bb0ca4d6",
+        "exitCode": 0,
+        "wallSeconds": 1.5277066940034274,
+        "childPeakRssKiB": 153872,
+        "stderr": ""
+      },
+      "journalReceipt": {
+        "ok": true,
+        "recordId": "efe3b51b6544474d10c0fe392b8063e66d2cdbffdb1388a8b01d34ce96e4e3a5",
+        "recordedAt": 1796301315914,
+        "reused": false,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "autoPromotion": false,
+        "verifiedLive": false,
+        "independentEffectVerified": false
+      },
+      "note": "Immutable method receipt retained; later implementation hashes and final combined-SHA certification remain separate."
+    }
   },
   "devOnlyDependencyPins": [
     {
