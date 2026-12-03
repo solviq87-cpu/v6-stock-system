@@ -94,7 +94,8 @@
       "filesDerivedFromStage2ThematicCrossref": true,
       "stage2Themes": [
         "S2-Q07"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-02",
@@ -112,7 +113,8 @@
       "filesDerivedFromStage2ThematicCrossref": true,
       "stage2Themes": [
         "S2-P07"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-03",
@@ -130,7 +132,8 @@
       "filesDerivedFromStage2ThematicCrossref": true,
       "stage2Themes": [
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-04",
@@ -148,7 +151,8 @@
       "filesDerivedFromStage2ThematicCrossref": true,
       "stage2Themes": [
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-05",
@@ -233,7 +237,21 @@
         "S2-O06",
         "S2-O07",
         "S2-O08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/paper-application-service.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S1-06",
@@ -299,7 +317,17 @@
         "S2-K06",
         "S2-K07",
         "S2-K08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S1-07",
@@ -376,7 +404,16 @@
         "S2-L06",
         "S2-L07",
         "S2-L08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S1-08",
@@ -425,7 +462,20 @@
         "S2-G06",
         "S2-G07",
         "S2-G08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S1-09",
@@ -496,7 +546,22 @@
         "S2-G06",
         "S2-G07",
         "S2-G08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S1-10",
@@ -545,7 +610,20 @@
         "S2-G06",
         "S2-G07",
         "S2-G08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S1-11",
@@ -594,7 +672,20 @@
         "S2-G06",
         "S2-G07",
         "S2-G08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S1-12",
@@ -630,7 +721,13 @@
         "S2-A06",
         "S2-A07",
         "S2-A08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-13",
@@ -648,7 +745,8 @@
       "filesDerivedFromStage2ThematicCrossref": true,
       "stage2Themes": [
         "S2-Q07"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-14",
@@ -705,7 +803,13 @@
         "S2-D06",
         "S2-D07",
         "S2-D08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-15",
@@ -762,7 +866,12 @@
         "S2-O06",
         "S2-O07",
         "S2-O08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S1-16",
@@ -797,7 +906,8 @@
         "S2-D06",
         "S2-D07",
         "S2-D08"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-17",
@@ -869,7 +979,22 @@
         "S2-G06",
         "S2-G07",
         "S2-G08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S1-18",
@@ -948,7 +1073,17 @@
         "S2-H06",
         "S2-H07",
         "S2-H08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S1-19",
@@ -1012,7 +1147,17 @@
         "S2-C06",
         "S2-C07",
         "S2-C08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
+      }
     },
     {
       "id": "S1-20",
@@ -1073,7 +1218,15 @@
         "S2-E06",
         "S2-E07",
         "S2-E08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
+      }
     },
     {
       "id": "S1-21",
@@ -1105,7 +1258,8 @@
         "S2-E06",
         "S2-E07",
         "S2-E08"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-22",
@@ -1156,7 +1310,12 @@
         "S2-F06",
         "S2-F07",
         "S2-F08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-23",
@@ -1210,7 +1369,14 @@
         "S2-I06",
         "S2-I07",
         "S2-I08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-24",
@@ -1284,7 +1450,15 @@
         "S2-P06",
         "S2-P07",
         "S2-P08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/push-log-readout.mjs",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S1-25",
@@ -1353,7 +1527,14 @@
         "S2-L06",
         "S2-L07",
         "S2-L08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-26",
@@ -1408,7 +1589,16 @@
         "S2-P06",
         "S2-P07",
         "S2-P08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S1-27",
@@ -1444,7 +1634,14 @@
         "S2-I06",
         "S2-I07",
         "S2-I08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-28",
@@ -1480,7 +1677,14 @@
         "S2-I06",
         "S2-I07",
         "S2-I08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-29",
@@ -1535,7 +1739,16 @@
         "S2-P06",
         "S2-P07",
         "S2-P08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S1-30",
@@ -1588,7 +1801,14 @@
         "S2-K06",
         "S2-K07",
         "S2-K08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-31",
@@ -1623,7 +1843,12 @@
         "S2-J06",
         "S2-J07",
         "S2-J08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      }
     },
     {
       "id": "S1-32",
@@ -1658,7 +1883,12 @@
         "S2-J06",
         "S2-J07",
         "S2-J08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      }
     },
     {
       "id": "S1-33",
@@ -1693,7 +1923,12 @@
         "S2-J06",
         "S2-J07",
         "S2-J08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      }
     },
     {
       "id": "S1-34",
@@ -1728,7 +1963,12 @@
         "S2-J06",
         "S2-J07",
         "S2-J08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      }
     },
     {
       "id": "S1-35",
@@ -1763,7 +2003,12 @@
         "S2-J06",
         "S2-J07",
         "S2-J08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      }
     },
     {
       "id": "S1-36",
@@ -1827,7 +2072,17 @@
         "S2-H06",
         "S2-H07",
         "S2-H08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S1-37",
@@ -1872,7 +2127,15 @@
         "S2-H06",
         "S2-H07",
         "S2-H08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S1-38",
@@ -1931,7 +2194,15 @@
         "S2-L06",
         "S2-L07",
         "S2-L08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S1-39",
@@ -2075,7 +2346,25 @@
         "S2-O06",
         "S2-O07",
         "S2-O08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/paper-application-service.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S1-40",
@@ -2148,7 +2437,13 @@
         "S2-O06",
         "S2-O07",
         "S2-O08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S1-41",
@@ -2206,7 +2501,13 @@
         "S2-O06",
         "S2-O07",
         "S2-O08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S1-42",
@@ -2241,7 +2542,8 @@
         "S2-D06",
         "S2-D07",
         "S2-D08"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-43",
@@ -2297,7 +2599,15 @@
         "S2-P06",
         "S2-P07",
         "S2-P08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S1-44",
@@ -2336,7 +2646,13 @@
         "S2-K06",
         "S2-K07",
         "S2-K08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-45",
@@ -2412,7 +2728,14 @@
         "S2-O06",
         "S2-O07",
         "S2-O08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S1-46",
@@ -2465,7 +2788,13 @@
         "S2-M06",
         "S2-M07",
         "S2-M08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-47",
@@ -2496,7 +2825,8 @@
         "S2-L06",
         "S2-L07",
         "S2-L08"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S1-48",
@@ -2529,7 +2859,12 @@
         "S2-N06",
         "S2-N07",
         "S2-N08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-49",
@@ -2578,7 +2913,12 @@
         "S2-M06",
         "S2-M07",
         "S2-M08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      }
     },
     {
       "id": "S1-50",
@@ -2661,7 +3001,16 @@
         "S2-P06",
         "S2-P07",
         "S2-P08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S1-51",
@@ -2694,7 +3043,12 @@
         "S2-N06",
         "S2-N07",
         "S2-N08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-52",
@@ -2740,7 +3094,15 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-53",
@@ -2773,7 +3135,12 @@
         "S2-N06",
         "S2-N07",
         "S2-N08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-54",
@@ -2819,7 +3186,15 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-55",
@@ -2878,7 +3253,15 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-56",
@@ -2911,7 +3294,12 @@
         "S2-N06",
         "S2-N07",
         "S2-N08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-57",
@@ -2942,7 +3330,12 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
+      }
     },
     {
       "id": "S1-58",
@@ -2973,7 +3366,12 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
+      }
     },
     {
       "id": "S1-59",
@@ -3004,7 +3402,12 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
+      }
     },
     {
       "id": "S1-60",
@@ -3072,7 +3475,17 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S1-61",
@@ -3116,7 +3529,12 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
+      }
     },
     {
       "id": "S1-62",
@@ -3169,7 +3587,15 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S1-63",
@@ -3236,7 +3662,14 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S1-64",
@@ -3289,7 +3722,15 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/public/nova/operations.js",
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S1-65",
@@ -3343,7 +3784,13 @@
         "S2-Q06",
         "S2-Q07",
         "S2-Q08"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js",
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S2-A01",
@@ -3364,7 +3811,8 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-A02",
@@ -3385,7 +3833,8 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-A03",
@@ -3406,7 +3855,8 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-A04",
@@ -3427,7 +3877,8 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-A05",
@@ -3448,7 +3899,8 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-A06",
@@ -3469,7 +3921,8 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-A07",
@@ -3502,7 +3955,14 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/scripts/fayo-evolution-browser-check.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S2-A08",
@@ -3523,7 +3983,8 @@
         "S1-18",
         "S1-19",
         "S1-36"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-B01",
@@ -3544,7 +4005,8 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-B02",
@@ -3580,7 +4042,14 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-B03",
@@ -3601,7 +4070,8 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-B04",
@@ -3622,7 +4092,8 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-B05",
@@ -3643,7 +4114,8 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-B06",
@@ -3664,7 +4136,8 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-B07",
@@ -3700,7 +4173,14 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-B08",
@@ -3727,7 +4207,8 @@
         "S1-14",
         "S1-18",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-C01",
@@ -3748,7 +4229,8 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-C02",
@@ -3769,7 +4251,8 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-C03",
@@ -3803,7 +4286,15 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
+      }
     },
     {
       "id": "S2-C04",
@@ -3824,7 +4315,8 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-C05",
@@ -3845,7 +4337,8 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-C06",
@@ -3866,7 +4359,8 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-C07",
@@ -3887,7 +4381,8 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-C08",
@@ -3908,7 +4403,8 @@
         "S1-19",
         "S1-20",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D01",
@@ -3932,7 +4428,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D02",
@@ -3956,7 +4453,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D03",
@@ -3980,7 +4478,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D04",
@@ -4004,7 +4503,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D05",
@@ -4028,7 +4528,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D06",
@@ -4055,7 +4556,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D07",
@@ -4079,7 +4581,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-D08",
@@ -4103,7 +4606,8 @@
         "S1-24",
         "S1-25",
         "S1-42"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E01",
@@ -4125,7 +4629,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E02",
@@ -4147,7 +4652,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E03",
@@ -4169,7 +4675,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E04",
@@ -4191,7 +4698,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E05",
@@ -4213,7 +4721,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E06",
@@ -4235,7 +4744,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E07",
@@ -4257,7 +4767,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-E08",
@@ -4279,7 +4790,8 @@
         "S1-22",
         "S1-39",
         "S1-40"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-F01",
@@ -4304,7 +4816,12 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S2-F02",
@@ -4327,7 +4844,8 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-F03",
@@ -4350,7 +4868,8 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-F04",
@@ -4378,7 +4897,12 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-F05",
@@ -4401,7 +4925,8 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-F06",
@@ -4439,7 +4964,12 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-F07",
@@ -4462,7 +4992,8 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-F08",
@@ -4485,7 +5016,8 @@
         "S1-41",
         "S1-43",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-G01",
@@ -4514,7 +5046,12 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-G02",
@@ -4545,7 +5082,18 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "703": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ],
+        "704": [
+          "V6_BO/src/core/research-calendar-source.js"
+        ]
+      }
     },
     {
       "id": "S2-G03",
@@ -4569,7 +5117,8 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-G04",
@@ -4593,7 +5142,8 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-G05",
@@ -4617,7 +5167,8 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-G06",
@@ -4652,7 +5203,15 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S2-G07",
@@ -4676,7 +5235,8 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-G08",
@@ -4705,7 +5265,8 @@
         "S1-11",
         "S1-17",
         "S1-39"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-H01",
@@ -4741,7 +5302,8 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-H02",
@@ -4777,7 +5339,8 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-H03",
@@ -4800,7 +5363,8 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-H04",
@@ -4823,7 +5387,8 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-H05",
@@ -4859,7 +5424,15 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S2-H06",
@@ -4882,7 +5455,8 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-H07",
@@ -4905,7 +5479,8 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-H08",
@@ -4928,7 +5503,8 @@
         "S1-36",
         "S1-37",
         "S1-38"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-I01",
@@ -4969,7 +5545,15 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/scripts/fayo-evolution-browser-check.js",
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-I02",
@@ -4994,7 +5578,8 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-I03",
@@ -5020,7 +5605,12 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S2-I04",
@@ -5045,7 +5635,8 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-I05",
@@ -5072,7 +5663,12 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      }
     },
     {
       "id": "S2-I06",
@@ -5097,7 +5693,8 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-I07",
@@ -5122,7 +5719,8 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-I08",
@@ -5147,7 +5745,8 @@
         "S1-29",
         "S1-30",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-J01",
@@ -5172,7 +5771,8 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-J02",
@@ -5197,7 +5797,8 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-J03",
@@ -5222,7 +5823,8 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-J04",
@@ -5247,7 +5849,8 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-J05",
@@ -5272,7 +5875,8 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-J06",
@@ -5299,7 +5903,12 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/push-log-readout.mjs"
+        ]
+      }
     },
     {
       "id": "S2-J07",
@@ -5329,7 +5938,8 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-J08",
@@ -5356,7 +5966,8 @@
         "S1-34",
         "S1-35",
         "S1-49"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-K01",
@@ -5380,7 +5991,8 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-K02",
@@ -5417,7 +6029,14 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/scripts/fayo-evolution-browser-check.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S2-K03",
@@ -5451,7 +6070,12 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-K04",
@@ -5490,7 +6114,12 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/tests/ohlc-volatility-http.test.js"
+        ]
+      }
     },
     {
       "id": "S2-K05",
@@ -5514,7 +6143,8 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-K06",
@@ -5544,7 +6174,8 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-K07",
@@ -5568,7 +6199,8 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-K08",
@@ -5592,7 +6224,8 @@
         "S1-46",
         "S1-60",
         "S1-63"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L01",
@@ -5615,7 +6248,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L02",
@@ -5638,7 +6272,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L03",
@@ -5661,7 +6296,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L04",
@@ -5684,7 +6320,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L05",
@@ -5707,7 +6344,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L06",
@@ -5730,7 +6368,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L07",
@@ -5753,7 +6392,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-L08",
@@ -5776,7 +6416,8 @@
         "S1-45",
         "S1-47",
         "S1-50"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M01",
@@ -5799,7 +6440,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M02",
@@ -5822,7 +6464,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M03",
@@ -5845,7 +6488,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M04",
@@ -5868,7 +6512,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M05",
@@ -5891,7 +6536,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M06",
@@ -5914,7 +6560,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M07",
@@ -5937,7 +6584,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-M08",
@@ -5960,7 +6608,8 @@
         "S1-50",
         "S1-55",
         "S1-61"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N01",
@@ -5990,7 +6639,8 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N02",
@@ -6015,7 +6665,8 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N03",
@@ -6045,7 +6696,8 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N04",
@@ -6070,7 +6722,8 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N05",
@@ -6095,7 +6748,8 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N06",
@@ -6120,7 +6774,8 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N07",
@@ -6145,7 +6800,8 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-N08",
@@ -6174,7 +6830,12 @@
         "S1-55",
         "S1-56",
         "S1-60"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js"
+        ]
+      }
     },
     {
       "id": "S2-O01",
@@ -6198,7 +6859,8 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-O02",
@@ -6222,7 +6884,8 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-O03",
@@ -6246,7 +6909,8 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-O04",
@@ -6270,7 +6934,8 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-O05",
@@ -6294,7 +6959,8 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-O06",
@@ -6318,7 +6984,8 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-O07",
@@ -6342,7 +7009,8 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-O08",
@@ -6373,7 +7041,12 @@
         "S1-41",
         "S1-45",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S2-P01",
@@ -6397,7 +7070,12 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S2-P02",
@@ -6423,7 +7101,12 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      }
     },
     {
       "id": "S2-P03",
@@ -6447,7 +7130,8 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-P04",
@@ -6471,7 +7155,8 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-P05",
@@ -6495,7 +7180,8 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-P06",
@@ -6524,7 +7210,8 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-P07",
@@ -6549,7 +7236,8 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-P08",
@@ -6573,7 +7261,12 @@
         "S1-50",
         "S1-62",
         "S1-64"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/operations.js"
+        ]
+      }
     },
     {
       "id": "S2-Q01",
@@ -6602,7 +7295,8 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-Q02",
@@ -6631,7 +7325,8 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-Q03",
@@ -6660,7 +7355,8 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-Q04",
@@ -6689,7 +7385,12 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/authority-audit-backup.js"
+        ]
+      }
     },
     {
       "id": "S2-Q05",
@@ -6718,7 +7419,8 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-Q06",
@@ -6747,7 +7449,8 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-Q07",
@@ -6778,7 +7481,8 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S2-Q08",
@@ -6809,7 +7513,8 @@
         "S1-63",
         "S1-64",
         "S1-65"
-      ]
+      ],
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-A01",
@@ -6831,7 +7536,13 @@
       "inheritedObserved": "600000 119 个对数收益，最长正段 7、负段 5，66/114 对翻转；80 个重叠窗口与同期动量已对照。",
       "producer": "V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S3-A02",
@@ -6853,7 +7564,13 @@
       "inheritedObserved": "AD-reference.json 逐阶与 statsmodels 0.14.6 及 arch 8.0.0 真实运行对照。",
       "producer": "V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S3-A03",
@@ -6875,7 +7592,13 @@
       "inheritedObserved": "119 次收益中 109 个有效三元组，排除 9 个有相等收盘价的三元组；单调及恒价反例覆盖。",
       "producer": "V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S3-A04",
@@ -6897,7 +7620,13 @@
       "inheritedObserved": "共享 return-distribution.js，与路径效率、原最长段和原 OHLC 估计分开登记；相等收盘、短样本、平坦路径及单调路径有反例。",
       "producer": "V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S3-A05",
@@ -6919,7 +7648,13 @@
       "inheritedObserved": "截断在恢复日前时成功恢复数为零；到峰值当日才确认，真实样本回执见 AD-archive.json。",
       "producer": "V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S3-A06",
@@ -6941,7 +7676,13 @@
       "inheritedObserved": "6月4日至11月27日最大正收益日7月30日；去最大日收益与同期动量相关系数 0.9942（单股、80个重叠窗）。",
       "producer": "V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/evolution-research-statistics.js → V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ]
+      }
     },
     {
       "id": "S3-A07",
@@ -6964,7 +7705,12 @@
       "inheritedObserved": "原新浪归档99个可比成交量窗口，其中94个有5日后收盘，5个到期前截尾。",
       "producer": "V6_BO/src/core/close-response-replay.js；V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/ohlc-volatility-research.js；V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；docs/validation/fayo-stage3/ad-archive.cjs"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；docs/validation/fayo-stage3/ad-archive.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      }
     },
     {
       "id": "S3-A08",
@@ -6987,7 +7733,12 @@
       "inheritedObserved": "连续3日上涨与20日突破分别5/8次起点，同段的2组平均相距1个交易日；原研究接口及桌面/手机视口读回。",
       "producer": "V6_BO/src/core/close-response-replay.js；V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/ohlc-volatility-research.js；V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；docs/validation/fayo-stage3/ad-archive.cjs"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；docs/validation/fayo-stage3/ad-archive.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      }
     },
     {
       "id": "S3-D01",
@@ -7008,7 +7759,12 @@
       "inheritedObserved": "[-2,-1,0,1,8] 例 IQR=2 个百分点，失鲜无读数；部分板块5/6成员 IQR=3。",
       "producer": "V6_BO/src/core/market-breadth.js；V6_BO/src/core/research-workspace-analytics.js",
       "consumer": "V6_BO/public/nova/research.js；V6_BO/public/nova/research-records.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；V6_BO/tests/phase4-sector-position-integrity.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；V6_BO/tests/phase4-sector-position-integrity.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
+      }
     },
     {
       "id": "S3-D02",
@@ -7027,7 +7783,12 @@
       "inheritedObserved": "同一次抓取，4/5 已知等额样本 HHI=0.25，全池 HHI 保持未知。",
       "producer": "V6_BO/src/core/market-breadth.js；V6_BO/src/core/turnover-crowding.js",
       "consumer": "V6_BO/public/nova/research.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
+      }
     },
     {
       "id": "S3-D03",
@@ -7046,7 +7807,8 @@
       "inheritedObserved": "原状态变化及回退门禁重新执行。",
       "producer": "V6_BO/src/core/recent-market-expansion.js",
       "consumer": "V6_BO/src/core/live-market-research.js；V6_BO/public/nova/market-expansion-view.mjs",
-      "historicalTests": "V6_BO/tests/recent-market-expansion-integration.test.js"
+      "historicalTests": "V6_BO/tests/recent-market-expansion-integration.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-D04",
@@ -7065,7 +7827,8 @@
       "inheritedObserved": "两份库内真实行情源仅600000。另取4只具名银行120个交易日，100日中产生238个正5日涨幅股票日；独立分组回放保留全部股票，可显示201组。",
       "producer": "V6_BO/src/strategy/sector-relations.js",
       "consumer": "V6_BO/src/core/sector-relations-capture-bridge.js",
-      "historicalTests": "V6_BO/tests/phase4-sector-position-integrity.test.js；docs/validation/fayo-stage3/peer-study/replay.cjs"
+      "historicalTests": "V6_BO/tests/phase4-sector-position-integrity.test.js；docs/validation/fayo-stage3/peer-study/replay.cjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-D05",
@@ -7089,7 +7852,12 @@
       "inheritedObserved": "单股99个窗口；独立取4只银行同日5日涨幅及20日相对涨幅配对得到35对日期组合，34有后续收盘。路径效率较高方23次后续涨幅较高、11次较低。",
       "producer": "V6_BO/src/core/close-response-replay.js；V6_BO/src/core/close-sequence-research.js",
       "consumer": "V6_BO/src/core/ohlc-volatility-research.js；V6_BO/public/nova/evolution-view.js",
-      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；docs/validation/fayo-stage3/ad-archive.cjs；docs/validation/fayo-stage3/peer-study/replay.cjs"
+      "historicalTests": "V6_BO/tests/close-sequence-research.test.js；docs/validation/fayo-stage3/ad-archive.cjs；docs/validation/fayo-stage3/peer-study/replay.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      }
     },
     {
       "id": "S3-D06",
@@ -7107,7 +7875,8 @@
       "inheritedObserved": "6个已知成员中5个有价格，观测并列1–2，缺员范围1–3。",
       "producer": "V6_BO/src/core/research-workspace-analytics.js",
       "consumer": "V6_BO/public/nova/research-records.js",
-      "historicalTests": "V6_BO/tests/phase4-sector-position-integrity.test.js"
+      "historicalTests": "V6_BO/tests/phase4-sector-position-integrity.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-D07",
@@ -7128,7 +7897,8 @@
       "inheritedObserved": "成员变动、晚到证据导致未知的反例通过。",
       "producer": "V6_BO/src/strategy/sector-rotation-history.js；V6_BO/src/strategy/sector-cohort-rps.js",
       "consumer": "V6_BO/src/strategy/early-opportunity-research.js；V6_BO/src/core/research-workspace-analytics.js",
-      "historicalTests": "V6_BO/tests/early-opportunity-sector-phase.test.js；V6_BO/tests/sector-rotation-history.test.js"
+      "historicalTests": "V6_BO/tests/early-opportunity-sector-phase.test.js；V6_BO/tests/sector-rotation-history.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-D08",
@@ -7147,7 +7917,12 @@
       "inheritedObserved": "原分母、未知、过期和阻断核对通过；原候选范围如实展示。",
       "producer": "V6_BO/src/core/research-opportunity-review.js",
       "consumer": "V6_BO/src/core/decision-research-pipeline.js；V6_BO/public/nova/research.js",
-      "historicalTests": "V6_BO/tests/fayo-opportunity-density-and-path.test.js"
+      "historicalTests": "V6_BO/tests/fayo-opportunity-density-and-path.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
+      }
     },
     {
       "id": "S3-B01",
@@ -7168,7 +7943,12 @@
       "inheritedObserved": "119根公开日线，76对子样本因限价边界未核实单列；双端截图见BC-spread",
       "producer": "V6_BO/src/core/ohlc-volatility-research.js、V6_BO/src/core/high-low-spread-review.js、V6_BO/src/core/microstructure-evidence-review.js",
       "consumer": "private research worker→nova/evolution-view.js",
-      "historicalTests": "ohlc-volatility-research、microstructure-evidence-review"
+      "historicalTests": "ohlc-volatility-research、microstructure-evidence-review",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      }
     },
     {
       "id": "S3-B02",
@@ -7186,7 +7966,12 @@
       "inheritedObserved": "同源同时点通过，跨源、过期、无数量、交叉报价保留未知",
       "producer": "V6_BO/src/core/microstructure-evidence-review.js",
       "consumer": "nova/deep-research.js、nova/research.js",
-      "historicalTests": "microstructure-evidence-review、fayo-microstructure-integrity"
+      "historicalTests": "microstructure-evidence-review、fayo-microstructure-integrity",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/research.js"
+        ]
+      }
     },
     {
       "id": "S3-B03",
@@ -7202,7 +7987,8 @@
       "inheritedObserved": "定向反例验证不凭方向不明成交推断订单流",
       "producer": "V6_BO/src/core/microstructure-evidence-review.js",
       "consumer": "研究中心盘口证据",
-      "historicalTests": "microstructure-evidence-review、microstructure-cost-review"
+      "historicalTests": "microstructure-evidence-review、microstructure-cost-review",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-B04",
@@ -7219,7 +8005,8 @@
       "inheritedObserved": "隔离反例验证跨时段证据与冻结截止日",
       "producer": "V6_BO/src/research/auction-cutoff.js、V6_BO/src/research/shortline-auction-observation.js",
       "consumer": "原竞价、开盘研究面板",
-      "historicalTests": "shortline-auction-observation、auction-session-cache、auction-evidence-rules"
+      "historicalTests": "shortline-auction-observation、auction-session-cache、auction-evidence-rules",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-B05",
@@ -7236,7 +8023,8 @@
       "inheritedObserved": "隔离测试覆盖原始封板事实、参考价与证据门禁",
       "producer": "V6_BO/src/server/assistant-seal-producer.js、V6_BO/src/strategy/limit-ladder-engine.js",
       "consumer": "原连板与辅助研究",
-      "historicalTests": "assistant-seal-producer、limit-ladder-reference-price"
+      "historicalTests": "assistant-seal-producer、limit-ladder-reference-price",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-B06",
@@ -7253,7 +8041,8 @@
       "inheritedObserved": "隔离测试覆盖滑点、日涨跌停边界",
       "producer": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js、V6_BO/src/core/microstructure-cost-review.js",
       "consumer": "模拟研究台与成本研究",
-      "historicalTests": "daily-execution-bounds、microstructure-cost-review"
+      "historicalTests": "daily-execution-bounds、microstructure-cost-review",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-B07",
@@ -7272,7 +8061,8 @@
       "inheritedObserved": "本地重放90项通过；原读取失败恢复前会跨缺口计算80元，修复后恢复首笔未知，下一完整区间40元。金额和成交手独立隔离。",
       "producer": "V6_BO/src/core/live-market-research.js、V6_BO/src/core/recent-market-expansion.js、V6_BO/src/core/adjacent-market-path-review.js",
       "consumer": "原市场观察→market-phenomenon-review.js→市场研究",
-      "historicalTests": "BC-B07-tests.tap.gz；两条原业务入口及其消费者等8个测试文件"
+      "historicalTests": "BC-B07-tests.tap.gz；两条原业务入口及其消费者等8个测试文件",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-B08",
@@ -7289,7 +8079,8 @@
       "inheritedObserved": "原雷达及模拟约束定向测试；缺盘口不推定队列成交",
       "producer": "V6_BO/src/server/opportunity-radar.js、V6_BO/src/core/microstructure-evidence-review.js",
       "consumer": "原机会雷达及研究详情",
-      "historicalTests": "opportunity-radar、daily-execution-bounds"
+      "historicalTests": "opportunity-radar、daily-execution-bounds",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-C01",
@@ -7309,7 +8100,12 @@
       "inheritedObserved": "600519 2026-09-30，杜邦乘积24.7750%，见BC-public.json",
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "nova/evolution-view.js 财务研究",
-      "historicalTests": "financial-cash-ratio、evolution-market-evidence"
+      "historicalTests": "financial-cash-ratio、evolution-market-evidence",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/evolution-view.js"
+        ]
+      }
     },
     {
       "id": "S3-C02",
@@ -7326,7 +8122,8 @@
       "inheritedObserved": "600519 最近合格报告得到1145.849天，见BC-public.json",
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "原财务健康及研究详情",
-      "historicalTests": "financial-cash-ratio"
+      "historicalTests": "financial-cash-ratio",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-C03",
@@ -7355,7 +8152,15 @@
       "inheritedObserved": "精确十进制差值、不同报表口径和近似项目反例",
       "producer": "V6_BO/src/core/fayo-e3-financial-table.js",
       "consumer": "原财报表证据与资本开支研究",
-      "historicalTests": "function-integration-financial-report"
+      "historicalTests": "function-integration-financial-report",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ],
+        "704": [
+          "V6_BO/src/core/fayo-e3-financial-table.js"
+        ]
+      }
     },
     {
       "id": "S3-C04",
@@ -7372,7 +8177,8 @@
       "inheritedObserved": "600519 两项差额142601382.77元，见BC-public.json",
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "原财务健康及研究详情",
-      "historicalTests": "financial-cash-ratio"
+      "historicalTests": "financial-cash-ratio",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-C05",
@@ -7389,7 +8195,8 @@
       "inheritedObserved": "同一公开样本利息保障倍数未知",
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "财务健康风险",
-      "historicalTests": "financial-cash-ratio、evolution-market-evidence"
+      "historicalTests": "financial-cash-ratio、evolution-market-evidence",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-C06",
@@ -7406,7 +8213,8 @@
       "inheritedObserved": "600519 基本EPS 51.53；负PE无法计算有效行业溢价",
       "producer": "V6_BO/src/core/public-stock-financials.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "财务健康与估值研究",
-      "historicalTests": "financial-cash-ratio、evolution-market-evidence"
+      "historicalTests": "financial-cash-ratio、evolution-market-evidence",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-C07",
@@ -7422,7 +8230,8 @@
       "inheritedObserved": "校验证据哈希、同口径、正估值分母及当时归属约束",
       "producer": "V6_BO/src/core/evolution-market-evidence.js financialValuation",
       "consumer": "原财务估值详情",
-      "historicalTests": "evolution-market-evidence"
+      "historicalTests": "evolution-market-evidence",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-C08",
@@ -7441,7 +8250,8 @@
       "inheritedObserved": "撤回、未来修订、过期及重复文档均有隔离反例",
       "producer": "V6_BO/src/strategy/issuer-event-linkage.js、V6_BO/src/core/evolution-market-evidence.js",
       "consumer": "原公告研究及财务风险详情",
-      "historicalTests": "issuer-event-linkage、evolution-market-evidence"
+      "historicalTests": "issuer-event-linkage、evolution-market-evidence",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E01",
@@ -7459,7 +8269,8 @@
       "inheritedObserved": "62种含并列标签向量与sklearn独立核对",
       "producer": "V6_BO/src/core/fayo-model-evidence-audit.js",
       "consumer": "V6_BO/src/core/factor-shadow-evolution.js",
-      "historicalTests": "V6_BO/tests/fayo-model-evidence-audit.test.js"
+      "historicalTests": "V6_BO/tests/fayo-model-evidence-audit.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E02",
@@ -7477,7 +8288,8 @@
       "inheritedObserved": "62组AP最大绝对差1.12e-16以内；无阳性时AP未知",
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
-      "historicalTests": "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js"
+      "historicalTests": "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E03",
@@ -7495,7 +8307,8 @@
       "inheritedObserved": "同模型同目标，正向/阈值并列/乱序/未闭窗反证通过",
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
-      "historicalTests": "V6_BO/tests/probability-reliability.test.js"
+      "historicalTests": "V6_BO/tests/probability-reliability.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E04",
@@ -7513,7 +8326,8 @@
       "inheritedObserved": "校准分箱的原最少天数/样本与目标身份反例通过",
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
-      "historicalTests": "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js"
+      "historicalTests": "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E05",
@@ -7531,7 +8345,8 @@
       "inheritedObserved": "重复及跨证券标签被拒；另有独立雷达根ID",
       "producer": "V6_BO/src/core/probability-reliability.js",
       "consumer": "V6_BO/src/core/probability-reliability-store.js",
-      "historicalTests": "V6_BO/tests/probability-reliability-store.test.js"
+      "historicalTests": "V6_BO/tests/probability-reliability-store.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E06",
@@ -7550,7 +8365,8 @@
       "inheritedObserved": "11/20隔离冻结 → 三个待收盘 → 到期待读回时旧回执失效；真实归档到达前各窗口均无行情。原HTTP读回保存的T+1/3/5档案及哈希。",
       "producer": "V6_BO/src/core/daily-pick-review.js",
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs",
-      "historicalTests": "V6_BO/tests/daily-pick-review.test.js；docs/validation/fayo-stage3/maturity-readback.cjs"
+      "historicalTests": "V6_BO/tests/daily-pick-review.test.js；docs/validation/fayo-stage3/maturity-readback.cjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E07",
@@ -7568,7 +8384,8 @@
       "inheritedObserved": "K3并列时K1仍可评价；样本无阳性时不报精确召回",
       "producer": "V6_BO/src/core/fayo-model-evidence-audit.js",
       "consumer": "V6_BO/src/core/factor-shadow-evolution.js",
-      "historicalTests": "V6_BO/tests/fayo-model-evidence-audit.test.js"
+      "historicalTests": "V6_BO/tests/fayo-model-evidence-audit.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-E08",
@@ -7586,7 +8403,8 @@
       "inheritedObserved": "同输入换权重进出符号和收益归因可核；未授新权重",
       "producer": "V6_BO/src/core/fayo-model-evidence-audit.js",
       "consumer": "V6_BO/src/core/factor-shadow-evolution.js",
-      "historicalTests": "V6_BO/tests/factor-model-comparison.test.js"
+      "historicalTests": "V6_BO/tests/factor-model-comparison.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-N01",
@@ -7604,7 +8422,8 @@
       "inheritedObserved": "600000实档120日/480项；119个历史日的后采K已隔离；畸形Python回执仅隔离该股当日该策略",
       "producer": "V6_BO/src/core/native-strategy-daily-runner.js",
       "consumer": "V6_BO/src/core/strategy-evidence-replay.js",
-      "historicalTests": "V6_BO/tests/native-strategy-daily.test.js"
+      "historicalTests": "V6_BO/tests/native-strategy-daily.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-N02",
@@ -7622,7 +8441,12 @@
       "inheritedObserved": "同股身份、首次触发、重启与公开/私密隔离测试",
       "producer": "V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S3-N03",
@@ -7645,7 +8469,8 @@
       "inheritedObserved": "决策证据、私有复盘及风险反例已执行",
       "producer": "V6_BO/src/core/research-workspace-decision.js",
       "consumer": "V6_BO/src/core/decision-center.js",
-      "historicalTests": "V6_BO/tests/phase4-workspace-decision-evidence.test.js"
+      "historicalTests": "V6_BO/tests/phase4-workspace-decision-evidence.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-N04",
@@ -7663,7 +8488,8 @@
       "inheritedObserved": "原连板规则与家族比较定向通过",
       "producer": "V6_BO/src/strategy/limit-ladder-engine.js",
       "consumer": "V6_BO/src/server/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/legacy-ladder-consistency.test.js"
+      "historicalTests": "V6_BO/tests/legacy-ladder-consistency.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-N05",
@@ -7681,7 +8507,12 @@
       "inheritedObserved": "撤回后旧报价与跨重启未来时点不能复活；新事件另行核对",
       "producer": "V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S3-N06",
@@ -7699,7 +8530,8 @@
       "inheritedObserved": "记录真实价格差，过期即失效；双端已读偏好另由接收测试核对",
       "producer": "V6_BO/src/core/watch-condition-alert.js",
       "consumer": "V6_BO/src/server/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-N07",
@@ -7717,7 +8549,8 @@
       "inheritedObserved": "推送/模型分值不得冒充概率；缺失与文档证据分别核验",
       "producer": "V6_BO/src/core/research-workspace-decision.js",
       "consumer": "V6_BO/public/nova/decision-view.mjs",
-      "historicalTests": "V6_BO/tests/decision-evidence-integration.test.js"
+      "historicalTests": "V6_BO/tests/decision-evidence-integration.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-N08",
@@ -7735,7 +8568,8 @@
       "inheritedObserved": "候选未成熟、无效审批和复用旧试验的反例通过",
       "producer": "V6_BO/src/core/factor-shadow-evolution.js",
       "consumer": "V6_BO/src/research/shortline/store.mjs",
-      "historicalTests": "V6_BO/tests/fayo-model-governance-integration.test.js"
+      "historicalTests": "V6_BO/tests/fayo-model-governance-integration.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-P03",
@@ -7754,7 +8588,8 @@
       "inheritedObserved": "600000 11/23、25、27的实际归档收盘为10.75、10.67、10.55元；核对了每根完整OHLC、同一冻结身份、源回执和只读权限。",
       "producer": "V6_BO/src/core/daily-pick-review.js",
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs",
-      "historicalTests": "V6_BO/tests/daily-pick-review.test.js；docs/validation/fayo-stage3/maturity-readback.cjs"
+      "historicalTests": "V6_BO/tests/daily-pick-review.test.js；docs/validation/fayo-stage3/maturity-readback.cjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-P04",
@@ -7772,7 +8607,8 @@
       "inheritedObserved": "已成熟反馈的幂等/身份校验；孤立通知收益样本不可训练",
       "producer": "V6_BO/src/core/learning-outcome-integrity.js",
       "consumer": "V6_BO/src/server/decision-feedback-runtime.js",
-      "historicalTests": "V6_BO/tests/learning-outcome-integrity.test.js"
+      "historicalTests": "V6_BO/tests/learning-outcome-integrity.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-P05",
@@ -7790,7 +8626,8 @@
       "inheritedObserved": "接受、拒绝、过期、重复与风险回执在原锁定入口验证",
       "producer": "V6_BO/src/research/shortline/store.mjs",
       "consumer": "V6_BO/public/nova/intelligence-view.mjs",
-      "historicalTests": "V6_BO/tests/fayo-model-governance-integration.test.js"
+      "historicalTests": "V6_BO/tests/fayo-model-governance-integration.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-F01",
@@ -7815,7 +8652,15 @@
       "inheritedObserved": "跨批迟到撤回边界、当前行业风险和确认持久化失败的反例通过。公开批回执暴露有效样本原时距。",
       "producer": "V6_BO/server.js#observePublicRadarQuotes | V6_BO/src/server/opportunity-radar.js#observe",
       "consumer": "V6_BO/src/server/opportunity-radar.js#view",
-      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)"
+      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-F02",
@@ -7842,7 +8687,15 @@
       "inheritedObserved": "快慢来源分别节流；主源过期局部转备用，未命中降级。",
       "producer": "V6_BO/src/core/market-source-cadence.js | V6_BO/em.js#fetchBatchSnapshot",
       "consumer": "V6_BO/server.js",
-      "historicalTests": "V6_BO/tests/market-source-cadence.test.js (10 passed) | V6_BO/tests/e1-market-source-cadence.test.js (5 passed) | V6_BO/tests/batch-quote-publication.test.js (25 passed)"
+      "historicalTests": "V6_BO/tests/market-source-cadence.test.js (10 passed) | V6_BO/tests/e1-market-source-cadence.test.js (5 passed) | V6_BO/tests/batch-quote-publication.test.js (25 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-F03",
@@ -7863,7 +8716,8 @@
       "inheritedObserved": "历史错证券、未来日和事件生效之后才公布的记录均有反例。",
       "producer": "V6_BO/src/core/historical-validation.js | V6_BO/src/strategy/historical-refresh.js",
       "consumer": "V6_BO/src/strategy/cached-kline-adapter.js | V6_BO/src/research/automatic-research.js",
-      "historicalTests": "V6_BO/tests/historical-corporate-pit.test.js (5 passed) | V6_BO/tests/historical-provider-identity.test.js (4 passed)"
+      "historicalTests": "V6_BO/tests/historical-corporate-pit.test.js (5 passed) | V6_BO/tests/historical-provider-identity.test.js (4 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-F04",
@@ -7881,7 +8735,8 @@
       "inheritedObserved": "重复证券、超时样本不进入公开窗口分母；已验证单点、空批和 300 ms 跨股差。",
       "producer": "V6_BO/src/server/opportunity-radar.js#observe",
       "consumer": "V6_BO/src/server/opportunity-radar.js#view",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/quote-source-window-quality.test.js (9 passed)"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/quote-source-window-quality.test.js (9 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-F05",
@@ -7903,7 +8758,8 @@
       "inheritedObserved": "未取得资金源时间时可保留来源申报与较低等级的接收事实；合法零和未知分开。",
       "producer": "V6_BO/em.js#normalizeStock | V6_BO/src/core/quote-observation-view.js",
       "consumer": "V6_BO/src/core/discovery-rule-facts.js | V6_BO/src/server/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/quote-observation-view.test.js (7 passed) | V6_BO/tests/e1-existing-consumer-evidence.test.js (4 passed) | V6_BO/tests/em-funds-unknown.test.js (3 passed)"
+      "historicalTests": "V6_BO/tests/quote-observation-view.test.js (7 passed) | V6_BO/tests/e1-existing-consumer-evidence.test.js (4 passed) | V6_BO/tests/em-funds-unknown.test.js (3 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-F06",
@@ -7928,7 +8784,8 @@
       "inheritedObserved": "错证券被拒绝，非独立供应商不计作第二份来源；验证北京 92 系列及六位前导零。 错股日线、同代码交易所矛盾以及顶层声明矛盾在Node和浏览器一致拒绝；正确别名与未声明归属的旧格式单独核验。",
       "producer": "V6_BO/src/strategy/historical-refresh.js | V6_BO/src/core/data-source-lineage.js | V6_BO/src/strategy/kline-bar-validation.js | V6_WEB/src/vendor/kline-bar-validation.js",
       "consumer": "V6_BO/src/strategy/cached-kline-adapter.js | V6_BO/em.js#fetchBatchSnapshot",
-      "historicalTests": "V6_BO/tests/historical-provider-identity.test.js (4 passed) | V6_BO/tests/sector-member-identity-proof.test.js (7 passed) | V6_BO/tests/cloud-quote-consumption-integrity.test.js (15 passed) | V6_BO/tests/browser-contract-parity.test.js"
+      "historicalTests": "V6_BO/tests/historical-provider-identity.test.js (4 passed) | V6_BO/tests/sector-member-identity-proof.test.js (7 passed) | V6_BO/tests/cloud-quote-consumption-integrity.test.js (15 passed) | V6_BO/tests/browser-contract-parity.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-F07",
@@ -7949,7 +8806,8 @@
       "inheritedObserved": "修复 [秒数] 能被宽松 Number 转换成可交易时间的问题。成交额异常保留独立价格和合法零换手。",
       "producer": "V6_BO/em.js#fetchBatchSnapshotEM | V6_BO/em.js#normalizeStock",
       "consumer": "V6_BO/em.js#fetchBatchSnapshot | V6_BO/src/server/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/quote-freshness-bj.test.js (3 passed) | V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/cloud-quote-consumption-integrity.test.js (15 passed) | V6_BO/tests/fayo-d06-d07-batch-source-integrity.test.js (9 passed)"
+      "historicalTests": "V6_BO/tests/quote-freshness-bj.test.js (3 passed) | V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/cloud-quote-consumption-integrity.test.js (15 passed) | V6_BO/tests/fayo-d06-d07-batch-source-integrity.test.js (9 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-F08",
@@ -7978,7 +8836,12 @@
       "inheritedObserved": "同一引用发生实质修订才影响该项；冻结触发保留，迟到报价无法隔断当前行业否决。",
       "producer": "V6_BO/src/core/news-evidence-journal.js | V6_BO/src/core/evidence-reference-review.js",
       "consumer": "V6_BO/src/server/opportunity-radar.js#observe | V6_BO/src/core/decision-evidence.js",
-      "historicalTests": "V6_BO/tests/e1-existing-consumer-evidence.test.js (4 passed) | V6_BO/tests/news-evidence-association-replay.test.js (8 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)"
+      "historicalTests": "V6_BO/tests/e1-existing-consumer-evidence.test.js (4 passed) | V6_BO/tests/news-evidence-association-replay.test.js (8 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/news-evidence-journal.js"
+        ]
+      }
     },
     {
       "id": "S3-L01",
@@ -8006,7 +8869,16 @@
       "inheritedObserved": "本表列源文件、被测消费者和入口；账户权限/送达/生产等条件另表验收。",
       "producer": "V6_BO/server.js#tick | V6_BO/src/core/system-readiness.js",
       "consumer": "V6_BO/public/nova/readiness-diagnostics.mjs | V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/e1-system-readiness-gap-integration.test.js (1 passed) | V6_BO/tests/decision-evidence-runtime.test.js (14 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)"
+      "historicalTests": "V6_BO/tests/e1-system-readiness-gap-integration.test.js (1 passed) | V6_BO/tests/decision-evidence-runtime.test.js (14 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-L02",
@@ -8037,7 +8909,15 @@
       "inheritedObserved": "同一已归档事件重发保持业务 id，批内重复去重，两个浏览器读到同一事件实体及归档时点。",
       "producer": "V6_BO/src/core/intraday-discoveries.js#signalStreamPayload | V6_BO/server.js#tick",
       "consumer": "V6_BO/public/nova/client.js#followStateStream | V6_BO/public/nova/app.js#subscribeChanges",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/sse-broadcast-revocation.test.js (5 passed)"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/sse-broadcast-revocation.test.js (5 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-L03",
@@ -8065,7 +8945,15 @@
       "inheritedObserved": "未授权、撤权、错误命令和并发旧修订有拒绝测试，广播不触发订单。",
       "producer": "V6_BO/server.js#sseSendEdit | V6_BO/src/core/intraday-discoveries.js",
       "consumer": "V6_BO/public/nova/client.js#followStateStream | V6_BO/src/server/opportunity-radar.js#updateReceiver",
-      "historicalTests": "V6_BO/tests/sse-broadcast-revocation.test.js (5 passed) | V6_BO/tests/sse-immediate-revocation.test.js (2 passed) | V6_BO/tests/opportunity-radar-receiver.test.js (6 passed)"
+      "historicalTests": "V6_BO/tests/sse-broadcast-revocation.test.js (5 passed) | V6_BO/tests/sse-immediate-revocation.test.js (2 passed) | V6_BO/tests/opportunity-radar-receiver.test.js (6 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-L04",
@@ -8097,7 +8985,15 @@
       "inheritedObserved": "同一批次复用一个有界消费者；只读观察的异常对原行情调用者隔离。",
       "producer": "V6_BO/server.js#tick | V6_BO/src/core/production-signal-journal.js",
       "consumer": "V6_BO/public/nova/app.js#subscribeChanges | V6_BO/src/server/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/decision-evidence-runtime.test.js (14 passed) | V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed)"
+      "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/decision-evidence-runtime.test.js (14 passed) | V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-L05",
@@ -8117,7 +9013,8 @@
       "inheritedObserved": "隔离原后端与两个浏览器比对 SSE 事件、/api/state 首次发现、队列入队。用户字段不进入引用。",
       "producer": "V6_BO/src/core/production-signal-journal.js | V6_BO/src/core/intraday-discoveries.js#signalStreamPayload",
       "consumer": "V6_BO/public/nova/client.js | V6_BO/src/core/intraday-discoveries.js",
-      "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)"
+      "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-L06",
@@ -8143,7 +9040,15 @@
       "inheritedObserved": "注入目标目录不可写结构，旧机会没有获得未提交的新确认；修复存储后同输入成功重试。",
       "producer": "V6_BO/src/server/opportunity-radar.js#commit | V6_BO/server.js#captureProductionSignal",
       "consumer": "V6_BO/src/core/intraday-discoveries.js#signalStreamPayload | V6_BO/src/server/opportunity-radar.js#view",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/production-signal-evidence.test.js (19 passed)"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js (13 passed) | V6_BO/tests/production-signal-evidence.test.js (19 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-L07",
@@ -8171,7 +9076,16 @@
       "inheritedObserved": "25 票按 10/10/5 批次让出，迟到旧价不覆盖新价。修改已读不调用全市场发现。",
       "producer": "V6_BO/server.js#observePublicRadarQuotes | V6_BO/public/nova/client.js#createStateRefreshQueue",
       "consumer": "V6_BO/src/strategy/opportunity-observations.js | V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed) | V6_BO/tests/market-source-cadence.test.js (10 passed) | V6_BO/tests/opportunity-radar-receiver.test.js (6 passed)"
+      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed) | V6_BO/tests/market-source-cadence.test.js (10 passed) | V6_BO/tests/opportunity-radar-receiver.test.js (6 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-L08",
@@ -8193,7 +9107,8 @@
       "inheritedObserved": "归档可校验、重复回放幂等，缺口保留原负责模块。同股合并后逐一核对可见信号的通知尝试、观察确认和权限范围。已读、入队、渠道受理、设备送达分别处理。",
       "producer": "V6_BO/src/core/production-signal-journal.js | V6_BO/src/core/evidence-gap-ledger.js",
       "consumer": "V6_BO/public/nova/readiness-diagnostics.mjs | V6_BO/public/nova/client.js",
-      "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/e1-system-readiness-gap-integration.test.js (1 passed) | V6_BO/tests/opportunity-radar.test.js (joined opportunities)"
+      "historicalTests": "V6_BO/tests/production-signal-evidence.test.js (19 passed) | V6_BO/tests/e1-system-readiness-gap-integration.test.js (1 passed) | V6_BO/tests/opportunity-radar.test.js (joined opportunities)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-M01",
@@ -8221,7 +9136,16 @@
       "inheritedObserved": "合成证券 600321 经过原后台 tick、原队列和两端页面，同一 id 逐字段核验。",
       "producer": "V6_BO/server.js#observePublicRadarQuotes | V6_BO/src/strategy/opportunity-observations.js",
       "consumer": "V6_BO/src/core/intraday-discoveries.js | V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed) | V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)"
+      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed) | V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-M02",
@@ -8243,7 +9167,8 @@
       "inheritedObserved": "慢源不能占用已过期报价，失败观察后下一有效输入可令雷达恢复。",
       "producer": "V6_BO/em.js#fetchBatchSnapshot | V6_BO/src/server/decision-center-background.js",
       "consumer": "V6_BO/src/core/evidence-gap-ledger.js | V6_BO/src/server/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/e1-background-replenishment.test.js (4 passed) | V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed)"
+      "historicalTests": "V6_BO/tests/batch-quote-publication.test.js (25 passed) | V6_BO/tests/e1-background-replenishment.test.js (4 passed) | V6_BO/tests/opportunity-radar-cooperative.test.js (4 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-M03",
@@ -8263,7 +9188,8 @@
       "inheritedObserved": "无原日历或证据来源冲突不能产生可用结论，原私人研究授权保留。",
       "producer": "V6_BO/src/core/asset-transmission-review.js | V6_BO/src/core/deep-research-workspace.js",
       "consumer": "V6_BO/src/core/capital-policy-readout.js | V6_BO/public/nova/capital-policy-workspaces.mjs",
-      "historicalTests": "V6_BO/tests/asset-transmission-review.test.js (11 passed)"
+      "historicalTests": "V6_BO/tests/asset-transmission-review.test.js (11 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-M04",
@@ -8284,7 +9210,8 @@
       "inheritedObserved": "覆盖不足或下午误用上午的盘面来源受控；没有调整正式权重。",
       "producer": "V6_BO/src/core/observed-market-regime.js | V6_BO/src/core/sector-breadth-market-bridge.js",
       "consumer": "V6_BO/src/core/strategy-ensemble-research.js | V6_BO/src/core/live-market-research.js",
-      "historicalTests": "V6_BO/tests/observed-market-regime.test.js (5 passed) | V6_BO/tests/phase4-market-weather-current-evidence.test.js (8 passed)"
+      "historicalTests": "V6_BO/tests/observed-market-regime.test.js (5 passed) | V6_BO/tests/phase4-market-weather-current-evidence.test.js (8 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-M05",
@@ -8306,7 +9233,8 @@
       "inheritedObserved": "板块代理、行业强弱沿用同口径成员与冻结日期，有覆盖缺口保留未知。",
       "producer": "V6_BO/src/core/sector-breadth-market-bridge.js | V6_BO/src/strategy/sector-rotation-history.js",
       "consumer": "V6_BO/src/core/opportunity-visuals.js | V6_BO/public/nova/opportunity-map.mjs",
-      "historicalTests": "V6_BO/tests/sector-breadth-market-bridge.test.js (7 passed) | V6_BO/tests/sector-rotation-history.test.js (7 passed) | V6_BO/tests/opportunity-visual-research.test.mjs (14 passed)"
+      "historicalTests": "V6_BO/tests/sector-breadth-market-bridge.test.js (7 passed) | V6_BO/tests/sector-rotation-history.test.js (7 passed) | V6_BO/tests/opportunity-visual-research.test.mjs (14 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-M06",
@@ -8341,7 +9269,16 @@
       "inheritedObserved": "实际分支使用既有行业依据；在旧行情到达时有行业利空，原历史保留并追加 risk/invalidated，失效事件价为空。",
       "producer": "V6_BO/server.js#reviewRecommendationNews | V6_BO/src/core/news-evidence-journal.js",
       "consumer": "V6_BO/src/core/evidence-reference-review.js | V6_BO/src/server/opportunity-radar.js#observe",
-      "historicalTests": "V6_BO/tests/news-final-recommendation-gate.test.js (42 passed) | V6_BO/tests/news-evidence-association-replay.test.js (8 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)"
+      "historicalTests": "V6_BO/tests/news-final-recommendation-gate.test.js (42 passed) | V6_BO/tests/news-evidence-association-replay.test.js (8 passed) | V6_BO/tests/opportunity-radar.test.js (13 passed)",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/news-evidence-journal.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-M07",
@@ -8362,7 +9299,8 @@
       "inheritedObserved": "普通日线无法推出撮合量、错证券/错日与重复分钟分别拒绝。",
       "producer": "V6_BO/src/research/shortline-auction-observation.js | V6_BO/src/research/shortline-v6-data.js",
       "consumer": "V6_BO/src/research/automatic-research.js | V6_BO/public/nova/close-review.js",
-      "historicalTests": "V6_BO/tests/shortline-auction-observation.test.js (3 passed) | V6_BO/tests/phase4-fourteen-replay-evidence.test.js (5 passed)"
+      "historicalTests": "V6_BO/tests/shortline-auction-observation.test.js (3 passed) | V6_BO/tests/phase4-fourteen-replay-evidence.test.js (5 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-M08",
@@ -8385,7 +9323,8 @@
       "inheritedObserved": "供应商未列出不证明可交易，盘后才可知的行动不回填；资本变更适配与会计观察单独验证。",
       "producer": "V6_BO/src/core/public-stock-status-evidence.js | V6_BO/src/core/corporate-source-linkage.js",
       "consumer": "V6_BO/src/server/exchange-roster.js | V6_BO/src/core/historical-validation.js",
-      "historicalTests": "V6_BO/tests/public-stock-status-evidence.test.js (13 passed) | V6_BO/tests/corporate-source-linkage.test.js (14 passed) | V6_BO/tests/historical-corporate-pit.test.js (5 passed) | V6_BO/tests/corporate-settlements.test.js (8 passed)"
+      "historicalTests": "V6_BO/tests/public-stock-status-evidence.test.js (13 passed) | V6_BO/tests/corporate-source-linkage.test.js (14 passed) | V6_BO/tests/historical-corporate-pit.test.js (5 passed) | V6_BO/tests/corporate-settlements.test.js (8 passed)",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-G01",
@@ -8407,7 +9346,12 @@
       "inheritedObserved": "95规则/363条件的三态及自动手工分歧，162个旧式组合与27个嵌套三态排列；桌面创建含取反的分组，手机从服务器读回并筛选相同的隔离候选，实际命中1只。",
       "producer": "ashare-strategy-lab/public/engine.mjs + V6_BO/public/nova/command-selection.mjs + V6_BO/src/core/research-interaction-workbench.js",
       "consumer": "原研究台、/api/research/evidence-workbench 共享模板及正式双端一句话选股",
-      "historicalTests": "V6_BO/tests/selection-command.test.mjs + ashare-strategy-lab/tests/engine.test.mjs + V6_BO/tests/research-workspace-http.test.js + docs/validation/fayo-stage3/nested/browser.cjs"
+      "historicalTests": "V6_BO/tests/selection-command.test.mjs + ashare-strategy-lab/tests/engine.test.mjs + V6_BO/tests/research-workspace-http.test.js + docs/validation/fayo-stage3/nested/browser.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
     },
     {
       "id": "S3-G02",
@@ -8429,7 +9373,8 @@
       "inheritedObserved": "高分+停牌枚举、普通布尔别名与风险名称冲突均先否决；另验报价边界、权限、仓位与退出否决",
       "producer": "V6_BO/src/strategy/snapshot-normalizer.js + V6_BO/public/nova/system-picks.mjs",
       "consumer": "V6_BO/src/strategy/strategy-service.js；V6_BO/src/core/decision-model.mjs；原决策计划受限模拟入口",
-      "historicalTests": "V6_BO/tests/phase4-strategy-input-integrity.test.js + V6_BO/tests/c-entry-veto-contract.test.js + V6_BO/tests/selection-command.test.mjs"
+      "historicalTests": "V6_BO/tests/phase4-strategy-input-integrity.test.js + V6_BO/tests/c-entry-veto-contract.test.js + V6_BO/tests/selection-command.test.mjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-G03",
@@ -8449,7 +9394,8 @@
       "inheritedObserved": "验证股价为零或负及负换手为未知；1亿元与10000万元同阈值；含等号的端点与严格不等号分别实测",
       "producer": "V6_BO/public/nova/command-selection.mjs",
       "consumer": "V6_BO/public/nova/decision-view.mjs",
-      "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/opportunity-visual-research.test.mjs + V6_BO/tests/phase4-order-state-input-boundaries.test.js"
+      "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/opportunity-visual-research.test.mjs + V6_BO/tests/phase4-order-state-input-boundaries.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-G04",
@@ -8469,7 +9415,8 @@
       "inheritedObserved": "全部/等效全数拒绝相斥上下界，任选仍可达；较早观察无法覆盖最新报价",
       "producer": "V6_BO/public/nova/command-selection.mjs + V6_BO/src/server/paper-execution-checklist-cache.js",
       "consumer": "原组合编辑器、执行清单",
-      "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/fayo-view-expiry.test.js"
+      "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/fayo-view-expiry.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-G05",
@@ -8489,7 +9436,8 @@
       "inheritedObserved": "临界值、不同股票、重复报价和原范围迁出均实测；旧计划与新批次冲突时拒绝",
       "producer": "V6_BO/src/core/opportunity-watch.js + V6_BO/src/server/opportunity-study.js",
       "consumer": "原机会雷达的受权观察与共享模板读回",
-      "historicalTests": "V6_BO/tests/opportunity-visual-research.test.mjs + V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/paper-conditional-http.test.js"
+      "historicalTests": "V6_BO/tests/opportunity-visual-research.test.mjs + V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/paper-conditional-http.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-G06",
@@ -8510,7 +9458,8 @@
       "inheritedObserved": "同输入二次计算一致，冻结原始对象；高分下各硬门禁独立拒绝、不进入原模拟回调",
       "producer": "ashare-strategy-lab/public/engine.mjs + V6_BO/src/core/strategy-engine.js",
       "consumer": "原研究台和 V6_BO/src/core/multi-strategy-engine.js",
-      "historicalTests": "ashare-strategy-lab/tests/engine.test.mjs + V6_BO/tests/c-entry-veto-contract.test.js + V6_BO/tests/phase4-strategy-input-integrity.test.js"
+      "historicalTests": "ashare-strategy-lab/tests/engine.test.mjs + V6_BO/tests/c-entry-veto-contract.test.js + V6_BO/tests/phase4-strategy-input-integrity.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-G07",
@@ -8528,7 +9477,8 @@
       "inheritedObserved": "同一任选结果内同时返回成立、不成立和未知，页面理由及结果由同一次比较生成",
       "producer": "V6_BO/public/nova/command-selection.mjs",
       "consumer": "V6_BO/public/nova/decision-view.mjs 的原生候选按钮",
-      "historicalTests": "V6_BO/tests/selection-command.test.mjs"
+      "historicalTests": "V6_BO/tests/selection-command.test.mjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-G08",
@@ -8548,7 +9498,8 @@
       "inheritedObserved": "重复语义和权重归零；全肯定/全否定/未知遍历原95条；在相同数值边界复验组合可达性",
       "producer": "V6_BO/public/nova/command-selection.mjs + ashare-strategy-lab/public/rules.mjs",
       "consumer": "原图形筛选及研究台",
-      "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/phase4-strategy-input-integrity.test.js + ashare-strategy-lab/tests/engine.test.mjs"
+      "historicalTests": "V6_BO/tests/selection-command.test.mjs + V6_BO/tests/phase4-strategy-input-integrity.test.js + ashare-strategy-lab/tests/engine.test.mjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-H01",
@@ -8568,7 +9519,8 @@
       "inheritedObserved": "20 个同窗读者请求实际只调用 1 次供应商；旧历史截止不会借另一日快照；后台串行批次",
       "producer": "V6_BO/src/core/fund-history-cache.js + V6_BO/src/server/decision-financial-cache.js",
       "consumer": "原资金研究、决策中心财报缓存",
-      "historicalTests": "V6_BO/tests/phase4-fund-cache-request-coalescing.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/refresh-cache-http-cycle.test.js"
+      "historicalTests": "V6_BO/tests/phase4-fund-cache-request-coalescing.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/refresh-cache-http-cycle.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-H02",
@@ -8597,7 +9549,15 @@
       "inheritedObserved": "失权再恢复后缓存只显示未知，旧在途回执不再读取账本；乱序观察不能顶替最新报价 原入口实测旧代次100和新200都跟单；修复后仅200。行情、路径参数或模型替换后旧扫描停止提交，异步跟单前再次核验。",
       "producer": "V6_BO/src/research/shortline-notice-scheduler.js + V6_BO/src/server/paper-execution-checklist-cache.js | V6_BO/server.js#rebuildPool/followSystemPicks",
       "consumer": "V6_BO/public/nova/decision-view.mjs / 原决策 HTTP",
-      "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/paper-conditional-http.test.js | V6_BO/tests/candidate-scan-flight.test.js"
+      "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/paper-conditional-http.test.js | V6_BO/tests/candidate-scan-flight.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-H03",
@@ -8617,7 +9577,8 @@
       "inheritedObserved": "损坏观察批次不会应用前缀；财报未验证期间旧值不标为新结果；回拨、旧证据和断网状态单列",
       "producer": "V6_BO/src/server/paper-execution-checklist-cache.js + V6_BO/src/server/decision-financial-cache.js",
       "consumer": "执行清单及决策财务详情",
-      "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/workbuddy-selection-freshness.test.js"
+      "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/workbuddy-selection-freshness.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-H04",
@@ -8638,7 +9599,8 @@
       "inheritedObserved": "跨 UTC 16 时、非法超范围时间、回拨、空缺原时点分别实测；同会话复用格式器",
       "producer": "V6_BO/src/core/runtime-trace.js + V6_BO/public/nova/ui.js",
       "consumer": "原运维诊断及原生页面日期单元格",
-      "historicalTests": "V6_BO/tests/fayo-scheduler-liveness.test.js + V6_BO/tests/fayo-view-expiry.test.js + V6_BO/tests/system-readiness.test.js + V6_BO/tests/selection-command.test.mjs"
+      "historicalTests": "V6_BO/tests/fayo-scheduler-liveness.test.js + V6_BO/tests/fayo-view-expiry.test.js + V6_BO/tests/system-readiness.test.js + V6_BO/tests/selection-command.test.mjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-H05",
@@ -8658,7 +9620,8 @@
       "inheritedObserved": "已终止或迟到的财报结果不重启任务；未确认退出的工作器保留占用；撤权清掉缓存",
       "producer": "V6_BO/src/server/paper-execution-checklist-cache.js + V6_BO/src/server/decision-financial-cache.js",
       "consumer": "原私有清单和财报读视图",
-      "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/worker-admission-budget.test.js"
+      "historicalTests": "V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/decision-financial-cache.test.js + V6_BO/tests/worker-admission-budget.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-H06",
@@ -8687,7 +9650,12 @@
       "inheritedObserved": "在四个文件提交阶段真实终止子进程，确认完整版本或拒绝；损坏持久账本拒绝初始化，观察批次异常不写部分前缀",
       "producer": "V6_BO/src/core/paper-application-service.js + V6_BO/src/core/paper-transaction-coordinator.js + V6_BO/src/server/paper-execution-checklist-cache.js",
       "consumer": "原模拟账户及持久执行回执",
-      "historicalTests": "V6_BO/tests/authority-fault-matrix.test.js + V6_BO/tests/paper-crash-recovery.test.js + V6_BO/tests/paper-transaction-coordinator.test.js + V6_BO/tests/paper-execution-reports.test.js"
+      "historicalTests": "V6_BO/tests/authority-fault-matrix.test.js + V6_BO/tests/paper-crash-recovery.test.js + V6_BO/tests/paper-transaction-coordinator.test.js + V6_BO/tests/paper-execution-reports.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S3-H07",
@@ -8706,7 +9674,8 @@
       "inheritedObserved": "真实子线程同时申请/嵌套创建及父进程退出；占满背景两槽仍可运行独立风控",
       "producer": "V6_BO/src/server/worker-admission-budget.js",
       "consumer": "后台研究和原高级账户风控任务",
-      "historicalTests": "V6_BO/tests/worker-admission-budget.test.js + V6_BO/tests/fayo-scheduler-liveness.test.js + V6_BO/tests/system-readiness.test.js"
+      "historicalTests": "V6_BO/tests/worker-admission-budget.test.js + V6_BO/tests/fayo-scheduler-liveness.test.js + V6_BO/tests/system-readiness.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-H08",
@@ -8726,7 +9695,8 @@
       "inheritedObserved": "同机交替测量及结果ID摘要见 GHP-perf.json；识别逐证据重复构建时间格式器并复用一次。1024段已饱和环缓冲的统计回归",
       "producer": "V6_BO/src/core/runtime-trace.js + V6_BO/public/nova/ui.js",
       "consumer": "原决策中心筛选；原运行摘要",
-      "historicalTests": "V6_BO/tests/phase4-runtime-summary-resource.test.js + V6_BO/tests/system-readiness.test.js + docs/validation/fayo-stage3/rule-read-bench.mjs"
+      "historicalTests": "V6_BO/tests/phase4-runtime-summary-resource.test.js + V6_BO/tests/system-readiness.test.js + docs/validation/fayo-stage3/rule-read-bench.mjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-P01",
@@ -8747,7 +9717,8 @@
       "inheritedObserved": "隔离权限、快进授权代次、缺账户值、原期次持仓、未成交条件及风险展示已核对",
       "producer": "V6_BO/src/server/paper-execution-checklist-cache.js + V6_BO/src/core/portfolio-risk-gate.js",
       "consumer": "原决策中心与私密账户视图",
-      "historicalTests": "V6_BO/tests/advanced-account-risk-http.test.js + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/portfolio-risk-linkage.test.js + V6_BO/tests/paper-conditional-http.test.js"
+      "historicalTests": "V6_BO/tests/advanced-account-risk-http.test.js + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/portfolio-risk-linkage.test.js + V6_BO/tests/paper-conditional-http.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-P02",
@@ -8775,7 +9746,12 @@
       "inheritedObserved": "原模拟 HTTP、撤权、全仓、最小手数、原始报价15秒边界、旧计划和T+1及重试幂等通过",
       "producer": "V6_BO/src/core/paper-application-service.js + V6_BO/src/core/paper-transaction-coordinator.js",
       "consumer": "原模拟盘与决策计划归因",
-      "historicalTests": "V6_BO/tests/paper-conditional-http.test.js + V6_BO/tests/paper-order-lifecycle.test.js + V6_BO/tests/paper-ledger-reconciliation.test.js + V6_BO/tests/c-entry-veto-contract.test.js"
+      "historicalTests": "V6_BO/tests/paper-conditional-http.test.js + V6_BO/tests/paper-order-lifecycle.test.js + V6_BO/tests/paper-ledger-reconciliation.test.js + V6_BO/tests/c-entry-veto-contract.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/src/core/paper-application-service.js"
+        ]
+      }
     },
     {
       "id": "S3-P06",
@@ -8797,7 +9773,8 @@
       "inheritedObserved": "底层检查失败仅输出安全原因，原错误文本不进清单；派生期间权限变化重新读回。八组原运行回执保留局部状态",
       "producer": "V6_BO/src/core/system-readiness.js + V6_BO/src/server/paper-execution-checklist-cache.js",
       "consumer": "V6_BO/public/nova/terminal-workbench.js；原执行清单",
-      "historicalTests": "V6_BO/tests/system-readiness.test.js + V6_BO/tests/e1-system-readiness-gap-integration.test.js + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/fayo-scheduler-liveness.test.js"
+      "historicalTests": "V6_BO/tests/system-readiness.test.js + V6_BO/tests/e1-system-readiness-gap-integration.test.js + V6_BO/tests/paper-execution-reports.test.js + V6_BO/tests/fayo-scheduler-liveness.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-I01",
@@ -8818,7 +9795,13 @@
       "inheritedObserved": "ijo/review.json 保留 1 只入选、次日下跌的样本，两个尺寸均在原雷达与首页可读。",
       "producer": "V6_BO/src/core/daily-pick-review.js + V6_BO/src/server/daily-pick-runtime.js",
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs + V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/tests/daily-pick-review.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/tests/daily-pick-review.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-I02",
@@ -8838,7 +9821,12 @@
       "inheritedObserved": "ijo/offline.json 证实跨端读回，合并来源初始、更新及失效对应不同代次。",
       "producer": "V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/opportunity-radar.test.js + V6_BO/scripts/fayo-radar-card-browser-check.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/opportunity-radar.test.js + V6_BO/scripts/fayo-radar-card-browser-check.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S3-I03",
@@ -8858,7 +9846,12 @@
       "inheritedObserved": "搜索可见当日冻结对照及其原始依据，未找到的股票提示已核对条数和缺少逐股证据。",
       "producer": "V6_BO/src/core/daily-pick-review.js + V6_BO/src/core/pick-review-diagnostics.js",
       "consumer": "V6_BO/public/nova/daily-pick-review.mjs",
-      "historicalTests": "V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/tests/daily-pick-review.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/tests/daily-pick-review.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-I04",
@@ -8880,7 +9873,13 @@
       "inheritedObserved": "IJO 隔离深链检验异步倒序、代码或来源不符、命中冻结依据。ijo/visual.json 含两尺寸 K 线标记点击。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/src/core/opportunity-visuals.js + V6_BO/src/core/signal-evidence-chain.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/opportunity-map.mjs",
-      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-I05",
@@ -8902,7 +9901,13 @@
       "inheritedObserved": "区分未扫描、成功空结果、无有效报价、筛选零命中；复盘两宽度无横向超出测试依据见浏览脚本。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/src/core/daily-pick-review.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/daily-pick-review.mjs",
-      "historicalTests": "V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-I06",
@@ -8923,7 +9928,13 @@
       "inheritedObserved": "ijo/review.json 双端首屏无需点击、详情一次点击；单卡错误局限在本人有权读取的卡片。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/src/core/daily-pick-review.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/daily-pick-review.mjs",
-      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-pick-review-browser.cjs"
+      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-pick-review-browser.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-I07",
@@ -8945,7 +9956,13 @@
       "inheritedObserved": "ijo/visual.json 两个宽度均有四个分组及四帧，实测下钻、分组切换、归因及 K 线点击。",
       "producer": "V6_BO/src/core/opportunity-visuals.js + V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-map.mjs + V6_BO/public/nova/discovery-map.mjs + V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-I08",
@@ -8968,7 +9985,13 @@
       "inheritedObserved": "FAYO_QA_THEMES=1：1440/390 视口各测系统深浅主题；每组 8 个实际标签，浅色最低 6.75:1、深色 8.72:1，焦点 16.55:1 / 9.18:1。雷达、旋转图、股票列表和抽屉无页面横溢。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/src/core/opportunity-visuals.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/opportunity-map.mjs + V6_BO/public/nova/product-shell.css",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-J01",
@@ -9002,7 +10025,20 @@
       "inheritedObserved": "飞书公共/私密路径、Bark 应用层受理、Web Push 空载荷及来源限制有定向测试。",
       "producer": "V6_BO/server.js + V6_BO/src/core/private-risk-feishu-delivery.js + V6_BO/src/research/shortline/web-notices.mjs + V6_BO/src/research/shortline/bark-notice.mjs",
       "consumer": "V6_BO/src/core/notification-delivery-view.js + V6_BO/src/research/shortline/web-notices.mjs",
-      "historicalTests": "V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/tests/notification-delivery-view.test.js"
+      "historicalTests": "V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/tests/notification-delivery-view.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js"
+        ]
+      }
     },
     {
       "id": "S3-J02",
@@ -9034,7 +10070,21 @@
       "inheritedObserved": "ijo/watch.json 保留原始 10.7 及随后 10.9、10.4 的两个独立状态；私密风险源过期会被拦截。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/server.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/src/core/notification-delivery-view.js",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/opportunity-radar.test.js + V6_BO/tests/private-risk-feishu-delivery.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/opportunity-radar.test.js + V6_BO/tests/private-risk-feishu-delivery.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
+      }
     },
     {
       "id": "S3-J03",
@@ -9069,7 +10119,22 @@
       "inheritedObserved": "本地缺密钥为未提交；网络中断和 400/403 不重发普通复盘；429 保留建议延迟；410 移除端点且保留两次独立尝试；进程中断后已提交租约不会重发。见 ijo/j03.tap.gz。 公共飞书及邮箱逐个记录受理、拒绝或网络未知，结算不产生额外发送记录；私密通道失效仍禁止公开回退。",
       "producer": "V6_BO/src/core/private-risk-feishu-delivery.js + V6_BO/src/research/shortline/web-notices.mjs + V6_BO/src/core/notification-delivery-view.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/src/research/shortline/web-notices.mjs",
-      "historicalTests": "V6_BO/tests/private-risk-feishu-delivery.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/tests/notification-delivery-view.test.js + V6_BO/tests/dashboard-push-privacy.test.js + V6_BO/_test_push_unknown.js"
+      "historicalTests": "V6_BO/tests/private-risk-feishu-delivery.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/tests/notification-delivery-view.test.js + V6_BO/tests/dashboard-push-privacy.test.js + V6_BO/_test_push_unknown.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
+      }
     },
     {
       "id": "S3-J04",
@@ -9106,7 +10171,24 @@
       "inheritedObserved": "公共与私密飞书隔离；OTP 不回退公共；取消订阅后可撤销重试。",
       "producer": "V6_BO/src/core/private-risk-feishu-delivery.js + V6_BO/src/server/opportunity-radar.js + V6_BO/src/research/shortline/web-notices.mjs",
       "consumer": "V6_BO/server.js + V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/private-risk-feishu-delivery.test.js + V6_BO/tests/shortline-web-notices.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/private-risk-feishu-delivery.test.js + V6_BO/tests/shortline-web-notices.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
+      }
     },
     {
       "id": "S3-J05",
@@ -9139,7 +10221,22 @@
       "inheritedObserved": "重复摘要隔离抑制及合并后多来源原信号保留已测试。",
       "producer": "V6_BO/src/core/private-risk-feishu-delivery.js + V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/src/core/notification-delivery-view.js + V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js + V6_BO/tests/private-risk-feishu-delivery.test.js + V6_BO/tests/notification-delivery-view.test.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js + V6_BO/tests/private-risk-feishu-delivery.test.js + V6_BO/tests/notification-delivery-view.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
+      }
     },
     {
       "id": "S3-J06",
@@ -9164,7 +10261,12 @@
       "inheritedObserved": "ijo/offline.json 包含实际浏览器离线、过期和恢复，两个尺寸读回同一服务端状态。",
       "producer": "V6_BO/public/nova/app.js + V6_BO/public/nova/client.js + V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/app.js",
-      "historicalTests": "V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/tests/stream-recovery.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/tests/stream-recovery.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S3-J07",
@@ -9185,7 +10287,12 @@
       "inheritedObserved": "双端已读关注读回；并发 tick 单次预留。错代次和跨角色操作分别测试。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/src/research/shortline/web-notices.mjs",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/src/research/shortline/web-notices.mjs",
-      "historicalTests": "V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/scripts/fayo-radar-card-browser-check.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/tests/shortline-web-notices.test.js + V6_BO/scripts/fayo-radar-card-browser-check.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S3-J08",
@@ -9215,7 +10322,16 @@
       "inheritedObserved": "ijo/discovery.json 两尺寸得到同一 signalId，queued 为真、gatewayAcceptedAt 为空。",
       "producer": "V6_BO/server.js + V6_BO/src/server/opportunity-radar.js + V6_BO/src/research/shortline/web-notices.mjs",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/src/core/notification-delivery-view.js",
-      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/shortline-web-notices.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/shortline-web-notices.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-O01",
@@ -9241,7 +10357,16 @@
       "inheritedObserved": "历史档案读取后只采用匹配原证券及信号的记录；错误身份不会回落到其他股票。",
       "producer": "V6_BO/server.js + V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/tests/opportunity-radar.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/tests/opportunity-radar.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-O02",
@@ -9263,7 +10388,13 @@
       "inheritedObserved": "ijo/visual.json 下钻、角色不可见组、冻结证据与历史隔离均通过。 FAYO_QA_THEMES=1 四组跨主题复跑的图表标记、归因及冻结证据点击均通过。",
       "producer": "V6_BO/src/core/opportunity-visuals.js + V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-map.mjs + V6_BO/public/nova/discovery-map.mjs + V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-O03",
@@ -9287,7 +10418,14 @@
       "inheritedObserved": "首页独立卡片接收盘前池外机会、过期和失效；复盘读取故障局部显示，见 ijo/offline.json 及 review.json。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/src/core/opportunity-visuals.js + V6_BO/src/core/daily-pick-review.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/daily-pick-review.mjs + V6_BO/public/nova/opportunity-map.mjs",
-      "historicalTests": "V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+      "historicalTests": "V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/scripts/fayo-pick-review-browser.cjs + V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "V6_BO/scripts/fayo-pick-review-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-O04",
@@ -9309,7 +10447,13 @@
       "inheritedObserved": "ijo/watch.json 记录原始三阶段，ijo/visual.json 验证 K 线标记与冻结证据。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/src/core/opportunity-visuals.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/opportunity-map.mjs",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs + V6_BO/scripts/fayo-intraday-discovery-browser-check.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-O05",
@@ -9337,7 +10481,16 @@
       "inheritedObserved": "ijo/watch.json 原始信号与队列相同，ijo/discovery.json 显示隔离队列尚无网关受理。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/server.js + V6_BO/src/core/notification-delivery-view.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/notification-delivery-view.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/feishu-dual-channel-integration.test.js + V6_BO/tests/notification-delivery-view.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-O06",
@@ -9364,7 +10517,16 @@
       "inheritedObserved": "编辑自选接近、确认、撤回可在双端首页看见；角色隔离、旧修订和重启有测试。",
       "producer": "V6_BO/src/server/opportunity-radar.js + V6_BO/server.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/scripts/fayo-radar-card-browser-check.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/tests/opportunity-radar-receiver.test.js + V6_BO/scripts/fayo-radar-card-browser-check.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-O07",
@@ -9390,7 +10552,12 @@
       "inheritedObserved": "浏览器离线期间过期、恢复、同一服务已读档案及延迟历史查询竞争实测。",
       "producer": "V6_BO/public/nova/client.js + V6_BO/public/nova/app.js + V6_BO/src/server/opportunity-radar.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/app.js",
-      "historicalTests": "V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/tests/stream-recovery.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/tests/stream-recovery.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S3-O08",
@@ -9422,7 +10589,17 @@
       "inheritedObserved": "同一机会在两端可见，临界/确认/失效与记录关联、断网读回及图表定位分场景实测。",
       "producer": "V6_BO/server.js + V6_BO/src/server/opportunity-radar.js + V6_BO/src/core/opportunity-visuals.js + V6_BO/src/core/notification-delivery-view.js",
       "consumer": "V6_BO/public/nova/opportunity-radar.js + V6_BO/public/nova/daily-pick-review.mjs + V6_BO/public/nova/opportunity-map.mjs",
-      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js + V6_BO/scripts/fayo-opportunity-radar-browser-check.js + V6_BO/scripts/fayo-radar-card-browser-check.js + V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-K01",
@@ -9442,7 +10619,8 @@
       "inheritedObserved": "12月3日只读盘点，连接的 Render 工作区含预览服务共0个，WorkBuddy 根页返回403；Linux 中用原控制器启动过 normal 实例",
       "producer": "V6_BO/deploy/windows-host/host-runtime.js；docs/validation/fayo-stage3/hosting.json",
       "consumer": "V6_BO/deploy/windows-host/host-audit.js；原安装控制器",
-      "historicalTests": "V6_BO/tests/windows-local-host.test.js；docs/validation/fayo-stage3/runtime-recovery.sh"
+      "historicalTests": "V6_BO/tests/windows-local-host.test.js；docs/validation/fayo-stage3/runtime-recovery.sh",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-K02",
@@ -9461,7 +10639,8 @@
       "inheritedObserved": "隔离 SSE、源状态和断网恢复有浏览器入口；已登记工作区服务数和访问结果",
       "producer": "ZERO_COST_HOST_DEPLOYMENT.md；docs/validation/fayo-stage3/hosting.json",
       "consumer": "原手机 /m、外部监测和授权提醒消费者",
-      "historicalTests": "V6_BO/tests/cloud-background-lifecycle.test.js；V6_BO/tests/windows-host-network.test.js"
+      "historicalTests": "V6_BO/tests/cloud-background-lifecycle.test.js；V6_BO/tests/windows-host-network.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-K03",
@@ -9485,7 +10664,12 @@
       "inheritedObserved": "本轮 22.6 宿主诊断7项通过；22.16 原生 HTTP 回放及隔离 Linux/Chromium 可运行。最终提交全量以交付包 exact-SHA 日志为准",
       "producer": "V6_BO/package.json；V6_BO/scripts/run-full-regression.sh；V6_WEB/package-lock.json",
       "consumer": "Node 主服务、研究工作器、原单文件构建器、Chromium",
-      "historicalTests": "V6_BO/tests/research-cache-version-parity.test.js；V6_BO/tests/fayo-h01-host-resources.test.js"
+      "historicalTests": "V6_BO/tests/research-cache-version-parity.test.js；V6_BO/tests/fayo-h01-host-resources.test.js",
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/tests/research-cache-version-parity.test.js"
+        ]
+      }
     },
     {
       "id": "S3-K04",
@@ -9506,7 +10690,8 @@
       "inheritedObserved": "门禁2,097,152字节；完整启动先导包 b9ea25b 为7,715,631字节。发布选择最终组合包并核验摘要，数值见交付包 exact-SHA 日志",
       "producer": "V6_BO/scripts/build-fayo-static.js；V6_BO/scripts/build-complete-engineering-bundle.py；V6_BO/scripts/build-windows-host-bundle.py",
       "consumer": "WorkBuddy 静态前端；原主机控制器；原完整包校验器",
-      "historicalTests": "V6_BO/scripts/build-fayo-static.test.js；V6_BO/tests/test_complete_engineering_bundle.py；V6_BO/scripts/workbuddy-static-browser-check.js"
+      "historicalTests": "V6_BO/scripts/build-fayo-static.test.js；V6_BO/tests/test_complete_engineering_bundle.py；V6_BO/scripts/workbuddy-static-browser-check.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-K05",
@@ -9532,7 +10717,13 @@
       "inheritedObserved": "有运行和安装 SHA 分报、旧 worker 延迟写入、私密数据离线隔离及升级失败回退用例；最终提交以交付包 exact-SHA 日志为准",
       "producer": "V6_BO/deploy/windows-host/safe-updater.js；V6_BO/public/sw.js；V6_BO/deploy/windows-host/host-runtime.js",
       "consumer": "原升级器、旧客户端、版本核验、研究任务读回",
-      "historicalTests": "V6_BO/tests/service-worker-upgrade.test.js；V6_BO/tests/windows-host-safe-update.test.js；V6_BO/tests/research-cache-version-parity.test.js"
+      "historicalTests": "V6_BO/tests/service-worker-upgrade.test.js；V6_BO/tests/windows-host-safe-update.test.js；V6_BO/tests/research-cache-version-parity.test.js",
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/public/sw.js",
+          "V6_BO/tests/research-cache-version-parity.test.js"
+        ]
+      }
     },
     {
       "id": "S3-K06",
@@ -9554,7 +10745,19 @@
       "inheritedObserved": "原停写测试恢复配置、撤权、关注、余额、研究与评价；替换或指纹不一致受拒。当前组合结果以交付包 exact-SHA 日志为准",
       "producer": "V6_BO/scripts/disaster-recovery.js；V6_BO/scripts/secure-backup.js",
       "consumer": "原配置存储、撤权设备、关注、账户流水与研究记录读取器",
-      "historicalTests": "V6_BO/tests/cloud-persistence-restore-rehearsal.test.js；V6_BO/tests/phase4-backup-restore-byte-integrity.test.js；V6_BO/tests/secure-backup-integrity.test.js"
+      "historicalTests": "V6_BO/tests/cloud-persistence-restore-rehearsal.test.js；V6_BO/tests/phase4-backup-restore-byte-integrity.test.js；V6_BO/tests/secure-backup-integrity.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/scripts/disaster-recovery.js",
+          "V6_BO/scripts/secure-backup.js",
+          "V6_BO/tests/phase4-backup-restore-byte-integrity.test.js"
+        ],
+        "703": [
+          "V6_BO/scripts/disaster-recovery.js",
+          "V6_BO/scripts/secure-backup.js",
+          "V6_BO/tests/phase4-backup-restore-byte-integrity.test.js"
+        ]
+      }
     },
     {
       "id": "S3-K07",
@@ -9575,7 +10778,8 @@
       "inheritedObserved": "已有主备、重复调度、锁及敏感变更阻断用例；开发/隔离验证与现场发布分开记录",
       "producer": "V6_BO/config/repository-auto-update-owner.json；V6_BO/src/core/repository-auto-update.js；V6_BO/deploy/windows-host/safe-updater.js",
       "consumer": ".github/workflows/workbuddy-auto-update.yml；原受控切换和回滚入口",
-      "historicalTests": "V6_BO/tests/managed-repository-auto-update.test.js；V6_BO/tests/windows-host-update-watcher.test.js；V6_BO/tests/windows-host-safe-update.test.js"
+      "historicalTests": "V6_BO/tests/managed-repository-auto-update.test.js；V6_BO/tests/windows-host-update-watcher.test.js；V6_BO/tests/windows-host-safe-update.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-K08",
@@ -9594,7 +10798,8 @@
       "inheritedObserved": "正常进程先导中断后重新启动，报告 health-response、目录权限通过，测试配置与模拟账本摘要一致；未知/拒绝不泄露私有路径",
       "producer": "V6_BO/deploy/windows-host/host-audit.js；V6_BO/deploy/windows-host/host-runtime.js",
       "consumer": "维护人员及脱敏诊断 JSON；原 start/check/stop 恢复",
-      "historicalTests": "V6_BO/tests/fayo-h01-host-resources.test.js；docs/validation/fayo-stage3/runtime-recovery.sh"
+      "historicalTests": "V6_BO/tests/fayo-h01-host-resources.test.js；docs/validation/fayo-stage3/runtime-recovery.sh",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-P07",
@@ -9616,7 +10821,12 @@
       "inheritedObserved": "历史分支定向结果独立保留；联动重跑与最终包、原始日志对照见交付包 exact-SHA 记录",
       "producer": "V6_BO/scripts/fayo-release-handoff.cjs；.github/workflows/v6-ci.yml；.github/workflows/v6-ui-browser.yml",
       "consumer": "原CI与唯一发布者；研究、推送、图表、状态及安装消费者",
-      "historicalTests": "V6_BO/scripts/fayo-release-handoff.test.cjs；V6_BO/tests/research-cache-version-parity.test.js；原 npm test"
+      "historicalTests": "V6_BO/scripts/fayo-release-handoff.test.cjs；V6_BO/tests/research-cache-version-parity.test.js；原 npm test",
+      "latestPrPathOverlap": {
+        "704": [
+          "V6_BO/tests/research-cache-version-parity.test.js"
+        ]
+      }
     },
     {
       "id": "S3-P08",
@@ -9634,7 +10844,8 @@
       "inheritedObserved": "原117台账逐ID可追；历史101个ID有浏览器案例，16项为受限展示回执；第二阶段136项逐项登记。本期L–P单列40项",
       "producer": "docs/validation/fayo-opensource-20261202/capabilities/matrix.tsv；docs/validation/fayo-stage2-20261203/matrix.json；docs/validation/fayo-stage3/",
       "consumer": "开发评审、测试矩阵、原正式雷达和维护入口",
-      "historicalTests": "V6_BO/scripts/fayo-capability-closure-browser-check.js；V6_BO/scripts/fayo-session-paths-browser-check.js"
+      "historicalTests": "V6_BO/scripts/fayo-capability-closure-browser-check.js；V6_BO/scripts/fayo-session-paths-browser-check.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-Q01",
@@ -9653,7 +10864,8 @@
       "inheritedObserved": "fa23d566 为早期三线组合基线，后续代码及最终打包以交付包 exact-SHA 日志为准",
       "producer": "Git dev 与相关 #698、#699 的提交图；package.json；V6_BO/package-lock.json；V6_WEB/package-lock.json",
       "consumer": "原 CI、双端、完整工程包、Windows/WSL 运行包",
-      "historicalTests": "git merge-base --is-ancestor；V6_BO/scripts/build-complete-engineering-bundle.py verify"
+      "historicalTests": "git merge-base --is-ancestor；V6_BO/scripts/build-complete-engineering-bundle.py verify",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-Q02",
@@ -9672,7 +10884,8 @@
       "inheritedObserved": "旧组合定向与历史原回归独立保留；最终全量通过数、失败数、跳过、取消和耗时以交付包 exact-SHA 日志为准",
       "producer": "package.json；V6_BO/package.json；V6_BO/scripts/run-full-regression.sh；V6_BO/scripts/verify-tap-completeness.js",
       "consumer": "PR 评审和构建门禁",
-      "historicalTests": "npm run check；npm test；npm --prefix V6_WEB test；node --test ashare-strategy-lab/tests/*.test.mjs"
+      "historicalTests": "npm run check；npm test；npm --prefix V6_WEB test；node --test ashare-strategy-lab/tests/*.test.mjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-Q03",
@@ -9698,7 +10911,15 @@
       "inheritedObserved": "先导 b9ea25b 从运行包正常启动并完成中断重启；独立HTTP夹具覆盖业务读取，正式组合以交付包 exact-SHA 记录为准",
       "producer": "V6_BO/server.js；V6_BO/deploy/windows-host/host-runtime.js；V6_BO/tests/helpers/v6-studio-fixture.js",
       "consumer": "原控制器；/、/m、授权 /api/state、机会/研究和私有设置读取",
-      "historicalTests": "docs/validation/fayo-stage3/runtime-recovery.sh；docs/validation/fayo-stage3/session-replay.cjs"
+      "historicalTests": "docs/validation/fayo-stage3/runtime-recovery.sh；docs/validation/fayo-stage3/session-replay.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-Q04",
@@ -9723,7 +10944,15 @@
       "inheritedObserved": "历史 dev 和前置组合基线均实际回放11时点，盘前/周末保留前一交易日档案，周末只读设备闲置到期，账户摘要一致",
       "producer": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/server.js；V6_BO/src/core/closing-card-snapshot.js",
       "consumer": "正式 /api/state、雷达、竞价归档及系统就绪面板",
-      "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/tests/real-world-session-lifecycle.test.js"
+      "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/tests/real-world-session-lifecycle.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js"
+        ],
+        "704": [
+          "V6_BO/server.js"
+        ]
+      }
     },
     {
       "id": "S3-Q05",
@@ -9744,7 +10973,8 @@
       "inheritedObserved": "池外股票有原生HTTP/SSE、雷达及队列验证；另有真实单股120日的480次策略判断，两类证据各留标识",
       "producer": "V6_BO/src/core/intraday-discoveries.js；V6_BO/src/core/native-strategy-daily-runner.js；V6_BO/src/server/opportunity-radar.js",
       "consumer": "/api/state、SSE、首页与雷达、原通知队列、历史归档",
-      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js；V6_BO/scripts/fayo-opportunity-radar-browser-check.js；四策略回放记录 model-real-replay.json"
+      "historicalTests": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js；V6_BO/scripts/fayo-opportunity-radar-browser-check.js；四策略回放记录 model-real-replay.json",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-Q06",
@@ -9766,7 +10996,8 @@
       "inheritedObserved": "研究台95/363与正式95/340沿用原对照；95套全肯定、否定、缺失共285组输入，图形条件162组；实际审查停牌/ST与互斥边界",
       "producer": "ashare-strategy-lab/public/rules.mjs；ashare-strategy-lab/public/engine.mjs；V6_BO/public/nova/command-selection.mjs；V6_BO/src/core/native-strategy-daily-runner.js",
       "consumer": "原研究台、图形选股、正式筛选与四策略回放",
-      "historicalTests": "ashare-strategy-lab/tests/engine.test.mjs；V6_BO/tests/selection-command.test.mjs；V6_BO/tests/phase4-strategy-input-integrity.test.js"
+      "historicalTests": "ashare-strategy-lab/tests/engine.test.mjs；V6_BO/tests/selection-command.test.mjs；V6_BO/tests/phase4-strategy-input-integrity.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-Q07",
@@ -9785,7 +11016,13 @@
       "inheritedObserved": "已在1440/390宽度验证实际选择与历史切换的工作流；最终图层、截图、页面错误和视口结果以交付包 exact-SHA 日志为准",
       "producer": "V6_BO/public/nova/opportunity-radar.js；V6_BO/public/nova/discovery-map.mjs；V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
       "consumer": "正式 NOVA 桌面及手机宽度界面、个股详情及原研究入口",
-      "historicalTests": "V6_BO/scripts/fayo-session-paths-browser-check.js；V6_BO/scripts/fayo-opportunity-visual-browser.cjs；.github/workflows/v6-ui-browser.yml"
+      "historicalTests": "V6_BO/scripts/fayo-session-paths-browser-check.js；V6_BO/scripts/fayo-opportunity-visual-browser.cjs；.github/workflows/v6-ui-browser.yml",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js",
+          "V6_BO/scripts/fayo-opportunity-visual-browser.cjs"
+        ]
+      }
     },
     {
       "id": "S3-Q08",
@@ -9816,7 +11053,20 @@
       "inheritedObserved": "隔离队列和账户消费者可核对同一归档ID；阶段回放授权分层且余额摘要稳定；最终同提交结果以交付包日志为准",
       "producer": "V6_BO/src/server/opportunity-radar.js；V6_BO/server.js；V6_BO/tests/private-risk-feishu-delivery.test.js",
       "consumer": "原飞书双通道、页面未读、账户风控与受保护命令",
-      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js；V6_BO/tests/opportunity-radar-receiver.test.js；V6_BO/tests/paper-authority-write-rollback.test.js"
+      "historicalTests": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js；V6_BO/tests/opportunity-radar-receiver.test.js；V6_BO/tests/paper-authority-write-rollback.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "703": [
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ],
+        "704": [
+          "V6_BO/server.js",
+          "V6_BO/tests/private-risk-feishu-delivery.test.js"
+        ]
+      }
     },
     {
       "id": "S3-R01",
@@ -9837,7 +11087,8 @@
       "inheritedObserved": "已针对数组型行情时间戳、停牌高分、不可满足条件和迟到日K修复，并保留定向证据",
       "producer": "V6_BO/em.js；V6_BO/src/server/opportunity-radar.js；V6_BO/public/nova/command-selection.mjs",
       "consumer": "行情质量、四策略、雷达、图形筛选及时间线",
-      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js；V6_BO/tests/selection-command.test.mjs；V6_BO/tests/phase4-strategy-input-integrity.test.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js；V6_BO/tests/selection-command.test.mjs；V6_BO/tests/phase4-strategy-input-integrity.test.js",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-R02",
@@ -9858,7 +11109,12 @@
       "inheritedObserved": "已覆盖抢先读、过期回执、权限变更及私密归档失败；原攻击面不需外部调用。最终双端场景见交付包",
       "producer": "V6_BO/src/server/opportunity-radar.js；V6_BO/src/server/paper-execution-checklist-cache.js；V6_BO/public/nova/opportunity-radar.js",
       "consumer": "雷达、账号检查清单、SSE、手机及电脑读回",
-      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js；V6_BO/tests/opportunity-radar-receiver.test.js；V6_BO/tests/paper-execution-reports.test.js"
+      "historicalTests": "V6_BO/tests/opportunity-radar-cooperative.test.js；V6_BO/tests/opportunity-radar-receiver.test.js；V6_BO/tests/paper-execution-reports.test.js",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/public/nova/opportunity-radar.js"
+        ]
+      }
     },
     {
       "id": "S3-R03",
@@ -9880,7 +11136,15 @@
       "inheritedObserved": "先导包 normal 进程中断后观察到 stopped 并正常重启，健康通过、配置及测试账本摘要一致；原归档恢复另测 原持仓 HTTP 暂存写入得到内核 ENOSPC，读回确认旧文件与内存一致，重启同一账簿、撤销故障后重试成功。",
       "producer": "V6_BO/deploy/windows-host/host-runtime.js；V6_BO/scripts/disaster-recovery.js；docs/validation/fayo-stage3/runtime-recovery.sh",
       "consumer": "进程检查、健康、可移植恢复读回、原权限/研究/账户消费者",
-      "historicalTests": "V6_BO/tests/paper-crash-recovery.test.js；V6_BO/tests/cloud-persistence-restore-rehearsal.test.js；V6_BO/tests/windows-host-safe-update.test.js | docs/validation/fayo-stage3/storage-recovery.cjs"
+      "historicalTests": "V6_BO/tests/paper-crash-recovery.test.js；V6_BO/tests/cloud-persistence-restore-rehearsal.test.js；V6_BO/tests/windows-host-safe-update.test.js | docs/validation/fayo-stage3/storage-recovery.cjs",
+      "latestPrPathOverlap": {
+        "702": [
+          "V6_BO/scripts/disaster-recovery.js"
+        ],
+        "703": [
+          "V6_BO/scripts/disaster-recovery.js"
+        ]
+      }
     },
     {
       "id": "S3-R04",
@@ -9898,7 +11162,8 @@
       "inheritedObserved": "历史 dev 与组合基线的11阶段已分别取证，最终比较以交付包 exact-SHA 日志为准；缺历史可得日K的输出改为无法核验",
       "producer": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/src/core/native-strategy-daily-runner.js",
       "consumer": "最终交付评审，原研究面板和账户门禁",
-      "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；docs/validation/fayo-stage3/model-replay-benchmark.cjs"
+      "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；docs/validation/fayo-stage3/model-replay-benchmark.cjs",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-R05",
@@ -9917,7 +11182,8 @@
       "inheritedObserved": "基线端已记录120只样例、三个并发角色的状态请求、进程指标与目录字节；最终对照和两类包大小以交付包 exact-SHA 日志为准",
       "producer": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/scripts/build-fayo-static.js；V6_BO/scripts/build-windows-host-bundle.py",
       "consumer": "原构建器、主机控制器与发布评审",
-      "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/scripts/fayo-opportunity-visual-benchmark.cjs；原静态/运行/源码打包器"
+      "historicalTests": "docs/validation/fayo-stage3/session-replay.cjs；V6_BO/scripts/fayo-opportunity-visual-benchmark.cjs；原静态/运行/源码打包器",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-R06",
@@ -9939,7 +11205,8 @@
       "inheritedObserved": "已修到达顺序、未提交即确认、错型时点、历史日K前视、停牌/ST和权限换代问题；代码/反例见各模块台账",
       "producer": "V6_BO/em.js；V6_BO/src/server/opportunity-radar.js；V6_BO/src/core/native-strategy-daily-runner.js；V6_BO/public/nova/command-selection.mjs",
       "consumer": "原数据层、历史四策略、雷达归档、研究筛选及风险消费者",
-      "historicalTests": "V6_BO/tests/opportunity-radar.test.js；V6_BO/tests/selection-command.test.mjs；docs/validation/fayo-stage3/model-validation.md"
+      "historicalTests": "V6_BO/tests/opportunity-radar.test.js；V6_BO/tests/selection-command.test.mjs；docs/validation/fayo-stage3/model-validation.md",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-R07",
@@ -9958,7 +11225,8 @@
       "inheritedObserved": "定向及先导 normal 恢复存在独立回执；是否完成最终统一重跑以交付包 exact-SHA 日志的命令、退出码、原始记录为准",
       "producer": "V6_BO/scripts/run-full-regression.sh；docs/validation/fayo-stage3/runtime-recovery.sh；V6_BO/scripts/fayo-session-paths-browser-check.js",
       "consumer": "原CI、交付包及授权发布评审",
-      "historicalTests": "npm run check；npm test；docs/validation/fayo-stage3/session-replay.cjs；原双端回归"
+      "historicalTests": "npm run check；npm test；docs/validation/fayo-stage3/session-replay.cjs；原双端回归",
+      "latestPrPathOverlap": {}
     },
     {
       "id": "S3-R08",
@@ -9975,7 +11243,18 @@
       "inheritedObserved": "已有授权盘中报价仅取得单源新鲜记录；四策略回放缺共同可执行净收益，部署/实机/外发未签收；最终SHA见交付包",
       "producer": "docs/validation/fayo-stage3/；docs/validation/fayo-unified-acceptance-20261202/CAPABILITY_CLOSURE.md；docs/validation/fayo-stage2-20261203/matrix.json",
       "consumer": "用户、后续维护者和原唯一更新器的人工评审",
-      "historicalTests": "最终工程ZIP verify、运行ZIP、静态门禁、原始 TAP、浏览器和恢复回执"
+      "historicalTests": "最终工程ZIP verify、运行ZIP、静态门禁、原始 TAP、浏览器和恢复回执",
+      "latestPrPathOverlap": {}
     }
-  ]
+  ],
+  "subsequentReview": {
+    "heads": {
+      "702": "0ccc2ae0796a689d07f604d302d5c4c40d29c2b8",
+      "703": "cd2f72fc0fab30a5704671a7f7e692fd0fd90763",
+      "704": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c"
+    },
+    "followupRuntimeAndTestSha": "b575284a567e83a0b5a30f94d23f2599c6cdc13c",
+    "combinedCandidate": "bc05c03b1fdd2cb3fb4d0c99e6cfe87dd2c7ebaa",
+    "note": "保留首次审计原heads及原状态。后续702/703共同新增6a6a705，与705更早的日线修复重叠；模型以共享helper逐语义融合并保留原clock协议及CLI反例，calendar-source沿用对方。server五处授权传递与对方版号/盘中通知正文分别保留。其他新增研究接线与审计修复归原PR，未据路径交集签收任务。"
+  }
 }

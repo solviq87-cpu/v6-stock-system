@@ -1,7 +1,7 @@
 {
   "README.md": {
-    "bytes": 9450,
-    "sha256": "6a249fe3c68565e0b735dd174b5b2faf0bc93ab0e2bcc180a9f97275ffccf41e"
+    "bytes": 10850,
+    "sha256": "99ac9f80fbdde615805cc461f7f8129439e5db70aeb9b9df04aebbea17852ccf"
   },
   "batch2-combined.tap.gz": {
     "bytes": 4062,
@@ -72,7 +72,43 @@
     "sha256": "a44d884273afada369ab0d1ad74cdd1ce9376561389ba6ad804744b99bec92d6"
   },
   "prior-task-crosswalk.json": {
-    "bytes": 391599,
-    "sha256": "0c290789e4d1259e59cce6073f82f333872dfd2d72a83dc742e99783f77ee443"
+    "bytes": 427715,
+    "sha256": "d381586be8f8d6cdc83fb6a8563196e91e4a5d50708d479bd9db1cc3820dbe7c"
+  },
+  "stock-observation-authority/README.md": {
+    "bytes": 3220,
+    "sha256": "8d34276259c475cb44d48f0e30678cbc2611d7a257cd69d905367d900364831e"
+  },
+  "stock-observation-authority/baseline-red.tap.gz": {
+    "bytes": 547,
+    "sha256": "bdda4ce4d4dff317e95e6f84d07cb17269e428fffe9182dd394674c58c1053a4"
+  },
+  "stock-observation-authority/http-after.tap.gz": {
+    "bytes": 316,
+    "sha256": "a4bd1e99a54ae46fa3bc67458a90366ed35589f7ff8b023783ee7ec9abf7ca57"
+  },
+  "stock-observation-authority/http-before.tap.gz": {
+    "bytes": 1560,
+    "sha256": "4a9cd17258b3ba589cde85964a7c0ef45eaf009a3d23792b2b383adbbee65590"
+  },
+  "stock-observation-authority/node-22.16.0.tap.gz": {
+    "bytes": 10543,
+    "sha256": "22100efae237e526986eda167640d2f91f5e17cc272e80d768d42bda73196f2a"
+  },
+  "stock-observation-authority/node-22.6.0.tap.gz": {
+    "bytes": 3445,
+    "sha256": "e0a313e27a5d8754594aad619fbf4587efd0b2c534c76a33536a986df2dbdaaf"
+  },
+  "stock-observation-authority/replay-results.json": {
+    "bytes": 2928,
+    "sha256": "d2e6e2fccbae44cc1b208da68f1f8327edbff6458630593682496e7aca2b69ff"
+  },
+  "stock-observation-authority/replay.cjs": {
+    "bytes": 2599,
+    "sha256": "c11ff905a38e0779e8d4b4dd633961bc67d8b5df1989bcea284b8893505c69dd"
+  },
+  "stock-observation-authority/root-targeted.tap.gz": {
+    "bytes": 2482,
+    "sha256": "71f48b9f517092015ec9615768a31692e3085b7b957c90ab5a3d7dfb504d9aed"
   }
 }
