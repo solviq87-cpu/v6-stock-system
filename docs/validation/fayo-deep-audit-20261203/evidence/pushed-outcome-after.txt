@@ -1,0 +1,59 @@
+✔ valid legacy and current gateway acceptance retain historical-only boundaries (10.755356ms)
+✔ strict dates reject disguised strings and preserve compact legacy integers (0.271499ms)
+✔ contradictory accepted labels cannot enter the review population (1.703357ms)
+✔ top-level explicit code field does not resurrect older nested evidence (0.536989ms)
+✔ close data cannot be attributed to a different security (1.419038ms)
+✔ impossible price changes are not accepted as loss observations (1.235472ms)
+✔ explicit malformed finality is not a final close and cannot be overwritten by wrapper metadata (4.544027ms)
+✔ explicit unknown or inconsistent receipt clocks cannot be replaced by a newer cache timestamp (0.726725ms)
+✔ contradictory or malformed limit-up labels remain unknown (0.843812ms)
+✔ duplicate sample identities and title labels cannot inflate review summaries or stored history (0.720745ms)
+✔ stored and direct summary inputs reject conflicting outcomes and invalid clocks (0.837752ms)
+✔ coverage and directional feedback reconcile only the observed population, not trading returns (9.850031ms)
+✔ repeated legitimate receipts still deduplicate by security and earliest acceptance (0.299982ms)
+✔ actual private self-test HTTP acceptance remains gateway-only in original history (64.808395ms)
+ℹ {"fixtureOnly":true,"mode":"accepted","requests":1,"receipt":{"ok":true,"gatewayStatus":"accepted","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":""},"row":{"time":"2026/12/3 11:00:43","ts":1796295643659,"status":"✅ 网关已受理(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"accepted","deliveryStatus":"gateway-accepted","deliveryLabel":"网关受理 · 接收端未确认","deliveryBasis":"原通道网关受理记录，不代表设备收到或用户查看","gatewayAccepted":true,"attemptFailed":false,"receiverConfirmed":false}}
+✔ actual private self-test timeout preserves unknown history and original no-replay evidence (14.844757ms)
+ℹ {"fixtureOnly":true,"mode":"timeout","requests":1,"receipt":{"ok":false,"gatewayStatus":"unknown","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":"未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。"},"row":{"time":"2026/12/3 11:00:43","ts":1796295643678,"status":"⚠️ 送达结果未知(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"unknown","deliveryStatus":"unconfirmed","deliveryLabel":"投递未确认","deliveryBasis":"结果不确定，原去重记录保留；不据此重发","gatewayAccepted":null,"attemptFailed":false,"receiverConfirmed":false}}
+✔ actual private self-test disconnect preserves unknown history and original no-replay evidence (13.143253ms)
+ℹ {"fixtureOnly":true,"mode":"disconnect","requests":1,"receipt":{"ok":false,"gatewayStatus":"unknown","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":"未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。"},"row":{"time":"2026/12/3 11:00:43","ts":1796295643691,"status":"⚠️ 送达结果未知(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"unknown","deliveryStatus":"unconfirmed","deliveryLabel":"投递未确认","deliveryBasis":"结果不确定，原去重记录保留；不据此重发","gatewayAccepted":null,"attemptFailed":false,"receiverConfirmed":false}}
+✔ actual private self-test http-408 preserves unknown history and original no-replay evidence (12.141434ms)
+ℹ {"fixtureOnly":true,"mode":"http-408","requests":1,"receipt":{"ok":false,"gatewayStatus":"unknown","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":"未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。"},"row":{"time":"2026/12/3 11:00:43","ts":1796295643705,"status":"⚠️ 送达结果未知(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"unknown","deliveryStatus":"unconfirmed","deliveryLabel":"投递未确认","deliveryBasis":"结果不确定，原去重记录保留；不据此重发","gatewayAccepted":null,"attemptFailed":false,"receiverConfirmed":false}}
+✔ actual private self-test http-503 preserves unknown history and original no-replay evidence (8.890565ms)
+ℹ {"fixtureOnly":true,"mode":"http-503","requests":1,"receipt":{"ok":false,"gatewayStatus":"unknown","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":"未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。"},"row":{"time":"2026/12/3 11:00:43","ts":1796295643713,"status":"⚠️ 送达结果未知(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"unknown","deliveryStatus":"unconfirmed","deliveryLabel":"投递未确认","deliveryBasis":"结果不确定，原去重记录保留；不据此重发","gatewayAccepted":null,"attemptFailed":false,"receiverConfirmed":false}}
+✔ actual private self-test conflict preserves unknown history and original no-replay evidence (10.881186ms)
+ℹ {"fixtureOnly":true,"mode":"conflict","requests":1,"receipt":{"ok":false,"gatewayStatus":"unknown","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":"未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。"},"row":{"time":"2026/12/3 11:00:43","ts":1796295643724,"status":"⚠️ 送达结果未知(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"unknown","deliveryStatus":"unconfirmed","deliveryLabel":"投递未确认","deliveryBasis":"结果不确定，原去重记录保留；不据此重发","gatewayAccepted":null,"attemptFailed":false,"receiverConfirmed":false}}
+✔ actual private self-test empty preserves unknown history and original no-replay evidence (9.519553ms)
+ℹ {"fixtureOnly":true,"mode":"empty","requests":1,"receipt":{"ok":false,"gatewayStatus":"unknown","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":"未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。"},"row":{"time":"2026/12/3 11:00:43","ts":1796295643734,"status":"⚠️ 送达结果未知(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"unknown","deliveryStatus":"unconfirmed","deliveryLabel":"投递未确认","deliveryBasis":"结果不确定，原去重记录保留；不据此重发","gatewayAccepted":null,"attemptFailed":false,"receiverConfirmed":false}}
+✔ actual private self-test definite gateway rejection is distinct from unknown history (11.690285ms)
+ℹ {"fixtureOnly":true,"mode":"rejected","requests":1,"receipt":{"ok":false,"gatewayStatus":"rejected","time":"2026/12/3 11:00:43","channel":"飞书·私密","tip":"飞书返回：HTTP 403。若反复失败，多半是机器人被删或群已解散 —— 重新在群里加一个机器人再换地址。"},"row":{"time":"2026/12/3 11:00:43","ts":1796295643746,"status":"❌ 发送失败·网关拒绝·未发送(私密)","title":"═══ 🔔 推送通道自检 ═══","channel":"飞书·私密","detail":"rejected","deliveryStatus":"not-sent","deliveryLabel":"❌ 发送失败·网关拒绝·未发送(私密)","deliveryBasis":"原通道或本地门禁记录本次未外发；风险与原限制继续生效","gatewayAccepted":false,"attemptFailed":false,"receiverConfirmed":false}}
+✔ original private self-test still refuses viewers, missing private channels and replicas before HTTPS (23.417715ms)
+✔ legacy success projects gateway acceptance without rewriting durable dedup identity or asserting receipt (2.584945ms)
+✔ uncertain, queued and locally blocked records retain different truthful delivery states (0.567114ms)
+✔ plain log text, viewer state and unverified receiver labels cannot fabricate device confirmation (0.475797ms)
+✔ original private self-test receipt fields recover accepted and unknown history without rewriting it (4.981756ms)
+✔ private self-test success text cannot override missing, malformed or contradictory gateway evidence (0.720285ms)
+✔ review uses exact historical day, never latest price or same-day close features for training (7.305868ms)
+✔ unknown, queued, failed and replica logs do not count as accepted notifications (2.458054ms)
+✔ current public and private accepted-gateway log labels reach the original close review (1.595334ms)
+✔ current gateway wording still requires an accepted receipt and cannot turn security notices into stock outcomes (0.720215ms)
+✔ the original persisted outcome task consumes current producer labels without erasing legacy results or creating training data (9.617121ms)
+✔ same-day post-close messages cannot claim earlier close as a later outcome (0.254554ms)
+✔ missing or duplicate target bars cannot overwrite valid results with empty success (0.450729ms)
+✔ receipt deduplication and explicit close-limit observations have separate denominators (9.633575ms)
+✔ legacy CLI preserves v1 and prior v2 on missing data, is idempotent, rejects revisions (188.842423ms)
+✔ intraday cache cannot become a final close just because the clock moved past close (0.563619ms)
+✔ partial close review preserves explicit failed evidence and never claims device receipt or latency (0.946225ms)
+✔ entirely unobserved push coverage fails without an empty success overwrite and exposes gap details (0.168564ms)
+✔ explicit simulated or withdrawn source cannot be passed off as an accepted gateway observation (0.287133ms)
+✔ explicit additional original outcome clocks cannot be hidden by a valid receipt (0.613174ms)
+✔ legacy nested vetoes and explicit invalid archived samples fail closed (0.426653ms)
+✔ scheduled close review rechecks original future outcome clocks without replacing their value (3.343107ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1451.865061
