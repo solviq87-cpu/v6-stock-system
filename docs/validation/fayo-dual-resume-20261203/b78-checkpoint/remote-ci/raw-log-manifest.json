@@ -1,0 +1,44 @@
+{
+  "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "conclusion": "CI failure; never signed as passed",
+  "jobs": [
+    {
+      "file": "job-144344770413.log",
+      "bytes": 274864,
+      "sha256": "e22d72ccc5a1e80a5051535d4a3b5112112ef0f96e29c45eb01d5675aa6c6c89",
+      "failureLines": [
+        "Error: PDF_PARSER_UNAVAILABLE_OR_REJECTED"
+      ]
+    },
+    {
+      "file": "job-144344771346.log",
+      "bytes": 5613152,
+      "sha256": "51bdfcaa923b898b533f33d33278d46a21927d37a46736115b47e09eb03577e8",
+      "failureLines": [
+        "not ok 12242 - I02/I04/I07 original authenticated HTTP/worker returns priorities and unconfigured baseline without invoking a service",
+        "not ok 12285 - L02-L07 original authenticated HTTP worker consumes the report without mutation, path exposure or viewer access",
+        "  error: '研究目录须为0700'",
+        "not ok 12286 - L05 original HTTP retains a legacy run identity and readable unknowns while valid later analyses still evaluate"
+      ]
+    },
+    {
+      "file": "job-144346168019.log",
+      "bytes": 275644,
+      "sha256": "5faf2a2d00a249c992f0eb9e9b8844ef458951c10d5f46184597741875d6b116",
+      "failureLines": [
+        "Error: PDF_PARSER_UNAVAILABLE_OR_REJECTED"
+      ]
+    },
+    {
+      "file": "job-144346168456.log",
+      "bytes": 5613833,
+      "sha256": "4c60409688105f891c08832874e539e25d61975107cd5a96b308ca2f7130c2a0",
+      "failureLines": [
+        "not ok 12242 - I02/I04/I07 original authenticated HTTP/worker returns priorities and unconfigured baseline without invoking a service",
+        "not ok 12285 - L02-L07 original authenticated HTTP worker consumes the report without mutation, path exposure or viewer access",
+        "  error: '研究目录须为0700'",
+        "not ok 12286 - L05 original HTTP retains a legacy run identity and readable unknowns while valid later analyses still evaluate"
+      ]
+    }
+  ]
+}

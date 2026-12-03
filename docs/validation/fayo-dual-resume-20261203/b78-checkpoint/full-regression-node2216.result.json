@@ -1,0 +1,27 @@
+{
+  "name": "full-regression-node2216",
+  "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "env",
+    "PATH=/home/agent/.npm/_npx/2ad0c2d1aba2dd61/node_modules/node/bin:/home/agent/.local/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override:/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin:/opt/codex/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/fallback",
+    "V6_MODEL_PYTHON=/tmp/fayo-stage2/ml/bin/python",
+    "V6_TEST_CONCURRENCY=2",
+    "OMP_NUM_THREADS=1",
+    "OPENBLAS_NUM_THREADS=1",
+    "MKL_NUM_THREADS=1",
+    "npm",
+    "test"
+  ],
+  "cwd": "/workspace/fayo-final-2216/V6_BO",
+  "startedAt": "2026-12-03T15:02:11.354994+00:00",
+  "status": "completed",
+  "executionExitCode": 0,
+  "finishedAt": "2026-12-03T15:20:32.323278+00:00",
+  "sourceShaAfter": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "sourceTreeCleanAfter": true,
+  "sourceIdentityPreserved": true,
+  "exitCode": 0
+}
