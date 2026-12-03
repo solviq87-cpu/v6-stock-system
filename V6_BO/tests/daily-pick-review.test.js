@@ -302,3 +302,59 @@ test('one repeatedly failed source does not occupy another source for the same s
  flow.advance(5);assert.equal((await flow.tick()).collection,'failed');
  assert.deepEqual(calls,['tencent','eastmoney','tencent','tencent']);
 });
+
+test('runtime and frozen journal retain material control and selected inputs once per original quote',async t=>{
+ const cfg=setup(t),b=board(),service=require('../src/server/daily-pick-runtime');
+ b.reviewControls=[{code:'000001',role:'near',reason:'排名未入前三',score:71,price:9,priceBasis:'unadjusted',
+  quoteAt:at-300,receivedAt:at-100,source:'tencent'}];
+ let when=at,calls=0;
+ const runtime=service.createDailyPickRuntime({enabled:()=>true,session:()=>({openDay:true,minute:610}),now:()=>when,decision:()=>b,options:()=>({}),
+  job:async()=>{calls++;freezeBoard(cfg.root,b,{now:when,authorize});return {ok:true};}});
+ const tick=async()=>{b.calculatedAt=when;await runtime.tick();when+=100;};
+ const read=()=>readEvents(path.join(cfg.root,day)).filter(e=>e.data.type==='daily-pick-freeze');
+ await tick();const first=read()[0].hash;
+ const c=b.reviewControls[0],s=b.cards[0];
+ c.receivedAt+=50;s.quoteBasis.receivedAt+=50;await tick();
+ assert.equal(calls,1,'rereading the original quote does not dispatch a freeze');
+ for(const patch of [{price:9.5},{quoteAt:at-100},{score:72},{source:'eastmoney'},{priceBasis:'unknown'}]){
+  const before=read().length;Object.assign(c,patch);await tick();assert.equal(read().length,before+1,JSON.stringify(patch));
+ }
+ for(const mutate of [()=>{s.quoteBasis.quoteAt+=100;},()=>{s.plan.target+=0.1;}]){
+  const before=read().length;mutate();await tick();assert.equal(read().length,before+1);
+ }
+ const review=dailyReview({...cfg,now:when});
+ assert.equal(review.counts.selected,1);assert.equal(review.rows.filter(row=>row.role==='near').length,1);
+ assert.equal(review.rows.find(row=>row.role==='near').price,9);assert.equal(review.rows.find(row=>row.role==='selected').freezeHash,first);
+ const lookup=require('../src/core/daily-pick-review').frozenRevision({...cfg,code:c.code,revision:read().at(-1).hash,now:when});
+ assert.equal(lookup.price,9.5);assert.equal(lookup.score,72);assert.equal(lookup.priceBasis,'unknown');
+});
+
+test('original control journal changes on a new price under the same role and reason',t=>{
+ const cfg=setup(t),b=board();
+ b.reviewControls=[{code:'000001',role:'blocked',reason:'证据不足',score:0,price:8.01,quoteAt:at-500,
+  receivedAt:at-250,source:'tencent',priceBasis:'unadjusted'}];
+ const first=freezeBoard(cfg.root,b,{now:at,authorize});
+ b.reviewControls[0].price=8.02;
+ const revised=freezeBoard(cfg.root,b,{now:at+1000,authorize});
+ assert.notEqual(revised.hash,first.hash);
+ assert.equal(revised.data.controls[0].price,8.02);assert.equal(first.data.controls[0].score,0);
+});
+
+test('a legacy freeze is revalidated under its original receipt without a migration write',t=>{
+ const cfg=setup(t),b=board(),{digest}=require('../src/core/research-workspace-store');
+ b.reviewControls=[{code:'600001',role:'blocked',reason:'同一原因',score:0,price:8,priceBasis:'unadjusted',
+  quoteAt:at-500,receivedAt:at-300,source:'eastmoney'}];
+ const initial=freezeBoard(cfg.root,b,{now:at,authorize}),legacyRoot=path.join(cfg.root,'prior-format');
+ const data=structuredClone(initial.data);
+ delete data.inputKeyVersion;for(const row of data.selected){delete row.score;delete row.plan.positionPct;}
+ data.key=digest({status:data.status,protocol:data.protocol?.fingerprint||null,study:data.study,rule:data.rule,ruleFingerprint:data.ruleFingerprint||null,
+  weather:data.weather,scanStatus:b.scan.status,scanReceipt:b.scan.receipt||null,
+  selected:data.selected.map(s=>[s.decisionId,s.reason,s.strategies,s.sharedQuoteGroups,s.opposition,s.evidence]),controls:data.controls.map(r=>[r.code,r.role,r.reason])});
+ const prior=appendEvent(path.join(legacyRoot,day),'diagnostic',data,{requestId:'original_daily_freeze',now:at});
+ b.calculatedAt+=200;b.reviewControls[0].receivedAt+=150;
+ assert.equal(freezeBoard(legacyRoot,b,{now:at+200,authorize}).hash,prior.hash);
+ assert.equal(readEvents(path.join(legacyRoot,day)).length,1);
+ b.reviewControls[0].score=74;
+ const next=freezeBoard(legacyRoot,b,{now:at+300,authorize});assert.notEqual(next.hash,prior.hash);
+ assert.equal(next.data.inputKeyVersion,2);
+});
