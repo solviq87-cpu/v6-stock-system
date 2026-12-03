@@ -94,6 +94,15 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
         run: node scripts/verify-browser-clock.js
+      - name: Check original offline PDF parser runtime for native financial evidence
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap poppler-utils
+          fi
+          bwrap --version
+          pdftotext -v
       - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
@@ -107,6 +116,8 @@ jobs:
           FAYO_ADVANCED_QA_DIR: ${{ runner.temp }}/v6-ui-report/advanced-safety
           FAYO_COMMAND_QA_DIR: ${{ runner.temp }}/v6-ui-report/command-evidence
           FAYO_EVOLUTION_QA_DIR: ${{ runner.temp }}/v6-ui-report/evolution
+          FAYO_AI_QA_DIR: ${{ runner.temp }}/v6-ui-report/ai-explanation
+          FAYO_EXPECT_POSITION_READOUT: '1'
           FAYO_PENDING_EVIDENCE_QA_DIR: ${{ runner.temp }}/v6-ui-report/pending-evidence
           FAYO_CAPABILITY_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-closure.json
           FAYO_CAPABILITY_MARKET_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-market.json
@@ -143,7 +154,15 @@ jobs:
           node scripts/fayo-intelligence-browser-check.js
           node scripts/fayo-deep-research-browser-check.js
           node scripts/fayo-evolution-browser-check.js
+          node scripts/fayo-financial-disclosure-browser-check.js
+          node scripts/fayo-ai-explanation-browser-check.cjs
           node scripts/fayo-operations-browser-check.js
+          node scripts/fayo-product-close-browser.cjs
+          node scripts/fayo-authority-cost-browser.cjs
+          node scripts/fayo-product-export-browser.cjs
+          node scripts/fayo-opportunity-visual-browser.cjs
+          node scripts/fayo-pick-review-browser.cjs
+          node scripts/fayo-selection-template-browser.cjs
           node scripts/fayo-settings-browser-check.js
           node scripts/fayo-session-paths-browser-check.js
           node scripts/fayo-assistant-browser-check.js
