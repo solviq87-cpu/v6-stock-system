@@ -1,7 +1,7 @@
 'use strict';
 /** Read-only reconciliation between durable order journals and the paper cash/position ledger. */
 const crypto = require('node:crypto');
-const { reducePaperOrderEvents } = require('./paper-order-state-machine');
+const { rebuildPaperOrderState } = require('./paper-order-state-machine');
 const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const numeric = value => (typeof value === 'number' || typeof value === 'string' && value.trim() !== '') && Number.isFinite(Number(value)) ? Number(value) : null;
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -20,7 +20,7 @@ function reconcilePaperLedger(orderRecords, account) {
     if (!record || record.schemaVersion !== 1 || !record.order || !Array.isArray(record.events)) throw new Error('订单日志结构无效');
     const journalHash = hash(record.events);
     if (record.journalHash !== journalHash) throw new Error(`订单日志指纹校验失败：${record.order.orderId || 'unknown'}`);
-    const state = reducePaperOrderEvents(record.order, record.events);
+    const state = rebuildPaperOrderState(record.order, record.events, record.state);
     if (!record.state || record.state.fingerprint !== state.fingerprint || hash(record.state) !== hash(state)) throw new Error(`订单状态与事件日志不一致：${record.order.orderId}`);
     if (orderIds.has(state.orderId)) orderIssues.push({ type: 'duplicate-order-id', orderId: state.orderId });
     orderIds.add(state.orderId);
