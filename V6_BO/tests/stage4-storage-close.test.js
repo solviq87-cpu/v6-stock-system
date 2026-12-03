@@ -63,7 +63,7 @@ test('L03 corrupt/missing/unknown files cannot become a successful zero-count re
 test('L02-L07 original authenticated HTTP worker consumes the report without mutation, path exposure or viewer access',{timeout:20000},async t=>{
  const {root}=setup(t);S.appendEvent(root,'diagnostic',{status:'completed'},{requestId:'storage-http-diagnostic'});
  const {createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});t.after(()=>app.close());
- const target=path.join(app.tmp,'data/research-workspace');fs.cpSync(root,target,{recursive:true});const before=S.readEvents(target);
+ const target=S.privateRoot(path.join(app.tmp,'data/research-workspace'),true);fs.cpSync(root,target,{recursive:true});const before=S.readEvents(target);
  const reply=await app.request('/api/research/workspace');assert.equal(reply.status,200);const r=reply.body.result.storageReview;assert.ok(r);
  assert.equal(r.counts.cutoffVisible,1);assert.equal(r.retention.deletableCommittedRecords,0);assert.equal(r.coverage.completeHistoryCertified,false);
  assert.ok(!JSON.stringify(r).includes(app.tmp));assert.match(reply.headers['cache-control'],/no-store/);assert.deepEqual(S.readEvents(target),before);
@@ -72,7 +72,8 @@ test('L02-L07 original authenticated HTTP worker consumes the report without mut
 test('L05 original HTTP retains a legacy run identity and readable unknowns while valid later analyses still evaluate',{timeout:20000},async t=>{
  const {root}=setup(t),now=at(70),legacy=S.appendEvent(root,'analysis',{symbol:'600000',tradeDate:'2026-10-01',asOf:now},{now,requestId:'storage-http-legacy-run'});
  const valid=W.saveObservation(fixture(),{workspaceRoot:root});const original=S.readEvents(root);
- const {createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});t.after(()=>app.close());fs.cpSync(root,path.join(app.tmp,'data/research-workspace'),{recursive:true});
+ const {createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});t.after(()=>app.close());
+ const target=S.privateRoot(path.join(app.tmp,'data/research-workspace'),true);fs.cpSync(root,target,{recursive:true});
  const reply=await app.request('/api/research/workspace?runId='+legacy.hash);assert.equal(reply.status,200,JSON.stringify(reply.body));assert.equal(reply.body.ok,true);
  const v=reply.body.result;assert.equal(v.runs.total,2);assert.equal(v.selectedRun.id,legacy.hash);assert.equal(v.selectedRun.systems,undefined);
  assert.equal(v.readCompatibility.selected.numericalEvaluation,'unavailable');assert.equal(v.readCompatibility.quarantinedAnalysisCount,1);
