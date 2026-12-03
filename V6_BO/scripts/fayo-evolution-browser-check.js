@@ -125,6 +125,16 @@ async function main(){
    assert.equal(readback.series[0].items.find(i=>i.taskId==='E01').status,'mature-label-only');
    await stage4.screenshot({path:path.join(output,id+'-stage4-indicators.png')});
    report.checks.push(id+': nine original stage-four formulas use private worker, immutable journal, HTTP readback and native expandable evidence; no votes or future labels as inputs');
+   await root.getByText('跨资产、挑战模型与覆盖地图',{exact:true}).click();
+   const cross=root.getByText('跨资产、挑战模型与覆盖地图',{exact:true}).locator('..');
+   for(const taskId of ['D04','D05','D06','D08','E02','F06','F07']){
+    const item=cross.locator('summary').filter({hasText:new RegExp('^'+taskId+' · ')});
+    assert.equal(await item.count(),1);await item.evaluate(el=>el.parentElement.open=true);
+   }
+   assert.match(await cross.innerText(),/没有|no-original|no-frozen|no-known|no-preregistered/);
+   assert.equal((await fixture.request('/api/research/evolution?symbol=600001')).body.result.statistics.diagnostics.stage4CrossAsset.items.length,7);
+   await cross.screenshot({path:path.join(output,id+'-stage4-crossasset.png')});
+   report.checks.push(id+': seven cross-asset/model/coverage entries preserve missing evidence and original private readback');
 
    const downloaded=page.waitForEvent('download');await root.getByRole('button',{name:'导出私有报告',exact:true}).click();const download=await downloaded;
    const file=path.join(output,id+'-report.json');await download.saveAs(file);const exported=JSON.parse(fs.readFileSync(file));assert.equal(exported.canTrade,false);assert.equal(exported.mode,'fayo-intelligence-evolution');

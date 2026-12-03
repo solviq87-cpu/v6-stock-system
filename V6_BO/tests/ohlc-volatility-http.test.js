@@ -22,6 +22,19 @@ test('actual private worker archives descriptive late-receipt OHLC separately fr
   assert.deepEqual(restored.body.result.statistics.diagnostics.stage4Indicators,stage4,'original worker result survives journal and private HTTP readback');
   const after=Date.now();store.appendEvent(workspace,'analysis',{...data,asOf:after,bars:bars.map((b,i)=>i===3?{...b,close:100.5,knownAt:after}:b)},{requestId:'ohlc_http_test_revision',now:after});
   const changed=await f.request('/api/research/evolution?symbol=600001');assert.equal(changed.status,200,changed.raw);assert.equal(changed.body.result.sources.diagnosticRecord,null,'changed raw descriptive evidence invalidates the old receipt even when causal history is still unavailable');
+  const again=await f.request('/api/research/evolution','POST',{action:'diagnostics',requestId:'ohlc_stage4_new_source_diagnostic',symbol:'600001'});
+  assert.equal(again.status,200,again.raw);assert.equal(again.body.result.stage4CrossAsset.items.length,7);
+  const beforeImport=(await f.request('/api/research/evolution?symbol=600001')).body.result;
+  assert.equal(beforeImport.sources.diagnosticRecord,again.body.recordId);
+  const received=Date.now();
+  require('../src/core/research-stage4-crossasset').importCrossAssetEvidence({workspaceRoot:workspace,
+   input:{asOf:received,source:'isolated-empty-contract-no-financial-observations'},requestId:'ohlc_crossasset_empty_contract',now:received,beforeCommit:()=>true});
+  const afterImport=(await f.request('/api/research/evolution?symbol=600001')).body.result;
+  assert.equal(afterImport.sources.diagnosticRecord,null,'new original cross-asset journal input invalidates its diagnostic even when all price/model data are unchanged');
+  assert.notEqual(afterImport.sources.stage4InputsFingerprint,beforeImport.sources.stage4InputsFingerprint);
+  assert.equal(afterImport.sources.modelInputsFingerprint,beforeImport.sources.modelInputsFingerprint);
+  const oldCutoff=(await f.request('/api/research/evolution?symbol=600001&asOf='+again.body.recordedAt)).body.result;
+  assert.equal(oldCutoff.sources.diagnosticRecord,again.body.recordId,'future import cannot invalidate an earlier immutable view');
   assert.deepEqual(accounts.map(x=>digest(fs.readFileSync(x))),before);
  }finally{await f.close();}
 });

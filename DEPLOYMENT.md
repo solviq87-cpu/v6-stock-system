@@ -1,3 +1,5 @@
+2026-12-03 · 跨资产与离线挑战接线：继承276f487b，7项原journal研究进现有诊断worker/私有API/nova；独立输入指纹与2000事件预算保护，原行情不变时新研究证据使缓存失效。47定向及1440/390原生页通过，真实样本外/现场不签收；组合精确SHA继续验，未部署。见docs/validation/fayo-stage4-20261203/crossasset-wiring.md。
+
 2026-12-03 · 原A01—A08/E01接线：共用原诊断worker/journal/私有HTTP/nova，严格日线身份时点及601根/4组预算；37项定向与1440/390真实浏览器展开、导出、授权、账户保护通过。仍为研究展示，未认证样本外增量或整机完成；最终统一SHA另验，未部署。见docs/validation/fayo-stage4-20261203/indicator-wiring.md。
 
 2026-12-03 · E01续接：修复趋势扫描跨未来窗选优却将短窗终点当成熟时点的泄漏边界；独立旧失败反例已保留，原E01/D07与新反例两Node各5/5。仅离线标签，接线/组合新SHA全量继续，未部署。见docs/validation/fayo-stage4-20261203/label-maturity.md。

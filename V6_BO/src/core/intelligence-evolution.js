@@ -149,6 +149,16 @@ function volatilityInputs(bars,code){
  if(groups.size>4)return [{symbol:code,source:'source-group-budget',priceBasis:'unadjusted',sampleSet:'unknown',bars:[],inputIssue:'描述性OHLC来源与样本组超过4组，未计算；原研究报告继续可读'}];
  return [...groups.values()].map(s=>({...s,bars:s.bars.slice(-601)}));
 }
+function stage4DiagnosticInputs(events,code,asOf){
+ const protocol=require('./research-stage4-crossasset').PROTOCOL;
+ const selected=events.filter(e=>Number.isSafeInteger(e?.recordedAt)&&e.recordedAt<=asOf&&
+  Number.isSafeInteger(e.data?.asOf)&&e.data.asOf<=e.recordedAt&&
+  (e.kind==='analysis'&&(!code||e.data.symbol===code)||e.kind==='diagnostic'&&e.data.protocol===protocol));
+ // The original journal hash binds the immutable payload. Exclude our own
+ // diagnostic receipts, otherwise saving a result would invalidate itself.
+ return {events:selected,code,asOf,inputCount:selected.length,
+  fingerprint:fingerprint(selected.map(e=>[e.hash,e.recordedAt,e.data.asOf]))};
+}
 async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),calendar={},financials=null,financialMissing=null,latestQuote=null,ledger={},preferences=null,history=null,trialInputs=null,options={}}={}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('研究时点无效');
  if(code!==undefined&&code!==''&&!/^\d{6}$/.test(code))throw Error('研究证券无效');
@@ -173,11 +183,13 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
  if(financialMissing&&!financials)market.financialHealth={...market.financialHealth,sourceReason:financialMissing};
  const originalHistory=history||historyFrom(visibleEvents,code,asOf,calendar),ohlcSeries=volatilityInputs(visible.bars,code),historyFingerprint=ohlcSeries.length?fingerprint({history:originalHistory,ohlcSeries}):fingerprint(originalHistory);
  const nativeInputsFingerprint=fingerprint(require('./evolution-research-statistics').diagnosticInputsFromEvents(visibleEvents,originalHistory,{asOf}));
+ const stage4Inputs=stage4DiagnosticInputs(visibleEvents,code,asOf);
  const trustedPython=require('./evolution-model-causality').readTrustedPythonConfig();
  const modelInputsFingerprint=await modelDiagnosticIdentity(archive,asOf,trustedPython,originalHistory);
  const implementationFingerprint=require('./evolution-diagnostic-version').diagnosticImplementationFingerprint();
  const diagnostic=visibleEvents.findLast(e=>e.kind==='diagnostic'&&e.data.protocol==='evolution-diagnostics-v1'&&e.data.code===code&&
   e.data.historyFingerprint===historyFingerprint&&e.data.nativeInputsFingerprint===nativeInputsFingerprint&&
+  e.data.stage4InputsFingerprint===stage4Inputs.fingerprint&&
   e.data.modelInputsFingerprint===modelInputsFingerprint&&e.data.implementationFingerprint===implementationFingerprint&&e.data.horizon===(options.horizon||5));
  const statistics=await require('./evolution-research-statistics').buildEvolutionStatistics({archive:visible,events:visibleEvents,
   asOf,history:originalHistory,trialInputs,options:{...options,...(diagnostic?{diagnostics:diagnostic.data.result}:{})}});
@@ -195,12 +207,12 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
  require('./evolution-diagnostic-version').assertDiagnosticImplementationFingerprint(implementationFingerprint);
  const sources={archiveRevision:archive.revision??0,visibleBars:visible.bars.length,visibleChecks:visible.checks.length,visibleEvents:visibleEvents.length,
   observedThrough:visible.bars.reduce((d,b)=>b.date>d?b.date:d,''),selectedCode:code,day:chinaDay(asOf),barEvidence:visible.bars.evidenceDiagnostics,
-  implementationFingerprint,modelInputsFingerprint,pythonIdentity:trustedPython.identity,diagnosticRecord:diagnostic?.hash||null};
+  implementationFingerprint,modelInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,pythonIdentity:trustedPython.identity,diagnosticRecord:diagnostic?.hash||null};
  const result={schemaVersion:1,mode:'fayo-intelligence-evolution',asOf,code,symbols:[...symbols].map(([code,name])=>({code,name})),
   sources,market,similar,statistics,workflow,...flags};
  result.fingerprint=fingerprint(result);
  result.visibleEvidenceFingerprint=fingerprint({asOf,code,market,similar,statistics,workflow,
-  historyFingerprint,nativeInputsFingerprint,modelInputsFingerprint,implementationFingerprint});
+  historyFingerprint,nativeInputsFingerprint,modelInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,implementationFingerprint});
  return result;
 }
 async function readEvolutionReport({root,workspaceRoot,paths={},query={},calendar,latestQuote=null,replica=false,now=Date.now()}={}){
@@ -251,14 +263,15 @@ async function runStoredEvolutionDiagnostics({root,workspaceRoot,query={},input=
  const statistics=require('./evolution-research-statistics');
  const nativeInputs=statistics.diagnosticInputsFromEvents(events,history,{asOf});
  const nativeInputsFingerprint=fingerprint(nativeInputs);
+ const stage4Inputs=stage4DiagnosticInputs(events,code,asOf);
  const trustedPython=require('./evolution-model-causality').readTrustedPythonConfig();
  const modelInputsFingerprint=await modelDiagnosticIdentity(stored.state,asOf,trustedPython,history);
- const result=await statistics.runEvolutionDiagnostics({history:history?{...history,holdDays:horizon}:null,ohlcSeries,archive,trustedPython,asOf,...nativeInputs});
+ const result=await statistics.runEvolutionDiagnostics({history:history?{...history,holdDays:horizon}:null,ohlcSeries,archive,trustedPython,asOf,stage4Inputs,...nativeInputs});
  const verifyImplementation=()=>{require('./evolution-diagnostic-version').assertDiagnosticImplementationFingerprint(implementationFingerprint);return true;};
  // Recheck after async diagnostics and immediately before the original CAS
  // publishes the receipt. Reuse the existing journal guard, not another lock.
  verifyImplementation();
- const event=store.appendEvent(workspaceRoot,'diagnostic',{protocol:'evolution-diagnostics-v1',code,asOf,horizon,commandFingerprint,historyFingerprint,nativeInputsFingerprint,modelInputsFingerprint,implementationFingerprint,result},
+ const event=store.appendEvent(workspaceRoot,'diagnostic',{protocol:'evolution-diagnostics-v1',code,asOf,horizon,commandFingerprint,historyFingerprint,nativeInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,modelInputsFingerprint,implementationFingerprint,result},
   {requestId:input.requestId,now:Date.now(),beforeCommit,beforeCommitLocked:verifyImplementation});
  return {ok:true,result,recordedAt:event.recordedAt,recordId:event.hash,reused:event.reused,...flags};
 }
