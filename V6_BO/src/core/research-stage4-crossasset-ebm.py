@@ -7,9 +7,15 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import pathlib
 import sys
 import time
+
+# This is a separate explicitly invoked research process. Keep BLAS within the
+# same one-worker budget as the original fixed models before importing NumPy.
+for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[variable] = "1"
 
 VERSION = "stage4-ebm-challenge-v1"
 UPSTREAM = {
@@ -129,6 +135,9 @@ def fit(data):
     import numpy as np
     # Fixed, trusted repository path. It is not selected by imported JSON.
     original_path = pathlib.Path(__file__).resolve().parents[2] / "tools" / "fit-market-models.py"
+    implementation = {"runnerSha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
+                      "originalBaselineSha256": hashlib.sha256(original_path.read_bytes()).hexdigest(),
+                      "sourceShaStatus": "caller-declared; exact runtime files separately fingerprinted"}
     spec = importlib.util.spec_from_file_location("fayo_original_fixed_baselines", original_path)
     original = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(original)
@@ -162,7 +171,9 @@ def fit(data):
                    if baseline_mse > 0 else None)
     # Final-test values never choose the model, hyperparameters or baseline.
     return {**info, "status": "offline-method-check" if data["mode"] == "method-check" else "unverified-independent-research",
+            "sampleSet": "synthetic-method-check" if any(r["sampleSet"] == "synthetic-method-check" for r in data["rows"]) else "observed-research",
             "sourceSha": data["sourceSha"], "inputFingerprint": digest(data),
+            "implementation": implementation,
             "planFingerprint": digest(data["plan"]), "datasetFingerprint": digest(data["rows"]),
             "observations": {k: len(v) for k, v in groups.items()},
             "baselineSelectedOnValidation": baseline_name, "metrics": metrics,

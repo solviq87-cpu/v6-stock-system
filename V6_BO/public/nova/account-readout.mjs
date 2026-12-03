@@ -34,13 +34,14 @@ export function authorityAvailability(snapshot,receipt,{now=Date.now()}={}){
   !hash(snapshot.account?.fingerprint)||receipt.accountFingerprint!==snapshot.account.fingerprint||
   !Number.isSafeInteger(receipt.checkedAt)||receipt.checkedAt<=0||receipt.checkedAt>now||
   receipt.tradeDate!==new Date(now+28800000).toISOString().slice(0,10)||
+  receipt.tradeDate!==new Date(receipt.checkedAt+28800000).toISOString().slice(0,10)||
   !Array.isArray(receipt.positions)||!record(snapshot.account?.positions))return null;
  const positions=new Map();
  for(const row of receipt.positions){
   const original=snapshot.account.positions[row?.symbol];
   if(!/^\d{6}$/.test(row?.symbol||'')||positions.has(row.symbol)||!record(original)||
    row.quantity!==original.quantity||!whole(row.quantity)||
-   ['sellableQuantity','lotReservedQuantity','pendingSellQuantity','availableQuantity'].some(k=>!whole(row[k])||row[k]>row.quantity))return null;
+   ['sellableQuantity','lotReservedQuantity','pendingSellQuantity','availableQuantity'].some(k=>row[k]!==null&&(!whole(row[k])||row[k]>row.quantity)))return null;
   positions.set(row.symbol,row);
  }
  if(Object.keys(snapshot.account.positions).some(symbol=>!positions.has(symbol)))return null;

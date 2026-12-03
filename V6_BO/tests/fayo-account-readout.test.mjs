@@ -69,11 +69,14 @@ test('current available quantity requires original same snapshot, both fingerpri
   positions:[{symbol:'000001',quantity:300,sellableQuantity:300,lotReservedQuantity:0,pendingSellQuantity:100,availableQuantity:200}]};
  const view=authorityAvailability(snapshot,receipt,{now});assert.equal(view.positions.get('000001').availableQuantity,200);
  for(const patch of [{version:2},{accountRevision:2},{snapshotFingerprint:'c'.repeat(64)},{accountFingerprint:'c'.repeat(64)},
-  {tradeDate:'2026-11-16'},{checkedAt:now+1},{readOnly:false},{canTrade:true},{positions:[]},
-  {positions:[{...receipt.positions[0],quantity:400}]},{positions:[{...receipt.positions[0],availableQuantity:null}]},
+  {tradeDate:'2026-11-16'},{checkedAt:now+1},{checkedAt:now-86400000},{readOnly:false},{canTrade:true},{positions:[]},
+  {positions:[{...receipt.positions[0],quantity:400}]},{positions:[{...receipt.positions[0],availableQuantity:undefined}]},
   {positions:[{...receipt.positions[0],pendingSellQuantity:-1}]},{positions:[receipt.positions[0],receipt.positions[0]]}]){
   assert.equal(authorityAvailability(snapshot,{...receipt,...patch},{now}),null,JSON.stringify(patch));
  }
  assert.equal(authorityAvailability(snapshot,receipt,{now:now+86400000}),null,'cross-day cached evidence is not current permission');
  assert.equal(authorityAvailability(snapshot,null,{now}),null,'old server contract remains unknown');
+ const partlyUnknown=authorityAvailability(snapshot,{...receipt,positions:[{...receipt.positions[0],pendingSellQuantity:null,availableQuantity:null}]},{now});
+ assert.equal(partlyUnknown.positions.get('000001').sellableQuantity,300);
+ assert.equal(partlyUnknown.positions.get('000001').availableQuantity,null,'an explicitly unknown overflow result is not zero');
 });

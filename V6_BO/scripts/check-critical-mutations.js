@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// Four fixed fault injections in child-process module compilation. Repository
-// source files are never changed, and only existing isolated account tests run.
+// Fixed fault injections compile isolated child-process source copies.
+// Repository files never change; original account and finance tests execute.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {spawnSync,execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),hash=x=>crypto.createHash('sha256').update(x).digest('hex');
@@ -9,7 +9,10 @@ const CASES=Object.freeze([
  {id:'stale-quote-admitted',file:'src/core/paper-application-service.js',from:'now-at>15000',to:'now-at>180000',test:'tests/automatic-paper-commit-quote-time.test.js',invariant:'新增自动成交必须在落盘前通过原始报价15秒门禁'},
  {id:'unauthorized-read-admitted',file:'src/core/paper-service.js',from:'if(!safeEqual(req.headers.authorization,`Bearer ${token}`))',to:'if(false)',test:'tests/paper-service-http.test.js',invariant:'原本机只读纸面账户HTTP仍拒绝无令牌读取'},
  {id:'duplicate-fill-booked',file:'src/core/paper-account-ledger.js',from:'if (Object.hasOwn(account.eventHashes, fill.eventId)) {',to:'if (false) {',test:'tests/deployment-cli-idempotency-invariant.test.js',invariant:'相同成交及重启重试成功返回原回执，不再次扣款或增加持仓'},
- {id:'cash-debit-corrupted',file:'src/core/paper-account-ledger.js',from:'account.cash = money(account.cash - debit);',to:'account.cash = money(account.cash - debit + 1);',test:'tests/paper-account-ledger.test.js',invariant:'买入后的现金必须与价格数量费用精确一致'}
+ {id:'cash-debit-corrupted',file:'src/core/paper-account-ledger.js',from:'account.cash = money(account.cash - debit);',to:'account.cash = money(account.cash - debit + 1);',test:'tests/paper-account-ledger.test.js',invariant:'买入后的现金必须与价格数量费用精确一致'},
+ {id:'financial-unit-scale-corrupted',file:'src/core/fayo-e3-financial-table.js',from:"['万元',4]",to:"['万元',3]",test:'tests/fayo-e3-financial-table.test.js',invariant:'原表万元按一万元准确缩放，金额与单位位置绑定'},
+ {id:'financial-future-knowledge-admitted',file:'src/core/fayo-e3-financial-table.js',from:'  !time(asOf)||!source||!time(source.knownAt)||source.knownAt>asOf||',to:'  !time(asOf)||!source||!time(source.knownAt)||source.knownAt>asOf+86400000||',test:'tests/function-integration-financial-report.test.js',invariant:'报告实际取得时间晚于研究截点时不能进入原计算'},
+ {id:'financial-missing-coerced-zero',file:'src/core/fayo-e3-financial-table.js',from:"if(['','-','--','—','不适用','未披露'].includes(cell))return null;",to:"if(['','-','--','—','不适用','未披露'].includes(cell))return '0';",test:'tests/fayo-e3-financial-table.test.js',invariant:'未披露/缺失保持null，只有明确数字0才为零'}
 ]);
 function classify(run,{baseline=false}={}){
  const output=String(run.stdout||'').replace(/\r\n/g,'\n'),stderr=String(run.stderr||'');
@@ -52,8 +55,8 @@ function runCriticalMutations(){
   }
   const unchanged=[...files].every(([file,bytes])=>fs.readFileSync(path.join(root,file)).equals(bytes));
   if(!unchanged)throw Error('仓库源码在验证期间变化，结果不可归属于冻结版本');
-  return {schemaVersion:1,mode:'isolated-critical-mutation-review',revision:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),sourceHashes,sourceUnchanged:true,baseline:{...base,exitCode:baseline.status,outputSha256:hash(String(baseline.stdout||'')+'\n'+String(baseline.stderr||''))},results,counts:{total:CASES.length,killed:results.filter(x=>x.status==='killed').length,survived:results.filter(x=>x.status==='survived').length,inconclusive:results.filter(x=>x.status==='inconclusive').length,equivalent:null},coverage:'仅四个预定义变异；不代表全部权限路径、故障组合或系统无缺陷',canTrade:false,canDeploy:false};
+  return {schemaVersion:1,mode:'isolated-critical-mutation-review',revision:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),sourceHashes,sourceUnchanged:true,baseline:{...base,exitCode:baseline.status,outputSha256:hash(String(baseline.stdout||'')+'\n'+String(baseline.stderr||''))},results,counts:{total:CASES.length,killed:results.filter(x=>x.status==='killed').length,survived:results.filter(x=>x.status==='survived').length,inconclusive:results.filter(x=>x.status==='inconclusive').length,equivalent:null},coverage:'仅七个预定义变异（原账户4项、财报3项）；不代表全部权限路径、故障组合或系统无缺陷',canTrade:false,canDeploy:false};
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }
-if(require.main===module){try{if(process.argv.length!==2)throw Error('本命令只运行固定四项变异，不接受自定义代码或生产路径');const result=runCriticalMutations();process.stdout.write(JSON.stringify(result,null,2)+'\n');if(result.counts.killed!==result.counts.total)process.exitCode=1;}catch(error){process.stderr.write(error.message+'\n');process.exitCode=1;}}
+if(require.main===module){try{if(process.argv.length!==2)throw Error('本命令只运行固定七项变异，不接受自定义代码或生产路径');const result=runCriticalMutations();process.stdout.write(JSON.stringify(result,null,2)+'\n');if(result.counts.killed!==result.counts.total)process.exitCode=1;}catch(error){process.stderr.write(error.message+'\n');process.exitCode=1;}}
 module.exports={CASES,classify,runCriticalMutations};

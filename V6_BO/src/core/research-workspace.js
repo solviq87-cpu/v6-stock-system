@@ -12,7 +12,7 @@ const {buildDailyResearchAttachment}=require('./research-daily-notice');
 const array=x=>Array.isArray(x)?x:[];
 const rootOf=options=>options.workspaceRoot||path.join(path.dirname(options.observationRoot),'research-workspace');
 function codeVersion(){
- const files=['research-workspace.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','screening-research-context.js','research-workspace-analytics.js','research-evaluation-protocol.js','research-daily-conclusion.js','research-daily-notice.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','research-problem-intake.js','market-regime.js','multi-strategy-engine.js','../strategy/rule-comparison.js','../strategy/strategy-service.js','../strategy/universe-scanner.js','../strategy/candidate-rationale.js','../strategy/research-context-evidence.js'];
+ const files=['research-workspace.js','research-storage-review.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','screening-research-context.js','research-workspace-analytics.js','research-evaluation-protocol.js','research-daily-conclusion.js','research-daily-notice.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','research-problem-intake.js','market-regime.js','multi-strategy-engine.js','../strategy/rule-comparison.js','../strategy/strategy-service.js','../strategy/universe-scanner.js','../strategy/candidate-rationale.js','../strategy/research-context-evidence.js'];
  return {fingerprint:store.digest(files.map(f=>({file:f,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,f))).digest('hex')}))),
   commit:/^[a-f0-9]{40}$/.test(process.env.V6_SOURCE_COMMIT||'')?process.env.V6_SOURCE_COMMIT:null};
 }
@@ -111,17 +111,22 @@ function saveSettings(root,input,{beforeCommit}={}){
 function saveModelForecast(root,input,{beforeCommit}={}){return modelForecast.freezeForecast(root,store.readEvents(root),input,{beforeCommit});}
 function saveResearchProblem(root,input,{beforeCommit}={}){return researchProblems.registerResearchProblem(root,input,{beforeCommit});}
 function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now()}={}){
- const asOf=query.asOf??now,events=store.readEvents(root,{asOf});
+ const asOf=query.asOf??now,storageReceipt=store.readEventReceipt(root,{asOf}),events=storageReceipt.rows;
  if(query.symbol!==undefined&&!/^\d{6}$/.test(query.symbol)||query.offset!==undefined&&(!Number.isSafeInteger(query.offset)||query.offset<0)||
    query.limit!==undefined&&(!Number.isSafeInteger(query.limit)||query.limit<1||query.limit>100)||
    query.runId!==undefined&&!/^[a-f0-9]{64}$/.test(query.runId)||query.compareId!==undefined&&!/^[a-f0-9]{64}$/.test(query.compareId)||query.screenId!==undefined&&!/^[a-f0-9]{64}$/.test(query.screenId)||
    query.status!==undefined&&!['all','selected','rejected','unknown'].includes(query.status)||
    query.minScore!==undefined&&(!Number.isFinite(query.minScore)||query.minScore<0||query.minScore>100))throw Error('研究查询无效');
- const all=analytics.analysisEvents(events,asOf),runs=all.filter(e=>!query.symbol||e.data.symbol===query.symbol),latest=query.runId?runs.find(e=>e.hash===query.runId):runs.at(-1);
+ const storageReview=require('./research-storage-review'),readClasses=storageReview.classifyAnalysisReads(events);
+ const numericalEvents=events.filter(e=>e.kind!=='analysis'||readClasses.get(e.hash)?.numericalEvaluation==='available');
+ const all=events.filter(e=>e.kind==='analysis').sort((a,b)=>(Number.isSafeInteger(a.data?.asOf)?a.data?.asOf:a.recordedAt)-(Number.isSafeInteger(b.data?.asOf)?b.data?.asOf:b.recordedAt)||a.sequence-b.sequence),runs=all.filter(e=>!query.symbol||e.data?.symbol===query.symbol),latest=query.runId?runs.find(e=>e.hash===query.runId):runs.at(-1);
  if(query.runId&&!latest)throw Error('研究版本不存在或晚于回放时点');
  const compared=query.compareId?runs.find(e=>e.hash===query.compareId):null;
  if(query.compareId&&!compared)throw Error('对照版本不存在或晚于回放时点');
- const symbol=query.symbol||latest?.data.symbol||null,preferences=events.filter(e=>e.kind==='preferences').at(-1),presetMap=new Map();
+ const latestForCalculation=latest&&readClasses.get(latest.hash)?.numericalEvaluation==='available'?latest:null;
+ const comparedForCalculation=compared&&readClasses.get(compared.hash)?.numericalEvaluation==='available'?compared:null;
+ const quarantined=events.filter(e=>e.kind==='analysis'&&readClasses.get(e.hash)?.numericalEvaluation!=='available');
+ const symbol=query.symbol||latest?.data?.symbol||null,preferences=events.filter(e=>e.kind==='preferences').at(-1),presetMap=new Map();
  for(const e of events.filter(e=>e.kind==='preset'))presetMap.set(e.data.name,e);
  const screen=query.screenId?events.find(e=>e.kind==='screen'&&e.hash===query.screenId):events.filter(e=>e.kind==='screen').at(-1);
  if(query.screenId&&!screen)throw Error('筛选版本不存在或晚于回放时点');
@@ -134,33 +139,39 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
  if(query.status&&query.status!=='all')screenRows=screenRows.filter(r=>r.status===query.status);
  if(query.minScore>0)screenRows=screenRows.filter(r=>r.score!==null&&r.score>=query.minScore);
  const offset=query.offset??0,limit=query.limit??20;
- const history=symbol?analytics.timeline(events,symbol,asOf):[];
- const scorecard=analytics.scorecards(events,{asOf}),outcomes=scorecard.observations.filter(o=>!query.symbol||o.symbol===query.symbol),attempts=scorecard.attempts.filter(o=>!query.symbol||o.symbol===query.symbol);
- const linkageView=enrichMarketLinkageHistory(marketLinkage.buildMarketSectorStockLinkage(events,{selectedEvent:latest,asOf}),events,{selectedEvent:latest,asOf});
- const dailyReview=selectedRunReview(latest,scorecard.attempts,{asOf});
+ const history=symbol?analytics.timeline(numericalEvents,symbol,asOf):[];
+ const scorecard=analytics.scorecards(numericalEvents,{asOf}),outcomes=scorecard.observations.filter(o=>!query.symbol||o.symbol===query.symbol),attempts=scorecard.attempts.filter(o=>!query.symbol||o.symbol===query.symbol);
+ const linkageView=enrichMarketLinkageHistory(marketLinkage.buildMarketSectorStockLinkage(numericalEvents,{selectedEvent:latestForCalculation,asOf}),numericalEvents,{selectedEvent:latestForCalculation,asOf});
+ const dailyReview=selectedRunReview(latestForCalculation,scorecard.attempts,{asOf});
  const researchOverview=terminalOverview(linkageView,dailyReview);
- const dailyConclusion=buildDailyConclusion(events,{screenEvent:screen,selectedEvent:latest,marketLinkage:linkageView,asOf});
+ const dailyConclusion=buildDailyConclusion(numericalEvents,{screenEvent:screen,selectedEvent:latest,marketLinkage:linkageView,asOf});
  const dailyResearchNotice=buildDailyResearchAttachment(dailyConclusion,{now,screenEvent:screen,analysisEvent:latest,historical:query.asOf!==undefined});
- const forecastEvaluation=modelForecast.evaluationView(root,events,{asOf,symbol:query.symbol,runId:query.runId,offset,limit});
- try{forecastEvaluation.input=latest?modelForecast.prepareInput(latest):null;}catch{forecastEvaluation.input=null;forecastEvaluation.inputReason='所选研究缺少可核对的闭合价格、证券身份或交易日历';}
+ const forecastEvaluation=modelForecast.evaluationView(root,numericalEvents,{asOf,symbol:query.symbol,runId:query.runId,offset,limit});
+ try{forecastEvaluation.input=latestForCalculation?modelForecast.prepareInput(latestForCalculation):null;
+  if(latest&&!latestForCalculation)forecastEvaluation.inputReason='所选旧记录结构不完整，保留原记录但不能进行数值评估';}catch{forecastEvaluation.input=null;forecastEvaluation.inputReason='所选研究缺少可核对的闭合价格、证券身份或交易日历';}
  forecastEvaluation.outputTemplate=forecastEvaluation.input?modelForecast.outputTemplate(forecastEvaluation.input):null;
  forecastEvaluation.freezeAllowed=query.asOf===undefined&&forecastEvaluation.status==='available'&&!!forecastEvaluation.input&&now<forecastEvaluation.input.freezeDeadline;
  return {schemaVersion:1,mode:'research-workspace',asOf,...store.FLAGS,
   selectedRun:latest?{id:latest.hash,sequence:latest.sequence,recordedAt:latest.recordedAt,...latest.data}:null,
-  runs:{total:runs.length,offset,limit,rows:runs.slice().reverse().slice(offset,offset+limit).map(e=>({id:e.hash,recordedAt:e.recordedAt,symbol:e.data.symbol,name:e.data.name,provider:e.data.provider,tradeDate:e.data.tradeDate,regime:e.data.regime,codeVersion:e.data.codeVersion}))},
-  timeline:history.slice().reverse().slice(offset,offset+limit),timelineTotal:history.length,marketPosition:symbol?analytics.marketPosition(events,symbol,latest?.recordedAt||asOf):null,
+  runs:{total:runs.length,offset,limit,rows:runs.slice().reverse().slice(offset,offset+limit).map(e=>({id:e.hash,recordedAt:e.recordedAt,symbol:e.data?.symbol,name:e.data?.name,provider:e.data?.provider,tradeDate:e.data?.tradeDate,regime:e.data?.regime,codeVersion:e.data?.codeVersion,readCompatibility:readClasses.get(e.hash)}))},
+  timeline:history.slice().reverse().slice(offset,offset+limit),timelineTotal:history.length,marketPosition:symbol?analytics.marketPosition(numericalEvents,symbol,latest?.recordedAt||asOf):null,
   screenRuns:events.filter(e=>e.kind==='screen').slice().reverse().slice(0,100).map(e=>({id:e.hash,asOf:e.data.asOf,total:e.data.total,provenance:e.data.provenance})),
   screening:{runId:screen?.hash||null,total:screenRows.length,inputTotal,offset,limit,rows:screenRows.slice(offset,offset+limit),
     funnel:screen?.data.funnel||null,lookupStatus:!screen?'no-screen-run':!evaluated?'not-evaluated-in-this-run':!screenRows.length?'filtered-out':'available',provenance:screen?.data.provenance||null},
   scorecard:{...scorecard,observations:outcomes.slice(offset,offset+limit),observationTotal:outcomes.length,attempts:attempts.slice(offset,offset+limit),attemptTotal:attempts.length,
-   scope:{groups:'all-retained-visible-analyses',rowsSymbol:query.symbol??null,rows:'original-attempts-paginated',asOf},offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(events,{asOf,...cost}).groups}))},quality:analytics.qualityReport(latest?.data),
-  inputAudit:checks.inputAudit(latest?.data),pairedComparison:checks.pairedComparison(latest?.data,compared?.data),drift:checks.driftReport(events,asOf),
+   scope:{groups:'supported-shape-retained-visible-analyses',quarantinedAnalyses:quarantined.length,rowsSymbol:query.symbol??null,rows:'original-attempts-paginated',asOf},offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(numericalEvents,{asOf,...cost}).groups}))},quality:latest&&!latestForCalculation?{status:'unavailable',reason:'所选旧记录结构不完整',sources:[],gaps:[],...store.FLAGS}:analytics.qualityReport(latestForCalculation?.data),
+  inputAudit:latest&&!latestForCalculation?{status:'unavailable',reason:'所选旧记录结构不完整',...store.FLAGS}:checks.inputAudit(latestForCalculation?.data),pairedComparison:latest&&!latestForCalculation||compared&&!comparedForCalculation?{status:'unavailable',reason:'旧记录结构不完整，不能比较数值',...store.FLAGS}:checks.pairedComparison(latestForCalculation?.data,comparedForCalculation?.data),drift:checks.driftReport(numericalEvents,asOf),
   forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),marketLinkage:linkageView,researchOverview,dailyConclusion,dailyResearchNotice,
+  storageReview:storageReview.buildStorageReview(storageReceipt,{symbol:query.symbol,offset,limit},readClasses),
+  readCompatibility:{selected:latest?readClasses.get(latest.hash):null,quarantinedAnalysisCount:quarantined.length,originalAnalysisCount:all.length,numericalAnalysisCount:all.length-quarantined.length,
+   scope:'all-cutoff-visible-analysis-records; original identities and contents remain in the run catalog and storage review',
+   quarantinePreview:quarantined.slice(-20).map(e=>({runId:e.hash,...readClasses.get(e.hash)})),previewOmitted:Math.max(0,quarantined.length-20),
+   numericalScope:'only supported original record shapes; source evidence still requires each original calculation gate'},
   publicModelComparison:new Date(asOf+28800000).toISOString().slice(0,10)>='2026-11-14'?require('../../config/public-model-comparison-20261114.json'):{models:[],reason:'对照目录晚于回放时点，不作为当时已知资料'},
-  defense:query.asOf===undefined?analytics.holdingDefense(events,accounts,quotes,asOf,preferences?.data):{rows:[],exposures:[],reason:'历史回放不借用当前持仓；原账本没有该时点快照'},
+  defense:query.asOf===undefined?analytics.holdingDefense(numericalEvents,accounts,quotes,asOf,preferences?.data):{rows:[],exposures:[],reason:'历史回放不借用当前持仓；原账本没有该时点快照'},
   preferences:{revision:preferences?.revision||0,configured:!!preferences,researchScope:preferences?'configured-research':'general-research',riskBudgetConfigured:typeof preferences?.data?.maxPositionPct==='number'&&Number.isFinite(preferences.data.maxPositionPct),value:preferences?.data||store.preferenceInput({}),history:events.filter(e=>e.kind==='preferences').map(e=>({revision:e.revision,recordedAt:e.recordedAt,objective:e.data.objective}))},
   presets:[...presetMap.values()].map(e=>({revision:e.revision,...e.data,history:events.filter(p=>p.kind==='preset'&&p.data.name===e.data.name).map(p=>({revision:p.revision,recordedAt:p.recordedAt,...p.data}))})),
-  diagnostics:events.filter(e=>e.kind==='diagnostic'&&(!symbol||e.data.symbol===symbol)).slice(-20).map(e=>({id:e.hash,...e.data})),
+  diagnostics:events.filter(e=>e.kind==='diagnostic'&&(!symbol||e.data?.symbol===symbol)).slice(-20).map(e=>({id:e.hash,...e.data})),
   limits:{events:2000,maxEventBytes:2*1024*1024,totalBytes:128*1024*1024},
   note:'持久化研究记录与原账本隔离；回放只读取当时已封存版本，不联网、不下单、不推送'};
 }

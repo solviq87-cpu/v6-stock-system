@@ -1,26 +1,28 @@
 'use strict';
 // Original operator import -> original immutable journal -> original authorized
-// HTTP -> native research page. PDF transport/text are explicit test fixtures.
+// HTTP -> native research page. Explicit synthetic PDFs pass actual original
+// bwrap/Poppler worker; text extraction is never injected or bypassed.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {chromium}=require('playwright'),{createFixture}=require('../tests/helpers/v6-studio-fixture');
 const {runDocumentCommand}=require('../src/core/cninfo-document-import');
+const pdfFixture=require('../tests/helpers/financial-pdf-fixture');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
-const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDelivery:false,externalRequests:[],pageErrors:[],viewports:[]};
+const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDelivery:false,pdfWorker:{originalSandbox:true,textInjection:false,syntheticPdf:true},externalRequests:[],pageErrors:[],viewports:[]};
 (async()=>{let app,browser,dir;try{
  app=await createFixture({count:0});dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-disclosure-ui-'));
  const at=Date.now()-10000,day=new Date(at+28800000).toISOString().slice(0,10),id='1234',url='https://static.cninfo.com.cn/finalpage/'+day+'/'+id+'.PDF';
  const title='隔离示例公司2026年年度报告',body='证券代码：600001\n'+title+'\n审计意见\n会计师对本公司财务报表出具了标准无保留意见的审计报告。\n业绩预告修正\n本次业绩预告修正了前次预计范围。\n分部信息\n分部收入含内部抵销，金额尚未核对。\n主要客户及供应商情况\n前五名客户销售比例需核对原表。\n利润分配方案\n公司拟派发现金红利，尚未实施。\n重大合同\n本公司已确认收入，但尚未回款。\n附件：审计报告及财务报表\f';
- const pdf='%PDF-explicit-synthetic-fixture',catalogue=JSON.stringify({announcements:[{announcementId:id,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl:'finalpage/'+day+'/'+id+'.PDF',adjunctType:'PDF'}]});
+ const pdf=pdfFixture(body),catalogue=JSON.stringify({announcements:[{announcementId:id,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl:'finalpage/'+day+'/'+id+'.PDF',adjunctType:'PDF'}]});
  const receipt={permissionRef:'isolated-financial-ui-fixture',permissionScope:'private-research-archive',code:'600001',announcementId:id,url,catalogueSha256:sha(catalogue),pdfSha256:sha(pdf)};
  const files=['receipt.json','catalogue.json','source.pdf'].map(n=>path.join(dir,n));[JSON.stringify(receipt),catalogue,pdf].forEach((s,i)=>fs.writeFileSync(files[i],s));
- const saved=runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at,extractText:()=>body});
+ const saved=runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at});
  assert.equal(saved.financialReview.disclosureReview.sections.length,6);
  const saveForecast=(eventId,number,suffix,reference='')=>{
   const title='隔离示例公司2026年第三季度业绩预告'+suffix,body='证券代码：600001\n公告编号：'+number+'\n'+title+'\n业绩预告期间：2026年7月1日至2026年9月30日\n业绩预告修正\n'+reference+'\n仅隔离测试材料，预告数值未核验，不能作为已经实现的利润。\f';
-  const pdf='%PDF-isolated-forecast-'+eventId,adjunctUrl='finalpage/'+day+'/'+eventId+'.PDF',catalogue=JSON.stringify({announcements:[{announcementId:eventId,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl,adjunctType:'PDF'}]});
+  const pdf=pdfFixture(body),adjunctUrl='finalpage/'+day+'/'+eventId+'.PDF',catalogue=JSON.stringify({announcements:[{announcementId:eventId,secCode:'600001',secName:'隔离示例公司',announcementTime:at-3600000,announcementTitle:title,adjunctUrl,adjunctType:'PDF'}]});
   const receipt={permissionRef:'isolated-forecast-fixture',permissionScope:'private-research-archive',code:'600001',announcementId:eventId,url:'https://static.cninfo.com.cn/'+adjunctUrl,catalogueSha256:sha(catalogue),pdfSha256:sha(pdf)};
   [JSON.stringify(receipt),catalogue,pdf].forEach((s,i)=>fs.writeFileSync(files[i],s));
-  return runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at,extractText:()=>body});
+  return runDocumentCommand('import-cninfo',files,{root:path.join(app.tmp,'data/news-evidence'),clock:()=>at});
  };
  const priorForecast=saveForecast('1235','2026-001',''),newForecast=saveForecast('1236','2026-002','修正公告','原业绩预告公告编号：2026-001');
 

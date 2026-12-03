@@ -47,13 +47,13 @@ function checkedFile(file,maxBytes){
  if((receipt.stat.mode&0o077n)!==0n)throw Error('研究文件权限或容量无效');
  return receipt;
 }
-function readVerifiedEvents(root,{asOf=Date.now()}={}){
+function readVerifiedEvents(root,{asOf=Date.now(),includeReceipt=false}={}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('研究查询时点无效');
- const dir=privateRoot(root);if(!fs.existsSync(dir))return {rows:[],bytes:0};
+ const dir=privateRoot(root);if(!fs.existsSync(dir))return {rows:[],bytes:0,...(includeReceipt?{availability:'not-present',asOf,observedAt:Date.now(),records:[]}:{} )};
  const before=fs.lstatSync(dir,STAT);
  if(!before.isDirectory()||(before.mode&0o077n)!==0n)throw Error('研究目录须为0700');
  const names=committedNames(dir),identities=[],requests=new Set(),revisions=new Map(),presets=new Map();
- let previous=null,bytes=0;const out=[];
+ let previous=null,bytes=0;const out=[],records=includeReceipt?[]:null;
  for(const [i,name]of names.entries()){
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('研究历史链缺失');
   const file=path.join(dir,name),receipt=checkedFile(file,Math.min(MAX_EVENT,MAX_TOTAL-bytes)),e=receipt.data;
@@ -68,6 +68,7 @@ function readVerifiedEvents(root,{asOf=Date.now()}={}){
     Number.isSafeInteger(e.data?.asOf)&&e.data.asOf>e.recordedAt||
     Object.keys(FLAGS).some(k=>e[k]!==FLAGS[k]))throw Error('研究历史完整性校验失败');
   requests.add(e.requestId);revisionMap.set(revisionKey,nextRevision);
+  if(records)records.push({hash:e.hash,sequence:e.sequence,kind:e.kind,recordedAt:e.recordedAt,bytes:receipt.raw.length});
   previous=e;if(e.recordedAt<=asOf)out.push(e);
  }
  // An active writer may stage files, but cannot change the committed prefix
@@ -75,9 +76,12 @@ function readVerifiedEvents(root,{asOf=Date.now()}={}){
  for(const [file,id] of identities)if(fileIdentity(fs.lstatSync(file,STAT))!==id)throw Error('研究历史读取期间证据变化');
  const after=fs.lstatSync(dir,STAT),endNames=committedNames(dir);
  if(dirIdentity(before)!==dirIdentity(after)||endNames.length!==names.length||endNames.some((name,i)=>name!==names[i]))throw Error('研究历史读取期间证据变化');
- return {rows:out,bytes};
+ return {rows:out,bytes,...(includeReceipt?{availability:'verified',asOf,observedAt:Date.now(),records}:{} )};
 }
 function readEvents(root,options){return readVerifiedEvents(root,options).rows;}
+// Read-only receipt from the same strict chain pass, not a second directory scan.
+// Current physical byte counts include records after the requested historical cutoff.
+function readEventReceipt(root,options){return readVerifiedEvents(root,{...options,includeReceipt:true});}
 // For command readers that race the original publisher. The underlying strict reader is unchanged.
 function readEventsWithGuard(root) {
   const dir = privateRoot(root), guard = path.join(dir, 'workspace.guard');
@@ -195,4 +199,4 @@ function preferenceInput(value){
  return {objective:value.objective??'',horizonDays:value.horizonDays??5,maxPositionPct:value.maxPositionPct??null,
   avoidSectors:value.avoidSectors??[],excludedSymbols:value.excludedSymbols??[],unresolved:value.unresolved??[],scope:'research-preferences-only'};
 }
-module.exports={FLAGS,digest,canonical,privateRoot,readEvents,readEventsWithGuard,appendEvent,preferenceInput};
+module.exports={FLAGS,digest,canonical,privateRoot,readEvents,readEventReceipt,readEventsWithGuard,appendEvent,preferenceInput};

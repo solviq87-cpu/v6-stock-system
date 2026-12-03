@@ -1090,7 +1090,7 @@ function authority(ctx) {
   const call=async(p,action,extra={})=>{ensure(p);const r=await request(ctx,'/api/research/order-account',{method:'POST',body:{accountId:p.accountId,action,...extra}});ensure(p);return r.result;};
   const show=(data,reconciliation)=>{
     current=data;const root=data.account||{},availability=authorityAvailability(data,reconciliation?.positionReadout),positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
-    const available=(r,key)=>availability?fmt(availability.positions.get(r.symbol)?.[key],0):'待核验';
+    const available=(r,key)=>{const value=availability?.positions.get(r.symbol)?.[key];return value==null?'待核验':fmt(value,0);};
     const batches=r=>r.readout.lots===null?'批次未知':el('details',{},el('summary',{},r.readout.lots.length+' 批'),
       r.readout.lots.map(lot=>el('p',{},text(lot.buyDate)+' · '+fmt(lot.quantity,0)+' 股 · 剩余成本 '+yuan(lot.cost)+' · 原费用已计入成本')));
     output.replaceChildren(el('div',{class:'fy-metrics'},metric('账户现金',yuan(root.cash)),metric('快照版本',fmt(data.revision,0)),metric('持有资产',fmt(positions.filter(p=>number(p.quantity)>0).length,0)),metric('账务事件',fmt(arr(root.events).length,0))),
