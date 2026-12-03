@@ -136,7 +136,15 @@ function fundsObservationView(row,now=Date.now()){
    receivedAt!==null&&receivedAt<=now&&now-receivedAt<=15000&&day(receivedAt)===day(now)&&
    (row?.fundsTradeDate==null||row.fundsTradeDate===day(receivedAt))&&
    (rawAt==null||analysisMissingReason===null);
+ // A source-reported estimate may remain visible after its current-use window
+ // expires. Share this evidence contract with the original assistant; stale
+ // display never grants current analysis or certifies actual money movement.
+ const reportedEstimateEligible=!conflict&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
+   ['vendor-order-size-estimate','vendor-active-order-estimate'].includes(row?.fundsMethod)&&
+   ['recent-unverified','stale'].includes(freshness)&&quoteAt!==null&&receivedAt!==null&&
+   quoteAt<=receivedAt&&receivedAt<=now;
  return {value,source,quoteAt,receivedAt,tradeDate,mode:row?.fundsMethod||'unverified-funds',unit,freshness,
+   reportedEstimateEligible,
    receiptAnalysisEligible:receiptEligible,receiptAnalysisValue:receiptEligible?value:null,
    receiptBasis:receiptEligible?(quoteAt===null?'local-receipt-only':'original-time-and-receipt'):null,
    missingReason,analysisValue:analysisMissingReason===null?value:null,analysisEligible:analysisMissingReason===null,analysisMissingReason,

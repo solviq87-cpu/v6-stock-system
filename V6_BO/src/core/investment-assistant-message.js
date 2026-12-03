@@ -125,12 +125,7 @@ function classifyAssistantOpportunity(input, {now=Date.now()}={}) {
 function projectAssistantFunds(input,{now=Date.now()}={}) {
   clock(now);
   const row=record(input),funds=fundsObservationView(row,now);
-  const documented=funds.value!==null && funds.source!==null && funds.unit==='CNY' &&
-    ['vendor-order-size-estimate','vendor-active-order-estimate'].includes(funds.mode) &&
-    ['recent-unverified','stale'].includes(funds.freshness) &&
-    validTime(funds.quoteAt) && validTime(funds.receivedAt) && funds.quoteAt<=funds.receivedAt && funds.receivedAt<=now &&
-    !/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(funds.source) &&
-    !['simulated','mock','fixture','synthetic','imported','fundsSynthetic'].some(key=>row[key]===true);
+  const documented=funds.reportedEstimateEligible===true;
   return {kind:documented?'source-reported-estimate':'unknown',
     label:documented?'供应商分类资金估算':'资金数据未知',value:documented?funds.value:null,
     currentValue:documented?funds.analysisValue:null,source:funds.source,sourceAt:funds.quoteAt,
