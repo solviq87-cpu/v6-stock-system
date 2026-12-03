@@ -1,5 +1,6 @@
  'use strict';
 const {validateFeed}=require('./feed-quality');
+const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
 const {evaluateCandidate}=require('./strategy-service');
 const {classifyLimitLadder}=require('./limit-ladder-engine');
 const {detectPatterns,attachRps,buildPatternPools}=require('./a-share-patterns');
@@ -25,12 +26,14 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
  const issuerDocs=optional.status==='research-only'?[...optional.announcements,...optional.withdrawnAnnouncements]:[];
  for(const stock of stocks){
   const symbol=String(stock.symbol||stock.code||'').trim();
-  const quality=validateFeed(stock,{now,maxAgeMs,requireReal});
+  const indicatorContext=createHistoricalIndicatorContext();
+  try{
+  const quality=validateFeed(stock,{now,maxAgeMs,requireReal,indicatorContext});
   if(!symbol){quality.errors.push('股票代码缺失');quality.usable=false;}
   if(seen.has(symbol)){quality.errors.push('重复股票代码');quality.usable=false;}
   seen.add(symbol);
-  const evaluated=quality.usable?evaluateCandidate({stock,market,researchContext,factorOptions:{requireLiquidityEvidence:requireReal}}):null;
-  const ladder=quality.usable?classifyLimitLadder(stock,{asOf:now}):null;
+  const evaluated=quality.usable?evaluateCandidate({stock,market,indicatorContext,researchContext,factorOptions:{requireLiquidityEvidence:requireReal}}):null;
+  const ladder=quality.usable?classifyLimitLadder(stock,{asOf:now,indicatorContext}):null;
   const tradable=!!(evaluated&&evaluated.pass&&!stock.isST&&!stock.suspended&&stock.tradable!==false&&quality.fresh);
   const patterns=quality.usable?detectPatterns(stock):null;
   const blockedBySafety=Boolean(stock.isST||stock.suspended||stock.tradable===false||
@@ -49,6 +52,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
     pass:evaluated.pass,regime:evaluated.regime,legacyScore:evaluated.legacyScore,topDrivers:evaluated.topDrivers,
     extendedFactors:evaluated.extendedFactors,playbookAnalysis:evaluated.playbookAnalysis,riskFilter:evaluated.riskFilter,...(evaluated.strategyResearch?{strategyResearch:evaluated.strategyResearch}:{})}:null,
    ladder:ladder?{eligible:ladder.eligible,reason:ladder.reason,stage:ladder.stage,next:ladder.next,streak:ladder.streak,score:ladder.score,warnings:ladder.warnings,continuationResearch:ladder.continuationResearch??null}:null});
+  }finally{releaseHistoricalIndicatorContext(indicatorContext);}
  }
  attachRps(stocks,items);
  const ranks=require('./multihorizon-relative-strength').relativeStrengthResearch(stocks,items,now);

@@ -3,12 +3,12 @@ const catalog=require('../../strategies/research-playbooks.json');
 const {barsToIndicators}=require('./historical-indicators');
 const {classifyLimitLadder}=require('./research-v2-limit-ladder-engine');
 const isScore=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
-function evaluatePlaybooks(stock={}){
- const bars=stock.bars,ind=barsToIndicators(bars),out=[];
+function evaluatePlaybooks(stock={}, {indicatorContext}={}){
+ const bars=stock.bars,ind=barsToIndicators(bars,indicatorContext),out=[];
  const last=Array.isArray(bars)?bars.at(-1):null;
  const previous=Array.isArray(bars)?bars.at(-2):null;
  const volRatio=ind.valid?ind.volumeRatio:null;
- const ladder=ind.valid?classifyLimitLadder(stock):{eligible:false};
+ const ladder=ind.valid?classifyLimitLadder(stock,{indicatorContext}):{eligible:false};
  const blocked=Boolean(stock.isST||stock.suspended||stock.tradable===false||Number(stock.riskScore)>=85||last?.suspended||Number(last?.volume)===0);
  const add=(id,eligible,reason,missing=[])=>out.push({id,label:catalog.playbooks.find(p=>p.id===id).label,
    risk:catalog.playbooks.find(p=>p.id===id).risk,riskBlocked:blocked,

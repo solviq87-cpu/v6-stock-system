@@ -2,6 +2,7 @@
 const fs=require('fs'), path=require('path');
 const {createHash}=require('node:crypto');
 const {normalizeStock}=require('./snapshot-normalizer');
+const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
 const {prepareCandidateRisk}=require('./risk-filter');
 const {evaluateMultiStrategy}=require('../core/multi-strategy-engine');
 const {scoreExtendedFactors,mergeLegacyAndExtended}=require('./extended-factor-engine');
@@ -11,7 +12,10 @@ const {validateFeed}=require('./feed-quality');
 function loadPack(file=path.join(__dirname,'../../strategies/a-share-strategy-pack.json')){
   return JSON.parse(fs.readFileSync(file,'utf8'));
 }
-function evaluateCandidate({stock={},market={},strategies,factorOptions,researchContext}={}){
+function evaluateCandidate({stock={},market={},strategies,factorOptions,researchContext,indicatorContext}={}){
+  const ownedContext=indicatorContext===undefined;
+  if(ownedContext)indicatorContext=createHistoricalIndicatorContext();
+  try{
   const opts=factorOptions||{};
   const requireLiquidityEvidence=Boolean(opts.requireLiquidityEvidence||
     opts.requireFeedValidation&&(opts.enforceFeedGate||opts.blockUntrustedCandidates));
@@ -29,7 +33,7 @@ function evaluateCandidate({stock={},market={},strategies,factorOptions,research
   let feedQuality=null;
   let evidenceOptions=opts;
   if(opts.requireFeedValidation){
-    feedQuality=validateFeed(stock,{now:opts.asOf??Date.now(),maxAgeMs:opts.maxAgeMs??900000,requireReal:true});
+    feedQuality=validateFeed(stock,{now:opts.asOf??Date.now(),maxAgeMs:opts.maxAgeMs??900000,requireReal:true,indicatorContext});
     const trusted=feedQuality.usable&&feedQuality.fresh&&!feedQuality.simulated;
     const supplied=opts.evidence||stock.factorEvidence||{};
     // 严格行情模式下证据必须绑定当前标的；无标的字段的历史本地证据仍兼容。
@@ -47,7 +51,7 @@ function evaluateCandidate({stock={},market={},strategies,factorOptions,research
     evidenceOptions={...opts,requireEvidence:true,evidence:matching};
   }
   const result=mergeLegacyAndExtended(legacy,scoreExtendedFactors(stock,undefined,evidenceOptions));
-  const playbookAnalysis=evaluatePlaybooks(stock);
+  const playbookAnalysis=evaluatePlaybooks(stock,{indicatorContext});
   const feedBlocked=Boolean(opts.requireFeedValidation&&(opts.enforceFeedGate||opts.blockUntrustedCandidates)&&(!feedQuality.usable||!feedQuality.fresh||feedQuality.simulated));
   return {
     ...result,
@@ -69,6 +73,7 @@ function evaluateCandidate({stock={},market={},strategies,factorOptions,research
     // 战法作为独立证据展示，不叠加未经回测验证的分数。
     snapshot
   };
+  }finally{if(ownedContext)releaseHistoricalIndicatorContext(indicatorContext);}
 }
 function rankCandidates({stocks=[],market={},strategies,factorOptions}={}){
   // 批量评分禁止将一个共享 evidence 对象广播给所有股票。
