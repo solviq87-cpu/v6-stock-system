@@ -37,12 +37,14 @@ test('UI changes on any code branch get a browser check per push', () => {
   assert.match(src, /^  visual-geometry:\s*$/m);
 });
 
-test('publisher ownership and release safety checks are unchanged', () => {
+test('legacy publisher retirement blocks both publishers without weakening ordinary CI', () => {
   const release = workflow('workbuddy-auto-update.yml');
   const owner = JSON.parse(fs.readFileSync(path.join(root, 'V6_BO/config/repository-auto-update-owner.json'), 'utf8'));
-  assert.equal(owner.publisher, 'managed-task');
-  assert.match(release, /workflows:\s*\[V6 CI\]/);
-  assert.match(release, /branches:\s*\[dev\]/);
+  assert.equal(owner.publisher, 'retired');
+  assert.doesNotMatch(release, /^  (schedule|workflow_run):/m);
+  assert.match(release, /^    if: >-\n      false &&$/m);
+  assert.match(release, /id: gate/);
+  assert.match(release, /persist-credentials: false/);
 });
 
 test('stacked audit and integration fixes run the full PR gate set on the target branch', () => {

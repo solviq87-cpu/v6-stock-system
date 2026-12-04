@@ -32,12 +32,12 @@ test('privileged writer trusts only official GitHub job conclusions',()=>{
  "context:'v6/per-commit-smoke'"])assert.ok(s.includes(term),term);
  for(const unsafe of ["actions/checkout","node --test","secrets.","execFile"])assert.ok(!s.includes(unsafe),unsafe);
 });
-test('original full CI and managed publisher are preserved',()=>{
+test('original full CI remains required and legacy publisher is retired',()=>{
  const full=fs.readFileSync(path.join(root,'.github/workflows/v6-ci.yml'),'utf8');
  assert.match(full,/^  verify:\s*$/m);
  assert.match(full,/^  verify-web:\s*$/m);
  const owner=JSON.parse(fs.readFileSync(path.join(root,'V6_BO/config/repository-auto-update-owner.json'),'utf8'));
- assert.equal(owner.publisher,'managed-task');
+ assert.equal(owner.publisher,'retired');
 });
 
 // Retain the independent negative writer cases from the integration follow-up.

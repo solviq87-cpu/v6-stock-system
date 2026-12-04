@@ -61,15 +61,22 @@ test('runner paths are initialized at step runtime rather than unavailable job-l
  assert.match(workflow,/>> "\$GITHUB_ENV"/);
 });
 
-test('committed ownership selects the managed task and GitHub reports inspection without asking for a secret',async()=>{
- const committed=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../config/repository-auto-update-owner.json'),'utf8'));
- assert.deepEqual(committed,ownerConfig({publisher:'managed-task'}));
- const r=await evaluate({ownership:ownerFile(committed)});
+test('historical managed ownership reports inspection without asking for a secret',async()=>{
+ const r=await evaluate({ownership:ownerFile(ownerConfig({publisher:'managed-task'}))});
  assert.equal(r.outputs.approved,'false');assert.equal(r.outputs.sha,undefined);assert.equal(r.ownerReads,1);
  assert.match(r.notes.join(''),/受管云任务负责发布，GitHub只巡检/);
  assert.doesNotMatch(r.notes.join(''),/Secret|secret|尚未启用|需要.*配置/);
 });
 
+test('committed retired ownership denies checkout and credentials; workflow cannot auto-trigger or run a publisher job',async()=>{
+ const committed=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../config/repository-auto-update-owner.json'),'utf8'));
+ assert.deepEqual(committed,ownerConfig({publisher:'retired'}));
+ const r=await evaluate({ownership:ownerFile(committed)});
+ assert.equal(r.outputs.approved,'false');assert.equal(r.outputs.sha,undefined);assert.match(r.notes.join(''),/publisher-retired/);
+ assert.doesNotMatch(workflow,/^  (schedule|workflow_run):/m);
+ assert.match(workflow,/^  workflow_dispatch:\s*$/m);
+ assert.match(workflow,/^    if: >-\n      false &&$/m);
+});
 test('ownership missing, unavailable, unknown or incomplete never authorizes repository execution',async()=>{
  const missing=Object.keys(ownerConfig()).map(key=>{const value=ownerConfig();delete value[key];return value;});
  const invalid=[...missing,ownerConfig({publisher:'other'}),ownerConfig({publisher:null}),ownerConfig({publisher:'Managed-Task'}),ownerConfig({schemaVersion:2}),ownerConfig({repository:'other/project'}),ownerConfig({branch:'main'}),ownerConfig({targetOrigin:'https://other.app.workbuddy.host'}),ownerConfig({scope:'full-backend'}),ownerConfig({extra:true}),[],null];
