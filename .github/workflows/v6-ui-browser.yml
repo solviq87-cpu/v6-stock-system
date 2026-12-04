@@ -17,10 +17,11 @@ permissions:
 jobs:
   visual-geometry:
     runs-on: ubuntu-24.04
-    # The complete unchanged geometry + settings + standalone suites repeatedly
-    # reached the 12-minute runner limit after passing their assertions. Keep
-    # all viewports and per-interaction deadlines; bound the whole job at 20m.
-    timeout-minutes: 20
+    # Final source 88001cff reached the 20-minute total limit twice: first at
+    # research36, then the final retained static interaction suite. No assertion
+    # failed. Keep every command, viewport and per-interaction deadline; allow
+    # a bounded 25-minute total budget for this complete serial acceptance job.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: V6_BO
