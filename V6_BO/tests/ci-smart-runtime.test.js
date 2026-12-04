@@ -34,7 +34,7 @@ test('actual plan refuses a dirty tracked tree rather than binding different cod
 test('actual L0 fails on a newly broken internal link',t=>{
  const x=setup(t);x.put('README.md','# Example\n[broken](does-not-exist.md)\n');x.commit();assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L0');assert.notEqual(x.run('targeted').status,0);
 });
-test('actual two-slot browser batch waits for every suite and propagates a child failure',t=>{
+test('actual bounded browser batch waits for every suite and propagates a child failure',t=>{
  const x=setup(t);x.put('scripts/ci/browser-suites.json',JSON.stringify([['tests/declared-a.js'],['tests/declared-b.js']]));
  x.put('V6_BO/tests/declared-a.js','console.log("declared isolated A")');x.put('V6_BO/tests/declared-b.js','throw Error("declared intentional failure")');x.commit();
  assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L4');const r=x.run('browser');assert.notEqual(r.status,0);assert.match(r.stderr,/declared intentional failure/);

@@ -12,8 +12,9 @@ const corePath=f=>/^V6_BO\/(?:server\.js|src\/(?:core|server|strategy|data|resea
 const sensitiveText=/\b(?:authorize|canTrade|canNotify|quoteAt|receivedAt|limitUpStreak|limitUpCount|accessToken|initialCash|cashCents|pushRole|eval|Function)\b/;
 function parse(file,text){
  const sf=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,file.endsWith('ts')?ts.ScriptKind.TS:ts.ScriptKind.JS);
- const imports=[],refs=[],dynamic=[];let tokens=[];
+ const imports=[],refs=[],dynamic=[];let tokens=[],liveClock=false;
  function visit(n){
+  if(ts.isCallExpression(n)&&ts.isPropertyAccessExpression(n.expression)&&n.expression.getText(sf)==='Date.now'||ts.isNewExpression(n)&&n.expression.getText(sf)==='Date'&&!(n.arguments?.length))liveClock=true;
   if(ts.isImportDeclaration(n)||ts.isExportDeclaration(n)){if(n.moduleSpecifier&&ts.isStringLiteralLike(n.moduleSpecifier))imports.push(n.moduleSpecifier.text);}
   if(ts.isCallExpression(n)&&((ts.isIdentifier(n.expression)&&n.expression.text==='require')||n.expression.kind===ts.SyntaxKind.ImportKeyword)){
    if(n.arguments.length===1&&ts.isStringLiteralLike(n.arguments[0]))imports.push(n.arguments[0].text);else dynamic.push(n.pos);
@@ -24,7 +25,7 @@ function parse(file,text){
  visit(sf);
  function leaves(n){const children=n.getChildren(sf);if(!children.length){if(n.kind!==ts.SyntaxKind.EndOfFileToken)tokens.push([n.kind,n.getText(sf)]);}else children.forEach(leaves);}
  leaves(sf);
- return {imports,refs,dynamic,syntaxErrors:sf.parseDiagnostics.length,tokens:hash(tokens)};
+ return {imports,refs,dynamic,syntaxErrors:sf.parseDiagnostics.length,tokens:hash(tokens),liveClock};
 }
 function resolve(from,spec,files){
  if(!spec.startsWith('.'))return null;
@@ -71,10 +72,11 @@ function impact({changed,before,after,files,readBefore,readAfter,forceFull=false
   for(const f of affected){if(!testFile(f)&&protectedPath(f))raise(4,'protected-consumer:'+f);if(current.meta.get(f)?.dynamic.length)raise(4,'unresolved-dynamic-consumer:'+f);}
   for(const f of effective){if(code.test(f)&&!testFile(f)&&!current.reverse.has(f))raise(4,'no-proven-business-consumer:'+f);}
  }
- let tests=[...affected].filter(testFile).sort(),browsers=[...affected].filter(browserFile).sort();
+ let clockSensitive=false,tests=[...affected].filter(testFile).sort(),browsers=[...affected].filter(browserFile).sort();
  if(level>0&&level<4){
   const seen=new Set(),pending=[...tests];
   while(pending.length){const f=pending.shift();if(seen.has(f))continue;seen.add(f);const m=current.meta.get(f);
+   if(m?.liveClock)clockSensitive=true;
    if(m?.dynamic.length)raise(4,'unresolved-test-input:'+f);
    if(m?.imports.some(x=>/child_process|worker_threads|playwright/.test(x))||m?.refs.some(x=>/^(?:python[23]?|bwrap)$/.test(x)))raise(4,'native-or-worker-test-environment:'+f);
    for(const spec of m?.imports||[]){const dep=resolve(f,spec,files);if(dep&&!seen.has(dep))pending.push(dep);}
@@ -89,7 +91,7 @@ function impact({changed,before,after,files,readBefore,readAfter,forceFull=false
  if(level>=2&&level<4&&!tests.length)raise(4,'no-proven-test-consumer');
  if(tests.length>120)raise(4,'bounded-target-set-exceeded');
  if(level===4){tests=['*'];browsers=['*'];}
- return {schemaVersion:1,level:'L'+level,changed, effective,affected:[...affected].sort(),pages,tests,browsers,reasons:[...new Set(reasons)].sort(),layoutViewports:9,
+ return {schemaVersion:1,level:'L'+level,clockSensitive,changed, effective,affected:[...affected].sort(),pages,tests,browsers,reasons:[...new Set(reasons)].sort(),layoutViewports:9,
   unexecutedReason:level===4?null:'Only proven impacted consumers selected; unresolved impact escalates to L4.',productionAcceptance:['live-market','physical-phone','actual-delivery','independent-host'],deployAllowed:false};
 }
 function plan(root,{base,head='HEAD',forceFull=false}={}){

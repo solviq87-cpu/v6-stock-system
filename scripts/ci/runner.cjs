@@ -35,13 +35,13 @@ function changedDocs(p){
 function environment(){
  const version=(cmd,args)=>{try{const r=cp.spawnSync(cmd,args,{encoding:'utf8',timeout:5000});return r.status===0?((r.stdout||'')+(r.stderr||'')).trim().slice(0,200):'unavailable';}catch{return 'unavailable';}};
  return {node:process.version,platform:process.platform,arch:process.arch,image:process.env.ImageVersion||'local-unpinned',
-  release:os.release(),cpu:os.cpus()[0]?.model||'unknown',day:new Date().toISOString().slice(0,10),timezone:process.env.TZ||'system',python:version('python3',['--version']),bwrap:version('bwrap',['--version']),poppler:version('pdftotext',['-v']),browser:['google-chrome-stable','google-chrome','chromium'].map(cmd=>version(process.env.V6_UI_BROWSER||cmd,['--version'])).find(v=>v!=='unavailable')||'unavailable',osRelease:hash(fs.existsSync('/etc/os-release')?fs.readFileSync('/etc/os-release','utf8'):os.release())};
+  release:os.release(),cpu:os.cpus()[0]?.model||'unknown',day:new Date().toISOString().slice(0,10),chinaDay:new Date(Date.now()+8*3600000).toISOString().slice(0,10),timezone:process.env.TZ||'system',python:version('python3',['--version']),bwrap:version('bwrap',['--version']),poppler:version('pdftotext',['-v']),browser:['google-chrome-stable','google-chrome','chromium'].map(cmd=>version(process.env.V6_UI_BROWSER||cmd,['--version'])).find(v=>v!=='unavailable')||'unavailable',osRelease:hash(fs.existsSync('/etc/os-release')?fs.readFileSync('/etc/os-release','utf8'):os.release())};
 }
-function identity(p,suite){return {schemaVersion:1,repository:repo,sourceSha:p.sourceSha,sourceTree:p.sourceTree,baseSha:p.baseSha,level:p.level,phase:p.validationPhase||'acceptance',suite,
+function identity(p,suite){return {schemaVersion:1,repository:repo,sourceSha:p.sourceSha,sourceTree:p.sourceTree,baseSha:p.baseSha,level:p.level,clockSensitive:p.clockSensitive||false,phase:p.validationPhase||'acceptance',suite,
  policyHash:p.policyHash,lock:p.dependencyLockHash,config:p.testConfigHash,runnerHash:hash(fs.readFileSync(__filename)),environment:environment()};}
 function validateReceipt(receipt,expected,run,job,loggedKey){
  // Existing ML requirements do not lock transitive wheels. Always perform fresh L4 acceptance.
- if(expected.level==='L4')return false;
+ if(expected.level==='L4'||expected.clockSensitive)return false;
  if(loggedKey!==hash(expected)||!receipt||receipt.result!=='success'||hash(receipt.identity)!==hash(expected)||expected.environment.image==='local-unpinned')return false;
  const n=Number(receipt.runId),j=Number(receipt.jobId);
  return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(j)&&j>0&&run?.id===n&&job?.id===j&&run.repository?.full_name===repo&&run.head_repository?.full_name===repo&&
@@ -98,17 +98,20 @@ function targeted(p){changedDocs(p);const executions=[];if(p.tests.length&&p.tes
  executions.push(nodeRun(['--test','--test-concurrency=2',...tests]));
  }
  write(path.join(out,'executions-backend.json'),executions);if(executions.some(x=>x.exitCode!==0))throw Error('targeted-suite-failed');}
+function browserWorkerCount(requested=process.env.FAYO_CI_BROWSER_WORKERS,cores=os.availableParallelism(),memory=os.totalmem()){return requested==='2'&&cores>=4&&memory>=8*1024**3?2:1;}
 async function browserBatch(p){
  const all=JSON.parse(fs.readFileSync(path.join(__dirname,'browser-suites.json'))),selected=p.browsers.includes('*')?all:all.filter(args=>args.some(s=>p.browsers.includes('V6_BO/'+s)));
  if(p.browsers.length&&!selected.length)throw Error('browser-consumer-not-mapped');
- const records=[],exclusive=selected.filter(args=>args.includes('scripts/fayo-session-paths-browser-check.js')),pending=selected.filter(args=>!exclusive.includes(args));let failed=false;
- const worker=async()=>{while(pending.length){const args=pending.shift(),id=hash(args).slice(0,12),log=path.join(out,'browser-'+id+'.log'),fd=fs.openSync(log,'w'),at=Date.now(),env=childEnvironment();
+ const background=[],count=browserWorkerCount(),records=[],exclusive=count>1?selected.filter(args=>args.includes('scripts/fayo-session-paths-browser-check.js')):[],pending=selected.filter(args=>!exclusive.includes(args));let failed=false;
+ const worker=async(initial=null)=>{const solo=Boolean(initial);while(initial||!solo&&pending.length){const args=initial||pending.shift();initial=null;
+  if(count===1&&!solo&&args.includes('scripts/ui-unified-workspace-browser-check.js')){background.push(worker(args));continue;}
+  const id=hash(args).slice(0,12),log=path.join(out,'browser-'+id+'.log'),fd=fs.openSync(log,'w'),at=Date.now(),env=childEnvironment();
   for(const [k,v]of Object.entries(env))if(/(?:QA_DIR|_OUTPUT)$/.test(k)&&v){env[k]=k.endsWith('_OUTPUT')?path.join(path.dirname(v),id,path.basename(v)):path.join(v,id);fs.mkdirSync(k.endsWith('_OUTPUT')?path.dirname(env[k]):env[k],{recursive:true});}
   const code=await new Promise(resolve=>{let done=false;const child=cp.spawn(process.execPath,args,{cwd:path.join(root,'V6_BO'),env,stdio:['ignore',fd,fd]});
    let killTimer;const timer=setTimeout(()=>{child.kill('SIGTERM');killTimer=setTimeout(()=>child.kill('SIGKILL'),5000);},600000);child.once('error',()=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(null);}});child.once('close',c=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(c);}});});fs.closeSync(fd);
   const r={args,exitCode:code,durationMs:Date.now()-at,log:path.basename(log)};records.push(r);if(code!==0){failed=true;process.stderr.write(fs.readFileSync(log,'utf8').slice(-12000));}
  }};
- await Promise.all([worker(),worker()]);pending.push(...exclusive);await worker();write(path.join(out,'executions-browser.json'),records);if(failed)throw Error('browser-batch-failed');
+ await Promise.all(Array.from({length:count},()=>worker()));await Promise.all(background);pending.push(...exclusive);await worker();write(path.join(out,'executions-browser.json'),records);if(failed)throw Error('browser-batch-failed');
 }
 async function main(){fs.mkdirSync(out,{recursive:true});const cmd=process.argv[2],suite=process.argv[3]||'backend';
  if(cmd==='plan'){
@@ -118,7 +121,7 @@ async function main(){fs.mkdirSync(out,{recursive:true});const cmd=process.argv[
   let fallbackFull=false;
   if(!/^[a-f0-9]{40}$/.test(base||'')||/^0+$/.test(base)){fallbackFull=true;base=git(root,'cat-file','-p','HEAD').match(/^parent ([a-f0-9]{40})$/m)?.[1]||git(root,'rev-parse','HEAD').trim();}
   try{git(root,'cat-file','-e',base+'^{commit}');}catch{cp.execFileSync('git',['fetch','--no-tags','--depth=1','origin',base],{cwd:root,stdio:'inherit'});}
-  const p={...plan(root,{base,forceFull:full||fallbackFull}),validationPhase:event.pull_request?.draft?'draft-preflight':'acceptance'};write(planFile,p);write(path.join(out,'started.json'),{at:Date.now()});outputs({level:p.level,phase:p.validationPhase,browsers:String(p.browsers.length>0&&p.validationPhase==='acceptance')});console.log(JSON.stringify(p));return;
+  const p={...plan(root,{base,forceFull:full||fallbackFull}),validationPhase:event.pull_request?.draft?'draft-preflight':'acceptance'};write(planFile,p);write(path.join(out,'started.json'),{at:Date.now()});outputs({level:p.level,clockSensitive:p.clockSensitive||false,phase:p.validationPhase,browsers:String(p.browsers.length>0&&p.validationPhase==='acceptance')});console.log(JSON.stringify(p));return;
  }
  const p=readPlan();
  if(cmd==='draft'){changedDocs(p);const r=nodeRun(['--test','V6_BO/tests/ci-smart-impact.test.js','V6_BO/tests/ci-smart-runtime.test.js','V6_BO/tests/ci-smart-acceptance.test.js','V6_BO/tests/fayo-integration-gates.test.js','V6_BO/tests/commit-check-triggers.test.js']);write(path.join(out,'executions-backend.json'),[r]);if(r.exitCode!==0)throw Error('draft-policy-preflight-failed');return;}
@@ -133,4 +136,4 @@ async function main(){fs.mkdirSync(out,{recursive:true});const cmd=process.argv[
  throw Error('unknown-CI-command');
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={validateReceipt,identity,classifyFailure,changedDocs,browserBatch,firstLoggedKey};
+module.exports={validateReceipt,identity,classifyFailure,changedDocs,browserBatch,firstLoggedKey,browserWorkerCount};

@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {impact,parse,hash}=require('../../scripts/ci/impact.cjs');
-const {validateReceipt,classifyFailure,firstLoggedKey}=require('../../scripts/ci/runner.cjs');
+const {validateReceipt,classifyFailure,firstLoggedKey,browserWorkerCount}=require('../../scripts/ci/runner.cjs');
 function fixture(changes,extra={}){
  const old={...extra,...Object.fromEntries(Object.entries(changes).map(([f,v])=>[f,v[0]]))};
  const next={...extra,...Object.fromEntries(Object.entries(changes).map(([f,v])=>[f,v[1]]))};
@@ -73,3 +73,7 @@ test('file fingerprints hash actual bytes, not a JSON Buffer representation',()=
 test('a changed test with transitive native process requirements receives the complete runtime',()=>assert.equal(fixture({'V6_BO/tests/forecast.test.js':['require(\"../src/core/forecast\");assert(1)','require(\"../src/core/forecast\");assert(2)']},{'V6_BO/src/core/forecast.js':'require(\"node:child_process\")'}).level,'L4'));
 
 test('full acceptance cannot reuse an environment without a complete transitive ML lock',()=>{const {expected,receipt,run,job}=receiptFixture(),full={...expected,level:'L4'};assert.equal(validateReceipt({...receipt,identity:full},full,run,job,hash(full)),false);});
+
+test('browser parallelism remains opt-in and cannot exceed the proven resource budget',()=>{assert.equal(browserWorkerCount(undefined,8,16*1024**3),1);assert.equal(browserWorkerCount('2',2,7*1024**3),1);assert.equal(browserWorkerCount('2',4,16*1024**3),2);assert.equal(browserWorkerCount('99',8,16*1024**3),1);});
+
+test('unfrozen clock input forbids result reuse without forcing unrelated full tests',()=>{const p=fixture({'V6_BO/tests/ordinary.test.js':['assert(Date.now()>0)','assert(Date.now()>1)']});assert.equal(p.level,'L2');assert.equal(p.clockSensitive,true);const {expected,receipt,run,job}=receiptFixture(),current={...expected,clockSensitive:true};assert.equal(validateReceipt({...receipt,identity:current},current,run,job,hash(current)),false);});
