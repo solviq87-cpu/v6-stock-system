@@ -49,3 +49,5 @@ test('a second shallow checkout consumes the exact source plan and fetches only 
  assert.equal(cp.spawnSync('git',['cat-file','-e',p.baseSha+'^{commit}'],{cwd:clone}).status,0);
  assert.equal(cp.execFileSync('git',['rev-list','--count','HEAD'],{cwd:clone,encoding:'utf8'}).trim(),'1');
 });
+
+test('Git paths with Chinese names are classified and checked without quoted-path ambiguity',t=>{const x=setup(t);x.put('docs/中文说明.md','# 真实文档夹具\n');x.commit();assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L0');assert.ok(x.read().changed.includes('docs/中文说明.md'));assert.equal(x.run('targeted').status,0);});

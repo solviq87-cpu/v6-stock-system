@@ -72,6 +72,15 @@ function impact({changed,before,after,files,readBefore,readAfter,forceFull=false
   for(const f of effective){if(code.test(f)&&!testFile(f)&&!current.reverse.has(f))raise(4,'no-proven-business-consumer:'+f);}
  }
  let tests=[...affected].filter(testFile).sort(),browsers=[...affected].filter(browserFile).sort();
+ if(level>0&&level<4){
+  const seen=new Set(),pending=[...tests];
+  while(pending.length){const f=pending.shift();if(seen.has(f))continue;seen.add(f);const m=current.meta.get(f);
+   if(m?.dynamic.length)raise(4,'unresolved-test-input:'+f);
+   if(m?.imports.some(x=>/child_process|worker_threads|playwright/.test(x))||m?.refs.some(x=>/^(?:python[23]?|bwrap)$/.test(x)))raise(4,'native-or-worker-test-environment:'+f);
+   for(const spec of m?.imports||[]){const dep=resolve(f,spec,files);if(dep&&!seen.has(dep))pending.push(dep);}
+   if(seen.size>200){raise(4,'test-input-closure-budget');break;}
+  }
+ }
  const pages=[...affected].filter(f=>f.startsWith('V6_BO/public/')).sort();
  if(effective.some(f=>/\.css$/.test(f)||/V6_BO\/server\.js|V6_BO\/src\/server\//.test(f)))browsers=['*'];
  // Legacy browser tests embed HTTP paths dynamically. Native view changes use
@@ -88,8 +97,8 @@ function plan(root,{base,head='HEAD',forceFull=false}={}){
  git(root,'diff','--exit-code','HEAD','--');
  const sourceSha=git(root,'rev-parse',head).trim();if(sourceSha!==git(root,'rev-parse','HEAD').trim())throw Error('planner-requires-exact-checkout');
  const tree=git(root,'rev-parse',head+'^{tree}').trim();
- const changed=git(root,'diff','--name-only','--no-renames',base,head,'--').trim().split('\n').filter(Boolean);
- const names=new Set([...git(root,'ls-tree','-r','--name-only',base).trim().split('\n'),...git(root,'ls-tree','-r','--name-only',head).trim().split('\n')]);
+ const changed=git(root,'diff','--name-only','-z','--no-renames',base,head,'--').split('\0').filter(Boolean);
+ const names=new Set([...git(root,'ls-tree','-r','--name-only','-z',base).split('\0').filter(Boolean),...git(root,'ls-tree','-r','--name-only','-z',head).split('\0').filter(Boolean)]);
  const read=(ref,f)=>{try{return cp.execFileSync('git',['show',ref+':'+f],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024,stdio:['ignore','pipe','ignore']});}catch{return null;}};
  // Read unchanged working-tree files once. Only changed/deleted dependency
  // declarations require the base version; no complete historical checkout.

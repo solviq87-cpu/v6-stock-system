@@ -69,3 +69,5 @@ test('the immutable first standalone key cannot be replaced by a branch-name sub
 test('removed test contracts expand to full validation instead of disappearing from the selected set',()=>assert.equal(fixture({'V6_BO/tests/ordinary.test.js':['assert(true)',null]}).level,'L4'));
 
 test('file fingerprints hash actual bytes, not a JSON Buffer representation',()=>assert.equal(hash(Buffer.from('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
+
+test('a changed test with transitive native process requirements receives the complete runtime',()=>assert.equal(fixture({'V6_BO/tests/forecast.test.js':['require(\"../src/core/forecast\");assert(1)','require(\"../src/core/forecast\");assert(2)']},{'V6_BO/src/core/forecast.js':'require(\"node:child_process\")'}).level,'L4'));
