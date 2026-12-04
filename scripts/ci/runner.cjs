@@ -33,13 +33,15 @@ function changedDocs(p){
  cp.execFileSync('git',['diff','--check',p.baseSha,'HEAD'],{cwd:root,stdio:'inherit'});
 }
 function environment(){
- const version=(cmd,args)=>{try{return cp.execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:5000}).trim().slice(0,200);}catch{return 'unavailable';}};
+ const version=(cmd,args)=>{try{const r=cp.spawnSync(cmd,args,{encoding:'utf8',timeout:5000});return r.status===0?((r.stdout||'')+(r.stderr||'')).trim().slice(0,200):'unavailable';}catch{return 'unavailable';}};
  return {node:process.version,platform:process.platform,arch:process.arch,image:process.env.ImageVersion||'local-unpinned',
-  release:os.release(),cpu:os.cpus()[0]?.model||'unknown',day:new Date().toISOString().slice(0,10),timezone:process.env.TZ||'system',python:version('python3',['--version']),browser:['google-chrome-stable','google-chrome','chromium'].map(cmd=>version(process.env.V6_UI_BROWSER||cmd,['--version'])).find(v=>v!=='unavailable')||'unavailable',osRelease:hash(fs.existsSync('/etc/os-release')?fs.readFileSync('/etc/os-release','utf8'):os.release())};
+  release:os.release(),cpu:os.cpus()[0]?.model||'unknown',day:new Date().toISOString().slice(0,10),timezone:process.env.TZ||'system',python:version('python3',['--version']),bwrap:version('bwrap',['--version']),poppler:version('pdftotext',['-v']),browser:['google-chrome-stable','google-chrome','chromium'].map(cmd=>version(process.env.V6_UI_BROWSER||cmd,['--version'])).find(v=>v!=='unavailable')||'unavailable',osRelease:hash(fs.existsSync('/etc/os-release')?fs.readFileSync('/etc/os-release','utf8'):os.release())};
 }
 function identity(p,suite){return {schemaVersion:1,repository:repo,sourceSha:p.sourceSha,sourceTree:p.sourceTree,baseSha:p.baseSha,level:p.level,phase:p.validationPhase||'acceptance',suite,
  policyHash:p.policyHash,lock:p.dependencyLockHash,config:p.testConfigHash,runnerHash:hash(fs.readFileSync(__filename)),environment:environment()};}
 function validateReceipt(receipt,expected,run,job,loggedKey){
+ // Existing ML requirements do not lock transitive wheels. Always perform fresh L4 acceptance.
+ if(expected.level==='L4')return false;
  if(loggedKey!==hash(expected)||!receipt||receipt.result!=='success'||hash(receipt.identity)!==hash(expected)||expected.environment.image==='local-unpinned')return false;
  const n=Number(receipt.runId),j=Number(receipt.jobId);
  return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(j)&&j>0&&run?.id===n&&job?.id===j&&run.repository?.full_name===repo&&run.head_repository?.full_name===repo&&
@@ -119,7 +121,7 @@ async function main(){fs.mkdirSync(out,{recursive:true});const cmd=process.argv[
   const p={...plan(root,{base,forceFull:full||fallbackFull}),validationPhase:event.pull_request?.draft?'draft-preflight':'acceptance'};write(planFile,p);write(path.join(out,'started.json'),{at:Date.now()});outputs({level:p.level,phase:p.validationPhase,browsers:String(p.browsers.length>0&&p.validationPhase==='acceptance')});console.log(JSON.stringify(p));return;
  }
  const p=readPlan();
- if(cmd==='draft'){changedDocs(p);const r=nodeRun(['--test','V6_BO/tests/ci-smart-impact.test.js','V6_BO/tests/ci-smart-runtime.test.js','V6_BO/tests/fayo-integration-gates.test.js','V6_BO/tests/commit-check-triggers.test.js']);write(path.join(out,'executions-backend.json'),[r]);if(r.exitCode!==0)throw Error('draft-policy-preflight-failed');return;}
+ if(cmd==='draft'){changedDocs(p);const r=nodeRun(['--test','V6_BO/tests/ci-smart-impact.test.js','V6_BO/tests/ci-smart-runtime.test.js','V6_BO/tests/ci-smart-acceptance.test.js','V6_BO/tests/fayo-integration-gates.test.js','V6_BO/tests/commit-check-triggers.test.js']);write(path.join(out,'executions-backend.json'),[r]);if(r.exitCode!==0)throw Error('draft-policy-preflight-failed');return;}
  if(cmd==='push-report'){
   write(path.join(out,'report-push.json'),{...p,result:process.env.FAYO_SMOKE_RESULT||'unknown',actualExecuted:['syntax: server/bootstrap/app/web-build','node:test commit-check-triggers, market-feed-consensus, paper-order-state-machine'],mergeAllowed:false,deployAllowed:false,deferred:'Canonical PR acceptance or explicit L4 workflow required; push smoke is not full validation.',computeSavedMs:null});return;
  }

@@ -240,3 +240,11 @@ jobs:
           path: ${{ runner.temp }}/fayo-smart-ci/
           retention-days: 14
           if-no-files-found: error
+      - name: Preserve small immutable completion input
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-result-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-smart-ci/report-browser.json
+          if-no-files-found: warn
+          retention-days: 30

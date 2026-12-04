@@ -106,7 +106,7 @@ function plan(root,{base,head='HEAD',forceFull=false}={}){
  const changedSet=new Set(changed),old=f=>changedSet.has(f)?read(base,f):latest(f);
  const unsafeMode=git(root,'diff','--raw','--no-renames',base,head).split('\n').some(line=>/^:[0-7]{6} [0-7]{6}/.test(line)&&line.slice(1,7)!==line.slice(8,14)&&!line.startsWith(':000000 100644')&&!line.startsWith(':100644 000000'));
  const p=impact({changed,before:old,after:latest,files:names,readBefore:old,readAfter:latest,forceFull:forceFull||unsafeMode});
- return {...p,baseSha:base,sourceSha,sourceTree:tree,policyHash:hash(fs.readFileSync(__filename)),dependencyLockHash:hash(['package-lock.json','V6_BO/package-lock.json','V6_WEB/package-lock.json'].map(f=>[f,latest(f)])),
+ return {...p,baseSha:base,sourceSha,sourceTree:tree,policyHash:hash(fs.readFileSync(__filename)),dependencyLockHash:hash(['package-lock.json','V6_BO/package-lock.json','V6_WEB/package-lock.json','V6_BO/tools/requirements-models.txt','V6_BO/tools/requirements-models-optional.txt'].map(f=>[f,latest(f)])),
   productionDelta:changed.filter(f=>/^V6_BO\/(?:server\.js|src\/|public\/)|^V6_WEB\/dist\//.test(f)).map(f=>({path:f,deleted:latest(f)===null,sha256:latest(f)===null?null:(()=>{const file=path.join(root,f),st=fs.lstatSync(file);if(st.isSymbolicLink()||!st.isFile())throw Error('unsupported-production-file-kind');return hash(fs.readFileSync(file));})()})),
   testConfigHash:hash(['.github/workflows/v6-ci.yml','.github/workflows/v6-ui-browser.yml','V6_BO/package.json'].map(f=>[f,latest(f)]))};
 }
