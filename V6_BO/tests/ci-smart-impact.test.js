@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {impact,parse,hash}=require('../../scripts/ci/impact.cjs');
-const {validateReceipt,classifyFailure,firstLoggedKey}=require('../../scripts/ci/runner.cjs');
+const {validateReceipt,classifyFailure,firstLoggedKey,browserWorkerCount}=require('../../scripts/ci/runner.cjs');
 function fixture(changes,extra={}){
  const old={...extra,...Object.fromEntries(Object.entries(changes).map(([f,v])=>[f,v[0]]))};
  const next={...extra,...Object.fromEntries(Object.entries(changes).map(([f,v])=>[f,v[1]]))};
@@ -37,7 +37,7 @@ test('unknown source, missing tests and unresolved dynamic consumer fail closed 
   const p=fixture(change,extra);assert.equal(p.level,'L4');assert.deepEqual(p.tests,['*']);assert.deepEqual(p.browsers,['*']);
  }
 });
-function receiptFixture(){const expected={sourceSha:'a'.repeat(40),suite:'backend',environment:{image:'ubuntu-20261204'},phase:'acceptance',config:'config',lock:'lock',baseSha:'b'.repeat(40)};
+function receiptFixture(){const expected={level:'L2',sourceSha:'a'.repeat(40),suite:'backend',environment:{image:'ubuntu-20261204'},phase:'acceptance',config:'config',lock:'lock',baseSha:'b'.repeat(40)};
  const receipt={identity:expected,result:'success',runId:10,jobId:20,attempt:1,workflowPath:'.github/workflows/v6-ci.yml',eventHeadSha:'c'.repeat(40),jobName:'verify'};
  const run={id:10,path:receipt.workflowPath,repository:{full_name:'solviq87-cpu/v6-stock-system'},head_repository:{full_name:'solviq87-cpu/v6-stock-system'},head_sha:receipt.eventHeadSha,run_attempt:1,status:'completed',conclusion:'success'};
  const job={id:20,name:'verify',run_id:10,head_sha:receipt.eventHeadSha,run_attempt:1,status:'completed',conclusion:'success'};return {expected,receipt,run,job};}
@@ -71,3 +71,9 @@ test('removed test contracts expand to full validation instead of disappearing f
 test('file fingerprints hash actual bytes, not a JSON Buffer representation',()=>assert.equal(hash(Buffer.from('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
 
 test('a changed test with transitive native process requirements receives the complete runtime',()=>assert.equal(fixture({'V6_BO/tests/forecast.test.js':['require(\"../src/core/forecast\");assert(1)','require(\"../src/core/forecast\");assert(2)']},{'V6_BO/src/core/forecast.js':'require(\"node:child_process\")'}).level,'L4'));
+
+test('full acceptance cannot reuse an environment without a complete transitive ML lock',()=>{const {expected,receipt,run,job}=receiptFixture(),full={...expected,level:'L4'};assert.equal(validateReceipt({...receipt,identity:full},full,run,job,hash(full)),false);});
+
+test('browser parallelism remains opt-in and cannot exceed the proven resource budget',()=>{assert.equal(browserWorkerCount(undefined,8,16*1024**3),1);assert.equal(browserWorkerCount('2',2,7*1024**3),1);assert.equal(browserWorkerCount('2',4,16*1024**3),2);assert.equal(browserWorkerCount('99',8,16*1024**3),1);});
+
+test('unfrozen clock input forbids result reuse without forcing unrelated full tests',()=>{const p=fixture({'V6_BO/tests/ordinary.test.js':['assert(Date.now()>0)','assert(Date.now()>1)']});assert.equal(p.level,'L2');assert.equal(p.clockSensitive,true);const {expected,receipt,run,job}=receiptFixture(),current={...expected,clockSensitive:true};assert.equal(validateReceipt({...receipt,identity:current},current,run,job,hash(current)),false);});

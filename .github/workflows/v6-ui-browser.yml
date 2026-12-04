@@ -137,6 +137,7 @@ jobs:
           bwrap --version
           pdftotext -v
       - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports
+        id: browser_batch
         if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
@@ -190,6 +191,7 @@ jobs:
           node scripts/check-pdf-sandbox-runtime.js
           node ../scripts/ci/runner.cjs browser browser
       - name: Verify research36 evidence import, configuration, privacy and responsive layout
+        id: research36
         if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
@@ -197,6 +199,7 @@ jobs:
           V6_UI_SCREENSHOT_DIR: ${{ runner.temp }}/v6-ui-report/research36
         run: node scripts/ui-research36-check.js
       - name: Verify the WorkBuddy static artifact preserves current page interactions
+        id: static_browser
         if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
@@ -240,3 +243,11 @@ jobs:
           path: ${{ runner.temp }}/fayo-smart-ci/
           retention-days: 14
           if-no-files-found: error
+      - name: Preserve small immutable completion input
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-result-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-smart-ci/report-browser.json
+          if-no-files-found: warn
+          retention-days: 30
