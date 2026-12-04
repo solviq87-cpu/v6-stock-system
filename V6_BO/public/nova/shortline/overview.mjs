@@ -20,6 +20,20 @@ function spark(data,color,id){
 function displayTime(ms){return new Date(ms+8*36e5).toISOString().slice(0,16).replace('T',' ');}
 const otherMetrics={adv:['上涨家数','家'],dec:['下跌家数','家'],downLimit:['专题池跌停家数','家'],leader:['高标反馈','%'],diffusion:['题材扩散度','%'],premium:['昨日涨停溢价','%'],trend:['全A趋势',''],sh:['上证趋势',''],cy:['创业板趋势',''],theme:['主线题材','']};
 const observedMetricKeys=['upLimit','breakRate','height','amount',...Object.keys(otherMetrics)];
+// A shared publisher name alone does not establish a comparable population.
+export function comparableMetricHistory(current,archived){
+ const scope=typeof current?.scope==='string'?current.scope.trim():'';
+ const source=typeof current?.source==='string'?current.source.trim():'';
+ if(!scope||!source||!safeNumber(current?.value))return [];
+ const byDay=new Map();
+ for(const row of archived){
+  if(!row||typeof row.date!=='string'||row.date>=current.date||
+    row.source?.trim?.()!==source||row.scope?.trim?.()!==scope||!safeNumber(row.value))continue;
+  const old=byDay.get(row.date);
+  if(!old||row.knownAt>old.knownAt)byDay.set(row.date,row);
+ }
+ return [...byDay.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
 export function overviewEvidence(s,requestedDay,now=Date.now()){
  const last=s.market?.at(-1)?.date,recovery=s.marketRecovery,latest=s.v6Observation;
  const currentDay=recovery?.referenceDay||latest?.latestClosedDay||last;
@@ -37,7 +51,7 @@ export function overviewEvidence(s,requestedDay,now=Date.now()){
   });
   const sorted=[...archived,...(publicRow?[publicRow]:[])].sort((a,b)=>b.date.localeCompare(a.date)||b.knownAt-a.knownAt);
   const current=sorted[0];if(!current)continue;
-  const series=archived.filter(r=>r.source===current.source&&r.date<current.date);
+  const series=comparableMetricHistory(current,archived);
   metrics[key]={...current,previous:series.at(-1)||null,series:[...series,current]};
  }
  const provedRows=rows.filter(r=>r.source&&(r.knownAt!=null||r.availableAt));
@@ -48,8 +62,8 @@ export function overviewEvidence(s,requestedDay,now=Date.now()){
 function metric(obs,{key,label,unit,color,tone,symbol},esc){
  if(!obs)return '';
  const delta=obs.previous?round(obs.value-obs.previous.value):null,display=key==='amount'?val(round(obs.value/10000)):val(obs.value);
- const compare=delta===null?'':'较 '+esc(obs.previous.date)+' <b>'+(delta>0?'+':'')+val(delta)+(key==='breakRate'?' pp':unit)+'</b>';
- return '<article class="metric"><div class="stat-title"><span class="tile-icon '+tone+'">'+icon(symbol,18)+'</span>'+(key==='amount'?turnoverLabel(obs):label)+'</div><div class="metric-val">'+display+'<span class="unit">'+(key==='amount'?'万亿元':unit)+'</span></div><small>'+(obs.historical?'上次有效 · ':'')+esc(obs.date)+' · '+esc(obs.source)+'</small><small style="display:block">取得 '+esc(displayTime(obs.knownAt))+'</small><div class="stat-bottom"><span class="change">'+compare+'</span>'+spark(obs.series.map(r=>r.value),color,key)+'</div></article>';
+ const compare=delta===null?'暂无同来源同口径可比记录':'较 '+esc(obs.previous.date)+' <b>'+(delta>0?'+':'')+val(delta)+(key==='breakRate'?' pp':unit)+'</b>';
+ return '<article class="metric"><div class="stat-title"><span class="tile-icon '+tone+'">'+icon(symbol,18)+'</span>'+(key==='amount'?turnoverLabel(obs):label)+'</div><div class="metric-val">'+display+'<span class="unit">'+(key==='amount'?'万亿元':unit)+'</span></div><small>'+(obs.historical?'上次有效 · ':'')+esc(obs.date)+' · '+esc(obs.source)+' · 历史收盘参考（非盘中）</small><small style="display:block">'+esc(obs.scope||'统计范围未提供')+' · 取得 '+esc(displayTime(obs.knownAt))+'</small><div class="stat-bottom"><span class="change">'+compare+'</span>'+spark(obs.series.map(r=>r.value),color,key)+'</div></article>';
 }
 function chart(ui,windowSize,sourceRows){
  const root=ui.root.querySelector('.plotbox'),rows=sourceRows.slice(-windowSize);
@@ -80,14 +94,14 @@ export function renderOverview(ui){
  const mistakes=mistakeSummary(s,date),chartRows=rows.filter(r=>r.source);
  const chartSources=[...new Set(chartRows.filter(r=>safeNumber(r.upLimit)||safeNumber(r.downLimit)).map(r=>r.source))];
  const extra=Object.entries(otherMetrics).flatMap(([k,[label,unit]])=>{
-  const r=observations[k];return r?['<p><b>'+esc(label)+' '+esc(r.value)+esc(unit)+'</b><br><small>'+(r.historical?'上次有效 · ':'')+esc(r.date)+' · '+esc(r.source)+' · 取得 '+esc(displayTime(r.knownAt))+'</small></p>']:[];
+  const r=observations[k];return r?['<p><b>'+esc(label)+' '+esc(r.value)+esc(unit)+'</b><br><small>'+(r.historical?'上次有效 · ':'')+esc(r.date)+' · '+esc(r.source)+' · 历史收盘参考（非盘中） · '+esc(r.scope||'统计范围未提供')+' · 取得 '+esc(displayTime(r.knownAt))+'</small></p>']:[];
  });
- const plot=chartSources.length?'<section class="panel chart-panel"><div class="panel-title"><h2 class="card-title">'+icon('chart')+'市场情绪走势</h2><div class="segments"><button data-days="10">近10日</button><button data-days="20" class="active">近20日</button></div></div><div class="legend">专题池涨停家数 / 跌停家数</div><div class="plotbox"></div><div class="chart-foot">'+esc(chartSources.join('、'))+' · 交易日收盘统计</div></section>':'';
+ const plot=chartSources.length?'<section class="panel chart-panel"><div class="panel-title"><h2 class="card-title">'+icon('chart')+'市场情绪走势</h2><div class="segments"><button data-days="10">近10日</button><button data-days="20" class="active">近20日</button></div></div><div class="legend">专题池涨停家数 / 跌停家数</div><div class="plotbox"></div><div class="chart-foot">'+esc(chartSources.join('、'))+' · 交易日收盘统计；不同来源或统计范围的记录不可直接比较</div></section>':'';
  const phaseCard=stage?'<section class="panel cycle-panel"><div class="panel-title"><h2 class="card-title">'+icon('compass')+(stage.date===date?'情绪周期识别':'最近已判定周期')+'</h2><button data-info aria-label="判定依据">'+icon('info')+'</button></div><div class="cycle-body">'+gauge({stage:stage.value,confidence:stage.confidence},stage.date===date?'当日情绪周期':'归档情绪周期')+'<p>'+esc(stage.date)+' · '+esc(stage.source)+'</p><small>依据截至 '+esc(displayTime(stage.knownAt))+'</small></div></section>':'';
  const table=records.map((r,i)=>'<tr class="record-row" data-record="'+i+'"><td><div class="cellstock"><span class="monogram m'+i%4+'">'+esc(r.name?.slice(0,1))+'</span><div>'+esc(r.name)+'<small>'+esc(r.code)+'</small></div></div></td><td>'+esc(r.strategy==='未判定'?'':r.strategy)+'</td><td>'+esc(marketPhaseName(r.emotion?.stage))+'</td><td>'+val(r.position)+'%</td><td>'+esc(r.status)+'</td><td>'+esc(r.date)+'</td><td><button aria-label="校验详情">'+icon('chev',14)+'</button></td></tr>').join('');
  root.innerHTML='<div class="metrics">'+metrics.map(c=>metric(observations[c.key],c,esc)).join('')+'</div>'+
   (broad?'<section class="panel"><h2>'+esc(broad.scope)+' · 收盘分布</h2><p>上涨 '+val(broad.adv)+' 家 · 下跌 '+val(broad.dec)+' 家 · 平盘 '+val(broad.flat)+' 家</p><p>涨停 '+val(broad.upLimit)+' 家 · 跌停 '+val(broad.downLimit)+' 家</p><small>'+esc(broad.day)+' · 有效 '+val(broad.observed)+' / '+val(broad.total)+' 只 · '+esc(broad.source)+'</small></section>':'')+
-  (extra.length?'<section class="panel"><h2>盘面观测</h2>'+extra.join('')+'</section>':'')+
+  (extra.length?'<section class="panel"><h2>历史收盘盘面观测（非盘中）</h2>'+extra.join('')+'</section>':'')+
   (coverage.length?'<section class="panel"><h2>分范围收盘观测</h2>'+coverage.map(r=>'<p><b>'+esc(r.scope)+'</b> · '+esc(coverageValues(r))+'<br><small>'+esc(coverageCount(r))+' · '+esc(r.day)+' · '+esc(r.source)+' · 取得 '+esc(displayTime(r.knownAt))+'</small></p>').join('')+'</section>':'')+
   (plot||phaseCard?'<div class="visuals">'+plot+phaseCard+'</div>':'')+
   '<section class="panel record-panel"><div class="record-head"><h2 class="card-title">'+icon('check')+'近期校验记录 <small>'+eligibleChecks.length+' 条</small></h2><button class="linkbtn" data-all>查看全部</button></div>'+
