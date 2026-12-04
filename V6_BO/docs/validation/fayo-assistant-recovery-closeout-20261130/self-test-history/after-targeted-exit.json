@@ -1,1 +1,0 @@
-{"command": ["node", "--test", "--test-reporter=tap", "tests/feishu-self-test-history.test.js", "tests/notification-delivery-view.test.js", "tests/fayo-a-notification-receipt-integrity.test.js", "tests/feishu-server-transport.test.js"], "exitCode": 0}

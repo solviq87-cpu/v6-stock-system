@@ -1,9 +1,0 @@
-{
-  "observedAt": "2026-12-01T16:07:19.500Z",
-  "method": "unmodified official read-only auditor against live GitHub bot statuses and exact workflow jobs",
-  "ok": true,
-  "head": "056336a1c3ef86fe2a937220a14644a1474df7ce",
-  "checked": 52,
-  "passed": 52,
-  "failures": []
-}

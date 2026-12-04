@@ -1,9 +1,0 @@
-AssertionError [ERR_ASSERTION]: missing, refused, unavailable, contradictory and null receipts cannot claim a completed zero
-    at /workspace/fayo-authority-linkage/V6_BO/scripts/fayo-authority-linkage-browser-check.js:55:12 {
-  generatedMessage: false,
-  code: 'ERR_ASSERTION',
-  actual: '量化发现\n全部选股\n今日复盘\n一进二\n二进三\n按研究目的查找（六类）\n观察池\n系统精选\n量化发现\n竞价引力\n...',
-  expected: /当前范围已完成筛选，0只/,
-  operator: 'doesNotMatch',
-  diff: 'simple'
-}

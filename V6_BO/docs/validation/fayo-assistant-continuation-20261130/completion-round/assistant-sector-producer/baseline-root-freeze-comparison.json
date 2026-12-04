@@ -1,9 +1,0 @@
-{
-  "referenceManifest": "/workspace/scratch/0b55d9319a70/validation/producer-functional-round/frozen-source.json",
-  "referenceManifestSha256": "062c0ad0b37fb7b4c833b5fbf8a20c4c09f3739ee8bf1857b90e8b953fb4776d",
-  "frozenSourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
-  "filesChecked": 3573,
-  "matched": 3573,
-  "mismatches": [],
-  "newSectorWorkNotStarted": true
-}

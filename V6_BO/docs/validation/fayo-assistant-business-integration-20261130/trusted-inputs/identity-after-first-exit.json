@@ -1,1 +1,0 @@
-{"command": ["node", "--test", "--test-reporter=tap", "tests/assistant-principal-identity.test.js", "tests/device-access-persistence.test.js", "tests/access-change-persistence.test.js", "tests/password-reset-persistence-rollback.test.js", "tests/owner-recovery.test.js"], "exitCode": 0}

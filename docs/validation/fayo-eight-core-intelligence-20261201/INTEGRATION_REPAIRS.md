@@ -1,5 +1,0 @@
-# Two-batch integration corrections
-
-The final integration review found earlier receipt-alias selection, implicit old-bar completeness, corporate-action object handling and risk-veto false-miss accounting gaps. The optional research paths now require all declared closed-bar clocks to agree, use the latest visible receipt, reject missing history and incomplete flags, and separate risk-veto events from eligible misses. The volume bridge calls the original merged engine with exact qualified clock evidence; insufficient original results are not promoted. Dynamic comparison retains empty point-in-time universe attempts and original stock archive metadata. Early decision archive preserves original source/knowledge clock and rejects malformed identity. Whole-account scenarios reject oversold exposure and nonfinite squared-return risk. Default live execution/legacy historical paths, 15-second execution gate and user risk policy remain unchanged.
-
-Validation: JavaScript syntax parsed; five native regression cases added. Exact new CI pending; no claim of 48-task or real-effect completion.

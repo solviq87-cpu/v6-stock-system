@@ -1,6 +1,0 @@
-{
-  "scope": "changed and new candidate files; webhook literals and root private runtime paths",
-  "files": 67,
-  "knownSyntheticWebhookFixtures": 1,
-  "findings": []
-}

@@ -1,3 +1,0 @@
-ctx.onState?.(()=>{if(!loading&&!dirty&&!box.parentElement?.querySelector('[data-operation-review]'))load();});
-=>
-ctx.onState?.(()=>{if(dirty)setTimeout(()=>{read().catch(()=>{});},1000);if(!loading&&!dirty&&!box.parentElement?.querySelector('[data-operation-review]'))load();});

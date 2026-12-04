@@ -1,9 +1,0 @@
-{
-  "sourceTest": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/access-change-persistence.test.js",
-  "originalSha256": "607e0e08ad7a63ec30844ddda6acc36e461d0f7da05ee61e2be414a62b4a8e0b",
-  "serverSha256": "d0e1dfd51db522e884a4c86a3acdb116be29b342f1a2262150c106c825fca774",
-  "helperSha256": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
-  "change": "const x = { accessSecret: structuredClone(account), crypto, Date, structuredClone,\n    preparePrincipalIdentity: require('../src/server/assistant-principal-identity').preparePrincipalIdentity,",
-  "originalAssertionsUnchanged": true,
-  "worktreeModified": false
-}

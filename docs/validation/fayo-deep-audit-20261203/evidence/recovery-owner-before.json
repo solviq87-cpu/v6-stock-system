@@ -1,6 +1,0 @@
-{
-  "sourceParentSha": "7cb4d44ab5173c435065acf2ae1bdef2f164cf74",
-  "workingSourcePrecommit": true,
-  "test": "plain recovery output replacement/parent swap ownership fault injections",
-  "exitCode": 1
-}

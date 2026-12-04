@@ -1,8 +1,0 @@
-{
-  "model-regression.tap.gz": "1f006aa8e43fca2feb62d02d1f9ef064fb49435b8b288667ac7ecb98f63ef430",
-  "model-linkages.tap.gz": "dd345e2a0560d7409ed4e8d8633e608cd34394744a655b221d0fab4abd01ae13",
-  "model-real-replay.json": "ec4256a09b6848dc81df327d31b72751c6f0f5812261c98adc4fd6c1d1ac7d59",
-  "model-protocol.json": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
-  "model-oracle.json": "e15bf2ac2a616d7393fa24e110bd764b6d98e6594939c3e3feec2558cda2c83c",
-  "model-replay-benchmark.json": "0686ff3ae5e68f08117cec56c64df61aff57c0d3e41a735dc683cb95143dff9b"
-}

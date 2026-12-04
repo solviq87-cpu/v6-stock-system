@@ -1,7 +1,0 @@
-AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-+ actual - expected
-
-+ '0a4afc83118167416b9ef60bbec47ece68c6dd8252c9adf7b7821e7c6b5846a4'
-- '9a3a29846c42e7a40d6cb32ba697af825b4d9b7dbb521943120af5b491ee7769'
-
-    at /tmp/fayo-data-quality-20261204/V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs:72:434
