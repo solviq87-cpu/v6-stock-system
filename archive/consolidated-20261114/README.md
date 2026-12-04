@@ -1,5 +1,7 @@
 # 仓库压缩包解压与整合汇总 · 2026-11-14
 
+> **2026-12-04 历史资料隔离说明**：原 21 个加密 BO 分卷已按原 Git blob 与文件模式完整保存在独立 [历史归档固定提交](https://github.com/solviq87-cpu/v6-stock-system/tree/dd1a08a5a4db0a7854c54f387ff66adfe5cbef54/archive/consolidated-20261114/encrypted-bo)，提交 `dd1a08a5a4db0a7854c54f387ff66adfe5cbef54`。本目录仍保留原始清单、状态和说明；缺失的 47 卷及密钥条件没有改变，未声称备份已可解密恢复。原 dev 快照 `e0dde61c517545a021651a6e63e507085b2c1721` 可用于独立工作树复核。以下历史统计与原验证命令描述当时快照，非当前瘦身检出；禁止把旧备份恢复到生产或覆盖现有数据。
+
 本次按用户要求检查仓库内全部现存压缩包，并将可恢复内容、旧版差异、加密分卷和完整索引统一放在本目录。基线为 `dev@c6a0b93f624c307199cee98ecd98d8d2a07de2d1`。当前运行工程继续使用根目录下的 `V6_BO/` 和 `V6_WEB/`。
 
 ## 检查范围与结果
@@ -9,7 +11,7 @@
 | 来源 | 处理结果 | 仓库内位置 |
 | --- | --- | --- |
 | `archive/v6-full-35f9b716459e` 的 `V6_FULL_35f9b716459e.zip` | 完整展开并逐文件校验；相同内容复用，旧版差异独立保留 | [工程完整映射](engineering-35f9b716459e/manifest.json)、[差异文件](engineering-35f9b716459e/payload/)、[原包内清单](engineering-35f9b716459e/metadata/ENGINEERING_MANIFEST.json) |
-| `archive/v6-1090-encrypted-20261112` 的 AES-256-GCM 备份 | 前21卷逐卷校验并原样归集；缺47卷、无密钥，未解密 | [现有密文与原清单](encrypted-bo/)、[缺失及校验状态](encrypted-bo/STATUS.json) |
+| `archive/v6-1090-encrypted-20261112` 的 AES-256-GCM 备份 | 前21卷逐卷校验并原样归集；缺47卷、无密钥，未解密 | [现有密文与原清单（固定归档提交）](https://github.com/solviq87-cpu/v6-stock-system/tree/dd1a08a5a4db0a7854c54f387ff66adfe5cbef54/archive/consolidated-20261114/encrypted-bo)、[缺失及校验状态](encrypted-bo/STATUS.json) |
 | `archive/v6-1090-bo-parts-20261112`、`archive/v6-1090-bo-small-parts-20261112` | 当前分支仅有说明/清单，无可解压分卷 | 原分支保留，扫描清单可核对 |
 
 范围是现存分支/标签的当前快照，未遍历每个历史提交、已删除引用、Actions 临时产物或仓库外私有备份。历史 BI/BN/BO/BS 包曾出现在审计文档中，不等于这些原始 ZIP 现已在仓库中；此前接收结果见 [BI](../../docs/archive-intake/BI_1060_RECONCILIATION_20261112.md)、[BN](../../docs/archive-intake/BN_1083_SAFE_INTAKE_20261112.md) 及 [IMPORT_STATUS](../../IMPORT_STATUS.md)。
