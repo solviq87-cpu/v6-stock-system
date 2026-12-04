@@ -1939,5 +1939,22 @@
       "evidence/fayo-dq-layer-race-after.txt",
       "evidence/ci-browser-failure.log.gz"
     ]
+  },
+  "closeFreezeContractFix": {
+    "run": 47265702291,
+    "status": "已修复并定向验证",
+    "runtimeCodeChanged": false,
+    "rootCause": "原浏览器测试以第一价格节点及已移除的price指标节点读取历史快照价，沿用历史价占现价位置的旧预期。",
+    "fix": "原1/2/99价格、冲突来源和冻结/新客户端断言保持；选择明确record栏，并新增current栏待核验断言，三宽320/390/1366通过。",
+    "evidence": [
+      "evidence/ci-close-contract-failure.log.gz",
+      "evidence/close-freeze-fixed.txt"
+    ]
+  },
+  "additionalRuntimeCiPass": {
+    "sha": "4d501bfc34a3852a7b631988dfe14e1d7243ce45",
+    "run": 47265702287,
+    "status": "success",
+    "scope": "原后端12任务；非生产真实性签收"
   }
 }

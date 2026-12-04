@@ -22,7 +22,8 @@
     "V6_BO/tests/ths-pool-evidence-quality.test.js": "a9593ed5ea650ad66221491c74239d63b7940fdcbab59b297ffc5e56067fdf39",
     "V6_BO/tests/fayo-home-offline-connection.test.js": "2c772cec2f9f7c2b88a8d348cd170f8713fd1784855023d4ac74afdbae25c205",
     "V6_BO/tests/research-cache-version-parity.test.js": "1d110dbd6df42a464312597a1fa523b5ca7fafcf7b5f15249ac1b3b1535ea286",
-    "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs": "d3cb56041b375ebe033c1a244c51cfc0e6b9e82a78c4ca355b453880a622e651"
+    "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs": "d3cb56041b375ebe033c1a244c51cfc0e6b9e82a78c4ca355b453880a622e651",
+    "V6_BO/scripts/fayo-close-freeze-browser-check.js": "f073250c3ae18bd483b8226d307f24fde104d2298e3a715525eae01c4352da28"
   },
   "releaseMetadataFix": "20261204aa, current expected release labels synchronized; prior performance function unchanged"
 }

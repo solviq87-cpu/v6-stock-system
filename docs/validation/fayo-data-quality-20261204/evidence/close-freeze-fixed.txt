@@ -1,0 +1,1 @@
+{"ok":true,"widths":[320,390,1366],"twoClientsIndependent":true,"newClientNoBrowserCache":true,"frozenMarketPrice":2,"liveRelayPrice":99,"originalQuoteTimePreserved":true,"historicalPricesNeverCurrent":true,"externalRequests":0,"productionVerified":false}
