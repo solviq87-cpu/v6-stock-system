@@ -1,11 +1,6 @@
 name: V6 WorkBuddy Auto Update
 on:
-  workflow_run:
-    workflows: [V6 CI]
-    types: [completed]
-    branches: [dev]
-  schedule:
-    - cron: '*/15 * * * *'
+  # Retired: retain manual no-op visibility and historical recovery code.
   workflow_dispatch:
 
 permissions:
@@ -19,7 +14,9 @@ concurrency:
 
 jobs:
   update-static-site:
+    # Hard deny even when manually dispatched; recovery is an independent approved operation.
     if: >-
+      false &&
       github.repository == 'solviq87-cpu/v6-stock-system' &&
       github.event.repository.private == false &&
       vars.V6_PUBLIC_LEGACY_RELEASE_DISABLED != '1' &&
@@ -106,10 +103,11 @@ jobs:
                   }
                 }
               }
-              if(!config||Array.isArray(config)||Object.keys(config).sort().join(',')!=='branch,publisher,repository,schemaVersion,scope,targetOrigin'||config.schemaVersion!==1||!['managed-task','github-actions'].includes(config.publisher)||config.repository!=='solviq87-cpu/v6-stock-system'||config.branch!=='dev'||config.targetOrigin!=='https://af3c7822e6aafc135.app.workbuddy.host'||config.scope!=='static-frontend-only')throw Error('owner-config-invalid');
+              if(!config||Array.isArray(config)||Object.keys(config).sort().join(',')!=='branch,publisher,repository,schemaVersion,scope,targetOrigin'||config.schemaVersion!==1||!['managed-task','github-actions','retired'].includes(config.publisher)||config.repository!=='solviq87-cpu/v6-stock-system'||config.branch!=='dev'||config.targetOrigin!=='https://af3c7822e6aafc135.app.workbuddy.host'||config.scope!=='static-frontend-only')throw Error('owner-config-invalid');
               publisher=config.publisher;
             }catch{blocked('publisher-ownership-unverified');return;}
             if(await head()!==sha){blocked('branch-moved-after-ownership');return;}
+            if(publisher==='retired'){blocked('publisher-retired');return;}
             if(publisher==='managed-task'){
               await core.summary.addRaw('受管云任务负责发布，GitHub只巡检。本轮不执行仓库发布代码或加载站点凭据。').write();
               return;

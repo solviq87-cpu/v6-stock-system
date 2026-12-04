@@ -38,6 +38,7 @@ function setup(t) {
 test('strict owner contract rejects unknown/missing/extra/duplicate/oversized and mismatched authority fields', () => {
   assert.deepEqual(parsePublisherOwner(JSON.stringify(OWNER)), OWNER);
   assert.equal(parsePublisherOwner(JSON.stringify({ ...OWNER, publisher: 'github-actions' })).publisher, 'github-actions');
+  assert.equal(parsePublisherOwner(JSON.stringify({ ...OWNER, publisher: 'retired' })).publisher, 'retired');
   const { scope, ...missing } = OWNER;
   for (const input of ['{broken', JSON.stringify(missing), JSON.stringify({ ...OWNER, extra: true }), JSON.stringify({ ...OWNER, publisher: 'unknown' }),
     JSON.stringify({ ...OWNER, branch: 'main' }), JSON.stringify({ ...OWNER, repository: 'other/repo' }), JSON.stringify({ ...OWNER, targetOrigin: 'https://other.example' }),
@@ -65,6 +66,13 @@ test('unknown owner and missing owner fail closed before secret reads or target 
 test('role switch to github-actions immediately blocks managed publisher without reading credentials', async t => {
   const f = setup(t); f.dependencies.readGitOwner = async () => JSON.stringify({ ...OWNER, publisher: 'github-actions' });
   assert.equal((await f.run(['once', '--apply'])).code, 'publisher-not-owner');
+  assert.equal(f.seen.credentialReads, 0); assert.equal(f.seen.providerCreates, 0); assert.equal(f.seen.writes, 0);
+});
+test('retired owner authorizes neither publisher and performs no credential reads or target writes', async t => {
+  const f = setup(t); f.dependencies.readGitOwner = async () => JSON.stringify({ ...OWNER, publisher: 'retired' });
+  assert.equal((await f.run(['once', '--apply'])).code, 'publisher-not-owner');
+  f.env.V6_APPROVED_PUBLISHER_SHA = A;
+  assert.equal((await githubMain(['once', f.file, '--apply'], f.dependencies)).code, 'publisher-not-owner');
   assert.equal(f.seen.credentialReads, 0); assert.equal(f.seen.providerCreates, 0); assert.equal(f.seen.writes, 0);
 });
 test('branch head or CI movement after owner review blocks before credential access', async t => {

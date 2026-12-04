@@ -30,7 +30,7 @@ function parsePublisherOwner(input) {
     const tokens = [...raw.matchAll(/("(?:\\.|[^"\\])*")\s*:/g)].map(match => JSON.parse(match[1]));
     if (!owner || Array.isArray(owner) || Object.keys(owner).length !== keys.length || tokens.length !== keys.length ||
       new Set(tokens).size !== keys.length || keys.some(key => !Object.hasOwn(owner, key)) || owner.schemaVersion !== 1 ||
-      !['managed-task', 'github-actions'].includes(owner.publisher) || owner.repository !== REPOSITORY || owner.branch !== BRANCH ||
+      !['managed-task', 'github-actions', 'retired'].includes(owner.publisher) || owner.repository !== REPOSITORY || owner.branch !== BRANCH ||
       owner.targetOrigin !== TARGET || owner.scope !== 'static-frontend-only') fault('owner-invalid');
     return owner;
   } catch (_) { fault('owner-invalid'); }
