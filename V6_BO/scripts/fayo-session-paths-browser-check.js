@@ -82,9 +82,13 @@ async function exercise(browser, server, width, expectedPreference) {
     });
     await step('个股K线',async()=>{
       await route('/pulse/chart','当前证券 · 600000');
+      const historyRead=page.waitForResponse(r=>{const u=new URL(r.url());return u.pathname==='/api/kline'&&u.searchParams.get('code')==='600000'&&u.searchParams.get('period')!=='minute';});
       await button('打开当前证券图表').click();
       const dialog=page.getByRole('dialog').filter({hasText:'600000'}).first();
       await dialog.waitFor();
+      const response=await historyRead,data=await response.json();
+      assert.ok(response.ok()&&data.ok&&data.code==='600000'&&Array.isArray(data.rows)&&data.rows.length>0,'original Kline HTTP must contain this stock history: '+JSON.stringify({status:response.status(),ok:data.ok,error:data.error}));
+      await dialog.locator('svg[aria-label="实际历史K线与成交量"]').waitFor();
       const months=dialog.getByRole('button',{name:/月/}).first();
       await months.click();
       assert.equal(await months.getAttribute('aria-pressed'),'true');
@@ -163,7 +167,7 @@ async function exercise(browser, server, width, expectedPreference) {
 }
 (async()=>{
   if(output)fs.mkdirSync(output,{recursive:true});
-  const server=await createFixture({count:10});
+  const server=await createFixture({count:10,barEndAtLatestSession:true});
   let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
