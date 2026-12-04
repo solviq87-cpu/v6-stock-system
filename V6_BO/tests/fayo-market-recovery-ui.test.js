@@ -122,6 +122,7 @@ test('P0 distinguishes current market distribution from stale, scoped or contrad
   assert.equal(currentDistribution(bad,day,now),null);
  const sample={trading:true,marketClock:{day,trading:true},dashboard:{source:'V6',mood:{upN:1800,downN:3059,flatN:41,scope:{snapAt:now-5000,sample:4900}}}};
  assert.equal(currentBreadthSample(sample,now).dec,3059);
+ assert.equal(currentBreadthSample(sample,now).decisionEligible,false,'an acquisition timestamp alone cannot establish source-qualified environment inputs');
  assert.equal(currentBreadthSample(sample,now+900001),null);
  assert.equal(currentBreadthSample({...sample,dashboard:{mood:{...sample.dashboard.mood,flatN:40}}},now),null);
 });

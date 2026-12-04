@@ -52,7 +52,7 @@ const unique=rows=>[...new Map(rows.filter(r=>r?.code).map(row=>[row.code,row]))
 const quoteAt=row=>row?.vendorQuoteAt??row?.quoteAt??row?.quoteTimestamp;
 const quoteSource=row=>row?.quoteSource||row?.source||row?.quoteProvider||'来源待核验';
 export function quoteLabel(row) {const at=quoteAt(row);return Number.isFinite(at)&&at>0?dateTime(at)+' · '+quoteSource(row)+(at>Date.now()?' · 时点异常':Date.now()-at>15000?' · 历史报价':' · 原始报价'):'报价时点待核验 · '+quoteSource(row);}
-const quoteExpiries=rows=>{const now=Date.now();return rows.map(quoteAt).filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);};
+const quoteExpiries=(rows,state)=>{const now=Date.now();return [...rows.map(quoteAt),...rows.map(row=>independentQuote(state,row?.code)?.quoteAt)].filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);};
 const symbolName=row=>row?.name||row?.code||'未选择';
 const reasons=stockReasons;
 const sectorLeadershipLabel=(status,proof={})=>status==='tied'&&proof.openingAuction?'同属开盘集合竞价':status==='pending'&&
@@ -63,8 +63,17 @@ const stockCardObservations=new WeakMap(),currentQuoteIndexes=new WeakMap();
 function independentQuote(state,code){
  const rows=state?.dashboard?.rows;if(!Array.isArray(rows))return null;
  let index=currentQuoteIndexes.get(rows);
- if(!index){index=new Map(rows.filter(r=>r?.currentQuote?.code===r.code).map(r=>[r.code,r.currentQuote]));currentQuoteIndexes.set(rows,index);}
- return index.get(code)||null;
+ if(!index||index.length!==rows.length){
+  // Cache positions, not mutable observations. Read the current row and quote.
+  index={length:rows.length,rows:new Map(rows.map((r,i)=>[r?.code,i]).filter(([key])=>typeof key==='string'))};
+  currentQuoteIndexes.set(rows,index);
+ }
+ let position=index.rows.get(code);
+ if(position===undefined||rows[position]?.code!==code){
+  position=rows.findIndex(r=>r?.code===code);if(position<0)return null;index.rows.set(code,position);
+ }
+ const row=rows[position];
+ return row?.code===code&&row.currentQuote?.code===code?row.currentQuote:null;
 }
 export function stockPriceReadout(row,ctx){
  const read=projectCardPrices(row,independentQuote(ctx.state,row.code)),r=read.record,q=read.current;
@@ -292,10 +301,10 @@ export function marketOverviewParts(state,{homeDay}={}){
  const external=state.dabanke?.day===(target||currentDay)&&state.dabanke.knownAt<=Date.now()?state.dabanke:null;
  const sealing=external?.ecology?.find(r=>r.label==='当日封板');
  const sample=currentBreadthSample(state);
- const fromLive=wide?.kind!=='market-distribution-intraday'&&!!sample;
+ const fromLive=wide?.kind!=='market-distribution-intraday'&&sample?.decisionEligible===true;
  const breadth=fromLive?sample.ratio:wide?.observed>0?100*wide.adv/wide.observed:null;
  const env=!target||wide?.kind==='market-distribution-intraday'?null:trend&&trend.date===day?trend.value:histories.find(r=>r.code==='1.000985')?.trend;
- const breadthEnvironment=fromLive?(breadth>=70?'普涨':native.downN/native.scope.sample>=.7?'普跌':'涨跌分化'):wide&&(wide.dec/wide.observed>=.7?'普跌':wide.adv/wide.observed>=.7?'普涨':'涨跌分化');
+ const breadthEnvironment=fromLive?(breadth>=70?'样本涨多':native.downN/native.scope.sample>=.7?'样本跌多':'样本涨跌分化'):wide&&wide.observed===wide.total&&(wide.dec/wide.observed>=.7?'普跌':wide.adv/wide.observed>=.7?'普涨':'涨跌分化');
  const riskCount=state.dashboard?.counts?.risk,shSeries=histories.find(r=>r.code==='1.000001');
  const closes=(shSeries?.bars||[]).map(b=>b[1]).filter(v=>Number.isFinite(v)&&v>0);
  let peak=0,drawdown=0;
@@ -740,7 +749,7 @@ export function renderOpportunities(route,ctx) {
   if(sort!=='original')rows=[...rows].sort((a,b)=>(Number.isFinite(b[sort])?b[sort]:-Infinity)-(Number.isFinite(a[sort])?a[sort]:-Infinity));
   if(curated){
    const picks=selectResearchPicks(ctx.state,{board,query});
-   expiry.watch(quoteExpiries(picks.items));
+   expiry.watch(quoteExpiries(picks.items,ctx.state));
    const {selected,observed,count}=partitionResearchPicks(picks);
    const localZero=count===null&&!!(query||board!=='all')&&picks.label==='策略精选';
    status.textContent='系统精选 · '+(count===null?(localZero?'0 只（当前筛选）':'待核验'):count+' 只')+(picks.day?' · 原始交易日 '+picks.day:'')+(observed.length?' · 收盘研究候选 '+observed.length+' 只':'');
@@ -751,7 +760,7 @@ export function renderOpportunities(route,ctx) {
    return;
   }
   const observation=closingWatchPanel(closeWatch,ctx,{board,query});
-  expiry.watch(quoteExpiries(rows));
+  expiry.watch(quoteExpiries(rows,ctx.state));
   if(!current.length&&unarchived){
    replaceList(observation||h('p',{class:'fy-note'},'当前范围尚未取得完整扫描回执；空列表不等于已完成筛选后的零入选。'));
    return;
@@ -1051,7 +1060,7 @@ export function renderAllOpportunities(ctx) {
     rows.push({...row,researchLevel:research.label,researchBasis:research.basis});
    }
   }
-  expiry.watch([...quoteExpiries([...rows.slice(0,shown),...rowsFrom(ctx.state?.dashboard?.indices)]),
+  expiry.watch([...quoteExpiries([...rows.slice(0,shown),...rowsFrom(ctx.state?.dashboard?.indices)],ctx.state),
    board.calculatedAt+15001,...board.cards.map(card=>card.quoteAt+15001),
    ...Object.values(board.conclusions).map(conclusion=>conclusion?.quoteAt+15001)]);
   // Scores from different strategies are not calibrated against one another.
@@ -1465,7 +1474,8 @@ export function createStockDrawer(ctx) {
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>{if(drawer.hidden)return;refreshQuoteLabel();paintSummary({localOnly:true});}});
  function armExpiry(){
   const conclusion=ctx.decisionPayload?.conclusions?.[code]||row?.conclusion,now=Date.now();
-  const dates=row?.historicalClose?[]:[displayedQuoteAt,conclusion?.asOf].filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);
+  const dates=[...(row?.historicalClose?[]:[displayedQuoteAt,conclusion?.asOf]),independentQuote(ctx.state,code)?.quoteAt]
+   .filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);
   expiry.watch(dates);
  }
  function refreshQuoteLabel(){if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);}

@@ -370,7 +370,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261203be'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261204a'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -607,7 +607,7 @@ function idxRtLine() {
 //    纯函数便于单测（守门抠函数体真跑，不依赖运行时状态）。
 function boardQualityOf(pool) {
   const p = Array.isArray(pool) ? pool : [];
-  const withBrk = p.filter(z => z && z.breakCount != null && Number.isFinite(+z.breakCount));
+  const withBrk = p.filter(z => z && Number.isSafeInteger(z.breakCount) && z.breakCount >= 0);
   const hard = withBrk.filter(z => +z.breakCount === 0).length;
   const weak = withBrk.length - hard;
   const missing = p.length - withBrk.length;
@@ -629,7 +629,7 @@ function marketMood() {
   const externalDecisionEligible=false,externalEvidenceStatus=globalRows.length?'unverified-session-display-only':'unknown';
   // ⛔ 真正的全市场温度：基于全A实时快照，不是精选池前60只的删减版
   const stocks = S.stocks || [];
-  const valid = stocks.filter(s => s && s.pct != null);
+  const {rows:valid,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(stocks,Date.now());
   const upN = valid.filter(s => s.pct > 0).length;
   const downN = valid.filter(s => s.pct < 0).length;
   const flatN = valid.length - upN - downN;
@@ -639,7 +639,8 @@ function marketMood() {
   //    东财权威 43，虚增 85 只）。新口径两级：① 东财跌停池 tc（refreshSectorsZT 同 tick 拉，
   //    与涨停同铁律「唯一权威=东财封板池」）→ ② 拿不到才自算近似，且自算按板块限幅对称判据
   //    （pct <= -(limitPctOf-0.3)，与 isLimitUp 的 lp-0.3 容差同尺），绝不静默用自算冒充权威。
-  const _dtAuth = (S.dtPool && S.dtPool.day === (S.ztDay || todayStr()) && S.dtPool.tc > 0 && Date.now() - (S.dtPool.at || 0) < 60 * 60 * 1000)
+  const _dtAuth = (S.dtPool && S.dtPool.day === todayStr() && Number.isSafeInteger(S.dtPool.tc) && S.dtPool.tc >= 0 &&
+    Number.isSafeInteger(S.dtPool.at) && S.dtPool.at <= Date.now() && Date.now() - S.dtPool.at < 15 * 60 * 1000)
     ? S.dtPool.tc : null;
   const dtSelf = valid.filter(s => s.pct <= -(A.limitPctOf(s.code, s.name) - 0.3)).length;
   const dtN = _dtAuth != null ? _dtAuth : dtSelf;
@@ -657,20 +658,23 @@ function marketMood() {
   const upRatio = valid.length ? upN / valid.length : 0.5;
   // Remove the unavailable external component, preserving the original 4:3
   // relative domestic breadth/flow weights, not an invented flat observation.
-  if(!valid.length)return null;
+  if(!valid.length)return {mood:'未判定',advice:'观望',verdict:'市场资料待核验',why:'尚无符合原时效及来源门禁的行情样本',
+    upN:null,downN:null,flatN:null,ztN:null,dtN:null,avgPct:null,medPct:null,breadthQuality,snapAt:null,
+    usAvg,cnAvg,externalDecisionEligible,externalEvidenceStatus,usAnalysisAvg:null,cnAnalysisAvg:null,
+    mktFlow:displayedMktFlow,mktFlowAnalysisValue:null,bullish:null,evidence:['行情缺失、过期和冲突不作平盘或中性输入'],note:'当前行情样本不可用；历史数据保留原日期'};
   const wBrd=mktFlow!=null?4/7:1,wFlow=mktFlow!=null?3/7:0;
   const tempScore=(upRatio-0.5)*100*wBrd
     +(mktFlow!=null?Math.min(mktFlow,50)/50*10*wFlow:0);
-  const mood = tempScore > 3 ? '偏暖' : tempScore < -3 ? '偏冷' : '中性';
+  const mood = !breadthQuality.decisionEligible ? '未判定' : tempScore > 3 ? '偏暖' : tempScore < -3 ? '偏冷' : '中性';
   // ── 市场情绪操作建议（盘面总览卡片用）──
   let advice = '观望';
   const evidence = [];
   const fmtExternal=x=>x===null?'未知':(x>0?'+':'')+x.toFixed(2)+'%';
   evidence.push(`外围观察：美股${fmtExternal(usAvg)} · 港股${fmtExternal(cnAvg)}（原交易时段未核验，不参与当前温度评分）`);
-  evidence.push(`全A涨跌：涨${upN} / 跌${downN} / 平${flatN}（涨跌比 ${valid.length ? Math.round(upRatio * 100) : 0}%）`);
+  evidence.push(`有效报价样本：涨${upN} / 跌${downN} / 平${flatN}（涨跌比 ${Math.round(upRatio * 100)}%；采集${breadthQuality.uniqueSymbols}只，排除${breadthQuality.excludedSymbols}只；非全市场认证）`);
   evidence.push(`涨跌停：涨停${ztN}家 · 跌停${dtN}家（${dtSrc}）`);
   // ── 涨停池封板质量（硬板/开板回封）—— 只作情绪展示，不进 envCold 降级判据（不放宽/收紧推送闸门）──
-  const _bq = boardQualityOf(S.ztPool);
+  const _bq = boardQualityOf(S.ztDay === todayStr() ? S.ztPool : []);
   if (_bq.hardRate != null) evidence.push(`涨停池封板：硬板${_bq.hard}只 · 开板回封${_bq.weak}只${_bq.missing ? `（${_bq.missing}只缺炸板数据）` : ''} · 硬板率${_bq.hardRate}%`);
   const _mfStale = _mf && _mf.day && _mf.day !== todayStr();
   evidence.push(`主力流向：${displayedMktFlow != null
@@ -696,7 +700,7 @@ function marketMood() {
   return {
     usAvg:usAvg===null?null:+usAvg.toFixed(2),cnAvg:cnAvg===null?null:+cnAvg.toFixed(2),mood,
     externalDecisionEligible,externalEvidenceStatus,usAnalysisAvg:null,cnAnalysisAvg:null,temperatureBasis:'domestic-evidence-only',
-    upN, downN, flatN, ztN, dtN, dtSrc,
+    upN, downN, flatN, ztN, dtN, dtSrc, breadthQuality,
     avgPct: +avgPct.toFixed(2), medPct: +medPct.toFixed(2),
     mktFlow: displayedMktFlow,mktFlowAnalysisValue:mktFlow,mktFlowStatus:_mf?.status??'unknown',
     mktFlowValidUntil:_mf?.validUntil??null,mktFlowScope:_mf?.scope??null,
@@ -704,8 +708,8 @@ function marketMood() {
     bullish, advice, verdict, why, evidence,
     boardHard: _bq.hard, boardWeak: _bq.weak, boardBrkMissing: _bq.missing, boardHardRate: _bq.hardRate,
     // 各分量的数据时刻：面板据此标注「哪部分是实时的、哪部分是几分钟前的」
-    snapAt: S.stocksAt || 0, sectAt: _mf ? _mf.at : 0, idxAt: (S.idxRt && S.idxRt.at) || 0,
-    note: `全A ${valid.length}只：涨${upN}/跌${downN}/平${flatN}，涨停${ztN}跌停${dtN}${_dtAuth != null ? '' : '(近似)'}, 均幅${avgPct.toFixed(2)}%中位${medPct.toFixed(2)}%，主力${mktFlow != null ? (mktFlow > 0 ? '+' : '') + mktFlow + '亿' : '数据暂缺'}，温度${mood}，建议${advice}`
+    snapAt: breadthQuality.oldestQuoteAt, sectAt: _mf ? _mf.at : 0, idxAt: (S.idxRt && S.idxRt.at) || 0,
+    note: `有效报价样本 ${valid.length}只（非全市场认证，排除${breadthQuality.excludedSymbols}只）：涨${upN}/跌${downN}/平${flatN}，涨停${ztN}跌停${dtN}${_dtAuth != null ? '' : '(近似)'}, 均幅${avgPct.toFixed(2)}%中位${medPct.toFixed(2)}%，主力${mktFlow != null ? (mktFlow > 0 ? '+' : '') + mktFlow + '亿' : '数据暂缺'}，温度${mood}，建议${advice}`
   };
 }
 
@@ -1358,7 +1362,7 @@ function computeBreadth() {
   //    也不要用旧快照造一条假的今天。⛔ 判据走 quoteBasis()（与 reviewDataDay 同口径）。
   const _qb = quoteBasis(15 * 60 * 1000);
   if (!_qb.isToday) return null;
-  const arr = (S.stocks || []).filter(s => s && s.price > 0 && Number.isFinite(+s.pct));
+  const {rows:arr,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(S.stocks,Date.now());
   if (arr.length < 200) return null;
   const pcts = arr.map(s => +s.pct).sort((a, b) => a - b);
   const avg = +(pcts.reduce((a, c) => a + c, 0) / pcts.length).toFixed(2);
@@ -1383,7 +1387,7 @@ function computeBreadth() {
   if (fakeGreen) notes.push(`指数${idx > 0 ? '+' : ''}${idx}%看似红盘，但全市场个股平均${avg}%、上涨家数仅${upRatio}% —— 指数是权重撑的，个股体验差`);
   if (weightPull) notes.push(`超大市值(≥500亿)平均${xl > 0 ? '+' : ''}${xl}% vs 微盘(<20亿)${xs > 0 ? '+' : ''}${xs}%，资金在拉权重`);
   const b = {
-    time: new Date().toLocaleTimeString('zh-CN'), day: _qb.day, at: _qb.at, n: arr.length,
+    time: new Date().toLocaleTimeString('zh-CN'), day: _qb.day, at: breadthQuality.oldestQuoteAt, n: arr.length, breadthQuality, upRatioBasis:'up/(up+down); excludes flat',
     avg, med, upRatio, up, down: dn, idx: Number.isFinite(idx) ? idx : null,
     xl, l: lg, m: md, s: sm, xs, fakeGreen, weightPull,
     distort: fakeGreen || weightPull, note: notes.join('；')
@@ -1403,7 +1407,9 @@ function todayBreadth() {
     //    而 todayStr() 是 'YYYYMMDD' —— 直接 `day === todayStr()` 会**恒为 false**，
     //    于是"确实是今天的记录"也被标成"截至 X 收盘"，标注反而变成错的（2026-10-08 实测）。
     const day = String(b.day || tk || '').replace(/-/g, '');
-    return { ...b, basisDay: day, isToday: !!day && day === todayStr() };
+    const isToday=!!day&&day===todayStr(),now=Date.now();
+    const decisionEligible=isToday&&Number.isSafeInteger(b.at)&&b.at>0&&b.at<=now&&now-b.at<=15000&&b.breadthQuality?.decisionEligible===true;
+    return { ...b, basisDay: day, isToday, decisionEligible };
   }
   // ⛔ fw 轮：今天还没算出来（出网抖动 / 冷启动 / 休市）时，回退到最近一份已知宽度，
   //    明确标注"截至 X 日"（前端已支持 isToday:false → "🕒 截至 MM/DD 收盘"），
@@ -1416,7 +1422,7 @@ function todayBreadth() {
   if (bestK) {
     const bb = S.breadth[bestK];
     const day = String(bb.day || bestK || '').replace(/-/g, '');
-    return { ...bb, basisDay: day, isToday: false };
+    return { ...bb, basisDay: day, isToday: false, decisionEligible:false };
   }
   return null;
 }
@@ -8156,6 +8162,8 @@ function credibilityDiag() {
       lines.push('⚠️ 市场宽度（涨跌比）今天没算出来——环境分层/EV 行情条件化全部按「未知」处理，闸门只能用一般阈值');
     } else if (!bb.isToday) {
       lines.push(`⚠️ 市场宽度是陈旧快照（截至 ${bb.basisDay || '?'}，非今日）——普跌收紧阈值可能用错行情，宁松勿错杀`);
+    } else if (!bb.decisionEligible) {
+      lines.push(`⚠️ 市场宽度日期为今日，但源端时效或输入证据未满足门禁；环境分层保持未知`);
     } else {
       const _l = (typeof _envLayerOf === 'function') ? _envLayerOf(bb.upRatio) : '?';
       lines.push(`✅ 市场宽度为今日实时（涨跌比 ${bb.upRatio}% → ${_l}层）`);
@@ -9782,7 +9790,7 @@ function evStatsCached() {
 function evEnvNow() {
   try {
     const b = (typeof todayBreadth === 'function') ? todayBreadth() : null;
-    const ur = b && Number.isFinite(+b.upRatio) ? +b.upRatio : null;
+    const ur = b?.decisionEligible===true && Number.isFinite(b.upRatio) ? b.upRatio : null;
     // ⛔ typeof 守卫同 evStatsCached：沙箱无 _envLayerOf 时不崩，退回'未知'（不伪造环境）
     return (typeof _envLayerOf === 'function') ? _envLayerOf(ur) : '未知';
   } catch (e) { return '未知'; }

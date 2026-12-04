@@ -126,4 +126,38 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8, options = {}) {
    observedAmountHHI, turnoverHHI: amounts.length === universeSize ? observedAmountHHI : null
  };
 }
-module.exports={analyzeMarketBreadth,summarizeRecentStructure};
+// The live consumers share the original 15-second quote gate. Counts describe
+// this acquisition's securities, never an independently certified whole market.
+function currentMarketRows(input,now=Date.now()){
+ const {quoteUseEligibility}=require('./quote-observation-view');
+ const raw=Array.isArray(input)?input:[],groups=new Map(),rows=[];
+ const excluded={duplicate:0,identity:0,invalidChange:0,untraded:0,stale:0,conflict:0,unqualified:0};
+ let invalidIdentityRows=0;
+ for(const row of raw){
+  if(typeof row?.code!=='string'||!CODE.test(row.code)){invalidIdentityRows++;continue;}
+  const group=groups.get(row.code)||[];group.push(row);groups.set(row.code,group);
+ }
+ for(const group of groups.values()){
+  const row=group[0];let reason=null;
+  if(group.length!==1)reason='duplicate';
+  else if(row.symbol!=null&&row.symbol!==row.code||row.securityType!=null&&!['stock','a-share','A股'].includes(row.securityType))reason='identity';
+  else if(typeof row.pct!=='number'||!Number.isFinite(row.pct)||row.pct < -100)reason='invalidChange';
+  else if(row.suspended===true||row.halt===true||row.tradable===false||!(typeof row.volume==='number'&&Number.isFinite(row.volume)&&row.volume>0))reason='untraded';
+  else{
+   const q=quoteUseEligibility(row,now);
+   if(q.quoteStatus==='stale')reason='stale';
+   else if(q.missingReason==='conflicting-quote-evidence'||row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||
+    row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt)reason='conflict';
+   else if(q.canTrade!==true||q.missingReason!==null||q.quoteStatus!=='recent-unverified'||
+    row.priceBasis!=null&&row.priceBasis!=='unadjusted')reason='unqualified';
+  }
+  if(reason)excluded[reason]++;else rows.push(row);
+ }
+ const stamps=rows.map(row=>row.quoteAt),excludedSymbols=groups.size-rows.length;
+ return {rows,quality:{status:!rows.length?'unavailable':excludedSymbols||invalidIdentityRows?'partial':'observed-unverified',
+  inputRows:raw.length,uniqueSymbols:groups.size,observed:rows.length,excludedSymbols,invalidIdentityRows,excluded,
+  oldestQuoteAt:stamps.length?Math.min(...stamps):null,newestQuoteAt:stamps.length?Math.max(...stamps):null,
+  quoteWindowMs:15000,scope:'collected-A-share-quote-sample',universeSize:null,missingUniverseSymbols:null,
+  fullMarketCertified:false,decisionEligible:rows.length>0&&excludedSymbols===0&&invalidIdentityRows===0}};
+}
+module.exports={analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};

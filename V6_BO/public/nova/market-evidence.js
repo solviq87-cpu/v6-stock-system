@@ -490,5 +490,8 @@ export function currentBreadthSample(state,now=Date.now()){
  if(!(state?.marketClock?.trading===true||state?.trading===true)||!intradayMarketTime(at,day,now)||
   !Number.isSafeInteger(count)||count<=0||![m.upN,m.downN].every(n=>Number.isSafeInteger(n)&&n>=0)||
   m.upN+m.downN>count||m.flatN!=null&&(!Number.isSafeInteger(m.flatN)||m.flatN<0||m.upN+m.downN+m.flatN!==count))return null;
- return {at,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本'};
+ const q=m.scope.quality;
+ return {at,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本',
+  decisionEligible:q?.decisionEligible===true&&q.observed===count&&q.oldestQuoteAt===at&&q.excludedSymbols===0&&q.invalidIdentityRows===0,
+  quality:q||null};
 }

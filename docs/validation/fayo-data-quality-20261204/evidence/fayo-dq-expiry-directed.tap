@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: market mood does not count NaN, coercible changes or untraded rows as flat
+ok 1 - market mood does not count NaN, coercible changes or untraded rows as flat
+  ---
+  duration_ms: 12.414908
+  type: 'test'
+  ...
+# Subtest: fresh acquisition time cannot make an old quote or a conflicting identity current
+ok 2 - fresh acquisition time cannot make an old quote or a conflicting identity current
+  ---
+  duration_ms: 1.872264
+  type: 'test'
+  ...
+# Subtest: same-code duplicates cannot count twice or select one side of contradictory evidence
+ok 3 - same-code duplicates cannot count twice or select one side of contradictory evidence
+  ---
+  duration_ms: 2.046319
+  type: 'test'
+  ...
+# Subtest: historical source pools cannot supply current downside counts and a valid zero is retained
+ok 4 - historical source pools cannot supply current downside counts and a valid zero is retained
+  ---
+  duration_ms: 4.488228
+  type: 'test'
+  ...
+# Subtest: no qualified quotes preserves missing counts without a neutral invented observation
+ok 5 - no qualified quotes preserves missing counts without a neutral invented observation
+  ---
+  duration_ms: 2.264863
+  type: 'test'
+  ...
+# Subtest: an unlimited-listing return above 100 percent is not discarded as invalid data
+ok 6 - an unlimited-listing return above 100 percent is not discarded as invalid data
+  ---
+  duration_ms: 4.617735
+  type: 'test'
+  ...
+# Subtest: EV context does not reuse a historical or expired breadth observation
+ok 7 - EV context does not reuse a historical or expired breadth observation
+  ---
+  duration_ms: 4.910537
+  type: 'test'
+  ...
+# Subtest: board quality does not turn empty strings, booleans or negative counts into hard boards
+ok 8 - board quality does not turn empty strings, booleans or negative counts into hard boards
+  ---
+  duration_ms: 1.961753
+  type: 'test'
+  ...
+# Subtest: the existing view expiry queue tracks the independent current quote beside an old selection record
+ok 9 - the existing view expiry queue tracks the independent current quote beside an old selection record
+  ---
+  duration_ms: 7.037823
+  type: 'test'
+  ...
+# Subtest: a historical drawer still expires its separate current quote without replacing the historical observation
+ok 10 - a historical drawer still expires its separate current quote without replacing the historical observation
+  ---
+  duration_ms: 5.052264
+  type: 'test'
+  ...
+# Subtest: dated observations preserve a genuine zero and reject blank, impossible, unclassified or future observations
+ok 11 - dated observations preserve a genuine zero and reject blank, impossible, unclassified or future observations
+  ---
+  duration_ms: 25.393532
+  type: 'test'
+  ...
+# Subtest: partial observations remain scoped to their specific exchange and distinguish an unknown denominator from full coverage
+ok 12 - partial observations remain scoped to their specific exchange and distinguish an unknown denominator from full coverage
+  ---
+  duration_ms: 36.604096
+  type: 'test'
+  ...
+# Subtest: one sector index return and the equally weighted member return have distinct meanings and sourced turnover labels
+ok 13 - one sector index return and the equally weighted member return have distinct meanings and sourced turnover labels
+  ---
+  duration_ms: 1.803781
+  type: 'test'
+  ...
+# Subtest: overview uses only dated field evidence and shows historical classification separately from the present hard rule
+ok 14 - overview uses only dated field evidence and shows historical classification separately from the present hard rule
+  ---
+  duration_ms: 3.748836
+  type: 'test'
+  ...
+# Subtest: drawer archived close only accepts a sourced, received daily bar for the selected stock
+ok 15 - drawer archived close only accepts a sourced, received daily bar for the selected stock
+  ---
+  duration_ms: 0.687119
+  type: 'test'
+  ...
+# Subtest: public market shows one collection entry with source outcomes and dated scoped values, even for read-only sessions
+ok 16 - public market shows one collection entry with source outcomes and dated scoped values, even for read-only sessions
+  ---
+  duration_ms: 45.035479
+  type: 'test'
+  ...
+# Subtest: P0 separates frozen stock prices and independent current source quotes
+ok 17 - P0 separates frozen stock prices and independent current source quotes
+  ---
+  duration_ms: 1.473545
+  type: 'test'
+  ...
+# Subtest: P0 distinguishes current market distribution from stale, scoped or contradictory batches
+ok 18 - P0 distinguishes current market distribution from stale, scoped or contradictory batches
+  ---
+  duration_ms: 0.894208
+  type: 'test'
+  ...
+# Subtest: P0 dashboard projects independent original market quote, not frozen candidate price
+ok 19 - P0 dashboard projects independent original market quote, not frozen candidate price
+  ---
+  duration_ms: 42.457444
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 299.712286

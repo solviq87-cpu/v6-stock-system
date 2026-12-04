@@ -1,0 +1,268 @@
+TAP version 13
+# Subtest: market mood does not count NaN, coercible changes or untraded rows as flat
+ok 1 - market mood does not count NaN, coercible changes or untraded rows as flat
+  ---
+  duration_ms: 12.825654
+  type: 'test'
+  ...
+# Subtest: fresh acquisition time cannot make an old quote or a conflicting identity current
+ok 2 - fresh acquisition time cannot make an old quote or a conflicting identity current
+  ---
+  duration_ms: 1.817234
+  type: 'test'
+  ...
+# Subtest: same-code duplicates cannot count twice or select one side of contradictory evidence
+ok 3 - same-code duplicates cannot count twice or select one side of contradictory evidence
+  ---
+  duration_ms: 2.056505
+  type: 'test'
+  ...
+# Subtest: historical source pools cannot supply current downside counts and a valid zero is retained
+ok 4 - historical source pools cannot supply current downside counts and a valid zero is retained
+  ---
+  duration_ms: 3.122103
+  type: 'test'
+  ...
+# Subtest: no qualified quotes preserves missing counts without a neutral invented observation
+ok 5 - no qualified quotes preserves missing counts without a neutral invented observation
+  ---
+  duration_ms: 1.535406
+  type: 'test'
+  ...
+# Subtest: an unlimited-listing return above 100 percent is not discarded as invalid data
+ok 6 - an unlimited-listing return above 100 percent is not discarded as invalid data
+  ---
+  duration_ms: 1.422318
+  type: 'test'
+  ...
+# Subtest: EV context does not reuse a historical or expired breadth observation
+ok 7 - EV context does not reuse a historical or expired breadth observation
+  ---
+  duration_ms: 4.95218
+  type: 'test'
+  ...
+# Subtest: board quality does not turn empty strings, booleans or negative counts into hard boards
+ok 8 - board quality does not turn empty strings, booleans or negative counts into hard boards
+  ---
+  duration_ms: 1.525695
+  type: 'test'
+  ...
+# Subtest: prior-day industry flow remains visible but cannot boost current mood or advice
+ok 9 - prior-day industry flow remains visible but cannot boost current mood or advice
+  ---
+  duration_ms: 16.122809
+  type: 'test'
+  ...
+# Subtest: unknown, stale or contradictory funds do not score; true zero stays zero
+ok 10 - unknown, stale or contradictory funds do not score; true zero stays zero
+  ---
+  duration_ms: 9.082655
+  type: 'test'
+  ...
+# Subtest: partial, duplicate or mixed-source industry rows cannot claim a complete observed aggregate
+ok 11 - partial, duplicate or mixed-source industry rows cannot claim a complete observed aggregate
+  ---
+  duration_ms: 3.318657
+  type: 'test'
+  ...
+# Subtest: sector rank excludes unknown, mismatched date and conflicts, preserves zero and negative, and expires
+ok 12 - sector rank excludes unknown, mismatched date and conflicts, preserves zero and negative, and expires
+  ---
+  duration_ms: 4.1152
+  type: 'test'
+  ...
+# Subtest: cold-market memo expires with the original funds evidence, not after sixty seconds
+ok 13 - cold-market memo expires with the original funds evidence, not after sixty seconds
+  ---
+  duration_ms: 2.760295
+  type: 'test'
+  ...
+# Subtest: dated observations preserve a genuine zero and reject blank, impossible, unclassified or future observations
+ok 14 - dated observations preserve a genuine zero and reject blank, impossible, unclassified or future observations
+  ---
+  duration_ms: 21.241172
+  type: 'test'
+  ...
+# Subtest: partial observations remain scoped to their specific exchange and distinguish an unknown denominator from full coverage
+ok 15 - partial observations remain scoped to their specific exchange and distinguish an unknown denominator from full coverage
+  ---
+  duration_ms: 28.468501
+  type: 'test'
+  ...
+# Subtest: one sector index return and the equally weighted member return have distinct meanings and sourced turnover labels
+ok 16 - one sector index return and the equally weighted member return have distinct meanings and sourced turnover labels
+  ---
+  duration_ms: 2.257038
+  type: 'test'
+  ...
+# Subtest: overview uses only dated field evidence and shows historical classification separately from the present hard rule
+ok 17 - overview uses only dated field evidence and shows historical classification separately from the present hard rule
+  ---
+  duration_ms: 4.384038
+  type: 'test'
+  ...
+# Subtest: drawer archived close only accepts a sourced, received daily bar for the selected stock
+ok 18 - drawer archived close only accepts a sourced, received daily bar for the selected stock
+  ---
+  duration_ms: 0.689034
+  type: 'test'
+  ...
+# Subtest: public market shows one collection entry with source outcomes and dated scoped values, even for read-only sessions
+ok 19 - public market shows one collection entry with source outcomes and dated scoped values, even for read-only sessions
+  ---
+  duration_ms: 50.337138
+  type: 'test'
+  ...
+# Subtest: P0 separates frozen stock prices and independent current source quotes
+ok 20 - P0 separates frozen stock prices and independent current source quotes
+  ---
+  duration_ms: 1.830234
+  type: 'test'
+  ...
+# Subtest: P0 distinguishes current market distribution from stale, scoped or contradictory batches
+ok 21 - P0 distinguishes current market distribution from stale, scoped or contradictory batches
+  ---
+  duration_ms: 1.235419
+  type: 'test'
+  ...
+# Subtest: P0 dashboard projects independent original market quote, not frozen candidate price
+ok 22 - P0 dashboard projects independent original market quote, not frozen candidate price
+  ---
+  duration_ms: 57.528429
+  type: 'test'
+  ...
+# Subtest: actual gate preserves baseline decisions, counters, writes and evaluator call counts across boundaries
+ok 23 - actual gate preserves baseline decisions, counters, writes and evaluator call counts across boundaries
+  ---
+  duration_ms: 171.602579
+  type: 'test'
+  ...
+# Subtest: actual EV evaluator records the exact fee threshold and retains unknown/not-significant behavior
+ok 24 - actual EV evaluator records the exact fee threshold and retains unknown/not-significant behavior
+  ---
+  duration_ms: 33.759283
+  type: 'test'
+  ...
+# Subtest: actual filter preserves ranking and clears stale reservations on missing-score reused candidates
+ok 25 - actual filter preserves ranking and clears stale reservations on missing-score reused candidates
+  ---
+  duration_ms: 7.053901
+  type: 'test'
+  ...
+# Subtest: sealed candidates retain identity-bound metadata and mismatched or future decisions never attach
+ok 26 - sealed candidates retain identity-bound metadata and mismatched or future decisions never attach
+  ---
+  duration_ms: 27.134361
+  type: 'test'
+  ...
+# Subtest: real tick archives its later reservation before enqueue while keeping the original trigger time
+ok 27 - real tick archives its later reservation before enqueue while keeping the original trigger time
+  ---
+  duration_ms: 66.848831
+  type: 'test'
+  ...
+# Subtest: governance archives are immutable across release, restart and later observations; old schema stays readable
+ok 28 - governance archives are immutable across release, restart and later observations; old schema stays readable
+  ---
+  duration_ms: 20.040255
+  type: 'test'
+  ...
+# Subtest: counts observed market breadth without fabricated values
+ok 29 - counts observed market breadth without fabricated values
+  ---
+  duration_ms: 3.526383
+  type: 'test'
+  ...
+# Subtest: rejects low coverage instead of reporting misleading market regime
+ok 30 - rejects low coverage instead of reporting misleading market regime
+  ---
+  duration_ms: 0.393355
+  type: 'test'
+  ...
+# Subtest: does not double count duplicates or suspended quotes
+ok 31 - does not double count duplicates or suspended quotes
+  ---
+  duration_ms: 0.719875
+  type: 'test'
+  ...
+# Subtest: rejects future snapshot and missing provenance
+ok 32 - rejects future snapshot and missing provenance
+  ---
+  duration_ms: 0.38741
+  type: 'test'
+  ...
+# Subtest: never guesses daily price limits from percent change alone
+ok 33 - never guesses daily price limits from percent change alone
+  ---
+  duration_ms: 0.515619
+  type: 'test'
+  ...
+# Subtest: overseas missing percentages remain null, not a fabricated flat observation
+ok 34 - overseas missing percentages remain null, not a fabricated flat observation
+  ---
+  duration_ms: 4.197541
+  type: 'test'
+  ...
+# Subtest: overseas numeric and identity checks reject malformed prices and conflicting duplicate codes
+ok 35 - overseas numeric and identity checks reject malformed prices and conflicting duplicate codes
+  ---
+  duration_ms: 2.469835
+  type: 'test'
+  ...
+# Subtest: representative stocks cannot infer a return without a valid previous close or manufacture quote time
+ok 36 - representative stocks cannot infer a return without a valid previous close or manufacture quote time
+  ---
+  duration_ms: 1.817048
+  type: 'test'
+  ...
+# Subtest: undated overseas changes cannot warm or cool the domestic decision, and genuine zero remains visible
+ok 37 - undated overseas changes cannot warm or cool the domestic decision, and genuine zero remains visible
+  ---
+  duration_ms: 8.700946
+  type: 'test'
+  ...
+# Subtest: display refresh and scheduled external linkage retain research mapping without false excess or push
+ok 38 - display refresh and scheduled external linkage retain research mapping without false excess or push
+  ---
+  duration_ms: 31.604792
+  type: 'test'
+  ...
+# Subtest: preselect does not use display-only external averages to boost model estimates
+ok 39 - preselect does not use display-only external averages to boost model estimates
+  ---
+  duration_ms: 2.835773
+  type: 'test'
+  ...
+# Subtest: ECB direct projection rejects actual future European dates while preserving the query upper bound
+ok 40 - ECB direct projection rejects actual future European dates while preserving the query upper bound
+  ---
+  duration_ms: 4.43576
+  type: 'test'
+  ...
+# Subtest: ECB direct projection validates its own query and retains the EUR denominator
+ok 41 - ECB direct projection validates its own query and retains the EUR denominator
+  ---
+  duration_ms: 0.730503
+  type: 'test'
+  ...
+# Subtest: THS missing fields and invalid counters remain unknown in the original adapter
+ok 42 - THS missing fields and invalid counters remain unknown in the original adapter
+  ---
+  duration_ms: 3.583849
+  type: 'test'
+  ...
+# Subtest: THS explicit zeros survive, and a derived turnover is separated from actual trade amount
+ok 43 - THS explicit zeros survive, and a derived turnover is separated from actual trade amount
+  ---
+  duration_ms: 1.401968
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 547.792443

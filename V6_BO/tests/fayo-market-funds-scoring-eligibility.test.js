@@ -8,10 +8,11 @@ function sandbox(){
  let clock=at;
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
  const S={global:[{code:'us1',pct:0},{code:'hk1',pct:0}],stocks:[{code:'600001',pct:1},{code:'600002',pct:1},{code:'600003',pct:-1}],ztPool:[],sectorsInd:[],sectors:[],sectorsDay:day,sectorsAt:at};
+ S.stocks=S.stocks.map(row=>({...row,price:10,volume:100,quoteAt:at,receivedAt:at,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canTrade:true}));
  const context={S,Date:Clock,require:serverRequire,todayStr:()=>day,idxRtLine:()=>null,A:{isLimitUp:()=>false,limitPctOf:()=>10}};
  const body=[["function fundsObservationDay(","function fundsHistoryObservation("],["function sectorMktFlow()","// 指数按供应商原时点"],["function boardQualityOf(","// ═══ go 轮 C2"],["let _envColdCache","const ENV_COLD_UPLIFT"],["let _secRankCache","// 一只票同时属于"]].map(([a,b])=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)))).join('\n');
  const ctx=loadFunctions(body,context);
- return {ctx,S,now:v=>clock=v};
+ return {ctx,S,now:v=>{clock=v;S.stocks=S.stocks.map(row=>({...row,quoteAt:v,receivedAt:v}));}};
 }
 test('prior-day industry flow remains visible but cannot boost current mood or advice',()=>{
  const {ctx,S}=sandbox();S.sectorsDay='20261125';

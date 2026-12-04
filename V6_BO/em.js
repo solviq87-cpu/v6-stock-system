@@ -682,14 +682,20 @@ async function fetchZTPoolThs(date) {
       const code = String(x.code || '').trim();
       if (!code) continue;
       const hd = thsHighDays(x.high_days);
+      const cap=observedFlowNumber(x.currency_value),turnover=observedFlowNumber(x.turnover_rate);
+      const estimate=cap!==null&&turnover!==null&&cap>=0&&turnover>=0?cap*turnover/100:null;
       out.push({
         code, name: String(x.name || '').trim(),
-        price: +(x.latest || 0), pct: +(x.change_rate || 0),
-        amount: Math.round((+x.currency_value || 0) * (+x.turnover_rate || 0) / 100),
-        floatCap: +x.currency_value || 0, turnover: +x.turnover_rate || 0,
+        price: observedFlowNumber(x.latest), pct: observedFlowNumber(x.change_rate),
+        // The original cap-times-turnover calculation is an estimate, not a
+        // reported trade amount. Keep it separate from the actual amount field.
+        amount: null,
+        estimatedAmount: Number.isFinite(estimate)?Math.round(estimate):null,
+        amountMethod:'market-cap-times-turnover-estimate',amountUnit:'CNY',
+        floatCap: cap, turnover,
         limitUpCount: hd.lbc, streak: hd.days, streakCont: hd.cont,
-        sealAmount: +x.order_amount || 0,
-        breakCount: +x.open_num || 0,
+        sealAmount: observedFlowNumber(x.order_amount),
+        breakCount: observedFlowCount(x.open_num),
         sector: '',
         // hj2 轮：同花顺兜底源无首次封板时间字段（无 fbt）→ 显式置 null，让 nextDayLimitProb 落中性档不判。
         firstSeal: null,
