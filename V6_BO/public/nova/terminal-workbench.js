@@ -455,11 +455,11 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   const useUp=upObs&&(!source||!day||upObs.date>day),useHeight=heightObs&&(summary.highest==null||!day||heightObs.date>day);
   const sourceText=r=>(r.historical?'上次有效 · ':'')+r.date+' · '+r.source+' · 取得 '+dateTime(r.knownAt);
   updateStats(statsHost,view.classList.contains('fy-reference-review')?referenceReviewStats(review,summary,source):[
-   ['源端涨停',useUp?number(upObs.value):source?number(source.reportedCount):'—',useUp?sourceText(upObs):source?'东财源端记录 · '+day:'','accent'],
+   ['历史收盘源端涨停',useUp?number(upObs.value):source?number(source.reportedCount):'—',useUp?sourceText(upObs):source?'东财源端记录 · '+day:'','accent'],
    ['复盘明细',review?number(summary.rows.length):'—','实际接收分析条目'],
    ['首板',review?number(summary.first):'—','报告明细内'],
    ['连板',review?number(summary.continued):'—','报告明细内'],
-   ['最高板',useHeight?number(heightObs.value):summary.highest!==null?number(summary.highest):'—',useHeight?sourceText(heightObs):summary.highest!==null?'连板梯队 · '+day:''],
+   ['历史收盘最高板',useHeight?number(heightObs.value):summary.highest!==null?number(summary.highest):'—',useHeight?sourceText(heightObs):summary.highest!==null?'连板梯队 · '+day:''],
    ['涨停题材',review?number(summary.groups.length):'—','按明细归组'],
    ['有开板记录',review?number(summary.opened.length):'—','不等于全市场炸板数'],
    ['5日线上',review?number(summary.rows.filter(row=>row.aboveMa5===true).length):'—','仅统计明确为真的条目']
@@ -495,7 +495,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   // Price-sensitive visuals only use explicitly dated, source-valued records.
   const mood=state.dashboard?.mood||{};
  const classified=recoveredMetric(recovery,'emotion');
- const upRatio=marketDay&&(mood.source||state.dashboard?.source)&&valid(mood.upRatio)&&mood.upRatio>=0&&mood.upRatio<=100?mood.upRatio:null;
+ const upRatio=state.marketClock?.trading!==true&&state.trading!==true&&marketDay&&(mood.source||state.dashboard?.source)&&valid(mood.upRatio)&&mood.upRatio>=0&&mood.upRatio<=100?mood.upRatio:null;
  const observations=observedMarketValues(recovery,[['breakRate','炸板率','%'],['downLimit','跌停',' 家'],['adv','上涨',' 家'],['dec','下跌',' 家'],['amount','成交额',' 亿元'],['trend','全A趋势',''],['sh','上证趋势',''],['cy','创业板趋势',''],['leader','高标反馈','%'],['diffusion','题材扩散度','%'],['premium','昨日涨停溢价','%'],['theme','题材','']]);
  const scopes=coveragePanel(recovery);
  const target=closeSessionDay(state),distribution=distributionPanel(state),reasonList=publishedReasons(state,ctx);
@@ -511,7 +511,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    upRatio!==null?h('div',{class:'fy-reference-signal-ring','data-valued':'true',style:'--fy-up-arc:'+upRatio+'%','aria-label':'上涨占比 '+upRatio+'%'},h('strong',{},format(upRatio,0)+'%'),h('small',{},'上涨占比')):null,
    h('div',{class:'fy-reference-signal-notes'},marketNotes))]:[]),...(distribution?[distribution]:[]),
    ...(!distribution&&observations.length?[h('div',{class:'fy-signal-metrics'},observations.slice(0,2))]:[]),
-   ...((distribution?observations.length:observations.length>2)?[h('details',{class:'fy-details'},h('summary',{},'更多收盘观测'),h('div',{class:'fy-signal-metrics'},observations.slice(distribution?0:2)))]:[]),
+   ...((distribution?observations.length:observations.length>2)?[h('details',{class:'fy-details'},h('summary',{},'历史收盘参考（非盘中）'),h('div',{class:'fy-signal-metrics'},observations.slice(distribution?0:2)))]:[]),
    ...(scopes?[scopes]:[]),...(reasonList?[h('details',{class:'fy-details'},h('summary',{},'逐股涨停原因与同花顺复盘'),reasonList)]:[]));
   for(const d of signalContent.querySelectorAll('details'))if(expanded.has(d.firstElementChild?.textContent))d.open=true;
  }
