@@ -2201,6 +2201,7 @@ const REMEDY_RULE = {
   bootScan:   { tries: 30, label: '启动首扫（趋势/连涨/涨停前）' },
   bootSeed:   { tries: 3,  label: '启动补样本与回验' },
   reviewBoot: { tries: 2,  label: '复盘重启补发' },
+  yierBoot:   { tries: 2,  label: '一进二重启补发' },
   // ⛔ go 轮补登记：nextPlanBoot / nextPlanAuto 在代码里早就被调用（11015/11048 行附近），
   //    但从来没进过这张表 → 每次调用都走「未登记的补救名」分支静默报错、状态为零。
   //    「系统里往往已有做过没的证据」—— 登记表漏项会让面板上的补救链看起来完好，实则丢事件。
@@ -2232,6 +2233,10 @@ const REMEDY_SKIP = {
   reviewAlready:   '当天已发过',
   reviewBusy:      '上一轮复盘还在跑',
   reviewNoPool:    '涨停池为空（数据没回来）',
+  yierNotTrade:   '一进二·休市日按设计不补',
+  yierOffWin:     '一进二·不在收盘后窗口按设计不补',
+  yierNoPool:     '一进二·涨停池为空（数据没回来）',
+  notificationNotQueued: '学习日报补发时通知未入队',
   // ⛔ go 轮补登记：与上面 nextPlanBoot/nextPlanAuto 同批漏项的跳过原因
   notTradeDay:     '休市日（按设计不补）',
   notAfterClose:   '不在收盘后窗口',
@@ -2243,7 +2248,7 @@ const REMEDY_SKIP = {
 };
 // ⛔ 「按设计跳过」与「数据没回来跳过」必须分开：前者（休市/周末/已发过）不算补救失败；
 //    后者（学习库没加载 / 复盘还没跑完 / 涨停池没回来）卡到机会用尽，就是补救失败，必须提醒。
-const REMEDY_GAP = new Set(['bootScanNoDb', 'reviewBusy', 'reviewNoPool']);
+const REMEDY_GAP = new Set(['bootScanNoDb', 'reviewBusy', 'reviewNoPool', 'yierNoPool']);
 function remedyBadOf(k) {
   const g = _remedy[k], R = REMEDY_RULE[k];
   if (!g || !g.used) return false;
