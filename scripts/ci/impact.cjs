@@ -2,7 +2,7 @@
 // TypeScript 5.9.3 is already a locked development dependency; no production package.
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
 const ts=require('../../V6_BO/node_modules/typescript');
-const hash=x=>crypto.createHash('sha256').update(typeof x==='string'?x:JSON.stringify(x)).digest('hex');
+const hash=x=>crypto.createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x)).digest('hex');
 const git=(root,...args)=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:64*1024*1024});
 const code=/\.(?:[cm]?js|tsx?)$/;
 const testFile=f=>/(?:^|\/)(?:tests|__tests__)\/.*\.(?:test\.[cm]?js|test\.ts)$|\.test\.[cm]?js$/.test(f);
@@ -54,7 +54,7 @@ function impact({changed,before,after,files,readBefore,readAfter,forceFull=false
   if(/^(?:(?:docs|V6_BO\/docs)\/.*|(?:README|HANDOFF|DEPLOYMENT|CHANGELOG)[^/]*)\.md$/.test(f)){continue;}
   if(code.test(f)&&old!==null&&next!==null){const a=parse(f,old),b=parse(f,next);if(!a.syntaxErrors&&!b.syntaxErrors&&a.tokens===b.tokens)continue;}
   effective.push(f);
-  if(testFile(f)){raise(2,'test-assertion-change:'+f);continue;}
+  if(testFile(f)){raise(next===null?4:2,(next===null?'removed-test-contract:':'test-assertion-change:')+f);continue;}
   if(/\.css$/.test(f)&&/^V6_BO\/public\/nova\//.test(f)&&next!==null&&!/@import|url\s*\(|expression\s*\(/i.test(next)){raise(1,'native-layout:'+f);continue;}
   if(sensitiveText.test((old||'')+'\n'+(next||''))){raise(4,'sensitive-code-or-evidence-contract:'+f);continue;}
   if(corePath(f)){raise(3,'core-business:'+f);continue;}
@@ -98,7 +98,7 @@ function plan(root,{base,head='HEAD',forceFull=false}={}){
  const unsafeMode=git(root,'diff','--raw','--no-renames',base,head).split('\n').some(line=>/^:[0-7]{6} [0-7]{6}/.test(line)&&line.slice(1,7)!==line.slice(8,14)&&!line.startsWith(':000000 100644')&&!line.startsWith(':100644 000000'));
  const p=impact({changed,before:old,after:latest,files:names,readBefore:old,readAfter:latest,forceFull:forceFull||unsafeMode});
  return {...p,baseSha:base,sourceSha,sourceTree:tree,policyHash:hash(fs.readFileSync(__filename)),dependencyLockHash:hash(['package-lock.json','V6_BO/package-lock.json','V6_WEB/package-lock.json'].map(f=>[f,latest(f)])),
-  productionDelta:changed.filter(f=>/^V6_BO\/(?:server\.js|src\/|public\/)|^V6_WEB\/dist\//.test(f)).map(f=>({path:f,deleted:latest(f)===null,sha256:latest(f)===null?null:hash(fs.readFileSync(path.join(root,f)))})),
+  productionDelta:changed.filter(f=>/^V6_BO\/(?:server\.js|src\/|public\/)|^V6_WEB\/dist\//.test(f)).map(f=>({path:f,deleted:latest(f)===null,sha256:latest(f)===null?null:(()=>{const file=path.join(root,f),st=fs.lstatSync(file);if(st.isSymbolicLink()||!st.isFile())throw Error('unsupported-production-file-kind');return hash(fs.readFileSync(file));})()})),
   testConfigHash:hash(['.github/workflows/v6-ci.yml','.github/workflows/v6-ui-browser.yml','V6_BO/package.json'].map(f=>[f,latest(f)]))};
 }
 module.exports={impact,plan,parse,hash,git,protectedPath};

@@ -6,7 +6,8 @@ const out=path.join(process.env.RUNNER_TEMP||os.tmpdir(),'fayo-smart-ci');
 const planFile=path.join(out,'plan.json');
 function write(file,value){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');}
 function outputs(values){if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,Object.entries(values).map(([k,v])=>k+'='+v).join('\n')+'\n');}
-function readPlan(){const p=JSON.parse(fs.readFileSync(planFile));if(p.sourceSha!==git(root,'rev-parse','HEAD').trim()||!['L0','L1','L2','L3','L4'].includes(p.level))throw Error('plan-source-identity-mismatch');return p;}
+function ensureCommit(sha){if(!/^[a-f0-9]{40}$/.test(sha||''))throw Error('invalid-plan-base');try{cp.execFileSync('git',['cat-file','-e',sha+'^{commit}'],{cwd:root,stdio:'ignore'});}catch{cp.execFileSync('git',['fetch','--no-tags','--depth=1','origin',sha],{cwd:root,stdio:'inherit'});}}
+function readPlan(){const p=JSON.parse(fs.readFileSync(planFile));if(p.sourceSha!==git(root,'rev-parse','HEAD').trim()||!['L0','L1','L2','L3','L4'].includes(p.level))throw Error('plan-source-identity-mismatch');ensureCommit(p.baseSha);return p;}
 function changedDocs(p){
  for(const f of p.changed.filter(f=>f.endsWith('.md'))){
   const body=fs.existsSync(path.join(root,f))?fs.readFileSync(path.join(root,f),'utf8'):'';
@@ -20,6 +21,15 @@ function changedDocs(p){
    }
   }
  }
+ const removed=new Set(p.changed.filter(f=>f.endsWith('.md')&&!fs.existsSync(path.join(root,f))));
+ if(removed.size){for(const f of git(root,'ls-files','--','*.md').trim().split('\n').filter(Boolean)){
+  if(!fs.existsSync(path.join(root,f)))continue;
+  for(const m of fs.readFileSync(path.join(root,f),'utf8').matchAll(/\]\(([^\s)]+)\)/g)){
+   if(/^(?:https?:|mailto:|#|\/|skill:)/.test(m[1]))continue;
+   const target=path.relative(root,path.resolve(root,path.dirname(f),decodeURIComponent(m[1].split('#')[0]))).split(path.sep).join('/');
+   if(removed.has(target))throw Error('deleted-document-still-referenced:'+f+':'+target);
+  }
+ }}
  cp.execFileSync('git',['diff','--check',p.baseSha,'HEAD'],{cwd:root,stdio:'inherit'});
 }
 function environment(){
@@ -43,7 +53,7 @@ async function api(url){
  const r=await fetch('https://api.github.com/repos/'+repo+'/'+url,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('evidence-api-unavailable:'+r.status);return r.json();
 }
-function firstLoggedKey(text){return text.match(/(?:^|\n)\d{4}-\d{2}-\d{2}T[0-9:.]+Z FAYO_EVIDENCE_KEY=([a-f0-9]{64})(?:\r?\n|$)/)?.[1]||null;}
+function firstLoggedKey(text){return text.match(/(?:^|\n)\d{4}-\d{2}-\d{2}T[0-9:.]+Z FAYO_EVIDENCE_KEY=([a-f0-9]{64})(?:\r?\n)/)?.[1]||null;}
 async function loggedEvidenceKey(jobId){
  if(!Number.isSafeInteger(Number(jobId))||Number(jobId)<=0)throw Error('invalid-evidence-job');
  const r=await fetch('https://api.github.com/repos/'+repo+'/actions/jobs/'+jobId+'/logs',{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(10000)});
@@ -89,14 +99,14 @@ function targeted(p){changedDocs(p);const executions=[];if(p.tests.length&&p.tes
 async function browserBatch(p){
  const all=JSON.parse(fs.readFileSync(path.join(__dirname,'browser-suites.json'))),selected=p.browsers.includes('*')?all:all.filter(args=>args.some(s=>p.browsers.includes('V6_BO/'+s)));
  if(p.browsers.length&&!selected.length)throw Error('browser-consumer-not-mapped');
- const records=[],pending=[...selected];let failed=false;
+ const records=[],exclusive=selected.filter(args=>args.includes('scripts/fayo-session-paths-browser-check.js')),pending=selected.filter(args=>!exclusive.includes(args));let failed=false;
  const worker=async()=>{while(pending.length){const args=pending.shift(),id=hash(args).slice(0,12),log=path.join(out,'browser-'+id+'.log'),fd=fs.openSync(log,'w'),at=Date.now(),env=childEnvironment();
   for(const [k,v]of Object.entries(env))if(/(?:QA_DIR|_OUTPUT)$/.test(k)&&v){env[k]=k.endsWith('_OUTPUT')?path.join(path.dirname(v),id,path.basename(v)):path.join(v,id);fs.mkdirSync(k.endsWith('_OUTPUT')?path.dirname(env[k]):env[k],{recursive:true});}
   const code=await new Promise(resolve=>{let done=false;const child=cp.spawn(process.execPath,args,{cwd:path.join(root,'V6_BO'),env,stdio:['ignore',fd,fd]});
    let killTimer;const timer=setTimeout(()=>{child.kill('SIGTERM');killTimer=setTimeout(()=>child.kill('SIGKILL'),5000);},600000);child.once('error',()=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(null);}});child.once('close',c=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(c);}});});fs.closeSync(fd);
   const r={args,exitCode:code,durationMs:Date.now()-at,log:path.basename(log)};records.push(r);if(code!==0){failed=true;process.stderr.write(fs.readFileSync(log,'utf8').slice(-12000));}
  }};
- await Promise.all([worker(),worker()]);write(path.join(out,'executions-browser.json'),records);if(failed)throw Error('browser-batch-failed');
+ await Promise.all([worker(),worker()]);pending.push(...exclusive);await worker();write(path.join(out,'executions-browser.json'),records);if(failed)throw Error('browser-batch-failed');
 }
 async function main(){fs.mkdirSync(out,{recursive:true});const cmd=process.argv[2],suite=process.argv[3]||'backend';
  if(cmd==='plan'){

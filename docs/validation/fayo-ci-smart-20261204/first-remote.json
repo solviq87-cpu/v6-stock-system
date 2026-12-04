@@ -1,0 +1,164 @@
+{
+  "runs": [
+    {
+      "runId": 47374346789,
+      "headSha": "9e01203b776a8819dbc02a5e01c3ee2247144556",
+      "result": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47374346789",
+      "jobs": [
+        {
+          "name": "verify-web",
+          "seconds": 33.0,
+          "result": "success"
+        },
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": 16.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": 22.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": 12.0,
+          "result": "success"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": 24.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": 26.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": 7.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-real-login",
+          "seconds": 26.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 479.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": 9.0,
+          "result": "success"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": 9.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": 17.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47374347267,
+      "headSha": "9e01203b776a8819dbc02a5e01c3ee2247144556",
+      "result": "failure",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47374347267",
+      "jobs": [
+        {
+          "name": "visual-geometry",
+          "seconds": 696.0,
+          "result": "failure"
+        }
+      ]
+    },
+    {
+      "runId": 47376935393,
+      "headSha": "eb24932e846b6bd0e4bb6dafaaa5429837919d7a",
+      "result": "failure",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47376935393",
+      "jobs": [
+        {
+          "name": "verify-web",
+          "seconds": 24.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 40.0,
+          "result": "failure"
+        },
+        {
+          "name": "cloud-records-real-login",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": -1.0,
+          "result": "skipped"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": -1.0,
+          "result": "skipped"
+        }
+      ]
+    }
+  ],
+  "backendTapMaxCounts": {
+    "tests": 13497,
+    "pass": 13497,
+    "fail": 0,
+    "skipped": 0
+  },
+  "failures": [
+    "9e01203b: unchanged session browser deadline failed under two concurrent suites; serial native PC/mobile run passed with original assertions",
+    "eb24932e: backend shallow checkout lacked web planner base object; isolated shallow-clone regression added"
+  ],
+  "acceptance": "These are preserved first-version observations, not final-source acceptance or a passing performance comparison."
+}
