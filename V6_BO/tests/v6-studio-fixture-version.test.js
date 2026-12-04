@@ -8,6 +8,22 @@ const version=source=>source.match(/^const APP_VER = '([0-9]{8}[a-z]{2})';/m)?.[
 const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
 const service=read('server.js'),controller=read('public/assets/app.js');
 
+for(const [label,instant,lastDay] of [
+ ['weekend','2026-12-05T10:00:00+08:00','2026-12-04'],
+ ['exchange holiday','2026-01-01T10:00:00+08:00','2025-12-31']
+])test('chart fixture serves real HTTP history on '+label+' without future-session bars',async()=>{
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'chart-session-clock-')),clockFile=path.join(dir,'clock');
+ fs.writeFileSync(clockFile,String(Date.parse(instant)));let fixture;
+ try{
+  fixture=await createFixture({count:1,clockFile,barEndAtLatestSession:true});
+  const r=await fixture.request('/api/kline?code=600000&n=240');
+  assert.equal(r.status,200);assert.equal(r.body.ok,true,r.body.error);
+  assert.equal(r.body.code,'600000');assert.equal(r.body.rows.length,240);
+  assert.equal(r.body.rows.at(-1).date,lastDay);assert.equal(r.body.rows.at(-1).close,10.4);
+  assert.ok(r.body.rows.every(b=>b.date<=lastDay));
+ }finally{await fixture?.close();fs.rmSync(dir,{recursive:true,force:true});}
+});
+
 test('legacy fixture version and route adaptation requires exactly one declaration and mapping',()=>{
  const adapted=adaptLegacyFrontendSource(service,controller);
  assert.equal(version(adapted),version(controller));
