@@ -14,7 +14,7 @@ function setup(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-ci-real-'
  git('init','-q');git('config','user.email','ci-fixture@example.test');git('config','user.name','CI isolated fixture');
  const commit=()=>{git('add','.');git('commit','-qm','fixture');return git('rev-parse','HEAD');};const base=commit();
  const event=path.join(dir,'event.json');fs.writeFileSync(event,JSON.stringify({before:base}));
- const run=cmd=>cp.spawnSync(process.execPath,['scripts/ci/runner.cjs',cmd],{cwd:root,env:{...process.env,GITHUB_EVENT_PATH:event,GITHUB_EVENT_NAME:'push',GITHUB_TOKEN:'',GITHUB_OUTPUT:'',GITHUB_STEP_SUMMARY:'',RUNNER_TEMP:path.join(dir,'out')},encoding:'utf8',timeout:30000});
+ const run=(cmd,at=root)=>cp.spawnSync(process.execPath,['scripts/ci/runner.cjs',cmd],{cwd:at,env:{...process.env,GITHUB_EVENT_PATH:event,GITHUB_EVENT_NAME:'push',GITHUB_TOKEN:'',GITHUB_OUTPUT:'',GITHUB_STEP_SUMMARY:'',RUNNER_TEMP:path.join(dir,'out')},encoding:'utf8',timeout:30000});
  const read=()=>JSON.parse(fs.readFileSync(path.join(dir,'out/fayo-smart-ci/plan.json')));
  return {put,commit,run,read,root,git,evidence:path.join(dir,'out/fayo-smart-ci')};
 }
@@ -39,4 +39,13 @@ test('actual two-slot browser batch waits for every suite and propagates a child
  x.put('V6_BO/tests/declared-a.js','console.log("declared isolated A")');x.put('V6_BO/tests/declared-b.js','throw Error("declared intentional failure")');x.commit();
  assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L4');const r=x.run('browser');assert.notEqual(r.status,0);assert.match(r.stderr,/declared intentional failure/);
  const records=JSON.parse(fs.readFileSync(path.join(x.evidence,'executions-browser.json')));assert.equal(records.length,2);assert.equal(records.filter(x=>x.exitCode===0).length,1);assert.equal(new Set(records.map(x=>x.log)).size,2);
+});
+
+test('a second shallow checkout consumes the exact source plan and fetches only its missing base object',t=>{
+ const x=setup(t);x.put('README.md','# changed explanation\n');x.commit();assert.equal(x.run('plan').status,0);const p=x.read(),clone=path.join(path.dirname(x.root),'shallow');
+ cp.execFileSync('git',['clone','--quiet','--depth=1','file://'+x.root,clone]);fs.mkdirSync(path.join(clone,'V6_BO/node_modules'),{recursive:true});fs.symlinkSync(path.join(repo,'V6_BO/node_modules/typescript'),path.join(clone,'V6_BO/node_modules/typescript'),'dir');
+ assert.notEqual(cp.spawnSync('git',['cat-file','-e',p.baseSha+'^{commit}'],{cwd:clone}).status,0);
+ const r=x.run('targeted',clone);assert.equal(r.status,0,r.stderr);
+ assert.equal(cp.spawnSync('git',['cat-file','-e',p.baseSha+'^{commit}'],{cwd:clone}).status,0);
+ assert.equal(cp.execFileSync('git',['rev-list','--count','HEAD'],{cwd:clone,encoding:'utf8'}).trim(),'1');
 });
