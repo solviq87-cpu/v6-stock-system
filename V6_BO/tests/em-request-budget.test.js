@@ -212,14 +212,14 @@ test('ordinary Eastmoney Kline circuit selects Tencent without an Eastmoney wire
   openEmCircuit(h);
   const p = h.api.fetchKline('000001', 2); await h.advance(1000);
   const r = await p; assert.equal(r.src,'tx'); assert.equal(r.fallback,true);
-  assert.equal(h.starts.length,1); assert.match(h.starts[0].url,/gtimg\\.cn/);
+  assert.equal(h.starts.length,1); assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
 });
 test('empty Tencent response during ordinary Eastmoney circuit selects independent THS', async () => {
   const h = fixture({respond:url => ({body:url.includes('10jqka.com.cn')?thsBars:'{}'})});
   openEmCircuit(h);
   const p=h.api.fetchKline('000001',2); await h.advance(2000);
   const r=await p; assert.equal(r.src,'ths'); assert.equal(r.fallback,true); assert.equal(r.rows.length,2);
-  assert.equal(h.starts.length,2); assert.match(h.starts[0].url,/gtimg\\.cn/); assert.match(h.starts[1].url,/10jqka\\.com\\.cn/);
+  assert.equal(h.starts.length,2); assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn'); assert.equal(new URL(h.starts[1].url).hostname,'d.10jqka.com.cn');
 });
 test('both fallback sources empty: active EM circuit never reopens or duplicates requests', async () => {
   const h=fixture(); openEmCircuit(h);
@@ -231,5 +231,5 @@ test('explicit supplier restriction still stops the current Kline chain', async 
   const h=fixture({respond:()=>({status:429})}); openEmCircuit(h);
   const p=rejected(h.api.fetchKline('000001',2)); await h.advance(2000);
   assert.equal((await p).code,'MARKET_RESTRICTED'); assert.equal(h.starts.length,1);
-  assert.match(h.starts[0].url,/gtimg\\.cn/);
+  assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
 });
