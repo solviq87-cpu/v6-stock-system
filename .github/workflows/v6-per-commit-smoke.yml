@@ -67,7 +67,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Install locked AST parser for the pushed head only
+        if: matrix.sha == github.sha
+        run: npm ci --prefix V6_BO --omit=optional --ignore-scripts --no-audit --no-fund
+      - name: Record pushed-head risk and consumers without repeating full PR validation
+        if: matrix.sha == github.sha
+        run: |
+          if test -f scripts/ci/runner.cjs; then
+            node scripts/ci/runner.cjs plan
+          fi
       - name: Verify exact revision, syntax and isolated safety fixtures
+        id: headsmoke
         shell: bash
         env:
           EXPECTED_SHA: ${{ matrix.sha }}
@@ -82,6 +92,22 @@ jobs:
             V6_BO/tests/commit-check-triggers.test.js \
             V6_BO/tests/market-feed-consensus.test.js \
             V6_BO/tests/paper-order-state-machine.test.js
+      - name: Record actually executed push smoke and deferred acceptance
+        if: always() && matrix.sha == github.sha
+        env:
+          FAYO_SMOKE_RESULT: ${{ steps.headsmoke.outcome }}
+        run: |
+          if test -f scripts/ci/runner.cjs; then
+            node scripts/ci/runner.cjs push-report
+          fi
+      - name: Preserve pushed-head impact report
+        if: always() && matrix.sha == github.sha
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-push-impact-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-smart-ci/
+          if-no-files-found: warn
+          retention-days: 14
   publish-status:
     name: per-commit-evidence
     needs: [select, smoke]

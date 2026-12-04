@@ -1,0 +1,557 @@
+{
+  "repository": "solviq87-cpu/v6-stock-system",
+  "preservedPRs": [
+    717,
+    718,
+    719
+  ],
+  "results": [
+    {
+      "runId": 47324016155,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47324016155",
+      "sourceHead": "ee782b866afe78843280d59fa8b5b635774740e3",
+      "name": "V6 CI",
+      "event": "pull_request",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 647.0,
+      "jobSeconds": 827.0,
+      "jobs": [
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": 17.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": 20.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 631.0,
+          "result": "success"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": 25.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-real-login",
+          "seconds": 18.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": 18.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": 10.0,
+          "result": "success"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": 24.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": 8.0,
+          "result": "success"
+        },
+        {
+          "name": "verify-web",
+          "seconds": 32.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47324009261,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47324009261",
+      "sourceHead": "ee782b866afe78843280d59fa8b5b635774740e3",
+      "name": "V6 CI",
+      "event": "push",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 452.0,
+      "jobSeconds": 653.0,
+      "jobs": [
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": 12.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 448.0,
+          "result": "success"
+        },
+        {
+          "name": "verify-web",
+          "seconds": 39.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": 20.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": 10.0,
+          "result": "success"
+        },
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": 21.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": 17.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": 20.0,
+          "result": "success"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": 15.0,
+          "result": "success"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-real-login",
+          "seconds": 25.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47324016179,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47324016179",
+      "sourceHead": "ee782b866afe78843280d59fa8b5b635774740e3",
+      "name": "V6 UI Browser Geometry",
+      "event": "pull_request",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 1138.0,
+      "jobSeconds": 1134.0,
+      "jobs": [
+        {
+          "name": "visual-geometry",
+          "seconds": 1134.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47324008984,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47324008984",
+      "sourceHead": "ee782b866afe78843280d59fa8b5b635774740e3",
+      "name": "V6 UI Browser Geometry",
+      "event": "push",
+      "conclusion": "success",
+      "attempt": 2,
+      "observedWallSeconds": 1131.0,
+      "jobSeconds": 1125.0,
+      "jobs": [
+        {
+          "name": "visual-geometry",
+          "seconds": 1125.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47353416441,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47353416441",
+      "sourceHead": "04a7d41493f8e14dc119b2bda86284e855dc7f8b",
+      "name": "V6 CI",
+      "event": "pull_request",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 653.0,
+      "jobSeconds": 825.0,
+      "jobs": [
+        {
+          "name": "cloud-records-real-login",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "verify-web",
+          "seconds": 51.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": 23.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": 20.0,
+          "result": "success"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": 19.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 607.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": 16.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": 16.0,
+          "result": "success"
+        },
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": 19.0,
+          "result": "success"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": 19.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": 11.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47353406386,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47353406386",
+      "sourceHead": "04a7d41493f8e14dc119b2bda86284e855dc7f8b",
+      "name": "V6 CI",
+      "event": "push",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 464.0,
+      "jobSeconds": 683.0,
+      "jobs": [
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": 23.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-real-login",
+          "seconds": 22.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": 20.0,
+          "result": "success"
+        },
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 459.0,
+          "result": "success"
+        },
+        {
+          "name": "verify-web",
+          "seconds": 52.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": 22.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": 17.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": 20.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47353416507,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47353416507",
+      "sourceHead": "04a7d41493f8e14dc119b2bda86284e855dc7f8b",
+      "name": "V6 UI Browser Geometry",
+      "event": "pull_request",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 1141.0,
+      "jobSeconds": 1129.0,
+      "jobs": [
+        {
+          "name": "visual-geometry",
+          "seconds": 1129.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47353406390,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47353406390",
+      "sourceHead": "04a7d41493f8e14dc119b2bda86284e855dc7f8b",
+      "name": "V6 UI Browser Geometry",
+      "event": "push",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 1162.0,
+      "jobSeconds": 1158.0,
+      "jobs": [
+        {
+          "name": "visual-geometry",
+          "seconds": 1158.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47356717826,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47356717826",
+      "sourceHead": "9a3bb0544f849ee93013f82601d73f131c1edfc8",
+      "name": "V6 CI",
+      "event": "pull_request",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 461.0,
+      "jobSeconds": 668.0,
+      "jobs": [
+        {
+          "name": "cloud-records-real-login",
+          "seconds": 20.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 457.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": 23.0,
+          "result": "success"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": 21.0,
+          "result": "success"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": 15.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": 19.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": 15.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": 17.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "verify-web",
+          "seconds": 48.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47356704990,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47356704990",
+      "sourceHead": "9a3bb0544f849ee93013f82601d73f131c1edfc8",
+      "name": "V6 CI",
+      "event": "push",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 574.0,
+      "jobSeconds": 785.0,
+      "jobs": [
+        {
+          "name": "cloud-records-ledger-anchor-audit",
+          "seconds": 16.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas-client",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "verify",
+          "seconds": 569.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-backup-preflight",
+          "seconds": 19.0,
+          "result": "success"
+        },
+        {
+          "name": "a-share-session-data-quality",
+          "seconds": 23.0,
+          "result": "success"
+        },
+        {
+          "name": "verify-web",
+          "seconds": 45.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-http-auth",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-real-login",
+          "seconds": 23.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-records-cas",
+          "seconds": 21.0,
+          "result": "success"
+        },
+        {
+          "name": "multi-source-data-lineage",
+          "seconds": 13.0,
+          "result": "success"
+        },
+        {
+          "name": "workbuddy-readonly-audit",
+          "seconds": 11.0,
+          "result": "success"
+        },
+        {
+          "name": "cloud-ledger-failclosed",
+          "seconds": 21.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47356717895,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47356717895",
+      "sourceHead": "9a3bb0544f849ee93013f82601d73f131c1edfc8",
+      "name": "V6 UI Browser Geometry",
+      "event": "pull_request",
+      "conclusion": "success",
+      "attempt": 1,
+      "observedWallSeconds": 1079.0,
+      "jobSeconds": 1069.0,
+      "jobs": [
+        {
+          "name": "visual-geometry",
+          "seconds": 1069.0,
+          "result": "success"
+        }
+      ]
+    },
+    {
+      "runId": 47356704975,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47356704975",
+      "sourceHead": "9a3bb0544f849ee93013f82601d73f131c1edfc8",
+      "name": "V6 UI Browser Geometry",
+      "event": "push",
+      "conclusion": "success",
+      "attempt": 2,
+      "observedWallSeconds": 1167.0,
+      "jobSeconds": 1161.0,
+      "jobs": [
+        {
+          "name": "visual-geometry",
+          "seconds": 1161.0,
+          "result": "success"
+        }
+      ]
+    }
+  ],
+  "note": "Historical observed job/wall time, including setup; not a forecast or new-source acceptance."
+}

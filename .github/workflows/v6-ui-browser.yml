@@ -6,13 +6,19 @@ name: V6 UI Browser Geometry
 on:
   # Every nonarchive code push receives a real browser check.
   push:
-    branches: ['**', '!archive/**']
+    branches: [dev, main]
   pull_request:
-    branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**", "ci/**"]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: v6-ui-browser.yml-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   visual-geometry:
@@ -32,7 +38,30 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Install existing locked AST parser
+        working-directory: .
+        run: npm ci --prefix V6_BO --omit=optional --ignore-scripts --no-audit --no-fund
+      - name: Determine impacted real browser consumers and layout scope
+        id: scope
+        working-directory: .
+        run: node scripts/ci/runner.cjs plan
+      - name: Compute exact browser evidence identity
+        id: evidence_key
+        working-directory: .
+        run: node scripts/ci/runner.cjs key browser
+      - name: Restore browser evidence index
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fayo-smart-ci/cache-browser/
+          key: ${{ steps.evidence_key.outputs.key }}
+      - name: Verify prior exact browser run and job
+        id: reuse
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci/runner.cjs reuse browser
       - name: Find pre-installed Chromium/Google Chrome
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         id: browser
         shell: bash
         run: |
@@ -42,6 +71,7 @@ jobs:
           "$CHROME" --version
           echo "binary=$CHROME" >> "$GITHUB_OUTPUT"
       - name: Install free Chinese fonts for accurate visual review
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -88,14 +118,17 @@ jobs:
             exit 1
           }
       - name: Install pinned Playwright driver (no browser download, no app dependencies)
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/v6-ui-driver"
           npm install --prefix "$RUNNER_TEMP/v6-ui-driver" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.57.0
       - name: Reject a browser test clock that moves backward
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
         run: node scripts/verify-browser-clock.js
       - name: Check original offline PDF parser runtime for native financial evidence
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         run: |
           set -euo pipefail
           if ! command -v bwrap >/dev/null || ! command -v pdftotext >/dev/null; then
@@ -105,6 +138,8 @@ jobs:
           bwrap --version
           pdftotext -v
       - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports
+        id: browser_batch
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
           V6_UI_BROWSER: ${{ steps.browser.outputs.binary }}
@@ -155,80 +190,18 @@ jobs:
             dpkg-query -W -f='${Package} ${Version}\n' apparmor apparmor-profiles bubblewrap poppler-utils
           fi
           node scripts/check-pdf-sandbox-runtime.js
-          node scripts/fayo-browser-check.js
-          node scripts/fayo-safe-area-browser-check.js
-          node scripts/fayo-chart-ink-browser-check.js
-          node scripts/fayo-authority-linkage-browser-check.js
-          node scripts/fayo-capability-closure-browser-check.js
-          node scripts/fayo-intraday-discovery-browser-check.js
-          node scripts/fayo-opportunity-radar-browser-check.js
-          node scripts/fayo-radar-card-browser-check.js
-          node scripts/fayo-capability-market-browser-check.js
-          node scripts/fayo-capability-account-browser-check.js
-          node scripts/fayo-capability-research-browser-check.js
-          node scripts/fayo-capability-final-browser-check.js
-          # 历史只读夹具各用随机端口/独立进程且报告不重名；与当前产品检查并行，合计最多两组。
-          # 后面必须wait：历史子进程任一失败仍使本步非零退出，原断言/页面和每次交互时限不变。
-          node --test --test-concurrency=1 scripts/ui-unified-workspace-browser-check.js scripts/ui-original-workspace-browser-check.js scripts/ui-reference-browser-check.js scripts/ui-learning-workbench-check.js &
-          legacy_browser_pid=$!
-          node scripts/fayo-command-evidence-browser-check.js
-          node scripts/fayo-replay-boundaries-browser-check.js
-          node scripts/fayo-research-discipline-browser-check.js
-          node scripts/fayo-decision-browser-check.js
-          node scripts/fayo-execution-browser-check.js
-          node scripts/fayo-risk-browser-check.js
-          node scripts/fayo-advanced-safety-browser-check.js
-          node scripts/fayo-intelligence-browser-check.js
-          node scripts/fayo-deep-research-browser-check.js
-          node scripts/fayo-evolution-browser-check.js
-          node scripts/fayo-financial-disclosure-browser-check.js
-          node scripts/fayo-ai-explanation-browser-check.cjs
-          node tests/helpers/stage4-research-layers-browser-check.cjs
-          node scripts/fayo-operations-browser-check.js
-          node scripts/fayo-product-close-browser.cjs
-          node scripts/fayo-authority-cost-browser.cjs
-          node scripts/fayo-product-export-browser.cjs
-          node scripts/fayo-records-storage-browser.cjs
-          node scripts/fayo-risk-execution-evidence-browser.cjs
-          node scripts/fayo-opportunity-visual-browser.cjs
-          node scripts/fayo-pick-review-browser.cjs
-          node scripts/fayo-selection-template-browser.cjs
-          node scripts/fayo-settings-browser-check.js
-          node scripts/shortline-notice-history-browser-check.js
-          node scripts/fayo-session-paths-browser-check.js
-          node scripts/fayo-assistant-browser-check.js
-          node scripts/fayo-product-browser-check.js
-          node scripts/fayo-source-review-browser-check.js
-          node scripts/fayo-manual-loop-browser-check.js
-          node scripts/fayo-kline-learning-browser-check.js
-          node scripts/fayo-close-freeze-browser-check.js
-          wait "$legacy_browser_pid"
-          node scripts/ui-mobile-roles-browser-check.js
-          node scripts/ui-cache-upgrade-browser-check.js
-          node scripts/fayo-offline-entry-browser-check.js
-          node scripts/fayo-pending-evidence-browser-check.js
-          node scripts/ui-picks-three-k-browser-check.js
-          node scripts/ui-stream-recovery-browser-check.js
-          node scripts/ui-stock-list-import-browser-check.js
-          node scripts/ui-research-decision-review-check.js
-          node scripts/ui-research-workspace-check.js
-          node scripts/ui-model-forecast-check.js
-          node scripts/ui-model-library-check.js
-          node scripts/ui-research-summary-cards-check.js
-          node scripts/ui-research-selection-check.js
-          node scripts/ui-research-navigation-check.js
-          node scripts/ui-research-tab-race-check.js
-          node scripts/ui-research-recovery-check.js
-          node scripts/ui-research-context-check.js
-          node scripts/ui-market-linkage-check.js
-          node scripts/ui-model-library-context-check.js
+          node ../scripts/ci/runner.cjs browser browser
       - name: Verify research36 evidence import, configuration, privacy and responsive layout
+        id: research36
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
           V6_CHROMIUM_PATH: ${{ steps.browser.outputs.binary }}
           V6_UI_SCREENSHOT_DIR: ${{ runner.temp }}/v6-ui-report/research36
         run: node scripts/ui-research36-check.js
       - name: Verify the WorkBuddy static artifact preserves current page interactions
+        id: static_browser
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
           CHROMIUM_PATH: ${{ steps.browser.outputs.binary }}
@@ -256,3 +229,26 @@ jobs:
             echo ''
             echo '现场待验：生产节点部署及正常升级、iOS Safari/Android 真机触摸、真实行情和飞书设备收码。整体设计已获用户确认，隔离邮箱只验证软件流程。'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Record browser selection, real results and field limitations
+        if: always()
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FAYO_CI_STEPS_JSON: ${{ toJSON(steps) }}
+        run: node scripts/ci/runner.cjs report browser '${{ job.status }}'
+      - name: Preserve browser scoped evidence and per-suite failure logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-smart-ci/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Preserve small immutable completion input
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-result-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-smart-ci/report-browser.json
+          if-no-files-found: warn
+          retention-days: 30

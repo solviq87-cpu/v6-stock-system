@@ -14,10 +14,10 @@ const section = (src, from, to) => {
   return src.slice(start, end);
 };
 
-test('every push of a nonarchive V6 code branch invokes full CI', () => {
+test('canonical mainline pushes and PRs receive risk-based CI; branch pushes retain smoke', () => {
   const src = workflow('v6-ci.yml');
   const push = section(src, 'push', 'pull_request');
-  assert.match(push, /branches:\s*\['\*\*',\s*'!archive\/\*\*'\]/);
+  assert.match(push, /branches:\s*\[dev, main\]/);
   assert.doesNotMatch(push, /^\s+paths:/m, 'V6 CI must not skip documentation or script commits');
   assert.match(src, /^  workflow_dispatch:\s*$/m);
   assert.match(src, /^  verify:\s*$/m);
@@ -26,11 +26,11 @@ test('every push of a nonarchive V6 code branch invokes full CI', () => {
   assert.match(src, /npm run check/);
 });
 
-test('UI changes on any code branch get a browser check per push', () => {
+test('PR and mainline UI checks select source-bound browser consumers', () => {
   const src = workflow('v6-ui-browser.yml');
   const push = section(src, 'push', 'pull_request');
   const pr = section(src, 'pull_request', 'workflow_dispatch');
-  assert.match(push, /branches:\s*\['\*\*',\s*'!archive\/\*\*'\]/);
+  assert.match(push, /branches:\s*\[dev, main\]/);
   assert.doesNotMatch(push, /^\s+paths(?:-ignore)?:/m, 'A required browser check must run for backend-only pushes too');
   assert.doesNotMatch(pr, /^\s+paths(?:-ignore)?:/m, 'A required browser check must not leave non-UI PRs pending');
   assert.match(pr, /branches:\s*\[[^\n]*\bdev\b/);
