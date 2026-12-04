@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-04",
-  "appVersion": "20261204a",
+  "appVersion": "20261204aa",
   "repository": "https://github.com/solviq87-cpu/v6-stock-system",
   "pullRequest": 714,
   "baseDevSha": "e543577f3f76eca5dcfe7985626616078dd9fbd2",
@@ -1905,5 +1905,17 @@
     "原CI全量及安全发布门禁通过",
     "授权原升级器保留私有卷/revision部署、双端读回及自然交易日验证"
   ],
-  "rollback": "只回滚程序；不得回滚或初始化用户最新合法数据。"
+  "rollback": "只回滚程序；不得回滚或初始化用户最新合法数据。",
+  "ciFirstAttempt": {
+    "sha": "411d78ca1452a32985f897df4460279f655881c0",
+    "run": 47262386679,
+    "result": "failure",
+    "tests": 13474,
+    "failures": 5,
+    "rootCause": "本次版本误用了单字母后缀，原工程要求日期+双字母；同时原两处缓存测试固定当前发布标签需随正式版本同步。",
+    "fix": "改20261204aa，保持所有断言、格式校验及冻结旧前端字节；两处精确当前版本断言同步新标签。",
+    "evidence": "evidence/ci-first-failure.log.gz"
+  },
+  "performanceMeasuredSha": "411d78ca1452a32985f897df4460279f655881c0",
+  "performanceReuse": "后续仅发布标签从a修正aa；marketMood函数、quote-observation-view及market-breadth测量代码未变，不重复性能测量。"
 }
