@@ -22,7 +22,7 @@ function changedDocs(p){
   }
  }
  const removed=new Set(p.changed.filter(f=>f.endsWith('.md')&&!fs.existsSync(path.join(root,f))));
- if(removed.size){for(const f of git(root,'ls-files','--','*.md').trim().split('\n').filter(Boolean)){
+ if(removed.size){for(const f of git(root,'ls-files','-z','--','*.md').split('\0').filter(Boolean)){
   if(!fs.existsSync(path.join(root,f)))continue;
   for(const m of fs.readFileSync(path.join(root,f),'utf8').matchAll(/\]\(([^\s)]+)\)/g)){
    if(/^(?:https?:|mailto:|#|\/|skill:)/.test(m[1]))continue;
@@ -92,7 +92,7 @@ function childEnvironment(){const env={...process.env};delete env.NODE_TEST_CONT
 function nodeRun(args,cwd=root){const at=Date.now(),r=cp.spawnSync(process.execPath,args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024,timeout:600000,env:childEnvironment()});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');return {args,exitCode:r.status,signal:r.signal,durationMs:Date.now()-at,failure:r.status===0?null:classifyFailure(r.status,r.signal,r.stderr)};}
 function targeted(p){changedDocs(p);const executions=[];if(p.tests.length&&p.tests[0]!=='*'){
  const tests=[...new Set([...p.tests,...(p.level==='L3'?['V6_BO/tests/market-feed-consensus.test.js','V6_BO/tests/paper-order-state-machine.test.js']:[])])];
- for(const f of tests)if(!/^[a-zA-Z0-9_./-]+$/.test(f)||f.startsWith('../')||!fs.existsSync(path.join(root,f)))throw Error('invalid-selected-test');
+ for(const f of tests)if(path.isAbsolute(f)||f.startsWith('--')||f.split(/[\\/]/).includes('..')||!fs.existsSync(path.join(root,f)))throw Error('invalid-selected-test');
  executions.push(nodeRun(['--test','--test-concurrency=2',...tests]));
  }
  write(path.join(out,'executions-backend.json'),executions);if(executions.some(x=>x.exitCode!==0))throw Error('targeted-suite-failed');}
