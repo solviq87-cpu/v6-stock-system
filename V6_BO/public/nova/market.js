@@ -254,6 +254,16 @@ export function distributionPanel(state,requestedDay){
    h('p',{},r.source+' · '+dateTime(r.quoteAt)+' · '+(r.total-r.observed)+' 只未计入涨跌分布。涨停计入上涨，跌停计入下跌。'),
    safeLink('https://www.dabanke.com/index-'+r.day.replaceAll('-','')+'.html',intraday?'逐项核对盘中分布':'逐项核对收盘分布')));
 }
+// Read-only index labels are not execution-price admission decisions.
+export function indexOverviewQuoteKind({useQuote,target,intradayQuote,actual,today,lastSession,originalAt,now,conflict}){
+ const intraday=useQuote&&(!target||intradayQuote);
+ const kind=intraday?(actual===today?'今日盘中报价':'历史盘中报价'):
+  actual===today?'今日收盘':actual&&actual===lastSession?'上一交易日收盘':'最近有效收盘';
+ if(useQuote&&conflict)return kind+' · 来源冲突，待核验';
+ if(useQuote&&(!Number.isSafeInteger(originalAt)||originalAt<=0||originalAt>now))return kind+' · 原始报价时点待核验';
+ if(intraday&&actual===today)return kind+(now-originalAt>15000?' · 已超过15秒（非实时）':' · 单源观测');
+ return kind;
+}
 export function marketOverviewParts(state,{homeDay}={}){
  const target=liveMarket(state)?null:closeSessionDay(state),recovery=state.marketRecovery,day=target||recovery?.referenceDay;
  const wide=sessionDistribution(state,day);
@@ -279,12 +289,14 @@ export function marketOverviewParts(state,{homeDay}={}){
   const actual=useQuote?stamp:series?.day;
   const lastSession=reviewDate(state.marketClock?.previousDay||state.marketClock?.lastTradingDay||state.marketRecovery?.referenceDay||state.closeSession?.day);
   const intradayQuote=useQuote&&at<Date.parse(stamp+'T15:00:00+08:00');
-  const quoteKind=useQuote&&(!target||intradayQuote)?(actual===today?'今日盘中':'历史盘中报价'):actual===today?'今日收盘':actual&&actual===lastSession?'上一交易日收盘':'最近有效收盘';
+  const now=Date.now();
+  const originalAt=useQuote&&Number.isSafeInteger(quote.receivedAt)&&quote.receivedAt>=at&&quote.receivedAt<=now&&
+    (quote.vendorQuoteAt===at||quote.quoteAt===at&&['tencent-index','sina-index'].includes(quote.quoteSource))?at:null;
+  const conflict=!!(quote?.sourceConflict||quote?.quoteSourceConflict||quote?.conflict);
+  const quoteKind=indexOverviewQuoteKind({useQuote,target,intradayQuote,actual,today,lastSession,originalAt,now,conflict});
   const provider=useQuote?indexProvider(quoteSource(quote)):series?.source;
   indexAvailability.push({name,ready:Number.isFinite(price),source:provider,day:actual,
-    originalAt:useQuote&&Number.isSafeInteger(quote.receivedAt)&&quote.receivedAt>=at&&quote.receivedAt<=Date.now()&&
-      (quote.vendorQuoteAt===at||quote.quoteAt===at&&['tencent-index','sina-index'].includes(quote.quoteSource))?at:null,kind:quoteKind,
-    conflict:!!(quote?.sourceConflict||quote?.quoteSourceConflict||quote?.conflict)});
+    originalAt,kind:quoteKind,conflict});
   const compactTime=useQuote&&homeDay&&stamp===homeDay;
   const quoteTime=useQuote?dateTime(at):series?.day;
   return h('article',{class:'fy-overview-index '+direction(change),'data-index':code},h('h3',{},name),
