@@ -1917,5 +1917,27 @@
     "evidence": "evidence/ci-first-failure.log.gz"
   },
   "performanceMeasuredSha": "411d78ca1452a32985f897df4460279f655881c0",
-  "performanceReuse": "后续仅发布标签从a修正aa；marketMood函数、quote-observation-view及market-breadth测量代码未变，不重复性能测量。"
+  "performanceReuse": "后续仅发布标签从a修正aa；marketMood函数、quote-observation-view及market-breadth测量代码未变，不重复性能测量。",
+  "ciRuntimePass": {
+    "sha": "d72642ffa488acb5650466eb3c51409d98eaf9af",
+    "run": 47263811691,
+    "tests": 13474,
+    "pass": 13474,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "scope": "后端12任务、完整启动、恢复、构建检查；不代替真实生产"
+  },
+  "browserRaceFix": {
+    "run": 47263811750,
+    "status": "已修复并定向验证",
+    "rootCause": "测试只按workspace路径等待响应，可能抓到带旧runId的后台读回，误当返回最新版本的响应。",
+    "reproduction": "在原真实隔离HTTP注入合法旧runId并发GET，原断言稳定失败；运行源码未变。",
+    "fix": "只将无runId的真实最新查询绑定到按钮响应；保留全部原hash、UI标题、撤权与证据失效断言，并永久加入旧runId并发反例。",
+    "evidence": [
+      "evidence/fayo-dq-layer-race-before.txt",
+      "evidence/fayo-dq-layer-race-after.txt",
+      "evidence/ci-browser-failure.log.gz"
+    ]
+  }
 }
