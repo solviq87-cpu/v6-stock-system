@@ -34,4 +34,12 @@ class Acceptance(unittest.TestCase):
  def test_strict_json(self):
   for data in ['{"level":"L4","level":"L0"}','{"v":NaN}']:
    with self.assertRaises(ValueError):M.strict_json(data)
+ def test_single_job_retry_uses_its_artifact_without_retesting_other_passed_jobs(self):
+  prefix='ci-result-backend-'+'a'*40
+  items=[{'id':1,'name':prefix,'expired':False,'size_in_bytes':100,'created_at':'2026-12-04T17:13:00Z'},{'id':2,'name':prefix,'expired':False,'size_in_bytes':100,'created_at':'2026-12-04T17:26:00Z'}]
+  old={'started_at':'2026-12-04T17:12:00Z','completed_at':'2026-12-04T17:14:00Z'};new={'started_at':'2026-12-04T17:25:00Z','completed_at':'2026-12-04T17:27:00Z'}
+  self.assertEqual(M.select_report(items,old,'backend')['id'],1)
+  self.assertEqual(M.select_report(items,new,'backend')['id'],2)
+  self.assertIsNone(M.select_report(items,None,'backend'))
+  self.assertIsNone(M.select_report(items+[dict(items[1],id=3)],new,'backend'))
 if __name__=='__main__':unittest.main(verbosity=2)

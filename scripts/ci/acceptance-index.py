@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only completion index. Artifacts are bounded data, never executable code."""
-import io,json,os,re,sys,urllib.request,urllib.parse,zipfile
+import io,json,os,re,sys,urllib.request,urllib.parse,zipfile,datetime
 REPO='solviq87-cpu/v6-stock-system'
 WORKFLOWS={'V6 CI':'v6-ci.yml','V6 UI Browser Geometry':'v6-ui-browser.yml','V6 PR Commit Coverage':'v6-pr-commit-coverage.yml'}
 FULL={'verify','verify-web','cloud-records-cas','cloud-records-cas-client','cloud-records-real-login','cloud-records-http-auth','cloud-records-backup-preflight','cloud-records-ledger-anchor-audit','cloud-ledger-failclosed','workbuddy-readonly-audit','a-share-session-data-quality','multi-source-data-lineage'}
@@ -31,6 +31,12 @@ def report_zip(blob,suite):
   items=archive.infolist()
   if len(items)!=1 or items[0].filename!='report-'+suite+'.json' or items[0].file_size>131072 or items[0].flag_bits&1: raise ValueError('unsafe report archive')
   return strict_json(archive.read(items[0]))
+def select_report(items,owner,suite):
+ if not owner or not owner.get('started_at') or not owner.get('completed_at'): return None
+ instant=lambda v:datetime.datetime.fromisoformat(v.replace('Z','+00:00'))
+ start=instant(owner['started_at']);end=instant(owner['completed_at'])+datetime.timedelta(seconds=5)
+ matches=[a for a in items if re.fullmatch('ci-result-'+suite+'-[a-f0-9]{40}',a['name']) and not a['expired'] and a['size_in_bytes']<=2097152 and start<=instant(a['created_at'])<=end]
+ return matches[0] if len(matches)==1 else None
 def decision(runs,jobs,reports,current):
  reasons=[];backend=reports.get('backend',{})
  if current.get('draft') or current.get('head') is None: reasons.append('draft-or-unknown-head')
@@ -79,8 +85,11 @@ def collect(event):
   if name=='V6 PR Commit Coverage': continue
   suite='backend' if name=='V6 CI' else 'browser';aa=api('actions/runs/'+str(r['id'])+'/artifacts?per_page=100')
   if aa['total_count']!=len(aa['artifacts']): raise ValueError('incomplete artifact page')
-  matches=[a for a in aa['artifacts'] if a['name'].startswith('ci-result-'+suite+'-') and not a['expired']]
-  if len(matches)==1: reports[suite]=report_zip(download('actions/artifacts/'+str(matches[0]['id'])+'/zip'),suite)
+  owners=[j for j in js['jobs'] if j['name']==('verify' if suite=='backend' else 'visual-geometry')]
+  chosen=select_report(aa['artifacts'],owners[0] if len(owners)==1 else None,suite)
+  if chosen:
+   reports[suite]=report_zip(download('actions/artifacts/'+str(chosen['id'])+'/zip'),suite)
+   if reports[suite].get('sourceSha')!=chosen['name'][-40:]: raise ValueError('artifact source identity mismatch')
  if kind=='push' and reports.get('backend'): current['base']=reports['backend'].get('baseSha')
  result=decision(runs,jobs,reports,current);result['pullRequest']=number
  if kind=='push': result['mergeAllowed']=False;result['reasons'].append('postmerge-or-awaiting-canonical-PR')
