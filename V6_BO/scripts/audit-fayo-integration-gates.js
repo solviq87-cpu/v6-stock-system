@@ -68,7 +68,9 @@ function auditIntegrationGates(repoRoot = path.resolve(__dirname, '../..')) {
     if (!config) return;
     const fields = blocks(config.body, 4, file);
     for (const key of ['paths', 'paths-ignore', 'types', 'branches-ignore', 'tags', 'tags-ignore']) {
-      if (fields.some(field => field.key === key)) fail('required-check-trigger-filter', file, `${event}.${key} can omit the required result`);
+      const field=fields.find(field=>field.key===key);
+      const reviewedTypes=event==='pull_request'&&key==='types'&&field?.value==='[opened, synchronize, reopened, ready_for_review]';
+      if(field&&!reviewedTypes)fail('required-check-trigger-filter', file, `${event}.${key} can omit the required result`);
     }
     const branches = fields.filter(field => field.key === 'branches');
     if (branches.length > 1) fail('unsupported-workflow-layout', file, `Duplicate ${event}.branches`);
@@ -129,7 +131,10 @@ function auditIntegrationGates(repoRoot = path.resolve(__dirname, '../..')) {
         if (name === 'v6-ci.yml' && !required.has(context)) fail('full-ci-job-not-required', RULESET, context);
         if (!required.has(context)) continue;
         for (const key of ['if', 'needs', 'strategy']) {
-          if (fields.some(field => field.key === key)) fail('required-job-can-skip', file, `${context}.${key} needs explicit review`);
+          const field=fields.find(field=>field.key===key);
+          const reviewedDependency=name==='v6-ci.yml'&&key==='needs'&&field?.value==='verify-web'&&context!=='verify-web';
+          const reviewedTier=name==='v6-ci.yml'&&key==='if'&&field?.value==="needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"&&!['verify','verify-web'].includes(context);
+          if(field&&!reviewedDependency&&!reviewedTier)fail('required-job-can-skip', file, `${context}.${key} needs explicit review`);
         }
         const ignored = fields.find(field => field.key === 'continue-on-error');
         if (ignored && scalar(ignored.value) !== 'false') fail('required-job-can-ignore-failure', file, context);
@@ -150,17 +155,23 @@ function auditIntegrationGates(repoRoot = path.resolve(__dirname, '../..')) {
         if (/^      -\s/.test(line)) segments.push([]);
         if (segments.length) segments[segments.length - 1].push(line);
       }
-      for (const script of browserScripts) {
-        const invocation = `node scripts/${script}`;
-        const owners = segments.filter(segment => segment.some(line => line.trim() === invocation));
-        if (owners.length !== 1) {
-          fail('browser-script-not-executed', ui.file, `${script}: expected one unconditional executable command, found ${owners.length}`);
-          continue;
-        }
-        const block = owners[0].join('\n');
-        if (/^        if:/m.test(block) || /^        continue-on-error:\s*(?!false\s*$)/m.test(block)) fail('browser-script-can-skip', ui.file, script);
-        if (!/^          set -euo pipefail\s*$/m.test(block) || /\|\||\bset\s+\+[^\n]*e/.test(block)) fail('browser-script-can-ignore-failure', ui.file, script);
-        if (!/^        run:\s*\|\s*$/m.test(block)) fail('unsupported-workflow-layout', ui.file, `${script}: expected reviewed literal run block`);
+      const manifestFile='scripts/ci/browser-suites.json';
+      const manifest=JSON.parse(read(manifestFile));
+      if(!Array.isArray(manifest)||!manifest.length||manifest.some(args=>!Array.isArray(args)||!args.length||args.some(x=>typeof x!=='string'||!/^[-a-zA-Z0-9_./=]+$/.test(x))))fail('browser-script-not-executed',manifestFile,'Invalid executable argument manifest');
+      const invocation='node ../scripts/ci/runner.cjs browser browser';
+      const owners=segments.filter(segment=>segment.some(line=>line.trim()===invocation));
+      const block=owners[0]?.join('\n')||'';
+      if(owners.length!==1)fail('browser-script-not-executed',ui.file,'The reviewed parallel batch must execute once');
+      if(/continue-on-error:\s*(?!false\s*$)/m.test(block)||!block.includes("if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'"))fail('browser-script-can-skip',ui.file,'Only verified scope or exact successful evidence may omit a suite');
+      if(!/^          set -euo pipefail\s*$/m.test(block)||/\|\||\bset\s+\+[^\n]*e/.test(block))fail('browser-script-can-ignore-failure',ui.file,'Batch must retain fail-fast exit');
+      for(const script of browserScripts){
+        const hits=manifest.flat().filter(arg=>arg==='scripts/'+script);
+        if(hits.length!==1)fail('browser-script-not-executed',manifestFile,script+': expected exactly one executable argument');
+      }
+      for(const name of ['v6-ci.yml','v6-ui-browser.yml']){
+        const source=read('.github/workflows/'+name);
+        if(!source.includes('node scripts/ci/runner.cjs plan')||!source.includes('node scripts/ci/runner.cjs report')||!source.includes('node scripts/ci/runner.cjs reuse'))fail('tiered-evidence-gate-missing',name,'Scope and result must be source-bound and independently verified');
+        if(/restore-keys:|continue-on-error:\s*true/.test(source))fail('tiered-evidence-gate-missing',name,'No fallback evidence keys or ignored failures');
       }
     } else {
       fail('browser-job-missing', '.github/workflows/v6-ui-browser.yml', 'visual-geometry must run the real browser suite');
