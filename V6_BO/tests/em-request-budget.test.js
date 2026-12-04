@@ -70,7 +70,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
       if (name === './src/core/kline-source-continuity') return require('../src/core/kline-source-continuity');
       throw Error('unexpected fixture require: ' + name);
     }});
-  vm.runInContext(source + '\nmodule.exports.fixture = {getPaged, curlGet, txGet, thsGet};', context);
+  vm.runInContext(source + '\nmodule.exports.fixture = {getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
   return {api: context.module.exports, governor, starts, temporary, ...time};
 }
 const rejected = promise => promise.then(() => assert.fail('expected request failure'), error => error);
@@ -197,4 +197,39 @@ test('waiting for the budget preserves source quote time and records the actual 
   await h.advance(1000); const [row] = await pending;
   assert.equal(row.quoteAt, epoch); assert.equal(row.receivedAt, epoch + 1000);
   assert.equal(row.price, 10); assert.equal(row.quoteSource, 'eastmoney');
+});
+
+// Source selection must exercise the actual canonical entry, never a separate
+// fake routing implementation. No upstream network or credentials are used.
+function openEmCircuit(h) {
+  for (let i = 0; i < 3; i++) h.api.fixture.markEmKlineFailure();
+  assert.equal(h.api.emKlineDown(), true);
+}
+const txBars = {data:{sz000001:{qfqday:[['2026-11-10','10','10','11','9','100'],['2026-11-11','10','10.2','11','9','110']]}}};
+const thsBars = 'quotebridge_v6_line_hs_000001_01_last(' + JSON.stringify({data:'20261110,10,11,9,10,10000,100000,1;20261111,10,11,9,10.2,11000,112200,1'}) + ')';
+test('ordinary Eastmoney Kline circuit selects Tencent without an Eastmoney wire start', async () => {
+  const h = fixture({respond: url => ({body:JSON.stringify(txBars)})});
+  openEmCircuit(h);
+  const p = h.api.fetchKline('000001', 2); await h.advance(1000);
+  const r = await p; assert.equal(r.src,'tx'); assert.equal(r.fallback,true);
+  assert.equal(h.starts.length,1); assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
+});
+test('empty Tencent response during ordinary Eastmoney circuit selects independent THS', async () => {
+  const h = fixture({respond:url => ({body:url.includes('10jqka.com.cn')?thsBars:'{}'})});
+  openEmCircuit(h);
+  const p=h.api.fetchKline('000001',2); await h.advance(2000);
+  const r=await p; assert.equal(r.src,'ths'); assert.equal(r.fallback,true); assert.equal(r.rows.length,2);
+  assert.equal(h.starts.length,2); assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn'); assert.equal(new URL(h.starts[1].url).hostname,'d.10jqka.com.cn');
+});
+test('both fallback sources empty: active EM circuit never reopens or duplicates requests', async () => {
+  const h=fixture(); openEmCircuit(h);
+  const p=h.api.fetchKline('000001',2); await h.advance(2000); assert.equal(await p,null);
+  assert.equal(h.starts.length,2); assert.ok(h.starts.every(x=>!x.url.includes('eastmoney.com')));
+  assert.equal(h.api.emKlineDown(),true);
+});
+test('explicit supplier restriction still stops the current Kline chain', async () => {
+  const h=fixture({respond:()=>({status:429})}); openEmCircuit(h);
+  const p=rejected(h.api.fetchKline('000001',2)); await h.advance(2000);
+  assert.equal((await p).code,'MARKET_RESTRICTED'); assert.equal(h.starts.length,1);
+  assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
 });
