@@ -8,7 +8,8 @@ on:
   push:
     branches: [dev, main]
   pull_request:
-    branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**", "ci/**"]
   workflow_dispatch:
 
 permissions:

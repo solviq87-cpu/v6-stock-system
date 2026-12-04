@@ -125,7 +125,7 @@ test('continue-on-error on the browser step cannot certify the required gate', t
 test('the required browser workflow must include dev and retain fail-fast execution', t => {
   const root = fixture(t);
   const current = fs.readFileSync(path.join(root, uiFile), 'utf8');
-  const prBranches = current.match(/  pull_request:\n(    branches: \[[^\n]+\])/)[1];
+  const prBranches = current.match(/  pull_request:\n(?:    types:[^\n]*\n)?(    branches: \[[^\n]+\])/)[1];
   replace(root, uiFile, prBranches, prBranches.replace(/(?:^|[ ,])dev(?=[,\]])/, ' missing-dev'));
   const browserStep = current.match(/      - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports\n[\s\S]*?(?=\n      - |$)/)[0];
   assert.match(browserStep, /          set -euo pipefail\n/);

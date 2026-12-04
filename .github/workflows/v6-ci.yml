@@ -5,8 +5,9 @@ on:
   push:
     branches: [dev, main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     # Stacked correctness PRs must run the same gates before reaching dev.
-    branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**"]
+    branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**", "ci/**"]
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +18,7 @@ jobs:
   verify-cloud-backup:
     name: cloud-records-backup-preflight
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:
@@ -36,7 +37,7 @@ jobs:
   verify-cloud-ledger-anchor:
     name: cloud-records-ledger-anchor-audit
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:
@@ -55,7 +56,7 @@ jobs:
   verify-cloud-client:
     name: cloud-records-cas-client
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -74,7 +75,7 @@ jobs:
   verify-cloud-full-server:
     name: cloud-records-real-login
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -91,7 +92,7 @@ jobs:
   verify-cloud-http:
     name: cloud-records-http-auth
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:
@@ -110,7 +111,7 @@ jobs:
   verify-cloud-cas:
     name: cloud-records-cas
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:
@@ -130,7 +131,7 @@ jobs:
   verify-cloud-ledger:
     name: cloud-ledger-failclosed
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -147,7 +148,7 @@ jobs:
   verify-workbuddy-readonly-audit:
     name: workbuddy-readonly-audit
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -164,6 +165,7 @@ jobs:
   verify-web:
     outputs:
       level: ${{ steps.scope.outputs.level }}
+      phase: ${{ steps.scope.outputs.phase }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -194,15 +196,15 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-        if: steps.scope.outputs.level == 'L4'
+        if: steps.scope.outputs.level == 'L4' && steps.scope.outputs.phase == 'acceptance'
         with:
           path: ~/.npm
           key: npm-web-${{ runner.os }}-${{ hashFiles('V6_WEB/package-lock.json') }}
       - name: Install pinned web build and test dependencies
-        if: steps.scope.outputs.level == 'L4'
+        if: steps.scope.outputs.level == 'L4' && steps.scope.outputs.phase == 'acceptance'
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build and verify causal browser research
-        if: steps.scope.outputs.level == 'L4'
+        if: steps.scope.outputs.level == 'L4' && steps.scope.outputs.phase == 'acceptance'
         id: webcheck
         run: |
           npm run build
@@ -211,7 +213,7 @@ jobs:
           git diff --exit-code -- dist
       - name: Audit exact tracked tree and static source references (metadata only)
         id: deep_source_inventory
-        if: always() && steps.scope.outputs.level == 'L4'
+        if: always() && steps.scope.outputs.level == 'L4' && steps.scope.outputs.phase == 'acceptance'
         working-directory: .
         run: |
           set -euo pipefail
@@ -221,7 +223,7 @@ jobs:
           node V6_BO/scripts/fayo-coordination-benchmark.cjs > "$RUNNER_TEMP/fayo-source-audit-$GITHUB_SHA/fayo-coordination-benchmark.json"
           node V6_BO/scripts/fayo-release-handoff.cjs > "$RUNNER_TEMP/fayo-source-audit-$GITHUB_SHA/fayo-release-handoff.json"
       - name: Save exact-commit non-sensitive audit inventory
-        if: always() && steps.scope.outputs.level == 'L4'
+        if: always() && steps.scope.outputs.level == 'L4' && steps.scope.outputs.phase == 'acceptance'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fayo-source-audit-${{ github.sha }}
@@ -229,7 +231,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Record web CI evidence in workflow summary
-        if: always() && steps.scope.outputs.level == 'L4'
+        if: always() && steps.scope.outputs.level == 'L4' && steps.scope.outputs.phase == 'acceptance'
         env:
           WEB_RESULT: ${{ steps.webcheck.outcome }}
         run: |
@@ -247,7 +249,7 @@ jobs:
   verify-a-share-session-coverage:
     name: a-share-session-data-quality
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -279,7 +281,7 @@ jobs:
   verify-source-lineage:
     name: multi-source-data-lineage
     needs: verify-web
-    if: needs.verify-web.outputs.level == 'L4'
+    if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -365,37 +367,41 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/ci/runner.cjs reuse backend
+      - name: Draft batch preflight without repeating complete acceptance
+        if: needs.verify-web.outputs.phase == 'draft-preflight'
+        working-directory: .
+        run: node scripts/ci/runner.cjs draft backend
       - name: Run precise impacted module and business tests
-        if: needs.verify-web.outputs.level != 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level != 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         working-directory: .
         run: node scripts/ci/runner.cjs targeted backend
       - name: Validate workflow syntax and Actions context availability
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         run: bash ../scripts/check-github-workflows.sh
       - name: Audit cloud model dependencies and shipped page resources
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: noopenai
         working-directory: .
         run: |
           python -m unittest discover -s tests -p test_runtime_network_dependencies.py -v
           python scripts/audit-no-openai-runtime.py
       - name: Verify archived source intake guards (offline fixtures only)
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: archivecheck
         working-directory: .
         run: python -m unittest discover -s tests -p 'test_audit_*_archive.py' -v
       - name: Install Python ML test dependencies
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         run: python -m pip install -r tools/requirements-models-optional.txt
       - name: Verify Windows local-host bundle uses exact Git source and excludes runtime state
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         working-directory: .
         run: python -m unittest discover -s tests -p 'test_windows_host_bundle.py' -v
       - name: Verify complete engineering archive integrity, reproducibility and privacy guards
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         run: python -m unittest discover -s tests -p 'test_complete_engineering_bundle.py' -v
       - name: Build and verify the full real source tree without deploying
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         run: |
           set -euo pipefail
           target="$RUNNER_TEMP/v6-complete-source-ci-$GITHUB_SHA.zip"
@@ -403,7 +409,7 @@ jobs:
           python scripts/build-complete-engineering-bundle.py verify --repo "$GITHUB_WORKSPACE" --sha "$GITHUB_SHA" --output "$target"
           rm -f "$target"
       - name: Verify source and run tests
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: sourcecheck
         env:
           V6_MODEL_PYTHON: python
@@ -416,31 +422,31 @@ jobs:
           npm run check
           npm test
       - name: Verify independent A-share strategy lab
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         working-directory: ashare-strategy-lab
         run: npm test
       - name: Eight-point integration regression (offline evidence only)
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: eightpointcheck
         run: node --test tests/eight-point-flow.test.js tests/research-watch-journal.test.js tests/research-explanation-ui.test.js tests/manual-holding-risk-watch.test.js tests/research-rule-weight-review.test.js
       - name: Four-yellow remediation regression (network is mocked, never deliver externally)
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: yellowfourcheck
         run: npm run test:yellow-four
       - name: Audit fourteen market-source registrations (offline only)
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: feedcheck
         run: node scripts/audit-market-source-catalog.js
       - name: Eleven-workstream release structure preflight (not production approval)
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: releasecheck
         run: node scripts/v6-release-preflight.js
       - name: Isolated full-server HTTP startup smoke
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: smokecheck
         run: node tests/full-server-isolated-smoke.js
       - name: Normal initialization and offline research with kernel-enforced egress denial
-        if: needs.verify-web.outputs.level == 'L4' && steps.reuse.outputs.reused != 'true'
+        if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: offlineboot
         run: |
           node tests/full-server-isolated-smoke.js --offline-normal-boot

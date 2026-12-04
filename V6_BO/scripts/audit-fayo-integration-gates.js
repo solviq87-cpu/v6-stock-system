@@ -68,7 +68,9 @@ function auditIntegrationGates(repoRoot = path.resolve(__dirname, '../..')) {
     if (!config) return;
     const fields = blocks(config.body, 4, file);
     for (const key of ['paths', 'paths-ignore', 'types', 'branches-ignore', 'tags', 'tags-ignore']) {
-      if (fields.some(field => field.key === key)) fail('required-check-trigger-filter', file, `${event}.${key} can omit the required result`);
+      const field=fields.find(field=>field.key===key);
+      const reviewedTypes=event==='pull_request'&&key==='types'&&field?.value==='[opened, synchronize, reopened, ready_for_review]';
+      if(field&&!reviewedTypes)fail('required-check-trigger-filter', file, `${event}.${key} can omit the required result`);
     }
     const branches = fields.filter(field => field.key === 'branches');
     if (branches.length > 1) fail('unsupported-workflow-layout', file, `Duplicate ${event}.branches`);
@@ -131,7 +133,7 @@ function auditIntegrationGates(repoRoot = path.resolve(__dirname, '../..')) {
         for (const key of ['if', 'needs', 'strategy']) {
           const field=fields.find(field=>field.key===key);
           const reviewedDependency=name==='v6-ci.yml'&&key==='needs'&&field?.value==='verify-web'&&context!=='verify-web';
-          const reviewedTier=name==='v6-ci.yml'&&key==='if'&&field?.value==="needs.verify-web.outputs.level == 'L4'"&&!['verify','verify-web'].includes(context);
+          const reviewedTier=name==='v6-ci.yml'&&key==='if'&&field?.value==="needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"&&!['verify','verify-web'].includes(context);
           if(field&&!reviewedDependency&&!reviewedTier)fail('required-job-can-skip', file, `${context}.${key} needs explicit review`);
         }
         const ignored = fields.find(field => field.key === 'continue-on-error');

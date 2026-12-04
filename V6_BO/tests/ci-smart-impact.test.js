@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {impact,parse,hash}=require('../../scripts/ci/impact.cjs');
-const {validateReceipt,classifyFailure}=require('../../scripts/ci/runner.cjs');
+const {validateReceipt,classifyFailure,firstLoggedKey}=require('../../scripts/ci/runner.cjs');
 function fixture(changes,extra={}){
  const old={...extra,...Object.fromEntries(Object.entries(changes).map(([f,v])=>[f,v[0]]))};
  const next={...extra,...Object.fromEntries(Object.entries(changes).map(([f,v])=>[f,v[1]]))};
@@ -37,17 +37,19 @@ test('unknown source, missing tests and unresolved dynamic consumer fail closed 
   const p=fixture(change,extra);assert.equal(p.level,'L4');assert.deepEqual(p.tests,['*']);assert.deepEqual(p.browsers,['*']);
  }
 });
-function receiptFixture(){const expected={sourceSha:'a'.repeat(40),suite:'backend',environment:{image:'ubuntu-20261204'},config:'config',lock:'lock',baseSha:'b'.repeat(40)};
+function receiptFixture(){const expected={sourceSha:'a'.repeat(40),suite:'backend',environment:{image:'ubuntu-20261204'},phase:'acceptance',config:'config',lock:'lock',baseSha:'b'.repeat(40)};
  const receipt={identity:expected,result:'success',runId:10,jobId:20,attempt:1,workflowPath:'.github/workflows/v6-ci.yml',eventHeadSha:'c'.repeat(40),jobName:'verify'};
  const run={id:10,path:receipt.workflowPath,repository:{full_name:'solviq87-cpu/v6-stock-system'},head_repository:{full_name:'solviq87-cpu/v6-stock-system'},head_sha:receipt.eventHeadSha,run_attempt:1,status:'completed',conclusion:'success'};
  const job={id:20,name:'verify',run_id:10,head_sha:receipt.eventHeadSha,run_attempt:1,status:'completed',conclusion:'success'};return {expected,receipt,run,job};}
 test('reuse requires exact SHA, configuration, lock, image and independently completed GitHub run and job',()=>{
- const {receipt,expected,run,job}=receiptFixture();assert.equal(validateReceipt(receipt,expected,run,job),true);
- for(const key of ['sourceSha','baseSha','config','lock'])assert.equal(validateReceipt(receipt,{...expected,[key]:'changed'},run,job),false);
- for(const conclusion of ['failure','cancelled','skipped',null]){assert.equal(validateReceipt(receipt,expected,{...run,conclusion},job),false);assert.equal(validateReceipt(receipt,expected,run,{...job,conclusion}),false);}
- for(const altered of [{...run,head_sha:'d'.repeat(40)},{...run,repository:{full_name:'untrusted/fork'}},{...run,path:'.github/workflows/untrusted.yml'},{...run,run_attempt:2}])assert.equal(validateReceipt(receipt,expected,altered,job),false);
+ const {receipt,expected,run,job}=receiptFixture();assert.equal(validateReceipt(receipt,expected,run,job,hash(expected)),true);
+ for(const key of ['sourceSha','baseSha','config','lock','phase'])assert.equal(validateReceipt(receipt,{...expected,[key]:'changed'},run,job,hash(expected)),false);
+ for(const conclusion of ['failure','cancelled','skipped',null]){assert.equal(validateReceipt(receipt,expected,{...run,conclusion},job,hash(expected)),false);assert.equal(validateReceipt(receipt,expected,run,{...job,conclusion},hash(expected)),false);}
+ for(const altered of [{...run,head_sha:'d'.repeat(40)},{...run,repository:{full_name:'untrusted/fork'}},{...run,path:'.github/workflows/untrusted.yml'},{...run,run_attempt:2}])assert.equal(validateReceipt(receipt,expected,altered,job,hash(expected)),false);
  assert.equal(validateReceipt(receipt,{...expected,environment:{image:'local-unpinned'}},run,job),false);
- assert.equal(validateReceipt({...receipt,result:'failure'},expected,run,job),false);
+ assert.equal(validateReceipt({...receipt,result:'failure'},expected,run,job,hash(expected)),false);
+ assert.equal(validateReceipt({...receipt,identity:{...expected,config:'forged-cache'}},expected,run,job,hash(expected)),false);
+ assert.equal(validateReceipt(receipt,expected,run,job,'forged-key'),false);assert.equal(validateReceipt(receipt,expected,run,job),false);
  assert.equal(hash(expected),hash(receipt.identity));
 });
 test('failure categories do not silently retry assertion failures or report accepted HTTP as device evidence',()=>{
@@ -56,4 +58,10 @@ test('failure categories do not silently retry assertion failures or report acce
 
 test('Markdown fixtures are business inputs, not automatically documentation',()=>{
  assert.equal(fixture({'V6_BO/tests/fixtures/rules.md':['allow','deny']}).level,'L4');
+});
+
+test('the immutable first standalone key cannot be replaced by a branch-name substring or later test output',()=>{
+ const a='a'.repeat(64),b='b'.repeat(64),stamp='2026-12-04T16:00:00.1234567Z ';
+ assert.equal(firstLoggedKey(stamp+'branch/FAYO_EVIDENCE_KEY='+a+'\n'),null);
+ assert.equal(firstLoggedKey(stamp+'FAYO_EVIDENCE_KEY='+a+'\n'+stamp+'FAYO_EVIDENCE_KEY='+b+'\n'),a);
 });

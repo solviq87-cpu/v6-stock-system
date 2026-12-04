@@ -27,10 +27,10 @@ function environment(){
  return {node:process.version,platform:process.platform,arch:process.arch,image:process.env.ImageVersion||'local-unpinned',
   release:os.release(),cpu:os.cpus()[0]?.model||'unknown',day:new Date().toISOString().slice(0,10),timezone:process.env.TZ||'system',python:version('python3',['--version']),browser:['google-chrome-stable','google-chrome','chromium'].map(cmd=>version(process.env.V6_UI_BROWSER||cmd,['--version'])).find(v=>v!=='unavailable')||'unavailable',osRelease:hash(fs.existsSync('/etc/os-release')?fs.readFileSync('/etc/os-release','utf8'):os.release())};
 }
-function identity(p,suite){return {schemaVersion:1,repository:repo,sourceSha:p.sourceSha,sourceTree:p.sourceTree,baseSha:p.baseSha,level:p.level,suite,
+function identity(p,suite){return {schemaVersion:1,repository:repo,sourceSha:p.sourceSha,sourceTree:p.sourceTree,baseSha:p.baseSha,level:p.level,phase:p.validationPhase||'acceptance',suite,
  policyHash:p.policyHash,lock:p.dependencyLockHash,config:p.testConfigHash,runnerHash:hash(fs.readFileSync(__filename)),environment:environment()};}
-function validateReceipt(receipt,expected,run,job){
- if(!receipt||receipt.result!=='success'||hash(receipt.identity)!==hash(expected)||expected.environment.image==='local-unpinned')return false;
+function validateReceipt(receipt,expected,run,job,loggedKey){
+ if(loggedKey!==hash(expected)||!receipt||receipt.result!=='success'||hash(receipt.identity)!==hash(expected)||expected.environment.image==='local-unpinned')return false;
  const n=Number(receipt.runId),j=Number(receipt.jobId);
  return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(j)&&j>0&&run?.id===n&&job?.id===j&&run.repository?.full_name===repo&&run.head_repository?.full_name===repo&&
   run.path===receipt.workflowPath&&['.github/workflows/v6-ci.yml','.github/workflows/v6-ui-browser.yml'].includes(run.path)&&
@@ -43,11 +43,20 @@ async function api(url){
  const r=await fetch('https://api.github.com/repos/'+repo+'/'+url,{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('evidence-api-unavailable:'+r.status);return r.json();
 }
+function firstLoggedKey(text){return text.match(/(?:^|\n)\d{4}-\d{2}-\d{2}T[0-9:.]+Z FAYO_EVIDENCE_KEY=([a-f0-9]{64})(?:\r?\n|$)/)?.[1]||null;}
+async function loggedEvidenceKey(jobId){
+ if(!Number.isSafeInteger(Number(jobId))||Number(jobId)<=0)throw Error('invalid-evidence-job');
+ const r=await fetch('https://api.github.com/repos/'+repo+'/actions/jobs/'+jobId+'/logs',{headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(10000)});
+ if(!r.ok||!r.body)throw Error('immutable-job-log-unavailable');
+ const reader=r.body.getReader(),decoder=new TextDecoder();let text='',bytes=0;
+ try{while(bytes<524288){const {value,done}=await reader.read();if(done)break;bytes+=value.byteLength;text+=decoder.decode(value,{stream:true});const key=firstLoggedKey(text);if(key)return key;}}finally{await reader.cancel();}
+ throw Error('source-bound-key-not-in-immutable-log-prefix');
+}
 async function reuse(p,suite){
  const expected=identity(p,suite),key=hash(expected),dir=path.join(out,'cache-'+suite);fs.mkdirSync(dir,{recursive:true});write(path.join(out,'identity-'+suite+'.json'),expected);
  let ok=false;try{const file=path.join(dir,'receipt.json'),st=fs.lstatSync(file);if(st.isSymbolicLink()||st.size>16384)throw Error();const saved=JSON.parse(fs.readFileSync(file));
   // The cache is merely an index. A matching filename/hash never establishes a pass.
-  const [run,job]=await Promise.all([api('actions/runs/'+Number(saved.runId)),api('actions/jobs/'+Number(saved.jobId))]);ok=validateReceipt(saved,expected,run,job);
+  const [run,job]=await Promise.all([api('actions/runs/'+Number(saved.runId)+'/attempts/'+Number(saved.attempt)),api('actions/jobs/'+Number(saved.jobId))]);ok=validateReceipt(saved,expected,run,job,await loggedEvidenceKey(saved.jobId));
  }catch{}
  outputs({reused:String(ok),key:'fayo-evidence-v1-'+suite+'-'+key});write(path.join(out,'reuse-'+suite+'.json'),{reused:ok,key});return ok;
 }
@@ -55,12 +64,12 @@ async function report(p,suite,result){
  const reused=JSON.parse(fs.readFileSync(path.join(out,'reuse-'+suite+'.json'),'utf8')).reused;
  const executions=fs.existsSync(path.join(out,'executions-'+suite+'.json'))?JSON.parse(fs.readFileSync(path.join(out,'executions-'+suite+'.json'))):[];
  const started=JSON.parse(fs.readFileSync(path.join(out,'started.json'))).at;
- const r={...p,suite,result,reused,executions,elapsedMs:Date.now()-started,suiteReady:result==='success',mergeAllowed:false,mergeCondition:'Requires all canonical required checks, current base and this suite to succeed; a suite alone cannot authorize merge.',deployAllowed:false,
-  stepOutcomes:Object.fromEntries(Object.entries(JSON.parse(process.env.FAYO_CI_STEPS_JSON||'{}')).map(([k,v])=>[k,v.outcome])),excluded:p.level==='L4'?[]:['full-account-security-suites','full-python-and-packaging','unaffected-browser-consumers'],
-  exclusionReason:p.unexecutedReason,computeSavedMs:null,computeSavingsReason:'Requires paired same-resource job timing; no invented percentage.',evidenceScope:'isolated/offline-CI; not real market or production acceptance'};
+ const r={...p,suite,result,reused,executions,phaseElapsedMs:Date.now()-started,suiteReady:result==='success',mergeAllowed:false,mergeCondition:'Requires all canonical required checks, current base and this suite to succeed; a suite alone cannot authorize merge.',deployAllowed:false,
+  stepOutcomes:Object.fromEntries(Object.entries(JSON.parse(process.env.FAYO_CI_STEPS_JSON||'{}')).map(([k,v])=>[k,v.outcome])),excluded:p.validationPhase==='draft-preflight'?['complete-acceptance-deferred-until-ready']:p.level==='L4'?[]:['full-account-security-suites','full-python-and-packaging','unaffected-browser-consumers'],
+  exclusionReason:p.validationPhase==='draft-preflight'?'Draft commits are batched; ready_for_review triggers actual risk acceptance, with a separate evidence identity.':p.unexecutedReason,computeSavedMs:null,computeSavingsReason:'Requires paired same-resource job timing; no invented percentage.',evidenceScope:'isolated/offline-CI; not real market or production acceptance'};
  write(path.join(out,'report-'+suite+'.json'),r);
  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n## FAYO 智能验收 '+suite+'\n\n'+
-  '| 字段 | 实际值 |\n|---|---|\n|源码|'+p.sourceSha+'|\n|风险|'+p.level+'|\n|变更 / 依赖消费者|'+p.changed.length+' / '+p.affected.length+'|\n|复用|'+reused+'|\n|结果|'+result+'|\n|耗时ms|'+r.elapsedMs+'|\n|部署|需独立L4及签名/备份/回滚门禁，本报告不授权|\n\n详见上传的 JSON（实际命令、未执行原因、未知现场验收）。\n');
+  '| 字段 | 实际值 |\n|---|---|\n|源码|'+p.sourceSha+'|\n|风险|'+p.level+'|\n|变更 / 依赖消费者|'+p.changed.length+' / '+p.affected.length+'|\n|复用|'+reused+'|\n|结果|'+result+'|\n|耗时ms|'+r.phaseElapsedMs+'|\n|部署|需独立L4及签名/备份/回滚门禁，本报告不授权|\n\n详见上传的 JSON（实际命令、未执行原因、未知现场验收）。\n');
  if(result!=='success'||reused)return;
  try{const run=await api('actions/runs/'+process.env.GITHUB_RUN_ID),jobs=await api('actions/runs/'+process.env.GITHUB_RUN_ID+'/jobs?per_page=100');
   if(jobs.total_count>100)throw Error();const matches=jobs.jobs.filter(j=>j.name===(suite==='browser'?'visual-geometry':'verify'));if(matches.length!==1)throw Error();
@@ -68,7 +77,9 @@ async function report(p,suite,result){
  }catch{/* No receipt is preferable to unprovable reuse. Tests remain valid. */}
 }
 function classifyFailure(code,signal,stderr){return signal||code===null?'infrastructure-or-timeout':/ENOSPC|EAI_AGAIN|ECONNRESET/.test(stderr||'')?'infrastructure-unconfirmed':'test-or-program-failure';}
-function nodeRun(args,cwd=root){const at=Date.now(),r=cp.spawnSync(process.execPath,args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024,timeout:600000,env:{...process.env,NODE_OPTIONS:'--experimental-require-module'}});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');return {args,exitCode:r.status,signal:r.signal,durationMs:Date.now()-at,failure:r.status===0?null:classifyFailure(r.status,r.signal,r.stderr)};}
+function childEnvironment(){const env={...process.env};delete env.NODE_TEST_CONTEXT;
+ const [major,minor]=process.versions.node.split('.').map(Number);if(major===22&&minor<12)env.NODE_OPTIONS=[env.NODE_OPTIONS,'--experimental-require-module'].filter(Boolean).join(' ');return env;}
+function nodeRun(args,cwd=root){const at=Date.now(),r=cp.spawnSync(process.execPath,args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024,timeout:600000,env:childEnvironment()});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');return {args,exitCode:r.status,signal:r.signal,durationMs:Date.now()-at,failure:r.status===0?null:classifyFailure(r.status,r.signal,r.stderr)};}
 function targeted(p){changedDocs(p);const executions=[];if(p.tests.length&&p.tests[0]!=='*'){
  const tests=[...new Set([...p.tests,...(p.level==='L3'?['V6_BO/tests/market-feed-consensus.test.js','V6_BO/tests/paper-order-state-machine.test.js']:[])])];
  for(const f of tests)if(!/^[a-zA-Z0-9_./-]+$/.test(f)||f.startsWith('../')||!fs.existsSync(path.join(root,f)))throw Error('invalid-selected-test');
@@ -79,7 +90,7 @@ async function browserBatch(p){
  const all=JSON.parse(fs.readFileSync(path.join(__dirname,'browser-suites.json'))),selected=p.browsers.includes('*')?all:all.filter(args=>args.some(s=>p.browsers.includes('V6_BO/'+s)));
  if(p.browsers.length&&!selected.length)throw Error('browser-consumer-not-mapped');
  const records=[],pending=[...selected];let failed=false;
- const worker=async()=>{while(pending.length){const args=pending.shift(),id=hash(args).slice(0,12),log=path.join(out,'browser-'+id+'.log'),fd=fs.openSync(log,'w'),at=Date.now(),env={...process.env,NODE_OPTIONS:'--experimental-require-module'};
+ const worker=async()=>{while(pending.length){const args=pending.shift(),id=hash(args).slice(0,12),log=path.join(out,'browser-'+id+'.log'),fd=fs.openSync(log,'w'),at=Date.now(),env=childEnvironment();
   for(const [k,v]of Object.entries(env))if(/(?:QA_DIR|_OUTPUT)$/.test(k)&&v){env[k]=k.endsWith('_OUTPUT')?path.join(path.dirname(v),id,path.basename(v)):path.join(v,id);fs.mkdirSync(k.endsWith('_OUTPUT')?path.dirname(env[k]):env[k],{recursive:true});}
   const code=await new Promise(resolve=>{let done=false;const child=cp.spawn(process.execPath,args,{cwd:path.join(root,'V6_BO'),env,stdio:['ignore',fd,fd]});
    let killTimer;const timer=setTimeout(()=>{child.kill('SIGTERM');killTimer=setTimeout(()=>child.kill('SIGKILL'),5000);},600000);child.once('error',()=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(null);}});child.once('close',c=>{if(!done){done=true;clearTimeout(timer);clearTimeout(killTimer);resolve(c);}});});fs.closeSync(fd);
@@ -95,15 +106,19 @@ async function main(){fs.mkdirSync(out,{recursive:true});const cmd=process.argv[
   let fallbackFull=false;
   if(!/^[a-f0-9]{40}$/.test(base||'')||/^0+$/.test(base)){fallbackFull=true;base=git(root,'cat-file','-p','HEAD').match(/^parent ([a-f0-9]{40})$/m)?.[1]||git(root,'rev-parse','HEAD').trim();}
   try{git(root,'cat-file','-e',base+'^{commit}');}catch{cp.execFileSync('git',['fetch','--no-tags','--depth=1','origin',base],{cwd:root,stdio:'inherit'});}
-  const p=plan(root,{base,forceFull:full||fallbackFull});write(planFile,p);write(path.join(out,'started.json'),{at:Date.now()});outputs({level:p.level,browsers:String(p.browsers.length>0)});console.log(JSON.stringify(p));return;
+  const p={...plan(root,{base,forceFull:full||fallbackFull}),validationPhase:event.pull_request?.draft?'draft-preflight':'acceptance'};write(planFile,p);write(path.join(out,'started.json'),{at:Date.now()});outputs({level:p.level,phase:p.validationPhase,browsers:String(p.browsers.length>0&&p.validationPhase==='acceptance')});console.log(JSON.stringify(p));return;
  }
  const p=readPlan();
+ if(cmd==='draft'){changedDocs(p);const r=nodeRun(['--test','V6_BO/tests/ci-smart-impact.test.js','V6_BO/tests/ci-smart-runtime.test.js','V6_BO/tests/fayo-integration-gates.test.js','V6_BO/tests/commit-check-triggers.test.js']);write(path.join(out,'executions-backend.json'),[r]);if(r.exitCode!==0)throw Error('draft-policy-preflight-failed');return;}
+ if(cmd==='push-report'){
+  write(path.join(out,'report-push.json'),{...p,result:process.env.FAYO_SMOKE_RESULT||'unknown',actualExecuted:['syntax: server/bootstrap/app/web-build','node:test commit-check-triggers, market-feed-consensus, paper-order-state-machine'],mergeAllowed:false,deployAllowed:false,deferred:'Canonical PR acceptance or explicit L4 workflow required; push smoke is not full validation.',computeSavedMs:null});return;
+ }
  if(cmd==='targeted')return targeted(p);
  if(cmd==='browser')return browserBatch(p);
  if(cmd==='reuse')return reuse(p,suite);
- if(cmd==='key'){const id=identity(p,suite);outputs({key:'fayo-evidence-v1-'+suite+'-'+hash(id)});return;}
+ if(cmd==='key'){const id=identity(p,suite);console.log('FAYO_EVIDENCE_KEY='+hash(id));outputs({key:'fayo-evidence-v1-'+suite+'-'+hash(id)});return;}
  if(cmd==='report')return report(p,suite,process.argv[4]||'failure');
  throw Error('unknown-CI-command');
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={validateReceipt,identity,classifyFailure,changedDocs,browserBatch};
+module.exports={validateReceipt,identity,classifyFailure,changedDocs,browserBatch,firstLoggedKey};

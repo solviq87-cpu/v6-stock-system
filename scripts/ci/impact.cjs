@@ -85,7 +85,9 @@ function impact({changed,before,after,files,readBefore,readAfter,forceFull=false
 }
 function plan(root,{base,head='HEAD',forceFull=false}={}){
  if(!/^[a-f0-9]{40}$/.test(base||''))throw Error('explicit-full-base-SHA-required');
- const sourceSha=git(root,'rev-parse',head).trim(),tree=git(root,'rev-parse',head+'^{tree}').trim();
+ git(root,'diff','--exit-code','HEAD','--');
+ const sourceSha=git(root,'rev-parse',head).trim();if(sourceSha!==git(root,'rev-parse','HEAD').trim())throw Error('planner-requires-exact-checkout');
+ const tree=git(root,'rev-parse',head+'^{tree}').trim();
  const changed=git(root,'diff','--name-only','--no-renames',base,head,'--').trim().split('\n').filter(Boolean);
  const names=new Set([...git(root,'ls-tree','-r','--name-only',base).trim().split('\n'),...git(root,'ls-tree','-r','--name-only',head).trim().split('\n')]);
  const read=(ref,f)=>{try{return cp.execFileSync('git',['show',ref+':'+f],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024,stdio:['ignore','pipe','ignore']});}catch{return null;}};

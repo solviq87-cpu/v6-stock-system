@@ -1,0 +1,42 @@
+'use strict';
+// Real Git snapshots, actual planner CLI and original Node test execution.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process');
+const repo=path.resolve(__dirname,'../..');
+function setup(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-ci-real-')),root=path.join(dir,'repo');fs.mkdirSync(root);
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const put=(p,s)=>{fs.mkdirSync(path.dirname(path.join(root,p)),{recursive:true});fs.writeFileSync(path.join(root,p),s);};
+ for(const f of ['impact.cjs','runner.cjs','browser-suites.json'])put('scripts/ci/'+f,fs.readFileSync(path.join(repo,'scripts/ci',f)));
+ put('README.md','# Declared CI fixture\n');put('.gitignore','node_modules/\n');
+ put('V6_BO/tests/selected.test.js','require("node:assert/strict").equal(1,1)');
+ put('V6_BO/tests/unrelated.test.js','throw Error("unrelated suite must not be executed")');
+ fs.mkdirSync(path.join(root,'V6_BO/node_modules'),{recursive:true});fs.symlinkSync(path.join(repo,'V6_BO/node_modules/typescript'),path.join(root,'V6_BO/node_modules/typescript'),'dir');
+ const git=(...a)=>cp.execFileSync('git',a,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ git('init','-q');git('config','user.email','ci-fixture@example.test');git('config','user.name','CI isolated fixture');
+ const commit=()=>{git('add','.');git('commit','-qm','fixture');return git('rev-parse','HEAD');};const base=commit();
+ const event=path.join(dir,'event.json');fs.writeFileSync(event,JSON.stringify({before:base}));
+ const run=cmd=>cp.spawnSync(process.execPath,['scripts/ci/runner.cjs',cmd],{cwd:root,env:{...process.env,GITHUB_EVENT_PATH:event,GITHUB_EVENT_NAME:'push',GITHUB_TOKEN:'',GITHUB_OUTPUT:'',GITHUB_STEP_SUMMARY:'',RUNNER_TEMP:path.join(dir,'out')},encoding:'utf8',timeout:30000});
+ const read=()=>JSON.parse(fs.readFileSync(path.join(dir,'out/fayo-smart-ci/plan.json')));
+ return {put,commit,run,read,root,git,evidence:path.join(dir,'out/fayo-smart-ci')};
+}
+test('actual L0 CLI validates changed documents without executing an unrelated failing business suite',t=>{
+ const x=setup(t);x.put('README.md','# Declared CI fixture\n\nA changed explanation.\n');x.commit();
+ assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L0');assert.equal(x.run('targeted').status,0);
+});
+test('actual L2 CLI executes the changed test; an assertion failure really blocks it',t=>{
+ const x=setup(t);x.put('V6_BO/tests/selected.test.js','require("node:assert/strict").equal(1,2)');x.commit();
+ assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L2');const bad=x.run('targeted');assert.notEqual(bad.status,0);assert.match(bad.stdout,/not ok|failing tests/);assert.doesNotMatch(bad.stdout,/unrelated suite must not/);
+ x.put('V6_BO/tests/selected.test.js','require("node:assert/strict").equal(2,2)');x.commit();assert.equal(x.run('plan').status,0);assert.equal(x.run('targeted').status,0);
+});
+test('actual plan refuses a dirty tracked tree rather than binding different code to a SHA',t=>{
+ const x=setup(t);x.put('README.md','uncommitted content');const r=x.run('plan');assert.notEqual(r.status,0);
+});
+
+test('actual L0 fails on a newly broken internal link',t=>{
+ const x=setup(t);x.put('README.md','# Example\n[broken](does-not-exist.md)\n');x.commit();assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L0');assert.notEqual(x.run('targeted').status,0);
+});
+test('actual two-slot browser batch waits for every suite and propagates a child failure',t=>{
+ const x=setup(t);x.put('scripts/ci/browser-suites.json',JSON.stringify([['tests/declared-a.js'],['tests/declared-b.js']]));
+ x.put('V6_BO/tests/declared-a.js','console.log("declared isolated A")');x.put('V6_BO/tests/declared-b.js','throw Error("declared intentional failure")');x.commit();
+ assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L4');const r=x.run('browser');assert.notEqual(r.status,0);assert.match(r.stderr,/declared intentional failure/);
+ const records=JSON.parse(fs.readFileSync(path.join(x.evidence,'executions-browser.json')));assert.equal(records.length,2);assert.equal(records.filter(x=>x.exitCode===0).length,1);assert.equal(new Set(records.map(x=>x.log)).size,2);
+});

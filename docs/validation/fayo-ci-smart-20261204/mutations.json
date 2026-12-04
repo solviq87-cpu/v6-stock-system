@@ -1,0 +1,17 @@
+[
+  {
+    "name": "protected-path-removed",
+    "exitCode": 1,
+    "detected": true
+  },
+  {
+    "name": "evidence-identity-comparison-removed",
+    "exitCode": 1,
+    "detected": true
+  },
+  {
+    "name": "immutable-log-proof-removed",
+    "exitCode": 1,
+    "detected": true
+  }
+]
