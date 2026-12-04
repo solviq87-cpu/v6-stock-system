@@ -71,14 +71,15 @@ const { chromium } = require('playwright'),
     const phone = await pageAt(320),
       desktop = await pageAt(1366);
     const price = (page) =>
-      page.locator('#pulse .fy-stock-meta>strong').first().textContent();
+      page.locator('#pulse [data-price-role="record"]>strong').first().textContent();
+    for(const page of [phone,desktop])assert.equal(await page.locator('#pulse [data-price-role="current"]>strong').first().textContent(),'待核验','synthetic original record is never a current quote');
     assert.equal(await price(phone), '1.00');
     assert.equal(await price(desktop), '1.00');
     f.setTime('14:59:50');
     await phone.locator('#refresh').click();
     await phone.waitForFunction(
       () =>
-        document.querySelector('#pulse .fy-stock-meta>strong')?.textContent ===
+        document.querySelector('#pulse [data-price-role="record"]>strong')?.textContent ===
         '2.00',
     );
     assert.equal(await price(desktop), '1.00');
@@ -86,14 +87,15 @@ const { chromium } = require('playwright'),
       const facts=await page.locator('#pulse [data-conflicting-quotes]').first().textContent();
       assert.match(facts,/候选池快照 2\.00/);
       assert.match(facts,/一进二 99\.00/);
-      assert.equal(await page.locator('#pulse .fy-stock-meta>small').first().textContent(),'价格未知');
+      assert.equal(await page.locator('#pulse [data-price-role="record"]>small').last().textContent(),'价格未知');
+      assert.equal(await page.locator('#pulse [data-price-role="current"]>strong').first().textContent(),'待核验');
     }
     f.setTime('15:00:00');
     for (const page of [phone, desktop]) {
       await page.locator('#refresh').click();
       await page.waitForFunction(
         () =>
-          document.querySelector('#relay [data-field="price"]>strong')
+          document.querySelector('#relay [data-price-role="record"]>strong')
             ?.textContent === '99.00',
       );
       await assertFrozenConflict(page);
@@ -134,6 +136,7 @@ const { chromium } = require('playwright'),
         frozenMarketPrice: 2,
         liveRelayPrice: 99,
         originalQuoteTimePreserved: true,
+        historicalPricesNeverCurrent: true,
         externalRequests: 0,
         productionVerified: false,
       }),

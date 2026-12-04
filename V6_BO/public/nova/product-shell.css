@@ -391,6 +391,8 @@
 .fayo-app.fy-product-shell .fy-main .fy-home-pick-score {color:var(--product-wine)}
 .fayo-app.fy-product-shell .fy-main .fy-stock-grid .fy-stock-card :is(.fy-muted,.fy-quote-time,.fy-pick-why,.fy-watch-reason) {color:var(--product-muted);overflow-wrap:anywhere}
 .fayo-app.fy-product-shell .fy-main .fy-stock-grid .fy-stock-card .fy-stock-open {color:var(--product-wine);border-color:var(--product-line)}
+.fayo-app.fy-product-shell .fy-main .fy-stock-prices .fy-stock-meta {color:var(--fy-read-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-stock-prices .fy-stock-meta>small {color:var(--fy-read-muted)}
 .fayo-app.fy-product-shell .fy-main .fy-stock-grid .fy-stock-card :is(.fy-tag,.fy-pill,.fy-score-ring) {background:#f7edf1;color:#73334e;border-color:#d8b9c5}
 .fayo-app.fy-product-shell .fy-main :is(.fy-home-section,.fy-stock-grid .fy-stock-card) :is(.fy-up,.fy-positive) {color:#b42338}
 .fayo-app.fy-product-shell .fy-main :is(.fy-home-section,.fy-stock-grid .fy-stock-card) :is(.fy-down,.fy-negative) {color:#146c4c}

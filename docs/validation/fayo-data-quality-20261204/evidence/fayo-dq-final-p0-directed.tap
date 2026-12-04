@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: market mood does not count NaN, coercible changes or untraded rows as flat
+ok 1 - market mood does not count NaN, coercible changes or untraded rows as flat
+  ---
+  duration_ms: 11.743299
+  type: 'test'
+  ...
+# Subtest: fresh acquisition time cannot make an old quote or a conflicting identity current
+ok 2 - fresh acquisition time cannot make an old quote or a conflicting identity current
+  ---
+  duration_ms: 1.558004
+  type: 'test'
+  ...
+# Subtest: same-code duplicates cannot count twice or select one side of contradictory evidence
+ok 3 - same-code duplicates cannot count twice or select one side of contradictory evidence
+  ---
+  duration_ms: 1.408591
+  type: 'test'
+  ...
+# Subtest: historical source pools cannot supply current downside counts and a valid zero is retained
+ok 4 - historical source pools cannot supply current downside counts and a valid zero is retained
+  ---
+  duration_ms: 3.228552
+  type: 'test'
+  ...
+# Subtest: no qualified quotes preserves missing counts without a neutral invented observation
+ok 5 - no qualified quotes preserves missing counts without a neutral invented observation
+  ---
+  duration_ms: 1.712666
+  type: 'test'
+  ...
+# Subtest: an unlimited-listing return above 100 percent is not discarded as invalid data
+ok 6 - an unlimited-listing return above 100 percent is not discarded as invalid data
+  ---
+  duration_ms: 3.673087
+  type: 'test'
+  ...
+# Subtest: EV context does not reuse a historical or expired breadth observation
+ok 7 - EV context does not reuse a historical or expired breadth observation
+  ---
+  duration_ms: 4.019456
+  type: 'test'
+  ...
+# Subtest: board quality does not turn empty strings, booleans or negative counts into hard boards
+ok 8 - board quality does not turn empty strings, booleans or negative counts into hard boards
+  ---
+  duration_ms: 1.508202
+  type: 'test'
+  ...
+# Subtest: the existing view expiry queue tracks the independent current quote beside an old selection record
+ok 9 - the existing view expiry queue tracks the independent current quote beside an old selection record
+  ---
+  duration_ms: 5.284104
+  type: 'test'
+  ...
+# Subtest: a historical drawer still expires its separate current quote without replacing the historical observation
+ok 10 - a historical drawer still expires its separate current quote without replacing the historical observation
+  ---
+  duration_ms: 3.860717
+  type: 'test'
+  ...
+# Subtest: the existing quote index tolerates partial rows and does not retain a replaced quote object
+ok 11 - the existing quote index tolerates partial rows and does not retain a replaced quote object
+  ---
+  duration_ms: 3.614568
+  type: 'test'
+  ...
+# Subtest: dated observations preserve a genuine zero and reject blank, impossible, unclassified or future observations
+ok 12 - dated observations preserve a genuine zero and reject blank, impossible, unclassified or future observations
+  ---
+  duration_ms: 40.800878
+  type: 'test'
+  ...
+# Subtest: partial observations remain scoped to their specific exchange and distinguish an unknown denominator from full coverage
+ok 13 - partial observations remain scoped to their specific exchange and distinguish an unknown denominator from full coverage
+  ---
+  duration_ms: 28.335559
+  type: 'test'
+  ...
+# Subtest: one sector index return and the equally weighted member return have distinct meanings and sourced turnover labels
+ok 14 - one sector index return and the equally weighted member return have distinct meanings and sourced turnover labels
+  ---
+  duration_ms: 1.68788
+  type: 'test'
+  ...
+# Subtest: overview uses only dated field evidence and shows historical classification separately from the present hard rule
+ok 15 - overview uses only dated field evidence and shows historical classification separately from the present hard rule
+  ---
+  duration_ms: 3.971879
+  type: 'test'
+  ...
+# Subtest: drawer archived close only accepts a sourced, received daily bar for the selected stock
+ok 16 - drawer archived close only accepts a sourced, received daily bar for the selected stock
+  ---
+  duration_ms: 0.687869
+  type: 'test'
+  ...
+# Subtest: public market shows one collection entry with source outcomes and dated scoped values, even for read-only sessions
+ok 17 - public market shows one collection entry with source outcomes and dated scoped values, even for read-only sessions
+  ---
+  duration_ms: 52.956476
+  type: 'test'
+  ...
+# Subtest: P0 separates frozen stock prices and independent current source quotes
+ok 18 - P0 separates frozen stock prices and independent current source quotes
+  ---
+  duration_ms: 1.647945
+  type: 'test'
+  ...
+# Subtest: P0 distinguishes current market distribution from stale, scoped or contradictory batches
+ok 19 - P0 distinguishes current market distribution from stale, scoped or contradictory batches
+  ---
+  duration_ms: 1.237216
+  type: 'test'
+  ...
+# Subtest: P0 dashboard projects independent original market quote, not frozen candidate price
+ok 20 - P0 dashboard projects independent original market quote, not frozen candidate price
+  ---
+  duration_ms: 36.710565
+  type: 'test'
+  ...
+# Subtest: vendorClock cannot pass the original gate or become eligible after snapshot projection
+ok 21 - vendorClock cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 3.315381
+  type: 'test'
+  ...
+# Subtest: aliasClock cannot pass the original gate or become eligible after snapshot projection
+ok 22 - aliasClock cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.507212
+  type: 'test'
+  ...
+# Subtest: identity cannot pass the original gate or become eligible after snapshot projection
+ok 23 - identity cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 2.796235
+  type: 'test'
+  ...
+# Subtest: qfq cannot pass the original gate or become eligible after snapshot projection
+ok 24 - qfq cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.755745
+  type: 'test'
+  ...
+# Subtest: hfq cannot pass the original gate or become eligible after snapshot projection
+ok 25 - hfq cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.30303
+  type: 'test'
+  ...
+# Subtest: unknownBasis cannot pass the original gate or become eligible after snapshot projection
+ok 26 - unknownBasis cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.261699
+  type: 'test'
+  ...
+# Subtest: adjustment cannot pass the original gate or become eligible after snapshot projection
+ok 27 - adjustment cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.358375
+  type: 'test'
+  ...
+# Subtest: adjust cannot pass the original gate or become eligible after snapshot projection
+ok 28 - adjust cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.220632
+  type: 'test'
+  ...
+# Subtest: adjustmentEnvelope cannot pass the original gate or become eligible after snapshot projection
+ok 29 - adjustmentEnvelope cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.679799
+  type: 'test'
+  ...
+# Subtest: a matching original clock and explicitly unadjusted zero-return quote retain the existing gate
+ok 30 - a matching original clock and explicitly unadjusted zero-return quote retain the existing gate
+  ---
+  duration_ms: 1.087317
+  type: 'test'
+  ...
+# Subtest: display reports provider time with strict 15-second bounds and never grants trade certification
+ok 31 - display reports provider time with strict 15-second bounds and never grants trade certification
+  ---
+  duration_ms: 3.425192
+  type: 'test'
+  ...
+# Subtest: missing or malformed original evidence stays unknown despite recent receive times
+ok 32 - missing or malformed original evidence stays unknown despite recent receive times
+  ---
+  duration_ms: 1.054435
+  type: 'test'
+  ...
+# Subtest: candidate snapshot never borrows timestamp or source from a different full-A or cached price
+ok 33 - candidate snapshot never borrows timestamp or source from a different full-A or cached price
+  ---
+  duration_ms: 29.676223
+  type: 'test'
+  ...
+# Subtest: fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+ok 34 - fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+  ---
+  duration_ms: 0.519545
+  type: 'test'
+  ...
+# Subtest: snapshot regeneration expires original rows without changing their price or strategy ordering
+ok 35 - snapshot regeneration expires original rows without changing their price or strategy ordering
+  ---
+  duration_ms: 10.711458
+  type: 'test'
+  ...
+# Subtest: explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+ok 36 - explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+  ---
+  duration_ms: 1.88629
+  type: 'test'
+  ...
+# Subtest: negative quote mode aliases and malformed supplied date survive candidate projection
+ok 37 - negative quote mode aliases and malformed supplied date survive candidate projection
+  ---
+  duration_ms: 1.102967
+  type: 'test'
+  ...
+# Subtest: THS missing fields and invalid counters remain unknown in the original adapter
+ok 38 - THS missing fields and invalid counters remain unknown in the original adapter
+  ---
+  duration_ms: 2.447153
+  type: 'test'
+  ...
+# Subtest: THS explicit zeros survive, and a derived turnover is separated from actual trade amount
+ok 39 - THS explicit zeros survive, and a derived turnover is separated from actual trade amount
+  ---
+  duration_ms: 0.903715
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 333.187555

@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: paper buy executes at the checked observation, not a different pool price
+ok 1 - paper buy executes at the checked observation, not a different pool price
+  ---
+  duration_ms: 9.365485
+  type: 'test'
+  ...
+# Subtest: paper sell ignores stale pool price and does not raise profit peak from it
+ok 2 - paper sell ignores stale pool price and does not raise profit peak from it
+  ---
+  duration_ms: 1.75459
+  type: 'test'
+  ...
+# Subtest: vendorClock cannot pass the original gate or become eligible after snapshot projection
+ok 3 - vendorClock cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 2.153293
+  type: 'test'
+  ...
+# Subtest: aliasClock cannot pass the original gate or become eligible after snapshot projection
+ok 4 - aliasClock cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.326004
+  type: 'test'
+  ...
+# Subtest: identity cannot pass the original gate or become eligible after snapshot projection
+ok 5 - identity cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 1.31455
+  type: 'test'
+  ...
+# Subtest: qfq cannot pass the original gate or become eligible after snapshot projection
+ok 6 - qfq cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.327935
+  type: 'test'
+  ...
+# Subtest: hfq cannot pass the original gate or become eligible after snapshot projection
+ok 7 - hfq cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.166011
+  type: 'test'
+  ...
+# Subtest: unknownBasis cannot pass the original gate or become eligible after snapshot projection
+ok 8 - unknownBasis cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.120245
+  type: 'test'
+  ...
+# Subtest: adjustment cannot pass the original gate or become eligible after snapshot projection
+ok 9 - adjustment cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.202832
+  type: 'test'
+  ...
+# Subtest: adjust cannot pass the original gate or become eligible after snapshot projection
+ok 10 - adjust cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.116066
+  type: 'test'
+  ...
+# Subtest: adjustmentEnvelope cannot pass the original gate or become eligible after snapshot projection
+ok 11 - adjustmentEnvelope cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.981565
+  type: 'test'
+  ...
+# Subtest: halt cannot pass the original gate or become eligible after snapshot projection
+ok 12 - halt cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 1.120308
+  type: 'test'
+  ...
+# Subtest: malformedHalt cannot pass the original gate or become eligible after snapshot projection
+ok 13 - malformedHalt cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.220523
+  type: 'test'
+  ...
+# Subtest: a matching original clock and explicitly unadjusted zero-return quote retain the existing gate
+ok 14 - a matching original clock and explicitly unadjusted zero-return quote retain the existing gate
+  ---
+  duration_ms: 0.172492
+  type: 'test'
+  ...
+# Subtest: display reports provider time with strict 15-second bounds and never grants trade certification
+ok 15 - display reports provider time with strict 15-second bounds and never grants trade certification
+  ---
+  duration_ms: 2.157408
+  type: 'test'
+  ...
+# Subtest: missing or malformed original evidence stays unknown despite recent receive times
+ok 16 - missing or malformed original evidence stays unknown despite recent receive times
+  ---
+  duration_ms: 0.974482
+  type: 'test'
+  ...
+# Subtest: candidate snapshot never borrows timestamp or source from a different full-A or cached price
+ok 17 - candidate snapshot never borrows timestamp or source from a different full-A or cached price
+  ---
+  duration_ms: 37.128861
+  type: 'test'
+  ...
+# Subtest: fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+ok 18 - fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+  ---
+  duration_ms: 0.579528
+  type: 'test'
+  ...
+# Subtest: snapshot regeneration expires original rows without changing their price or strategy ordering
+ok 19 - snapshot regeneration expires original rows without changing their price or strategy ordering
+  ---
+  duration_ms: 12.321938
+  type: 'test'
+  ...
+# Subtest: explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+ok 20 - explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+  ---
+  duration_ms: 2.011232
+  type: 'test'
+  ...
+# Subtest: negative quote mode aliases and malformed supplied date survive candidate projection
+ok 21 - negative quote mode aliases and malformed supplied date survive candidate projection
+  ---
+  duration_ms: 1.172903
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174.167218

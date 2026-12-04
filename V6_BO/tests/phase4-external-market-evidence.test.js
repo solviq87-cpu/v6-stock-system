@@ -40,7 +40,8 @@ test('representative stocks cannot infer a return without a valid previous close
 function moodContext(global){
  const start=server.indexOf('function marketMood()'),end=server.indexOf('// ═══ go 轮 C2',start);
  const S={global,stocks:[{code:'600001',pct:1},{code:'600002',pct:-1}],ztPool:[]};
- const c=vm.createContext({Date:Clock,S,A:{isLimitUp:()=>false,limitPctOf:()=>10},sectorMktFlow:()=>null,
+ S.stocks=S.stocks.map(row=>({...row,price:10,volume:100,quoteAt:now,receivedAt:now,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canTrade:true}));
+ const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../server.js')),Date:Clock,S,A:{isLimitUp:()=>false,limitPctOf:()=>10},sectorMktFlow:()=>null,
   boardQualityOf:()=>({hardRate:null,hard:0,weak:0,missing:0}),idxRtLine:()=>null,todayStr:()=> '20261127'});
  vm.runInContext(server.slice(start,end),c);return c;
 }

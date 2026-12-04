@@ -1,0 +1,29 @@
+{
+  "scope": "final working source tested, plus CI-bound containing commit; docs do not certify production",
+  "node": "22.23.5",
+  "nodeSha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+  "files": {
+    "V6_BO/em.js": "36e9be7f02ead804d77a8d6a3ecc830853272ed42c6c9e1f700c39e728ae746a",
+    "V6_BO/public/nova/app.js": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb",
+    "V6_BO/public/nova/index.html": "2b3c5675d61538a8842f6c38274b8e4b2387169e6b5f960240d7c882228a4fec",
+    "V6_BO/public/nova/market-evidence.js": "a190d96db4c0d9085114d62677add462adc51552620ce785fef1f3882624a9bb",
+    "V6_BO/public/nova/market.js": "1fb0521056a9a87e2326d10c53c2d69f0f832761fd00bd1cc5505499b6897630",
+    "V6_BO/public/nova/product-shell.css": "2b3dfbcb3d8f5a203ed2ef1dcfc8abeba855e0cf491ffad23752e89d7b689021",
+    "V6_BO/public/sw.js": "d547eb27a4e080251fbfab75e397f7cd38f88ca60cab7d83a425e2d42c12f91c",
+    "V6_BO/server.js": "e7b6a52a9cec603889ec937f388e86b9c8c0efd4dbfbd2a70f41adac247497a8",
+    "V6_BO/src/core/dashboard-view.js": "bce5b9dbd739c9d3aafe86944088facacb56d6e2fa7be2fb31bc5f8cda53b8c8",
+    "V6_BO/src/core/market-breadth.js": "e875647e70439a8816317f1493427a5046c8876f154f43993540c9e598aa3913",
+    "V6_BO/src/core/quote-observation-view.js": "1589f3b0dd01b03ba45fd9c1f7c1a1fa1cbc2ca9b062f32cb23d8ba82aadd710",
+    "V6_BO/tests/fayo-market-funds-scoring-eligibility.test.js": "11232b94b96cc7b333e61d1df61bdb108cf49c4cc7b1d6530771f037ba7ec8a2",
+    "V6_BO/tests/fayo-market-recovery-ui.test.js": "f36745002377b5ecfc6c9379a6cfdcca61362c3f992bc82ea0dfd8968611f535",
+    "V6_BO/tests/phase4-external-market-evidence.test.js": "51e189971cc6ffad090d07c09c46dc0eedf2283c9e68239ea8339e95eaf52e0b",
+    "V6_BO/tests/current-market-quality.test.js": "659a55b257c55d7fd651a7fa0a968577b9afa2a80f3b225e1589240a87a4a523",
+    "V6_BO/tests/quote-contract-integrity.test.js": "422537a977cd1cd19414616eb837a92db467c11446e664baded72ebe06e34628",
+    "V6_BO/tests/ths-pool-evidence-quality.test.js": "a9593ed5ea650ad66221491c74239d63b7940fdcbab59b297ffc5e56067fdf39",
+    "V6_BO/tests/fayo-home-offline-connection.test.js": "2c772cec2f9f7c2b88a8d348cd170f8713fd1784855023d4ac74afdbae25c205",
+    "V6_BO/tests/research-cache-version-parity.test.js": "1d110dbd6df42a464312597a1fa523b5ca7fafcf7b5f15249ac1b3b1535ea286",
+    "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs": "d3cb56041b375ebe033c1a244c51cfc0e6b9e82a78c4ca355b453880a622e651",
+    "V6_BO/scripts/fayo-close-freeze-browser-check.js": "f073250c3ae18bd483b8226d307f24fde104d2298e3a715525eae01c4352da28"
+  },
+  "releaseMetadataFix": "20261204aa, current expected release labels synchronized; prior performance function unchanged"
+}

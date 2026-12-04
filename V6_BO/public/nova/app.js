@@ -598,7 +598,9 @@ async function enter(nextRole) {
  gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;
  channelReader?.invalidate('会话已切换');
  channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
- configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ // An offline browser hint does not prove the authenticated same-origin backend
+ // is unreachable (for example a local Windows/WSL deployment). Read it once.
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(true,{showSuccess:false,config:false});if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,

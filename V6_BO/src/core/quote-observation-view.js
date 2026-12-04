@@ -14,7 +14,10 @@ function conflictingQuoteIdentity(row){
 }
 // A conflict is not an eligible original observation, even if its timestamp is fresh.
 function explicitQuoteConflict(row){
- return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','conflict'])||conflictingQuoteIdentity(row)||row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
+ return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','conflict'])||conflictingQuoteIdentity(row)||
+   row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol||
+   ['vendorQuoteAt','quoteTimestamp'].some(key=>row?.[key]!=null&&row[key]!==row.quoteAt)||
+   row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
 }
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
@@ -41,10 +44,11 @@ function quoteObservationView(row,now=Date.now()){
 // A preferred display alias must not erase an explicit negative mode.
 function quoteModesAllowUse(row){
  return [row?.quoteMode,row?.mode].every(mode=>mode==null||
-  typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode));
+  typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode))&&
+  ['priceBasis','adjustment','adjust','priceAdjustment'].every(key=>!Object.hasOwn(row||{},key)||row[key]==='unadjusted');
 }
 const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic'];
-const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended'];
+const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended','halt'];
 function quoteSourceIsLiveObservation(row){
  const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
  return quoteModesAllowUse(row)&&!invalidBooleanFlags(row,observationFlags)&&
@@ -52,7 +56,7 @@ function quoteSourceIsLiveObservation(row){
    !observationFlags.some(flag=>row?.[flag]===true);
 }
 function quoteSourceAllowsUse(row){
- return !invalidBooleanFlags(row,['canTrade','tradable','suspended'])&&row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true;
+ return !invalidBooleanFlags(row,['canTrade','tradable','suspended','halt'])&&row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true&&row?.halt!==true;
 }
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
@@ -76,11 +80,13 @@ function quoteSnapshotFields(row){
  const quoteAt=validPrice&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=MAX_MARKET_INSTANT?row.quoteAt:null;
  const source=validPrice&&typeof row?.quoteSource==='string'?row.quoteSource.trim().slice(0,100):'';
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
- const flags=Object.fromEntries([...observationFlags,'tradable','suspended']
+ const flags=Object.fromEntries([...observationFlags,'tradable','suspended','halt']
    .filter(flag=>typeof row?.[flag]==='boolean').map(flag=>[flag,row[flag]]));
  const blockedMode=!quoteModesAllowUse(row);
  const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
- return {quoteAt,quoteSource:source||null,receivedAt,...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
+ return {quoteAt,quoteSource:source||null,receivedAt,
+   ...(Object.hasOwn(row||{},'priceBasis')?{priceBasis:['unadjusted','qfq','hfq'].includes(row.priceBasis)?row.priceBasis:'unknown'}:{}),
+   ...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
    ...flags,...(explicitQuoteConflict(row)||row?.tradeDate!=null&&typeof row.tradeDate!=='string'?{sourceConflict:true}:{}),
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),

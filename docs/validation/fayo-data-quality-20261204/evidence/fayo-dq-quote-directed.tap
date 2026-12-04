@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: market mood does not count NaN, coercible changes or untraded rows as flat
+ok 1 - market mood does not count NaN, coercible changes or untraded rows as flat
+  ---
+  duration_ms: 12.848611
+  type: 'test'
+  ...
+# Subtest: fresh acquisition time cannot make an old quote or a conflicting identity current
+ok 2 - fresh acquisition time cannot make an old quote or a conflicting identity current
+  ---
+  duration_ms: 1.745252
+  type: 'test'
+  ...
+# Subtest: same-code duplicates cannot count twice or select one side of contradictory evidence
+ok 3 - same-code duplicates cannot count twice or select one side of contradictory evidence
+  ---
+  duration_ms: 2.423572
+  type: 'test'
+  ...
+# Subtest: historical source pools cannot supply current downside counts and a valid zero is retained
+ok 4 - historical source pools cannot supply current downside counts and a valid zero is retained
+  ---
+  duration_ms: 5.00744
+  type: 'test'
+  ...
+# Subtest: no qualified quotes preserves missing counts without a neutral invented observation
+ok 5 - no qualified quotes preserves missing counts without a neutral invented observation
+  ---
+  duration_ms: 2.596478
+  type: 'test'
+  ...
+# Subtest: an unlimited-listing return above 100 percent is not discarded as invalid data
+ok 6 - an unlimited-listing return above 100 percent is not discarded as invalid data
+  ---
+  duration_ms: 2.683714
+  type: 'test'
+  ...
+# Subtest: EV context does not reuse a historical or expired breadth observation
+ok 7 - EV context does not reuse a historical or expired breadth observation
+  ---
+  duration_ms: 10.850761
+  type: 'test'
+  ...
+# Subtest: board quality does not turn empty strings, booleans or negative counts into hard boards
+ok 8 - board quality does not turn empty strings, booleans or negative counts into hard boards
+  ---
+  duration_ms: 2.35747
+  type: 'test'
+  ...
+# Subtest: paper buy executes at the checked observation, not a different pool price
+ok 9 - paper buy executes at the checked observation, not a different pool price
+  ---
+  duration_ms: 11.859412
+  type: 'test'
+  ...
+# Subtest: paper sell ignores stale pool price and does not raise profit peak from it
+ok 10 - paper sell ignores stale pool price and does not raise profit peak from it
+  ---
+  duration_ms: 2.172427
+  type: 'test'
+  ...
+# Subtest: overseas missing percentages remain null, not a fabricated flat observation
+ok 11 - overseas missing percentages remain null, not a fabricated flat observation
+  ---
+  duration_ms: 4.014251
+  type: 'test'
+  ...
+# Subtest: overseas numeric and identity checks reject malformed prices and conflicting duplicate codes
+ok 12 - overseas numeric and identity checks reject malformed prices and conflicting duplicate codes
+  ---
+  duration_ms: 2.709334
+  type: 'test'
+  ...
+# Subtest: representative stocks cannot infer a return without a valid previous close or manufacture quote time
+ok 13 - representative stocks cannot infer a return without a valid previous close or manufacture quote time
+  ---
+  duration_ms: 1.939363
+  type: 'test'
+  ...
+# Subtest: undated overseas changes cannot warm or cool the domestic decision, and genuine zero remains visible
+ok 14 - undated overseas changes cannot warm or cool the domestic decision, and genuine zero remains visible
+  ---
+  duration_ms: 11.061765
+  type: 'test'
+  ...
+# Subtest: display refresh and scheduled external linkage retain research mapping without false excess or push
+ok 15 - display refresh and scheduled external linkage retain research mapping without false excess or push
+  ---
+  duration_ms: 34.087848
+  type: 'test'
+  ...
+# Subtest: preselect does not use display-only external averages to boost model estimates
+ok 16 - preselect does not use display-only external averages to boost model estimates
+  ---
+  duration_ms: 1.843801
+  type: 'test'
+  ...
+# Subtest: ECB direct projection rejects actual future European dates while preserving the query upper bound
+ok 17 - ECB direct projection rejects actual future European dates while preserving the query upper bound
+  ---
+  duration_ms: 3.655645
+  type: 'test'
+  ...
+# Subtest: ECB direct projection validates its own query and retains the EUR denominator
+ok 18 - ECB direct projection validates its own query and retains the EUR denominator
+  ---
+  duration_ms: 0.482436
+  type: 'test'
+  ...
+# Subtest: vendorClock cannot pass the original gate or become eligible after snapshot projection
+ok 19 - vendorClock cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 2.027976
+  type: 'test'
+  ...
+# Subtest: aliasClock cannot pass the original gate or become eligible after snapshot projection
+ok 20 - aliasClock cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.330791
+  type: 'test'
+  ...
+# Subtest: identity cannot pass the original gate or become eligible after snapshot projection
+ok 21 - identity cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 1.38147
+  type: 'test'
+  ...
+# Subtest: qfq cannot pass the original gate or become eligible after snapshot projection
+ok 22 - qfq cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.385111
+  type: 'test'
+  ...
+# Subtest: hfq cannot pass the original gate or become eligible after snapshot projection
+ok 23 - hfq cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.2273
+  type: 'test'
+  ...
+# Subtest: unknownBasis cannot pass the original gate or become eligible after snapshot projection
+ok 24 - unknownBasis cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.115067
+  type: 'test'
+  ...
+# Subtest: adjustment cannot pass the original gate or become eligible after snapshot projection
+ok 25 - adjustment cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.233103
+  type: 'test'
+  ...
+# Subtest: adjust cannot pass the original gate or become eligible after snapshot projection
+ok 26 - adjust cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.11834
+  type: 'test'
+  ...
+# Subtest: adjustmentEnvelope cannot pass the original gate or become eligible after snapshot projection
+ok 27 - adjustmentEnvelope cannot pass the original gate or become eligible after snapshot projection
+  ---
+  duration_ms: 0.568528
+  type: 'test'
+  ...
+# Subtest: a matching original clock and explicitly unadjusted zero-return quote retain the existing gate
+ok 28 - a matching original clock and explicitly unadjusted zero-return quote retain the existing gate
+  ---
+  duration_ms: 1.083158
+  type: 'test'
+  ...
+# Subtest: display reports provider time with strict 15-second bounds and never grants trade certification
+ok 29 - display reports provider time with strict 15-second bounds and never grants trade certification
+  ---
+  duration_ms: 2.388126
+  type: 'test'
+  ...
+# Subtest: missing or malformed original evidence stays unknown despite recent receive times
+ok 30 - missing or malformed original evidence stays unknown despite recent receive times
+  ---
+  duration_ms: 0.841617
+  type: 'test'
+  ...
+# Subtest: candidate snapshot never borrows timestamp or source from a different full-A or cached price
+ok 31 - candidate snapshot never borrows timestamp or source from a different full-A or cached price
+  ---
+  duration_ms: 29.555694
+  type: 'test'
+  ...
+# Subtest: fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+ok 32 - fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+  ---
+  duration_ms: 0.444121
+  type: 'test'
+  ...
+# Subtest: snapshot regeneration expires original rows without changing their price or strategy ordering
+ok 33 - snapshot regeneration expires original rows without changing their price or strategy ordering
+  ---
+  duration_ms: 11.154615
+  type: 'test'
+  ...
+# Subtest: explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+ok 34 - explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+  ---
+  duration_ms: 1.416442
+  type: 'test'
+  ...
+# Subtest: negative quote mode aliases and malformed supplied date survive candidate projection
+ok 35 - negative quote mode aliases and malformed supplied date survive candidate projection
+  ---
+  duration_ms: 0.969596
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 288.559592

@@ -1,0 +1,35 @@
+{
+  "scope": "程序文件保护，不是私有数据或生产配置核验",
+  "files": [
+    {
+      "path": "V6_BO/analysis.js",
+      "sameAsDev": true,
+      "sha256": "e20626dd96cfa35a9e87bc0e386328e84ff3026008a0b35024f848a7e828fb42"
+    },
+    {
+      "path": "V6_BO/bazi.js",
+      "sameAsDev": true,
+      "sha256": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c"
+    },
+    {
+      "path": "V6_BO/myrules.js",
+      "sameAsDev": true,
+      "sha256": "a71edc5d575c06b3ba388c8fe91a3859e3709315d3b568a0c6d1511d6d2012f5"
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "sameAsDev": true,
+      "sha256": "c058dfb2011d7168866a03e2c7a882c2bf8cdbad01b1ff5e3a36d013908edd9b"
+    },
+    {
+      "path": "V6_BO/src/server/feishu-settings.js",
+      "sameAsDev": true,
+      "sha256": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d"
+    },
+    {
+      "path": "V6_BO/src/server/feishu-security-queue.js",
+      "sameAsDev": true,
+      "sha256": "409d9af7ba36eaaccb4f422322748d723fae3161cc4b92a06a48dfbeda279f0b"
+    }
+  ]
+}

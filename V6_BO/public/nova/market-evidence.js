@@ -436,3 +436,62 @@ export function archivedStockQuote(bars,code,day=chinaDay(Date.now()),asOf=Date.
  }
  return best;
 }
+
+// Display-only: never borrow a different observation's price or provenance.
+const priceTime=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+const quoteDay=v=>typeof v==='string'?v.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):null;
+const quoteText=v=>typeof v==='string'&&v.trim()?v.trim():null;
+const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','imported','testSample','readOnlyBackup'].some(k=>r?.[k]===true)||
+ ['conflict','conflicting','unknown','future','invalid'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
+ /simulat|synthetic|mock|fixture|imported|readonlybackup/i.test([r?.quoteMode,r?.mode,r?.quoteSource].filter(Boolean).join(' '));
+export function projectCardPrices(row={},q=null,now=Date.now()){
+ const at=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
+ const t=priceTime(at)&&at<=now?at:null;
+ const day=quoteDay(row.poolDay||row.sourceTradeDate||row.tradeDate)||chinaDay(t);
+ const source=quoteText(row.quoteSource)||quoteText(row.quoteProvider)||quoteText(row.source);
+ const price=finite(row.price)&&row.price>0?row.price:null;
+ const bad=badQuote(row)||t===null||!source||!validDay(day)||chinaDay(t)!==day||
+  row.vendorQuoteAt!=null&&row.quoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||
+  row.quoteTimestamp!=null&&row.quoteTimestamp!==t||
+  row.receivedAt!=null&&(!priceTime(row.receivedAt)||row.receivedAt>now||row.receivedAt<t);
+ const record={price,pct:!bad&&price!==null&&finite(row.pct)?row.pct:null,quoteAt:t,
+  receivedAt:priceTime(row.receivedAt)&&row.receivedAt<=now?row.receivedAt:null,day:validDay(day)?day:null,source,
+  status:bad?'原记录待核验':row.historicalClose||row.pickSource||now-t>15000?'历史/入选快照（非当前行情）':'原记录（非独立当前行情）'};
+ let reason='尚无独立当前源端报价';
+ if(q?.code===row.code){
+  if(badQuote(q))reason='独立报价来源冲突或无效';
+  else if(!finite(q.price)||q.price<=0||!quoteText(q.quoteSource)||!priceTime(q.quoteAt)||!priceTime(q.receivedAt)||
+   q.quoteAt>q.receivedAt||q.receivedAt>now||q.tradeDate!==chinaDay(q.quoteAt)||q.tradeDate!==chinaDay(now)||
+   q.quoteStatus!=='recent-unverified'||q.priceBasis!=null&&q.priceBasis!=='unadjusted')reason='独立报价缺少有效原时点或口径';
+  else if(now-q.quoteAt>15000)reason='独立报价已超过15秒';
+  else if(t!==null&&t>q.quoteAt)reason='独立报价早于原记录';
+  else if(t===q.quoteAt&&price!==null&&price!==q.price&&(!row.priceBasis||!q.priceBasis||row.priceBasis===q.priceBasis))reason='同证券同时点价格冲突';
+  else return {record,current:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+   day:q.tradeDate,source:q.quoteSource,priceBasis:q.priceBasis??null,status:'近15秒源端报价（未完成多源核验）'},reason:null};
+ }
+ return {record,current:null,reason};
+}
+// Match existing market-weather 15-minute window; not the 15-second stock gate.
+export function intradayMarketTime(at,day,now=Date.now()){
+ if(!priceTime(at)||!validDay(day)||day!==chinaDay(now)||chinaDay(at)!==day||at>now||now-at>15*60000)return false;
+ const minute=new Date(now+28800000).getUTCHours()*60+new Date(now+28800000).getUTCMinutes();
+ return at>=Date.parse(day+(minute>=780?'T13:00:00+08:00':'T09:30:00+08:00'));
+}
+export function currentDistribution(r,day,now=Date.now()){
+ if(!r||r.kind!=='market-distribution-intraday'||r.day!==day||!quoteText(r.source)||!quoteText(r.scope)||
+  !/^沪深京A股(?:（含ST）)?$/.test(r.scope.replace(/\s/g,'').replace(/\(/g,'（').replace(/\)/g,'）'))||badQuote(r)||
+  !intradayMarketTime(r.quoteAt,day,now)||!intradayMarketTime(r.knownAt,day,now)||r.quoteAt>r.knownAt||
+  !['adv','dec','flat','observed','total','upLimit','downLimit'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||
+  r.observed<=0||r.total<r.observed||r.adv+r.dec+r.flat!==r.observed||r.upLimit>r.adv||r.downLimit>r.dec)return null;
+ return r;
+}
+export function currentBreadthSample(state,now=Date.now()){
+ const m=state?.dashboard?.mood,at=m?.scope?.snapAt,count=m?.scope?.sample,day=state?.marketClock?.day||chinaDay(now);
+ if(!(state?.marketClock?.trading===true||state?.trading===true)||!intradayMarketTime(at,day,now)||
+  !Number.isSafeInteger(count)||count<=0||![m.upN,m.downN].every(n=>Number.isSafeInteger(n)&&n>=0)||
+  m.upN+m.downN>count||m.flatN!=null&&(!Number.isSafeInteger(m.flatN)||m.flatN<0||m.upN+m.downN+m.flatN!==count))return null;
+ const q=m.scope.quality;
+ return {at,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本',
+  decisionEligible:q?.decisionEligible===true&&q.observed===count&&q.oldestQuoteAt===at&&q.excludedSymbols===0&&q.invalidIdentityRows===0,
+  quality:q||null};
+}

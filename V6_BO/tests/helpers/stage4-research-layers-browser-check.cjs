@@ -33,7 +33,7 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(external.push(new URL(r.request().url()).origin),r.abort()));
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},app.token);
    const page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
-   const pending=(endpoint,method='GET')=>page.waitForResponse(r=>new URL(r.url()).pathname===endpoint&&r.request().method()===method);
+   const pending=(endpoint,method='GET',accept=()=>true)=>page.waitForResponse(r=>new URL(r.url()).pathname===endpoint&&r.request().method()===method&&accept(r));
    const settled=()=>page.waitForFunction(()=>![...document.querySelectorAll('button')].find(b=>b.textContent==='读取研究档案')?.disabled);
    const automaticRead=async()=>{const r=pending('/api/research/workspace');await page.evaluate(()=>{document.activeElement?.blur();dispatchEvent(new Event('online'));});await r;await settled();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));};
    await page.goto(origin+(width===390?'/m':'/')+'#/lab/records',{waitUntil:'domcontentloaded'});
@@ -69,7 +69,9 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    const revisedAt=Date.now();J.appendBatch(newsRoot,[{...raw,sourceRevisionId:'withdrawn',kind:'retracted',supersedes:original,receivedAt:revisedAt,revisedAt}],{now:revisedAt});
    await automaticRead();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0,'actual source withdrawal invalidates the old result');await page.getByText(/旧研究说明已失效/).waitFor();
    const secondData={...structuredClone(d),asOf:d.asOf+1,name:'合成后续版本'},second=S.appendEvent(root,'analysis',secondData,{now:Date.now(),requestId:'layers-native-second'});
-   const latest=pending('/api/research/workspace');await page.getByRole('button',{name:'返回最新版本',exact:true}).click();const latestBody=await(await latest).json();await settled();assert.equal(latestBody.result.selectedRun.id,second.hash);await page.getByRole('heading',{name:'合成后续版本 600000',exact:true}).waitFor();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0);
+   // A concurrent read of the previous run is not the latest-button response.
+   const latest=pending('/api/research/workspace','GET',r=>!new URL(r.url()).searchParams.has('runId'));
+   await page.evaluate(async runId=>{const r=await fetch('/api/research/workspace?runId='+runId,{headers:{Authorization:'Bearer '+localStorage.getItem('qd_device')}});if(!r.ok)throw Error('isolated concurrent read failed');await r.json();},event.hash);await page.getByRole('button',{name:'返回最新版本',exact:true}).click();const latestBody=await(await latest).json();await settled();assert.equal(latestBody.result.selectedRun.id,second.hash);await page.getByRole('heading',{name:'合成后续版本 600000',exact:true}).waitFor();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0);
    await page.getByRole('button',{name:'为什么入选？',exact:true}).click();const last=pending('/api/research/evidence-workbench','POST');await page.getByRole('button',{name:'明确调用已授权模型',exact:true}).click();await last;await page.getByText('事实、计算与研究推断',{exact:true}).waitFor();
    const cutoff=new Date(d.asOf+28800000).toISOString().slice(0,16),cutoffValue=Date.parse(cutoff+':00+08:00'),cutoffRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/workspace'&&new URL(r.url()).searchParams.get('asOf')===String(cutoffValue));
    await page.getByLabel('历史时点 · 北京时间',{exact:true}).fill(cutoff);const cutoffBody=await(await cutoffRead).json();await settled();assert.equal(cutoffBody.result.asOf,cutoffValue);assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0,'explicit cutoff change cannot retain the prior result');

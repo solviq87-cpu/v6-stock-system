@@ -3,7 +3,7 @@
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const {quoteObservationView,fundsObservationView}=require('./quote-observation-view');
+const {quoteObservationView,quoteUseEligibility,fundsObservationView}=require('./quote-observation-view');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -348,13 +348,37 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
  };
 }
 
+// Display-only current observations from the existing original market feed.
+function currentCardQuotes(state,pool,now){
+ const wanted=new Set(pool.map(r=>r.code)),latest=new Map(),result=new Map();
+ for(const row of Array.isArray(state.stocks)?state.stocks:[]){
+  if(!wanted.has(row?.code)||!isCode(row.code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>now)continue;
+  const old=latest.get(row.code);
+  if(!old||row.quoteAt>old.row.quoteAt)latest.set(row.code,{row,conflict:false});
+  else if(row.quoteAt===old.row.quoteAt&&(row.price!==old.row.price||
+    row.pct!=null&&old.row.pct!=null&&row.pct!==old.row.pct||
+    row.priceBasis!=null&&old.row.priceBasis!=null&&row.priceBasis!==old.row.priceBasis||
+    quoteUseEligibility(row,now).missingReason!==null))old.conflict=true;
+ }
+ for(const [code,{row,conflict}] of latest){
+  const q=quoteUseEligibility(row,now);
+  if(conflict||q.missingReason!==null||q.quoteStatus!=='recent-unverified'||!q.canTrade&&!q.canNotify||
+   row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
+   row.priceBasis!=null&&row.priceBasis!=='unadjusted')continue;
+  result.set(code,{code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+   tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,
+   quoteStatus:'recent-unverified',canTrade:false,canNotify:false,verifiedLive:false});
+ }
+ return result;
+}
 function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const riskEvidence=require('./risk-evidence-view').riskEvidenceView(state,now);
  const pool=Array.isArray(state.candidatePool)?state.candidatePool.filter(Boolean):[];
  const observed=Number.isFinite(state.stocksAt)&&state.stocksAt>0;
  const fourteenCodes=new Set((state.myrules?.items||[]).filter(Boolean).map(x=>x.code));
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
- const rows=pool.map(c=>({...quoteObservationView(c,now),code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
+ const currentQuotes=currentCardQuotes(state,pool,now);
+ const rows=pool.map(c=>({...quoteObservationView(c,now),currentQuote:currentQuotes.get(c.code)||null,code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
    volume:number(c.volume),amount:number(c.amount),turnover:number(c.turnover),mainInflow:number(c.mainInflow),mainPct:number(c.mainPct),
    blocked:['excluded','blocked','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','bad'].some(key=>c[key]===true)||
      !!c.heldRecord||c.tradable===false||c.selectionEvidenceStatus==='incomplete'||c.canOpen===false||c.cap==='空仓'||c.currentSourceConfirmed===false||c.decisionReview?.action==='sell',
@@ -377,7 +401,7 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
    source:'现有行情快照 · 未完成供应商认证',verifiedLive:false,
    indices:(state.idxRt?.items||[]).filter(Boolean).slice(0,4).map(x=>({...quoteObservationView(x,now),code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct)})),
    mood:{label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:observed&&total?Math.round(up/total*100):null,
-    scope:{market:'全A',sample:total||null,snapAt:number(mood?.snapAt)||number(state.stocksAt),method:'外围30% + 涨跌比40% + 资金30%',dtSource:text(mood?.dtSrc||''),idxAt:number(mood?.idxAt)||number(state?.idxRt?.at)}},
+    scope:{market:'已采集有效报价样本',sample:total||null,snapAt:number(mood?.snapAt),method:'已核验国内输入，原涨跌比/资金相对权重',quality:mood?.breadthQuality||null,dtSource:text(mood?.dtSrc||''),idxAt:number(mood?.idxAt)||number(state?.idxRt?.at)}},
    sectors:(Array.isArray(state.sectors)?state.sectors:[]).slice(0,40).map(s=>({name:text(s?.name),pct:number(s?.pct),mainInflow:number(s?.mainInflow),fundsQuality:fundsObservationView(s,now),ztCount:sectorCounts.get(s?.name)||0})),
    counts:{candidates:observed?pool.length:null,focused:observed?rows.filter(x=>x.focused).length:null,signals:observed&&Array.isArray(state.signals)?state.signals.length:null,risk:observed?rows.filter(x=>x.bad).length:null},
    strategies:[{id:'fourteen',label:'十四条选股',count:rules?.date?number(rules.count):null,note:rules?.date?text(rules.date):'尚无独立证据'},

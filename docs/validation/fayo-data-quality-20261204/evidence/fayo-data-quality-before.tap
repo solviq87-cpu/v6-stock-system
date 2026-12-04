@@ -1,0 +1,301 @@
+TAP version 13
+# Subtest: market mood does not count NaN, coercible changes or untraded rows as flat
+not ok 1 - market mood does not count NaN, coercible changes or untraded rows as flat
+  ---
+  duration_ms: 4.961912
+  type: 'test'
+  location: '/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        1,
+        1,
+    +   5
+    -   1
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 1
+    1: 1
+    2: 1
+  actual:
+    0: 1
+    1: 1
+    2: 5
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:17:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: fresh acquisition time cannot make an old quote or a conflicting identity current
+not ok 2 - fresh acquisition time cannot make an old quote or a conflicting identity current
+  ---
+  duration_ms: 1.318944
+  type: 'test'
+  location: '/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:20:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   6,
+    -   1,
+        0,
+        0
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 1
+    1: 0
+    2: 0
+  actual:
+    0: 6
+    1: 0
+    2: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:23:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: same-code duplicates cannot count twice or select one side of contradictory evidence
+not ok 3 - same-code duplicates cannot count twice or select one side of contradictory evidence
+  ---
+  duration_ms: 2.055102
+  type: 'test'
+  location: '/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    -   0,
+        1,
+    +   2,
+        0
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 0
+    1: 1
+    2: 0
+  actual:
+    0: 1
+    1: 2
+    2: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:27:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: historical source pools cannot supply current downside counts and a valid zero is retained
+not ok 4 - historical source pools cannot supply current downside counts and a valid zero is retained
+  ---
+  duration_ms: 1.456153
+  type: 'test'
+  location: '/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    16 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 16
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:31:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: no qualified quotes yields unknown mood, not a neutral invented observation
+not ok 5 - no qualified quotes yields unknown mood, not a neutral invented observation
+  ---
+  duration_ms: 2.750832
+  type: 'test'
+  location: '/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:34:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   advice: '减仓',
+    +   avgPct: NaN,
+    +   boardBrkMissing: 0,
+    +   boardHard: 0,
+    +   boardHardRate: null,
+    +   boardWeak: 0,
+    +   bullish: null,
+    +   cnAnalysisAvg: null,
+    +   cnAvg: null,
+    +   downN: 0,
+    +   dtN: 0,
+    +   dtSrc: '自算近似',
+    +   evidence: [
+    +     '外围观察：美股未知 · 港股未知（原交易时段未核验，不参与当前温度评分）',
+    +     '全A涨跌：涨0 / 跌0 / 平2（涨跌比 0%）',
+    +     '涨跌停：涨停0家 · 跌停0家（自算近似）',
+    +     '主力流向：数据暂缺',
+    +     '个股均幅：NaN%（中位NaN%）'
+    +   ],
+    +   externalDecisionEligible: false,
+    +   externalEvidenceStatus: 'unknown',
+    +   flatN: 2,
+    +   idxAt: 0,
+    +   medPct: NaN,
+    +   mktFlow: null,
+    +   mktFlowAnalysisValue: null,
+    +   mktFlowDay: '',
+    +   mktFlowScope: null,
+    +   mktFlowStatus: 'unknown',
+    +   mktFlowValidUntil: null,
+    +   mood: '偏冷',
+    +   note: '全A 2只：涨0/跌0/平2，涨停0跌停0(近似), 均幅NaN%中位NaN%，主力数据暂缺，温度偏冷，建议减仓',
+    +   sectAt: 0,
+    +   snapAt: 1796352300000,
+    +   temperatureBasis: 'domestic-evidence-only',
+    +   upN: 0,
+    +   usAnalysisAvg: null,
+    +   usAvg: null,
+    +   verdict: '今天谨慎',
+    +   why: '偏冷，涨多跌少，涨停0家',
+    +   ztN: 0
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    usAvg: ~
+    cnAvg: ~
+    mood: '偏冷'
+    externalDecisionEligible: false
+    externalEvidenceStatus: 'unknown'
+    usAnalysisAvg: ~
+    cnAnalysisAvg: ~
+    temperatureBasis: 'domestic-evidence-only'
+    upN: 0
+    downN: 0
+    flatN: 2
+    ztN: 0
+    dtN: 0
+    dtSrc: '自算近似'
+    avgPct: NaN
+    medPct: NaN
+    mktFlow: ~
+    mktFlowAnalysisValue: ~
+    mktFlowStatus: 'unknown'
+    mktFlowValidUntil: ~
+    mktFlowScope: ~
+    mktFlowDay: ''
+    bullish: ~
+    advice: '减仓'
+    verdict: '今天谨慎'
+    why: '偏冷，涨多跌少，涨停0家'
+    evidence:
+      0: '外围观察：美股未知 · 港股未知（原交易时段未核验，不参与当前温度评分）'
+      1: '全A涨跌：涨0 / 跌0 / 平2（涨跌比 0%）'
+      2: '涨跌停：涨停0家 · 跌停0家（自算近似）'
+      3: '主力流向：数据暂缺'
+      4: '个股均幅：NaN%（中位NaN%）'
+    boardHard: 0
+    boardWeak: 0
+    boardBrkMissing: 0
+    boardHardRate: ~
+    snapAt: 1796352300000
+    sectAt: 0
+    idxAt: 0
+    note: '全A 2只：涨0/跌0/平2，涨停0跌停0(近似), 均幅NaN%中位NaN%，主力数据暂缺，温度偏冷，建议减仓'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:35:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: board quality does not turn empty strings, booleans or negative counts into hard boards
+not ok 6 - board quality does not turn empty strings, booleans or negative counts into hard boards
+  ---
+  duration_ms: 1.802439
+  type: 'test'
+  location: '/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   3,
+    +   2,
+        1,
+    +   60
+    -   1,
+    -   4,
+    -   50
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 1
+    1: 1
+    2: 4
+    3: 50
+  actual:
+    0: 3
+    1: 2
+    2: 1
+    3: 60
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-data-quality-20261204/V6_BO/tests/current-market-quality.test.js:41:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.416414

@@ -99,3 +99,41 @@ test('public market shows one collection entry with source outcomes and dated sc
     assert.match(shown,/最近尝试/);assert.match(shown,/交易所批次 · 等待重试/);assert.doesNotMatch(shown,/未判定/);
   }finally{global.Node=prevNode;global.document=prevDocument;Date.now=clock;}
 });
+
+// Synthetic regression data only; never a live production receipt.
+test('P0 separates frozen stock prices and independent current source quotes',async()=>{
+ const {projectCardPrices}=await evidence,now=at('2026-12-04','10:14'),old=at('2026-11-27');
+ const row=Object.freeze({code:'002197',price:7.76,pct:10,quoteAt:old,quoteSource:'eastmoney',receivedAt:old+1000,poolDay:'20261127'});
+ const q={code:row.code,price:10.32,pct:6,quoteAt:now-15000,receivedAt:now-1000,tradeDate:'2026-12-04',quoteSource:'tencent',priceBasis:'unadjusted',quoteStatus:'recent-unverified'};
+ const before=JSON.stringify(row),read=projectCardPrices(row,q,now);
+ assert.equal(read.record.price,7.76);assert.equal(read.current.price,10.32);assert.equal(read.record.day,'2026-11-27');
+ assert.equal(projectCardPrices(row,q,now+1).current,null);
+ for(const bad of [{...q,code:'002198'},{...q,tradeDate:'2026-12-03'},{...q,receivedAt:now+1},{...q,sourceConflict:true},{...q,priceBasis:'qfq'},{...q,quoteAt:null}])
+  assert.equal(projectCardPrices(row,bad,now).current,null);
+ assert.equal(projectCardPrices(row,null,now).current,null);
+ assert.equal(projectCardPrices({...row,poolDay:'20261204',quoteAt:q.quoteAt,receivedAt:q.receivedAt},q,now).current,null);
+ assert.equal(JSON.stringify(row),before);
+});
+test('P0 distinguishes current market distribution from stale, scoped or contradictory batches',async()=>{
+ const {currentDistribution,currentBreadthSample}=await evidence,now=at('2026-12-04','10:14'),day='2026-12-04';
+ const r={kind:'market-distribution-intraday',day,source:'打板客',scope:'沪深京 A 股（含 ST）',quoteAt:now-60000,knownAt:now-1000,observed:5000,total:5400,adv:1800,dec:3160,flat:40,upLimit:33,downLimit:5};
+ assert.equal(currentDistribution(r,day,now),r);
+ for(const bad of [{...r,day:'2026-12-01'},{...r,quoteAt:now-900001},{...r,knownAt:now+1},{...r,scope:'专题池'},{...r,downLimit:3161},{...r,observed:4999},{...r,sourceConflict:true},{...r,kind:'market-distribution'}])
+  assert.equal(currentDistribution(bad,day,now),null);
+ const sample={trading:true,marketClock:{day,trading:true},dashboard:{source:'V6',mood:{upN:1800,downN:3059,flatN:41,scope:{snapAt:now-5000,sample:4900}}}};
+ assert.equal(currentBreadthSample(sample,now).dec,3059);
+ assert.equal(currentBreadthSample(sample,now).decisionEligible,false,'an acquisition timestamp alone cannot establish source-qualified environment inputs');
+ assert.equal(currentBreadthSample(sample,now+900001),null);
+ assert.equal(currentBreadthSample({...sample,dashboard:{mood:{...sample.dashboard.mood,flatN:40}}},now),null);
+});
+test('P0 dashboard projects independent original market quote, not frozen candidate price',()=>{
+ const {dashboardView}=require('../src/core/dashboard-view');
+ const now=at('2026-12-04','10:14'),old=at('2026-11-27');
+ const row={code:'002197',name:'隔离样本',price:7.76,quoteAt:old,quoteSource:'eastmoney',receivedAt:old+1000};
+ const q={code:row.code,price:10.32,pct:6,quoteAt:now-15000,receivedAt:now-1000,tradeDate:'2026-12-04',quoteSource:'tencent',quoteMode:'public-live-unverified',priceBasis:'unadjusted',canTrade:true,canNotify:true};
+ const state={candidatePool:[row],stocks:[q],stocksAt:now},before=JSON.stringify(state),d=dashboardView(state,null,now);
+ assert.equal(d.rows[0].price,7.76);assert.equal(d.rows[0].currentQuote.price,10.32);assert.equal(d.rows[0].currentQuote.canTrade,false);
+ assert.equal(dashboardView(state,null,now+1).rows[0].currentQuote,null);
+ assert.equal(dashboardView({...state,stocks:[q,{...q,price:10.31}]},null,now).rows[0].currentQuote,null);
+ assert.equal(JSON.stringify(state),before);
+});

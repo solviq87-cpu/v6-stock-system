@@ -96,7 +96,7 @@ export function createTradingHome(ctx,accountPanel,brief){
  // Repaint existing evidence when the 15-second display boundary expires. No request.
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>{if(lastPaint&&live())paint(...lastPaint);}});
  const researchFacts=readout=>readout?[
-  h('small',{class:'fy-home-pick-source'},'板块 '+(readout.sector||'未知')+' · 价格 '+(readout.price===null?'未知':format(readout.price))+' · 涨跌 '+(readout.pct===null?'未知':percent(readout.pct))),
+  h('small',{class:'fy-home-pick-source'},'板块 '+(readout.sector||'未知')+' · 原记录价（非当前行情） '+(readout.price===null?'未知':format(readout.price))+' · 涨跌 '+(readout.pct===null?'未知':percent(readout.pct))),
   h('small',{class:'fy-home-pick-source'},(readout.quoteSource||'来源未知')+' · '+(readout.quoteAt===null?'报价时点未知':dateTime(readout.quoteAt))+' · '+readout.quoteLabel),
   h('small',{class:'fy-home-pick-why'},readout.scoreLabel+' · '+readout.riskLabel),
   h('small',{class:'fy-home-pick-source'},readout.opportunityLabel)
