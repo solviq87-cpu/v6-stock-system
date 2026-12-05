@@ -5,12 +5,13 @@ const declared=(e,k)=>e?.[k]!==undefined&&e[k]!==null;
 // Match the original research archive's rejection vocabulary. A source may
 // declare withdrawal in status, a flag, or its quality receipt; none of these
 // may disappear when the market/sector context is projected into a candidate.
-const flags=['retracted','withdrawn','revoked','superseded','conflict','sourceConflict','simulated','synthetic','mock','fixture','testSample','stale','expired','invalidated'];
+const flags=['retracted','withdrawn','revoked','superseded','conflict','sourceConflict','quoteSourceConflict','simulated','synthetic','mock','fixture','testSample','stale','expired','invalidated'];
 const invalidationClocks=['retractedAt','supersededAt','invalidatedAt'];
 const truth=x=>[true,1,'true','1','是'].includes(x);
 const unavailable=x=>typeof x==='string'&&/^(?:unknown|unavailable|not-requested|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(x.trim());
 function declaredProblem(e){
- return flags.some(k=>truth(e[k]))||unavailable(e.status)||unavailable(e.evidenceStatus)||
+ return (Object.hasOwn(e,'quoteSourceConflict')&&e.quoteSourceConflict!==false)||
+  flags.some(k=>truth(e[k]))||unavailable(e.status)||unavailable(e.evidenceStatus)||
   ['simulation','simulated','synthetic','mock','fixture'].includes(e.mode)||
   typeof e.source==='string'&&['simulated','fixture','synthetic','mock'].includes(e.source.trim().toLowerCase())||
   e.closed===false||e.isClosed===false||e.quality?.usable===false||e.quality?.fresh===false||
@@ -45,7 +46,7 @@ function contextReference(e,status){
   status:unavailable(e.status)?e.status:status,
   ...Object.fromEntries(times.map(key=>[key,declared(e,key)?researchInstant(e[key]):null]))};
  for(const key of [...flags,...invalidationClocks,'evidenceStatus','mode','closed','isClosed','quality','missingReason','missingReasons'])
-  if(declared(e,key))reference[key]=structuredClone(e[key]);
+  if(declared(e,key)||key==='quoteSourceConflict'&&Object.hasOwn(e,key))reference[key]=structuredClone(e[key]);
  return reference;
 }
 // Freshness is measured from the original source clock when supplied.
