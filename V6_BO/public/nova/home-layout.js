@@ -144,8 +144,8 @@ export function createTradingHome(ctx,accountPanel,brief){
   stamp.dataset.marketPhase=session.phase;
   stamp.dataset.dataDay=session.day||'';
   const quotes=parts.indexAvailability;
-  if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,'暂未收到报价',node)));
-  else updateReadout(indexHost,homeEmpty('三大指数','暂未收到当期报价',...parts.indices));
+  if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,quotes[i].conflict?'来源冲突，待核验':'暂未收到报价',node)));
+  else updateReadout(indexHost,homeEmpty('三大指数',quotes.some(q=>q.conflict)?'来源冲突，待核验':'暂未收到当期报价',...parts.indices));
   // The account panel itself must not stay mounted in an unauthorized disclosure.
   const canReadAccount=ctx.role==='edit';
   if(!canReadAccount){hasAccount=false;positions=null;}
@@ -162,7 +162,9 @@ export function createTradingHome(ctx,accountPanel,brief){
   }
   lastSession=session;lastRole=ctx.role;lastLists=opportunityLists(state,picks,session,lastRole==='edit');
   rankedScope=!!session.day&&picks?.day===session.day&&Array.isArray(picks.items)&&picks.items.length>0&&picks.items.length===lastLists.ranked.length&&lastLists.ranked.some(item=>item.row.pickSource==='V6 策略命中');
-  expiry.watch(Object.values(lastLists).flat().map(item=>item.readout?.quoteAt).filter(Number.isSafeInteger).map(at=>at+15001));
+  // Index evidence expires even if there are no selected stocks and no new response.
+  expiry.watch([...Object.values(lastLists).flat().map(item=>item.readout?.quoteAt),
+   ...quotes.filter(q=>!q.conflict&&q.kind?.startsWith('今日盘中报价')).map(q=>q.originalAt)].filter(Number.isSafeInteger).map(at=>at+15001));
   const selected=lastLists.ranked.filter(item=>item.row.pickSource==='V6 策略命中');
   updateReadout(featured,h('h3',{},rankedScope?'系统精选 · '+selected.length+' 只 ':'系统精选 · 待核验 ',
     h('abbr',{class:'fy-term',tabindex:'0',title:'评分用于比较候选排序，最高展示三只。','aria-label':'什么是精选评分','data-help':'评分用于比较候选排序，最高展示三只。'},'?')),
