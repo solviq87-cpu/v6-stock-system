@@ -25,7 +25,10 @@ function buildHypothesisTimeline(state, asOf) {
   const rows = visible.map((h,i) => {
     // Preserve the first label: an invalid receipt must not be replaced by a later duplicate.
     const first = outcomes.find(o => o?.hypothesisHash === h.hypothesisHash && o.targetDate === h.targetDate);
-    const outcome = first && known(first.knownAt,asOf) && known(first.recordedAt,asOf) &&
+    // A scheduled review can run later than the actual daily-close receipt.
+    // Validate label maturity against its target day, never the scheduler deadline.
+    const targetClose = day(h.targetDate) ? Date.parse(h.targetDate+'T15:00:00+08:00') : null;
+    const outcome = targetClose !== null && first && first.knownAt>=targetClose && known(first.knownAt,asOf) && known(first.recordedAt,asOf) &&
       first.knownAt>h.decisionAt && first.knownAt<=first.recordedAt && first.recordedAt>=h.recordedAt ? first:null;
     const previous = visible[i-1], before = new Set(arr(previous?.matchedPatternIds)), after = new Set(arr(h.matchedPatternIds));
     const changes = [];
@@ -37,7 +40,7 @@ function buildHypothesisTimeline(state, asOf) {
       observationHash:hash(h.observationHash),previousId:previous?.hypothesisHash||null,changes,
       addedPatterns:[...after].filter(x=>!before.has(x)).map(x=>text(x,90)),removedPatterns:[...before].filter(x=>!after.has(x)).map(x=>text(x,90)),
       outcome:outcome?{direction:text(outcome.outcome),matched:typeof outcome.matched==='boolean'?outcome.matched:null,knownAt:outcome.knownAt,recordedAt:outcome.recordedAt,evidenceBundleHash:hash(outcome.evidenceBundleHash)}:null,
-      corrections:outcome?arr(state?.corrections).filter(c=>c?.hypothesisHash===h.hypothesisHash&&known(c.knownAt,asOf)&&known(c.recordedAt,asOf)&&c.knownAt>h.decisionAt&&c.knownAt<=c.recordedAt&&c.recordedAt>=outcome.recordedAt).length:0};
+      corrections:outcome?arr(state?.corrections).filter(c=>c?.hypothesisHash===h.hypothesisHash&&known(c.knownAt,asOf)&&known(c.recordedAt,asOf)&&c.knownAt>=targetClose&&c.knownAt>h.decisionAt&&c.knownAt<=c.recordedAt&&c.recordedAt>=outcome.recordedAt).length:0};
   });
   return {total:rows.length,limit:50,truncated:rows.length>50,rows:rows.slice(-50),...flags,
     meaning:'冻结研究判断的变化记录；不同目标日的差异不等于因果解释，结果修订不重写首次评价'};

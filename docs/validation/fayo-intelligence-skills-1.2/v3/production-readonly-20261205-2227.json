@@ -1,0 +1,42 @@
+{
+  "scope": "read-only production observation; no vendor dispatch or writes",
+  "runtimeObservedAt": "2026-12-05T22:27:36.144Z",
+  "version": "20261205aa",
+  "serverSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+  "serverBytes": 2003061,
+  "process": {
+    "pid": 125446,
+    "startedAt": "2026-12-05T22:27:31.367Z",
+    "rssKiB": 152352,
+    "instanceCount": 1,
+    "loadedMatchesDiskByToolStartMtimeHeuristic": true,
+    "exitCause": null,
+    "restartedByThisTask": false
+  },
+  "quoteObservedAt": "2026-12-05T22:27:39.128Z",
+  "recovery": {
+    "phase": "partial",
+    "referenceDay": "2026-12-04",
+    "consecutiveMisses": 5,
+    "lastAttemptIssue": "archive-failed",
+    "lastAttemptAt": 1796503674380,
+    "nextRetryAt": 1796505543631
+  },
+  "cachedIndex": {
+    "source": "tencent-index",
+    "sampleCount": 4,
+    "quoteAtMin": 1796363256000,
+    "quoteAtMax": 1796363259000,
+    "quoteAtChinaTime": "2026-12-04 13:47:36–13:47:39 Asia/Shanghai",
+    "isClosingEvidence": false
+  },
+  "capabilityObservedAt": "2026-12-05T22:27:45.967Z",
+  "independentRecoveryAvailable": false,
+  "productionChanged": false,
+  "productionAccepted": false,
+  "limitations": [
+    "process identity changed; no exit cause or restart cause evidence",
+    "cached provider available statuses are not source entitlement or freshness verification",
+    "no final close, live session, complete data restore or T+n acceptance"
+  ]
+}

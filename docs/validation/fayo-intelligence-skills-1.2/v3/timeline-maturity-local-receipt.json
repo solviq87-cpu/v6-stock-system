@@ -1,0 +1,32 @@
+{
+  "scope": "synthetic target-day label maturity projection; no journal writes or market acceptance",
+  "base": "cc5a7a1c2296e525a7c8e12031504a0487bcc728",
+  "oldSourceSha256": "e4284f128084d24ae70375d9c62bc16a13ee9e94f293a633b82558f7f99a8443",
+  "newSourceSha256": "8eab8a3f03332c91ed18f1bc749977d2f9995af4039cebf88245ddb0932e135b",
+  "before": {
+    "tests": 5,
+    "pass": 1,
+    "fail": 4,
+    "method": "temporary identical test with only source import path changed to exact baseline source"
+  },
+  "firstFocusedAfter": {
+    "pass": 31,
+    "fail": 1,
+    "reason": "old test fixture reviewed before its newly corrected due date; coherent target-day clocks restored without removing impossible-first-label assertion"
+  },
+  "finalFocusedPass": 32,
+  "consumerFiles": [
+    "V6_BO/tests/fayo-evidence-condition-participation.test.js",
+    "V6_BO/tests/fayo-r-observation-monitor-role.test.js",
+    "V6_BO/tests/hypothesis-timeline-maturity.test.js",
+    "V6_BO/tests/intelligent-linkage-automatic-research-authority.test.js",
+    "V6_BO/tests/phase4-rule-comparison-integrity.test.js",
+    "V6_BO/tests/price-event-research-agent.test.js",
+    "V6_BO/tests/research-decision-review.test.js"
+  ],
+  "consumerCommand": "node --test V6_BO/tests/fayo-evidence-condition-participation.test.js V6_BO/tests/fayo-r-observation-monitor-role.test.js V6_BO/tests/hypothesis-timeline-maturity.test.js V6_BO/tests/intelligent-linkage-automatic-research-authority.test.js V6_BO/tests/phase4-rule-comparison-integrity.test.js V6_BO/tests/price-event-research-agent.test.js V6_BO/tests/research-decision-review.test.js",
+  "consumerPass": 95,
+  "policy": "daily target close in Asia/Shanghai, not later scheduled review deadline; original first label retained",
+  "productionChanged": false,
+  "fullFinalHeadCI": "pending"
+}
