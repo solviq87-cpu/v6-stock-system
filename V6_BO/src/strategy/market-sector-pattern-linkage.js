@@ -10,7 +10,7 @@ const scoreOk=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&
 const chinaDate=now=>new Date(now+8*3600000).toISOString().slice(0,10);
 const safeName=value=>typeof value==='string'?value.slice(0,80):'';
 const sameStock=(r,symbol,keys=['symbol','code'])=>r&&keys.every(k=>r[k]==null||r[k]===symbol);
-const adverse=r=>r&&['sourceConflict','conflict','retracted','withdrawn','revoked','simulated','synthetic','mock','fixture'].some(k=>Object.hasOwn(r,k)&&r[k]!==false);
+const adverse=r=>r&&['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','simulated','synthetic','mock','fixture'].some(k=>Object.hasOwn(r,k)&&r[k]!==false);
 const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000;
 function breadthConsistent(m){
  if(!m||adverse(m))return false;
