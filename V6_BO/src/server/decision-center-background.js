@@ -1,6 +1,8 @@
 'use strict';
 const runtimeTrace=require('../core/runtime-trace');
 const {digest}=require('../core/research-workspace-store');
+const {aShareCalendarDate,isAShareCalendarDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
+const timeOK=at=>Number.isSafeInteger(at)&&at>0&&at<=MAX_MARKET_INSTANT;
 const NO_ARCHIVE='尚无已封存的原始财报回执';
 
 // One bounded research task per minute. Page reads never launch collectors and
@@ -43,7 +45,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
         continue;
       }
       const sets=Object.values(data.datasets||{}),times=sets.map(set=>set?.receivedAt);
-      if(data.symbol!==code||data.source!=='eastmoney-financials'||!times.length||
+      if(result?.missingByCode?.[code]!=null||data.symbol!==code||(data.code!=null&&data.code!==code)||data.source!=='eastmoney-financials'||!times.length||
         times.some(at=>!Number.isSafeInteger(at)||at<=0||at>validation.asOf)){stats.blocked++;continue;}
       const oldest=Math.min(...times),newest=Math.max(...times);
       let evidence;try{evidence=require('../core/decision-evidence').fundamentalEvidence(data,{code,day:currentDay,now});}catch{}
@@ -77,7 +79,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       return 'FINANCIAL_ARCHIVE_REJECTED';
     }
     try {
-      if(stored.symbol!==code||stored.source!=='eastmoney-financials'||digest(stored.datasets)!==fingerprint)
+      if(missing!=null||stored.symbol!==code||(stored.code!=null&&stored.code!==code)||stored.source!=='eastmoney-financials'||digest(stored.datasets)!==fingerprint)
         return 'FINANCIAL_ARCHIVE_RECEIPT_MISMATCH';
     }catch{return 'FINANCIAL_ARCHIVE_REJECTED';}
     return null;
@@ -105,9 +107,9 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
   }
   async function tick() {
     const now = clock(), current = session(), authority=authorityVersion();
-    if (authority===null||!Number.isSafeInteger(now)||now<=0||now>8e15||pending || now < nextAt || !enabled() || !isPrimary() || !current?.openDay) return null;
+    if (authority===null||!timeOK(now)||pending || now < nextAt || !enabled() || !isPrimary() || current?.openDay!==true||current.calendarKnown===false) return null;
     const currentDay = normalizeDay(current.day);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(currentDay)) return null;
+    if (!isAShareCalendarDate(currentDay)||currentDay!==aShareCalendarDate(now)) return null;
     if (day !== currentDay) { day=currentDay;attempts.clear();financialCursor=0;historyCache={day:'',at:0,codes:[],cursor:historyCache.cursor}; }
     const codesOf = (rows,limit=30) => [...new Set((Array.isArray(rows)?rows:[]).map(row => typeof row === 'string' ? row : row?.code)
       .filter(code => typeof code === 'string' && /^\d{6}$/.test(code)))].slice(0,limit);
@@ -121,7 +123,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     // Re-promotion cannot authorize a lookup or collector from before the
     // original demotion. The same closure guards the worker's write checkpoint.
     const stillEligible=(at=clock(),notBefore=now)=>{try{const live=session();return currentRun&&authorityVersion()===authority&&enabled()&&isPrimary()&&live?.openDay&&
-      normalizeDay(live.day)===currentDay&&Number.isSafeInteger(at)&&at>=notBefore&&at<=8e15&&
+      live.calendarKnown!==false&&live.openDay===true&&normalizeDay(live.day)===currentDay&&timeOK(at)&&at>=notBefore&&aShareCalendarDate(at)===currentDay&&
       (live.minute>=960)===afterClose&&(afterClose||live.trading)&&authorityVersion()===authority;}catch{return false;}};
     const lateResult=(at,dispatchAt)=>{
       root.mark('blocked','BUSINESS_REJECTED');

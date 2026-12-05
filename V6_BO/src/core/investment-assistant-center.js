@@ -224,13 +224,24 @@ function buildAssistantCenter(input={}) {
   return {...result,candidates,...(focus&&focus.status!=='not-configured'?{personalResearchFocus:focus}:{})};
 }
 
+// Preserve the original report slot even when a caller reconstructs a plan.
+// A post-open report cannot acquire an auction or premarket label merely by
+// supplying a valid same-day dedupe key. The existing schedule owns permission.
+function reportPhaseMatches(plan,now){
+ const day=date(plan.day),base=Date.parse(day+'T00:00:00+08:00');
+ const due=(plan.dueAt-base)/60000,through=(plan.expiresAt-base)/60000,minute=(now-base)/60000;
+ if(plan.key==='premarket')return due>=0&&minute<565&&through<=565;
+ if(plan.key==='auction')return due>=565&&minute<570&&through<=570;
+ if(plan.key==='close')return due>=900&&minute>=900&&through<=1440;
+ return true;
+}
 function buildAssistantScheduledReport(report,input={}) {
   const plan=object(report),now=input.now===undefined?Date.now():input.now;
   if(!instant(now)) throw Error('助理报告时钟无效');
   const rejected=reason=>({ready:false,reason,text:null,event:null,authorizesDelivery:false,canTrade:false});
   if(!ASSISTANT_REPORTS.includes(plan.key)||!date(plan.day)||date(plan.day)!==aShareCalendarDate(now)||
     !instant(plan.dueAt)||!instant(plan.expiresAt)||plan.dueAt>now||now>=plan.expiresAt||
-    plan.dueAt>=plan.expiresAt||aShareCalendarDate(plan.dueAt)!==date(plan.day))
+    plan.dueAt>=plan.expiresAt||aShareCalendarDate(plan.dueAt)!==date(plan.day)||!reportPhaseMatches(plan,now))
     return rejected('REPORT_TIME_OR_IDENTITY_INVALID');
   // Identity is derived from the original schedule, never from a caller's
   // arbitrary event ID. Keep the original runtime's SHA-256 contract.

@@ -8,10 +8,20 @@ const identity=members=>createHash('sha256').update(members.sort().join('|')).di
 // Compare the same supplier population between publications. Reclassification,
 // missing members or provider switches start a new trail.
 function marketFrame(quotes,at){
- const groups=new Map(),population=[];
- let sum=0;
- for(const q of quotes){
-  if(!finite(q.pct))continue;
+ const groups=new Map(),population=[],counts=new Map();
+ const day=aShareCalendarDate(at);
+ const rows=Array.isArray(quotes)?quotes:[];
+ const codeOK=x=>typeof x==='string'&&/^\d{6}$/.test(x);
+ for(const q of rows)if(codeOK(q?.code))counts.set(q.code,(counts.get(q.code)||0)+1);
+ let sum=0,excluded=0;
+ for(const q of rows){
+  // The owning opportunity-study already filters quotes by its original
+  // permission gate. Recheck declared identities/times at this aggregate too;
+  // older value-only research inputs remain descriptive, never verified live.
+  const timeOK=t=>Number.isSafeInteger(t)&&t>0&&t<=at&&aShareCalendarDate(t)===day;
+  if(!codeOK(q?.code)||counts.get(q.code)!==1||typeof q.quoteSource!=='string'||!q.quoteSource.trim()||!finite(q.pct)||q.pct< -100||
+     (q.tradeDate!=null&&q.tradeDate!==day)||(q.quoteAt!=null&&!timeOK(q.quoteAt))||
+     (q.receivedAt!=null&&(!timeOK(q.receivedAt)||(q.quoteAt!=null&&q.receivedAt<q.quoteAt)))){excluded++;continue;}
   const member=q.code+':'+q.quoteSource;
   population.push(member);sum+=q.pct;
   if(typeof q.sector!=='string'||!q.sector.trim())continue;
@@ -30,7 +40,7 @@ function marketFrame(quotes,at){
   }
  }
  const mean=population.length?sum/population.length:null;
- return {at,day:aShareCalendarDate(at),population:identity(population),count:population.length,mean,
+ return {at,day,population:identity(population),count:population.length,mean,excludedRows:excluded,
   groups:[...groups.values()].slice(0,300).map(g=>({name:g.name,members:identity(g.members),count:g.members.length,
    up:g.up,leaders:g.leaders,flow:g.flows.size===1?[...g.flows.values()][0]:null,mean:g.sum/g.members.length,relative:g.sum/g.members.length-mean}))};
 }

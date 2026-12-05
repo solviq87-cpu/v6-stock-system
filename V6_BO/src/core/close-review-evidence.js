@@ -42,8 +42,9 @@ async function northTurnover(day,get){
   const params=new URLSearchParams({reportName:'RPT_MUTUAL_DEAL_HISTORY',columns:'MUTUAL_TYPE,TRADE_DATE,DEAL_AMT',
    sortColumns:'TRADE_DATE',sortTypes:'-1',pageSize:'8',pageNumber:'1',filter:'(MUTUAL_TYPE="'+type+'")'});
   const data=await get('https://datacenter-web.eastmoney.com/api/data/v1/get?'+params,8500);
-  const row=data?.result?.data?.find(item=>item.MUTUAL_TYPE===type&&normalizeDay(String(item.TRADE_DATE).slice(0,10))===day);
-  return typeof row?.DEAL_AMT==='number'&&Number.isFinite(row.DEAL_AMT)&&row.DEAL_AMT>=0?row.DEAL_AMT:null;
+  const candidates=Array.isArray(data?.result?.data)?data.result.data.filter(item=>item?.MUTUAL_TYPE===type&&normalizeDay(String(item.TRADE_DATE).slice(0,10))===day):[];
+  const row=candidates.length===1?candidates[0]:null;
+  return row&&!poolBad(row)&&typeof row.DEAL_AMT==='number'&&Number.isFinite(row.DEAL_AMT)&&row.DEAL_AMT>=0?row.DEAL_AMT:null;
  };
  const [sh,sz]=await Promise.all([fetch('001'),fetch('003')]);
  return sh===null||sz===null?null:(sh+sz)*1e6;
@@ -52,10 +53,16 @@ async function northTurnover(day,get){
 function marketTurnover(rows,day){
  const close=Date.parse(day+'T15:00:00+08:00');
  const end=Date.parse(day+'T23:59:59+08:00');
- if(!Array.isArray(rows))return null;
- const parts=['1.000001','0.399001'].map(code=>rows?.find(row=>row.code===code&&row.tradeDate===day&&
-  row.quoteAt>=close&&row.quoteAt<=end&&Number.isSafeInteger(row.turnoverAmountYuan)&&row.turnoverAmountYuan>0));
- return parts.every(Boolean)?parts.reduce((sum,row)=>sum+row.turnoverAmountYuan,0):null;
+ if(!Array.isArray(rows)||normalizeDay(day)!==day||!Number.isSafeInteger(close)||!Number.isSafeInteger(end))return null;
+ const parts=['1.000001','0.399001'].map(code=>{
+  // A contradictory second receipt for the same exchange/date is not a
+  // second market; never choose whichever response happened to be first.
+  const matches=rows.filter(row=>row?.code===code&&row.tradeDate===day),row=matches.length===1?matches[0]:null;
+  return row&&!poolBad(row)&&(row.symbol==null||row.symbol===code)&&Number.isSafeInteger(row.quoteAt)&&row.quoteAt>=close&&row.quoteAt<=end&&
+   Number.isSafeInteger(row.turnoverAmountYuan)&&row.turnoverAmountYuan>0?row:null;
+ });
+ const total=parts.every(Boolean)?parts.reduce((sum,row)=>sum+row.turnoverAmountYuan,0):null;
+ return Number.isSafeInteger(total)?total:null;
 }
 
 function reasonFromF10(html,day){
@@ -237,9 +244,10 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const priority=(poolMatches(freshSealed,day)?freshSealed.records:[]).filter(row=>!known.has(row.symbol))
     .sort((a,b)=>(height(b)||0)-(height(a)||0)||(b.amountCny||0)-(a.amountCny||0)).slice(0,4);
    const backups=await Promise.allSettled(priority.map(row=>fetchReason(row.symbol,day)));
-   for(const response of backups){
+   for(const [i,response] of backups.entries()){
     const row=result(response);
-    if(row)reasons.push(row);
+    if(row&&row.code===priority[i].symbol&&typeof row.text==='string'&&row.text.trim()&&row.source==='同花顺 F10'&&
+     (row.tradeDate==null||row.tradeDate===day)&&(row.day==null||row.day===day)&&!poolBad(row))reasons.push(row);
    }
    const reasonChannels={primaryCount,f10Count:reasons.length-primaryCount,f10Attempted:priority.length};
    const priorBatch=days.get(day);
