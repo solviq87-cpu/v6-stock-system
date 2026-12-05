@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "task_file": "docs/fayo-ai-v3/tasks/fayo-final-closure-20261205.md",
+  "task_blob_sha": "891028eca89689cefcfa4ddddb22124f759c0e9e",
+  "registry_commit": "06b12b6230672ed050cfb4f998935d4ca7f69016",
+  "registry_sources": [
+    {
+      "kind": "skill",
+      "path": "V6_BO/config/intelligence-skills.json",
+      "blob_sha": "73e071e6a0a140d6ea890690753ace5f05c4c596",
+      "count": 51
+    },
+    {
+      "kind": "governance",
+      "path": "V6_BO/config/system-governance.json",
+      "blob_sha": "ace3560b7f628a502564ea0a5000260e74432cd7",
+      "count": 50
+    },
+    {
+      "kind": "linkage",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "blob_sha": "652ec7fffeee6888324e7c8269664df8c0ce3964",
+      "count": 40
+    }
+  ],
+  "historical_runs": [
+    {
+      "run_id": 47521396608,
+      "workflow": "V6 CI",
+      "head_sha": "06b12b6230672ed050cfb4f998935d4ca7f69016"
+    },
+    {
+      "run_id": 47521396627,
+      "workflow": "V6 UI Browser Geometry",
+      "head_sha": "06b12b6230672ed050cfb4f998935d4ca7f69016"
+    },
+    {
+      "run_id": 47521396598,
+      "workflow": "V6 PR Commit Coverage",
+      "head_sha": "06b12b6230672ed050cfb4f998935d4ca7f69016"
+    }
+  ]
+}

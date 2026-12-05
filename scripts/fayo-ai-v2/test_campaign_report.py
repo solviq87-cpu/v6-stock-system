@@ -160,6 +160,31 @@ class ReportTest(unittest.TestCase):
         with self.assertRaises(r.Stop):
             e.report_evidence(self.root, self.env)
 
+    def test_registry_artifact_preserves_original_denominator_without_acceptance(self):
+        self.save_plan([], [issue("LIVE_VALIDATION")])
+        plan = json.loads((self.plan_dir / "plan.json").read_bytes())
+        snap = {"state": "VERIFIED_ORIGINAL_REGISTRY", "dev": DEV, "task_file": plan["task_file"],
+                "registry_commit": DEV, "manifest_blob_sha": COMMIT,
+                "task_blob_sha": r.blobsha(plan["master"].encode()),
+                "original_task_count": 1,
+                "identities": [{"kind": "skill", "original_id": "openbb"}],
+                "historical_ci": [{"current_full_acceptance": False, "status": "VERIFIED_HISTORICAL_CI"}],
+                "full_acceptance_count": None, "completion_percent": None}
+        plan["original_registry"] = snap
+        r.save(self.plan_dir / "plan.json", plan)
+        r.save(self.plan_dir / "registry.json", snap)
+        status = json.loads((self.plan_dir / "status.json").read_bytes())
+        status["registry_sha256"] = r.digest((self.plan_dir / "registry.json").read_bytes())
+        r.save(self.plan_dir / "status.json", status)
+        self.env["PLAN_SHA"] = r.digest((self.plan_dir / "plan.json").read_bytes())
+        report = e.report_evidence(self.root, self.env)
+        self.assertEqual(report["original_inventory"]["verified_original_task_count"], 1)
+        self.assertIsNone(report["acceptance"]["completion_percent"])
+        self.assertEqual(report["next_round"]["original_registry"], snap)
+        (self.plan_dir / "registry.json").write_bytes(b"{}")
+        with self.assertRaises(r.Stop):
+            e.report_evidence(self.root, self.env)
+
     def test_failed_planner_not_reclassified_as_no_work(self):
         self.env["PLAN_RESULT"] = "failure"
         report = e.report_evidence(self.root, self.env)

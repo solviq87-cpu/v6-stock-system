@@ -11,6 +11,7 @@ import sys
 
 import runner as r
 import campaign_report as evidence
+import campaign_registry as registry
 
 PLAN_DIR = Path("campaign-plan")
 PLAN = PLAN_DIR / "plan.json"
@@ -86,7 +87,7 @@ def check_batches(result, cfg, candidates=None):
     return result
 
 
-def planning_context(master, cfg, candidates, entries, blocked):
+def planning_context(master, cfg, candidates, entries, blocked, original_registry=None):
     """Give the planner the actual screened scope, not raw repository paths."""
     r.need(not set(candidates).intersection(blocked), "Planning scope contains a blocked path.")
     tests = [p for p, e in sorted(entries.items())
@@ -107,6 +108,7 @@ def planning_context(master, cfg, candidates, entries, blocked):
                            for p, e in sorted(candidates.items())],
             "existing_test_paths": tests,
             "original_inventory": evidence.inventory(master),
+            "verified_original_registry": original_registry,
             "blocked_source_paths": sorted(p for p in blocked if r.source_allowed(p))[:1800]}
 
 
@@ -136,6 +138,12 @@ def plan():
              "not_a_task_level_conflict_count": True,
              "independent_unopened_branches_not_scanned": True}
     r.save(PLAN_DIR / "scope.json", scope)
+    original_registry = registry.snapshot(cfg["task_file"], entries, dev)
+    if original_registry is not None:
+        r.save(PLAN_DIR / "registry.json", original_registry)
+        status["registry_sha256"] = r.digest((PLAN_DIR / "registry.json").read_bytes())
+        status["registry_state"] = original_registry["state"]
+        r.save(PLAN_DIR / "status.json", status)
     if cfg["mode"] == "dry-run":
         status["state"] = "dry-run-complete"
         r.save(PLAN_DIR / "status.json", status)
@@ -184,7 +192,7 @@ def plan():
             "verified evidence. ALREADY_COMPLETED is an advisory claim requiring review. "
             "Keep task IDs and original requirements traceable; do not invent task IDs or counts. "
             "Return zero batches if none can safely be scoped; do not invent work or claim completion.",
-            planning_context(master, cfg, candidates, entries, blocked),
+            planning_context(master, cfg, candidates, entries, blocked, original_registry),
             CAMPAIGN_SCHEMA, 4000)
     check_batches(result, cfg, candidates)
     issues = evidence.validate_issues(result["unresolved"], legacy=False)
@@ -194,6 +202,8 @@ def plan():
          "count": cfg["count"], "slots": cfg["slots"], "per_batch": cfg["per_batch"],
          "total": cfg["total"], "planner_calls": budget.calls,
          "batches": result["batches"], "unresolved": result["unresolved"]}
+    if original_registry is not None:
+        p["original_registry"] = original_registry
     r.check_model_data(p, credentials, "Campaign plan contains credential-like content.")
     r.save(PLAN, p)
     sha = r.digest(PLAN.read_bytes())
@@ -212,7 +222,7 @@ def load_plan(cfg):
     r.need(len(raw) <= 150000 and not PLAN.is_symlink()
            and r.digest(raw) == os.environ["CAMPAIGN_PLAN_SHA"], "Plan artifact identity mismatch.")
     p = json.loads(raw)
-    r.need(set(p) == {"version", "dev", "run_id", "task_file", "master", "count", "slots",
+    r.need(set(p) - {"original_registry"} == {"version", "dev", "run_id", "task_file", "master", "count", "slots",
                      "per_batch", "total", "planner_calls", "batches", "unresolved"}
            and cfg["mode"] == "campaign" and p["version"] == 3
            and p["dev"] == os.environ["GITHUB_SHA"] and p["run_id"] == os.environ["GITHUB_RUN_ID"]
@@ -221,6 +231,7 @@ def load_plan(cfg):
            and (bool(cfg["task_file"]) or p["master"] == cfg["task"]),
            "Campaign plan does not match dispatch.")
     check_batches({"batches": p["batches"], "unresolved": p["unresolved"]}, cfg)
+    registry.checked_snapshot(p.get("original_registry"), p)
     calls = p["planner_calls"]
     r.need(isinstance(calls, list) and len(calls) == 1 and calls[0]["status"] == "completed"
            and 0 < calls[0]["reserved_usd"] <= PLAN_LIMIT, "Planner budget evidence invalid.")
