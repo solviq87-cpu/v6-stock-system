@@ -94,3 +94,38 @@ test('H02 thrown archive capacity error is classified without exposing its origi
  await r.tick();assert.equal(r.display().lastAttemptIssue,'archive-failed');assert.equal(r.display().lastArchiveIssue,'MARKET_ARCHIVE_CAPACITY');
  assert.equal(r.display().lastSuccessAt,null);assert.ok(!JSON.stringify(r.display()).includes('synthetic private path'));
 });
+
+test('H02 capacity telemetry follows only current durable receipts and never authorizes stale publication',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-capacity-recovery-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'market.json');let clock=at,target=day,value=1,reply={ok:true,result:{revision:1,archiveCapacityState:'critical'}};
+ const opts={file,getDay:()=>target,clock:()=>clock,collect:async()=>({rows:[{date:target,knownAt:clock,source:'fixture',upLimit:value}]}),save:async()=>reply};
+ const r=createMarketRecovery(opts);await r.tick();
+ assert.equal(r.display().lastArchiveCapacityState,'critical');assert.equal(r.display().lastSuccessAt,at);
+ assert.equal(createMarketRecovery({...opts,isReplica:()=>true}).display().lastArchiveCapacityState,'critical');
+ clock+=3600000;value=2;reply={ok:false,httpStatus:413,code:'MARKET_ARCHIVE_CAPACITY',archiveCapacityState:'over-limit'};
+ await r.tick();let d=r.display();assert.equal(d.lastArchiveCapacityState,'over-limit');
+ assert.equal(d.lastArchiveIssue,'MARKET_ARCHIVE_CAPACITY');assert.equal(d.lastSuccessAt,at);assert.equal(d.metrics.upLimit.value,1);
+ target=next;assert.equal(r.display().lastArchiveCapacityState,null);target=day;
+ clock=d.nextRetryAt;reply={ok:false,code:'WORKSPACE_BUSY',archiveCapacityState:'over-limit'};
+ await r.tick();d=r.display();assert.equal(d.lastArchiveCapacityState,null);assert.equal(d.lastSuccessAt,at);
+ clock=d.nextRetryAt;reply={ok:true,result:{revision:2,archiveCapacityState:'warning'}};await r.tick();
+ assert.equal(r.display().lastArchiveCapacityState,'warning');assert.equal(r.display().lastSuccessAt,clock);assert.equal(r.display().metrics.upLimit.value,2);
+});
+test('H02 invalid archive success and unrecognized capacity strings do not become capacity evidence',async()=>{
+ const r=createMarketRecovery({getDay:()=>day,clock:()=>at,collect:async()=>data(day),save:async()=>({ok:true,result:{revision:0,archiveCapacityState:'critical'}})});
+ await r.tick();assert.equal(r.display().lastArchiveCapacityState,null);assert.equal(r.display().lastSuccessAt,null);
+ const valid=createMarketRecovery({getDay:()=>day,clock:()=>at,collect:async()=>data(day),save:async()=>({ok:true,result:{revision:1,archiveCapacityState:'synthetic private path'}})});
+ await valid.tick();assert.equal(valid.display().lastArchiveCapacityState,null);assert.equal(valid.display().lastSuccessAt,at);assert.ok(!JSON.stringify(valid.display()).includes('synthetic private path'));
+});
+test('H02 actual archive writer preserves legacy envelope and returns committed capacity on no-op replay',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-capacity-store-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const {saveRecoveredMarket}=await import('../src/research/shortline/store.mjs');
+ const rows=[{date:day,knownAt:at,source:'fixture',upLimit:1}];
+ const first=await saveRecoveredMarket(root,rows,day);assert.ok(first.revision>0);assert.equal(first.archiveCapacityState,'normal');
+ const file=path.join(root,'research.json'),raw=fs.readFileSync(file,'utf8'),packet=JSON.parse(raw);
+ assert.equal(packet.digest,crypto.createHash('sha256').update(JSON.stringify(packet.state)).digest('hex'));
+ assert.equal(raw,JSON.stringify(packet));assert.equal(packet.state.market.find(x=>x.date===day).upLimit,1);
+ const again=await saveRecoveredMarket(root,rows,day);assert.equal(again.revision,first.revision);assert.equal(again.archiveCapacityState,'normal');assert.equal(fs.readFileSync(file,'utf8'),raw);
+});
