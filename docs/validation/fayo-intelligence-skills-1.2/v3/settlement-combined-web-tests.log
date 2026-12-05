@@ -1,0 +1,55 @@
+
+> v6-browser-research@2026.11.8 test
+> node scripts/run-tests.mjs
+
+✔ deterministic demo yields usable research snapshots and distinct evidence summaries (30.184323ms)
+✔ strict snapshot rejects unsafe symbols, duplicate dates and future evaluation dates (17.769154ms)
+✔ turnover filtering fails missing amount while omission retains the historical research row (21.141153ms)
+✔ tied feature ranks match the average-rank Spearman numerical oracle (2.413698ms)
+✔ future observation timestamp excludes snapshot and factor observations (81.472805ms)
+✔ daily factor reports use only matured labels and never mix later dates into earlier IC (134.325995ms)
+✔ factor IC uses average ranks for ties, constants produce null rather than false evidence (65.909798ms)
+✔ invalid and missing observations reduce per-date sample coverage, rather than creating labels (107.550921ms)
+✔ correlated signal duplicates cannot raise family count and bearish evidence is preserved (0.329495ms)
+✔ historical feature disclosure is checked at its decision close, not the later report time (135.315422ms)
+✔ nonmembers cannot influence factor ranks or snapshot cross-sectional RPS (253.98334ms)
+✔ membership disclosed after entry open cannot qualify an earlier close signal (108.009328ms)
+✔ actual vendor candle IDs map to their candle evidence family (8.333847ms)
+✔ 离线教学规则、周期、风险门及页面使用同一快照 (337.342532ms)
+✔ binary treemap conserves every positive weight across random partitions (7.997426ms)
+✔ missing, conflicting and expired snapshot fields never pass an archived amount check (6.673463ms)
+✔ three complete catalogs distinguish rule sources from unaudited live evidence (1.055833ms)
+✔ Donchian excludes the signal high and seeds ATR from exactly twenty true ranges (3.824399ms)
+✔ Donchian lifecycle enters the next open, exits after a close signal, charges all costs (1.354158ms)
+✔ Donchian ten-day channel exit is distinct from its frozen ATR stop (0.732271ms)
+✔ risk budget, lots, cash and the entry ATR are respected without intraday stop guesses (1.296131ms)
+✔ gap, two-way slippage, commission and sell tax reconcile to cash (0.81836ms)
+✔ stopped holdings retry locked and halted exits while unrealized losses remain marked (0.853873ms)
+✔ a close stop on entry day exits no earlier than the next provided open (T+1) (0.929154ms)
+✔ Wilder RSI2 matches the recurrence oracle and uses100 for flat/no-loss sequences (2.643078ms)
+✔ RSI2 lifecycle uses long-term trend, oversold entry and overbought exit (4.296342ms)
+✔ RSI2 time exit is a local five-session risk adaptation (2.144736ms)
+✔ point-in-time signal and entry-open membership are both required (7.333207ms)
+✔ unobservable signal history, unsupported boards and opening price locks block entry (1.582308ms)
+✔ incomplete or not-yet-closed tails do not affect prices, orders or strategy plans (0.551492ms)
+✔ later price and observation changes cannot rewrite earlier equity or fills (1.606054ms)
+✔ TopK rotation maintains held state, drops at most one and does not equal-weight daily (4.344583ms)
+✔ blocked rotation sell does not manufacture cash or a vacant slot (2.112428ms)
+✔ rotation preserves actual negative held ranks and skips a review with unavailable held ranks (4.27503ms)
+✔ no positive momentum never creates rotation buys (0.645332ms)
+✔ mixed calendars, unsupported wealth adjustments and invalid configuration fail clearly (1.421077ms)
+✔ positive execution-day volume does not change the opening decision; zero rejects the realized fill (1.083414ms)
+✔ static stock status is disclosed, and explicit dated false status overrides a global true (1.28866ms)
+✔ strategy-first page shows full rules, honest evidence and three real research results (512.868362ms)
+✔ manual screener filters do not silently remove the strategy universe (443.87443ms)
+✔ importing new data while a simulation is pending cancels stale results (322.666981ms)
+✔ display, chart and watchlist share completed signal bars: incomplete (316.957006ms)
+✔ display, chart and watchlist share completed signal bars: before-close (204.141215ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4539.144099
