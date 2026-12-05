@@ -1,0 +1,65 @@
+✔ a receipt before the target daily close cannot mature a frozen hypothesis (1.693403ms)
+✔ invalid or missing target days cannot turn a raw outcome into evaluated evidence (0.703126ms)
+✔ a valid close receipt can mature before the later scheduled review deadline (0.253561ms)
+✔ a later duplicate does not conceal the original premature outcome receipt (0.242694ms)
+✔ premature correction clocks cannot add to the valid frozen outcome count (0.359099ms)
+✔ real freeze then later candle receipt closes the first hypothesis and freezes the next without creating returns (23.242562ms)
+✔ observed turnover and volume reach pattern detection while unknown or future turnover cannot become evidence (9.973382ms)
+✔ bootstrap historical download can freeze now but never creates past hypotheses or labels (2.803691ms)
+✔ duplicates are idempotent and subsequent corrected target data cannot rewrite the first score (11.142782ms)
+✔ twenty independent prospective target days unlock conditional research statistics only from the matured prefix (91.668751ms)
+✔ multiple stocks or providers on one date never manufacture independent days or share trained probabilities (12.067782ms)
+✔ overnight and weekend freezing use the next declared session, while late recording and open-session replays do not (3.634278ms)
+✔ future clocks, mixed sources, adjusted prices, bad evidence and fabricated pre-close availability fail closed (4.234308ms)
+✔ first target observation must be closed and actually received after the frozen decision (4.837424ms)
+✔ private paths, corrupt hashes, symlinks and bounded CAS failure preserve the existing history (9.28015ms)
+✔ two real processes racing the same freeze publish one hypothesis and a single chain revision (69.55222ms)
+✔ large repeated-state chains read and advance in a bounded heap while historical reads still validate the tail (3640.3659ms)
+✔ review keeps original timestamp unknown, real zero and private references without mutating input (3.043751ms)
+✔ mismatched symbol, provider, observation or future archive cannot claim linked evidence (1.372311ms)
+✔ old hypothesis requires its own sealed reference and cannot borrow latest evidence (0.490987ms)
+✔ future or cross-symbol rule evidence is not presented as current coverage (0.246139ms)
+✔ condition partitions count disabled, unknown, failure and success separately (0.456255ms)
+✔ eight-word evidence availability cannot become a bullish vote (0.300471ms)
+✔ timeline distinguishes due-without-evidence from evaluation and filters future outcomes (1.980614ms)
+✔ timeline changes are factual fields, revisions retain original outcome and archive stays untouched (0.374512ms)
+✔ timeline is bounded, keeps total and does not silently accept duplicate IDs (1.364198ms)
+✔ different-date and future sector quotes cannot provide same-day amounts or invent leader roles (0.578039ms)
+✔ funnel counts first rejection only and never mutates original ranking (0.920372ms)
+✔ F22.1 shared exact references are disclosed, not counted as independent confirmations (0.742054ms)
+✖ F22.4 impossible first label cannot be replaced by later duplicate (1.03255ms)
+✔ F22.4 rejects reversed archive time and excludes late raw reference at original decision (0.355354ms)
+✔ F22 and F37 evidence withholding preserves unknowns and reports only same-input gate sensitivity (0.330736ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 31
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3974.177936
+
+✖ failing tests:
+
+test at V6_BO/tests/research-decision-review.test.js:88:1
+✖ F22.4 impossible first label cannot be replaced by later duplicate (1.03255ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'pending'
+  - 'awaiting-evidence'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-timeline/V6_BO/tests/research-decision-review.test.js:92:48)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pending',
+    expected: 'awaiting-evidence',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

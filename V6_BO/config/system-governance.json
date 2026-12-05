@@ -32,9 +32,11 @@
       "files": [
         "src/core/data-source-lineage.js",
         "src/core/market-data-evidence.js",
-        "src/core/runtime-acceptance.js"
+        "src/core/runtime-acceptance.js",
+        "src/core/price-event-research-agent.js",
+        "tests/price-event-source-integrity.test.js"
       ],
-      "acceptance": "原始报价、真实上游、交易日和获取时间；原始上游、报价时间、交易日及单位可核验",
+      "acceptance": "原始报价、真实上游、交易日和获取时间；原始上游、报价时间、交易日及单位可核验；冻结价格事件研究前复用原证券归属与冲突校验，父级/feed/逐根显式冲突或撤回不得被归一化抹掉，拒绝前不写档案且保留原记录",
       "center": "data"
     },
     {
@@ -44,9 +46,11 @@
       "files": [
         "scripts/multi-source-quote.js",
         "src/core/data-source-lineage.js",
-        "src/core/data-source-readiness-audit.js"
+        "src/core/data-source-readiness-audit.js",
+        "src/core/price-event-research-agent.js",
+        "tests/price-event-source-integrity.test.js"
       ],
-      "acceptance": "同证券同日期同原始时点同口径；同源包装不计独立来源；同口径冲突留证并隔离",
+      "acceptance": "同证券同日期同原始时点同口径；同源包装不计独立来源；同口径冲突留证并隔离；冻结价格事件研究前复用原证券归属与冲突校验，父级/feed/逐根显式冲突或撤回不得被归一化抹掉，拒绝前不写档案且保留原记录",
       "center": "data"
     },
     {
@@ -292,9 +296,12 @@
         "src/core/daily-pick-review.js",
         "src/core/pick-review-horizons.js",
         "src/core/forward-tracking-store.js",
-        "src/server/daily-pick-runtime.js"
+        "src/server/daily-pick-runtime.js",
+        "src/core/research-decision-review.js",
+        "src/core/price-event-research-agent.js",
+        "tests/hypothesis-timeline-maturity.test.js"
       ],
-      "acceptance": "全部真实消费者、长窗口及原始信号完整；1/3/5/10/20日全量冻结结果及未到期、缺价状态",
+      "acceptance": "全部真实消费者、长窗口及原始信号完整；1/3/5/10/20日全量冻结结果及未到期、缺价状态；时间线结果及修订必须已到目标交易日收盘，日期无效或过早回执不计已评价，真实已成熟证据不受较晚调度期限阻塞",
       "center": "verification"
     },
     {
@@ -517,9 +524,11 @@
         "tests/strategy-portfolio-liquidity.test.js",
         "tests/governance-local-receipts-readout.test.mjs",
         "scripts/fayo-operations-browser-check.js",
+        "tests/market-governor-classification-compat.test.js",
+        "tests/hypothesis-timeline-maturity.test.js",
+        "tests/price-event-source-integrity.test.js",
         "tests/quant-research-numeric-boundaries.test.js",
         "tests/fayo-a-five-integrity.test.js",
-        "tests/market-governor-classification-compat.test.js",
         "tests/historical-status-unknown.test.js",
         "tests/phase4-execution-limit-integrity.test.js",
         "tests/settlement-conservation-boundaries.test.js"

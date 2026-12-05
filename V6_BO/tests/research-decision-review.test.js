@@ -1,14 +1,14 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {buildDecisionReview:review,buildHypothesisTimeline:timeline,summarizeConditions,summarizeRuleDisagreement,buildScreeningFunnel}=require('../src/core/research-decision-review');
-const at=Date.parse('2026-11-12T09:00:00Z'),sha=c=>c.repeat(64);
+const at=Date.parse('2026-11-12T09:00:00Z'),targetClose=Date.parse('2026-11-13T15:00:00+08:00'),sha=c=>c.repeat(64);
 function fixture(){return {asOf:at,stock:{symbol:'600000',provider:'tencent',source:'tencent',priceBasis:'unadjusted',observedAt:at-10,bars:[{}]},
  history:{tradeDate:'2026-11-12',source:'tencent',retrievedAt:at,sourceTimestamp:null},observation:{revision:1,observationHash:sha('a')},
  evidenceBundle:{hash:sha('b'),symbol:'600000',provider:'tencent',priceBasis:'unadjusted',observationHash:sha('a'),decisionAt:at,recordedAt:at,
   marketContext:{status:'unknown'},sourceRefs:[{source:'tencent',sha256:sha('c'),receivedAt:at,url:'https://example.org/?token=SECRET'}]},
  calendar:{status:'available',source:'fixture'},currentFormation:{patterns:{usable:true},availableAt:at},readiness:{blockers:[]},
  research36:{code:'600000',asOf:at,evaluations:[{id:'one',name:'one',status:'research_candidate',checks:[{field:'flow',pass:true,value:0,op:'>=',threshold:0}]}]}};}
-function h(id=sha('a'),overrides={}){return {hypothesisHash:id,targetDate:'2026-11-13',signalDate:'2026-11-12',decisionAt:at-20,recordedAt:at-10,dueAt:at+100,
+function h(id=sha('a'),overrides={}){return {hypothesisHash:id,targetDate:'2026-11-13',signalDate:'2026-11-12',decisionAt:at-20,recordedAt:at-10,dueAt:targetClose+100,
  prediction:'up',state:'bullish',matchedPatternIds:['breakout'],evidenceBundleHash:sha('b'),ruleVersion:'test',...overrides};}
 test('review keeps original timestamp unknown, real zero and private references without mutating input',()=>{
  const f=fixture(),before=JSON.stringify(f),r=review(f);assert.equal(JSON.stringify(f),before);
@@ -42,16 +42,16 @@ test('eight-word evidence availability cannot become a bullish vote',()=>{
  const b=r.rows.find(x=>x.id==='bazi');assert.deepEqual(b.support,[]);assert.equal(b.counts.pass,1);assert.equal(r.mixedConditions,false);assert.equal(r.combinedScore,null);
 });
 test('timeline distinguishes due-without-evidence from evaluation and filters future outcomes',()=>{
- const state={hypotheses:[h()],outcomes:[{hypothesisHash:sha('a'),targetDate:'2026-11-13',knownAt:at+200,recordedAt:at+200,outcome:'up',matched:true}],corrections:[]};
- assert.equal(timeline(state,at).rows[0].status,'pending');assert.equal(timeline(state,at+100).rows[0].status,'awaiting-evidence');
- assert.equal(timeline(state,at+200).rows[0].status,'evaluated');assert.equal(timeline(state,at+200).rows[0].outcome.matched,true);
+ const state={hypotheses:[h()],outcomes:[{hypothesisHash:sha('a'),targetDate:'2026-11-13',knownAt:targetClose+200,recordedAt:targetClose+200,outcome:'up',matched:true}],corrections:[]};
+ assert.equal(timeline(state,at).rows[0].status,'pending');assert.equal(timeline(state,targetClose+100).rows[0].status,'awaiting-evidence');
+ assert.equal(timeline(state,targetClose+200).rows[0].status,'evaluated');assert.equal(timeline(state,targetClose+200).rows[0].outcome.matched,true);
  assert.equal(timeline(state,at-15).total,0);
 });
 test('timeline changes are factual fields, revisions retain original outcome and archive stays untouched',()=>{
  const state={hypotheses:[h(),h(sha('c'),{decisionAt:at,recordedAt:at,prediction:'down',state:'bearish',matchedPatternIds:['risk']})],
- outcomes:[{hypothesisHash:sha('a'),targetDate:'2026-11-13',knownAt:at,recordedAt:at,outcome:'down',matched:false}],
- corrections:[{hypothesisHash:sha('a'),knownAt:at+1,recordedAt:at+1}]};
- const before=JSON.stringify(state),r=timeline(state,at+1);assert.equal(JSON.stringify(state),before);assert.equal(r.rows[0].outcome.matched,false);assert.equal(r.rows[0].corrections,1);
+ outcomes:[{hypothesisHash:sha('a'),targetDate:'2026-11-13',knownAt:targetClose,recordedAt:targetClose,outcome:'down',matched:false}],
+ corrections:[{hypothesisHash:sha('a'),knownAt:targetClose+1,recordedAt:targetClose+1}]};
+ const before=JSON.stringify(state),r=timeline(state,targetClose+1);assert.equal(JSON.stringify(state),before);assert.equal(r.rows[0].outcome.matched,false);assert.equal(r.rows[0].corrections,1);
  assert.equal(r.rows[1].changes.length,2);assert.deepEqual(r.rows[1].addedPatterns,['risk']);assert.deepEqual(r.rows[1].removedPatterns,['breakout']);
 });
 test('timeline is bounded, keeps total and does not silently accept duplicate IDs',()=>{
@@ -87,11 +87,11 @@ test('F22.1 shared exact references are disclosed, not counted as independent co
 });
 test('F22.4 impossible first label cannot be replaced by later duplicate',()=>{
  const first={hypothesisHash:sha('a'),targetDate:'2026-11-13',knownAt:at-30,recordedAt:at-15,outcome:'up',matched:true};
- const later={...first,knownAt:at+200,recordedAt:at+200};
- const state={hypotheses:[h()],outcomes:[first,later],corrections:[{hypothesisHash:sha('a'),knownAt:at+201,recordedAt:at+201}]};
- const r=timeline(state,at+201).rows[0];assert.equal(r.status,'awaiting-evidence');assert.equal(r.outcome,null);assert.equal(r.corrections,0);
- state.outcomes=[later];state.corrections=[{hypothesisHash:sha('a'),knownAt:at+100,recordedAt:at+100},{hypothesisHash:sha('a'),knownAt:at+201,recordedAt:at+201}];
- const good=timeline(state,at+201).rows[0];assert.equal(good.status,'evaluated');assert.equal(good.corrections,1);
+ const later={...first,knownAt:targetClose+200,recordedAt:targetClose+200};
+ const state={hypotheses:[h()],outcomes:[first,later],corrections:[{hypothesisHash:sha('a'),knownAt:targetClose+201,recordedAt:targetClose+201}]};
+ const r=timeline(state,targetClose+201).rows[0];assert.equal(r.status,'awaiting-evidence');assert.equal(r.outcome,null);assert.equal(r.corrections,0);
+ state.outcomes=[later];state.corrections=[{hypothesisHash:sha('a'),knownAt:targetClose+100,recordedAt:targetClose+100},{hypothesisHash:sha('a'),knownAt:targetClose+201,recordedAt:targetClose+201}];
+ const good=timeline(state,targetClose+201).rows[0];assert.equal(good.status,'evaluated');assert.equal(good.corrections,1);
 });
 test('F22.4 rejects reversed archive time and excludes late raw reference at original decision',()=>{
  const f=fixture();f.evidenceBundle.sourceRefs.push({source:'tencent',sha256:sha('d'),receivedAt:at+1});

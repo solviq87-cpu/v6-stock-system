@@ -1,0 +1,44 @@
+✔ a receipt before the target daily close cannot mature a frozen hypothesis (1.593356ms)
+✔ invalid or missing target days cannot turn a raw outcome into evaluated evidence (0.350897ms)
+✔ a valid close receipt can mature before the later scheduled review deadline (0.167031ms)
+✔ a later duplicate does not conceal the original premature outcome receipt (0.178849ms)
+✔ premature correction clocks cannot add to the valid frozen outcome count (0.433912ms)
+✔ real freeze then later candle receipt closes the first hypothesis and freezes the next without creating returns (22.663619ms)
+✔ observed turnover and volume reach pattern detection while unknown or future turnover cannot become evidence (11.280397ms)
+✔ bootstrap historical download can freeze now but never creates past hypotheses or labels (4.109911ms)
+✔ duplicates are idempotent and subsequent corrected target data cannot rewrite the first score (16.087837ms)
+✔ twenty independent prospective target days unlock conditional research statistics only from the matured prefix (118.969339ms)
+✔ multiple stocks or providers on one date never manufacture independent days or share trained probabilities (14.422266ms)
+✔ overnight and weekend freezing use the next declared session, while late recording and open-session replays do not (5.426079ms)
+✔ future clocks, mixed sources, adjusted prices, bad evidence and fabricated pre-close availability fail closed (4.313296ms)
+✔ first target observation must be closed and actually received after the frozen decision (6.892685ms)
+✔ private paths, corrupt hashes, symlinks and bounded CAS failure preserve the existing history (11.146621ms)
+✔ two real processes racing the same freeze publish one hypothesis and a single chain revision (71.205452ms)
+✔ large repeated-state chains read and advance in a bounded heap while historical reads still validate the tail (3766.772361ms)
+✔ a foreign historical candle cannot be relabelled as the enclosing research symbol (7.163291ms)
+✔ explicit parent, feed and nested candle conflicts reject before any archive write (1.86839ms)
+✔ a withdrawn input cannot score or revise an already frozen hypothesis (12.465214ms)
+✔ explicit false conflict flags and matching candle ownership remain compatible (5.55302ms)
+✔ review keeps original timestamp unknown, real zero and private references without mutating input (4.218964ms)
+✔ mismatched symbol, provider, observation or future archive cannot claim linked evidence (1.9555ms)
+✔ old hypothesis requires its own sealed reference and cannot borrow latest evidence (0.589686ms)
+✔ future or cross-symbol rule evidence is not presented as current coverage (0.42592ms)
+✔ condition partitions count disabled, unknown, failure and success separately (2.153519ms)
+✔ eight-word evidence availability cannot become a bullish vote (0.45902ms)
+✔ timeline distinguishes due-without-evidence from evaluation and filters future outcomes (0.820213ms)
+✔ timeline changes are factual fields, revisions retain original outcome and archive stays untouched (0.458269ms)
+✔ timeline is bounded, keeps total and does not silently accept duplicate IDs (1.637433ms)
+✔ different-date and future sector quotes cannot provide same-day amounts or invent leader roles (0.656888ms)
+✔ funnel counts first rejection only and never mutates original ranking (1.164541ms)
+✔ F22.1 shared exact references are disclosed, not counted as independent confirmations (0.887434ms)
+✔ F22.4 impossible first label cannot be replaced by later duplicate (0.263356ms)
+✔ F22.4 rejects reversed archive time and excludes late raw reference at original decision (0.462765ms)
+✔ F22 and F37 evidence withholding preserves unknowns and reports only same-input gate sensitivity (0.554354ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4168.594895

@@ -1,0 +1,115 @@
+✖ a receipt before the target daily close cannot mature a frozen hypothesis (2.875272ms)
+✖ invalid or missing target days cannot turn a raw outcome into evaluated evidence (0.67857ms)
+✔ a valid close receipt can mature before the later scheduled review deadline (0.221443ms)
+✖ a later duplicate does not conceal the original premature outcome receipt (0.30606ms)
+✖ premature correction clocks cannot add to the valid frozen outcome count (0.460853ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.20802
+
+✖ failing tests:
+
+test at ../../tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:7:1
+✖ a receipt before the target daily close cannot mature a frozen hypothesis (2.875272ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'evaluated'
+  - 'awaiting-evidence'
+
+      at TestContext.<anonymous> (/tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:9:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'evaluated',
+    expected: 'awaiting-evidence',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:11:1
+✖ invalid or missing target days cannot turn a raw outcome into evaluated evidence (0.67857ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   direction: 'up',
+  +   evidenceBundleHash: null,
+  +   knownAt: 1794553200000,
+  +   matched: true,
+  +   recordedAt: 1794553500000
+  + }
+  - null
+
+      at TestContext.<anonymous> (/tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:15:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { direction: 'up', matched: true, knownAt: 1794553200000, recordedAt: 1794553500000, evidenceBundleHash: null },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:22:1
+✖ a later duplicate does not conceal the original premature outcome receipt (0.30606ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   direction: 'up',
+  +   evidenceBundleHash: null,
+  +   knownAt: 1794553199999,
+  +   matched: true,
+  +   recordedAt: 1794553500000
+  + }
+  - null
+
+      at TestContext.<anonymous> (/tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:24:73)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { direction: 'up', matched: true, knownAt: 1794553199999, recordedAt: 1794553500000, evidenceBundleHash: null },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:26:1
+✖ premature correction clocks cannot add to the valid frozen outcome count (0.460853ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (/tmp/fayo-timeline-old-m4wj8he5/maturity.test.js:28:110)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
