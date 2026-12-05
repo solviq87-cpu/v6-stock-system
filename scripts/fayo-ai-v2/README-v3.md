@@ -24,3 +24,26 @@ Existing allowlisted JS sources only; no new business files or tests, automatic 
 ## Acceptance
 
 Run offline unit checks via PR CI. After merging and verifying the workflow on dev, dispatch a zero-cost dry run, followed by a small two-scope campaign with a limited budget. Verify the real plan, two sequential validated commits, unchanged dev and production, and fail-stop behavior before broad use.
+
+## 3.1 evidence report and continuation design
+
+Planning receives the latest pinned dev tree, open-PR screened candidates and existing test index. A planning selection is a hypothesis for reading source; the editing stage must still identify a supported change. Do not treat unavailable production evidence as permission to invent an offline defect. Unresolved work has a typed category, original task IDs when available, paths, reason and next action. Unsupported or coordination-only requirements can coexist with executable planned work.
+
+Zero planned slots now produce a classified report, not an automatic failure:
+- NO_WORK: no supported change proposed; not proof that the task is complete.
+- BLOCKED: coordination, unmerged work, prerequisites, live validation, authorization or unverified completion evidence.
+- UNSUPPORTED: outside the current editing capabilities, including new source/test files.
+- ALREADY_COMPLETED: reserved for independently reviewed full acceptance; a model's claim alone is BLOCKED pending evidence.
+- FAILED: real planning, execution, validation or report integrity failure.
+
+Artifacts: fayo-v3-plan contains the original public task, its plan, status and screened conflict scope. fayo-v3-report contains report.json and next-round.json. The report verifies current-run plan/proposal digests, test results and successful publication receipts. It lists actual branch/commit/PR receipts, recorded model budget reservations, typed unresolved work and remaining slots. It does not assert a PR was created when its receipt is missing. The original task count is an explicit owner declaration when present; table row IDs are separate. Without an independently verified task-level acceptance ledger, full completed/partial/remaining counts and percent stay unknown. No previous acceptance is overwritten, reset or counted again. Local targeted tests remain distinct from full CI and production evidence.
+
+### Safe cross-run continuation (design; not enabled yet)
+
+The next-round checklist binds the previous run, dev SHA, original task digest, preserved successful receipts and remaining work. An authorized reviewer should reconcile original IDs to independently verified acceptance evidence, verify actual commit ancestry and exact receipts, recheck open PRs and separately coordinated unmerged branches, and approve a new explicit reservation. Do not replay accepted scopes or treat an unknown publication result as a safe retry. The next implementation must separate task-level identity from the per-run plan digest and validate an immutable, reviewer-approved continuation ledger against current Git state before any write. Never auto-rebase, copy untrusted artifacts into dev, close other PRs, or silently reset prior evidence.
+
+The existing sequential slot chain deliberately still stops on a failed or no-change slot. Independent requirements are separated during planning; continuing independent slots after a runtime failure requires explicit dependency edges and validated predecessor receipts, with no assumption that skipped slots published files. That change is a separate acceptance milestone, not part of the current reporting patch. No automatic cross-run resume, automatic acceptance of historic claims, or arbitrary new-file execution has been enabled.
+
+### Acceptance for 3.1
+
+Require offline regression tests and the original security and CI gates. Confirm a zero-slot blocked/unsupported case produces report artifacts without marking the full original task complete. Confirm two sequential published slots produce consistent receipts, and real test failures are still failures. Verify existing branch/checkpoint preservation and the next-round evidence contract. Review original acceptance records and live evidence independently.
