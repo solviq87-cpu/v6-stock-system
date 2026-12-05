@@ -27,12 +27,14 @@ export function evidenceCoverageMeter(known,total,label='原证据覆盖'){
   result.percent===null?null:h('div',{class:'fy-signal-coverage-track','aria-hidden':'true'},h('i',{style:'width:'+result.percent.toFixed(3)+'%'})));
 }
 
+export function strategyReplayStatus(status){return status==='not-evaluated'?'未评估':status==='no-buy-fills'?'无买入成交':status==='paper-estimate'?'纸面估算':'原状态待核验';}
+
 export function renderStrategyComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'原策略同条件回放'},h('header',{class:'fy-section-head'},h('h2',{},'原策略同条件回放')));
  if(data?.schemaVersion!==1||data.mode!=='native-strategy-protocol-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status==='unavailable'||!Array.isArray(data.systems)||data.systems.length!==4||new Set(data.systems.map(r=>r?.id)).size!==4||data.systems.some(r=>!r||!Object.hasOwn(labels,r.id))){
   host.append(h('p',{class:'fy-note',role:'status'},'同条件回放未完成 · '+(data?.reason||'缺少可核对的研究协议')));return host;
  }
- const p=data.protocol||{},status=r=>r.status==='not-evaluated'?'未评估':r.status==='no-buy-fills'?'无买入成交':'纸面估算';
+ const p=data.protocol||{},status=r=>strategyReplayStatus(r.status);
  host.append(h('p',{class:'fy-note',role:'status'},'共同可评估信号 '+value(data.commonEvaluatedSignals)+' / '+value(data.totalCandidateSignals)+' · '+(data.commonEvaluatedSignals>0?'仅为同协议描述，未选出赢家。':'覆盖不足，不能判定策略优劣。')),
   h('p',{class:'fy-muted'},'同一导入样本 · '+String(data.source||'来源未知')+' · '+String(data.dataset?.stocks??'未知')+'只证券；信号 '+String(p.signalStart||'未知')+' 至 '+String(p.signalEnd||'未知')),
   h('p',{class:'fy-muted'},'各体系独立使用相同研究资金 '+value(p.initialCash)+'；佣金 '+value(p.feeBps)+'bp、滑点 '+value(p.slippageBps)+'bp、卖出税费 '+value(p.sellTaxBps)+'bp、最低佣金 '+value(p.minCommission)+'（均为研究设定）。'),

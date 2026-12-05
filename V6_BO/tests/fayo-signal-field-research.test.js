@@ -14,3 +14,4 @@ test("历史资料与显式本次回执分开",async()=>{({evidenceCoverage,pape
 test("封存标识不因显式读取升格",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>researchDisplayPhase({explicit:true,archiveHash:true}).state==='archive')(),true);});
 test("空记录与归档缺失分开",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>researchDisplayPhase({empty:true}).state==='empty'&&researchDisplayPhase({archive:true,missing:true,empty:true}).state==='missing')(),true);});
 test("普通读取不认证实时或新计算",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>researchDisplayPhase({}).label==='已读取资料 · 以原证据时点为准')(),true);});
+test('unrecognized strategy replay state remains unverified',async()=>{const {strategyReplayStatus}=await api;assert.equal(strategyReplayStatus('constructor'),'原状态待核验');assert.equal(strategyReplayStatus('paper-estimate'),'纸面估算');assert.equal(strategyReplayStatus(null),'原状态待核验');});
