@@ -14,7 +14,22 @@ const own = (o, k) => {
   const d = Object.getOwnPropertyDescriptor(o, k);
   return !d ? undefined : Object.hasOwn(d, 'value') ? d.value : INVALID;
 };
-const notSimulated = o => !Object.hasOwn(o, 'simulated') || own(o, 'simulated') === false;
+// Preserve an explicit negative or ambiguous evidence declaration before
+// projecting only the original numeric market fields. Never invoke getters.
+const conflictFlags = ['simulated','synthetic','mock','fixture','testSample',
+  'sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn',
+  'revoked','superseded','invalidated','stale','expired'];
+const unavailableStatus = /^(?:unknown|unavailable|partial-evidence|retracted|withdrawn|revoked|superseded|invalidated|conflict|stale|expired|simulation|simulated|synthetic|mock|fixture)$/i;
+const uncontested = o => {
+  if (!record(o)) return false;
+  if (conflictFlags.some(k => Object.hasOwn(o,k) && own(o,k) !== false)) return false;
+  if (['retractedAt','supersededAt','invalidatedAt'].some(k => own(o,k) != null)) return false;
+  for (const k of ['status','evidenceStatus','quoteStatus','mode']) {
+    const v=own(o,k);
+    if (v===INVALID || typeof v==='string' && unavailableStatus.test(v.trim())) return false;
+  }
+  return true;
+};
 const fields = (o, keys) => Object.fromEntries(keys.map(k => [k, own(o, k)]));
 const chinaDay = t => new Date(t + 8 * 3600000).toISOString().slice(0, 10);
 const dateOK = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
@@ -29,7 +44,7 @@ function assessMarketShock(context, {asOf, maxAgeMs = 90 * 60000} = {}) {
     reason, evidenceStatus: 'unverified', weightsChanged: false,
     returnSamplesPreserved: true, riskMonitoringRequired: true,
     canTrade: false, forceMajeureVerified: false});
-  if (!record(context) || !notSimulated(context)) return unknown('market-context-source-unverified');
+  if (!uncontested(context)) return unknown('market-context-source-unverified');
   context = fields(context, ['schemaVersion', 'source', 'provider', 'tradeDate', 'observedAt', 'coverage', 'breadth', 'indices']);
   if (context.schemaVersion !== 1 || context.source !== 'imported' ||
       typeof context.provider !== 'string' || !context.provider.trim() || context.provider.length > 120)
@@ -42,7 +57,7 @@ function assessMarketShock(context, {asOf, maxAgeMs = 90 * 60000} = {}) {
   if (!finite(context.coverage) || context.coverage < 0.8 || context.coverage > 1)
     return unknown('market-coverage-insufficient');
   const observed = (raw, metric) => {
-    if (!record(raw) || !notSimulated(raw)) return null;
+    if (!uncontested(raw)) return null;
     const row = fields(raw, ['source', 'observedAt', metric]);
     // Compare the original row time with the decision clock, not only with
     // the aggregate receipt. Two individually valid lags must not add up.
@@ -53,7 +68,7 @@ function assessMarketShock(context, {asOf, maxAgeMs = 90 * 60000} = {}) {
   const breadth = observed(context.breadth, 'upPct');
   if (!breadth || !finite(breadth.upPct) || breadth.upPct < 0 || breadth.upPct > 100)
     return unknown('market-breadth-unverified');
-  if (!record(context.indices)) return unknown('domestic-indices-missing');
+  if (!uncontested(context.indices)) return unknown('domestic-indices-missing');
   const changes = {}, seen = new Set();
   for (const id of DOMESTIC) {
     const raw = own(context.indices, id);
