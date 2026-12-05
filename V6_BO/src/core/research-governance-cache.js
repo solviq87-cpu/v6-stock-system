@@ -10,10 +10,11 @@ const REASONS = Object.freeze({
   FACTOR_IC_DETERIORATION: '独立窗口因子关联下降，需要核对样本和环境',
   COST_PRESSURE: '原结算样本未通过所列假设成本压力'
 });
-const timestamp = value => Number.isSafeInteger(value) && value > 0 ? value : null;
+const timestamp = value => Number.isSafeInteger(value) && value > 0 && value < 8e15 ? value : null;
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const {validPublication}=require('./corporate-actions');
 const dayValid=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+const visibleDay=(value,at)=>dayValid(value)&&timestamp(at)&&value<=new Date(at+28800000).toISOString().slice(0,10);
 const FLAGS = Object.freeze({researchOnly: true, verifiedDecay: false, canTrade: false,
   canNotify: false, canApprove: false, productionWeightsChanged: false, writesAccount: false});
 function missing(status = 'missing-research', asOf = null) {
@@ -30,7 +31,7 @@ function project(report, now) {
       !timestamp(g.asOf) || g.asOf > now || !validPublication(report.generatedAt) || Date.parse(report.generatedAt) !== g.asOf ||
       g.canTrade !== false || g.canNotify !== false || g.canApprove !== false ||
       g.productionWeightsChanged !== false || g.writesAccount !== false || g.decay?.verifiedDecay !== false ||
-      !dayValid(report.day) || !Array.isArray(g.decay.reasons)) return null;
+      !visibleDay(report.day,g.asOf) || !Array.isArray(g.decay.reasons)) return null;
   // Only known reason codes cross into the risk view; notes, plan identities,
   // local paths, model coefficients and private source payloads stay out.
   const reasons = [...new Set(g.decay.reasons.map(row => row?.code))]
@@ -73,7 +74,7 @@ function strategyDecayFromProjection(value, {now = Date.now()} = {}) {
     reason: '没有足够的独立成熟样本及经校验的衰减检验，不能推断策略有效或失效',
     evidenceAsOf: null, sourceFingerprint: null, observations: []};
   if (!timestamp(now) || value?.schemaVersion !== 1 || value.mode !== 'fayo-research-governance-projection' ||
-      !timestamp(value.asOf) || value.asOf > now || !digest(value.sourceFingerprint) ||
+      !timestamp(value.asOf) || value.asOf > now || !visibleDay(value.day,value.asOf) || !digest(value.sourceFingerprint) ||
       Object.entries(FLAGS).some(([key, expected]) => value[key] !== expected) ||
       !['unknown', 'review-observed-unverified', 'stale-research'].includes(value.status) || !Array.isArray(value.reasons)) return base;
   const observations = [...new Set(value.reasons.map(row=>row?.code))]
