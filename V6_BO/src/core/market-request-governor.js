@@ -15,8 +15,12 @@ const belongsTo = (host, domain) => host === domain || host.endsWith('.' + domai
 
 function providerFor(target) {
   let host;
-  try { host = new URL(target).hostname.toLowerCase(); }
-  catch { throw new TypeError('Invalid market request URL'); }
+  try {
+    const url = new URL(target);
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password)
+      throw new TypeError('Invalid market request URL');
+    host = url.hostname.toLowerCase();
+  } catch { throw new TypeError('Invalid market request URL'); }
   if (belongsTo(host, 'eastmoney.com')) return 'eastmoney';
   if (['gtimg.cn', 'gtimg.com', 'qq.com'].some(domain => belongsTo(host, domain))) return 'tencent';
   if (['sinajs.cn', 'sina.com.cn', 'sina.cn'].some(domain => belongsTo(host, domain))) return 'sina';
@@ -120,19 +124,26 @@ function queueError(code) {
 }
 
 function retryAfterMs(headers, at) {
-  let value;
-  if (headers && typeof headers.get === 'function') value = headers.get('retry-after');
-  else if (headers && typeof headers === 'object') {
-    const key = Object.keys(headers).find(name => name.toLowerCase() === 'retry-after');
-    if (key) value = headers[key];
-  }
-  if (Array.isArray(value)) value = value[0];
-  if (typeof value !== 'string' && typeof value !== 'number') return 0;
-  const text = String(value).trim();
-  const milliseconds = /^\d+(?:\.\d+)?$/.test(text)
-    ? Number(text) * 1000 : Date.parse(text) - at;
-  return Number.isFinite(milliseconds) && milliseconds > 0 && milliseconds <= Number.MAX_SAFE_INTEGER - at
-    ? Math.ceil(milliseconds) : 0;
+  try {
+    let value;
+    if (headers && typeof headers.get === 'function') value = headers.get('retry-after');
+    else if (headers && typeof headers === 'object') {
+      const key = Object.keys(headers).find(name => name.toLowerCase() === 'retry-after');
+      if (key) value = headers[key];
+    }
+    if (Array.isArray(value)) value = value[0];
+    if (typeof value !== 'string' && typeof value !== 'number') return 0;
+    const text = String(value).trim();
+    // Accept delay-seconds and HTTP-date formats, not arbitrary Date.parse
+    // inputs (e.g. a bare year or ISO calendar date). An unreadable header
+    // must never suppress the mandatory supplier cooldown.
+    const standardDate = /^(?:[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4}|[A-Za-z]+, \d{2}-[A-Za-z]{3}-\d{2}) \d{2}:\d{2}:\d{2} GMT$/.test(text);
+    const asctime = /^[A-Za-z]{3} [A-Za-z]{3} (?: \d|\d{2}) \d{2}:\d{2}:\d{2} \d{4}$/.test(text);
+    const milliseconds = /^\d+(?:\.\d+)?$/.test(text)
+      ? Number(text) * 1000 : standardDate || asctime ? Date.parse(asctime ? text + ' GMT' : text) - at : 0;
+    return Number.isFinite(milliseconds) && milliseconds > 0 && milliseconds <= Number.MAX_SAFE_INTEGER - at
+      ? Math.ceil(milliseconds) : 0;
+  } catch { return 0; }
 }
 
 function createMarketRequestGovernor({
@@ -194,13 +205,18 @@ function createMarketRequestGovernor({
       for (const item of bucket.queue.splice(0)) item.reject(unavailableError(bucket.provider));
     }
   }
+  // Keep the cause attached to the effective longest cooldown. For equal
+  // deadlines prefer 403, so independent readers converge deterministically.
+  function mergeRestriction(bucket, until, status) {
+    if (until > bucket.cooldownUntil || (until === bucket.cooldownUntil && status === 403)) {
+      bucket.cooldownUntil = until;
+      bucket.restrictionStatus = status;
+    }
+  }
   function mergeState(providers) {
     for (const [family, value] of Object.entries(providers)) {
       const bucket = bucketFor(family);
-      if (value.blockedUntil > bucket.cooldownUntil) {
-        bucket.cooldownUntil = value.blockedUntil;
-        bucket.restrictionStatus = value.status;
-      }
+      mergeRestriction(bucket, value.blockedUntil, value.status);
     }
   }
   function refreshState() {
@@ -271,7 +287,19 @@ function createMarketRequestGovernor({
         else item.resolve(value);
         pump(bucket);
       },
-      error => { bucket.active--; item.reject(error); pump(bucket); }
+      error => {
+        bucket.active--;
+        // A late transport error must not authorize a caller's supplier
+        // fallback when the common state became unavailable or this family
+        // entered cooldown while the request was in flight.
+        const completedAt = refreshState() ? readClock() : null;
+        if (completedAt === null) item.reject(unavailableError(bucket.provider));
+        else if (isMarketRestrictionError(error)) item.reject(error);
+        else if (completedAt < bucket.cooldownUntil)
+          item.reject(restrictionError(bucket.provider, bucket.restrictionStatus, bucket.cooldownUntil));
+        else item.reject(error);
+        pump(bucket);
+      }
     );
   }
   function pump(bucket) {
@@ -327,8 +355,7 @@ function createMarketRequestGovernor({
     const minimum = status === 429 ? cooldown429Ms : cooldown403Ms;
     const until = at + Math.max(minimum, retryAfterMs(headers, at));
     if (!Number.isSafeInteger(until)) { failClosed(); throw unavailableError(provider); }
-    bucket.cooldownUntil = Math.max(bucket.cooldownUntil, until);
-    bucket.restrictionStatus = status;
+    mergeRestriction(bucket, until, status);
     rejectRestrictedQueue(bucket);
     persistRestriction();
     if (stateUnavailable) throw unavailableError(provider);
