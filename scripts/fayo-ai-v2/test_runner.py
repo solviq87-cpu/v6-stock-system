@@ -51,6 +51,73 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(r.Stop):
             r.clean_text("github_" + "pat_" + "x" * 40)
 
+    def test_normal_risk_and_task_paths_are_not_credentials(self):
+        paths = [
+            "V6_BO/public/nova/risk-workbench-read-scope.mjs",
+            "V6_BO/src/core/task-market-source-evidence.js",
+            "V6_BO/tests/risk-workbench-read-scope.test.js",
+        ]
+        payload = {"candidates": [{"path": p, "bytes": 100} for p in paths],
+                   "sources": {paths[0]: "const note = 'risk-workbench-read-scope';"}}
+        r.check_model_data(payload, (), "unexpected credential detection")
+        r.check_model_data(r.jsonbytes(payload).decode(), (), "unexpected serialized credential detection")
+        self.assertEqual(r.clean_text(paths[0]), paths[0])
+
+    def test_embedded_explicit_and_legacy_credentials_remain_blocked(self):
+        values = [
+            "prefix" + "sk-" + "proj-" + "x" * 40,
+            "prefix" + "sk-" + "svcacct-" + "x" * 40,
+            "prefix" + "sk-" + "admin-" + "x" * 40,
+            "prefix" + "sk-" + "x" * 48,
+            "path/" + "sk-" + "x" * 24 + ".js",
+            "prefix" + "github_" + "pat_" + "x" * 40,
+            "password = '" + "x" * 30 + "'",
+        ]
+        for value in values:
+            with self.assertRaises(r.Stop):
+                r.clean_text(value)
+            with self.assertRaises(r.Stop):
+                r.check_model_data({"nested": [{"source": value}]}, (), "blocked")
+
+    def test_exact_active_credentials_checked_in_keys_and_values(self):
+        credentials = ("offline-synthetic-key", "offline-synthetic-github")
+        for value in ({credentials[0]: "value"}, {"nested": [credentials[1]]},
+                      {"sources": {"normal.js": "const x = '" + credentials[0] + "';"}}):
+            with self.assertRaisesRegex(r.Stop, "^blocked$"):
+                r.check_model_data(value, credentials, "blocked")
+
+    def test_model_request_allows_valid_paths_and_blocks_before_network(self):
+        fixture_key = "offline-synthetic-model"
+        fixture_gh = "offline-synthetic-git"
+        response = {"status": "completed", "usage": {"input_tokens": 20, "output_tokens": 5},
+                    "output": [{"type": "message", "content": [{"type": "output_text",
+                               "text": '{"paths":[],"tests":[]}'}]}]}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(r, "OUT", Path(tmp)):
+            budget = r.Budget(0.5, {})
+            with patch.object(r.os.environ, "get", side_effect=[fixture_key, fixture_gh]), patch.object(r, "request", return_value=response) as request:
+                self.assertEqual(budget.model("plan", {"candidates": [
+                    {"path": "V6_BO/public/nova/risk-workbench-read-scope.mjs", "bytes": 100}
+                ]}, r.PLAN_SCHEMA, 1000), {"paths": [], "tests": []})
+                self.assertEqual(request.call_count, 1)
+                self.assertEqual(len(budget.calls), 1)
+            budget = r.Budget(0.5, {})
+            with patch.object(r.os.environ, "get", side_effect=[fixture_key, fixture_gh]), patch.object(r, "request") as request:
+                with self.assertRaisesRegex(r.Stop, "Credential-like content"):
+                    budget.model("plan", {"task": fixture_gh}, r.PLAN_SCHEMA, 1000)
+                request.assert_not_called()
+                self.assertEqual(budget.calls, [])
+
+    def test_model_output_rejects_active_credentials(self):
+        key = "offline-synthetic-model"
+        gh = "offline-synthetic-git"
+        response = {"status": "completed", "usage": {"input_tokens": 20, "output_tokens": 5},
+                    "output": [{"type": "message", "content": [{"type": "output_text",
+                               "text": json.dumps({"paths": [gh], "tests": []})}]}]}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(r, "OUT", Path(tmp)):
+            with patch.object(r.os.environ, "get", side_effect=[key, gh]), patch.object(r, "request", return_value=response):
+                with self.assertRaisesRegex(r.Stop, "Credential-like model output"):
+                    r.Budget(0.5, {}).model("plan", {"candidates": []}, r.PLAN_SCHEMA, 1000)
+
     def test_owner_and_ref_guard(self):
         with patch.dict(r.os.environ, ENV, clear=True):
             r.manual_guard()

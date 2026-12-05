@@ -29,7 +29,9 @@ BRANCH = re.compile(r"^ai-batch/[0-9]+-[0-9]+$")
 SOURCE = re.compile(r"^V6_BO/(?:em\.js|scripts/multi-source-quote\.js|(?:src/(?:core|server|research|strategy|ui)|public/nova)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:js|cjs|mjs))$")
 TEST = re.compile(r"^V6_BO/tests/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.test\.(?:js|cjs|mjs)$")
 PROTECTED = re.compile(r"(?:^|[-_/.])(?:auth|access|admin|security|permission|credential|credentials|secret|secrets|token|tokens|password|private|deploy|deployment|publish|rollback|backup|account|accounts|paper|order|orders|trade|trading|feishu|webhook|otp|config|settings|gate|acceptance|identity|login|session)(?:$|[-_/.])", re.I)
-SECRET = re.compile(r"(?:sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|https://open\.feishu\.cn/open-apis/bot/v2/hook/[A-Za-z0-9-]+|(?:api[_-]?key|password|secret|token)\s*[:=]\s*['\"][A-Za-z0-9_./+=-]{24,}['\"])", re.I)
+# Recognize generic key prefixes at token boundaries, not the trailing letters of risk-/task-.
+# Explicit provider key families and long legacy alphanumeric keys remain blocked anywhere.
+SECRET = re.compile(r"(?:sk-(?:proj-|svcacct-|admin-)[A-Za-z0-9_-]{20,}|(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{40,}|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|https://open\.feishu\.cn/open-apis/bot/v2/hook/[A-Za-z0-9-]+|(?:api[_-]?key|password|secret|token)\s*[:=]\s*['\"][A-Za-z0-9_./+=-]{24,}['\"])", re.I)
 DANGEROUS_ADDITION = re.compile(r"(?:process\s*(?:\.\s*env|\[\s*['\"]env['\"]\s*\])|child_process|(?:eval|Function)\s*\(|https?://|(?:require|import)\s*\(?\s*['\"](?:node:)?(?:net|tls|http|https|vm|worker_threads|fs|child_process)['\"]|(?:execSync|execFile|spawnSync|writeFileSync|unlinkSync|rmSync)\s*\()", re.I)
 
 class Stop(Exception):
@@ -51,6 +53,24 @@ def blobsha(raw):
 def clean_text(value):
     need(isinstance(value, str) and "\x00" not in value and not SECRET.search(value), "Potential secret or invalid text; stopped.")
     return value
+
+def check_model_data(value, credentials, message):
+    """Scan actual JSON values, including keys, before/after serialization.
+
+    Keep the exact active credentials blocked even if their format is unfamiliar.
+    Do not include rejected data or a matching substring in errors or receipts.
+    """
+    if isinstance(value, str):
+        need("\x00" not in value and not SECRET.search(value)
+             and all(not credential or credential not in value for credential in credentials), message)
+    elif isinstance(value, dict):
+        for name, item in value.items():
+            check_model_data(name, credentials, message)
+            check_model_data(item, credentials, message)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            check_model_data(item, credentials, message)
+
 
 def source_allowed(path):
     return isinstance(path, str) and bool(SOURCE.fullmatch(path)) and not PROTECTED.search(path) and not any(p in (".", "..") for p in path.split("/"))
@@ -193,12 +213,15 @@ class Budget:
     def model(self, instructions, data, schema, output):
         key = os.environ.get("OPENAI_API_KEY", "")
         need(bool(key), "OPENAI_API_KEY missing.")
+        credentials = (key, os.environ.get("GH_TOKEN", ""))
+        check_model_data(data, credentials, "Credential-like content in outgoing model input.")
         payload = {"model": MODEL, "store": False, "service_tier": "default",
                    "reasoning": {"effort": "medium"}, "max_output_tokens": output,
                    "instructions": instructions, "input": jsonbytes(data).decode(),
                    "text": {"format": {"type": "json_schema", "name": "fayo_batch", "strict": True, "schema": schema}}}
         raw = jsonbytes(payload)
-        need(key.encode() not in raw and not SECRET.search(raw.decode()), "Credential-like content in outgoing model input.")
+        check_model_data(payload, credentials, "Credential-like content in outgoing model input.")
+        check_model_data(raw.decode(), credentials, "Credential-like content in outgoing model input.")
         rec = self.reserve(payload, output)
         r = request("https://api.openai.com/v1/responses", {"Authorization": "Bearer " + key, "Content-Type": "application/json"}, payload, "POST", 210, 1500000)
         u = r.get("usage", {})
@@ -206,8 +229,10 @@ class Budget:
         save(OUT / "status.json", self.status)
         need(r.get("status") == "completed", "Model response incomplete; no automatic retry.")
         txt = "".join(c.get("text", "") for item in r.get("output", []) if item.get("type") == "message" for c in item.get("content", []) if c.get("type") == "output_text")
-        need(key not in txt, "Credential-like model output rejected.")
-        return json.loads(clean_text(txt))
+        check_model_data(txt, credentials, "Credential-like model output rejected.")
+        result = json.loads(clean_text(txt))
+        check_model_data(result, credentials, "Credential-like model output rejected.")
+        return result
 
 def obj(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
