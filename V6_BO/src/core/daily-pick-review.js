@@ -67,7 +67,11 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  const calendar=readResearchCalendar({asOf:at,calendarFile});
  const clockInChina=new Date(at+8*3600000),minute=clockInChina.getUTCHours()*60+clockInChina.getUTCMinutes();
  if(!calendar.tradeDates.includes(day)||!(minute>=570&&minute<690||minute>=780&&minute<897))throw Error('缺少原日期有效交易时段');
- const selected=board.cards.map(card=>{
+ const selectedCodes=new Set(),selectedIds=new Set();
+ const selected=Array.from(board.cards,card=>{
+  if(!card||typeof card.code!=='string'||!/^\d{6}$/.test(card.code)||selectedCodes.has(card.code)||selectedIds.has(card.decisionId))
+   throw Error('原始入选证券或决策身份重复或无效');
+  selectedCodes.add(card.code);selectedIds.add(card.decisionId);
   const q=card.quoteBasis,plan=card.plan;
   if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
      q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
@@ -95,11 +99,14 @@ function stockWindow(pick,sessions,days,events,now){
  if(!target)return base;
  if(now<close(target))return {...base,status:'pending-close'};
  const dated=events.filter(e=>e.kind==='analysis'&&e.data.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
-  e.data.provider===pick.source&&hash(e.data.observationHash)&&e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(target));
+  e.data.provider===pick.source&&hash(e.data.observationHash)&&clock(e.recordedAt)&&clock(e.data.asOf)&&
+  e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(target));
  const matches=[];
  for(const e of dated){
   if(!Array.isArray(e.data.bars))return {...base,status:'invalid-bar'};
-  const b=e.data.bars.find(b=>b?.date===target);if(!b)continue;
+  const targetBars=e.data.bars.filter(b=>b?.date===target);
+  if(targetBars.length>1)return {...base,status:'conflict'};
+  const b=targetBars[0];if(!b)continue;
   const identity={symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'};
   if(declaredObservationProblem(b,identity,e.data.asOf)||!clock(b.knownAt)||b.knownAt<close(target)||
      !['open','high','low','close'].every(k=>positive(b[k]))||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close))return {...base,status:'invalid-bar'};
@@ -107,7 +114,7 @@ function stockWindow(pick,sessions,days,events,now){
  }
  if(!matches.length)return {...base,status:'missing-bar'};
  const {e,b}=matches.at(-1);
- if(matches.some(m=>['open','high','low','close','suspended','volume'].some(k=>m.b[k]!==b[k])))return {...base,status:'conflict'};
+ if(matches.some(m=>['open','high','low','close','suspended','volume','corporateAction'].some(k=>m.b[k]!==b[k])))return {...base,status:'conflict'};
  const meta={...base,source:e.data.provider,receivedAt:e.recordedAt,archiveHash:e.hash,observationHash:e.data.observationHash};
  if(b.suspended===true||b.volume===0)return {...meta,status:'suspended-or-no-volume'};
  const ohlc={open:b.open,high:b.high,low:b.low,close:b.close};
@@ -115,8 +122,9 @@ function stockWindow(pick,sessions,days,events,now){
  if(!positive(b.volume))return {...meta,ohlc,status:'volume-unknown'};
  const windowDates=sessions.slice(0,days);
  const actionUnresolved=windowDates.some(date=>{
-  const bar=e.data.bars.find(row=>row.date===date);
-  return !bar||bar.corporateAction!==false||!clock(bar.corporateActionKnownAt)||bar.corporateActionKnownAt>e.data.asOf;
+  const bars=e.data.bars.filter(row=>row?.date===date),bar=bars[0];
+  return bars.length!==1||bar.corporateAction!==false||!clock(bar.corporateActionKnownAt)||bar.corporateActionKnownAt>e.data.asOf||
+   matches.some(m=>m.e.data.bars.some(r=>r?.date===date&&r.corporateAction===true));
  });
  // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
  const changePct=(b.close/pick.price-1)*100;
@@ -170,7 +178,8 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   const windows=horizons.map(h=>{
    const saved=savedWindow(old,h),target=sessions[h-1]||null;
    if(!save){
-    if(saved&&saved.target===target&&(saved.status!=='pending-close'||(target&&now<close(target))))return saved;
+    if(saved&&saved.target===target&&(saved.status!=='pending-close'||(target&&now<close(target)))&&
+     (saved.status!=='observed'||target&&now>=close(target)&&typeof saved.changePct==='number'&&Number.isFinite(saved.changePct)))return saved;
     // Crossing a close boundary changes the displayed facts before a worker has committed a new receipt.
     allOutcomesFromReceipt=false;
    }
@@ -192,7 +201,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  for(const row of picked){
   const w=row.windows[0];
   if(w.status==='pending-close')counts.pending++;
-  else if(w.status!=='observed')counts.unknown++;
+  else if(w.status!=='observed'||typeof w.changePct!=='number'||!Number.isFinite(w.changePct))counts.unknown++;
   else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
  }
  const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
