@@ -3,6 +3,7 @@
 // Phase 1: offline inventory only. Never loads or executes a candidate skill.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const MODES = new Set(['status', 'plan', 'verify', 'all']);
 const {assessExternalProposal}=require('../src/core/skill-zero-cost-gate');
 const POLICIES = new Set(['reference', 'reuse-candidate', 'local-workflow', 'source-pending']);
@@ -10,7 +11,7 @@ const {isProxy}=require('node:util').types;
 const own=(x,k)=>Object.hasOwn(x,k);
 const dense=x=>Array.isArray(x)&&!isProxy(x)&&Object.getOwnPropertyNames(x).length===x.length+1&&Array.from({length:x.length},(_,i)=>own(x,i)).every(Boolean);
 const plain=x=>!!x&&typeof x==='object'&&!isProxy(x)&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
-const candidateFields=new Set(['number','id','name','aliases','policy','group','routeIds','upstreamHint','upstreamVersion','licenseAtPinnedVersion','integritySha256','upstreamAudit','externalServicePolicy','publicUpstreamObservation','resourceIndex']);
+const candidateFields=new Set(['number','id','name','aliases','policy','group','routeIds','upstreamHint','upstreamVersion','licenseAtPinnedVersion','integritySha256','upstreamAudit','externalServicePolicy','publicUpstreamObservation','resourceIndex','localReferenceReview']);
 const servicePolicies=new Set(['DENY_UNREVIEWED_EXTERNAL_USE','EXCLUDE_PAID_POINTS_AND_UNVERIFIED_ROUTES','EXCLUDE_PAID_EXTERNAL_USE_LOCAL_WORKFLOW','PERSONAL_RESEARCH_ONLY_PENDING_DATA_TERMS']);
 // Validate bounded inert data before reading metadata. Inventory remains a
 // read-only candidate registry; executable objects are not inventory evidence.
@@ -51,6 +52,79 @@ function pinnedObservation(candidate) {
   } else if (!rootEvidence(o.licenseEvidence, /^(?:LICENSE|LICENCE|COPYING)(?:\.[A-Za-z0-9]+)?$/i) || typeof o.license !== 'string' || !o.license.trim()) throw Error('Invalid pinned license observation');
   return true;
 }
+// A fixed native receipt documents existing FAYO code, not an installed or
+// approved external dependency. Hash matches never grant execution rights.
+const referenceFilePath = value => typeof value === 'string' && value.length <= 180 &&
+  /^(?:src\/(?:core|server|strategy|research)|scripts|public\/nova|tests)\/[a-zA-Z0-9_./-]+\.(?:js|mjs|cjs)$/.test(value) &&
+  value.split('/').every(part => part && part !== '.' && part !== '..' && !part.startsWith('.'));
+function validateLocalReferenceReview(candidate) {
+  const r = candidate.localReferenceReview;
+  if (r === undefined) return null;
+  if (candidate.policy !== 'reference' || !pinnedObservation(candidate) || candidate.publicUpstreamObservation.licenseEvidence === null ||
+      !exactKeys(r,['schemaVersion','sourceCommit','ciHead','workflowRunId','jobId','scope','files','checks']) ||
+      r.schemaVersion !== 1 || !gitSha(r.sourceCommit) || !gitSha(r.ciHead) ||
+      ![r.workflowRunId,r.jobId].every(x=>Number.isSafeInteger(x)&&x>0) ||
+      typeof r.scope !== 'string' || !r.scope.trim() || r.scope.length > 1000 ||
+      !Array.isArray(r.files) || !r.files.length || r.files.length > 32 ||
+      !Array.isArray(r.checks) || !r.checks.length || r.checks.length > 40) throw Error('Invalid local reference review');
+  const paths = new Set(), numbers = new Set();
+  for (const f of r.files) {
+    if (!exactKeys(f,['path','blobSha']) || !referenceFilePath(f.path) || !gitSha(f.blobSha) || paths.has(f.path))
+      throw Error('Invalid local reference file identity');
+    paths.add(f.path);
+  }
+  if (!r.files.some(f=>!f.path.startsWith('tests/'))) throw Error('Missing local implementation evidence');
+  for (const c of r.checks) {
+    if (!exactKeys(c,['testPath','number','title']) || !paths.has(c.testPath) || !c.testPath.startsWith('tests/') ||
+        !Number.isSafeInteger(c.number) || c.number < 1 || numbers.has(c.number) ||
+        typeof c.title !== 'string' || !c.title.trim() || c.title.length > 400 || /#\s*(?:SKIP|TODO)\b/i.test(c.title))
+      throw Error('Invalid local reference test receipt');
+    numbers.add(c.number);
+  }
+  return r;
+}
+function localReferenceReviewView(candidate, readEvidenceBlob) {
+  const r = validateLocalReferenceReview(candidate);
+  if (!r) return {status:'not-recorded',sourceCommit:null,fileCount:0,matchingFiles:0,nativeChecksRecorded:0,currentTreeTested:false,externalApproved:false};
+  let matchingFiles=0;
+  if (typeof readEvidenceBlob==='function') for (const f of r.files) {
+    try { if (readEvidenceBlob(f.path)===f.blobSha) matchingFiles++; } catch { /* missing or changed */ }
+  }
+  return {
+    status:typeof readEvidenceBlob!=='function'?'recorded-not-checked':matchingFiles===r.files.length?'reference-files-match':'reference-files-changed-or-unavailable',
+    sourceCommit:r.sourceCommit,ciHead:r.ciHead,workflowRunId:r.workflowRunId,jobId:r.jobId,
+    scope:r.scope,fileCount:r.files.length,matchingFiles,nativeChecksRecorded:r.checks.length,
+    currentTreeTested:false,externalApproved:false,
+    note:'Local reference evidence only; matching selected files is not a fresh whole-tree test, license or data authorization.'
+  };
+}
+// Check a bounded, ordinary repository file; never read a symlink or a path
+// outside the declared source/test roots, and do not expose the file contents.
+function readReferenceBlob(root,name) {
+  if (!referenceFilePath(name)) return null;
+  let fd;
+  try {
+    const base=fs.realpathSync(root);
+    let full=base;
+    for (const segment of name.split('/')) {
+      full=path.join(full,segment);
+      const stat=fs.lstatSync(full);
+      if (stat.isSymbolicLink()) return null;
+    }
+    const st=fs.lstatSync(full),max=4*1024*1024;
+    if (!st.isFile()||st.size<0||st.size>max) return null;
+    fd=fs.openSync(full,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
+    const opened=fs.fstatSync(fd);
+    if (!opened.isFile()||opened.dev!==st.dev||opened.ino!==st.ino||opened.size!==st.size) return null;
+    const bytes=Buffer.alloc(opened.size+1);let n=0;
+    while(n<bytes.length){const count=fs.readSync(fd,bytes,n,bytes.length-n,null);if(count===0)break;n+=count;}
+    const after=fs.fstatSync(fd),named=fs.lstatSync(full);
+    if(n!==opened.size||after.size!==opened.size||after.mtimeMs!==opened.mtimeMs||after.ctimeMs!==opened.ctimeMs||
+       named.isSymbolicLink()||named.dev!==opened.dev||named.ino!==opened.ino||named.mtimeMs!==after.mtimeMs||named.ctimeMs!==after.ctimeMs||
+       fs.realpathSync(full)!==full)return null;
+    return crypto.createHash('sha1').update('blob '+n+'\0').update(bytes.subarray(0,n)).digest('hex');
+  } catch { return null; } finally { if(fd!==undefined)try{fs.closeSync(fd);}catch{} }
+}
 function validateReferenceIndex(candidates) {
   const byId = new Map(candidates.map(c => [c.id,c]));
   for (const c of candidates) {
@@ -82,6 +156,7 @@ function validateInventory(config, routes) {
       repositories.add(canonical);
     }
     pinnedObservation(c);
+    validateLocalReferenceReview(c);
     ids.add(c.id);
     for (const name of [c.id, c.name, ...c.aliases]) {
       if (typeof name !== 'string' || !normalize(name)) throw Error('Invalid candidate alias');
@@ -96,7 +171,7 @@ function validateInventory(config, routes) {
   validateReferenceIndex(config.candidates);
   return aliases;
 }
-function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
+function inventoryReport(config, routes, scripts, hasFile, mode = 'plan', readEvidenceBlob) {
   if (!MODES.has(mode)) throw Error('Only read-only status, plan, verify and all preview are implemented');
   const aliases = validateInventory(config, routes);
   const byRoute = new Map(routes.map(r => [r.id, r]));
@@ -120,6 +195,7 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
     ...c,
     status: c.policy === 'reference' ? 'REFERENCE_ONLY' : c.policy === 'source-pending' ? 'LICENSE_OR_ACCESS_PENDING' : 'REUSE_OR_LOCAL_REVIEW_PENDING',
     sourceRoutes: c.routeIds.map(routeView),
+    localReferenceEvidence: localReferenceReviewView(c,readEvidenceBlob),
     exactRouteReview:{status:c.routeIds.length?'registered-routes-rights-pending':'no-exact-route-declared',
       marketCoverageVerified:false,sourceAvailabilityVerified:false,localWorkflowReviewOnly:c.policy==='local-workflow',
       uniqueRouteCount:c.routeIds.length,sharedRouteCount:c.routeIds.filter(id=>refs.get(id).length>1).length,
@@ -139,7 +215,7 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
     dependencyChainVerified: false,
     runtimeVerified: false,
   }));
-  return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, pinnedReferenceCount: candidates.filter(c => c.upstreamReferenceObserved).length, observedLicenseFileCount: candidates.filter(c => c.upstreamLicenseFileObserved).length, resourceReferenceCount: candidates.reduce((n,c) => n + (c.resourceIndex?.length ?? 0),0), maxNewExternalFeeCny: 0, sourceRouteReview, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
+  return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, pinnedReferenceCount: candidates.filter(c => c.upstreamReferenceObserved).length, observedLicenseFileCount: candidates.filter(c => c.upstreamLicenseFileObserved).length, resourceReferenceCount: candidates.reduce((n,c) => n + (c.resourceIndex?.length ?? 0),0), referenceReviewRecordedCount: candidates.filter(c=>c.localReferenceEvidence.status!=='not-recorded').length, referenceReviewFileMatchCount: candidates.filter(c=>c.localReferenceEvidence.status==='reference-files-match').length, maxNewExternalFeeCny: 0, sourceRouteReview, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
 }
 function run(argv = process.argv.slice(2)) {
   if (argv.length > 1 || !MODES.has(argv[0] ?? 'status')) throw Error('Usage: skills-manager.js [status|plan|verify|all] (read-only; all is preview only)');
@@ -150,10 +226,14 @@ function run(argv = process.argv.slice(2)) {
   const hasFile = name => {
     try { return fs.lstatSync(path.join(root, name)).isFile(); } catch { return false; }
   };
-  return inventoryReport(config, registeredSourceRows(), scripts, hasFile, argv[0] ?? 'status');
+  const checked=new Map();
+  return inventoryReport(config, registeredSourceRows(), scripts, hasFile, argv[0] ?? 'status', name=>{
+    if(!checked.has(name))checked.set(name,readReferenceBlob(root,name));
+    return checked.get(name);
+  });
 }
 if (require.main === module) {
   try { process.stdout.write(JSON.stringify(run(), null, 2) + '\n'); }
   catch { console.error('Skill inventory check rejected; no external action performed.'); process.exitCode = 2; }
 }
-module.exports = { validateInventory, inventoryReport, assertInventoryData, run };
+module.exports = { validateInventory, inventoryReport, assertInventoryData, validateLocalReferenceReview, localReferenceReviewView, readReferenceBlob, run };
