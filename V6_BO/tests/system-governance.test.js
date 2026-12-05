@@ -50,3 +50,14 @@ test('local baseline reports actual point sample but no service performance clai
  assert.equal(b.serviceMetrics.apiP95Ms,null);assert.equal(b.serviceMetrics.cpuUtilization,null);
  assert.throws(()=>run(['install']));assert.throws(()=>skillsRun(['enable']));
 });
+
+test('shared evidence paths are checked only once, and unrelated root files are refused',()=>{
+ const s=skillsRun(['status']),checked=[];
+ const r=buildReport(config,s,p=>{checked.push(p);return true;});
+ assert.equal(checked.length,new Set(checked).size);
+ assert.equal(r.uniquePathsChecked,checked.length);
+ assert.equal(r.sourceReferencesPresent,50);
+ assert.equal(r.productionVerifiedCount,0);
+ const invalid=structuredClone(config);invalid.items[0].files=['access.json'];
+ assert.throws(()=>buildReport(invalid,s,()=>true));
+});
