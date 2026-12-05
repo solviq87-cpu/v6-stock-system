@@ -50,14 +50,61 @@ export function archivePoints(bars,code,day,now=Date.now()){
  return [...groups.values()].sort((a,b)=>b.size-a.size)[0]||new Map();
 }
 
-export function priceLine(points,label,{digits=2,timeLabel,events=[]}={}){
+// Split only explicitly bounded minute observations; never interpolate absent prices.
+export function observedMinuteRuns(points,maxGapMinutes){
+ const runs=[];
+ const bounded=Number.isSafeInteger(maxGapMinutes)&&maxGapMinutes>0;
+ for(let i=0;i<points.length;i++){
+  if(!runs.length||(bounded&&Math.floor(points[i].at/60000)-Math.floor(points[i-1].at/60000)>maxGapMinutes))runs.push([]);
+  runs.at(-1).push(i);
+ }
+ return runs;
+}
+
+export function candleSelectionIndex(rows,date){
+ const index=typeof date==='string'?rows.findIndex(row=>row.date===date):-1;
+ return index>=0?index:rows.length-1;
+}
+
+// Read-only inspector for the exact normalized rows already drawn on the chart.
+export function createCandleInspector(rows,{selectedDate,onSelect,onIndex,active=()=>true}={}){
+ const date=h('strong',{class:'fy-candle-date'});
+ const metrics=[['开盘','open'],['最高','high'],['最低','low'],['收盘','close'],['成交量（原单位）','volume']];
+ const values=metrics.map(([label,key])=>({key,node:h('strong',{}),label}));
+ const slider=h('input',{type:'range',min:0,max:Math.max(0,rows.length-1),step:1,'aria-label':'选择已返回的K线观测',disabled:rows.length<2});
+ let index=candleSelectionIndex(rows,selectedDate);
+ const prev=h('button',{type:'button',class:'fy-button quiet','aria-label':'上一根K线',onClick:()=>select(index-1,true)},'上一根');
+ const next=h('button',{type:'button',class:'fy-button quiet','aria-label':'下一根K线',onClick:()=>select(index+1,true)},'下一根');
+ const count=h('small',{class:'fy-candle-count'});
+ const host=h('section',{class:'fy-candle-inspector','aria-label':'历史K线逐根核对'},h('div',{class:'fy-candle-heading'},h('span',{},'历史观测'),date,count),
+  h('dl',{class:'fy-candle-values'},values.map(({label,node})=>h('div',{},h('dt',{},label),h('dd',{},node)))),
+  h('div',{class:'fy-candle-nav'},prev,slider,next));
+ function select(i,user=false){
+  if(!rows.length||!Number.isFinite(i)||!active())return false;
+  index=Math.max(0,Math.min(rows.length-1,Math.round(i)));
+  const row=rows[index];date.textContent=row.date;
+  count.textContent=(index+1)+' / '+rows.length;
+  for(const {key,node} of values){const value=row[key];node.textContent=Number.isFinite(value)?format(value,key==='volume'?0:2):'待核验';}
+  slider.value=String(index);slider.setAttribute('aria-valuetext',row.date+' · 收盘 '+(Number.isFinite(row.close)?format(row.close):'待核验'));
+  prev.disabled=index===0;next.disabled=index===rows.length-1;
+  onIndex?.(index,row);if(user)onSelect?.(row.date);return true;
+ }
+ slider.addEventListener('input',()=>select(Number(slider.value),true));
+ if(index>=0)select(index);
+ return {host,select};
+}
+
+export function priceLine(points,label,{digits=2,timeLabel,events=[],maxGapMinutes=null}={}){
  const sorted=points.filter(p=>Number.isFinite(p.at)&&Number.isFinite(p.value)).slice().sort((a,b)=>a.at-b.at);
  if(!sorted.length)return h('p',{class:'fy-muted'},'尚无可绘制的记录。');
  const values=sorted.map(p=>p.value),lo=Math.min(...values),hi=Math.max(...values),first=sorted[0],last=sorted.at(-1);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  svg.setAttribute('viewBox','0 0 320 76');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
  const coords=sorted.map(p=>[4+(p.at-first.at)*312/Math.max(1,last.at-first.at),hi===lo?38:70-(p.value-lo)*64/(hi-lo)]);
- const line=document.createElementNS(ns,'polyline');line.setAttribute('points',coords.map(p=>p.join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');svg.append(line);
+ for(const run of observedMinuteRuns(sorted,maxGapMinutes)){
+  if(run.length===1){const point=document.createElementNS(ns,'circle');point.setAttribute('cx',coords[run[0]][0]);point.setAttribute('cy',coords[run[0]][1]);point.setAttribute('r','2');point.setAttribute('fill','currentColor');svg.append(point);continue;}
+  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',run.map(i=>coords[i].join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');svg.append(line);
+ }
  for(const event of events){
   if(event.at<first.at||event.at>last.at)continue;
   const x=4+(event.at-first.at)*312/Math.max(1,last.at-first.at),mark=document.createElementNS(ns,'line');

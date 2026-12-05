@@ -874,3 +874,44 @@
  .fayo-app.fy-product-shell .fy-workspace-heading .fy-theme-select{min-height:44px}
  .fayo-app.fy-product-shell .fy-dock button{min-height:48px;border-radius:8px}
 }
+
+/* SIGNAL FIELD / 02 — inspect historical observations, original pool directory
+ * and accepted sector rankings. No geometry changes to the safe-area shell. */
+.fy-stock-drawer .fy-chart{background:#181a22;color:#d8dae4;border-color:#464956;padding:10px;overflow:visible}
+.fy-stock-drawer .fy-candle-workbench{width:100%;min-width:0;margin:0;display:grid;gap:10px}
+.fy-stock-drawer .fy-candle-workbench>svg{width:100%;height:auto;display:block;max-height:400px;touch-action:pan-y}
+.fy-stock-drawer .fy-candle-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;color:#bfc1d0;font-size:11px}
+.fy-stock-drawer .fy-candle-inspector{display:grid;gap:9px;min-width:0;border:1px solid #464956;border-radius:10px;padding:10px;background:#20232d;color:#f1f0f6}
+.fy-stock-drawer .fy-candle-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#bfc1d0;font-size:11px}
+.fy-stock-drawer .fy-candle-heading strong{font-size:14px;color:#f1f0f6}
+.fy-stock-drawer .fy-candle-count{margin-inline-start:auto;color:#bfc1d0}
+.fy-stock-drawer .fy-candle-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.fy-stock-drawer .fy-candle-values>div{min-width:0}
+.fy-stock-drawer .fy-candle-values dt{font-size:11px;color:#bfc1d0}
+.fy-stock-drawer .fy-candle-values dd{margin:2px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fy-stock-drawer .fy-candle-values dd strong{font-size:15px;color:#f1f0f6}
+.fy-stock-drawer .fy-candle-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px}
+.fy-stock-drawer .fy-candle-nav input{width:100%;min-width:0;min-height:44px;padding:0;accent-color:#c2b8ff}
+.fy-stock-drawer .fy-candle-nav button{min-height:44px;padding:5px 8px;border:1px solid #68677b;background:#302a49;color:#f1f0f6;border-radius:8px;white-space:nowrap}
+.fy-stock-drawer .fy-candle-nav :is(button,input):focus-visible{outline:2px solid #c2b8ff;outline-offset:2px}
+.fy-stock-drawer .fy-chart-provenance{color:#c4c6d5;font-size:12px;overflow-wrap:anywhere;line-height:1.6}
+.fy-stock-drawer .fy-minute-slot .fy-observed-line svg{color:#c2b8ff}
+.fy-stock-drawer .fy-minute-slot .fy-observed-line figcaption{color:#c4c6d5}
+.fy-stock-drawer .fy-tabs button[data-period]{min-height:44px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-directory>input{max-width:420px;font-size:14px;min-height:44px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-pool-directory{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.fy-signal-pool-links{display:grid;gap:5px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-pool-links button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 10px;min-height:44px;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere;border-radius:8px;color:var(--product-ink);background:var(--product-paper);border-color:var(--product-line)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-pool-links button:hover:not(:disabled){background:var(--sf-selected);border-color:var(--fy-action-border)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-pool-links small{color:var(--product-muted);font-size:11px;line-height:1.4}
+.fayo-app.fy-product-shell .fy-main .fy-sector-meter{grid-column:1/-1;height:5px;min-width:0;background:var(--product-raised);border-radius:3px;overflow:hidden}
+.fayo-app.fy-product-shell .fy-main .fy-sector-meter i{display:block;height:100%;background:var(--product-muted);border-radius:3px}
+.fayo-app.fy-product-shell .fy-main .fy-sector-meter i[data-side=up]{background:var(--sf-up)}
+.fayo-app.fy-product-shell .fy-main .fy-sector-meter i[data-side=down]{background:var(--sf-down)}
+.fayo-app.fy-product-shell .fy-main .fy-sector-compact-row :is(.fy-up,.fy-positive){color:var(--sf-up)}
+.fayo-app.fy-product-shell .fy-main .fy-sector-compact-row :is(.fy-down,.fy-negative){color:var(--sf-down)}
+.fayo-app.fy-product-shell .fy-main .fy-sector-rank .fy-sector-compact>small{color:var(--product-muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:420px){
+ .fy-stock-drawer .fy-candle-values{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fy-stock-drawer .fy-candle-nav button{font-size:11px}
+}
