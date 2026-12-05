@@ -179,6 +179,57 @@
           "blobSha": "8e8cca33304520693be306cad3b55cba0c358676"
         },
         "scope": "旧 OpenBB-finance/OpenBB API 返回迁移，原仓库 ID 323048702 与现 openbq-org/OpenBB 一致。参考多源数据契约；不继承任何商业数据或API许可。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "多源数据适配参考：原供应商身份、独立上游、共享限流、原始证据归档。",
+        "files": [
+          {
+            "path": "src/core/data-source-lineage.js",
+            "blobSha": "a4925494587de8933579ebb1fab915bcc5d79fb6"
+          },
+          {
+            "path": "src/core/market-request-governor.js",
+            "blobSha": "eb0775d0e085023101a7668fa2783e40bd57924d"
+          },
+          {
+            "path": "src/core/market-data-center.js",
+            "blobSha": "d74a5696f353951c989c3761bb39e45a8ff48f0b"
+          },
+          {
+            "path": "tests/data-source-lineage.test.js",
+            "blobSha": "0a3cbc0386f11bc5239822d0e871083c4df0b774"
+          },
+          {
+            "path": "tests/market-request-governor.test.js",
+            "blobSha": "3dd179a1aaf90986ac924a77a0c7f06ef44b9472"
+          },
+          {
+            "path": "tests/fayo-d-history-archive-combination.test.js",
+            "blobSha": "7606abcff1879bab28d1eb0119f01b87d4dcfc3d"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/data-source-lineage.test.js",
+            "number": 2217,
+            "title": "six SDK labels are only three underlying tapes; no 6-vote false independence"
+          },
+          {
+            "testPath": "tests/market-request-governor.test.js",
+            "number": 7732,
+            "title": "supplier aliases share FIFO starts at least 1000ms apart, with only one active task"
+          },
+          {
+            "testPath": "tests/fayo-d-history-archive-combination.test.js",
+            "number": 4283,
+            "title": "real importer raw archive, latest admission and published projection share identity without confusing the two hashes"
+          }
+        ]
       }
     },
     {
@@ -210,6 +261,58 @@
           "blobSha": "3f8e14a03bb424b24d0b36f39e396c76d8e30b88"
         },
         "scope": "参考多市场日报、数据缺口与降级；README含免费与需Token的数据源以及模型服务。免费额度并非持续授权，不接模型或收费服务。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "每日分析参考：原备用源、同日收盘报告、失败保留旧有效数据和跨重启读回。",
+        "files": [
+          {
+            "path": "src/core/market-failover.js",
+            "blobSha": "4c46d77a942e3060b7539d946ce9e823dc7ba456"
+          },
+          {
+            "path": "src/core/market-data-center.js",
+            "blobSha": "d74a5696f353951c989c3761bb39e45a8ff48f0b"
+          },
+          {
+            "path": "src/core/close-review-evidence.js",
+            "blobSha": "400ac9545a0d567494f4e8a3634d739969ecbf9f"
+          },
+          {
+            "path": "tests/fayo-d-history-archive-combination.test.js",
+            "blobSha": "7606abcff1879bab28d1eb0119f01b87d4dcfc3d"
+          },
+          {
+            "path": "tests/close-review-evidence.test.js",
+            "blobSha": "aa84285d3b76608941a3183cee089418b7ef85ea"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/fayo-d-history-archive-combination.test.js",
+            "number": 4285,
+            "title": "offline restart uses actual archived receipt and refuses an expired payload after touching the projection"
+          },
+          {
+            "testPath": "tests/close-review-evidence.test.js",
+            "number": 1706,
+            "title": "supplemental reader coalesces requests and isolates mismatched reasons, seat dates and pool overlaps"
+          },
+          {
+            "testPath": "tests/close-review-evidence.test.js",
+            "number": 1709,
+            "title": "an incomplete refresh preserves only verified same-session fields, then accepts fresh valid values"
+          },
+          {
+            "testPath": "tests/close-review-evidence.test.js",
+            "number": 1710,
+            "title": "a verified saved sealed pool supplies the requested previous session after restart"
+          }
+        ]
       }
     },
     {
@@ -239,6 +342,53 @@
           "blobSha": "6ed5ed19cfc0ec1448fca7e6b6be72abaa2b8b85"
         },
         "scope": "仅研究机制参考。上游明确有按次付费 x402、数据及模型 API 密钥；全部收费调用排除，不连接钱包、不安装。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "仅研究的本地替代：原四视角会商、原计划及账户风险、共同题材组合风险。",
+        "files": [
+          {
+            "path": "src/core/decision-center.js",
+            "blobSha": "b2e5bf455ddc0e5d80575e0ee8c62796a772196b"
+          },
+          {
+            "path": "src/core/decision-evidence.js",
+            "blobSha": "1b66799885906a9944a25ae39372bdf95cf7302d"
+          },
+          {
+            "path": "src/core/portfolio-adverse-path-evidence.js",
+            "blobSha": "e2f7afa0f9dc5294976cc259cf0210e99e327f52"
+          },
+          {
+            "path": "tests/decision-evidence.test.js",
+            "blobSha": "d292f1e31d4a8bb01bb1aa934bb92314fca0fbac"
+          },
+          {
+            "path": "tests/c-adverse-path-odds.test.js",
+            "blobSha": "0ea1560ecdfb6ffe4073785b44030ea0bdcae15a"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2319,
+            "title": "real receipt bridge reaches all four council views and all nine radar axes through the decision center"
+          },
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2315,
+            "title": "risk score traces the original plan and account and disclaims gap and T+1 execution risk"
+          },
+          {
+            "testPath": "tests/c-adverse-path-odds.test.js",
+            "number": 1114,
+            "title": "C8.3 simultaneous common-theme retreat counts each held security exactly once"
+          }
+        ]
       }
     },
     {
@@ -270,6 +420,66 @@
           "blobSha": "9e841e7a26e4eb057b24511e7b92d42b257a80e5"
         },
         "scope": "仅参考因子与样本外研究机制；软件许可证不授予数据集使用权。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "本地隔离因子研究：独立训练验证留出窗口、边际贡献反证、受限研究Worker与影子晋级门禁。",
+        "files": [
+          {
+            "path": "src/core/factor-research-agent.js",
+            "blobSha": "91a7a5947ad17027ae67ba3ac596ee8a261d8be7"
+          },
+          {
+            "path": "src/core/factor-marginal-contribution.js",
+            "blobSha": "14398461c2d6209556940e54b9b4f30954f2c316"
+          },
+          {
+            "path": "src/server/worker-admission-budget.js",
+            "blobSha": "5f5d972928c00573254e8734f5654ef5b395bee4"
+          },
+          {
+            "path": "src/server/public-factor-job.js",
+            "blobSha": "819d4c2381715ec881ae96037bf8e214579d342b"
+          },
+          {
+            "path": "tests/factor-research-agent.test.js",
+            "blobSha": "ab5a731ca44f95f0b1e52b30317c73224580b905"
+          },
+          {
+            "path": "tests/factor-marginal-contribution.test.js",
+            "blobSha": "35c22425b7b17ed7a574c5a6d1d804a11bbc36f9"
+          },
+          {
+            "path": "tests/worker-budget-jobs.test.js",
+            "blobSha": "830c3901af2efdd56e47ac91f69513df22c501b8"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/factor-research-agent.test.js",
+            "number": 3251,
+            "title": "perceive, execute, reflect and immutable memory remain idempotent across restart"
+          },
+          {
+            "testPath": "tests/factor-marginal-contribution.test.js",
+            "number": 3182,
+            "title": "training, validation and holdout cannot reuse the same dates or reverse chronological order"
+          },
+          {
+            "testPath": "tests/factor-marginal-contribution.test.js",
+            "number": 3175,
+            "title": "strongly harmful factor adjustment on both validation and fresh holdout blocks shadow promotion"
+          },
+          {
+            "testPath": "tests/worker-budget-jobs.test.js",
+            "number": 13783,
+            "title": "different existing job wrappers share two background slots and keep risk independently available"
+          }
+        ]
       }
     },
     {
@@ -304,6 +514,54 @@
           "blobSha": "2325eb27b15b3dcf1ed510c3ac314285f6bdcaa0"
         },
         "scope": "仅参考本地仿真、状态与对账，不连接真实交易。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "国内订单与仿真参考：原离线订单执行、资金及FIFO持仓对账，拒绝虚假成交和超卖。",
+        "files": [
+          {
+            "path": "src/core/paper-replay.js",
+            "blobSha": "8402ef9ecb447b9d9a0db3054571d88e860681e2"
+          },
+          {
+            "path": "src/core/paper-account-reconciliation.js",
+            "blobSha": "1ed820b293e5e1740cd18d1e096e6f6f78e34a91"
+          },
+          {
+            "path": "tests/paper-replay.test.js",
+            "blobSha": "2fae1671880a7fba9e7196d54164216b7934e036"
+          },
+          {
+            "path": "tests/paper-account-reconciliation.test.js",
+            "blobSha": "4f5eca8a8d7058cb407fcd1bd377e609b414abac"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/paper-replay.test.js",
+            "number": 8645,
+            "title": "paper account replays next-day execution and preserves auditable equity and signals"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8414,
+            "title": "reconciles cash, realized P&L and FIFO position basis"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8415,
+            "title": "reports cash mismatch without mutating account"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8418,
+            "title": "rejects overselling beyond recorded buy lots"
+          }
+        ]
       }
     },
     {
@@ -364,6 +622,49 @@
           "blobSha": "ef7e7efc09c9d471c391f05b9567966928085840"
         },
         "scope": "仅参考历史回测的费用、执行及风险评价；不引入完整框架。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "原历史回测复用：订单及持仓账本、未来价格隔离、成本与滑点、涨跌停可成交性。",
+        "files": [
+          {
+            "path": "src/strategy/position-ledger-backtest.js",
+            "blobSha": "9289b8ab503d868c02d156dee86d51b2ff2783c3"
+          },
+          {
+            "path": "src/core/paper-replay.js",
+            "blobSha": "8402ef9ecb447b9d9a0db3054571d88e860681e2"
+          },
+          {
+            "path": "tests/position-ledger-backtest.test.js",
+            "blobSha": "56021bda6b7ffd028795a96470b4c33270df218a"
+          },
+          {
+            "path": "tests/paper-replay.test.js",
+            "blobSha": "2fae1671880a7fba9e7196d54164216b7934e036"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/position-ledger-backtest.test.js",
+            "number": 1007,
+            "title": "tests/position-ledger-backtest.test.js"
+          },
+          {
+            "testPath": "tests/paper-replay.test.js",
+            "number": 8647,
+            "title": "bad history cannot enter simulation"
+          },
+          {
+            "testPath": "tests/paper-replay.test.js",
+            "number": 8649,
+            "title": "insufficient history rejected without synthetic prices"
+          }
+        ]
       }
     },
     {
@@ -393,6 +694,67 @@
           "blobSha": "6faed93d21a1a9551b11434e87c9000a393d73f2"
         },
         "scope": "仅参考事件驱动和仿真；上游云积分、云服务和真实交易均不使用。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "选择性事件驱动仿真参考：原订单、成交、现金流、风险暂停与账务对账。",
+        "files": [
+          {
+            "path": "src/core/paper-replay.js",
+            "blobSha": "8402ef9ecb447b9d9a0db3054571d88e860681e2"
+          },
+          {
+            "path": "src/core/paper-account-reconciliation.js",
+            "blobSha": "1ed820b293e5e1740cd18d1e096e6f6f78e34a91"
+          },
+          {
+            "path": "src/strategy/position-ledger-backtest.js",
+            "blobSha": "9289b8ab503d868c02d156dee86d51b2ff2783c3"
+          },
+          {
+            "path": "tests/position-ledger-backtest.test.js",
+            "blobSha": "56021bda6b7ffd028795a96470b4c33270df218a"
+          },
+          {
+            "path": "tests/paper-replay.test.js",
+            "blobSha": "2fae1671880a7fba9e7196d54164216b7934e036"
+          },
+          {
+            "path": "tests/paper-account-reconciliation.test.js",
+            "blobSha": "4f5eca8a8d7058cb407fcd1bd377e609b414abac"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/position-ledger-backtest.test.js",
+            "number": 1007,
+            "title": "tests/position-ledger-backtest.test.js"
+          },
+          {
+            "testPath": "tests/paper-replay.test.js",
+            "number": 8645,
+            "title": "paper account replays next-day execution and preserves auditable equity and signals"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8422,
+            "title": "rejects duplicate immutable trade identifiers"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8417,
+            "title": "rejects missing fee evidence instead of assuming zero"
+          },
+          {
+            "testPath": "tests/paper-replay.test.js",
+            "number": 8650,
+            "title": "paper account rejects malformed optional risk pause limits"
+          }
+        ]
       }
     },
     {
@@ -540,6 +902,58 @@
           "blobSha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
         },
         "scope": "仅参考多角色研究和风险审查；上游要求模型或供应商授权，不使用新增付费模型、订阅额度或外部数据服务。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "多角色研究参考：本地基本面、技术、资金及情绪独立会商，支持、回避、缺证及原始证据解释；不是外部Agent执行。",
+        "files": [
+          {
+            "path": "src/core/decision-center.js",
+            "blobSha": "b2e5bf455ddc0e5d80575e0ee8c62796a772196b"
+          },
+          {
+            "path": "src/core/decision-evidence.js",
+            "blobSha": "1b66799885906a9944a25ae39372bdf95cf7302d"
+          },
+          {
+            "path": "public/nova/research-review.mjs",
+            "blobSha": "5408bf36fd0541b4223af46d1ebe0fad63c33c5d"
+          },
+          {
+            "path": "tests/decision-evidence.test.js",
+            "blobSha": "d292f1e31d4a8bb01bb1aa934bb92314fca0fbac"
+          },
+          {
+            "path": "tests/fayo-research-review.test.mjs",
+            "blobSha": "90c06a144fe70acaab834c778445e86bc8624200"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2319,
+            "title": "real receipt bridge reaches all four council views and all nine radar axes through the decision center"
+          },
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2312,
+            "title": "missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score"
+          },
+          {
+            "testPath": "tests/fayo-research-review.test.mjs",
+            "number": 5726,
+            "title": "five questions disclose exact evidence, late receipts stay unknown and no model call"
+          },
+          {
+            "testPath": "tests/fayo-research-review.test.mjs",
+            "number": 5727,
+            "title": "cross-stock references and coverage-only conditions cannot prove pass"
+          }
+        ]
       }
     },
     {
@@ -627,6 +1041,54 @@
           "blobSha": "9e841e7a26e4eb057b24511e7b92d42b257a80e5"
         },
         "scope": "参考订单事件仿真、市场冲击及有无策略的同条件对照；仅根代码许可证声明，模型权重/资产另验，仿真不作为真实市场证据。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "仅离线压力研究：连续冲击、共同题材暴露、未知流动性费用与市场冲击研究门禁。",
+        "files": [
+          {
+            "path": "src/core/portfolio-adverse-path-evidence.js",
+            "blobSha": "e2f7afa0f9dc5294976cc259cf0210e99e327f52"
+          },
+          {
+            "path": "src/core/market-shock-learning-gate.js",
+            "blobSha": "e96749340ea0922444fbd3a99dcaf9a74d2a5e24"
+          },
+          {
+            "path": "tests/c-adverse-path-odds.test.js",
+            "blobSha": "0ea1560ecdfb6ffe4073785b44030ea0bdcae15a"
+          },
+          {
+            "path": "tests/market-shock-learning-gate.test.js",
+            "blobSha": "a5f4497ff57c25897e88cef47628db5ab7ec9a2b"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/c-adverse-path-odds.test.js",
+            "number": 1111,
+            "title": "C8.2 three successive equal hypothetical shocks compound, not add or claim actual limit rates"
+          },
+          {
+            "testPath": "tests/c-adverse-path-odds.test.js",
+            "number": 1114,
+            "title": "C8.3 simultaneous common-theme retreat counts each held security exactly once"
+          },
+          {
+            "testPath": "tests/c-adverse-path-odds.test.js",
+            "number": 1130,
+            "title": "F45 joint scenario consumes same original risk budget and separately retains unknown liquidity costs"
+          },
+          {
+            "testPath": "tests/market-shock-learning-gate.test.js",
+            "number": 7813,
+            "title": "two steep index declines and weak breadth defer learning but retain risk and loss samples"
+          }
+        ]
       }
     },
     {
@@ -1233,6 +1695,72 @@
           "blobSha": "5550e2db15f239ea8d3cf54bfa3b035eab8d3174"
         },
         "scope": "仅参考确定性事件重放；上游还提示部分适配器有单独许可，完整依赖许可未审核；不安装引擎、不连接交易。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
+        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
+        "workflowRunId": 47551841859,
+        "jobId": 145773303883,
+        "scope": "确定性事件重放参考：相同历史输入结果深相等、订单及成交、资金、持仓和原对账；重复及非法时点拒绝。",
+        "files": [
+          {
+            "path": "src/core/paper-replay.js",
+            "blobSha": "8402ef9ecb447b9d9a0db3054571d88e860681e2"
+          },
+          {
+            "path": "src/core/paper-account-reconciliation.js",
+            "blobSha": "1ed820b293e5e1740cd18d1e096e6f6f78e34a91"
+          },
+          {
+            "path": "src/strategy/position-ledger-backtest.js",
+            "blobSha": "9289b8ab503d868c02d156dee86d51b2ff2783c3"
+          },
+          {
+            "path": "tests/paper-replay.test.js",
+            "blobSha": "2fae1671880a7fba9e7196d54164216b7934e036"
+          },
+          {
+            "path": "tests/position-ledger-backtest.test.js",
+            "blobSha": "56021bda6b7ffd028795a96470b4c33270df218a"
+          },
+          {
+            "path": "tests/paper-account-reconciliation.test.js",
+            "blobSha": "4f5eca8a8d7058cb407fcd1bd377e609b414abac"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/paper-replay.test.js",
+            "number": 8646,
+            "title": "same history yields reproducible paper report"
+          },
+          {
+            "testPath": "tests/paper-replay.test.js",
+            "number": 8645,
+            "title": "paper account replays next-day execution and preserves auditable equity and signals"
+          },
+          {
+            "testPath": "tests/position-ledger-backtest.test.js",
+            "number": 1007,
+            "title": "tests/position-ledger-backtest.test.js"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8414,
+            "title": "reconciles cash, realized P&L and FIFO position basis"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8422,
+            "title": "rejects duplicate immutable trade identifiers"
+          },
+          {
+            "testPath": "tests/paper-account-reconciliation.test.js",
+            "number": 8421,
+            "title": "rejects missing or malformed trade timestamps instead of sorting them as epoch zero"
+          }
+        ]
       }
     },
     {
