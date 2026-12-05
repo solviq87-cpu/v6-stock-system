@@ -312,3 +312,48 @@ test('a published nonregular memory file never blocks the reader',{skip:process.
  ],{encoding:'utf8',timeout:2500});
  assert.equal(child.status,0,child.error?.message||child.stderr);
 }));
+test('memory rejects adverse parent and nested provenance before research or persistence',()=>temp(root=>{
+ const cases=[
+  ['sourceConflict',true],['quoteSourceConflict',true],['quoteSourceConflict',null],['conflict','false'],
+  ['evidenceStatus','conflict'],['quoteStatus','conflict'],['qualityStatus','withdrawn'],['status','revoked'],
+  ['retractedAt',1],['withdrawn',true],['synthetic',true],['testSample',true]
+ ];
+ for(const [key,value] of cases)for(const place of ['stock','stockQuality','stockFeed','bar','barQuality','barFeed']){
+  const f=fixture(30),b=f.stock.bars.at(-1);
+  if(place==='stock')f.stock[key]=value;
+  else if(place==='stockQuality')f.stock.quality={[key]:value};
+  else if(place==='stockFeed')f.stock.feed={[key]:value};
+  else if(place==='bar')b[key]=value;
+  else if(place==='barQuality')b.quality={[key]:value};
+  else b.feed={[key]:value};
+  assert.throws(()=>analyze(f),/冲突/,place+':'+key);
+  assert.throws(()=>appendSnapshot(root,{stock:f.stock,decisionAt:f.asOf}),/冲突/,place+':'+key);
+ }
+ assert.equal(fs.existsSync(path.join(root,'600001')),false);
+ const normal=fixture(30),good=structuredClone(normal);
+ good.stock.quality={quoteSourceConflict:false};good.stock.feed={sourceConflict:false};
+ good.stock.bars.at(-1).quality={conflict:false};good.stock.bars.at(-1).quoteSourceConflict=false;
+ assert.deepEqual(analyze(good),analyze(normal));
+ assert.equal(appendSnapshot(root,{stock:good.stock,decisionAt:good.asOf}).revision,1);
+}));
+test('clock-only label revisions require review without rewriting the first score or leaking future corrections',t=>{
+ let clock;t.mock.method(Date,'now',()=>clock);
+ for(const field of ['knownAt','statusKnownAt','corporateActionKnownAt','limitKnownAt'])temp(root=>{
+  const f=fixture(),forecast=analyze(f);clock=f.asOf;
+  appendSnapshot(root,{stock:f.stock,forecast,decisionAt:clock});
+  const next=fixture(131);clock=next.asOf;appendSnapshot(root,{stock:next.stock,decisionAt:clock});
+  const cutoff=clock,initial=readStockMemory(root,'600001',{asOf:cutoff});
+  assert.ok(initial.frozenPredictionOutcomes.length>=1,field);
+  const equiv=structuredClone(next),bar=equiv.stock.bars.at(-1);
+  const old=typeof bar[field]==='number'?bar[field]:Date.parse(bar[field]);
+  bar[field]=typeof bar[field]==='number'?new Date(old).toISOString():old;
+  clock+=1000;equiv.stock.observedAt=clock;appendSnapshot(root,{stock:equiv.stock,decisionAt:clock});
+  assert.ok(readStockMemory(root,'600001').outcomeEvidenceReview.every(o=>!o.revisionConflictSeen),field);
+  const changed=structuredClone(equiv);changed.stock.bars.at(-1)[field]=old+500;
+  clock+=1000;changed.stock.observedAt=clock;appendSnapshot(root,{stock:changed.stock,decisionAt:clock});
+  const result=readStockMemory(root,'600001');
+  assert.deepEqual(result.frozenPredictionOutcomes,initial.frozenPredictionOutcomes);
+  assert.ok(result.outcomeEvidenceReview.every(o=>o.revisionConflictSeen&&o.originalScorePreserved&&o.canTrain===false),field);
+  assert.deepEqual(readStockMemory(root,'600001',{asOf:cutoff}),initial);
+ });
+});

@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {detectPatterns}=require('../strategy/a-share-patterns');
 const {readBoundedJson}=require('./bounded-evidence-json');
+const {hasQuoteConflict}=require('../strategy/feed-quality');
 const VERSION='stock-trend-momentum20-eod-v2',MAX_EVENTS=500,MAX_FILE=512*1024;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
@@ -17,15 +18,22 @@ function canonical(x){if(Array.isArray(x))return x.map(canonical);if(x&&typeof x
 const encode=x=>JSON.stringify(canonical(x));
 const hash=x=>crypto.createHash('sha256').update(encode(x)).digest('hex');
 function calendar(dates){if(!Array.isArray(dates)||dates.length<2||dates.length>1000||dates.some((d,i)=>!day(d)||(i&&d<=dates[i-1])))throw Error('需要明确、递增且无重复的交易日历');return new Map(dates.map((d,i)=>[d,i]));}
+// Reject adverse provenance before reducing inputs to the memory schema.
+const adverseHistoryEvidence=row=>row!=null&&typeof row==='object'&&(
+ hasQuoteConflict(row)||['retracted','withdrawn','revoked','superseded','invalidated','mock','fixture','simulated','synthetic','testSample'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null)||
+ ['status','evidenceStatus','quoteStatus','qualityStatus','mode'].some(k=>typeof row[k]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|superseded|invalidated|simulated|simulation|synthetic|mock|fixture)$/i.test(row[k].trim())));
+const adverseHistoryRow=row=>[row,row?.quality,row?.feed].some(adverseHistoryEvidence);
 function normalizeStock(stock){
  if(!stock||!/^\d{6}$/.test(String(stock.symbol||stock.code||''))||!Array.isArray(stock.bars)||stock.bars.length>500)throw Error('股票代码或历史上限无效');
+ if(adverseHistoryRow(stock))throw Error('历史来源或研究证据存在冲突');
  const security=String(stock.symbol||stock.code);
  if(['symbol','code'].some(k=>stock[k]!=null&&stock[k]!==security))throw Error('历史证券身份不一致');
  const fields=['date','open','high','low','close','volume','amount','knownAt','statusKnownAt','suspended','tradable','isST','corporateAction','corporateActionKnownAt','priceBasis','limitUpPrice','limitReferencePrice','limitKnownAt','noPriceLimit','market','limitPct','ipoNoLimit'];
  let previous='';const bars=stock.bars.map(b=>{
   if(!b||!day(b.date)||b.date<=previous)throw Error('K线日期无效、重复或倒序');previous=b.date;
   if(['symbol','code'].some(k=>b[k]!=null&&b[k]!==security))throw Error('历史证券身份不一致');
-  if(['sourceConflict','conflict','retracted','withdrawn','mock','fixture','simulated','synthetic'].some(k=>Object.hasOwn(b,k)&&b[k]!==false)||
+  if(adverseHistoryRow(b)||
     ['closed','isClosed','complete','final'].some(k=>Object.hasOwn(b,k)&&b[k]!==true))throw Error('历史K线来源或完成状态存在冲突');
   if(!['open','high','low','close','volume'].every(k=>finite(b[k]))||Math.min(b.open,b.low,b.close)<=0||b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)||b.high<b.low||!Number.isSafeInteger(b.volume)||b.volume<0)throw Error('OHLCV无效');
   if(b.amount!=null&&(!finite(b.amount)||b.amount<0))throw Error('成交额无效');
@@ -190,6 +198,10 @@ function frozenOutcomes(events,asOf){
 // downstream knowledge readers when the original label is no longer current.
 function reviewOutcomeEvidence(events,outcomes){
  const fields=['open','high','low','close','volume','suspended','tradable','isST','corporateAction','priceBasis','limitUpPrice','limitReferencePrice','noPriceLimit','market','limitPct','ipoNoLimit'];
+ // Original availability clocks belong to label evidence, not just prices.
+ // Equivalent ISO and millisecond representations are not a correction.
+ const clockFields=['knownAt','statusKnownAt','corporateActionKnownAt','limitKnownAt'];
+ const clockValue=v=>{if(v==null)return null;const n=stamp(v);return finite(n)?n:encode(v);};
  const byRevision=new Map(events.map(e=>[e.revision,e]));
  const key=(stock,date)=>JSON.stringify([stock.symbol,stock.source,stock.provider??null,stock.priceBasis,date]);
  const wanted=new Set(outcomes.map(o=>{const e=byRevision.get(o.labelRevision);return e?key(e.stock,o.targetDate):null;}));
@@ -200,7 +212,7 @@ function reviewOutcomeEvidence(events,outcomes){
  return outcomes.map(o=>{
   const frozen=byRevision.get(o.revision),label=byRevision.get(o.labelRevision),original=label?.stock.bars.find(b=>b.date===o.targetDate);
   const newer=label?(history.get(key(label.stock,o.targetDate))||[]).filter(x=>x.event.revision>label.revision):[];
-  const changed=!!original&&newer.some(x=>fields.some(k=>!Object.is(x.bar[k]??null,original[k]??null)));
+  const changed=!!original&&newer.some(x=>fields.some(k=>!Object.is(x.bar[k]??null,original[k]??null))||clockFields.some(k=>!Object.is(clockValue(x.bar[k]),clockValue(original[k]))));
   const latest=newer.at(-1)?.event??label;
   return {kind:o.kind,targetDate:o.targetDate,forecastRevision:o.revision,labelRevision:o.labelRevision,
    forecastEventHash:frozen?.eventHash??null,originalLabelEventHash:label?.eventHash??null,latestLabelEventHash:latest?.eventHash??null,
