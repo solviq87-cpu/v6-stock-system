@@ -92,21 +92,39 @@ function publicContextView(context,asOf){
    rawHash:out.funds.market.rawHash,records:rows.map(r=>({tradeDate:r.tradeDate,...Object.fromEntries(['shanghaiClose','shanghaiChangePct','shenzhenClose','shenzhenChangePct'].map(k=>[k,finite(r[k])?r[k]:null]))})),...flags};
  }
  const pools=context.limitPools;
- // Recompute descriptive ratios from complete, disjoint records; distrust scores.
- const projectPool=p=>{
-  if(!p||!available(p)||p.source!==undefined&&p.source!=='eastmoney'||!day(p.tradeDate)||p.tradeDate!==context.tradeDate||!Array.isArray(p.records)||p.records.length>10000)return null;
-  const symbols=p.records.map(r=>r.symbol);
-  const valid=symbols.every(s=>typeof s==='string'&&/^\d{6}$/.test(s))&&new Set(symbols).size===symbols.length&&p.records.every(available);
-  return {tradeDate:p.tradeDate,fetchedCount:symbols.length,totalCount:Number.isSafeInteger(p.totalCount)&&p.totalCount>=0?p.totalCount:null,
-   complete:valid&&p.complete===true&&p.partial===false&&p.totalCount===symbols.length,symbols,sourceTimestamp:null,...flags};
+ // Recompute descriptive ratios from compatible complete, disjoint receipts.
+ // Explicitly contradictory scope, status or child metadata cannot be repaired
+ // by a later batch receipt. Legacy undeclared scope remains unverified.
+ const adverse=r=>['sourceConflict','conflict','simulated','synthetic','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(r,k)&&r[k]!==false)||
+  ['unknown','unavailable','partial-evidence','retracted','conflict'].includes(r.status);
+ const scopeKeys=['scope','universeScope','board','universeId'];
+ const scopeValue=(r,k)=>typeof r?.[k]==='string'&&r[k].trim()?r[k]:null;
+ const projectPool=(p,kind)=>{
+  if(!record(p)||!available(p)||p.source!==undefined&&p.source!=='eastmoney'||!day(p.tradeDate)||p.tradeDate!==context.tradeDate||!Array.isArray(p.records)||p.records.length>10000)return null;
+  const received=p.retrievedAt==null?retrievedAt:flowTime(p.retrievedAt);
+  if(!flowClock(received)||received>retrievedAt||!flowClocksOK(p,received))return null;
+  const rows=Array.from(p.records),symbols=rows.map(r=>r?.symbol);
+  const valid=!adverse(p)&&(p.requestedDate==null||p.requestedDate===p.tradeDate)&&(p.dateMatched==null||p.dateMatched===true)&&
+   (p.fetchedCount==null||p.fetchedCount===rows.length)&&(p.invalidCount==null||p.invalidCount===0)&&
+   (p.kind==null||p.kind===kind)&&(p.poolType==null||p.poolType===kind)&&
+   scopeKeys.every(k=>p[k]==null||scopeValue(p,k)!==null)&&symbols.every(s=>typeof s==='string'&&/^\d{6}$/.test(s))&&new Set(symbols).size===symbols.length&&
+   rows.every(r=>record(r)&&!adverse(r)&&(r.code==null||r.code===r.symbol)&&(r.tradeDate==null||r.tradeDate===p.tradeDate)&&
+    (r.source==null||r.source==='eastmoney')&&(r.provider==null||r.provider==='eastmoney')&&flowClocksOK(r,received));
+  return {tradeDate:p.tradeDate,fetchedCount:rows.length,totalCount:Number.isSafeInteger(p.totalCount)&&p.totalCount>=0?p.totalCount:null,
+   complete:valid&&p.complete===true&&p.partial===false&&p.totalCount===rows.length,symbols,sourceTimestamp:null,
+   retrievedAt:received,originalReceiptDeclared:p.retrievedAt!=null,scope:Object.fromEntries(scopeKeys.map(k=>[k,scopeValue(p,k)])),...flags};
  };
- const sealed=projectPool(pools?.sealed),broken=projectPool(pools?.broken);
+ const sealed=projectPool(pools?.sealed,'sealed'),broken=projectPool(pools?.broken,'broken');
  if(sealed&&broken){
   const overlap=sealed.symbols.some(s=>broken.symbols.includes(s)),total=sealed.fetchedCount+broken.fetchedCount;
-  const complete=sealed.complete&&broken.complete&&!overlap;
+  const sameScope=scopeKeys.every(k=>sealed.scope[k]===broken.scope[k]&&(pools[k]==null||scopeValue(pools,k)!==null&&scopeValue(pools,k)===sealed.scope[k]));
+  const parentCompatible=(pools.tradeDate==null||pools.tradeDate===context.tradeDate)&&pools.complete!==false&&pools.overlapDetected!==true&&!adverse(pools);
+  const complete=sealed.complete&&broken.complete&&!overlap&&sameScope&&parentCompatible;
   out.sentiment={status:complete?'descriptive-unverified':'unknown',tradeDate:context.tradeDate,sealed,broken,complete,
+   scopeStatus:!sameScope?'conflicting-scope':scopeKeys.some(k=>sealed.scope[k]!==null)?'same-declared-scope-unverified':'scope-not-declared',
+   exactSimultaneousSnapshotVerified:false,
    sealRate:complete&&total>0?sealed.fetchedCount/total:null,breakRate:complete&&total>0?broken.fetchedCount/total:null,
-   reason:complete?'当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率':'池不完整或重复，拒绝计算比例',...flags};
+   reason:complete?'当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率':'池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例',...flags};
  }
  return out;
 }

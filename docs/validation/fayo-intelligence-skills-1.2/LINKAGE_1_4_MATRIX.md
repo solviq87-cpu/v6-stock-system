@@ -456,3 +456,20 @@ Git对象：
 | 合计 | 0 | 75 | 66 | 141 |
 
 管理推进率75/141=53.19%，较第八批增加6项（4.26个百分点）；完整验收0。每批自动附完整分段、提交、实际测试与生产状态，跨对话不重置；旧截图基线仍需逐项追补。
+
+
+## 第9批续接 · 研究投影和原复盘修订证据（2026-12-05）
+
+本轮并行候选起点为58651515，源码对照整体3/14→14/14。提交前查见第9批原集中提交cc0dd9fda90bd958d78b4841f0d781dc57a6be51已到达#727；原六项推进保留，三处重叠候选（新闻、政策、问题登记）不覆盖。只接入原提交未触及且已核对父blob的两份源码（linked-market-intelligence、stock-intelligence-memory）及相关测试。第9批原提交的覆盖47496991977、UI47496992017、CI47496991957均已成功；不推定关键原生测试实际执行。
+
+- L20/L21 深化：原public-market-context→linked-market-intelligence.publicContextView拒绝不同声明范围、异股、异日、冲突及子记录晚于其原接收的封板/炸板比例。兼容旧未声明范围的描述性输出，不冒充精确同时报价或真实风险预测。
+- L34 深化：原stock-intelligence-memory拒绝矛盾证券身份与明确未完成/冲突K线，新增独立outcomeEvidenceReview，保持原frozenPredictionOutcomes及首个历史评分不变，记录原预测、原结果及后续修订引用、修订冲突提示，禁止以该投影授予训练/交易权限。尚未接入所有下游知识撤回消费。
+- 此次被保留的两个源码的六组准确源码隔离对照1/6→6/6，依赖使用替身、输入为合成证据。原整组14项候选的另外8项涉及被保留的并行版本，不作为本提交的证据。新增两个仓库用例，并扩展原历史纠正用例；原生完整测试未运行。
+- 实际候选Git blob：
+  - V6_BO/src/core/linked-market-intelligence.js 508a169a66f44b0428e516d98acb3db1993c45da
+  - V6_BO/src/core/stock-intelligence-memory.js 05c01c5f4117a0b104be58916099c164a2136233
+  - V6_BO/tests/stock-intelligence-memory.test.js 8ff39137398bde4706e2760682190fb4fb449ea4
+  - V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js 0aedafe2e2e1331b02be58cd257de0cb05d151eb
+- 生产只读20261205aa、双端HTTP 200、网关1.3.0。未合并、部署、发送、交易、新增费用、外部AI或依赖，不修改原私有数据/权重/生产配置。
+
+本批及续接合计仍75/141（53.19%），新增原始ID六项，全部部分推进；续接深化不重复计数。剩余66项，完整验收0。固定16组看板沿用第九批上表。下一批L19/L37/L38及C01剩余行情联动，优先取得实际原生回归与双端验收，不以绿色工作流代替业务验证。
