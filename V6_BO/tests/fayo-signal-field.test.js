@@ -1,0 +1,18 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const api=import('../public/nova/discovery-map.mjs');
+const row=(code,sector,kind='observed',categories=['量化'])=>({code,name:'示例'+code,sector,kind,categories});
+const A=row('600001','机器人'),B=row('600002','机器人','waiting'),C=row('000001','芯片','invalid',['风险警报']),D=row('600003','');
+const data={day:'2026-12-04',status:'observed',items:[A,B,C,D]};
+let projectSignalField;
+test("按行业分组数量仅来自唯一归档证券",async()=>{({projectSignalField}=await api);assert.equal((()=>{const x=projectSignalField(data);return x.total===4&&x.groups[0].name==='机器人'&&x.groups[0].count===2&&x.groups.some(g=>g.name==='未归类');})(),true);});
+test("按主类别仅使用原首类别",async()=>{({projectSignalField}=await api);assert.equal((()=>{const x=projectSignalField(data,'categories');return x.groups[0].name==='量化'&&x.groups[0].count===3;})(),true);});
+test("阶段保留原状态并区分失效",async()=>{({projectSignalField}=await api);assert.equal((()=>projectSignalField(data,'stage').groups.some(g=>g.name==='失效'&&g.count===1))(),true);});
+test("风险警报缺失不等于安全",async()=>{({projectSignalField}=await api);assert.equal((()=>projectSignalField(data,'risk').groups.some(g=>g.name==='未归入警报（不代表安全）'&&g.count===3))(),true);});
+test("重复代码和非法代码不混入地图",async()=>{({projectSignalField}=await api);assert.equal((()=>{const x=projectSignalField({...data,items:[A,{...A,sector:'芯片'},B,{code:'bad'}]});return x.total===1&&x.rejected===3&&x.groups[0].rows[0]===B;})(),true);});
+test("缺失交易日不使用归档",async()=>{({projectSignalField}=await api);assert.equal((()=>{const x=projectSignalField({items:[A]});return x.total===0&&!x.knownEmpty&&!x.day;})(),true);});
+test("无效日期不被归档标签接受",async()=>{({projectSignalField}=await api);assert.equal((()=>!projectSignalField({...data,day:'2026-02-31'}).day)(),true);});
+test("合法零必须有原有效空批回执",async()=>{({projectSignalField}=await api);assert.equal((()=>projectSignalField({day:data.day,status:'valid-empty',items:[]}).knownEmpty&&!projectSignalField({day:data.day,status:'scanning',items:[]}).knownEmpty)(),true);});
+test("缺少原数组不能标零",async()=>{({projectSignalField}=await api);assert.equal((()=>!projectSignalField({day:data.day,status:'valid-empty'}).knownEmpty)(),true);});
+test("未知状态不被解释成有效机会",async()=>{({projectSignalField}=await api);assert.equal((()=>projectSignalField({...data,items:[row('600009','芯片','constructor')]},'stage').groups[0].name==='未归类')(),true);});
+test("不修改输入快照",async()=>{({projectSignalField}=await api);assert.equal((()=>{const old=JSON.stringify(data);projectSignalField(data,'risk');return JSON.stringify(data)===old;})(),true);});

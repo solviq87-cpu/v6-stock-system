@@ -97,6 +97,22 @@ export function h(tag, attrs = {}, ...children) {
   return node;
 }
 
+// Local appearance preference only. No account or server settings are written.
+export function createThemePreference(element,{read=()=>globalThis.localStorage.getItem('fayo-ui-theme-v2'),write=value=>globalThis.localStorage.setItem('fayo-ui-theme-v2',value),signal}={}){
+ const allowed=['system','light','dark'];
+ let mode='system';
+ try{const saved=read();if(allowed.includes(saved))mode=saved;}catch{/* local storage may be unavailable */}
+ function apply(){if(mode==='system')delete element.dataset.fyTheme;else element.dataset.fyTheme=mode;}
+ if(!signal?.aborted)apply();
+ return {get mode(){return mode;},setMode(next){
+  if(signal?.aborted||!allowed.includes(next))return false;
+  if(mode===next)return true;
+  mode=next;apply();
+  try{write(mode);}catch{/* appearance still works for this page */}
+  return true;
+ }};
+}
+
 // Reading mode is presentation-only, scoped to the authenticated root. Only
 // explicitly marked passive disclosures participate. Never trigger a fetch,
 // click, navigation, approval or a second calculation when the mode changes.

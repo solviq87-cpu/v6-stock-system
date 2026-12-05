@@ -1,6 +1,6 @@
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {watchEditor} from './opportunity-watch.mjs';
-import {deferredOpportunityMap,discoveryMap} from './discovery-map.mjs';
+import {deferredOpportunityMap,discoveryMap,createSignalField} from './discovery-map.mjs';
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
 
 let radarAudio=null;
@@ -117,6 +117,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  }
  const watches=ctx.role==='edit'&&!preview?watchEditor(mutate,()=>ctx.api('/api/opportunity-radar?view=watch-groups',{signal:ctx.signal})):null;
  if(watches)host.append(watches.host);
+ const signalField=preview?createSignalField(ctx,()=>({data:historyData||ctx.state?.opportunityRadar,historical:!!historyData}),{visible:()=>disclosure.open}):null;
+ if(signalField){content.insertBefore(signalField.host,body);disclosure.addEventListener('toggle',()=>signalField.paint());}
  const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar,deferredOpportunityMap(ctx,{getDay:()=>historyData?.day,onDayChange:fn=>{syncArchiveDay=fn;}}));
  if(map){
   content.insertBefore(map.panel,body);
@@ -151,6 +153,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   if(!preferenceDraft&&radar?.receiver?.preferences){const p=radar.receiver.preferences;popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;minimum.value=String(p.minimumPriority);}
   if(preview){const plans=Array.isArray(ctx.decisionPayload?.cards)&&ctx.decisionPayload.cards.length>0;if(!chosen&&hadPlans!==plans)disclosure.open=!plans;hadPlans=plans;summary.textContent=(all[0]?'最新 '+all[0].name+' '+all[0].code+' · ':'')+'机会、筛选与跟踪';}
 
+  signalField?.paint();
   if(radar?.studyPreferences&&ctx.role==='edit'){
    settings=radar.studyPreferences;watches?.paint(settings.watches);
 
