@@ -8,7 +8,7 @@ const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
 const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
-const horizons=[1,3,5];
+const {horizons,dueReviewDay,savedWindow}=require('./pick-review-horizons');
 const close=day=>Date.parse(day+'T15:10:00+08:00');
 const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
 const clock=x=>Number.isSafeInteger(x)&&x>0;
@@ -131,13 +131,6 @@ function dateList(root){
  if(!fs.existsSync(dir))return [];
  return fs.readdirSync(dir,{withFileTypes:true}).filter(f=>f.isDirectory()&&validDay(f.name)).map(f=>f.name).sort();
 }
-function dueReviewDay(days,tradeDates,{after='',through,prioritySlot=3}){
- const available=days.filter(d=>d<=through),dates=tradeDates.filter(d=>d<=through);
- const last=dates.at(-1),i=dates.indexOf(last);
- const focused=prioritySlot<3&&i>=0?dates[i-horizons[prioritySlot]]:null;
- if(focused&&available.includes(focused))return {day:focused,backlog:false};
- return {day:available.find(d=>d>after)||available[0]||null,backlog:true};
-}
 function frozenRevision({root,day,code,revision,now=Date.now()}){
  if(!hash(revision)||!/^\d{6}$/.test(code)||!validDay(day))throw Error('冻结版本身份无效');
  const event=store.readEvents(dayDir(root,day),{asOf:now}).find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');
@@ -174,16 +167,16 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
   const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
   const old=receipts.get([row.freezeHash,row.code,row.role].join('/'));
-  const windows=horizons.map((h,i)=>{
+  const windows=horizons.map(h=>{
+   const saved=savedWindow(old,h),target=sessions[h-1]||null;
    if(!save){
-    const saved=old?.[i],target=sessions[h-1]||null;
     if(saved&&saved.target===target&&(saved.status!=='pending-close'||(target&&now<close(target))))return saved;
     // Crossing a close boundary changes the displayed facts before a worker has committed a new receipt.
     allOutcomesFromReceipt=false;
    }
    const w=stockWindow(row,sessions,h,history,now);
    if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
-   return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,old?.[i]?.benchmark)};
+   return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
 
   });
   const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
