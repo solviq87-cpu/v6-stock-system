@@ -96,3 +96,9 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 观察到的后续缺口：portfolio-lab有自身近似涨跌停与配置边界，未调用现有execution-risk成交参与率模块；其默认研究资金为10万元且可配置，V3的100万元应作为未来Arena研究配置而非直接改个人模拟盘默认值。历史规则、流动性配置与实验冻结须先设计明确契约，再复用既有模块实现，不能把现有离线组合直接标成生产公平竞技场。
 
 后续工作已收敛至复用/补缺：实验身份与参数冻结、独立账户目录/权限、原策略版本登记、同配置公平分组、风险拒绝与持续归档。没有借新页面或新账户数量计完成。
+
+## 同条件回放输入绑定修复（V3 9.2/12.2）
+
+原describeStrategyComparison只核对source/asOf等标签；相同来源和截止日的行情修改后，可将旧组合收益挂上新datasetFingerprint。新增反例在旧实现失败（缺少预期拒绝）。现于原replayStrategyPortfolios结果记录dataset/signals/config三个输入摘要，比较前严格核对；缺失绑定的旧结果须重新回放，不能自动补摘要。历史、有效信号判定或费用参数改变均拒绝；JSON序列化读回保留绑定，原账务收益不变。
+
+五个原生文件37/37通过，覆盖旧组合/比较/时点/四策略入口与两个新增用例；完整日志comparison-binding-before.log及comparison-binding-after.log。绑定仅作输入一致性核对，不是账本真实性签名、防恶意重算哈希或生产公平验收。沿用原canTrade=false及eligibleForPromotion=false，无新模拟引擎/账户/接口。旧无绑定结果需要重新计算，这是明确兼容限制，不能借迁移改写历史成交。

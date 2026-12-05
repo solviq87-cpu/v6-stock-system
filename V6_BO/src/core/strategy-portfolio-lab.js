@@ -9,6 +9,7 @@ const {validateDataset}=require('./historical-validation');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {SYSTEMS}=require('./independent-strategy-attribution');
 const {applyResearchSettlements,validateSettlementTable}=require('./corporate-settlements');
+const inputDigest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const validVersion=v=>typeof v==='string'&&v.length>0&&v.length<=256&&v.trim()===v&&!/[\x00-\x1f\x7f]/.test(v);
 const r=n=>Math.round((n+Number.EPSILON)*1e4)/1e4;
@@ -137,6 +138,7 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
    equity,orders,positions:[...positions.values()],fills};
  }
  return {schemaVersion:1,mode:'four-independent-native-evidence-paper-portfolios',canTrade:false,verifiedLive:false,
+  inputFingerprints:{dataset:inputDigest(history),signals:inputDigest(signals),config:inputDigest(cfg)},
   config:cfg,source:history.source,asOf:history.asOf,systems:reports,
   limitations:['只有 pass 信号触发次日开盘纸面委托；unknown/fail 不伪造交易','独立模拟盘不合并四套策略的评分或资金','不含盘口排队、真实成交、除权除息到账及交易所完整交易日历','一字板、T+1、买入整手、最低佣金、停牌、ST和成本为保守近似，不构成真实可成交证明']};
 }
@@ -162,6 +164,11 @@ function describeStrategyComparison(history,native,portfolios){
   if(typeof signal.provenance!=='string'||!signal.provenance.trim()||!validVersion(signal.evaluatorVersion))throw Error('同条件信号缺少原来源或评估版本');
   if(windowSet.has(signal.date))bySystem[signal.system].set(key,signal);
  }
+ // Never relabel old portfolio returns with a new dataset, decision set or costs.
+ // This binds inputs for consistency; it is not a signature of ledger authenticity.
+ const inputs=portfolios.inputFingerprints;
+ if(!inputs||inputs.dataset!==inputDigest(history)||inputs.signals!==inputDigest(native.signals)||
+    inputs.config!==inputDigest(cfg))throw Error('回放输入指纹不一致或缺失，须按相同数据、信号及配置重新回放');
  const evaluated=s=>s&&['pass','fail'].includes(s.verdict)&&typeof s.observedThrough==='string'&&s.observedThrough<=s.date&&typeof s.evaluatorVersion==='string'&&!!s.evaluatorVersion.trim();
  const total=dataset.stocks*windowDates.length;
  let commonEvaluatedSignals=0;

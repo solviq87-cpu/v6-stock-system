@@ -1,0 +1,45 @@
+✔ native daily evaluates each date with prefix only, no fabricated Python or GPT results (36.539358ms)
+✔ native daily has reproducible provenance and no forward leakage from later bars (29.258678ms)
+✔ rejects snapshot observed after signal date or for another stock (9.378213ms)
+✔ missing GPT factor fields never become zero or fake research pass (11.761717ms)
+✔ native runner rejects orphan, future and non-session evidence keys (1.298081ms)
+✔ default native clock is an explicit undated deterministic reconstruction, not a source receipt (43.380265ms)
+✔ a delayed close never enters earlier price-rule replay and does not suppress independent strategies (14.624241ms)
+✔ unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts (30.621368ms)
+✔ a malformed Python result is quarantined for its own security-day while the other verdicts survive (12.832827ms)
+✔ unified pipeline runs native daily research without Python and explicitly marks Python unconfigured (31.652249ms)
+✔ unified pipeline executes trusted Python per date and feeds evidence into strategy replay (857.738632ms)
+✔ unified pipeline rejects fabricated future dates from Python before producing a report (18.810568ms)
+✔ comparison is opt-in and leaves original backtest, paper and native results unchanged (287.911386ms)
+✔ unknown inputs and zero transactions are not treated as zero-return winners (1.963093ms)
+✔ same capital, costs and next-session execution are shared without changing original ledger math (2.649304ms)
+✔ own coverage and common evaluated coverage remain separate (1.025552ms)
+✔ known signals that cannot buy retain failures rather than fabricated performance (1.867198ms)
+✔ duplicates, future knowledge and mismatched accounts cannot certify a comparison (2.706559ms)
+✔ malformed options fail closed without changing original completed research (274.545091ms)
+✔ existing unified CLI reuses its already-computed portfolios and binds all fingerprints (30.209279ms)
+✔ interactive evidence is retained completely or the comparison is unavailable, never truncated (73.648132ms)
+✔ F21.3 paired candidate overlap counts exact common verdicts, unknowns and missing rows (1.553826ms)
+✔ F21.3 blocked duplicate candidates are not fake fills and missing pairs never report perfect independence (1.094095ms)
+✔ F21.3 incompatible fill lineage is unknown and mixed evaluator versions are disclosed (1.31637ms)
+✔ comparison rejects reusing an old replay with revised data, signals or costs (2.218126ms)
+✔ comparison input binding survives serialization without changing ledger returns (1.126444ms)
+✔ 四套策略信号独立计账，t 日收盘信号只能在 t+1 开盘成交，并执行 T+1 (9.755681ms)
+✔ 停牌、零成交、一字涨停、ST 全部阻止新仓且保留可审核拒绝记录 (5.271858ms)
+✔ 无法卖出的停牌股票保留持仓，现金与持仓账本不造假 (4.518445ms)
+✔ 重复、未来观察、未知策略、非法成本及越界配置全部拒绝 (1.661869ms)
+✔ 真实行情审核不把模拟行情或没有复权来源的历史标记成外部已验证 (1.287015ms)
+✔ 行情质量报告指出零成交和潜在公司行为大跳空，不自动修改历史价格 (0.537168ms)
+✔ 统一工程使用原生真实信号证据驱动四个隔离账户，而非伪造 pass (160.299312ms)
+✔ 修改未来K线不能改变更早交易日生成的原生策略信号 (51.782436ms)
+✔ 最低佣金计入可买数量，独立账户不产生负现金或无效订单 (0.89786ms)
+✔ one project produces native evidence, research ranking, ledger and risk gate (75.18954ms)
+✔ unified project rejects future-dated snapshot evidence (3.002595ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.62782

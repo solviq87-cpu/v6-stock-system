@@ -94,3 +94,21 @@ test('F21.3 incompatible fill lineage is unknown and mixed evaluator versions ar
  const changed=lab.describeStrategyComparison(h,{signals},portfolios).complementarity.pairs[0];
  assert.equal(changed.fillEvidenceAvailable,false);assert.equal(changed.sharedPassBothBought,null);assert.equal(changed.bothPass,2);
 });
+
+test('comparison rejects reusing an old replay with revised data, signals or costs',()=>{
+ for(const change of ['history','signals','config','missing']){
+  const h=history(),signals=[signal('fourteen')],p=lab.replayStrategyPortfolios(h,signals);
+  if(change==='history')h.stocks[0].bars[32].volume++;
+  if(change==='signals')signals[0].verdict='fail';
+  if(change==='config')p.config.feeBps++;
+  if(change==='missing')delete p.inputFingerprints;
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},p),/回放输入指纹/);
+ }
+});
+test('comparison input binding survives serialization without changing ledger returns',()=>{
+ const h=history(),signals=[signal('fourteen')],p=lab.replayStrategyPortfolios(h,signals);
+ const copy=JSON.parse(JSON.stringify(p));
+ const view=lab.describeStrategyComparison(JSON.parse(JSON.stringify(h)),{signals:JSON.parse(JSON.stringify(signals))},copy);
+ assert.equal(view.systems[0].accountMetrics.returnPct,p.systems.fourteen.metrics.returnPct);
+ assert.equal(view.eligibleForPromotion,false);
+});

@@ -1,0 +1,42 @@
+✔ comparison is opt-in and leaves original backtest, paper and native results unchanged (156.223459ms)
+✔ unknown inputs and zero transactions are not treated as zero-return winners (0.985192ms)
+✔ same capital, costs and next-session execution are shared without changing original ledger math (2.14738ms)
+✔ own coverage and common evaluated coverage remain separate (0.971251ms)
+✔ known signals that cannot buy retain failures rather than fabricated performance (1.238533ms)
+✔ duplicates, future knowledge and mismatched accounts cannot certify a comparison (1.844594ms)
+✔ malformed options fail closed without changing original completed research (220.565409ms)
+✔ existing unified CLI reuses its already-computed portfolios and binds all fingerprints (32.89224ms)
+✔ interactive evidence is retained completely or the comparison is unavailable, never truncated (63.184288ms)
+✔ F21.3 paired candidate overlap counts exact common verdicts, unknowns and missing rows (1.44288ms)
+✔ F21.3 blocked duplicate candidates are not fake fills and missing pairs never report perfect independence (1.024461ms)
+✔ F21.3 incompatible fill lineage is unknown and mixed evaluator versions are disclosed (1.487557ms)
+✖ comparison rejects reusing an old replay with revised data, signals or costs (1.510351ms)
+✔ comparison input binding survives serialization without changing ledger returns (0.960185ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 647.896451
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-comparison-protocol.test.js:98:1
+✖ comparison rejects reusing an old replay with revised data, signals or costs (1.510351ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-comparison-protocol.test.js:105:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /回放输入指纹/,
+    operator: 'throws',
+    diff: 'simple'
+  }
