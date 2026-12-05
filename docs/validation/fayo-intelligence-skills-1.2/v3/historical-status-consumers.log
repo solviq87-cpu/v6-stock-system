@@ -1,0 +1,944 @@
+✔ historical quality validator rejects invalid OHLCV and date ordering (2.160625ms)
+✔ walk-forward backtest blocks malformed bars in the evaluated window (3.314703ms)
+✔ ledger backtest blocks malformed bars in the evaluated window (0.592166ms)
+✔ data beyond the requested backtest end cannot affect quality gate (1.744642ms)
+✔ calendar fails on unknown coverage, omitted dates, closed sessions and duplicate dates (2.775345ms)
+✔ SMS adapter passes idempotency and expiry, never certifies delivery or returns provider secrets (1.226587ms)
+✔ multi-source retry falls back with provenance isolation then labels stale cache (42.601663ms)
+✔ liquidity caps use previous-day volume, support partial exits and reconcile cash (10.266421ms)
+✔ research v2 applies prior-close drawdown and daily loss without altering disabled behavior (1.257713ms)
+✔ performance recomputes known equity and Wilson interval; zero volatility has no Sharpe (0.289613ms)
+✔ complete workbench links native strategies, backtest, paper and independent cash reconciliation (87.605403ms)
+✔ complete worker terminates on timeout and allows subsequent requests (183.871443ms)
+✔ explicit corporate cash and share entitlements preserve assets and reconcile, unsupported events fail closed (6.863196ms)
+✔ paper fills do not use a later intraday limit unlock to authorize an opening fill (69.687467ms)
+PASS 20 cross-module security and research assertions
+✔ V6_BO/tests/concentrated-security-research.test.js (88.734675ms)
+✔ separate cash and shares availability dates are independent idempotent authority commits (59.225569ms)
+✔ rights debit cost, fractional net cash and delisting preserve cash and cost invariants (44.450266ms)
+✔ future or mismatched settlement, insufficient cash and outstanding order never modify authority (37.845092ms)
+✔ provider-authorized distributed shares are sellable in their explicit available session (45.355106ms)
+✔ position-ledger-backtest applies explicit delisting settlement without a fabricated market sale (6.836686ms)
+✔ research-v2-position-ledger-backtest applies explicit delisting settlement without a fabricated market sale (3.54618ms)
+✔ explicit odd-lot liquidation can exit all distributed remaining shares but cannot bypass whole-position or T+1 checks (52.464089ms)
+✔ delisting realized losses participate in the main account consecutive-loss gate (46.308693ms)
+✔ 滑点后的买卖成交价都在逐日限价范围内 (4.4417ms)
+✔ 卖出日不可交易时继续持仓并于恢复后卖出 (0.672577ms)
+✔ 执行日缺省的标的级限制仍生效；逐日状态优先 (0.870383ms)
+✔ 候选重复时仍可填满两个不同标的的名额 (1.432886ms)
+✔ 缓存保留逐日限价和风险标志，扫描使用最后一日风险状态 (15.466015ms)
+✔ raw normalization failures survive the original collector privately with explicit quarantine scope (35.670586ms)
+✔ as-of replay is keyed to archive availability and later source revisions never replace first frozen values (60.036877ms)
+✔ availability is independently enforced by the original centre gate without relabeling source clocks (1.212365ms)
+✔ factor governance reads dictionary, semantic and definition versions from the original frozen panel and leaves missing evidence null (40.22779ms)
+✔ explicit reviewed replay re-normalizes immutable raw evidence, reruns original consensus, and cannot backdate a signal (38.71584ms)
+✔ reviewing a genuine source disagreement never overrides the original gates and revoked roles cannot append a review (21.2129ms)
+✔ the actual quarantine CLI defaults to a read-only original-gate preview, binds config/scope hashes, and rejects replicas (111.83458ms)
+✔ the original market importer persists exact raw bytes and historical as-of reads never substitute a later snapshot (47.927207ms)
+✔ malformed and rewritten data are quarantined durably while the last good runtime output remains byte-identical (39.933569ms)
+✔ market reviewed replay can only pass after the original independent-reference gate passes and performs no new request (60.88731ms)
+✔ rebuilding an importer without the original independent-reference configuration cannot downgrade quarantined evidence (25.861169ms)
+✔ an explicit review cannot certify an unfinished original receipt just because the clock later passes market close (22.2618ms)
+✔ evidence corruption and read-only roles block the actual importer and its historical replay (21.687685ms)
+✔ a valid append with a new raw hash cannot bypass corruption of any previously referenced raw evidence (49.297524ms)
+✔ the original dataset and backtest gates reject required incomplete PIT coverage while legacy data remains explicitly unknown (50.037947ms)
+✔ dated security status, listing/delisting, corporate actions, price basis and fee-date changes cannot silently enter historical execution (5.314457ms)
+✔ dated fee selection handles exact boundaries, minimum commission and transfer costs (2.590148ms)
+✔ common risk includes pending exposure and fails closed on missing marks (0.723423ms)
+✔ policy updates require account revision and immutable versions even after disabling (25.847029ms)
+✔ new order fees and evidence use configured schedule without changing historical events (28.686249ms)
+✔ fill rechecks current risk policy; rejection leaves cash and order events unchanged (19.022371ms)
+✔ prior-close risk requires dated prior evidence rather than future or missing metrics (27.761925ms)
+✔ research ledger uses the same dated fee engine and entry risk reasons (5.803329ms)
+✔ four systems use identical mature denominators and cash for actual rejections (17.324489ms)
+✔ common cohort excludes unknown without turning it into failure (0.391306ms)
+✔ common cohort excludes future without turning it into failure (0.239359ms)
+✔ common cohort excludes cost without turning it into failure (0.245417ms)
+✔ common cohort excludes regime without turning it into failure (0.742472ms)
+✔ common cohort excludes window without turning it into failure (0.217756ms)
+✔ common cohort excludes duplicate without turning it into failure (0.844014ms)
+✔ common cohort excludes version without turning it into failure (0.263815ms)
+✔ common cohort excludes late-signal without turning it into failure (0.423534ms)
+✔ common cohort excludes unfillable without turning it into failure (0.26754ms)
+✔ different model versions are separate cohorts and identical duplicates are idempotent (9.910529ms)
+✔ real workspace scorecards supply mature counterfactual exposures while preserving native verdicts and first receipts (42.27183ms)
+✔ test/demo/synthetic observation ancestors and child evidence never enter ordinary returns or native first-receipt slots (35.591328ms)
+✔ trial-budget signal days exclude demo ancestry, holiday recalculations, late first receipts and test price evidence (51.783009ms)
+✔ fusion retains all eight predefined variants and uses common denominators with undefined constant correlation (8.860536ms)
+✔ strategy risk and equal-weight fusion use common costs and a date-only nonoverlapping paper path (5.231502ms)
+✔ overlapping labels are never compounded as reusable capital and short paths retain unknown stability (5.35681ms)
+✔ DSR matches an independent Python statistics.NormalDist oracle and deflates increasing trial search (1.253667ms)
+✔ PBO CSCV has exact stable-winner oracle, reversal failure and column-order invariant ties (1.488658ms)
+✔ circular block bootstrap is deterministic, block-sensitive and transparent about insufficient data (9.636468ms)
+✔ DSR/PBO integration requires every sealed trial, a mature common matrix and nonoverlapping intervals (5.827015ms)
+✔ benchmarks use the actual ledger, frozen universe, same window and costs without inventing blocked fills (570.286606ms)
+✔ native sensitivity reruns parameters, costs, delays, liquidity, thresholds and model weights without selecting a winner (193.099793ms)
+✔ equal-weight covers the frozen five-name universe even when strategy topN is three (94.533828ms)
+✔ declared raw benchmark fixture uses legal ticks; actual ledgers reject fractional opens and prior closes without changing cash (2.794509ms)
+✔ non-synthetic benchmarks and perturbations cannot fabricate executable prices from missing open-status metadata (1.105882ms)
+✔ EMA/MACD batch, incremental and serialized restart are independent paths; cold history actually changes the answer (14.2555ms)
+✔ actual native four-strategy pipeline preserves factors, scores and cross-stock ranking under all future attacks (1343.523591ms)
+✔ missing Python runtime receipts retain not-evaluated instead of claiming four strategy proof (306.320195ms)
+✔ daily causal cutoff accepts same-evening receipts but does not backdate next-day prices (360.077416ms)
+✔ paper expectancy reconciles original actual importer receipts, costs and idempotent settlement identities (69.502929ms)
+✔ manual expectancy consumes the real canonical-hash journal importer and remains distinct from broker certification (100.588589ms)
+✔ async diagnostic orchestration runs actual native/indicator/ledger paths with bounded options (414.995992ms)
+✔ ordinary report is cheap and independent of invalid or oversized heavy-history inputs (8.716788ms)
+✔ existing global immutable trial archives include rejected candidates and detect byte changes (9.030508ms)
+✔ F31 and F37 mature common modeled labels distinguish cost, missed gains and avoided losses without calling rejections errors (3.144535ms)
+✔ F35 incomplete or malformed trial return matrix fails closed rather than crashing the research report (0.163495ms)
+✔ 相同报价的 CSV 数值文本与数字产生同一批量、增量和重启诊断 (6.226776ms)
+✔ historical native ranking excludes later archive and revision evidence, including the announcement envelope (378.039306ms)
+✔ diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure (111.815922ms)
+✔ transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code (19.26237ms)
+✔ unrelated user data cannot affect a diagnostic code identity and missing files fail closed (7.479889ms)
+✔ source links, private imports, and excessive files cannot create a reusable version (27.685181ms)
+✔ content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime (14.698096ms)
+✔ a descriptor opened before an atomic source replacement cannot return a reusable manifest (3.34596ms)
+✔ during-read rewrites, short reads, growth and read errors fail closed and close the descriptor (17.79312ms)
+✔ manifest rechecks previously read files and resolution priority before publishing the fingerprint (5.502228ms)
+✔ F20.4 counts all ranked candidates, capacity-limited entry and eventual full exit once (4.94916ms)
+✔ F20.4 preserves blocked entry, unclosed entry and empty denominators (1.111674ms)
+✔ F20.4 corporate share changes retain ledger exits but ordinary entry-cohort completion stays unknown (0.990753ms)
+✔ server invalid or late factor publication 2026-02-30T12:00:00+08:00 (1.655178ms)
+✔ server invalid or late factor publication 2026-04-31T08:00:00Z (0.212899ms)
+✔ server invalid or late factor publication 2026-11-04T24:00:00+08:00 (0.077816ms)
+✔ server invalid or late factor publication 2026-11-04T12:00:00 (0.069935ms)
+✔ server invalid or late factor publication 2026-11-05T15:00:01+08:00 (0.157496ms)
+✔ server valid factor publication 2026-11-05T15:00:00+08:00 (0.440349ms)
+✔ server valid factor publication 2026-11-05T07:00:00Z (0.089675ms)
+✔ server valid factor publication 2026-11-04 12:00:00+08:00 (0.135624ms)
+✔ server valid factor publication 2026-11-04T12:00+08:00 (1.134419ms)
+✔ server legacy closing bar factors unchanged (0.268562ms)
+✔ server impossible bar date cannot create a factor cutoff (0.107381ms)
+✔ browser invalid or late factor publication 2026-02-30T12:00:00+08:00 (0.199649ms)
+✔ browser invalid or late factor publication 2026-04-31T08:00:00Z (0.101241ms)
+✔ browser invalid or late factor publication 2026-11-04T24:00:00+08:00 (0.160831ms)
+✔ browser invalid or late factor publication 2026-11-04T12:00:00 (0.131056ms)
+✔ browser invalid or late factor publication 2026-11-05T15:00:01+08:00 (0.151036ms)
+✔ browser valid factor publication 2026-11-05T15:00:00+08:00 (0.097957ms)
+✔ browser valid factor publication 2026-11-05T07:00:00Z (0.128342ms)
+✔ browser valid factor publication 2026-11-04 12:00:00+08:00 (0.063505ms)
+✔ browser valid factor publication 2026-11-04T12:00+08:00 (0.04689ms)
+✔ browser legacy closing bar factors unchanged (0.035163ms)
+✔ browser impossible bar date cannot create a factor cutoff (0.037286ms)
+✔ invalid or late fee timestamp 2026-02-30T12:00:00+08:00 (0.743043ms)
+✔ invalid or late corporate action timestamp 2026-02-30T12:00:00+08:00 (0.249283ms)
+✔ invalid or late fee timestamp 2026-04-31T08:00:00Z (0.063786ms)
+✔ invalid or late corporate action timestamp 2026-04-31T08:00:00Z (0.049995ms)
+✔ invalid or late fee timestamp 2026-11-04T24:00:00+08:00 (0.060761ms)
+✔ invalid or late corporate action timestamp 2026-11-04T24:00:00+08:00 (0.043766ms)
+✔ invalid or late fee timestamp 2026-11-04T12:00:00 (0.045288ms)
+✔ invalid or late corporate action timestamp 2026-11-04T12:00:00 (0.037557ms)
+✔ invalid or late fee timestamp 2026-11-05T15:00:01+08:00 (0.075683ms)
+✔ invalid or late corporate action timestamp 2026-11-05T15:00:01+08:00 (0.049504ms)
+✔ valid prior fee timestamp 2026-11-04 12:00:00+08:00 (0.191416ms)
+✔ valid prior corporate action timestamp 2026-11-04 12:00:00+08:00 (0.172708ms)
+✔ valid prior fee timestamp 2026-11-04T12:00+08:00 (0.087291ms)
+✔ valid prior corporate action timestamp 2026-11-04T12:00+08:00 (0.085538ms)
+✔ impossible timestamp in declared dated fee schedule (0.131386ms)
+✔ explicit unknown historical flags survive projection and refuse opening execution (1.507567ms)
+✔ position-ledger-backtest cannot buy on an explicit unknown signal or execution state (4.763052ms)
+✔ position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (0.991484ms)
+✔ research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state (8.454819ms)
+✔ research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (0.512197ms)
+✔ model training excludes explicit unknown signal and price-label states without borrowing current flags (3616.541188ms)
+✔ fixed periods reuse original complete reports and leave input and default workbench unchanged (223.61011ms)
+✔ zero buys never become zero-return winners, and fixed protocol changes with data and costs (103.168315ms)
+✔ shared capital, fees, sell tax, limits and raw execution evidence remain original in every period (81.782494ms)
+✔ baseline period is not recomputed and custom baseline does not replace fixed research periods (225.211366ms)
+✔ work and evidence budgets return unavailable without substituting or truncating original baseline (53.116664ms)
+✔ failed period keeps failure receipt and never publishes a favorable partial list (117.999318ms)
+✔ original historical gates and malformed opt-in still reject instead of weakening risk or price basis (1.814957ms)
+✔ original holdout is retained separately by period without certifying untouched validation (124.381097ms)
+✔ F20.2 original settled portions retain negative, zero and positive net return and disclose exclusions (0.440512ms)
+✔ F20.2 missing, no settlement, and malformed ledger never produce a zero return distribution (29.252094ms)
+✔ F20.2 multi-period output consumes the original ledger distribution without modifying original trade rows (84.938389ms)
+✔ F20.3 modeled opening paths exclude exit-session later extrema and keep net return separate (0.625469ms)
+✔ F20.3 incomplete or corporate-action path and mismatched fills remain unknown rather than zero (1.095767ms)
+✔ F20.3 original multi-period report links each path to an original settled row without rewriting the ledger (88.12059ms)
+✔ F20.1 separates the original signal, modeled fills, partial costs and unfilled denominator (1.480214ms)
+✔ F20.1 no closed records and duplicate settlement cannot create a mature result (1.73666ms)
+✔ F32 fixed research barriers keep same-bar ambiguity, censor restricted paths, exclude post-exit extrema (0.53239ms)
+✔ F35 moving-block sensitivity uses reconciled original daily equity, deterministic blocks and no DSR inference (2.298313ms)
+✔ opening limit-down remains nonfillable even if the price recovers intraday (4.534012ms)
+✔ opening limit-up cannot be bought merely because it reopens later (0.608144ms)
+✔ opening below limit still accepts an otherwise valid simulated order (0.450107ms)
+✔ old ledger keeps buy and sell slippage inside main price limits (4.788465ms)
+✔ old ledger keeps buy and sell slippage inside chinext price limits (0.802085ms)
+✔ old ledger keeps buy and sell slippage inside star price limits (0.695305ms)
+✔ old ledger keeps buy and sell slippage inside bse price limits (0.617758ms)
+✔ old ledger rejects cross-stock date offsets and explicit calendar gaps (0.955566ms)
+✔ old scanner snapshots expose only historical bar factors and no latest stock-level evidence (0.940363ms)
+✔ late factors and future changes cannot affect earlier old-ledger decisions (2.142009ms)
+✔ historical status controls selection and is rechecked at the next open (0.731118ms)
+✔ old ledger selection cannot bypass historical membership by returning a filtered symbol (1.223558ms)
+✔ strict historical runs reject absent daily status and ignore later stock-level status (1.710721ms)
+✔ old ledger declares absent historical evidence instead of reporting verification (0.654043ms)
+✔ optional liquidity capacity uses prior observed shares and preserves partial exit balances (0.695766ms)
+✔ explicit company entitlements change cash and holdings without a fabricated sale (1.434055ms)
+✔ partial capacity exits retain proportional basis and the remaining marked holding (0.367032ms)
+✔ both commissions and sell tax reconcile against cash and net realized profit (0.414904ms)
+✔ default old walk-forward retains a blocked sale and its unrealized loss (13.223821ms)
+✔ public factor learning is opt-in and keeps adjusted research bars separate from execution prices (2390.568443ms)
+✔ future adjusted factor inputs cannot alter earlier predictions or dataset fingerprint (2071.170295ms)
+✔ new factor training rejects missing causal evidence, no amount substitution, and unknown feature-set selection (149.835222ms)
+✔ finite but late raw availability cannot authorize future factor data for earlier next-open trades (3.588836ms)
+✔ optional monetary liquidity inputs have fixed declared units for tree models (1130.039932ms)
+✔ public model feature uses the native signal receipt and independently checks the adjusted window (13.105522ms)
+✔ 模型特征仅取历史窗口并通过扫描入口暴露 (18.089642ms)
+✔ 价值筛选过滤小市值、未披露和缺报财务 (1.013423ms)
+✔ 真实 CLI 加载三类估计器并使用同一留出账本 (1319.55853ms)
+✔ 延长样本外数据不改变已产生的预测 (2041.909696ms)
+✔ 留出首日价格不会进入训练标签；风险否决不参与排序 (2380.791646ms)
+✔ value comparison respects publication, receipt, revision and withdrawal of the profit used (1.601195ms)
+✔ 未来才入池的股票不影响历史模型；缺失历史资格不输出最新候选 (1987.41098ms)
+✔ 训练标签的开盘资格必须在开盘已知，不能借用当天稍晚披露 (950.770429ms)
+✔ 研究条件使用信号当时的成交额，缺失值拒绝而不是补量估价 (1880.267913ms)
+✔ 原V6对照也应用相同筛选条件；报告保存有效费用和风险配置 (2061.801081ms)
+✔ 波动率、量比和成交额边界可配置；未来成交额不影响过去条件 (0.368624ms)
+✔ 筛选协议和模型名拒绝拼写错误、非法阈值和重复项 (1.373693ms)
+✔ 五类模型通过同一研究入口、筛选条件和成本账本完成比较 (1026.378903ms)
+✔ 历史信号只读取信号日及以前的数据 (3.064832ms)
+✔ 当日开板不能倒推开盘成交，精确到分 (0.72797ms)
+✔ 旧回测保留卖出受阻头寸，收盘盯市 (11.391515ms)
+✔ 限仓、收盘止损、T+1及回撤预警 (0.719968ms)
+✔ 独立样本外区间默认空仓，训练结果不随样本外变化 (1.546016ms)
+✔ 不同日期不能作为同一次横截面扫描 (0.503815ms)
+✔ 缓存拒绝空成交量、非法日期 (1.827137ms)
+✔ 行情提供者失败后重试，保持未核验来源标记 (0.804596ms)
+✔ first_board_quality 自身条件及风险否决 (2.800195ms)
+✔ first_to_second 自身条件及风险否决 (1.637313ms)
+✔ second_to_third 自身条件及风险否决 (1.498866ms)
+✔ leader_sector 自身条件及风险否决 (0.942011ms)
+✔ trend_pullback 自身条件及风险否决 (1.219927ms)
+✔ platform_breakout 自身条件及风险否决 (0.796353ms)
+✔ 回退源需显式授权，主源成功时无需回退 (0.886508ms)
+✔ 输入交易日历要求覆盖并逐日匹配 (0.949041ms)
+✔ 接近涨停但相差一档不计首板 (0.74066ms)
+PASS 18 persistent cache and integration assertions
+✔ V6_BO/tests/persistent-research-cache.test.js (102.244549ms)
+✔ invalid requested shares and lot size cannot create a historical fill (1.011545ms)
+✔ an explicit unknown prior-bar share unit cannot borrow the stock default (0.188923ms)
+✔ fractional and unsafe share volumes are not executable liquidity evidence (0.212749ms)
+✔ explicit incompatible turnover units and estimated amount cannot satisfy a CNY threshold (0.222473ms)
+✔ valid capacity stays bounded and retains odd-lot exit and optional-gate semantics (0.608321ms)
+✔ unknown or invalid opposite-side limit and contradictory pairs fail closed in both engines (1.270182ms)
+✔ opening prices outside the explicitly observed opposite limit cannot be filled (0.237526ms)
+✔ invalid order direction cannot be interpreted as a sell (0.166159ms)
+✔ original one-sided limits, inferred board rules, ex-rights reference and opening causality remain (0.368311ms)
+✔ stage4 B02 known 2026 SSE/SZSE opening gates use the certified minimum tick instead of locking a flat two-cent stock (2.066396ms)
+✔ stage4 B02 original ledger backtest actually fills the flat dated opening after the corrected bound (16.04073ms)
+✔ stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement (0.596433ms)
+✖ browser retains the exact existing shared historical-session implementation (49.797459ms)
+✔ historical snapshots use the signal-day limit and exemption flags with future rows isolated (0.282363ms)
+✔ explicit unknown daily limits cannot borrow a current board default (0.416985ms)
+✔ explicit no-limit sessions return an unsupported execution state without inventing a board cap (0.270926ms)
+✔ the original historical explanation uses dated security state in its actual rule evidence (24.577929ms)
+✔ model experiment rejects adjusted raw dataset, stock or bar prices before calling the trainer (17.036642ms)
+✔ declared late or invalid daily observations cannot become training features or latest baseline candidates (33.723069ms)
+✔ a label ending before the split is excluded if its declared observation is published at or after the split (5.634771ms)
+✔ same-session declared daily availability and legacy omission preserve existing sample matrices (12.448329ms)
+✔ native daily receipt aliases cannot bypass the existing raw feature or label cutoffs (66.155185ms)
+✔ declared null, invalid and contradictory clocks never become a legacy sample (46.822483ms)
+✔ withdrawn, unfinished or malformed raw evidence stays excluded even without a legacy clock (42.222792ms)
+✔ the explicitly selected simulated legacy input preserves simulation provenance without overriding a withdrawal (10.21365ms)
+✔ membership must be known at the decision time and no table invents verification (7.800546ms)
+✔ position-ledger-backtest applies dated fees, loss evidence and delayed membership without changing the selector (24.25123ms)
+✔ research-v2-position-ledger-backtest applies dated fees, loss evidence and delayed membership without changing the selector (4.601934ms)
+✔ future membership edits do not alter earlier orders (2.123421ms)
+✔ shared gate reads previous close and independently reports drawdown and daily loss (0.862993ms)
+✔ ledger and paper share invalid-limit rejection (1.174119ms)
+✔ ledger risk pause uses prior close, never same-day price (3.139042ms)
+✔ disabled gate preserves original ledger trading and equity (0.785366ms)
+PASS 13 ledger assertions
+✔ V6_BO/tests/position-ledger-backtest.test.js (49.357471ms)
+✔ 盘前名单命中且仅用上个交易日收盘资料 (29.484249ms)
+✔ 已封首板不混入下一日首板发掘，日历缺席拒绝 (2.322329ms)
+✔ 固定持仓交易的成本冲击及胜负统计可核对 (67.111459ms)
+✔ 连续两日跌停、再停牌，未平仓损失计入净值而非胜率 (24.728628ms)
+✔ 损坏行情和跨股票错位日期拒绝生成报告 (0.689986ms)
+✔ 盘后披露的资金流因子不能用于当天策略排序 (0.602374ms)
+✔ 单策略压力测试只接收该战法的候选 (99.431041ms)
+✔ 已标注复权价和公司行为不生成失真的成交报告 (0.301413ms)
+PASS 23 integration assertions
+✔ V6_BO/tests/research-integration.test.js (70.356205ms)
+✔ 多窗口样本外回测输出可复现，交易门禁关闭 (780.372093ms)
+✔ 历史数据不足拒绝滚动窗口 (1.115806ms)
+✔ 禁止未对账公司行为与复权成交价 (0.530928ms)
+✔ 缺失或错误来源与 OHLCV 必须拒绝 (0.361152ms)
+✔ 禁止无效滚动配置 (0.654212ms)
+✔ rolling validation passes the declared historical calendar to the real ledger (3.851003ms)
+✔ each actual fold keeps original historical membership and risk configuration (4.237884ms)
+✔ account-specific settlement evidence must reach the original fold ledger, not disappear (3.86907ms)
+✔ invalid declared fee or risk inputs do not silently fall back to suite defaults (3.110841ms)
+✔ dated fees are actually forwarded and commission stress is a separate derived scenario (4.344054ms)
+✔ unrepresentable commission stress is rejected rather than clipped or mislabeled (1.236557ms)
+PASS 17 workbench integration assertions
+✔ V6_BO/tests/research-workbench.test.js (81.470745ms)
+✔ undeclared legacy mathematical references retain their original approximation and explicit unverified output (3.036219ms)
+✔ every explicit dataset stock current or prior price-basis declaration must remain raw and cent-aligned (1.219111ms)
+✔ existing adjustment guard is reused without inferring raw identity from provider names or reading future bars (0.431258ms)
+✔ both actual ledgers retain approximation tags on real modeled orders round trips metrics and reports (7.42474ms)
+✔ normal declared cent paths keep original metrics shape and exact new tick rules (1.23245ms)
+✔ original Web strategy consumer retains legacy order and report labels while refusing explicit adjusted datasets (12.014963ms)
+✔ frozen formulas, sources and one price-volume family have no probability or account interpretation (5.220119ms)
+✔ averages require the whole stated window and never fill unknown volume with zero (0.762595ms)
+✔ volume shares and explicitly declared lots agree; unknown units cannot be guessed (2.280334ms)
+✔ inconsistent source or mixed volume units fail closed (1.109015ms)
+✔ signal-day volume is excluded from prior mean and empirical rank is not a probability (1.346222ms)
+✔ up-day and down-day totals and per-day averages are separate with zero-count means unknown (0.846051ms)
+✔ VWAP uses actual reported turnover, checks ranges, and never compares raw turnover with qfq (2.440285ms)
+✔ close-times-volume estimates are not actual turnover or VWAP evidence (0.735945ms)
+✔ causal VWAP anchor must be declared by that date with known evidence, not retrospectively selected lows (1.700023ms)
+✔ OBV reuses existing signed-volume diagnostic and CMF remains a location-weighted proxy (0.843306ms)
+✔ zero-range CMF contribution is formula-defined, while zero-volume windows are unknown (0.913342ms)
+✔ turnover requires historical free float known before the relevant date and keeps repeated-turnover meaning (1.297558ms)
+✔ conflicting free float denominators are not chosen to create favorable turnover (6.324157ms)
+✔ same-time cumulative and segment ratios use five actual matched checkpoints (1.766323ms)
+✔ missing same-time minute history stays unknown; daily volume is never linearly extrapolated (1.344379ms)
+✔ auction, lunch, incomplete buckets and halt/locked-limit interference cannot be compared as ordinary minutes (6.160171ms)
+✔ the afternoon segment cannot silently cross lunch and needs a calendar-bound open date (1.369076ms)
+✔ historical same-time duplicates and wrong source are not cherry-picked (1.733464ms)
+✔ stale or future intraday observations do not qualify as current volume evidence (1.994405ms)
+✔ later prices and late-received bars cannot alter a prior volume diagnosis (3.150881ms)
+✔ known suspension and one-price locked-limit days remain noncomparable despite numeric data (1.00535ms)
+✔ breakout followed by failure carries the original observed boundary without looking for a later low (1.040382ms)
+✔ breakout-retest with held boundary is an observation and does not itself authorize execution (0.989536ms)
+✔ compact output carries no bars or unbounded tapes and cannot count each indicator as independent evidence (1.010828ms)
+✔ input is never mutated and malformed clocks, dates, volume aliases and over-budget history are rejected (2.782488ms)
+✔ null and malformed minute records stay isolated without interrupting a usable daily diagnosis (2.382588ms)
+✔ estimated minute amounts and inconsistent amount-volume pairs cannot impersonate observed turnover (4.852306ms)
+✔ lot size conflicts are rejected before absolute volume and VWAP calculation (0.568574ms)
+✔ latest malformed or tied conflicting capital denominators do not fall back to older shares (5.011055ms)
+✔ daily, minute and capital evidence honor the later receipt alias and reject malformed clocks (6.783677ms)
+✔ anchored VWAP rejects a later or malformed evidence receipt alias without losing ordinary VWAP (2.997361ms)
+✔ volume research rejects conflicting daily, float-share and minute security aliases (4.325576ms)
+ℹ tests 311
+ℹ suites 0
+ℹ pass 310
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12755.208876
+
+✖ failing tests:
+
+test at V6_BO/tests/phase4-execution-limit-integrity.test.js:135:1
+✖ browser retains the exact existing shared historical-session implementation (49.797459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+  + Buffer(8928) [Uint8Array] [
+  - Buffer(8419) [Uint8Array] [
+      39,
+      117,
+      115,
+      101,
+      32,
+  ...
+      32,
+  +   61,
+  +   61,
+  +   61,
+  +   32,
+  +   117,
+  +   110,
+  +   100,
+  +   101,
+  +   102,
+  +   105,
+  +   110,
+  +   101,
+  +   100,
+  +   32,
+      63,
+  -   63,
+      32,
+      115,
+      116,
+      111,
+      99,
+  ...
+      84,
+  +   32,
+  +   58,
+  +   32,
+  +   98,
+  +   97,
+  +   114,
+  +   46,
+  +   105,
+  +   115,
+  +   83,
+  +   84,
+      44,
+  +   10,
+      32,
+  +   32,
+  +   32,
+  +   32,
+      115,
+      117,
+      115,
+      112,
+      101,
+  ...
+      32,
+  +   61,
+  +   61,
+  +   61,
+  +   32,
+  +   117,
+  +   110,
+  +   100,
+  +   101,
+  +   102,
+  +   105,
+  +   110,
+  +   101,
+  +   100,
+  +   32,
+      63,
+  -   63,
+      32,
+      115,
+      116,
+      111,
+      99,
+  ...
+      100,
+  +   32,
+  +   58,
+  +   32,
+  +   98,
+  +   97,
+  +   114,
+  +   46,
+  +   115,
+  +   117,
+  +   115,
+  +   112,
+  +   101,
+  +   110,
+  +   100,
+  +   101,
+  +   100,
+      44,
+      10,
+      32,
+      32,
+      32,
+  ...
+      32,
+  +   61,
+  +   61,
+  +   61,
+  +   32,
+  +   117,
+  +   110,
+  +   100,
+  +   101,
+  +   102,
+  +   105,
+  +   110,
+  +   101,
+  +   100,
+  +   32,
+      63,
+  -   63,
+      32,
+      115,
+      116,
+      111,
+      99,
+  ...
+      101,
+  +   32,
+  +   58,
+  +   32,
+  +   98,
+  +   97,
+  +   114,
+  +   46,
+  +   116,
+  +   114,
+  +   97,
+  +   100,
+  +   97,
+  +   98,
+  +   108,
+  +   101,
+      44,
+      10,
+      32,
+      32,
+      32,
+  ...
+      32,
+  +   77,
+  +   105,
+  +   115,
+  +   115,
+  +   105,
+  +   110,
+  +   103,
+  +   32,
+  +   108,
+  +   101,
+  +   103,
+  +   97,
+  +   99,
+  +   121,
+  +   32,
+  +   100,
+  +   101,
+  +   99,
+  +   108,
+  +   97,
+  +   114,
+  +   97,
+  +   116,
+  +   105,
+  +   111,
+  +   110,
+  +   115,
+  +   32,
+  +   114,
+  +   101,
+  +   109,
+  +   97,
+  +   105,
+  +   110,
+  +   32,
+  +   117,
+  +   110,
+  +   118,
+  +   101,
+  +   114,
+  +   105,
+  +   102,
+  +   105,
+  +   101,
+  +   100,
+  +   59,
+  +   32,
+  +   97,
+  +   110,
+  +   32,
+  +   101,
+  +   120,
+  +   112,
+  +   108,
+  +   105,
+  +   99,
+  +   105,
+  +   116,
+  +   32,
+  +   117,
+  +   110,
+  +   107,
+  +   110,
+  +   111,
+  +   119,
+  +   110,
+  +   32,
+  +   105,
+  +   115,
+  +   32,
+  +   110,
+  +   101,
+  +   118,
+  +   101,
+  +   114,
+  +   32,
+  +   112,
+  +   101,
+  +   114,
+  +   109,
+  +   105,
+  +   115,
+  +   115,
+  +   105,
+  +   118,
+  +   101,
+  +   46,
+  +   10,
+  +   102,
+  +   117,
+  +   110,
+  +   99,
+  +   116,
+  +   105,
+  +   111,
+  +   110,
+  +   32,
+  +   105,
+  +   110,
+  +   118,
+  +   97,
+  +   108,
+  +   105,
+  +   100,
+  +   72,
+  +   105,
+  +   115,
+  +   116,
+  +   111,
+  +   114,
+  +   105,
+  +   99,
+  +   97,
+  +   108,
+  +   83,
+  +   116,
+  +   97,
+  +   116,
+  +   117,
+  +   115,
+  +   40,
+  +   115,
+  +   116,
+  +   97,
+  +   116,
+  +   101,
+  +   41,
+  +   32,
+  +   123,
+  +   10,
+  +   32,
+  +   32,
+  +   114,
+  +   101,
+  +   116,
+  +   117,
+  +   114,
+  +   110,
+  +   32,
+  +   91,
+  +   39,
+  +   105,
+  +   115,
+  +   83,
+  +   84,
+  +   39,
+  +   44,
+  +   39,
+  +   115,
+  +   117,
+  +   115,
+  +   112,
+  +   101,
+  +   110,
+  +   100,
+  +   101,
+  +   100,
+  +   39,
+  +   44,
+  +   39,
+  +   116,
+  +   114,
+  +   97,
+  +   100,
+  +   97,
+  +   98,
+  +   108,
+  +   101,
+  +   39,
+  +   93,
+  +   46,
+  +   115,
+  +   111,
+  +   109,
+  +   101,
+  +   40,
+  +   107,
+  +   101,
+  +   121,
+  +   61,
+  +   62,
+  +   115,
+  +   116,
+  +   97,
+  +   116,
+  +   101,
+  +   63,
+  +   46,
+  +   91,
+  +   107,
+  +   101,
+  +   121,
+  +   93,
+  +   33,
+  +   61,
+  +   61,
+  +   117,
+  +   110,
+  +   100,
+  +   101,
+  +   102,
+  +   105,
+  +   110,
+  +   101,
+  +   100,
+  +   38,
+  +   38,
+  +   116,
+  +   121,
+  +   112,
+  +   101,
+  +   111,
+  +   102,
+  +   32,
+  +   115,
+  +   116,
+  +   97,
+  +   116,
+  +   101,
+  +   91,
+  +   107,
+  +   101,
+  +   121,
+  +   93,
+  +   33,
+  +   61,
+  +   61,
+  +   39,
+  +   98,
+  +   111,
+  +   111,
+  +   108,
+  +   101,
+  +   97,
+  +   110,
+  +   39,
+  +   41,
+  +   59,
+  +   10,
+  +   125,
+  +   10,
+  +   10,
+  +   47,
+  +   47,
+  +   32,
+      65,
+      32,
+      108,
+      97,
+      116,
+  ...
+      32,
+  +   105,
+  +   102,
+  +   32,
+  +   40,
+  +   105,
+  +   110,
+  +   118,
+  +   97,
+      108,
+  +   105,
+  +   100,
+  +   72,
+  +   105,
+  +   115,
+  +   116,
+  +   111,
+  +   114,
+  +   105,
+  +   99,
+  +   97,
+  +   108,
+  +   83,
+  +   116,
+  +   97,
+  +   116,
+  +   117,
+  +   115,
+  +   40,
+  +   104,
+  +   105,
+  +   115,
+  +   116,
+  +   111,
+  +   114,
+  +   105,
+  +   99,
+  +   97,
+  +   108,
+  +   83,
+      101,
+  +   99,
+  +   117,
+  +   114,
+  +   105,
+      116,
+  +   121,
+  +   83,
+  +   116,
+  +   97,
+  +   116,
+  +   101,
+  +   40,
+  +   115,
+  +   116,
+  +   111,
+  +   99,
+  +   107,
+  +   44,
+  +   98,
+  +   97,
+  +   114,
+  +   41,
+  +   41,
+  +   41,
+      32,
+  +   114,
+  +   101,
+  +   116,
+  +   117,
+  +   114,
+  +   110,
+  +   32,
+  +   123,
+  +   98,
+  +   108,
+  +   111,
+  +   99,
+  +   107,
+  +   101,
+      100,
+  +   58,
+  +   116,
+  +   114,
+  +   117,
+      101,
+  +   44,
+  +   32,
+  +   114,
+  +   101,
+  +   97,
+  +   115,
+  +   111,
+  +   110,
+  +   58,
+  +   39,
+  +   229,
+  +   142,
+  +   134,
+  +   229,
+  +   143,
+  +   178,
+  +   228,
+  +   186,
+  +   164,
+  +   230,
+  +   152,
+  +   147,
+  +   231,
+  +   138,
+  +   182,
+  +   230,
+  +   128,
+  +   129,
+  +   230,
+  +   152,
+  +   142,
+  +   231,
+  +   161,
+  +   174,
+  +   230,
+  +   156,
+  +   170,
+  +   231,
+  +   159,
+  +   165,
+  +   230,
+  +   136,
+  +   150,
+  +   230,
+  +   151,
+  +   160,
+  +   230,
+  +   149,
+  +   136,
+  +   239,
+  +   188,
+  +   140,
+  +   230,
+  +   139,
+  +   146,
+  +   231,
+  +   187,
+  +   157,
+  +   230,
+  +   136,
+  +   144,
+  +   228,
+  +   186,
+  +   164,
+  +   39,
+  +   125,
+  +   59,
+  +   10,
+  +   32,
+  +   32,
+  +   108,
+  +   101,
+  +   116,
+  +   32,
+  +   100,
+  +   101,
+      99,
+      108,
+      97,
+      114,
+      101,
+  ...
+      123,
+  +   105,
+  +   110,
+  +   118,
+  +   97,
+  +   108,
+  +   105,
+  +   100,
+  +   72,
+  +   105,
+  +   115,
+  +   116,
+  +   111,
+  +   114,
+  +   105,
+  +   99,
+  +   97,
+  +   108,
+  +   83,
+  +   116,
+  +   97,
+  +   116,
+  +   117,
+  +   115,
+  +   44,
+      104,
+      105,
+      115,
+      116,
+      111,
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-pit/V6_BO/tests/phase4-execution-limit-integrity.test.js:137:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 27 75 73 65 20 73 74 72 69 63 74 27 3b 0a 0a 2f 2f 20 4b 65 65 70 20 74 68 65 20 6f 72 69 67 69 6e 61 6c 20 63 61 6c 6c 65 72 27 73 20 6c 69 6d 69 74 ... 8878 more bytes>,
+    expected: <Buffer 27 75 73 65 20 73 74 72 69 63 74 27 3b 0a 0a 2f 2f 20 4b 65 65 70 20 74 68 65 20 6f 72 69 67 69 6e 61 6c 20 63 61 6c 6c 65 72 27 73 20 6c 69 6d 69 74 ... 8369 more bytes>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

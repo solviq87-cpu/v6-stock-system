@@ -1,0 +1,18 @@
+✔ paid, trial, quota and payment-method risks are refused before requests (1.215658ms)
+✔ unknown, expired or self-asserted approval cannot allow execution (0.409205ms)
+✔ unsafe execution, private-data transfer and privilege escalation are blocked (0.273852ms)
+✔ reference and local-only candidates do not obtain execution rights (0.237857ms)
+✔ real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims (42.407961ms)
+✔ missing evidence and invalid governance references never produce verified verdicts (25.186078ms)
+✔ local baseline reports actual point sample but no service performance claims (0.598891ms)
+✔ shared evidence paths are checked only once, and unrelated root files are refused (16.248339ms)
+✔ V3 scope maps all 32 requested modules to existing IDs without inventing completion (25.114751ms)
+✔ V3 mapping refuses invalid references, duplicated IDs and invented verified status (24.978625ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 293.872024

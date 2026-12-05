@@ -4,7 +4,7 @@ const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {featuresAt,names:baselineNames}=require('./model-features');
 const {selectPublicFeatures,publicFeaturesAt,catalogFingerprint,trendFingerprint}=require('./model-public-features');
-const {assertAligned,visibleCloseFactors}=require('./historical-session');
+const {assertAligned,visibleCloseFactors,historicalSecurityState,invalidHistoricalStatus,HISTORICAL_STATUS_POLICY}=require('./historical-session');
 const {ledgerBacktest}=require('./research-v2-position-ledger-backtest');
 const {applyRiskFilter}=require('./risk-filter');
 const {createHash}=require('node:crypto');
@@ -88,8 +88,9 @@ function modelExperiment(options) {
       if(!universeObservation(options.universeHistory,symbol,bar.date).eligible){
         reject(audit,['NO_POINT_IN_TIME_MEMBERSHIP']);continue;
       }
-      const risk=applyRiskFilter({...visibleCloseFactors(bar),isST:bar.isST??stock.isST,
-        suspended:bar.suspended??stock.suspended,tradable:bar.tradable??stock.tradable});
+      const status=historicalSecurityState(stock,bar);
+      if(invalidHistoricalStatus(status)){reject(audit,['HISTORICAL_STATUS_UNAVAILABLE']);continue;}
+      const risk=applyRiskFilter({...visibleCloseFactors(bar),...status});
       if(!risk.pass){reject(audit,['SIGNAL_RISK_REJECTED']);continue;}
       let features=featuresAt(stock.bars,day);
       if(!features){reject(audit,['FEATURES_UNAVAILABLE']);continue;}
@@ -119,7 +120,11 @@ function modelExperiment(options) {
         if(!universeObservation(options.universeHistory,symbol,entry.date,{at:'open'}).eligible){
           reject(audit,['NO_ENTRY_POINT_IN_TIME_MEMBERSHIP']);continue;
         }
-        if(![entry,exit].every(b=>Number.isFinite(b.open)&&b.open>0&&b.volume>0&&!b.suspended)){
+        const entryStatus=historicalSecurityState(stock,entry);
+        if(entryStatus.isST===true||![entry,exit].every(b=>{
+          const status=historicalSecurityState(stock,b);
+          return !invalidHistoricalStatus(status)&&!status.suspended&&status.tradable!==false&&Number.isFinite(b.open)&&b.open>0&&b.volume>0;
+        })){
           reject(audit,['LABEL_UNAVAILABLE']);continue;
         }
         // Even a date-purged label can be published or restated after the
@@ -197,7 +202,7 @@ function modelExperiment(options) {
   backtest.tradingDates=options.tradingDates??dates;
   backtest.externalEntryEligibility=typeof options.entryEligibility==='function';
   return {source,verifiedLive:false,autoTrade:false,sklearn:version,modelVersions,features:names,
-    protocol:{...(models.includes('lightgbmRanker')?{ranking:{model:'lightgbmRanker',group:'signal-trading-day',relevance:'0: return <= 0; 1: 0 < return <= 2%; 2: return > 2%',scoreKind:'ordinal-ranking-score'}}:{}),featureSet,featureInputTransforms:extraNames.includes('amihud_illiq20_rmb')?{amihud_illiq20_rmb:{multiplier:1e8,unit:'per-100-million-CNY'}}:{},publicFactorCatalogFingerprint:featureSet==='public-trend-path-v1'?trendFingerprint:extraNames.length?catalogFingerprint:null,models:[...models],modelFilters:{...modelFilters},minPriorTurnover:options.minPriorTurnover??null,
+    protocol:{historicalStatusPolicy:HISTORICAL_STATUS_POLICY,...(models.includes('lightgbmRanker')?{ranking:{model:'lightgbmRanker',group:'signal-trading-day',relevance:'0: return <= 0; 1: 0 < return <= 2%; 2: return > 2%',scoreKind:'ordinal-ranking-score'}}:{}),featureSet,featureInputTransforms:extraNames.includes('amihud_illiq20_rmb')?{amihud_illiq20_rmb:{multiplier:1e8,unit:'per-100-million-CNY'}}:{},publicFactorCatalogFingerprint:featureSet==='public-trend-path-v1'?trendFingerprint:extraNames.length?catalogFingerprint:null,models:[...models],modelFilters:{...modelFilters},minPriorTurnover:options.minPriorTurnover??null,
       datasetSha256,universeMode:options.universeHistory?'provided-unverified':'legacy-unverified',
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
