@@ -1976,3 +1976,6 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 ### 2026-12-02｜UI技术及飞书防错两批续作候选
 
 基于未合并#668的0bc05afb候选，独立叠加分支 `work/fayo-ui-technical-feishu-integration`，不覆盖总管当前检查点。两个批次部分整改已提交，组合代码冻结点 `7dcdbe2373bc2f32071c2a0ad85545b76973cf8c`。详见[74项验收台账](docs/validation/fayo-ui-technical-feishu-20261202/README.md)。完整验收0/72，部分实现或整改待验61/72，其余11/72待继续；未全量检出、未确认本版CI、未部署及真实送达。合并前协调共享路径和原布局专项。
+
+
+> 2026-12-05 · Intelligence Skills 1.2 第一批：基线 4a65e9d8，新增51项候选登记、只读 status/plan/verify 及零费用拒绝默认值；专项夹具与限制见 [阶段记录](docs/validation/fayo-intelligence-skills-1.2/README.md)。#720/#725 独立继续，未安装、未启用、未部署，不代表真实数据或费用授权已通过。
