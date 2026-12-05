@@ -1,5 +1,6 @@
 'use strict';
 const {aShareCalendarDate}=require('../core/a-share-calendar');
+const {nextReviewSlot}=require('../core/pick-review-horizons');
 const {digest}=require('../core/research-workspace-store');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 const minute=60000,successCooldown=6*60*minute;
@@ -32,7 +33,7 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
     if(!result.ok)throw Error('到期观察尚未补齐');
     if(!current())return;
     if(result.result.backlog)cursor=result.result.day||'';
-    prioritySlot=(prioritySlot+1)%4;lastSweep=at;
+    prioritySlot=nextReviewSlot(prioritySlot);lastSweep=at;
     for(const [key,attempt] of attempts)if(attempt.expires<=at)attempts.delete(key);
     const due=result.result.needed?.find(row=>typeof row?.symbol==='string'&&/^[0-9]{6}$/.test(row.symbol)&&['eastmoney','tencent'].includes(row.provider)&&
      (attempts.get(row.provider+'/'+row.symbol)?.retryAt??0)<=at);
