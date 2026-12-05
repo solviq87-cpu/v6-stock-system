@@ -10,6 +10,7 @@ import re
 import sys
 
 import runner as r
+import campaign_registry as registry
 
 CATEGORIES = (
     "NO_WORK", "ALREADY_COMPLETED", "BLOCKED", "UNSUPPORTED",
@@ -37,6 +38,10 @@ def inventory(master):
     """Only explicit counts/IDs, never invent a denominator from path counts."""
     ids = sorted(set(re.findall(r"(?m)^\s*\|\s*([A-Z][A-Z0-9_-]{0,39})\s*\|", master)))
     counts = {int(n) for n in re.findall(r"原始任务总数\s*[：:=]?\s*(\d{1,6})", master)}
+    for match in re.finditer(r"原管理盘\s*=\s*(\d+)项技能\s*\+\s*(\d+)项治理\s*\+\s*(\d+)条联动\s*=\s*(\d+)", master):
+        a, b, c, total = map(int, match.groups())
+        if a + b + c == total:
+            counts.add(total)
     declared = next(iter(counts)) if len(counts) == 1 and next(iter(counts)) > 0 else None
     return {
         "declared_original_task_count": declared,
@@ -109,7 +114,7 @@ def report_evidence(root, env):
                        "prior_acceptance_preserved": True,
                        "note": "No independently reviewed original-ID acceptance ledger is imported. "
                                "Unknown counts are not zero. Passing slot tests are not full task acceptance."},
-        "issues": [], "scope": None, "slots": [],
+        "issues": [], "scope": None, "slots": [], "original_registry": None,
         "published_batches": 0, "published_files": [],
         "reserved_usd_recorded": 0.0, "budget_evidence_complete": True,
         "next_round": {"automatic_resume_allowed": False, "remaining": [],
@@ -137,6 +142,16 @@ def report_evidence(root, env):
     if env["PLAN_RESULT"] != "success":
         report["next_round"]["remaining"].append({"reason": "Planning did not succeed; inspect safe status artifact."})
         return report
+    if status.get("registry_sha256"):
+        raw_registry = (plan_dir / "registry.json").read_bytes()
+        r.need(len(raw_registry) <= 400000 and r.digest(raw_registry) == status["registry_sha256"],
+               "Original registry artifact digest mismatch.")
+        snap = json.loads(raw_registry)
+        r.need(snap.get("dev") == dev and snap.get("state") in
+               ("VERIFIED_ORIGINAL_REGISTRY", "REGISTRY_UNVERIFIED")
+               and snap.get("full_acceptance_count") is None,
+               "Invalid original registry artifact.")
+        report["original_registry"] = snap
     if mode == "dry-run":
         r.need(status.get("state") == "dry-run-complete" and count == 0
                and not status.get("calls"), "Dry-run evidence mismatch.")
@@ -152,12 +167,17 @@ def report_evidence(root, env):
     issues = validate_issues(plan["unresolved"], legacy=True)
     report["issues"] = issues
     report["original_inventory"] = inventory(plan["master"])
+    snap = registry.checked_snapshot(plan.get("original_registry"), plan)
+    r.need(snap == report["original_registry"], "Plan and registry artifacts differ.")
+    if snap is not None:
+        report["original_inventory"]["verified_original_task_count"] = snap.get("original_task_count")
     report["task_file"] = plan.get("task_file") or None
     report["task_sha256"] = r.digest(plan["master"].encode())
     report["next_round"].update({"previous_run_id": run, "previous_dev": dev,
                                  "task_file": report["task_file"],
                                  "task_sha256": report["task_sha256"],
                                  "original_inventory": report["original_inventory"],
+                                 "original_registry": report["original_registry"],
                                  "remaining": list(issues),
                                  "resume_preconditions": [
                                      "Reviewer reconciles original task IDs and prior acceptance evidence.",
@@ -243,6 +263,8 @@ def main():
             "", "Outcome: **" + report["outcome"] + "**",
             "Published and validated batches: " + str(report["published_batches"]) + "/" + os.environ["COUNT"],
             "Original declared task count: " + str(inventory_data.get("declared_original_task_count") or "unknown"),
+            "Verified original identity count: " + str((report["original_registry"] or {}).get("original_task_count") or "unknown"),
+            "Historical successful CI does not certify the current version.",
             "Full original-task acceptance: unknown (no independent acceptance ledger).",
             "Recorded API reservation estimate: $" + str(round(report["reserved_usd_recorded"], 6))
             + (" (complete available receipts)" if report["budget_evidence_complete"] else " (incomplete evidence)"),
