@@ -55,3 +55,27 @@
 远端合并状态复核发现dev前进至4bdd077f（第38批治理）。已接收其原风险源码、回归及矩阵；仅HANDOFF/DEPLOYMENT顶部文字冲突，保留双方全部检查点。未覆盖其他AI业务改动；新组合CI须重新核验。
 
 CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --check拒绝，未执行业务测试；仅规范该日志空白，保留断言失败及堆栈。本地CI策略测试因缺锁定TypeScript依赖失败，不计为通过。
+
+## 上游离线契约实跑与依赖阻塞解除
+
+本轮以锁定Node安装命令补齐现有TypeScript（npm ci --prefix V6_BO --omit=optional --ignore-scripts --no-audit --no-fund），未变更package/lock文件。原CI策略五文件54/54通过、无跳过。之前本地缺依赖失败保留为历史，不能与远端diff格式失败混为同一原因。
+
+独立审计venv安装requests==2.32.5、pandas==2.3.3、openpyxl==3.1.5；实际完整解析版本见audit-python-freeze.txt，不属于生产依赖。运行：
+
+```sh
+/workspace/fayo-audit-venv/bin/python scripts/audit/upstream-offline-contracts.py --zzshare /workspace/zzshare --astock /workspace/a-stock-data
+```
+
+固定两上游SHA且工作树已跟踪文件无修改后，仅运行明确审阅的TransportTests、OfficialDataTests、SinaAdjustTests。Python audit hook拒绝socket连接/域名解析/sendto及子进程；这是Python层守卫，不是操作系统沙箱。69/69通过、0错误/失败/跳过、0阻断尝试。覆盖HTTP业务错误、Retry-After、重试预算、官方字段/单位/分页/过期/重复、基金复权，不包含真实联网、数据授权、生产采集或完整上游测试。没有运行upstream安装脚本或SKILL示例调用，未把第三方技能当本项目执行指令。完整日志见upstream-offline.log。
+
+| 候选实现 | 可复用原机制 | 本轮证据及尚缺门禁 |
+|---|---|---|
+| zzshare传输 | market-request-governor / market-source-cadence | 上游传输离线通过；不引入第二重试层；实时原时点及许可待验 |
+| index_constituents / index_weights | 历史成分及统一时点仓库 | 上游解析拒绝错指数/混日期/权重异常；返回最近文件，禁止充当任意历史日成分 |
+| index_valuation | 现有财务估值研究 | 保留两种PE分母、null与零；官方文件不含PB，不补造；数据授权待核 |
+| trading_calendar | 现有交易日历 | 上游闰年/缺日/重复/未知标记反例通过；禁止以月份文件之外自然日推算开市 |
+| margin_trading_backup | 资金研究及现有事件证据 | 单位、来源与沪深证券范围测试通过；不等价于机构净买卖 |
+| bse_quote_backup | 既有北交所标识/快照质量门禁 | 分页、重复、错日、缺盘口、合法零值测试通过；不提供历史回填，权限/真实报价时点待验 |
+| sina_adjust_factor | 现有复权与时点研究 | 基金s/u字段及个股兼容测试通过；历史研究仍需除权事件首次可知时间，不据此签收PIT |
+
+这些候选未注册为生产采集器，未启用新来源或新调度。仅将已有“依赖缺失未运行”的离线子门禁变更为有证据通过，真实验收状态仍待验，总体完成率未知。
