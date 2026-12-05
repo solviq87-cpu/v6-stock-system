@@ -60,9 +60,12 @@ function run(argv = process.argv.slice(2)) {
   const config = require('../config/intelligence-skills.json');
   const { registeredSourceRows } = require('../src/core/data-source-lineage');
   const scripts = require('../package.json').scripts;
-  return inventoryReport(config, registeredSourceRows(), scripts, name => {
+  const hasFile = name => {
     try { return fs.lstatSync(path.join(root, name)).isFile(); } catch { return false; }
-  }, argv[0] ?? 'status');
+  };
+  const report = inventoryReport(config, registeredSourceRows(), scripts, hasFile, argv[0] ?? 'status');
+  const { governanceReport } = require('./governance-audit');
+  return { ...report, governance: governanceReport(require('../config/system-governance-1.3.json'), hasFile) };
 }
 if (require.main === module) {
   try { process.stdout.write(JSON.stringify(run(), null, 2) + '\n'); }
