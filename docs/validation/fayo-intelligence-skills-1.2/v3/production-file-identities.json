@@ -1,0 +1,32 @@
+{
+  "observedAt": "2026-12-05T19:08:35Z",
+  "scope": "three-program-files-only-not-complete-production-tree",
+  "productionServerSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+  "serverRecovery": {
+    "baseCommit": "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+    "baseSha256": "51f8c78bf1ace2cc5c65fe614a1378d9d7cd86397a99810958c871e80bb25492",
+    "excludedProductionLines": [
+      23048,
+      23122
+    ],
+    "excludedBytes": 4261,
+    "excludedBlockSha256": "b4ce01a25280ac4fb587c264e57dcf36a054b5daf162b50b366fe2a711d657bb",
+    "review": "AST identifier/require inspection identified existing deployment gateway mounting; no credentials or source block copied to repo",
+    "exactRemainingBytesMatch": true
+  },
+  "programs": [
+    {
+      "path": "src/core/market-request-governor.js",
+      "sha256": "7417aac1a2536053626f6aa2d17f262f786119f5e64e5f68dd1df5b8ae8cae9b",
+      "matchesReference": "4a65e9d8"
+    },
+    {
+      "path": "src/core/strategy-portfolio-lab.js",
+      "sha256": "6ab04d2bfd4612f2fb953fe740a3911eba15ed0103ac24be45f6d540d8908fba",
+      "matchesReference": "4a65e9d8 and 6c1766a6"
+    }
+  ],
+  "fullTreeIdentityVerified": false,
+  "processExitCauseKnown": false,
+  "productionModified": false
+}
