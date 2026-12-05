@@ -8,7 +8,7 @@ export function renderStrategyComparison(data){
   host.append(h('p',{class:'fy-note',role:'status'},'同条件回放未完成 · '+(data?.reason||'缺少可核对的研究协议')));return host;
  }
  const group=data.fairComparisonGroup,hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
- const groupBound=group?.schemaVersion===1&&group.status==='input-identity-bound-not-certified'&&group.productionCertified===false&&group.rankingAuthorized===false&&hash(group.fingerprint)&&group.inputs?.datasetFingerprint===data.datasetFingerprint&&group.inputs?.protocolFingerprint===data.protocolFingerprint&&[group.inputs?.datasetFingerprint,group.inputs?.protocolFingerprint,group.inputs?.snapshotsFingerprint,group.inputs?.pythonEvidenceFingerprint].every(hash)&&group.inputs?.executionModelVersion==='native-paper-prior-liquidity-v1';
+ const groupBound=group?.schemaVersion===1&&group.status==='input-identity-bound-not-certified'&&group.productionCertified===false&&group.rankingAuthorized===false&&hash(group.fingerprint)&&group.inputs?.datasetFingerprint===data.datasetFingerprint&&group.inputs?.protocolFingerprint===data.protocolFingerprint&&[group.inputs?.datasetFingerprint,group.inputs?.protocolFingerprint,group.inputs?.snapshotsFingerprint,group.inputs?.pythonEvidenceFingerprint].every(hash)&&['native-paper-prior-liquidity-v1','native-paper-prior-liquidity-open-limits-v2'].includes(group.inputs?.executionModelVersion);
  const p=data.protocol||{},status=r=>r.status==='not-evaluated'?'未评估':r.status==='no-buy-fills'?'无买入成交':'纸面估算';
  host.append(h('p',{class:'fy-note',role:'status'},'共同可评估信号 '+value(data.commonEvaluatedSignals)+' / '+value(data.totalCandidateSignals)+' · '+(data.commonEvaluatedSignals>0?'仅为同协议描述，未选出赢家。':'覆盖不足，不能判定策略优劣。')),
   h('p',{class:'fy-muted'},'同一导入样本 · '+String(data.source||'来源未知')+' · '+String(data.dataset?.stocks??'未知')+'只证券；信号 '+String(p.signalStart||'未知')+' 至 '+String(p.signalEnd||'未知')),
@@ -37,6 +37,7 @@ export function renderStrategyComparison(data){
    h('p',{},'最多持仓 '+value(p.maxPositions)+'，单笔研究资金比例 '+(finite(p.allocationPct)?format(p.allocationPct*100)+'%':'未知')+'；账面回撤暂停阈值 '+value(p.maxDrawdownPct)+'%。这些设定不改变正式账户风险预算。'),
    h('p',{},'输入记录的取得时点 '+(data.retrievedAt?dateTime(data.retrievedAt):'未知')+'（未独立核验）；不代表每个历史日当时已知的信息。'),
    h('ul',{},(data.limitations||[]).map(text=>h('li',{},text))),
+   h('p',{class:'fy-muted'},'执行模型版本 '+(groupBound?group.inputs.executionModelVersion:'未知')),
    h('p',{class:'fy-muted'},'实验条件身份 '+(groupBound?group.fingerprint:'未知')),
    h('p',{class:'fy-muted'},'数据指纹 '+String(data.datasetFingerprint||'未知')),
    h('p',{class:'fy-muted'},'信号指纹 '+String(data.signalsFingerprint||'未知')),

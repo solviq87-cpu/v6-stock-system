@@ -183,6 +183,17 @@ const server=http.createServer((req,res)=>{
    assert.equal(await mapping.locator('tbody tr').count(),32);
    assert.ok((await mapping.locator('tbody tr td:last-child').allTextContents()).every(value=>value==='待核验'));
    assert.match(await mapping.innerText(),/有效任务分母和完成率待审计/);
+   if(width===390){
+    const originalMapping=await mapping.elementHandle();
+    await mapping.locator('summary').focus();
+    const left=await mapping.locator('.fy-table-wrap').evaluate(node=>{node.scrollLeft=100;return node.scrollLeft;});
+    assert.ok(left>0,'narrow mapping fixture must exercise horizontal table reading');
+    await page.evaluate(()=>{window.activeContext.state.taskState.scan.note='无关后台进度更新';window.stateListeners.forEach(fn=>fn());});
+    assert.equal(await originalMapping.evaluate(node=>node.isConnected),true,'unrelated progress must retain the original requirement table');
+    assert.equal(await mapping.locator('.fy-table-wrap').evaluate(node=>node.scrollLeft),left,'live refresh preserves horizontal reading position');
+    assert.equal(await mapping.locator('summary').evaluate(node=>document.activeElement===node),true,'live refresh preserves keyboard focus');
+   }
+
    await page.evaluate(()=>window.stateListeners.forEach(fn=>fn()));
    assert.equal(await mapping.evaluate(node=>node.open),true,'unchanged original mapping retains disclosure');
    await mapping.locator('summary').click();

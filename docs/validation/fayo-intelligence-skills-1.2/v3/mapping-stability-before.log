@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: unrelated progress must retain the original requirement table
+
+false !== true
+
+    at /workspace/fayo/V6_BO/scripts/fayo-operations-browser-check.js:192:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

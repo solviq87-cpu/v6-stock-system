@@ -1254,11 +1254,30 @@ function diagnostics(ctx){
  const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
   el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
  const paint=()=>{if(active()){
+  const previousMapping=details.querySelector('[data-readiness-detail="v3-requirements"]');
+  const previousMappingWrap=previousMapping?.querySelector('.fy-table-wrap');
+  const mappingScroll={left:previousMappingWrap?.scrollLeft||0,top:previousMappingWrap?.scrollTop||0};
+  const mappingFocus=previousMapping?.contains(document.activeElement)?document.activeElement:null;
   const expanded=new Set([...details.querySelectorAll('details[open][data-diagnostic-path]')].map(node=>node.dataset.diagnosticPath));
   const opened=new Set([...details.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
   const readiness=readinessPanel(),transport=transportPanel();
   for(const n of readiness.querySelectorAll('details[data-readiness-detail]'))n.open=opened.has(n.dataset.readinessDetail);
-  replacePassiveReadout(details,...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded))));paintHealth();
+  const nextNodes=[...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded)))];
+  const unchanged=details.childNodes.length===nextNodes.length&&nextNodes.every((node,i)=>details.childNodes[i].isEqualNode?.(node));
+  if(!unchanged){
+   const nextMapping=readiness.querySelector('[data-readiness-detail="v3-requirements"]');
+   const retainMapping=previousMapping&&nextMapping&&previousMapping.isEqualNode(nextMapping);
+   // This bounded, read-only table has no stale action closures. Keep its
+   // original disclosure, scroll container and focus across other live updates.
+   if(retainMapping)nextMapping.replaceWith(previousMapping);
+   replacePassiveReadout(details,...nextNodes);
+   if(retainMapping&&previousMapping.isConnected){
+    const wrap=previousMapping.querySelector('.fy-table-wrap');
+    if(wrap){wrap.scrollLeft=mappingScroll.left;wrap.scrollTop=mappingScroll.top;}
+    if(mappingFocus?.isConnected)mappingFocus.focus({preventScroll:true});
+   }
+  }
+  paintHealth();
  }};
  reader.subscribe(paintHealth,ctx.signal);paint();ctx.onState?.(paint);return host;
 }

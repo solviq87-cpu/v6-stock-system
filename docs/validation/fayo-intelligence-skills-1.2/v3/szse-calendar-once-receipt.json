@@ -1,0 +1,19 @@
+{
+  "scope": "one-shot-anonymous-candidate-audit-not-production",
+  "sourceId": "szse-calendar",
+  "sourceImplementationSha": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+  "month": "2026-12",
+  "observedAt": "2026-12-05T19:43:47.698Z",
+  "maxAttempts": 1,
+  "attempts": 1,
+  "productionEnabled": false,
+  "productionNetworkVerified": false,
+  "dataEntitlementVerified": false,
+  "publicationTime": null,
+  "elapsedMs": 6317,
+  "transportExitCode": 0,
+  "httpStatus": 503,
+  "contentType": "text/plain",
+  "retryAfter": null,
+  "status": "TRANSPORT_OR_HTTP_UNAVAILABLE"
+}
