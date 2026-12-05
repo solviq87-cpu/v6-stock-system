@@ -24,11 +24,11 @@ test('future research-day identity cannot be published or consumed by original r
  assert.equal(strategyDecayFromProjection({...current,day:'2026-11-26'},{now:at}).sourceFingerprint,null);
 });
 const bar={date:day,knownAt:at,open:10,high:11,low:9,close:10,volume:100};
-const stock={symbol:code,provider:'eastmoney',source:'eastmoney',priceBasis:'unadjusted',bars:[bar]};
+const stock={symbol:code,name:'isolated fixture',provider:'eastmoney',source:'eastmoney',priceBasis:'unadjusted',observedAt:at,bars:[bar]};
 function runner(extra={}){
  let now=at;
  const run=createAutomaticResearch({paths:()=>({}),getDay:()=>day,defaultSymbol:()=>code,clock:()=>now,
-  readStored:(_r,_s,{provider})=>({stock:provider==='eastmoney'?structuredClone(stock):null}),
+  readStored:(_r,_s,{provider})=>({stock:provider==='eastmoney'?structuredClone(stock):null,observationHash:h}),
   fetchHistory:async()=>null,calendar:()=>({tradeDates:[day]}),readBundle:()=>null,readWorkspace:()=>({selectedRun:null}),canPersist:()=>false,...extra});
  return {run,setNow:n=>now=n};
 }
@@ -44,4 +44,10 @@ test('original automatic research cache is isolated against consumer mutation an
  assert.throws(()=>{first.stock.bars[0].close=999;},TypeError);
  assert.equal((await run(code)).stock.bars[0].close,10);
  setNow(at-1000);await assert.rejects(run(code),/收盘记录/);
+});
+
+test('invalid observed bar cannot be dropped to score a different historical window',async()=>{
+ const previous={...bar,date:'2026-11-24',knownAt:Date.parse('2026-11-24T16:00:00+08:00')};
+ const {run}=runner({readStored:(_r,_s,{provider})=>({stock:provider==='eastmoney'?{...stock,bars:[previous,{...bar,sourceConflict:true}]}:null})});
+ await assert.rejects(run(code),/收盘记录.*冲突/);
 });
