@@ -4,6 +4,11 @@
   "private": true,
   "description": "V6 仓库入口；实际工程位于 V6_BO",
   "scripts": {
+    "skills:all": "npm --prefix V6_BO run skills:all --",
+    "skills:doctor": "npm --prefix V6_BO run skills:doctor --",
+    "governance:status": "npm --prefix V6_BO run governance:status --",
+    "governance:baseline": "npm --prefix V6_BO run governance:baseline --",
+    "test:governance": "npm --prefix V6_BO run test:governance --",
     "skills:status": "npm --prefix V6_BO run skills:status --",
     "skills:plan": "npm --prefix V6_BO run skills:plan --",
     "skills:verify": "npm --prefix V6_BO run skills:verify --",
