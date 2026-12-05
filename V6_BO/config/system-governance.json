@@ -32,9 +32,11 @@
       "files": [
         "src/core/data-source-lineage.js",
         "src/core/market-data-evidence.js",
-        "src/core/runtime-acceptance.js"
+        "src/core/runtime-acceptance.js",
+        "src/core/price-event-research-agent.js",
+        "tests/price-event-source-integrity.test.js"
       ],
-      "acceptance": "原始报价、真实上游、交易日和获取时间；原始上游、报价时间、交易日及单位可核验",
+      "acceptance": "原始报价、真实上游、交易日和获取时间；原始上游、报价时间、交易日及单位可核验；冻结价格事件研究前复用原证券归属与冲突校验，父级/feed/逐根显式冲突或撤回不得被归一化抹掉，拒绝前不写档案且保留原记录",
       "center": "data"
     },
     {
@@ -44,9 +46,11 @@
       "files": [
         "scripts/multi-source-quote.js",
         "src/core/data-source-lineage.js",
-        "src/core/data-source-readiness-audit.js"
+        "src/core/data-source-readiness-audit.js",
+        "src/core/price-event-research-agent.js",
+        "tests/price-event-source-integrity.test.js"
       ],
-      "acceptance": "同证券同日期同原始时点同口径；同源包装不计独立来源；同口径冲突留证并隔离",
+      "acceptance": "同证券同日期同原始时点同口径；同源包装不计独立来源；同口径冲突留证并隔离；冻结价格事件研究前复用原证券归属与冲突校验，父级/feed/逐根显式冲突或撤回不得被归一化抹掉，拒绝前不写档案且保留原记录",
       "center": "data"
     },
     {
@@ -505,7 +509,8 @@
         "tests/governance-local-receipts-readout.test.mjs",
         "scripts/fayo-operations-browser-check.js",
         "tests/market-governor-classification-compat.test.js",
-        "tests/hypothesis-timeline-maturity.test.js"
+        "tests/hypothesis-timeline-maturity.test.js",
+        "tests/price-event-source-integrity.test.js"
       ],
       "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用；本地历史回执仅核对所选文件，变更或缺失保留待复核，不代替当前整树、生产或任务验收，缺证不得显示为零",
       "center": "operations"
