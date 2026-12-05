@@ -351,8 +351,12 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
 // Display-only current observations from the existing original market feed.
 function currentCardQuotes(state,pool,now){
  const wanted=new Set(pool.map(r=>r.code)),latest=new Map(),result=new Map();
+ const publishedAt=state.stocksAt;
+ // A current display quote belongs to the last published market batch, not
+ // a future receipt already staged in memory during an asynchronous refresh.
+ if(!Number.isSafeInteger(publishedAt)||publishedAt<=0||publishedAt>now)return result;
  for(const row of Array.isArray(state.stocks)?state.stocks:[]){
-  if(!wanted.has(row?.code)||!isCode(row.code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>now)continue;
+  if(!wanted.has(row?.code)||!isCode(row.code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>publishedAt)continue;
   const old=latest.get(row.code);
   if(!old||row.quoteAt>old.row.quoteAt)latest.set(row.code,{row,conflict:false});
   else if(row.quoteAt===old.row.quoteAt&&(row.price!==old.row.price||
@@ -363,18 +367,19 @@ function currentCardQuotes(state,pool,now){
  for(const [code,{row,conflict}] of latest){
   const q=quoteUseEligibility(row,now);
   if(conflict||q.missingReason!==null||q.quoteStatus!=='recent-unverified'||!q.canTrade&&!q.canNotify||
+   !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||
    row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
    row.priceBasis!=null&&row.priceBasis!=='unadjusted')continue;
   result.set(code,{code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
    tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,
-   quoteStatus:'recent-unverified',canTrade:false,canNotify:false,verifiedLive:false});
+   quoteStatus:'recent-unverified',publishedAt,canTrade:false,canNotify:false,verifiedLive:false});
  }
  return result;
 }
 function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const riskEvidence=require('./risk-evidence-view').riskEvidenceView(state,now);
  const pool=Array.isArray(state.candidatePool)?state.candidatePool.filter(Boolean):[];
- const observed=Number.isFinite(state.stocksAt)&&state.stocksAt>0;
+ const observed=Number.isSafeInteger(state.stocksAt)&&state.stocksAt>0&&state.stocksAt<=now;
  const fourteenCodes=new Set((state.myrules?.items||[]).filter(Boolean).map(x=>x.code));
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
  const currentQuotes=currentCardQuotes(state,pool,now);

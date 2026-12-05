@@ -13,6 +13,11 @@ const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const list=value=>Array.isArray(value)?value:[];
+// A queued payload must still describe the exact retained risk version.
+function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
+ return !!latest&&!latest.muted&&!latest.observationGap&&latest.notificationEventId===reservation.eventId&&
+  Array.isArray(latest.risks)&&digest(latest.risks)===expectedFingerprint;
+}
 
 // Read adapters have no order-mutation capability. Only tick/notification state
 // writes derived files, under the same primary-instance condition as the host.
@@ -180,21 +185,24 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     // These notifications report facts; unknown/stale data never generates a
     // fresh stop/exit signal. The old transport applies all its own gates too.
     if(!['available','conflict'].includes(risk.evidenceStatus)||risk.status==='unknown')return false;
-    if(risk.priceDependent&&(!risk.sourceAt||now<risk.sourceAt||now-risk.sourceAt>15000||!session(now).continuous))return false;
+    if(!Number.isSafeInteger(now)||now<=0||now>=8e15)return false;
+    if(risk.priceDependent&&(!Number.isSafeInteger(risk.sourceAt)||risk.sourceAt<=0||now<risk.sourceAt||now-risk.sourceAt>15000||!session(now).continuous))return false;
     if(!planAlert&&risk.status!=='resolved'&&!['warning','critical'].includes(risk.severity))return false;
     const key={accountId:report.account.id,accountEpoch:report.accountEpoch};
     const group=notifications.read(key).groups.find(row=>row.rootCauseId===risk.rootCauseId);
     if(!group||group.observationGap||group.status!==risk.status||
       !group.risks.some(row=>digest(row)===digest(normalizeRisk(risk,now))))return false;
+    const expectedRiskFingerprint=digest(group.risks);
     const reservation=notifications.reserveDelivery({...key,rootCauseId:risk.rootCauseId,eventId:group.notificationEventId,
-      expectedRiskFingerprint:digest(group.risks)});
+      expectedRiskFingerprint});
     if(!reservation.reserved)return false;
     const beforeSend=()=>{
-      const at=clock();if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原主实例或私密通道授权已变化'};
+      const at=clock();if(!Number.isSafeInteger(at)||at<now||at>=8e15)return {ok:false,why:'风险通知时钟无效或倒退'};
+      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原主实例或私密通道授权已变化'};
       if(isPlanRisk&&(planEnabled()!==true||plansError||observationError||!plansAt||planLoad||queuedGeneration!==planGeneration))return {ok:false,why:'原计划观察已停用、版本失效或档案证据不可读'};
       try{
         const view=notifications.read(key),latest=view.groups.find(row=>row.rootCauseId===risk.rootCauseId);
-        if(!latest||latest.muted||latest.observationGap||latest.status!==risk.status||latest.notificationEventId!==reservation.eventId)
+        if(!queuedRiskEvidenceMatches(latest,reservation,expectedRiskFingerprint)||latest.status!==risk.status)
           return {ok:false,why:'风险已更新、静音或观察缺档，原排队消息不再外发'};
         const book=readBook(key.accountId);let quotes={},quoteReadFailed=false;
         try{quotes=readQuotes();}catch{quoteReadFailed=true;}
@@ -293,7 +301,8 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           }else if(risk.object.type==='security'){
             const quote=quotes[risk.object.id];
             if(quote?.sourceConflict===true||quote?.conflict===true)return {ok:false,why:'当前报价来源冲突，旧价格通知暂停'};
-            planObserver.quoteEvidence(quote,risk.object.id,aShareCalendarDate(at),at);
+            const fresh=planObserver.quoteEvidence(quote,risk.object.id,aShareCalendarDate(at),at);
+            if(fresh.quoteAt<risk.sourceAt)return {ok:false,why:'当前报价早于原风险观察，不能复核旧通知'};
           }else return {ok:false,why:'该价格风险缺少可复核的原报价对象'};
         }
       }catch{return {ok:false,why:'原账户证据无法核验'};}

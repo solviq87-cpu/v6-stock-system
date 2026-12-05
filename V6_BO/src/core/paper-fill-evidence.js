@@ -46,6 +46,13 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
   if ([quote?.symbol,quote?.code].some(id=>id!=null&&id!==symbol) ||
       quote?.tradeDate!=null&&quote.tradeDate!==tradeDate)
     throw Error('成交报价证据与原报价证券或交易日不一致');
+  // Preserve the separate offline manual/simulated modes. Never erase an
+  // explicitly disputed quote or an adjusted price by sealing a clean receipt.
+  if(['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked'].some(k=>Object.hasOwn(quote||{},k)&&quote[k]!==false)||
+     ['quoteStatus','evidenceStatus'].some(k=>['conflict','retracted','withdrawn','revoked'].includes(quote?.[k]))||
+     ['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]!=null&&quote[k]!=='unadjusted')||
+     ['vendorQuoteAt','quoteTimestamp'].some(k=>quote?.[k]!=null&&quote[k]!== (quote?.quoteAt??quote?.timestamp)))
+    throw Error('成交报价证据来源、口径或原时点冲突');
   // timestamp is the existing validated quote clock. Do not borrow a later clock.
   const quoteAt = quote?.quoteAt ?? quote?.timestamp;
   if (quote?.quoteAt != null && quote.quoteAt !== quote.timestamp) throw Error('报价原始时点字段冲突');
