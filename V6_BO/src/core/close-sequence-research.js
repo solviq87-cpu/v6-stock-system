@@ -3,6 +3,7 @@
 const {readResearchCalendar} = require('./research-calendar-source');
 const {responseReplay} = require('./close-response-replay');
 const {returnDistribution} = require('./return-distribution');
+const {logRatio} = require('./high-low-spread-review');
 const {assessDailyBarFinality} = require('./a-share-calendar');
 
 // The OHLC diagnostic has already checked units, bounded size, dates, prices,
@@ -88,8 +89,8 @@ function closeSequenceResearch(bars, returns, {symbol, asOf, source}) {
         completedRecoveries++;
         latestRecovery={peak:bars[peak].date,trough:bars[trough].date,confirmedAtClose:bars[i].date,
           declineSessions:trough-peak,recoverySessions:i-trough,newClosingHigh:bars[i].close>bars[peak].close,
-          declineLogPerSession:Math.log(bars[trough].close/bars[peak].close)/(trough-peak),
-          recoveryLogPerSession:Math.log(bars[i].close/bars[trough].close)/(i-trough)};
+          declineLogPerSession:logRatio(bars[trough].close,bars[peak].close)/(trough-peak),
+          recoveryLogPerSession:logRatio(bars[i].close,bars[trough].close)/(i-trough)};
       }
       peak=trough=i;
     } else if (bars[i].close < bars[trough].close) trough=i;
