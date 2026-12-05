@@ -280,9 +280,11 @@
         "src/core/rejection-audit.js",
         "src/core/recommendation-evidence-review.js",
         "src/core/daily-pick-review.js",
-        "src/core/strategy-health-monitor.js"
+        "src/core/strategy-health-monitor.js",
+        "src/core/research-risk-gate.js",
+        "tests/research-risk-source-veto.test.js"
       ],
-      "acceptance": "反证及失效条件；反例及失效条件留档，禁止单例晋级",
+      "acceptance": "反证及失效条件；反例及失效条件留档，禁止单例晋级；原研究门禁保留同股原行情及交集的明确风险否决和未知风险，策略省略或否认不得抹掉；原始输入和候选排序不改，不授予交易/推送权限",
       "center": "research"
     },
     {
@@ -527,9 +529,11 @@
         "tests/quant-research-numeric-boundaries.test.js",
         "tests/fayo-a-five-integrity.test.js",
         "tests/historical-status-unknown.test.js",
-        "tests/phase4-execution-limit-integrity.test.js"
+        "tests/phase4-execution-limit-integrity.test.js",
+        "src/core/research-risk-gate.js",
+        "tests/research-risk-source-veto.test.js"
       ],
-      "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用；本地历史回执仅核对所选文件，变更或缺失保留待复核，不代替当前整树、生产或任务验收，缺证不得显示为零",
+      "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用；本地历史回执仅核对所选文件，变更或缺失保留待复核，不代替当前整树、生产或任务验收，缺证不得显示为零；原研究门禁保留同股原行情及交集的明确风险否决和未知风险，策略省略或否认不得抹掉；原始输入和候选排序不改，不授予交易/推送权限",
       "center": "operations"
     },
     {

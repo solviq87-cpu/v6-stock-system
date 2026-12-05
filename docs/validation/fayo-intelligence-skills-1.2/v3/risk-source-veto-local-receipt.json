@@ -1,0 +1,47 @@
+{
+  "recordedAt": "2026-12-05T23:28:51.506665+00:00",
+  "base": "af7608aa888c4d9dc4489367e7385cd1e3768007",
+  "sameFiveGroupsBefore": {
+    "pass": 1,
+    "fail": 4
+  },
+  "focused": {
+    "pass": 16,
+    "fail": 0,
+    "skip": 0
+  },
+  "consumers": {
+    "files": [
+      "V6_BO/tests/fayo-r-opportunity-decision-clock.test.js",
+      "V6_BO/tests/recent-market-expansion-integration.test.js",
+      "V6_BO/tests/live-candidate-bridge.test.js",
+      "V6_BO/tests/market-snapshot-quote-time.test.js",
+      "V6_BO/tests/dormant-activity-review.test.js",
+      "V6_BO/tests/fayo-d-candidate-quote-causality.test.js",
+      "V6_BO/tests/sector-breadth-market-bridge.test.js",
+      "V6_BO/tests/fayo-r-market-research-clock.test.js",
+      "V6_BO/tests/fayo-d69-qualified-market-coverage.test.js",
+      "V6_BO/tests/live-market-research.test.js",
+      "V6_BO/tests/fayo-r-adjacent-private-delivery.test.js",
+      "V6_BO/tests/m-transport-clock-close.test.js",
+      "V6_BO/tests/decision-research-pipeline.test.js",
+      "V6_BO/tests/close-sequence-research.test.js",
+      "V6_BO/tests/fayo-market-expansion-entry-clock.test.js",
+      "V6_BO/tests/historical-validation-integration.test.js",
+      "V6_BO/tests/research-risk-gate.test.js",
+      "V6_BO/tests/turnover-crowding-integration.test.js",
+      "V6_BO/tests/recent-market-structure.test.js",
+      "V6_BO/tests/research-risk-source-veto.test.js",
+      "V6_BO/tests/fayo-a-candidate-gate-integrity.test.js"
+    ],
+    "pass": 193,
+    "fail": 0,
+    "skip": 0
+  },
+  "sourceSha256": {
+    "V6_BO/src/core/research-risk-gate.js": "f349f1e3adbb3a08529d256e17ac66dbf9b3131d5fbfe3da1727cf1119eb26f5",
+    "V6_BO/tests/research-risk-source-veto.test.js": "fe5f6ef222badde5128ce7f9a7e7b183d1fc530cd6ce361cf785df442fc0462e"
+  },
+  "scope": "fixed synthetic evidence only, no external calls, no production writes or transaction certification",
+  "acceptance": "exact head CI and actual production consumers pending"
+}

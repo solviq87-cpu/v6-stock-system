@@ -72,7 +72,10 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
   const origins=rows.map((row,index)=>candidateOrigin(row,candidateGroups.positions.get(code)[index]));
   const c=rows[0],reasons=[],raws=originals.groups.get(code)||[],matches=joined.groups.get(code)||[];
   const observed=raws[0],match=matches[0];
-  const risk=rows.some(knownRisk),riskUnknown=rows.some(missingRisk);
+  // A strategy projection may omit source fields; it cannot erase a veto or
+  // unknown risk already carried by the same security's original evidence.
+  const riskEvidence=[...rows,...raws,...matches];
+  const risk=riskEvidence.some(knownRisk),riskUnknown=riskEvidence.some(missingRisk);
   const identityReady=!candidateGroups.badCodes.has(code)&&compatibleCandidates(rows);
   const scoreReady=scoreOK(c.finalScore)&&(match?.candidateScore===undefined||Object.is(match.candidateScore,c.finalScore));
   const rawReady=!originals.badCodes.has(code)&&sameRows(raws)&&!conflict(observed)&&!artificial(observed)&&
@@ -96,7 +99,7 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
    }
    if(!timeReady)timeStatus='unknown';
   }
-  if(risk)reasons.push('已有候选标记为高风险或不可交易');
+  if(risk)reasons.push('候选或原始同股证据标记为高风险或不可交易');
   if(!identityReady)reasons.push('候选证券身份或重复证据存在冲突');
   if(riskUnknown)reasons.push('原风险或选股证据缺失、异常或冲突');
   if(!breadthReady)reasons.push('市场宽度覆盖不足或来源日期不一致');
