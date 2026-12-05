@@ -131,6 +131,31 @@ class CampaignTest(unittest.TestCase):
                 with self.assertRaises(r.Stop):
                     c.load_plan(cfg)
 
+    def test_empty_generation_preserves_prior_work_and_stops_explicitly(self):
+        for state in ("no-work", "no-changes"):
+            with self.subTest(state=state), patch.object(r, "load", return_value={"state": state}) as load, patch.object(r, "summary") as summary, patch.object(c, "check_proposal") as check:
+                with self.assertRaisesRegex(r.Stop, "Campaign slot 2: " + state):
+                    c.generated_proposal({}, 2)
+                load.assert_called_once_with(r.OUT / "status.json")
+                check.assert_not_called()
+                self.assertIn("not complete", summary.call_args.args[0])
+                self.assertIn("Earlier validated commits are preserved", summary.call_args.args[0])
+
+    def test_generation_status_must_be_ready_before_proposal(self):
+        for state in ("discovered", "failed", None):
+            with self.subTest(state=state), patch.object(r, "load", return_value={"state": state}) as load, patch.object(c, "check_proposal") as check:
+                with self.assertRaisesRegex(r.Stop, "did not reach proposal-ready"):
+                    c.generated_proposal({}, 1)
+                load.assert_called_once_with(r.OUT / "status.json")
+                check.assert_not_called()
+
+    def test_generation_ready_still_requires_exact_proposal_validation(self):
+        proposal = {"selected": [A]}
+        with patch.object(r, "load", side_effect=[{"state": "proposal-ready"}, proposal]) as load, patch.object(c, "check_proposal", return_value=proposal) as check:
+            self.assertEqual(c.generated_proposal(PLAN, 1), proposal)
+            self.assertEqual(load.call_count, 2)
+            check.assert_called_once_with(PLAN, 1, proposal)
+
     def test_dry_run_never_calls_model(self):
         cfg = c.settings(dict(INPUT, mode="dry-run", task=""))
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"GITHUB_SHA": D}), \
