@@ -1,0 +1,41 @@
+{
+  "scope": "isolated declared-candle evidence guards, not real source authentication",
+  "base": "2e81479a88a3ced0d7a2472dd91c58b80b0d7d41",
+  "oldSourceSha256": "bb310b6f859075b61d60bb82936ac8a7ab5eef49b8584428b500ca346e83dc6b",
+  "newSourceSha256": "215e81854a936b8821a37ae927449cabd7beb493199c026d00a0c7e54d1dfcb7",
+  "before": {
+    "tests": 4,
+    "pass": 1,
+    "fail": 3
+  },
+  "focusedPass": 36,
+  "consumerFiles": [
+    "V6_BO/tests/backtest-historical-quality-gate.test.js",
+    "V6_BO/tests/browser-contract-parity.test.js",
+    "V6_BO/tests/engineering-source-mirrors.test.js",
+    "V6_BO/tests/fayo-evidence-condition-participation.test.js",
+    "V6_BO/tests/fayo-r-observation-monitor-role.test.js",
+    "V6_BO/tests/feed-date-integrity-regression.test.js",
+    "V6_BO/tests/feed-scan-backtest.test.js",
+    "V6_BO/tests/historical-indicator-context.test.js",
+    "V6_BO/tests/hypothesis-timeline-maturity.test.js",
+    "V6_BO/tests/intelligent-linkage-archive-conflict-regression.test.js",
+    "V6_BO/tests/intelligent-linkage-automatic-research-authority.test.js",
+    "V6_BO/tests/intelligent-linkage-feed-pool-identity.test.js",
+    "V6_BO/tests/intelligent-research-projection-boundaries.test.js",
+    "V6_BO/tests/market-feed-input-integrity.test.js",
+    "V6_BO/tests/phase4-rule-comparison-integrity.test.js",
+    "V6_BO/tests/price-event-research-agent.test.js",
+    "V6_BO/tests/price-event-source-integrity.test.js",
+    "V6_BO/tests/repair-pattern-evaluation.test.js",
+    "V6_BO/tests/research-decision-review.test.js",
+    "V6_BO/tests/research-integration.test.js"
+  ],
+  "consumerCommand": "node --test V6_BO/tests/backtest-historical-quality-gate.test.js V6_BO/tests/browser-contract-parity.test.js V6_BO/tests/engineering-source-mirrors.test.js V6_BO/tests/fayo-evidence-condition-participation.test.js V6_BO/tests/fayo-r-observation-monitor-role.test.js V6_BO/tests/feed-date-integrity-regression.test.js V6_BO/tests/feed-scan-backtest.test.js V6_BO/tests/historical-indicator-context.test.js V6_BO/tests/hypothesis-timeline-maturity.test.js V6_BO/tests/intelligent-linkage-archive-conflict-regression.test.js V6_BO/tests/intelligent-linkage-automatic-research-authority.test.js V6_BO/tests/intelligent-linkage-feed-pool-identity.test.js V6_BO/tests/intelligent-research-projection-boundaries.test.js V6_BO/tests/market-feed-input-integrity.test.js V6_BO/tests/phase4-rule-comparison-integrity.test.js V6_BO/tests/price-event-research-agent.test.js V6_BO/tests/price-event-source-integrity.test.js V6_BO/tests/repair-pattern-evaluation.test.js V6_BO/tests/research-decision-review.test.js V6_BO/tests/research-integration.test.js",
+  "consumerPass": 227,
+  "sourceChecks": "reuse barOwnersMatch and hasQuoteConflict before normalization; explicit withdrawn/retracted/superseded rejected",
+  "existingArchiveBytesPreserved": true,
+  "productionChanged": false,
+  "sourceEntitlementVerified": false,
+  "fullFinalHeadCI": "pending"
+}
