@@ -50,9 +50,9 @@
 test at V6_BO/tests/market-request-governor.test.js:530:1
 ✖ unrepresentable Retry-After never shortens an upstream restriction to the local minimum (0.826583ms)
   AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
-  
+
   Caught error:
-  
+
   MarketRestrictionError: Market supplier temporarily restricted
       at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/market-request-governor.test.js:533:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
