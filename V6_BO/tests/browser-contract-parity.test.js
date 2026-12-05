@@ -34,7 +34,7 @@ test('browser validates typed securities, impossible civil timestamps, master co
  assert.equal(browser.universeObservation([membership({securityMaster:{...master,suspended:true}})],'600000',day).eligible,false);
 });
 test('standalone browser feed quality mirrors the backend source and rejects false live, future and invalid clocks',()=>{
- const cases=[x=>x.bars[0].simulated=true,x=>x.feed.timestamp=now+1,x=>x.bars.at(-1).date='2026-11-21',x=>delete x.bars[0].date,x=>x.close=[]];
+ const cases=[x=>x.bars[0].simulated=true,x=>x.feed.timestamp=now+1,x=>x.bars.at(-1).date='2026-11-21',x=>delete x.bars[0].date,x=>x.close=[],x=>x.bars[0].sourceConflict=true,x=>x.feed.quoteSourceConflict='false',x=>x.bars.at(-1).quoteStatus='conflict'];
  for(const change of cases){const input=feed();change(input);const expected=backendFeed.validateFeed(input,{now,requireReal:true});assert.equal(expected.usable,false);assert.deepEqual(browserFeed.validateFeed(input,{now,requireReal:true}),expected);}
  for(const clock of [NaN,now+.5,now])assert.deepEqual(browserFeed.validateFeed(feed(),{now:clock,requireReal:true}),backendFeed.validateFeed(feed(),{now:clock,requireReal:true}));
  assert.equal(browserFeed.validateFeed(feed(),{now,requireReal:true}).usable,true);
@@ -71,5 +71,21 @@ test('stock-tagged history binds every declared code and exchange before indicat
   [{symbol:'600001'},{code:undefined,symbol:'600001'}]
  ]){
   assert.deepEqual(testFeed(patch,outer),[true,true,true],JSON.stringify({patch,outer}));
+ }
+});
+
+test('browser and backend strict historical quality and duplicate identity gates agree',()=>{
+ for(const [key,value] of [['sourceConflict',true],['quoteSourceConflict',null],['conflict','false'],['quoteStatus','conflict']]){
+  const input=feed();input.bars[0][key]=value;
+  assert.deepEqual(browserFeed.validateHistoricalBars(input.bars,{requireDates:true}),backendFeed.validateHistoricalBars(input.bars,{requireDates:true}));
+  assert.equal(browserFeed.validateHistoricalBars(input.bars,{requireDates:true}).usable,false);
+  assert.equal(browserFeed.validateHistoricalBarStructure(input.bars,{requireDates:true}).usable,true);
+ }
+ for(const mod of [browserFeed,backendFeed]){
+  const counts=mod.scanSymbolCounts([{symbol:'600000'},{symbol:'SH600000'},{symbol:'600001'}]);
+  for(const symbol of ['600000','SH600000','600001','']){
+   const result=mod.applyScanIdentityGate({usable:true,fresh:true,errors:[]},symbol,counts);
+   assert.equal(result.usable,symbol==='600001');assert.equal(result.fresh,symbol==='600001');
+  }
  }
 });

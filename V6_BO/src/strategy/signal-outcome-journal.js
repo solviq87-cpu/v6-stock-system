@@ -2,7 +2,7 @@
 // Immutable, point-in-time signal snapshots and retrospective research outcomes.
 // NO auto-weight changes, brokerage orders or live alerts.
 const crypto=require('node:crypto');
-const {validateHistoricalBars}=require('./feed-quality');
+const {validateHistoricalBars,validateHistoricalBarStructure,hasQuoteConflict}=require('./feed-quality');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const {createTradingCalendar}=require('../core/trading-calendar');
 const {readResearchCalendar,symbolExchange,observedTime}=require('../core/research-calendar-source');
@@ -16,7 +16,7 @@ const own=(x,k)=>x!=null&&Object.hasOwn(x,k);
 const codeOf=x=>String(x?.symbol??x?.code??'');
 const identityOK=(x,code)=>[x?.symbol,x?.code].every(v=>v==null||String(v)===code);
 const dateList=xs=>Array.isArray(xs)&&xs.length>0&&xs.length<=10000&&Array.from(xs).every((d,i)=>dateOk(d)&&(!i||d>xs[i-1]));
-const bad=x=>!!x&&(['retracted','withdrawn','revoked','invalidated','superseded','conflict','sourceConflict'].some(k=>[true,1,'true','1','是'].includes(x[k]))||
+const bad=x=>!!x&&(hasQuoteConflict(x)||['retracted','withdrawn','revoked','invalidated','superseded','conflict','sourceConflict'].some(k=>[true,1,'true','1','是'].includes(x[k]))||
  ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>x[k]!=null)||
  ['status','evidenceStatus'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|conflict|stale|expired)$/i.test(x[k].trim())));
 function freezeCalendar(d,tradeDates){
@@ -34,7 +34,7 @@ function timestamp(v){
  const n=observedTime(v);return instant(n)?n:null;
 }
 function barProblem(b,stock,code,now){
- if(!identityOK(b,code)||bad(b)||bad(stock)||b.suspended===true||b.status==='suspended'||b.tradable===false||b.corporateAction===true||
+ if(!identityOK(b,code)||bad(b)||bad(stock)||bad(stock.feed)||b.suspended===true||b.status==='suspended'||b.tradable===false||b.corporateAction===true||
     b.closed===false||b.isClosed===false||own(b,'final')&&b.final!==true||!(b.volume>0))return 'contradictory-or-ineligible-bar';
  const times=[[stock,'observedAt'],[stock,'receivedAt'],[stock.feed,'timestamp'],...['observedAt','knownAt','availableAt','receivedAt','recordedAt'].map(k=>[b,k])];
  for(const [row,k] of times){
@@ -65,12 +65,13 @@ function freezeSignals({items=[],stocks=[],journal=[],now=Date.now(),strategyVer
  const today=new Date(now+8*3600000).toISOString().slice(0,10),byCode=new Map(),duplicates=new Set();
  for(const s of stocks){const code=codeOf(s);if(!/^\d{6}$/.test(code))continue;if(!identityOK(s,code)||byCode.has(code)){duplicates.add(code);continue;}byCode.set(code,s);}
  const known=new Set(journal.map(x=>x.id).filter(x=>typeof x==='string'));
+ const itemCounts=new Map();for(const item of items){const code=codeOf(item);if(/^\d{6}$/.test(code))itemCounts.set(code,(itemCounts.get(code)||0)+1);}
  const added=[];
  for(const item of items){
   const code=String(item?.symbol||''),stock=byCode.get(code),bars=stock?.bars;
-  if(!/^\d{6}$/.test(code)||duplicates.has(code)||!identityOK(item,code)||bad(item)||!Array.isArray(bars)||bars.length<2||!item?.patterns?.usable)continue;
+  if(!/^\d{6}$/.test(code)||duplicates.has(code)||itemCounts.get(code)!==1||!identityOK(item,code)||!identityOK(item?.patterns,code)||bad(item)||bad(item.quality)||bad(item.patterns)||bad(stock)||bad(stock?.feed)||!Array.isArray(bars)||bars.length<2||!item?.patterns?.usable)continue;
   const checked=validateHistoricalBars(bars,{requireDates:true});
-  if(!checked.usable)continue;
+  if(!checked.usable||bars.some(b=>!identityOK(b,code)))continue;
   const end=bars.at(-1),date=end.date;
   if(!dateOk(date)||date>today||!Number.isFinite(end.close)||end.close<=0||!item.quality?.usable)continue;
   if(!assessDailyBarFinality(date,{observedAt:item.quality.timestamp,now}).usable||barProblem(end,stock,code,now))continue;
@@ -104,7 +105,9 @@ function evaluateForwardOutcomes({journal=[],stocks=[],now=Date.now(),maxSignals
    indexed.delete(code);badCodes.add(code);continue;
   }
   const visible=rows.filter(x=>dateOk(x.date)&&x.date<=today);
-  if(!validateHistoricalBars(visible,{requireDates:true}).usable){badCodes.add(code);continue;}
+  // Preserve a structurally valid disputed bar so the exact frozen horizon
+  // receives an explicit blocked receipt, not a misleading missing-history result.
+  if(!validateHistoricalBarStructure(visible,{requireDates:true}).usable){badCodes.add(code);continue;}
   indexed.set(code,{stock,rows:visible,byDate:new Map(visible.map((r,i)=>[r.date,i]))});
  }
  function calendarFor(code){

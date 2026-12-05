@@ -55,10 +55,15 @@ test('research v2 evaluator records actual strategy pack version and config fing
  assert.equal(x.finalScore,y.finalScore);assert.equal(x.pass,y.pass);
 });
 test('research v2 actual scanner forwards the evaluated pack identity to its result and eligible lifecycle state',()=>{
- const pack=loadPack(),s=stock(),result=researchScan({stocks:[s],now,requireReal:true});
+ const pack=loadPack(),s=stock();
+ // The integration must exercise an eligible recent observation, not the
+ // intentionally old history used by the feed-only fixtures above.
+ for(let i=0;i<s.bars.length;i++)s.bars[i].date=new Date(Date.parse(day+'T00:00:00Z')-(s.bars.length-1-i)*86400000).toISOString().slice(0,10);
+ const result=researchScan({stocks:[s],now,requireReal:true});
  assert.equal(result.items[0].quality.usable,true);assert.equal(result.items[0].strategy.configHash,hash(pack));
  const version=typeof pack.version==='string'&&pack.version.trim()&&pack.version.length<=160?pack.version:null;
  assert.equal(result.items[0].strategy.version,version);
+ assert.equal(result.items[0].lifecycle.dataStatus,'observed-research-only');
  assert.equal(result.items[0].lifecycle.strategyEvidence.configHash,hash(pack));
  assert.equal(result.items[0].lifecycle.strategyEvidence.version,version);
 });

@@ -1,6 +1,6 @@
  'use strict';
 const {barsToIndicators}=require('./historical-indicators');
-const {barOwnersMatch}=require('./kline-bar-validation');
+const {barOwnersMatch,aShareIdentity}=require('./kline-bar-validation');
 const SOURCES=new Set(['eastmoney','tonghuashun','akshare','simulated','imported']);
 const num=x=>typeof x==='number'&&Number.isFinite(x);
 const scalarNumber=x=>num(x)||(typeof x==='string'&&x.trim()!==''&&Number.isFinite(Number(x)));
@@ -12,12 +12,15 @@ const syntheticTag=/(?:^|[-_:/\.\s])(?:simulat(?:ed|ion)?|fixture|mock|synthetic
 const historicalTag=/(?:^|[-_:/\.\s])(?:import(?:ed)?|histor(?:y|ical)|read[-_ ]?only)(?:$|[-_:/\.\s])/i;
 const tagged=(row,pattern)=>tags(row).some(v=>typeof v==='string'&&pattern.test(v));
 const flagged=(row,keys)=>keys.some(k=>row?.[k]===true);
-function validateHistoricalBars(bars,{requireDates=false}={}){
+// Match the shared quote contract: a declared conflict flag must be boolean false.
+const disputed=row=>row!=null&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||row.evidenceStatus==='conflict'||row.quoteStatus==='conflict');
+function validateBars(bars,{requireDates=false}={},checkConflicts){
  const errors=[];
  if(!Array.isArray(bars)||bars.length<2)return {usable:false,errors:['历史K线数量不足']};
  let dated=0,previous=null;
  for(let i=0;i<bars.length;i++){
   const b=bars[i];
+  if(checkConflicts&&disputed(b))errors.push(`第${i}根K线来源冲突或冲突声明无效`);
   if(!b||![b.open,b.high,b.low,b.close].every(num)||[b.open,b.high,b.low,b.close].some(x=>x<=0)||
    b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close)||
    !Number.isSafeInteger(b.volume)||b.volume<0||(b.amount!==undefined&&(!num(b.amount)||b.amount<0))){
@@ -34,11 +37,16 @@ function validateHistoricalBars(bars,{requireDates=false}={}){
  if(dated!==0&&dated!==bars.length)errors.push('历史K线日期字段不一致');
  return {usable:errors.length===0,errors};
 }
+// Structure alone is never a research-eligibility decision. Only archive
+// consumers that independently quarantine each disputed bar may use it.
+function validateHistoricalBarStructure(bars,options){return validateBars(bars,options,false);}
+function validateHistoricalBars(bars,options){return validateBars(bars,options,true);}
 function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,indicatorContext}={}){
  const errors=[],warnings=[],safeStock=stock&&typeof stock==='object'?stock:{},feed=safeStock.feed&&typeof safeStock.feed==='object'?safeStock.feed:{},bars=safeStock.bars;
  const validClock=validTime(now);
  const validTimestamp=validTime(feed.timestamp);
  const provenanceRows=[safeStock,feed,...(Array.isArray(bars)?bars:[])];
+ if(provenanceRows.some(disputed))errors.push('行情或历史K线来源冲突，禁止用于研究信号');
  const simulated=provenanceRows.some(row=>flagged(row,['simulated','synthetic','mock','fixture','test'])||tagged(row,syntheticTag));
  const historical=provenanceRows.some(row=>flagged(row,['imported','readOnlyBackup'])||tagged(row,historicalTag));
  let barDate=null,barAgeDays=null;
@@ -96,4 +104,25 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,in
   source:feed.source||null,timestamp:validTimestamp?feed.timestamp:null,simulated,historical,
   barDate,barAgeDays,freshnessBasis:'feed-timestamp-only',errors,warnings,indicatorReady:ind.valid&&ind.ready};
 }
-module.exports={validateFeed,validateHistoricalBars,SOURCES};
+// Count the entire input before evaluating any candidate. The first copy of
+// a duplicated security is just as ambiguous as the later copies.
+const scanSymbol=stock=>String(stock?.symbol||stock?.code||'').trim();
+function scanKey(symbol){
+ if(!symbol)return null;
+ try{const id=aShareIdentity(symbol);if(id)return id.exchange+':'+id.code;}catch{}
+ return symbol;
+}
+function scanSymbolCounts(stocks){
+ const counts=new Map();
+ for(const stock of stocks){const key=scanKey(scanSymbol(stock));if(key)counts.set(key,(counts.get(key)||0)+1);}
+ return counts;
+}
+function applyScanIdentityGate(quality,symbol,counts){
+ const key=scanKey(symbol);
+ if(!key||counts.get(key)!==1){
+  quality.errors.push(key?'重复股票代码':'股票代码缺失');
+  quality.usable=false;quality.fresh=false;
+ }
+ return quality;
+}
+module.exports={validateFeed,validateHistoricalBars,validateHistoricalBarStructure,hasQuoteConflict:disputed,SOURCES,scanSymbol,scanSymbolCounts,applyScanIdentityGate};

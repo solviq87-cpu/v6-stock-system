@@ -14,13 +14,13 @@ const tagged=(row,pattern)=>tags(row).some(v=>typeof v==='string'&&pattern.test(
 const flagged=(row,keys)=>keys.some(k=>row?.[k]===true);
 // Match the shared quote contract: a declared conflict flag must be boolean false.
 const disputed=row=>row!=null&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||row.evidenceStatus==='conflict'||row.quoteStatus==='conflict');
-function validateHistoricalBars(bars,{requireDates=false}={}){
+function validateBars(bars,{requireDates=false}={},checkConflicts){
  const errors=[];
  if(!Array.isArray(bars)||bars.length<2)return {usable:false,errors:['历史K线数量不足']};
  let dated=0,previous=null;
  for(let i=0;i<bars.length;i++){
   const b=bars[i];
-  if(disputed(b))errors.push(`第${i}根K线来源冲突或冲突声明无效`);
+  if(checkConflicts&&disputed(b))errors.push(`第${i}根K线来源冲突或冲突声明无效`);
   if(!b||![b.open,b.high,b.low,b.close].every(num)||[b.open,b.high,b.low,b.close].some(x=>x<=0)||
    b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close)||
    !Number.isSafeInteger(b.volume)||b.volume<0||(b.amount!==undefined&&(!num(b.amount)||b.amount<0))){
@@ -37,6 +37,10 @@ function validateHistoricalBars(bars,{requireDates=false}={}){
  if(dated!==0&&dated!==bars.length)errors.push('历史K线日期字段不一致');
  return {usable:errors.length===0,errors};
 }
+// Structure alone is never a research-eligibility decision. Only archive
+// consumers that independently quarantine each disputed bar may use it.
+function validateHistoricalBarStructure(bars,options){return validateBars(bars,options,false);}
+function validateHistoricalBars(bars,options){return validateBars(bars,options,true);}
 function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,indicatorContext}={}){
  const errors=[],warnings=[],safeStock=stock&&typeof stock==='object'?stock:{},feed=safeStock.feed&&typeof safeStock.feed==='object'?safeStock.feed:{},bars=safeStock.bars;
  const validClock=validTime(now);
@@ -121,4 +125,4 @@ function applyScanIdentityGate(quality,symbol,counts){
  }
  return quality;
 }
-module.exports={validateFeed,validateHistoricalBars,SOURCES,scanSymbol,scanSymbolCounts,applyScanIdentityGate};
+module.exports={validateFeed,validateHistoricalBars,validateHistoricalBarStructure,hasQuoteConflict:disputed,SOURCES,scanSymbol,scanSymbolCounts,applyScanIdentityGate};
