@@ -2,7 +2,10 @@
 // Offline backup/recovery rehearsal. This is a byte transport, not a new live
 // research database. No production-path discovery, replacement or deletion.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const MAX_SOURCE_BYTES=64*1024*1024,MIN_PART_BYTES=64*1024,MAX_PART_BYTES=4*1024*1024;
+// Byte transport follows the original writer ceiling without increasing its
+// fixed per-part allocation or the separate semantic rehearsal memory limit.
+const {MAX_ARCHIVE_BYTES:MAX_SOURCE_BYTES}=require('./shortline-archive-capacity');
+const MIN_PART_BYTES=64*1024,MAX_PART_BYTES=4*1024*1024;
 const MAX_MANIFEST_BYTES=512*1024,FORMAT='fayo-shortline-byte-pack-v1';
 const invalid=()=>{throw Error('SHORTLINE_BYTE_PACK_INVALID');};
 const integer=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
