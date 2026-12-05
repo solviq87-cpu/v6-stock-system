@@ -33,9 +33,11 @@ function quoteObservationView(row,now=Date.now()){
  if(quoteAt!==null&&receivedAt!==null&&(quoteAt>receivedAt||receivedAt>now))quoteStatus='future';
  const mode=typeof (row?.quoteMode||row?.mode)==='string'?String(row.quoteMode||row.mode).slice(0,80):'public-unverified';
  const tradeDate=quoteAt!==null?aShareCalendarDate(quoteAt):/^\d{4}-\d{2}-\d{2}$/.test(row?.tradeDate||'')?row.tradeDate:null;
+ const crossDateRecent=quoteStatus==='recent-unverified'&&tradeDate!==aShareCalendarDate(now);
+ if(crossDateRecent)quoteStatus='stale';
  const conflicting=explicitQuoteConflict(row)||(quoteAt!==null&&row?.tradeDate!=null&&row.tradeDate!==tradeDate);
  if(conflicting)quoteStatus='unknown';
- const missingReason=conflicting?'conflicting-quote-evidence':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
+ const missingReason=conflicting?'conflicting-quote-evidence':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
  return {quoteAt,quoteSource:quoteSource||null,source:quoteSource||null,receivedAt,tradeDate,mode,
    quoteAgeMs,quoteStatus,freshness:quoteStatus,missingReason,canTrade:false,canNotify:false,verifiedLive:false};
 }
@@ -109,7 +111,10 @@ function fundsObservationView(row,now=Date.now()){
  const receivedAt=validObservationTime(rawReceived)?rawReceived:null;
  const day=aShareCalendarDate;
  const tradeDate=quoteAt===null?null:day(quoteAt);
- const conflict=invalidBooleanFlags(row,['fundsSourceConflict','fundsConflict'])||identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
+ // A mismatched security identity is not a valid amount for the displayed
+ // security, even when the supplier time and units are otherwise usable.
+ const identityMismatch=row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol;
+ const conflict=identityMismatch||invalidBooleanFlags(row,['fundsSourceConflict','fundsConflict'])||identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
    unitAliases.some(v=>v!==unit)||amountAliases.some(v=>typeof v!=='number'||!Number.isFinite(v)||v!==value)||
    row?.fundsSourceTimestamp!=null&&row?.sourceTimestamp!=null&&row.fundsSourceTimestamp!==row.sourceTimestamp||
    row?.fundsRetrievedAt!=null&&row?.retrievedAt!=null&&row.fundsRetrievedAt!==row.retrievedAt||
@@ -123,6 +128,7 @@ function fundsObservationView(row,now=Date.now()){
  else if(rawReceived!=null&&receivedAt===null||receivedAt!==null&&(receivedAt>now||receivedAt<quoteAt)){
    freshness='future';missingReason='invalid-reception-time';
  }else if(now-quoteAt>15000){freshness='stale';missingReason='stale-original-time';}
+ else if(tradeDate!==day(now)){freshness='stale';missingReason='different-trade-date';}
  else if(receivedAt===null)missingReason='missing-received-time';
  else freshness='recent-unverified';
  const unsupportedSource=invalidBooleanFlags(row,['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])||

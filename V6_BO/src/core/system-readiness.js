@@ -69,7 +69,7 @@ function quotes(rows,session,now){
   if(!quoteSourceAllowsUse(row)){stats.observationOnly++;reasonCounts['observation-only-source']++;continue;}
   latestQuoteAt=maxTime([latestQuoteAt,view.quoteAt],now);latestReceiptAt=maxTime([latestReceiptAt,view.receivedAt],now);
   if(view.quoteStatus==='recent-unverified'&&view.tradeDate===day(now))stats.recentOriginal++;
-  else {stats.datedHistorical++;reasonCounts[view.quoteStatus==='stale'?'stale-original-time':'different-trade-date']++;}
+  else {stats.datedHistorical++;reasonCounts[view.missingReason==='different-trade-date'||view.quoteStatus!=='stale'?'different-trade-date':'stale-original-time']++;}
  }
  const all=observed>0&&observed===list.length&&stats.recentOriginal===observed;
  const status=session?.trading===true?(all?'normal':observed?'missing-data':'unverified'):

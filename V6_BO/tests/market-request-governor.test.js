@@ -417,3 +417,112 @@ test('official iFinD route shares the Tonghuashun request restrictions',()=>{
  assert.throws(()=>g.checkResponse('https://d.10jqka.com.cn/line',429,{}),isMarketRestrictionError);
  assert.equal(g.state('https://quantapi.51ifind.com/api/v1/real_time_quotation').cooldownLeftMs,60000);
 });
+
+
+// Intelligent Linkage 1.4 — shared transport restriction boundary.
+test('only HTTP(S) targets without embedded credentials enter the request governor', async () => {
+  const clock = fakeClock(), governor = create(clock); let calls = 0;
+  for (const target of ['file:///tmp/market.json', 'ftp://push2.eastmoney.com/data',
+    'https://user:password@push2.eastmoney.com/data', 'javascript:alert(1)']) {
+    await assert.rejects(governor.run(target, () => { calls++; }), /Invalid market request URL/);
+  }
+  assert.equal(calls, 0);
+  assert.equal(clock.timerCount(), 0);
+  assert.equal(await governor.run('http://qt.gtimg.cn/q=sh600000', () => 'ok'), 'ok');
+});
+
+test('unreadable Retry-After still applies the mandatory restriction and rejects queued work', async () => {
+  const clock = fakeClock(), governor = create(clock), pending = deferred();
+  const active = governor.run(EM, () => pending.promise);
+  const queued = errorOf(governor.run(EM_HISTORY, () => 'must not start'));
+  const headers = {get() { throw Error('header adapter failed'); }};
+  assert.throws(() => governor.checkResponse(EM, 429, headers),
+    e => isMarketRestrictionError(e) && e.resumeAt === clock.now() + 60000);
+  assert.equal((await queued).status, 429);
+  pending.resolve('finished'); assert.equal(await active, 'finished');
+  assert.equal(governor.state(EM).queued, 0);
+});
+
+test('Retry-After rejects non HTTP date syntax but preserves supported date formats', () => {
+  const clock = fakeClock();
+  for (const value of ['2099-01-01', '2099/01/01', '-12']) {
+    const g = create(clock);
+    assert.throws(() => g.checkResponse(EM, 429, {'Retry-After':value}),
+      e => isMarketRestrictionError(e) && e.resumeAt === clock.now() + 60000);
+  }
+  const g = create(clock);
+  const until = clock.now() + 180000;
+  assert.throws(() => g.checkResponse(EM, 429, {'Retry-After':new Date(until).toUTCString()}),
+    e => isMarketRestrictionError(e) && e.resumeAt === until);
+});
+
+test('a shorter restriction never changes the cause of the effective longer cooldown', async () => {
+  const clock = fakeClock(), g = create(clock);
+  assert.throws(() => g.checkResponse(EM, 429, {'Retry-After':'7200'}));
+  const until = g.state(EM).cooldownUntil;
+  assert.throws(() => g.checkResponse(EM_HISTORY, 403, {}),
+    e => e.status === 403 && e.resumeAt === until); // Actual HTTP response remains observable.
+  assert.equal(g.state(EM).restrictionStatus, 429);
+  assert.equal((await errorOf(g.run(EM_NUMBERED, () => {}))).status, 429);
+  assert.throws(() => g.checkResponse(EM, 403, {'Retry-After':'7200'}));
+  assert.equal(g.state(EM).restrictionStatus, 403);
+});
+
+test('equal persisted deadlines converge to 403 without shortening or rewriting state', t => {
+  const fixture = privateFixture(t), clock = fakeClock(), until = clock.now() + 900000;
+  storedState(fixture.stateFile, {eastmoney:{blockedUntil:until,status:429}});
+  const reader = create(clock,{stateFile:fixture.stateFile});
+  assert.equal(reader.state(EM).restrictionStatus,429);
+  storedState(fixture.stateFile, {eastmoney:{blockedUntil:until,status:403}});
+  const before = fs.readFileSync(fixture.stateFile,'utf8');
+  assert.equal(reader.state(EM).restrictionStatus,403);
+  assert.equal(reader.state(EM).cooldownUntil,until);
+  assert.equal(fs.readFileSync(fixture.stateFile,'utf8'),before);
+});
+
+test('a late ordinary transport failure after clock regression is fail-closed', async () => {
+  const clock = fakeClock(), g = create(clock), pending = deferred();
+  const error = errorOf(g.run(EM, () => pending.promise));
+  const queued = errorOf(g.run(EM_HISTORY, () => 'must not start'));
+  clock.stall(-1);
+  pending.reject(Error('ordinary transport failure'));
+  assert.equal((await error).stateUnavailable,true);
+  assert.equal((await queued).stateUnavailable,true);
+  assert.equal(g.state(EM).active,0);
+  assert.equal((await errorOf(g.run(TX, () => {}))).stateUnavailable,true);
+});
+
+test('late ordinary transport failure cannot bypass a newly restricted family; others remain independent', async () => {
+  const clock = fakeClock(), g = create(clock), pending = deferred(), other = deferred();
+  const first = errorOf(g.run(EM, () => pending.promise));
+  const second = errorOf(g.run(TX, () => other.promise));
+  assert.throws(() => g.checkResponse(EM_HISTORY, 429, {}),isMarketRestrictionError);
+  const transportError = Error('ordinary transport failure');
+  pending.reject(transportError); other.reject(transportError);
+  assert.equal((await first).status,429);
+  assert.equal(await second,transportError);
+  assert.equal(g.state(EM).active,0);
+  assert.equal(g.state(TX).active,0);
+});
+
+test('late ordinary failure observes a restriction persisted by a different instance', async t => {
+  const fixture = privateFixture(t), clock = fakeClock(), pending = deferred();
+  const reader = create(clock,{stateFile:fixture.stateFile}), writer = create(clock,{stateFile:fixture.stateFile});
+  const failure = errorOf(reader.run(EM, () => pending.promise));
+  assert.throws(() => writer.checkResponse(EM_HISTORY,403,{}),isMarketRestrictionError);
+  pending.reject(Error('ordinary transport failure'));
+  const restricted = await failure;
+  assert.equal(restricted.status,403);
+  assert.equal(restricted.resumeAt,writer.state(EM).cooldownUntil);
+});
+
+test('corrupt persisted state cannot turn a late transport failure into a retry signal', async t => {
+  const fixture = privateFixture(t), clock = fakeClock(), pending = deferred();
+  storedState(fixture.stateFile,{});
+  const g = create(clock,{stateFile:fixture.stateFile});
+  const failure = errorOf(g.run(EM, () => pending.promise));
+  fs.writeFileSync(fixture.stateFile,'corrupt-after-start');
+  pending.reject(Error('ordinary transport failure'));
+  assert.equal((await failure).stateUnavailable,true);
+  await assertStopped(g,TX);
+});

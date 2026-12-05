@@ -82,17 +82,22 @@ function createDecisionFinancialCache({evidenceRoot,observationRoot,clock=Date.n
   const completedAt=clock();
   if(!timeOK(completedAt)||completedAt<job.now){failure(job,'原始财报校验时点发生变化，请稍后重试');return;}
   if(!result||typeof result.byCode!=='object'||!result.byCode||Array.isArray(result.byCode)||
-   typeof result.missingByCode!=='object'||!result.missingByCode||Array.isArray(result.missingByCode)){
+   typeof result.missingByCode!=='object'||!result.missingByCode||Array.isArray(result.missingByCode)||
+   Object.hasOwn(result,'checkedAt')&&result.checkedAt!==job.now){
    failure(job,UNAVAILABLE);return;
   }
   for(const {code,generation}of job.items){
    const row=cache.get(code);if(!row||row.generation!==generation)continue;
    let data=null,reason=null;
    try{
-    if(Object.hasOwn(result.byCode,code)){
-     const candidate=result.byCode[code],sets=Object.values(candidate?.datasets||{});
-     if(!candidate||candidate.symbol!==code||candidate.source!=='eastmoney-financials'||!sets.length||
-      sets.some(set=>!set||!timeOK(set.receivedAt)||set.receivedAt>job.now)||
+    const hasData=Object.hasOwn(result.byCode,code),hasMissing=Object.hasOwn(result.missingByCode,code);
+    // A contradictory worker envelope is not a newer successful financial receipt.
+    if(hasData===hasMissing)throw Error('ambiguous checked projection');
+    if(hasData){
+     const candidate=result.byCode[code],datasets=candidate?.datasets,sets=Object.values(datasets||{});
+     if(!candidate||candidate.symbol!==code||candidate.code!=null&&candidate.code!==code||candidate.source!=='eastmoney-financials'||
+      !datasets||typeof datasets!=='object'||Array.isArray(datasets)||!sets.length||Object.keys(datasets).some(k=>!['period','quarter'].includes(k))||
+      sets.some(set=>!set||!timeOK(set.receivedAt)||set.receivedAt>job.now||set.symbol!=null&&set.symbol!==code||set.code!=null&&set.code!==code)||
       Buffer.byteLength(JSON.stringify(candidate))>MAX_DATA_BYTES)throw Error('invalid checked projection');
      data=structuredClone(candidate);
     }else{
