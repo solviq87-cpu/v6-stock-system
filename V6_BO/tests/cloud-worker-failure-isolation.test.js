@@ -21,22 +21,22 @@ function observe({writeFails=true,deferredStop=false}={}){
   const req=id=>id==='node:worker_threads'?{Worker,isMainThread:true}:id==='./worker-admission-budget'?budget:
    id==='../core/research-workspace'?{saveDiagnostic:()=>{diagnosticWrites++;if(diagnosticFails)throw Error('/private/token-disk-full');return 'diagnostic-safe-id';}}:real(id);
   new Function('require','module','exports','__filename',fs.readFileSync(filename,'utf8'))(req,mod,mod.exports,filename);
-  const tick=()=>new Promise(setImmediate),wait=()=>new Promise(r=>setTimeout(r,60));
+  const tick=()=>new Promise(setImmediate),wait=()=>new Promise(r=>setTimeout(r,60)),authority={authorize:()=>true};
   (async()=>{
    let firstResult=null,firstResolved=0;
-   const first=mod.exports.runStockObservationJob({symbol:'600000'},{workspaceRoot:'/synthetic/private',jobGroup:'automatic'})
+   const first=mod.exports.runStockObservationJob({symbol:'600000'},{workspaceRoot:'/synthetic/private',jobGroup:'automatic'},authority)
     .then(value=>{firstResult=value;firstResolved++;});
    workers[0].emit('error',Error('/private/source-failure'));
    await tick();
    let beforeStop=null;
    if(deferredStop){
-    beforeStop={resolved:firstResolved,activeLeases,second:await mod.exports.runStockObservationJob({symbol:'600000'},{action:'read',jobGroup:'automatic'})};
+    beforeStop={resolved:firstResolved,activeLeases,second:await mod.exports.runStockObservationJob({symbol:'600000'},{action:'read',jobGroup:'automatic'},authority)};
     workers[0].confirmStop();
    }
    await wait();
    diagnosticFails=false;deferredStop=false;
    let secondResult=null;
-   const second=mod.exports.runStockObservationJob({symbol:'600001'},{action:'read',jobGroup:'automatic'}).then(value=>{secondResult=value;});
+   const second=mod.exports.runStockObservationJob({symbol:'600001'},{action:'read',jobGroup:'automatic'},authority).then(value=>{secondResult=value;});
    await tick();
    if(workers.length>1){
     workers[0].emit('message',{ok:true,lateOldWorker:true});
@@ -83,11 +83,13 @@ test('cloud real Worker reports unavailable diagnostic storage and continues wit
  const {runStockObservationJob}=require('../src/server/stock-observation-job');
  const budget=require('../src/server/worker-admission-budget');
  // Invalid input exits before any source request. No worker, store or budget is mocked.
- const failed=await runStockObservationJob({symbol:'invalid'},{workspaceRoot:blocked,jobGroup:'automatic'});
+ const denied=await runStockObservationJob({symbol:'invalid'},{workspaceRoot:blocked,jobGroup:'automatic'});
+  assert.equal(denied.code,'WORKSPACE_AUTH_REVOKED');assert.equal(budget.stats().background.active,0);
+  const failed=await runStockObservationJob({symbol:'invalid'},{workspaceRoot:blocked,jobGroup:'automatic'},{authorize:()=>true});
  assert.equal(failed.ok,false);assert.equal(failed.diagnosticId,null);
  assert.equal(failed.diagnosticStatus,'unavailable');
  assert.equal(budget.stats().background.active,0,'the failed actual Worker has exited');
- const next=await runStockObservationJob({}, {action:'read-public-sectors',publicSectorRoot:path.join(root,'sectors'),jobGroup:'automatic'});
+ const next=await runStockObservationJob({}, {action:'read-public-sectors',publicSectorRoot:path.join(root,'sectors'),jobGroup:'automatic'},{authorize:()=>true});
  assert.equal(next.ok,true);assert.equal(next.result.canTrade,false);
  assert.equal(budget.stats().background.active,0);assert.equal(fs.readFileSync(blocked,'utf8'),original);
  assert.doesNotMatch(JSON.stringify(failed),/cloud-worker-isolation|not-a-directory/);

@@ -59,7 +59,7 @@ test('an outstanding original capture follows delayed validation, withdrawal and
     enabled:()=>true,isPrimary:()=>true,candidates:()=>[symbol],readExistingFinancials:async()=>{
       const ready={status:phase==='pending'?'pending':'ready',asOf:now,completedAt:now,expiresAt:now+30000};
       return {validationByCode:{[symbol]:ready},byCode:phase==='verified'?{[symbol]:financials}:{},
-        missingByCode:{[symbol]:phase==='missing'?'尚无已封存的原始财报回执':'原始财报响应未通过完整性校验'}};
+        missingByCode:phase==='verified'?{}:{[symbol]:phase==='missing'?'尚无已封存的原始财报回执':'原始财报响应未通过完整性校验'}};
     },collectFinancials:async()=>{calls++;phase='pending';return {ok:true,result:{marketContext:{financials}}};}});
   await bg.tick();
   assert.equal(bg.status().lastResult.reasonCode,'FINANCIAL_ARCHIVE_VALIDATION_PENDING');

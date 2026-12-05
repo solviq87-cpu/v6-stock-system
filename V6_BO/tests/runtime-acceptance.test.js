@@ -177,6 +177,7 @@ test('explicit source conflicts and contradictory duplicate quotes cannot earn f
   f.setNow(at(days[0],16,0));const report=await f.ops.report(),d=report.days[0];
   assert.equal(d.liveSamples,0);assert.equal(d.attemptSamples,1);
   assert.equal(d.latest.market.freshQuotes,0);assert.equal(d.latest.market.conflictingSymbols,1);
+  assert.equal(d.latest.market.nonLiveQuotes,0);assert.equal(d.latest.market.quoteEvidence.samples[0].sourceAllowed,false);
   assert.equal(d.latest.market.quoteEvidence.samples[0].reason,'source-conflict');
   assert.ok(d.failures.includes('quote-source-conflict'));
  }

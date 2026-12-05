@@ -8,7 +8,7 @@ const {withAccountLock} = require('./account-process-lock');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {readResearchCalendar} = require('./research-calendar-source');
 const {inspectReleaseProvenanceAsync} = require('./release-provenance');
-const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
+const {quoteObservationView,quoteSourceAllowsUse,quoteSourceIsLiveAttempt}=require('./quote-observation-view');
 const SHA = /^[a-f0-9]{40}$/, HASH = /^[a-f0-9]{64}$/;
 const DAY = /^\d{4}-\d\d-\d\d$/, MAX_DAY_BYTES = 2 * 1024 * 1024, MAX_DAYS = 400, MAX_SAMPLES = 600;
 const validDay = day => typeof day === 'string' && DAY.test(day) && Number.isFinite(Date.parse(day+'T00:00:00Z')) && new Date(day+'T00:00:00Z').toISOString().slice(0,10) === day;
@@ -203,8 +203,8 @@ function normalizeMetrics(input, now, collectionMs) {
   const sample=[],flagNames=['canTrade','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended','sourceConflict','conflict'];
   let duplicateInputs=0,invalidIdentities=0;
   for (const q of quotes) {
-    const source=version(q?.quoteSource??q?.source),row={...q,quoteSource:source},view=quoteObservationView(row,now),sourceAllowed=quoteSourceAllowsUse(row);
-    const sourceConflict=q?.sourceConflict===true||q?.conflict===true||q?.evidenceStatus==='conflict'||q?.quoteStatus==='conflict'||
+    const source=version(q?.quoteSource??q?.source),row={...q,quoteSource:source},view=quoteObservationView(row,now),sourceAllowed=quoteSourceAllowsUse(row),liveAttempt=quoteSourceIsLiveAttempt(row);
+    const sourceConflict=view.missingReason==='conflicting-quote-evidence'||q?.sourceConflict===true||q?.conflict===true||q?.evidenceStatus==='conflict'||q?.quoteStatus==='conflict'||
       (q?.source!=null&&q?.quoteSource!=null&&q.source!==q.quoteSource)||
       (q?.tradeDate!=null&&view.quoteAt!==null&&q.tradeDate!==view.tradeDate);
     const clean={code:typeof q?.code==='string'&&/^\d{6}$/.test(q.code)?q.code:null,source,price:number(q?.price),
@@ -220,11 +220,11 @@ function normalizeMetrics(input, now, collectionMs) {
       // One current row per symbol. Exact repeated evidence is harmless, but
       // differing records have no established ordering/selection authority.
       if(JSON.stringify(prior.clean)!==JSON.stringify(clean))prior.duplicateConflict=true;
-      prior.nonLive=prior.nonLive||!sourceAllowed;
+      prior.nonLive=prior.nonLive||!liveAttempt;
       prior.explicitConflict=prior.explicitConflict||sourceConflict;
       continue;
     }
-    unique.set(clean.code,{view,clean,duplicateConflict:false,explicitConflict:sourceConflict,nonLive:!sourceAllowed});
+    unique.set(clean.code,{view,clean,duplicateConflict:false,explicitConflict:sourceConflict,nonLive:!liveAttempt});
   }
   let fresh=0,known=0,missing=0,stale=0,future=0,nonLive=0,invalidPrice=0,conflictingSymbols=0;const sources=new Set();
   for (const {view,clean,duplicateConflict,explicitConflict,nonLive:nonLiveInput} of unique.values()) {
@@ -232,7 +232,7 @@ function normalizeMetrics(input, now, collectionMs) {
     if(conflicting)conflictingSymbols++;
     const validPrice=clean.price!==null&&clean.price>0,at=view.quoteAt,received=view.receivedAt;
     if(!validPrice)invalidPrice++;
-    if(!allowed)nonLive++;
+    if(nonLiveInput)nonLive++;
     if(at!==null&&at>now||received!==null&&(received>now||at!==null&&received<at))future++;
     else if(at===null||!clean.source||received===null)missing++;
     else{known++;sources.add(clean.source);if(now-at>15000)stale++;}

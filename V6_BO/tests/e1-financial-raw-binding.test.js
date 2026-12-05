@@ -55,8 +55,12 @@ test('matching SHA cannot legitimize malformed UTF-8 source bytes',t=>{
  const f=fixture(),j=JSON.parse(f.originals[0].raw.toString());j.note='\ufffd';
  const good=Buffer.from(JSON.stringify(j)),offset=good.indexOf(Buffer.from('\ufffd'));
  const bad=Buffer.concat([good.subarray(0,offset),Buffer.from([0xff]),good.subarray(offset+3)]);
- const period=parseFinancials(bad,{symbol:code,kind:'period',receivedAt:at});
- f.data.datasets={period};f.originals=[{set:period,raw:bad}];
- f.bundle.sourceRefs=[{source:period.source,sha256:period.rawHash,byteLength:bad.length,receivedAt:at,url:null}];
+ assert.throws(()=>parseFinancials(bad,{symbol:code,kind:'period',receivedAt:at}),/有效UTF-8/);
+ const period=parseFinancials(good,{symbol:code,kind:'period',receivedAt:at});
+ period.rawHash=require('node:crypto').createHash('sha256').update(bad).digest('hex');
+ const quarter=f.data.datasets.quarter,quarterRaw=f.originals[1].raw;
+ quarter.periodRawHash=period.rawHash;
+ f.data.datasets={period,quarter};f.originals=[{set:period,raw:bad},{set:quarter,raw:quarterRaw}];
+ f.bundle.sourceRefs=f.originals.map(({set,raw})=>({source:set.source,sha256:set.rawHash,byteLength:raw.length,receivedAt:set.receivedAt,url:null}));
  assert.equal(read(f).byCode[code],undefined);
 });

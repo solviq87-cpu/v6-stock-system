@@ -104,7 +104,7 @@ test('invalid history CLI intervals cannot instantiate client or send first requ
   const exit=Error('fixture exit');
   const p={argv:['node','script','https://data.example.org/history','history.json','research-test','sample-001'],env:{V6_MARKET_SYNC_INTERVAL_MS:value},
    exit(code){exitCode=code;throw exit;}};
-  assert.throws(()=>vm.runInNewContext(source,{process:p,console:{error(){},log(){}},require(){return {createMarketDataCenter(){instances++;return {sync(){requests++;},status(){return {};}};}};},setInterval(){timers++;}}),e=>e===exit);
+  assert.throws(()=>vm.runInNewContext('(function(){\n'+source.replace(/^#![^\n]*\n/,'')+'\n})()',{process:p,console:{error(){},log(){}},require(){return {createMarketDataCenter(){instances++;return {sync(){requests++;},status(){return {};}};}};},setInterval(){timers++;}}),e=>e===exit);
   assert.equal(exitCode,2);assert.equal(instances,0);assert.equal(requests,0);assert.equal(timers,0);
  }
 });

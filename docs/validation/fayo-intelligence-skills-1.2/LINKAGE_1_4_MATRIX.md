@@ -1089,3 +1089,34 @@ Git对象：
 | B10 全端对账 | 双端HTTP200/版本一致，14个业务API锁页 | 橙：合法会话下同股/同日/同范围实际业务和飞书记录 |
 
 第20批阶段一：10项已逐项核对；0项达到完整验收；1个明确现场恢复阻塞，工程门禁亦阻塞全部候选放行。固定16分组数保持第19批，不新增编号、不混淆局部覆盖和完整验收：🟢0、🟠141、⚪0。下一次必须读取新SHA的真实完整CI结果，若出现新的原生失败按准确日志修复。随后继续B01—B10和其他专项验收。保留全部原安全门禁与历史记录。
+
+
+## 第20批 · 第二阶段：完整原生回归的真实失败整改（2026-12-05）
+
+用户再次明确固定看板须采用分段式条形进度：16个专项固定顺序，每原始编号一格，绿色仅完整验收、橙色为已覆盖/部分证据、灰色尚未覆盖。汇总数字与上一批对账，不能因新对话重置。当前141/141均橙，完整验收0/141。B01—B10继续验收，不新增或重复统计原编号。
+
+父 dec890e8dedadd71d76fb9af3d55c789fff1f806，PR #727保持待审查、未合并。实际CI [47513721834](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47513721834) 使用测试合并SHA 98dc906995c1185dc0f0bfc772716a786d3b87a6。Web43/43、静态构建14/14、源码审计工具10/10；原构建产物重新生成与Git一致，完整源码7799/7799字节匹配、0硬失败。A股交易日与数据质量74/74、多源数据溯源159/159；八项云端及旧发布只读审计工作流成功。后端实际完整回归job145654704821：13697 tests，13686 pass，11 fail，0 cancelled/skip/todo，401946.909994 ms；后续独立策略、全服务启动等因失败未执行。整套CI不通过。
+
+准确失败与此次候选整改：
+- cloud-worker-failure-isolation.test.js 4项：原自动任务必须明确authorize；旧夹具未传导致拒绝而非进入故障处理。合成夹具补授权，并新增无授权时确实拒绝、没有占用后台槽的断言，不降低生产门禁。原stock-observation-job的诊断写入异常分支明确diagnosticId:null、保留失败状态，不将错误或私有路径外泄。
+- e1-financial-raw-binding 1项：严格UTF8解析器本来就应拒绝畸形字节；断言该拒绝，再用合法解析结果与畸形原始字节的真实SHA构造旧伪造回执，同时保留完整季度数据，让原归档读取门禁独立拒绝，不放宽UTF8。
+- function-integration-closed-loop 1项：旧fixture同时宣称原财报回执已核验与原始财报响应校验失败。原真实reader坚持互斥，修复verified阶段合成回执；原withdrawn、pending失败断言保留。
+- investment-assistant-center 2项：旧09:25竞价fixture将dueAt设为09:24:59越过已加强的原计划时间边界；10:00盘中旧fixture请求盘前报告。修复为原有效时间，并新增盘中伪造盘前报告应被拒绝的断言。未更改实际消息发送或时间门禁。
+- market-data-center-e2e 1项：原CommonJS CLI有合法模块顶层return，但旧fixture以裸脚本vm执行导致SyntaxError先于间隔拒绝；使用CommonJS函数包装和去shebang，保留禁止实例化客户端、禁止首请求及计时器断言。
+- runtime-acceptance 1项：第19批严格报价否决导致真实-looking冲突输入也被计入nonLive，原失败观察日从统计窗口消失。原共享quoteSourceAllowsUse及quoteUseEligibility保持严格；新增仅运行审计使用的quoteSourceIsLiveAttempt，区分冲突尝试与模拟/撤回/陈旧/权限拒绝等非实时观察。原runtime-acceptance仍拒绝冲突输入作为fresh及liveEligible，只保留原失败尝试分母；增强冲突用例断言sourceAllowed=false、nonLiveQuotes=0。该辅助分类不是实际行情认证。
+- risk-workbench-runtime-notifications.test.js 1项：原报价恢复提示的beforeSend在测试末尾不通过，暂未改动，下一轮核对排队快照、当前风险指纹、时钟及恢复证据，不放宽发送门禁。
+
+候选源码及测试 Git blobs：
+- V6_BO/src/server/stock-observation-job.js b3166d1dadc7840807665b9b474e40eb9c2a5684
+- V6_BO/tests/cloud-worker-failure-isolation.test.js 87cf4290a218e5bb59a1509ccea5af2c6a62d084
+- V6_BO/tests/e1-financial-raw-binding.test.js 878730fa8658d8d8c24244289fa359ad58e23291
+- V6_BO/tests/function-integration-closed-loop.test.js cebe81c2ae05743e057758f08996563f1833bbe7
+- V6_BO/tests/investment-assistant-center.test.js 6bde4db8b9d47a7e252e43876cd0097300918bed
+- V6_BO/tests/market-data-center-e2e.test.js 5da71188fa194507e6a104bff3da44a6c708f6d9
+- V6_BO/src/core/quote-observation-view.js 9ded27b8b84e2323f43bae8e6c03c2acd45c8381
+- V6_BO/src/core/runtime-acceptance.js 836e553dc971fdc6e4257a73868523fd38883110
+- V6_BO/tests/runtime-acceptance.test.js 426a9916c7a052d55af14aed3db29dcb27a752cb
+
+实际验证：九份候选JS语法编译成功；父/候选原quote-observation-view独立V8隔离7/7，覆盖正常、冲突旗标/状态、模拟/撤回/陈旧及交易否决叠加冲突。严格交易和通知资格未被提升（对照严格sourceAllowed不变、实际quoteUseEligibility仍拒绝），日期模块为受控替身。没有在本轮运行修改后的完整原生测试，十个失败用例只是候选修复，不能算10项已通过；剩余一个风险通知失败尚未修复。前两次准备替换因源锚点空白差异终止，未修改分支，随后按精确锚点生成。下一轮以新的准确CI结果决定是否继续修复，不能用通过率替代全绿。
+
+生产只读行情恢复截至11:26 UTC仍partial，连续5次未完整恢复、archive-failed，尚无足够归档失败根因回执；仍是12-04归属快照，未在周六伪造实时核验。当前生产20261205aa，双端200，候选未部署；真实交易日数据、飞书接收与业务完整验收保持待验。不增加费用，不操作账户、真实通知、配置、权限或部署。原141项看板维持全橙，完整验收仍0/141。
