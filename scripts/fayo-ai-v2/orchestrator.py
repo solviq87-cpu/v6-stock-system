@@ -194,6 +194,20 @@ def check_proposal(p, slot, proposal):
     return proposal
 
 
+def generated_proposal(p, slot):
+    """Distinguish a deliberate empty result from a missing/corrupt artifact."""
+    status = r.load(r.OUT / "status.json")
+    state = status.get("state")
+    if state in ("no-work", "no-changes"):
+        r.summary("Campaign slot " + str(slot) + ": " + state +
+                  ". No source changes were generated; this slot is not complete. "
+                  "Earlier validated commits are preserved. Later slots will not run.")
+        raise r.Stop("Campaign slot " + str(slot) + ": " + state +
+                     "; review task scope before a new run. No automatic retry.")
+    r.need(state == "proposal-ready", "Campaign generation did not reach proposal-ready.")
+    return check_proposal(p, slot, r.load(r.OUT / "proposal.json"))
+
+
 def execute(stage):
     r.manual_guard()
     p, slot = load_plan(config())
@@ -209,13 +223,16 @@ def execute(stage):
                                   "required_paths": p["batches"][slot - 1]["paths"]}
                 return super().model(instructions +
                     " Execute only the current batch objective; use every required path or stop. "
-                    "Do not execute later batches, add files, or claim the master task is complete.",
+                    "Do not execute later batches, add files, or claim the master task is complete. "
+                    "For documentation-only objectives, a useful and accurate comment clarification "
+                    "is a valid improvement; an executable defect is not a prerequisite. "
+                    "Never change executable behavior for a documentation-only objective. "
+                    "Return no changes if the requested improvement is unsupported or already present.",
                     scoped, schema, output)
         r.Budget = ScopedBudget
         r.generate()
-        # Fail the job if v2 selected only some files or returned no changes.
-        # Downstream validation explicitly requires a successful generate job.
-        check_proposal(p, slot, r.load(r.OUT / "proposal.json"))
+        # Empty or partial results must not be reported as completed batches.
+        generated_proposal(p, slot)
     elif stage in ("validate", "publish"):
         check_proposal(p, slot, r.load(r.OUT / "proposal.json"))
         if stage == "validate":
