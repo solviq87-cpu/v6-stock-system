@@ -7,7 +7,7 @@ function fixture(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'event-track-
  const append=(patch={},now=T)=>J.appendBatch(root,[{...base,...patch}],{now}).results[0];const read=()=>J.readJournal(root,{now:T+10000});return {append,read};}
 function screen(stamp=T+2000,rows=[{symbol:'600000',status:'selected'},{symbol:'600001',status:'rejected'}],patch={}){const flags={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};const payload={schemaVersion:1,kind:'screen',sequence:1,recordedAt:stamp,...flags,data:{...flags,asOf:stamp,provenance:'original-screen-receipt',codeVersion:{fingerprint:'a'.repeat(64)},total:rows.length,rows},...patch};return {...payload,hash:J.hash(payload)};}
 test('F14.2 original source+event ID tracks revisions; candidate association is separate from news dependency',t=>{const f=fixture(t),a=f.append();const b=f.append({kind:'revised',sourceRevisionId:'r2',supersedes:a.eventHash,title:'澄清消息',body:'澄清原文',securities:['600001','600002'],revisedAt:T+1000,receivedAt:T+1000},T+1000);
- const r=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen()],asOf:T+3000}),e=r.rows[0];assert.equal(e.original.eventHash,a.eventHash);assert.equal(e.current.eventHash,b.eventHash);assert.equal(e.current.title,'澄清消息');assert.equal(e.revisionCount,2);assert.deepEqual(e.removedSecurities,['600000']);assert.deepEqual(e.candidates.map(x=>[x.symbol,x.screenStatus]),[['600001','rejected'],['600002','not-evaluated-in-screen']]);assert.equal(e.newsDependencyVerified,false);assert.equal(e.canNotify,false);
+ const r=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen()],asOf:T+3000}),e=r.rows[0];assert.equal(e.original.eventHash,a.eventHash);assert.equal(e.current.eventHash,b.eventHash);assert.equal(e.current.title,'澄清消息');assert.equal(e.revisionCount,2);assert.deepEqual(e.removedSecurities,['600000']);assert.deepEqual(e.candidates.map(x=>[x.symbol,x.screenStatus]),[['600001','rejected']]);assert.deepEqual(e.unresolvedCandidates.map(x=>[x.symbol,x.reason]),[['600002','SECURITY_NOT_EVALUATED_IN_SCREEN']]);assert.equal(e.newsDependencyVerified,false);assert.equal(e.canNotify,false);
  const old=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T)],asOf:T});assert.equal(old.rows[0].current.eventHash,a.eventHash);assert.equal(old.rows[0].revisionCount,1);assert.deepEqual(old.rows[0].candidates.map(x=>x.symbol),['600000','600001']);});
 test('withdrawal, screen older than correction and yesterday screen cannot present current candidates',t=>{const f=fixture(t),a=f.append();const b=f.append({kind:'revised',sourceRevisionId:'r2',supersedes:a.eventHash,revisedAt:T+2000,receivedAt:T+2000},T+2000);let r=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T+1000)],asOf:T+3000});assert.equal(r.rows[0].candidateStatus,'needs-new-screen-after-revision');assert.deepEqual(r.rows[0].candidates,[]);
  r=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T-86400000)],asOf:T+3000});assert.equal(r.screen.status,'historical-screen-not-current');assert.deepEqual(r.rows[0].candidates,[]);
@@ -29,4 +29,13 @@ test('late saving an old rationale cannot turn it into a candidate judgement aft
  assert.equal(current.candidates.length,1);assert.equal(current.candidates[0].signalId,'original-signal-1');assert.equal(current.candidates[0].sourceAsOf,T+1500);
  assert.equal(current.candidates[0].association,'same-security-only');assert.equal(current.newsDependencyVerified,false);assert.equal(current.canNotify,false);
  const prior=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T)],asOf:T}).rows[0];assert.equal(prior.revisionCount,1);assert.equal(prior.current.eventHash,original.eventHash);
+});
+
+test('source-linked screening refuses wrong-security or disputed rationale even when its clock is current',t=>{
+ const f=fixture(t);f.append();
+ for(const patch of [{symbol:'000001'},{sourceConflict:true},{withdrawn:'false'}]){
+  const rows=[{symbol:'600000',status:'selected',researchContext:{status:'recorded',sourceAsOf:T+1500,...patch}}];
+  const v=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T+2000,rows)],asOf:T+3000}).rows[0];
+  assert.equal(v.candidates.length,0);assert.equal(v.unresolvedCandidates.find(x=>x.symbol==='600000').reason,'RATIONALE_IDENTITY_OR_SOURCE_CONFLICT');
+ }
 });

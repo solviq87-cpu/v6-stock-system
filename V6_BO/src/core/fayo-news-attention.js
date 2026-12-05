@@ -9,7 +9,7 @@ const group=e=>{
 };
 function projectNewsAttention(events,{asOf,symbol=null}={}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||symbol!==null&&!/^\d{6}$/.test(symbol)||!Array.isArray(events)||events.length>10000)throw Error('INVALID_ATTENTION_SCOPE');
- const visible=events.filter(e=>e.recordedAt<=asOf),latest=new Map(),first=new Map(),withdrawn=new Set();
+ const visible=events.filter(e=>e.recordedAt<=asOf),latest=new Map(),first=new Map(),withdrawn=new Set(),revised=new Set();
  const associated=e=>symbol===null||e.evidence.securities.includes(symbol);
  for(const e of visible){
   latest.set(chain(e),e);
@@ -22,13 +22,16 @@ function projectNewsAttention(events,{asOf,symbol=null}={}){
  // A withdrawn copy must not establish independence of any surviving copy.
  for(const e of visible){
   const k=group(e);
-  if(k&&associated(e)&&latest.get(chain(e)).evidence.kind==='retracted')withdrawn.add(k);
+  if(!k||!associated(e))continue;
+  const current=latest.get(chain(e));
+  if(current.evidence.kind==='retracted')withdrawn.add(k);
+  else if(group(current)!==k||!associated(current))revised.add(k);
  }
  const active=[...latest.values()].filter(e=>associated(e)&&e.evidence.kind!=='retracted'),groups=new Map();
  let ungrouped=0;
  for(const e of active){
   const k=group(e);if(!k){ungrouped++;continue;}
-  const x=e.evidence,g=groups.get(k)||{bodyHash:x.bodyHash,bodyScope:x.bodyScope,firstArchivedAt:first.get(k),activeRecords:0,sources:new Set(),urls:new Set(),refs:[],withdrawalConflict:withdrawn.has(k)};
+  const x=e.evidence,g=groups.get(k)||{bodyHash:x.bodyHash,bodyScope:x.bodyScope,firstArchivedAt:first.get(k),activeRecords:0,sources:new Set(),urls:new Set(),refs:[],withdrawalConflict:withdrawn.has(k),revisionConflict:revised.has(k)};
   g.activeRecords++;g.sources.add(x.source);g.urls.add(x.url);if(g.refs.length<10)g.refs.push(e.eventHash);groups.set(k,g);
  }
  const all=[...groups.values()].sort((a,b)=>b.activeRecords-a.activeRecords||a.firstArchivedAt-b.firstArchivedAt||a.bodyHash.localeCompare(b.bodyHash)||a.bodyScope.localeCompare(b.bodyScope));

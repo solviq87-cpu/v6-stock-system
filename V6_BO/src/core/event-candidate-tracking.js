@@ -33,7 +33,7 @@ function trackEventCandidates({journalRows=[],workspaceEvents=[],asOf}={}){
   screen={status:good?day(d.asOf)===day(asOf)&&day(latest.recordedAt)===day(asOf)?'same-day-frozen-screen':'historical-screen-not-current':'unavailable',runId:good?hash:null,recordedAt:good?latest.recordedAt:null,asOf:good?d.asOf:null,provenance:good?d.provenance:null,codeVersion:good?d.codeVersion.fingerprint:null};
   if(screen.status==='same-day-frozen-screen')byCode=new Map(d.rows.map(r=>[r.symbol,r]));
  }}catch{screen={status:'unavailable',runId:null};}
- const reference=(r)=>({sequence:r.sequence,eventHash:r.eventHash,sourceRevisionId:r.evidence.sourceRevisionId,kind:r.evidence.kind,title:r.evidence.title,url:r.evidence.url,bodyHash:r.evidence.bodyHash,bodyScope:r.evidence.bodyScope,publishedAt:r.evidence.publishedAt,receivedAt:r.evidence.receivedAt,revisedAt:r.evidence.revisedAt,recordedAt:r.recordedAt,securities:r.evidence.securities.slice()});
+ const reference=(r)=>({sequence:r.sequence,eventHash:r.eventHash,sourceRevisionId:r.evidence.sourceRevisionId,kind:r.evidence.kind,title:r.evidence.title,url:r.evidence.url,bodyHash:r.evidence.bodyHash,bodyScope:r.evidence.bodyScope,publishedAt:r.evidence.publishedAt,receivedAt:r.evidence.receivedAt,revisedAt:r.evidence.revisedAt,firstObservedEditionRevisedAt:r.evidence.firstObservedEditionRevisedAt??null,recordedAt:r.recordedAt,securities:r.evidence.securities.slice()});
  const ordered=[...chains.values()].sort((a,b)=>b.at(-1).sequence-a.at(-1).sequence);
  const rows=ordered.slice(0,100).map(chain=>{
   const first=chain[0],last=chain.at(-1),e=last.evidence,removed=[...new Set(chain.flatMap(r=>r.evidence.securities))].filter(s=>!e.securities.includes(s)||e.kind==='retracted').sort();
@@ -46,7 +46,11 @@ function trackEventCandidates({journalRows=[],workspaceEvents=[],asOf}={}){
     signalId,sourceAsOf:time(context?.sourceAsOf)?context.sourceAsOf:null,association:'same-security-only'};
    // A newly saved screen does not make its earlier rationale responsive to a
    // later correction. Legacy receipts retain their original, weaker scope.
-   if(context&&(!['recorded','partial'].includes(context.status)||!time(context.sourceAsOf)||context.sourceAsOf<last.recordedAt||context.sourceAsOf>screen.asOf))
+   if(!item)unresolvedCandidates.push({...association,reason:'SECURITY_NOT_EVALUATED_IN_SCREEN'});
+   else if(context&&(['symbol','code'].some(k=>context[k]!=null&&context[k]!==symbol)||
+    ['sourceConflict','conflict','retracted','withdrawn','revoked','simulated','synthetic','fixture','mock'].some(k=>Object.hasOwn(context,k)&&context[k]!==false)))
+    unresolvedCandidates.push({...association,reason:'RATIONALE_IDENTITY_OR_SOURCE_CONFLICT'});
+   else if(context&&(!['recorded','partial'].includes(context.status)||!time(context.sourceAsOf)||context.sourceAsOf<last.recordedAt||context.sourceAsOf>screen.asOf))
     unresolvedCandidates.push({...association,reason:'RATIONALE_NOT_KNOWN_AFTER_EVENT_VERSION'});
    else candidates.push(association);
   }

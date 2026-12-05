@@ -38,7 +38,7 @@ function projectMatchedAttention(events,news,{selected,asOf}={}){
  const atClose=news.filter(e=>time(e?.recordedAt,end)),sameDay=atClose.filter(e=>e.recordedAt>=start);
  const rows=prices.map(p=>{
   const n=projectNewsAttention(atClose,{asOf:end,symbol:p.symbol});
-  const supported=n.omittedGroups===0&&n.ungroupedRecords===0&&n.rows.every(g=>!g.withdrawalConflict);
+  const supported=n.omittedGroups===0&&n.ungroupedRecords===0&&n.rows.every(g=>!g.withdrawalConflict&&!g.revisionConflict);
   const groups=supported?n.rows.filter(g=>g.firstArchivedAt>=start&&g.firstArchivedAt<=end):[];
   return {...p,attentionCount:supported?groups.length:null,attentionRefs:groups.flatMap(g=>g.refs).slice(0,30),attentionKnownAt:end};
  });
