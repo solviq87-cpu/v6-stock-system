@@ -154,7 +154,17 @@ def report_evidence(root, env):
     report["original_inventory"] = inventory(plan["master"])
     report["task_file"] = plan.get("task_file") or None
     report["task_sha256"] = r.digest(plan["master"].encode())
-    report["next_round"]["remaining"] = list(issues)
+    report["next_round"].update({"previous_run_id": run, "previous_dev": dev,
+                                 "task_file": report["task_file"],
+                                 "task_sha256": report["task_sha256"],
+                                 "original_inventory": report["original_inventory"],
+                                 "remaining": list(issues),
+                                 "resume_preconditions": [
+                                     "Reviewer reconciles original task IDs and prior acceptance evidence.",
+                                     "Verify each receipt against its actual immutable Git commit and current scope.",
+                                     "Verify branch ancestry and recheck open PRs and independently coordinated branches.",
+                                     "Reserve a new explicit budget including failed or unknown earlier call receipts.",
+                                     "Never replay a successful batch or assume a failed batch changed no files without verification."]})
     actual = disposition(plan["batches"], issues)
     r.need(status.get("planned_batches") == count and status.get("outcome") == actual,
            "Planner outcome evidence mismatch.")
