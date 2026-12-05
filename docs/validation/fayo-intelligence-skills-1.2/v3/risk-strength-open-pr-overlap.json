@@ -1,0 +1,219 @@
+{
+  "base": "af7608aa888c4d9dc4489367e7385cd1e3768007",
+  "prCount": 25,
+  "scope": "path overlap only; no other branch modified or business integration implied",
+  "results": [
+    {
+      "pr": 761,
+      "head": "e936dad1f4840ff9c5f5361881a68e41ffe400b6",
+      "mergeBase": "af7608aa888c4d9dc4489367e7385cd1e3768007",
+      "changedRuntimePaths": [
+        "V6_BO/src/core/corporate-settlements.js",
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/research-risk-gate.js"
+      ],
+      "ownDependency": true
+    },
+    {
+      "pr": 760,
+      "head": "0263ada9e0ef9023383f90d4dced00824491befc",
+      "mergeBase": "af7608aa888c4d9dc4489367e7385cd1e3768007",
+      "changedRuntimePaths": [
+        "V6_BO/src/core/corporate-settlements.js",
+        "V6_BO/src/core/paper-account-ledger.js"
+      ],
+      "ownDependency": true
+    },
+    {
+      "pr": 753,
+      "head": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 751,
+      "head": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 750,
+      "head": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 744,
+      "head": "494c4e0e5b38d108154c473d8dde39265f45c611",
+      "mergeBase": "6c1766a6f3401529f1e81d555c443a528f4f05ea",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 736,
+      "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+      "mergeBase": "20c80c920a43c932cf6eb4f7b2848e4e9784a2b4",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 733,
+      "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+      "mergeBase": "653eccaa51b28a3b85a48b3b9e50e51b38e1ef18",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 731,
+      "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+      "mergeBase": "83cf5863fc38321de7790a8946da91c72a3d73bb",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 726,
+      "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+      "mergeBase": "41efbe50a01a740ea5d20200ab8e3c7fed0260e9",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 725,
+      "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+      "mergeBase": "4a65e9d8efebbb200aba91f4060e0c08215eebd8",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 708,
+      "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+      "mergeBase": "7286834e46e118fb35b772991ee6660f73cda7af",
+      "changedRuntimePaths": [
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/research-risk-adjusted-strength.js"
+      ],
+      "ownDependency": false
+    },
+    {
+      "pr": 703,
+      "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "mergeBase": "b5b93db98e723865fb081468917b3d3f145ca35b",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 702,
+      "head": "64aba76de57131437aa99432a70288ae7039a296",
+      "mergeBase": "0fe133db32c1467186352cc301f74160bee45607",
+      "changedRuntimePaths": [
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/research-risk-adjusted-strength.js"
+      ],
+      "ownDependency": false
+    },
+    {
+      "pr": 678,
+      "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 677,
+      "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 676,
+      "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 675,
+      "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 674,
+      "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 673,
+      "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 672,
+      "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 671,
+      "head": "76194aeab214137531666104074325916d8f62ef",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 670,
+      "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 669,
+      "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    },
+    {
+      "pr": 668,
+      "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedRuntimePaths": [],
+      "ownDependency": false
+    }
+  ],
+  "oldDraftSourceComparison": [
+    {
+      "pr": 708,
+      "sha256": {
+        "V6_BO/src/core/research-risk-adjusted-strength.js": "ae98295ecb7a2d5e8acc287fdca419681cce198f92498cc34a166df5dc73b131",
+        "V6_BO/src/core/paper-account-ledger.js": "1c77c76f3d231215dceb20ff17c6745bbea0db86ae16c6f6478a8fd35810d22f"
+      },
+      "sameAsCurrentBase": {
+        "V6_BO/src/core/research-risk-adjusted-strength.js": true,
+        "V6_BO/src/core/paper-account-ledger.js": true
+      }
+    },
+    {
+      "pr": 702,
+      "sha256": {
+        "V6_BO/src/core/research-risk-adjusted-strength.js": "ae98295ecb7a2d5e8acc287fdca419681cce198f92498cc34a166df5dc73b131",
+        "V6_BO/src/core/paper-account-ledger.js": "1c77c76f3d231215dceb20ff17c6745bbea0db86ae16c6f6478a8fd35810d22f"
+      },
+      "sameAsCurrentBase": {
+        "V6_BO/src/core/research-risk-adjusted-strength.js": true,
+        "V6_BO/src/core/paper-account-ledger.js": true
+      }
+    }
+  ]
+}
