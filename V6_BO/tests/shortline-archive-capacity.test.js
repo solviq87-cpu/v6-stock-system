@@ -1,12 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
-const {MAX_ARCHIVE_BYTES:MAX,WARN_REMAINING_BYTES:WARN,CRITICAL_REMAINING_BYTES:CRITICAL,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState}=require('../src/research/shortline-archive-capacity');
+const {MAX_ARCHIVE_BYTES:MAX,WARN_REMAINING_BYTES:WARN,CRITICAL_REMAINING_BYTES:CRITICAL,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState,extendedArchiveHeadroom}=require('../src/research/shortline-archive-capacity');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 function fixture(t,raw='原始数据'){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-capacity-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const file=path.join(root,'research.json');fs.writeFileSync(file,raw,{mode:0o600});return {root,file};
 }
 test('capacity thresholds are exact byte counts, not estimates or caller supplied statuses',()=>{
+ assert.equal(MAX,150*1024*1024);
  for(const [n,expected] of [[0,'normal'],[MAX-WARN-1,'normal'],[MAX-WARN,'warning'],[MAX-CRITICAL-1,'warning'],[MAX-CRITICAL,'critical'],[MAX-1,'critical'],[MAX,'full'],[MAX+1,'over-limit']])assert.equal(capacityState(n),expected);
  for(const n of [null,undefined,'1',-1,1.5,NaN,Infinity])assert.equal(capacityState(n),null);
  assert.equal(safeCapacityState('private path'),null);
@@ -28,8 +29,8 @@ test('weekly source stamp remains identical to the previous complete-byte SHA co
 });
 test('large source stamp is bounded and reads exact bytes without rewriting the source',t=>{
  const {file}=fixture(t,''),block=Buffer.alloc(STAMP_BUFFER_BYTES,0xe4),h=crypto.createHash('sha256'),fd=fs.openSync(file,'w');
- try{for(let i=0;i<63;i++){fs.writeSync(fd,block);h.update(block);}fs.writeSync(fd,Buffer.from('尾'));h.update('尾');}finally{fs.closeSync(fd);}
- const before=fs.statSync(file);assert.deepEqual(archiveStamp(file),{sha256:h.digest('hex'),bytes:63*STAMP_BUFFER_BYTES+3});
+ try{for(let i=0;i<149;i++){fs.writeSync(fd,block);h.update(block);}fs.writeSync(fd,Buffer.from('尾'));h.update('尾');}finally{fs.closeSync(fd);}
+ const before=fs.statSync(file);assert.deepEqual(archiveStamp(file),{sha256:h.digest('hex'),bytes:149*STAMP_BUFFER_BYTES+3});
  assert.equal(fs.statSync(file).mtimeMs,before.mtimeMs);
 });
 test('weekly source stamp rejects empty, public, symlink, oversized and non-regular files',t=>{
@@ -41,4 +42,15 @@ test('only bounded status codes cross the archive receipt boundary',()=>{
  assert.equal(receiptCapacityState({ok:true,result:{revision:2,archiveCapacityState:'critical'}}),'critical');
  assert.equal(receiptCapacityState({ok:false,httpStatus:413,code:'MARKET_ARCHIVE_CAPACITY',archiveCapacityState:'over-limit'}),'over-limit');
  for(const v of [true,{},null,{ok:true,result:{revision:2,archiveCapacityState:'/private/path'}},{ok:true,result:{archiveCapacityState:'critical'}},{ok:true,result:{revision:0,archiveCapacityState:'critical'}},{ok:true,result:{revision:2,archiveCapacityState:'over-limit'}},{ok:true,error:'conflict',result:{revision:2,archiveCapacityState:'critical'}},{ok:false,httpStatus:413,code:'MARKET_ARCHIVE_CAPACITY',archiveCapacityState:'normal'},{ok:false,code:'WORKSPACE_BUSY',archiveCapacityState:'over-limit'}])assert.equal(receiptCapacityState(v),null);
+});
+
+test('extended whole-file reads and writes keep a bounded 150 MiB ceiling and reject insufficient headroom',()=>{
+ const m=1024*1024,n=65*m;
+ assert.equal(extendedArchiveHeadroom(64*m,'read',0,0),true);
+ assert.equal(extendedArchiveHeadroom(n,'read',4*n+64*m,3*n+64*m),true);
+ assert.equal(extendedArchiveHeadroom(n,'read',4*n+64*m-1,3*n+64*m),false);
+ assert.equal(extendedArchiveHeadroom(n,'write',3*n+64*m,n+64*m),true);
+ assert.equal(extendedArchiveHeadroom(n,'write',3*n+64*m,n+64*m-1),false);
+ assert.equal(extendedArchiveHeadroom(MAX+1,'read',Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER),false);
+ assert.equal(extendedArchiveHeadroom(n,'read',undefined,Number.MAX_SAFE_INTEGER),false);
 });

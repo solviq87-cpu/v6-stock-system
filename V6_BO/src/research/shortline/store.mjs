@@ -20,7 +20,7 @@ import {dictionaryVersion,factorPacket,factorDictionary} from '../../../public/n
 
 const catalogFile=fileURLToPath(new URL('../../../public/nova/shortline/catalog.json',import.meta.url));
 const arrays=['market','marketHistory','checks','plans','trades','explanations','candidates','versions','notes','bars','corrections','checkins'];
-const {MAX_ARCHIVE_BYTES:archiveLimit,capacityState,encodeArchive}=archiveCapacity;
+const {MAX_ARCHIVE_BYTES:archiveLimit,capacityState,encodeArchive,assertExtendedArchiveHeadroom}=archiveCapacity;
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // Optional internal read evidence stays outside the research state and public
 // response. It describes the exact bytes accepted by this native reader.
@@ -38,6 +38,7 @@ function load(root,scope='live',includeReadReceipt=false){
   try{
     const stat=fs.fstatSync(fd);
     if(!stat.isFile()||stat.mode&0o077||stat.size>archiveLimit)throw Error();
+    assertExtendedArchiveHeadroom(stat.size,'read');
     const raw=fs.readFileSync(fd),{digest,state}=JSON.parse(raw.toString('utf8'));
     if(hash(state)!==digest||state.schemaVersion!==1||!Number.isSafeInteger(state.revision)||state.revision<1||arrays.some(k=>!Array.isArray(state[k])))throw Error();
     if((state.scope||'live')!==scope)throw Error();
@@ -47,7 +48,7 @@ function load(root,scope='live',includeReadReceipt=false){
     if(includeReadReceipt)readReceipts.set(state,Object.freeze({schemaVersion:1,
       sha256:createHash('sha256').update(raw).digest('hex'),bytes:raw.length,revision:state.revision}));
     return state;
-  }catch{throw error('私有研究档案校验失败，请检查受控备份',503);}finally{fs.closeSync(fd);}
+  }catch(e){if(e?.code==='SHORTLINE_ARCHIVE_MEMORY_PRESSURE')throw e;throw error('私有研究档案校验失败，请检查受控备份',503);}finally{fs.closeSync(fd);}
 }
 // Bind the selected day for validation and learning without copying minute
 // arrays into research.json, its digest, or unrelated background writes.

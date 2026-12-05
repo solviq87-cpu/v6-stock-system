@@ -1,6 +1,7 @@
 'use strict';
-const fs=require('node:fs'),crypto=require('node:crypto');
-const MAX_ARCHIVE_BYTES=64*1024*1024;
+const fs=require('node:fs'),crypto=require('node:crypto'),v8=require('node:v8');
+const MiB=1024*1024,LEGACY_ARCHIVE_BYTES=64*MiB;
+const MAX_ARCHIVE_BYTES=150*MiB;
 const WARN_REMAINING_BYTES=8*1024*1024,CRITICAL_REMAINING_BYTES=1024*1024;
 const STAMP_BUFFER_BYTES=1024*1024;
 const states=new Set(['normal','warning','critical','full','over-limit']);
@@ -15,7 +16,25 @@ function capacityState(bytes){
 }
 // Only this fixed enum may cross from a private archive into public diagnostics.
 function safeCapacityState(value){return states.has(value)?value:null;}
-function capacityError(){return Object.assign(Error('研究档案超过 64 MiB，保留已有记录'),{httpStatus:413,archiveCapacityState:'over-limit'});}
+function capacityError(){return Object.assign(Error('研究档案超过 150 MiB，保留已有记录'),{httpStatus:413,archiveCapacityState:'over-limit'});}
+// An emergency, bounded increase; do not force a larger whole-file parse or
+// atomic replacement when the native process reports insufficient memory.
+// This is a conservative headroom gate, not a guarantee against arbitrary JSON.
+function extendedArchiveHeadroom(bytes,stage,availableBytes,heapBytes){
+ if(!Number.isSafeInteger(bytes)||bytes<0||!['read','write'].includes(stage))return false;
+ if(bytes<=LEGACY_ARCHIVE_BYTES)return true;
+ if(bytes>MAX_ARCHIVE_BYTES)return false;
+ const systemNeed=(stage==='read'?4:3)*bytes+64*MiB;
+ const heapNeed=(stage==='read'?3:1)*bytes+64*MiB;
+ return Number.isSafeInteger(availableBytes)&&availableBytes>=systemNeed&&Number.isSafeInteger(heapBytes)&&heapBytes>=heapNeed;
+}
+function assertExtendedArchiveHeadroom(bytes,stage){
+ if(bytes<=LEGACY_ARCHIVE_BYTES)return;
+ const available=typeof process.availableMemory==='function'?process.availableMemory():0;
+ const heap=v8.getHeapStatistics();
+ if(!extendedArchiveHeadroom(bytes,stage,available,heap.heap_size_limit-heap.used_heap_size))
+  throw Object.assign(Error('研究档案扩容暂缓：运行内存余量不足，保留已有记录'),{httpStatus:503,code:'SHORTLINE_ARCHIVE_MEMORY_PRESSURE'});
+}
 // Preserve the byte-exact v1 envelope and digest contract. Serialize state once,
 // count UTF-8 bytes before building the final envelope; never truncate records.
 function encodeArchive(state){
@@ -24,6 +43,7 @@ function encodeArchive(state){
  const bytes=Buffer.byteLength(body)+Buffer.byteLength('{"digest":"'+'0'.repeat(64)+'","state":}');
  const status=capacityState(bytes);
  if(status==='over-limit')throw capacityError();
+ assertExtendedArchiveHeadroom(bytes,'write');
  const digest=sha(body),raw='{"digest":"'+digest+'","state":'+body+'}';
  return {raw,bytes,archiveCapacityState:status};
 }
@@ -54,4 +74,4 @@ function receiptCapacityState(receipt){
  if(receipt?.ok===false&&receipt.code==='MARKET_ARCHIVE_CAPACITY'&&receipt.httpStatus===413&&receipt.archiveCapacityState==='over-limit')return 'over-limit';
  return null;
 }
-module.exports={MAX_ARCHIVE_BYTES,WARN_REMAINING_BYTES,CRITICAL_REMAINING_BYTES,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState};
+module.exports={MAX_ARCHIVE_BYTES,WARN_REMAINING_BYTES,CRITICAL_REMAINING_BYTES,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState,extendedArchiveHeadroom,assertExtendedArchiveHeadroom};
