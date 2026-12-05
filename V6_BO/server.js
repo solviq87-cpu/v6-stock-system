@@ -13517,9 +13517,9 @@ function marketRecovery(){
       readFlags:require('./src/research/close-stock-details').fetchCloseFlags,
       file:process.env.V6_MARKET_RECOVERY_FILE||path.join(__dirname,'data','market-recovery-public.json'),
       collect:day=>shortlineReader().readMarket(day),
-      save:async (rows,day)=>(await require('./src/server/research-workspace-job').runWorkspaceJob({
+      save:(rows,day)=>require('./src/server/research-workspace-job').runWorkspaceJob({
         action:'shortline-public-market',root:shortlineResearchDir(),rows,day
-      })).ok});
+      })});
   }
   return publicMarketRecovery;
 }

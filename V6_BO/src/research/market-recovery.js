@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const {atomicWrite}=require('../core/market-data-center');
-const {collectionIssue,adapterIssues}=require('./market-collection-issue');
+const {collectionIssue,adapterIssues,archiveIssues,archiveWorkerIssue,archiveReceiptIssue}=require('./market-collection-issue');
 const numeric=Number.isFinite;
 const fields=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','firstBoardPremium','trend','sh','cy','allAClose','allAChange','shClose','shChange','cyClose','cyChange','indexChange','theme','volume'];
 const essential=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','trend','sh','cy'];
@@ -156,6 +156,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
     return {...status,referenceDay,phase:newDay?'scheduled':status.phase,metrics,
       missingFields:newDay||!Array.isArray(status.missingFields)?missingCloseFields(state,referenceDay):status.missingFields,
       lastAttemptIssue:newDay?null:status.lastAttemptIssue??null,
+      lastArchiveIssue:!newDay&&status.lastAttemptIssue==='archive-failed'&&archiveIssues.has(status.lastArchiveIssue)?status.lastArchiveIssue:null,
       closeWatch:state.closeWatch?.day===referenceDay?state.closeWatch:null,
       thsBrief:state.thsBrief?.day===referenceDay?state.thsBrief:null,
       ...(state.emotion?.date>referenceDay?{emotion:null}:{})};
@@ -239,8 +240,8 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
     const checkClock=minimum=>{const at=clock();if(!Number.isSafeInteger(at)||at<minimum)throw Error('invalid collection clock');return at;};
     const sameDay=state.referenceDay===day;
     state={...state,referenceDay:day,phase:'searching',lastAttemptAt:attempt,
-      missingFields:sameDay?state.missingFields:undefined,lastAttemptIssue:null};
-    let failedStage=null;
+      missingFields:sameDay?state.missingFields:undefined,lastAttemptIssue:null,lastArchiveIssue:null};
+    let failedStage=null,archiveIssue=null;
     try{
       const result=await collect(day);
       if(!stillCurrent())return discard();
@@ -258,7 +259,8 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         failedStage='archive-failed';
         const durable=await save(rows,day);
         if(!stillCurrent())return discard();
-        if(!durable)throw Error('等待研究归档');
+        archiveIssue=archiveReceiptIssue(durable);
+        if(archiveIssue)throw Error('等待研究归档');
       }
       failedStage='projection-failed';
       checkClock(beforeSave);
@@ -332,10 +334,12 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
       if(!stillCurrent())return discard();
       misses=Math.min(5,misses+1);
       state={...state,phase:'partial',consecutiveMisses:misses,lastAttemptIssue:failedStage||collectionIssue(error),
+        lastArchiveIssue:failedStage==='archive-failed'?(archiveIssue||archiveWorkerIssue(error)):null,
         nextRetryAt:clock()+retryDelayMs(misses)};
+      if(state.lastArchiveIssue)console.warn('[market-recovery] archive '+state.lastArchiveIssue);
       if(file&&!replicaAtStart){
         try{atomicWrite(file,JSON.stringify({format:1,state}));}
-        catch{state.lastAttemptIssue='projection-failed';}
+        catch{state.lastAttemptIssue='projection-failed';state.lastArchiveIssue=null;}
       }
       return cachedDay===day?cachedRows:[];
     }
