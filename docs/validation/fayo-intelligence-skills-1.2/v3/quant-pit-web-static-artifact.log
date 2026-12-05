@@ -1,0 +1,22 @@
+✔ native modules, dynamic imports, CSS, logo and public catalog become one standalone document (42.971424ms)
+✔ embedded catalog avoids a network asset while actual API requests remain real and unchanged (25.665223ms)
+✔ legacy and out-of-tree module imports cannot enter the new product artifact (5.804143ms)
+✔ external CSS resources, active logo markup and ambiguous source assets fail before output (12.916883ms)
+✔ embedded credential literals and private catalog fields are rejected without replacing prior output (11.646234ms)
+✔ source files and hard links to canonical bytes cannot be used as output targets (15.517267ms)
+✔ standalone review reserves publisher attestation space before replacing output (248.983999ms)
+✔ the actual native FAYO source passes the unchanged static publisher validation (460.509589ms)
+✔ actual standalone app executes after its root markup and reaches the native login gate (1296.785828ms)
+✔ actual standalone models page renders the embedded catalog when network assets are denied (668.312072ms)
+✔ approved product styles retain cascade order, source hashes and publisher asset guards (110.15419ms)
+✔ literal replacement metacharacters in generated script and CSS survive HTML insertion (5.959608ms)
+✔ artifact-only identifier compaction preserves public properties, function and class names (4.804283ms)
+✔ standalone insertion preserves literal JavaScript replacement sequences (4.837754ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3013.324838

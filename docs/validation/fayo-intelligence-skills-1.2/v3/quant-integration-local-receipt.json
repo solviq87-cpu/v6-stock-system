@@ -1,0 +1,47 @@
+{
+  "scope": "offline numerical research candidate integration; no real market outcomes",
+  "base": "71753b6334534503aba8d3e0e2369c1a25262ed6",
+  "originalCandidate": {
+    "pr": 740,
+    "head": "249348587e7133f490cf0cddd21fbac75686b598",
+    "failedVerifyJob": 145703622256,
+    "originalNativePass": 13534,
+    "originalNativeFail": 1,
+    "failure": "A5 expected a throw from intermediate variance overflow even when final standard deviation is representable",
+    "missingSmokeOriginalCommit": "a5a6a3e0168f66eba312ff7a4f3bd07d23fe099c",
+    "realSmokeRun": 47574963850
+  },
+  "localReproduction": {
+    "tests": 25,
+    "pass": 24,
+    "fail": 1
+  },
+  "consumerCommand": "node --test V6_BO/tests/close-sequence-research.test.js V6_BO/tests/complete-development.test.js V6_BO/tests/evolution-workflow-diagnostic-version.test.js V6_BO/tests/fayo-a-five-integrity.test.js V6_BO/tests/ohlc-volatility-research.test.js V6_BO/tests/quant-research-numeric-boundaries.test.js",
+  "consumerFiles": [
+    "V6_BO/tests/close-sequence-research.test.js",
+    "V6_BO/tests/complete-development.test.js",
+    "V6_BO/tests/evolution-workflow-diagnostic-version.test.js",
+    "V6_BO/tests/fayo-a-five-integrity.test.js",
+    "V6_BO/tests/ohlc-volatility-research.test.js",
+    "V6_BO/tests/quant-research-numeric-boundaries.test.js"
+  ],
+  "consumerPass": 57,
+  "governanceCommand": "node --test V6_BO/tests/system-governance.test.js",
+  "governancePass": 10,
+  "staticCommand": "npm run check --prefix V6_BO",
+  "typesCommand": "npm run check:tactics --prefix V6_BO",
+  "sourceSha256": {
+    "V6_BO/src/core/performance-statistics.js": "1912ebeb95265f44f6c67bd312126a04d21ba006279f72fac52965d7244a484a",
+    "V6_BO/src/core/return-distribution.js": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+    "V6_BO/src/core/high-low-spread-review.js": "57516c5e14ad40a14c95eafb5d66c52a1ad06bd12aa871bb97c23aa73869f252",
+    "V6_BO/src/core/ohlc-volatility-research.js": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+    "V6_BO/src/core/close-sequence-research.js": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+    "V6_BO/src/core/close-response-replay.js": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+    "V6_BO/tests/quant-research-numeric-boundaries.test.js": "94b71e0d57c371c2f8feaf8756411b62c92f82ee91a3a351b1fcf4da5f378b7b",
+    "V6_BO/tests/fayo-a-five-integrity.test.js": "94a0db4eba08bcfff86f0240de3888d951dbf333e127da45dd7805c98729e756"
+  },
+  "fullFinalHeadCI": "pending",
+  "productionCertified": false,
+  "productionChanged": false,
+  "dataRightsGranted": false
+}

@@ -4,6 +4,7 @@
 // and the separately bounded minimum-displacement rule, never the rate table.
 const {roundToTickCents,minimumChangeApplies}=require('../core/a-share-price-limit');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
+const HISTORICAL_STATUS_POLICY='explicit-daily-unknown-rejected-legacy-omission-unverified-v1';
 const legacyLimitStatus='legacy-undeclared-approximation';
 function historicalLimitEvidence(value){
   const legacy=row=>row?.limitEvidenceStatus===legacyLimitStatus&&row.executionCertified===false;
@@ -23,17 +24,24 @@ function limitPct(stock) {
 
 // Preserve supplied daily state, including an explicit unknown limit.
 function historicalSecurityState(stock, bar = {}) {
-  return {isST:bar.isST ?? stock?.isST, suspended:bar.suspended ?? stock?.suspended,
-    tradable:bar.tradable ?? stock?.tradable,
+  return {isST:bar.isST === undefined ? stock?.isST : bar.isST,
+    suspended:bar.suspended === undefined ? stock?.suspended : bar.suspended,
+    tradable:bar.tradable === undefined ? stock?.tradable : bar.tradable,
     limitPct:bar.limitPct === undefined ? stock?.limitPct : bar.limitPct,
     noPriceLimit:bar.noPriceLimit === undefined ? stock?.noPriceLimit : bar.noPriceLimit,
     ipoNoLimit:bar.ipoNoLimit === undefined ? stock?.ipoNoLimit : bar.ipoNoLimit};
+}
+
+// Missing legacy declarations remain unverified; an explicit unknown is never permissive.
+function invalidHistoricalStatus(state) {
+  return ['isST','suspended','tradable'].some(key=>state?.[key]!==undefined&&typeof state[key]!=='boolean');
 }
 
 // A later intraday unlock is unavailable to a simulated opening order.
 function atLockedLimit(bar, prior, stock, side, dataset) {
   if (!['buy','sell'].includes(side)) return {blocked:true, reason:'委托方向无效'};
   if (!(Number.isFinite(bar?.open) && bar.open > 0)) return {blocked:true, reason:'开盘价无效'};
+  if (invalidHistoricalStatus(historicalSecurityState(stock,bar))) return {blocked:true, reason:'历史交易状态明确未知或无效，拒绝成交'};
   let declared=false;
   try{
     for(const record of [dataset,stock,prior,bar]){
@@ -133,4 +141,4 @@ function assertAligned(stocks, stop, tradingDates) {
     }
   }
 }
-module.exports = {historicalSecurityState,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};
+module.exports = {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};

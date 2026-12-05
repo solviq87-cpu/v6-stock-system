@@ -1,0 +1,53 @@
+✔ A1: stock-level adjusted basis is rejected even with a raw dataset declaration (1.857664ms)
+✔ A1: stock and bar adjustment metadata cannot bypass execution gate (0.307593ms)
+✔ A1: explicitly missing or adjusted bar basis is not a legacy omission (0.304347ms)
+✔ A1: known adjusted provider labels are refused at all hierarchy levels (0.357468ms)
+✔ A1: raw and omitted metadata remain backward-readable but unverified (0.966945ms)
+✔ A2: impossible effective calendar dates are refused (0.829158ms)
+✔ A2: impossible publication calendar dates are refused even if parsed before execution (0.463046ms)
+✔ A2: exact opening timestamp remains valid; one second late is not (0.408184ms)
+✔ A3: only nonnegative safe integer original share counts are accepted (0.31863ms)
+✔ A3: direct invalid cash and multiplier evidence is refused (0.361624ms)
+✔ A3: finite or infinite unsafe currency arithmetic must not yield a payout (0.244127ms)
+✔ A3: positive whole-share entitlement, zero shares and original cash precision stay unchanged (3.575189ms)
+✔ A4: unknown opening cash cannot certify an empty account (0.793424ms)
+✔ A4: missing actual cash/P&L has a null value and null difference, not a fake zero (1.39576ms)
+✔ A4: malformed position quantities and bases are unknown, not an empty position (0.622627ms)
+✔ A4: coercible arrays and booleans in trade shares, amounts and fees cannot be reconciled (0.480463ms)
+✔ A4: explicit numeric zero, valid legacy numeric strings and absent positions remain supported (0.266061ms)
+✔ A5: malformed and missing realized P&L cannot improve win-rate by exclusion (0.703008ms)
+✖ A5: overflow in returns, variance or percent cannot escape as an infinite statistic (0.938412ms)
+✔ A5: ordinary realized wins, losses and flat trades retain the full denominator (0.334013ms)
+✔ Type-7 quartiles preserve small middle gaps even with extreme tails (1.639436ms)
+✔ performance statistics retain ordinary return, drawdown and sample variance definitions (0.40507ms)
+✔ known one-sided price limit touch is excluded even without the opposite bound (0.367032ms)
+✔ recovery rates stay finite for synthetic multi-session prices with extreme endpoint ratios (3.513866ms)
+✔ sign-flip groups do not vanish when products of two tiny moves underflow (0.406812ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.760642
+
+✖ failing tests:
+
+test at V6_BO/tests/fayo-a-five-integrity.test.js:90:1
+✖ A5: overflow in returns, variance or percent cannot escape as an infinite statistic (0.938412ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo-v3-quant/V6_BO/tests/fayo-a-five-integrity.test.js:91:124)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /绩效.*范围|收益.*范围/,
+    operator: 'throws',
+    diff: 'simple'
+  }
