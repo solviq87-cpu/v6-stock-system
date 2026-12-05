@@ -1,25 +1,28 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {run:skillsRun}=require('./skills-manager');
+const {run:skillsRun,assertInventoryData}=require('./skills-manager');
 const {assessExternalProposal}=require('../src/core/skill-zero-cost-gate');
 const ROOT=path.resolve(__dirname,'..');
 const allowedTop=new Set(['em.js','server.js','requirements-research-sources.txt','requirements-six-photo-sources.txt']);
 const safePath=x=>typeof x==='string'&&(allowedTop.has(x)||/^(src|scripts|config|public|docs|tests|integration)\/[a-zA-Z0-9_./-]+$/.test(x))&&!x.split('/').some(p=>p===''||p==='.'||p==='..');
 function buildReport(config,skills,exists){
- if(config?.schemaVersion!==1||config.maxNewExternalFeeCny!==0||!Array.isArray(config.items)||config.items.length!==50||!Array.isArray(config.health)||config.health.length!==20||!Array.isArray(config.centers)||config.centers.length!==6||skills?.candidateCount!==51||skills.profile!=='zero-cost'||!Array.isArray(skills.candidates)||skills.candidates.length!==51)throw Error('Invalid governance registry');
+ assertInventoryData(config);assertInventoryData(skills);
+ if(config?.profile!=='zero-cost'||config.autoEnable!==false||config?.schemaVersion!==1||config.maxNewExternalFeeCny!==0||!Array.isArray(config.items)||config.items.length!==50||!Array.isArray(config.health)||config.health.length!==20||!Array.isArray(config.centers)||config.centers.length!==6||skills?.candidateCount!==51||skills.profile!=='zero-cost'||!Array.isArray(skills.candidates)||skills.candidates.length!==51)throw Error('Invalid governance registry');
+ const blockedFields=['externalInstallAllowed','externalCallAllowed','productionEnableAllowed','externalCostVerified','upstreamVersionVerified','runtimeVerified','modelWeightsVerified','dataEntitlementVerified','dependencyChainVerified'];
+ if(skills.ok!==true||skills.scope!=='offline-inventory-not-runtime-or-license-verification'||skills.maxNewExternalFeeCny!==0||['plannedInstalls','plannedExternalCalls','plannedEnables'].some(k=>!Array.isArray(skills[k])||skills[k].length!==0)||new Set(skills.candidates.map(c=>c.id)).size!==51||skills.candidates.some((c,i)=>c.number!==i+1||blockedFields.some(k=>c[k]!==false)||c.externalProposalDecision?.allowed!==false))throw Error('Invalid read-only skill receipt');
  const checked=new Map();
  const fileRefs=list=>{
-  if(!Array.isArray(list)||list.some(f=>!safePath(f)))throw Error('Invalid evidence paths');
+  if(!Array.isArray(list)||new Set(list).size!==list.length||list.some(f=>!safePath(f)))throw Error('Invalid evidence paths');
   return list.map(name=>{if(!checked.has(name))checked.set(name,exists(name)===true);return {name,present:checked.get(name)};});
  };
  const items=config.items.map((r,i)=>{
-  if(r.id!==i+1||typeof r.title!=='string'||!Object.hasOwn(skills.groups,r.group)||typeof r.acceptance!=='string'||!r.files?.length)throw Error('Invalid governance item');
+  if(Object.keys(r).some(k=>!['id','title','group','files','acceptance','center'].includes(k))||r.id!==i+1||typeof r.title!=='string'||!r.title.trim()||!Object.hasOwn(skills.groups,r.group)||typeof r.acceptance!=='string'||!r.acceptance.trim()||!r.files?.length)throw Error('Invalid governance item');
   const files=fileRefs(r.files);
   return {...r,files,status:files.every(x=>x.present)?'SOURCE_PRESENT_UNVERIFIED':'SOURCE_GAP_OR_REVIEW_REQUIRED',runtimeVerified:false,productionVerified:false};
  });
  const health=config.health.map((h,i)=>{
-  if(h.id!==i+1||typeof h.title!=='string'||!Array.isArray(h.governanceIds)||!h.governanceIds.length||h.governanceIds.some(id=>!Number.isInteger(id)||id<1||id>50))throw Error('Invalid health mapping');
+  if(Object.keys(h).some(k=>!['id','title','governanceIds','files'].includes(k))||h.id!==i+1||typeof h.title!=='string'||!h.title.trim()||!Array.isArray(h.governanceIds)||!h.governanceIds.length||new Set(h.governanceIds).size!==h.governanceIds.length||h.governanceIds.some(id=>!Number.isInteger(id)||id<1||id>50))throw Error('Invalid health mapping');
   return {...h,files:fileRefs(h.files),status:'RUNTIME_EVIDENCE_NOT_COLLECTED',observedAt:null,reason:'Static inventory only; no live health verdict'};
  });
  if(!Array.isArray(config.baselineMetrics)||config.baselineMetrics.some(x=>typeof x!=='string'||!/^[a-zA-Z][a-zA-Z0-9]*$/.test(x))||new Set(config.baselineMetrics).size!==config.baselineMetrics.length)throw Error('Invalid baseline metrics');

@@ -6,17 +6,45 @@ const path = require('node:path');
 const MODES = new Set(['status', 'plan', 'verify', 'all']);
 const {assessExternalProposal}=require('../src/core/skill-zero-cost-gate');
 const POLICIES = new Set(['reference', 'reuse-candidate', 'local-workflow', 'source-pending']);
+const {isProxy}=require('node:util').types;
+const own=(x,k)=>Object.hasOwn(x,k);
+const dense=x=>Array.isArray(x)&&!isProxy(x)&&Object.getOwnPropertyNames(x).length===x.length+1&&Array.from({length:x.length},(_,i)=>own(x,i)).every(Boolean);
+const plain=x=>!!x&&typeof x==='object'&&!isProxy(x)&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
+const candidateFields=new Set(['number','id','name','aliases','policy','group','routeIds','upstreamHint','upstreamVersion','licenseAtPinnedVersion','integritySha256','upstreamAudit','externalServicePolicy','publicUpstreamObservation','resourceIndex']);
+const servicePolicies=new Set(['DENY_UNREVIEWED_EXTERNAL_USE','EXCLUDE_PAID_POINTS_AND_UNVERIFIED_ROUTES','EXCLUDE_PAID_EXTERNAL_USE_LOCAL_WORKFLOW','PERSONAL_RESEARCH_ONLY_PENDING_DATA_TERMS']);
+// Validate bounded inert data before reading metadata. Inventory remains a
+// read-only candidate registry; executable objects are not inventory evidence.
+function assertInventoryData(value){
+ let nodes=0;const ancestors=new WeakSet();
+ function visit(v,depth){
+  if(++nodes>30000||depth>12)throw Error('Inventory evidence exceeds budget');
+  if(v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v))return;
+  if(typeof v==='string'&&v.length<=8192)return;
+  if(!v||typeof v!=='object'||isProxy(v)||ancestors.has(v)||Object.getOwnPropertySymbols(v).length)throw Error('Invalid inert inventory data');
+  const a=Array.isArray(v);
+  if(a? v.length>4096||!dense(v):!plain(v))throw Error('Invalid inert inventory structure');
+  ancestors.add(v);
+  for(const [key,d] of Object.entries(Object.getOwnPropertyDescriptors(v))){
+   if(a&&key==='length')continue;
+   if(['__proto__','prototype','constructor'].includes(key)||!own(d,'value')||!d.enumerable)throw Error('Invalid inert inventory field');
+   visit(d.value,depth+1);
+  }
+  ancestors.delete(v);
+ }
+ visit(value,0);
+}
+const uniqueList=x=>dense(x)&&new Set(x).size===x.length;
+const exactKeys=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>own(x,k));
 const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
 const validId = value => typeof value === 'string' && /^[a-z][a-z0-9-]*$/.test(value);
 // These are fixed documentation observations, never an approved dependency or data entitlement.
 const gitSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const repoUrl = value => typeof value === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(value) && value.split('/').slice(-2).every(x => x !== '.' && x !== '..');
-const rootEvidence = (value, pattern) => value && typeof value.path === 'string' && pattern.test(value.path) && gitSha(value.blobSha);
+const rootEvidence = (value, pattern) => exactKeys(value,['path','blobSha']) && typeof value.path === 'string' && pattern.test(value.path) && gitSha(value.blobSha);
 function pinnedObservation(candidate) {
   const o = candidate.publicUpstreamObservation;
   if (o === undefined) return false;
-  if (!o || typeof o !== 'object' || Array.isArray(o)) throw Error('Invalid upstream observation');
-  if (o.observedCommit === undefined) return false;
+  if (!exactKeys(o,['date','observedCommit','readmeEvidence','license','licenseEvidence','scope'])) throw Error('Invalid upstream observation');
   if (!repoUrl(candidate.upstreamHint) || !gitSha(o.observedCommit) || typeof o.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.date) || !Number.isFinite(Date.parse(o.date)) || new Date(o.date).toISOString().slice(0,10) !== o.date || !rootEvidence(o.readmeEvidence, /^README(?:\.[A-Za-z0-9]+)?$/i) || typeof o.scope !== 'string' || !o.scope.trim()) throw Error('Invalid pinned upstream observation');
   if (o.licenseEvidence === null) {
     if (o.license !== null) throw Error('License label lacks observed file');
@@ -37,14 +65,22 @@ function validateReferenceIndex(candidates) {
   }
 }
 function validateInventory(config, routes) {
+  assertInventoryData(config);assertInventoryData(routes);
   if (config?.schemaVersion !== 1 || config.profile !== 'zero-cost' || config.maxNewExternalFeeCny !== 0 || config.autoEnable !== false || config.candidates?.length !== 51 || !Array.isArray(config.candidates) || !Array.isArray(routes)) throw Error('Invalid zero-cost inventory');
   const groups = config.groups;
   if (!groups || typeof groups !== 'object' || Array.isArray(groups)) throw Error('Invalid reuse groups');
   const routeIds = new Set(routes.map(r => r.id));
-  const aliases = new Map();
+  if(routeIds.size!==routes.length||routes.some(r=>!plain(r)||typeof r.id!=='string'||!r.id.trim()||typeof r.upstreamGroup!=='string'||!r.upstreamGroup.trim()||typeof r.access!=='string'||!r.access.trim()))throw Error('Invalid or duplicate source route');
+  const aliases = new Map(), repositories=new Set();
   const ids = new Set();
   for (const [i, c] of config.candidates.entries()) {
     if (!c || c.number !== i + 1 || !validId(c.id) || ids.has(c.id) || typeof c.name !== 'string' || !c.name.trim() || !POLICIES.has(c.policy) || !Object.hasOwn(groups, c.group) || !Array.isArray(c.aliases) || !Array.isArray(c.routeIds) || c.routeIds.some(r => !routeIds.has(r))) throw Error('Invalid candidate or route at ' + (i + 1));
+    if(Object.keys(c).some(k=>!candidateFields.has(k))||['upstreamVersion','licenseAtPinnedVersion','integritySha256'].some(k=>own(c,k)&&c[k]!==null)||own(c,'upstreamAudit')&&c.upstreamAudit!=='pending'||own(c,'externalServicePolicy')&&!servicePolicies.has(c.externalServicePolicy)||!uniqueList(c.aliases)||!uniqueList(c.routeIds))throw Error('Invalid candidate authorization or duplicate references');
+    if(repoUrl(c.upstreamHint)){
+      const canonical=c.upstreamHint.toLowerCase();
+      if(repositories.has(canonical))throw Error('Duplicate candidate repository');
+      repositories.add(canonical);
+    }
     pinnedObservation(c);
     ids.add(c.id);
     for (const name of [c.id, c.name, ...c.aliases]) {
@@ -55,7 +91,7 @@ function validateInventory(config, routes) {
     }
   }
   for (const [id, group] of Object.entries(groups)) {
-    if (!validId(id) || !Array.isArray(group.scripts) || !Array.isArray(group.files) || group.scripts.some(x => typeof x !== 'string' || !/^[a-z0-9:-]+$/.test(x)) || group.files.some(x => typeof x !== 'string' || !/^(src|scripts|config|public|docs)\/[a-zA-Z0-9_./-]+$/.test(x) || x.split('/').some(p => p === '..' || p === '.' || p === ''))) throw Error('Invalid local evidence group');
+    if (!validId(id) || !exactKeys(group,['scripts','files']) || !uniqueList(group.scripts) || !uniqueList(group.files) || group.scripts.some(x => typeof x !== 'string' || !/^[a-z0-9:-]+$/.test(x)) || group.files.some(x => typeof x !== 'string' || !/^(src|scripts|config|public|docs)\/[a-zA-Z0-9_./-]+$/.test(x) || x.split('/').some(p => p === '..' || p === '.' || p === ''))) throw Error('Invalid local evidence group');
   }
   validateReferenceIndex(config.candidates);
   return aliases;
@@ -82,6 +118,9 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
     upstreamReferenceObserved: pinnedObservation(c),
     upstreamLicenseFileObserved: pinnedObservation(c) && c.publicUpstreamObservation.licenseEvidence !== null,
     upstreamVersionVerified: false,
+    modelWeightsVerified: false,
+    dataEntitlementVerified: false,
+    dependencyChainVerified: false,
     runtimeVerified: false,
   }));
   return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, pinnedReferenceCount: candidates.filter(c => c.upstreamReferenceObserved).length, observedLicenseFileCount: candidates.filter(c => c.upstreamLicenseFileObserved).length, resourceReferenceCount: candidates.reduce((n,c) => n + (c.resourceIndex?.length ?? 0),0), maxNewExternalFeeCny: 0, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
@@ -101,4 +140,4 @@ if (require.main === module) {
   try { process.stdout.write(JSON.stringify(run(), null, 2) + '\n'); }
   catch { console.error('Skill inventory check rejected; no external action performed.'); process.exitCode = 2; }
 }
-module.exports = { validateInventory, inventoryReport, run };
+module.exports = { validateInventory, inventoryReport, assertInventoryData, run };
