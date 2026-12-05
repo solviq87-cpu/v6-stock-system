@@ -3,6 +3,8 @@
 // NO auto-weight changes, brokerage orders or live alerts.
 const crypto=require('node:crypto');
 const {validateHistoricalBars,validateHistoricalBarStructure,hasQuoteConflict}=require('./feed-quality');
+const {barOwnersMatch}=require('./kline-bar-validation');
+const {readProducerIdentity}=require('./signal-pool-lifecycle');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const {createTradingCalendar}=require('../core/trading-calendar');
 const {readResearchCalendar,symbolExchange,observedTime}=require('../core/research-calendar-source');
@@ -16,9 +18,26 @@ const own=(x,k)=>x!=null&&Object.hasOwn(x,k);
 const codeOf=x=>String(x?.symbol??x?.code??'');
 const identityOK=(x,code)=>[x?.symbol,x?.code].every(v=>v==null||String(v)===code);
 const dateList=xs=>Array.isArray(xs)&&xs.length>0&&xs.length<=10000&&Array.from(xs).every((d,i)=>dateOk(d)&&(!i||d>xs[i-1]));
-const bad=x=>!!x&&(hasQuoteConflict(x)||['retracted','withdrawn','revoked','invalidated','superseded','conflict','sourceConflict'].some(k=>[true,1,'true','1','是'].includes(x[k]))||
+const bad=x=>!!x&&(hasQuoteConflict(x)||['retracted','withdrawn','revoked','invalidated','superseded','simulated','synthetic','mock','fixture','testSample','stale','expired'].some(k=>own(x,k)&&x[k]!==false)||
  ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>x[k]!=null)||
- ['status','evidenceStatus'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|conflict|stale|expired)$/i.test(x[k].trim())));
+ ['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|conflict|stale|expired|simulation|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
+const versionLabel=x=>typeof x==='string'&&x.trim().length>0&&x.length<=160;
+const ruleIds=xs=>Array.isArray(xs)&&xs.length>0&&xs.length<=100&&xs.every(x=>typeof x==='string'&&x.trim().length>0&&x.length<=70)&&new Set(xs).size===xs.length;
+const legacyId=(code,date,label,names)=>fingerprint({code,date,strategyVersion:label,names}).slice(0,32);
+const signalId=(code,date,label,names,producer)=>producer===null?legacyId(code,date,label,names):
+ fingerprint({code,date,strategyLabel:label,names,strategyEvidence:producer}).slice(0,32);
+// Local integrity, not a signature or an externally certified receipt.
+function validSignalBinding(e){
+ if(!['strategyLabel','strategyEvidence','strategyEvidenceStatus','signalFingerprint'].some(k=>own(e,k)))return true;
+ const producer=readProducerIdentity(e.strategyEvidence);
+ if(!own(e,'strategyEvidence')||producer===false||JSON.stringify(producer)!==JSON.stringify(e.strategyEvidence)||
+  !versionLabel(e.strategyLabel)||!ruleIds(e.names)||JSON.stringify(e.names)!==JSON.stringify([...e.names].sort())||
+  e.signalCount!==e.names.length||e.strategyVersion!==(producer?.version??e.strategyLabel)||
+  e.strategyEvidenceStatus!==(producer?.configHash?'producer-config-bound':producer?'producer-version-only':'legacy-unbound')||
+  e.id!==signalId(e.code,e.date,e.strategyLabel,e.names,producer))return false;
+ const {signalFingerprint,...body}=e;
+ return typeof signalFingerprint==='string'&&/^[a-f0-9]{64}$/.test(signalFingerprint)&&signalFingerprint===fingerprint(body);
+}
 function freezeCalendar(d,tradeDates){
  if(tradeDates===undefined)return null;
  const i=tradeDates.indexOf(d);
@@ -34,17 +53,18 @@ function timestamp(v){
  const n=observedTime(v);return instant(n)?n:null;
 }
 function barProblem(b,stock,code,now){
- if(!identityOK(b,code)||bad(b)||bad(stock)||bad(stock.feed)||b.suspended===true||b.status==='suspended'||b.tradable===false||b.corporateAction===true||
-    b.closed===false||b.isClosed===false||own(b,'final')&&b.final!==true||!(b.volume>0))return 'contradictory-or-ineligible-bar';
- const times=[[stock,'observedAt'],[stock,'receivedAt'],[stock.feed,'timestamp'],...['observedAt','knownAt','availableAt','receivedAt','recordedAt'].map(k=>[b,k])];
+ if(!identityOK(b,code)||!barOwnersMatch(stock,[b])||bad(b)||bad(stock)||bad(stock.feed)||bad(b.quality)||b.suspended===true||b.status==='suspended'||b.tradable===false||b.corporateAction===true||
+    b.complete===false||b.closed===false||b.isClosed===false||own(b,'final')&&b.final!==true||!(b.volume>0))return 'contradictory-or-ineligible-bar';
+ const times=[[stock,'observedAt'],[stock,'receivedAt'],[stock.feed,'timestamp'],...['observedAt','sourceTimestamp','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'].map(k=>[b,k])];
  for(const [row,k] of times){
   if(!own(row,k))continue;
   const t=timestamp(row[k]);
   if(t===null||t>now||!assessDailyBarFinality(b.date,{observedAt:t,now}).usable)return 'invalid-or-unfinished-original-receipt';
  }
- const recorded=timestamp(b.recordedAt),observed=timestamp(b.observedAt);
- if(['knownAt','availableAt','receivedAt'].some(k=>own(b,k)&&(recorded!==null&&timestamp(b[k])>recorded||observed!==null&&timestamp(b[k])<observed))||
-    recorded!==null&&observed!==null&&recorded<observed)return 'contradictory-original-receipt-order';
+ const recorded=timestamp(b.recordedAt),observed=timestamp(b.observedAt),source=timestamp(b.sourceTimestamp);
+ if(['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt'].some(k=>own(b,k)&&(recorded!==null&&timestamp(b[k])>recorded||observed!==null&&timestamp(b[k])<observed||source!==null&&timestamp(b[k])<source))||
+    recorded!==null&&(observed!==null&&recorded<observed||source!==null&&recorded<source)||
+    source!==null&&observed!==null&&source>observed)return 'contradictory-original-receipt-order';
  return null;
 }
 const keyOf=a=>JSON.stringify([a.signalId,a.horizon]);
@@ -61,36 +81,59 @@ function summarizeOutcomes(outcomes){
 }
 function freezeSignals({items=[],stocks=[],journal=[],now=Date.now(),strategyVersion='v6-research-only',tradeDates}={}){
  if(!Array.isArray(items)||items.length>10000||!Array.isArray(stocks)||stocks.length>10000||
-  !Array.isArray(journal)||journal.length>300000||!instant(now)||tradeDates!==undefined&&!dateList(tradeDates))throw TypeError('研究日志输入或交易日历无效');
+  !Array.isArray(journal)||journal.length>300000||!instant(now)||!versionLabel(strategyVersion)||tradeDates!==undefined&&!dateList(tradeDates))throw TypeError('研究日志输入或交易日历无效');
  const today=new Date(now+8*3600000).toISOString().slice(0,10),byCode=new Map(),duplicates=new Set();
  for(const s of stocks){const code=codeOf(s);if(!/^\d{6}$/.test(code))continue;if(!identityOK(s,code)||byCode.has(code)){duplicates.add(code);continue;}byCode.set(code,s);}
- const known=new Set(journal.map(x=>x.id).filter(x=>typeof x==='string'));
+ const known=new Set(),boundScopes=new Set();
+ for(const old of journal){
+  if(!old||typeof old.id!=='string'||known.has(old.id)||!validSignalBinding(old))throw Error('原冻结信号身份或指纹无效，保留原档案');
+  known.add(old.id);
+  if(old.strategyEvidence)boundScopes.add(legacyId(old.code,old.date,old.strategyLabel,old.names));
+ }
  const itemCounts=new Map();for(const item of items){const code=codeOf(item);if(/^\d{6}$/.test(code))itemCounts.set(code,(itemCounts.get(code)||0)+1);}
  const added=[];
  for(const item of items){
   const code=String(item?.symbol||''),stock=byCode.get(code),bars=stock?.bars;
   if(!/^\d{6}$/.test(code)||duplicates.has(code)||itemCounts.get(code)!==1||!identityOK(item,code)||!identityOK(item?.patterns,code)||bad(item)||bad(item.quality)||bad(item.patterns)||bad(stock)||bad(stock?.feed)||!Array.isArray(bars)||bars.length<2||!item?.patterns?.usable)continue;
   const checked=validateHistoricalBars(bars,{requireDates:true});
-  if(!checked.usable||bars.some(b=>!identityOK(b,code)))continue;
+  if(!checked.usable||!barOwnersMatch(stock,bars)||bars.some(b=>!identityOK(b,code)||bad(b)||bad(b.quality)))continue;
+  // A declared mixed price basis cannot be archived as a single original price.
+  const bases=[stock.priceBasis,...bars.map(b=>b.priceBasis)].filter(v=>v!=null);
+  if(bases.some(v=>typeof v!=='string'||!v.trim())||new Set(bases).size>1)continue;
   const end=bars.at(-1),date=end.date;
-  if(!dateOk(date)||date>today||!Number.isFinite(end.close)||end.close<=0||!item.quality?.usable)continue;
+  if(!dateOk(date)||date>today||!Number.isFinite(end.close)||end.close<=0||item.quality?.usable!==true||
+   own(item.quality,'fresh')&&item.quality.fresh!==true||
+   item.patternDate!=null&&item.patternDate!==date||item.quality.barDate!=null&&item.quality.barDate!==date)continue;
+  if(stock.feed?.source!=null&&stock.feed.source!==item.quality.source||
+   own(stock.feed,'timestamp')&&stock.feed.timestamp!==item.quality.timestamp)continue;
   if(!assessDailyBarFinality(date,{observedAt:item.quality.timestamp,now}).usable||barProblem(end,stock,code,now))continue;
-  const names=(item.patterns?.matched||[]).filter(x=>x?.status==='matched'&&x.side==='bullish')
-    .map(x=>String(x.id||'')).filter(Boolean).sort();
-  if(!names.length)continue;
+  if(!Array.isArray(item.patterns?.matched))continue;
+  const names=item.patterns.matched.filter(x=>x?.status==='matched'&&x.side==='bullish').map(x=>x.id);
+  if(!ruleIds(names))continue;
+  names.sort();
+  const producer=readProducerIdentity(item.strategy);
+  if(producer===false||item.lifecycle!=null&&(
+   item.lifecycle.symbol!==code||item.lifecycle.dataStatus!=='observed-research-only'||
+   item.lifecycle.lastSeen!==date||JSON.stringify(readProducerIdentity(item.lifecycle.strategyEvidence))!==JSON.stringify(producer)))continue;
   const observedAt=item.quality.timestamp;
   if(typeof observedAt!=='number'||!Number.isFinite(observedAt)||observedAt<=0||observedAt>now)continue;
   // Event key is stable across replays. Never include user portfolio or broker details.
-  const id=fingerprint({code,date,strategyVersion,names}).slice(0,32);
-  if(known.has(id))continue;
-  known.add(id);
-  added.push({id,schemaVersion:1,code,date,strategyVersion,
+  const scope=legacyId(code,date,strategyVersion,names);
+  const id=signalId(code,date,strategyVersion,names,producer);
+  // A legacy record has no pack identity. Avoid inventing another sample
+  // during migration or when the producer identity disappears.
+  if(known.has(id)||known.has(scope)||producer===null&&boundScopes.has(scope))continue;
+  known.add(id);if(producer!==null)boundScopes.add(scope);
+  const body={id,schemaVersion:1,code,date,strategyVersion:producer?.version??strategyVersion,
+   strategyLabel:strategyVersion,strategyEvidence:producer,
+   strategyEvidenceStatus:producer?.configHash?'producer-config-bound':producer?'producer-version-only':'legacy-unbound',
    names,signalCount:names.length,price:end.close,
    source:String(item.quality.source||'unknown').slice(0,80),observedAt,frozenAt:now,
    evaluationCalendar:freezeCalendar(date,tradeDates),priceBasis:typeof stock.priceBasis==='string'?stock.priceBasis:null,
    researchOnly:true,blockedBySafety:!!item.blockedBySafety,
    riskCount:item.patterns?.riskCount||0,issuerRiskClues:item.issuerEvidence?.riskClues?.length||0,
-   issuerVerified:false,scoreBonus:0});
+   issuerVerified:false,scoreBonus:0};
+  added.push({...body,signalFingerprint:fingerprint(body)});
  }
  return {schemaVersion:1,mode:'research-only',asOf:now,added,journal:[...journal,...added],
   canTrade:false,note:'按信号发生时点冻结，不用未来价格判定是否入池；研究日志不含持仓隐私'};
@@ -148,7 +191,7 @@ function evaluateForwardOutcomes({journal=[],stocks=[],now=Date.now(),maxSignals
    const targetDate=sessions.length===days?sessions.at(-1):null;
    const common={signalId:e.id,code:e.code,date:e.date,horizon:days,targetDate,horizonBasis:fixed?'frozen-calendar-declared':'exchange-trading-sessions'};
    const add=(status,reason,outcome=null)=>attempts.push({...common,status,reason,outcome});
-   if(idCounts.get(e.id)!==1||!assessDailyBarFinality(e.date,{observedAt:e.observedAt,now}).usable||
+   if(idCounts.get(e.id)!==1||!validSignalBinding(e)||!assessDailyBarFinality(e.date,{observedAt:e.observedAt,now}).usable||
       own(e,'frozenAt')&&(!instant(e.frozenAt)||e.frozenAt<e.observedAt||e.frozenAt>now)||!instant(e.observedAt)||e.observedAt>now||e.date>today||!Number.isFinite(e.price)||e.price<=0||bad(e)){add('blocked','invalid-original-signal');continue;}
    if(!targetDate){add('unknown',fixed?'calendar-incomplete-at-freeze':'exchange-calendar-unknown');continue;}
    if(targetDate>today){add('pending','fixed-target-not-yet-due');continue;}
@@ -159,6 +202,10 @@ function evaluateForwardOutcomes({journal=[],stocks=[],now=Date.now(),maxSignals
       e.priceBasis!=null&&stock.priceBasis!=null&&e.priceBasis!==stock.priceBasis){add('blocked','original-source-or-price-basis-conflict');continue;}
    const window=sessions.map(d=>rows[data.byDate.get(d)]);
    if(window.length!==days||window.some(b=>!b)){add('unknown','missing-fixed-session-bar');continue;}
+   if([rows[at],...window].some(b=>e.priceBasis!=null&&b.priceBasis!=null&&b.priceBasis!==e.priceBasis||
+      stock.priceBasis!=null&&b.priceBasis!=null&&b.priceBasis!==stock.priceBasis)){
+     add('blocked','original-source-or-price-basis-conflict');continue;
+   }
    if(!assessDailyBarFinality(targetDate,{observedAt:now,now}).usable){add('pending','target-not-yet-closed');continue;}
    if(window.some(b=>b.suspended===true||b.status==='suspended'||!(b.volume>0))){add('blocked','suspended-or-empty-session');continue;}
    const problem=[rows[at],...window].map(b=>barProblem(b,stock,e.code,now)).find(Boolean);

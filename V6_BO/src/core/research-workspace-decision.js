@@ -103,8 +103,9 @@ const observationMetadata=[...observationFlags,...observationClocks,'symbol','co
 function declaredObservationProblem(row,identity,at){
  if(!row||typeof row!=='object'||Array.isArray(row))return true;
  const unavailable=x=>typeof x==='string'&&/^(?:unknown|unavailable|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(x.trim());
- if(observationFlags.some(k=>[true,1,'true','1','是'].includes(row[k]))||unavailable(row.status)||unavailable(row.evidenceStatus)||
-  row.mode==='simulation'||row.closed===false||row.isClosed===false||row.quality?.usable===false||row.quality?.fresh===false||row.quality?.simulated===true||
+ if(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+  observationFlags.some(k=>[true,1,'true','1','是'].includes(row[k]))||unavailable(row.status)||unavailable(row.evidenceStatus)||unavailable(row.quoteStatus)||
+  row.mode==='simulation'||row.complete===false||row.final===false||row.closed===false||row.isClosed===false||row.quality?.usable===false||row.quality?.fresh===false||row.quality?.simulated===true||
   ['retractedAt','supersededAt','invalidatedAt'].some(k=>row[k]!=null))return true;
  if(['symbol','code'].some(k=>row[k]!=null&&row[k]!==identity.symbol)||
   ['source','provider','priceBasis','currency'].some(k=>row[k]!=null&&identity[k]!=null&&row[k]!==identity[k]))return true;
