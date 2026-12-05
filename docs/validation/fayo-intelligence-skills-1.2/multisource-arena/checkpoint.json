@@ -25,7 +25,7 @@
     {
       "name": "risk-aware-trading-agents",
       "sha": "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1",
-      "license": "MIT repository declaration; file review pending",
+      "license": "MIT; LICENSE file verified, copyright 2026 contributors",
       "audit": "intake only; no code or datasets imported"
     }
   ],
@@ -69,5 +69,17 @@
   ],
   "productionDeployed": false,
   "externalMessagesSent": 0,
-  "paidServicesAdded": 0
+  "paidServicesAdded": 0,
+  "arenaReviewedPaths": [
+    "src/riskaware/arena.py: AgentSpec, QuoteCache, isolated account paths, New York scheduler",
+    "src/riskaware/research/bench.py: frozen tasks, seed and training-cutoff classification"
+  ],
+  "arenaExcludedDefaults": [
+    "US trading calendar and Yahoo price feed",
+    "fixed 30% cash floor",
+    "USD starting capital and float ledger without A-share precision validation",
+    "live broker adapters",
+    "paid model API or arbitrary CLI command invocation",
+    "licensed news headlines not distributed with reference project"
+  ]
 }
