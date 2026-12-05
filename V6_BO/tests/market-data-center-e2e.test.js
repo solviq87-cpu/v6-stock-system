@@ -38,3 +38,73 @@ test('market import rejects an invalid clock instead of accepting an unverified 
  const center=createMarketDataCenter({url:'https://data.example.org/history',outputFile:path.join(dir,'history.json'),provider:'research-test',datasetId:'sample-001',fetchImpl:async()=>response(dataset()),clock:()=>NaN});
  assert.ok((await center.sync()).error);
 });
+
+
+// Intelligent Linkage 1.4: direct history imports share the original request
+// authority; the pre-existing failover keeps its outer reservation.
+const {createMarketRequestGovernor}=require('../src/core/market-request-governor');
+const governedFixture=()=>createMarketRequestGovernor({stateFile:null,minIntervalMs:0});
+function governedCenter(t,governor,fetchImpl,extra={}){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-market-governed-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const outputFile=path.join(dir,'history.json');
+ return {outputFile,center:createMarketDataCenter({url:'https://push2his.eastmoney.com/history',outputFile,provider:'research-test',datasetId:'sample-001',fetchImpl,requestGovernor:governor,...extra})};
+}
+function deferredGate(){let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};}
+for(const status of [403,429])test('history HTTP '+status+' enters shared cooldown before retry or file write',async t=>{
+ const governor=governedFixture();let calls=0,signal;
+ const {center,outputFile}=governedCenter(t,governor,async(url,options)=>{
+  calls++;signal=options.signal;return {ok:false,status,headers:{get:()=>null}};
+ });
+ const first=await center.sync(),second=await center.sync();
+ assert.equal(first.code,'MARKET_RESTRICTED');assert.equal(first.restriction.httpStatus,status);
+ assert.equal(second.code,'MARKET_RESTRICTED');assert.equal(second.restriction.resumeAt,first.restriction.resumeAt);
+ assert.equal(calls,1);assert.equal(signal.aborted,true);assert.equal(fs.existsSync(outputFile),false);
+ assert.equal(governor.state('https://push2.eastmoney.com/quote').restrictionStatus,status);
+ assert.equal(await governor.run('https://qt.gtimg.cn/q=sh600000',()=>42),42);
+});
+test('shared history request holds reservation through streaming body completion',async t=>{
+ const governor=governedFixture(),entered=deferredGate(),release=deferredGate();let firstCalls=0,secondCalls=0;
+ const a=governedCenter(t,governor,async()=>{firstCalls++;return {
+  ok:true,status:200,headers:{get:k=>k==='content-type'?'application/json':k==='content-length'?'99':null},
+  body:(async function*(){entered.resolve();await release.promise;yield Buffer.from('{}');})()
+ };});
+ const b=governedCenter(t,governor,async()=>{secondCalls++;return {ok:false,status:500,headers:{get:()=>null}};});
+ const p=a.center.sync();await entered.promise;
+ const q=b.center.sync();
+ try{assert.equal(firstCalls,1);assert.equal(secondCalls,0);assert.equal(governor.state('https://push2.eastmoney.com/quote').active,1);}
+ finally{release.resolve();}
+ assert.match((await p).error,/长度/);assert.match((await q).error,/HTTP 500/);
+ assert.equal(secondCalls,1);assert.equal(governor.state('https://push2.eastmoney.com/quote').active,0);
+ assert.equal(fs.existsSync(a.outputFile),false);assert.equal(fs.existsSync(b.outputFile),false);
+});
+test('history write authorization is rechecked when queued work actually dispatches',async t=>{
+ const governor=governedFixture(),release=deferredGate();let authorized=true,calls=0;
+ const occupied=governor.run('https://push2.eastmoney.com/quote',()=>release.promise);
+ const {center,outputFile}=governedCenter(t,governor,async()=>{calls++;return response(dataset());},{canWrite:()=>authorized});
+ const work=center.sync();authorized=false;release.resolve();await occupied;
+ assert.match((await work).error,/只读/);assert.equal(calls,0);assert.equal(fs.existsSync(outputFile),false);
+});
+test('history source clock is rechecked before queued physical request starts',async t=>{
+ const governor=governedFixture(),release=deferredGate();let now=Date.parse('2026-11-05T07:11:00Z'),calls=0;
+ const occupied=governor.run('https://push2.eastmoney.com/quote',()=>release.promise);
+ const {center,outputFile}=governedCenter(t,governor,async()=>{calls++;return response(dataset());},{clock:()=>now});
+ const work=center.sync();now--;release.resolve();await occupied;
+ assert.match((await work).error,/时钟/);assert.equal(calls,0);assert.equal(fs.existsSync(outputFile),false);
+});
+test('governed successful import retains original receipt and historical-only authority',async t=>{
+ const governor=governedFixture(),{center,outputFile}=governedCenter(t,governor,async()=>response(dataset()));
+ const result=await center.sync();
+ assert.equal(result.updated,true);assert.equal(fs.existsSync(outputFile),true);
+ assert.equal(result.evidence.status,'admitted');assert.equal(center.status().verifiedLive,false);assert.equal(center.status().canTrade,false);
+});
+test('invalid history CLI intervals cannot instantiate client or send first request',()=>{
+ const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'../scripts/market-data-sync.js'),'utf8');
+ for(const value of ['1','-1','NaN','Infinity','60000.5','2147483648']){
+  let instances=0,requests=0,timers=0,exitCode=null;
+  const exit=Error('fixture exit');
+  const p={argv:['node','script','https://data.example.org/history','history.json','research-test','sample-001'],env:{V6_MARKET_SYNC_INTERVAL_MS:value},
+   exit(code){exitCode=code;throw exit;}};
+  assert.throws(()=>vm.runInNewContext(source,{process:p,console:{error(){},log(){}},require(){return {createMarketDataCenter(){instances++;return {sync(){requests++;},status(){return {};}};}};},setInterval(){timers++;}}),e=>e===exit);
+  assert.equal(exitCode,2);assert.equal(instances,0);assert.equal(requests,0);assert.equal(timers,0);
+ }
+});
