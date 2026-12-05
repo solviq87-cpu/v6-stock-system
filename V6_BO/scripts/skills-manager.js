@@ -3,7 +3,8 @@
 // Phase 1: offline inventory only. Never loads or executes a candidate skill.
 const fs = require('node:fs');
 const path = require('node:path');
-const MODES = new Set(['status', 'plan', 'verify']);
+const MODES = new Set(['status', 'plan', 'verify', 'all']);
+const {assessExternalProposal}=require('../src/core/skill-zero-cost-gate');
 const POLICIES = new Set(['reference', 'reuse-candidate', 'local-workflow', 'source-pending']);
 const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
 const validId = value => typeof value === 'string' && /^[a-z][a-z0-9-]*$/.test(value);
@@ -30,7 +31,7 @@ function validateInventory(config, routes) {
   return aliases;
 }
 function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
-  if (!MODES.has(mode)) throw Error('Only read-only status, plan and verify are implemented');
+  if (!MODES.has(mode)) throw Error('Only read-only status, plan, verify and all preview are implemented');
   const aliases = validateInventory(config, routes);
   const byRoute = new Map(routes.map(r => [r.id, r]));
   const groups = Object.fromEntries(Object.entries(config.groups).map(([id, g]) => [id, {
@@ -42,6 +43,7 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
     ...c,
     status: c.policy === 'reference' ? 'REFERENCE_ONLY' : c.policy === 'source-pending' ? 'LICENSE_OR_ACCESS_PENDING' : 'REUSE_OR_LOCAL_REVIEW_PENDING',
     sourceRoutes: c.routeIds.map(id => { const r = byRoute.get(id); return { id, upstreamGroup: r.upstreamGroup, access: r.access }; }),
+    externalProposalDecision: assessExternalProposal(c),
     paidComponentsExcluded: true,
     externalInstallAllowed: false,
     externalCallAllowed: false,
@@ -53,7 +55,7 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
   return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, maxNewExternalFeeCny: 0, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
 }
 function run(argv = process.argv.slice(2)) {
-  if (argv.length > 1 || !MODES.has(argv[0] ?? 'status')) throw Error('Usage: skills-manager.js [status|plan|verify] (read-only)');
+  if (argv.length > 1 || !MODES.has(argv[0] ?? 'status')) throw Error('Usage: skills-manager.js [status|plan|verify|all] (read-only; all is preview only)');
   const root = path.resolve(__dirname, '..');
   const config = require('../config/intelligence-skills.json');
   const { registeredSourceRows } = require('../src/core/data-source-lineage');
