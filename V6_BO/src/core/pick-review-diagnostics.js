@@ -2,7 +2,9 @@
 // Compare original simultaneous decision receipts. Multiple stocks in a session do not become independent days.
 function dailyDiagnostics(frozen,rows,prior=null){
  const warnings=[],first=frozen[0],last=frozen.at(-1);
- const coverage=e=>e?.data.scan?.examined>0?e.data.scan.validQuotes/e.data.scan.examined:null;
+ const coverage=e=>{const n=e?.data.scan?.examined,v=e?.data.scan?.validQuotes;
+  return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(v)&&v>=0&&v<=n?v/n:null;};
+ const observed=row=>row?.windows?.[0]?.status==='observed'&&typeof row.windows[0].changePct==='number'&&Number.isFinite(row.windows[0].changePct);
  const start=coverage(first),end=coverage(last);
  const add=(reason,e)=>warnings.push({reason,at:e.data.at,rule:e.data.rule,freezeHash:e.hash});
  if(start!==null&&end!==null&&end<start)add('留存时段有效报价覆盖下降',last);
@@ -23,7 +25,7 @@ function dailyDiagnostics(frozen,rows,prior=null){
   const codes=event.data.selected.map(x=>x.code),eligible=byFreeze.get(event.hash);
   function describe(alternative){
    const relevant=new Set([...codes,...alternative]),members=[...relevant].map(code=>eligible?.get(code));
-   const paired=members.length>0&&members.every(row=>row?.windows[0].status==='observed');
+   const paired=members.length>0&&members.every(observed);
    const mean=list=>paired&&list.length?list.reduce((sum,code)=>sum+members.find(row=>row.code===code).windows[0].changePct/list.length,0):null;
    return {changed:codes.length!==alternative.length||codes.some(code=>!alternative.includes(code)),
     paired,selectedCount:codes.length,comparisonCount:alternative.length,selectedGross:mean(codes),comparisonGross:mean(alternative)};
@@ -32,21 +34,32 @@ function dailyDiagnostics(frozen,rows,prior=null){
    without:study.without.map(s=>({remove:s.remove,...describe(s.codes)}))});
  }
  const lags=picked.map(r=>r.receivedAt-r.quoteAt).filter(t=>Number.isFinite(t)&&t>=0).sort((a,b)=>a-b);
- const peakLagMs=lags.at(-1)??null,priced=picked.filter(row=>row.windows[0].status==='observed');
+ const peakLagMs=lags.at(-1)??null,priced=picked.filter(observed);
+ // Keep unsuccessful and unverified T+1 outcomes separate from losses. These
+ // are descriptive failure cohorts, not automatic learning/trade authority.
+ const failureCounts={down:0,missing:0,conflict:0,suspended:0,invalid:0,unknown:0,pending:0};
+ const failureCases=[];
+ for(const row of picked){
+  const w=row.windows?.[0],status=w?.status;
+  const kind=observed(row)?(w.changePct<0?'down':null):status==='pending-close'?'pending':
+   ['missing-bar','awaiting-review'].includes(status)?'missing':status==='conflict'?'conflict':status==='suspended-or-no-volume'?'suspended':
+   ['invalid-bar','invalid-return'].includes(status)||status==='observed'?'invalid':'unknown';
+  if(kind){failureCounts[kind]++;if(kind!=='pending')failureCases.push({code:row.code,freezeHash:row.freezeHash,target:w?.target??null,kind,status:status??null});}
+ }
  const currentDown=priced.filter(r=>r.windows[0].changePct<0).length;
  const screenedEmpty=frozen.every(e=>e.data.status==='screened-empty');
  const priorZeros=prior?.zeroBasis==='completed-source-scan'&&Number.isSafeInteger(prior.zeroObservedSessions)?prior.zeroObservedSessions:0;
  const recent={day:last.data.day,zeroBasis:'completed-source-scan',zeroObservedSessions:picked.length?0:screenedEmpty?1+priorZeros:null,
-  peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length};
+  peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length,failureCounts};
  if(prior?.coverage!=null&&end!==null&&end<prior.coverage)add('有效报价覆盖低于上一交易日最后留存时段',last);
  if(prior?.peakLagMs!=null&&peakLagMs!==null&&peakLagMs>prior.peakLagMs)add('最大报价接收延迟高于上一交易日已冻结样本',last);
  if(recent.zeroObservedSessions>1)add('连续 '+recent.zeroObservedSessions+' 个相邻交易日的留存时段零入选',last);
  if(currentDown&&prior?.down>0)add('相邻交易日均有入选后收低样本，需复核原判断',last);
- const controls=rows.filter(r=>r.role==='blocked'||r.role==='near'),observed=controls.filter(r=>r.windows[0].status==='observed');
+ const controls=rows.filter(r=>r.role==='blocked'||r.role==='near'),observedControls=controls.filter(observed);
  const pairedDay=require('./pick-review-protocol').pairedDay(frozen,comparisons);
  return {warnings,recent,pairedDay,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
-  controls:{total:controls.length,observed:observed.length,up:observed.filter(r=>r.windows[0].changePct>0).length,
-   down:observed.filter(r=>r.windows[0].changePct<0).length},comparisons,
+  controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>r.windows[0].changePct>0).length,
+   down:observedControls.filter(r=>r.windows[0].changePct<0).length},comparisons,failureCases,
   cohortDays:1,independentEffect:null,netEffect:null,changesWeights:false};
 }
 module.exports={dailyDiagnostics};
