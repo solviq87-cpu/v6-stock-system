@@ -12,6 +12,25 @@ const {compileObservation}=require('../strategy/research36-observation');
 const codeOK=code=>typeof code==='string'&&/^(?:60|68|00|30|43|83|87|88|92)\d{4}$/.test(code);
 const closeAt=date=>Date.parse(date+'T15:10:00+08:00');
 const dayEnd=date=>Date.parse(date+'T23:59:59.999+08:00');
+const timeOK=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
+const dayOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const providers=['eastmoney','tencent','sina'];
+function stockMatches(stock,symbol,provider){
+ return stock?.symbol===symbol&&stock.provider===provider&&providers.includes(provider)&&stock.priceBasis==='unadjusted'&&
+  (stock.code==null||stock.code===symbol)&&(stock.source==null||stock.source===provider)&&Array.isArray(stock.bars)&&stock.bars.length>0&&
+  Array.from(stock.bars).every((b,i)=>dayOK(b?.date)&&(!i||b.date>stock.bars[i-1].date));
+}
+function usableBar(b){
+ return b&&['open','high','low','close'].every(k=>typeof b[k]==='number'&&Number.isFinite(b[k])&&b[k]>0)&&
+  b.high>=Math.max(b.open,b.low,b.close)&&b.low<=Math.min(b.open,b.close)&&typeof b.volume==='number'&&Number.isFinite(b.volume)&&b.volume>=0&&
+  ['closed','isClosed','complete','final'].every(k=>!Object.hasOwn(b,k)||b[k]===true)&&
+  ['sourceConflict','conflict','simulated','synthetic','mock','fixture','retracted','withdrawn'].every(k=>!Object.hasOwn(b,k)||b[k]===false);
+}
+function immutableResult(value){
+ const detached=structuredClone(value),seen=new WeakSet();
+ function freeze(v){if(v&&typeof v==='object'&&!seen.has(v)){seen.add(v);for(const x of Object.values(v))freeze(x);Object.freeze(v);}}
+ freeze(detached);return detached;
+}
 
 // A late first receipt may explain today's formation. It never becomes an
 // earlier trading signal. Keep an uninterrupted calendar segment for replay.
@@ -20,7 +39,7 @@ function causalHistory(stock,tradeDates){
  let segment=[],best=[];
  for(const bar of stock.bars){
   const last=dayEnd(bar.date),known=bar.priceKnownAt??bar.knownAt;
-  if(!dates.has(bar.date)||!Number.isSafeInteger(known)||known>last||known<closeAt(bar.date)){
+  if(!dates.has(bar.date)||!usableBar(bar)||!timeOK(known)||known>last||known<closeAt(bar.date)){
    segment=[];continue;
   }
   if(segment.length&&dates.get(bar.date)!==dates.get(segment.at(-1).date)+1)segment=[];
@@ -56,33 +75,44 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
  const cache=new Map(),pending=new Map();
  async function load(symbol,day){
   const start=clock(),options=paths();
-  const saved=['eastmoney','tencent','sina'].map(provider=>readStored(options.observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf:start}))
-   .filter(r=>r.stock?.bars?.length).sort((a,b)=>b.stock.bars.at(-1).date.localeCompare(a.stock.bars.at(-1).date)||b.stock.bars.length-a.stock.bars.length);
+  if(!timeOK(start)||!dayOK(day))throw Error('研究时点无效');
+  const saved=providers.map(provider=>({provider,record:readStored(options.observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf:start})}))
+   .filter(({provider,record})=>stockMatches(record?.stock,symbol,provider)).map(({record})=>record)
+   .sort((a,b)=>b.stock.bars.at(-1).date.localeCompare(a.stock.bars.at(-1).date)||b.stock.bars.length-a.stock.bars.length);
   let record=saved.find(r=>r.stock.bars.at(-1)?.date===day),stock=record?.stock,source='V6 行情档案';
   if(!stock){
    const fresh=await fetchHistory({symbol,historyDays:120,provider:'auto'}).catch(()=>null);
-   if(fresh?.stock?.symbol===symbol&&fresh.status==='observed-unverified'&&fresh.units?.volume==='shares'&&fresh.priceBasis==='unadjusted'&&fresh.stock.bars.length){
+   const received=clock();
+   if(!timeOK(received)||received<start)throw Error('研究时钟发生倒退');
+   if(stockMatches(fresh?.stock,symbol,fresh?.stock?.provider)&&fresh.status==='observed-unverified'&&fresh.units?.volume==='shares'&&fresh.priceBasis==='unadjusted'&&
+    timeOK(fresh.retrievedAt)&&fresh.retrievedAt<=received){
     stock={...fresh.stock,name:fresh.stock.name||closeMember?.(symbol,day)?.name||symbol};source='公开行情补采';
     // Keep the earliest proven receipt for unchanged price bars across sessions.
     record=canPersist()?retain(options.observationRoot,{stock,observedAt:fresh.retrievedAt,context:{sourceEvidence:fresh.provenance,units:fresh.units}}):{stock,observationHash:fresh.rawHash};
-    if(record.stock)stock=record.stock;
+    if(record.stock){if(!stockMatches(record.stock,symbol,stock.provider))throw Error('封存研究证券身份不一致');stock=record.stock;}
    }else{record=saved[0];stock=record?.stock;}
   }
   const asOf=clock();
+  if(!timeOK(asOf)||asOf<start)throw Error('研究时钟发生倒退');
   if(!stock)throw Error('行情源暂未返回 '+symbol+' 的收盘记录，联网后自动重试');
-  const bars=stock.bars.filter(b=>b.date<=day&&Number.isSafeInteger(b.knownAt)&&b.knownAt>=closeAt(b.date)&&b.knownAt<=asOf);
+  const bars=stock.bars.filter(b=>b.date<=day&&usableBar(b)&&timeOK(b.knownAt)&&b.knownAt>=closeAt(b.date)&&b.knownAt<=asOf);
   if(!bars.length)throw Error(symbol+' 的可核对收盘记录正在同步');
   stock={...stock,bars};const date=bars.at(-1).date;
   const tradeDates=calendar({asOf,symbol,calendarFile:options.calendarFile}).tradeDates||[];
   const history=causalHistory(stock,tradeDates),member=closeMember?.(symbol,date);
-  const bundle=readBundle(options.evidenceRoot,{symbol,provider:stock.provider,asOf});
+  const candidateBundle=readBundle(options.evidenceRoot,{symbol,provider:stock.provider,asOf});
+  // The archive's visible decision clock and exact identity travel together.
+  const bundle=candidateBundle?.symbol===symbol&&candidateBundle.provider===stock.provider&&candidateBundle.priceBasis==='unadjusted'&&
+   timeOK(candidateBundle.decisionAt)&&candidateBundle.decisionAt<=asOf?candidateBundle:null;
   const publicContext=bundle?.marketContext?.source==='eastmoney'&&bundle.marketContext.tradeDate===date?bundle.marketContext:undefined;
   const marketContext=bundle?.marketContext?.tradeDate===date?bundle.marketContext:publicContextView(publicContext,asOf);
-  const version=readWorkspace(options.workspaceRoot,{symbol,provider:stock.provider,asOf,limit:1}).selectedRun;
+  const workspace=readWorkspace(options.workspaceRoot,{symbol,provider:stock.provider,asOf,limit:1}),version=workspace?.selectedRun;
   const inputs={};
-  if(version?.symbol===symbol&&version.provider===stock.provider&&version.tradeDate===date&&version.recordedAt<=asOf){
+  if(version?.symbol===symbol&&version.provider===stock.provider&&version.tradeDate===date&&timeOK(version.recordedAt)&&version.recordedAt<=asOf&&
+    (version.asOf==null||timeOK(version.asOf)&&version.asOf<=version.recordedAt)&&
+    (workspace?.readCompatibility?.selected?.numericalEvaluation==null||workspace.readCompatibility.selected.numericalEvaluation==='available')){
    for(const [key,id] of [['fourteenEvidence','fourteen'],['gptEvidence','gpt'],['pythonEvidence','python']]){
-    const e=version.nativeInputs?.[id];if(e&&e.symbol===symbol&&e.date===date&&e.knownAt<=asOf)inputs[key]=e;
+    const e=version.nativeInputs?.[id];if(e&&e.symbol===symbol&&e.date===date&&timeOK(e.knownAt)&&e.knownAt<=version.recordedAt)inputs[key]=e;
    }
   }
   if(!inputs.fourteenEvidence&&member&&Number.isSafeInteger(member.knownAt)&&member.knownAt<=asOf){
@@ -97,18 +127,21 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
  }
  return async function automatic(symbol){
   if(symbol!=null&&symbol!==''&&!codeOK(symbol))throw Error('研究标的代码无效');
-  const day=getDay();symbol=symbol||await defaultSymbol(day);
+  const day=getDay();if(!dayOK(day)||!timeOK(clock()))throw Error('研究时点无效');symbol=symbol||await defaultSymbol(day);
   if(!codeOK(symbol))throw Error('最近交易日的候选池正在同步');
-  const key=day+'/'+symbol,hit=cache.get(key);
-  if(hit&&hit.until>clock()){
+  const key=day+'/'+symbol,hit=cache.get(key),at=clock();
+  if(!timeOK(at))throw Error('研究时点无效');
+  if(hit&&hit.value.asOf<=at&&hit.until>at){
    if(!publicReview)return hit.value;
    const latest=publicReview(symbol,hit.value.tradeDate,clock())||null;
    return {...hit.value,publicReview:latest};
   }
   if(pending.has(key))return pending.get(key);
   if(pending.size>=6)throw Error('已有研究数据正在同步，请稍候');
-  const work=load(symbol,day).then(value=>{
-   cache.set(key,{value,until:clock()+(value.tradeDate===day?300000:30000)});
+  const work=load(symbol,day).then(raw=>{
+   const completedAt=clock();if(!timeOK(completedAt)||completedAt<raw.asOf)throw Error('研究时钟发生倒退');
+   const value=immutableResult(raw);
+   cache.set(key,{value,until:completedAt+(value.tradeDate===day?300000:30000)});
    if(cache.size>48)cache.delete(cache.keys().next().value);
    return value;
   }).finally(()=>pending.delete(key));
