@@ -7,6 +7,9 @@ const denied=()=>({ok:false,httpStatus:403,code:'WORKSPACE_AUTH_REVOKED',error:'
 const active=new Set();
 function runStockObservationJob(payload,options={},{authorize}={}){
  const group=options.jobGroup==='automatic'?'automatic':'interactive';
+ // Automated selection research cannot infer permission merely from an
+ // unchanged role epoch. Require the existing caller's explicit authority.
+ if(group==='automatic'&&typeof authorize!=='function')return Promise.resolve(denied());
  const guarded=group==='automatic'||authorize!==undefined,epoch=guarded?noticeAuthorityVersion():null;
  let revoked=false;
  const allowed=()=>{

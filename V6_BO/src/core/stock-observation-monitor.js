@@ -16,10 +16,19 @@ function readStockResearchStatus(options,{now=Date.now}={}){
 function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,keepAlive=false},dependencies={}){
  if(!Number.isSafeInteger(intervalMs)||intervalMs<60000||intervalMs>3600000)throw Error('观察队列间隔应为60秒至1小时');
  const {setTimer=setTimeout,clearTimer=clearTimeout,now=Date.now,readCalendar,isPrimary=()=>true,capture=async (intent,{authorize})=>{
+  if(typeof authorize!=='function'||!authorize())throw Error('研究观察授权缺失');
   const result=await runStockObservationJob({symbol:intent.symbol,provider:intent.provider||'auto',historyDays:120,includeContext:true,
     trigger:intent.hypothesisHash?'target-close-revisit':intent.targetDate?'daily-research-observation':'push-attempt-observation',
     origin:{kind:intent.trigger||'research-revisit',intentId:intent.id||null,pushDecisionAt:intent.decisionAt||null,signalRefs:intent.signalRefs||[],messageHash:intent.messageHash||null}},
    {...jobOptions,jobGroup:'automatic'},{authorize});
+  const captured=result?.result,stock=captured?.stock;
+  // The default worker lane must return the exact captured security and
+  // supplier. A successful transport envelope is not a research receipt.
+  if(result?.ok!==true||captured?.status!=='captured'||stock?.symbol!==intent.symbol||
+    (stock.code!=null&&stock.code!==intent.symbol)||!['eastmoney','tencent','sina'].includes(stock.provider)||
+    stock.source!==stock.provider||stock.priceBasis!=='unadjusted'||captured.history?.provider!==stock.provider||
+    (intent.provider&&intent.provider!=='auto'&&intent.provider!==stock.provider)||
+    (jobOptions?.workspaceRoot&&captured.workspace?.status!=='saved'))throw Error('研究观察身份或封存回执未通过');
   if(!result.ok||result.result?.memory?.status==='failed'||result.result?.priceEventResearch?.status==='failed'||result.result?.watch?.status==='failed'||result.result?.watch?.registered===false||result.result?.researchFollowups?.status==='blocked')throw Error('研究观察未完成');
   if(intent.hypothesisHash&&(!result.result.priceEventResearch||result.result.priceEventResearch.pendingTargets?.some(t=>t.hypothesisHash===intent.hypothesisHash)||!result.result.priceEventResearch.forwardValidation?.evaluated))throw Error('目标研究结果尚未封存');
   return result.result;
@@ -37,7 +46,7 @@ function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,ke
    return {...result,status:'paused-authorization',researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
   };
   if(!allowed())return Promise.resolve(paused());
-  const guardedCapture=intent=>capture(intent,{authorize:allowed});
+  const guardedCapture=intent=>{if(!allowed())throw Error('研究观察授权已撤销');return capture(intent,{authorize:allowed});};
   inFlight=processStockObservationQueue(queueRoot,{capture:guardedCapture,now,maxJobs:1,authorize:allowed}).then(async result=>{
     if(!allowed()||result.status==='paused-authorization')return paused(result);
     let followups={processed:0},dailyResearch={processed:0};

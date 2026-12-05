@@ -20,12 +20,21 @@ function scoreStrategy(snapshot, strategy, regimeWeights) {
 
 function evaluateMultiStrategy({snapshot={},market={},strategies=[],researchContext,rawSnapshot}={}) {
   const regime=classifyMarket(market);
-  const results=strategies
-    .filter(s=>s&&Array.isArray(s.rules))
-    .map(s=>({name:s.name||s.family||'unnamed',...scoreStrategy(snapshot,s,regime.weights)}));
-  const totalWeight=results.reduce((a,r)=>a+r.strategyWeight,0)||1;
-  const score=results.reduce((a,r)=>a+r.adjusted*r.strategyWeight,0)/totalWeight;
-  const winners=results.filter(r=>r.pass && r.strategyWeight>0 && r.multiplier>0).sort((a,b)=>b.adjusted-a.adjusted);
+  const configured=strategies.filter(s=>s&&Array.isArray(s.rules));
+  const identity=s=>typeof s.id==='string'&&s.id.trim()?JSON.stringify(['id',s.id]):JSON.stringify(['legacy',s.family||s.name||'default',s.name||s.family||'unnamed']);
+  const counts=new Map();for(const strategy of configured){const key=identity(strategy);counts.set(key,(counts.get(key)||0)+1);}
+  const results=configured.map(strategy=>{
+    const result={name:strategy.name||strategy.family||'unnamed',...scoreStrategy(snapshot,strategy,regime.weights)};
+    if(counts.get(identity(strategy))>1)return {...result,pass:false,score:0,hits:[],normalized:0,adjusted:0,configurationValid:false,configurationErrors:['DUPLICATE_STRATEGY_IDENTITY'],duplicateIdentity:true};
+    return result;
+  });
+  // Retain disputed configurations for diagnosis, but never count their votes.
+  const unique=results.filter(r=>!r.duplicateIdentity);
+  const totalWeight=unique.reduce((a,r)=>a+r.strategyWeight,0)||1;
+  const weighted=unique.reduce((a,r)=>a+r.adjusted*r.strategyWeight,0);
+  const arithmeticValid=Number.isFinite(totalWeight)&&Number.isFinite(weighted);
+  const score=arithmeticValid?weighted/totalWeight:0;
+  const winners=arithmeticValid?unique.filter(r=>r.pass && r.strategyWeight>0 && r.multiplier>0).sort((a,b)=>b.adjusted-a.adjusted):[];
   const rawRisk=snapshot.riskScore;
   const riskObserved=numeric(rawRisk)&&Number(rawRisk)>=0&&Number(rawRisk)<=100;
   const riskPenalty=(riskObserved?Number(rawRisk):50)*0.22;
@@ -37,6 +46,7 @@ function evaluateMultiStrategy({snapshot={},market={},strategies=[],researchCont
     strategies:results.sort((a,b)=>b.adjusted-a.adjusted),
     topDrivers:winners.slice(0,3).map(r=>({strategy:r.name,score:r.adjusted,hits:r.hits.slice(0,4)})),
     riskPenalty:+riskPenalty.toFixed(2),
+    aggregationStatus:!arithmeticValid?'invalid-aggregate':results.some(r=>r.duplicateIdentity)?'duplicate-strategy-identity-excluded':'computed',
     ...(researchContext===undefined?{}:{strategyResearch:require('./strategy-ensemble-research').compareStrategyEnsemble({raw:rawSnapshot,strategies,prepared:researchContext})})
   };
 }
