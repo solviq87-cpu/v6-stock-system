@@ -1,0 +1,737 @@
+{
+  "schemaVersion": 1,
+  "scope": "Intelligence Skills 1.2 + System Governance 1.3 + FAYO Design",
+  "baseSha": "4a65e9d8efebbb200aba91f4060e0c08215eebd8",
+  "maxNewExternalFeeCny": 0,
+  "centers": [
+    "统一数据",
+    "统一技能与任务调度",
+    "统一智能投研与策略",
+    "统一验证与持续学习",
+    "统一业务服务",
+    "统一安全与运维"
+  ],
+  "items": [
+    {
+      "id": 1,
+      "title": "统一数据接口",
+      "group": "market-data",
+      "files": [
+        "em.js",
+        "src/core/data-source-lineage.js",
+        "src/core/market-data-evidence.js"
+      ],
+      "acceptance": "同一数据合同覆盖全部消费者"
+    },
+    {
+      "id": 2,
+      "title": "数据溯源",
+      "group": "market-data",
+      "files": [
+        "src/core/data-source-lineage.js",
+        "src/core/market-data-evidence.js"
+      ],
+      "acceptance": "原始报价、真实上游、交易日和获取时间"
+    },
+    {
+      "id": 3,
+      "title": "冲突核验",
+      "group": "market-data",
+      "files": [
+        "scripts/multi-source-quote.js",
+        "src/core/data-source-lineage.js"
+      ],
+      "acceptance": "同证券同日期同原始时点同口径"
+    },
+    {
+      "id": 4,
+      "title": "行情时效",
+      "group": "source-resilience",
+      "files": [
+        "src/core/public-quote-endpoint-health.js",
+        "src/research/shortline-quote-fallback.js"
+      ],
+      "acceptance": "不将历史或缓存冒充实时"
+    },
+    {
+      "id": 5,
+      "title": "价格隔离",
+      "group": "market-data",
+      "files": [
+        "src/core/historical-execution-price-basis.js",
+        "src/core/pick-execution-evidence.js",
+        "public/nova/market.js"
+      ],
+      "acceptance": "实时、历史、复权及模拟价格分离；#720"
+    },
+    {
+      "id": 6,
+      "title": "数据完整性",
+      "group": "market-data",
+      "files": [
+        "src/core/market-evidence-quality.js",
+        "src/core/data-source-readiness-audit.js"
+      ],
+      "acceptance": "断层、单位、异常值、覆盖"
+    },
+    {
+      "id": 7,
+      "title": "数据可信度",
+      "group": "market-data",
+      "files": [
+        "src/core/market-evidence-quality.js",
+        "src/core/data-source-lineage.js"
+      ],
+      "acceptance": "独立性、时效、覆盖率及核验情况"
+    },
+    {
+      "id": 8,
+      "title": "数据恢复",
+      "group": "source-resilience",
+      "files": [
+        "src/research/market-recovery.js",
+        "src/research/shortline-quote-fallback.js"
+      ],
+      "acceptance": "有界重试及合法备用源"
+    },
+    {
+      "id": 9,
+      "title": "数据共享",
+      "group": "source-resilience",
+      "files": [
+        "em.js",
+        "src/core/research-content-dedup.js"
+      ],
+      "acceptance": "同口径采集一次，测实际请求数量"
+    },
+    {
+      "id": 10,
+      "title": "全端对账",
+      "group": "market-data",
+      "files": [
+        "public/nova/market.js",
+        "public/nova/app.js",
+        "src/core/notification-delivery-view.js"
+      ],
+      "acceptance": "双端、后台、策略及飞书同源；#720/#725"
+    },
+    {
+      "id": 11,
+      "title": "技能去重",
+      "group": "security-review",
+      "files": [
+        "config/intelligence-skills.json",
+        "scripts/skills-manager.js"
+      ],
+      "acceptance": "51项唯一身份、7个重复项目不重复登记"
+    },
+    {
+      "id": 12,
+      "title": "技能隔离",
+      "group": "security-review",
+      "files": [
+        "scripts/skills-manager.js",
+        "src/core/bounded-evidence-json.js"
+      ],
+      "acceptance": "隔离第三方权限，完整运行沙箱待验"
+    },
+    {
+      "id": 13,
+      "title": "技能按需调度",
+      "group": "trading-day",
+      "files": [
+        "src/research/shortline-runtime.js",
+        "src/server/worker-admission-budget.js"
+      ],
+      "acceptance": "复用原调度，禁止新增重复常驻任务"
+    },
+    {
+      "id": 14,
+      "title": "同样本比较",
+      "group": "factor-research",
+      "files": [
+        "src/core/factor-model-comparison.js",
+        "src/core/factor-rank-baselines.js"
+      ],
+      "acceptance": "相同训练时间窗、样本、成本"
+    },
+    {
+      "id": 15,
+      "title": "技能停用",
+      "group": "security-review",
+      "files": [
+        "scripts/skills-manager.js"
+      ],
+      "acceptance": "事务化停用及恢复仍待实现"
+    },
+    {
+      "id": 16,
+      "title": "策略诊断",
+      "group": "factor-research",
+      "files": [
+        "src/core/strategy-health-monitor.js",
+        "src/core/research-governance-cache.js"
+      ],
+      "acceptance": "成熟样本、漂移及风险"
+    },
+    {
+      "id": 17,
+      "title": "市场适配",
+      "group": "factor-research",
+      "files": [
+        "src/core/fayo-research-governance.js",
+        "src/core/factor-industry-multihorizon.js"
+      ],
+      "acceptance": "样本外市场分层，不自动调权重"
+    },
+    {
+      "id": 18,
+      "title": "策略因子去重",
+      "group": "factor-research",
+      "files": [
+        "src/core/factor-redundancy.js",
+        "src/core/factor-marginal-contribution.js"
+      ],
+      "acceptance": "相关性及边际贡献"
+    },
+    {
+      "id": 19,
+      "title": "策略解释",
+      "group": "multi-agent",
+      "files": [
+        "src/core/signal-evidence-chain.js",
+        "src/core/recommendation-evidence-review.js"
+      ],
+      "acceptance": "入选时点、理由、版本、风险"
+    },
+    {
+      "id": 20,
+      "title": "反向验证",
+      "group": "multi-agent",
+      "files": [
+        "src/core/rejection-audit.js",
+        "src/core/recommendation-evidence-review.js"
+      ],
+      "acceptance": "反证及失效条件"
+    },
+    {
+      "id": 21,
+      "title": "1/3/5/10/20日复盘",
+      "group": "daily-review",
+      "files": [
+        "src/core/daily-pick-review.js",
+        "src/core/pick-review-horizons.js",
+        "src/core/forward-tracking-store.js"
+      ],
+      "acceptance": "全部真实消费者、长窗口及原始信号完整"
+    },
+    {
+      "id": 22,
+      "title": "失败学习",
+      "group": "daily-review",
+      "files": [
+        "src/core/learning-outcome-integrity.js",
+        "src/core/forward-tracking-store.js",
+        "src/core/rejection-audit.js"
+      ],
+      "acceptance": "保留失败与缺失，禁止改写信号"
+    },
+    {
+      "id": 23,
+      "title": "概率校准",
+      "group": "factor-research",
+      "files": [
+        "src/core/probability-reliability.js",
+        "src/core/probability-contract.js"
+      ],
+      "acceptance": "独立成熟样本及校准"
+    },
+    {
+      "id": 24,
+      "title": "模型治理",
+      "group": "factor-research",
+      "files": [
+        "src/core/sector-walkforward-leakage-audit.js",
+        "src/core/factor-learning-reliability.js",
+        "src/core/factor-global-trial-budget.js"
+      ],
+      "acceptance": "未来函数、样本外、漂移、过拟合"
+    },
+    {
+      "id": 25,
+      "title": "知识沉淀",
+      "group": "knowledge",
+      "files": [
+        "src/core/learning-profile-registry.js",
+        "config/data-source-registry-2026.json"
+      ],
+      "acceptance": "版本、有效期、反例与来源索引"
+    },
+    {
+      "id": 26,
+      "title": "AI调用复用",
+      "group": "multi-agent",
+      "files": [
+        "src/core/research-content-dedup.js",
+        "src/core/research-governance-cache.js"
+      ],
+      "acceptance": "相同有效输入复用，计费模型不新增"
+    },
+    {
+      "id": 27,
+      "title": "AI防幻觉",
+      "group": "multi-agent",
+      "files": [
+        "src/core/fayo-model-evidence-audit.js",
+        "src/core/research-evidence-bundle.js"
+      ],
+      "acceptance": "事实推断分离，缺失不猜"
+    },
+    {
+      "id": 28,
+      "title": "业务联动",
+      "group": "multi-agent",
+      "files": [
+        "src/core/intelligence-research.js",
+        "src/core/signal-evidence-chain.js"
+      ],
+      "acceptance": "行情、选股、财务、新闻、风险、账务、复盘"
+    },
+    {
+      "id": 29,
+      "title": "智能预警",
+      "group": "risk-monitor",
+      "files": [
+        "src/core/risk-alert-lifecycle.js",
+        "scripts/private-risk-monitor.js"
+      ],
+      "acceptance": "按异常类型、等级和实际影响"
+    },
+    {
+      "id": 30,
+      "title": "消息治理",
+      "group": "risk-monitor",
+      "files": [
+        "src/core/private-risk-feishu-delivery.js",
+        "src/core/notification-delivery-view.js",
+        "src/research/shortline-notice-scheduler.js"
+      ],
+      "acceptance": "去重、冷却、私密隔离、禁止公共降级"
+    },
+    {
+      "id": 31,
+      "title": "CPU治理",
+      "group": "trading-day",
+      "files": [
+        "src/server/worker-admission-budget.js"
+      ],
+      "acceptance": "原资源准入与实测基线，核心盘中优先"
+    },
+    {
+      "id": 32,
+      "title": "内存治理",
+      "group": "trading-day",
+      "files": [
+        "src/server/worker-admission-budget.js",
+        "src/core/research-governance-cache.js"
+      ],
+      "acceptance": "有界缓存队列，测量实际峰值"
+    },
+    {
+      "id": 33,
+      "title": "磁盘治理",
+      "group": "security-review",
+      "files": [
+        "src/core/segmented-audit-store.js",
+        "scripts/audit-delivery-footprint.py"
+      ],
+      "acceptance": "安全归档、容量与恢复；#717"
+    },
+    {
+      "id": 34,
+      "title": "网络治理",
+      "group": "source-resilience",
+      "files": [
+        "em.js",
+        "src/research/shortline-quote-fallback.js"
+      ],
+      "acceptance": "批量、去重、限流，实测次数"
+    },
+    {
+      "id": 35,
+      "title": "启动优化",
+      "group": "trading-day",
+      "files": [
+        "server.js",
+        "src/server/bootstrap.js"
+      ],
+      "acceptance": "可选依赖不阻塞主服务，测启动时间"
+    },
+    {
+      "id": 36,
+      "title": "前端优化",
+      "group": "design",
+      "files": [
+        "public/nova/app.js",
+        "public/nova/ui.js"
+      ],
+      "acceptance": "同负载双端响应与资源；#725"
+    },
+    {
+      "id": 37,
+      "title": "任务去重",
+      "group": "trading-day",
+      "files": [
+        "src/research/shortline-runtime.js",
+        "src/research/shortline-notice-scheduler.js"
+      ],
+      "acceptance": "唯一任务、重入保护、有界重试；#720"
+    },
+    {
+      "id": 38,
+      "title": "增量测试",
+      "group": "security-review",
+      "files": [
+        "scripts/run-full-regression.sh",
+        "scripts/check-critical-mutations.js"
+      ],
+      "acceptance": "复用#721风险分级与准确SHA证据"
+    },
+    {
+      "id": 39,
+      "title": "仓库治理",
+      "group": "security-review",
+      "files": [
+        "scripts/audit-delivery-footprint.py"
+      ],
+      "acceptance": "继承#717，不删除有效资产"
+    },
+    {
+      "id": 40,
+      "title": "依赖治理",
+      "group": "security-review",
+      "files": [
+        "requirements-research-sources.txt",
+        "requirements-six-photo-sources.txt",
+        "config/intelligence-skills.json"
+      ],
+      "acceptance": "固定版本、哈希、许可证、漏洞与授权"
+    },
+    {
+      "id": 41,
+      "title": "权限治理",
+      "group": "security-review",
+      "files": [
+        "src/core/bounded-evidence-json.js",
+        "src/core/security-lifecycle-evidence.js"
+      ],
+      "acceptance": "最小权限、隔离、无生产写及外发"
+    },
+    {
+      "id": 42,
+      "title": "凭据保护",
+      "group": "security-review",
+      "files": [
+        "src/core/bounded-evidence-json.js",
+        "scripts/audit-password-visibility.js"
+      ],
+      "acceptance": "不读取、不输出敏感值"
+    },
+    {
+      "id": 43,
+      "title": "费用治理",
+      "group": "security-review",
+      "files": [
+        "src/core/source-commercial-evidence.js",
+        "src/core/skill-zero-cost-gate.js"
+      ],
+      "acceptance": "候选计划拒绝计费与未知授权；生产调用点须另验"
+    },
+    {
+      "id": 44,
+      "title": "健康监控",
+      "group": "security-review",
+      "files": [
+        "scripts/system-governance.js",
+        "scripts/audit-data-source-readiness.js"
+      ],
+      "acceptance": "20项实况，不能以HTTP 200替代"
+    },
+    {
+      "id": 45,
+      "title": "故障隔离",
+      "group": "source-resilience",
+      "files": [
+        "src/research/market-recovery.js",
+        "src/research/shortline-runtime.js"
+      ],
+      "acceptance": "单任务异常不拖垮主服务"
+    },
+    {
+      "id": 46,
+      "title": "自动恢复",
+      "group": "source-resilience",
+      "files": [
+        "src/research/market-recovery.js",
+        "scripts/paper-recover.js"
+      ],
+      "acceptance": "三级故障、有界恢复、严重故障门禁"
+    },
+    {
+      "id": 47,
+      "title": "发布治理",
+      "group": "security-review",
+      "files": [
+        "config/repository-auto-update-owner.json",
+        "src/core/release-provenance.js"
+      ],
+      "acceptance": "旧通道退役，唯一正式发布和在途事务现场核验"
+    },
+    {
+      "id": 48,
+      "title": "版本治理",
+      "group": "security-review",
+      "files": [
+        "src/core/release-provenance.js",
+        "src/core/signal-evidence-chain.js",
+        "config/intelligence-skills.json"
+      ],
+      "acceptance": "代码、策略、数据合同和证据可追溯"
+    },
+    {
+      "id": 49,
+      "title": "回滚治理",
+      "group": "security-review",
+      "files": [
+        "scripts/fayo-settings-rollback-rehearsal.js",
+        "src/core/authority-audit-backup.js"
+      ],
+      "acceptance": "现场演练，保留新有效数据"
+    },
+    {
+      "id": 50,
+      "title": "统一验收",
+      "group": "security-review",
+      "files": [
+        "scripts/system-governance.js",
+        "scripts/audit-fayo-integration-gates.js"
+      ],
+      "acceptance": "101项分项证据，静态/离线/运行/生产分离"
+    }
+  ],
+  "health": [
+    {
+      "id": 1,
+      "title": "行情准确性",
+      "governanceIds": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "title": "数据源时效",
+      "governanceIds": [
+        2,
+        4,
+        8
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "title": "多源一致性",
+      "governanceIds": [
+        3,
+        7,
+        10
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "title": "历史完整性",
+      "governanceIds": [
+        6,
+        21
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "title": "51项技能",
+      "governanceIds": [
+        11,
+        12,
+        15,
+        43
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "title": "策略运行",
+      "governanceIds": [
+        16,
+        17,
+        19
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "title": "每日复盘",
+      "governanceIds": [
+        21,
+        22
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "title": "AI证据",
+      "governanceIds": [
+        26,
+        27
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "title": "财务排雷",
+      "governanceIds": [
+        28,
+        29
+      ],
+      "files": [
+        "src/core/fayo-e3-financial-table.js",
+        "src/core/public-stock-financials.js"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "新闻公告",
+      "governanceIds": [
+        28
+      ],
+      "files": [
+        "src/core/news-evidence-journal.js"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "模拟盘账务",
+      "governanceIds": [
+        5,
+        49
+      ],
+      "files": [
+        "src/core/paper-replay.js",
+        "src/core/paper-audit.js"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "飞书公共",
+      "governanceIds": [
+        10,
+        30
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "title": "飞书私密",
+      "governanceIds": [
+        30,
+        41,
+        42
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "title": "CPU",
+      "governanceIds": [
+        31
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "title": "内存",
+      "governanceIds": [
+        32
+      ],
+      "files": []
+    },
+    {
+      "id": 16,
+      "title": "磁盘",
+      "governanceIds": [
+        33,
+        39
+      ],
+      "files": []
+    },
+    {
+      "id": 17,
+      "title": "网络",
+      "governanceIds": [
+        9,
+        34
+      ],
+      "files": []
+    },
+    {
+      "id": 18,
+      "title": "任务队列",
+      "governanceIds": [
+        13,
+        37
+      ],
+      "files": []
+    },
+    {
+      "id": 19,
+      "title": "费用授权",
+      "governanceIds": [
+        40,
+        43
+      ],
+      "files": []
+    },
+    {
+      "id": 20,
+      "title": "版本回滚",
+      "governanceIds": [
+        47,
+        48,
+        49
+      ],
+      "files": []
+    }
+  ],
+  "baselineMetrics": [
+    "pageResponseMs",
+    "apiP50Ms",
+    "apiP95Ms",
+    "serviceStartupMs",
+    "cpuUsage",
+    "memoryUsage",
+    "diskGrowthBytes",
+    "networkRequestCount",
+    "taskBacklog",
+    "taskDurationMs",
+    "failureRate",
+    "quoteFreshness",
+    "dataCoverage",
+    "sourceVerification",
+    "pickReviewCoverage",
+    "deviceConsistency",
+    "feishuAccuracy"
+  ]
+}
