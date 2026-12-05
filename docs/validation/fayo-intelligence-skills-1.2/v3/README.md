@@ -233,3 +233,9 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 审阅TickTests纯固定载荷及mock传输后，原固定SHA离线审计脚本增加该类31项，合计100/100、0失败/跳过、0被拦截网络/子进程尝试；见upstream-ticks-offline.log。Python socket审计不是内核沙箱，未执行上游Live测试、未采集逐笔、未采用其内部重试或撮合规则。FAYO实际接入仍须现有governor、请求预算和逐字段/交易日/完整性门禁。
 
 2026-12-05T20:39Z原网关verify_backup核对3个既有全量包tar完整性通过；restore_drill在独立临时目录提取最新包server.js/package.json，package相同、server不同于当前生产。最小非私有数据回执existing-backup-isolated-drill.json。包早于候选，未创建候选新备份；没有恢复私有配置/历史、没有启动恢复服务或证明网关保留，不能签收生产数据连续性/带外恢复。未执行rollback_program/safe_rollback，全部生产数据保留。
+
+## 开放PR去重与共享文件再核对
+
+20:44Z将原查询上限30扩为100，检索实际返回29个open PR（含本PR）；获取其余28个准确head refs，逐一以各自与dev c34aff46的真实merge-base检查改动路径。open-pr-overlap-snapshot.json只含公开PR元数据/头SHA/路径，不保存完整对话。不把搜索快照当任意时刻穷尽证明，尚未枚举非PR分支。
+
+新#753与strategy-comparison-view共享；#752/#754/#755运行文件无直接重叠，但仍独立候选，不继承其验收。旧#726与governor/治理/就绪共享，旧#702/#708及多份UI草稿与operations/浏览器共享，全部保留，不用旧文件覆盖本轮。#743准确原头已经本候选祖先，避免重复开发/计数。对#753/#726另做git merge-tree只读文本预检，结果见shared-branch-textual-merge-check.json，未移动工作分支、未自动合并草稿；文本无冲突不等于消费者验证通过。原#750/#751治理对账仍独立处理，不擅自覆盖其完成率解释。
