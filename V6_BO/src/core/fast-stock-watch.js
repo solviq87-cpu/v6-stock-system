@@ -3,12 +3,16 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {writePrivateSettings} = require('../server/settings-paths');
+const {isProxy}=require('node:util').types;
 
 const MAX_WATCH = 20;
 const isWatchCode = code => typeof code === 'string' && /^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(code);
 
 function validCondition(value) {
-  return value && ['above','below'].includes(value.direction) && Number.isFinite(value.price) && value.price > 0 &&
+  if(!value||typeof value!=='object'||isProxy(value)||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value))||Object.getOwnPropertySymbols(value).length)return false;
+  const keys=['direction','price','approachDistance','expiresAt'],fields=Object.getOwnPropertyDescriptors(value);
+  if(Object.keys(fields).length!==keys.length||keys.some(k=>!Object.hasOwn(fields,k)||!Object.hasOwn(fields[k],'value')||!fields[k].enumerable))return false;
+  return ['above','below'].includes(value.direction) && Number.isFinite(value.price) && value.price > 0 &&
     Number.isFinite(value.approachDistance) && value.approachDistance >= 0 && value.approachDistance < value.price &&
     Number.isSafeInteger(value.expiresAt) && value.expiresAt > 0 && Number.isFinite(new Date(value.expiresAt).getTime());
 }
