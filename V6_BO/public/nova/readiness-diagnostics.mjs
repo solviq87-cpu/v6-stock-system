@@ -61,5 +61,15 @@ export function projectReadinessDiagnostics(raw,{now=Date.now(),expectedVersion=
   }
   if(valid)requirementMapping={rows,completionRate:null,effectiveTaskDenominator:null};
  }
- return {status:'observed',asOf,ageMs:clock-asOf,version:sourceVersion,instanceRole:raw.instanceRole,components,dependencies,gaps,trace,resources,requirementMapping};
+ const receipt=raw.localWorkflowReceipts;let localWorkflowReceipts=null;
+ if(receipt?.schemaVersion===1&&receipt.scope==='local-workflow-file-receipts-not-acceptance'&&stamp(receipt.observedAt)&&receipt.observedAt<=asOf&&
+  ['complete','currentTreeTested','productionCertified'].every(k=>receipt[k]===false)&&
+  ['recordedGroups','matchingGroups','pendingGroups'].every(k=>count(receipt[k])!==null&&receipt[k]<=51)&&
+  receipt.matchingGroups<=receipt.recordedGroups&&receipt.pendingGroups===receipt.recordedGroups-receipt.matchingGroups&&
+  Array.isArray(receipt.pendingCandidateNumbers)&&receipt.pendingCandidateNumbers.length===receipt.pendingGroups&&
+  Array.from(receipt.pendingCandidateNumbers).every((n,i,a)=>Number.isInteger(n)&&n>=1&&n<=51&&(!i||n>a[i-1]))){
+  localWorkflowReceipts={observedAt:receipt.observedAt,recordedGroups:receipt.recordedGroups,matchingGroups:receipt.matchingGroups,
+   pendingGroups:receipt.pendingGroups,pendingCandidateNumbers:[...receipt.pendingCandidateNumbers]};
+ }
+ return {status:'observed',asOf,ageMs:clock-asOf,version:sourceVersion,instanceRole:raw.instanceRole,components,dependencies,gaps,trace,resources,requirementMapping,localWorkflowReceipts};
 }

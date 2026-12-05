@@ -1,0 +1,54 @@
+{
+  "scope": "local-candidate-integration-not-complete-task-or-production-acceptance",
+  "baseline": "8d942ce00e3cd9b1aea9ce388f1e4ec20c38c003",
+  "sourceMergeHead": "8bac69de8cb112259d7122e691f0c9c5bef38505",
+  "sourcePrHeads": {
+    "752": "7a8e20ef7c1167c106d87a29e0012b6fb5ce32a9",
+    "754": "04a392ea5111957a1d46fb1d192d4f2806353bf4",
+    "755": "c1f8178c501bfecb43a4ce44a6aa3a06cee651e5"
+  },
+  "sourceFileSha256": {
+    "V6_BO/config/intelligence-skills.json": "38f7708289aae1e325b2f517945264cb7f6210a1ad695ad79bcef666db104ae0",
+    "V6_BO/scripts/skills-manager.js": "5c3b153999a1247601be9239f6f959565c082171d4355d926c69f9d68ba10e98",
+    "V6_BO/src/core/stock-intelligence-memory.js": "1a1305138d5add1cf809b8caf5c77a6895f2b1a31024a9a9fd3815065f8e298f",
+    "V6_BO/src/core/quant-resource-index.js": "c9f315420bea3686c8acc0b05e21691e0aa0d05a7f400ce6448e92439c463952",
+    "V6_BO/scripts/learning-runtime-preflight.js": "0ec963b64b28854c9fb977da951632039825dd860b4cec4243e12a408d0fcb6a"
+  },
+  "focusedTests": 54,
+  "consumerTests": 48,
+  "failed": 0,
+  "skipped": 0,
+  "candidateCount": 51,
+  "localWorkflowRecorded": 12,
+  "localWorkflowFilesMatch": 10,
+  "staleWorkflowCandidateNumbers": [
+    24,
+    43
+  ],
+  "referenceFileMatchCount": 9,
+  "productionVerified": false,
+  "externalInstalls": [],
+  "externalCalls": [],
+  "productionEnables": [],
+  "original141DenominatorChanged": false,
+  "fullV3Denominator": null,
+  "newHeadCIApproved": false,
+  "postSummarySourceFileSha256": {
+    "V6_BO/config/system-governance.json": "5555e35ac27364b3ad5e54833468fbec8c4c94f9cc2a2d4c015c30da37860005",
+    "V6_BO/config/intelligence-skills.json": "38f7708289aae1e325b2f517945264cb7f6210a1ad695ad79bcef666db104ae0",
+    "V6_BO/scripts/skills-manager.js": "5c3b153999a1247601be9239f6f959565c082171d4355d926c69f9d68ba10e98",
+    "V6_BO/src/core/stock-intelligence-memory.js": "1a1305138d5add1cf809b8caf5c77a6895f2b1a31024a9a9fd3815065f8e298f",
+    "V6_BO/src/core/quant-resource-index.js": "c9f315420bea3686c8acc0b05e21691e0aa0d05a7f400ce6448e92439c463952",
+    "V6_BO/scripts/learning-runtime-preflight.js": "0ec963b64b28854c9fb977da951632039825dd860b4cec4243e12a408d0fcb6a",
+    "V6_BO/src/core/system-readiness.js": "e909bfc2dac920140d059bd476cbc45c7ef24087d2242eec72bef05ac4953ccb",
+    "V6_BO/public/nova/readiness-diagnostics.mjs": "44fda58d0f7ba2244ebd331313bb59d47688e222e727ffd9a0627e73072ac607",
+    "V6_BO/public/nova/operations.js": "1e8278690c2ff6082b93d2dc03623b9cd8a782ad3b2134d244035d65fc42987d",
+    "V6_BO/scripts/fayo-operations-browser-check.js": "2cef6f4e9fcd3534234f892c211358f4d9fdfffb3303da4a39927d48ec3fedde",
+    "V6_BO/tests/governance-local-receipts-readout.test.mjs": "b59a265be66308d42021dc755e217c0f70f60638bf0ca811a2929da0cc3db128"
+  },
+  "postSummaryFocusedTests": 105,
+  "postSummaryFailed": 0,
+  "postSummarySkipped": 0,
+  "originalOperationsBrowserPassed": true,
+  "governanceRegistryTests": 13
+}

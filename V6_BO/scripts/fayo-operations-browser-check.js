@@ -183,6 +183,11 @@ const server=http.createServer((req,res)=>{
    assert.equal(await mapping.locator('tbody tr').count(),32);
    assert.ok((await mapping.locator('tbody tr td:last-child').allTextContents()).every(value=>value==='待核验'));
    assert.match(await mapping.innerText(),/有效任务分母和完成率待审计/);
+   const receipt=mapping.locator('[data-local-workflow-receipts="observed"]'),local=requirementReceipt.localWorkflowReceipts;
+   assert.ok(local,'the current registry must provide bounded local receipt groups');
+   const receiptText=await receipt.innerText();
+   assert.ok(receiptText.includes('登记 '+local.recordedGroups+' 组')&&receiptText.includes('文件一致 '+local.matchingGroups+' 组')&&receiptText.includes('待复核 '+local.pendingGroups+' 组'));
+   assert.match(receiptText,/不是完整任务或生产验收/);
    if(width===390){
     const originalMapping=await mapping.elementHandle();
     await mapping.locator('summary').focus();
@@ -198,6 +203,10 @@ const server=http.createServer((req,res)=>{
    assert.equal(await mapping.evaluate(node=>node.open),true,'unchanged original mapping retains disclosure');
    await mapping.locator('summary').click();
   }
+  await page.evaluate(raw=>{const invalid=structuredClone(raw);invalid.localWorkflowReceipts.productionCertified=true;window.activeContext.state.systemReadiness=invalid;window.stateListeners.forEach(fn=>fn());},requirementReceipt);
+  const invalidReceipt=page.locator('[data-readiness-detail="v3-requirements"] [data-local-workflow-receipts="unverified"]');
+  assert.match(await invalidReceipt.textContent(),/不能视为零缺口/);
+  await page.evaluate(raw=>{window.activeContext.state.systemReadiness=raw;window.stateListeners.forEach(fn=>fn());},requirementReceipt);
   const groupDates=Array.from({length:44},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
   const groupHistory={source:'fixture',asOf:groupDates.at(-1),stocks:[{code:'600001',bars:groupDates.map(date=>({date,open:10,close:10,high:10.1,low:9.9,volume:100000}))}]};
   const groupReport=require('../src/core/unified-strategy-project').runUnifiedStrategyProject(groupHistory).strategyComparison;
