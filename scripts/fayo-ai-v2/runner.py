@@ -358,10 +358,13 @@ def validate():
         for path in p["tests"]:
             tests[path] = docker_check(root, ["node", "--test", "--test-concurrency=1", path[len("V6_BO/"):]], 90)
     passed = all(v == "pass" for v in syntax.values()) and len(tests) == len(p["tests"]) and all(v == "pass" for v in tests.values())
-    report = {"proposal_sha256": digest(manifest.read_bytes()), "syntax": syntax, "tests": tests, "targeted_status": "pass" if tests and passed else "not-run" if not p["tests"] else "fail", "full_ci": "not-run", "publishable": passed}
+    publishable = passed and bool(tests) and p["mode"] == "draft"
+    report = {"proposal_sha256": digest(manifest.read_bytes()), "syntax": syntax, "tests": tests, "targeted_status": "pass" if tests and passed else "not-run" if not p["tests"] else "fail", "full_ci": "not-run", "publishable": publishable}
     save(OUT / "validation.json", report)
     summary("Syntax: " + str(sum(v == "pass" for v in syntax.values())) + "/" + str(len(syntax)) + "; existing targeted tests: " + str(sum(v == "pass" for v in tests.values())) + "/" + str(len(p["tests"])) + ". Full CI not run. No test output is published from the sandbox.")
     need(passed, "Validation failed or timed out; no branch publication.")
+    if p["mode"] == "draft":
+        need(publishable, "Draft publication requires at least one actual passing existing test; no branch publication.")
 
 def publish():
     manual_guard()
