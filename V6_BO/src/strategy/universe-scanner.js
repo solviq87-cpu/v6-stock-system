@@ -1,5 +1,5 @@
  'use strict';
-const {validateFeed}=require('./feed-quality');
+const {validateFeed,scanSymbol,scanSymbolCounts,applyScanIdentityGate}=require('./feed-quality');
 const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
 const {evaluateCandidate}=require('./strategy-service');
 const {classifyLimitLadder}=require('./limit-ladder-engine');
@@ -10,7 +10,7 @@ const {evaluateLinkage,buildLinkagePools}=require('./market-sector-pattern-linka
 const {updateLifecycle}=require('./signal-pool-lifecycle');
 function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requireReal=false,previousStates=[],strategyResearch,opportunityResearch}={}){
  if(!Array.isArray(stocks))throw TypeError('stocks必须为数组');
- const seen=new Set(),items=[];
+ const counts=scanSymbolCounts(stocks),items=[];
  const opportunityEnabled=opportunityResearch!==undefined&&opportunityResearch!==false;
  const earlyTools=opportunityEnabled?require('./early-opportunity-research'):null;
  const sectorTools=opportunityEnabled?require('./sector-rotation-history'):null;
@@ -25,13 +25,10 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
  }
  const issuerDocs=optional.status==='research-only'?[...optional.announcements,...optional.withdrawnAnnouncements]:[];
  for(const stock of stocks){
-  const symbol=String(stock.symbol||stock.code||'').trim();
+  const symbol=scanSymbol(stock);
   const indicatorContext=createHistoricalIndicatorContext();
   try{
-  const quality=validateFeed(stock,{now,maxAgeMs,requireReal,indicatorContext});
-  if(!symbol){quality.errors.push('股票代码缺失');quality.usable=false;}
-  if(seen.has(symbol)){quality.errors.push('重复股票代码');quality.usable=false;}
-  seen.add(symbol);
+  const quality=applyScanIdentityGate(validateFeed(stock,{now,maxAgeMs,requireReal,indicatorContext}),symbol,counts);
   const evaluated=quality.usable?evaluateCandidate({stock,market,indicatorContext,researchContext,factorOptions:{requireLiquidityEvidence:requireReal}}):null;
   const ladder=quality.usable?classifyLimitLadder(stock,{asOf:now,indicatorContext}):null;
   const tradable=!!(evaluated&&evaluated.pass&&!stock.isST&&!stock.suspended&&stock.tradable!==false&&quality.fresh);

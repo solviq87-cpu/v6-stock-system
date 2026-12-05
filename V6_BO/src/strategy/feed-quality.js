@@ -1,6 +1,6 @@
  'use strict';
 const {barsToIndicators}=require('./historical-indicators');
-const {barOwnersMatch}=require('./kline-bar-validation');
+const {barOwnersMatch,aShareIdentity}=require('./kline-bar-validation');
 const SOURCES=new Set(['eastmoney','tonghuashun','akshare','simulated','imported']);
 const num=x=>typeof x==='number'&&Number.isFinite(x);
 const scalarNumber=x=>num(x)||(typeof x==='string'&&x.trim()!==''&&Number.isFinite(Number(x)));
@@ -100,4 +100,25 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,in
   source:feed.source||null,timestamp:validTimestamp?feed.timestamp:null,simulated,historical,
   barDate,barAgeDays,freshnessBasis:'feed-timestamp-only',errors,warnings,indicatorReady:ind.valid&&ind.ready};
 }
-module.exports={validateFeed,validateHistoricalBars,SOURCES};
+// Count the entire input before evaluating any candidate. The first copy of
+// a duplicated security is just as ambiguous as the later copies.
+const scanSymbol=stock=>String(stock?.symbol||stock?.code||'').trim();
+function scanKey(symbol){
+ if(!symbol)return null;
+ try{const id=aShareIdentity(symbol);if(id)return id.exchange+':'+id.code;}catch{}
+ return symbol;
+}
+function scanSymbolCounts(stocks){
+ const counts=new Map();
+ for(const stock of stocks){const key=scanKey(scanSymbol(stock));if(key)counts.set(key,(counts.get(key)||0)+1);}
+ return counts;
+}
+function applyScanIdentityGate(quality,symbol,counts){
+ const key=scanKey(symbol);
+ if(!key||counts.get(key)!==1){
+  quality.errors.push(key?'重复股票代码':'股票代码缺失');
+  quality.usable=false;quality.fresh=false;
+ }
+ return quality;
+}
+module.exports={validateFeed,validateHistoricalBars,SOURCES,scanSymbol,scanSymbolCounts,applyScanIdentityGate};

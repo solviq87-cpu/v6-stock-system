@@ -1,5 +1,6 @@
 'use strict';
 // Deterministic research-only watch pool lifecycle. No trading, external messaging or score changes.
+const {barOwnersMatch}=require('./kline-bar-validation');
 const VALID=new Set(['observe','focus','risk-review','weakening','archived']);
 const RX=/^\d{6}$/,DATE=/^\d{4}-\d{2}-\d{2}$/;
 const dateOk=d=>typeof d==='string'&&DATE.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(Date.parse(d+'T00:00:00Z')).toISOString().slice(0,10)===d;
@@ -9,6 +10,22 @@ const dayDiff=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00
 const validClock=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
 const validCount=n=>Number.isSafeInteger(n)&&n>=0&&n<=10000;
 const marketDay=t=>new Date(t+8*3600000).toISOString().slice(0,10);
+const adverseEvidence=value=>value&&(['sourceConflict','quoteSourceConflict','conflict','synthetic','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(value,k)&&value[k]!==false)||value.evidenceStatus==='conflict'||value.quoteStatus==='conflict');
+// A direct lifecycle caller may provide a date-only projection (no bars).
+// If it provides a series, however, no malformed, cross-security, disputed,
+// partly dated or out-of-order bar can acquire observation eligibility.
+function seriesConsistent(item,today){
+ if(item.bars===undefined)return true;
+ const bars=item.bars;
+ if(!Array.isArray(bars)||!bars.length||!barOwnersMatch(item,bars)||bars.some(adverseEvidence))return false;
+ let dated=0,previous=null;
+ for(const bar of bars){
+  if(bar.date===undefined||bar.date===null||bar.date==='')continue;
+  if(!dateOk(bar.date)||bar.date>today||previous!==null&&bar.date<=previous)return false;
+  dated++;previous=bar.date;
+ }
+ return dated===0||dated===bars.length;
+}
 // Original producer strategy-pack identity, not a verified performance label.
 function producerIdentity(strategy){
  if(strategy==null)return null;
@@ -89,8 +106,9 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   const expired=!dated||(dayDiff(today,sourceDate)>expiryDays);
   const producer=producerIdentity(item.strategy);
   const identityConflict=[item.code,p.symbol,p.code,last?.symbol,last?.code].some(id=>id!=null&&id!==symbol)||
-   item.patternDate!=null&&last?.date!=null&&item.patternDate!==last.date;
-  const adverse=[item,quality,p,last].some(value=>value&&(['sourceConflict','quoteSourceConflict','conflict','synthetic','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(value,k)&&value[k]!==false)||value.evidenceStatus==='conflict'||value.quoteStatus==='conflict'));
+   item.patternDate!=null&&last?.date!=null&&item.patternDate!==last.date||
+   quality.barDate!=null&&quality.barDate!==sourceDate||!seriesConsistent(item,today);
+  const adverse=[item,quality,p,last].some(adverseEvidence);
   const qualityReady=quality.usable===true&&quality.simulated===false&&quality.fresh===true&&p.usable!==false&&dated&&!expired&&producer!==false&&!identityConflict&&!adverse;
   const matched=safeArr(p.matched).filter(x=>x?.status==='matched'&&x.side==='bullish').map(x=>safeId(x.id)).filter(Boolean);
   const risks=safeArr(p.matched).filter(x=>x?.status==='matched'&&x.side==='bearish').map(x=>safeId(x.id)).filter(Boolean);
