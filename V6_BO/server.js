@@ -370,7 +370,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261204aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261205aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -5509,7 +5509,7 @@ async function rebuildPool({follow = false} = {}) {
       console.log(`[pool] 资金门槛无人达标，退回"已过八字闸门的次优票" ${safe.length} 只`);
     } else {
       picked = [];
-      console.log('[pool] ⚠️ 全部候选均被判为高位加速/破位整理 —— 宁缺勿滥，本次精选池为空');
+      console.log(`[pool] 本次精选为空：已评分 ${scored.length} 只，其中阶段排除 ${scored.filter(baziBlocked).length} 只、阶段未知 ${scored.filter(baziUnknown).length} 只；无完整准入证据不入池，不能据此判断全市场无机会`);
     }
   }
   const baziKicked = beforeGate - picked.length;
@@ -8322,14 +8322,14 @@ function runDataAccuracyMonitor() {
     if (bs) {
       if (bs.emRateTriggers > 0) {
         const minsAgo = bs.emRateLastAt ? Math.round((Date.now() - bs.emRateLastAt) / 60000) : null;
-        warn(`东财限流退避本次运行累计触发 ${bs.emRateTriggers} 次（末次约 ${minsAgo == null ? '?' : minsAgo + ' 分钟'}前${bs.emRateCooldownLeft ? '，当前冷却 ' + Math.round(bs.emRateCooldownLeft / 1000) + 's' : ''}）——频繁触发=IP 被限流，需查上游`);
-      } else ok('东财限流退避本次运行 0 触发（IP 健康）');
+        warn(`行情来源限制响应本次运行累计触发 ${bs.emRateTriggers} 次（末次约 ${minsAgo == null ? '?' : minsAgo + ' 分钟'}前${bs.emRateCooldownLeft ? '，当前冷却 ' + Math.round(bs.emRateCooldownLeft / 1000) + 's' : ''}）——需按供应商门禁状态核对原因，不能据此断定东财或IP故障`);
+      } else ok('本次未记录供应商限制响应（不等于已验证可用）');
       const down = [];
       if (bs.emKlineDown) down.push('东财K线已熔断切腾讯');
       if (bs.thsKlineDown) down.push('同花顺K线已熔断');
       if (bs.boardBackoffLeft) down.push(`板块成分退避中(${Math.round(bs.boardBackoffLeft / 1000)}s)`);
       if (down.length) warn('数据源降级兜底生效中：' + down.join('；'));
-      else ok('三级源(东财/同花顺/腾讯)主源均在线，无降级兜底');
+      else ok('本次未记录数据源熔断；实际可用性仍需对应行情回执');
       if (bs.inflight > 0) ok(`并发去重进行中：${bs.inflight} 个在途请求合并`);
     }
   } catch (e) { warn('限流退避观测失败：' + ((e && e.message) || e)); }
@@ -20148,6 +20148,14 @@ async function initStep(name, fn, ms) {
     console.log(`[init] ${name} 完成 ${Date.now() - t0}ms`);
   } catch (e) {
     console.error(`[init] ${name} 失败（已跳过，不影响其它定时任务）: ${(e && e.message) || e}`);
+    if (e?.code === 'MARKET_RESTRICTED') {
+      try {
+      // Governor observations may describe a retained cooldown, not a new HTTP response.
+      const providers = em.backoffStats().marketRequests.map(row => Object.fromEntries(
+        ['provider','active','queued','cooldownUntil','cooldownLeftMs','restrictionStatus','responses403','responses429','lastStartAt','stateUnavailable'].map(key=>[key,row[key]])));
+      console.warn('[market-health] ' + JSON.stringify({stage:name,scope:'governor-state',observedAt:Date.now(),providers}));
+      } catch { console.warn('[market-health] ' + JSON.stringify({stage:name,scope:'governor-state',state:'unavailable'})); }
+    }
   }
 }
 
@@ -20863,23 +20871,34 @@ async function init() {
   //    所以没必要等行情就绪 —— 改成「就绪即扫」：40 秒起每 20 秒探一次，学习库一有数据就扫。
   // ⚠️ 声明必须写在 _bootScan 之前：异步 IIFE 里会赋值 _bootScanDone，
   //    写在后面虽然碰巧能在 await 之后执行，但 TDZ 一改顺序就炸，而且 node --check 查不出来。
-  let _bootScanDone = false, _bootScanTries = 0;
+  let _bootScanDone = false, _bootScanTries = 0, _bootScanBusy = false;
+  const _bootScanResults = {}; // Completed stages survive a later stage's busy/failure result.
   const _bootScan = () => {
+    // The in-flight chain owns completion; timer probes must not start it again.
+    if (_bootScanDone || _bootScanBusy) return false;
     const db = laDb();
     if (!db || !db.n) { remedySkip('bootScan', 'bootScanNoDb'); return false; }   // 学习库还没加载完，下一轮再试
+    _bootScanBusy = true;
     (async () => {
+      try {
       const _rs = [];
       // 副本（本地）也扫：它不外推（push 侧另有 isReplica 拦），但自己的面板要看得到
       try {
-        const r = await scanTrendUniverse(30);
-        const rs = await scanSteadyUp(12);
+        const r = _bootScanResults.trend || await scanTrendUniverse(30);
+        if (r?.ok === true && !r.running) _bootScanResults.trend = r;
+        const rs = _bootScanResults.steady || await scanSteadyUp(12);
+        if (rs?.ok === true && !rs.running) _bootScanResults.steady = rs;
         _rs.push(r, rs);
         // 涨停前形态：先入库再扫（首次启动库是空的，不入库就没法预测）
         try {
-          const iz = await runZtpreIngest();
-          if (iz && iz.added) console.log(`[ztpre] 启动入库 ${iz.added} 条，累计 ${iz.total} 条`);
-          const rz = await scanZtPre(20);
-          if (rz && rz.ok) console.log(`[ztpre] 启动扫描：${rz.scanned} 只 → 有效 ${rz.total} 只，取前 ${rz.top} 只（${rz.ms}ms）`);
+          let rz = _bootScanResults.ztpre;
+          if (!rz) {
+            const iz = await runZtpreIngest();
+            if (iz && iz.added) console.log(`[ztpre] 启动入库 ${iz.added} 条，累计 ${iz.total} 条`);
+            rz = await scanZtPre(20);
+            if (rz?.ok === true && !rz.running) _bootScanResults.ztpre = rz;
+            if (rz && rz.ok) console.log(`[ztpre] 启动扫描：${rz.scanned} 只 → 有效 ${rz.total} 只，取前 ${rz.top} 只（${rz.ms}ms）`);
+          }
           _rs.push(rz);
         } catch (e) { console.error('[ztpre] 启动失败:', e && e.message); _rs.push({ ok: false, error: e && e.message }); }
         console.log(`[trend-scan] 启动首扫完成：趋势 ${(S.trendScan || []).length} 只 / 连涨 ${(S.steadyUp || []).length} 只 / 涨停前 ${(S.ztPre || []).length} 只`);
@@ -20895,6 +20914,7 @@ async function init() {
       const _agg = _rs.some(x => x && x.running) ? { running: true }
         : (_rs.some(x => x && x.ok === false) ? { ok: false, error: (_rs.filter(x => x && x.error)[0] || {}).error } : { ok: true });
       if (remedyDone('bootScan', _agg, _out)) _bootScanDone = true;
+      } finally { _bootScanBusy = false; }
     })();
     return true;
   };

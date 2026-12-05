@@ -144,8 +144,8 @@ export function createTradingHome(ctx,accountPanel,brief){
   stamp.dataset.marketPhase=session.phase;
   stamp.dataset.dataDay=session.day||'';
   const quotes=parts.indexAvailability;
-  if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,'暂未收到报价',node)));
-  else updateReadout(indexHost,homeEmpty('三大指数','暂未收到当期报价',...parts.indices));
+  if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,quotes[i].conflict?'来源冲突，待核验':'暂未收到报价',node)));
+  else updateReadout(indexHost,homeEmpty('三大指数',quotes.some(q=>q.conflict)?'来源冲突，待核验':'暂未收到当期报价',...parts.indices));
   // The account panel itself must not stay mounted in an unauthorized disclosure.
   const canReadAccount=ctx.role==='edit';
   if(!canReadAccount){hasAccount=false;positions=null;}

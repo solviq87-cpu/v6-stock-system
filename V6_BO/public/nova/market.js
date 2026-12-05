@@ -309,15 +309,16 @@ export function marketOverviewParts(state,{homeDay}={}){
   const now=Date.now();
   const originalAt=useQuote&&Number.isSafeInteger(quote.receivedAt)&&quote.receivedAt>=at&&quote.receivedAt<=now&&
     (quote.vendorQuoteAt===at||quote.quoteAt===at&&['tencent-index','sina-index'].includes(quote.quoteSource))?at:null;
-  const conflict=!!(quote?.sourceConflict||quote?.quoteSourceConflict||quote?.conflict);
+  const conflict=!!useQuote&&!!(quote?.sourceConflict||quote?.quoteSourceConflict||quote?.conflict);
+  const displayPrice=conflict?null:price,displayChange=conflict?null:change;
   const quoteKind=indexOverviewQuoteKind({useQuote,target,intradayQuote,actual,today,lastSession,originalAt,now,conflict});
   const provider=useQuote?indexProvider(quoteSource(quote)):series?.source;
-  indexAvailability.push({name,ready:Number.isFinite(price),source:provider,day:actual,
+  indexAvailability.push({name,ready:Number.isFinite(displayPrice),source:provider,day:actual,
     originalAt,kind:quoteKind,conflict});
   const compactTime=useQuote&&homeDay&&stamp===homeDay;
   const quoteTime=useQuote?dateTime(at):series?.day;
-  return h('article',{class:'fy-overview-index '+direction(change),'data-index':code},h('h3',{},name),
-   h('div',{},h('strong',{},Number.isFinite(price)?format(price):'暂无报价'),Number.isFinite(change)?h('b',{},percent(change)):null),chart,
+  return h('article',{class:'fy-overview-index '+direction(displayChange),'data-index':code},h('h3',{},name),
+   h('div',{},h('strong',{},Number.isFinite(displayPrice)?format(displayPrice):conflict?'待核验':'暂无报价'),Number.isFinite(displayChange)?h('b',{},percent(displayChange)):null),chart,
    useQuote||series?h('small',{class:'fy-index-meta','data-index-quote-at':useQuote?String(at):null},
     h('time',{datetime:useQuote?new Date(at).toISOString():series.day,title:compactTime?quoteTime:null},
      compactTime?quoteTime.split(' ').at(-1):quoteTime),
@@ -363,7 +364,7 @@ export function marketOverviewParts(state,{homeDay}={}){
    Array.isArray(state.abMove?.items)?h('p',{},'复查异动预警 ',h('b',{},new Set(state.abMove.items.filter(r=>r.code).map(r=>r.code)).size+' 只')):null,
    wide?h('p',{},'统计范围跌停 ',h('b',{},wide.downLimit+' 家'),h('small',{},wide.scope+' · '+wide.day+' · '+(wide.kind==='market-distribution-intraday'?'盘中统计':'收盘参考')+' · '+dateTime(wide.quoteAt)+' · '+wide.source)):null,
    closes.length>1?h('p',{title:shSeries.day+' · '+shSeries.source},'上证近 '+closes.length+' 日最大回撤 ',h('b',{},format(drawdown,1)+'%')):null,
-   hasBreaks?h('p',{},'复盘样本开板回封 ',h('b',{},summary.opened.length+' 只'),h('small',{},reviewDay+' · '+(reviewDay===(target||currentDay)?'同日复盘记录':'历史复盘（非本期）')+' · 非全市场炸板率')):null,
+   hasBreaks?h('p',{},'复盘样本开板回封 ',h('b',{},summary.opened.length+' 只'),h('small',{class:'fy-muted'},reviewDay+' · '+(reviewDay===(target||currentDay)?'同日复盘记录':'历史复盘（非本期）')+' · 非全市场炸板率')):null,
    !hasRisk?h('small',{},'本期尚无可核实的市场风险记录。'):null);
  return {indices,indexAvailability,sentiment,environment,risk,breadth,breadthLabel,
   breadthCount:fromLive?native.scope.sample:wide?.observed,breadthTotal:fromLive?null:wide?.total,hasSentiment:breadth!==null||!!sealing||!!emotion,
@@ -376,7 +377,7 @@ export function marketOverviewCards(state){
 export function ticker(state,{verifiedOnly=false}={}) {
  const labels={'1.000001':'上证指数','0.399001':'深证成指','0.399006':'创业板指','1.000688':'科创 50'};
  const data=state?.dashboard?.indices||[];
- return h('section',{class:'fy-market-ticker fy-index-evidence','aria-label':'指数快照'},Object.entries(labels).filter(([code])=>{if(!verifiedOnly)return true;const r=data.find(x=>x.code===code);return Number.isFinite(r?.price)&&r.price>0&&Number.isFinite(quoteAt(r))&&quoteAt(r)>0&&quoteAt(r)<=Date.now()&&!!(r.quoteSource||r.source||r.quoteProvider);}).map(([code,name])=>{const row=data.find(x=>x.code===code)||{};return h('div',{},h('span',{},name),h('strong',{class:direction(row.pct)},format(row.price)),h('small',{class:direction(row.pct)},percent(row.pct)),h('small',{class:'fy-quote-time'},quoteLabel(row)),h('small',{class:'fy-muted'},'单源观测 · 尚未交叉核验'));}));
+ return h('section',{class:'fy-market-ticker fy-index-evidence','aria-label':'指数快照'},Object.entries(labels).filter(([code])=>{if(!verifiedOnly)return true;const r=data.find(x=>x.code===code);return Number.isFinite(r?.price)&&r.price>0&&Number.isFinite(quoteAt(r))&&quoteAt(r)>0&&quoteAt(r)<=Date.now()&&!!(r.quoteSource||r.source||r.quoteProvider);}).map(([code,name])=>{const row=data.find(x=>x.code===code)||{},conflict=!!(row.sourceConflict||row.quoteSourceConflict||row.conflict);return h('div',{},h('span',{},name),h('strong',{class:conflict?'':direction(row.pct)},conflict?'待核验':format(row.price)),h('small',{class:conflict?'':direction(row.pct)},conflict?'—':percent(row.pct)),h('small',{class:'fy-quote-time'},quoteLabel(row)),h('small',{class:'fy-muted'},conflict?'来源冲突，待核验':'单源观测 · 尚未交叉核验'));}));
 }
 function digestDiscipline(digest) {
  const item=digest?.idxDisc,day=typeof item?.day==='string'&&/^\d{4}-?\d{2}-?\d{2}$/.test(item.day)?reviewDate(item.day):null;
