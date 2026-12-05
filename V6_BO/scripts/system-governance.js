@@ -4,12 +4,14 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {run:skillsRun}=require('./skills-manager');
 const {assessExternalProposal}=require('../src/core/skill-zero-cost-gate');
 const ROOT=path.resolve(__dirname,'..');
-const safePath=x=>typeof x==='string'&&/^[a-zA-Z0-9_./-]+$/.test(x)&&!x.split('/').some(p=>p===''||p==='.'||p==='..');
+const allowedTop=new Set(['em.js','server.js','requirements-research-sources.txt','requirements-six-photo-sources.txt']);
+const safePath=x=>typeof x==='string'&&(allowedTop.has(x)||/^(src|scripts|config|public|docs|tests|integration)\/[a-zA-Z0-9_./-]+$/.test(x))&&!x.split('/').some(p=>p===''||p==='.'||p==='..');
 function buildReport(config,skills,exists){
  if(config?.schemaVersion!==1||config.maxNewExternalFeeCny!==0||!Array.isArray(config.items)||config.items.length!==50||!Array.isArray(config.health)||config.health.length!==20||!Array.isArray(config.centers)||config.centers.length!==6||skills?.candidateCount!==51||skills.profile!=='zero-cost'||!Array.isArray(skills.candidates)||skills.candidates.length!==51)throw Error('Invalid governance registry');
+ const checked=new Map();
  const fileRefs=list=>{
   if(!Array.isArray(list)||list.some(f=>!safePath(f)))throw Error('Invalid evidence paths');
-  return list.map(name=>({name,present:exists(name)===true}));
+  return list.map(name=>{if(!checked.has(name))checked.set(name,exists(name)===true);return {name,present:checked.get(name)};});
  };
  const items=config.items.map((r,i)=>{
   if(r.id!==i+1||typeof r.title!=='string'||!Object.hasOwn(skills.groups,r.group)||typeof r.acceptance!=='string'||!r.files?.length)throw Error('Invalid governance item');
@@ -22,7 +24,7 @@ function buildReport(config,skills,exists){
  });
  if(!Array.isArray(config.baselineMetrics)||config.baselineMetrics.some(x=>typeof x!=='string'||!/^[a-zA-Z][a-zA-Z0-9]*$/.test(x))||new Set(config.baselineMetrics).size!==config.baselineMetrics.length)throw Error('Invalid baseline metrics');
  const candidates=skills.candidates.map(c=>({...c,externalProposalDecision:assessExternalProposal(c)}));
- return {ok:true,scope:'offline-governance-inventory',centers:config.centers,maxNewExternalFeeCny:0,candidateCount:skills.candidateCount,governanceCount:items.length,healthCount:health.length,runtimeVerifiedCount:0,productionVerifiedCount:0,items,health,skills:{...skills,candidates},externalActions:[],productionWrites:[],baselineMetrics:Object.fromEntries(config.baselineMetrics.map(k=>[k,null]))};
+ return {ok:true,scope:'offline-governance-inventory',centers:config.centers,maxNewExternalFeeCny:0,candidateCount:skills.candidateCount,governanceCount:items.length,healthCount:health.length,uniquePathsChecked:checked.size,sourceReferencesPresent:items.filter(r=>r.status==='SOURCE_PRESENT_UNVERIFIED').length,runtimeVerifiedCount:0,productionVerifiedCount:0,items,health,skills:{...skills,candidates},externalActions:[],productionWrites:[],baselineMetrics:Object.fromEntries(config.baselineMetrics.map(k=>[k,null]))};
 }
 function localBaseline(){
  const mem=process.memoryUsage();let disk=null;
