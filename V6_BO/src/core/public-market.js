@@ -4,6 +4,9 @@ const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const IDS=['tencent','eastmoney','sina'];
 function security(code){if(typeof code!=='string'||!/^(?:60|68|00|30)\d{4}$/.test(code))throw Error('仅支持沪深A股代码');return {code,exchange:code.startsWith('6')?'SH':'SZ',prefix:code.startsWith('6')?'sh':'sz'};}
 function timestamp(s){if(!/^\d{14}$/.test(s))throw Error('报价时间无效');const iso=s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+'T'+s.slice(8,10)+':'+s.slice(10,12)+':'+s.slice(12,14)+'+08:00',n=Date.parse(iso);if(!Number.isFinite(n)||new Date(n+28800000).toISOString().replace(/[-:T]/g,'').slice(0,14)!==s)throw Error('报价日期无效');return n;}
+// Tencent uses lots and a compact China Standard Time timestamp.
+// Eastmoney uses lots and Unix seconds; Sina already reports shares and splits the local date and time.
+// Normalize volume to shares and timestamps to Unix milliseconds before validating the quote.
 function parse(id,raw,code){if(!IDS.includes(id))throw Error('未知公开报价来源');const s=security(code);let price,previousClose,volume,time;
  if(id==='eastmoney'){const x=JSON.parse(raw);if(x.rc!==0||x.data?.f57!==code)throw Error('证券不匹配');const d=x.data;price=d.f43;previousClose=d.f60;volume=typeof d.f47==='number'?d.f47*100:NaN;time=typeof d.f86==='number'?d.f86*1000:NaN;}
  else {const pattern=id==='tencent'?new RegExp('^\\s*v_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$'):new RegExp('^\\s*var hq_str_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$');const m=raw.match(pattern);if(!m)throw Error('报价文本或证券不匹配');const a=m[1].split(id==='tencent'?'~':',');const n=i=>a[i]!==undefined&&a[i].trim()!==''?Number(a[i]):NaN;if(id==='tencent'){if(a[2]!==code)throw Error('证券不匹配');price=n(3);previousClose=n(4);volume=n(6)*100;time=timestamp(a[30]||'');}else{price=n(3);previousClose=n(2);volume=n(8);time=timestamp((a[30]||'').replace(/-/g,'')+(a[31]||'').replace(/:/g,''));}}
@@ -48,7 +51,8 @@ function quoteClock(clock){
  let high=0,failed=false;
  return {read(){try{const now=clock();if(!safeClock(now)||now<high)throw Error('检查时钟倒退或无效');high=now;return now;}catch(e){failed=true;throw e;}},get failed(){return failed;}};
 }
-// Only the local reader can prove that its size limit was exceeded.
+// Classify an oversized declared length or a streamed body that exceeds the cap
+// as response-too-large. Do not infer either condition from transport error text.
 class BodyLimitError extends Error {}
 async function boundedQuoteBody(response,limit){
  const header=response.headers?.get?.('content-length');
@@ -61,6 +65,8 @@ async function boundedQuoteBody(response,limit){
   if(!(part instanceof Uint8Array))throw Error('invalid-response');
   size+=part.byteLength;if(size>limit)throw new BodyLimitError('body-too-large');chunks.push(Buffer.from(part));
  }
+ // For encoded responses, Content-Length can describe the compressed bytes,
+ // while the body reader yields decoded bytes. The streaming cap still applies.
  const encoding=response.headers?.get?.('content-encoding');
  if(encoding!=null&&typeof encoding!=='string')throw Error('invalid-response');
  if(length!==null&&(!encoding||encoding.toLowerCase()==='identity')&&size!==length)throw Error('invalid-response');
@@ -93,7 +99,8 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
        if(httpStatus===null||httpStatus<300||httpStatus>=400)httpStatus=null;
        reject('redirect-refused','redirect-blocked');
       }
-      // An HTTP 206/201/204 or contradictory success flag is not a full quote.
+      // Only an HTTP 200 with ok === true and a readable body qualifies for parsing;
+      // other 2xx statuses, including partial content (206), are rejected.
       if(httpStatus===null)reject('invalid-response');
       if(httpStatus!==200)reject(httpFailureKind(httpStatus),'HTTP '+httpStatus);
       if(r.ok!==true||!r.body||typeof r.body[Symbol.asyncIterator]!=='function')reject('invalid-response');
@@ -105,6 +112,8 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
       return parse(id,decodeQuote(id,raw),code);
      })();
      const q=await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>{c.abort();reject(Error('timeout'));},timeoutMs);})]);
+     // Record observation time after the body is read and parsed. A quote must
+     // not claim a timestamp later than that observation.
      const observedAt=timing.read();
      if(q.timestamp>observedAt)reject('invalid-quote-evidence');
      const snapshot={schemaVersion:1,provider:id,observedAt,quotes:[q]};
@@ -119,6 +128,8 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
     }finally{clearTimeout(timer);c.abort();}
    }));
    const now=timing.read();if(timing.failed)throw Error('检查时钟倒退或无效');
+   // Recheck freshness at report time: a fast provider's quote may become stale
+   // while the remaining providers finish.
    for(const s of sources)if(s.snapshot){try{validateSnapshot(s.snapshot,s.id,now);}
     catch{s.lastQuote=s.snapshot.quotes[0];delete s.snapshot;s.status='stale-or-invalid';}}
    return {schemaVersion:1,mode:'parallel-public-quotes',generatedAt:now,validUntil:now+15000,

@@ -1,6 +1,7 @@
 'use strict';
-/** Fail-closed comparison of two OPERATOR-SUPPLIED, independently labeled feeds.
- * Comparison does not certify market truth or grant a live-trading capability. */
+/** Research-only comparison of two operator-supplied historical feeds.
+ * Provider labels and catalog mappings do not prove upstream independence.
+ * Agreement does not verify market accuracy or authorize live trading. */
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
 const {resolveUpstream}=require('./data-source-lineage');
@@ -77,9 +78,8 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
 
  if(!a.firstDate||!b.firstDate||a.lastDate!==b.lastDate||a.firstDate!==b.firstDate||a.barsPerStock!==b.barsPerStock||a.stocks!==b.stocks||primary.asOf!==secondary.asOf)throw Error('多源行情交易日范围或股票池不一致');
  if(!primary.priceAdjustment||!secondary.priceAdjustment||!['qfq','hfq','unadjusted'].includes(primary.priceAdjustment.mode)||primary.priceAdjustment.mode!==secondary.priceAdjustment.mode)throw Error('多源核对要求一致且明确的复权方式');
- // Unit parity is mandatory once either source declares an explicit volume unit.
- // Older fixtures stay comparable for price-only legacy research, but are NOT
- // claimed to have certified share-count units.
+ // If either feed declares a volume unit, both must declare shares. When
+ // both omit it, numeric volumes are still compared, but the unit is unverified.
  const volumeUnitVerified=primary.volumeUnit==='shares'&&secondary.volumeUnit==='shares';
  if((primary.volumeUnit!==undefined||secondary.volumeUnit!==undefined)&&!volumeUnitVerified)
   throw Error('多源成交量单位不一致或未归一为 shares，禁止核对通过');
@@ -102,8 +102,9 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
   observationSkewMs=Math.abs(aClock-bClock);
   if(observationSkewMs>300000)throw Error('多源行情观察时间相差超过五分钟，禁止一致性放行');
  }
- // Verify each source on its own before comparing numeric rows. Matching
- // values cannot launder a future daily observation or contradictory units.
+ // Check each feed's metadata before comparing values. Observation timestamps
+ // cannot predate the corresponding Shanghai calendar date or exceed the
+ // applicable parent timestamp; these checks do not establish bar finality.
  checkDatasetMetadata(primary,upstreamA,a.lastDate);
  checkDatasetMetadata(secondary,upstreamB,b.lastDate);
  const bs=new Map(secondary.stocks.map(s=>[String(s.code||s.symbol),s]));
@@ -127,8 +128,8 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
   for(let i=0;i<s.bars.length;i++){
    const x=s.bars[i],y=other.bars[i];if(x.date!==y.date)throw Error('多源交易日错位: '+symbol);
    comparedBars++;symbolEvidence.get(symbol).comparedBars++;
-   // Missing suspension status from BOTH vendors must remain unknown, even if
-   // prices and CNY turnover happen to agree. Never infer false from omission.
+   // Count coverage, not agreement: matchedBars means both feeds supplied
+   // a boolean. Conflicting values are reported below; omission stays unknown.
    if(typeof x.suspended==='boolean'&&typeof y.suspended==='boolean'){
     suspensionComparedBars++;suspensionEvidence.get(symbol).matchedBars++;
    }else{

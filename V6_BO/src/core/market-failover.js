@@ -3,12 +3,13 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {createMarketDataCenter,validateImport}=require('./market-data-center');
-// Keep each provider's append-only history separate: fallback must not splice sources.
+// Each source has its own published projection and evidence root. Failover
+// selects one source's dataset; it never merges rows across providers.
 function createMarketFailover({sources,directory,fetchImpl=globalThis.fetch,retries=1,clock=Date.now,maxCacheAgeMs=86400000,requestGovernor}={}){
   if(!Array.isArray(sources)||!sources.length||sources.length>5||!directory||!Number.isInteger(retries)||retries<0||retries>3||!Number.isFinite(maxCacheAgeMs)||maxCacheAgeMs<0)throw Error('备用行情配置无效');
   const ids=new Set();
-  // Physical default requests share the existing supplier governor; injected
-  // adapters may explicitly provide a deterministic governor for testing.
+  // Use the shared supplier governor by default only with global fetch and
+  // URL-backed sources. An injected adapter can supply its own governor.
   const governor=requestGovernor??(fetchImpl===globalThis.fetch&&sources.every(s=>typeof s?.url==='string')?require('./market-request-governor').marketRequests:null);
   const entries=sources.map(source=>{
     if(!source||typeof source.id!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(source.id)||ids.has(source.id.toLowerCase()))throw Error('行情源ID重复或无效');ids.add(source.id.toLowerCase());
@@ -50,10 +51,10 @@ function createMarketFailover({sources,directory,fetchImpl=globalThis.fetch,retr
       return {data,hash,mtimeMs:opened.mtimeMs};
     }finally{fs.closeSync(fd);}
   }
-  // A history file is a projection of the original receipt, not its authority.
-  // Only genuinely unarchived legacy files retain the old mtime-only downgrade.
-  // Once a receipt directory was observed (or explicitly configured), a missing
-  // or broken archive cannot be silently relabelled as a legacy cache.
+  // The local history file is a projection, not proof of the original receipt.
+  // A missing archive permits a legacy cache only if no archive was configured
+  // or observed for this entry. Even then, source or process timestamps can
+  // make the cache older than its file mtime suggests.
   const validHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
   function readArchive(e,data,hash,now,result){
     if(result?.evidence!==undefined)e.archiveExpected=true;
@@ -135,6 +136,8 @@ function createMarketFailover({sources,directory,fetchImpl=globalThis.fetch,retr
         if(!Number.isFinite(mtimeMs)||mtimeMs<=0||mtimeMs>finished||
            checked&&(!Number.isFinite(checked.mtimeMs)||checked.mtimeMs<=0||checked.mtimeMs>finished)||
            e.verified&&hash!==e.verified.hash)continue;
+        // Age from the oldest available anchor so a newer file mtime cannot
+        // make an older receipt or source observation appear fresher.
         const anchors=[mtimeMs];
         if(checked)anchors.push(checked.mtimeMs);
         if(archive)anchors.push(archive.receivedAt);
