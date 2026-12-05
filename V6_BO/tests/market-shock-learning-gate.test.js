@@ -94,3 +94,30 @@ test('H05 imported shock rule reports evidence age rather than inventing shock o
  assert.equal(r.deferLearningUpdate,true);assert.equal(r.riskMonitoringRequired,true);
  const invalid=assessMarketShock(market(),{asOf:observedAt-1});assert.equal(invalid.status,'unverified');assert.equal(invalid.detectionTiming,undefined);
 });
+
+
+test('L06 market shock never projects away explicit conflict or withdrawal at any evidence layer', () => {
+  const scopes = [m=>m,m=>m.breadth,m=>m.indices,m=>m.indices.shanghai];
+  const flags = ['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','superseded','invalidated','simulated','synthetic','mock','fixture','testSample','stale','expired'];
+  for (const select of scopes) {
+    for (const flag of flags) for (const value of [true,null,'false',0]) {
+      const m=market();select(m)[flag]=value;const before=structuredClone(m);
+      const r=assessMarketShock(m,{asOf});
+      assert.equal(r.status,'unverified',JSON.stringify([flag,value]));
+      assert.equal(r.regime,'unknown');assert.equal(r.deferLearningUpdate,false);
+      assert.equal(r.riskMonitoringRequired,true);assert.equal(r.returnSamplesPreserved,true);
+      assert.equal(r.weightsChanged,false);assert.equal(r.canTrade,false);
+      assert.deepEqual(m,before);
+    }
+    for (const patch of [{status:'retracted'},{evidenceStatus:'conflict'},{quoteStatus:'conflict'},{mode:'synthetic'},{retractedAt:observedAt}]) {
+      const m=market();Object.assign(select(m),patch);
+      assert.equal(assessMarketShock(m,{asOf}).status,'unverified');
+    }
+    const m=market();for(const flag of flags)select(m)[flag]=false;
+    assert.equal(assessMarketShock(m,{asOf}).regime,'systemic-selloff');
+    const accessor=market();let invoked=0;
+    Object.defineProperty(select(accessor),'quoteSourceConflict',{get(){invoked++;return false;},enumerable:true});
+    assert.equal(assessMarketShock(accessor,{asOf}).status,'unverified');
+    assert.equal(invoked,0);
+  }
+});
