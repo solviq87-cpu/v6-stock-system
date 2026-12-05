@@ -16,10 +16,13 @@ function summarizeRejectionPage(page,afterSequence=0){
  if(page?.verified!==true||!Array.isArray(page.events)||page.events.length>500||
   !Number.isSafeInteger(page.total)||page.total<0||!Number.isSafeInteger(afterSequence)||afterSequence<0||
   page.events.length>Math.max(0,page.total-afterSequence)||
-  page.events.some((e,i)=>e?.sequence!==afterSequence+i+1||!(/^[a-f0-9]{64}$/).test(e.fingerprint||'')))return unknown;
+  Array.from({length:page.events.length},(_,i)=>!Object.hasOwn(page.events,i)).some(Boolean)||
+  page.events.some((e,i)=>e?.sequence!==afterSequence+i+1||!(/^[a-f0-9]{64}$/).test(e.fingerprint||''))||
+  new Set(page.events.map(e=>e.fingerprint)).size!==page.events.length)return unknown;
  const groups=new Map(),requests=new Set();let unknownReasonEvents=0;
  for(const e of page.events){
-  const reasons=Array.isArray(e.reasonCodes)?[...new Set(e.reasonCodes.map(text).filter(Boolean))]:[];
+  const raw=e.reasonCodes;
+  const reasons=Array.isArray(raw)&&raw.length<=500&&Array.from({length:raw.length},(_,i)=>Object.hasOwn(raw,i)&&!!text(raw[i])).every(Boolean)?[...new Set(raw)]:[];
   if(!reasons.length||!(/^[a-f0-9]{64}$/).test(e.inputFingerprint||'')){unknownReasonEvents++;continue;}
   requests.add(e.inputFingerprint);
   const action=text(e.action),policyVersion=text(e.policyVersion),accountRevision=Number.isSafeInteger(e.accountRevision)&&e.accountRevision>0?e.accountRevision:null;
@@ -30,7 +33,7 @@ function summarizeRejectionPage(page,afterSequence=0){
   }
  }
  const result=[...groups.values()].map(({requestFingerprints,...g})=>({...g,distinctRequests:requestFingerprints.size,
-  repeatedForResearch:g.policyVersion!==null&&g.accountRevision!==null&&requestFingerprints.size>=2,
+  repeatedForResearch:g.action!==null&&g.policyVersion!==null&&g.accountRevision!==null&&requestFingerprints.size>=2,
   confirmedError:false,outcomeStatus:'not-linked-to-mature-executable-outcome',weightsChanged:false}));
  result.sort((a,b)=>b.distinctRequests-a.distinctRequests||a.firstSequence-b.firstSequence||a.reasonCode.localeCompare(b.reasonCode));
  return {...unknown,status:'observed-rejection-page',coveredEvents:page.events.length,totalEvents:page.total,

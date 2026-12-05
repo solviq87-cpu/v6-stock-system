@@ -82,11 +82,13 @@ function buildResearchLayers({event,review,asOf,model=null}={}){
   decisionAt:d?.asOf??null,facts:[],computations:[],inferences:[],unknowns:[],externalTruthCertified:false,canTrade:false,canNotify:false};
  if(!hash(event?.hash)||!stamp(event.recordedAt,asOf)||!stamp(d?.asOf,event.recordedAt)||review?.runId!==event.hash||!Array.isArray(review.rows))
   return {...base,status:'unknown',unknowns:[{reason:'matching-sealed-evidence-review-unavailable'}]};
- const nodes=new Map(list(d.evidence).map(n=>[n.id,n])),certified=new Map(review.rows.map(r=>[r.conditionId,r])),seen=new Set();
+ const uniqueMap=(rows,key)=>{const map=new Map(),blocked=new Set();for(const r of rows){const id=r?.[key];if(typeof id!=='string'||!id.trim()||blocked.has(id))continue;if(map.has(id)){map.delete(id);blocked.add(id);}else map.set(id,r);}return map;};
+ const nodes=uniqueMap(list(d.evidence),'id'),certified=uniqueMap(review.rows,'conditionId'),conditions=uniqueMap(list(d.conditions),'id'),seen=new Set();
  let factTotal=0,computationTotal=0,unknownTotal=0;
  const gap=(conditionId,reason)=>{unknownTotal++;if(base.unknowns.length<LAYER_LIMIT)base.unknowns.push({conditionId,reason});};
  for(const c of list(d.conditions)){
-  const row=certified.get(c.id),backed=row&&['support','opposition'].includes(row.status)&&!row.correctionRequired;
+  if(!c||conditions.get(c.id)!==c){gap(c?.id??null,'duplicate-or-invalid-condition-identity');continue;}
+  const row=certified.get(c.id),backed=row&&row.version===c.version&&['support','opposition'].includes(row.status)&&!row.correctionRequired&&Array.isArray(row.refs)&&row.refs.length>0&&Array.from(row.refs).every(ref=>ref&&stamp(ref.knownAt,d.asOf)&&nodes.has(ref.id))&&new Set(row.refs.map(ref=>ref.id)).size===row.refs.length;
   if(!backed){gap(c.id,row?.correctionRequired?'original-source-requires-revalidation':'original-condition-not-source-backed');continue;}
   for(const ref of row.refs){
    const n=nodes.get(ref.id);if(!n||!scalar(n.value)||seen.has(n.id))continue;
@@ -129,10 +131,11 @@ function buildCounterEvidence({event,review,asOf,similar=null,layers}={}){
    evidenceIds:[...new Set(checked.flatMap(x=>list(x.evidenceIds)))].slice(0,200),
    knownAt:checked.length?Math.max(...checked.map(x=>x.knownAt)):null,unknownReasons,absenceOfObservedOppositionIsNotGlobalSafety:true};
  };
- const reviewed=new Map(list(review?.rows).map(r=>[r.conditionId,r]));
+ const reviewed=new Map(),duplicateReviews=new Set();for(const r of list(review?.rows)){if(!r||typeof r.conditionId!=='string')continue;if(reviewed.has(r.conditionId))duplicateReviews.add(r.conditionId);else reviewed.set(r.conditionId,r);}
+ const layersMatch=layers?.runId===event?.hash&&layers?.asOf===asOf&&layers?.decisionAt===d?.asOf&&layers?.symbol===d?.symbol;
  const condition=id=>{
-  const c=list(d?.conditions).find(c=>c.id===id),r=reviewed.get(id),calc=list(layers?.computations).find(x=>x.conditionId===id);
-  const known=valid&&c&&['support','opposition'].includes(r?.status)&&!r.correctionRequired&&calc?.applicable!==false&&calc?.consistentWithArchivedStatus===true;
+  const matches=list(d?.conditions).filter(c=>c?.id===id),c=matches.length===1?matches[0]:null,r=reviewed.get(id),calcs=list(layers?.computations).filter(x=>x?.conditionId===id),calc=calcs.length===1?calcs[0]:null;
+  const known=valid&&layersMatch&&c&&!duplicateReviews.has(id)&&r?.version===c.version&&['support','opposition'].includes(r?.status)&&!r.correctionRequired&&Array.isArray(r.refs)&&r.refs.length>0&&Array.from(r.refs).every(x=>x&&stamp(x.knownAt,d.asOf))&&calc?.ruleVersion===c.version&&stamp(calc.knownAt,d.asOf)&&calc.applicable===true&&calc.consistentWithArchivedStatus===true;
   return {conditionId:id,known:known===true,opposition:known?r.status==='opposition':null,evidenceIds:known?r.refs.map(x=>x.id):[],
    sourceRefs:known?r.refs.map(x=>x.ref):[],knownAt:known?calc.knownAt:null,reason:known?null:'original-source-or-explicit-comparison-not-confirmed'};
  };
@@ -164,9 +167,16 @@ function buildCounterEvidence({event,review,asOf,similar=null,layers}={}){
   if(g.cohortBasis!=='same-version-condition-regime'||g.provider!==d.provider||g.regime!==d.regime||!list(d.systems).some(s=>s.id===g.system&&s.version===g.version&&s.verdict==='pass')||
    !hash(g.conditionSignature)||![1,5,20,60].includes(g.horizon)||!Number.isSafeInteger(g.modeled)||g.modeled<0||list(g.samples).length>30)continue;
   declared+=g.modeled;
+  const qualified=[];
   for(const s of list(g.samples)){
-   const key=[s.runId,s.system,s.horizon].join('|');if(seen.has(key)||s.status!=='paper-estimate'||!finite(s.netReturnPct)||!hash(s.runId)||s.runId===event.hash||
-    !hash(s.entryOutcomeRunId)||!hash(s.exitOutcomeRunId)||!stamp(s.entryOutcomeRecordedAt,asOf)||!stamp(s.exitOutcomeRecordedAt,asOf))continue;
+   if(!s||s.system!==g.system||s.horizon!==g.horizon||s.status!=='paper-estimate'||!finite(s.netReturnPct)||s.netReturnPct< -100||!hash(s.runId)||s.runId===event.hash||
+    !hash(s.entryOutcomeRunId)||!hash(s.exitOutcomeRunId)||!stamp(s.signalRecordedAt,asOf)||!stamp(s.entryOutcomeRecordedAt,asOf)||!stamp(s.exitOutcomeRecordedAt,asOf)||s.signalRecordedAt>=s.entryOutcomeRecordedAt||s.signalRecordedAt>=s.exitOutcomeRecordedAt)continue;
+   qualified.push(s);
+  }
+  // An inconsistent group must not inflate the count of checked counterexamples.
+  const sampleKeys=qualified.map(s=>[s.runId,s.system,s.horizon].join('|'));
+  if(qualified.length>g.modeled||new Set(sampleKeys).size!==sampleKeys.length)continue;
+  for(const s of qualified){const key=[s.runId,s.system,s.horizon].join('|');if(seen.has(key))continue;
    seen.add(key);examples.push({runId:s.runId,system:s.system,horizon:s.horizon,known:true,netReturnPct:s.netReturnPct,unit:'percent',opposition:s.netReturnPct<0,
     evidenceIds:[s.runId,s.entryOutcomeRunId,s.exitOutcomeRunId],sourceRefs:['research:'+s.runId,'research:'+s.entryOutcomeRunId,'research:'+s.exitOutcomeRunId],knownAt:Math.max(s.entryOutcomeRecordedAt,s.exitOutcomeRecordedAt),
     outcomeKind:'original-cost-modeled-paper-estimate; not actual-account-return'});

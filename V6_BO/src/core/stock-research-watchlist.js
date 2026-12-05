@@ -63,10 +63,13 @@ function listing(dir,maxSize){
  }
  files.sort((a,b)=>a.name.localeCompare(b.name));return {files,bytes};
 }
+// An observation marked simulated, disputed or unfinished is not a completed
+// prospective closing-session watch. Omitted legacy flags remain unknown.
+const observationOnly=row=>row&&['simulated','synthetic','mock','fixture','testSample','isTest','sourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false);
 function resultProof(result,job,startedAt,now){
  if(result?.status!=='captured')return {reason:'SOURCE_UNAVAILABLE'};
  const s=result.stock,h=result.history,o=result.observation,r=result.priceEventResearch;
- if(s?.symbol!==job.symbol||s.provider!==job.provider||s.source!==job.provider||
+ if(s?.symbol!==job.symbol||s.code!=null&&s.code!==job.symbol||s.provider!==job.provider||s.source!==job.provider||
     h?.provider!==job.provider||h.source!==undefined&&h.source!==job.provider||
     result.source!==undefined&&result.source!==job.provider)return {reason:'PROVIDER_MISMATCH'};
  if(s.priceBasis!=='unadjusted'||h.priceBasis!==undefined&&h.priceBasis!=='unadjusted'||
@@ -79,7 +82,8 @@ function resultProof(result,job,startedAt,now){
  const b=targets[0],knownAt=stamp(b.knownAt),observedAt=stamp(s.observedAt),retrievedAt=stamp(h.retrievedAt);
  if(![knownAt,observedAt,retrievedAt].every(instant)||knownAt<at(job.targetDate,'15:10')||
     knownAt>observedAt||observedAt>retrievedAt||retrievedAt<startedAt||retrievedAt>now||
-    now<job.dueAt||now>=job.nextSessionOpenAt||b.closed===false||b.isClosed===false||
+    now<job.dueAt||now>=job.nextSessionOpenAt||[result,s,h,b,r].some(observationOnly)||
+    ['closed','isClosed','complete','final'].some(k=>Object.hasOwn(b,k)&&b[k]!==true)||
     ['source','provider'].some(k=>b[k]!==undefined&&b[k]!==job.provider)||
     b.priceBasis!==undefined&&b.priceBasis!=='unadjusted'||
     !['open','high','low','close','volume'].every(k=>typeof b[k]==='number'&&Number.isFinite(b[k]))||

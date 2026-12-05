@@ -173,3 +173,15 @@ test('F36 unknown or changed regime versions cannot borrow calibration sample co
  assert.ok(r.regimeReliability.cohorts.every(x=>x.pairedSamples===0&&x.calibratedBrier===null));
  assert.equal(r.regimeReliability.independentCalibrationCertified,false);
 });
+
+test('formal regime evidence rejects fixture labels and declared conflicts before freezing',()=>{
+ const formal=register({...spec,scope:'formal',source:'unit-research-source'},{now:time(0,'16:00')});
+ const i=5,t=time(i,'10:00');
+ const regime={regime:'risk_on',source:'unit-market-source',version:'v1',fingerprint:sourceFingerprint,knownAt:t,date:dates[i],usable:true};
+ const input={scope:'formal',source:'unit-research-source',id:'regime-fixture',code:'600000',sourceFingerprint,target:spec.target,modelVersion:spec.modelVersion,modelFingerprint,value:.55,predictedAt:t,observedAt:t};
+ for(const patch of [{source:'test-fixture'},{mock:true},{sourceConflict:true},{withdrawn:true}])
+  assert.throws(()=>freezePrediction(formal,{...input,regimeEvidence:{...regime,...patch}},calendar,{now:t}),/行情分类证据/);
+ const accepted=freezePrediction(formal,{...input,regimeEvidence:regime},calendar,{now:t});
+ assert.equal(accepted.regimeEvidence.regime,'risk_on');
+ assert.equal(evaluate(formal,[accepted],[],calendar,{now:time(70)}).calibrationCertified,false);
+});

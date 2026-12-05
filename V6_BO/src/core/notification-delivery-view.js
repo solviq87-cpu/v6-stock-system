@@ -7,7 +7,7 @@ function projectPushLogDelivery(row) {
   const value=row&&typeof row==='object'?row:{};
   const original=typeof value.status==='string'?value.status:'';
   const texts=[value.error,value.detail].filter(v=>v!=null);
-  const malformed=texts.some(v=>typeof v!=='string');
+  const malformed=texts.some(v=>typeof v!=='string')||['gatewayAccepted','ok','notSent','blocked'].some(k=>Object.hasOwn(value,k)&&typeof value[k]!=='boolean');
   const uncertainty=/送达结果未知|送达未知|结果未知|未确认|\bunknown\b|unconfirmed|receiver-confirmed|超时|timeout|timed?\s*out|ETIMEDOUT|ECONN|socket|断连|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i;
   const rejection=/未发送|未送达|不外发|拒绝|拒收|失败|未配置|拦截|rejected|failed|HTTP\s+4\d\d\b/i;
   const gatewayReceipt=['网关已受理(私密)','✅ 网关已受理(私密)','✅ 网关已受理'].includes(original);
@@ -15,7 +15,7 @@ function projectPushLogDelivery(row) {
     gatewayReceipt&&value.detail==='accepted';
   // Check both aliases independently. A benign error must not mask a later
   // contradictory detail; a legacy success label is not stronger evidence.
-  const contradictory=accepted&&(value.gatewayAccepted===false||
+  const contradictory=accepted&&(value.gatewayAccepted===false||value.ok===false||value.notSent===true||value.blocked===true||
     typeof value.error==='string'&&!!value.error.trim()&&!/^(?:ok|success)$/i.test(value.error.trim())||
     texts.some(v=>typeof v==='string'&&rejection.test(v)));
   let status='unknown',label=original||'投递状态未知',gatewayAccepted=null;

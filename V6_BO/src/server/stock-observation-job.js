@@ -7,6 +7,9 @@ const denied=()=>({ok:false,httpStatus:403,code:'WORKSPACE_AUTH_REVOKED',error:'
 const active=new Set();
 function runStockObservationJob(payload,options={},{authorize}={}){
  const group=options.jobGroup==='automatic'?'automatic':'interactive';
+ // Automated selection research cannot infer permission merely from an
+ // unchanged role epoch. Require the existing caller's explicit authority.
+ if(group==='automatic'&&typeof authorize!=='function')return Promise.resolve(denied());
  const guarded=group==='automatic'||authorize!==undefined,epoch=guarded?noticeAuthorityVersion():null;
  let revoked=false;
  const allowed=()=>{
@@ -29,7 +32,7 @@ function runStockObservationJob(payload,options={},{authorize}={}){
    if(!options.action&&options.workspaceRoot&&!result.ok&&result.code!=='WORKSPACE_AUTH_REVOKED'&&allowed()){
     try{result.diagnosticId=require('../core/research-workspace').saveDiagnostic(options,{symbol:payload?.symbol||null,provider:payload?.provider||null,status:'failed',stages:progress||[],errorCode:'CAPTURE_JOB_FAILED',retry:'原始档案保留；检查最后阶段后使用原入口重试'},guarded?allowed:undefined);
      if(!result.diagnosticId)result.diagnosticStatus='unavailable';}
-    catch{result={...result,diagnosticStatus:'unavailable'};}
+    catch{result={...result,diagnosticId:null,diagnosticStatus:'unavailable'};}
    }
    active.delete(group);resolve(allowed()?result:denied());}};
   try{worker=lease.watch(new Worker(__filename,lease.options({payload,options,permit,__v6StockObservationJob:true})));

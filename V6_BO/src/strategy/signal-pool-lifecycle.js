@@ -1,5 +1,6 @@
 'use strict';
 // Deterministic research-only watch pool lifecycle. No trading, external messaging or score changes.
+const {barOwnersMatch}=require('./kline-bar-validation');
 const VALID=new Set(['observe','focus','risk-review','weakening','archived']);
 const RX=/^\d{6}$/,DATE=/^\d{4}-\d{2}-\d{2}$/;
 const dateOk=d=>typeof d==='string'&&DATE.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(Date.parse(d+'T00:00:00Z')).toISOString().slice(0,10)===d;
@@ -9,6 +10,35 @@ const dayDiff=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00
 const validClock=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
 const validCount=n=>Number.isSafeInteger(n)&&n>=0&&n<=10000;
 const marketDay=t=>new Date(t+8*3600000).toISOString().slice(0,10);
+const adverseEvidence=value=>value&&(['sourceConflict','quoteSourceConflict','conflict','synthetic','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(value,k)&&value[k]!==false)||value.evidenceStatus==='conflict'||value.quoteStatus==='conflict');
+// A direct lifecycle caller may provide a date-only projection (no bars).
+// If it provides a series, however, no malformed, cross-security, disputed,
+// partly dated or out-of-order bar can acquire observation eligibility.
+function seriesConsistent(item,today){
+ if(item.bars===undefined)return true;
+ const bars=item.bars;
+ if(!Array.isArray(bars)||!bars.length||!barOwnersMatch(item,bars)||bars.some(adverseEvidence))return false;
+ let dated=0,previous=null;
+ for(const bar of bars){
+  if(bar.date===undefined||bar.date===null||bar.date==='')continue;
+  if(!dateOk(bar.date)||bar.date>today||previous!==null&&bar.date<=previous)return false;
+  dated++;previous=bar.date;
+ }
+ return dated===0||dated===bars.length;
+}
+// Original producer strategy-pack identity, not a verified performance label.
+function producerIdentity(strategy){
+ if(strategy==null)return null;
+ if(typeof strategy!=='object'||Array.isArray(strategy))return false;
+ const version=strategy.version??null,configHash=strategy.configHash??null;
+ if(version!==null&&(typeof version!=='string'||!version.trim()||version.length>160)||
+    configHash!==null&&(typeof configHash!=='string'||!/^[a-f0-9]{64}$/.test(configHash)))return false;
+ return version===null&&configHash===null?null:{version,configHash};
+}
+function sameProducer(prior,current){
+ const a=producerIdentity(prior?.strategyEvidence);
+ return a!==false&&current!==false&&JSON.stringify(a)===JSON.stringify(current);
+}
 const eligiblePrior=r=>r&&['observe','focus'].includes(r.stage)&&r.dataStatus==='observed-research-only'&&
  r.misses===0&&r.streak>=1&&ruleSet(r.matched).length>0&&safeArr(r.riskIds).length===0;
 const ruleSet=ids=>[...new Set(safeArr(ids).filter(id=>typeof id==='string'&&id.length>0&&id.length<=70))].sort().slice(0,100);
@@ -66,15 +96,20 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
  for(const item of items){const id=String(item?.symbol||'');if(RX.test(id))counts.set(id,(counts.get(id)||0)+1);}
  const states=[],seen=new Set();
  for(const item of items){
-  const symbol=String(item?.symbol||''),quality=item?.quality||{},p=item?.patterns||{};
-  if(!RX.test(symbol)||seen.has(symbol))continue;
+  const symbol=item?.symbol,quality=item?.quality||{},p=item?.patterns||{};
+  if(typeof symbol!=='string'||!RX.test(symbol)||seen.has(symbol))continue;
   seen.add(symbol);
   const last=Array.isArray(item.bars)?item.bars.at(-1):null;
   const sourceDate=last?.date||item?.patternDate||null;
   const previousRow=prevMap.get(symbol);
   const dated=dateOk(sourceDate)&&sourceDate<=today;
   const expired=!dated||(dayDiff(today,sourceDate)>expiryDays);
-  const qualityReady=quality.usable===true&&quality.simulated===false&&quality.fresh===true&&p.usable!==false&&dated&&!expired;
+  const producer=producerIdentity(item.strategy);
+  const identityConflict=[item.code,p.symbol,p.code,last?.symbol,last?.code].some(id=>id!=null&&id!==symbol)||
+   item.patternDate!=null&&last?.date!=null&&item.patternDate!==last.date||
+   quality.barDate!=null&&quality.barDate!==sourceDate||!seriesConsistent(item,today);
+  const adverse=[item,quality,p,last].some(adverseEvidence);
+  const qualityReady=quality.usable===true&&quality.simulated===false&&quality.fresh===true&&p.usable!==false&&dated&&!expired&&producer!==false&&!identityConflict&&!adverse;
   const matched=safeArr(p.matched).filter(x=>x?.status==='matched'&&x.side==='bullish').map(x=>safeId(x.id)).filter(Boolean);
   const risks=safeArr(p.matched).filter(x=>x?.status==='matched'&&x.side==='bearish').map(x=>safeId(x.id)).filter(Boolean);
   const hasRisk=risks.length>0||(item?.issuerEvidence?.riskClues?.length||0)>0||
@@ -95,7 +130,7 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   let streak=carry?.streak||0,misses=carry?.misses||0,stage='archived';
   if(had){
    // Multiple checks in the same session never count as consecutive-day confirmation.
-   const continuous=eligiblePrior(carry)&&dayDiff(sourceDate,prevDate)<=7&&
+   const continuous=eligiblePrior(carry)&&sameProducer(carry,producer)&&dayDiff(sourceDate,prevDate)<=7&&
     (oldDiscovery?.continuousMatched||ruleSet(carry.matched)).some(id=>matched.includes(id));
    streak=blocked||hasRisk?0:continuous?(dayChanged?Math.min(10000,streak+1):Math.max(1,streak)):1;
    misses=0;
@@ -109,7 +144,7 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   }
   states.push({symbol,name:String(item.name||'').slice(0,90),stage,lastSeen:sourceDate,
    streak,misses,matched,riskIds:risks,confirmed:stage==='focus',evaluatedAt,
-   discovery:discoveryFor(carry,matched,sourceDate,now,stage),
+   strategyEvidence:producer,discovery:discoveryFor(sameProducer(carry,producer)?carry:null,matched,sourceDate,now,stage),
    dataStatus:'observed-research-only',reason:stage==='risk-review'?'风险独立处理，不允许被看涨命中覆盖':
     stage==='focus'?'不同交易日连续确认，仍属研究关注':stage==='observe'?'任意一套完整战法命中即入观察':
     stage==='weakening'?'有效数据连续未命中，转弱观察':stage==='archived'?'无研究命中或达到归档阈值':''});
@@ -128,7 +163,7 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   if(x.dataStatus!=='observed-research-only')continue;
   const k=x.stage==='observe'?'新发现观察池':x.stage==='focus'?'持续确认重点池':x.stage==='risk-review'?'风险核对池':x.stage==='weakening'?'转弱跟踪池':null;
   if(k)pools[k].push({symbol:x.symbol,name:x.name,stage:x.stage,matchedCount:x.matched.length,risks:x.riskIds.length,
-   streak:x.streak,lastSeen:x.lastSeen,reason:x.reason,discovery:x.discovery?structuredClone(x.discovery):null});
+   streak:x.streak,lastSeen:x.lastSeen,reason:x.reason,strategyEvidence:x.strategyEvidence?{...x.strategyEvidence}:null,discovery:x.discovery?structuredClone(x.discovery):null});
  }
  return {schemaVersion:1,mode:'research-only',asOf:now,states,pools,
   canTrade:false,canNotify:false,notes:['研究阶段股票池，不做自动下单或手机推送；无数据时不自动升级或清空旧记录']};

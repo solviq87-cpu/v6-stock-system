@@ -85,7 +85,7 @@ function projectEventDelta(rows,{previousAsOf,asOf,symbol,query=null}={}){
  if(!time(previousAsOf)||!time(asOf)||previousAsOf>asOf)throw Error('INVALID_E3_TRANSITION');
  const before=projectValidatedRows(rows,{asOf:previousAsOf,symbol,query,limit:200}),after=projectValidatedRows(rows,{asOf,symbol,query,limit:200});
  const base={schemaVersion:1,symbol,previousAsOf,asOf,beforeCoverage:before.coverage,afterCoverage:after.coverage,notificationSent:false,originalConclusionPreserved:true,...flags};
- if(before.coverage.truncated||after.coverage.truncated)return {...base,status:'projection-incomplete',reanalysisRequired:null,changes:[]};
+ if(before.coverage.truncated||after.coverage.truncated||[before,after].some(p=>p.documents.some(d=>d.omittedClues>0)))return {...base,status:'projection-incomplete',reanalysisRequired:null,changes:[]};
  const byHash=x=>new Map(x.documents.map(d=>[d.source.bodyHash,d])),a=byHash(before),b=byHash(after),changes=[];
  const ref=d=>({bodyHash:d.source.bodyHash,eventHash:d.source.eventHash,source:d.source.source,eventId:d.source.eventId,knownAt:d.source.knownAt});
  const identity=d=>new Set(d.sourceAliases.map(s=>JSON.stringify([s.source,s.eventId])));
@@ -97,7 +97,11 @@ function projectEventDelta(rows,{previousAsOf,asOf,symbol,query=null}={}){
  }
  for(const d of added)if(!matched.has(d))changes.push({kind:'new-qualified-document-clue',before:null,after:ref(d)});
  for(const [h,d] of a)if(b.has(h)){
-  const n=b.get(h);if(d.title!==n.title||d.policy.stage!==n.policy.stage||d.policy.effectiveDateClue!==n.policy.effectiveDateClue)changes.push({kind:'same-body-context-changed-review',before:ref(d),after:ref(n)});
+  const n=b.get(h),beforeIds=[...identity(d)].sort(),afterIds=[...identity(n)].sort();
+  // Exact reprints are not new evidence, but loss of an originally associated
+  // identity (including removal of the target security) warrants review.
+  const lostIdentity=beforeIds.some(id=>!afterIds.includes(id));
+  if(d.title!==n.title||d.policy.stage!==n.policy.stage||d.policy.effectiveDateClue!==n.policy.effectiveDateClue||lostIdentity)changes.push({kind:'same-body-context-changed-review',before:ref(d),after:ref(n)});
  }
  return {...base,status:changes.length?'changed-review-required':'no-local-change',reanalysisRequired:changes.length>0,changes};
 }

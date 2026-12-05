@@ -9,6 +9,23 @@ const dateOk=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&
 const scoreOk=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100;
 const chinaDate=now=>new Date(now+8*3600000).toISOString().slice(0,10);
 const safeName=value=>typeof value==='string'?value.slice(0,80):'';
+const sameStock=(r,symbol,keys=['symbol','code'])=>r&&keys.every(k=>r[k]==null||r[k]===symbol);
+const adverse=r=>r&&['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','simulated','synthetic','mock','fixture'].some(k=>Object.hasOwn(r,k)&&r[k]!==false);
+const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000;
+function breadthConsistent(m){
+ if(!m||adverse(m))return false;
+ const keys=['upN','downN','flatN'];
+ if(!keys.some(k=>m[k]!=null))return true; // Older score-only receipts stay unverified.
+ if(!keys.every(k=>count(m[k])))return false;
+ const total=keys.reduce((n,k)=>n+m[k],0);
+ return total>0&&(m.sampleCount==null||m.sampleCount===total)&&
+  Math.abs(m.breadthScore-100*m.upN/total)<=0.51;
+}
+function sectorMatches(e,symbol){
+ if(!e||adverse(e)||!sameStock(e,symbol,['symbol','stockCode','stockSymbol']))return false;
+ const members=['memberCodes','securities'].filter(k=>e[k]!=null);
+ return members.every(k=>Array.isArray(e[k])&&e[k].length<=10000&&e[k].every(x=>typeof x==='string'&&/^\d{6}$/.test(x))&&new Set(e[k]).size===e[k].length&&e[k].includes(symbol));
+}
 const validObserved=(e,{asOf,date,maxAgeMs=1200000})=>
  e&&typeof e==='object'&&!Array.isArray(e)&&contextFresh(e,{asOf,tradeDate:date,maxAgeMs})&&dateOk(e.tradeDate)&&e.tradeDate===date&&
  typeof e.source==='string'&&e.source.trim().length>0&&e.source.length<=120&&
@@ -21,19 +38,20 @@ function evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars,linkage,as
   technicalRiskCount:patterns?.riskCount||0,
   riskConflict:false,risks:[],support:[],canTrade:false,scoreBonus:0,
   note:'市场与板块证据独立于原策略，只有同日且时效有效的观测才能建立研究联动'};
- if(!Number.isFinite(asOf)||asOf<=0||!/^\d{6}$/.test(empty.symbol))
+ if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>=8e15||typeof symbol!=='string'||!/^\d{6}$/.test(empty.symbol))
   return {...empty,reason:'股票代码或评估时钟无效'};
  const last=Array.isArray(bars)?bars.at(-1):null;
- if(!quality?.usable||!dateOk(last?.date))
+ if(quality?.usable!==true||adverse(quality)||!dateOk(last?.date)||!sameStock(last,empty.symbol)||adverse(last))
   return {...empty,reason:'K线没有可验证的完整日期或行情质量不合格'};
  const date=last.date,now=asOf;
  const m=linkage?.market,sector=linkage?.sectors?.[empty.symbol];
  const out={...empty,tradeDate:date};
  // Extra imported index/sector percent-change research is strictly optional.
  // Existing breadth/sector score rules and official candidate scoring remain unchanged.
+ const sameSector=sectorMatches(sector,empty.symbol);
  if(m?.indices!==undefined||sector?.changePct!==undefined)
-  out.resilienceResearch=evaluateMarketSectorResilience({market:m,sector,tradeDate:date,asOf:now});
- const marketValid=validObserved(m,{asOf:now,date})&&
+  out.resilienceResearch=evaluateMarketSectorResilience({market:breadthConsistent(m)?m:null,sector:sameSector?sector:null,tradeDate:date,asOf:now});
+ const marketValid=breadthConsistent(m)&&validObserved(m,{asOf:now,date})&&
    scoreOk(m.breadthScore)&&typeof m.coverage==='number'&&Number.isFinite(m.coverage)&&m.coverage>=.8&&m.coverage<=1;
  if(marketValid){
   out.marketStatus='observed-unverified';out.market='已导入（未独立核验）';
@@ -41,7 +59,7 @@ function evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars,linkage,as
   if(m.breadthScore>=60){out.positiveContextCount++;out.support.push('同日市场上涨家数比例≥60%');}
   else if(m.breadthScore<=40){out.weakContextCount++;out.risks.push('同日市场上涨家数比例≤40%');}
  }else if(m&&typeof m==='object'){out.marketStatus='stale-or-invalid';}
- const sectorValid=validObserved(sector,{asOf:now,date})&&
+ const sectorValid=sameSector&&validObserved(sector,{asOf:now,date})&&
    scoreOk(sector.relativeStrengthScore)&&typeof sector.name==='string'&&sector.name.trim().length>0&&sector.name.length<=80;
  if(sectorValid){
   out.sectorStatus='observed-unverified';out.sector=safeName(sector.name);
@@ -49,6 +67,14 @@ function evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars,linkage,as
   if(sector.relativeStrengthScore>=70){out.positiveContextCount++;out.support.push('所属板块相对强度≥70');}
   else if(sector.relativeStrengthScore<=30){out.weakContextCount++;out.risks.push('所属板块相对强度≤30');}
  }else if(sector&&typeof sector==='object'){out.sectorStatus='stale-or-invalid';}
+ // Market risk is an independent observation even without a bullish stock
+ // pattern or valid sector. Do not turn it into a stock return prediction.
+ const regime=marketValid?out.resilienceResearch?.marketRegime??'unknown':'unknown';
+ out.marketRiskObservation={status:marketValid?'observed-unverified':'unknown',
+  broadWeakness:marketValid?m.breadthScore<=40:null,regime,
+  systemicSelloff:regime==='unknown'?null:regime==='systemic-selloff-observed',
+  source:marketValid?m.source:null,observedAt:marketValid?m.observedAt:null,
+  causalEffectVerified:false,canTrade:false,canNotify:false};
  const issuerRisks=(issuerEvidence?.riskClues?.length||0)+(issuerEvidence?.conflicts?.length||0);
  if(issuerRisks){out.risks.push('存在未核实的上市公司公告风险线索');}
  if(out.technicalRiskCount)out.risks.push('存在看跌K线形态');
@@ -66,7 +92,7 @@ function buildLinkagePools(items=[]){
  const pools={'市场板块同向观察池':[],'多维风险核对池':[]};
  for(const item of items){
   const l=item?.linkageResearch;
-  if(!l||!item?.quality?.usable||!item?.quality?.fresh)continue;
+  if(!l||!item?.quality?.usable||!item?.quality?.fresh||!sameStock(l,item.symbol)||adverse(item)||adverse(item.quality))continue;
   const row={symbol:item.symbol,name:item.name,technicalHits:l.technicalHitCount,
    contextSupport:l.positiveContextCount,risks:l.risks.slice(),
    marketStatus:l.marketStatus,sectorStatus:l.sectorStatus,note:'研究观察，不构成交易指令'};

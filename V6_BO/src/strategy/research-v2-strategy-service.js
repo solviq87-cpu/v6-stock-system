@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('fs'), path=require('path');
+const {createHash}=require('node:crypto');
 const {normalizeStock}=require('./snapshot-normalizer');
 const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
 const {prepareCandidateRisk}=require('./risk-filter');
@@ -16,12 +17,17 @@ function evaluateCandidate({stock={},market={},strategies,requireLiquidityEviden
   try{
   const {snapshot,risk}=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence});
   const pack=strategies||loadPack();
+  // Bind the actual evaluated pack, not the application release or another strategy.
+  const strategyVersion=!Array.isArray(pack)&&typeof pack.version==='string'&&pack.version.trim()&&pack.version.length<=160?pack.version:null;
+  let strategyConfigHash=null;
+  try{strategyConfigHash=createHash('sha256').update(JSON.stringify(pack)).digest('hex');}catch{}
   const list=Array.isArray(pack)?pack:(pack.strategies||[]);
   const legacy=evaluateMultiStrategy({snapshot,market,strategies:list,researchContext,rawSnapshot:stock});
   const result=mergeLegacyAndExtended(legacy,scoreExtendedFactors(stock));
   const playbookAnalysis=evaluatePlaybooks(stock,{indicatorContext});
   return {
     ...result,
+    strategyVersion,strategyConfigHash,
     pass: risk.pass && result.pass,
     blocked:risk.hardBlock,
     riskFilter:risk,

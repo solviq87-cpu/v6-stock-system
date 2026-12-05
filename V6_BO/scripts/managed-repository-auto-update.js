@@ -36,7 +36,7 @@ function parsePublisherOwner(input) {
   } catch (_) { fault('owner-invalid'); }
 }
 async function readPublisherOwner(config, sha, dependencies = {}) {
-  if (!SHA.test(sha) || config.repository !== REPOSITORY || config.branch !== BRANCH || config.targetOrigin !== TARGET) fault('owner-invalid');
+  if (typeof sha!=='string'||!SHA.test(sha) || config.repository !== REPOSITORY || config.branch !== BRANCH || config.targetOrigin !== TARGET) fault('owner-invalid');
   let raw;
   try {
     raw = dependencies.readGitOwner ? await dependencies.readGitOwner({ sha, path: OWNER_PATH, timeoutMs: 12000, maxBytes: 1024 }) :
@@ -62,23 +62,23 @@ async function readPublisherOwner(config, sha, dependencies = {}) {
   return parsePublisherOwner(raw);
 }
 function candidateValid(value) {
-  return value && value.repository === REPOSITORY && value.branch === BRANCH && SHA.test(value.sha) &&
+  return value && value.repository === REPOSITORY && value.branch === BRANCH && typeof value.sha==='string' && SHA.test(value.sha) &&
     value.ci && value.ci.status === 'passed' && value.ci.sha === value.sha;
 }
 function result(code, sha) {
-  return { code, ...(SHA.test(sha) ? { candidateSha: sha } : {}), targetOrigin: TARGET, scope: 'static-frontend-only' };
+  return { code, ...(typeof sha==='string'&&SHA.test(sha) ? { candidateSha: sha } : {}), targetOrigin: TARGET, scope: 'static-frontend-only' };
 }
 function sanitize(value) {
   const out = result(CODES.has(value && value.code) ? value.code : 'managed-update-blocked', value && value.candidateSha);
-  if (SHA.test(value && value.deployedSha)) out.deployedSha = value.deployedSha;
-  if (/^[A-Za-z0-9_.:-]{1,160}$/.test(value && value.receiptId || '')) out.receiptId = value.receiptId;
+  if (typeof value?.deployedSha==='string'&&SHA.test(value.deployedSha)) out.deployedSha = value.deployedSha;
+  if (typeof value?.receiptId==='string'&&/^[A-Za-z0-9_.:-]{1,160}$/.test(value.receiptId)) out.receiptId = value.receiptId;
   return out;
 }
 async function runForPublisher(args, expectedPublisher, expectedSha, dependencies = {}) {
   try {
     if (!['managed-task', 'github-actions'].includes(expectedPublisher) ||
-      (expectedPublisher === 'github-actions' && !SHA.test(expectedSha)) ||
-      (expectedSha !== undefined && !SHA.test(expectedSha))) return result('usage');
+      (expectedPublisher === 'github-actions' && (typeof expectedSha!=='string'||!SHA.test(expectedSha))) ||
+      (expectedSha !== undefined && (typeof expectedSha!=='string'||!SHA.test(expectedSha)))) return result('usage');
     const options = original.parseArgs(args);
     if (!['check', 'once'].includes(options.mode)) return result('usage');
     const config = original.loadConfig(options.configFile);

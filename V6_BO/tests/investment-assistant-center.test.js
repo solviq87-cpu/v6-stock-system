@@ -134,7 +134,7 @@ test('five report kinds use the original snapshots with bounded common message s
   const headings=new Set();
   for(const [key,hour] of Object.entries(points)) {
     const time=at('2026-11-30T'+hour);
-    const result=report(plan(key,time),input(time,{auction:{...source(time),stage:'原竞价阶段',validCount:0}}));
+    const result=report(plan(key,time,key==='auction'?{dueAt:time}:{}),input(time,{auction:{...source(time),stage:'原竞价阶段',validCount:0}}));
     assert.equal(result.ready,true,key);assert.match(result.text,new RegExp(titles[key]));
     assert.ok(result.text.split('\n')[0].endsWith(' · '+titles[key]));
     headings.add(result.text.split('\n')[0]);assert.equal(result.message.reportTitle,titles[key]);
@@ -196,8 +196,10 @@ test('operations never become scheduled market evidence and dated news remains a
   assert.equal(build(opsOnly).ready,true);
   assert.equal(report(plan(),opsOnly).reason,'NO_VERIFIABLE_SOURCE_SNAPSHOT');
   const publishedAt=at('2026-11-25T18:00:00');
-  const newsOnly={...opsOnly,news:{good:[{title:'旧公告原文',source:'issuer-original',publishedAt,receivedAt:now-5000}]}};
-  const result=report(plan('premarket'),newsOnly);
+  const premarket=at('2026-11-30T08:50:00');
+  const newsOnly={...opsOnly,now:premarket,session:session(premarket),news:{good:[{title:'旧公告原文',source:'issuer-original',publishedAt,receivedAt:premarket-5000}]}};
+  const result=report(plan('premarket',premarket),newsOnly);
+  assert.equal(report(plan('premarket'),{...newsOnly,now,session:session()}).reason,'REPORT_TIME_OR_IDENTITY_INVALID');
   assert.equal(result.ready,true);assert.equal(result.event.center,'research');
   assert.equal(result.event.kind,'news');assert.equal(result.event.dataQualityStatus,'historical');
   assert.deepEqual(result.event.contentCategories,['news']);

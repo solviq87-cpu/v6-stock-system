@@ -190,3 +190,13 @@ test('H09/H11 readiness respects the shared adaptive limit and existing draining
   assert.equal(report.status,'unverified');assert.equal(report.admissionPressure,null);assert.equal(report.adaptiveAdmission.status,'invalid-evidence');
  }
 });
+
+test('recent cross-date observations are historical in readiness and preserve the actual reason',()=>{
+ const at=Date.parse('2026-11-07T00:00:01+08:00');
+ const old={code:'600519',price:10,quoteSource:'tencent',quoteAt:at-2000,receivedAt:at};
+ const report=buildSystemReadiness({now:at,session:{trading:true},quoteRows:[old]});
+ const component=report.components.find(x=>x.id==='quotes');
+ assert.equal(component.coverage.recentOriginal,0);assert.equal(component.coverage.datedHistorical,1);
+ assert.equal(component.diagnosticReasonCounts['different-trade-date'],1);
+ assert.equal(component.status,'missing-data');
+});

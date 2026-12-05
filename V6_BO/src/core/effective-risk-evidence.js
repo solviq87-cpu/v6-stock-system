@@ -48,7 +48,17 @@ function buildEffectiveRiskEvidence({book = null, quotes = {}, now = Date.now(),
   try { validateEntryPolicy(policy); } catch (error) { policyValid = false; missing.push(error.message); }
   if (!known) missing.push('缺少通过原账户服务读取的权威账户快照');
   const events = known ? book.account.events : [], orderRows = known ? Object.entries(book.orders) : [];
-  const strategyByEntry = new Map(events.map(e => [e.eventId, book.orders[e.orderId]?.order?.strategyId || null]));
+  // Do not attribute a lot to another security or a duplicate fill ID.
+  const strategyByEntry = new Map(), seenEntries=new Set();
+  const codeOf=value=>(typeof value==='string'||Number.isSafeInteger(value))&&/^\d{6}$/.test(value)?String(value):null;
+  for(const e of events){
+    if(typeof e?.eventId!=='string'||!e.eventId)continue;
+    if(seenEntries.has(e.eventId)){strategyByEntry.delete(e.eventId);continue;}
+    seenEntries.add(e.eventId);
+    const order=book.orders[e.orderId]?.order,symbol=codeOf(e.symbol);
+    if(e.side==='buy'&&symbol&&order?.side==='buy'&&order.orderId===e.orderId&&codeOf(order.symbol)===symbol&&
+      typeof order.strategyId==='string'&&order.strategyId.trim())strategyByEntry.set(e.eventId,{symbol,strategyId:order.strategyId});
+  }
   let heldValue = 0, pendingBuyValue = 0, reservedCash = 0, lotsKnown = known, ordersKnown = known, feesKnown = known;
   let activeSellOrderCount=0,activeSellRemainingQuantity=0;
   const marks = {}, quoteEvidence = [], pendingOrderIds = [], seenOrderIds = new Set(), activeOrderSymbols = new Set();
@@ -70,7 +80,7 @@ function buildEffectiveRiskEvidence({book = null, quotes = {}, now = Date.now(),
     }
     for (const lot of lots) if (lot.quantity > 0) positions.push({symbol, quantity: lot.quantity,
       value: mark.usable && finite(lot.quantity * mark.price) ? lot.quantity * mark.price : null,
-      strategyId: strategyByEntry.get(lot.sourceEventId) || null});
+      strategyId: strategyByEntry.get(lot.sourceEventId)?.symbol===symbol?strategyByEntry.get(lot.sourceEventId).strategyId:null});
   }
   for (const [orderKey, item] of orderRows) {
     if (!plain(item?.order) || !plain(item.state) || typeof item.state.terminal !== 'boolean' ||

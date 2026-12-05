@@ -13,7 +13,7 @@ const validDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
 const fake=x=>/(?:^|[-_\s:])(?:fixture|synthetic|simulated|mock|test)(?:$|[-_\s:])/i.test(x.trim());
 const validProvider=x=>typeof x==='string'&&x.trim().length>0&&x.length<=120&&!fake(x);
 const validPct=x=>finite(x)&&x>=-100&&x<=100;
-const disputed=x=>['synthetic','simulated','fixture','mock','testSample','sourceConflict','quoteSourceConflict','conflict','retracted','revoked'].some(k=>x?.[k]===true)||
+const disputed=x=>!!x&&['synthetic','simulated','fixture','mock','testSample','sourceConflict','quoteSourceConflict','conflict','retracted','revoked','withdrawn'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
  ['test','demo','synthetic','simulated','fixture','mock'].includes(x?.sampleSet)||
  ['conflict','retracted','withdrawn','revoked','invalid'].some(v=>[x?.status,x?.evidenceStatus,x?.quoteStatus].includes(v));
 function evaluateDailySectorStrength(snapshot,{asOf=Date.now(),maxAgeMs=1200000,tradeDate}={}){
@@ -62,8 +62,8 @@ function evaluateDailySectorStrength(snapshot,{asOf=Date.now(),maxAgeMs=1200000,
   for(const stock of sector.stocks){
    const symbol=stock?.symbol;
    if(typeof symbol!=='string'||!/^[0-9]{6}$/.test(symbol)||seen.has(symbol)||
-      !validStamp(stock)||
-      (stock.isLimitUp!==undefined&&typeof stock.isLimitUp!=='boolean')){
+      (stock.code!=null&&stock.code!==symbol)||!validStamp(stock)||
+      ['isLimitUp','isLimitDown','suspended','tradable'].some(k=>stock[k]!=null&&typeof stock[k]!=='boolean')){
      corrupt=true;break;
    }
    seen.add(symbol);

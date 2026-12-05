@@ -6,16 +6,22 @@
 // No server, authentication, trading, model, notification or deployment starts.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+const {readBoundedEvidenceBytes}=require('../src/core/bounded-evidence-json');
 const paths=['src/server/user-config-store.js','src/server/settings-paths.js','src/core/account-process-lock.js','src/core/bounded-evidence-json.js'];
-function load(root){
+function inspectRoot(root){
  const directory=fs.realpathSync(root);
- const hashes=Object.fromEntries(paths.map(file=>[file,digest(fs.readFileSync(path.join(directory,file)))]));
- return {directory,hashes,...require(path.join(directory,paths[0])),...require(path.join(directory,paths[1]))};
+ const hashes=Object.fromEntries(paths.map(file=>[file,digest(readBoundedEvidenceBytes(path.join(directory,file),{maxBytes:4*1024*1024,localOnly:true}).raw)]));
+ return {directory,hashes};
+}
+function load(source){
+ assert.deepEqual(inspectRoot(source.directory).hashes,source.hashes,'rehearsal source changed before loading');
+ return {...source,...require(path.join(source.directory,paths[0])),...require(path.join(source.directory,paths[1]))};
 }
 function rehearsal(oldRoot,newRoot){
- const old=load(oldRoot),next=load(newRoot);
- assert.notEqual(old.directory,next.directory,'two separate source versions are required');
- assert.notDeepEqual(old.hashes,next.hashes,'the two settings implementations must be distinct');
+ const before=inspectRoot(oldRoot),after=inspectRoot(newRoot);
+ assert.notEqual(before.directory,after.directory,'two separate source versions are required');
+ assert.notDeepEqual(before.hashes,after.hashes,'the two settings implementations must be distinct');
+ const old=load(before),next=load(after);
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-rollback-isolated-'));
  try{
   const app=path.join(root,'app'),volume=path.join(root,'volume');
@@ -72,7 +78,9 @@ function rehearsal(oldRoot,newRoot){
   assert.deepEqual(fs.readdirSync(volume),[]);
   fs.rmdirSync(volume);fs.renameSync(savedVolume,volume);
   assert.equal(next.openUserConfigStore(config,legacy).verify(),9);
-  return {status:'passed',scope:'configuration store and private access-file bytes only; synthetic offline fixture',
+  assert.deepEqual(inspectRoot(old.directory).hashes,old.hashes,'old rehearsal source changed');
+  assert.deepEqual(inspectRoot(next.directory).hashes,next.hashes,'new rehearsal source changed');
+  return {status:'passed',scope:'configuration store and private access-file bytes only; synthetic offline fixture',sourceBytesUnchanged:true,
    oldSourceSha256:old.hashes,newSourceSha256:next.hashes,
    checks:['old migration and new strict read','new write survives rollback','stale revision denied','new fields survive old write','access-file bytes and revoked-device records preserved','unrelated fixture bytes unchanged','private mode and guard retained','empty replacement volume blocked by newer preflight','same original volume reopened'],
    fullAccountSchemaVerified:false,actualDeviceAuthorizationVerified:false,actualContainerLifecycleVerified:false,productionVerified:false,rollbackRequiresNewerPreflight:true};

@@ -20,7 +20,7 @@ const validCode=code=>typeof code==='string'&&/^(?:60|68|00|30)\d{4}$/.test(code
 const badEvidenceKeys=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict','readOnlyBackup','suspended','originalEvidenceVeto'];
 const negativeDeclaration=value=>typeof value==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|invalidated|superseded|stale|expired|conflict|conflicting|unknown|future|not-realtime|stale-source-time|future-source-time|unknown-source-time|conflicting-quote-evidence|readonly[-_ ]?backup|suspended|historical|imported)$/i.test(value.trim());
 const badEvidence=value=>value&&(
- badEvidenceKeys.some(k=>[true,1,'true','1','是'].includes(value[k]))||
+ badEvidenceKeys.some(k=>value[k]!=null&&value[k]!==false)||
  ['kind','evidenceType'].some(k=>value[k]==='model-generated')||
  ['mode','evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>negativeDeclaration(value[k]))||
  value.tradable===false||

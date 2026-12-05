@@ -15,7 +15,9 @@ ok(!validateFeed({...stock,bars:bars.slice(0,10)},{now}).usable);
 const ranked=scanUniverse({stocks:[stock,{...stock,symbol:'000002',feed:{source:'eastmoney',timestamp:now-3600000}}],now});
 ok(ranked.total===2);ok(ranked.items[0].symbol==='000001');ok(ranked.items[0].strategy.playbookAnalysis.playbooks.length===10);
 ok(ranked.items[1].tradable===false);ok(ranked.simulated===1);
-ok(scanUniverse({stocks:[stock,stock],now}).rejected===1);
+// Both copies now fail closed, rather than granting the first copy a score.
+const duplicated=scanUniverse({stocks:[stock,stock],now});
+ok(duplicated.rejected===2);ok(duplicated.items.every(x=>!x.quality.usable&&!x.quality.fresh&&x.score===null));
 ok(scanUniverse({stocks:[stock],now,requireReal:true}).eligible===0);
 const base=walkForward({stocks:[stock],start:27,end:40,feeBps:8,slippageBps:10});
 ok(base.equity.length===8);ok(base.trades.every(t=>t.buyDay===t.signalDay+1));

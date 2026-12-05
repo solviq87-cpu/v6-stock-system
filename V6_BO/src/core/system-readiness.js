@@ -45,13 +45,12 @@ function quotes(rows,session,now){
  // Explicit security identities must be unique even when a duplicate has
  // an invalid price or a different provider. Legacy identity-free receipts
  // remain observations; the full universe denominator is still unknown.
- const codeOf=row=>typeof row?.code==='string'&&/^\d{6}$/.test(row.code)?row.code:
-   typeof row?.symbol==='string'&&/^\d{6}$/.test(row.symbol)?row.symbol:null;
+ const idsOf=row=>[...new Set([row?.code,row?.symbol].filter(x=>typeof x==='string'&&/^\d{6}$/.test(x)))];
  const counts=new Map();
- for(let i=0;i<observed;i++){const code=codeOf(list[i]);if(code)counts.set(code,(counts.get(code)||0)+1);}
+ for(let i=0;i<observed;i++)for(const code of idsOf(list[i]))counts.set(code,(counts.get(code)||0)+1);
  for(let i=0;i<observed;i++){
-  const row=list[i],code=codeOf(row);let view;
-  if(code&&counts.get(code)>1){stats.duplicateRows++;stats.conflictingRows++;stats.invalidOrUnknown++;reasonCounts['duplicate-security']++;continue;}
+  const row=list[i];let view;
+  if(idsOf(row).some(code=>counts.get(code)>1)){stats.duplicateRows++;stats.conflictingRows++;stats.invalidOrUnknown++;reasonCounts['duplicate-security']++;continue;}
   if(row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol){
    stats.conflictingRows++;stats.invalidOrUnknown++;reasonCounts['conflicting-quote-evidence']++;continue;
   }
@@ -69,7 +68,7 @@ function quotes(rows,session,now){
   if(!quoteSourceAllowsUse(row)){stats.observationOnly++;reasonCounts['observation-only-source']++;continue;}
   latestQuoteAt=maxTime([latestQuoteAt,view.quoteAt],now);latestReceiptAt=maxTime([latestReceiptAt,view.receivedAt],now);
   if(view.quoteStatus==='recent-unverified'&&view.tradeDate===day(now))stats.recentOriginal++;
-  else {stats.datedHistorical++;reasonCounts[view.quoteStatus==='stale'?'stale-original-time':'different-trade-date']++;}
+  else {stats.datedHistorical++;reasonCounts[view.missingReason==='different-trade-date'||view.quoteStatus!=='stale'?'different-trade-date':'stale-original-time']++;}
  }
  const all=observed>0&&observed===list.length&&stats.recentOriginal===observed;
  const status=session?.trading===true?(all?'normal':observed?'missing-data':'unverified'):
@@ -86,8 +85,10 @@ function marketPersistenceComponent(receipt,now){
  const saved=ts(receipt.lastSaveSuccessAt,now),saveAttempt=ts(receipt.lastSaveAttemptAt,now);
  const matched=persistedVersion!==null&&persistedVersion===consumerVersion;
  const validReceipt=receipt.scope==='original-universe-acquisition-save-publication';
+ const collected=ts(receipt.lastCollectionSuccessAt,now),original=ts(receipt.latestOriginalQuoteAt,now);
+ const contradictsLive=receipt.consumerKind==='historical-recovery'||receipt.lastCollectionSuccessAt!=null&&(!collected||saved&&collected>saved)||receipt.latestOriginalQuoteAt!=null&&(!original||collected&&original>collected);
  const status=!validReceipt?'unverified':receipt.status==='failed'?'failed':receipt.inFlight===true?'unverified':
-  receipt.status==='normal'&&matched&&saved&&saveAttempt&&saved>=saveAttempt?'normal':
+  receipt.status==='normal'&&matched&&saved&&saveAttempt&&saved>=saveAttempt&&!contradictsLive?'normal':
   receipt.status==='historical-snapshot'&&matched?'historical-snapshot':receipt.status==='missing-data'?'missing-data':'unverified';
  const reasons=['MARKET_UNIVERSE_INCOMPLETE','MARKET_SNAPSHOT_SAVE_FAILED','MARKET_CONSUMER_PUBLICATION_FAILED',
   'MARKET_SOURCE_UNAVAILABLE','RECOVERED_SNAPSHOT_REQUIRES_CURRENT_SOURCE'];
@@ -246,11 +247,15 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  const workerOk=worker?.available===true&&Object.values(lanes).every(x=>x.active!==null);
  const declaredAdmissionPressure=workerOk?Object.fromEntries(Object.entries(lanes).map(([name,lane])=>[name,lane.active===lane.maxWorkers?'full':'slots-available'])):null;
  const adaptiveAdmission=projectAdaptiveAdmission(worker,lanes,workerOk);
+ const optionalKinds=['research','adaptive-research','research-workspace','public-factor','linked-intelligence','learning-runtime'];
+ const pause=worker?.optionalAdmission;
+ const pauseValid=workerOk&&pause&&pause.scope==='process-start-optional-research-admission-only'&&['default','paused','invalid-configuration'].includes(pause.status)&&Array.isArray(pause.pausedKinds)&&Array.from(pause.pausedKinds).every(k=>optionalKinds.includes(k))&&new Set(pause.pausedKinds).size===pause.pausedKinds.length&&pause.riskReservationChanged===false&&pause.existingLeasesCancelled===false&&pause.restartRequiredToChange===true&&(pause.status==='default'?pause.pausedKinds.length===0:pause.status==='invalid-configuration'?pause.pausedKinds.length===optionalKinds.length:pause.pausedKinds.length>0);
+ const optionalAdmission={status:pauseValid?pause.status:pause===undefined?'not-observed':'invalid-evidence',pausedKinds:pauseValid?[...pause.pausedKinds]:[],scope:'process-start-optional-research-admission-only',riskReservationChanged:false,restartRequiredToChange:true};
  const admissionPressure=adaptiveAdmission.status==='invalid-evidence'?null:
   adaptiveAdmission.backgroundLimit===null?declaredAdmissionPressure:
   {...declaredAdmissionPressure,background:adaptiveAdmission.backgroundState==='slots-available'?'slots-available':'full'};
- components.push(component('worker-budget','共享研究线程声明预算',workerOk&&adaptiveAdmission.status!=='invalid-evidence'?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
-  extra:{scope:'declared-worker-v8-old-generation-only',lanes,declaredAdmissionPressure,admissionPressure,adaptiveAdmission,
+ components.push(component('worker-budget','共享研究线程声明预算',workerOk&&adaptiveAdmission.status!=='invalid-evidence'&&optionalAdmission.status!=='invalid-evidence'&&optionalAdmission.status!=='invalid-configuration'?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
+  extra:{scope:'declared-worker-v8-old-generation-only',lanes,declaredAdmissionPressure,admissionPressure,adaptiveAdmission,optionalAdmission,
    admissionPressureBasis:adaptiveAdmission.backgroundLimit===null?'fixed-declared-lanes-or-unverified':'observed-shared-admission-limit',
    processRssCertified:false,productionLoadCertified:false}}));
  // Only allowlisted process-local counts and monotonic durations cross this read boundary.

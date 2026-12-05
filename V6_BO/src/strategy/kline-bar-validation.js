@@ -6,7 +6,8 @@ const numericInput = value =>
  (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
 const completeOHLCV = row => !!row && typeof row === 'object' &&
  ['open','high','low','close'].every(key=>numericInput(row[key])) &&
- numericInput(row.volume ?? row.vol);
+ numericInput(row.volume ?? row.vol) &&
+ (row.volume==null||row.vol==null||numericInput(row.volume)&&numericInput(row.vol)&&Number(row.volume)===Number(row.vol));
 const aliases=Object.freeze({BJ:'BSE',BSE:'BSE',SH:'SSE',SSE:'SSE',SZ:'SZSE',SZSE:'SZSE'});
 function aShareIdentity(symbol){
  if(symbol===undefined||symbol===null||symbol==='')return null;
@@ -41,7 +42,10 @@ function marketMatches(value,exchange,{boardAllowed,provider}){
 }
 const declared=row=>row&&(row.symbol!=null||row.code!=null||row.market!=null||row.exchange!=null);
 function barOwnersMatch(stock,bars){
- const tagged=Array.isArray(bars)&&bars.some(declared);
+ if(!stock||typeof stock!=='object'||Array.isArray(stock)||!Array.isArray(bars))return false;
+ // A missing slot or malformed row is not an untagged legacy bar.
+ for(let i=0;i<bars.length;i++)if(!Object.hasOwn(bars,i)||!bars[i]||typeof bars[i]!=='object'||Array.isArray(bars[i]))return false;
+ const tagged=bars.some(declared);
  if(!tagged&&!declared(stock.feed)&&!declared(stock))return true;
  try{
   const owner=aShareIdentity(stock.code??stock.symbol);

@@ -1,6 +1,6 @@
  'use strict';
 const {featuresAt}=require('./model-features');
-const {validateFeed}=require('./feed-quality');
+const {validateFeed,scanSymbol,scanSymbolCounts,applyScanIdentityGate}=require('./feed-quality');
 const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
 const {evaluateCandidate}=require('./research-v2-strategy-service');
 const {classifyLimitLadder}=require('./research-v2-limit-ladder-engine');
@@ -11,7 +11,7 @@ const {evaluateLinkage,buildLinkagePools}=require('./market-sector-pattern-linka
 const {updateLifecycle}=require('./signal-pool-lifecycle');
 function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requireReal=false,previousStates=[],strategyResearch,opportunityResearch}={}){
  if(!Array.isArray(stocks))throw TypeError('stocks必须为数组');
- const seen=new Set(),items=[];
+ const counts=scanSymbolCounts(stocks),items=[];
  const opportunityEnabled=opportunityResearch!==undefined&&opportunityResearch!==false;
  const earlyTools=opportunityEnabled?require('./early-opportunity-research'):null;
  const sectorTools=opportunityEnabled?require('./sector-rotation-history'):null;
@@ -29,13 +29,10 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   const bar=Array.isArray(input.bars)?input.bars.at(-1):null;
   const stock=bar?{...input,isST:bar.isST??input.isST,suspended:bar.suspended??input.suspended,
    tradable:bar.tradable??input.tradable}:input;
-  const symbol=String(stock.symbol||stock.code||'').trim();
+  const symbol=scanSymbol(stock);
   const indicatorContext=createHistoricalIndicatorContext();
   try{
-  const quality=validateFeed(stock,{now,maxAgeMs,requireReal,indicatorContext});
-  if(!symbol){quality.errors.push('股票代码缺失');quality.usable=false;}
-  if(seen.has(symbol)){quality.errors.push('重复股票代码');quality.usable=false;}
-  seen.add(symbol);
+  const quality=applyScanIdentityGate(validateFeed(stock,{now,maxAgeMs,requireReal,indicatorContext}),symbol,counts);
   const evaluated=quality.usable?evaluateCandidate({stock,market,requireLiquidityEvidence:requireReal,researchContext,indicatorContext}):null;
   const ladder=quality.usable?classifyLimitLadder(stock,{asOf:now,indicatorContext}):null;
   const tradable=!!(evaluated&&evaluated.pass&&!stock.isST&&!stock.suspended&&stock.tradable!==false&&quality.fresh);
@@ -52,7 +49,8 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   const sectorRotationResearch=opportunityEnabled?sectorTools.bindSectorRotationResearch(sectorContext,{symbol,sector:market?.linkage?.sectors?.[symbol],asOf:now}):null;
   const earlyResearch=opportunityEnabled?earlyTools.evaluateEarlyOpportunity({stock,quality,patterns,issuerEvidence,linkageResearch,sectorResearch:sectorRotationResearch,volumeResearch:opportunityResearch?.volumeResearchBySymbol?.[symbol],blockedBySafety,asOf:now}):null;
   items.push({...(opportunityEnabled?{earlyResearch,sectorRotationResearch}:{}),patterns,patternDate:Array.isArray(stock.bars)?stock.bars.at(-1)?.date:null,blockedBySafety,issuerEvidence,issuerLinkage,linkageResearch,symbol,name:stock.name||'',quality,tradable,researchFeatures:quality.usable?featuresAt(stock.bars,stock.bars.length-1):null,score:evaluated?evaluated.finalScore:null,
-   strategy:evaluated?{pass:evaluated.pass,regime:evaluated.regime,legacyScore:evaluated.legacyScore,topDrivers:evaluated.topDrivers,
+   strategy:evaluated?{version:evaluated.strategyVersion,configHash:evaluated.strategyConfigHash,
+    pass:evaluated.pass,regime:evaluated.regime,legacyScore:evaluated.legacyScore,topDrivers:evaluated.topDrivers,
     extendedFactors:evaluated.extendedFactors,playbookAnalysis:evaluated.playbookAnalysis,riskFilter:evaluated.riskFilter,...(evaluated.strategyResearch?{strategyResearch:evaluated.strategyResearch}:{})}:null,
    ladder:ladder?{eligible:ladder.eligible,reason:ladder.reason,stage:ladder.stage,next:ladder.next,streak:ladder.streak,score:ladder.score,warnings:ladder.warnings,continuationResearch:ladder.continuationResearch??null}:null});
   }finally{releaseHistoricalIndicatorContext(indicatorContext);}

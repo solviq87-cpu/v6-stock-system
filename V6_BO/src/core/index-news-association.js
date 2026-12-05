@@ -20,10 +20,11 @@ const contraryRules=[['clarification',/澄清|更正|辟谣/],['negation',/否�
 const textScope=e=>typeof e.title==='string'&&e.title.trim()&&e.title.length<=1000&&typeof e.body==='string'&&e.body.trim()&&e.body.length<=50000&&['declared-body','provider-summary'].includes(e.bodyScope)?e.bodyScope:'unknown';
 function collectHypothesis(groups,e,hash){
  const scope=textScope(e),textHash=scope==='unknown'?null:createHash('sha256').update(JSON.stringify([scope,e.title,e.body])).digest('hex');
+ const bodyHash=scope==='unknown'?null:createHash('sha256').update(JSON.stringify([scope,e.body])).digest('hex');
  const key=textHash?'text:'+textHash:'ref:'+hash;let group=groups.get(key);
  if(!group){
   const title=scope==='unknown'?'':e.title;
-  group={textHash,textScope:scope,evidenceHashes:[],topicHints:topicRules.filter(([,rule])=>rule.test(title)).map(([name])=>name),
+  group={textHash,bodyHash,textScope:scope,evidenceHashes:[],topicHints:topicRules.filter(([,rule])=>rule.test(title)).map(([name])=>name),
    counterTextHints:contraryRules.filter(([,rule])=>rule.test(title)).map(([name])=>name)};
   groups.set(key,group);
  }
@@ -31,8 +32,13 @@ function collectHypothesis(groups,e,hash){
 }
 function hypothesisContext(groups,status){
  const textGroups=[...groups.values()],distinctTextGroups=textGroups.filter(g=>g.textHash!==null).length;
+ const bodies=new Map();for(const g of textGroups)if(g.bodyHash)bodies.set(g.bodyHash,(bodies.get(g.bodyHash)||0)+1);
+ // Same body under different titles is not independent confirmation. Keep
+ // every title/body group and its separate counter-text clues.
+ const repeatedBodies=[...bodies.values()].filter(x=>x>1);
  return {mode:'same-window-archived-text-clues-v1',status:status==='unavailable'?'unavailable':distinctTextGroups>1?'multiple-text-clues':distinctTextGroups?'single-text-clue':'no-qualified-text-clues',
-  referenceCount:textGroups.reduce((n,g)=>n+g.evidenceHashes.length,0),distinctTextGroups,unknownReferenceGroups:textGroups.length-distinctTextGroups,textGroups,
+  referenceCount:textGroups.reduce((n,g)=>n+g.evidenceHashes.length,0),distinctTextGroups,distinctBodyGroups:bodies.size,
+  crossHeadlineBodyGroups:repeatedBodies.length,crossHeadlineExtraTextGroups:repeatedBodies.reduce((n,g)=>n+g-1,0),unknownReferenceGroups:textGroups.length-distinctTextGroups,textGroups,
   counterTextGroupCount:textGroups.filter(g=>g.counterTextHints.length>0).length,confirmedCounterEvidenceCount:null,
   cause:'unknown',exposureStatus:'unknown',independentSourcesVerified:false,marketOnlyAlternativeRetained:true};
 }
@@ -58,9 +64,10 @@ function investigateCurrentNews(event,news,{resolveCurrent,allowedHashes}={}){
     const current=resolveCurrent(row),entry=current?.entry,e=entry?.evidence;
     if(!e||e.source!==SOURCE||e.eventId!==id||e.sourceRevisionId!==p.sourceRevisionId||entry.eventHash!==p.eventHash||
        entry.sequence!==p.sequence||entry.recordedAt!==p.recordedAt||!['original','revised'].includes(e.kind)||e.publishedAt!==row.publishedAt||
-       !time(e.receivedAt)||e.receivedAt<e.publishedAt||e.receivedAt>entry.recordedAt||e.receivedAt>event.detectedAt||
+       !time(e.receivedAt)||e.receivedAt<e.publishedAt||e.receivedAt>entry.recordedAt||e.receivedAt>row.receivedAt||e.receivedAt>event.detectedAt||
+       (Object.hasOwn(e,'firstObservedEditionRevisedAt')&&(e.kind!=='original'||!time(e.firstObservedEditionRevisedAt)||e.firstObservedEditionRevisedAt<e.publishedAt||e.firstObservedEditionRevisedAt>event.quoteAt||e.firstObservedEditionRevisedAt>e.receivedAt))||
        (e.kind==='original'?e.revisedAt!==null:!time(e.revisedAt)||e.revisedAt<e.publishedAt||e.revisedAt>event.quoteAt||e.revisedAt>e.receivedAt)||
-       !Array.isArray(e.securities)||e.securities.length>100||e.securities.some(x=>typeof x!=='string'||!CODE.test(x))||
+       !Array.isArray(e.securities)||e.securities.length>100||e.securities.some(x=>typeof x!=='string'||!CODE.test(x))||new Set(e.securities).size!==e.securities.length||
        !Array.isArray(row.codes)||row.codes.length>100||JSON.stringify([...new Set(row.codes)].sort())!==JSON.stringify(e.securities))continue;
     refs.add(p.eventHash);
     collectHypothesis(groups,e,p.eventHash);

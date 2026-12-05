@@ -62,3 +62,19 @@ test('F37.4 explicit projection arrays cannot bypass invalid or future query cut
   assert.throws(()=>R.reviewProblemConsumers([],[],events,asOf),{code:'PROBLEM_INPUT'});
  });
 });
+
+test('consumer projection rejects duplicate outcomes, future outcome and wrong binding',t=>{
+ const x=setup(t),saved=register(x),e=observation(x.root,74),now=e.recordedAt+2000,p=prediction(e,'challenger-v2',e.data.bars.at(-1).close+.01);
+ const f=clock(now,()=>W.saveModelForecast(x.root,{action:'freeze-forecast',runId:e.hash,requestId:'linkage_challenger_one',problemId:saved.problemId,prediction:p},{beforeCommit:()=>true}));
+ observation(x.root,75);const cutoff=at(75)+1000;
+ clock(cutoff,()=>{
+  const events=S.readEvents(x.root),forecasts=S.readEvents(F.rootFor(x.root)),R=require('../src/core/research-problem-intake');
+  const full=F.evaluateForecasts(forecasts,events,{asOf:cutoff,limit:100}),original=full.rows.find(r=>r.id===f.forecastId);
+  assert.equal(full.problemResearch.rows[0].pairedFutureTargets,1);
+  assert.equal(R.reviewProblemConsumers([...full.rows,original],forecasts,events,cutoff).rows[0].pairedFutureTargets,0);
+  const bad=forecasts.map(v=>v.hash===f.forecastId?{...v,data:{...v.data,researchProblem:{...v.data.researchProblem,problemKey:'f'.repeat(64)}}}:v);
+  assert.equal(R.reviewProblemConsumers(full.rows,bad,events,cutoff).rows[0].pairedFutureTargets,0);
+  assert.equal(R.reviewProblemConsumers(full.rows.map(r=>r.id===f.forecastId?{...r,outcomeKnownAt:cutoff+1}:r),forecasts,events,cutoff).rows[0].pairedFutureTargets,0);
+  assert.equal(S.readEvents(x.root).find(v=>v.hash===saved.problemId).hash,saved.problemId);
+ });
+});

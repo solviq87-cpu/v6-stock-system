@@ -333,3 +333,14 @@ test('F45.4 original nonterminal sell denominator is distinct from buys and refu
  const r=report(b);assert.equal(r.occupancy.activeSellOrderCount,1);assert.equal(r.occupancy.activeSellRemainingQuantity,60);assert.equal(r.occupancy.pendingOrderCount,1);
  b.orders.exit.state.remainingQuantity=0;const malformed=report(b);assert.equal(malformed.occupancy.activeSellOrderCount,null);assert.equal(malformed.occupancy.activeSellRemainingQuantity,null);
 });
+
+test('L30 wrong-security and duplicate entry identity cannot manufacture strategy exposure attribution',()=>{
+ const input=book({version:'strategy-origin-v1',maxStrategyPct:20});
+ const good=report(input);assert.equal(rule(good,'maxStrategyPct').used,10);
+ for(const mutate of [b=>b.account.events[0].symbol='000001',b=>b.account.events.push({...entry}),b=>b.orders.buy.order.symbol='000001']){
+  const x=structuredClone(input);mutate(x);const value=report(x);
+  assert.equal(rule(value,'maxStrategyPct').used,null);
+  assert.equal(rule(value,'maxStrategyPct').exceeded,null);
+  assert.equal(value.canTrade,false);
+ }
+});

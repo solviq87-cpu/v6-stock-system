@@ -21,9 +21,10 @@ function buildEvidenceGapLedger({components,dependencies,asOf,replica=false}={})
  }
  for(const r of components){
   const key=reserve('component',r);
-  if(r.status==='normal'){observedNormal++;continue;}
   const reasons=Array.isArray(r.reasonCodes)&&r.reasonCodes.length<=32?[...new Set(r.reasonCodes.filter(reasonOK))].sort():[];
-  const codes=reasons.length?reasons:['REASON_UNAVAILABLE'];
+  const contradicted=r.status==='normal'&&(reasons.some(c=>c.includes('CONFLICT'))||Array.isArray(r.missing)&&r.missing.length>0||[r.lastAttemptAt,r.lastSuccessAt].some(v=>v!=null&&stamp(v)===null));
+  if(r.status==='normal'&&!contradicted){observedNormal++;continue;}
+  const codes=contradicted?[...new Set(['NORMAL_RECEIPT_CONFLICT',...reasons.filter(c=>c.includes('CONFLICT'))])].sort():reasons.length?reasons:['REASON_UNAVAILABLE'];
   for(const reason of codes){
    let [kind,nextActionCode]=Object.hasOwn(map,r.status)?map[r.status]:['verification-needed','VERIFY_ORIGINAL_RECEIPT'];
    if(r.status==='unconfigured'&&replica&&originalOwners.has(r.id)){kind='not-owner';nextActionCode='READ_PRIMARY_RECEIPT_ONLY';}
@@ -34,7 +35,7 @@ function buildEvidenceGapLedger({components,dependencies,asOf,replica=false}={})
  }
  for(const r of dependencies){
   const key=reserve('dependency',r);
-  if(r.ready===true){externalReady++;continue;}
+  if(r.ready===true&&!(Array.isArray(r.missing)&&r.missing.length>0)){externalReady++;continue;}
   rows.push({gapId:key+':EXTERNAL_ACCEPTANCE_UNVERIFIED',scope:'dependency',componentId:r.id,
    reasonCode:'EXTERNAL_ACCEPTANCE_UNVERIFIED',kind:'external-acceptance',nextActionCode:'OBTAIN_EXTERNAL_ACCEPTANCE',
    lastAttemptAt:null,lastSuccessAt:null,dispatchAllowed:false});

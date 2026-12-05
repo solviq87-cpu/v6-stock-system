@@ -38,7 +38,9 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
  assert.equal(done.counts.selected,1);assert.equal(done.counts.down,1);assert.equal(done.rows[0].freezeHash,f.hash);
  assert.deepEqual(done.rows[0].versions,[f.hash,v.hash]);const w=done.rows[0].windows[0];
  assert.equal(w.order,'unknown-intraday-order');assert.equal(w.execution,'unknown');assert.equal(w.ohlc.open,9);assert.equal(w.netReturn,null);
- assert.deepEqual(done.rows[0].windows.map(w=>w.target),['2026-11-23','2026-11-25','2026-11-27']);
+ assert.deepEqual(done.rows[0].windows.map(w=>w.days),[1,3,5,10,20]);
+ assert.deepEqual(done.rows[0].windows.slice(0,3).map(w=>w.target),['2026-11-23','2026-11-25','2026-11-27']);
+ for(const w of done.rows[0].windows.slice(3)){assert.equal(w.status,'pending-close');assert.equal(w.changePct,null);assert.equal(w.ohlc,null);assert.ok(w.target>target);}
  assert.equal(dailyReview({...cfg,now:after+2000,save:true}).reviewHash,done.reviewHash);
  assert.equal(dailyReview({...cfg,now:after+3000}).counts.down,1);
  observe(cfg.workspaceRoot,{close:10.3},after+4000);
@@ -236,8 +238,8 @@ test('same-key retry must reconfirm journal directory sync after a write has bec
 test('ambiguous paper entries and a paper fill without a settled exit have no executable net return',()=>{
  const {executionEvidence}=require('../src/core/pick-execution-evidence');
  const pick={code:'600000',decisionId:'b'.repeat(64),at};
- const good={code:pick.code,decisionId:pick.decisionId,intendedDate:day,state:'executed',
-  entry:{tradeDate:day,source:'original-paper-ledger',price:10,quantity:100,executionAt:at+500}};
+ const good={code:pick.code,decisionId:pick.decisionId,intendedDate:day,planId:'p',state:'executed',
+  entry:{eventId:'e',tradeDate:day,source:'original-paper-ledger',price:10,quantity:100,executionAt:at+500}};
  const read=items=>executionEvidence(pick,day,{paper:{reportHash:'a'.repeat(64),checklist:{items}}},after);
  assert.equal(read([good]).paperReturn.status,'entry-only');assert.equal(read([good]).paperReturn.netReturnPct,null);
  assert.equal(read([good,{...good,state:'unknown'}]).paper,null);assert.equal(read([{...good,state:'unknown'}]).paper,null);
@@ -374,4 +376,14 @@ test('revoking and restoring primary during collection cannot record success or 
  const first=rt.tick();await ready;revokeNoticeAuthority();finish();
  assert.equal((await first).collection,'denied');
  clock+=60000;assert.equal((await rt.tick()).collection,'saved');assert.equal(calls,2);
+});
+
+test('existing scheduler advances through all five follow-ups and the backlog without another timer',async()=>{
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let now=after;const slots=[];
+ const service=createDailyPickRuntime({enabled:()=>true,session:()=>({openDay:false,minute:970}),now:()=>now,options:()=>({}),job:async p=>{
+  slots.push(p.prioritySlot);return {ok:true,result:{day,backlog:p.prioritySlot===3}};
+ }});
+ for(let i=0;i<7;i++){await Promise.all([service.tick(),service.tick()]);now+=60000;}
+ assert.deepEqual(slots,[0,1,2,3,4,5,0]);
 });

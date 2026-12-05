@@ -5,6 +5,7 @@ const workerBudget=require('./worker-admission-budget');
 const {requestCommit,answerCommit}=require('./worker-commit-permit');
 const observation=require('./worker-runtime-trace');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
+const {archiveWorkerIssue}=require('../research/market-collection-issue');
 // Desktop/mobile can open the same private archive concurrently. Share only
 // identical reads. One private edit can wait behind a hydration read or
 // foreground notification poll; its revision is still checked in the worker.
@@ -59,16 +60,17 @@ function runWorker(payload,authorize){
   if(!lease){span.mark('skipped','ALREADY_RUNNING');return resolve(busyResult());}
   const permit=guarded?new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT):null;
   const finish=async value=>{if(done)return;done=true;clearTimeout(timer);await lease.stop();resolve(observation.receive(span.context,'research.worker-execute',value,span));};
+  const failed=(error,code)=>({ok:false,httpStatus:503,error,...(payload.action==='shortline-public-market'?{code}:{})});
   try{worker=lease.watch(new Worker(__filename,lease.options(observation.payload({...payload,__v6ResearchWorkspaceJob:true,...(permit?{__v6CenterCommitPermit:permit}:{})}))));
    worker.on('message',value=>{
     if(guarded&&value?.__v6CenterCommitAuthorization===true){
       answerCommit(permit,!done&&allowed());return;
     }
     void finish(value);
-   });worker.once('error',()=>finish({ok:false,httpStatus:503,error:'研究档案任务未完成，原档案保留'}));
-   worker.once('exit',()=>finish({ok:false,httpStatus:503,error:'研究档案任务已停止，原档案保留'}));
-   timer=setTimeout(()=>finish({ok:false,httpStatus:503,error:'研究档案任务超过55秒，原档案保留'}),55000);
-  }catch{void finish({ok:false,httpStatus:503,error:'研究档案任务无法启动'});}
+   });worker.once('error',()=>finish(failed('研究档案任务未完成，原档案保留','MARKET_ARCHIVE_WORKER_ERROR')));
+   worker.once('exit',()=>finish(failed('研究档案任务已停止，原档案保留','MARKET_ARCHIVE_WORKER_EXIT')));
+   timer=setTimeout(()=>finish(failed('研究档案任务超过55秒，原档案保留','MARKET_ARCHIVE_WORKER_TIMEOUT')),55000);
+  }catch{void finish(failed('研究档案任务无法启动','MARKET_ARCHIVE_WORKER_START'));}
  }));
 }
 if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{
@@ -192,8 +194,15 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     return {ok:true,result:await runBookNotices(p)};
   }
   if(p.action==='shortline-public-market'){
-    const {saveRecoveredMarket}=await import('../research/shortline/store.mjs');
-    return {ok:true,result:await saveRecoveredMarket(p.root,p.rows,p.day)};
+    try{
+      const {saveRecoveredMarket}=await import('../research/shortline/store.mjs');
+      return {ok:true,result:await saveRecoveredMarket(p.root,p.rows,p.day)};
+    }catch(error){
+      const code=archiveWorkerIssue(error);
+      return {ok:false,httpStatus:code==='MARKET_ARCHIVE_CAPACITY'?413:code==='MARKET_ARCHIVE_AUTHORITY'?403:422,
+        code,...(code==='MARKET_ARCHIVE_CAPACITY'&&error?.archiveCapacityState==='over-limit'?{archiveCapacityState:'over-limit'}:{}),
+        error:'公开市场研究归档未完成，原档案保留'};
+    }
   }
   if(p.action==='shortline-manual-ledger'){
     const {syncManualLedger}=await import('../research/shortline/store.mjs');

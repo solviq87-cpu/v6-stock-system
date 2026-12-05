@@ -1,0 +1,1329 @@
+{
+  "schemaVersion": 1,
+  "profile": "zero-cost",
+  "maxNewExternalFeeCny": 0,
+  "autoEnable": false,
+  "scope": "candidate inventory; no third-party execution; groups indicate proposed reuse only",
+  "groups": {
+    "market-data": {
+      "scripts": [
+        "data:sources:audit",
+        "data:sources:readiness",
+        "data:history:crosscheck"
+      ],
+      "files": [
+        "config/data-source-registry-2026.json",
+        "config/data-source-catalog.json",
+        "src/core/data-source-lineage.js",
+        "src/core/data-source-readiness-audit.js"
+      ]
+    },
+    "source-resilience": {
+      "scripts": [
+        "data:sources:readiness"
+      ],
+      "files": [
+        "src/research/shortline-quote-fallback.js",
+        "src/research/market-recovery.js",
+        "src/core/bounded-evidence-json.js"
+      ]
+    },
+    "factor-research": {
+      "scripts": [
+        "research:agent",
+        "research:models",
+        "research:public-factors",
+        "factor:shadow"
+      ],
+      "files": [
+        "scripts/factor-research-agent.js",
+        "src/research/shortline-pressure.js"
+      ]
+    },
+    "multi-agent": {
+      "scripts": [
+        "research:agent",
+        "research:once",
+        "research:stock"
+      ],
+      "files": [
+        "scripts/factor-research-agent.js",
+        "src/research/automatic-research.js"
+      ]
+    },
+    "financial-review": {
+      "scripts": [
+        "data:sources:readiness",
+        "data:official:sec"
+      ],
+      "files": [
+        "src/core/fayo-e3-financial-table.js",
+        "src/core/public-stock-financials.js"
+      ]
+    },
+    "backtest-replay": {
+      "scripts": [
+        "research:models",
+        "factor:shadow"
+      ],
+      "files": [
+        "src/research/shortline-paper-import.js",
+        "src/research/shortline-pressure.js"
+      ]
+    },
+    "news-events": {
+      "scripts": [
+        "news:evidence",
+        "research:context:capture"
+      ],
+      "files": [
+        "docs/NEWS_EVIDENCE_OPERATIONS_20261113.md"
+      ]
+    },
+    "daily-review": {
+      "scripts": [
+        "tracking:freeze:picks",
+        "tracking:once"
+      ],
+      "files": [
+        "src/research/shortline-close-runner.js",
+        "src/research/shortline-review-notice-policy.js"
+      ]
+    },
+    "risk-monitor": {
+      "scripts": [
+        "research:stock",
+        "quality:audit"
+      ],
+      "files": [
+        "src/research/market-collection-issue.js",
+        "src/research/shortline-notice-scheduler.js"
+      ]
+    },
+    "design": {
+      "scripts": [],
+      "files": [
+        "public/nova/market.js",
+        "public/nova/app.js",
+        "public/nova/ui.js"
+      ]
+    },
+    "knowledge": {
+      "scripts": [
+        "research:public-factors",
+        "research:learning:status"
+      ],
+      "files": [
+        "config/data-source-registry-2026.json"
+      ]
+    },
+    "security-review": {
+      "scripts": [
+        "data:sources:readiness",
+        "quality:audit"
+      ],
+      "files": [
+        "src/core/source-commercial-evidence.js",
+        "src/core/bounded-evidence-json.js"
+      ]
+    },
+    "trading-day": {
+      "scripts": [
+        "research:sector:once",
+        "tracking:once"
+      ],
+      "files": [
+        "src/research/shortline-runtime.js",
+        "src/research/shortline-auction-observation.js",
+        "src/research/shortline-close-runner.js"
+      ]
+    },
+    "global-research": {
+      "scripts": [
+        "data:official:sec",
+        "data:official:ecb"
+      ],
+      "files": [
+        "config/data-source-registry-2026.json",
+        "src/core/data-source-readiness-audit.js"
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "number": 1,
+      "id": "openbb",
+      "name": "OpenBB",
+      "aliases": [],
+      "policy": "reference",
+      "group": "market-data",
+      "routeIds": [
+        "openbb"
+      ],
+      "upstreamHint": "https://github.com/openbq-org/OpenBB",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "97d575ea360144bafb71e986040f27f9df5d6cef",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "50b697682036bd8de1ace483ed7ded872add87e7"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "8e8cca33304520693be306cad3b55cba0c358676"
+        },
+        "scope": "旧 OpenBB-finance/OpenBB API 返回迁移，原仓库 ID 323048702 与现 openbq-org/OpenBB 一致。参考多源数据契约；不继承任何商业数据或API许可。"
+      }
+    },
+    {
+      "number": 2,
+      "id": "daily-stock-analysis",
+      "name": "daily_stock_analysis",
+      "aliases": [
+        "daily-stock-analysis"
+      ],
+      "policy": "reference",
+      "group": "daily-review",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/ZhuLinsen/daily_stock_analysis",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "43125e7e27bfc980d142a725d67fc573a9853ee4",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "03cba72989c1b487c7c237c9e792886520f60831"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "3f8e14a03bb424b24d0b36f39e396c76d8e30b88"
+        },
+        "scope": "参考多市场日报、数据缺口与降级；README含免费与需Token的数据源以及模型服务。免费额度并非持续授权，不接模型或收费服务。"
+      }
+    },
+    {
+      "number": 3,
+      "id": "ai-hedge-fund",
+      "name": "ai-hedge-fund",
+      "aliases": [],
+      "policy": "reference",
+      "group": "multi-agent",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/virattt/ai-hedge-fund",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "5c553b5222044f6a5527bd377b4104c50ee0ad28",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "9140bf2f9ec942650f6c0da92f9222813c56a8fd"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "6ed5ed19cfc0ec1448fca7e6b6be72abaa2b8b85"
+        },
+        "scope": "仅研究机制参考。上游明确有按次付费 x402、数据及模型 API 密钥；全部收费调用排除，不连接钱包、不安装。"
+      }
+    },
+    {
+      "number": 4,
+      "id": "qlib",
+      "name": "Qlib",
+      "aliases": [],
+      "policy": "reference",
+      "group": "factor-research",
+      "routeIds": [
+        "qlib"
+      ],
+      "upstreamHint": "https://github.com/microsoft/qlib",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "a6963f6e40bd9ebee7dd2b5c88df94fe73a67dd4"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "9e841e7a26e4eb057b24511e7b92d42b257a80e5"
+        },
+        "scope": "仅参考因子与样本外研究机制；软件许可证不授予数据集使用权。"
+      }
+    },
+    {
+      "number": 5,
+      "id": "vnpy",
+      "name": "vnpy",
+      "aliases": [
+        "VeighNa",
+        "vn.py"
+      ],
+      "policy": "reference",
+      "group": "backtest-replay",
+      "routeIds": [
+        "vnpy"
+      ],
+      "upstreamHint": "https://github.com/vnpy/vnpy",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "64eefd38fcb83a24b74ce6b1429b6ed6f58acc25"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "2325eb27b15b3dcf1ed510c3ac314285f6bdcaa0"
+        },
+        "scope": "仅参考本地仿真、状态与对账，不连接真实交易。"
+      }
+    },
+    {
+      "number": 6,
+      "id": "fincept-terminal",
+      "name": "FinceptTerminal",
+      "aliases": [
+        "Fincept Terminal"
+      ],
+      "policy": "reference",
+      "group": "design",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/Fincept-Corporation/FinceptTerminal",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "914134de5fd227fe66969c4591ac9ca7e461cdf4",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "765996a17aa894768fed7a46ec67f70301b04444"
+        },
+        "license": "AGPL-3.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e"
+        },
+        "scope": "仅参考界面与研究工作流；Enterprise、付费云积分、外部模型及数据服务排除；不复制受许可约束的源码，不安装终端。"
+      }
+    },
+    {
+      "number": 7,
+      "id": "backtrader",
+      "name": "backtrader",
+      "aliases": [],
+      "policy": "reference",
+      "group": "backtest-replay",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/mementum/backtrader",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+        "readmeEvidence": {
+          "path": "README.rst",
+          "blobSha": "56c664e45365dbd7e87b664d38a3c90e4831735d"
+        },
+        "license": "GPL-3.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "ef7e7efc09c9d471c391f05b9567966928085840"
+        },
+        "scope": "仅参考历史回测的费用、执行及风险评价；不引入完整框架。"
+      }
+    },
+    {
+      "number": 8,
+      "id": "lean",
+      "name": "Lean",
+      "aliases": [],
+      "policy": "reference",
+      "group": "backtest-replay",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/QuantConnect/Lean",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "5871a1d2832b2e604d65060abce3ecd5d9a14c6a",
+        "readmeEvidence": {
+          "path": "readme.md",
+          "blobSha": "b352780b83e4da76837cdac623d3d36597639852"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "6faed93d21a1a9551b11434e87c9000a393d73f2"
+        },
+        "scope": "仅参考事件驱动和仿真；上游云积分、云服务和真实交易均不使用。"
+      }
+    },
+    {
+      "number": 9,
+      "id": "vibe-trading",
+      "name": "Vibe-Trading",
+      "aliases": [
+        "Vibe Trading"
+      ],
+      "policy": "reference",
+      "group": "factor-research",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/VisualxIntelligence/Vibe-Trading",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "2f8db2da0a3a1ba880260758ed9dd648778a01dc",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "114a352aab32e161278aa8d1638304b86d4cb27c"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "08701c0ee954c73edbc0d64178641cadd7faf58a"
+        },
+        "scope": "参考本地回测、成本、风险与仿真边界；不运行安装命令、不接交易账户、不使用外部模型。"
+      }
+    },
+    {
+      "number": 10,
+      "id": "fingpt",
+      "name": "FinGPT",
+      "aliases": [],
+      "policy": "reference",
+      "group": "news-events",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/AI4Finance-Foundation/FinGPT",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "464916bdf91afaaecb5a504aee1b2a66bc444653",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "6210432880cacb4e8c773d5a2bb155b8f585e5ed"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "b5ccfe3e48d1ee785a0eafa503a909ebdc52074b"
+        },
+        "scope": "参考金融情绪与文本评估；模型权重、训练数据、推理算力及模型API单独审查，不下载、不训练、不推理。"
+      }
+    },
+    {
+      "number": 11,
+      "id": "nofx",
+      "name": "nofx",
+      "aliases": [],
+      "policy": "reference",
+      "group": "risk-monitor",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/NoFxAiOS/nofx",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "65e9037b452707c216d9746ea2c942fd1843badc",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "07ec4251955bf0957251ac7878bcae951f747a1b"
+        },
+        "license": "AGPL-3.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "0ad25db4bd1d86c452db3f9602ccdbe172438f52"
+        },
+        "scope": "仅参考人工审批、订单状态与失败对账思路；README明确模型/数据收费、钱包及交易执行。禁止安装、充值、连接钱包或交易；AGPL义务单独审查。"
+      }
+    },
+    {
+      "number": 12,
+      "id": "ai-berkshire",
+      "name": "ai-berkshire",
+      "aliases": [],
+      "policy": "reference",
+      "group": "financial-review",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/xbtlin/ai-berkshire",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "2fe0a6557c8a380a61fdf325a337998eb0187a65",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "238e8ade88e148a39d5cbf90cda86f49b549a69b"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "99190759ce42f15f7ab6ede217e4b88f4924e67e"
+        },
+        "scope": "参考财务交叉核验、反证与独立计算；README披露多Agent较高Token消耗，历史自报效果不作验收，不运行外部Agent。"
+      }
+    },
+    {
+      "number": 13,
+      "id": "trading-agents",
+      "name": "TradingAgents",
+      "aliases": [],
+      "policy": "reference",
+      "group": "multi-agent",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/TauricResearch/TradingAgents",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "647ae8b7dde9571767a466cae08fe4290ef58f22",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "a40585ca0a855f4360fe3d35ed241314c329505c"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+        },
+        "scope": "仅参考多角色研究和风险审查；上游要求模型或供应商授权，不使用新增付费模型、订阅额度或外部数据服务。"
+      }
+    },
+    {
+      "number": 14,
+      "id": "finrobot",
+      "name": "FinRobot",
+      "aliases": [],
+      "policy": "reference",
+      "group": "financial-review",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/AI4Finance-Foundation/FinRobot",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "6950e9a712ec76f382b7bc34c017077a742b6fad",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "65fa262404162040a4e439f598db8d0f294e4528"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "6cc0d28c44e482825bba73c84761e3d65f138f42"
+        },
+        "scope": "参考确定性财务计算与模型解释分离、证据溯源；模型、第三方数据和工具调用权限未验，不启动Agent。"
+      }
+    },
+    {
+      "number": 15,
+      "id": "go-stock",
+      "name": "go-stock",
+      "aliases": [],
+      "policy": "reference",
+      "group": "design",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/ArvinLovegood/go-stock",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "d3081db45d35a99df10bb6a0cf3b8e9fa4d2ad13",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "eebc24b9dc343e6ef88b643ad1f186666d0f197c"
+        },
+        "license": "GPL-3.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "e72bfddabc15be5718a7cc061ac10e47741d8219"
+        },
+        "scope": "参考本地行情界面、复盘、按需刷新及双端交互；GPL义务与模型/数据服务分别审核；不复制代码、不运行交易或通知。"
+      }
+    },
+    {
+      "number": 16,
+      "id": "mars",
+      "name": "MarS",
+      "aliases": [],
+      "policy": "reference",
+      "group": "backtest-replay",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/microsoft/MarS",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "f04dd87a4d56342a6a2fc271cdb158fbacd83674",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "ac50b1da3169b9062391a92df46736c13bb85731"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "9e841e7a26e4eb057b24511e7b92d42b257a80e5"
+        },
+        "scope": "参考订单事件仿真、市场冲击及有无策略的同条件对照；仅根代码许可证声明，模型权重/资产另验，仿真不作为真实市场证据。"
+      }
+    },
+    {
+      "number": 17,
+      "id": "akshare",
+      "name": "AKShare",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "market-data",
+      "routeIds": [
+        "akshare-em-daily",
+        "akshare-em-minute",
+        "akshare-sina-minute",
+        "akshare-sina-daily",
+        "akshare-tencent-daily"
+      ],
+      "upstreamHint": "https://github.com/akfamily/akshare",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "0aa4d480560b67493da1af3ef40055c1d0590beb",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "275cfb1e0bc9303783a14b29b872234fe3c7fdf2"
+        },
+        "license": "MIT",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "2cf236b6bb27d23fa6031b8acd20e61b7152083b"
+        },
+        "scope": "原 README 说明接口命名改动与多上游来源；既有固定依赖不升级，逐接口核查数据使用权及兼容性。"
+      }
+    },
+    {
+      "number": 18,
+      "id": "tushare-data",
+      "name": "tushare-data",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "market-data",
+      "routeIds": [
+        "tushare"
+      ],
+      "upstreamHint": "https://github.com/waditu-tushare/skills",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "EXCLUDE_PAID_POINTS_AND_UNVERIFIED_ROUTES",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "5e12b31d09123e262c5fb38564e80c26d05cb830",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "737e19eeaf3db7a3de49fb79cb07af21eb94339c"
+        },
+        "license": null,
+        "licenseEvidence": null,
+        "scope": "README 要求 Tushare Token；该固定提交根目录未观察到许可证文件。收费积分与未核实免费授权路线禁用。"
+      }
+    },
+    {
+      "number": 19,
+      "id": "china-stock-analysis",
+      "name": "china-stock-analysis",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "financial-review",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 20,
+      "id": "astock-data-source",
+      "name": "astock-data-source",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "source-resilience",
+      "routeIds": [
+        "eastmoney",
+        "tencent",
+        "sina"
+      ],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 21,
+      "id": "minesweeper",
+      "name": "minesweeper",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "financial-review",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/terancejiang/financial-report-minesweeper",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "483d3fcd65da32c2de2898ab6f9529ae87e92353",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "651fa31e7f9336c6a1beed747c0e1129ae54df84"
+        },
+        "license": null,
+        "licenseEvidence": null,
+        "scope": "README 显示依赖 Tushare Token 和 PDF；该固定提交根目录未观察到许可证文件。只以现有合法公开财报与本地规则作为替代，不安装。"
+      }
+    },
+    {
+      "number": 22,
+      "id": "alphaear-news",
+      "name": "alphaear-news",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "news-events",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 23,
+      "id": "baostock",
+      "name": "BaoStock",
+      "aliases": [],
+      "policy": "reuse-candidate",
+      "group": "market-data",
+      "routeIds": [
+        "baostock"
+      ],
+      "upstreamHint": "https://pypi.org/project/baostock/",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 24,
+      "id": "astock-cache",
+      "name": "astock-cache",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "source-resilience",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 25,
+      "id": "astock-utils",
+      "name": "astock-utils",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "market-data",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 26,
+      "id": "trade-journal",
+      "name": "trade-journal",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "daily-review",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 27,
+      "id": "watchlist-monitor",
+      "name": "watchlist-monitor",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "risk-monitor",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 28,
+      "id": "alphaear-stock",
+      "name": "alphaear-stock",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "global-research",
+      "routeIds": [
+        "akshare-em-daily",
+        "eastmoney-public-history",
+        "yfinance",
+        "yfinance-hk"
+      ],
+      "upstreamHint": "https://github.com/RKiding/Awesome-finance-skills",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "853f09b4d0baae747759ed31e21ed5c5b2316a5f",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "b51262eecc6156f7de994e640ad017a170612b74"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "0814556c5e9706932d2012b267823db5609dd20c"
+        },
+        "scope": "固定根目录与技能文件已阅读。skills/alphaear-stock/SKILL.md blob 0603df72fdac2af7e89e399311761cfc16722b69；scripts/stock_tools.py blob 15d9ef49b7be7b2fd60c834bb4e2590194717fee。参考股票搜索、历史OHLCV、基本面；现有东方财富历史与AKShare同上游，Yahoo路线另行授权。代码有自动更新、本地数据库和修改代理环境逻辑，不安装、不运行、不改变系统代理；根许可证不授予市场数据许可。"
+      }
+    },
+    {
+      "number": 29,
+      "id": "alphaear-sentiment",
+      "name": "alphaear-sentiment",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "news-events",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 30,
+      "id": "alphaear-signal-tracker",
+      "name": "alphaear-signal-tracker",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "daily-review",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 31,
+      "id": "alphaear-logic-visualizer",
+      "name": "alphaear-logic-visualizer",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "news-events",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 32,
+      "id": "alphaear-reporter",
+      "name": "alphaear-reporter",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "multi-agent",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 33,
+      "id": "fayo-design-skill",
+      "name": "FAYO Design Skill",
+      "aliases": [],
+      "policy": "reference",
+      "group": "design",
+      "routeIds": [],
+      "upstreamHint": "https://developer.apple.com/design/human-interface-guidelines/",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 34,
+      "id": "policy-monitor",
+      "name": "Policy-Monitor",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "news-events",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 35,
+      "id": "stock-analyst",
+      "name": "Stock-Analyst",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "multi-agent",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 36,
+      "id": "daily-trade-review",
+      "name": "Daily-Trade-Review",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "daily-review",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 37,
+      "id": "quant-kb",
+      "name": "Quant-KB",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "knowledge",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 38,
+      "id": "stock-watcher",
+      "name": "Stock-Watcher",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "risk-monitor",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 39,
+      "id": "a-shares-data",
+      "name": "A-Shares-Data",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "market-data",
+      "routeIds": [
+        "eastmoney",
+        "tencent",
+        "sina"
+      ],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 40,
+      "id": "report-extractor",
+      "name": "Report-Extractor",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "financial-review",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 41,
+      "id": "risk-alert-system",
+      "name": "Risk-Alert-System",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "risk-monitor",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 42,
+      "id": "backtest-engine",
+      "name": "Backtest-Engine",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "backtest-replay",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 43,
+      "id": "skill-vetter",
+      "name": "Skill-Vetter",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "security-review",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 44,
+      "id": "a-stock-data",
+      "name": "a-stock-data",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "market-data",
+      "routeIds": [
+        "eastmoney",
+        "tencent",
+        "sina"
+      ],
+      "upstreamHint": "https://github.com/simonlin1212/a-stock-data",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "503050970451df340718b592c3d64c07db2c8e1c"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "088c0826ad3a02908696b1ff6c9e4fbd9b2823af"
+        },
+        "scope": "上游宣传 34 个来源并说明问财需 API Key；公开可访问不等于许可，不把宣传端点数当实际接入数，不绕过访问控制。"
+      }
+    },
+    {
+      "number": 45,
+      "id": "global-stock-data",
+      "name": "global-stock-data",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "global-research",
+      "routeIds": [
+        "yfinance",
+        "sec-edgar",
+        "ecb"
+      ],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 46,
+      "id": "cls-morning-briefing",
+      "name": "cls-morning-briefing",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "trading-day",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+    },
+    {
+      "number": 47,
+      "id": "cue-hotspot-tracker",
+      "name": "cue-hotspot-tracker",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "trading-day",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "EXCLUDE_PAID_EXTERNAL_USE_LOCAL_WORKFLOW"
+    },
+    {
+      "number": 48,
+      "id": "cue-after-market-assistant",
+      "name": "cue-after-market-assistant",
+      "aliases": [],
+      "policy": "local-workflow",
+      "group": "daily-review",
+      "routeIds": [],
+      "upstreamHint": null,
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "EXCLUDE_PAID_EXTERNAL_USE_LOCAL_WORKFLOW"
+    },
+    {
+      "number": 49,
+      "id": "nautilus-trader",
+      "name": "NautilusTrader",
+      "aliases": [
+        "Nautilus Trader"
+      ],
+      "policy": "reference",
+      "group": "backtest-replay",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/nautechsystems/nautilus_trader",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "7b3fbd6af2f3a46e2d54ab82fb7d28563e8b6ba2",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "b0f6a2c8d80443598238c7606da85a104945160d"
+        },
+        "license": "LGPL-3.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "5550e2db15f239ea8d3cf54bfa3b035eab8d3174"
+        },
+        "scope": "仅参考确定性事件重放；上游还提示部分适配器有单独许可，完整依赖许可未审核；不安装引擎、不连接交易。"
+      }
+    },
+    {
+      "number": 50,
+      "id": "awesome-quant",
+      "name": "awesome-quant",
+      "aliases": [],
+      "policy": "reference",
+      "group": "knowledge",
+      "routeIds": [],
+      "upstreamHint": "https://github.com/wilsonfreitas/awesome-quant",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "c285428fce3da53b9a3b0c5ef3594310046a2b52",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "875d3a0f202a38ee7659692726de7f69045179ce"
+        },
+        "license": null,
+        "licenseEvidence": null,
+        "scope": "仅保留固定 README 中已存在的绯曜候选链接作为本地去重资源索引；根目录未观察到许可证文件，不复制目录内容，不批量安装。"
+      },
+      "resourceIndex": [
+        {
+          "candidateId": "qlib",
+          "url": "https://github.com/microsoft/qlib",
+          "purpose": "因子研究与样本外验证",
+          "referenceOnly": true
+        },
+        {
+          "candidateId": "backtrader",
+          "url": "https://github.com/mementum/backtrader",
+          "purpose": "回测执行与交易费用",
+          "referenceOnly": true
+        },
+        {
+          "candidateId": "lean",
+          "url": "https://github.com/QuantConnect/Lean",
+          "purpose": "事件驱动与仿真规则",
+          "referenceOnly": true
+        },
+        {
+          "candidateId": "nautilus-trader",
+          "url": "https://github.com/nautechsystems/nautilus_trader",
+          "purpose": "确定性回放与订单状态",
+          "referenceOnly": true
+        },
+        {
+          "candidateId": "yfinance",
+          "url": "https://github.com/ranaroussi/yfinance",
+          "purpose": "外围市场研究；数据授权未核验，停用",
+          "referenceOnly": true
+        }
+      ]
+    },
+    {
+      "number": 51,
+      "id": "yfinance",
+      "name": "yfinance",
+      "aliases": [],
+      "policy": "source-pending",
+      "group": "global-research",
+      "routeIds": [
+        "yfinance",
+        "yfinance-hk"
+      ],
+      "upstreamHint": "https://github.com/ranaroussi/yfinance",
+      "upstreamVersion": null,
+      "licenseAtPinnedVersion": null,
+      "integritySha256": null,
+      "upstreamAudit": "pending",
+      "externalServicePolicy": "PERSONAL_RESEARCH_ONLY_PENDING_DATA_TERMS",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "8bbe0698f6894af24caec2f06606b42bbb55b7c4",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "1a88866061ee62abf6722ef068029aefcf419fc4"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE.txt",
+          "blobSha": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+        },
+        "scope": "README 明确 Yahoo Finance API 个人用途及实际数据使用条款，软件许可不等于数据授权；自动复权、时区、时延及真实费用待核验，继续停用。"
+      }
+    }
+  ]
+}

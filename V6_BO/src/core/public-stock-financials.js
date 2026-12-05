@@ -8,6 +8,7 @@ const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d(?: 00:00:00)?$/.test(x)&&day(x.slice(0,10))?x.slice(0,10):null;
 const flags={researchOnly:true,canTrade:false,canNotify:false,verifiedExternal:false};
+const excludedFlags=['simulated','synthetic','mock','fixture','demo','retracted','readOnlyBackup','modelGenerated','sourceConflict','conflict','withdrawn','revoked','superseded'];
 const validTime=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
 const quarterDay=d=>day(d)&&/-(?:03-31|06-30|09-30|12-31)$/.test(d);
 const chinaDay=t=>new Date(t+28800000).toISOString().slice(0,10);
@@ -15,7 +16,7 @@ function validFinancialDataset(d,symbol,kind,asOf){
  return validTime(asOf)&&d&&!excluded(d)&&d.symbol===symbol&&d.kind===kind&&
   d.status==='observed-unverified'&&d.source==='eastmoney-financials'&&typeof d.rawHash==='string'&&/^[a-f0-9]{64}$/.test(d.rawHash)&&
   validTime(d.receivedAt)&&d.receivedAt<=asOf&&Array.isArray(d.records)&&d.records.length>0&&d.records.length<=12&&
-  d.records.every((r,i)=>r&&quarterDay(r.reportDate)&&day(r.publicationDate)&&day(r.updatedDate)&&
+  Array.from(d.records).every((r,i)=>r&&!excluded(r)&&(r.symbol==null||r.symbol===symbol)&&(r.code==null||r.code===symbol)&&quarterDay(r.reportDate)&&day(r.publicationDate)&&day(r.updatedDate)&&
    r.periodKind===kind&&r.currency==='CNY'&&r.publicationBasis===(kind==='quarter'?'same-report-period-receipt':'supplier-row')&&
    r.publicationDate>=r.reportDate&&r.updatedDate>=r.publicationDate&&r.updatedDate<=chinaDay(d.receivedAt)&&
    r.values&&typeof r.values==='object'&&!Array.isArray(r.values)&&(!i||r.reportDate>d.records[i-1].reportDate));
@@ -44,10 +45,10 @@ function latestCashRatioCheck(financials,{code,asOf}){
   source:period.source,rawHash:period.rawHash};
 }
 function usableFinancialSource(financials,code){
- return codeOK(code)&&financials?.symbol===code&&financials.source==='eastmoney-financials'&&!excluded(financials);
+ return codeOK(code)&&financials?.symbol===code&&(financials.code==null||financials.code===code)&&financials.source==='eastmoney-financials'&&!excluded(financials);
 }
 function excluded(value){
- return ['simulated','synthetic','mock','fixture','demo','retracted','readOnlyBackup','modelGenerated'].some(k=>value[k]===true);
+ return !value||excludedFlags.some(k=>Object.hasOwn(value,k)&&value[k]!==false)||['retractedAt','withdrawnAt','revokedAt','supersededAt'].some(k=>value[k]!=null);
 }
 function targetFor(symbol,kind){
  if(!codeOK(symbol)||!['period','quarter'].includes(kind))throw Error('财务请求身份无效');
@@ -65,11 +66,13 @@ function parseFinancials(raw,{symbol,kind,receivedAt,period}){
  if(kind==='quarter'&&!validFinancialDataset(period,symbol,'period',receivedAt))throw Error('单季数据缺少同报告期证据');
  const bytes=Buffer.isBuffer(raw)?raw:typeof raw==='string'?Buffer.from(raw):null;
  if(!bytes||bytes.length>MAX_BYTES)throw Error('缺少有界财务原始字节');
- const j=JSON.parse(bytes.toString('utf8')),today=new Date(receivedAt+28800000).toISOString().slice(0,10);
+ const text=bytes.toString('utf8');
+ if(!Buffer.from(text,'utf8').equals(bytes))throw Error('财务原始字节不是有效UTF-8');
+ const j=JSON.parse(text),today=new Date(receivedAt+28800000).toISOString().slice(0,10);
  if(j.success!==true||!Array.isArray(j.result?.data)||j.result.data.length>12)throw Error('财务响应错误或行数超限');
  const expected=symbol+(symbol.startsWith('6')?'.SH':'.SZ'),records=[],dates=new Set();
  for(const r of j.result.data){
-  if(!r||r.SECURITY_CODE!==symbol||r.SECUCODE!==expected||(kind==='period'&&r.CURRENCY!=='CNY')||(kind==='quarter'&&r.CURRENCY!=null&&r.CURRENCY!=='CNY'))throw Error('财务证券或币种不一致');
+  if(!r||excluded(r)||(r.symbol!=null&&r.symbol!==symbol)||(r.code!=null&&r.code!==symbol)||r.SECURITY_CODE!==symbol||r.SECUCODE!==expected||(kind==='period'&&r.CURRENCY!=='CNY')||(kind==='quarter'&&r.CURRENCY!=null&&r.CURRENCY!=='CNY'))throw Error('财务证券或币种不一致');
   const reportDate=date(r.REPORT_DATE);
   // Quarter endpoint omits publication dates/currency: require the same report in the period receipt.
   const anchor=kind==='quarter'&&period?.symbol===symbol&&period.kind==='period'&&period.receivedAt<=receivedAt&&period.records?.find(x=>x.reportDate===reportDate);

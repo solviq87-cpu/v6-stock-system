@@ -19,9 +19,14 @@ const hash=x=>crypto.createHash('sha256').update(encode(x)).digest('hex');
 function calendar(dates){if(!Array.isArray(dates)||dates.length<2||dates.length>1000||dates.some((d,i)=>!day(d)||(i&&d<=dates[i-1])))throw Error('需要明确、递增且无重复的交易日历');return new Map(dates.map((d,i)=>[d,i]));}
 function normalizeStock(stock){
  if(!stock||!/^\d{6}$/.test(String(stock.symbol||stock.code||''))||!Array.isArray(stock.bars)||stock.bars.length>500)throw Error('股票代码或历史上限无效');
+ const security=String(stock.symbol||stock.code);
+ if(['symbol','code'].some(k=>stock[k]!=null&&stock[k]!==security))throw Error('历史证券身份不一致');
  const fields=['date','open','high','low','close','volume','amount','knownAt','statusKnownAt','suspended','tradable','isST','corporateAction','corporateActionKnownAt','priceBasis','limitUpPrice','limitReferencePrice','limitKnownAt','noPriceLimit','market','limitPct','ipoNoLimit'];
  let previous='';const bars=stock.bars.map(b=>{
   if(!b||!day(b.date)||b.date<=previous)throw Error('K线日期无效、重复或倒序');previous=b.date;
+  if(['symbol','code'].some(k=>b[k]!=null&&b[k]!==security))throw Error('历史证券身份不一致');
+  if(['sourceConflict','conflict','retracted','withdrawn','mock','fixture','simulated','synthetic'].some(k=>Object.hasOwn(b,k)&&b[k]!==false)||
+    ['closed','isClosed','complete','final'].some(k=>Object.hasOwn(b,k)&&b[k]!==true))throw Error('历史K线来源或完成状态存在冲突');
   if(!['open','high','low','close','volume'].every(k=>finite(b[k]))||Math.min(b.open,b.low,b.close)<=0||b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)||b.high<b.low||!Number.isSafeInteger(b.volume)||b.volume<0)throw Error('OHLCV无效');
   if(b.amount!=null&&(!finite(b.amount)||b.amount<0))throw Error('成交额无效');
   if(b.priceBasis!==undefined&&b.priceBasis!==stock.priceBasis)throw Error('价格口径不一致');
@@ -181,13 +186,36 @@ function frozenOutcomes(events,asOf){
  }
  return outcomes.concat([...recoveredLimits.values()].sort((a,b)=>a.labelRevision-b.labelRevision||a.revision-b.revision));
 }
+// Keep first-score compatibility unchanged. A separate revision review tells
+// downstream knowledge readers when the original label is no longer current.
+function reviewOutcomeEvidence(events,outcomes){
+ const fields=['open','high','low','close','volume','suspended','tradable','isST','corporateAction','priceBasis','limitUpPrice','limitReferencePrice','noPriceLimit','market','limitPct','ipoNoLimit'];
+ const byRevision=new Map(events.map(e=>[e.revision,e]));
+ const key=(stock,date)=>JSON.stringify([stock.symbol,stock.source,stock.provider??null,stock.priceBasis,date]);
+ const wanted=new Set(outcomes.map(o=>{const e=byRevision.get(o.labelRevision);return e?key(e.stock,o.targetDate):null;}));
+ const history=new Map();
+ for(const e of events)for(const b of e.stock.bars){const k=key(e.stock,b.date);if(!wanted.has(k))continue;
+  const rows=history.get(k)||[];rows.push({event:e,bar:b});history.set(k,rows);
+ }
+ return outcomes.map(o=>{
+  const frozen=byRevision.get(o.revision),label=byRevision.get(o.labelRevision),original=label?.stock.bars.find(b=>b.date===o.targetDate);
+  const newer=label?(history.get(key(label.stock,o.targetDate))||[]).filter(x=>x.event.revision>label.revision):[];
+  const changed=!!original&&newer.some(x=>fields.some(k=>!Object.is(x.bar[k]??null,original[k]??null)));
+  const latest=newer.at(-1)?.event??label;
+  return {kind:o.kind,targetDate:o.targetDate,forecastRevision:o.revision,labelRevision:o.labelRevision,
+   forecastEventHash:frozen?.eventHash??null,originalLabelEventHash:label?.eventHash??null,latestLabelEventHash:latest?.eventHash??null,
+   latestLabelRevision:latest?.revision??null,revisionConflictSeen:changed,
+   currentEvidenceStatus:!original?'unknown':changed?'revised-observation-review-required':'original-label-retained-unverified',
+   originalScorePreserved:true,canTrain:false,canTrade:false};
+ });
+}
 function readStockMemory(root,symbol,{asOf=Date.now(),limit=100}={}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||!Number.isSafeInteger(limit)||limit<1||limit>MAX_EVENTS)throw Error('历史查询上限或时间无效');
  const events=readEvents(root,symbol).filter(e=>e.decisionAt<=asOf&&e.recordedAt<=asOf),outcomes=frozenOutcomes(events,asOf);
  const summarize=records=>Object.fromEntries(['direction','limitUp'].map(kind=>{const rows=records.filter(o=>o.kind===kind);return [kind,{evaluated:rows.length,brier:rows.length?mean(rows.map(o=>o.brier)):null}];}));
  const legacy=outcomes.filter(o=>o.legacyEvidenceUnproven),current=outcomes.filter(o=>!o.legacyEvidenceUnproven),forwardValidation=summarize(outcomes);
  for(const kind of ['direction','limitUp'])Object.assign(forwardValidation[kind],{legacyEvaluated:legacy.filter(o=>o.kind===kind).length,newProtocolEvaluated:current.filter(o=>o.kind===kind).length,evidenceScope:'historical-protocol-compatibility-summary'});
- return {schemaVersion:1,mode:'stock-intelligence-memory',...flags,symbol:String(symbol),asOf,totalRevisions:events.length,revisions:events.slice(-limit),frozenPredictionOutcomes:outcomes,forwardValidation,legacyForwardValidation:summarize(legacy),newProtocolForwardValidation:summarize(current)};
+ return {schemaVersion:1,mode:'stock-intelligence-memory',...flags,symbol:String(symbol),asOf,totalRevisions:events.length,revisions:events.slice(-limit),frozenPredictionOutcomes:outcomes,outcomeEvidenceReview:reviewOutcomeEvidence(events,outcomes),forwardValidation,legacyForwardValidation:summarize(legacy),newProtocolForwardValidation:summarize(current)};
 }
 function appendSnapshot(root,{stock,context={},forecast=null,decisionAt}={},assertCurrent){
  if(!Number.isSafeInteger(decisionAt)||decisionAt<=0||decisionAt>Date.now())throw Error('决策时点无效或位于未来');

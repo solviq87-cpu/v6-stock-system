@@ -1,7 +1,7 @@
 'use strict';
 // Historical conditional frequencies only. No weights, production scores or orders.
 const {detectPatterns}=require('./a-share-patterns');
-const {validateHistoricalBars}=require('./feed-quality');
+const {validateHistoricalBarStructure,hasQuoteConflict}=require('./feed-quality');
 const MAX_BARS=500,MAX_PREFIX=60; // detectPatterns currently needs at most 50 bars.
 const VERSION='pattern-outcome-eod-v2';
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
@@ -12,7 +12,7 @@ const at=(date,time)=>Date.parse(date+'T'+time+'+08:00');
 // A historical research-only source name is not itself a disqualification.
 const vetoFlags=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','quoteSourceConflict','conflict','stale','expired'];
 const vetoStatus=/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|unknown|future)$/i;
-const originalVeto=row=>!!row&&(vetoFlags.some(k=>[true,1,'true','1','是'].includes(row[k]))||
+const originalVeto=row=>!!row&&(hasQuoteConflict(row)||vetoFlags.some(k=>[true,1,'true','1','是'].includes(row[k]))||
  ['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null)||
  ['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof row[k]==='string'&&vetoStatus.test(row[k].trim())));
 const unfinishedBar=b=>b.closed===false||b.isClosed===false||Object.hasOwn(b,'final')&&b.final!==true;
@@ -81,7 +81,7 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
  if(!Array.isArray(tradeDates)||tradeDates.length<2||tradeDates.length>1000||tradeDates.some((d,i)=>!day(d)||(i>0&&d<=tradeDates[i-1])))throw Error('需要明确递增且无重复的交易日历');
  const indices=new Map(tradeDates.map((d,i)=>[d,i])),bars=stock.bars,symbol=String(stock.symbol||stock.code);
  if(wrongSecurity(stock,symbol)||bars.some(b=>b&&wrongSecurity(b,symbol)))throw Error('历史证券身份不一致');
- if(bars.length&&(!validateHistoricalBars(bars,{requireDates:true}).usable||bars.some(b=>!indices.has(b.date))))throw Error('历史OHLCV或日期无效');
+ if(bars.length&&(!validateHistoricalBarStructure(bars,{requireDates:true}).usable||bars.some(b=>!indices.has(b.date))))throw Error('历史OHLCV或日期无效');
  if(bars.some(b=>b.priceBasis!==undefined&&b.priceBasis!==stock.priceBasis||b.source!==undefined&&b.source!==stock.source||b.provider!==undefined&&b.provider!==(stock.provider||stock.source)))throw Error('历史价格口径或来源不一致');
  const observedAt=stamp(stock.observedAt),hasSource=typeof stock.source==='string'&&stock.source.trim(),hasBasis=typeof stock.priceBasis==='string'&&stock.priceBasis.trim();
  const rootVeto=originalVeto(stock);
@@ -151,7 +151,7 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
   priceBars=bars.slice(start,lastClosed+1);
  }
  const currentPatterns=detectPatterns({symbol:String(stock.symbol||stock.code),bars:priceBars});
- const currentFormation={status:currentPatterns.usable?'price-only-unverified':'insufficient-price-evidence',date:priceBars.at(-1)?.date||null,availableAt:priceBars.length?Math.max(...priceBars.map(b=>stamp(b.knownAt))):null,historicalEligible:!!current,patterns:currentPatterns,researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false};
+ const currentFormation={status:currentPatterns.usable?'price-only-unverified':'insufficient-price-evidence',date:currentPatterns.usable?priceBars.at(-1).date:null,availableAt:currentPatterns.usable?Math.max(...priceBars.map(b=>stamp(b.knownAt))):null,historicalEligible:!!current,patterns:currentPatterns,researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false};
  return {schemaVersion:1,featureVersion:VERSION,evidenceProtocol:'post-close-research-v2',currentFormation,status:rows.some(p=>p.direction.samples>=minSamples||p.limitUp.samples>=minSamples)?'historical-association':'insufficient-evidence',
   symbol:String(stock.symbol||stock.code),asOf,source:hasSource?stock.source:null,priceBasis:hasBasis?stock.priceBasis:null,
   currentDate:lastClosed>=0?bars[lastClosed].date:null,minSamples,patterns:rows,
