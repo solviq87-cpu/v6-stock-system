@@ -12,3 +12,30 @@ test('old schema, unauthorized capability, version or future clock cannot displa
 test('duplicates and malformed component status invalidate original receipt',()=>{const f=fixture();f.components.push(f.components[0]);assert.equal(project(f,{now}).status,'invalid-evidence');f.components.pop();f.components[0].status='healthy';assert.equal(project(f,{now}).status,'invalid-evidence');});
 test('missing or mismatched ledger does not become a false zero',()=>{for(const mutate of [f=>delete f.evidenceGapLedger,f=>f.evidenceGapLedger.asOf--,f=>f.evidenceGapLedger.gapCount=0,f=>f.evidenceGapLedger.counts.conflict=1,f=>f.evidenceGapLedger.rows[0].dispatchAllowed=true,f=>f.evidenceGapLedger.rows[0].lastAttemptAt=99,f=>f.evidenceGapLedger.rows[0].componentId='other']){const f=fixture();mutate(f);const r=project(f,{now});assert.equal(r.status,'observed');assert.equal(r.gaps,null);}});
 test('private raw values and unrecognized trace values are not projected',()=>{const f=fixture();f.secret='never-output';f.components[0].label='never-output';f.components[0].lastSuccessAt=10001;f.runtimeTrace={scope:'this-process-observed-stages',active:2,dropped:-1,evicted:0,diagnosticIssues:{status:'untrusted'},timingBreakdown:{status:'observed'},secret:'never-output'};const r=project(f,{now});assert.equal(r.components[0].lastSuccessAt,null);assert.equal(r.trace.dropped,null);assert.equal(r.trace.issueStatus,null);assert.doesNotMatch(JSON.stringify(r),/never-output/);});
+
+test('V3 static requirements reuse the existing readiness response without becoming runtime acceptance',async()=>{
+ const {createRequire}=await import('node:module'),require=createRequire(import.meta.url);
+ const {buildSystemReadiness}=require('../src/core/system-readiness');
+ const original=buildSystemReadiness({now:9000,version:'v1'}),copy=buildSystemReadiness({now:9000,version:'v1'});
+ const f=fixture();f.requirementMapping=original.requirementMapping;
+ const r=project(f,{now});assert.equal(r.requirementMapping.rows.length,32);
+ assert.equal(r.requirementMapping.completionRate,null);assert.equal(r.requirementMapping.effectiveTaskDenominator,null);
+ assert.ok(r.requirementMapping.rows.every(row=>row.status==='unverified'));
+ original.requirementMapping.rows[0].title='changed-local-copy';
+ assert.notEqual(copy.requirementMapping.rows[0].title,'changed-local-copy');
+ assert.equal(original.canTrade,false);assert.equal(original.canNotify,false);assert.equal(original.writesAccount,false);
+});
+test('forged V3 completion and invalid cross-references never create green progress',async()=>{
+ const {createRequire}=await import('node:module'),require=createRequire(import.meta.url);
+ const mapping=require('../src/core/system-readiness').buildSystemReadiness({now:9000}).requirementMapping;
+ for(const mutate of [m=>m.completionRate=100,m=>m.productionCertified=true,m=>m.rows[0].status='ACCEPTED',m=>m.rows[0].governanceIds=[51],m=>m.rows[1].id='V3-M01',m=>m.moduleCount=0]){
+  const f=fixture();f.requirementMapping=structuredClone(mapping);mutate(f.requirementMapping);
+  const r=project(f,{now});assert.equal(r.status,'observed');assert.equal(r.requirementMapping,null);assert.equal(r.gaps.rows.length,2);
+ }
+});
+test('V3 mapping projection drops unrecognized private values',async()=>{
+ const {createRequire}=await import('node:module'),require=createRequire(import.meta.url);
+ const f=fixture();f.requirementMapping=require('../src/core/system-readiness').buildSystemReadiness({now:9000}).requirementMapping;
+ f.requirementMapping.secret='private-value-never-copy';f.requirementMapping.rows[0].token='private-value-never-copy';
+ assert.doesNotMatch(JSON.stringify(project(f,{now})),/private-value-never-copy/);
+});

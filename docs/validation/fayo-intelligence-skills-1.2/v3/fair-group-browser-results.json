@@ -1,0 +1,26 @@
+[
+  {
+    "ok": true,
+    "fairGroupBound": true,
+    "missingGroupUnverified": true,
+    "rows": 32,
+    "allUnverified": true,
+    "unknownDenominator": true,
+    "viewerHasMapping": false,
+    "businessCalls": 0,
+    "viewport": 390,
+    "documentWidth": 390
+  },
+  {
+    "ok": true,
+    "fairGroupBound": true,
+    "missingGroupUnverified": true,
+    "rows": 32,
+    "allUnverified": true,
+    "unknownDenominator": true,
+    "viewerHasMapping": false,
+    "businessCalls": 0,
+    "viewport": 1366,
+    "documentWidth": 1351
+  }
+]

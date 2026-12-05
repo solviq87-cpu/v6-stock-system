@@ -1,0 +1,135 @@
+test_all_wrappers_propagate_failures (test_transport_offline.TransportTests.test_all_wrappers_propagate_failures) ... ok
+test_backoff_configuration (test_transport_offline.TransportTests.test_backoff_configuration) ... 2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 2.0s
+2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 2/3 after 3.0s
+ok
+test_budget_caps_attempt_timeout (test_transport_offline.TransportTests.test_budget_caps_attempt_timeout) ... ok
+test_budget_detects_late_response (test_transport_offline.TransportTests.test_budget_detects_late_response) ... ok
+test_budget_prevents_long_wait (test_transport_offline.TransportTests.test_budget_prevents_long_wait) ... ok
+test_business_errors_with_data_still_raise (test_transport_offline.TransportTests.test_business_errors_with_data_still_raise) ... ok
+test_daily_minute_and_realtime_successful_empty_frames (test_transport_offline.TransportTests.test_daily_minute_and_realtime_successful_empty_frames) ... ok
+test_error_statuses_not_empty (test_transport_offline.TransportTests.test_error_statuses_not_empty) ... ok
+test_invalid_configuration (test_transport_offline.TransportTests.test_invalid_configuration) ... ok
+test_invalid_json_and_envelope (test_transport_offline.TransportTests.test_invalid_json_and_envelope) ... ok
+test_long_retry_after_is_not_shortened (test_transport_offline.TransportTests.test_long_retry_after_is_not_shortened) ... ok
+test_network_and_timeout_retry_exhaustion (test_transport_offline.TransportTests.test_network_and_timeout_retry_exhaustion) ... 2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/1 after 0.0s
+2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/1 after 0.0s
+ok
+test_no_retry_permanent_statuses (test_transport_offline.TransportTests.test_no_retry_permanent_statuses) ... ok
+test_owned_session_closed_once (test_transport_offline.TransportTests.test_owned_session_closed_once) ... ok
+test_partial_stock_basic_results_not_returned_on_failure (test_transport_offline.TransportTests.test_partial_stock_basic_results_not_returned_on_failure) ... ok
+test_retry_after_seconds_and_http_date (test_transport_offline.TransportTests.test_retry_after_seconds_and_http_date) ... 1970-01-01 00:01:40 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 5.0s
+1970-01-01 00:01:40 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 5.0s
+ok
+test_session_reused_and_external_session_not_owned (test_transport_offline.TransportTests.test_session_reused_and_external_session_not_owned) ... ok
+test_successful_empty_data_preserved (test_transport_offline.TransportTests.test_successful_empty_data_preserved) ... ok
+test_tls_and_invalid_url_not_retried (test_transport_offline.TransportTests.test_tls_and_invalid_url_not_retried) ... ok
+test_transient_statuses_retry_and_close (test_transport_offline.TransportTests.test_transient_statuses_retry_and_close) ... 2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 20:41:24 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+ok
+test_tuple_timeouts_forwarded (test_transport_offline.TransportTests.test_tuple_timeouts_forwarded) ... ok
+test_wrappers_propagate_exhausted_network_errors (test_transport_offline.TransportTests.test_wrappers_propagate_exhausted_network_errors) ... ok
+test_bse_code_is_not_accepted_as_shanghai_margin (test_official_data.OfficialDataTests.test_bse_code_is_not_accepted_as_shanghai_margin) ... ok
+test_bse_cookie_redirect_retried_once (test_official_data.OfficialDataTests.test_bse_cookie_redirect_retried_once) ... ok
+test_bse_pagination_units_and_zero_book (test_official_data.OfficialDataTests.test_bse_pagination_units_and_zero_book) ... ok
+test_bse_repeated_redirect_fails (test_official_data.OfficialDataTests.test_bse_repeated_redirect_fails) ... ok
+test_bse_stale_duplicate_incomplete_drift_fail (test_official_data.OfficialDataTests.test_bse_stale_duplicate_incomplete_drift_fail) ... ok
+test_bse_wrong_code_or_missing_book_fails (test_official_data.OfficialDataTests.test_bse_wrong_code_or_missing_book_fails) ... ok
+test_calendar_invalid_parameters (test_official_data.OfficialDataTests.test_calendar_invalid_parameters) ... ok
+test_calendar_leap_year_and_source_flags (test_official_data.OfficialDataTests.test_calendar_leap_year_and_source_flags) ... ok
+test_calendar_missing_duplicate_wrong_month_and_unknown_flags (test_official_data.OfficialDataTests.test_calendar_missing_duplicate_wrong_month_and_unknown_flags) ... ok
+test_cni_current_file_keeps_month_end (test_official_data.OfficialDataTests.test_cni_current_file_keeps_month_end) ... ok
+test_cni_hong_kong_code_is_not_padded_into_shenzhen (test_official_data.OfficialDataTests.test_cni_hong_kong_code_is_not_padded_into_shenzhen) ... ok
+test_cni_unsupported_security_fails (test_official_data.OfficialDataTests.test_cni_unsupported_security_fails) ... ok
+test_csi_leading_zeros_dates_provenance (test_official_data.OfficialDataTests.test_csi_leading_zeros_dates_provenance) ... ok
+test_http_errors_propagate (test_official_data.OfficialDataTests.test_http_errors_propagate) ... ok
+test_index_code_and_provider_validation_before_network (test_official_data.OfficialDataTests.test_index_code_and_provider_validation_before_network) ... ok
+test_index_missing_column_wrong_code_duplicate_and_mixed_dates (test_official_data.OfficialDataTests.test_index_missing_column_wrong_code_duplicate_and_mixed_dates) ... ok
+test_malformed_and_empty_excel_fail (test_official_data.OfficialDataTests.test_malformed_and_empty_excel_fail) ... ok
+test_malformed_pagination_totals_are_not_truncated (test_official_data.OfficialDataTests.test_malformed_pagination_totals_are_not_truncated) ... ok
+test_margin_filter_empty_is_distinct_from_source_failure (test_official_data.OfficialDataTests.test_margin_filter_empty_is_distinct_from_source_failure) ... ok
+test_returned_margin_security_matches_exchange (test_official_data.OfficialDataTests.test_returned_margin_security_matches_exchange) ... ok
+test_sse_incomplete_stale_or_schema_drift_fail (test_official_data.OfficialDataTests.test_sse_incomplete_stale_or_schema_drift_fail) ... ok
+test_sse_margin_preserves_missing_short_amount_and_zero_buy (test_official_data.OfficialDataTests.test_sse_margin_preserves_missing_short_amount_and_zero_buy) ... ok
+test_szse_excel_units_and_thousands_separator (test_official_data.OfficialDataTests.test_szse_excel_units_and_thousands_separator) ... ok
+test_valuation_keeps_two_denominators_and_null (test_official_data.OfficialDataTests.test_valuation_keeps_two_denominators_and_null) ... ok
+test_weight_percent_not_fraction (test_official_data.OfficialDataTests.test_weight_percent_not_fraction) ... ok
+test_weights_invalid_total (test_official_data.OfficialDataTests.test_weights_invalid_total) ... ok
+test_all_tencent_checkpoints (test_v37_adjust_factor.SinaAdjustTests.test_all_tencent_checkpoints) ... ok
+test_dataframe_dates_index_and_metadata (test_v37_adjust_factor.SinaAdjustTests.test_dataframe_dates_index_and_metadata) ... ok
+test_existing_empty_early_and_zero_checks (test_v37_adjust_factor.SinaAdjustTests.test_existing_empty_early_and_zero_checks) ... ok
+test_fund_factor_must_be_one (test_v37_adjust_factor.SinaAdjustTests.test_fund_factor_must_be_one) ... ok
+test_fund_fields_match_raw_fixtures (test_v37_adjust_factor.SinaAdjustTests.test_fund_fields_match_raw_fixtures) ... ok
+test_fund_fixture_invariants (test_v37_adjust_factor.SinaAdjustTests.test_fund_fixture_invariants) ... ok
+test_fund_qfq_rounded_zero_rejected (test_v37_adjust_factor.SinaAdjustTests.test_fund_qfq_rounded_zero_rejected) ... ok
+test_http_404_remains_http_error (test_v37_adjust_factor.SinaAdjustTests.test_http_404_remains_http_error) ... ok
+test_invalid_kind_is_value_error_without_network (test_v37_adjust_factor.SinaAdjustTests.test_invalid_kind_is_value_error_without_network) ... ok
+test_list_prices_metadata_and_inputs_unchanged (test_v37_adjust_factor.SinaAdjustTests.test_list_prices_metadata_and_inputs_unchanged) ... ok
+test_malformed_fund_fields_are_runtime_errors (test_v37_adjust_factor.SinaAdjustTests.test_malformed_fund_fields_are_runtime_errors) ... ok
+test_mixed_or_partial_fund_fields_rejected (test_v37_adjust_factor.SinaAdjustTests.test_mixed_or_partial_fund_fields_rejected) ... ok
+test_nonpositive_fund_qfq_recommends_hfq (test_v37_adjust_factor.SinaAdjustTests.test_nonpositive_fund_qfq_recommends_hfq) ... ok
+test_nonpositive_fund_split_rejected (test_v37_adjust_factor.SinaAdjustTests.test_nonpositive_fund_split_rejected) ... ok
+test_python39_syntax (test_v37_adjust_factor.SinaAdjustTests.test_python39_syntax) ... ok
+test_sentinel_before_first_real_event (test_v37_adjust_factor.SinaAdjustTests.test_sentinel_before_first_real_event) ... ok
+test_sentinel_only_fund_keeps_prices (test_v37_adjust_factor.SinaAdjustTests.test_sentinel_only_fund_keeps_prices) ... ok
+test_stock_fields_unchanged (test_v37_adjust_factor.SinaAdjustTests.test_stock_fields_unchanged) ... ok
+test_stock_malformed_rows_preserve_legacy_exception_types (test_v37_adjust_factor.SinaAdjustTests.test_stock_malformed_rows_preserve_legacy_exception_types) ... ok
+test_stock_none_factor_preserves_runtime_error (test_v37_adjust_factor.SinaAdjustTests.test_stock_none_factor_preserves_runtime_error) ... ok
+test_stock_prices_unchanged (test_v37_adjust_factor.SinaAdjustTests.test_stock_prices_unchanged) ... ok
+test_after_hours_gap_is_recorded_not_raised (test_v310_sources.TickTests.test_after_hours_gap_is_recorded_not_raised) ... ok
+test_amount_witness_skipped_while_trading (test_v310_sources.TickTests.test_amount_witness_skipped_while_trading) ... ok
+test_amount_witness_tolerance_is_trade_count_plus_one_yuan (test_v310_sources.TickTests.test_amount_witness_tolerance_is_trade_count_plus_one_yuan)
+#66 第二轮：容差是「笔数 + 1」元（每笔金额取整到元），多了少了都算；成交额很小时用原来的 0.1% + 1000 元，取小的。 ... ok
+test_amount_witness_when_no_trading_during_fetch (test_v310_sources.TickTests.test_amount_witness_when_no_trading_during_fetch)
+收盘后两次快照相同：连续竞价段成交额对不上说明逐笔不全；盘后定价的额不计入。 ... ok
+test_boundary_second_is_compared_whole_and_closed_in_both (test_v310_sources.TickTests.test_boundary_second_is_compared_whole_and_closed_in_both)
+#66 第二轮审查 P1：分界那一秒有 6 笔，只比前 5 笔不够。 ... ok
+test_boundary_second_too_dense_for_an_anchor_is_an_error (test_v310_sources.TickTests.test_boundary_second_too_dense_for_an_anchor_is_an_error)
+#66 第二轮审查 P1：最新 100 笔里前 99 笔在同一秒、最后一笔在下一秒，凑不出 5 笔以上、按整秒截断的接头区： ... ok
+test_bse_and_index_rejected_before_network (test_v310_sources.TickTests.test_bse_and_index_rejected_before_network) ... ok
+test_call_limit (test_v310_sources.TickTests.test_call_limit) ... ok
+test_closing_auction_until_15_00_59_counts_as_session (test_v310_sources.TickTests.test_closing_auction_until_15_00_59_counts_as_session)
+科创板收盘集合竞价那一笔在 15:00:02，必须算进连续竞价段，否则收盘后的核对会误报。 ... ok
+test_complete_checks_after_hours_against_the_snapshot (test_v310_sources.TickTests.test_complete_checks_after_hours_against_the_snapshot)
+15:31 以后两次快照一致：15:00:59 以后各笔合计与快照的盘后成交额（万元）比，差不超过笔数 + 1 元算对上。 ... ok
+test_complete_is_none_when_it_cannot_be_checked (test_v310_sources.TickTests.test_complete_is_none_when_it_cannot_be_checked) ... ok
+test_cursor_uses_the_latest_batch_numbering (test_v310_sources.TickTests.test_cursor_uses_the_latest_batch_numbering)
+#66 第二轮审查 P2：下一轮的接头区正好收在两批的接缝上时，id 要按最近一批的编号算。 ... ok
+test_earliest_second_with_several_trades_reaches_seq_zero (test_v310_sources.TickTests.test_earliest_second_with_several_trades_reaches_seq_zero)
+开头那一秒有两笔、已取到的最早一笔是其中第 2 笔：新一批的第 0 笔和它同一秒，也算拿到了更早的明细。 ... ok
+test_empty_ticks_despite_turnover (test_v310_sources.TickTests.test_empty_ticks_despite_turnover) ... ok
+test_first_record_must_be_seq_zero (test_v310_sources.TickTests.test_first_record_must_be_seq_zero)
+哪一份都没有更早的明细：重取用完才报错。全天不到 100 笔、又凑不出接头区的，不往前接，直接报错。 ... ok
+test_format_changes_are_runtime_errors (test_v310_sources.TickTests.test_format_changes_are_runtime_errors) ... ok
+test_gives_up_after_retries (test_v310_sources.TickTests.test_gives_up_after_retries) ... ok
+test_mixed_failures_report_cannot_join (test_v310_sources.TickTests.test_mixed_failures_report_cannot_join)
+#66 第二轮审查 P3：前一次拿到了更早的明细、只是接不上，后几次落到前面缺了的那一份： ... ok
+test_no_data_cases_are_value_errors (test_v310_sources.TickTests.test_no_data_cases_are_value_errors) ... ok
+test_pages_back_from_the_latest_with_overlap (test_v310_sources.TickTests.test_pages_back_from_the_latest_with_overlap)
+接头区是已取到的第一个整秒分界起的 5 笔（按整秒截断），每批要「序号不超过接头区后面那一笔 + 20」的 100 笔： ... ok
+test_parses_rows_with_date_code_and_units (test_v310_sources.TickTests.test_parses_rows_with_date_code_and_units) ... ok
+test_regular_session_gap_is_an_error (test_v310_sources.TickTests.test_regular_session_gap_is_an_error) ... ok
+test_replica_missing_the_start_is_retried (test_v310_sources.TickTests.test_replica_missing_the_start_is_retried)
+#66 审查 P2：落到的那一份前面缺了（最早只到 150 号），换一份就有：重取，不直接报「不是 0」。 ... ok
+test_replicas_that_split_trades_differently_are_joined_without_overlap_or_gap (test_v310_sources.TickTests.test_replicas_that_split_trades_differently_are_joined_without_overlap_or_gap)
+#66：腾讯有几份明细，有的把同一时刻的成交拆成两笔，编号跟着错开。按页号混着取会重发几笔、又缺几笔； ... ok
+test_retries_when_a_batch_cannot_be_joined (test_v310_sources.TickTests.test_retries_when_a_batch_cannot_be_joined)
+新一批落到的那份明细，偏偏在接头那几笔分得不一样：接不上就重取（等 0.5 秒），换回能接上的再继续。 ... ok
+test_same_second_trades_in_a_different_order_are_not_mixed (test_v310_sources.TickTests.test_same_second_trades_in_a_different_order_are_not_mixed)
+#66 审查 P1：同一秒里 7 笔，a 是 1/2/2/2/2/2/3 手、b 是 3/2/2/2/2/2/1 手，金额合计一样。 ... ok
+test_seq_gap_wider_than_the_overlap_still_joins (test_v310_sources.TickTests.test_seq_gap_wider_than_the_overlap_still_joins)
+#66 审查 P2：连续竞价最后一笔是 149 号，盘后第一笔是 200 号（中间 50 个号那一份本身没有）。 ... ok
+test_seq_or_time_going_backwards_is_an_error (test_v310_sources.TickTests.test_seq_or_time_going_backwards_is_an_error) ... ok
+test_seq_zero_batch_counts_as_earlier_only_in_the_same_second (test_v310_sources.TickTests.test_seq_zero_batch_counts_as_earlier_only_in_the_same_second)
+#66 第二轮审查 P3：新一批从第 0 笔起、但第 0 笔比已取到的最早一笔还晚（那一份前面缺了、从晚一点重新编号）： ... ok
+test_tick_date_must_match_the_snapshot (test_v310_sources.TickTests.test_tick_date_must_match_the_snapshot)
+开盘前腾讯可能还给着上一交易日的明细，快照已经是今天：对不上就报错，不把昨天的逐笔当今天的。 ... ok
+test_trade_date_change_during_fetch_is_an_error (test_v310_sources.TickTests.test_trade_date_change_during_fetch_is_an_error) ... ok
+
+----------------------------------------------------------------------
+Ran 100 tests in 2.406s
+
+OK
+{"classes": ["test_transport_offline.TransportTests", "test_official_data.OfficialDataTests", "test_v37_adjust_factor.SinaAdjustTests", "test_v310_sources.TickTests"], "tests": 100, "failures": 0, "errors": 0, "skipped": 0, "blockedOperations": [], "liveDataVerified": false}

@@ -1221,6 +1221,7 @@ function diagnostics(ctx){
    el('div',{class:'fy-metrics'},metric('运行回执非正常项',missing+' / '+d.components.length),metric('外部待验条件',d.dependencies.filter(r=>!r.ready).length+' / '+d.dependencies.length),metric('原证据缺口',gaps?gaps.rows.length:'待核验')),
    el('details',{class:'fy-details','data-readiness-detail':'components'},el('summary',{},'后端组件与原始时间'),table([['组件',r=>r.id],['状态',r=>labels[r.status]],['最近尝试',r=>date(r.lastAttemptAt)],['最后正常',r=>date(r.lastSuccessAt)]],d.components)),
    el('details',{class:'fy-details','data-readiness-detail':'gaps'},el('summary',{},'原缺口与建议核对动作'),gaps?table([['原模块',r=>r.id],['原因',r=>r.reason],['只读核对动作',r=>r.action]],gaps.rows):notice('原缺口账本不完整或未取得，不能显示为零。')),
+   el('details',{class:'fy-details','data-readiness-detail':'v3-requirements'},el('summary',{},'V3 需求与原治理编号'),notice('此处为需求映射，尚未取得完整验收。有效任务分母和完成率待审计；不计为32项已完成任务。'),d.requirementMapping?table([['模块',r=>r.id+' · '+r.title],['原治理编号',r=>r.governanceIds.join('、')],['需核实的证据',r=>r.requiredEvidence],['验收',r=>'待核验']],d.requirementMapping.rows):notice('需求映射未取得或校验失败，不能视为零缺口。')),
    notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题回执 '+known(d.trace?.issueStatus)+' · 计时回执 '+known(d.trace?.timingStatus)),
    ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源回执待核验')+'（非实际主机内存）');}));
  }
@@ -1253,11 +1254,30 @@ function diagnostics(ctx){
  const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
   el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
  const paint=()=>{if(active()){
+  const previousMapping=details.querySelector('[data-readiness-detail="v3-requirements"]');
+  const previousMappingWrap=previousMapping?.querySelector('.fy-table-wrap');
+  const mappingScroll={left:previousMappingWrap?.scrollLeft||0,top:previousMappingWrap?.scrollTop||0};
+  const mappingFocus=previousMapping?.contains(document.activeElement)?document.activeElement:null;
   const expanded=new Set([...details.querySelectorAll('details[open][data-diagnostic-path]')].map(node=>node.dataset.diagnosticPath));
   const opened=new Set([...details.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
   const readiness=readinessPanel(),transport=transportPanel();
   for(const n of readiness.querySelectorAll('details[data-readiness-detail]'))n.open=opened.has(n.dataset.readinessDetail);
-  replacePassiveReadout(details,...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded))));paintHealth();
+  const nextNodes=[...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded)))];
+  const unchanged=details.childNodes.length===nextNodes.length&&nextNodes.every((node,i)=>details.childNodes[i].isEqualNode?.(node));
+  if(!unchanged){
+   const nextMapping=readiness.querySelector('[data-readiness-detail="v3-requirements"]');
+   const retainMapping=previousMapping&&nextMapping&&previousMapping.isEqualNode(nextMapping);
+   // This bounded, read-only table has no stale action closures. Keep its
+   // original disclosure, scroll container and focus across other live updates.
+   if(retainMapping)nextMapping.replaceWith(previousMapping);
+   replacePassiveReadout(details,...nextNodes);
+   if(retainMapping&&previousMapping.isConnected){
+    const wrap=previousMapping.querySelector('.fy-table-wrap');
+    if(wrap){wrap.scrollLeft=mappingScroll.left;wrap.scrollTop=mappingScroll.top;}
+    if(mappingFocus?.isConnected)mappingFocus.focus({preventScroll:true});
+   }
+  }
+  paintHealth();
  }};
  reader.subscribe(paintHealth,ctx.signal);paint();ctx.onState?.(paint);return host;
 }

@@ -51,5 +51,15 @@ export function projectReadinessDiagnostics(raw,{now=Date.now(),expectedVersion=
  const w=raw.components.find(r=>r.id==='worker-budget'),lanes=w?.lanes;
  const lane=(v,max,mem)=>v?.maxWorkers===max&&v.maxOldGenerationSizeMb===mem&&count(v.active)!==null&&v.active<=max&&count(v.declaredOldGenerationSizeMb)!==null&&v.declaredOldGenerationSizeMb<=mem?{active:v.active,max,declaredMb:v.declaredOldGenerationSizeMb,maxMb:mem}:null;
  const resources=w?.scope==='declared-worker-v8-old-generation-only'?{background:lane(lanes?.background,2,768),risk:lane(lanes?.risk,1,128)}:null;
- return {status:'observed',asOf,ageMs:clock-asOf,version:sourceVersion,instanceRole:raw.instanceRole,components,dependencies,gaps,trace,resources};
+ const mapping=raw.requirementMapping;let requirementMapping=null;
+ if(mapping?.schemaVersion===1&&mapping.scope==='static-v3-requirements-not-acceptance'&&mapping.source==='existing-system-governance-registry'&&mapping.moduleCount===32&&mapping.effectiveTaskDenominator===null&&mapping.completionRate===null&&mapping.originalManagementDenominatorChanged===false&&mapping.productionCertified===false&&Array.isArray(mapping.rows)&&mapping.rows.length===32){
+  const text=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v);
+  const rows=[];let valid=true;
+  for(const [i,row] of mapping.rows.entries()){
+   if(row?.id!==`V3-M${String(i+1).padStart(2,'0')}`||row.status!=='ACCEPTANCE_NOT_ESTABLISHED'||!text(row.title,80)||!text(row.chapter,80)||!text(row.requiredEvidence,512)||!Array.isArray(row.governanceIds)||!row.governanceIds.length||row.governanceIds.length>50||new Set(row.governanceIds).size!==row.governanceIds.length||row.governanceIds.some(id=>!Number.isInteger(id)||id<1||id>50)||!Array.isArray(row.linkageIds)||row.linkageIds.length>40||new Set(row.linkageIds).size!==row.linkageIds.length||row.linkageIds.some(id=>!/^L(?:0[1-9]|[1-3][0-9]|40)$/.test(id))){valid=false;break;}
+   rows.push({id:row.id,title:row.title,chapter:row.chapter,requiredEvidence:row.requiredEvidence,governanceIds:[...row.governanceIds],linkageIds:[...row.linkageIds],status:'unverified'});
+  }
+  if(valid)requirementMapping={rows,completionRate:null,effectiveTaskDenominator:null};
+ }
+ return {status:'observed',asOf,ageMs:clock-asOf,version:sourceVersion,instanceRole:raw.instanceRole,components,dependencies,gaps,trace,resources,requirementMapping};
 }

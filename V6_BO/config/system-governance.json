@@ -155,9 +155,12 @@
       "group": "security-review",
       "files": [
         "scripts/skills-manager.js",
-        "src/core/bounded-evidence-json.js"
+        "src/core/bounded-evidence-json.js",
+        "src/core/paper-durable-order-service.js",
+        "src/core/research-workspace-store.js",
+        "tests/paper-durable-path-isolation.test.js"
       ],
-      "acceptance": "隔离第三方权限，完整运行沙箱待验；第三方不可执行未审查代码或接触生产权限",
+      "acceptance": "隔离第三方权限，完整运行沙箱待验；第三方不可执行未审查代码或接触生产权限；持久研究账本逐次核对私有目录，拒绝父路径链接、公开或非0700目录；不等同于操作系统权限隔离",
       "center": "skills"
     },
     {
@@ -180,9 +183,14 @@
         "src/core/factor-model-comparison.js",
         "src/core/factor-rank-baselines.js",
         "src/core/holding-period-comparison.js",
-        "src/core/strategy-health-monitor.js"
+        "src/core/strategy-health-monitor.js",
+        "src/core/strategy-portfolio-lab.js",
+        "src/core/execution-risk.js",
+        "tests/strategy-comparison-protocol.test.js",
+        "tests/strategy-portfolio-liquidity.test.js",
+        "tests/strategy-comparison-view.test.js"
       ],
-      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较",
+      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组",
       "center": "research"
     },
     {
@@ -485,7 +493,9 @@
       "files": [
         "scripts/run-full-regression.sh",
         "scripts/check-critical-mutations.js",
-        "tests/skills-manager.test.js"
+        "tests/skills-manager.test.js",
+        "tests/market-request-governor.test.js",
+        "tests/strategy-portfolio-liquidity.test.js"
       ],
       "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用",
       "center": "operations"
@@ -1044,5 +1054,516 @@
     "feishuAccuracy"
   ],
   "profile": "zero-cost",
-  "autoEnable": false
+  "autoEnable": false,
+  "v3ScopeMapping": {
+    "schemaVersion": 1,
+    "scope": "requirements-to-existing-governance-not-completion",
+    "originalManagementDenominatorChanged": false,
+    "effectiveTaskDenominator": null,
+    "modules": [
+      {
+        "id": "V3-M01",
+        "title": "仓库审计与任务去重",
+        "chapter": "2.1",
+        "governanceIds": [
+          11,
+          39,
+          48
+        ],
+        "linkageIds": [
+          "L40"
+        ],
+        "requiredEvidence": "完整分支与PR依赖、原任务编号和实际运行SHA"
+      },
+      {
+        "id": "V3-M02",
+        "title": "开源接口准入与授权",
+        "chapter": "2.2–2.3",
+        "governanceIds": [
+          1,
+          40,
+          41,
+          43
+        ],
+        "linkageIds": [
+          "L02"
+        ],
+        "requiredEvidence": "逐接口参数、单位、免费权限、授权、限流、离线和联网证据"
+      },
+      {
+        "id": "V3-M03",
+        "title": "统一网关与供应商",
+        "chapter": "3.1–3.2",
+        "governanceIds": [
+          1,
+          2,
+          9
+        ],
+        "linkageIds": [
+          "L01",
+          "L39"
+        ],
+        "requiredEvidence": "所有消费者真实调用链、来源追踪与受控切换"
+      },
+      {
+        "id": "V3-M04",
+        "title": "行情真实性与一致性",
+        "chapter": "4",
+        "governanceIds": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          10
+        ],
+        "linkageIds": [
+          "L01",
+          "L02",
+          "L38"
+        ],
+        "requiredEvidence": "同股同口径、报价原时点、盘中与收盘、缺失与零"
+      },
+      {
+        "id": "V3-M05",
+        "title": "限流缓存与容错",
+        "chapter": "3.1–3.3",
+        "governanceIds": [
+          8,
+          9,
+          34,
+          45,
+          46
+        ],
+        "linkageIds": [
+          "L39"
+        ],
+        "requiredEvidence": "共享缓存与并发合并、Retry-After、预算、熔断及恢复"
+      },
+      {
+        "id": "V3-M06",
+        "title": "历史数据库与时点数据",
+        "chapter": "5",
+        "governanceIds": [
+          2,
+          5,
+          6,
+          21,
+          33
+        ],
+        "linkageIds": [
+          "L04",
+          "L22"
+        ],
+        "requiredEvidence": "断点回补、历史股票池、披露及成分时点、防未来信息"
+      },
+      {
+        "id": "V3-M07",
+        "title": "市场情绪与短线策略",
+        "chapter": "6.1",
+        "governanceIds": [
+          16,
+          17,
+          19
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "组成指标、样本条件、计算版本及不足时未判定"
+      },
+      {
+        "id": "V3-M08",
+        "title": "题材轮动及主线",
+        "chapter": "6.2",
+        "governanceIds": [
+          16,
+          17,
+          18,
+          28
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "历史成员、调入调出、多维强度及退潮证据"
+      },
+      {
+        "id": "V3-M09",
+        "title": "竞价盘口与资金异动",
+        "chapter": "6.3",
+        "governanceIds": [
+          1,
+          2,
+          19,
+          29
+        ],
+        "linkageIds": [
+          "L01",
+          "L03"
+        ],
+        "requiredEvidence": "竞价价量额、资金定义、异动去重与推送门禁"
+      },
+      {
+        "id": "V3-M10",
+        "title": "龙虎榜与交易行为",
+        "chapter": "7.2",
+        "governanceIds": [
+          1,
+          2,
+          19,
+          25
+        ],
+        "linkageIds": [
+          "L02"
+        ],
+        "requiredEvidence": "席位出处、重复多日榜、历史表现及覆盖"
+      },
+      {
+        "id": "V3-M11",
+        "title": "财务估值与深度投研",
+        "chapter": "7.1/7.3",
+        "governanceIds": [
+          1,
+          2,
+          7,
+          19,
+          27
+        ],
+        "linkageIds": [
+          "L02"
+        ],
+        "requiredEvidence": "真实披露时间、估值分母、研报及预测身份和授权"
+      },
+      {
+        "id": "V3-M12",
+        "title": "事件中心与风险联动",
+        "chapter": "7.4",
+        "governanceIds": [
+          2,
+          20,
+          25,
+          28,
+          29
+        ],
+        "linkageIds": [
+          "L03"
+        ],
+        "requiredEvidence": "事件ID、公开时间、证据、去重、冲突及后续表现"
+      },
+      {
+        "id": "V3-M13",
+        "title": "统一策略注册",
+        "chapter": "9.1",
+        "governanceIds": [
+          11,
+          16,
+          18,
+          48
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "既有策略完整ID、版本、规则、依赖及验收状态"
+      },
+      {
+        "id": "V3-M14",
+        "title": "FAYO Arena 竞技场",
+        "chapter": "9.2",
+        "governanceIds": [
+          12,
+          14,
+          16,
+          48
+        ],
+        "linkageIds": [
+          "L04"
+        ],
+        "requiredEvidence": "实验冻结、公平分组、隔离账户、暂停退出及失败归档"
+      },
+      {
+        "id": "V3-M15",
+        "title": "独立账户与模拟账务",
+        "chapter": "10.2",
+        "governanceIds": [
+          12,
+          14,
+          41,
+          49
+        ],
+        "linkageIds": [
+          "L04"
+        ],
+        "requiredEvidence": "账户边界、资金持仓守恒、幂等、重放及独立对账"
+      },
+      {
+        "id": "V3-M16",
+        "title": "A股交易规则及模拟成交",
+        "chapter": "10.1",
+        "governanceIds": [
+          14,
+          17,
+          20
+        ],
+        "linkageIds": [
+          "L04"
+        ],
+        "requiredEvidence": "按历史市场日期的规则、费用、流动性及不可确认成交"
+      },
+      {
+        "id": "V3-M17",
+        "title": "多角色研究与反证",
+        "chapter": "11",
+        "governanceIds": [
+          13,
+          19,
+          20,
+          26,
+          27
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "共享快照、真实角色身份、支持反对证据、独立计算与预算"
+      },
+      {
+        "id": "V3-M18",
+        "title": "独立风控",
+        "chapter": "8",
+        "governanceIds": [
+          7,
+          12,
+          16,
+          20,
+          41
+        ],
+        "linkageIds": [
+          "L03",
+          "L04"
+        ],
+        "requiredEvidence": "独立于收益排名的拒绝门禁、组合敞口及可配置预算"
+      },
+      {
+        "id": "V3-M19",
+        "title": "历史盲测与防未来函数",
+        "chapter": "12.1",
+        "governanceIds": [
+          14,
+          20,
+          24
+        ],
+        "linkageIds": [
+          "L22"
+        ],
+        "requiredEvidence": "冻结数据及种子、隔离训练测试、历史池、记忆局限"
+      },
+      {
+        "id": "V3-M20",
+        "title": "基准与策略排行榜",
+        "chapter": "12.2–12.4",
+        "governanceIds": [
+          14,
+          16,
+          17
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "匹配基准、成本与环境、统计条件和样本外状态"
+      },
+      {
+        "id": "V3-M21",
+        "title": "自动选股及次日复盘",
+        "chapter": "13.1–13.2",
+        "governanceIds": [
+          2,
+          21,
+          28
+        ],
+        "linkageIds": [
+          "L22"
+        ],
+        "requiredEvidence": "不可变入选、交易日T+1/3/5/10/20、缺期不补造"
+      },
+      {
+        "id": "V3-M22",
+        "title": "成败归因与研究案例库",
+        "chapter": "13.3",
+        "governanceIds": [
+          20,
+          22,
+          25
+        ],
+        "linkageIds": [
+          "L22"
+        ],
+        "requiredEvidence": "成功失败完整保留、未知归因、周期总结及可复核依据"
+      },
+      {
+        "id": "V3-M23",
+        "title": "策略生命周期",
+        "chapter": "14.1",
+        "governanceIds": [
+          15,
+          16,
+          17,
+          48
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "候选到退役的准入、衰减、重新验证与历史保留"
+      },
+      {
+        "id": "V3-M24",
+        "title": "新旧策略竞争",
+        "chapter": "14.2",
+        "governanceIds": [
+          14,
+          16,
+          48,
+          49
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "Champion-Challenger同条件、预设门禁、审查及回退"
+      },
+      {
+        "id": "V3-M25",
+        "title": "策略实验室与组合研究",
+        "chapter": "14.3–14.4",
+        "governanceIds": [
+          12,
+          14,
+          18,
+          31
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "隔离实验、资源预算、敏感性、相关性及不自动晋级"
+      },
+      {
+        "id": "V3-M26",
+        "title": "AI适配及自然语言研究",
+        "chapter": "15.1–15.2",
+        "governanceIds": [
+          13,
+          24,
+          26,
+          27,
+          43
+        ],
+        "linkageIds": [
+          "L05"
+        ],
+        "requiredEvidence": "合法额度、规则降级、统一工具及可解释查询证据"
+      },
+      {
+        "id": "V3-M27",
+        "title": "Intelligent Linkage 联动",
+        "chapter": "15.3",
+        "governanceIds": [
+          9,
+          28,
+          37
+        ],
+        "linkageIds": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L39",
+          "L40"
+        ],
+        "requiredEvidence": "原40条生产者消费者和质量门禁、不循环刷新"
+      },
+      {
+        "id": "V3-M28",
+        "title": "自动调度及性能预算",
+        "chapter": "16.1",
+        "governanceIds": [
+          13,
+          31,
+          32,
+          33,
+          34,
+          35,
+          37
+        ],
+        "linkageIds": [
+          "L39",
+          "L40"
+        ],
+        "requiredEvidence": "真实日历、有限重试、幂等互斥、执行窗口与资源"
+      },
+      {
+        "id": "V3-M29",
+        "title": "治理与竞技场可视化",
+        "chapter": "17",
+        "governanceIds": [
+          10,
+          36,
+          44,
+          50
+        ],
+        "linkageIds": [
+          "L38"
+        ],
+        "requiredEvidence": "原页面真实指标、明确空态、双端及证据关联"
+      },
+      {
+        "id": "V3-M30",
+        "title": "飞书双通道",
+        "chapter": "16.2",
+        "governanceIds": [
+          30,
+          41,
+          42
+        ],
+        "linkageIds": [
+          "L03"
+        ],
+        "requiredEvidence": "公共私密权限、原用户配置、去重限频及真实送达"
+      },
+      {
+        "id": "V3-M31",
+        "title": "自动化测试与安全",
+        "chapter": "18–19",
+        "governanceIds": [
+          12,
+          38,
+          40,
+          41,
+          42,
+          43,
+          49,
+          50
+        ],
+        "linkageIds": [
+          "L04",
+          "L39"
+        ],
+        "requiredEvidence": "永久反例、准确版本、许可保密、备份回滚及无真实下单"
+      },
+      {
+        "id": "V3-M32",
+        "title": "生产及交易日最终验收",
+        "chapter": "19.4/20H",
+        "governanceIds": [
+          10,
+          44,
+          47,
+          48,
+          49,
+          50
+        ],
+        "linkageIds": [
+          "L01",
+          "L04"
+        ],
+        "requiredEvidence": "实际加载版本、生产稳定、连续性与到期交易日验收"
+      }
+    ]
+  }
 }

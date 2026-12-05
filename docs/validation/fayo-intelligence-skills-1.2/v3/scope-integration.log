@@ -1,0 +1,47 @@
+✔ original readiness entry exposes the same gap reasons and times, not simulated completion (4.570139ms)
+✔ original readiness gap is bound to its components, external dependencies and time (2.593118ms)
+✔ old schema, unauthorized capability, version or future clock cannot display normal (1.438899ms)
+✔ duplicates and malformed component status invalidate original receipt (0.259441ms)
+✔ missing or mismatched ledger does not become a false zero (1.069942ms)
+✔ private raw values and unrecognized trace values are not projected (0.44412ms)
+✔ V3 static requirements reuse the existing readiness response without becoming runtime acceptance (66.92955ms)
+✔ forged V3 completion and invalid cross-references never create green progress (1.661053ms)
+✔ V3 mapping projection drops unrecognized private values (1.051645ms)
+✔ 51 candidates are counted once and route entitlement is not implied (11.242175ms)
+✔ duplicate aliases and missing candidates are rejected (1.226479ms)
+✔ fees, auto-enable, unknown routes and unsafe evidence paths are rejected (4.111377ms)
+✔ mutating modes are rejected; absence remains absence (3.146052ms)
+✔ fixed documentation and license observations do not imply approved versions or entitlement (2.596794ms)
+✔ invalid pins, fabricated license labels, escaping paths and duplicate or unrelated resource links are refused (9.615984ms)
+✔ paid, trial, quota and payment-method risks are refused before requests (2.934333ms)
+✔ unknown, expired or self-asserted approval cannot allow execution (2.059985ms)
+✔ unsafe execution, private-data transfer and privilege escalation are blocked (0.392371ms)
+✔ reference and local-only candidates do not obtain execution rights (0.299332ms)
+✔ real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims (38.373147ms)
+✔ missing evidence and invalid governance references never produce verified verdicts (26.948937ms)
+✔ local baseline reports actual point sample but no service performance claims (0.790011ms)
+✔ shared evidence paths are checked only once, and unrelated root files are refused (11.825764ms)
+✔ V3 scope maps all 32 requested modules to existing IDs without inventing completion (11.798512ms)
+✔ V3 mapping refuses invalid references, duplicated IDs and invented verified status (38.480868ms)
+✔ readiness retains actual writer times, does not expose private details or create success on reads (8.706874ms)
+✔ exact original quote age boundary, invalid reception, fake or readonly observations and closed snapshots stay distinct (6.085803ms)
+✔ shared worker diagnostic exposes fixed declarations without promising RSS, load or delivery (1.042291ms)
+✔ replica, absent inputs, future writer times and insufficient samples cannot claim operational success (0.584461ms)
+✔ explicit source conflicts cannot certify current or closed-session observations (3.586455ms)
+✔ a completed yielding periodic task needs its own success receipt, not an older or impossible timestamp (2.443543ms)
+✔ risk health requires both original account checks to belong to the completed observation (1.416214ms)
+✔ historical completion receipts cannot certify an in-flight or mismatched current task (5.001168ms)
+✔ eight receipt groups retain missing, fault, degraded and unconfigured states without certifying production (2.553229ms)
+✔ H11 readiness keeps elapsed and batch timing populations separate and verifies counts (9.672017ms)
+✔ H09 impossible worker occupancy is unknown; full slots do not certify host exhaustion (1.857108ms)
+✔ H05 readiness only exposes reconciled local market-to-publication samples (4.190146ms)
+✔ H09/H11 readiness respects the shared adaptive limit and existing draining workers (3.479023ms)
+✔ recent cross-date observations are historical in readiness and preserve the actual reason (0.7032ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 331.327672

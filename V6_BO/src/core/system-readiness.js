@@ -5,6 +5,20 @@ const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-v
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
 const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
 const PROTOCOL='fayo-system-readiness-v1';
+// Static requirements are separate from live component receipts. Build once from
+// the existing read-only registry; a missing deployment file remains unknown.
+const requirementMapping=(()=>{
+ try{
+  const m=require('../../scripts/system-governance').run(['status']).v3ScopeMapping;
+  if(!m)return null;
+  return {schemaVersion:1,scope:'static-v3-requirements-not-acceptance',source:m.source,
+   moduleCount:m.moduleCount,effectiveTaskDenominator:null,completionRate:null,
+   originalManagementDenominatorChanged:false,productionCertified:false,
+   rows:m.modules.map(({id,title,chapter,governanceIds,linkageIds,requiredEvidence})=>
+    ({id,title,chapter,governanceIds,linkageIds,requiredEvidence,status:'ACCEPTANCE_NOT_ESTABLISHED'}))};
+ }catch{return null;}
+})();
+
 const TASKS={ztpre:'涨停前形态扫描',trendScan:'全市场趋势扫描',steadyUp:'连续收涨',bigmoney:'大单流入',similar:'相似走势跟随',pre:'启动前埋伏',learnall:'学习库入库',ztpreIngest:'涨停前入库',kbf:'K线回填'};
 const cap=10000;
 const ts=(value,now)=>Number.isSafeInteger(value)&&value>0&&value<=now?value:null;
@@ -288,6 +302,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),
   sourceCadenceHealth,
+  requirementMapping:requirementMapping?JSON.parse(JSON.stringify(requirementMapping)):null,
   evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.

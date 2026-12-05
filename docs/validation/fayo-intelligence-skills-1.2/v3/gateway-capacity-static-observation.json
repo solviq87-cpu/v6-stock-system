@@ -1,0 +1,12 @@
+{
+  "scope": "readonly-gateway-capacity-static-source-not-runtime-preflight",
+  "observedDate": "2026-12-05",
+  "policySha256": "3169860c0744c25e1415ab57bbd2236850c532526185e0f23720498c42cec2e6",
+  "sessionsSha256": "51c4524f6dbc5a8de23dcb2989594af0399a50544e339e20088f9122fe709297",
+  "maxDeployFiles": 500,
+  "sessionsUsesPolicyConstant": true,
+  "independentRecoveryAvailable": false,
+  "runtimeCapacityVerified": false,
+  "productionChanged": false,
+  "deploymentAuthorizedByThisReceipt": false
+}

@@ -1,0 +1,59 @@
+{
+  "scope": "public-GitHub-search-snapshot-not-provider-verification",
+  "rows": [
+    {
+      "repository": "zzquant/zzshare",
+      "query": "is:issue is:open",
+      "maximum": 100,
+      "issues": [
+        {
+          "number": 8,
+          "title": "zzshare历史日线字段来源、计算口径、使用范围及历史版本询证",
+          "url": "https://github.com/zzquant/zzshare/issues/8",
+          "state": "open"
+        },
+        {
+          "number": 5,
+          "title": "历史日线行情接口的返回能不能增加一个标识股票名的 name字段？",
+          "url": "https://github.com/zzquant/zzshare/issues/5",
+          "state": "open"
+        },
+        {
+          "number": 3,
+          "title": "没有大盘指数历史数据接口吗？",
+          "url": "https://github.com/zzquant/zzshare/issues/3",
+          "state": "open"
+        },
+        {
+          "number": 2,
+          "title": "stock_moneyflow和market_mf这2个接口不可用",
+          "url": "https://github.com/zzquant/zzshare/issues/2",
+          "state": "open"
+        },
+        {
+          "number": 1,
+          "title": "stock_info接口数据返回为空",
+          "url": "https://github.com/zzquant/zzshare/issues/1",
+          "state": "open"
+        }
+      ],
+      "completeHistoricalIssueAudit": false
+    },
+    {
+      "repository": "simonlin1212/a-stock-data",
+      "query": "is:issue is:open",
+      "maximum": 100,
+      "issues": [],
+      "completeHistoricalIssueAudit": false
+    },
+    {
+      "repository": "jackson-cmd/risk-aware-trading-agents",
+      "query": "is:issue is:open",
+      "maximum": 100,
+      "issues": [],
+      "completeHistoricalIssueAudit": false
+    }
+  ],
+  "providerMessagesSent": 0,
+  "dataEntitlementsVerified": false
+}

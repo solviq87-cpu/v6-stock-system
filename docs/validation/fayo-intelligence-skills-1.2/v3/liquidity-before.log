@@ -1,0 +1,150 @@
+✖ participation caps purchases using previous-day shares rather than today volume (8.521355ms)
+✖ explicit unknown volume units cannot inherit a stock unit or fabricate fills (1.591158ms)
+✖ sub-lot participation rejects the order and retains a reason (1.53919ms)
+✖ turnover threshold rejects explicit unknown amount units (1.249852ms)
+✖ partial exits preserve remaining cost and quantity, fees and cash conservation (1.395051ms)
+✖ blocked exit preserves holdings until previous-day liquidity recovers (1.534152ms)
+✖ liquidity parameters are validated and accepted by the common comparison config (0.881263ms)
+✔ no explicit participation setting preserves original quantities (0.721552ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.507217
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:8:1
+✖ participation caps purchases using previous-day shares rather than today volume (8.521355ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2400 !== 200
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:10:60)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:12:1
+✖ explicit unknown volume units cannot inherit a stock unit or fabricate fills (1.591158ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:14:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:16:1
+✖ sub-lot participation rejects the order and retains a reason (1.53919ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:18:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:20:1
+✖ turnover threshold rejects explicit unknown amount units (1.249852ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:22:45)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:24:1
+✖ partial exits preserve remaining cost and quantity, fees and cash conservation (1.395051ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2500 !== 400
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:29:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2500,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:32:1
+✖ blocked exit preserves holdings until previous-day liquidity recovers (1.534152ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'qty')
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:34:45)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:36:1
+✖ liquidity parameters are validated and accepted by the common comparison config (0.881263ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:37:103)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /参与率|成交额/,
+    operator: 'throws',
+    diff: 'simple'
+  }

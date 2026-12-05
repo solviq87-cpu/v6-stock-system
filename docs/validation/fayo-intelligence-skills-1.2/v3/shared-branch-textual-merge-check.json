@@ -1,0 +1,41 @@
+[
+  {
+    "pr": 753,
+    "headSha": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+    "gitExitCode": 1,
+    "conflictMessages": [
+      "CONFLICT (content): Merge conflict in V6_BO/public/nova/strategy-comparison-view.mjs"
+    ],
+    "textualMergeClean": false,
+    "semanticReviewApproved": false,
+    "mergedIntoWorkingBranch": false
+  },
+  {
+    "pr": 726,
+    "headSha": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+    "gitExitCode": 1,
+    "conflictMessages": [
+      "CONFLICT (content): Merge conflict in DEPLOYMENT.md",
+      "CONFLICT (content): Merge conflict in HANDOFF.md",
+      "CONFLICT (add/add): Merge conflict in V6_BO/config/intelligence-skills.json",
+      "CONFLICT (add/add): Merge conflict in V6_BO/config/system-governance.json",
+      "CONFLICT (add/add): Merge conflict in V6_BO/scripts/skills-manager.js",
+      "CONFLICT (add/add): Merge conflict in V6_BO/scripts/system-governance.js",
+      "CONFLICT (content): Merge conflict in V6_BO/src/core/daily-pick-review.js",
+      "CONFLICT (content): Merge conflict in V6_BO/src/core/market-request-governor.js",
+      "CONFLICT (content): Merge conflict in V6_BO/src/core/pick-execution-evidence.js",
+      "CONFLICT (content): Merge conflict in V6_BO/src/core/pick-review-diagnostics.js",
+      "CONFLICT (content): Merge conflict in V6_BO/src/core/quote-observation-view.js",
+      "CONFLICT (add/add): Merge conflict in V6_BO/src/core/skill-zero-cost-gate.js",
+      "CONFLICT (content): Merge conflict in V6_BO/src/server/daily-pick-runtime.js",
+      "CONFLICT (content): Merge conflict in V6_BO/src/server/worker-admission-budget.js",
+      "CONFLICT (content): Merge conflict in V6_BO/tests/market-data-center-e2e.test.js",
+      "CONFLICT (content): Merge conflict in V6_BO/tests/market-request-governor.test.js",
+      "CONFLICT (add/add): Merge conflict in V6_BO/tests/system-governance.test.js",
+      "CONFLICT (add/add): Merge conflict in docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md"
+    ],
+    "textualMergeClean": false,
+    "semanticReviewApproved": false,
+    "mergedIntoWorkingBranch": false
+  }
+]

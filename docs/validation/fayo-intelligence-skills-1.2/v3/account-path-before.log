@@ -1,0 +1,85 @@
+✖ an ancestor symlink cannot redirect a research ledger into another directory (4.906512ms)
+✖ directory retargeting after construction is rejected before read (1.509836ms)
+✖ directory retargeting after construction is rejected before execute (10.276325ms)
+✖ public and non-private parent directories cannot hold experiment accounts (1.723725ms)
+✔ private nested storage is lazy and preserves normal durable replay (6.522707ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.521498
+
+✖ failing tests:
+
+test at V6_BO/tests/paper-durable-path-isolation.test.js:7:1
+✖ an ancestor symlink cannot redirect a research ledger into another directory (4.906512ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/paper-durable-path-isolation.test.js:9:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /符号链接/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/paper-durable-path-isolation.test.js:11:43
+✖ directory retargeting after construction is rejected before read (1.509836ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/paper-durable-path-isolation.test.js:13:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /符号链接/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/paper-durable-path-isolation.test.js:11:43
+✖ directory retargeting after construction is rejected before execute (10.276325ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/paper-durable-path-isolation.test.js:13:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /符号链接/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/paper-durable-path-isolation.test.js:16:1
+✖ public and non-private parent directories cannot hold experiment accounts (1.723725ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/paper-durable-path-isolation.test.js:18:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /公开/,
+    operator: 'throws',
+    diff: 'simple'
+  }

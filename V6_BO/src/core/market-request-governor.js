@@ -9,7 +9,7 @@ const {randomBytes} = require('node:crypto');
 // also put every retry and transport fallback through run(), then check the HTTP
 // response before interpreting its body. This module never performs network I/O.
 const RESTRICTION_CODE = 'MARKET_RESTRICTED';
-const FAMILIES = new Set(['eastmoney', 'tencent', 'sina', 'ths', 'other']);
+const FAMILIES = new Set(['eastmoney', 'tencent', 'sina', 'ths', 'zzshare', 'other']);
 const MAX_STATE_BYTES = 16384;
 const belongsTo = (host, domain) => host === domain || host.endsWith('.' + domain);
 
@@ -21,6 +21,9 @@ function providerFor(target) {
       throw new TypeError('Invalid market request URL');
     host = url.hostname.toLowerCase();
   } catch { throw new TypeError('Invalid market request URL'); }
+  // SDK aliases share this physical supplier. A restriction must not disable
+  // unrelated official research sources in the conservative "other" bucket.
+  if (host === 'api.zizizaizai.com') return 'zzshare';
   if (belongsTo(host, 'eastmoney.com')) return 'eastmoney';
   if (['gtimg.cn', 'gtimg.com', 'qq.com'].some(domain => belongsTo(host, domain))) return 'tencent';
   if (['sinajs.cn', 'sina.com.cn', 'sina.cn'].some(domain => belongsTo(host, domain))) return 'sina';
@@ -141,7 +144,11 @@ function retryAfterMs(headers, at) {
     const asctime = /^[A-Za-z]{3} [A-Za-z]{3} (?: \d|\d{2}) \d{2}:\d{2}:\d{2} \d{4}$/.test(text);
     const milliseconds = /^\d+(?:\.\d+)?$/.test(text)
       ? Number(text) * 1000 : standardDate || asctime ? Date.parse(asctime ? text + ' GMT' : text) - at : 0;
-    return Number.isFinite(milliseconds) && milliseconds > 0 && milliseconds <= Number.MAX_SAFE_INTEGER - at
+    // A syntactically valid delay can exceed our clock representation. It must
+    // reach checkResponse's fail-closed guard, never become a shorter cooldown.
+    if (/^\d+(?:\.\d+)?$/.test(text) &&
+        (!Number.isFinite(milliseconds) || milliseconds > Number.MAX_SAFE_INTEGER - at)) return Infinity;
+    return Number.isFinite(milliseconds) && milliseconds > 0
       ? Math.ceil(milliseconds) : 0;
   } catch { return 0; }
 }
