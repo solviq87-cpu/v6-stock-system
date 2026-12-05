@@ -306,7 +306,15 @@ test('a proven quote-reader outage uses the original sender and rechecks the sam
 });
 
 test('quote-reader recovery needs newer matching proof and current original quotes, with old outage records retained',async t=>{
- const h=await harness(t);h.f.buy();h.failQuoteReader(true);await h.runtime.tick();
+ // Check actual transport admission against the exact retained snapshot.
+ // Accounts can finish independent ordinary cooldowns on different ticks.
+ const admissions=new Map();
+ const isClearance=message=>message.includes('解除观察')&&message.includes('原后端已完成对应恢复核验');
+ const h=await harness(t,{onSend:(message,options)=>{
+  if(isClearance(message))admissions.set(options,{at:h.f.now,check:options.beforeSend()});
+  return true;
+ }});
+ h.f.buy();h.failQuoteReader(true);await h.runtime.tick();
  h.failQuoteReader(false);await h.runtime.tick();
  let group=h.lifecycle().read(h.key).groups.find(r=>r.rootCauseId==='system/quote-reader-failed');
  assert.equal(group.status,'unknown');assert.equal(group.lastValidRisk.riskLevel,4);
@@ -319,12 +327,43 @@ test('quote-reader recovery needs newer matching proof and current original quot
  assert.equal(group.lastValidRisk.riskLevel,4);assert.equal(group.events[0].evidence[0].dataState,'interrupted');
  // The original general-message cooldown still applies to a clearance; only
  // a severe escalation bypasses it. State recovery itself is immediate.
- const sentClearances=()=>h.sent.filter(r=>r.message.includes('解除观察')&&r.message.includes('原后端已完成对应恢复核验'));
+ const sentClearances=()=>h.sent.filter(r=>isClearance(r.message));
  for(let attempt=0;attempt<6&&sentClearances().length<2;attempt++){
   h.f.setNow(h.f.now+120001);await h.runtime.tick();
  }
- const clearances=sentClearances();assert.equal(clearances.length,2);assert.ok(clearances.every(r=>r.options.beforeSend().ok));
- h.quoteFields({quoteAt:h.f.now-15001});assert.ok(clearances.every(r=>r.options.beforeSend().ok===false));
+ const clearances=sentClearances();assert.equal(clearances.length,2);
+ assert.equal(admissions.size,2);
+ for(const row of clearances){
+  const admitted=admissions.get(row.options);
+  assert.equal(admitted?.check.ok,true,JSON.stringify(admitted?.check));
+  const current=row.options.beforeSend();
+  if(admitted.at===h.f.now)assert.equal(current.ok,true,JSON.stringify(current));
+  else{
+   assert.equal(current.ok,false,'a later observation must invalidate the old exact snapshot');
+   assert.match(current.why,/风险已更新/);
+  }
+ }
+ const latest=clearances.filter(r=>admissions.get(r.options).at===h.f.now);
+ assert.ok(latest.length>0,'a current queued snapshot is required for a non-vacuous stale quote test');
+ h.quoteFields({quoteAt:h.f.now-15001});
+ for(const row of latest){
+  const result=row.options.beforeSend();assert.equal(result.ok,false);assert.match(result.why,/完整有效恢复证据/);
+ }
+ h.quoteFields({});
+ for(const row of latest)assert.equal(row.options.beforeSend().ok,true);
+ h.failQuoteReader(true);
+ for(const row of latest)assert.equal(row.options.beforeSend().ok,false);
+ h.failQuoteReader(false);
+ for(const row of latest)assert.equal(row.options.beforeSend().ok,true);
+ // A newer valid observation is not permission to send the earlier snapshot.
+ h.f.setNow(h.f.now+1);await h.runtime.tick();
+ for(const row of clearances){
+  const result=row.options.beforeSend();assert.equal(result.ok,false);assert.match(result.why,/风险已更新/);
+ }
+ assert.equal(sentClearances().length,2,'no duplicate clearance may be reserved');
+ group=h.lifecycle().read(h.key).groups.find(r=>r.rootCauseId==='system/quote-reader-failed');
+ assert.equal(group.status,'resolved');assert.equal(group.lastValidRisk.riskLevel,4);
+ assert.equal(group.events.filter(e=>e.kind==='resolved').length,1);
 });
 
 test('HTTP-facing notification updates require the currently authoritative account epoch and CAS revision',async t=>{
