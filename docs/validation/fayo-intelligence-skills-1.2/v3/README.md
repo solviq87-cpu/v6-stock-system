@@ -102,3 +102,11 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 原describeStrategyComparison只核对source/asOf等标签；相同来源和截止日的行情修改后，可将旧组合收益挂上新datasetFingerprint。新增反例在旧实现失败（缺少预期拒绝）。现于原replayStrategyPortfolios结果记录dataset/signals/config三个输入摘要，比较前严格核对；缺失绑定的旧结果须重新回放，不能自动补摘要。历史、有效信号判定或费用参数改变均拒绝；JSON序列化读回保留绑定，原账务收益不变。
 
 五个原生文件37/37通过，覆盖旧组合/比较/时点/四策略入口与两个新增用例；完整日志comparison-binding-before.log及comparison-binding-after.log。绑定仅作输入一致性核对，不是账本真实性签名、防恶意重算哈希或生产公平验收。沿用原canTrade=false及eligibleForPromotion=false，无新模拟引擎/账户/接口。旧无绑定结果需要重新计算，这是明确兼容限制，不能借迁移改写历史成交。
+
+## 独立研究组合流动性增量（V3 8.2/9.2/10.1）
+
+复用execution-risk.js的validateExecutionRisk/executionCapacity，不另建成交引擎。显式配置maxParticipationPct/minPriorTurnover时，原四账户买入和卖出读取前日已完成数据；股数单位不明/手与股混用、明确未知成交额口径、参与率不足均保留拒绝。买入数量按原手数单位缩减，部分卖出按比例释放原成本，余量及成本保留到后续可卖交易日，每次实际卖出片段按原费用机制收费，T+1及独立风险审查保留。默认不设置约束时保留原研究数量。
+
+旧源码首轮8测试1通过/7失败，修复后扩充至10个新场景；连同全部6个直接引用portfolio-lab/unified-project的消费者测试，44/44通过、0失败/跳过。10个场景是回归检查数，不计为10个正式完成任务。包含前日/当日数据隔离、未知单位、零可成交、成交额、部分退出守恒、不能退出时持仓保留、参数边界、默认兼容、逐片最低佣金和股/手混用。日志liquidity-before.log/liquidity-after.log。
+
+限制：前日逐委托参与率是保守研究假设，不是当日盘口可成交证明或全日交易量配额；不认证上游单位。closedTrades及胜率仍按卖出成交片段统计，报告已明确此口径，不与完整开平仓胜率混用。没有新增收费服务、调度器、数据库、账户或模型；旧历史结果不改写，新配置的回放通过既有输入绑定区分。新头完整CI、审查、生产和真实交易日尚待，不能标绿。

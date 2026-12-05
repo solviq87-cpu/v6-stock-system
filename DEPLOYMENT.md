@@ -1,3 +1,5 @@
+2026-12-05 · V3流动性增量候选：原独立组合复用execution-risk前日参与率/成交额约束，支持分段退出与成本/费用守恒；旧7反例失败，6消费者文件44/44通过。显式配置才启用，默认研究数量保留，成交片段统计口径明确。新完整CI待验，未部署/外发，见 docs/validation/fayo-intelligence-skills-1.2/v3/README.md。
+
 2026-12-05 · V3同条件回放候选15526b65：原strategy-portfolio-lab绑定行情/信号/配置摘要，阻止旧收益套用新输入；旧反例失败、五文件37/37通过。无绑定旧结果需重新计算，不改历史交易；仅输入一致性而非验收认证。连同上游69/69及CI策略54/54证据待同一新头CI，未部署。详见 docs/validation/fayo-intelligence-skills-1.2/v3/README.md。
 
 2026-12-05 · V3续接：#746旧失败仅日志尾空格，已修；锁定依赖后CI策略54/54，上游固定SHA离线69/69、Arena既有四组合复用23/23通过。独立venv不进生产，未联网/部署/外发。最新完整CI尚待，不将既有离线组合误称Arena最终验收；见 docs/validation/fayo-intelligence-skills-1.2/v3/README.md。
