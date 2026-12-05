@@ -215,3 +215,11 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 隔离模型环境补齐后的当前源码完整原生回归：13919通过、0失败、1跳过（Linux无pwsh的真实PowerShell wrapper），264238ms；TAP完整性校验通过。完整本地日志及SHA/字节数、实际测试源码文件SHA与命令见full-native-with-models-summary.json；原静态check与TypeScript check:tactics均通过，static-check.log、types-check.log。未将Linux跳过项冒充Windows现场通过，准确Git头远端CI另验。
 
 发布容量更新：随后只读生产policy.js/sessions.js发现已由原60升级500，后者直接引用policy.MAX_DEPLOY_FILES，SHA见gateway-capacity-static-observation.json。此事实替代本记录前文旧60文件容量现状，旧记录保留为当时证据。尚未进行运行时完整manifest预检，不能据静态常量宣称原子部署已通过；独立恢复仍不可取得，生产未修改。
+
+## #743原有成果接续合并候选
+
+已将#743准确8160a680（2个原提交）完整接入本候选，不重写其供应商或接口表；保留原MIT记录、68接口与2别名、匿名实测元数据及原编号。只在HANDOFF/DEPLOYMENT出现追加记录冲突，已两边保留；原governor四行供应商改动与本候选Retry-After溢出修复自动融合，无运行源码冲突。合并仍未到dev/生产，不开通新行情源、不创建账户。
+
+合并后governor/供应商隔离41/41通过，supplier-combined-after-integration.log。用Git固定0960c363原governor（SHA7417aac1…）和当前候选做真实私有临时磁盘冷却恢复演练：新版本写zzshare 429状态→旧版本重开拒绝全部未知状态且0回调→文件原字节保留→新版本重开仍拒绝zzshare、独立官方源回调可运行，0联网。见governor-rollback-receipt.json；复现命令node scripts/audit/governor-state-rollback.cjs。首次临时审计器因Node内部Module.filename未设置而失败，修正审计器后完成，不是生产服务退出证据。永久脚本固定旧源码SHA、直接CLI才运行；既有unknown-family原生回归继续保留。
+
+演练明确揭示旧版回滚会使独立来源也不可用，不能把“安全拒绝”当业务连续性通过。生产启用前仍需有界恢复方案，禁止删除冷却文件绕过上游限制。该离线演练不认证生产回滚、数据权限、免费额度或行情。完整新头CI与必要审查仍为后续门禁，原141分母及V3未知总完成率不变。
