@@ -238,8 +238,8 @@ test('same-key retry must reconfirm journal directory sync after a write has bec
 test('ambiguous paper entries and a paper fill without a settled exit have no executable net return',()=>{
  const {executionEvidence}=require('../src/core/pick-execution-evidence');
  const pick={code:'600000',decisionId:'b'.repeat(64),at};
- const good={code:pick.code,decisionId:pick.decisionId,intendedDate:day,state:'executed',
-  entry:{tradeDate:day,source:'original-paper-ledger',price:10,quantity:100,executionAt:at+500}};
+ const good={code:pick.code,decisionId:pick.decisionId,intendedDate:day,planId:'p',state:'executed',
+  entry:{eventId:'e',tradeDate:day,source:'original-paper-ledger',price:10,quantity:100,executionAt:at+500}};
  const read=items=>executionEvidence(pick,day,{paper:{reportHash:'a'.repeat(64),checklist:{items}}},after);
  assert.equal(read([good]).paperReturn.status,'entry-only');assert.equal(read([good]).paperReturn.netReturnPct,null);
  assert.equal(read([good,{...good,state:'unknown'}]).paper,null);assert.equal(read([{...good,state:'unknown'}]).paper,null);
