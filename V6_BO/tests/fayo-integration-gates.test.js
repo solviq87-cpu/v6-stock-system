@@ -14,7 +14,7 @@ const rulesFile = '.github/rulesets/v6-dev-required-checks.json';
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fayo-gate-contract-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  for (const file of [rulesFile, uiFile, '.github/workflows/v6-ci.yml', '.github/workflows/v6-pr-commit-coverage.yml']) {
+  for (const file of ['scripts/ci/browser-suites.json', rulesFile, uiFile, '.github/workflows/v6-ci.yml', '.github/workflows/v6-pr-commit-coverage.yml']) {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), {recursive: true});
     fs.copyFileSync(path.join(repoRoot, file), target);
@@ -105,13 +105,13 @@ test('a CommonJS native browser entry cannot evade the executable CI inventory',
 
 test('a commented-out research browser command is not execution evidence', t => {
   const root = fixture(t);
-  replace(root, uiFile, '          node scripts/fayo-source-review-browser-check.js', '          # node scripts/fayo-source-review-browser-check.js');
+  replace(root, uiFile, '          node ../scripts/ci/runner.cjs browser browser', '          # node ../scripts/ci/runner.cjs browser browser');
   rejects(root, 'browser-script-not-executed');
 });
 
 test('a swallowed exit code cannot make a failed research browser check green', t => {
   const root = fixture(t);
-  replace(root, uiFile, '          node scripts/fayo-source-review-browser-check.js', '          node scripts/fayo-source-review-browser-check.js || true');
+  replace(root, uiFile, '          node ../scripts/ci/runner.cjs browser browser', '          node ../scripts/ci/runner.cjs browser browser || true');
   rejects(root, 'browser-script-not-executed');
   rejects(root, 'browser-script-can-ignore-failure');
 });
@@ -125,7 +125,7 @@ test('continue-on-error on the browser step cannot certify the required gate', t
 test('the required browser workflow must include dev and retain fail-fast execution', t => {
   const root = fixture(t);
   const current = fs.readFileSync(path.join(root, uiFile), 'utf8');
-  const prBranches = current.match(/  pull_request:\n(    branches: \[[^\n]+\])/)[1];
+  const prBranches = current.match(/  pull_request:\n(?:    types:[^\n]*\n)?(    branches: \[[^\n]+\])/)[1];
   replace(root, uiFile, prBranches, prBranches.replace(/(?:^|[ ,])dev(?=[,\]])/, ' missing-dev'));
   const browserStep = current.match(/      - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports\n[\s\S]*?(?=\n      - |$)/)[0];
   assert.match(browserStep, /          set -euo pipefail\n/);

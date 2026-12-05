@@ -1,0 +1,29 @@
+name: FAYO CI Acceptance Index
+on:
+  workflow_run:
+    workflows: [V6 CI, V6 UI Browser Geometry, V6 PR Commit Coverage]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-only-acceptance-index:
+    if: github.event.workflow_run.repository.full_name == github.repository && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      # Trusted default branch only; never execute a triggering PR or an artifact.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Combine current canonical scopes and actual completed job evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/acceptance-index.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-acceptance-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.id }}
+          path: ${{ runner.temp }}/ci-acceptance.json
+          if-no-files-found: error
+          retention-days: 30

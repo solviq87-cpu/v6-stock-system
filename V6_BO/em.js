@@ -1117,6 +1117,8 @@ function backoffStats() {
     marketRequests: ['https://push2.eastmoney.com', 'https://qt.gtimg.cn', 'https://vip.stock.finance.sina.com.cn', 'https://d.10jqka.com.cn'].map(u => marketRequests.state(u)),
     emKlineDown: emKlineDown(),
     emKlineDownLeft: Math.max(0, _emKlineDownUntil - Date.now()),
+    klineUnavailableCount: _klineAllFail.n,
+    klineUnavailableLastLoggedAt: _klineAllFail.lastAt || null,
     boardBackoffFail: BOARD_BACKOFF.fail,
     boardBackoffLeft: boardBackoffLeft(),
     thsKlineDown: thsKlineDown(),
@@ -1149,6 +1151,9 @@ async function _fetchKlineCore(code, days = 95) {
       const k = await fetchKlineThs(code, days);
       if (k && k.rows && k.rows.length) { k.fallback = true; return k; }
     } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
+    // Do not reopen an active circuit or repeat the same fallback requests.
+    _klineAllSrcFail(code, '东财熔断，腾讯/同花顺均无有效日线');
+    return null;
   }
   try {
     const k = await fetchKlineEM(code, days);
@@ -1172,8 +1177,9 @@ async function _fetchKlineCore(code, days = 95) {
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
   try {
     const k = await fetchKlineThs(code, days);
-    if (k) k.fallback = true;
-    return k;
+    if (k && k.rows && k.rows.length) { k.fallback = true; return k; }
+    _klineAllSrcFail(code, '三源均无有效日线');
+    return null;
     // ⛔ 铁律③ 兜底不许静默：走到这里 = 东财返回空 + 腾讯失败 + 同花顺失败，三源全挂。
     //    返回 null 本身是诚实的（不拿假数据冒充），但**没有任何日志** —— 全A补K线时每只都静默 null，
     //    运维只看到「K线拉不到/陈旧」却查不到是三源全挂。逐票调用故 60 秒限频 + 累计计数。

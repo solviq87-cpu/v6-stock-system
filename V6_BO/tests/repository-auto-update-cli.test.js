@@ -62,9 +62,13 @@ test('bootstrap waits for CI and requires a receipt for the same target and appr
  deps.sourceFactory=()=>source();assert.equal((await runCommand(options,deps)).code,'bootstrapped');assert.equal(calls,1);
  deps.providerFactory=()=>({bootstrap:async()=>({sha:B,receiptId:'wrong-receipt',targetOrigin:TARGET})});await assert.rejects(()=>runCommand(options,deps));
 });
-test('continuous deployment is a separate read-only workflow and never runs PR code with the site secret',()=>{
+test('retired deployment permits manual no-op only, hard-denies publication and preserves legacy credential safeguards',()=>{
  const root=path.resolve(__dirname,'../..'),workflow=fs.readFileSync(path.join(root,'.github/workflows/workbuddy-auto-update.yml'),'utf8');
- assert.match(workflow,/workflow_run:/);assert.match(workflow,/types: \[completed\]/);assert.match(workflow,/branches: \[dev\]/);
+ const events=workflow.match(/^on:\n([\s\S]*?)(?=^permissions:)/m)?.[1];
+ assert.ok(events,'workflow event block missing');
+ assert.deepEqual(events.split('\n').map(line=>line.trim()).filter(line=>line&&!line.startsWith('#')),['workflow_dispatch:']);
+ assert.match(workflow,/^permissions:\n  contents: read\n  actions: read\n/m);
+ assert.match(workflow,/^jobs:\n  update-static-site:\n(?:    #.*\n)*    if: >-\n      false &&\n/m);
  assert.match(workflow,/workflow_run\.event == 'push'/);assert.match(workflow,/head_repository\.full_name == github\.repository/);
  assert.match(workflow,/cancel-in-progress: false/);assert.match(workflow,/persist-credentials: false/);
  assert.match(workflow,/ref: \$\{\{ steps\.gate\.outputs\.sha \}\}/);
