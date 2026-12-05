@@ -9,7 +9,7 @@ const poolsEmpty=pools=>Object.values(pools).flat().length===0;
 function rejectDuplicates(scan,stocks){
  const before=structuredClone(stocks),r=scan({stocks,now,requireReal:true});
  assert.equal(r.total,stocks.length);assert.equal(r.rejected,stocks.length);assert.equal(r.eligible,0);
- for(const x of r.items){assert.equal(x.quality.usable,false);assert.equal(x.quality.fresh,false);assert.equal(x.score,null);assert.equal(x.strategy,null);assert.equal(x.patterns,null);assert.equal(x.tradable,false);assert.ok(x.quality.errors.includes('重复股票代码'));assert.equal(x.relativeStrengthResearch.length,0);}
+ for(const x of r.items){assert.equal(x.quality.usable,false);assert.equal(x.quality.fresh,false);assert.equal(x.score,null);assert.equal(x.strategy,null);assert.equal(x.patterns,null);assert.equal(x.tradable,false);assert.ok(x.quality.errors.includes('重复股票代码'));if(scan===v2){assert.equal(x.researchFeatures,null);assert.equal(x.ladder,null);assert.equal(Object.hasOwn(x,'relativeStrengthResearch'),false);}else assert.deepEqual(x.relativeStrengthResearch,[]);}
  assert.equal(poolsEmpty(r.patternPools),true);assert.equal(poolsEmpty(r.lifecycle.pools),true);assert.deepEqual(stocks,before);
 }
 for(const [name,scan] of [['legacy',legacy],['research-v2',v2]]){

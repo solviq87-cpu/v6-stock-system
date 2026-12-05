@@ -151,7 +151,7 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
   priceBars=bars.slice(start,lastClosed+1);
  }
  const currentPatterns=detectPatterns({symbol:String(stock.symbol||stock.code),bars:priceBars});
- const currentFormation={status:currentPatterns.usable?'price-only-unverified':'insufficient-price-evidence',date:priceBars.at(-1)?.date||null,availableAt:priceBars.length?Math.max(...priceBars.map(b=>stamp(b.knownAt))):null,historicalEligible:!!current,patterns:currentPatterns,researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false};
+ const currentFormation={status:currentPatterns.usable?'price-only-unverified':'insufficient-price-evidence',date:currentPatterns.usable?priceBars.at(-1).date:null,availableAt:currentPatterns.usable?Math.max(...priceBars.map(b=>stamp(b.knownAt))):null,historicalEligible:!!current,patterns:currentPatterns,researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false};
  return {schemaVersion:1,featureVersion:VERSION,evidenceProtocol:'post-close-research-v2',currentFormation,status:rows.some(p=>p.direction.samples>=minSamples||p.limitUp.samples>=minSamples)?'historical-association':'insufficient-evidence',
   symbol:String(stock.symbol||stock.code),asOf,source:hasSource?stock.source:null,priceBasis:hasBasis?stock.priceBasis:null,
   currentDate:lastClosed>=0?bars[lastClosed].date:null,minSamples,patterns:rows,
