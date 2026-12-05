@@ -1,0 +1,28 @@
+✔ original readiness exposes selected-file groups without turning them into accepted tasks (16.438909ms)
+✔ old, incoherent or authority-claiming manager receipts remain unknown (13.255382ms)
+✔ private diagnostics reject forged group counts and copy no source paths or private fields (6.101904ms)
+✔ legacy unattributed other cooldown is not bypassed by reclassifying zzshare (9.506545ms)
+✔ persisting a newer other response cannot erase or extend the old unattributed deadline (3.833916ms)
+✔ malformed V2 migration metadata never dispatches or rewrites original bytes (3.792142ms)
+✔ a late legacy cooldown rejects only affected queued aliases, retaining canonical work (2.601522ms)
+✔ an in-flight error cannot authorize fallback after a legacy restriction becomes known (1.312083ms)
+✔ new-classification other responses remain independent after restart (2.780782ms)
+✔ DNS absolute-name aliases cannot leave their physical supplier cooldown (1.288397ms)
+✔ paid, trial, quota and payment-method risks are refused before requests (1.242879ms)
+✔ unknown, expired or self-asserted approval cannot allow execution (0.413382ms)
+✔ unsafe execution, private-data transfer and privilege escalation are blocked (0.258909ms)
+✔ reference and local-only candidates do not obtain execution rights (0.201383ms)
+✔ real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims (44.273683ms)
+✔ missing evidence and invalid governance references never produce verified verdicts (28.791062ms)
+✔ local baseline reports actual point sample but no service performance claims (1.486135ms)
+✔ shared evidence paths are checked only once, and unrelated root files are refused (22.244678ms)
+✔ V3 scope maps all 32 requested modules to existing IDs without inventing completion (20.74972ms)
+✔ V3 mapping refuses invalid references, duplicated IDs and invented verified status (25.714326ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237.758321

@@ -1,0 +1,43 @@
+{
+  "base": "71753b6334534503aba8d3e0e2369c1a25262ed6",
+  "scope": "offline synthetic fixtures and private temporary cooldown files, no network",
+  "sources": {
+    "V6_BO/src/core/market-request-governor.js": "1e6fcaeb93637ea5605a4ee29ee99b2292872780a85c07908898cac9b33283dd",
+    "V6_BO/src/research/market-collection-issue.js": "cc67946ef8e161e4bea114a9d17d12a0fc4c7a346667e196520bc67cb8a637b5",
+    "V6_BO/tests/market-governor-classification-compat.test.js": "56ac52709168abf403fca7b4d6ee0c63c0d563647a8ac7d5ea075ea48dc9e78b",
+    "V6_BO/tests/market-request-governor.test.js": "01785f150dd964a2b59a2897107100a01209b8051db0365dadf22971d762b76a",
+    "scripts/audit/governor-state-rollback.cjs": "159d9bf20ff84469ea3bec5504cf48394b2c815b773c6b4aaf422e76bcf7a230"
+  },
+  "consumerCommand": "node --test V6_BO/tests/batch-quote-publication.test.js V6_BO/tests/capture-stock-intraday.test.js V6_BO/tests/cls-limit-up-pool.test.js V6_BO/tests/em-request-budget.test.js V6_BO/tests/fayo-d-cross-check-cache-integrity.test.js V6_BO/tests/fayo-d-failover-recovery-integrity.test.js V6_BO/tests/fayo-d-governor-process-recovery.test.js V6_BO/tests/fayo-h02-recovery-publication.test.js V6_BO/tests/http-transport-counterexamples.test.js V6_BO/tests/m-default-breadth-request.test.js V6_BO/tests/m-transport-clock-close.test.js V6_BO/tests/market-data-center-e2e.test.js V6_BO/tests/market-governor-classification-compat.test.js V6_BO/tests/market-request-governor.test.js V6_BO/tests/phase4-market-queue-clock.test.js V6_BO/tests/quote-cross-check.test.js V6_BO/tests/research-client-request-budget.test.js V6_BO/tests/research-context-request-budget.test.js V6_BO/tests/szse-calendar-audit-guard.test.js V6_BO/tests/zzshare-supplier-isolation.test.js",
+  "consumerPass": 255,
+  "governancePass": 20,
+  "schemaPass": 45,
+  "staticCommand": "npm run check --prefix V6_BO",
+  "typesCommand": "npm run check:tactics --prefix V6_BO",
+  "rollbackCommand": "node scripts/audit/governor-state-rollback.cjs",
+  "exactHeadCI": "pending",
+  "productionChanged": false,
+  "productionAccepted": false,
+  "consumerFiles": [
+    "V6_BO/tests/batch-quote-publication.test.js",
+    "V6_BO/tests/capture-stock-intraday.test.js",
+    "V6_BO/tests/cls-limit-up-pool.test.js",
+    "V6_BO/tests/em-request-budget.test.js",
+    "V6_BO/tests/fayo-d-cross-check-cache-integrity.test.js",
+    "V6_BO/tests/fayo-d-failover-recovery-integrity.test.js",
+    "V6_BO/tests/fayo-d-governor-process-recovery.test.js",
+    "V6_BO/tests/fayo-h02-recovery-publication.test.js",
+    "V6_BO/tests/http-transport-counterexamples.test.js",
+    "V6_BO/tests/m-default-breadth-request.test.js",
+    "V6_BO/tests/m-transport-clock-close.test.js",
+    "V6_BO/tests/market-data-center-e2e.test.js",
+    "V6_BO/tests/market-governor-classification-compat.test.js",
+    "V6_BO/tests/market-request-governor.test.js",
+    "V6_BO/tests/phase4-market-queue-clock.test.js",
+    "V6_BO/tests/quote-cross-check.test.js",
+    "V6_BO/tests/research-client-request-budget.test.js",
+    "V6_BO/tests/research-context-request-budget.test.js",
+    "V6_BO/tests/szse-calendar-audit-guard.test.js",
+    "V6_BO/tests/zzshare-supplier-isolation.test.js"
+  ]
+}

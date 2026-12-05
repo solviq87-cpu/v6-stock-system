@@ -1,0 +1,15 @@
+{
+  "scope": "offline-synthetic-persisted-cooldown-rollback-drill",
+  "baseline": "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+  "oldSourceSha256": "7417aac1a2536053626f6aa2d17f262f786119f5e64e5f68dd1df5b8ae8cae9b",
+  "newSourceSha256": "1e6fcaeb93637ea5605a4ee29ee99b2292872780a85c07908898cac9b33283dd",
+  "currentStateSchemaVersion": 2,
+  "oldVersionRejectsCurrentStateFormat": true,
+  "oldVersionAlsoBlocksIndependentSources": true,
+  "statePreservedByteForByte": true,
+  "newVersionRestoresRestriction": true,
+  "newVersionIndependentSourceRuns": true,
+  "networkRequests": 0,
+  "productionChanged": false,
+  "productionRollbackApproved": false
+}
