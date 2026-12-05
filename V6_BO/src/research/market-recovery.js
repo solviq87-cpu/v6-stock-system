@@ -221,8 +221,11 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
           changed=true;return {...row,...fields};
         });
         if(!changed)continue;
-        state.closeWatch={...current,items,knownAt:Math.max(current.knownAt,...items.map(x=>Math.max(x.flowKnownAt||0,x.barKnownAt||0)))};
-        if(file&&!replicaAtStart)atomicWrite(file,JSON.stringify({format:1,state}));
+        // Do not publish detail receipts before the verified writer commits them.
+        // A failed write must leave the fields missing so the existing bounded retry can recover.
+        const next={...state,closeWatch:{...current,items,knownAt:Math.max(current.knownAt,...items.map(x=>Math.max(x.flowKnownAt||0,x.barKnownAt||0)))}};
+        if(file&&!replicaAtStart)atomicWrite(file,JSON.stringify({format:1,state:next}));
+        state=next;
         onCollected(day);
       }
     })().catch(()=>{}).finally(()=>{
