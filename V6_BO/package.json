@@ -9,7 +9,7 @@
     "skills:doctor": "node scripts/system-governance.js status",
     "governance:status": "node scripts/system-governance.js status",
     "governance:baseline": "node scripts/system-governance.js baseline",
-    "test:governance": "node --test tests/system-governance.test.js",
+    "test:governance": "node --test tests/system-governance.test.js tests/pick-review-horizons.test.js",
     "skills:status": "node scripts/skills-manager.js status",
     "skills:plan": "node scripts/skills-manager.js plan",
     "skills:verify": "node scripts/skills-manager.js verify",
