@@ -1,0 +1,33 @@
+{
+  "head": "0263ada9e0ef9023383f90d4dced00824491befc",
+  "pr": 760,
+  "backend": {
+    "run": 47582696392,
+    "job": 145870807768,
+    "conclusion": "success",
+    "native": {
+      "tests": 13971,
+      "pass": 13971,
+      "fail": 0,
+      "cancelled": 0,
+      "skip": 0,
+      "durationMs": 513825.869466
+    },
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47582696392"
+  },
+  "coverage": {
+    "run": 47582696413,
+    "conclusion": "success"
+  },
+  "pushSmoke": {
+    "run": 47582692035,
+    "conclusion": "success"
+  },
+  "browser": {
+    "run": 47582696393,
+    "job": 145870598481,
+    "conclusion": "pending at last read; not certified"
+  },
+  "merged": false,
+  "deployed": false
+}

@@ -1,0 +1,195 @@
+{
+  "scope": "open PR head/path overlap only; not branch merge approval",
+  "base": "ba76bdc0b5d9ef7c6e2be5195aa82a7c62e7a745",
+  "openPrCount": 24,
+  "entries": [
+    {
+      "number": 759,
+      "head": "9b684deabb39b4fc4b14c85c22058d20c846dc14",
+      "draft": false,
+      "mergeBase": "ba76bdc0b5d9ef7c6e2be5195aa82a7c62e7a745",
+      "overlap": []
+    },
+    {
+      "number": 753,
+      "head": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+      "draft": true,
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "overlap": []
+    },
+    {
+      "number": 751,
+      "head": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+      "draft": false,
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "overlap": []
+    },
+    {
+      "number": 750,
+      "head": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+      "draft": false,
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "overlap": []
+    },
+    {
+      "number": 744,
+      "head": "494c4e0e5b38d108154c473d8dde39265f45c611",
+      "draft": false,
+      "mergeBase": "6c1766a6f3401529f1e81d555c443a528f4f05ea",
+      "overlap": []
+    },
+    {
+      "number": 736,
+      "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+      "draft": true,
+      "mergeBase": "20c80c920a43c932cf6eb4f7b2848e4e9784a2b4",
+      "overlap": []
+    },
+    {
+      "number": 733,
+      "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+      "draft": true,
+      "mergeBase": "653eccaa51b28a3b85a48b3b9e50e51b38e1ef18",
+      "overlap": []
+    },
+    {
+      "number": 731,
+      "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+      "draft": true,
+      "mergeBase": "83cf5863fc38321de7790a8946da91c72a3d73bb",
+      "overlap": []
+    },
+    {
+      "number": 726,
+      "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+      "draft": true,
+      "mergeBase": "41efbe50a01a740ea5d20200ab8e3c7fed0260e9",
+      "overlap": []
+    },
+    {
+      "number": 725,
+      "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+      "draft": true,
+      "mergeBase": "4a65e9d8efebbb200aba91f4060e0c08215eebd8",
+      "overlap": []
+    },
+    {
+      "number": 708,
+      "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+      "draft": true,
+      "mergeBase": "7286834e46e118fb35b772991ee6660f73cda7af",
+      "overlap": [
+        "V6_BO/src/core/paper-account-ledger.js"
+      ],
+      "sharedFileFacts": {
+        "V6_BO/src/core/paper-account-ledger.js": {
+          "sha256": "1c77c76f3d231215dceb20ff17c6745bbea0db86ae16c6f6478a8fd35810d22f",
+          "hasExtractedQuantityGate": false
+        }
+      },
+      "disposition": "retained original draft; not merged or overwritten; corporate-settlements path unchanged in this PR diff"
+    },
+    {
+      "number": 703,
+      "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "draft": true,
+      "mergeBase": "b5b93db98e723865fb081468917b3d3f145ca35b",
+      "overlap": []
+    },
+    {
+      "number": 702,
+      "head": "64aba76de57131437aa99432a70288ae7039a296",
+      "draft": true,
+      "mergeBase": "0fe133db32c1467186352cc301f74160bee45607",
+      "overlap": [
+        "V6_BO/src/core/paper-account-ledger.js"
+      ],
+      "sharedFileFacts": {
+        "V6_BO/src/core/paper-account-ledger.js": {
+          "sha256": "1c77c76f3d231215dceb20ff17c6745bbea0db86ae16c6f6478a8fd35810d22f",
+          "hasExtractedQuantityGate": false
+        }
+      },
+      "disposition": "retained original draft; not merged or overwritten; corporate-settlements path unchanged in this PR diff"
+    },
+    {
+      "number": 678,
+      "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 677,
+      "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 676,
+      "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 675,
+      "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 674,
+      "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 673,
+      "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 672,
+      "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 671,
+      "head": "76194aeab214137531666104074325916d8f62ef",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 670,
+      "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 669,
+      "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    },
+    {
+      "number": 668,
+      "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+      "draft": true,
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "overlap": []
+    }
+  ],
+  "productionChanged": false,
+  "observationScope": "query returned 24 open PR heads before subsequent #759 merge; all heads checked locally"
+}

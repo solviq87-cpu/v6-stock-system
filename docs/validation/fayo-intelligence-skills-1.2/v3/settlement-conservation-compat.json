@@ -1,0 +1,17 @@
+{
+  "scope": "old-new pure settlement compatibility with synthetic statements only",
+  "baseline": "ba76bdc0b5d9ef7c6e2be5195aa82a7c62e7a745",
+  "oldSourceSha256": "17adf7cd87a6e2531d2d6c19ffe86ef6ffccfadb420c343c88dd109f40ae7cee",
+  "newSourceSha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+  "kinds": [
+    "cash-dividend",
+    "fractional-cash",
+    "share-distribution",
+    "rights-subscription",
+    "delisting-cash"
+  ],
+  "deepEqualCases": 5,
+  "inputsUnchanged": true,
+  "networkCalls": 0,
+  "productionChanged": false
+}
