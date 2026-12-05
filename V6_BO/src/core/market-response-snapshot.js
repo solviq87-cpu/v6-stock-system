@@ -2,6 +2,7 @@
 // Completed public scan responses are display evidence, never execution state.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {quoteSnapshotFields,quoteObservationView}=require('./quote-observation-view');
+const {writePrivateSettings}=require('../server/settings-paths');
 const kinds=new Set(['quant','auction']),boards=new Set(['all','main','gem']);
 const forbidden=/secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private|sentinel/i;
 const fields=['asOf','board','totalScanned','candidateCount','count','items','sectorView','note','auctionEvidence','isSnapshot'];
@@ -10,7 +11,7 @@ const dayOf=at=>Number.isSafeInteger(at)&&at>0&&at<8e15?new Date(at+28800000).to
 const validDay=day=>typeof day==='string'&&/^\d{8}$/.test(day)&&dayOf(Date.parse(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6)+'T04:00:00Z'))===day;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const digest=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
-const denied=new Set(['canTrade','canNotify','verifiedLive','canTrain','autoPromotion','canExecute']);
+const denied=new Set(['canTrade','canNotify','verifiedLive','certifiedLive','canTrain','autoPromotion','canExecute']);
 function clean(v,depth=0){
  if(depth>16)return undefined;
  if(v==null||typeof v==='string'||typeof v==='boolean')return v;
@@ -82,6 +83,8 @@ function readFile(file){
 }
 function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
  let saved={};
+ // Diagnostics must never turn a rejected snapshot into a new generation.
+ const report=code=>{try{onError(code);}catch{}};
  if(file)try{
   const parsed=readFile(file);
   if(!object(parsed)||![1,2].includes(parsed.schemaVersion)||!object(parsed.entries)||
@@ -90,26 +93,26 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
   for(const [key,entry] of Object.entries(parsed.entries)){
    const parts=key.split(':'),[kind,board]=parts;
    if(parts.length!==2||!kinds.has(kind)||!boards.has(board)||!validResponse(entry?.response,board,entry?.day)){
-    onError('market-response-snapshot-read');continue;
+    report('market-response-snapshot-read');continue;
    }
    saved[key]={day:entry.day,response:sanitizeResponse(entry.response)};
   }
- }catch(error){if(error.code!=='ENOENT')onError('market-response-snapshot-read');}
+ }catch(error){if(error.code!=='ENOENT')report('market-response-snapshot-read');}
  function remember(kind,board,response,{day,now=clock()}={}){
   if(!kinds.has(kind)||!boards.has(board)||!dayOf(now)||day>dayOf(now)||!validResponse(response,board,day)||response.asOf>now)return false;
   const key=kind+':'+board,old=saved[key];
   if(old&&(old.day>day||(old.day===day&&old.response.asOf>=response.asOf)))return false;
   const next={day,response:sanitizeResponse(response)};
   const entries={...saved,[key]:next};
-  if(file){let temp;
+  if(file){
    try{
     const payload={schemaVersion:2,entries},data=JSON.stringify({...payload,fingerprint:digest(payload)});
     if(Buffer.byteLength(data,'utf8')>MAX_BYTES)throw Error('snapshot too large');
     fs.mkdirSync(path.dirname(file),{recursive:true});
-    temp=file+'.'+process.pid+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';
-    fs.writeFileSync(temp,data,{flag:'wx',mode:0o600});fs.renameSync(temp,file);temp=null;
-   }catch{onError('market-response-snapshot-write');}
-   finally{if(temp)try{fs.unlinkSync(temp);}catch{}}
+    // Reuse the existing fsynced, read-back-verified writer and rollback boundary.
+    // Do not publish an in-memory generation when persistence was rejected.
+    writePrivateSettings(file,data);
+   }catch{report('market-response-snapshot-write');return false;}
   }
   saved=entries;return true;
  }

@@ -54,3 +54,40 @@ test('older captured generation and a clock moving behind Friday cannot expose o
  assert.equal(store.read('quant','all',{now:friday-86400000}),null);
  assert.equal(store.read('quant','all',{now:friday-1000}),null);
 });
+
+test('failed durable replacement retains the last committed scan and permits a safe retry',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'market-response-commit-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'snap.json'),preserved=path.join(dir,'original.json'),errors=[];
+ const store=createMarketResponseSnapshot({file,clock:()=>friday+10000,onError:e=>errors.push(e)});
+ assert.equal(store.remember('quant','all',sample(),{day:'20261113'}),true);
+ const first=fs.readFileSync(file);
+ fs.renameSync(file,preserved);fs.mkdirSync(file);
+ const next=sample();next.asOf+=1000;next.items[0].price=11;
+ assert.equal(store.remember('quant','all',next,{day:'20261113'}),false);
+ assert.equal(store.read('quant','all').items[0].price,10);
+ assert.deepEqual(errors,['market-response-snapshot-write']);
+ assert.deepEqual(fs.readFileSync(preserved),first);
+ fs.rmdirSync(file);fs.renameSync(preserved,file);
+ assert.equal(createMarketResponseSnapshot({file,clock:()=>friday+10000}).read('quant','all').items[0].price,10);
+ assert.equal(store.remember('quant','all',next,{day:'20261113'}),true);
+ assert.equal(store.read('quant','all').items[0].price,11);
+ assert.equal(createMarketResponseSnapshot({file,clock:()=>friday+10000}).read('quant','all').items[0].price,11);
+ assert.deepEqual(fs.readdirSync(dir),['snap.json']);
+});
+test('a rejected first snapshot remains absent even when the diagnostic sink throws',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'market-response-rejected-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const parent=path.join(dir,'not-dir');fs.writeFileSync(parent,'keep');
+ const store=createMarketResponseSnapshot({file:path.join(parent,'snap.json'),clock:()=>friday,onError:()=>{throw Error('sink');}});
+ assert.equal(store.remember('auction','all',sample(),{day:'20261113'}),false);
+ assert.equal(store.read('auction','all'),null);
+ assert.equal(fs.readFileSync(parent,'utf8'),'keep');
+});
+test('retained scan cannot advertise a certified-live permission at nested display positions',()=>{
+ const store=createMarketResponseSnapshot({clock:()=>friday});
+ const result=sample();result.items[0].certifiedLive=true;result.items[0].hit[0].certifiedLive=true;result.sectorView[0].picks[0].certifiedLive=true;
+ assert.equal(store.remember('quant','all',result,{day:'20261113'}),true);
+ const out=store.read('quant','all');
+ assert.equal(out.items[0].certifiedLive,false);
+ assert.equal(out.items[0].hit[0].certifiedLive,false);
+ assert.equal(out.sectorView[0].picks[0].certifiedLive,false);
+});
