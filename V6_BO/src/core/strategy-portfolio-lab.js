@@ -10,7 +10,7 @@ const {validateExecutionRisk,executionCapacity}=require('./execution-risk');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {SYSTEMS}=require('./independent-strategy-attribution');
 const {atLockedLimit,historicalLimitEvidence}=require('../strategy/historical-session');
-const EXECUTION_MODEL_VERSION='native-paper-prior-liquidity-open-limits-v2';
+const EXECUTION_MODEL_VERSION='native-paper-prior-liquidity-daily-state-v3';
 const {applyResearchSettlements,validateSettlementTable}=require('./corporate-settlements');
 const inputDigest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
@@ -28,20 +28,25 @@ function limitPct(stock){
  if(stock.isST)return .05;
  return ['star','chinext'].includes(String(stock.market||'').toLowerCase())?.20:.10;
 }
+function dailyTradingState(stock,day){
+ const bar=stock.bars[day];
+ return Object.fromEntries(['isST','suspended','tradable'].map(k=>[k,bar[k]===undefined?stock[k]:bar[k]]));
+}
 function executionCheck(stock,day,side,dataset){
- const now=stock.bars[day],prev=stock.bars[day-1];
- if(stock.tradable===false||stock.suspended===true||now.suspended===true||now.tradable===false||now.volume<=0)return {blocked:true,reason:'停牌、无成交量或明确不可交易'};
+ const now=stock.bars[day],prev=stock.bars[day-1],state=dailyTradingState(stock,day);
+ if(Object.values(state).some(value=>value!==undefined&&typeof value!=='boolean'))return {blocked:true,reason:'历史交易状态明确未知或无效，拒绝成交'};
+ if(state.tradable===false||state.suspended===true||now.volume<=0)return {blocked:true,reason:'停牌、无成交量或明确不可交易'};
  const market=typeof stock.market==='string'?stock.market.toLowerCase():stock.market;
  const declared=['upperLimit','lowerLimit','limitPct','noPriceLimit','ipoNoLimit'].some(k=>now[k]!==undefined||stock[k]!==undefined)||['main','chinext','star','bse'].includes(market);
  if(declared){
-  const ruleStock={...stock,market};
+  const ruleStock={...stock,...state,market};
   // Preserve the legacy stock-level fractional override, while the shared
   // historical contract takes percentages and respects explicit daily unknowns.
   if(ruleStock.limitPct===undefined&&stock.tradingLimitPct!==undefined)ruleStock.limitPct=finite(stock.tradingLimitPct)&&stock.tradingLimitPct>0&&stock.tradingLimitPct<=1?stock.tradingLimitPct*100:null;
   return atLockedLimit(now,prev,ruleStock,side,dataset);
  }
  // Legacy undeclared mathematical research keeps its conservative approximation.
- if(day>0&&now.high===now.low){const ratio=now.open/prev.close-1,limit=limitPct(stock);
+ if(day>0&&now.high===now.low){const ratio=now.open/prev.close-1,limit=limitPct({...stock,...state});
   if(side==='buy'&&ratio>=limit-.002)return {blocked:true,reason:'一字涨停无法保证买入'};
   if(side==='sell'&&ratio<=-limit+.002)return {blocked:true,reason:'一字跌停无法保证卖出'};
  }
@@ -122,7 +127,9 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
     const {symbol}=signalRef;
     if(positions.has(symbol)||positions.size>=cfg.maxPositions)continue;
     if(!universeObservation(universeHistory,symbol,dates[signalDay]).eligible||!universeObservation(universeHistory,symbol,dates[day],{at:'open'}).eligible){block(day,symbol,'buy','NO_POINT_IN_TIME_MEMBERSHIP');continue;}
-    const s=stocks.get(symbol);if(s.isST===true){block(day,symbol,'buy','ST风险门禁');continue;}
+    const s=stocks.get(symbol),stStates=[dailyTradingState(s,signalDay).isST,dailyTradingState(s,day).isST];
+    if(stStates.some(value=>value!==undefined&&typeof value!=='boolean')){block(day,symbol,'buy','历史ST状态明确未知或无效');continue;}
+    if(stStates.includes(true)){block(day,symbol,'buy','历史ST风险门禁');continue;}
     const opening=executionCheck(s,day,'buy',history);if(opening.blocked){block(day,symbol,'buy',opening.reason);continue;}
     const estimatedPrice=s.bars[day].open*(1+cfg.slippageBps/10000),price=finite(opening.boundary)?Math.min(opening.boundary,estimatedPrice):estimatedPrice,unit=price*(1+cfg.feeBps/10000);
     const budget=Math.min(cash,prevEquity*cfg.allocationPct);let qty=cfg.feeSchedules?maxAffordableQuantity({budget,price,lotSize:cfg.lotSize,tradeDate:dates[day],schedules:cfg.feeSchedules}):Math.floor(budget/unit/cfg.lotSize)*cfg.lotSize;

@@ -203,3 +203,15 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 - 章节2/4：scripts/audit/szse-calendar-once.cjs只在直接CLI精确--live时运行，复用原请求governor和privateRoot，固定单月、一次预算、无重试/重定向、15秒与256KiB上限；私有一次性预算已消耗，不可删标记重试。2026-12-05T19:43:47.698Z实际唯一请求HTTP503、6317ms、text/plain；失败层未知，无可用日历，保持未准入。元数据回执szse-calendar-once-receipt.json，不提交原始响应。实测后增加import guard/000状态规范化，没有再次联网；3个VM离线guard测试覆盖导入、额外参数及预算已耗尽，不能用其替代真实调用成功。
 
 生产仍未部署。只读网关20:07Z确认无独立恢复入口/平台控制面；19:59:42Z观察PID139695、启动19:59:36.496Z，不足以推断退出原因。完整生产树身份、平台退出日志、原子发布容量、恢复与私有历史连续性、飞书送达、真实交易时段和到期T+n仍未通过；不改网关，不重启生产，不发送通知，不申请付费或明文凭据。新增脚本非应用依赖，不改变生产数据日历。本批代码撤回使用本提交的反向补丁；不删除供应商冷却记录、不重写账本或历史档案。
+
+## 逐日历史状态及生产文件身份续接
+
+章节5.2/10/12、仍对应原治理14：当前stock.isST/suspended/tradable不再覆盖明确的逐日历史布尔值；信号日或入场日ST拒绝新增仓位。逐日显式null/非布尔状态不能借当前宽松状态进入成交，保持明确拒绝。未声明逐日状态的旧研究仍兼容当前字段，不能宣称完成时点覆盖。4个新增固定夹具反例旧3失败/1通过，新同条件/归因/展示56/56通过（daily-state-before/after.log）；原完整operations真实浏览器再次通过（daily-state-browser.log）。执行模型进一步更新native-paper-prior-liquidity-daily-state-v3，旧V1/V2研究结果保留显示，但必须重新回放才能生成V3比较。相同输入摘要不能跨执行版本冒用。
+
+2026-12-05T20:31–20:32Z只读生产文件核对，7个程序文件元数据及1个治理配置缺失记录见production-target-file-identities.json。账本、研究存储、历史session、历史universe分别与所列已检查Git树逐字节SHA匹配；durable-order-service及operations仍旧版，system-readiness只匹配已检查的0960c363/4a65e9d8，不匹配当前dev。生产config/system-governance.json不存在。故本PR新增映射及门禁尚未生产生效，不能报告治理页面已上线；只读目录清单也不是完整源码身份。未读取账户/配置/凭据内容、未写生产。
+
+本地首次完整后台测试13881通过/30失败/5跳过，失败均指向缺少原有Python模型环境；运行期间另有当前工作树迭代，因此不绑定为单一提交验收。已另建/workspace/fayo-model-test-venv，安装仓库固定requirements-models-optional.txt版本并记录model-test-dependencies.txt，未改包清单或生产依赖；通过显式V6_MODEL_PYTHON隔离重跑完整后台，最终结果另记。不能把首轮环境失败隐藏成全绿，也不因测试依赖缺失修改业务门禁。
+
+隔离模型环境补齐后的当前源码完整原生回归：13919通过、0失败、1跳过（Linux无pwsh的真实PowerShell wrapper），264238ms；TAP完整性校验通过。完整本地日志及SHA/字节数、实际测试源码文件SHA与命令见full-native-with-models-summary.json；原静态check与TypeScript check:tactics均通过，static-check.log、types-check.log。未将Linux跳过项冒充Windows现场通过，准确Git头远端CI另验。
+
+发布容量更新：随后只读生产policy.js/sessions.js发现已由原60升级500，后者直接引用policy.MAX_DEPLOY_FILES，SHA见gateway-capacity-static-observation.json。此事实替代本记录前文旧60文件容量现状，旧记录保留为当时证据。尚未进行运行时完整manifest预检，不能据静态常量宣称原子部署已通过；独立恢复仍不可取得，生产未修改。
