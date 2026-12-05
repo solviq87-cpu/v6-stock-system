@@ -17,7 +17,7 @@ const dayOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFini
 const providers=['eastmoney','tencent','sina'];
 function stockMatches(stock,symbol,provider){
  return stock?.symbol===symbol&&stock.provider===provider&&providers.includes(provider)&&stock.priceBasis==='unadjusted'&&
-  (stock.code==null||stock.code===symbol)&&(stock.source==null||stock.source===provider)&&Array.isArray(stock.bars)&&stock.bars.length>0&&
+  (stock.code==null||stock.code===symbol)&&(stock.source==null||stock.source===provider)&&Array.isArray(stock.bars)&&stock.bars.length>0&&stock.bars.length<=500&&
   Array.from(stock.bars).every((b,i)=>dayOK(b?.date)&&(!i||b.date>stock.bars[i-1].date));
 }
 function usableBar(b){
@@ -95,7 +95,11 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   const asOf=clock();
   if(!timeOK(asOf)||asOf<start)throw Error('研究时钟发生倒退');
   if(!stock)throw Error('行情源暂未返回 '+symbol+' 的收盘记录，联网后自动重试');
-  const bars=stock.bars.filter(b=>b.date<=day&&usableBar(b)&&timeOK(b.knownAt)&&b.knownAt>=closeAt(b.date)&&b.knownAt<=asOf);
+  if(!timeOK(stock.observedAt)||stock.observedAt>asOf)throw Error('收盘记录观察时点无效');
+  const bars=stock.bars.filter(b=>b.date<=day&&timeOK(b.knownAt)&&b.knownAt>=closeAt(b.date)&&b.knownAt<=asOf);
+  // A rejected observed bar is not a missing session. Preserve the original
+  // archive and refuse evaluation instead of silently deleting bad evidence.
+  if(bars.some(b=>!usableBar(b)))throw Error('收盘记录存在冲突或未完成证据');
   if(!bars.length)throw Error(symbol+' 的可核对收盘记录正在同步');
   stock={...stock,bars};const date=bars.at(-1).date;
   const tradeDates=calendar({asOf,symbol,calendarFile:options.calendarFile}).tradeDates||[];
@@ -103,7 +107,8 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   const candidateBundle=readBundle(options.evidenceRoot,{symbol,provider:stock.provider,asOf});
   // The archive's visible decision clock and exact identity travel together.
   const bundle=candidateBundle?.symbol===symbol&&candidateBundle.provider===stock.provider&&candidateBundle.priceBasis==='unadjusted'&&
-   timeOK(candidateBundle.decisionAt)&&candidateBundle.decisionAt<=asOf?candidateBundle:null;
+   timeOK(candidateBundle.decisionAt)&&candidateBundle.decisionAt<=asOf&&
+   (candidateBundle.recordedAt==null||timeOK(candidateBundle.recordedAt)&&candidateBundle.recordedAt>=candidateBundle.decisionAt&&candidateBundle.recordedAt<=asOf)?candidateBundle:null;
   const publicContext=bundle?.marketContext?.source==='eastmoney'&&bundle.marketContext.tradeDate===date?bundle.marketContext:undefined;
   const marketContext=bundle?.marketContext?.tradeDate===date?bundle.marketContext:publicContextView(publicContext,asOf);
   const workspace=readWorkspace(options.workspaceRoot,{symbol,provider:stock.provider,asOf,limit:1}),version=workspace?.selectedRun;
@@ -112,7 +117,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
     (version.asOf==null||timeOK(version.asOf)&&version.asOf<=version.recordedAt)&&
     (workspace?.readCompatibility?.selected?.numericalEvaluation==null||workspace.readCompatibility.selected.numericalEvaluation==='available')){
    for(const [key,id] of [['fourteenEvidence','fourteen'],['gptEvidence','gpt'],['pythonEvidence','python']]){
-    const e=version.nativeInputs?.[id];if(e&&e.symbol===symbol&&e.date===date&&timeOK(e.knownAt)&&e.knownAt<=version.recordedAt)inputs[key]=e;
+    const e=version.nativeInputs?.[id];if(e&&e.symbol===symbol&&e.date===date&&timeOK(e.knownAt)&&e.knownAt<=Math.min(version.asOf??version.recordedAt,version.recordedAt))inputs[key]=e;
    }
   }
   if(!inputs.fourteenEvidence&&member&&Number.isSafeInteger(member.knownAt)&&member.knownAt<=asOf){
