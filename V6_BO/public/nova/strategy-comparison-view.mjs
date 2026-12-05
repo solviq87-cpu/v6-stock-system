@@ -2,15 +2,50 @@ import {h,table,format,dateTime} from './ui.js';
 const labels={fourteen:'十四条原体系',bazi:'八字原体系',gpt:'GPT原体系',python:'Python原体系'};
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const value=x=>finite(x)?String(x):'未知';
+// Read-only projections. Never infer approval, a winner or profit from counts.
+export function evidenceCoverage(known,total){
+ const count=value=>Number.isSafeInteger(value)&&value>=0;
+ if(!count(known)||!count(total)||known>total)return {kind:'unknown',label:'覆盖口径待核验',percent:null};
+ if(total===0)return {kind:'empty',label:'0 / 0 · 无有效分母',percent:null};
+ return {kind:'observed',label:known+' / '+total+' 项有记录',percent:100*(known/total)};
+}
+
+export function paperMetric(value,eligible){
+ return eligible===true&&typeof value==='number'&&Number.isFinite(value)?value:null;
+}
+
+export function researchDisplayPhase({archive=false,explicit=false,missing=false,empty=false,archiveHash=false}={}){
+ if(missing)return {state:'missing',label:'本范围缺少封存记录'};
+ if(empty)return {state:'empty',label:'本次返回空记录；不代表全市场零结果'};
+ if((archive&&!explicit)||archiveHash)return {state:'archive',label:'封存资料 · 保留原始研究时点'};
+ return {state:'read',label:explicit?'本次请求返回 · 以原证据时点为准':'已读取资料 · 以原证据时点为准'};
+}
+
+export function evidenceCoverageMeter(known,total,label='原证据覆盖'){
+ const result=evidenceCoverage(known,total);
+ return h('div',{class:'fy-signal-coverage','data-coverage-state':result.kind},h('div',{class:'fy-signal-coverage-label'},h('span',{},label),h('strong',{},result.label)),
+  result.percent===null?null:h('div',{class:'fy-signal-coverage-track','aria-hidden':'true'},h('i',{style:'width:'+result.percent.toFixed(3)+'%'})));
+}
+
 export function renderStrategyComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'原策略同条件回放'},h('header',{class:'fy-section-head'},h('h2',{},'原策略同条件回放')));
- if(data?.schemaVersion!==1||data.mode!=='native-strategy-protocol-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status==='unavailable'||!Array.isArray(data.systems)||data.systems.length!==4||new Set(data.systems.map(r=>r.id)).size!==4||data.systems.some(r=>!labels[r.id])){
+ if(data?.schemaVersion!==1||data.mode!=='native-strategy-protocol-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status==='unavailable'||!Array.isArray(data.systems)||data.systems.length!==4||new Set(data.systems.map(r=>r?.id)).size!==4||data.systems.some(r=>!r||!Object.hasOwn(labels,r.id))){
   host.append(h('p',{class:'fy-note',role:'status'},'同条件回放未完成 · '+(data?.reason||'缺少可核对的研究协议')));return host;
  }
  const p=data.protocol||{},status=r=>r.status==='not-evaluated'?'未评估':r.status==='no-buy-fills'?'无买入成交':'纸面估算';
  host.append(h('p',{class:'fy-note',role:'status'},'共同可评估信号 '+value(data.commonEvaluatedSignals)+' / '+value(data.totalCandidateSignals)+' · '+(data.commonEvaluatedSignals>0?'仅为同协议描述，未选出赢家。':'覆盖不足，不能判定策略优劣。')),
   h('p',{class:'fy-muted'},'同一导入样本 · '+String(data.source||'来源未知')+' · '+String(data.dataset?.stocks??'未知')+'只证券；信号 '+String(p.signalStart||'未知')+' 至 '+String(p.signalEnd||'未知')),
   h('p',{class:'fy-muted'},'各体系独立使用相同研究资金 '+value(p.initialCash)+'；佣金 '+value(p.feeBps)+'bp、滑点 '+value(p.slippageBps)+'bp、卖出税费 '+value(p.sellTaxBps)+'bp、最低佣金 '+value(p.minCommission)+'（均为研究设定）。'),
+  h('div',{class:'fy-signal-comparison-grid','aria-label':'四体系原覆盖与回放状态'},data.systems.map(r=>{
+   const eligible=r.status==='paper-estimate',ret=paperMetric(r.paperReturnPct,eligible),drawdown=paperMetric(r.paperDrawdownPct,eligible);
+   return h('article',{class:'fy-signal-comparison-card','data-research-status':eligible?'paper':r.status==='no-buy-fills'?'empty':'unknown'},
+    h('header',{},h('h3',{},labels[r.id]),h('small',{class:'fy-signal-state'},status(r))),
+    evidenceCoverageMeter(r.coverage?.evaluated,r.coverage?.total,'原信号评估覆盖'),
+    h('dl',{class:'fy-signal-comparison-values'},h('div',{},h('dt',{},'未知信号'),h('dd',{},value(r.coverage?.unknown))),
+     h('div',{},h('dt',{},'纸面净值变动'),h('dd',{},ret===null?'未知 / 不评价':format(ret)+'%')),
+     h('div',{},h('dt',{},'纸面回撤'),h('dd',{},drawdown===null?'未知':format(drawdown)+'%'))),
+    h('small',{class:'fy-muted'},'仅比较原回放记录，不是实际成交或策略胜负。'));
+  })),
   table([{label:'体系',value:r=>labels[r.id]},{label:'状态',value:status},
    {label:'已评估 / 总信号',value:r=>value(r.coverage?.evaluated)+' / '+value(r.coverage?.total)},
    {label:'未知',value:r=>value(r.coverage?.unknown)},

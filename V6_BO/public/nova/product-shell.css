@@ -915,3 +915,49 @@
  .fy-stock-drawer .fy-candle-values{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fy-stock-drawer .fy-candle-nav button{font-size:11px}
 }
+
+/* SIGNAL FIELD / 03 — evidence first: lab, same-protocol comparison and fixed
+ * holding periods. No new strategy scores, inference, data requests or ranking. */
+.fayo-app.fy-product-shell .fy-signal-lab{min-width:0;gap:14px}
+.fayo-app.fy-product-shell .fy-signal-lab .lab-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px}
+.fayo-app.fy-product-shell .fy-signal-lab .lab-flow>section{border-inline-start:3px solid var(--sf-accent);padding:13px;min-width:0}
+.fayo-app.fy-product-shell .fy-signal-lab .lab-flow .fy-button{min-height:44px}
+.fayo-app.fy-product-shell .fy-signal-lab :is(.fy-signal-research-bench,.fy-signal-backtest-metrics){border-radius:var(--sf-radius);min-width:0;padding:16px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-research-bench>.fy-toolbar{gap:7px;flex-wrap:wrap;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-research-bench>.fy-toolbar .fy-button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%;border-radius:8px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-result-scope{margin:0;padding:8px 10px;border-inline-start:3px solid var(--product-muted);background:var(--product-raised);color:var(--product-ink);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-result-scope[data-research-state=archive]{border-inline-start-color:var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-result-scope:is([data-research-state=loading],[data-research-state=missing],[data-research-state=invalid],[data-research-state=error]){border-inline-start-color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-signal-research-output,.fayo-app.fy-product-shell .fy-signal-research-report{min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-signal-backtest-metrics>.fy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:8px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-backtest-metrics .fy-metric{background:var(--product-raised);border-color:var(--product-line);padding:12px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-backtest-metrics .fy-metric strong{color:var(--product-ink);font-size:clamp(19px,2vw,25px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fy-signal-comparison-grid,.fy-signal-period-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:9px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-comparison-card{display:grid;align-content:start;gap:10px;min-width:0;padding:12px;border:1px solid var(--product-line);border-radius:11px;background:var(--product-raised);color:var(--product-ink);overflow-wrap:anywhere}
+.fy-signal-comparison-card>header{display:flex;align-items:baseline;justify-content:space-between;gap:5px 10px;flex-wrap:wrap}
+.fayo-app.fy-product-shell .fy-main .fy-signal-comparison-card h3{margin:0;font-size:15px;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-state{font-size:11px;color:var(--product-muted);font-weight:600}
+.fayo-app.fy-product-shell .fy-main .fy-signal-comparison-card[data-research-status=pending] .fy-signal-state{color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-comparison-card[data-research-status=paper] .fy-signal-state{color:var(--sf-accent)}
+.fy-signal-comparison-values{display:grid;gap:6px;margin:0}
+.fy-signal-comparison-values>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:baseline}
+.fayo-app.fy-product-shell .fy-main .fy-signal-comparison-values dt{font-size:11px;color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-comparison-values dd{margin:0;color:var(--product-ink);font-size:13px;font-weight:600;text-align:end;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fy-signal-coverage{display:grid;gap:6px;min-width:0}
+.fy-signal-coverage-label{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:11px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-coverage-label span{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-coverage-label strong{font-size:12px;color:var(--product-ink);font-variant-numeric:tabular-nums}
+.fy-signal-coverage-track{height:6px;border-radius:3px;border:1px solid var(--product-line);background:var(--product-paper);overflow:hidden}
+.fy-signal-coverage-track>i{display:block;height:100%;background:var(--sf-accent);border-radius:2px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-model-summary{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:7px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-model-summary .fy-button{min-height:44px;border-radius:8px;white-space:normal}
+.fayo-app.fy-product-shell .fy-main .fy-signal-model-summary button[aria-pressed=true]{background:var(--sf-selected);color:var(--sf-accent);border-color:var(--fy-action-border)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-model-cards,.fy-signal-model-compare){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;min-width:0;scroll-margin-block-start:80px}
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-model-cards,.fy-signal-model-compare)>section{padding:13px;min-width:0;overflow-wrap:anywhere;border-radius:11px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-model-cards>section[data-model-selected=true]{border-color:var(--fy-action-border);box-shadow:inset 3px 0 var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-model-compare:focus-visible{outline:2px solid var(--sf-accent);outline-offset:3px}
+@media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-signal-lab :is(.fy-signal-research-bench,.fy-signal-backtest-metrics){padding:11px}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-research-bench>.fy-toolbar>*{max-width:100%}
+ .fy-signal-comparison-grid,.fy-signal-period-grid{grid-template-columns:minmax(0,1fr)}
+}

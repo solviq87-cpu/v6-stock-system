@@ -1,14 +1,25 @@
 import {h,table,format} from './ui.js';
+import {paperMetric} from './strategy-comparison-view.mjs';
 const periods=[1,3,5,10,20],finite=x=>typeof x==='number'&&Number.isFinite(x);
 const names={'no-buy-fills':'无买入成交','no-closed-trades':'尚无平仓','unsettled-paper-estimate':'含未平仓估值','closed-paper-estimate':'已平仓纸面估算'};
 export function renderHoldingPeriodComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'多期限原回测'},h('header',{class:'fy-section-head'},h('h2',{},'多期限原回测')));
- if(data?.schemaVersion!==1||data.mode!=='holding-period-research-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status!=='descriptive-only'||!Array.isArray(data.periods)||data.periods.length!==periods.length||data.periods.some((p,i)=>p.holdDays!==periods[i]||!names[p.status])){
+ if(data?.schemaVersion!==1||data.mode!=='holding-period-research-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status!=='descriptive-only'||!Array.isArray(data.periods)||data.periods.length!==periods.length||data.periods.some((p,i)=>!p||p.holdDays!==periods[i]||!Object.hasOwn(names,p.status))){
   host.append(h('p',{class:'fy-note',role:'status'},'多期限研究未完成 · '+String(data?.reason||'缺少可核对的固定期限协议')));return host;
  }
  const p=data.protocol,c=p?.configuration||{},value=x=>finite(x)?String(x):'未知';
  host.append(h('p',{class:'fy-note',role:'status'},'同一数据与研究设定，分别运行原回测器；固定展示1、3、5、10、20日参数，不选择最佳期限。'),
   h('p',{class:'fy-muted'},'研究资金 '+value(c.initialCash)+'；佣金 '+value(c.feeBps)+'bp、滑点 '+value(c.slippageBps)+'bp、卖出税费 '+value(c.sellTaxBps)+'bp。估值截至 '+String(data.asOf||'未知')+'。'),
+  h('div',{class:'fy-signal-period-grid','aria-label':'固定期限原回测状态'},data.periods.map(r=>{
+   const marked=paperMetric(r.markedAccountReturnPct,r.status!=='no-buy-fills');
+   const closed=paperMetric(r.closedAccountReturnPct,r.status==='closed-paper-estimate');
+   return h('article',{class:'fy-signal-comparison-card','data-research-status':r.status==='closed-paper-estimate'?'paper':r.status==='no-buy-fills'?'empty':'pending'},
+    h('header',{},h('h3',{},r.holdDays+' 日'),h('small',{class:'fy-signal-state'},names[r.status])),
+    h('dl',{class:'fy-signal-comparison-values'},h('div',{},h('dt',{},'估值变化'),h('dd',{},marked===null?'不评价':format(marked)+'%')),
+     h('div',{},h('dt',{},'全部平仓净值变化'),h('dd',{},closed===null?'未形成结果':format(closed)+'%')),
+     h('div',{},h('dt',{},'平仓 / 仍持有'),h('dd',{},value(r.closedTrades)+' / '+value(r.openPositions)))),
+    h('small',{class:'fy-muted'},'固定参数 · 不选最佳期限'));
+  })),
   table([{label:'计划持有参数',value:r=>r.holdDays+'日'},{label:'结果状态',value:r=>names[r.status]},
    {label:'已平仓 / 仍持有',value:r=>r.closedTrades+' / '+r.openPositions},
    {label:'账户估值变化',value:r=>r.status!=='no-buy-fills'&&finite(r.markedAccountReturnPct)?format(r.markedAccountReturnPct)+'%':'无买入成交，不评价'},
