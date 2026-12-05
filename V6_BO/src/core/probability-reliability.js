@@ -41,9 +41,13 @@ function verifiedPlan(plan){const p=verify(plan);assert(p.schemaVersion===1,'研
 function targetDay(calendar,signalDay,horizon){assert(calendar.isOpen(signalDay),'预测不在交易日');let d=signalDay;for(let i=0;i<horizon;i++){d=calendar.next(d);assert(d,'标签窗口超出日历');}return d;}
 // Existing observed-market-regime labels; never infer neutral from absent input.
 const REGIMES=Object.freeze(['risk_on','risk_off','trend','mean_reversion','neutral']);
-function freezeRegimeEvidence(value,predictedAt,signalDay){
+function freezeRegimeEvidence(value,predictedAt,signalDay,scope){
  if(value===undefined||value===null)return null;
- assert(value&&typeof value==='object'&&!Array.isArray(value)&&REGIMES.includes(value.regime)&&
+ value=record(value);
+ // A formal forecast cannot borrow a fixture or disputed regime label.
+ assert(value&&sourceFor({...value,scope},scope)&&
+  ['retracted','withdrawn','sourceConflict','conflict','revoked'].every(k=>!Object.hasOwn(value,k)||value[k]===false)&&
+  REGIMES.includes(value.regime)&&
   str(value.source)&&str(value.version)&&hex(value.fingerprint)&&ms(value.knownAt)&&
   value.knownAt<=predictedAt&&value.date===signalDay&&day(value.knownAt)===signalDay&&value.usable===true,
   '行情分类证据缺失、时点越界或版本无效');
@@ -61,7 +65,7 @@ function freezeWithCalendar(plan,p,input,calendar,now){
  // Match the existing journal boundary for direct core and CLI callers.
  assert(close(end)<=p.validationEndAt,'标签成熟窗口超出预登记结束时间');
  const phase=x.predictedAt<p.validationStartAt?'calibration':'validation';
- const regimeEvidence=freezeRegimeEvidence(x.regimeEvidence,x.predictedAt,d);
+ const regimeEvidence=freezeRegimeEvidence(x.regimeEvidence,x.predictedAt,d,p.scope);
  assert(now<close(end)&&(phase!=='calibration'||now<p.validationStartAt),'不能在标签成熟或下一阶段后补冻结');
  return seal({schemaVersion:1,planFingerprint:plan.fingerprint,id:x.id,code:x.code,scope:x.scope,source:x.source,sourceFingerprint:x.sourceFingerprint,target:x.target,modelVersion:x.modelVersion,modelFingerprint:x.modelFingerprint,value:x.value,predictedAt:x.predictedAt,observedAt:x.observedAt,frozenAt:now,signalDay:d,targetDay:end,calendarFingerprint:calendar.metadata.sha256,phase,...(regimeEvidence?{regimeEvidence}:{})});
 }
@@ -77,6 +81,12 @@ function frozenHoldoutCoverage(report) {
  const eligible = report.validationRaw?.samples;
  const calibrated = report.validationCalibrated?.samples;
  if (![frozen,eligible,calibrated].every(n => Number.isSafeInteger(n) && n >= 0) || calibrated > eligible || eligible > frozen) return null;
+ // Every explicitly recorded paired metric must describe the very same rows.
+ // Legacy reports may omit these fields, but contradictions cannot become
+ // published calibration coverage or evidence of model improvement.
+ const comparison=report.pairedComparison;
+ if(comparison&&[comparison.samples,comparison.raw?.samples,comparison.calibrated?.samples,comparison.baseline?.samples]
+  .some(n=>n!==undefined&&n!==calibrated))return null;
  return {frozen,eligible,calibrated,eligibleFraction:frozen ? eligible/frozen : null,calibratedFraction:frozen ? calibrated/frozen : null};
 }
 function enough(rows){const pos=rows.filter(x=>x.y).length;return rows.length>=POLICY.minSamples&&new Set(rows.map(x=>x.signalDay)).size>=POLICY.minDays&&pos>=POLICY.minClass&&rows.length-pos>=POLICY.minClass;}
