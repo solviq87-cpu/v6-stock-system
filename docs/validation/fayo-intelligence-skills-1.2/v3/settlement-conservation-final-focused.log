@@ -1,0 +1,30 @@
+✔ separate cash and shares availability dates are independent idempotent authority commits (47.882807ms)
+✔ rights debit cost, fractional net cash and delisting preserve cash and cost invariants (30.414898ms)
+✔ future or mismatched settlement, insufficient cash and outstanding order never modify authority (33.699793ms)
+✔ provider-authorized distributed shares are sellable in their explicit available session (29.202615ms)
+✔ position-ledger-backtest applies explicit delisting settlement without a fabricated market sale (5.033164ms)
+✔ research-v2-position-ledger-backtest applies explicit delisting settlement without a fabricated market sale (2.195966ms)
+✔ explicit odd-lot liquidation can exit all distributed remaining shares but cannot bypass whole-position or T+1 checks (34.149027ms)
+✔ delisting realized losses participate in the main account consecutive-loss gate (36.931512ms)
+✔ buy fill atomically updates cash, lot and journal (8.995107ms)
+✔ same-day sell is rejected by T+1 (6.572494ms)
+✔ next-day sell consumes lots and credits net proceeds (6.382543ms)
+✔ duplicate event is idempotent and conflicting duplicate rejected (8.482972ms)
+✔ concurrent lock rejects writer and tampering is detected (7.219685ms)
+✔ lost or detached retry index fails closed after restart without replaying a debit (19.567017ms)
+✔ missing fingerprint cannot disable verification and missing ledger is never recreated (8.178455ms)
+✔ 成交后保存的可卖数量与当日未冻结批次一致 (14.432026ms)
+✔ distributed shares cannot overflow safe integer quantities in either settlement consumer (3.472803ms)
+✔ inconsistent or malformed opening lot quantities cannot be hidden by a matching aggregate statement (0.493085ms)
+✔ rights subscription cannot overflow aggregate cost basis even when each amount is representable (0.295383ms)
+✔ the exact share boundary and ordinary rights settlement retain cash, quantity and basis conservation (0.778384ms)
+✔ aggregate cent basis must round-trip without silently changing one cent inside the safe integer range (0.226507ms)
+✔ unknown research opening balances cannot become zero or erase the original position (0.361504ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.250897
