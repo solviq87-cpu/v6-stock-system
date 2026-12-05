@@ -180,9 +180,13 @@
         "src/core/factor-model-comparison.js",
         "src/core/factor-rank-baselines.js",
         "src/core/holding-period-comparison.js",
-        "src/core/strategy-health-monitor.js"
+        "src/core/strategy-health-monitor.js",
+        "src/core/strategy-portfolio-lab.js",
+        "src/core/execution-risk.js",
+        "tests/strategy-comparison-protocol.test.js",
+        "tests/strategy-portfolio-liquidity.test.js"
       ],
-      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较",
+      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒",
       "center": "research"
     },
     {
@@ -485,7 +489,9 @@
       "files": [
         "scripts/run-full-regression.sh",
         "scripts/check-critical-mutations.js",
-        "tests/skills-manager.test.js"
+        "tests/skills-manager.test.js",
+        "tests/market-request-governor.test.js",
+        "tests/strategy-portfolio-liquidity.test.js"
       ],
       "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用",
       "center": "operations"

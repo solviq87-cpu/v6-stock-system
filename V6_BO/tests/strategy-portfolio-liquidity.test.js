@@ -52,3 +52,10 @@ test('lot-valued volume is never silently interpreted as shares',()=>{
  const h=history();h.stocks[0].bars[31].volumeUnit='lots';
  const p=run(h);assert.equal(p.fills.length,0);assert.match(p.orders[0].reason,/单位未知/);
 });
+test('an exit whose fees exceed proceeds and cash cannot overdraw an account',()=>{
+ const h=history();for(const b of h.stocks[0].bars){b.open=b.close=.01;b.high=.011;b.low=.009;}
+ const p=run(h,{initialCash:101,allocationPct:1,minCommission:100,feeBps:0,sellTaxBps:0,slippageBps:0});
+ assert.ok(p.equity.every(e=>e.cash>=0));assert.equal(p.fills.filter(f=>f.side==='sell').length,0);
+ assert.ok(p.orders.some(o=>o.side==='sell'&&/费用.*现金/.test(o.reason)));
+ assert.equal(p.positions[0].qty,100);
+});

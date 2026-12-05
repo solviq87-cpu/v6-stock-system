@@ -1,0 +1,42 @@
+✔ participation caps purchases using previous-day shares rather than today volume (6.524488ms)
+✔ explicit unknown volume units cannot inherit a stock unit or fabricate fills (1.212785ms)
+✔ sub-lot participation rejects the order and retains a reason (1.126035ms)
+✔ turnover threshold rejects explicit unknown amount units (0.943771ms)
+✔ partial exits preserve remaining cost and quantity, fees and cash conservation (1.277703ms)
+✔ blocked exit preserves holdings until previous-day liquidity recovers (1.229651ms)
+✔ liquidity parameters are validated and accepted by the common comparison config (0.898763ms)
+✔ no explicit participation setting preserves original quantities (0.548315ms)
+✔ each partial exit pays its own minimum commission and realizes only its cost slice (1.148919ms)
+✔ lot-valued volume is never silently interpreted as shares (1.025834ms)
+✖ an exit whose fees exceed proceeds and cash cannot overdraw an account (7.489602ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.680949
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-portfolio-liquidity.test.js:55:1
+✖ an exit whose fees exceed proceeds and cash cannot overdraw an account (7.489602ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(p.equity.every(e=>e.cash>=0))
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-liquidity.test.js:58:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -93,6 +93,7 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
     if(!capacity.shares){block(day,symbol,'sell',capacity.reason);continue;}
     const requestedQty=p.qty,sold=capacity.shares,basis=p.cost*sold/p.qty;
     const price=b.open*(1-cfg.slippageBps/10000),gross=price*sold,feeEvidence=cfg.feeSchedules?tradingFees({side:'sell',quantity:sold,price,tradeDate:dates[day],schedules:cfg.feeSchedules}):null,fee=feeEvidence?feeEvidence.total:Math.max(cfg.minCommission,gross*cfg.feeBps/10000)+gross*cfg.sellTaxBps/10000;
+    if(fee>cash+gross){block(day,symbol,'sell','成交费用超过所得及可用现金，拒绝透支');continue;}
     cash+=gross-fee;const pnl=gross-fee-basis;realized+=pnl;closed++;if(pnl>0)wins++;
     attributeExit(p.signalRef,pnl);
     if(sold===p.qty)positions.delete(symbol);
