@@ -155,9 +155,12 @@
       "group": "security-review",
       "files": [
         "scripts/skills-manager.js",
-        "src/core/bounded-evidence-json.js"
+        "src/core/bounded-evidence-json.js",
+        "src/core/paper-durable-order-service.js",
+        "src/core/research-workspace-store.js",
+        "tests/paper-durable-path-isolation.test.js"
       ],
-      "acceptance": "隔离第三方权限，完整运行沙箱待验；第三方不可执行未审查代码或接触生产权限",
+      "acceptance": "隔离第三方权限，完整运行沙箱待验；第三方不可执行未审查代码或接触生产权限；持久研究账本逐次核对私有目录，拒绝父路径链接、公开或非0700目录；不等同于操作系统权限隔离",
       "center": "skills"
     },
     {
@@ -184,9 +187,10 @@
         "src/core/strategy-portfolio-lab.js",
         "src/core/execution-risk.js",
         "tests/strategy-comparison-protocol.test.js",
-        "tests/strategy-portfolio-liquidity.test.js"
+        "tests/strategy-portfolio-liquidity.test.js",
+        "tests/strategy-comparison-view.test.js"
       ],
-      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒",
+      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组",
       "center": "research"
     },
     {

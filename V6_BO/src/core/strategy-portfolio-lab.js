@@ -165,6 +165,7 @@ function comparisonConfig(value={}){
 function describeStrategyComparison(history,native,portfolios){
  const dataset=validateDataset(history),dates=history.stocks[0].bars.map(b=>b.date),cfg=portfolios?.config;
  if(portfolios?.mode!=='four-independent-native-evidence-paper-portfolios'||portfolios.source!==history.source||portfolios.asOf!==history.asOf||!cfg||!Number.isSafeInteger(cfg.startDay)||cfg.startDay<1||cfg.startDay>=dates.length||!Array.isArray(native?.signals))throw Error('同条件回放缺少原生信号或独立账本');
+ if(native.dataFingerprint!==undefined&&native.dataFingerprint!==inputDigest(history))throw Error('原生数据指纹与同条件回放行情不一致');
  const symbols=history.stocks.map(s=>String(s.symbol||s.code)),allDates=new Set(dates),windowDates=dates.slice(cfg.startDay-1,-1),windowSet=new Set(windowDates),symbolsSet=new Set(symbols);
  const seen=new Set(),bySystem=Object.fromEntries(SYSTEMS.map(id=>[id,new Map()]));
  for(const signal of native.signals){
@@ -247,8 +248,18 @@ function describeStrategyComparison(history,native,portfolios){
    blockedOrders:account.metrics.blockedOrders,openPositions:account.metrics.openPositions,
    versionAttribution:account.versionAttribution,accountEvidenceFingerprint:digest(account)};
  });
+ const datasetFingerprint=digest(history),protocolFingerprint=digest({config:cfg,dates,symbols});
+ const identityBound=native.dataFingerprint===datasetFingerprint&&
+  [native.snapshotsFingerprint,native.pythonEvidenceFingerprint].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x));
+ const groupInputs=identityBound?{datasetFingerprint,snapshotsFingerprint:native.snapshotsFingerprint,
+  pythonEvidenceFingerprint:native.pythonEvidenceFingerprint,protocolFingerprint,
+  executionModelVersion:'native-paper-prior-liquidity-v1'}:null;
+ // Identity is a grouping constraint, never certification of data, fills or alpha.
+ // Different strategy signals may compete on the same frozen input boundary.
+ const fairComparisonGroup={schemaVersion:1,status:identityBound?'input-identity-bound-not-certified':'input-identity-missing',
+  fingerprint:groupInputs?digest(groupInputs):null,inputs:groupInputs,productionCertified:false,rankingAuthorized:false};
  return {schemaVersion:1,mode:'native-strategy-protocol-comparison',status:commonEvaluatedSignals?'shared-protocol-descriptive-only':'insufficient-common-evaluated-signals',
-  scope:'existing-four-native-systems-only',datasetFingerprint:digest(history),signalsFingerprint:digest(native.signals),protocolFingerprint:digest({config:cfg,dates,symbols}),
+  scope:'existing-four-native-systems-only',datasetFingerprint,signalsFingerprint:digest(native.signals),protocolFingerprint,fairComparisonGroup,
   source:history.source,provider:history.provider||null,asOf:history.asOf,retrievedAt:history.retrievedAt??null,
   dataset,protocol:{...cfg,signalStart:windowDates[0],signalEnd:windowDates.at(-1),entryStart:dates[cfg.startDay],valuationThrough:dates.at(-1),
    exitPolicy:'next-eligible-session-open-after-entry; T+1/limit/suspension constraints retained'},

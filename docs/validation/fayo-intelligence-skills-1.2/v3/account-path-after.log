@@ -1,0 +1,28 @@
+✔ 部分成交撤单资金释放、重启后账本完全一致、幂等 (66.135766ms)
+✔ 非法写入不污染内存与磁盘 (2.616839ms)
+✔ 账本损坏必须拒绝恢复，不静默重置 (4.417029ms)
+✔ 同一API视图适用于电脑与手机，均为只读快照 (0.612372ms)
+✔ an ancestor symlink cannot redirect a research ledger into another directory (4.930141ms)
+✔ directory retargeting after construction is rejected before read (3.868743ms)
+✔ directory retargeting after construction is rejected before execute (2.50463ms)
+✔ public and non-private parent directories cannot hold experiment accounts (1.044942ms)
+✔ private nested storage is lazy and preserves normal durable replay (12.749811ms)
+✔ workspace GET never creates storage; invalid or public/symlink paths fail closed (5.837047ms)
+✔ immutable hashed events survive process restart, preserve 0/null, and have private permissions (28.863376ms)
+✔ backward append time is rejected before publishing a corrupt history link (16.221497ms)
+✔ tampered workspace rejects content without repairing history (9.683766ms)
+✔ tampered workspace rejects gap without repairing history (11.427641ms)
+✔ tampered workspace rejects symlink without repairing history (6.98249ms)
+✔ tampered workspace rejects permission without repairing history (5.873796ms)
+✔ tampered workspace rejects unknown-file without repairing history (4.716219ms)
+✔ preferences use compare-and-swap, durable history, idempotency, and append-only restore (29.227324ms)
+✔ presets are versioned independently, restore old contents as a new revision (18.809683ms)
+✔ separate writers cannot both consume the same preferences revision (76.806418ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 388.918466

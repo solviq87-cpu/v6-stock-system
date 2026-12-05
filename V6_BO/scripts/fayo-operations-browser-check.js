@@ -187,6 +187,21 @@ const server=http.createServer((req,res)=>{
    assert.equal(await mapping.evaluate(node=>node.open),true,'unchanged original mapping retains disclosure');
    await mapping.locator('summary').click();
   }
+  const groupDates=Array.from({length:44},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
+  const groupHistory={source:'fixture',asOf:groupDates.at(-1),stocks:[{code:'600001',bars:groupDates.map(date=>({date,open:10,close:10,high:10.1,low:9.9,volume:100000}))}]};
+  const groupReport=require('../src/core/unified-strategy-project').runUnifiedStrategyProject(groupHistory).strategyComparison;
+  await page.evaluate(async report=>{
+   const {renderStrategyComparison}=await import('/nova/strategy-comparison-view.mjs');
+   const host=document.createElement('section');host.id='fair-group-fixture';
+   host.append(renderStrategyComparison(report));const old=structuredClone(report);delete old.fairComparisonGroup;host.append(renderStrategyComparison(old));document.querySelector('#mount').append(host);
+  },groupReport);
+  for(const width of [390,1366]){
+   await page.setViewportSize({width,height:900});
+   assert.equal(await page.locator('#fair-group-fixture [data-fair-comparison-group="identity-bound"]').count(),1);
+   assert.equal(await page.locator('#fair-group-fixture [data-fair-comparison-group="unverified"]').count(),1);
+   assert.match(await page.locator('#fair-group-fixture').innerText(),/跨报告比较仍需核验/);
+  }
+  await page.evaluate(()=>document.querySelector('#fair-group-fixture').remove());
   await page.evaluate(()=>window.renderRoute('settings','diagnostics','view'));
   assert.equal(await page.locator('[data-readiness-detail="v3-requirements"]').count(),0,'static requirement inventory remains private to the existing editor diagnostics');
   await page.evaluate(()=>window.renderRoute('opportunities','ranked'));

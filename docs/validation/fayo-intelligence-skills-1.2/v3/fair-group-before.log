@@ -1,0 +1,67 @@
+✔ comparison is opt-in and leaves original backtest, paper and native results unchanged (163.873158ms)
+✔ unknown inputs and zero transactions are not treated as zero-return winners (1.187506ms)
+✔ same capital, costs and next-session execution are shared without changing original ledger math (2.389784ms)
+✔ own coverage and common evaluated coverage remain separate (0.987735ms)
+✔ known signals that cannot buy retain failures rather than fabricated performance (1.852195ms)
+✔ duplicates, future knowledge and mismatched accounts cannot certify a comparison (2.123984ms)
+✔ malformed options fail closed without changing original completed research (203.088066ms)
+✔ existing unified CLI reuses its already-computed portfolios and binds all fingerprints (32.229367ms)
+✔ interactive evidence is retained completely or the comparison is unavailable, never truncated (62.485299ms)
+✔ F21.3 paired candidate overlap counts exact common verdicts, unknowns and missing rows (2.425453ms)
+✔ F21.3 blocked duplicate candidates are not fake fills and missing pairs never report perfect independence (0.914244ms)
+✔ F21.3 incompatible fill lineage is unknown and mixed evaluator versions are disclosed (1.338971ms)
+✔ comparison rejects reusing an old replay with revised data, signals or costs (2.144081ms)
+✔ comparison input binding survives serialization without changing ledger returns (1.0718ms)
+✖ fair comparison group binds dataset, research evidence and execution configuration (25.517433ms)
+✖ missing native input identities cannot acquire a fair experiment group (1.049146ms)
+✖ an explicit native dataset mismatch is rejected instead of relabeling the replay (1.062957ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 14
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 639.356797
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-comparison-protocol.test.js:116:1
+✖ fair comparison group binds dataset, research evidence and execution configuration (25.517433ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'status')
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-comparison-protocol.test.js:118:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at V6_BO/tests/strategy-comparison-protocol.test.js:128:1
+✖ missing native input identities cannot acquire a fair experiment group (1.049146ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'status')
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-comparison-protocol.test.js:130:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at V6_BO/tests/strategy-comparison-protocol.test.js:132:1
+✖ an explicit native dataset mismatch is rejected instead of relabeling the replay (1.062957ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-comparison-protocol.test.js:134:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /原生数据指纹/,
+    operator: 'throws',
+    diff: 'simple'
+  }
