@@ -156,6 +156,53 @@ class CampaignTest(unittest.TestCase):
             self.assertEqual(load.call_count, 2)
             check.assert_called_once_with(PLAN, 1, proposal)
 
+    def test_planning_context_includes_screened_scope_and_existing_tests(self):
+        cfg = c.settings(INPUT)
+        test_ok = "V6_BO/tests/market-one.test.js"
+        test_blocked = "V6_BO/tests/market-two.test.js"
+        test_large = "V6_BO/tests/market-large.test.js"
+        entries = {A: {"size": 100}, B: {"size": 200},
+                   test_ok: {"size": 300}, test_blocked: {"size": 400},
+                   test_large: {"size": r.MAX_FILE_BYTES + 1}}
+        context = c.planning_context("select eligible sources", cfg, {A: entries[A]},
+                                     entries, {B, test_blocked})
+        self.assertEqual(context["candidates"], [{"path": A, "bytes": 100}])
+        self.assertEqual(context["existing_test_paths"], [test_ok])
+        self.assertEqual(context["candidate_scope"]["blocked_path_count"], 2)
+        self.assertTrue(context["candidate_scope"]["open_pr_conflicts_excluded_at_scan"])
+        self.assertTrue(context["candidate_scope"]["conflicts_rechecked_before_publication"])
+        self.assertTrue(context["candidate_scope"]["actual_source_and_test_validation_deferred_to_batch"])
+
+    def test_planning_context_rejects_blocked_source_in_candidate_index(self):
+        cfg = c.settings(INPUT)
+        with self.assertRaisesRegex(r.Stop, "blocked path"):
+            c.planning_context("task", cfg, {A: {"size": 20}}, {}, {A})
+
+    def test_planner_receives_actual_filtered_candidates_and_workflow_boundaries(self):
+        cfg = c.settings(INPUT)
+        test_ok = "V6_BO/tests/market-one.test.js"
+        result = {"batches": [{"objective": "Improve comment", "paths": [A]}], "unresolved": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.dict(os.environ, {"GITHUB_SHA": D, "GITHUB_RUN_ID": "123",
+                            "GITHUB_OUTPUT": str(root / "output")}, clear=True), \
+                 patch.object(c, "config", return_value=cfg), \
+                 patch.object(c, "PLAN_DIR", root), patch.object(c, "PLAN", root / "plan.json"), \
+                 patch.object(r, "OUT", root), patch.object(r, "manual_guard"), \
+                 patch.object(r, "get_ref", return_value=D), \
+                 patch.object(r, "tree_index", return_value={A: {"size": 20}, B: {"size": 30},
+                              test_ok: {"size": 40}}), \
+                 patch.object(r, "open_conflicts", return_value=({B}, None)), \
+                 patch.object(r, "summary"), patch.object(r.Budget, "model", return_value=result) as model:
+                c.plan()
+                instructions, payload = model.call_args.args[:2]
+                self.assertIn("already screened by the runner", instructions)
+                self.assertIn("workflow operations", instructions)
+                self.assertEqual(payload["candidates"], [{"path": A, "bytes": 20}])
+                self.assertEqual(payload["existing_test_paths"], [test_ok])
+                self.assertEqual(payload["candidate_scope"]["blocked_path_count"], 1)
+                self.assertEqual(json.loads((root / "plan.json").read_bytes())["batches"], result["batches"])
+
     def test_dry_run_never_calls_model(self):
         cfg = c.settings(dict(INPUT, mode="dry-run", task=""))
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"GITHUB_SHA": D}), \
