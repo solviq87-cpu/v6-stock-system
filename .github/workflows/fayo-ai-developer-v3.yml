@@ -71,6 +71,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read
     outputs:
       count: ${{ steps.make.outputs.count || '0' }}
       plan_sha: ${{ steps.make.outputs.plan_sha }}
