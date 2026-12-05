@@ -62,7 +62,7 @@ APPROVED_DEVELOPMENT_MODEL_FILES = {
     ".github/workflows/fayo-ai-developer-v3-batch.yml":
         "55d5145349f28bbd4b019f3f672f22a7ba6f8eb0ef83537948523a21a731e403",
     "scripts/fayo-ai-v2/orchestrator.py":
-        "b6112ba626b185e75f001c58f76c5f2403d2114c9a929e54d6cd275a9e239097",
+        "3b5e49a3e077a2c1dcdbb295ab8324d837bd636759986d332bdde2cf74058ad0",
 }
 APPROVED_DEVELOPMENT_MODEL_INDICATORS = frozenset({
     "OpenAI API host", "OpenAI API key variable",
