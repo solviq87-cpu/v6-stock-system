@@ -76,6 +76,9 @@ else if(inherited?.shared instanceof SharedArrayBuffer&&inherited.shared.byteLen
 function count(index){if(state)Atomics.add(state,index,1n);}
 function tryAcquire(kind){
  const index=names.indexOf(kind);if(index<0||!state)return null;
+ // A reclaimed inherited lease cannot open a new child slot.
+ const ownerActive=()=>isMainThread||[2,3,4].some(slot=>Atomics.load(state,slot)===inherited.token);
+ if(!ownerActive())return null;
  const risk=kind==='advanced-account-risk',lane=risk?lanes.risk:lanes.background;
  if(!risk&&adaptive)Atomics.store(state,MODE_INDEX,adaptive.update().mode==='limited'?MODE_LIMITED:MODE_NORMAL);
  const limited=()=>!risk&&Atomics.load(state,MODE_INDEX)===MODE_LIMITED;
@@ -89,7 +92,7 @@ function tryAcquire(kind){
  }
  // Recheck the shared mode after acquiring a slot. Existing leases are never
  // cancelled. If pressure is observed during admission, discard only our token.
- if(slot!==null&&limited()&&(slot!==2||Atomics.load(state,3)!==0n)){
+ if(slot!==null&&(!ownerActive()||limited()&&(slot!==2||Atomics.load(state,3)!==0n))){
   Atomics.compareExchange(state,slot,token,0n);slot=null;
  }
  if(slot===null){count(HEADER+index*2+1);return null;}
@@ -109,9 +112,12 @@ function tryAcquire(kind){
   resolveStopped(true);
  }
  return Object.freeze({
-  options(payload){return {workerData:{...payload,[KEY]:{shared:state.buffer,owner:root,token}},
+  options(payload){if(released)throw Error('worker lease already released');return {workerData:{...payload,[KEY]:{shared:state.buffer,owner:root,token}},
    resourceLimits:{maxOldGenerationSizeMb:definitions[kind]}};},
-  watch(value){worker=value;worker.once('exit',release);return worker;},
+  watch(value){
+   if(released||worker!==null||!value||typeof value.once!=='function'||typeof value.terminate!=='function')throw Error('invalid or reused worker lease');
+   worker=value;worker.once('exit',release);return worker;
+  },
   async stop(){
    if(released)return true;
    if(!worker){release();return true;}

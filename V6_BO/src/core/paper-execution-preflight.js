@@ -2,6 +2,9 @@
 /** Read-only preflight for paper-order intents. Never writes account state or submits orders. */
 const crypto = require('node:crypto');
 const SYSTEMS = new Set(['fourteen', 'bazi', 'gpt', 'python']);
+const codeOK = v => typeof v==='string' && /^\d{6}$/.test(v);
+const dateOK = v => typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v+'T00:00:00Z')) && new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+const flags=['suspended','tradable','atUpperLimit','atLowerLimit','complete','stale','sourceConflict','conflict','synthetic','mock','fixture','simulated'];
 const n = v => (typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v)) ? Number(v) : null;
 // The same frozen price band must be checked again at the modeled fill.
 // Compare bounds directly so an exact 3% boundary is not lost to subtraction.
@@ -12,12 +15,13 @@ function priceWithinReference(price, referencePrice) {
 function preflightPaperExecution(plan, snapshot, account = {}) {
   if (!plan || plan.mode !== 'paper-order-intent-plan' || plan.canTrade !== false || plan.executed !== false || !/^[a-f0-9]{64}$/i.test(String(plan.datasetFingerprint || ''))) throw new Error('委托计划无效');
   if (!snapshot || !/^[a-f0-9]{64}$/i.test(String(snapshot.datasetFingerprint || '')) || snapshot.datasetFingerprint !== plan.datasetFingerprint) throw new Error('行情快照与策略计划数据指纹不一致');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(snapshot.asOf || '')) || !Array.isArray(snapshot.symbols)) throw new Error('行情快照日期或股票列表无效');
+  if (!dateOK(snapshot.asOf) || !Array.isArray(snapshot.symbols)) throw new Error('行情快照日期或股票列表无效');
+  if (!Array.isArray(plan.intents) || Array.from(plan.intents).some(i=>!i||typeof i!=='object'||Array.isArray(i))) throw new Error('委托计划列表无效');
   const cash = n(account.cash), positions = account.positions && typeof account.positions === 'object' ? account.positions : {};
   if (cash === null || cash < 0) throw new Error('模拟盘可用现金无效');
   const bySymbol = new Map();
   for (const row of snapshot.symbols) {
-    if (!/^\d{6}$/.test(String(row?.symbol || '')) || bySymbol.has(row.symbol)) throw new Error('行情快照包含无效或重复股票');
+    if (!codeOK(row?.symbol) || row.code!=null&&row.code!==row.symbol || bySymbol.has(row.symbol)) throw new Error('行情快照包含无效或重复股票');
     bySymbol.set(row.symbol, row);
   }
   const decisions = []; let reserved = 0;
@@ -25,10 +29,13 @@ function preflightPaperExecution(plan, snapshot, account = {}) {
     const base = { system: intent.system, symbol: intent.symbol, executionDate: intent.executionDate, quantity: intent.quantity };
     let reason = '';
     const row = bySymbol.get(intent.symbol);
-    if (!SYSTEMS.has(intent.system)) reason = '未知策略来源';
+    if (!codeOK(intent.symbol)||intent.code!=null&&intent.code!==intent.symbol) reason = '委托证券身份无效';
+    else if (!SYSTEMS.has(intent.system)) reason = '未知策略来源';
     else if (intent.side !== 'buy' || intent.status !== 'proposal-only') reason = '委托方向或状态无效';
     else if (intent.executionDate !== snapshot.asOf) reason = '委托日期与行情快照日期不一致';
     else if (!row) reason = '缺少当日行情';
+    else if (flags.some(k=>Object.hasOwn(row,k)&&typeof row[k]!=='boolean') ||
+      ['sourceConflict','conflict','synthetic','mock','fixture','simulated'].some(k=>row[k]===true)) reason = '行情来源或状态标记冲突';
     else if (row.suspended === true) reason = '停牌';
     else if (row.tradable === false) reason = '当日不可交易';
     else if (row.atUpperLimit === true) reason = '涨停不可买入';

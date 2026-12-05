@@ -5,13 +5,24 @@
 const {digest} = require('./research-workspace-store');
 const {createParticipationPlan,verifyPlanIntegrity,evaluateParticipationPlan} = require('./participation-plan');
 const list=x=>Array.isArray(x)?x:[];
+const codeOK=x=>typeof x==='string'&&/^\d{6}$/.test(x);
+function assertSignalBinding(code,...records){
+  for(const r of records){if(!r||typeof r!=='object')continue;
+    for(const k of ['code','symbol'])if(r[k]!=null&&r[k]!==code)throw Error('候选证券身份冲突');
+  }
+  for(const k of ['signalId','signalVersion','strategyId','strategyVersion']){
+    const values=records.map(r=>r?.[k]).filter(v=>v!=null&&v!=='');
+    if(values.some(v=>v!==values[0]))throw Error('候选信号或策略版本冲突');
+  }
+}
 function candidatePlanFromRow(row,{now=Date.now(),settings={},previousPlan=null,revisionReason=null}={}) {
-  if(!row||!/^\d{6}$/.test(row.code||''))throw Error('候选缺少证券代码');
+  if(!row||!codeOK(row.code))throw Error('候选缺少证券代码');
+  const raw=row.researchSignal||(row.signal&&typeof row.signal==='object'?row.signal:null)||row.researchContext||{};
+  assertSignalBinding(row.code,row,raw,raw.researchContext,row.participationPlan);
   if(row.participationPlan) {
     if(!verifyPlanIntegrity(row.participationPlan)||row.participationPlan.code!==row.code)throw Error('候选参与计划身份或内容冲突');
     return row.participationPlan;
   }
-  const raw=row.researchSignal||(row.signal&&typeof row.signal==='object'?row.signal:null)||row.researchContext||{};
   const strategyId=raw.strategyId||row.strategyId||row.type||row.from||'legacy-candidate-observation';
   const sourceAt=raw.dataAt??raw.sourceAsOf??row.quoteAt??null;
   const signal={...raw,code:row.code,name:row.name||row.code,
@@ -28,6 +39,8 @@ function reviewCandidateParticipation(rows,{now=Date.now(),readQuote=()=>null,re
   if(!Array.isArray(rows)||!rows.length)return {canParticipate:false,items:[],reason:'没有完整候选'};
   const items=rows.map(row=>{
     const plan=candidatePlanFromRow(row,{now}),signal=readSignal(plan.signalId);
+    // Do not normalize away a contradictory current signal's security.
+    if(signal)assertSignalBinding(row.code,signal,signal.researchContext);
     const quote=readQuote(row.code)||row;
     const evaluated=evaluateParticipationPlan(plan,{quote,now,signal:signal||plan.signal,confirmations:signal?.confirmations||null});
     return {code:row.code,name:row.name||row.code,plan:evaluated};
