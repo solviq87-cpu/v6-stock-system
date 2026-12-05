@@ -223,3 +223,13 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 合并后governor/供应商隔离41/41通过，supplier-combined-after-integration.log。用Git固定0960c363原governor（SHA7417aac1…）和当前候选做真实私有临时磁盘冷却恢复演练：新版本写zzshare 429状态→旧版本重开拒绝全部未知状态且0回调→文件原字节保留→新版本重开仍拒绝zzshare、独立官方源回调可运行，0联网。见governor-rollback-receipt.json；复现命令node scripts/audit/governor-state-rollback.cjs。首次临时审计器因Node内部Module.filename未设置而失败，修正审计器后完成，不是生产服务退出证据。永久脚本固定旧源码SHA、直接CLI才运行；既有unknown-family原生回归继续保留。
 
 演练明确揭示旧版回滚会使独立来源也不可用，不能把“安全拒绝”当业务连续性通过。生产启用前仍需有界恢复方案，禁止删除冷却文件绕过上游限制。该离线演练不认证生产回滚、数据权限、免费额度或行情。完整新头CI与必要审查仍为后续门禁，原141分母及V3未知总完成率不变。
+
+## 发布记录、历史问题、逐笔回归及备份续接
+
+三个候选仓库只加深获取30个历史提交，固定checkout SHA及origin HEAD未变，未执行历史版本。依赖/发布事实见upstream-history-dependencies.json：zzshare0.4.19基础requests/pandas，MCP额外需要mcp>=1.27<2与pydantic；Arena0.10.1基础依赖已包括MCP、yfinance与绘图包，另有券商/dashboard/付费模型可选组，均不引入FAYO生产。a-stock-data当前变更日志v3.10.5但已取到最高标签v3.10.4，不把标签当最新源码契约。仅有界历史检查，未穷尽全部issue/release。
+
+上游问题核对链接见upstream-issue-review.json。zzshare #1 stock_info空结果仍open，是用户报告，不能直接推定当前实测失败；继续未准入。a-stock-data #64基金复权f恒1问题已通过s/u修正，单有非空因子不能证明正确；#66说明仅去重复不足以补齐缺笔，后来换同一腾讯上游、整秒边界接头及总额核对，不是新增独立来源。Arena #69已移除公开新闻数据集，pull改为本地collect目录导入；不恢复已删除数据仓库，不采用其美股收益。
+
+审阅TickTests纯固定载荷及mock传输后，原固定SHA离线审计脚本增加该类31项，合计100/100、0失败/跳过、0被拦截网络/子进程尝试；见upstream-ticks-offline.log。Python socket审计不是内核沙箱，未执行上游Live测试、未采集逐笔、未采用其内部重试或撮合规则。FAYO实际接入仍须现有governor、请求预算和逐字段/交易日/完整性门禁。
+
+2026-12-05T20:39Z原网关verify_backup核对3个既有全量包tar完整性通过；restore_drill在独立临时目录提取最新包server.js/package.json，package相同、server不同于当前生产。最小非私有数据回执existing-backup-isolated-drill.json。包早于候选，未创建候选新备份；没有恢复私有配置/历史、没有启动恢复服务或证明网关保留，不能签收生产数据连续性/带外恢复。未执行rollback_program/safe_rollback，全部生产数据保留。

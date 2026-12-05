@@ -30,7 +30,7 @@ sys.addaudithook(audit)
 sys.path[:0] = [str(args.zzshare.resolve()), str((args.zzshare / 'test').resolve()),
                 str((args.astock / 'tests').resolve())]
 names = ['test_transport_offline.TransportTests', 'test_official_data.OfficialDataTests',
-         'test_v37_adjust_factor.SinaAdjustTests']
+         'test_v37_adjust_factor.SinaAdjustTests', 'test_v310_sources.TickTests']
 suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(name) for name in names)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 print(json.dumps({'classes': names, 'tests': result.testsRun, 'failures': len(result.failures),
