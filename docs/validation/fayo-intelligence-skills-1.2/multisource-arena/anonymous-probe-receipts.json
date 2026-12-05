@@ -1,0 +1,400 @@
+{
+  "scope": "one-shot anonymous public research; not production acceptance",
+  "complete": false,
+  "records": [
+    {
+      "interface": "daily",
+      "url": "https://api.zizizaizai.com/v3/market/kline/day/600519.SH?get_type=range&start_date=20261204&end_date=20261204&candle_mode=0&limit=1",
+      "query": {
+        "get_type": "range",
+        "start_date": "20261204",
+        "end_date": "20261204",
+        "candle_mode": 0,
+        "limit": 1
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:41:53.145688+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 428,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "e28aa10ebdbdde5040c8e3cb45c8b2cc54beb747f8d0170fc9224d5fba7fe22e",
+      "keys": [
+        "code",
+        "data"
+      ],
+      "code": 200,
+      "dataType": "dict",
+      "dataKeys": [
+        "ts_code",
+        "candle_mode",
+        "count",
+        "list"
+      ],
+      "rows": 1,
+      "message": "",
+      "elapsedMs": 2849
+    },
+    {
+      "interface": "stk_mins",
+      "url": "https://api.zizizaizai.com/v3/market/kline/minute/600519.SH?trade_time=2026-12-04+15%3A00%3A00&freq=1min&count=1",
+      "query": {
+        "trade_time": "2026-12-04 15:00:00",
+        "freq": "1min",
+        "count": 1
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:42:53.145916+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 181,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "4e20f8d01bd79ed8ccac6334c9f408f79591422f306773df5320e8b8f1657ee5",
+      "keys": [
+        "code",
+        "data"
+      ],
+      "code": 200,
+      "dataType": "dict",
+      "dataKeys": [
+        "count",
+        "list"
+      ],
+      "rows": 1,
+      "message": "",
+      "elapsedMs": 3070
+    },
+    {
+      "interface": "rt_k",
+      "url": "https://api.zizizaizai.com/v3/market/kline/realtime?ts_code=600519.SH",
+      "query": {
+        "ts_code": "600519.SH"
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:43:53.146472+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 695,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "cef042a56bf690801efdc520f2841927859c1b576ca8fbf02d88a9b4e605b56f",
+      "keys": [
+        "code",
+        "data"
+      ],
+      "code": 200,
+      "dataType": "dict",
+      "dataKeys": [
+        "count",
+        "list"
+      ],
+      "rows": 1,
+      "message": "",
+      "elapsedMs": 2641
+    },
+    {
+      "interface": "stock_basic",
+      "url": "https://api.zizizaizai.com/v3/open/stocks/list?exchange=SS&list_status=L&format=records",
+      "query": {
+        "exchange": "SS",
+        "list_status": "L",
+        "format": "records"
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:44:53.146815+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 129365,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "9b0bd04874ed550c567c03236ad7f70a8eb7111edb964aaddf06da2b273dbf80",
+      "keys": [
+        "code",
+        "message",
+        "data"
+      ],
+      "code": 20000,
+      "dataType": "dict",
+      "dataKeys": [
+        "exchange",
+        "total",
+        "list"
+      ],
+      "rows": 1711,
+      "message": "success",
+      "elapsedMs": 4485
+    },
+    {
+      "interface": "updown_distribution",
+      "url": "https://api.zizizaizai.com/v3/open/sentiment/updown/disctribution?date1=2026-12-04",
+      "query": {
+        "date1": "2026-12-04"
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:45:53.147038+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 637,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "7deb58558fb3fbeaeb68d5e4d41bfb1ce1d6a9b2d00e2b2daccef248f200a683",
+      "keys": [
+        "code",
+        "message",
+        "data"
+      ],
+      "code": 20000,
+      "dataType": "dict",
+      "dataKeys": [
+        "info",
+        "date",
+        "time",
+        "ttag",
+        "errcode"
+      ],
+      "rows": null,
+      "message": "success",
+      "elapsedMs": 4168
+    },
+    {
+      "interface": "uplimit_stocks",
+      "url": "https://api.zizizaizai.com/v3/open/review/uplimit/stocks/2026-12-04",
+      "query": {},
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:46:53.147040+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 269674,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "913a3f2ad3b6787fa81c0b756176b2b20330004e1bbe02dc6cd520c07349c028",
+      "keys": [
+        "code",
+        "message",
+        "data"
+      ],
+      "code": 20000,
+      "dataType": "list",
+      "dataKeys": null,
+      "rows": 479,
+      "message": "success",
+      "elapsedMs": 2296
+    },
+    {
+      "interface": "uplimit_hot",
+      "url": "https://api.zizizaizai.com/v3/open/review/uplimit/hot?date1=2026-12-04",
+      "query": {
+        "date1": "2026-12-04"
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:47:53.148893+00:00",
+      "maxAttempts": 1,
+      "status": 503,
+      "bytes": 91,
+      "contentType": "text/plain",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "parse": "non-json",
+      "elapsedMs": 5442
+    },
+    {
+      "interface": "market_sentiment",
+      "url": "https://api.zizizaizai.com/v3/market/sentiment/0/kline?date1=2026-12-04&date2=2026-12-04",
+      "query": {
+        "date1": "2026-12-04",
+        "date2": "2026-12-04"
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:48:53.148265+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 151,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "c74c587fc8f337062433afbca2c819c790899f12b389835aed7946f24ecb918b",
+      "keys": [
+        "code",
+        "data"
+      ],
+      "code": 200,
+      "dataType": "list",
+      "dataKeys": null,
+      "rows": 1,
+      "message": "",
+      "elapsedMs": 1881
+    },
+    {
+      "interface": "open_sentiment_data",
+      "url": "https://api.zizizaizai.com/v3/sentiment/data?date1=2026-12-04&date2=2026-12-04",
+      "query": {
+        "date1": "2026-12-04",
+        "date2": "2026-12-04"
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:49:53.149439+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 457,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "af9d566c3841a5572de37e04d18951cfc5183d0d2970bc9240f7b09290d3b64e",
+      "keys": [
+        "code",
+        "data",
+        "message"
+      ],
+      "code": 20000,
+      "dataType": "list",
+      "dataKeys": null,
+      "rows": 1,
+      "message": "success",
+      "elapsedMs": 1944
+    },
+    {
+      "interface": "plates_rank",
+      "url": "https://api.zizizaizai.com/v3/market/plates/17/rank?date1=2026-12-04&limit=3",
+      "query": {
+        "date1": "2026-12-04",
+        "limit": 3
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:50:53.148932+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 1072,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "d680cb5324d38e19796f671293aabbcf66d9850a449e337eb44c2199e1712c83",
+      "keys": [
+        "code",
+        "data"
+      ],
+      "code": 200,
+      "dataType": "list",
+      "dataKeys": null,
+      "rows": 3,
+      "message": "",
+      "elapsedMs": 2086
+    },
+    {
+      "interface": "ths_boards_coverage",
+      "url": "https://api.zizizaizai.com/v3/market/ths/coverage",
+      "query": {},
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:51:53.149831+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 399,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "15c15748037ad84308a75d0d4f420c5667e1cd09e2a0f8698e1fa15ed9827632",
+      "keys": [
+        "code",
+        "message",
+        "data"
+      ],
+      "code": 20000,
+      "dataType": "dict",
+      "dataKeys": [
+        "source",
+        "industry_query",
+        "start_date",
+        "end_date",
+        "baseline_date",
+        "sha256",
+        "board_count",
+        "member_intervals",
+        "interval",
+        "membership_start_date",
+        "uncovered_member_boards"
+      ],
+      "rows": null,
+      "message": "success",
+      "elapsedMs": 1523
+    },
+    {
+      "interface": "ths_hot_top",
+      "url": "https://api.zizizaizai.com/v3/open/sentiment/media/ths2/top?date1=2026-12-04&top_n=3",
+      "query": {
+        "date1": "2026-12-04",
+        "top_n": 3
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:52:53.151122+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 688,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "0ce394929dd1176073917e08b52adfabd91b487b913a0a7f72b963ea0b1aae8b",
+      "keys": [
+        "code",
+        "message",
+        "data"
+      ],
+      "code": 20000,
+      "dataType": "list",
+      "dataKeys": null,
+      "rows": 3,
+      "message": "success",
+      "elapsedMs": 3884
+    },
+    {
+      "interface": "movement_alerts",
+      "url": "https://api.zizizaizai.com/v3/market/movement/alerts?date1=2026-12-04&is_real=0&limit=3&type=0",
+      "query": {
+        "date1": "2026-12-04",
+        "is_real": 0,
+        "limit": 3,
+        "type": 0
+      },
+      "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "auth": "documented-anonymous",
+      "at": "2026-12-05T17:53:53.150885+00:00",
+      "maxAttempts": 1,
+      "status": 200,
+      "bytes": 50876,
+      "contentType": "application/json",
+      "retryAfter": null,
+      "limits": {},
+      "sha256": "9b133391143bd5c5337c25e1d8b3ff38ad58cb11fb00164b27a7c40fe2ac05fc",
+      "keys": [
+        "code",
+        "message",
+        "data"
+      ],
+      "code": 20000,
+      "dataType": "list",
+      "dataKeys": null,
+      "rows": 35,
+      "message": "success",
+      "elapsedMs": 3993
+    }
+  ]
+}
