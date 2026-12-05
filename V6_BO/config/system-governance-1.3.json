@@ -1,0 +1,744 @@
+{
+  "schemaVersion": 1,
+  "profile": "zero-cost",
+  "maxNewExternalFeeCny": 0,
+  "autoEnable": false,
+  "scope": "unified static inventory; evidence paths are investigation entry points, not verified completion",
+  "centers": [
+    "data",
+    "skills",
+    "research",
+    "verification",
+    "business",
+    "operations"
+  ],
+  "items": [
+    {
+      "number": 1,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据统一",
+      "evidencePaths": [
+        "src/core/data-source-lineage.js",
+        "src/core/data-source-readiness-audit.js"
+      ],
+      "acceptance": "同证券与口径跨消费者真实回执一致；不混入历史专题池"
+    },
+    {
+      "number": 2,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据溯源",
+      "evidencePaths": [
+        "src/core/data-source-lineage.js",
+        "src/core/runtime-acceptance.js"
+      ],
+      "acceptance": "原始上游、报价时间、交易日及单位可核验"
+    },
+    {
+      "number": 3,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据冲突",
+      "evidencePaths": [
+        "src/core/data-source-lineage.js",
+        "src/core/data-source-readiness-audit.js"
+      ],
+      "acceptance": "同源包装不计独立来源；同口径冲突留证并隔离"
+    },
+    {
+      "number": 4,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据时效",
+      "evidencePaths": [
+        "src/core/runtime-acceptance.js",
+        "src/core/system-readiness.js"
+      ],
+      "acceptance": "过期或未核验行情不得冒充实时"
+    },
+    {
+      "number": 5,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据隔离",
+      "evidencePaths": [
+        "src/core/daily-pick-review.js",
+        "src/core/runtime-acceptance.js"
+      ],
+      "acceptance": "原价、收盘、历史信号、模拟成交及复权数据不混用"
+    },
+    {
+      "number": 6,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据完整性",
+      "evidencePaths": [
+        "src/core/data-source-readiness-audit.js",
+        "src/core/runtime-acceptance.js"
+      ],
+      "acceptance": "记录缺项、断层、异常单位、证券范围及真实分母"
+    },
+    {
+      "number": 7,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据可信度",
+      "evidencePaths": [
+        "src/core/data-source-lineage.js",
+        "src/core/runtime-acceptance.js"
+      ],
+      "acceptance": "独立性、时效与覆盖证据齐全后分级"
+    },
+    {
+      "number": 8,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据恢复",
+      "evidencePaths": [
+        "src/research/shortline-quote-fallback.js",
+        "src/research/market-recovery.js"
+      ],
+      "acceptance": "有限退避、熔断与免费授权备用源真实恢复证据"
+    },
+    {
+      "number": 9,
+      "group": "A",
+      "center": "data",
+      "requirement": "数据共享",
+      "evidencePaths": [
+        "src/research/shortline-runtime.js",
+        "src/core/runtime-trace.js"
+      ],
+      "acceptance": "同口径采集一次复用；按实际请求计数验收"
+    },
+    {
+      "number": 10,
+      "group": "A",
+      "center": "business",
+      "requirement": "数据对账",
+      "evidencePaths": [
+        "src/core/system-readiness.js",
+        "src/core/runtime-acceptance.js",
+        "public/nova/market.js"
+      ],
+      "acceptance": "同日同范围双端、后台、策略与飞书一致"
+    },
+    {
+      "number": 11,
+      "group": "B",
+      "center": "skills",
+      "requirement": "技能去重",
+      "evidencePaths": [
+        "config/intelligence-skills.json",
+        "scripts/skills-manager.js"
+      ],
+      "acceptance": "51项身份去重且实际同功能只保留一条链路"
+    },
+    {
+      "number": 12,
+      "group": "B",
+      "center": "skills",
+      "requirement": "技能隔离",
+      "evidencePaths": [
+        "scripts/governance-audit.js",
+        "src/core/bounded-evidence-json.js"
+      ],
+      "acceptance": "第三方不可执行未审查代码或接触生产权限"
+    },
+    {
+      "number": 13,
+      "group": "B",
+      "center": "skills",
+      "requirement": "技能调度",
+      "evidencePaths": [
+        "src/server/worker-admission-budget.js",
+        "src/core/runtime-trace.js"
+      ],
+      "acceptance": "任务按需运行；盘中核心任务保障及低优先级延迟"
+    },
+    {
+      "number": 14,
+      "group": "B",
+      "center": "research",
+      "requirement": "技能对比",
+      "evidencePaths": [
+        "src/core/holding-period-comparison.js",
+        "src/core/strategy-health-monitor.js"
+      ],
+      "acceptance": "同输入、同费用模型与评价窗比较"
+    },
+    {
+      "number": 15,
+      "group": "B",
+      "center": "skills",
+      "requirement": "技能淘汰",
+      "evidencePaths": [
+        "src/core/system-readiness.js",
+        "src/server/worker-admission-budget.js"
+      ],
+      "acceptance": "失效异常或超预算可隔离停用且保留证据"
+    },
+    {
+      "number": 16,
+      "group": "B",
+      "center": "research",
+      "requirement": "策略诊断",
+      "evidencePaths": [
+        "src/core/strategy-health-monitor.js"
+      ],
+      "acceptance": "成熟样本与版本一致，识别失效及不确定性"
+    },
+    {
+      "number": 17,
+      "group": "B",
+      "center": "research",
+      "requirement": "策略适配",
+      "evidencePaths": [
+        "src/core/strategy-health-monitor.js",
+        "scripts/factor-research-agent.js"
+      ],
+      "acceptance": "分市场环境的时间外和样本外验证"
+    },
+    {
+      "number": 18,
+      "group": "B",
+      "center": "research",
+      "requirement": "策略去重",
+      "evidencePaths": [
+        "scripts/factor-research-agent.js",
+        "src/core/strategy-health-monitor.js"
+      ],
+      "acceptance": "因子相关性、信号重叠与独立贡献实测"
+    },
+    {
+      "number": 19,
+      "group": "B",
+      "center": "research",
+      "requirement": "策略解释",
+      "evidencePaths": [
+        "src/core/daily-pick-review.js",
+        "src/research/automatic-research.js"
+      ],
+      "acceptance": "入选证据、版本、理由及风险来自冻结时点"
+    },
+    {
+      "number": 20,
+      "group": "B",
+      "center": "research",
+      "requirement": "反向验证",
+      "evidencePaths": [
+        "src/core/daily-pick-review.js",
+        "src/core/strategy-health-monitor.js"
+      ],
+      "acceptance": "反例及失效条件留档，禁止单例晋级"
+    },
+    {
+      "number": 21,
+      "group": "C",
+      "center": "verification",
+      "requirement": "自动复盘",
+      "evidencePaths": [
+        "src/core/pick-review-horizons.js",
+        "src/core/daily-pick-review.js",
+        "src/server/daily-pick-runtime.js"
+      ],
+      "acceptance": "1/3/5/10/20日全量冻结结果及未到期、缺价状态"
+    },
+    {
+      "number": 22,
+      "group": "C",
+      "center": "verification",
+      "requirement": "失败学习",
+      "evidencePaths": [
+        "src/core/daily-pick-review.js",
+        "src/core/pick-review-diagnostics.js"
+      ],
+      "acceptance": "保留全部已冻结成功、失败、缺证和撤回记录"
+    },
+    {
+      "number": 23,
+      "group": "C",
+      "center": "verification",
+      "requirement": "概率校准",
+      "evidencePaths": [
+        "src/core/probability-reliability.js",
+        "src/core/probability-reliability-store.js"
+      ],
+      "acceptance": "样本量、真实频率及校准误差可审计"
+    },
+    {
+      "number": 24,
+      "group": "C",
+      "center": "verification",
+      "requirement": "模型治理",
+      "evidencePaths": [
+        "src/core/pick-review-protocol.js",
+        "src/core/strategy-health-monitor.js"
+      ],
+      "acceptance": "原协议隔离窗保留，未来信息与漂移门禁验证"
+    },
+    {
+      "number": 25,
+      "group": "C",
+      "center": "verification",
+      "requirement": "知识沉淀",
+      "evidencePaths": [
+        "config/intelligence-skills.json",
+        "src/research/automatic-research.js"
+      ],
+      "acceptance": "本地证据、反例、版本可检索；真实知识库待验证"
+    },
+    {
+      "number": 26,
+      "group": "C",
+      "center": "research",
+      "requirement": "AI调用优化",
+      "evidencePaths": [
+        "src/research/automatic-research.js",
+        "src/server/worker-admission-budget.js"
+      ],
+      "acceptance": "相同研究证据共享，统计实际重复调用"
+    },
+    {
+      "number": 27,
+      "group": "C",
+      "center": "research",
+      "requirement": "AI防幻觉",
+      "evidencePaths": [
+        "src/core/daily-pick-review.js",
+        "src/core/system-readiness.js"
+      ],
+      "acceptance": "缺证明确不确定，事实与推断分离"
+    },
+    {
+      "number": 28,
+      "group": "C",
+      "center": "business",
+      "requirement": "模块联动",
+      "evidencePaths": [
+        "src/core/system-readiness.js",
+        "src/core/runtime-trace.js"
+      ],
+      "acceptance": "行情、财报、新闻、策略、模拟盘联动回执"
+    },
+    {
+      "number": 29,
+      "group": "C",
+      "center": "business",
+      "requirement": "智能预警",
+      "evidencePaths": [
+        "src/core/system-readiness.js",
+        "src/core/strategy-health-monitor.js",
+        "src/research/shortline-notice-scheduler.js"
+      ],
+      "acceptance": "按来源、影响及严重性分级且不扩大权限"
+    },
+    {
+      "number": 30,
+      "group": "C",
+      "center": "business",
+      "requirement": "消息治理",
+      "evidencePaths": [
+        "src/research/shortline-notice-scheduler.js",
+        "src/core/runtime-trace.js"
+      ],
+      "acceptance": "公共私密隔离、去重、冷却与真实接收回执"
+    },
+    {
+      "number": 31,
+      "group": "D",
+      "center": "operations",
+      "requirement": "CPU优化",
+      "evidencePaths": [
+        "src/server/worker-admission-budget.js",
+        "src/core/runtime-acceptance.js"
+      ],
+      "acceptance": "相同负载下核心业务与后台资源观测对照"
+    },
+    {
+      "number": 32,
+      "group": "D",
+      "center": "operations",
+      "requirement": "内存优化",
+      "evidencePaths": [
+        "src/server/worker-admission-budget.js",
+        "src/core/stock-observation-queue.js"
+      ],
+      "acceptance": "缓存、队列、工作器与真实RSS长时基线"
+    },
+    {
+      "number": 33,
+      "group": "D",
+      "center": "operations",
+      "requirement": "磁盘优化",
+      "evidencePaths": [
+        "scripts/advanced-safety-operations.js",
+        "src/core/research-workspace-store.js"
+      ],
+      "acceptance": "容量、保留周期、归档、恢复和磁盘增长实测"
+    },
+    {
+      "number": 34,
+      "group": "D",
+      "center": "data",
+      "requirement": "网络优化",
+      "evidencePaths": [
+        "src/research/shortline-quote-fallback.js",
+        "src/core/runtime-trace.js"
+      ],
+      "acceptance": "按同口径记录请求数、限流及退避结果"
+    },
+    {
+      "number": 35,
+      "group": "D",
+      "center": "operations",
+      "requirement": "启动优化",
+      "evidencePaths": [
+        "src/server/worker-admission-budget.js",
+        "src/core/system-readiness.js"
+      ],
+      "acceptance": "可选依赖故障不阻断主服务且启动基线可比"
+    },
+    {
+      "number": 36,
+      "group": "D",
+      "center": "business",
+      "requirement": "前端优化",
+      "evidencePaths": [
+        "public/nova/app.js",
+        "public/nova/market.js",
+        "public/nova/ui.js"
+      ],
+      "acceptance": "复用#725双端与真实浏览器资源对照"
+    },
+    {
+      "number": 37,
+      "group": "D",
+      "center": "skills",
+      "requirement": "任务优化",
+      "evidencePaths": [
+        "src/core/runtime-trace.js",
+        "src/server/daily-pick-runtime.js"
+      ],
+      "acceptance": "无新重复任务；原单飞、退避和有限调度"
+    },
+    {
+      "number": 38,
+      "group": "D",
+      "center": "operations",
+      "requirement": "测试优化",
+      "evidencePaths": [
+        "scripts/run-full-regression.sh",
+        "tests/skills-manager.test.js",
+        "tests/governance-audit.test.js"
+      ],
+      "acceptance": "沿用现有风险分级CI；变更影响域内有效证据复用"
+    },
+    {
+      "number": 39,
+      "group": "D",
+      "center": "operations",
+      "requirement": "仓库治理",
+      "evidencePaths": [
+        "scripts/build-fayo-static.js",
+        "scripts/audit-delivery-footprint.py"
+      ],
+      "acceptance": "沿用#717清理回执；不误删资产及有效历史"
+    },
+    {
+      "number": 40,
+      "group": "D",
+      "center": "operations",
+      "requirement": "依赖治理",
+      "evidencePaths": [
+        "requirements-research-sources.txt",
+        "requirements-six-photo-sources.txt"
+      ],
+      "acceptance": "固定版本、哈希、许可及供应链审核"
+    },
+    {
+      "number": 41,
+      "group": "E",
+      "center": "operations",
+      "requirement": "权限治理",
+      "evidencePaths": [
+        "src/core/bounded-evidence-json.js",
+        "scripts/advanced-safety-operations.js"
+      ],
+      "acceptance": "最小权限、隔离与未授权访问拒绝实测"
+    },
+    {
+      "number": 42,
+      "group": "E",
+      "center": "operations",
+      "requirement": "凭据保护",
+      "evidencePaths": [
+        "src/core/runtime-trace.js",
+        "src/core/bounded-evidence-json.js"
+      ],
+      "acceptance": "审计输出脱敏；不读取或外发凭据"
+    },
+    {
+      "number": 43,
+      "group": "E",
+      "center": "operations",
+      "requirement": "费用治理",
+      "evidencePaths": [
+        "src/core/source-commercial-evidence.js",
+        "scripts/skills-manager.js"
+      ],
+      "acceptance": "收费、未知费用、过期授权、超额请求运行时拦截"
+    },
+    {
+      "number": 44,
+      "group": "E",
+      "center": "operations",
+      "requirement": "健康监控",
+      "evidencePaths": [
+        "src/core/system-readiness.js",
+        "src/core/runtime-acceptance.js"
+      ],
+      "acceptance": "真实业务回执，HTTP状态不等于正常"
+    },
+    {
+      "number": 45,
+      "group": "E",
+      "center": "operations",
+      "requirement": "故障隔离",
+      "evidencePaths": [
+        "src/server/worker-admission-budget.js",
+        "src/core/system-readiness.js"
+      ],
+      "acceptance": "单模块异常不阻断核心看盘与风险"
+    },
+    {
+      "number": 46,
+      "group": "E",
+      "center": "operations",
+      "requirement": "自动恢复",
+      "evidencePaths": [
+        "src/research/market-recovery.js",
+        "src/core/stock-observation-queue.js"
+      ],
+      "acceptance": "有限恢复且保留失败和进度"
+    },
+    {
+      "number": 47,
+      "group": "E",
+      "center": "operations",
+      "requirement": "发布治理",
+      "evidencePaths": [
+        "config/repository-auto-update-owner.json",
+        "src/core/release-provenance.js"
+      ],
+      "acceptance": "旧通道退役；正式签名发布与在途事务门禁"
+    },
+    {
+      "number": 48,
+      "group": "E",
+      "center": "operations",
+      "requirement": "版本治理",
+      "evidencePaths": [
+        "src/core/release-provenance.js",
+        "config/data-source-registry-2026.json"
+      ],
+      "acceptance": "源码、配置、模型、数据契约与回执身份关联"
+    },
+    {
+      "number": 49,
+      "group": "E",
+      "center": "operations",
+      "requirement": "回滚机制",
+      "evidencePaths": [
+        "scripts/advanced-safety-operations.js"
+      ],
+      "acceptance": "隔离演练且不覆盖更新期间新增合法数据"
+    },
+    {
+      "number": 50,
+      "group": "E",
+      "center": "verification",
+      "requirement": "统一验收",
+      "evidencePaths": [
+        "src/core/runtime-acceptance.js",
+        "src/core/system-readiness.js",
+        "scripts/governance-audit.js"
+      ],
+      "acceptance": "实际业务、正式版本、资源及费用证据齐全"
+    }
+  ],
+  "healthChecks": [
+    {
+      "number": 1,
+      "name": "行情准确性",
+      "items": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "number": 2,
+      "name": "数据源时效",
+      "items": [
+        2,
+        4
+      ]
+    },
+    {
+      "number": 3,
+      "name": "多源一致性",
+      "items": [
+        3,
+        7
+      ]
+    },
+    {
+      "number": 4,
+      "name": "历史完整性",
+      "items": [
+        6,
+        33
+      ]
+    },
+    {
+      "number": 5,
+      "name": "51项技能状态",
+      "items": [
+        11,
+        12,
+        13,
+        15
+      ]
+    },
+    {
+      "number": 6,
+      "name": "策略运行",
+      "items": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "number": 7,
+      "name": "每日复盘",
+      "items": [
+        21,
+        22
+      ]
+    },
+    {
+      "number": 8,
+      "name": "AI证据质量",
+      "items": [
+        23,
+        24,
+        26,
+        27
+      ]
+    },
+    {
+      "number": 9,
+      "name": "财务风险",
+      "items": [
+        27,
+        28,
+        29
+      ]
+    },
+    {
+      "number": 10,
+      "name": "新闻公告",
+      "items": [
+        27,
+        28
+      ]
+    },
+    {
+      "number": 11,
+      "name": "模拟盘账务",
+      "items": [
+        5,
+        28,
+        49
+      ]
+    },
+    {
+      "number": 12,
+      "name": "飞书公共通道",
+      "items": [
+        10,
+        30
+      ]
+    },
+    {
+      "number": 13,
+      "name": "飞书私密通道",
+      "items": [
+        30,
+        41,
+        42
+      ]
+    },
+    {
+      "number": 14,
+      "name": "CPU占用",
+      "items": [
+        31
+      ]
+    },
+    {
+      "number": 15,
+      "name": "内存占用",
+      "items": [
+        32
+      ]
+    },
+    {
+      "number": 16,
+      "name": "磁盘容量",
+      "items": [
+        33
+      ]
+    },
+    {
+      "number": 17,
+      "name": "网络请求",
+      "items": [
+        9,
+        34
+      ]
+    },
+    {
+      "number": 18,
+      "name": "后台队列",
+      "items": [
+        13,
+        37,
+        45
+      ]
+    },
+    {
+      "number": 19,
+      "name": "数据授权及费用",
+      "items": [
+        40,
+        43
+      ]
+    },
+    {
+      "number": 20,
+      "name": "版本及回滚",
+      "items": [
+        47,
+        48,
+        49
+      ]
+    }
+  ]
+}
