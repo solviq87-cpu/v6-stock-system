@@ -36,8 +36,9 @@ function quoteObservationView(row,now=Date.now()){
  const crossDateRecent=quoteStatus==='recent-unverified'&&tradeDate!==aShareCalendarDate(now);
  if(crossDateRecent)quoteStatus='stale';
  const conflicting=explicitQuoteConflict(row)||(quoteAt!==null&&row?.tradeDate!=null&&row.tradeDate!==tradeDate);
- if(conflicting)quoteStatus='unknown';
- const missingReason=conflicting?'conflicting-quote-evidence':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
+ const withdrawn=negativeQuoteDeclaration(row)||['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row?.[k]!=null&&row[k]!==false);
+ if(conflicting||withdrawn)quoteStatus='unknown';
+ const missingReason=conflicting?'conflicting-quote-evidence':withdrawn?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
  return {quoteAt,quoteSource:quoteSource||null,source:quoteSource||null,receivedAt,tradeDate,mode,
    quoteAgeMs,quoteStatus,freshness:quoteStatus,missingReason,canTrade:false,canNotify:false,verifiedLive:false};
 }
@@ -49,11 +50,13 @@ function quoteModesAllowUse(row){
   typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode))&&
   ['priceBasis','adjustment','adjust','priceAdjustment'].every(key=>!Object.hasOwn(row||{},key)||row[key]==='unadjusted');
 }
-const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic'];
+const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic','retracted','withdrawn','revoked','invalidated','superseded','expired'];
+const negativeQuoteDeclaration=row=>['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict|conflicting|simulation|simulated|synthetic|mock|fixture|stale|historical|future|unknown|not-realtime)$/i.test(row[k].trim()))||
+ ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>row?.[k]!=null);
 const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended','halt'];
 function quoteSourceIsLiveObservation(row){
  const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
- return quoteModesAllowUse(row)&&!invalidBooleanFlags(row,observationFlags)&&
+ return quoteModesAllowUse(row)&&!explicitQuoteConflict(row)&&!negativeQuoteDeclaration(row)&&!invalidBooleanFlags(row,observationFlags)&&
    !/simulat|readOnlyBackup/i.test(source)&&!/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)&&
    !observationFlags.some(flag=>row?.[flag]===true);
 }
@@ -84,12 +87,13 @@ function quoteSnapshotFields(row){
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
  const flags=Object.fromEntries([...observationFlags,'tradable','suspended','halt']
    .filter(flag=>typeof row?.[flag]==='boolean').map(flag=>[flag,row[flag]]));
- const blockedMode=!quoteModesAllowUse(row);
+ const blockedMode=!quoteModesAllowUse(row)||negativeQuoteDeclaration(row);
  const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
  return {quoteAt,quoteSource:source||null,receivedAt,
    ...(Object.hasOwn(row||{},'priceBasis')?{priceBasis:['unadjusted','qfq','hfq'].includes(row.priceBasis)?row.priceBasis:'unknown'}:{}),
    ...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
    ...flags,...(explicitQuoteConflict(row)||row?.tradeDate!=null&&typeof row.tradeDate!=='string'?{sourceConflict:true}:{}),
+   ...(negativeQuoteDeclaration(row)?{evidenceStatus:'invalidated'}:{}),
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),

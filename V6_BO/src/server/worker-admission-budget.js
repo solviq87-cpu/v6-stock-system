@@ -10,7 +10,18 @@ const definitions=Object.freeze({
  'stock-observation':192,'public-factor':192,'linked-intelligence':192,
  'learning-runtime':192,'decision-financial-cache':192,'release-provenance':96,'advanced-account-risk':128
 });
-const names=Object.keys(definitions),HEADER=8,MODE_INDEX=HEADER+names.length*2,LENGTH=MODE_INDEX+1;
+const names=Object.keys(definitions),HEADER=8,MODE_INDEX=HEADER+names.length*2,PAUSE_INDEX=MODE_INDEX+1,LENGTH=PAUSE_INDEX+1;
+// Process-start opt-in for optional research only. Never pause market recovery,
+// financial cache, release inspection or the reserved account-risk worker.
+const optionalKinds=Object.freeze(['research','adaptive-research','research-workspace','public-factor','linked-intelligence','learning-runtime']);
+const bitFor=kind=>1n<<BigInt(names.indexOf(kind));
+const optionalMask=optionalKinds.reduce((mask,kind)=>mask|bitFor(kind),0n),invalidPauseBit=1n<<32n;
+function parseOptionalPause(value){
+ if(value===undefined||value==='')return 0n;
+ const parts=typeof value==='string'&&value.length<=256?value.split(',').map(x=>x.trim()):[];
+ if(!parts.length||new Set(parts).size!==parts.length||parts.some(kind=>!optionalKinds.includes(kind)))return optionalMask|invalidPauseBit;
+ return parts.reduce((mask,kind)=>mask|bitFor(kind),0n);
+}
 // Slots 2/3 belong exclusively to background work; slot 4 is reserved for risk.
 // Every background declaration is <=384 MiB, so two atomic slots also enforce
 // the fixed 768 MiB aggregate even during an interrupted metadata publication.
@@ -65,6 +76,7 @@ function createAdaptiveAdmission({sample=sampleHostResources,monotonic=()=>perfo
 const adaptive=isMainThread&&process.env.V6_ADAPTIVE_WORKER_BUDGET==='1'?createAdaptiveAdmission():null;
 let state=null,owner=0n;
 if(isMainThread){state=new BigInt64Array(new SharedArrayBuffer(LENGTH*8));Atomics.store(state,0,MAGIC);
+ Atomics.store(state,PAUSE_INDEX,parseOptionalPause(process.env.V6_PAUSED_OPTIONAL_RESEARCH_WORKERS));
  if(adaptive)Atomics.store(state,MODE_INDEX,adaptive.update().mode==='limited'?MODE_LIMITED:MODE_NORMAL);}
 else if(inherited?.shared instanceof SharedArrayBuffer&&inherited.shared.byteLength===LENGTH*8&&
  typeof inherited.owner==='bigint'&&inherited.owner>0n&&inherited.owner<=MAX_ID&&typeof inherited.token==='bigint'){
@@ -80,6 +92,7 @@ function tryAcquire(kind){
  // A reclaimed inherited lease cannot open a new child slot.
  const ownerActive=()=>isMainThread||[2,3,4].some(slot=>Atomics.load(state,slot)===inherited.token);
  if(!ownerActive())return null;
+ if((Atomics.load(state,PAUSE_INDEX)&bitFor(kind))!==0n){count(HEADER+index*2+1);return null;}
  const risk=kind==='advanced-account-risk',lane=risk?lanes.risk:lanes.background;
  if(!risk&&adaptive)Atomics.store(state,MODE_INDEX,adaptive.update().mode==='limited'?MODE_LIMITED:MODE_NORMAL);
  const limited=()=>!risk&&Atomics.load(state,MODE_INDEX)===MODE_LIMITED;
@@ -142,6 +155,10 @@ function stats(){
   lane.active++;lane.declaredOldGenerationSizeMb+=known?jobs[index].declaredOldGenerationSizeMb:slot===4?128:384;
   if(known)jobs[index].active++;
  }
+ const pause=state?Atomics.load(state,PAUSE_INDEX):0n;
+ result.optionalAdmission={status:!state?'unavailable':pause&invalidPauseBit?'invalid-configuration':pause?'paused':'default',
+  pausedKinds:optionalKinds.filter(kind=>(pause&bitFor(kind))!==0n),scope:'process-start-optional-research-admission-only',
+  existingLeasesCancelled:false,riskReservationChanged:false,restartRequiredToChange:true};
  const mode=state?Atomics.load(state,MODE_INDEX):0n;
  result.adaptiveAdmission={enabled:mode===MODE_NORMAL||mode===MODE_LIMITED,
   mode:mode===MODE_LIMITED?'limited':mode===MODE_NORMAL?'normal':'disabled-or-unavailable',
@@ -149,4 +166,4 @@ function stats(){
   localObservation:adaptive?adaptive.view():null,riskReservationChanged:false,hostCapacityCertified:false};
  return result;
 }
-module.exports={tryAcquire,stats,createAdaptiveAdmission,sampleHostResources};
+module.exports={tryAcquire,stats,createAdaptiveAdmission,sampleHostResources,parseOptionalPause};

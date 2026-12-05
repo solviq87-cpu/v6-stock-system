@@ -10,7 +10,7 @@ const copy=x=>structuredClone(x);
 const report=()=>inventoryReport(cfg,routes,scripts,()=>true);
 const ids=[1,2,9,10,11,12,14,15,16];
 test('all first sixteen project references are fixed observations, not install approvals',()=>{
- const r=report();assert.equal(r.candidateCount,51);assert.equal(r.pinnedReferenceCount,23);assert.equal(r.observedLicenseFileCount,20);
+ const r=report();assert.equal(r.candidateCount,51);assert.ok(r.pinnedReferenceCount>=23);assert.ok(r.observedLicenseFileCount>=20);assert.equal(r.pinnedReferenceCount,cfg.candidates.filter(c=>c.publicUpstreamObservation?.observedCommit).length);assert.equal(r.observedLicenseFileCount,cfg.candidates.filter(c=>c.publicUpstreamObservation?.licenseEvidence).length);
  assert.equal(r.candidates.slice(0,16).filter(c=>c.upstreamReferenceObserved).length,16);
  for(const n of ids){const c=r.candidates[n-1];assert.equal(c.status,'REFERENCE_ONLY');assert.equal(c.upstreamLicenseFileObserved,true);assert.match(c.publicUpstreamObservation.observedCommit,/^[a-f0-9]{40}$/);}
  assert.ok(r.candidates.every(c=>!c.modelWeightsVerified&&!c.dataEntitlementVerified&&!c.dependencyChainVerified&&!c.externalProposalDecision.allowed));

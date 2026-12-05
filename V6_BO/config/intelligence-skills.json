@@ -851,13 +851,32 @@
       "aliases": [],
       "policy": "source-pending",
       "group": "global-research",
-      "routeIds": [],
-      "upstreamHint": null,
+      "routeIds": [
+        "akshare-em-daily",
+        "eastmoney-public-history",
+        "yfinance",
+        "yfinance-hk"
+      ],
+      "upstreamHint": "https://github.com/RKiding/Awesome-finance-skills",
       "upstreamVersion": null,
       "licenseAtPinnedVersion": null,
       "integritySha256": null,
       "upstreamAudit": "pending",
-      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+      "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+      "publicUpstreamObservation": {
+        "date": "2026-12-05",
+        "observedCommit": "853f09b4d0baae747759ed31e21ed5c5b2316a5f",
+        "readmeEvidence": {
+          "path": "README.md",
+          "blobSha": "b51262eecc6156f7de994e640ad017a170612b74"
+        },
+        "license": "Apache-2.0",
+        "licenseEvidence": {
+          "path": "LICENSE",
+          "blobSha": "0814556c5e9706932d2012b267823db5609dd20c"
+        },
+        "scope": "固定根目录与技能文件已阅读。skills/alphaear-stock/SKILL.md blob 0603df72fdac2af7e89e399311761cfc16722b69；scripts/stock_tools.py blob 15d9ef49b7be7b2fd60c834bb4e2590194717fee。参考股票搜索、历史OHLCV、基本面；现有东方财富历史与AKShare同上游，Yahoo路线另行授权。代码有自动更新、本地数据库和修改代理环境逻辑，不安装、不运行、不改变系统代理；根许可证不授予市场数据许可。"
+      }
     },
     {
       "number": 29,

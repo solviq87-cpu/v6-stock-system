@@ -983,3 +983,83 @@ Git对象：
 | 合计 | 0 | 130 | 11 | 141 |
 
 管理推进率130/141=92.20%，较第17批+12项（8.51个百分点）。十一项仍待继续；重点A28真实身份及本地复用、B15技能停用、B28跨业务证据、B36/38/39前端性能增量测试与仓库治理、B47/49安全发布回滚及B01剩余三项原编号恢复与实测。严禁为了覆盖进度扩大生产权限或把静态治理变成正式验收。
+
+
+## 第19批 · 剩余编号局部证据收口、可选线程停用、全端证据及发布回滚防护（2026-12-05）
+
+父 5dfff71f61b83be4170b518398a5272f74b81a05；集中PR #727。第18批CI 47509211064 / 47509211130 / 47509211062 全部成功。生产只读20261205aa，PC/手机200/200、网关1.3.0；未安装第三方、改变生产配置或执行发布/回滚、外发、交易。此批结束首次局部治理覆盖，不是发布批准或生产验收完成。
+
+| 原始ID | 实际源码/证据 | 仍未验收 |
+|---|---|---|
+| A28 alphaear-stock | 经公开仓库固定提交[853f09b4](https://github.com/RKiding/Awesome-finance-skills/commit/853f09b4d0baae747759ed31e21ed5c5b2316a5f)读回README、Apache-2.0根许可证、实际skills/alphaear-stock/SKILL.md及scripts/stock_tools.py；确切参考及原AKShare/Eastmoney历史、yfinance/HK四线路写回原51项登记。观察到脚本自动更新、数据库及改变代理环境逻辑，禁止执行或安装。 | 代码安全、模型及数据权利、港美股实际覆盖和集成均未验；原同上游不计独立票。全表24项固定观察、21项根许可证文件。 |
+| B15 技能停用 | 原worker-admission-budget增加进程启动可选环境变量V6_PAUSED_OPTIONAL_RESEARCH_WORKERS，唯一允许列表六种可选研究工作器；原主线程共享原子停用位，继承子线程不得绕过。未配置时原行为不变，畸形配置暂停可选研究且保留原风险、财报缓存、观察及发布检查通道；readiness投影停用列表而非原环境值。 | 未在生产配置或启用；不是事务化在线热停用，不强停已准入任务，解除须按原运维流程重启，实际影响及恢复待验。 |
+| B28 业务联动 | 原system-readiness行情采集/持久化/消费版本回执不得把历史恢复标为当前正常，采集成功时点、原报价时点与保存回执矛盾降级；原共享quoteSnapshotFields保留否决证据供各原入口。 | 未获得真实行情、财报、新闻、模拟盘及各消费者全链同源运行回执。 |
+| B36 前端优化 | 原双端nova/client.js共用轮询器将畸形/抛异常间隔退回5000ms，visibility/online事件突发只保留一项在途resume，沿用原刷新队列和权限。 | 不声明真实浏览器CPU、内存、页面响应或真实网络次数改善。 |
+| B38 增量测试 | 原check-critical-mutations拒绝无效TAP耗时，冻结运行前HEAD与Git状态、完成后核对及原文件哈希；明确区分干净检出与修改工作区。 | 未运行七项完整变异或CI影响域全套原生，工作区状态相同不是全源码动态依赖完整性证明。 |
+| B39 仓库治理 | 原audit-delivery-footprint.py拒绝浮动引用、缩写SHA及非实际同一提交，输出独占新建，不覆盖已有报告；保持原重复资产只观察不删除。 | 未跑完整仓库字节盘点或实际静态包构建，不删有效资产。 |
+| B47 发布治理 | 原managed-repository-auto-update对候选/期望/回执身份拒绝非字符串SHA；原retired所有者配置、旧自动发布工作流停用及历史冻结恢复边界保持（原退休说明docs/validation/fayo-legacy-publisher-retirement-20261204/README.md）。 | 原在途旧事务与真实签名发布、正式运行身份仍需现场核验；不启动旧发布、读凭据或绕过恢复。 |
+| B49 回滚治理 | 原fayo-settings-rollback-rehearsal先安全有界读取四份源码、确认旧新路径及源码不同后再加载，前后校验原字节；原隔离临时卷与后写配置保留断言不变。 | 仍须两份可信独立检出执行实际原生演练；未访问真实历史备份、账户及飞书配置，不进行生产回滚。 |
+
+### B01十个原编号证据回填（旧7个局部进度身份不全，本次逐项补齐可追溯映射）
+
+旧B01七项来源于用户前期基线，不能把任意三项直接叠加。以下逐个绑定原文件、已存在的实际消费者/历史验证文件和本次修复；只证明各原编号存在局部实现或局部验证，未复用历史绿灯作为当前SHA整仓结果。
+
+| ID | 原有可查证据与本次局部变化 | 完整验收缺口 |
+|---|---|---|
+| B01 统一数据接口 | 原quote-observation-view→quoteSnapshotFields/quoteUseEligibility→市场、池、持仓等消费者；V6_BO/docs/DATA_CONSUMER_TRUTHFULNESS_20261113.md 逐入口回执与tests/market-consumer-contract.test.js（父blob 976aae1f89568113301264f54d08aa4ae7c10c7f）；本次同一原价格行的否决状态保留，禁止刷新时点复活已撤回证据。 | 所有运行消费者同合同同证券核验 |
+| B02 数据溯源 | 原data-source-lineage父blob a4925494587de8933579ebb1fab915bcc5d79fb6及quote-observation-view原时点/来源/实际接收；docs/validation/fayo-stage3/FLM.tsv F05/F06，原身份与单位证据；本次撤回时点原样用于否决而不补新时钟。 | 供应商原始真实性/时间/用途授权 |
+| B03 冲突核验 | 原multi-source-price-consensus确切上游分组、同时间同价格比较；本次显式畸形否决字段也不进入有效票，system-readiness双别名矛盾隔离全部涉及证券。 | 真实同口径实时交叉验证 |
+| B04 行情时效 | 原quote-observation-view保持15秒和同日门槛、拒绝撤回、过期、矛盾声明及复用池丢失否决；原quote-observation-view.test.js父blob 7bf4cc0e24e16d8aa6527e5105e9c63b3d55ec3f。 | 真实供应商新鲜度和实际时间 |
+| B05 价格隔离 | 原quoteObservationView、klineObservation、valuationObservation及消费契约文档：历史K线、沿用估值、成本、资金与执行价分开；本次新增显式失效标识不得升级为执行价。 | 双端全部卡片和原正式模拟账户 |
+| B06 数据完整性 | 原market-evidence-quality父blob 5620f5b2bd8049d1b3d9cf076e91defd486ccefd真实分母、单位及缺项统计；本次矛盾证券双别名去重确保另一个受影响代码也不计有效覆盖。 | 实际全市场完整分母、缺失/单位现场核验 |
+| B07 数据可信度 | 原market-evidence-quality 85分上限仅表示覆盖、独立与外部认证false；原多源比较不把同上游包装计独立来源；本次畸形否决及来源声明不能获得有效证据票。 | 持续独立性、来源许可、真实行情核验 |
+| B08 数据恢复 | 原shortline-quote-fallback父blob f6217eef243f5f457c5557537aad129107bbbd51，原有有界请求、来源身份和回拨门禁；docs/validation/fayo-stage3/FLM.tsv F02/F06 记载原回源及备用同源测试，本次原历史恢复回执不能认证当前正常。 | 实际合法备用源恢复、限流/熔断、长期采样 |
+| B09 数据共享 | 第16批原market-source-cadence父blob 356fbbf9f93603c36e56964cfd922da32dd53d70、原market-source-cadence.test.js父blob 5140d1ff469a8b4a1f2c7c629fb07980d0301dea，原并发请求合并、容量与冷却；第18批确切路线引用复用报告，本次浏览器恢复事件合并。 | 真网络调用统计和跨进程限额 |
+| B10 全端对账 | 原market-response-snapshot父blob c5a0debd68cefd7326f33a048169adb583b04899相同证券同口径冲突原隔离、原双端共用nova/client、原notification-delivery-view第18批以及本次readiness持久/消费与时点校验。 | 真实同一交易日同范围双端/策略/飞书端到端 |
+
+源码与新增/调整回归Git blob：
+- V6_BO/config/intelligence-skills.json 73e071e6a0a140d6ea890690753ace5f05c4c596
+- V6_BO/src/server/worker-admission-budget.js 5f5d972928c00573254e8734f5654ef5b395bee4
+- V6_BO/src/core/quote-observation-view.js 8501a8df0cfd3b15623ea25cc7c193b706d6d1ac
+- V6_BO/src/core/system-readiness.js 9ee9d00ec51e6a2bd80a3da3c9afa8a39ad371f9
+- V6_BO/src/core/multi-source-price-consensus.js 23695347cd5f3664798bac449a8f4dc9e54649b6
+- V6_BO/public/nova/client.js 352724f191c4a645635579b9eeb7e944d2042db9
+- V6_BO/scripts/check-critical-mutations.js 52389875bc2471495c7d9835ce1b0e51fdb27a70
+- V6_BO/scripts/audit-delivery-footprint.py 9ec5c330aa9a460452fae830fe5fdb2be7d8613d
+- V6_BO/scripts/managed-repository-auto-update.js d4d213b405028ca8e7244709e0a66ee32ac5c0f0
+- V6_BO/scripts/fayo-settings-rollback-rehearsal.js 3bb18ede79914113462ff0aa05c6c52c5bf3e473
+- V6_BO/tests/intelligence-batch17-reference-governance.test.js 7603ca4be40b4c6ff4baf8172892ec2772c3b1aa
+- V6_BO/tests/intelligence-batch19-final-governance-boundaries.test.js dd48279b9852eb84dedd557cfb14681241378bf9
+
+实际测试：
+- 准确父/候选V8隔离第一组1/8→8/8（真实原源码，时钟、日历、runtime/gap投影、浏览器事件/timer与require替身；含有效报价对照、失效报价、证券双别名、历史恢复回执、畸形多源否决、无效间隔、突发恢复、变异耗时）。
+- 第二组0/2→2/2（固定SHA类型、旧新相同根在加载代码前拒绝；原发布/文件系统、hash、断言替身）；累计1/10→10/10。并未执行整仓原生业务、签名发布或真实回滚。
+- 本地真实 Node v22.16.0：复制最终worker-admission-budget准确源码，实际git hash-object=5f5d972928c00573254e8734f5654ef5b395bee4；node --check成功；node --test独立5/5通过、0失败、0跳过。使用真实Worker、SharedArrayBuffer/Atomics、子进程与合成环境配置，覆盖默认双槽+风险槽、定向停用、畸形配置保留关键通道、真实子线程共享停用、原拒绝计数及重新启动恢复。未改实际生产环境。
+- 本地真实Python：git hash-object核对audit-delivery-footprint.py=9ec5c330aa9a460452fae830fe5fdb2be7d8613d，py_compile成功；unittest 2/2通过（无效浮动/缩写/畸形SHA在builder加载前拒绝；解析出不同SHA时不遍历树，builder为受控替身）。未执行整仓字节清点或输出覆盖现场试验。
+- 新增10项仓库原生回归已编译，尚未整仓执行；修正第17批测试硬编码旧参考数量，改为与原登记实际数量对账并保留旧基线下限。整仓直接下载实测DNS无法解析github.com，故当前使用已授权GitHub精确对象与本地独立验证；不能宣称全部原生测试或生产绿灯。首次两次准备TAP脚本替换未匹配，未写入任何对象，最终只修改原check-critical-mutations，不更改verify-tap-completeness。未读取实际凭据、无新费用。
+
+### 固定进度看板（第十九批）
+
+父130/141。A28+1；B01旧7项身份不齐，本次上述B01—B10每项均有局部路径/证据映射，按保守下限10/10而非额外叠加10项（+3）；B15+1、B28+1、B36/38/39+3、B47/49+2。共增加11项首次或恢复可追溯局部覆盖，A51/51、B50/50、C40/40。完整验收仍0/141；不为进度伪造实际行情或测试结果。
+
+| 分组 | 完整验收 | 部分推进 | 待继续 | 总数 |
+|---|---:|---:|---:|---:|
+| A01 金融与量化开源项目 | 0 | 16 | 0 | 16 |
+| A02 专项金融技能 | 0 | 6 | 0 | 6 |
+| A03 扩展金融能力 | 0 | 10 | 0 | 10 |
+| A04 FAYO Design | 0 | 1 | 0 | 1 |
+| A05 金融工作流及安全 | 0 | 10 | 0 | 10 |
+| A06 交易日及数据技能 | 0 | 5 | 0 | 5 |
+| A07 高级量化研究 | 0 | 3 | 0 | 3 |
+| B01 数据真实性及一致性 | 0 | 10 | 0 | 10 |
+| B02 技能与策略治理 | 0 | 10 | 0 | 10 |
+| B03 自主学习与复盘 | 0 | 10 | 0 | 10 |
+| B04 性能与轻量化 | 0 | 10 | 0 | 10 |
+| B05 安全运维及发布 | 0 | 10 | 0 | 10 |
+| C01 行情与市场联动 | 0 | 10 | 0 | 10 |
+| C02 资金、新闻及财务联动 | 0 | 10 | 0 | 10 |
+| C03 策略、选股与模拟盘联动 | 0 | 10 | 0 | 10 |
+| C04 复盘、学习及系统联动 | 0 | 10 | 0 | 10 |
+| 合计 | 0 | 141 | 0 | 141 |
+
+管理推进率141/141=100%，完整验收0%。后续第20批转入原编号逐项真实验收，而非继续堆新增参考或把橙色标为绿色。优先准确候选SHA完整源码原生回归、业务及浏览器真实测试、交易日同证券同口径对账与真实来源权利、生产只读版本/双端/飞书/资源和安全发布及可回滚演练。保留所有真实历史，发布需按原门禁，草稿CI不得替代。
