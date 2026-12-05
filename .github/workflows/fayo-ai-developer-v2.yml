@@ -1,0 +1,181 @@
+name: FAYO AI Developer 2.0 (batch)
+on:
+  pull_request:
+    paths:
+      - 'scripts/fayo-ai-v2/**'
+      - '.github/workflows/fayo-ai-developer-v2.yml'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: '中文开发任务（公开仓库，禁止填写密钥、账户或生产数据）'
+        type: string
+        required: false
+      mode:
+        description: '零API费用发现 / 生成预览 / 隔离分支和草稿PR'
+        type: choice
+        options:
+          - dry-run
+          - preview
+          - draft
+        default: dry-run
+      batch_size:
+        description: '单批最多处理文件数'
+        type: choice
+        options:
+          - '1'
+          - '3'
+          - '5'
+          - '10'
+        default: '5'
+      budget_usd:
+        description: '单批API预算估算上限（美元，非账单硬限额）'
+        type: choice
+        options:
+          - '0.5'
+          - '1.0'
+          - '2.0'
+        default: '1.0'
+      paths:
+        description: '可选：指定仓库相对路径，英文逗号分隔；留空自动选取'
+        type: string
+        required: false
+      resume_branch:
+        description: '可选：继续上一成功批次的 ai-batch/ 分支；任务文本保持一致'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'fayo-api-code-assistant' || format('fayo-ai-v2-unit-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/fayo-ai-v2
+      - name: Compile and run offline policy and workflow runner unit tests
+        run: |
+          python3 -m py_compile scripts/fayo-ai-v2/runner.py
+          python3 -m unittest discover -s scripts/fayo-ai-v2 -p 'test_*.py' -v
+
+  generate:
+    needs: unit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.build.outputs.ready }}
+      source_sha: ${{ steps.build.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/fayo-ai-v2
+      - name: Discover eligible source files with no OpenAI credential or request
+        if: inputs.mode == 'dry-run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/fayo-ai-v2/runner.py generate
+      - name: Bounded model planning and replacements; never execute generated code
+        id: build
+        if: inputs.mode != 'dry-run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 scripts/fayo-ai-v2/runner.py generate
+      - name: Save public-safe checkpoint and proposal
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fayo-v2-proposal-${{ github.run_attempt }}
+          path: |
+            ai-v2-out/status.json
+            ai-v2-out/proposal.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  validate:
+    needs: generate
+    if: github.event_name == 'workflow_dispatch' && needs.generate.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+          sparse-checkout: scripts/fayo-ai-v2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ needs.generate.outputs.source_sha }}
+          path: source
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          sparse-checkout: V6_BO
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fayo-v2-proposal-${{ github.run_attempt }}
+          path: ai-v2-out
+      - name: Verify blob identity and run existing tests in offline read-only container
+        run: python3 control/scripts/fayo-ai-v2/runner.py validate
+      - name: Save actual validation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fayo-v2-validation-${{ github.run_attempt }}
+          path: ai-v2-out/validation.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish-review:
+    needs: [generate, validate]
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'draft' && needs.validate.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+          sparse-checkout: scripts/fayo-ai-v2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fayo-v2-proposal-${{ github.run_attempt }}
+          path: ai-v2-out
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fayo-v2-validation-${{ github.run_attempt }}
+          path: ai-v2-out
+      - name: Atomically commit verified files to isolated review branch; draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 control/scripts/fayo-ai-v2/runner.py publish
+      - name: Save branch and PR receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fayo-v2-receipt-${{ github.run_attempt }}
+          path: ai-v2-out/receipt.json
+          if-no-files-found: ignore
+          retention-days: 7

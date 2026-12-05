@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import os
 import re
 import stat
@@ -43,6 +44,36 @@ SKIP_PREFIXES = (
 )
 
 APP_PREFIXES = ("V6_BO/", "V6_WEB/", "ashare-strategy-lab/", "streamlit_readonly/")
+
+# Owner-approved, independent development tools only. No blanket exemption by
+# directory, filename, workflow event or provider. Every approval binds the
+# exact reviewed bytes and only the two named OpenAI indicators. A changed
+# approved file requires explicit re-review and a new pin; all other rules
+# remain active even for an approved file. Production runtime is never exempt.
+APPROVED_DEVELOPMENT_MODEL_FILES = {
+    ".github/workflows/fayo-api-code-assistant.yml":
+        "20c7f78726d5eb3181ed2d93b864e2a9a3397d420639dcc83c5076b5fdc522c0",
+    ".github/workflows/fayo-ai-developer-v2.yml":
+        "a94427530d3d16d163baaad89bedb782d3a8cbb28bc6f5dd670e1f474b91689e",
+    "scripts/fayo-ai-v2/runner.py":
+        "1bac07f3942379c3c9e459e99a1e170295a408fd3b204cbf511930f53d329236",
+    ".github/workflows/fayo-ai-developer-v3.yml":
+        "c0f38ed075dfa9403953f9bfdee1e3e4dc2961339a6f8cb3e1a969f0b633b155",
+    ".github/workflows/fayo-ai-developer-v3-batch.yml":
+        "55d5145349f28bbd4b019f3f672f22a7ba6f8eb0ef83537948523a21a731e403",
+    "scripts/fayo-ai-v2/orchestrator.py":
+        "10d2ca5d546dbefa13a19ff9b2e24ccdfb6c44bc8cc6befa69c1e9dc5c1cd918",
+}
+APPROVED_DEVELOPMENT_MODEL_INDICATORS = frozenset({
+    "OpenAI API host", "OpenAI API key variable",
+})
+# Detect accidental coupling of the shipped application to either developer
+# tool even when the import/launcher does not itself name a hosted provider.
+DEVELOPMENT_ENTRYPOINT = re.compile(
+    r"fayo-ai-v2[/\\]|fayo-ai-developer-v2\.yml|fayo-ai-developer-v3(?:-batch)?\.yml|fayo-api-code-assistant\.yml",
+    re.I,
+)
+
 
 FORBIDDEN_PATH_PARTS = (
     "/.openai/",
@@ -245,6 +276,10 @@ def is_runtime_scope(path: str) -> bool:
         return False
     if path.startswith(".github/"):
         return True
+    # Independently scan developer tool source as well; unknown helpers are
+    # subject to the same prohibitions, not an implicit exemption.
+    if path.startswith("scripts/fayo-ai-v2/"):
+        return Path(path).suffix.lower() in TEXT_SUFFIXES or path in APPROVED_DEVELOPMENT_MODEL_FILES
     name = Path(path).name.lower()
     configuration = (name in {"dockerfile", "procfile", ".env", "package-lock.json", "npm-shrinkwrap.json",
                               "pyproject.toml", "pipfile", "pipfile.lock", "poetry.lock", "uv.lock"}
@@ -264,6 +299,7 @@ def main() -> int:
         print("Runtime audit cannot establish the tracked Git file set.", file=sys.stderr)
         return 1
     checked = 0
+    approved_count = 0
 
     for path in files:
         lowered = path.lower()
@@ -279,16 +315,25 @@ def main() -> int:
                     or any(parent.is_symlink() for parent in full.parents if parent != ROOT and parent.is_relative_to(ROOT))
                     or not full.resolve().is_relative_to(ROOT)):
                 raise OSError("runtime path is not a regular in-repository file")
-            text = full.read_text(encoding="utf-8")
+            raw = full.read_bytes()
+            text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
         except (UnicodeDecodeError, OSError, RuntimeError):
             violations.append(f"{path}: runtime file could not be safely inspected")
             continue
 
         checked += 1
+        pin = APPROVED_DEVELOPMENT_MODEL_FILES.get(path)
+        approved_dev = pin is not None and hashlib.sha256(raw).hexdigest() == pin
+        if approved_dev:
+            approved_count += 1
+        if pin is not None and not approved_dev:
+            violations.append(f"{path}: approved development file changed; explicit review required")
         if remote_page_assets(path, text):
             violations.append(f"{path}: external page resource")
+        if path.startswith(APP_PREFIXES) and DEVELOPMENT_ENTRYPOINT.search(text):
+            violations.append(f"{path}: production runtime references independent AI development tooling")
         for pattern, label in FORBIDDEN_PATTERNS:
-            if pattern.search(text):
+            if pattern.search(text) and not (approved_dev and label in APPROVED_DEVELOPMENT_MODEL_INDICATORS):
                 violations.append(f"{path}: {label}")
         for label in manifest_indicators(path, text) + python_import_indicators(path, text):
             violations.append(f"{path}: {label}")
@@ -302,7 +347,8 @@ def main() -> int:
         return 1
 
     print(
-        f"PASS: checked {checked} tracked runtime files; no configured hosted-model/third-party telemetry indicators or external page resources found. "
+        f"PASS: checked {checked} tracked runtime/development files; {approved_count} exact reviewed development file(s); "
+        "no unapproved hosted-model/third-party telemetry indicators or external page resources found. "
         "Static scan only; not proof of all runtime network behavior."
     )
     return 0
