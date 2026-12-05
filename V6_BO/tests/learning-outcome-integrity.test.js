@@ -101,3 +101,33 @@ test('actual auction resolver rejects duplicate, foreign, unclosed or explicitly
  const k=feed(),s={type:'auczt',date:'20261109',price:10,code:'600000'};
  assert.equal(I.usableSameDayBar(s,k,now),k.rows[0]);assert.equal(resolve(s,k),true);assert.equal(I.validSameDay(s),true);
 });
+
+
+test('B22 original auction, next-day and archived label evidence preserve ambiguous conflicts without rewriting failures',()=>{
+ const signal={date:'20261109',type:'trend',code:'600000',nd:{date:'20261110',integrity:{version:'calendar-final-ohlcv-v1',targetDate:'2026-11-10'},nextPct:-5,maxGain:1,closeGain:-5,openGap:0,hit:false}};
+ const auction={date:'20261109',type:'auczt',code:'600000',resolved:{date:'20261109',nextPct:-5,maxGain:1,hit:false,limitUp:false}};
+ assert.equal(I.validNext(signal),true);assert.equal(I.validSameDay(auction),true);
+ const variants=['sourceConflict','quoteSourceConflict','conflict'].flatMap(k=>[true,null,0,'false'].map(v=>({[k]:v}))).concat([{quoteStatus:'conflict'}]);
+ for(const patch of variants){
+  for(const scope of ['signal','feed','base','target','quality']){
+   const s=structuredClone(signal),k=feed();
+   const row=scope==='signal'?s:scope==='feed'?k:scope==='base'?k.rows[0]:scope==='target'?k.rows[1]:(k.rows[0].quality={});
+   Object.assign(row,patch);const before=structuredClone([s,k]);
+   assert.equal(I.usableBars(s,k,now),null);
+   if(scope!=='target')assert.equal(I.usableSameDayBar(s,k,now),null);
+   assert.deepEqual([s,k],before);
+  }
+  for(const scope of ['signal','label','integrity','quality']){
+   const s=structuredClone(signal),a=structuredClone(auction);
+   Object.assign(scope==='signal'?s:scope==='label'?s.nd:scope==='integrity'?s.nd.integrity:(s.nd.quality={}),patch);
+   Object.assign(scope==='signal'?a:scope==='label'?a.resolved:scope==='integrity'?(a.resolved.integrity={}):(a.resolved.quality={}),patch);
+   const old=structuredClone([s,a]);assert.equal(I.validNext(s),false);assert.equal(I.validSameDay(a),false);
+   assert.equal(I.status([s,a],{}).counts.invalid,2);assert.deepEqual([s,a],old);
+  }
+ }
+ for(const patch of [{complete:false},{firstKnownAt:now+1},{sourceTimestamp:now+1},{observedAt:now+1},{sourceTimestamp:now,knownAt:now-1000},{recordedAt:now-1000,receivedAt:now}]) {
+  const k=feed();Object.assign(k.rows[1],patch);assert.equal(I.usableBars(signal,k,now),null);
+ }
+ for(const k of [feed(),feed()]){for(const row of [k,...k.rows])for(const key of ['sourceConflict','quoteSourceConflict','conflict'])row[key]=false;assert.equal(I.usableBars(signal,k,now).target,'2026-11-10');}
+ const conflicting={...signal,symbol:'600001'};assert.equal(I.usableBars(conflicting,feed(),now),null);assert.equal(I.validNext(conflicting),false);
+});

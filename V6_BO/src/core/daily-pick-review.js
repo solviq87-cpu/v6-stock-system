@@ -93,46 +93,107 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
  return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);
 }
+const WINDOW_EVIDENCE='complete-original-window-v1';
+const sameFacts=(a,b)=>['open','high','low','close','suspended','volume','corporateAction'].every(k=>a[k]===b[k]);
+const identityOf=pick=>({symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'});
+const disputed=row=>row&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['status','quoteStatus','evidenceStatus'].some(k=>row[k]==='conflict'));
+function windowBase(days,target){return {days,target:target||null,status:'calendar-unknown',ohlc:null,changePct:null,
+ execution:'unknown',benchmark:null,netReturn:null,source:null,receivedAt:null};}
+function validOHLC(b){return b&&['open','high','low','close'].every(k=>positive(b[k]))&&
+ b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high);}
+function originalBarProblem(b,e,date,identity){
+ if(disputed(b)||disputed(e.data)||disputed(b?.quality))return 'conflict';
+ if(declaredObservationProblem(e.data,identity,e.recordedAt)||declaredObservationProblem(b,identity,e.data.asOf)||
+  !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b))return 'invalid-bar';
+ return null;
+}
 function stockWindow(pick,sessions,days,events,now){
- const target=sessions[days-1],base={days,target:target||null,status:'calendar-unknown',ohlc:null,changePct:null,
-  execution:'unknown',benchmark:null,netReturn:null,source:null,receivedAt:null};
+ const target=sessions[days-1],base=windowBase(days,target);
  if(!target)return base;
  if(now<close(target))return {...base,status:'pending-close'};
- const dated=events.filter(e=>e.kind==='analysis'&&e.data.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
+ const identity=identityOf(pick),windowDates=sessions.slice(0,days);
+ const dated=events.filter(e=>e.kind==='analysis'&&e.data?.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
   e.data.provider===pick.source&&hash(e.data.observationHash)&&clock(e.recordedAt)&&clock(e.data.asOf)&&
-  e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(target));
+  e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(windowDates[0]));
  const matches=[];
  for(const e of dated){
+  if(e.data.asOf<close(target))continue;
   if(!Array.isArray(e.data.bars))return {...base,status:'invalid-bar'};
   const targetBars=e.data.bars.filter(b=>b?.date===target);
   if(targetBars.length>1)return {...base,status:'conflict'};
   const b=targetBars[0];if(!b)continue;
-  const identity={symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'};
-  if(declaredObservationProblem(b,identity,e.data.asOf)||!clock(b.knownAt)||b.knownAt<close(target)||
-     !['open','high','low','close'].every(k=>positive(b[k]))||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close))return {...base,status:'invalid-bar'};
+  const problem=originalBarProblem(b,e,target,identity);
+  if(problem)return {...base,status:problem};
   matches.push({e,b});
  }
  if(!matches.length)return {...base,status:'missing-bar'};
  const {e,b}=matches.at(-1);
- if(matches.some(m=>['open','high','low','close','suspended','volume','corporateAction'].some(k=>m.b[k]!==b[k])))return {...base,status:'conflict'};
+ if(matches.some(m=>!sameFacts(m.b,b)))return {...base,status:'conflict'};
  const meta={...base,source:e.data.provider,receivedAt:e.recordedAt,archiveHash:e.hash,observationHash:e.data.observationHash};
- if(b.suspended===true||b.volume===0)return {...meta,status:'suspended-or-no-volume'};
+ if(b.suspended===true||b.tradable===false||b.status==='suspended'||b.volume===0)return {...meta,status:'suspended-or-no-volume'};
  const ohlc={open:b.open,high:b.high,low:b.low,close:b.close};
  if(pick.priceBasis!=='unadjusted')return {...meta,ohlc,status:'basis-unknown'};
  if(!positive(b.volume))return {...meta,ohlc,status:'volume-unknown'};
- const windowDates=sessions.slice(0,days);
- const actionUnresolved=windowDates.some(date=>{
-  const bars=e.data.bars.filter(row=>row?.date===date),bar=bars[0];
-  return bars.length!==1||bar.corporateAction!==false||!clock(bar.corporateActionKnownAt)||bar.corporateActionKnownAt>e.data.asOf||
-   matches.some(m=>m.e.data.bars.some(r=>r?.date===date&&r.corporateAction===true));
- });
+ // The selected target archive must itself cover each original session;
+ // an earlier archive can disprove a later value, but cannot silently fill it.
+ // Index the relevant rows once per receipt, not once per day per receipt.
+ const earlier=new Set(windowDates.slice(0,-1)),chosen=new Map(),seen=new Map(),issues=new Map();
+ for(const archive of dated){
+  if(!earlier.size)break;
+  if(!Array.isArray(archive.data.bars)){
+   for(const date of earlier)if(archive.data.asOf>=close(date)&&!issues.has(date))issues.set(date,'invalid-bar');
+   continue;
+  }
+  const perDate=new Map();
+  for(const row of archive.data.bars){
+   const date=row?.date;
+   if(!earlier.has(date)||archive.data.asOf<close(date))continue;
+   if(perDate.has(date)){issues.set(date,'conflict');continue;}
+   perDate.set(date,row);
+  }
+  for(const [date,row] of perDate){
+   const issue=originalBarProblem(row,archive,date,identity);
+   if(issue&&(issues.get(date)!=='conflict'))issues.set(date,issue);
+   const prior=seen.get(date);
+   if(prior&&!sameFacts(prior,row))issues.set(date,'conflict');
+   else if(!prior)seen.set(date,row);
+   if(archive===e)chosen.set(date,row);
+  }
+ }
+ for(const date of earlier){
+  const row=chosen.get(date),issue=issues.get(date);
+  if(issue)return {...meta,ohlc,status:issue,windowIssueDate:date};
+  if(!row)return {...meta,ohlc,status:'missing-bar',windowIssueDate:date};
+  if(row.suspended===true||row.tradable===false||row.status==='suspended'||row.volume===0)
+   return {...meta,ohlc,status:'suspended-or-no-volume',windowIssueDate:date};
+  if(!positive(row.volume))return {...meta,ohlc,status:'volume-unknown',windowIssueDate:date};
+ }
+ const actionUnresolved=[...chosen.values(),b].some(row=>row.corporateAction!==false||
+  !clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf);
  // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
- const changePct=(b.close/pick.price-1)*100;
+ const changePct=positive(pick.price)?(b.close/pick.price-1)*100:NaN;
  const levels=pick.plan;
  const touches=levels?{target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
  return {...meta,ohlc,rawChangePct:Number.isFinite(changePct)?changePct:null,touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
   status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
-  changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null};
+  changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null,
+  ...(!actionUnresolved&&Number.isFinite(changePct)?{windowEvidenceVersion:WINDOW_EVIDENCE,windowEvidenceDates:windowDates}:{} )};
+}
+const receiptStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
+ 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return','observed']);
+function receiptMatches(saved,row,target,days,sessions,now){
+ if(!saved||saved.target!==target||!receiptStatuses.has(saved.status)||disputed(saved)||
+  saved.status==='pending-close'&&(!target||now>=close(target)))return false;
+ if(saved.status!=='observed')return saved.changePct===null;
+ if(!target||now<close(target)||row.priceBasis!=='unadjusted'||!positive(row.price)||!validOHLC(saved.ohlc)||
+  saved.source!==row.source||!clock(saved.receivedAt)||saved.receivedAt<close(target)||saved.receivedAt>now||
+  !hash(saved.archiveHash)||!hash(saved.observationHash)||typeof saved.changePct!=='number'||!Number.isFinite(saved.changePct)||
+  Math.abs(saved.changePct-(saved.ohlc.close/row.price-1)*100)>1e-8)return false;
+ // An older short-window receipt remains readable. Long windows produced
+ // before the full-session gate need genuine archive revalidation.
+ return days===1&&saved.windowEvidenceVersion===undefined||
+  saved.windowEvidenceVersion===WINDOW_EVIDENCE&&JSON.stringify(saved.windowEvidenceDates)===JSON.stringify(sessions.slice(0,days));
 }
 function dateList(root){
  const dir=store.privateRoot(root);
@@ -166,22 +227,31 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  }
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
  const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
- const receipts=new Map((latest?.data.facts||[]).map(([freeze,code,role,windows])=>[[freeze,code,role].join('/'),windows]));
- let allOutcomesFromReceipt=true;
+ const receipts=new Map(),disputedReceipts=new Set();
+ const keyOf=(freeze,code,role)=>JSON.stringify([freeze,code,role]);
+ for(const fact of Array.isArray(latest?.data.facts)?latest.data.facts:[]){
+  if(!Array.isArray(fact)||fact.length!==4)continue;
+  const [freeze,code,role,windows]=fact,key=keyOf(freeze,code,role);
+  if(receipts.has(key)){disputedReceipts.add(key);continue;}
+  receipts.set(key,windows);
+ }
+ let allOutcomesFromReceipt=Array.isArray(latest?.data.facts);
  const calendars=new Map(),openingByDay=new Map();
  const fills=save&&first.size?readExecutionSources({manualRoot,executionRoot,day,now}):{};
  const rows=[...first.values()].map(row=>{
   let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
   if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
   const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
-  const old=receipts.get([row.freezeHash,row.code,row.role].join('/'));
+  const receiptKey=keyOf(row.freezeHash,row.code,row.role),old=receipts.get(receiptKey);
   const windows=horizons.map(h=>{
-   const saved=savedWindow(old,h),target=sessions[h-1]||null;
+   const ambiguous=disputedReceipts.has(receiptKey)||Array.isArray(old)&&old.filter(w=>w?.days===h).length>1;
+   const saved=ambiguous?undefined:savedWindow(old,h),target=sessions[h-1]||null;
    if(!save){
-    if(saved&&saved.target===target&&(saved.status!=='pending-close'||(target&&now<close(target)))&&
-     (saved.status!=='observed'||target&&now>=close(target)&&typeof saved.changePct==='number'&&Number.isFinite(saved.changePct)))return saved;
-    // Crossing a close boundary changes the displayed facts before a worker has committed a new receipt.
+    if(!ambiguous&&receiptMatches(saved,row,target,h,sessions,now))return saved;
+    // A duplicate is a conflict, not whichever value was stored last.
+    // A fresh write can only resolve it by re-reading the original archive.
     allOutcomesFromReceipt=false;
+    if(ambiguous&&target&&now>=close(target))return {...windowBase(h,target),status:'conflict'};
    }
    const w=stockWindow(row,sessions,h,history,now);
    if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
