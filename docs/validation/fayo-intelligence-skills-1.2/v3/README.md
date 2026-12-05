@@ -79,3 +79,20 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 | sina_adjust_factor | 现有复权与时点研究 | 基金s/u字段及个股兼容测试通过；历史研究仍需除权事件首次可知时间，不据此签收PIT |
 
 这些候选未注册为生产采集器，未启用新来源或新调度。仅将已有“依赖缺失未运行”的离线子门禁变更为有证据通过，真实验收状态仍待验，总体完成率未知。
+
+## Arena现有能力去重纠正
+
+不能把“没有独立命名Arena服务”解释为没有策略竞技基础。实际读取以下原模块，并执行strategy-portfolio-lab、unified-strategy-project、native-strategy-daily、native-strategy-pipeline四文件23/23原生测试通过（日志arena-reuse.log）。全部为离线研究，不签收生产收益。
+
+| V3条款 | 原实现路径（V6_BO/下） | 去重结论及缺口 |
+|---|---|---|
+| 9.1 策略身份/版本 | src/core/native-strategy-daily-runner.js、independent-strategy-attribution.js | 已有四套原生身份与评估版本；完整策略清单/生命周期仍待映射 |
+| 9.2 公平策略组合 | src/core/strategy-portfolio-lab.js | 已有四个独立现金/持仓/收益研究组合，共用config与数据；不新建模拟引擎 |
+| 10 次日成交/T+1/费用 | 同上、trading-fees.js | 原回归通过；真实盘口/流动性/历史全制度不在本次证据范围 |
+| 11/12 时点/风控 | src/core/unified-strategy-project.js、native-strategy-daily-runner.js | 已有同数据集指纹、未来快照拒绝、风险投影；仍明确gate.eligible=false |
+| 10 账本持久化 | src/core/paper-account-ledger.js、paper-durable-order-service.js | 既有原子/幂等机制优先复用；研究组合与持久实验账户的受控连接尚未完成 |
+| 14 实验室 | src/strategy/model-experiment.js、src/core/strategy-portfolio-lab.js | 已有训练/评估及参数研究；不代表不可变实验注册、暂停恢复或版本晋级门禁已完整 |
+
+观察到的后续缺口：portfolio-lab有自身近似涨跌停与配置边界，未调用现有execution-risk成交参与率模块；其默认研究资金为10万元且可配置，V3的100万元应作为未来Arena研究配置而非直接改个人模拟盘默认值。历史规则、流动性配置与实验冻结须先设计明确契约，再复用既有模块实现，不能把现有离线组合直接标成生产公平竞技场。
+
+后续工作已收敛至复用/补缺：实验身份与参数冻结、独立账户目录/权限、原策略版本登记、同配置公平分组、风险拒绝与持续归档。没有借新页面或新账户数量计完成。
