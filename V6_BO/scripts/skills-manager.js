@@ -100,6 +100,17 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
   if (!MODES.has(mode)) throw Error('Only read-only status, plan, verify and all preview are implemented');
   const aliases = validateInventory(config, routes);
   const byRoute = new Map(routes.map(r => [r.id, r]));
+  const refs=new Map();
+  for(const c of config.candidates)for(const id of c.routeIds){if(!refs.has(id))refs.set(id,[]);refs.get(id).push(c.id);}
+  // One registration per exact route, even if multiple candidate skills refer
+  // to it. The declaration cannot authenticate the publisher, feed or rights.
+  const routeView=id=>{const r=byRoute.get(id),users=refs.get(id);return {id,upstreamGroup:r.upstreamGroup,access:r.access,
+    market:r.market??null,dataClass:r.dataClass??null,adapter:r.adapter??null,candidateIds:[...users],sharedAcrossCandidates:users.length>1,
+    upstreamResolved:!r.upstreamGroup.startsWith('multi:'),exactRouteAuthorization:'not-verified',feeVerified:false,actualCallVerified:false,productionEnableAllowed:false,canTrade:false};};
+  const routeReview=[...refs.keys()].sort().map(routeView);
+  const sourceRouteReview={scope:'static-exact-route-reuse-only',candidateRouteReferences:[...refs.values()].reduce((n,x)=>n+x.length,0),uniqueReferencedRoutes:routeReview.length,
+    sharedRoutes:routeReview.filter(x=>x.sharedAcrossCandidates).length,declaredPublisherGroups:new Set(routeReview.filter(x=>x.upstreamResolved).map(x=>x.upstreamGroup)).size,
+    independentPublishersVerified:0,authorizationVerifiedCount:0,feeVerifiedCount:0,actualCallsVerified:0,routes:routeReview,externalDispatchAllowed:false};
   const groups = Object.fromEntries(Object.entries(config.groups).map(([id, g]) => [id, {
     scriptDeclarations: g.scripts.map(name => ({ name, present: Object.hasOwn(scripts, name) && typeof scripts[name] === 'string' })),
     sourceFiles: g.files.map(name => ({ name, present: hasFile(name) === true })),
@@ -108,7 +119,12 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
   const candidates = config.candidates.map(c => ({
     ...c,
     status: c.policy === 'reference' ? 'REFERENCE_ONLY' : c.policy === 'source-pending' ? 'LICENSE_OR_ACCESS_PENDING' : 'REUSE_OR_LOCAL_REVIEW_PENDING',
-    sourceRoutes: c.routeIds.map(id => { const r = byRoute.get(id); return { id, upstreamGroup: r.upstreamGroup, access: r.access }; }),
+    sourceRoutes: c.routeIds.map(routeView),
+    exactRouteReview:{status:c.routeIds.length?'registered-routes-rights-pending':'no-exact-route-declared',
+      marketCoverageVerified:false,sourceAvailabilityVerified:false,localWorkflowReviewOnly:c.policy==='local-workflow',
+      uniqueRouteCount:c.routeIds.length,sharedRouteCount:c.routeIds.filter(id=>refs.get(id).length>1).length,
+      declaredDataClasses:[...new Set(c.routeIds.map(id=>byRoute.get(id).dataClass).filter(x=>typeof x==='string'))].sort(),
+      independentlyAuthenticatedPublishers:0,actualDispatchAllowed:false},
     externalProposalDecision: assessExternalProposal(c),
     paidComponentsExcluded: true,
     externalInstallAllowed: false,
@@ -123,7 +139,7 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan') {
     dependencyChainVerified: false,
     runtimeVerified: false,
   }));
-  return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, pinnedReferenceCount: candidates.filter(c => c.upstreamReferenceObserved).length, observedLicenseFileCount: candidates.filter(c => c.upstreamLicenseFileObserved).length, resourceReferenceCount: candidates.reduce((n,c) => n + (c.resourceIndex?.length ?? 0),0), maxNewExternalFeeCny: 0, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
+  return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, pinnedReferenceCount: candidates.filter(c => c.upstreamReferenceObserved).length, observedLicenseFileCount: candidates.filter(c => c.upstreamLicenseFileObserved).length, resourceReferenceCount: candidates.reduce((n,c) => n + (c.resourceIndex?.length ?? 0),0), maxNewExternalFeeCny: 0, sourceRouteReview, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
 }
 function run(argv = process.argv.slice(2)) {
   if (argv.length > 1 || !MODES.has(argv[0] ?? 'status')) throw Error('Usage: skills-manager.js [status|plan|verify|all] (read-only; all is preview only)');

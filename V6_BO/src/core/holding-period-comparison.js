@@ -242,6 +242,9 @@ function summarizeEquityUncertainty(report){
 function runHoldingPeriodStudy(history){
  // Take the protocol snapshot before any outcome computation. This local
  // snapshot does not certify preregistration, an untouched holdout or trial budget.
+ // Work with a detached input; one replay cannot change another replay's
+ // price history, cost configuration or evaluation window.
+ history=structuredClone(history);
  const datasetFingerprint=hash(history),baselinePeriod=history.holdDays??1;
  const defaults={start:27,topN:3,initialCash:100000,feeBps:8,slippageBps:10,sellTaxBps:5,stopLossPct:null,maxPositionPct:100,drawdownAlertPct:null,
   maxDrawdownPausePct:null,maxDailyLossPausePct:null,maxParticipationPct:null,minPriorTurnover:null,feeSchedules:null,riskPolicy:null};
@@ -252,16 +255,22 @@ function runHoldingPeriodStudy(history){
   exit:'original close-scheduled next-open exit; T+1, stop-loss, risk, capacity and blocked-exit rules retained',
   snapshotStage:'in-process-before-evaluation; not externally preregistered',pathReference:PATH_REFERENCE,uncertaintyReference:UNCERTAINTY_REFERENCE};
  const protocolFingerprint=hash({datasetFingerprint,protocol});
- const baseline=runValidatedBacktest(history);
+ const baselineInput=structuredClone(history),baseline=runValidatedBacktest(baselineInput);
  const unavailable=(reason,attempts=[])=>({baseline,comparison:{schemaVersion:1,mode:'holding-period-research-comparison',status:'unavailable',reason,
   datasetFingerprint,protocolFingerprint,protocol,attempts,periods:[],trialBudgetVerified:false,independentHoldoutCertified:false,...FLAGS}});
+ if(hash(baselineInput)!==datasetFingerprint)return unavailable('原单期限计算修改了冻结输入，禁止发布多期限比较');
+ const datasetIdentity=hash(baseline.dataset);
  const executions=HORIZONS.length+(HORIZONS.includes(baselinePeriod)?0:1);
  const workUnits=baseline.dataset.stocks*baseline.dataset.barsPerStock*executions*(history.splitDay===undefined?1:3);
  if(workUnits>60000)return unavailable('多期限总计算超过交互预算；原单期限结果保留，请分期使用原离线validate-history入口');
  const attempts=[],periods=[];let evidenceRows=0;
  for(const holdDays of HORIZONS){
   let report;
-  try{report=holdDays===baselinePeriod?baseline:runValidatedBacktest({...history,holdDays});}
+  try{
+   if(holdDays===baselinePeriod)report=baseline;
+   else{const input=structuredClone({...history,holdDays}),identity=hash(input);report=runValidatedBacktest(input);
+    if(hash(input)!==identity||hash(report.dataset)!==datasetIdentity){attempts.push({holdDays,status:'failed',reason:'frozen-input-or-dataset-mismatch'});return unavailable('期限计算改变冻结输入或样本范围，禁止发布局部对照',attempts);}}
+  }
   catch(error){attempts.push({holdDays,status:'failed',reason:String(error?.message||'原回测未完成').slice(0,180)});return unavailable('部分期限未完成，未发布可选择的局部成绩',attempts);}
   attempts.push({holdDays,status:'completed',reusedBaseline:holdDays===baselinePeriod});
   const settledExcursions=summarizeSettledExcursions(history,report),settledCosts=summarizeSettledCosts(history,report);

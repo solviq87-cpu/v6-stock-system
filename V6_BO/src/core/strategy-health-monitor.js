@@ -27,8 +27,9 @@ function rollingPaperDiagnosis(rows, {sessionDates, splitDate, universeCount, ma
  if(!Array.isArray(rows)||!Array.isArray(sessionDates)||!validDay(splitDate)||!Number.isSafeInteger(universeCount)||universeCount<1||
   !Number.isSafeInteger(universeCount*policy.windowSessions)||Array.from(sessionDates).some((d,i)=>!validDay(d)||(i>0&&d<=sessionDates[i-1]))||!sessionDates.includes(splitDate))return empty;
  // 研究窗只比较同一策略，不能把不同策略或稀疏日历拼成连续证据。
- const declaredSystems=new Set(rows.map(row=>row?.system).filter(value=>value!==undefined));
- if(declaredSystems.size>1||[...declaredSystems].some(value=>!SYSTEMS.includes(value)))return empty;
+ if(Array.from(rows).some(row=>!row||typeof row!=='object'||Array.isArray(row)))return {...empty,reason:'invalid-window-record-shape'};
+ const declaredSystems=new Set(rows.map(row=>row.system).filter(value=>value!==undefined));
+ if(declaredSystems.size>1||[...declaredSystems].some(value=>!SYSTEMS.includes(value))||declaredSystems.size&&rows.some(row=>row.system===undefined))return {...empty,reason:'mixed-or-unverified-strategy-identity'};
  const index=new Map(sessionDates.map((d,i)=>[d,i]));
  const dates=sessionDates.slice(0,-policy.purgeSessions).filter(d=>d>=splitDate);
  if(dates.length<2*policy.windowSessions+policy.purgeSessions)return empty;
@@ -37,7 +38,7 @@ function rollingPaperDiagnosis(rows, {sessionDates, splitDate, universeCount, ma
   const dateSet=new Set(ds),items=rows.filter(r=>dateSet.has(r?.signalDate)),byKey=new Map(),bySession=new Map();
   let invalidRows=0,duplicateRows=0,invalidOutcomes=0;
   for(const row of items){
-   if(typeof row.symbol!=='string'||!row.symbol.trim()||!['pass','fail','unknown'].includes(row.verdict)){invalidRows++;continue;}
+   if(typeof row.symbol!=='string'||!row.symbol.trim()||!['pass','fail','unknown'].includes(row.verdict)||!row.outcome||!['paper-estimate','blocked','not-evaluated'].includes(row.outcome.status)){invalidRows++;continue;}
    const key=JSON.stringify([row.signalDate,row.symbol]),bucket=byKey.get(key)||[];
    bucket.push(row);byKey.set(key,bucket);
   }
@@ -91,6 +92,7 @@ function rollingPaperDiagnosis(rows, {sessionDates, splitDate, universeCount, ma
 function holdoutIntegrity(rows,out,coverage,replay,sessionDates,universeCount){
  const invalid=reason=>({status:'inconsistent',reason,recordFingerprint:null});
  if(!Array.isArray(sessionDates)||sessionDates[replay.splitDay]!==replay.splitDate||!Number.isSafeInteger(universeCount)||universeCount<1)return invalid('split-or-universe');
+ if(Array.from(sessionDates).some((d,i)=>typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d+'T00:00:00Z'))||new Date(d+'T00:00:00Z').toISOString().slice(0,10)!==d||i>0&&d<=sessionDates[i-1]))return invalid('invalid-or-duplicate-calendar');
  const dates=new Map(sessionDates.map((d,i)=>[d,i])),seen=new Set(),byDay=new Map(),returns=[],projection=[];
  let evaluated=0;
  for(const r of rows){
@@ -144,8 +146,8 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
   const sameVersion=!!(version&&portfolioVersion?.evaluatorVersion===version&&portfolioVersion.closedTrades===m.closedTrades);
   const evidenceBound=!!(datasetFingerprint&&evidenceFingerprint&&marketQuality?.dataFingerprint===datasetFingerprint);
   const metricsKnown=countOK(coverage.evaluated)&&countOK(coverage.unknown)&&countOK(out.paperTrades)&&countOK(m.closedTrades)&&
-   pctOK(m.maxDrawdownPct)&&typeof m.halted==='boolean'&&Number.isFinite(m.returnPct)&&
-   (out.paperTrades===0||(Number.isFinite(out.meanNetReturnPct)&&pctOK(out.winRatePct)));
+   pctOK(m.maxDrawdownPct)&&typeof m.halted==='boolean'&&returnOK(m.returnPct)&&
+   (out.paperTrades===0||(returnOK(out.meanNetReturnPct)&&pctOK(out.winRatePct)));
   if(!metricsKnown)blockers.push('样本或独立账户风险指标缺失、非法');
   if(!evidenceBound||marketQuality?.reviewReady!==true)blockers.push('历史数据与样本外证据未通过同源质量核对');
   if(m.closedTrades>0&&!sameVersion)blockers.push('独立账户与样本外评估器版本或成交归因未核对');

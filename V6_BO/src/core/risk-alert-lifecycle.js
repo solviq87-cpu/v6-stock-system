@@ -25,14 +25,14 @@ function normalizeRiskReceipt(result) {
   const r = result && typeof result === 'object' && !Array.isArray(result) ? result : {};
   const aliases=[r.msg,r.message].filter(v=>v!=null);
   // A successful alias cannot mask an uncertain or rejected second alias.
-  const malformed=aliases.some(v=>typeof v!=='string')||['ok','gatewayAccepted','notSent','blocked'].some(k=>Object.hasOwn(r,k)&&typeof r[k]!=='boolean');
+  const malformed=aliases.some(v=>typeof v!=='string')||['ok','gatewayAccepted','notSent','blocked'].some(k=>Object.hasOwn(r,k)&&typeof r[k]!=='boolean')||Object.hasOwn(r,'status')&&(typeof r.status!=='string'||!['accepted','gateway-accepted','rejected','gateway-rejected','unknown','unconfirmed','pending-unknown','queued','not-queued','receiver-confirmed'].includes(r.status));
   const message=aliases.filter(v=>typeof v==='string').join(' ');
   const uncertain = malformed||result instanceof Error || ['unknown', 'unconfirmed', 'pending-unknown', 'queued', 'not-queued', 'receiver-confirmed'].includes(r.status) ||
     /结果未知|未确认|超时|未回调|timeout|timed?\s*out|ETIMEDOUT|socket|ECONN|EPIPE|ENOTFOUND|EAI_AGAIN|EHOST|ENET|网络异常|请求失败|Premature|aborted|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i.test(message);
   const accepted = ['accepted', 'gateway-accepted'].includes(r.status) || r.ok === true;
   const rejected = ['rejected', 'gateway-rejected'].includes(r.status) || r.notSent === true || r.blocked === true || Boolean(r.localReview) ||
     /(?:^|\s)HTTP\s+4\d\d\b|code=-?[1-9]\d*\b|未配置|未发送|被丢弃|私密通道配置已变更|签名密钥异常|请求构造失败|无法发起网络请求/i.test(message);
-  const conflict = accepted && (rejected || r.ok === false || r.gatewayAccepted === false);
+  const conflict = accepted && (rejected || r.ok === false || r.gatewayAccepted === false) || rejected && r.gatewayAccepted === true;
   const status = uncertain || conflict ? 'unconfirmed' : accepted ? 'gateway-accepted' : rejected ? 'gateway-rejected' : 'unconfirmed';
   return {status, gatewayAccepted: status === 'gateway-accepted', receiverConfirmed: false,
     reason: status === 'gateway-accepted' ? '原私密通道收到网关受理回执，尚无接收端确认' :
