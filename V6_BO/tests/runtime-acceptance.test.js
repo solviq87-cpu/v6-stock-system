@@ -337,7 +337,7 @@ test('H11 unknown and invalid historical timing and RSS never become positive pe
  const report=await f.ops.report(),d=report.days[0];assert.equal(d.collectionP95Ms,4);assert.deepEqual(d.collectionTiming,{attemptSamples:2,timedSamples:1,missingSamples:1});assert.ok(d.unknown.includes('collectionLatency'));
  const workload=report.maintenanceWorkload;assert.equal(workload.observedCollectionWallMs,4);
  assert.equal(workload.missingTimingSamples,1);assert.equal(workload.totalRecordedCollectionWallMs,null);assert.equal(workload.timingCoverage,'partial-or-invalid-total');
- assert.equal(d.resourceObservation.rssSamples,1);assert.equal(d.resourceObservation.lastRssBytes,null);assert.equal(d.resourceObservation.minRssBytes,100);assert.equal(d.resourceObservation.adjacentUptimeRegressions,1);assert.equal(d.resourceObservation.continuousProcessCertified,false);assert.equal(d.resourceObservation.memoryLeakCertified,false);
+ assert.equal(d.resourceObservation.rssSamples,1);assert.equal(d.resourceObservation.lastRssBytes,null);assert.equal(d.resourceObservation.minRssBytes,100);assert.equal(d.resourceObservation.adjacentUptimeRegressions,1);assert.equal(d.resourceObservation.collectorEpochObservation.samples,0);assert.equal(d.resourceObservation.collectorEpochObservation.missingSamples,2);assert.equal(d.resourceObservation.continuousProcessCertified,false);assert.equal(d.resourceObservation.memoryLeakCertified,false);
  assert.equal(fs.readFileSync(file,'utf8'),bytes);
 });
 test('H12 isolated snapshots can occupy journal bytes but never earn qualified resource samples',async t=>{
@@ -390,4 +390,34 @@ test('H05 complete session slots with a failed qualified collection cannot recom
  assert.equal(r.responseObjective.status,'pending-comparable-local-measurement');
  assert.equal(r.responseObjective.proposedReviewTargetMs,null);assert.equal(r.responseObjective.securityPopulationIdentityCertified,false);
  assert.equal(r.maintenanceWorkload.attemptSamples,241);
+});
+
+test('H12 native runtime collector records one opaque epoch and does not certify process continuity',async t=>{
+ const f=fixture(t);assert.equal((await f.ops.tick()).recorded,true);
+ f.setNow(at(days[0],9,31));assert.equal((await f.ops.tick()).recorded,true);
+ const file=path.join(f.root,days[0]+'.jsonl'),before=fs.readFileSync(file),rows=before.toString('utf8').trim().split('\n').map(JSON.parse);
+ const marker=rows[0].metrics.system.collectorEpoch;assert.match(marker,/^[a-f0-9]{32}$/);
+ assert.equal(rows[1].metrics.system.collectorEpoch,marker);
+ const res=(await f.ops.report()).days[0].resourceObservation;
+ assert.deepEqual(res.collectorEpochObservation,{scope:'local-collector-module-incarnation',samples:2,missingSamples:0,adjacentChanges:0,adjacentSameEpoch:1,hostRestartCertified:false,exitReasonCertified:false});
+ assert.equal(res.continuousProcessCertified,false);assert.equal(res.memoryLeakCertified,false);
+ assert.equal(JSON.stringify(res).includes(marker),false);assert.deepEqual(fs.readFileSync(file),before);
+});
+test('H12 collector incarnation changes are observed even with rising uptime; gaps are not bridged',async t=>{
+ const f=fixture(t);
+ for(let i=0;i<8;i++){f.setNow(at(days[0],9,30+i));assert.equal((await f.ops.tick()).recorded,true);}
+ const file=path.join(f.root,days[0]+'.jsonl'),rows=fs.readFileSync(file,'utf8').trim().split('\n').map(JSON.parse),crypto=require('node:crypto');
+ const a='a'.repeat(32),b='b'.repeat(32),epochs=[a,a,b,null,a,'x'.repeat(32),a,a];
+ let previous=null;
+ const edited=rows.map((row,i)=>{const {fingerprint,...body}=row;body.previous=previous;
+  body.metrics.system={...body.metrics.system,uptimeSeconds:(i+1)*10,collectorEpoch:epochs[i]};
+  if(i===3)delete body.metrics.system.collectorEpoch;
+  const out={...body,fingerprint:crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex')};
+  previous=out.fingerprint;return out;});
+ const bytes=edited.map(r=>JSON.stringify(r)).join('\n')+'\n';fs.writeFileSync(file,bytes);
+ const res=(await f.ops.report()).days[0].resourceObservation;
+ assert.equal(res.adjacentUptimeRegressions,0);
+ assert.deepEqual(res.collectorEpochObservation,{scope:'local-collector-module-incarnation',samples:6,missingSamples:2,adjacentChanges:1,adjacentSameEpoch:2,hostRestartCertified:false,exitReasonCertified:false});
+ assert.equal(res.continuousProcessCertified,false);assert.equal(res.memoryLeakCertified,false);
+ assert.equal(fs.readFileSync(file,'utf8'),bytes);
 });
