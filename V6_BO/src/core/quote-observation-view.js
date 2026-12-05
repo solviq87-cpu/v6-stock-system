@@ -111,7 +111,10 @@ function fundsObservationView(row,now=Date.now()){
  const receivedAt=validObservationTime(rawReceived)?rawReceived:null;
  const day=aShareCalendarDate;
  const tradeDate=quoteAt===null?null:day(quoteAt);
- const conflict=invalidBooleanFlags(row,['fundsSourceConflict','fundsConflict'])||identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
+ // A mismatched security identity is not a valid amount for the displayed
+ // security, even when the supplier time and units are otherwise usable.
+ const identityMismatch=row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol;
+ const conflict=identityMismatch||invalidBooleanFlags(row,['fundsSourceConflict','fundsConflict'])||identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
    unitAliases.some(v=>v!==unit)||amountAliases.some(v=>typeof v!=='number'||!Number.isFinite(v)||v!==value)||
    row?.fundsSourceTimestamp!=null&&row?.sourceTimestamp!=null&&row.fundsSourceTimestamp!==row.sourceTimestamp||
    row?.fundsRetrievedAt!=null&&row?.retrievedAt!=null&&row.fundsRetrievedAt!==row.retrievedAt||
