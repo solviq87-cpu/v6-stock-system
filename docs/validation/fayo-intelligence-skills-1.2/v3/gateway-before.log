@@ -1,0 +1,79 @@
+✔ default singleton API is available without starting any request (1.704002ms)
+✔ supplier aliases share FIFO starts at least 1000ms apart, with only one active task (2.877206ms)
+✔ start reservations also prevent a burst when maxActive is greater than one (0.677949ms)
+✔ different supplier families have independent bounded queues (0.552501ms)
+✔ 429 rejects queued and new requests across the supplier family, and never sends them after cooldown (1.282348ms)
+✔ Retry-After supports seconds, HTTP dates, Headers objects, and minimum cooldowns (1.575399ms)
+✔ a restriction found inside an active task releases its slot but does not dispatch queued work (0.346031ms)
+✔ queue capacity and the 30s deadline bound work even if the active request hangs (0.887865ms)
+✔ default queue admits 100 waiting tasks and rejects task 101 (4.151883ms)
+✔ an overdue dispatch timer discards expired work after an event-loop stall (0.706682ms)
+✔ task errors free capacity without bypassing the start interval (1.365784ms)
+✔ state is a detached read-only snapshot without raw URLs or response headers (0.356185ms)
+✔ invalid inputs cannot call a task or create a timer (0.301023ms)
+✔ HTTP 429 cooldown survives a new governor and expires without rewriting state (4.052674ms)
+✔ HTTP 403 cooldown survives a new governor and expires without rewriting state (2.203092ms)
+✔ long Retry-After survives restart, and writers merge both other families and longer cooldowns (4.066024ms)
+✔ queued physical dispatch reloads a restriction written by another instance (2.132857ms)
+✔ successful and failed ordinary requests never create or rewrite persistent files (1.522469ms)
+✔ restriction-only persistence does not alter source caches or serialize URLs and headers (1.958154ms)
+✔ corrupt, unknown-schema, oversized and unexpected-family state fail closed (5.085096ms)
+✔ insecure directory/file permission bits fail closed even for a root process (1.538363ms)
+✔ symlinked private files and parent directories are rejected without altering their targets (1.161427ms)
+✔ a state file changed to corrupt after startup blocks the very next physical request (1.073865ms)
+✔ an exclusive restriction-write lock prevents stale writers from overwriting state (0.805651ms)
+✔ a crash lock without a published state file fails closed on restart and dispatch (0.99744ms)
+✔ atomic rename failure fails closed and removes only this writer temporary and lock files (1.978234ms)
+✔ invalid persistence locations fail closed rather than falling back to another directory (1.205032ms)
+✔ official iFinD route shares the Tonghuashun request restrictions (0.211518ms)
+✔ only HTTP(S) targets without embedded credentials enter the request governor (0.355926ms)
+✔ unreadable Retry-After still applies the mandatory restriction and rejects queued work (0.305529ms)
+✔ Retry-After rejects non HTTP date syntax but preserves supported date formats (0.313081ms)
+✔ a shorter restriction never changes the cause of the effective longer cooldown (0.179029ms)
+✔ equal persisted deadlines converge to 403 without shortening or rewriting state (1.116568ms)
+✔ a late ordinary transport failure after clock regression is fail-closed (0.166901ms)
+✔ late ordinary transport failure cannot bypass a newly restricted family; others remain independent (0.162865ms)
+✔ late ordinary failure observes a restriction persisted by a different instance (2.682945ms)
+✔ corrupt persisted state cannot turn a late transport failure into a retry signal (0.85775ms)
+✖ unrepresentable Retry-After never shortens an upstream restriction to the local minimum (0.826583ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 37
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.113288
+
+✖ failing tests:
+
+test at V6_BO/tests/market-request-governor.test.js:530:1
+✖ unrepresentable Retry-After never shortens an upstream restriction to the local minimum (0.826583ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  MarketRestrictionError: Market supplier temporarily restricted
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/market-request-governor.test.js:533:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: MarketRestrictionError: Market supplier temporarily restricted
+        at restrictionError (/workspace/fayo/V6_BO/src/core/market-request-governor.js:38:24)
+        at Object.checkResponse (/workspace/fayo/V6_BO/src/core/market-request-governor.js:362:11)
+        at /workspace/fayo/V6_BO/tests/market-request-governor.test.js:533:34
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/market-request-governor.test.js:533:12)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19),
+    operator: 'throws',
+    diff: 'simple'
+  }

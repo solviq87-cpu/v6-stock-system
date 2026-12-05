@@ -526,3 +526,15 @@ test('corrupt persisted state cannot turn a late transport failure into a retry 
   assert.equal((await failure).stateUnavailable,true);
   await assertStopped(g,TX);
 });
+
+test('unrepresentable Retry-After never shortens an upstream restriction to the local minimum', async () => {
+  for (const delay of ['999999999999999999999999999999999999', '9'.repeat(400), '9007199254741']) {
+    const clock = fakeClock(), governor = create(clock);
+    assert.throws(() => governor.checkResponse(EM, 429, {'Retry-After': delay}),
+      error => isMarketRestrictionError(error) && error.stateUnavailable === true);
+    await clock.advance(60001);
+    const error = await errorOf(governor.run(EM_HISTORY, () => assert.fail('overflow must not authorize a request')));
+    assert.equal(error.stateUnavailable, true);
+    assert.equal(governor.state(EM).stateUnavailable, true);
+  }
+});

@@ -141,7 +141,11 @@ function retryAfterMs(headers, at) {
     const asctime = /^[A-Za-z]{3} [A-Za-z]{3} (?: \d|\d{2}) \d{2}:\d{2}:\d{2} \d{4}$/.test(text);
     const milliseconds = /^\d+(?:\.\d+)?$/.test(text)
       ? Number(text) * 1000 : standardDate || asctime ? Date.parse(asctime ? text + ' GMT' : text) - at : 0;
-    return Number.isFinite(milliseconds) && milliseconds > 0 && milliseconds <= Number.MAX_SAFE_INTEGER - at
+    // A syntactically valid delay can exceed our clock representation. It must
+    // reach checkResponse's fail-closed guard, never become a shorter cooldown.
+    if (/^\d+(?:\.\d+)?$/.test(text) &&
+        (!Number.isFinite(milliseconds) || milliseconds > Number.MAX_SAFE_INTEGER - at)) return Infinity;
+    return Number.isFinite(milliseconds) && milliseconds > 0
       ? Math.ceil(milliseconds) : 0;
   } catch { return 0; }
 }
