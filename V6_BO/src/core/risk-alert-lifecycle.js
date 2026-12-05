@@ -22,8 +22,12 @@ const classOf = severity => severity === 'critical' ? 'critical' : 'general';
 // The original sender exposes {ok,msg}; raw provider errors are deliberately not
 // copied to the derived archive because they can contain private channel data.
 function normalizeRiskReceipt(result) {
-  const r = result && typeof result === 'object' ? result : {}, message = String(r.msg || r.message || '');
-  const uncertain = result instanceof Error || ['unknown', 'unconfirmed', 'pending-unknown', 'queued', 'not-queued', 'receiver-confirmed'].includes(r.status) ||
+  const r = result && typeof result === 'object' && !Array.isArray(result) ? result : {};
+  const aliases=[r.msg,r.message].filter(v=>v!=null);
+  // A successful alias cannot mask an uncertain or rejected second alias.
+  const malformed=aliases.some(v=>typeof v!=='string')||['ok','gatewayAccepted','notSent','blocked'].some(k=>Object.hasOwn(r,k)&&typeof r[k]!=='boolean');
+  const message=aliases.filter(v=>typeof v==='string').join(' ');
+  const uncertain = malformed||result instanceof Error || ['unknown', 'unconfirmed', 'pending-unknown', 'queued', 'not-queued', 'receiver-confirmed'].includes(r.status) ||
     /结果未知|未确认|超时|未回调|timeout|timed?\s*out|ETIMEDOUT|socket|ECONN|EPIPE|ENOTFOUND|EAI_AGAIN|EHOST|ENET|网络异常|请求失败|Premature|aborted|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i.test(message);
   const accepted = ['accepted', 'gateway-accepted'].includes(r.status) || r.ok === true;
   const rejected = ['rejected', 'gateway-rejected'].includes(r.status) || r.notSent === true || r.blocked === true || Boolean(r.localReview) ||

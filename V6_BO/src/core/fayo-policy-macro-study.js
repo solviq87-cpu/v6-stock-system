@@ -49,17 +49,23 @@ function validateDeclaration(type,r){
  return r;
 }
 function newsIndex(rows,cutoff){
- const all=new Map(),latest=new Map();
+ const all=new Map(),latest=new Map(),ambiguous=new Set();
  for(const row of list(rows).filter(r=>at(r?.recordedAt)&&r.recordedAt<=cutoff&&hash(r.eventHash)&&r.evidence).sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){
-  all.set(row.eventHash,row);latest.set(JSON.stringify([row.evidence.source,row.evidence.eventId]),row);
+  const key=JSON.stringify([row.evidence.source,row.evidence.eventId]),prior=latest.get(key),same=all.get(row.eventHash);
+  if(same&&JSON.stringify(same)!==JSON.stringify(row)){
+   ambiguous.add(key);ambiguous.add(JSON.stringify([same.evidence.source,same.evidence.eventId]));
+  }
+  if(prior&&prior.recordedAt===row.recordedAt&&(prior.sequence??0)===(row.sequence??0)&&prior.eventHash!==row.eventHash)ambiguous.add(key);
+  if(prior?.evidence.kind==='retracted'&&row.evidence.kind!=='retracted')ambiguous.add(key);
+  all.set(row.eventHash,row);latest.set(key,row);
  }
- return {all,latest};
+ return {all,latest,ambiguous};
 }
 function receipt(row,news,cutoff,precise){
  if(row.inputOrigin!=='explicit-private-import'||!hash(row.archiveHash)||!at(row.recordedAt)||row.recordedAt>cutoff)return null;
  const doc=news.all.get(row.newsRef),e=doc?.evidence;
  if(!e||e.source!==row.source||!e.url||!e.body||e.kind==='retracted'||doc.recordedAt>row.recordedAt||
-    news.latest.get(JSON.stringify([e.source,e.eventId]))?.eventHash!==row.newsRef||!at(e.receivedAt)||e.receivedAt>doc.recordedAt)return null;
+    news.ambiguous.has(JSON.stringify([e.source,e.eventId]))||news.latest.get(JSON.stringify([e.source,e.eventId]))?.eventHash!==row.newsRef||!at(e.receivedAt)||e.receivedAt>doc.recordedAt)return null;
  // A locally first-observed edition may already be a publisher revision.
  // Its original publication is not the time the revised text became known.
  const firstEdition=e.firstObservedEditionRevisedAt;

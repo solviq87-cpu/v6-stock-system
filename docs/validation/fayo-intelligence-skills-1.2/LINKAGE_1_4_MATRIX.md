@@ -596,3 +596,61 @@ Git对象：
 - V6_BO/src/core/fayo-attention-pair.js d9afbb9bb082b8b2e05b608f2b274878eca202bc
 - V6_BO/tests/fayo-news-attention.test.js 9928706cdd7059c6335c9da9bb44e4b1fad79aee
 本次只深化已计A29，固定16分组和累计88/141（62.41%）保持；无新增费用、真实通知、交易、外部调用、生产或账户变更。下一批集中在A/B未推进的53项及真实验收阻塞，避免重复计算C组。不能将40/40局部推进当作已部署或完整验收。
+
+
+## 第12批 · 本地金融工作流、安全审核、因子性能及原生补证（2026-12-05）
+
+父 b3f267b0bd36a8d9b2c7f31dcfb6605587f535d6，集中PR #727 原18提交。上一归档三工作流47499529355/47499529358/47499529374成功，仍未取得整仓真实原生接受证据。原workflow存在draft-preflight与acceptance分离；没有改验收上限、测试规则或发布权限，未擅自将PR转ready或merge。生产只读20261205aa，PC/mobile 200/200，网关1.3.0。当前目标仍是零新增费用的本地复用，不安装或启用同名外部技能。
+
+| 原编号 | 本批真实修复与原调用 | 范围与未验 |
+|---|---|---|
+| A34 Policy-Monitor | 原 fayo-policy-macro-study.newsIndex/receipt→政策/宏观研究；同事件同时间序列冲突、同哈希不同记录及撤稿后复活不能构成当前政策声明 | 来源许可、真实政策验证与全行业覆盖未验 |
+| A36 Daily-Trade-Review | 原 daily-pick-review→dailyDiagnostics，按原freezeHash/证券去重，重复结果记冲突一次、保留失败分母与实际零，不修改原冻结与账本 | 自然交易日完整复盘及所有消费者待验 |
+| A40 Report-Extractor | 原 public-stock-financials.parseFinancials、financialFeatures、latestCashRatioCheck；原始字节严格UTF8、证券别名及记录冲突撤回门禁 | 仅现有公开财务字段，不宣称全部公告/PDF提取、供应商许可或数值真实 |
+| A41 Risk-Alert-System | 原 normalizeRiskReceipt 供risk-workbench-runtime/repair-pattern-delivery/participation-lifecycle-runtime：两个回执文本别名独立检查，矛盾成功与超时、失败、非布尔状态不认证受理 | 不外发真实飞书，不放宽去重或接收端证明 |
+| A42 Backtest-Engine | 原 runHoldingPeriodStudy→summarizeSettledNetReturns；仅显式重复成交事件身份隔离，错证券/冲突排除，原合法同额不同成交及负值保留 | 描述性原模拟回报，真实结算、费用一致性与全回测待验 |
+| A43 Skill-Vetter | 原 skills-manager 调用 assessExternalProposal；拒绝继承属性、访问器/代理、稀疏/重复能力及畸形安全标志，任何声明不授予网络/安装/交易/生产权 | 静态提案边界，非真实第三方执行沙箱或新运行许可 |
+| B18 策略因子去重 / B04局部计算优化 | 原 factor-redundancy→原因子研究路径，按交易日因子复用原秩，最多500000数值单元、128因子，超预算保留原低内存逐对路径；不改相关性算法、原结果或影子限制 | 性能只在独立合成样本测量；生产峰值、全部任务调度待验；B04不单独计新增 |
+
+源码及新增回归测试Git对象：
+- V6_BO/src/core/fayo-policy-macro-study.js 35ff0ccd21ee5c9668d2faf9d5331a99c6075245
+- V6_BO/src/core/pick-review-diagnostics.js ef7b1e67e577a0945a6cceb45075d4966bbcb398
+- V6_BO/src/core/public-stock-financials.js 669125f66225d605c0eeb4c72cccfe61fa6cc5e7
+- V6_BO/src/core/risk-alert-lifecycle.js 68a9132e3cb0578c08ee15bf0b9c434218303e91
+- V6_BO/src/core/skill-zero-cost-gate.js 7cb9dbb685f7593bffb4a4e5507ad9cce55250c4
+- V6_BO/src/core/holding-period-comparison.js d9de26439c6278963344007d518d19cd69f2a290
+- V6_BO/src/core/factor-redundancy.js fedd26f345af0fac3939bfca419586b32370ad7d
+- V6_BO/tests/intelligent-skills-local-workflows.test.js e48651d032cbfccb414beae17e9ddbe656d1d9e8
+
+实际测试：首次隔离一项因V8未提供structuredClone而中止，未写分支。修正夹具与有界缓存设计后，精确父与候选源码14组对照7/14→14/14，七源码和新测试文件语法编译通过。隔离中的哈希、存储、Buffer等使用受控替身，不声称实际财务、网络或整仓测试。新增7个仓库原生用例待整仓运行。
+
+独立真实Node v22.16.0：
+- skill-zero-cost-gate.js 实际git hash-object=7cb9dbb685f7593bffb4a4e5507ad9cce55250c4，与候选完全一致；`node --test` 8/8通过，无模块替身。费用拒绝、原允许范围仍无执行权限、继承属性、访问器、Proxy、稀疏/重复能力、畸形安全标志及授权缺失。
+- factor-redundancy.js 父2c04e1d53bf129a4dd17dc08c6ac168d762247f0、候选fedd26f345af0fac3939bfca419586b32370ad7d，本地git hash-object均完全匹配；`node --test` 6/6通过，无模块替身。首次手工转存指纹不同已拒绝执行，经修正后才运行；覆盖完整输出深相等、并列/反向/常数、输入不变、稀疏/非法拒绝、504400单元超预算回退与Spearman兼容。
+- 同机合成样本40日×300股×24因子（288000数值），实际执行3次交替对照。排序调用理论次数22080→960，输出深相等，父耗时[1431.2,1409.9,1373]ms，候选[100.5,83.1,100.8]ms，中位数1409.9→100.5ms（92.87%局部下降）。不推断生产CPU、内存或整体吞吐；缓存上限明确，超预算回退原路径。
+
+### 固定进度看板（第十二批）
+
+父88/141，A05旧分组只有2/10数量，尚未恢复确切两个原编号。现已实际取得6个不同原始候选A34/A36/A40/A41/A42/A43的局部源码与消费证据；可能与旧2项重合，因此只把A05的可证明下限更新至6/10（+4），不将6个工作流全部重复加到旧2项。B18已明确补证，但B02旧3项身份未完整恢复，不增加B02数量；B04局部性能深化不新增，A06本批未独立覆盖不计。后续按确切旧ID补证，不回填假身份。本批共推进七个原编号，新增总盘4项，完整验收仍0。
+
+| 分组 | 完整验收 | 部分推进 | 待继续 | 总数 |
+|---|---:|---:|---:|
+| A01 金融与量化开源项目 | 0 | 7 | 9 | 16 |
+| A02 专项金融技能 | 0 | 3 | 3 | 6 |
+| A03 扩展金融能力 | 0 | 5 | 5 | 10 |
+| A04 FAYO Design | 0 | 1 | 0 | 1 |
+| A05 金融工作流及安全 | 0 | 6 | 4 | 10 |
+| A06 交易日及数据技能 | 0 | 1 | 4 | 5 |
+| A07 高级量化研究 | 0 | 3 | 0 | 3 |
+| B01 数据真实性及一致性 | 0 | 7 | 3 | 10 |
+| B02 技能与策略治理 | 0 | 3 | 7 | 10 |
+| B03 自主学习与复盘 | 0 | 6 | 4 | 10 |
+| B04 性能与轻量化 | 0 | 5 | 5 | 10 |
+| B05 安全运维及发布 | 0 | 5 | 5 | 10 |
+| C01 行情与市场联动 | 0 | 10 | 0 | 10 |
+| C02 资金、新闻及财务联动 | 0 | 10 | 0 | 10 |
+| C03 策略、选股与模拟盘联动 | 0 | 10 | 0 | 10 |
+| C04 复盘、学习及系统联动 | 0 | 10 | 0 | 10 |
+| 合计 | 0 | 92 | 49 | 141 |
+
+管理推进率92/141=65.25%，增加4项（2.84个百分点）；A类26/51，B类26/50，C类40/40。无生产、账户、私有凭据、历史数据、正式权重、飞书实发、付费调用、外部安装或依赖变更。全部代码、测试与台账集中提交。下一批优先A06交易日工作流、B02/B04实际编号证据、未覆盖开源与数据许可，以及原生整仓验收；保持原PR历史、固定16分组及真实回执，禁止把局部100%说成生产验收。

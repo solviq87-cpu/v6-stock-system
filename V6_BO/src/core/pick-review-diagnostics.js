@@ -2,11 +2,24 @@
 // Compare original simultaneous decision receipts. Multiple stocks in a session do not become independent days.
 function dailyDiagnostics(frozen,rows,prior=null){
  const warnings=[],first=frozen[0],last=frozen.at(-1);
+ // A duplicate outcome is disputed evidence for one frozen security, not
+ // two independent samples or whichever copy appeared last.
+ const unique=new Map();let duplicateReviewRows=0;
+ for(const [i,row] of rows.entries()){
+  const key=typeof row.freezeHash==='string'&&typeof row.code==='string'?JSON.stringify([row.freezeHash,row.code]):i;
+  const old=unique.get(key);
+  if(!old){unique.set(key,row);continue;}
+  duplicateReviewRows++;
+  const base=old.role==='selected'?old:row.role==='selected'?row:old;
+  unique.set(key,{...base,windows:[{...(base.windows?.[0]||{}),status:'conflict',changePct:null},...(base.windows||[]).slice(1)]});
+ }
+ rows=[...unique.values()];
  const coverage=e=>{const n=e?.data.scan?.examined,v=e?.data.scan?.validQuotes;
   return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(v)&&v>=0&&v<=n?v/n:null;};
  const observed=row=>row?.windows?.[0]?.status==='observed'&&typeof row.windows[0].changePct==='number'&&Number.isFinite(row.windows[0].changePct);
  const start=coverage(first),end=coverage(last);
  const add=(reason,e)=>warnings.push({reason,at:e.data.at,rule:e.data.rule,freezeHash:e.hash});
+ if(duplicateReviewRows)add('同一冻结证券存在重复复盘回执，结果按冲突处理',last);
  if(start!==null&&end!==null&&end<start)add('留存时段有效报价覆盖下降',last);
  const incomplete=frozen.filter(e=>e.data.scan?.status!=='finished');
  if(incomplete.length)add('有未取得完整扫描证据的时段',incomplete.at(-1));
@@ -50,7 +63,7 @@ function dailyDiagnostics(frozen,rows,prior=null){
  const screenedEmpty=frozen.every(e=>e.data.status==='screened-empty');
  const priorZeros=prior?.zeroBasis==='completed-source-scan'&&Number.isSafeInteger(prior.zeroObservedSessions)?prior.zeroObservedSessions:0;
  const recent={day:last.data.day,zeroBasis:'completed-source-scan',zeroObservedSessions:picked.length?0:screenedEmpty?1+priorZeros:null,
-  peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length,failureCounts};
+  peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length,failureCounts,duplicateReviewRows};
  if(prior?.coverage!=null&&end!==null&&end<prior.coverage)add('有效报价覆盖低于上一交易日最后留存时段',last);
  if(prior?.peakLagMs!=null&&peakLagMs!==null&&peakLagMs>prior.peakLagMs)add('最大报价接收延迟高于上一交易日已冻结样本',last);
  if(recent.zeroObservedSessions>1)add('连续 '+recent.zeroObservedSessions+' 个相邻交易日的留存时段零入选',last);

@@ -35,9 +35,14 @@ function summarizeSettledNetReturns(report){
  // economics. The original report still includes every cash flow and trade.
  const affected=corporateAffectedSymbols(report);if(!affected)return unknown;
  const finite=x=>typeof x==='number'&&Number.isFinite(x);
- const values=[];
+ const values=[],seen=new Set(),duplicateIds=new Set();
+ // Only explicit event identities can be deduplicated. Equal amounts may
+ // describe different original settled portions; preserve those records.
+ const eventId=t=>typeof t?.eventId==='string'&&t.eventId.trim()?t.eventId:null;
+ for(const t of report.trades){const id=eventId(t);if(id!==null){if(seen.has(id))duplicateIds.add(id);seen.add(id);}}
  for(const t of report.trades){
-  if(!t||typeof t.symbol!=='string'||!t.symbol||affected.has(t.symbol)||!Number.isSafeInteger(t.buyDay)||
+  if(!t||typeof t.symbol!=='string'||!t.symbol||(t.code!=null&&t.code!==t.symbol)||duplicateIds.has(eventId(t))||
+   ['sourceConflict','conflict','retracted','withdrawn'].some(k=>Object.hasOwn(t,k)&&t[k]!==false)||affected.has(t.symbol)||!Number.isSafeInteger(t.buyDay)||
    !Number.isSafeInteger(t.sellDay)||t.sellDay<=t.buyDay||!Number.isSafeInteger(t.shares)||t.shares<=0||
    !finite(t.costBasis)||t.costBasis<=0||!finite(t.netPnl))continue;
   const pct=100*t.netPnl/t.costBasis;if(finite(pct))values.push(pct);
