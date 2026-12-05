@@ -18,7 +18,7 @@ function clock(x){
 const horizonKnown=x=>Number.isSafeInteger(x)&&x>0&&x<=252||typeof x==='string'&&/^[1-9]\d{0,2}(?:交易日|日|d)$/.test(x)&&parseInt(x,10)<=252||
  x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&Number.isSafeInteger(x.tradingDays)&&x.tradingDays>0&&x.tradingDays<=252;
 const refStates=new Set(['observed-unverified','provided-feed-observation-not-provider-certification','source-reported-unverified','imported-unverified']);
-function candidateProjection(row,screen,asOf){
+function candidateProjection(row,screen,asOf,identityConflict=false){
  const raw=row.researchContext,c=raw&&stamp(raw.sourceAsOf)&&raw.sourceAsOf<=screen.data.asOf?raw:null;
  const sourceAsOf=c?.sourceAsOf??null,current=stamp(sourceAsOf)&&day(sourceAsOf)===day(asOf);
  const expiryDeclarations=[c?.expiresAt,c?.validUntil].filter(x=>x!=null),expiryTimes=expiryDeclarations.map(clock);
@@ -31,6 +31,7 @@ function candidateProjection(row,screen,asOf){
   ['knownAt','availableAt','recordedAt','receivedAt'].some(k=>stamp(r[k]))&&
   ['knownAt','availableAt','recordedAt','receivedAt'].every(k=>r[k]==null||stamp(r[k])&&r[k]>=r.observedAt&&r[k]<=sourceAsOf);
  const reasons=[];
+ if(identityConflict)reasons.push('原筛选存在重复证券或信号身份，不能作为优先或观察候选');
  if(row.status!=='selected')reasons.push(text(row.firstReason)||'原筛选未入选');
  if(!c||c.status!=='recorded')reasons.push('原判断上下文缺失、不完整或超过保存预算');
  if(!current)reasons.push('原观察不是查看当日，不能作当前机会');
@@ -53,7 +54,7 @@ function candidateProjection(row,screen,asOf){
  const eligible=!reasons.length;
  return {symbol:row.symbol,name:text(row.name,80),originalRank:row.rank,originalStatus:row.status,sourceScreenId:screen.hash,
   signalId:c?.signalId??null,strategyVersion:c?.strategyVersion??null,strategyConfigHash:c?.strategyConfigHash??null,rationaleVersion:c?.rationaleVersion??null,
-  sourceAsOf,recordedAt:screen.recordedAt,current,expiresAt,horizon,expired,eligible,
+  sourceAsOf,recordedAt:screen.recordedAt,current,expiresAt,horizon,expired,eligible,identityConflict,
   sector:c?.sector??null,selection:c?.selection??null,satisfied:list(c?.conditions?.satisfied),waiting,
   counterEvidence:risks,counterEvidenceDetails,invalidation:list(c?.conditions?.invalidation),evidenceReferences:refs,
   evidenceIndependence:c?.evidenceIndependence??null,limitations:list(c?.limitations),reasons:unique(reasons),...FLAGS};
@@ -86,7 +87,7 @@ function buildDailyConclusion(events,{screenEvent,selectedEvent,marketLinkage,as
  const selected=selectedEvent?analyses.find(e=>e.hash===selectedEvent.hash):analyses.at(-1);
  const selectedIndex=analyses.indexOf(selected),previous=selected?analyses.slice(0,selectedIndex).filter(e=>e.data.symbol===selected.data.symbol&&e.data.provider===selected.data.provider).at(-1):null;
  const priorScreen=screen?screens[screens.indexOf(screen)-1]:null;
- const d=selected?.data,currentMarket=!!d&&d.tradeDate===day(asOf),marketKnown=currentMarket&&['index-up','index-down','index-flat'].includes(d.regime);
+ const d=selected?.data,currentMarket=!!d&&d.tradeDate===day(asOf)&&day(d.asOf)===d.tradeDate,marketKnown=currentMarket&&['index-up','index-down','index-flat'].includes(d.regime);
  const market={status:marketKnown?'observed-unverified':d?'historical-or-unknown':'unknown',regime:marketKnown?d.regime:'unknown',
   sourceRunId:selected?.hash??null,sourceAsOf:d?.asOf??null,tradeDate:d?.tradeDate??null,
   scope:'selected-frozen-index-direction-only',meaning:d?.regimeMeaning??'没有已封存的市场环境证据',
@@ -97,13 +98,16 @@ function buildDailyConclusion(events,{screenEvent,selectedEvent,marketLinkage,as
   .slice(0,5).map(b=>({code:b.code,name:b.name,relativeReturn:b.relativeReturn??null,breadth:b.breadth,
    concentration:b.concentration??null,phase:b.historyEvidence?.phase??null,sourceRunId:selected.hash,tradeDate:d.tradeDate,
    meaning:'原观察范围内的行业相对表现；完整主线、持续性和拥挤结论需原详情证据'})):[];
- const candidates=screen?list(screen.data.rows).map(r=>candidateProjection(r,screen,asOf)):[];
+ const originalRows=screen?list(screen.data.rows):[],symbols=new Map(),signals=new Map();
+ for(const r of originalRows){if(!r)continue;symbols.set(r.symbol,(symbols.get(r.symbol)||0)+1);const id=r.researchContext?.signalId;if(typeof id==='string'&&id.trim())signals.set(id,(signals.get(id)||0)+1);}
+ const candidates=originalRows.filter(r=>r&&typeof r==='object').map(r=>candidateProjection(r,screen,asOf,symbols.get(r.symbol)>1||signals.get(r.researchContext?.signalId)>1));
  // Keep the original scanner order. Counts of strategies or shared factors do
  // not add votes and no minimum number of daily candidates is imposed.
  const priority=[],watch=[],dispositions=[];
  for(const c of candidates){
   let destination,reason;
-  if(c.eligible&&priority.length<priorityLimit){destination='priority';reason='原筛选与本次证据完整性条件满足';priority.push(c);}
+  if(c.identityConflict){destination='unknown';reason=c.reasons[0];}
+  else if(c.eligible&&priority.length<priorityLimit){destination='priority';reason='原筛选与本次证据完整性条件满足';priority.push(c);}
   else if(c.eligible){destination='omitted';reason='优先展示上限；原筛选与全部依据保留';}
   else if(c.originalStatus==='selected'&&c.current&&!c.expired&&watch.length<watchLimit){destination='watch';reason=c.reasons[0];watch.push(c);}
   else {destination=c.expired?'expired':c.originalStatus==='rejected'?'rejected':c.current&&c.originalStatus==='selected'?'omitted':'unknown';

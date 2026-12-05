@@ -753,3 +753,54 @@ Git对象：
 | 合计 | 0 | 97 | 44 | 141 |
 
 管理推进率97/141=68.79%，较第十三批+3项（2.13个百分点）；A类30/51、B类27/50、C类40/40。五个原ID局部证据，不是五个完整验收。下批优先尚未覆盖的原编号、实际来源许可及资源治理，并单独完成完整原生及发布验收，不自动安装、启用或合并。
+
+
+## 第15批 · 原行情工具、事件路径、日报及反证归属（2026-12-05）
+
+父 391a76f8f2d320aaf556d4782f195e0f660d87a8；集中 PR #727。第14批三个工作流成功，但草稿精确受影响及整仓原生步骤跳过，不能视为完整验收。生产只读 20261205aa，PC/手机200/200、网关1.3.0。未取得完整仓库工作区，本地 GitHub DNS 解析失败，候选通过已授权 GitHub API 精确读取并原子写入。不新增收费服务、第三方技能、调度器或依赖，不修改生产、权限、账务、飞书配置、策略权重及原冻结历史。
+
+| 原始ID | 实际原路径与修复 | 验收边界 |
+|---|---|---|
+| A25 astock-utils | 原 kline-bar-validation（后台及现有Web镜像）→ feed-quality / historical-indicators / public-factor-features：成交量两别名矛盾拒绝，真实零和单一别名保留；稀疏、空或畸形K线不能冒充无标识合法行 | 原有本地工具复用，非外部同名技能安装；真实行情及整仓浏览器未验 |
+| A31 alphaear-logic-visualizer | 原 deep-research-evidence→event-path-review→industry/catalyst：可知时点内重复事件和关系身份隔离，明确归档哈希未解析或错事件不借调用者全文补证，稀疏持仓保持未知 | 已有关系数据的局部治理，不宣称已安装外部工具、独立来源真实性或完成UI验收 |
+| A32 alphaear-reporter | 原 research-workspace→research-daily-conclusion→research-daily-notice：重复证券或重复信号保留重复行分母、未知而非重复候选；异日归档不能仅凭声明交易日成为当天市场 | 无实际通知，原始研究报告与双端消费待验 |
+| A35 Stock-Analyst | 原 research-interaction-workbench→buildResearchLayers：冻结条件/节点/审核重复、错规则版本及未来引用不构成当前支持 | 局部证据层，不认证真实数值或全AI输出，不调用外部模型 |
+| B20 反向验证 | 原 buildCounterEvidence：比较结果须匹配当前归档和版本；成熟反证的组、系统、期限、时点及可观察数量须一致，拒绝重复和失真收益 | 不自动晋级策略，不认证全风险排除或独立样本外收益 |
+| B17 市场适配 | 原 intelligence-research→research-state-review.marketStateAt：明确冲突、仿真、撤回及过期状态（含畸形标志）拒绝市场状态归类 | 不改变正式参数、真实市场分类及全部原生比较待验 |
+
+源码与新增回归 Git blob：
+- V6_BO/src/strategy/kline-bar-validation.js a5b0678f190480136c9097dbce449e8a8b0f26e9
+- V6_WEB/src/vendor/kline-bar-validation.js a5b0678f190480136c9097dbce449e8a8b0f26e9
+- V6_BO/src/core/event-path-review.js 71dbecf9c78e08f7c5f256b73de2354c030316e9
+- V6_BO/src/core/research-daily-conclusion.js 952f81ff562aaabdf46d34965fa3e517c4e571f5
+- V6_BO/src/core/research-explanation-contract.js 5fb992e8cd80c75ed379c1ce796984e47b43f3cf
+- V6_BO/src/core/research-state-review.js 958aac0d1d3d681c6fd00b4fb8ac02cdd770cfae
+- V6_BO/tests/intelligent-research-projection-boundaries.test.js 356a264be0b688b3ccba06a60e7a0497e6a6c1ab
+
+实际测试：精确父/候选源码 V8 定向对照0/8→8/8；6个源码文件和新增8项仓库原生回归语法编译通过。隔离使用真实原 industry-catalyst-review / market-sector-stock-linkage，时钟为合成，URL、SHA256、Buffer、原工作区摘要/变化和新闻存档哈希为受控替身；不宣称整仓原生、真实文件系统或真实行情测试。8个新增仓库原生用例待整仓执行。独立真实 Node v22.16.0：kline-bar-validation.js 本地实际 git hash-object=a5b0678f190480136c9097dbce449e8a8b0f26e9，与后台、Web候选blob完全一致；node --test 6/6通过、0失败、0跳过，无模块替身。覆盖成交量真实零、冲突/畸形别名、旧单一别名、稀疏/null、证券交易所归属及供应商市场编号。输入为合成夹具，并非真实市场或Web构建验收。首次综合提交步骤触发单次工具调用上限，分支核实未变；随后分组写blob，保留原父并以原子树提交，不覆盖并行更新。
+
+### 固定进度看板（第十五批）
+
+父97/141。A03已有确切A24/A26/A27/A29/A30，本批A25/A31/A32新增3；A05已有确切8项，本批A35新增1。B02旧3项身份未完整恢复，目前有独立B13/B18/B19/B17/B20五个原编号局部证据，保守下限从3增至5，不重复累计旧项。B类其他分组保持原值。A类34/51，B类29/50，C类40/40，完整验收0。
+
+| 分组 | 完整验收 | 部分推进 | 待继续 | 总数 |
+|---|---:|---:|---:|---:|
+| A01 金融与量化开源项目 | 0 | 7 | 9 | 16 |
+| A02 专项金融技能 | 0 | 3 | 3 | 6 |
+| A03 扩展金融能力 | 0 | 8 | 2 | 10 |
+| A04 FAYO Design | 0 | 1 | 0 | 1 |
+| A05 金融工作流及安全 | 0 | 9 | 1 | 10 |
+| A06 交易日及数据技能 | 0 | 3 | 2 | 5 |
+| A07 高级量化研究 | 0 | 3 | 0 | 3 |
+| B01 数据真实性及一致性 | 0 | 7 | 3 | 10 |
+| B02 技能与策略治理 | 0 | 5 | 5 | 10 |
+| B03 自主学习与复盘 | 0 | 7 | 3 | 10 |
+| B04 性能与轻量化 | 0 | 5 | 5 | 10 |
+| B05 安全运维及发布 | 0 | 5 | 5 | 10 |
+| C01 行情与市场联动 | 0 | 10 | 0 | 10 |
+| C02 资金、新闻及财务联动 | 0 | 10 | 0 | 10 |
+| C03 策略、选股与模拟盘联动 | 0 | 10 | 0 | 10 |
+| C04 复盘、学习及系统联动 | 0 | 10 | 0 | 10 |
+| 合计 | 0 | 103 | 38 | 141 |
+
+管理推进率103/141=73.05%，较第14批增加6项（4.26个百分点），非上线验收率。下批优先剩余源授权、技能及资源预算、真实原生工程和发布门禁补证；保持历史回执、不重复记数，不为提高百分比安装或启用未知费用工具。
