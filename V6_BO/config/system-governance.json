@@ -188,9 +188,17 @@
         "src/core/execution-risk.js",
         "tests/strategy-comparison-protocol.test.js",
         "tests/strategy-portfolio-liquidity.test.js",
-        "tests/strategy-comparison-view.test.js"
+        "tests/strategy-comparison-view.test.js",
+        "src/core/performance-statistics.js",
+        "src/core/return-distribution.js",
+        "src/core/high-low-spread-review.js",
+        "src/core/ohlc-volatility-research.js",
+        "src/core/close-sequence-research.js",
+        "src/core/close-response-replay.js",
+        "tests/quant-research-numeric-boundaries.test.js",
+        "tests/fayo-a-five-integrity.test.js"
       ],
-      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组",
+      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组；描述性绩效须保留原收益/样本标准差/回撤定义，可表示结果不因中间平方溢出而丢弃，最终不可表示结果仍拒绝；极端合成样本不作为真实收益验收",
       "center": "research"
     },
     {
@@ -497,7 +505,9 @@
         "tests/market-request-governor.test.js",
         "tests/strategy-portfolio-liquidity.test.js",
         "tests/governance-local-receipts-readout.test.mjs",
-        "scripts/fayo-operations-browser-check.js"
+        "scripts/fayo-operations-browser-check.js",
+        "tests/quant-research-numeric-boundaries.test.js",
+        "tests/fayo-a-five-integrity.test.js"
       ],
       "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用；本地历史回执仅核对所选文件，变更或缺失保留待复核，不代替当前整树、生产或任务验收，缺证不得显示为零",
       "center": "operations"

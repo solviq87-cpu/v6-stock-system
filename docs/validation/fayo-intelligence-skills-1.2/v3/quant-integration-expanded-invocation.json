@@ -1,0 +1,20 @@
+{
+  "scope": "expanded local invocation, NOT full native suite certification",
+  "commandSelection": "six seeded module names, iterative text stem consumer closure, 782 actual files; the selector mistakenly included one .py file in node --test",
+  "files": 782,
+  "pass": 7619,
+  "fail": 1,
+  "skip": 1,
+  "failure": "Node SyntaxError parsing Python test_research_stage4_crossasset_ebm.py; selection/runner mistake, not an algorithm assertion",
+  "logSha256": "859731dc92ae35ae125bdbfe63958f8dfa6521ea5e7ebd9a10ad86bb0afdbc41",
+  "logBytes": 797016,
+  "finalHeadCI": "pending",
+  "productionCertified": false,
+  "pythonFollowup": {
+    "command": "/workspace/fayo-model-test-venv/bin/python -m unittest discover -s V6_BO/tests -p test_research_stage4_crossasset_ebm.py",
+    "tests": 6,
+    "pass": 5,
+    "skip": 1,
+    "skipReason": "reviewed dev-only interpret EBM dependency unavailable; not installed by this change"
+  }
+}
