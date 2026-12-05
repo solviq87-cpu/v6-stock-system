@@ -100,7 +100,10 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
   if(!title||!source||published===null||publicationFields(published).publishedAt===null&&!metadata?.knownAt||now-published>maxAgeDays*86400000||
     !key||!metadata||negativeMetadata(item)){unusableCount++;continue;}
   if(!groups.has(key))groups.set(key,[]);
-  groups.get(key).push({title,source,url,published,metadata,withdrawn:revoked(item)});
+  const withdrawn=revoked(item)||['retractedAt','revokedAt','withdrawnAt','supersededAt'].some(k=>declared(item,k));
+  const disputed=item.sourceConflict===true||item.conflict===true||['conflict','conflicting'].includes(item.status)||
+   ['sourceConflict','conflict','retracted','revoked','withdrawn'].some(k=>declared(item,k)&&typeof item[k]!=='boolean');
+  groups.get(key).push({title,source,url,published,metadata,withdrawn,disputed});
  }
  for(const [key,group] of groups){
   // An admitted withdrawal or supersession is not an additional positive
@@ -114,9 +117,9 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
    (a.metadata.knownAt??Infinity)-(b.metadata.knownAt??Infinity));
   const first=ordered[0];
   const variants=[...new Set(ordered.map(x=>JSON.stringify([x.title,x.published])))];
-  const conflicting=variants.length>1;
+  const conflicting=variants.length>1||group.some(x=>x.disputed);
   duplicateCount+=group.length-variants.length;
-  if(conflicting)documentConflicts.push({url:key,versions:variants.length,reason:'same-document-content-or-publication-conflict'});
+  if(conflicting)documentConflicts.push({url:key,versions:variants.length,reason:variants.length>1?'same-document-content-or-publication-conflict':'declared-document-conflict'});
   const fingerprint=createHash('sha256').update(code+'\n'+first.url+'\n'+first.title).digest('hex').slice(0,20);
   const category=conflicting?'conflicting':classifyTitle(first.title);
   unique.set(key,{id:fingerprint,title:first.title,source:first.source,url:first.url,code,
@@ -124,7 +127,7 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
    category,verified:false,evidenceLevel:'headline-unverified',impactScore:null,
    ...(conflicting?{documentConflict:true,variants:ordered.filter((x,i)=>i===0||x.title!==ordered[i-1].title||x.published!==ordered[i-1].published)
     .map(x=>({title:x.title,...publicationFields(x.published),knownAt:x.metadata.knownAt}))}:{}),
-   reason:conflicting?'同一公告链接存在标题或原发布时间冲突，不采用任一版本作为独立利好':
+   reason:conflicting?'公告存在原文身份、标题、发布时间或来源状态冲突，不采用任一版本作为独立利好':
     category==='risk-clue'?'公告标题包含风险类词语，正文及影响尚待核实':
     category==='strength-clue'?'公告标题包含经营或股东支持线索，不等于已实现收益':
     category==='conflicting'?'标题存在否认、澄清、传闻或方向冲突，需核对正文，不自动判定方向':'未从标题识别出可靠方向，保持中性'});
