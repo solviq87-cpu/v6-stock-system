@@ -77,8 +77,12 @@ function responseReplay(bars, returns, {clocks,calendarAt,source}) {
     const gain=bar.close/bars[i-5].close-1;
     const strength=gain<-.02?'below-minus-2pct':gain<=.02?'within-2pct':'above-2pct';
     let changes=0;
-    for(let j=i-3;j<=i;j++)
-      if((bars[j].close-bars[j-1].close)*(bars[j-1].close-bars[j-2].close)<0)changes++;
+    for(let j=i-3;j<=i;j++) {
+      // Compare signs directly; multiplying tiny price changes can underflow to zero.
+      const current=Math.sign(bars[j].close-bars[j-1].close);
+      const priorSign=Math.sign(bars[j-1].close-bars[j-2].close);
+      if(current && priorSign && current!==priorSign)changes++;
+    }
     const key=strength+'/'+(changes<=1?'at-most-one-flip':'multiple-flips');
     if(!comparison.has(key))comparison.set(key,counters());
     countOutcome(comparison.get(key),bars,i,5);
