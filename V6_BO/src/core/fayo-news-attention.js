@@ -9,10 +9,15 @@ const group=e=>{
 };
 function projectNewsAttention(events,{asOf,symbol=null}={}){
  if(!Number.isSafeInteger(asOf)||asOf<=0||symbol!==null&&!/^\d{6}$/.test(symbol)||!Array.isArray(events)||events.length>10000)throw Error('INVALID_ATTENTION_SCOPE');
- const visible=events.filter(e=>e.recordedAt<=asOf),latest=new Map(),first=new Map(),withdrawn=new Set(),revised=new Set();
+ const visible=events.filter(e=>Number.isSafeInteger(e?.recordedAt)&&e.recordedAt>0&&e.recordedAt<=asOf).slice()
+  .sort((a,b)=>a.recordedAt-b.recordedAt||(a.sequence??0)-(b.sequence??0));
+ const latest=new Map(),first=new Map(),withdrawn=new Set(),revised=new Set(),ambiguous=new Set();
  const associated=e=>symbol===null||e.evidence.securities.includes(symbol);
  for(const e of visible){
-  latest.set(chain(e),e);
+  const key=chain(e),prior=latest.get(key);
+  if(prior&&prior.recordedAt===e.recordedAt&&(prior.sequence??0)===(e.sequence??0)&&prior.eventHash!==e.eventHash)ambiguous.add(key);
+  if(prior?.evidence.kind==='retracted'&&e.evidence.kind!=='retracted')ambiguous.add(key);
+  latest.set(key,e);
   const k=group(e);
   if(k&&associated(e)&&e.evidence.kind!=='retracted'){
    const p=first.get(k);
@@ -24,10 +29,10 @@ function projectNewsAttention(events,{asOf,symbol=null}={}){
   const k=group(e);
   if(!k||!associated(e))continue;
   const current=latest.get(chain(e));
-  if(current.evidence.kind==='retracted')withdrawn.add(k);
+  if(current.evidence.kind==='retracted'||ambiguous.has(chain(e)))withdrawn.add(k);
   else if(group(current)!==k||!associated(current))revised.add(k);
  }
- const active=[...latest.values()].filter(e=>associated(e)&&e.evidence.kind!=='retracted'),groups=new Map();
+ const active=[...latest.values()].filter(e=>associated(e)&&e.evidence.kind!=='retracted'&&!ambiguous.has(chain(e))),groups=new Map();
  let ungrouped=0;
  for(const e of active){
   const k=group(e);if(!k){ungrouped++;continue;}
@@ -35,7 +40,7 @@ function projectNewsAttention(events,{asOf,symbol=null}={}){
   g.activeRecords++;g.sources.add(x.source);g.urls.add(x.url);if(g.refs.length<10)g.refs.push(e.eventHash);groups.set(k,g);
  }
  const all=[...groups.values()].sort((a,b)=>b.activeRecords-a.activeRecords||a.firstArchivedAt-b.firstArchivedAt||a.bodyHash.localeCompare(b.bodyHash)||a.bodyScope.localeCompare(b.bodyScope));
- return {schemaVersion:1,mode:'news-attention-local-journal',asOf,symbol,status:active.length?'observed-local-archive':'no-active-archive-records',
+ return {schemaVersion:1,mode:'news-attention-local-journal',asOf,symbol,status:ambiguous.size?'archive-conflict':active.length?'observed-local-archive':'no-active-archive-records',ambiguousChains:ambiguous.size,
   activeRecords:active.length,exactTextGroups:all.length,exactTextDuplicateRecords:all.reduce((n,g)=>n+g.activeRecords-1,0),ungroupedRecords:ungrouped,
   sourceCount:new Set(active.map(e=>e.evidence.source)).size,independentlyConfirmedFacts:null,confirmedReposts:null,attentionCrowding:null,capitalFlow:null,
   rows:all.slice(0,20).map(({sources,urls,...g})=>({...g,sourceCount:sources.size,urlCount:urls.size,independentConfirmationAt:null})),

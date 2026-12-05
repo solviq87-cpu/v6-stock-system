@@ -16,3 +16,14 @@ test('original read path counts across pages and excludes later versions',t=>{
  const old=J.queryAt(root,{asOf:now,now:now+1,limit:1,symbol:'600000'}),current=J.queryAt(root,{asOf:now+1,now:now+1,limit:1,symbol:'600000'});
  assert.equal(old.attention.activeRecords,1);assert.equal(current.rows.length,1);assert.equal(current.attention.activeRecords,2);assert.equal(current.attention.exactTextDuplicateRecords,1);assert.equal(J.query(root,{now:now+1}).attention.activeRecords,2);
 });
+
+test('reordered receipts and same-clock ambiguity cannot resurrect a withdrawn document or supply a zero attention denominator',()=>{
+ const a=row('a',10),withdraw=row('w',20,{eventId:'a',kind:'retracted'}),ordered=[withdraw,a];
+ assert.equal(projectNewsAttention(ordered,{asOf:20}).activeRecords,0);
+ assert.equal(projectNewsAttention(ordered,{asOf:15}).activeRecords,1);
+ const ambiguous=projectNewsAttention([a,row('b',10,{eventId:'a',body:'other',bodyHash:'b'.repeat(64)})],{asOf:10});
+ assert.equal(ambiguous.status,'archive-conflict');assert.equal(ambiguous.ambiguousChains,1);assert.equal(ambiguous.activeRecords,0);
+ const resurrected=projectNewsAttention([a,withdraw,row('r',21,{eventId:'a',kind:'revised'})],{asOf:21});
+ assert.equal(resurrected.status,'archive-conflict');assert.equal(resurrected.activeRecords,0);
+ assert.deepEqual(ordered,[withdraw,a]);
+});
