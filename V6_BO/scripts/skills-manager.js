@@ -63,9 +63,7 @@ function run(argv = process.argv.slice(2)) {
   const hasFile = name => {
     try { return fs.lstatSync(path.join(root, name)).isFile(); } catch { return false; }
   };
-  const report = inventoryReport(config, registeredSourceRows(), scripts, hasFile, argv[0] ?? 'status');
-  const { governanceReport } = require('./governance-audit');
-  return { ...report, governance: governanceReport(require('../config/system-governance-1.3.json'), hasFile) };
+  return inventoryReport(config, registeredSourceRows(), scripts, hasFile, argv[0] ?? 'status');
 }
 if (require.main === module) {
   try { process.stdout.write(JSON.stringify(run(), null, 2) + '\n'); }
