@@ -1,15 +1,15 @@
 'use strict';
-/** Evidence-oriented A-share historical data audit.
- * Never infer suspension, price adjustment or corporate actions from a flat price series.
- * Flags are research review items, not proof the external feed was validated. */
+/** Research-only audit of A-share historical data.
+ * Flat prices alone do not establish a suspension, a price adjustment, or a
+ * corporate action. Audit flags identify items to review, not verified facts. */
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
 const sha=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const round=n=>Math.round(n*10000)/10000;
 
-// Reconciliation is an extension of the existing quality audit. The caller
-// supplies a closing snapshot and the original readMarketDataAsOf projection;
-// a matching hash reference is not independently authenticated here.
+// The caller supplies the original closing snapshot and a readMarketDataAsOf
+// projection. The checks below compare the supplied content and timestamps;
+// they do not independently read the archive or authenticate its references.
 const {assessDailyBarFinality}=require('./a-share-calendar');
 const {snapshotCaptureWindow,classifyQuoteTime}=require('./market-snapshot-quote-time');
 const {sourceLineage}=require('./data-source-lineage');
@@ -67,6 +67,8 @@ function reconcileDailyCloseEvidence(history,input={}){
  }
  const observedOK=at=>at==null||clockOK(at)&&at<=r.receivedAt&&
     assessDailyBarFinality(day,{observedAt:at,now:decisionAt}).usable;
+ // Use the historical stock pool as the comparison denominator; missing
+ // closing quotes stay in the result as unknown rather than shrinking it.
  const items=[];
  for(const s of history.stocks){
   const code=s.code??s.symbol;
@@ -95,7 +97,8 @@ function reconcileDailyCloseEvidence(history,input={}){
      x.priceBasis!=null&&x.priceBasis!=='unadjusted'||x.adjustment!=null&&x.adjustment!=='unadjusted'||
      x.code!=null&&x.code!==code||x.symbol!=null&&x.symbol!==code))
    reason='contradictory-historical-bar-evidence';
-  // Relative error is bounded; avoid an overflowing intermediate product.
+  // Normalize by the larger price. If multiplying the delta by 10,000
+  // overflows, divide first so the basis-point result remains bounded.
   const delta=reason?null:Math.abs(q.latestPrice-bar.close),scale=delta===null?null:10000*delta;
   const diff=reason?null:Number.isFinite(scale)?scale/Math.max(q.latestPrice,bar.close):10000*(delta/Math.max(q.latestPrice,bar.close));
   items.push({code,status:reason?'unknown':diff>priceToleranceBps?'discrepancy':'within-tolerance-unverified',
