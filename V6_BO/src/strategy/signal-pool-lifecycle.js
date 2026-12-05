@@ -168,4 +168,4 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
  return {schemaVersion:1,mode:'research-only',asOf:now,states,pools,
   canTrade:false,canNotify:false,notes:['研究阶段股票池，不做自动下单或手机推送；无数据时不自动升级或清空旧记录']};
 }
-module.exports={updateLifecycle};
+module.exports={updateLifecycle,readProducerIdentity:producerIdentity};

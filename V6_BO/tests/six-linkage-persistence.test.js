@@ -32,6 +32,10 @@ test('signal journal freezes actual observed signal and never records duplicate 
  assert.ok(frozen.added[0].names.includes('red_three_soldiers'));
  assert.equal(frozen.added[0].researchOnly,true);
  assert.equal(frozen.added[0].scoreBonus,0);
+ assert.equal(frozen.added[0].strategyVersion,scan.items[0].strategy.version??'v6-research-only');
+ assert.deepEqual(frozen.added[0].strategyEvidence,{version:scan.items[0].strategy.version,configHash:scan.items[0].strategy.configHash});
+ assert.equal(frozen.added[0].strategyEvidenceStatus,'producer-config-bound');
+ assert.match(frozen.added[0].signalFingerprint,/^[a-f0-9]{64}$/);
  assert.equal(JSON.stringify(frozen).includes('shares'),false);
  const repeat=freezeSignals({items:scan.items,stocks:input.stocks,now:input.asOfMs,journal:frozen.journal});
  assert.equal(repeat.added.length,0);
@@ -69,10 +73,14 @@ test('runtime research state survives restart, rejects corruption and rejects ba
  assert.equal(first.canTrade,false);
  assert.equal(first.canNotify,false);
  assert.equal(first.observations,1);
- assert.equal(createSixLinkageRunner({outputDir:dir}).read().journal.length,1);
+ const persisted=createSixLinkageRunner({outputDir:dir}).read(),observed=persisted.lifecycle.find(x=>x.symbol==='600001');
+ assert.equal(persisted.journal.length,1);assert.ok(observed);
+ assert.deepEqual(persisted.journal[0].strategyEvidence,observed.strategyEvidence);
+ const frozenBytes=JSON.stringify(persisted.journal);
  const second=createSixLinkageRunner({outputDir:dir}).runOnce(input);
  assert.equal(second.newSignals,0,'replaying a snapshot must not create a second event');
  assert.equal(second.recordedSignals,1);
+ assert.equal(JSON.stringify(createSixLinkageRunner({outputDir:dir}).read().journal),frozenBytes);
  assert.throws(()=>runner.runOnce({...input,asOfMs:input.asOfMs-86400000}),/倒序/);
  const file=runner.stateFile;
  const tampered=fs.readFileSync(file,'utf8').replace('"revision":2','"revision":999');
