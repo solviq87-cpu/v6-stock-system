@@ -4,17 +4,18 @@ on:
     inputs:
       task:
         description: "Code change request (public repo: no secrets or private data)"
-        required: true
+        required: false
         type: string
       path:
         description: "One existing JS file, e.g. V6_BO/src/core/single-model-interface.js"
-        required: true
+        required: false
         type: string
       mode:
-        description: "Preview syntax check or create a separate review branch"
+        description: "Test API access, preview syntax check, or create a separate review branch"
         type: choice
-        default: preview
+        default: smoke
         options:
+          - smoke
           - preview
           - create-branch
 
@@ -26,8 +27,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  smoke:
+    if: github.ref == 'refs/heads/dev' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.mode == 'smoke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Verify API access with one minimal request
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          key = os.environ.get('OPENAI_API_KEY', '')
+          if not key:
+              sys.exit('OPENAI_API_KEY is not configured')
+          body = json.dumps({'model': 'gpt-6.2-sol', 'input': 'Reply with FAYO_OK only.', 'reasoning': {'effort': 'low'}, 'max_output_tokens': 512, 'store': False}).encode('utf-8')
+          req = urllib.request.Request('https://api.openai.com/v1/responses', data=body, headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}, method='POST')
+          try:
+              with urllib.request.urlopen(req, timeout=90) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as exc:
+              sys.exit(f'API request failed: HTTP {exc.code}; no retry performed')
+          except (urllib.error.URLError, TimeoutError, ValueError):
+              sys.exit('API connection or response parsing failed; no retry performed')
+          if data.get('status') != 'completed':
+              sys.exit('API returned an incomplete response; no retry performed')
+          answer = ''.join(part.get('text', '') for item in data.get('output', []) if item.get('type') == 'message' for part in item.get('content', []) if part.get('type') == 'output_text')
+          if answer.strip() != 'FAYO_OK':
+              sys.exit('API returned an unexpected result; no retry performed')
+          usage = data.get('usage', {})
+          print('API connection and response verified.')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
+              out.write('### FAYO API connection: PASS\n')
+              out.write(f"Input tokens: {int(usage.get('input_tokens', 0))}; output tokens: {int(usage.get('output_tokens', 0))}\n")
+              out.write('No repository content was sent, no code changed, no deployment triggered.\n')
+          PY
+
   generate:
-    if: github.ref == 'refs/heads/dev' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    if: github.ref == 'refs/heads/dev' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.mode != 'smoke'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
