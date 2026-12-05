@@ -158,6 +158,9 @@ class RuntimeAuditReceiptTest(unittest.TestCase):
             ".github/workflows/fayo-api-code-assistant.yml",
             ".github/workflows/fayo-ai-developer-v2.yml",
             "scripts/fayo-ai-v2/runner.py",
+            ".github/workflows/fayo-ai-developer-v3.yml",
+            ".github/workflows/fayo-ai-developer-v3-batch.yml",
+            "scripts/fayo-ai-v2/orchestrator.py",
         })
         import hashlib
         originals = {}
@@ -168,7 +171,7 @@ class RuntimeAuditReceiptTest(unittest.TestCase):
             self.track(path, raw)
         passed = self.run_audit()
         self.assertEqual(passed.returncode, 0, passed.stderr)
-        self.assertIn("3 exact reviewed development file(s)", passed.stdout)
+        self.assertIn("6 exact reviewed development file(s)", passed.stdout)
         for path, raw in originals.items():
             with self.subTest(path=path):
                 self.track(path, raw + b"\n# changed after review\n")
@@ -202,6 +205,8 @@ class RuntimeAuditReceiptTest(unittest.TestCase):
             "const runner = '../../scripts/fayo-ai-v2/runner.py';",
             "const workflow = '.github/workflows/fayo-ai-developer-v2.yml';",
             "const legacy = '.github/workflows/fayo-api-code-assistant.yml';",
+            "const campaign = '.github/workflows/fayo-ai-developer-v3.yml';",
+            "const campaignBatch = '.github/workflows/fayo-ai-developer-v3-batch.yml';",
         ]:
             with self.subTest(code=code):
                 self.track(path, code)
