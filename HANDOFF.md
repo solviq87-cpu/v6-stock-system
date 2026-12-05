@@ -2009,3 +2009,6 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 
 
 > 2026-12-05 · Intelligence Skills 1.2 第一批：基线 4a65e9d8，新增51项候选登记、只读 status/plan/verify 及零费用拒绝默认值；专项夹具与限制见 [阶段记录](docs/validation/fayo-intelligence-skills-1.2/README.md)。#720/#725 独立继续，未安装、未启用、未部署，不代表真实数据或费用授权已通过。
+
+
+> 第41批 · 原A类十项参考机制集中收口：原51项登记内A01、A02、A03、A04、A05、A07、A08、A13、A16、A49已有准确已合并树的31份源码/测试指纹及40条原生测试引用。新增原skills-manager只读回执文件匹配及安全校验，保持REFERENCE_ONLY及所有外部/生产权限false；隔离16组通过，新准确PR原生验收待证。见[同编号参考机制证据](docs/validation/fayo-intelligence-skills-1.2/REFERENCE_MECHANISM_ACCEPTANCE_B41.md)。#747原复盘候选主CI13875/13875通过、浏览器待验，不中断其验收；无生产变更、零新增费用。
