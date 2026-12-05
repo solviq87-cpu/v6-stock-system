@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {run:skillsRun}=require('./skills-manager');
+const {assessExternalProposal}=require('../src/core/skill-zero-cost-gate');
+const ROOT=path.resolve(__dirname,'..');
+const allowedTop=new Set(['em.js','server.js','requirements-research-sources.txt','requirements-six-photo-sources.txt']);
+const safePath=x=>typeof x==='string'&&(allowedTop.has(x)||/^(src|scripts|config|public|docs|tests|integration)\/[a-zA-Z0-9_./-]+$/.test(x))&&!x.split('/').some(p=>p===''||p==='.'||p==='..');
+function buildReport(config,skills,exists){
+ if(config?.schemaVersion!==1||config.maxNewExternalFeeCny!==0||!Array.isArray(config.items)||config.items.length!==50||!Array.isArray(config.health)||config.health.length!==20||!Array.isArray(config.centers)||config.centers.length!==6||skills?.candidateCount!==51||skills.profile!=='zero-cost'||!Array.isArray(skills.candidates)||skills.candidates.length!==51)throw Error('Invalid governance registry');
+ const checked=new Map();
+ const fileRefs=list=>{
+  if(!Array.isArray(list)||list.some(f=>!safePath(f)))throw Error('Invalid evidence paths');
+  return list.map(name=>{if(!checked.has(name))checked.set(name,exists(name)===true);return {name,present:checked.get(name)};});
+ };
+ const items=config.items.map((r,i)=>{
+  if(r.id!==i+1||typeof r.title!=='string'||!Object.hasOwn(skills.groups,r.group)||typeof r.acceptance!=='string'||!r.files?.length)throw Error('Invalid governance item');
+  const files=fileRefs(r.files);
+  return {...r,files,status:files.every(x=>x.present)?'SOURCE_PRESENT_UNVERIFIED':'SOURCE_GAP_OR_REVIEW_REQUIRED',runtimeVerified:false,productionVerified:false};
+ });
+ const health=config.health.map((h,i)=>{
+  if(h.id!==i+1||typeof h.title!=='string'||!Array.isArray(h.governanceIds)||!h.governanceIds.length||h.governanceIds.some(id=>!Number.isInteger(id)||id<1||id>50))throw Error('Invalid health mapping');
+  return {...h,files:fileRefs(h.files),status:'RUNTIME_EVIDENCE_NOT_COLLECTED',observedAt:null,reason:'Static inventory only; no live health verdict'};
+ });
+ if(!Array.isArray(config.baselineMetrics)||config.baselineMetrics.some(x=>typeof x!=='string'||!/^[a-zA-Z][a-zA-Z0-9]*$/.test(x))||new Set(config.baselineMetrics).size!==config.baselineMetrics.length)throw Error('Invalid baseline metrics');
+ const candidates=skills.candidates.map(c=>({...c,externalProposalDecision:assessExternalProposal(c)}));
+ return {ok:true,scope:'offline-governance-inventory',centers:config.centers,maxNewExternalFeeCny:0,candidateCount:skills.candidateCount,governanceCount:items.length,healthCount:health.length,uniquePathsChecked:checked.size,sourceReferencesPresent:items.filter(r=>r.status==='SOURCE_PRESENT_UNVERIFIED').length,runtimeVerifiedCount:0,productionVerifiedCount:0,items,health,skills:{...skills,candidates},externalActions:[],productionWrites:[],baselineMetrics:Object.fromEntries(config.baselineMetrics.map(k=>[k,null]))};
+}
+function localBaseline(){
+ const mem=process.memoryUsage();let disk=null;
+ try{const s=fs.statfsSync(ROOT,{bigint:true});disk={totalBytes:String(s.blocks*s.bsize),availableBytes:String(s.bavail*s.bsize)};}catch{}
+ let processAvailableBytes=null;try{if(typeof process.availableMemory==='function')processAvailableBytes=process.availableMemory();}catch{}
+ return {ok:true,scope:'local-host-and-diagnostic-process-point-sample-not-production-benchmark',observedAt:new Date().toISOString(),nodeVersion:process.version,availableLogicalCpus:os.availableParallelism(),hostMemory:{totalBytes:os.totalmem(),freeBytes:os.freemem(),processAvailableBytes},diagnosticProcess:{rssBytes:mem.rss,heapUsedBytes:mem.heapUsed,cpuUsageMicroseconds:process.cpuUsage()},repositoryFilesystem:disk,serviceMetrics:{cpuUtilization:null,rssBytes:null,pageResponseMs:null,apiP50Ms:null,apiP95Ms:null,startupMs:null,networkRequests:null,taskBacklog:null,taskDurationMs:null,failureRate:null,diskGrowthBytes:null},note:'No service process or private files inspected. Host memory is not container or service memory; same-environment service performance evidence is still required.'};
+}
+function run(argv=process.argv.slice(2)){
+ if(argv.length>1||!['status','baseline'].includes(argv[0]??'status'))throw Error('Usage: system-governance.js [status|baseline]');
+ if(argv[0]==='baseline')return localBaseline();
+ const config=require('../config/system-governance.json');
+ return buildReport(config,skillsRun(['status']),name=>{
+  try{let current=ROOT;const parts=name.split('/');for(const [i,p] of parts.entries()){current=path.join(current,p);const s=fs.lstatSync(current);if(s.isSymbolicLink()||(i===parts.length-1?!s.isFile():!s.isDirectory()))return false;}return true;}catch{return false;}
+ });
+}
+if(require.main===module){try{process.stdout.write(JSON.stringify(run(),null,2)+'\n');}catch{console.error('Governance check rejected; no external action performed.');process.exitCode=2;}}
+module.exports={buildReport,localBaseline,run};
