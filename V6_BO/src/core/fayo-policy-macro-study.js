@@ -60,8 +60,12 @@ function receipt(row,news,cutoff,precise){
  const doc=news.all.get(row.newsRef),e=doc?.evidence;
  if(!e||e.source!==row.source||!e.url||!e.body||e.kind==='retracted'||doc.recordedAt>row.recordedAt||
     news.latest.get(JSON.stringify([e.source,e.eventId]))?.eventHash!==row.newsRef||!at(e.receivedAt)||e.receivedAt>doc.recordedAt)return null;
- const published=e.kind==='original'?e.publishedAt:e.revisedAt;
- if(precise&&(!at(published)||published>e.receivedAt))return null;
+ // A locally first-observed edition may already be a publisher revision.
+ // Its original publication is not the time the revised text became known.
+ const firstEdition=e.firstObservedEditionRevisedAt;
+ if(Object.hasOwn(e,'firstObservedEditionRevisedAt')&&(e.kind!=='original'||!at(firstEdition)||firstEdition>e.receivedAt||at(e.publishedAt)&&firstEdition<e.publishedAt))return null;
+ const published=e.kind==='original'?firstEdition??e.publishedAt:e.revisedAt;
+ if(published!=null&&(!at(published)||published>e.receivedAt)||precise&&!at(published))return null;
  return {newsRef:row.newsRef,archiveHash:row.archiveHash,source:e.source,url:e.url,bodyScope:e.bodyScope??null,
   sourcePublishedAt:at(published)?published:null,originalPublishedAt:at(e.publishedAt)?e.publishedAt:null,sourceReceivedAt:e.receivedAt,
   newsRecordedAt:doc.recordedAt,recordedAt:row.recordedAt,sourceRevisionId:e.sourceRevisionId??null,securities:list(e.securities)};
@@ -247,7 +251,11 @@ function policyStudy(input=[],news=[],eventStudy,{asOf}={}){
    const entries=[...h.prePeriods,h.targetPeriod].map((period,i)=>unique((i<2?pre:post).filter(x=>x.row.symbol===symbol&&x.row.periodEnd===period)));
    // Later source withdrawal or conflicting revision does not silently preserve
    // an apparently complete current result. Earlier as-of reads stay unchanged.
-   const consistent=entries.every(x=>x&&currentMeasurements.some(y=>y.proof.newsRef===x.proof.newsRef&&y.row.symbol===x.row.symbol&&y.row.periodEnd===x.row.periodEnd&&y.row.value===x.row.value));
+   const consistent=entries.every(x=>{
+    if(!x)return false;
+    const y=unique(currentMeasurements.filter(y=>y.row.symbol===x.row.symbol&&y.row.periodEnd===x.row.periodEnd));
+    return !!y&&y.proof.newsRef===x.proof.newsRef&&y.row.source===x.row.source&&y.row.id===x.row.id&&y.row.value===x.row.value;
+   });
    return {symbol,group:h.treated.includes(symbol)?'treated':'control',complete:consistent,values:consistent?entries.map(x=>x.row.value):null,proof:consistent?entries.map(x=>x.proof):[]};
   });
   const shocks=current.filter(x=>x.row.kind==='shock'&&x.row.policyId===h.policyId&&x.row.observedDate>=h.windowStart&&x.row.observedDate<=h.targetPeriod).map(x=>({date:x.row.observedDate,scope:x.row.scope,evidence:x.proof}));
@@ -263,7 +271,13 @@ function policyStudy(input=[],news=[],eventStudy,{asOf}={}){
    stability:{leaveOneOutCount:leave.length,min:round(Math.min(...leave)),max:round(Math.max(...leave)),allMeetDeclaredEffect:stable},
    interpretation:!prePass?'pre-trend-diagnostic-failed':effect*sign<h.minEffect?'registered-effect-not-observed':!stable?'sensitive-to-sample':shocks.length?'concurrent-shock-confounding':'descriptive-only',causalEffect:null};
  });
- const eventRows=list(eventStudy?.rows).flatMap(r=>{const matched=stageRows.filter(x=>r.evidence?.[0]?.evidenceId===x.row.newsRef);return matched.map(x=>({policyId:x.row.policyId,newsRef:x.row.newsRef,symbol:r.symbol,horizonSessions:r.horizonSessions,startAt:r.startAt,endAt:r.endAt,grossPriceReturnPct:r.stockReturnPct,benchmarkExcessPct:r.excessReturnPct,netExecutableReturnPct:null,actualExecutionVerified:false}));});
+ const eventRows=list(eventStudy?.rows).flatMap(r=>{
+  if(!code(r?.symbol)||!Number.isSafeInteger(r.horizonSessions)||r.horizonSessions<1||r.horizonSessions>250||!at(r.startAt)||!at(r.endAt)||r.startAt>=r.endAt||r.endAt>asOf||!num(r.stockReturnPct)||r.excessReturnPct!=null&&!num(r.excessReturnPct))return [];
+  const matched=stageRows.filter(x=>r.evidence?.[0]?.evidenceId===x.row.newsRef&&(!x.proof.securities.length||x.proof.securities.includes(r.symbol)));
+  return matched.map(x=>({policyId:x.row.policyId,newsRef:x.row.newsRef,symbol:r.symbol,horizonSessions:r.horizonSessions,startAt:r.startAt,endAt:r.endAt,grossPriceReturnPct:r.stockReturnPct,benchmarkExcessPct:r.excessReturnPct??null,
+   associationStatus:x.proof.securities.includes(r.symbol)?'source-declared-security':'source-reference-only',
+   windowStatus:r.startAt>=x.proof.recordedAt?'after-local-declaration':'not-after-local-declaration',causalEffect:null,netExecutableReturnPct:null,actualExecutionVerified:false}));
+ });
  return {status:current.length?'declared-source-linked':'unknown',asOf,visibleDeclarations:count,stages:stagesView.slice(-100),stageHistoryTotal:stagesView.length,hypotheses:rows,hypothesisTotal:hypotheses.length,hypothesisOmitted:Math.max(0,hypotheses.length-rows.length),
   strategyPriceStudies:eventRows.slice(-100),strategyNetValue:null,causalEffect:null,missing:['实际拨付、经营传导及可成交成本后策略价值必须由各自原成熟证据独立核验；本报告不填补缺失数据'],...flags};
 }
