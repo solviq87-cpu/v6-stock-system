@@ -43,10 +43,11 @@ function createAdaptiveAdmission({sample=sampleHostResources,monotonic=()=>perfo
    status='clock-unverified';last=null;mode='limited';recoverySince=null;return view();
   }
   if(sampledAt!==null&&now-sampledAt<SAMPLE_MS)return view();
-  sampledAt=now;let value;try{value=sample();}catch{value=null;}
-  if(!value||!Number.isSafeInteger(value.logicalCpus)||value.logicalCpus<1||
-    !Number.isSafeInteger(value.availableBytes)||value.availableBytes<0){status='not-observed';last=null;mode='limited';recoverySince=null;return view();}
-  last={logicalCpus:value.logicalCpus,availableBytes:value.availableBytes};status='observed';
+  sampledAt=now;let logicalCpus,availableBytes;
+  try{const value=sample();logicalCpus=value?.logicalCpus;availableBytes=value?.availableBytes;}catch{logicalCpus=null;availableBytes=null;}
+  if(!Number.isSafeInteger(logicalCpus)||logicalCpus<1||
+    !Number.isSafeInteger(availableBytes)||availableBytes<0){status='not-observed';last=null;mode='limited';recoverySince=null;return view();}
+  last={logicalCpus,availableBytes};status='observed';
   const pressure=last.logicalCpus<2||last.availableBytes<512*MIB;
   const recovery=last.logicalCpus>=2&&last.availableBytes>=1024*MIB;
   if(pressure){mode='limited';recoverySince=null;}
@@ -64,7 +65,7 @@ function createAdaptiveAdmission({sample=sampleHostResources,monotonic=()=>perfo
 const adaptive=isMainThread&&process.env.V6_ADAPTIVE_WORKER_BUDGET==='1'?createAdaptiveAdmission():null;
 let state=null,owner=0n;
 if(isMainThread){state=new BigInt64Array(new SharedArrayBuffer(LENGTH*8));Atomics.store(state,0,MAGIC);
- if(adaptive)Atomics.store(state,MODE_INDEX,MODE_NORMAL);}
+ if(adaptive)Atomics.store(state,MODE_INDEX,adaptive.update().mode==='limited'?MODE_LIMITED:MODE_NORMAL);}
 else if(inherited?.shared instanceof SharedArrayBuffer&&inherited.shared.byteLength===LENGTH*8&&
  typeof inherited.owner==='bigint'&&inherited.owner>0n&&inherited.owner<=MAX_ID&&typeof inherited.token==='bigint'){
  const candidate=new BigInt64Array(inherited.shared);

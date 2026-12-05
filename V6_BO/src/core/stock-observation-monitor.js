@@ -49,6 +49,8 @@ function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,ke
   const guardedCapture=intent=>{if(!allowed())throw Error('研究观察授权已撤销');return capture(intent,{authorize:allowed});};
   inFlight=processStockObservationQueue(queueRoot,{capture:guardedCapture,now,maxJobs:1,authorize:allowed}).then(async result=>{
     if(!allowed()||result.status==='paused-authorization')return paused(result);
+    // An unverified wall clock must not start another research queue in this round.
+    if(result.status==='paused-clock'){last={status:'paused-clock',checkedAt:null};return result;}
     let followups={processed:0},dailyResearch={processed:0};
     if(jobOptions){
      const roots=researchPaths(jobOptions),research=readPriceEventResearch(roots.priceEventRoot,{asOf:now()});
