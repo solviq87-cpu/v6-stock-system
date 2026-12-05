@@ -1,6 +1,7 @@
 'use strict';
 // Durable research intake. Cross-process capture is at-least-once, never delivery proof.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const MAX_INTENTS=1000,MAX_INTENT_BYTES=8192,MAX_ATTEMPT_BYTES=2048,MAX_TOTAL_BYTES=16*1024*1024;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,triggerStatus:'unverified',exactlyOnce:false};
 const active=new Set(),hex=/^[a-f0-9]{64}$/;
@@ -19,7 +20,7 @@ const hash=x=>crypto.createHash('sha256').update(encode(x)).digest('hex');
 const clock=value=>{const n=typeof value==='function'?value():value;if(!validTime(n))throw Error('invalid clock');return n;};
 function privateDir(input,create=false){
  if(typeof input!=='string'||!path.isAbsolute(input)||input.includes('\0'))throw Error('invalid private root');
- const full=path.resolve(input);if(full===path.parse(full).root||full.split(path.sep).some(p=>p.toLowerCase()==='public'))throw Error('invalid private root');
+ const full=path.resolve(input);if(full===path.parse(full).root||full.split(path.sep).some(p=>['public','www','htdocs'].includes(p.toLowerCase())))throw Error('invalid private root');
  let cursor=path.parse(full).root;
  for(const part of full.slice(cursor.length).split(path.sep).filter(Boolean)){
   cursor=path.join(cursor,part);try{const st=fs.lstatSync(cursor);if(st.isSymbolicLink()||!st.isDirectory())throw Error('invalid directory');}catch(e){if(e.code!=='ENOENT')throw e;}
@@ -29,9 +30,8 @@ function privateDir(input,create=false){
  return full;
 }
 function readFile(file,max){
- const st=fs.lstatSync(file);if(st.isSymbolicLink()||!st.isFile()||(st.mode&0o777)!==0o600||st.size>max)throw Error('invalid file');
- const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
- try{const current=fs.fstatSync(fd);if(!current.isFile()||current.size>max)throw Error('invalid file');return {record:JSON.parse(fs.readFileSync(fd,'utf8')),bytes:current.size};}finally{fs.closeSync(fd);}
+ const {data,stat}=readBoundedJsonEvidence(file,{maxBytes:max,rejectPublic:true,localOnly:true,requireMode600:true});
+ return {record:data,bytes:Number(stat.size)};
 }
 function names(dir){
  const out=[];out.temporaryBytes=0;if(!fs.existsSync(dir))return out;
@@ -80,15 +80,17 @@ function readState(root,appendRefreshes=3){
  const base=privateDir(root),intentDir=privateDir(path.join(base,'intents')),attemptRoot=privateDir(path.join(base,'attempts'));
  if(fs.existsSync(base)&&fs.readdirSync(base).some(n=>!['intents','attempts'].includes(n)))throw Error('invalid root entry');
  const intentNames=names(intentDir);if(intentNames.length>MAX_INTENTS)throw Error('too many intents');
- let bytes=intentNames.temporaryBytes,previous=null;const entries=[],ids=new Set();
+ let bytes=0,previous=null;const entries=[],ids=new Set();
+ const charge=n=>{if(!Number.isSafeInteger(n)||n<0||n>MAX_TOTAL_BYTES-bytes)throw Error('queue size exceeded');bytes+=n;};
+ charge(intentNames.temporaryBytes);
  for(const [i,name]of intentNames.entries()){
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('missing intent');
-  const loaded=readFile(path.join(intentDir,name),MAX_INTENT_BYTES),event=loaded.record,{recordHash,...payload}=event;bytes+=loaded.bytes;
+  const loaded=readFile(path.join(intentDir,name),MAX_INTENT_BYTES),event=loaded.record,{recordHash,...payload}=event;charge(loaded.bytes);
   if(event.schemaVersion!==1||event.queueRevision!==i+1||event.previousHash!==(previous?.recordHash||null)||hash(payload)!==recordHash||!hex.test(event.id||'')||!validTime(event.queuedAt)||event.intent?.decisionAt>event.queuedAt||encode(cleanIntent(event.intent))!==encode(event.intent)||hash(event.intent)!==event.id||ids.has(event.id)||Object.keys(flags).some(k=>event[k]!==flags[k]))throw Error('invalid intent chain');
-  ids.add(event.id);const dir=privateDir(path.join(attemptRoot,event.id)),attemptNames=names(dir);bytes+=attemptNames.temporaryBytes;if(attemptNames.length>3)throw Error('too many attempts');let prior=null;const attempts=[];
+  ids.add(event.id);const dir=privateDir(path.join(attemptRoot,event.id)),attemptNames=names(dir);charge(attemptNames.temporaryBytes);if(attemptNames.length>3)throw Error('too many attempts');let prior=null;const attempts=[];
   for(const [j,attemptName]of attemptNames.entries()){
    if(attemptName!==String(j+1).padStart(6,'0')+'.json')throw Error('missing attempt');
-   const loadedAttempt=readFile(path.join(dir,attemptName),MAX_ATTEMPT_BYTES),attempt=loadedAttempt.record,{resultHash,...attemptPayload}=attempt;bytes+=loadedAttempt.bytes;
+   const loadedAttempt=readFile(path.join(dir,attemptName),MAX_ATTEMPT_BYTES),attempt=loadedAttempt.record,{resultHash,...attemptPayload}=attempt;charge(loadedAttempt.bytes);
    if(attempt.schemaVersion!==1||attempt.id!==event.id||attempt.attempt!==j+1||attempt.previousHash!==(prior?.resultHash||null)||hash(attemptPayload)!==resultHash||!validTime(attempt.startedAt)||attempt.startedAt<event.queuedAt||!validTime(attempt.completedAt)||attempt.completedAt<attempt.startedAt||prior&&(prior.status==='captured'||attempt.startedAt<prior.nextAttemptAt)||Object.keys(flags).some(k=>attempt[k]!==flags[k]))throw Error('invalid attempt chain');
    if(attempt.status==='captured'){if(encode(safeSuccess(attempt.result,attempt.completedAt))!==encode(attempt.result)||attempt.nextAttemptAt!==null||attempt.error!==undefined)throw Error('invalid success');}
    else if(attempt.status!=='unavailable'||!['CAPTURE_UNAVAILABLE','CAPTURE_ERROR','CAPTURE_RESULT_INVALID'].includes(attempt.error)||attempt.result!==undefined||attempt.nextAttemptAt!==(j<2?attempt.completedAt+60000*2**j:null))throw Error('invalid failure');
@@ -177,14 +179,17 @@ async function processStockObservationQueue(root,{capture,now=Date.now,maxJobs=1
  const allowed=()=>{try{return authorize===undefined||typeof authorize==='function'&&authorize()===true;}catch{return false;}};
  const paused=(results=[])=>({processed:results.length,results,running:false,status:'paused-authorization',...flags});
  if(!allowed())return paused();
- let key;try{key=privateDir(root);if(typeof capture!=='function'||!Number.isSafeInteger(maxJobs)||maxJobs<1||maxJobs>20)throw Error('invalid processor');clock(now);}catch{throw Error('采集队列处理参数或私有存储无效');}
+ let key,lastClock;try{key=privateDir(root);if(typeof capture!=='function'||!Number.isSafeInteger(maxJobs)||maxJobs<1||maxJobs>20)throw Error('invalid processor');lastClock=clock(now);}catch{throw Error('采集队列处理参数或私有存储无效');}
  if(active.has(key))return {processed:0,results:[],running:true,...flags};active.add(key);
  try{
   // The initial scan and each post-publication scan verify the entire chain.
   // Between that scan and dispatch there is no asynchronous boundary. Reuse
   // its entries for the next job; after capture always read fresh disk state.
-  let current=readState(root);
-  const due=current.entries.map(summaryEntry).filter(r=>r.status==='pending'&&r.nextAttemptAt<=clock(now)).sort((a,b)=>a.nextAttemptAt-b.nextAttemptAt||a.id.localeCompare(b.id)).slice(0,maxJobs),results=[];
+  let current=readState(root);const results=[];
+  const readClock=()=>{try{const t=clock(now);if(t<lastClock)return null;lastClock=t;return t;}catch{return null;}};
+  const pauseClock=()=>({processed:results.length,results,running:false,status:'paused-clock',...flags});
+  const selectionAt=readClock();if(selectionAt===null)return pauseClock();
+  const due=current.entries.map(summaryEntry).filter(r=>r.status==='pending'&&r.nextAttemptAt<=selectionAt).sort((a,b)=>a.nextAttemptAt-b.nextAttemptAt||a.id.localeCompare(b.id)).slice(0,maxJobs);
   for(const job of due){
    if(!allowed())return paused(results);
    let entry=current.entries.find(e=>e.event.id===job.id);
@@ -195,13 +200,17 @@ async function processStockObservationQueue(root,{capture,now=Date.now,maxJobs=1
     current=readState(root);
     entry=current.entries.find(e=>e.event.id===job.id);
    }
-   const view=summaryEntry(entry),startedAt=clock(now);
+   const view=summaryEntry(entry),startedAt=readClock();
+   if(startedAt===null)return pauseClock();
    if(view.status!=='pending'||view.nextAttemptAt>startedAt)continue;
-   let result,error;try{const returned=await capture({...entry.event.intent,id:job.id,...flags});if(!allowed())return paused(results);result=safeSuccess(returned,clock(now));if(!result)error=returned?.status==='unavailable'?'CAPTURE_UNAVAILABLE':'CAPTURE_RESULT_INVALID';}catch{error='CAPTURE_ERROR';}
-   const completedAt=Math.max(startedAt,clock(now)),attempt=entry.attempts.length+1,payload={schemaVersion:1,...flags,id:job.id,attempt,previousHash:entry.attempts.at(-1)?.resultHash||null,startedAt,completedAt,status:result?'captured':'unavailable',nextAttemptAt:result||attempt===3?null:completedAt+60000*2**(attempt-1),...(result?{result}:{error})};
+   let result,error;try{const returned=await capture({...entry.event.intent,id:job.id,...flags});if(!allowed())return paused(results);const capturedAt=readClock();if(capturedAt===null)return pauseClock();result=safeSuccess(returned,capturedAt);if(!result)error=returned?.status==='unavailable'?'CAPTURE_UNAVAILABLE':'CAPTURE_RESULT_INVALID';}catch{error='CAPTURE_ERROR';}
+   if(!allowed())return paused(results);
+   const completedAt=readClock();if(completedAt===null)return pauseClock();
+   const attempt=entry.attempts.length+1,payload={schemaVersion:1,...flags,id:job.id,attempt,previousHash:entry.attempts.at(-1)?.resultHash||null,startedAt,completedAt,status:result?'captured':'unavailable',nextAttemptAt:result||attempt===3?null:completedAt+60000*2**(attempt-1),...(result?{result}:{error})};
    if(!allowed())return paused(results);
    const dir=privateDir(path.join(current.attemptRoot,job.id),true);
    if(!allowed())return paused(results);
+   if(readClock()===null)return pauseClock();
    const published=atomicPublish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT_BYTES);
    current=readState(root);
    const latest=current.entries.find(e=>e.event.id===job.id);results.push({...summaryEntry(latest),published,reused:!published});

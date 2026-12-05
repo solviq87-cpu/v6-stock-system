@@ -6,7 +6,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const pct=x=>finite(x)&&Math.abs(x)<=100;
 const seal=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-const real=x=>!!x&&!['synthetic','simulated','fixture','mock','testSample','quoteSourceConflict','conflict','sourceConflict','retracted','withdrawn','revoked','expired'].some(k=>x[k]===true)&&!['conflict','retracted','withdrawn','revoked','expired','invalid'].some(s=>[x.status,x.evidenceStatus,x.quoteStatus].includes(s))&&!['test','demo','synthetic','fixture','simulated'].includes(x.sampleSet);
+const real=x=>!!x&&!['synthetic','simulated','fixture','mock','testSample','quoteSourceConflict','conflict','sourceConflict','retracted','withdrawn','revoked','expired'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)&&!['conflict','retracted','withdrawn','revoked','expired','invalid'].some(s=>[x.status,x.evidenceStatus,x.quoteStatus].includes(s))&&!['test','demo','synthetic','fixture','simulated'].includes(x.sampleSet);
 const source='eastmoney-clist-unverified-live',unit='provider-CNY-unverified';
 const lotUnit='provider-lots-not-shares';
 const flags={canTrade:false,canNotify:false,causalInferenceVerified:false,independentValueVerified:false,completePath:false};
@@ -96,10 +96,25 @@ function compareAdjacentPath(a,b,afterGap=false){
 function compareSectorPath(a,b){
  const base={mode:'adjacent-frozen-sector-transition-v1',status:'unknown',baselineAt:a.asOf,through:b.asOf,comparableSectors:0,unknownSectors:null,rows:[],...flags};
  if(!a.sectors||!b.sectors||a.sectors.provider!==b.sectors.provider||a.sectors.version!==b.sectors.version)return {...base,reason:'comparable-frozen-membership-unavailable'};
+ if(!Number.isSafeInteger(a.asOf)||!Number.isSafeInteger(b.asOf)||a.asOf>=b.asOf||a.source!==b.source||a.date!==b.date||a.window!==b.window)
+  return {...base,reason:'noncomparable-sector-capture-window'};
+ const pairedLeader=symbol=>{
+  if(!symbol)return null;const before=a.rows.get(symbol),after=b.rows.get(symbol);
+  if(!before||!after||!pct(before.pct)||!pct(after.pct)||!Number.isSafeInteger(before.at)||!Number.isSafeInteger(after.at)||
+    before.at>=after.at||before.at>a.asOf||after.at>b.asOf)return null;
+  return {symbol,previousPct:before.pct,currentPct:after.pct,deltaPctPoints:q(after.pct-before.pct),previousQuoteAt:before.at,currentQuoteAt:after.at};
+ };
  const out=[],ids=new Set([...a.sectors.rows.keys(),...b.sectors.rows.keys()]);
  for(const id of ids){const x=a.sectors.rows.get(id),y=b.sectors.rows.get(id);if(!x||!y||x.memberSetHash!==y.memberSetHash||x.memberCount!==y.memberCount)continue;
   const change=q(y.mean-x.mean),breadth=q(y.upPct-x.upPct);
-  out.push({id,memberSetHash:x.memberSetHash,memberCount:x.memberCount,previousLeader:x.leader,currentLeader:y.leader,leaderChanged:x.leader&&y.leader?x.leader!==y.leader:null,meanReturnDeltaPctPoints:change,medianReturnDeltaPctPoints:q(y.median-x.median),upShareDeltaPctPoints:breadth,pattern:x.mean>0&&y.mean>0&&breadth<0?'positive-sector-breadth-contraction':x.mean>0&&y.mean<=0?'positive-to-nonpositive':x.mean<=0&&y.mean>0?'nonpositive-to-positive':'other-transition',causalLeadLag:null});
+  // An original leader's observed change is evidence for a descriptive
+  // follow-through review, not an input to re-rank the source sector.
+  const leader=pairedLeader(x.leader);
+  const followThrough=leader?{status:'paired-original-leader-observation',...leader,
+   equalWeightProxyContributionDeltaPctPoints:q(leader.deltaPctPoints/x.memberCount),
+   basis:'same-declared-frozen-member-set; equal-weight return proxy, not index attribution',
+   causalContributionVerified:false,feedbackToSourceRanking:false}:null;
+  out.push({id,memberSetHash:x.memberSetHash,memberCount:x.memberCount,previousLeader:x.leader,currentLeader:y.leader,leaderChanged:x.leader&&y.leader?x.leader!==y.leader:null,leaderFollowThrough:followThrough,meanReturnDeltaPctPoints:change,medianReturnDeltaPctPoints:q(y.median-x.median),upShareDeltaPctPoints:breadth,pattern:x.mean>0&&y.mean>0&&breadth<0?'positive-sector-breadth-contraction':x.mean>0&&y.mean<=0?'positive-to-nonpositive':x.mean<=0&&y.mean>0?'nonpositive-to-positive':'other-transition',causalLeadLag:null});
  }
  out.sort((x,y)=>x.id.localeCompare(y.id));
  return {...base,status:out.length?'descriptive-unverified':'unknown',comparableSectors:out.length,unknownSectors:ids.size-out.length,rows:out,evidenceHash:out.length?digest(out):null,reason:out.length?null:'no-matched-sector-membership'};

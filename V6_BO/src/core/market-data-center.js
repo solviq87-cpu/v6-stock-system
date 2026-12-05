@@ -70,10 +70,15 @@ function validateImport(data,{provider,datasetId,now=Date.now()}={}){
  }
  return details;
 }
-function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=globalThis.fetch,timeoutMs=12000,maxBytes=30*1024*1024,clock=Date.now,secondaryFile,evidenceRoot,canWrite=()=>true}={}){
+function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=globalThis.fetch,timeoutMs=12000,maxBytes=30*1024*1024,clock=Date.now,secondaryFile,evidenceRoot,canWrite=()=>true,requestGovernor}={}){
  const sourceUrl=validateSourceUrl(url);
  if(!outputFile||typeof fetchImpl!=='function'||typeof clock!=='function'||typeof canWrite!=='function')throw Error('需要输出文件、fetch及可信时钟实现');
  if(!Number.isInteger(timeoutMs)||timeoutMs<100||timeoutMs>60000||!Number.isInteger(maxBytes)||maxBytes<1024||maxBytes>30*1024*1024)throw Error('请求限制无效');
+ // Direct real requests share the existing process-wide supplier governor.
+ // market-failover owns the outer reservation around its injected transport;
+ // do not nest that reservation. Custom transports can supply a trusted governor.
+ const governor=requestGovernor??(fetchImpl===globalThis.fetch?require('./market-request-governor').marketRequests:null);
+ if(governor!==null&&(!governor||typeof governor.run!=='function'||typeof governor.checkResponse!=='function'))throw Error('行情请求治理器无效');
  const root=evidenceRoot||path.resolve(outputFile)+'.evidence';
  let lastAttempt=null,lastSuccess=null,lastError=null,lastDigest=null,lastEvidence=null,updates=0,busy=false;
  const writable=()=>{try{return canWrite()===true;}catch{return false;}};
@@ -152,23 +157,44 @@ function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=glo
   busy=true;
   try{
    lastAttempt=new Date(sampleClock()).toISOString();
-   const response=await fetchImpl(sourceUrl,{method:'GET',redirect:'error',signal:AbortSignal.timeout(timeoutMs),headers:{Accept:'application/json'}});
+   const receive=async()=>{
+    if(!writable())throw Error('只读实例不能采集或写入行情');
+    sampleClock();
+    const controller=new AbortController();
+    let completed=false;
+    try{
+    const response=await fetchImpl(sourceUrl,{method:'GET',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(timeoutMs)]),headers:{Accept:'application/json'}});
+    if(governor)governor.checkResponse(sourceUrl,response?.status,response?.headers);
+    sampleClock();
+    if(response?.ok!==true||response.status!==200)throw Error('行情服务返回 HTTP '+response?.status);
+    if(response.redirected===true||(response.url&&response.url!==sourceUrl))throw Error('行情响应发生重定向或地址不一致');
+    const contentType=response.headers?.get?.('content-type');
+    if(contentType&&!/^application\/(?:json|[a-z0-9.+-]+\+json)(?:\s*;|\s*$)/i.test(contentType))throw Error('行情响应必须是 JSON 类型');
+    const declared=response.headers?.get?.('content-length');
+    const length=declared==null?null:Number(declared);
+    if(declared!=null&&(typeof declared!=='string'||!/^\d+$/.test(declared)||!Number.isSafeInteger(length)||length>maxBytes))throw Error('行情响应体长度无效或超过限制');
+    let total=0;const chunks=[];
+    if(!response.body||typeof response.body[Symbol.asyncIterator]!=='function')throw Error('行情响应缺少可读数据流');
+    for await(const chunk of response.body){sampleClock();if(!(chunk instanceof Uint8Array))throw Error('行情响应不是原始字节流');total+=chunk.byteLength;if(total>maxBytes)throw Error('行情响应体超过限制');chunks.push(Buffer.from(chunk));}
+    const encoding=response.headers?.get?.('content-encoding');
+    if(length!==null&&(!encoding||encoding.toLowerCase()==='identity')&&total!==length)throw Error('行情响应体长度与声明不一致');
+    const receivedAt=sampleClock();
+    const raw=Buffer.concat(chunks);completed=true;
+    return {raw,receivedAt};
+    }finally{if(!completed)controller.abort();}
+   };
+   // Hold the reservation until the body is consumed, not just the headers.
+   const {raw,receivedAt}=await (governor?governor.run(sourceUrl,receive):receive());
    sampleClock();
-   if(response?.ok!==true||response.status!==200)throw Error('行情服务返回 HTTP '+response?.status);
-   if(response.redirected===true||(response.url&&response.url!==sourceUrl))throw Error('行情响应发生重定向或地址不一致');
-   const contentType=response.headers?.get?.('content-type');
-   if(contentType&&!/^application\/(?:json|[a-z0-9.+-]+\+json)(?:\s*;|\s*$)/i.test(contentType))throw Error('行情响应必须是 JSON 类型');
-   const declared=response.headers?.get?.('content-length');
-   const length=declared==null?null:Number(declared);
-   if(declared!=null&&(typeof declared!=='string'||!/^\d+$/.test(declared)||!Number.isSafeInteger(length)||length>maxBytes))throw Error('行情响应体长度无效或超过限制');
-   let total=0;const chunks=[];
-   if(!response.body||typeof response.body[Symbol.asyncIterator]!=='function')throw Error('行情响应缺少可读数据流');
-   for await(const chunk of response.body){sampleClock();if(!(chunk instanceof Uint8Array))throw Error('行情响应不是原始字节流');total+=chunk.byteLength;if(total>maxBytes)throw Error('行情响应体超过限制');chunks.push(Buffer.from(chunk));}
-   const encoding=response.headers?.get?.('content-encoding');
-   if(length!==null&&(!encoding||encoding.toLowerCase()==='identity')&&total!==length)throw Error('行情响应体长度与声明不一致');
-   const receivedAt=sampleClock();
-   return lockedProcess(Buffer.concat(chunks),{receivedAt});
-  }catch(e){lastError=e.message;return {updated:false,error:lastError};}
+   return lockedProcess(raw,{receivedAt});
+  }catch(e){
+   lastError=e.message;
+   // Stable restriction metadata only; never expose a raw URL or headers.
+   if(e?.code==='MARKET_RESTRICTED')return {updated:false,error:lastError,code:e.code,
+    restriction:{httpStatus:[403,429].includes(e.status)?e.status:null,
+     resumeAt:Number.isSafeInteger(e.resumeAt)?e.resumeAt:null,stateUnavailable:e.stateUnavailable===true}};
+   return {updated:false,error:lastError};
+  }
   finally{busy=false;}
  }
  // This internal API must be called with the authenticated server reviewer,

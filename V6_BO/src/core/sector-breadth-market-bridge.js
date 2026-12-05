@@ -13,9 +13,10 @@ const pct=x=>finite(x)&&x>=-100&&x<=100;
 const providerOK=x=>typeof x==='string'&&x.trim().length>0&&x.length<=120&&
  !/(^|[-_\s:])(test|mock|fixture|synthetic|simulated)([-_\s:]|$)/i.test(x);
 const symbolOK=x=>typeof x==='string'&&/^\d{6}$/.test(x);
-const artificial=x=>['synthetic','simulated','fixture','mock','testSample'].some(k=>x?.[k]===true);
+const declaredBad=(x,keys)=>!!x&&keys.some(k=>Object.hasOwn(x,k)&&x[k]!==false);
+const artificial=x=>declaredBad(x,['synthetic','simulated','fixture','mock','testSample']);
 // Reject disputed declarations before projecting them into apparently clean rows.
-const disputed=x=>artificial(x)||['sourceConflict','quoteSourceConflict','conflict','retracted','revoked'].some(k=>x?.[k]===true)||
+const disputed=x=>artificial(x)||declaredBad(x,['sourceConflict','quoteSourceConflict','conflict','retracted','revoked','withdrawn'])||
  ['test','demo','synthetic','simulated','fixture','mock'].includes(x?.sampleSet)||
  ['conflict','retracted','withdrawn','revoked','invalid'].some(v=>[x?.status,x?.evidenceStatus,x?.quoteStatus].includes(v));
 function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=300000,minMarketCoverage=.8}={}){
@@ -58,7 +59,9 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
   const timestamp=classifyQuoteTime(s,{requestDate:snapshot.date,
    retrievedAt:time,originalRetrievedAt:end,maxAgeMs:maxQuoteAgeMs});
   if(timestamp.quoteTimeStatus!=='recent-source-unverified'||!pct(s.pctChange)||
-     disputed(s)||s.suspended===true||s.tradable===false||s.limitUp===true&&s.limitDown===true)
+     disputed(s)||['suspended','tradable','limitUp','limitDown'].some(k=>s[k]!=null&&typeof s[k]!=='boolean')||
+     s.suspended===true||s.tradable===false||s.limitUp===true&&s.limitDown===true||
+     s.tradeDate!=null&&s.tradeDate!==snapshot.date)
    continue;
   quotes.set(s.code,{symbol:s.code,changePct:s.pctChange,
    tradeDate:snapshot.date,observedAt:timestamp.quoteAt,source:snapshot.source,

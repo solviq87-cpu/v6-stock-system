@@ -22,10 +22,14 @@ function regularBytes(file, limit = 8 * 1024 * 1024) {
   try {
     const before = fs.fstatSync(fd);
     if (!before.isFile() || before.nlink !== 1 || before.size > limit) throw Error('release-unsafe-file');
-    const data = fs.readFileSync(fd), after = fs.fstatSync(fd);
-    if (data.length > limit || ['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].some(k => before[k] !== after[k]))
-      throw Error('release-file-changed');
-    return data;
+    // Read only the admitted byte count plus one, even if the file grows
+    // while being read. Revalidate the opened descriptor and named file.
+    const data=Buffer.alloc(before.size+1);let n=0,read;
+    while(n<data.length&&(read=fs.readSync(fd,data,n,data.length-n,n))>0)n+=read;
+    const after=fs.fstatSync(fd),named=fs.lstatSync(file);
+    const same=s=>s.isFile()&&s.nlink===1&&['dev','ino','mode','size','mtimeMs','ctimeMs'].every(k=>before[k]===s[k]);
+    if(n!==before.size||!same(after)||!same(named))throw Error('release-file-changed');
+    return data.subarray(0,n);
   } finally { fs.closeSync(fd); }
 }
 
@@ -112,13 +116,14 @@ function captureRunningRelease({appRoot = path.resolve(__dirname, '../..'),appVe
 }
 
 function inspectReleaseProvenance({appRoot = path.resolve(__dirname, '../..'), now = Date.now(),running=null} = {}) {
-  const checkedAt = typeof now === 'number' && Number.isFinite(now) ? new Date(now).toISOString() : null;
+  const checkedAt = Number.isSafeInteger(now)&&now>0&&now<=8e15 ? new Date(now).toISOString() : null;
   const safeRoot = typeof appRoot === 'string' && path.isAbsolute(appRoot);
   const versions = safeRoot ? sourceVersions(appRoot) : {compatible:false};
   const base = {schemaVersion: 1, task: 77, checkedAt, sourceSha: null, status: 'unverified', verifiedInstalled: false,
     versions, signatureVerified: false, ciVerified: false, businessRecordsRestored: false,
     rollbackPolicy: 'preserve-current-business-records-and-revert-program-only'};
   if (!safeRoot) return {...base, reason: 'release-absolute-root-required'};
+  if(!checkedAt)return {...base,reason:'release-clock-unverified'};
   const installRoot = path.dirname(appRoot);
   const manifestFile = path.join(installRoot, 'source-manifest.json'), installFile = path.join(installRoot, 'installation.json');
   if (path.basename(appRoot) === 'app' && (fs.existsSync(manifestFile) || fs.existsSync(installFile))) {
@@ -177,7 +182,7 @@ function inspectReleaseProvenanceAsync({appRoot = path.resolve(__dirname, '../..
     let worker, timer, done = false;
     const finish = async value => { if(done)return;done=true;clearTimeout(timer);if(lease)await lease.stop();resolve(value); };
     const unavailable = () => finish({schemaVersion:1,task:77,status:'verification-unavailable',verifiedInstalled:false,sourceSha:null,
-      checkedAt:new Date(now).toISOString(),signatureVerified:false,ciVerified:false,reason:'release-worker-unavailable-or-deadline'});
+      checkedAt:Number.isSafeInteger(now)&&now>0&&now<=8e15?new Date(now).toISOString():null,signatureVerified:false,ciVerified:false,reason:'release-worker-unavailable-or-deadline'});
     if(!lease){void unavailable();return;}
     try {
       const options=lease.options({job:'inspect-release-provenance',appRoot,now,running});

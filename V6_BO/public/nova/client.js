@@ -22,12 +22,13 @@ export class ApiError extends Error { constructor(message,status=0,body=null){su
 // Five-second cadence reads only the existing authenticated cloud snapshot.
 // It does not call a market provider, trade or refresh the original quote time.
 export function createSnapshotPoller({read,resume,signal,page=document,network=globalThis.window,delay=()=>5000,setInterval:repeat=globalThis.setInterval,clearInterval:cancel=globalThis.clearInterval}) {
- let timer=null,busy=false,stopped=false,cadence=0;
+ let timer=null,busy=false,stopped=false,cadence=0,resumeFlight=null;
  const visible=()=>page.visibilityState==='visible'&&network?.navigator?.onLine!==false;
  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
  function schedule(){
   if(stopped||signal?.aborted||!visible()){clear();return;}
-  const ms=Math.max(1000,Math.min(2147483647,delay()));
+  let requested;try{requested=delay();}catch{requested=null;}
+  const ms=typeof requested==='number'&&Number.isFinite(requested)&&requested>0?Math.max(1000,Math.min(2147483647,Math.floor(requested))):5000;
   if(timer!==null&&cadence===ms)return;
   clear();cadence=ms;timer=repeat(run,ms);
  }
@@ -36,7 +37,7 @@ export function createSnapshotPoller({read,resume,signal,page=document,network=g
   busy=true;try{await read();}finally{busy=false;schedule();}
  }
  const run=()=>{void tick().catch(()=>{});};
- function visibility(){clear();if(stopped||signal?.aborted||!visible())return;schedule();if(resume)void Promise.resolve().then(()=>{if(!stopped&&!signal?.aborted&&visible())return resume();}).catch(()=>{});else run();}
+ function visibility(){clear();if(stopped||signal?.aborted||!visible())return;schedule();if(resume){if(!resumeFlight)resumeFlight=Promise.resolve().then(()=>{if(!stopped&&!signal?.aborted&&visible())return resume();}).catch(()=>{}).finally(()=>{resumeFlight=null;});}else run();}
  function stop(){stopped=true;clear();page.removeEventListener('visibilitychange',visibility);network?.removeEventListener('online',visibility);network?.removeEventListener('offline',clear);signal?.removeEventListener('abort',stop);}
  if(signal?.aborted)return stop;
  page.addEventListener('visibilitychange',visibility);signal?.addEventListener('abort',stop,{once:true});

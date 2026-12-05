@@ -22,4 +22,40 @@ function collectionIssue(error) {
   if (['CERT_HAS_EXPIRED','ERR_TLS_CERT_ALTNAME_INVALID','UNABLE_TO_VERIFY_LEAF_SIGNATURE'].includes(code)) return 'certificate-error';
   return 'source-failed';
 }
-module.exports = {collectionIssue, adapterIssues};
+// Only fixed archive codes cross the private workspace/public market boundary.
+const archiveIssues=new Set([
+  'WORKSPACE_BUSY','MARKET_ARCHIVE_AUTHORITY','MARKET_ARCHIVE_CAPACITY',
+  'MARKET_ARCHIVE_INTEGRITY','MARKET_ARCHIVE_LOCK_BUSY','MARKET_ARCHIVE_LOCK_FAILED',
+  'MARKET_ARCHIVE_STORAGE_FULL','MARKET_ARCHIVE_STORAGE_UNWRITABLE','MARKET_ARCHIVE_STORAGE_IO',
+  'MARKET_ARCHIVE_WORKER_TIMEOUT','MARKET_ARCHIVE_WORKER_EXIT','MARKET_ARCHIVE_WORKER_START',
+  'MARKET_ARCHIVE_WORKER_ERROR','MARKET_ARCHIVE_WORKER_UNAVAILABLE',
+  'MARKET_ARCHIVE_REJECTED','MARKET_ARCHIVE_INVALID_RECEIPT'
+]);
+function archiveWorkerIssue(error){
+  if(error?.httpStatus===413)return 'MARKET_ARCHIVE_CAPACITY';
+  if(error?.httpStatus===403||['WORKSPACE_AUTHORIZATION','WORKSPACE_AUTH_REVOKED'].includes(error?.code))
+    return 'MARKET_ARCHIVE_AUTHORITY';
+  if(error?.lockCode==='ACCOUNT_BUSY')return 'MARKET_ARCHIVE_LOCK_BUSY';
+  if(error?.lockCode==='ACCOUNT_LOCK_FAILED')return 'MARKET_ARCHIVE_LOCK_FAILED';
+  if(error?.message==='私有研究档案校验失败，请检查受控备份')return 'MARKET_ARCHIVE_INTEGRITY';
+  if(['ENOSPC','EDQUOT'].includes(error?.code))return 'MARKET_ARCHIVE_STORAGE_FULL';
+  if(['EACCES','EPERM','EROFS'].includes(error?.code))return 'MARKET_ARCHIVE_STORAGE_UNWRITABLE';
+  if(['EIO','EMFILE','ENFILE'].includes(error?.code))return 'MARKET_ARCHIVE_STORAGE_IO';
+  return 'MARKET_ARCHIVE_REJECTED';
+}
+function archiveReceiptIssue(receipt){
+  // Boolean callbacks are retained for existing isolated callers. Production
+  // workers must return explicit success and an actual positive revision.
+  if(receipt===true)return null;
+  if(receipt===false)return 'MARKET_ARCHIVE_REJECTED';
+  if(!receipt||typeof receipt!=='object'||Array.isArray(receipt))return 'MARKET_ARCHIVE_INVALID_RECEIPT';
+  if(receipt.ok===true)return Number.isSafeInteger(receipt.result?.revision)&&receipt.result.revision>0&&
+    !Object.hasOwn(receipt,'code')&&!Object.hasOwn(receipt,'error')?null:'MARKET_ARCHIVE_INVALID_RECEIPT';
+  if(receipt.ok!==false)return 'MARKET_ARCHIVE_INVALID_RECEIPT';
+  if(archiveIssues.has(receipt.code))return receipt.code;
+  if(receipt.httpStatus===413)return 'MARKET_ARCHIVE_CAPACITY';
+  if(receipt.httpStatus===403)return 'MARKET_ARCHIVE_AUTHORITY';
+  if(receipt.httpStatus===503)return 'MARKET_ARCHIVE_WORKER_UNAVAILABLE';
+  return 'MARKET_ARCHIVE_REJECTED';
+}
+module.exports = {collectionIssue, adapterIssues,archiveIssues,archiveWorkerIssue,archiveReceiptIssue};

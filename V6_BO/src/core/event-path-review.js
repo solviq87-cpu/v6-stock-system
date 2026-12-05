@@ -15,13 +15,17 @@ const ref=r=>({id:r.id,source:r.source,revision:r.revision,evidenceId:r.evidence
 const excerpt=(body,value)=>str(body,50000)&&str(value,1000)&&body.includes(value);
 const full=r=>r.bodyScope==='declared-body'&&href(r.sourceUrl)&&str(r.body,50000);
 const sameIdentity=r=>JSON.stringify([r.source,r.id]);
+const visibleIdentityCounts=(rows,at)=>{const counts=new Map();for(const r of rows){if(!r||!str(r.source,160)||!str(r.id,180)||!time(r.recordedAt)||r.recordedAt>at)continue;const key=sameIdentity(r);counts.set(key,(counts.get(key)||0)+1);}return counts;};
 // Imported text remains a declaration. A raw journal entry may only be used
 // when its actual archive reference and security association match the event.
 function eventText(e,archive){
  const row=archive.get(e.evidenceId),x=row?.evidence;
- if(x&&row.sequence===e.revision&&row.recordedAt===e.recordedAt&&x.source===e.source&&x.kind!=='retracted'&&x.securities?.includes(e.symbol)&&x.url===e.sourceUrl&&x.title===e.title&&x.receivedAt===e.firstKnownAt&&(x.kind==='original'?x.publishedAt:x.revisedAt)===e.publishedAt){
+ if(x&&e.id===x.eventId+'|'+e.symbol&&row.sequence===e.revision&&row.recordedAt===e.recordedAt&&x.source===e.source&&x.kind!=='retracted'&&x.securities?.includes(e.symbol)&&x.url===e.sourceUrl&&x.title===e.title&&x.receivedAt===e.firstKnownAt&&(x.kind==='original'?x.publishedAt:x.revisedAt)===e.publishedAt){
   return {...e,body:x.body,bodyScope:x.bodyScope};
  }
+ // An explicit archive hash must resolve to the exact journal event, not
+ // authorize fallback to the caller's declared full body on mismatch.
+ if(typeof e.evidenceId==='string'&&/^[a-f0-9]{64}$/.test(e.evidenceId))return {...e,body:null,bodyScope:'archive-unresolved'};
  return e;
 }
 function pathsFor(e,relations,{entity,product,region}={}){
@@ -69,8 +73,10 @@ function projectEventReview({events=[],relations=[],journalRows=[],account,asOf}
  if(!time(asOf)||!Array.isArray(events)||!Array.isArray(relations)||!Array.isArray(journalRows)||events.length>10000||relations.length>2000||journalRows.length>10000)return empty;
  // The existing versions() reader is authoritative for selected versions.
  // Defensively reject duplicate identities instead of choosing input order.
- const counts=new Map();for(const e of events){if(proof(e,asOf))counts.set(sameIdentity(e),(counts.get(sameIdentity(e))||0)+1);}
- const held=account&&['observed-account','incomplete-valuation'].includes(account.status)&&time(account.sourceAt)&&account.sourceAt<=asOf&&asOf-account.sourceAt<=15000&&Array.isArray(account.positions)&&account.positions.length<=1000&&account.positions.every(p=>code(p.symbol)&&Number.isSafeInteger(p.shares)&&p.shares>0)&&new Set(account.positions.map(p=>p.symbol)).size===account.positions.length?new Set(account.positions.map(p=>p.symbol)):null;
+ const counts=visibleIdentityCounts(events,asOf),relationCounts=visibleIdentityCounts(relations,asOf);
+ const uniqueRelations=relations.filter(r=>r&&relationCounts.get(sameIdentity(r))===1);
+ const uniqueEvents=events.filter(e=>e&&counts.get(sameIdentity(e))===1);
+ const held=account&&['observed-account','incomplete-valuation'].includes(account.status)&&time(account.sourceAt)&&account.sourceAt<=asOf&&asOf-account.sourceAt<=15000&&Array.isArray(account.positions)&&account.positions.length<=1000&&Array.from(account.positions).every(p=>p&&code(p.symbol)&&Number.isSafeInteger(p.shares)&&p.shares>0)&&new Set(account.positions.map(p=>p.symbol)).size===account.positions.length?new Set(account.positions.map(p=>p.symbol)):null;
  const eligible=events.filter(e=>proof(e,asOf)&&(code(e.symbol)||e.symbol==null&&(e.overseasEvent||e.policyApplicability||e.fundActivity))&&counts.get(sameIdentity(e))===1).sort((a,b)=>Number(held?.has(b.symbol)===true)-Number(held?.has(a.symbol)===true)||b.recordedAt-a.recordedAt||a.source.localeCompare(b.source)||a.id.localeCompare(b.id));
  const wanted=new Set(eligible.slice(0,100).map(e=>e.evidenceId).filter(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)));
  const archive=new Map();
@@ -83,7 +89,7 @@ function projectEventReview({events=[],relations=[],journalRows=[],account,asOf}
  for(const raw of eligible.slice(0,100)){
   const e=eventText(raw,archive),authority=issuerClue(e),holdingRelated=held&&code(e.symbol)?held.has(e.symbol):null;
   const group=['declared-body','provider-summary'].includes(e.bodyScope)&&str(e.title,1000)&&str(e.body,50000)?hash([e.bodyScope,e.title,e.body]):hash([e.source,e.id,e.revision]);
-  const row={event:ref(e),symbol:e.symbol??null,originalPublishedAt:e.originalPublishedAt??e.publishedAt,receivedAt:e.firstKnownAt,holdingRelated,authority,policy:policyPath(e,relations),overseas:overseasPath(e,relations),fund:fundContext(e,authority),industry:industryReview(e,relations),catalyst:catalystReview(e,events),textBaseline:textBaseline(e),group};
+  const row={event:ref(e),symbol:e.symbol??null,originalPublishedAt:e.originalPublishedAt??e.publishedAt,receivedAt:e.firstKnownAt,holdingRelated,authority,policy:policyPath(e,uniqueRelations),overseas:overseasPath(e,uniqueRelations),fund:fundContext(e,authority),industry:industryReview(e,uniqueRelations),catalyst:catalystReview(e,uniqueEvents),textBaseline:textBaseline(e),group};
   rows.push(row);
   const g=groups.get(group)||{group,refs:[],symbols:new Set(),holdingRelated:null,authorityClue:false,latestRecordedAt:0};
   g.refs.push(row.event);if(code(row.symbol))g.symbols.add(row.symbol);if(holdingRelated===true)g.holdingRelated=true;else if(holdingRelated===false&&g.holdingRelated===null)g.holdingRelated=false;if(authority.status==='declared-issuer-document')g.authorityClue=true;g.latestRecordedAt=Math.max(g.latestRecordedAt,e.recordedAt);groups.set(group,g);

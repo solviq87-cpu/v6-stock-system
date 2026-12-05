@@ -4,19 +4,18 @@
  * This reads two already-collected datasets, never makes network requests,
  * does not trade, never rewrites source evidence and cannot certify licenses. */
 const fs=require('node:fs'),path=require('node:path');
+const {readBoundedJson}=require('../src/core/bounded-evidence-json');
 const {normalizeBaoStockDaily}=require('../src/core/baostock-historical-normalizer');
 const {compareMarketFeeds}=require('../src/core/market-feed-consensus');
 const {validateImport}=require('../src/core/market-data-center');
 const {partitionBaoStockRows,auditDailySessionCoverage}=require('../src/core/a-share-session-coverage');
 function readObject(file){
- const stat=fs.lstatSync(file);
- if(!stat.isFile()||stat.size<2||stat.size>8*1024*1024)throw Error('输入证据不是8MiB以内的普通文件');
- return JSON.parse(fs.readFileSync(file,'utf8'));
+ return readBoundedJson(file,{minBytes:2,maxBytes:8*1024*1024,localOnly:true,limitName:'8MiB'});
 }
 function collectBaoStock(payload){
  if(payload?.mode==='optional-research-sources'&&Array.isArray(payload.sources)){
-  const item=payload.sources.find(x=>x.provider==='baostock');
-  if(!item||item.status!=='observed'||!Array.isArray(item.data?.bars))
+  const matches=payload.sources.filter(x=>x?.provider==='baostock'),item=matches.length===1?matches[0]:null;
+  if(!item||item.status!=='observed'||!Array.isArray(item.data?.bars)||item.data.upstream!=null&&item.data.upstream!=='baostock'||item.data.priceAdjustment!=null&&item.data.priceAdjustment!=='unadjusted-requested')
    throw Error('可选采集证据中的BaoStock未成功获得原始日线');
   return {code:payload.code,rows:item.data.bars,collectorObservedAt:payload.observedAt};
  }

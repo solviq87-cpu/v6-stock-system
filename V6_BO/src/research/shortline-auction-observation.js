@@ -5,21 +5,27 @@
 // open can confirm the opening gap. It has no buyer-side or matched-amount feed.
 const CN=8*3600000;
 const positive=x=>Number.isFinite(x)&&x>0;
+const clock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
+const bad=r=>['sourceConflict','conflict','retracted','withdrawn','mock','simulated','synthetic','fixture'].some(k=>Object.hasOwn(r,k)&&r[k]!==false);
+const matches=(r,code,day)=>r&&(r.symbol==null||r.symbol===code)&&(r.code==null||r.code===code)&&(r.tradeDate==null||r.tradeDate===day);
 const wall=t=>new Date(t+CN).toISOString().slice(0,16).replace('T',' ');
 
 function attachAuctionObservation(snapshot, ticks, now) {
-  const {code,day}=snapshot;
-  const daily=snapshot.bars.find(b=>b.code===code&&b.date===day&&b.role==='stock'&&
-    b.period==='日K'&&b.priceBasis==='unadjusted'&&positive(b.open));
-  const cutoff=snapshot.latestClosed?now:Date.parse(day+'T15:00:00+08:00');
-  if(!daily||!Number.isSafeInteger(daily.knownAt)||daily.knownAt>cutoff||
+  if(!snapshot||!clock(now)||typeof snapshot.code!=='string'||!/^\d{6}$/.test(snapshot.code)||typeof snapshot.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(snapshot.day)||!Array.isArray(snapshot.bars)||!Array.isArray(snapshot.evidence)||!snapshot.stock)return false;
+  const {code,day}=snapshot,opening=Date.parse(day+'T09:25:00+08:00'),closing=Date.parse(day+'T15:00:00+08:00');
+  if(!clock(opening)||!clock(closing)||now<opening||wall(opening)!==day+' 09:25'||!matches(snapshot.stock,code,day))return false;
+  const dailyRows=snapshot.bars.filter(b=>b?.code===code&&b.date===day&&b.role==='stock'&&b.period==='日K');
+  const daily=dailyRows.length===1?dailyRows[0]:null;
+  const cutoff=snapshot.latestClosed===true?now:Math.min(now,closing);
+  if(!daily||!matches(daily,code,day)||bad(daily)||daily.priceBasis!=='unadjusted'||!positive(daily.open)||
+      !clock(daily.knownAt)||daily.knownAt<opening||daily.knownAt>cutoff||
       ticks?.quoteSource!=='eastmoney-auction'||ticks.tradeDate!==day||
       (ticks.symbol!=null&&ticks.symbol!==code)||(ticks.code!=null&&ticks.code!==code)||
-      !positive(ticks.preClose)||!Number.isSafeInteger(ticks.receivedAt)||ticks.receivedAt>cutoff||
+      bad(ticks)||!positive(ticks.preClose)||!clock(ticks.receivedAt)||ticks.receivedAt>cutoff||
       !Array.isArray(ticks.bars)||!ticks.bars.length||ticks.bars.length>11)return false;
   const minutes=new Set();
   for(const row of ticks.bars){
-    if(!row||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>ticks.receivedAt||
+    if(!matches(row,code,day)||bad(row)||(row.source!=null&&row.source!==ticks.quoteSource)||!clock(row.quoteAt)||row.quoteAt>ticks.receivedAt||
         !/^09:(?:1[5-9]|2[0-5])$/.test(row.t)||wall(row.quoteAt)!==day+' '+row.t||
         minutes.has(row.t)||!positive(row.price))return false;
     minutes.add(row.t);
@@ -27,6 +33,7 @@ function attachAuctionObservation(snapshot, ticks, now) {
   const final=ticks.bars.find(row=>row.t==='09:25');
   if(!final||!positive(final.vol)||Math.abs(final.price-daily.open)>0.000001)return false;
   const gap=Math.round(10000*(final.price/ticks.preClose-1))/100;
+  if(!Number.isFinite(gap)||!clock(snapshot.observedAtMs)||snapshot.observedAtMs>now)return false;
   const knownAt=Math.max(ticks.receivedAt,daily.knownAt);
   const evidence={code,day,source:ticks.quoteSource,preClose:ticks.preClose,auctionPrice:final.price,
     dailyOpen:daily.open,quoteAt:final.quoteAt,receivedAt:ticks.receivedAt,knownAt,auctionGap:gap};

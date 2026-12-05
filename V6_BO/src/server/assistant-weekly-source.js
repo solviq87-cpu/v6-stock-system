@@ -1,31 +1,18 @@
 'use strict';
 
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const path=require('node:path'),crypto=require('node:crypto');
+const {archiveStamp:stampArchiveFile}=require('../research/shortline-archive-capacity');
 const {privateRoot}=require('../core/research-workspace-store');
 const {aShareCalendarDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const {assistantWeekWindow,projectAssistantWeeklyArchive}=require('../core/investment-assistant-weekly');
 const hash=value=>crypto.createHash('sha256').update(typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)).digest('hex');
 const instant=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
-const MAX_ARCHIVE_BYTES=64*1024*1024;
 function freeze(value){if(value&&typeof value==='object'){for(const child of Object.values(value))freeze(child);Object.freeze(value);}return value;}
 
 // Read the original archive bytes, not a second data store. The original
 // shortlineJob validates the native digest/schema and returns an opt-in receipt
 // for its actual input bytes; outer before/after stamps alone cannot detect ABA.
-function archiveStamp(root){
-  const file=path.join(privateRoot(root),'research.json');
-  let fd;
-  try{
-    fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
-    const before=fs.fstatSync(fd);
-    if(!before.isFile()||before.mode&0o077||before.size<=0||before.size>MAX_ARCHIVE_BYTES)throw Error('archive unavailable');
-    const bytes=fs.readFileSync(fd),after=fs.fstatSync(fd),current=fs.lstatSync(file);
-    if(bytes.length!==before.size||before.size!==after.size||before.mtimeMs!==after.mtimeMs||
-      before.ctimeMs!==after.ctimeMs||!current.isFile()||current.dev!==after.dev||current.ino!==after.ino)
-      throw Error('archive changed');
-    return {sha256:hash(bytes),bytes:bytes.length};
-  }finally{if(fd!==undefined)fs.closeSync(fd);}
-}
+function archiveStamp(root){return stampArchiveFile(path.join(privateRoot(root),'research.json'));}
 
 function calendarStamp(calendar,day){
   const metadata=calendar?.metadata,window=assistantWeekWindow(day,calendar);

@@ -93,7 +93,10 @@ test('only subsequently appended outcomes score frozen predictions, and correcti
  const next=fixture(131);clock=next.asOf;appendSnapshot(root,{stock:next.stock,decisionAt:clock});
  const read=readStockMemory(root,'600001'),direction=read.frozenPredictionOutcomes.find(o=>o.kind==='direction');assert.ok(direction);assert.equal(direction.probability,forecast.direction.probability);assert.equal(direction.outcome,1);assert.equal(direction.brier,(forecast.direction.probability-1)**2);assert.equal(read.forwardValidation.direction.evaluated,1);assert.equal(read.forwardValidation.limitUp.evaluated,1);assert.equal(read.totalRevisions,3);assert.equal(direction.revision,1);
  const correction=structuredClone(next);correction.stock.bars.at(-1).close*=.9;correction.stock.bars.at(-1).low=correction.stock.bars.at(-1).close-.1;clock+=1000;correction.stock.observedAt=clock;appendSnapshot(root,{stock:correction.stock,decisionAt:clock});
- assert.deepEqual(readStockMemory(root,'600001').frozenPredictionOutcomes,read.frozenPredictionOutcomes);
+ const revised=readStockMemory(root,'600001');
+ assert.deepEqual(revised.frozenPredictionOutcomes,read.frozenPredictionOutcomes);
+ assert.ok(revised.outcomeEvidenceReview.every(o=>o.originalScorePreserved&&o.canTrain===false&&o.revisionConflictSeen));
+ assert.ok(read.outcomeEvidenceReview.every(o=>o.revisionConflictSeen===false));
 }));
 test('frozen predictions wait for actual action evidence and source revisions do not change saved probability',t=>temp(root=>{
  const f=fixture(),forecast=analyze(f);let clock=f.asOf;t.mock.method(Date,'now',()=>clock);

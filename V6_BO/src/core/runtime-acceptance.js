@@ -8,7 +8,7 @@ const {withAccountLock} = require('./account-process-lock');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {readResearchCalendar} = require('./research-calendar-source');
 const {inspectReleaseProvenanceAsync} = require('./release-provenance');
-const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
+const {quoteObservationView,quoteSourceAllowsUse,quoteSourceIsLiveAttempt}=require('./quote-observation-view');
 const SHA = /^[a-f0-9]{40}$/, HASH = /^[a-f0-9]{64}$/;
 const DAY = /^\d{4}-\d\d-\d\d$/, MAX_DAY_BYTES = 2 * 1024 * 1024, MAX_DAYS = 400, MAX_SAMPLES = 600;
 const validDay = day => typeof day === 'string' && DAY.test(day) && Number.isFinite(Date.parse(day+'T00:00:00Z')) && new Date(day+'T00:00:00Z').toISOString().slice(0,10) === day;
@@ -18,6 +18,8 @@ const number = value => typeof value === 'number' && Number.isFinite(value) ? va
 const truth = value => typeof value === 'boolean' ? value : null;
 const version = value => typeof value === 'string' && /^[A-Za-z0-9._-]{1,100}$/.test(value) ? value : null;
 const yieldTurn = () => new Promise(resolve => setImmediate(resolve));
+// One non-secret identifier per loaded collector module; no PID, host or user identity.
+const COLLECTOR_EPOCH = crypto.randomBytes(16).toString('hex');
 // Names come only from the existing repository task inventory, not request evidence.
 const TASK_TITLES = Object.freeze(Object.fromEntries(require('../../config/deep-research-tasks.json').map(row=>[row.id,row.title])));
 const DEFAULT_CRITERIA = Object.freeze({version:'runtime-observation-v1', minimumSlots:40, minimumSessionSlots:20,
@@ -203,8 +205,8 @@ function normalizeMetrics(input, now, collectionMs) {
   const sample=[],flagNames=['canTrade','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended','sourceConflict','conflict'];
   let duplicateInputs=0,invalidIdentities=0;
   for (const q of quotes) {
-    const source=version(q?.quoteSource??q?.source),row={...q,quoteSource:source},view=quoteObservationView(row,now),sourceAllowed=quoteSourceAllowsUse(row);
-    const sourceConflict=q?.sourceConflict===true||q?.conflict===true||q?.evidenceStatus==='conflict'||q?.quoteStatus==='conflict'||
+    const source=version(q?.quoteSource??q?.source),row={...q,quoteSource:source},view=quoteObservationView(row,now),sourceAllowed=quoteSourceAllowsUse(row),liveAttempt=quoteSourceIsLiveAttempt(row);
+    const sourceConflict=view.missingReason==='conflicting-quote-evidence'||q?.sourceConflict===true||q?.conflict===true||q?.evidenceStatus==='conflict'||q?.quoteStatus==='conflict'||
       (q?.source!=null&&q?.quoteSource!=null&&q.source!==q.quoteSource)||
       (q?.tradeDate!=null&&view.quoteAt!==null&&q.tradeDate!==view.tradeDate);
     const clean={code:typeof q?.code==='string'&&/^\d{6}$/.test(q.code)?q.code:null,source,price:number(q?.price),
@@ -220,11 +222,11 @@ function normalizeMetrics(input, now, collectionMs) {
       // One current row per symbol. Exact repeated evidence is harmless, but
       // differing records have no established ordering/selection authority.
       if(JSON.stringify(prior.clean)!==JSON.stringify(clean))prior.duplicateConflict=true;
-      prior.nonLive=prior.nonLive||!sourceAllowed;
+      prior.nonLive=prior.nonLive||!liveAttempt;
       prior.explicitConflict=prior.explicitConflict||sourceConflict;
       continue;
     }
-    unique.set(clean.code,{view,clean,duplicateConflict:false,explicitConflict:sourceConflict,nonLive:!sourceAllowed});
+    unique.set(clean.code,{view,clean,duplicateConflict:false,explicitConflict:sourceConflict,nonLive:!liveAttempt});
   }
   let fresh=0,known=0,missing=0,stale=0,future=0,nonLive=0,invalidPrice=0,conflictingSymbols=0;const sources=new Set();
   for (const {view,clean,duplicateConflict,explicitConflict,nonLive:nonLiveInput} of unique.values()) {
@@ -232,7 +234,7 @@ function normalizeMetrics(input, now, collectionMs) {
     if(conflicting)conflictingSymbols++;
     const validPrice=clean.price!==null&&clean.price>0,at=view.quoteAt,received=view.receivedAt;
     if(!validPrice)invalidPrice++;
-    if(!allowed)nonLive++;
+    if(nonLiveInput)nonLive++;
     if(at!==null&&at>now||received!==null&&(received>now||at!==null&&received<at))future++;
     else if(at===null||!clean.source||received===null)missing++;
     else{known++;sources.add(clean.source);if(now-at>15000)stale++;}
@@ -262,24 +264,36 @@ function normalizeMetrics(input, now, collectionMs) {
     strategy:{matureSamples:count(s.matureSamples), netReturnPct:number(s.netReturnPct), maxDrawdownPct:number(s.maxDrawdownPct), calibrationError:number(s.calibrationError)},
     clients:{desktopVersion:version(c.desktopVersion),mobileVersion:version(c.mobileVersion),apiVersion:version(c.apiVersion),
       permissionsConsistent:truth(c.permissionsConsistent),featuresConsistent:truth(c.featuresConsistent)},
-    system:{collectionMs:Number.isFinite(collectionMs)&&collectionMs>=0&&Number.isFinite(collectionMs*100)?Math.round(collectionMs*100)/100:null, rssBytes:process.memoryUsage().rss, uptimeSeconds:Math.round(process.uptime()),collectorCapacity:sampleCollectorCapacity()}};
+    system:{collectionMs:Number.isFinite(collectionMs)&&collectionMs>=0&&Number.isFinite(collectionMs*100)?Math.round(collectionMs*100)/100:null, rssBytes:process.memoryUsage().rss, uptimeSeconds:Math.round(process.uptime()),collectorEpoch:COLLECTOR_EPOCH,collectorCapacity:sampleCollectorCapacity()}};
 }
 
 // Only use already-recorded qualified attempts. RSS range and uptime rollback
 // are observations, not a proof of one continuous process or a memory leak.
 function summarizeRuntimeResources(attempts){
  let rssSamples=0,minRssBytes=null,maxRssBytes=null,lastRssBytes=null,uptimeSamples=0,uptimeRegressions=0,previousUptime=null;
+ let epochSamples=0,adjacentEpochChanges=0,adjacentSameEpoch=0,previousEpoch=null;
  for(const row of attempts){
-  const system=row.metrics?.system,rss=system?.rssBytes,uptime=system?.uptimeSeconds;
+  const system=row.metrics?.system,rss=system?.rssBytes,uptime=system?.uptimeSeconds,epoch=system?.collectorEpoch;
   lastRssBytes=Number.isSafeInteger(rss)&&rss>0?rss:null;
   if(lastRssBytes!==null){rssSamples++;minRssBytes=minRssBytes===null?rss:Math.min(minRssBytes,rss);maxRssBytes=maxRssBytes===null?rss:Math.max(maxRssBytes,rss);}
   const current=Number.isSafeInteger(uptime)&&uptime>=0?uptime:null;
   if(current!==null){uptimeSamples++;if(previousUptime!==null&&current<previousUptime)uptimeRegressions++;}
   previousUptime=current;
+  // A changed local module epoch is evidence of a collector incarnation change,
+  // not proof of a host restart, crash, OOM, or uninterrupted process history.
+  const currentEpoch=typeof epoch==='string'&&/^[a-f0-9]{32}$/.test(epoch)?epoch:null;
+  if(currentEpoch!==null){
+   epochSamples++;
+   if(previousEpoch!==null){if(currentEpoch!==previousEpoch)adjacentEpochChanges++;else adjacentSameEpoch++;}
+  }
+  previousEpoch=currentEpoch;
  }
  return {scope:'qualified-local-runtime-rss-samples',attemptSamples:attempts.length,rssSamples,
   missingRssSamples:attempts.length-rssSamples,minRssBytes,maxRssBytes,lastRssBytes,uptimeSamples,
-  adjacentUptimeRegressions:uptimeRegressions,continuousProcessCertified:false,memoryLeakCertified:false,
+  adjacentUptimeRegressions:uptimeRegressions,collectorEpochObservation:{scope:'local-collector-module-incarnation',
+   samples:epochSamples,missingSamples:attempts.length-epochSamples,adjacentChanges:adjacentEpochChanges,
+   adjacentSameEpoch,hostRestartCertified:false,exitReasonCertified:false},
+  continuousProcessCertified:false,memoryLeakCertified:false,
   hostResourceBudgetCertified:false,sampleTimeBasis:'recorded-collector-metric-not-independent-resource-clock'};
 }
 function collectionBaseline(attempts,latencies,liveSet,criteria){

@@ -63,3 +63,28 @@ test('negative quote mode aliases and malformed supplied date survive candidate 
  assert.equal(use({...valid,mode:'public-live-unverified'},now).canTrade,true);
  assert.equal(use({...valid,mode:'public-unverified'},now).canNotify,true);
 });
+
+test('a recent quote crossing China-local midnight is historical, not current; original price and clocks stay intact',()=>{
+ const {quoteUseEligibility,quoteSnapshotFields}=require('../src/core/quote-observation-view');
+ const at=Date.parse('2026-11-07T00:00:01+08:00'),old=at-2000;
+ const q={code:'600519',price:7.76,quoteAt:old,receivedAt:at,quoteSource:'tencent',canTrade:true,canNotify:true};
+ for(const original of [q,{...q,...quoteSnapshotFields(q)}]){
+  const result=view(original,at);
+  assert.equal(result.quoteStatus,'stale');assert.equal(result.missingReason,'different-trade-date');
+  assert.equal(result.quoteAt,old);assert.equal(result.receivedAt,at);assert.equal(result.tradeDate,'2026-11-06');
+  assert.equal(quoteUseEligibility(original,at).canTrade,false);assert.equal(quoteUseEligibility(original,at).canNotify,false);
+ }
+ const fresh={...q,quoteAt:at,receivedAt:at,price:10.32};
+ assert.equal(view(fresh,at).quoteStatus,'recent-unverified');
+ assert.equal(view({...q,sourceConflict:true},at).missingReason,'conflicting-quote-evidence');
+});
+test('cross-date funds remain dated estimates but cannot enter current analysis; genuine zero stays zero',()=>{
+ const {fundsObservationView:funds}=require('../src/core/quote-observation-view');
+ const at=Date.parse('2026-11-07T00:00:01+08:00'),old=at-2000;
+ const base={mainInflow:0,fundsUnit:'CNY',fundsSource:'eastmoney',fundsSourceTimestamp:old,fundsRetrievedAt:at,fundsMethod:'vendor-order-size-estimate'};
+ const result=funds(base,at);
+ assert.equal(result.value,0);assert.equal(result.freshness,'stale');assert.equal(result.missingReason,'different-trade-date');
+ assert.equal(result.reportedEstimateEligible,true);assert.equal(result.analysisEligible,false);assert.equal(result.analysisValue,null);assert.equal(result.receiptAnalysisEligible,false);
+ const current=funds({...base,fundsSourceTimestamp:at},at);assert.equal(current.analysisEligible,true);assert.equal(current.analysisValue,0);
+ assert.equal(funds({...base,mainInflow:null},at).analysisValue,null);
+});

@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import workspaceStore from '../../core/research-workspace-store.js';
 import accountLock from '../../core/account-process-lock.js';
 import marketData from '../../core/market-data-center.js';
+import archiveCapacity from '../shortline-archive-capacity.js';
 import decisionPlans from '../../core/paper-decision-plan.js';
 import governance from '../../core/fayo-research-governance.js';
 import {mutate} from './engine.mjs';
@@ -19,11 +20,11 @@ import {dictionaryVersion,factorPacket,factorDictionary} from '../../../public/n
 
 const catalogFile=fileURLToPath(new URL('../../../public/nova/shortline/catalog.json',import.meta.url));
 const arrays=['market','marketHistory','checks','plans','trades','explanations','candidates','versions','notes','bars','corrections','checkins'];
-const archiveLimit=64*1024*1024;
+const {MAX_ARCHIVE_BYTES:archiveLimit,capacityState,encodeArchive,assertExtendedArchiveHeadroom}=archiveCapacity;
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // Optional internal read evidence stays outside the research state and public
 // response. It describes the exact bytes accepted by this native reader.
-const readReceipts=new WeakMap();
+const readReceipts=new WeakMap(),archiveCapacities=new WeakMap();
 const error=(message,httpStatus)=>Object.assign(new Error(message),{httpStatus});
 function initial(scope='live'){
   return {scope,revision:0,schemaVersion:1,researchOnly:true,canTrade:false,canNotify:false,...Object.fromEntries(arrays.map(k=>[k,[]]))};
@@ -37,15 +38,17 @@ function load(root,scope='live',includeReadReceipt=false){
   try{
     const stat=fs.fstatSync(fd);
     if(!stat.isFile()||stat.mode&0o077||stat.size>archiveLimit)throw Error();
+    assertExtendedArchiveHeadroom(stat.size,'read');
     const raw=fs.readFileSync(fd),{digest,state}=JSON.parse(raw.toString('utf8'));
     if(hash(state)!==digest||state.schemaVersion!==1||!Number.isSafeInteger(state.revision)||state.revision<1||arrays.some(k=>!Array.isArray(state[k])))throw Error();
     if((state.scope||'live')!==scope)throw Error();
     state.scope=scope;
     attachMinuteBars(root,state);
+    archiveCapacities.set(state,capacityState(raw.length));
     if(includeReadReceipt)readReceipts.set(state,Object.freeze({schemaVersion:1,
       sha256:createHash('sha256').update(raw).digest('hex'),bytes:raw.length,revision:state.revision}));
     return state;
-  }catch{throw error('私有研究档案校验失败，请检查受控备份',503);}finally{fs.closeSync(fd);}
+  }catch(e){if(e?.code==='SHORTLINE_ARCHIVE_MEMORY_PRESSURE')throw e;throw error('私有研究档案校验失败，请检查受控备份',503);}finally{fs.closeSync(fd);}
 }
 // Bind the selected day for validation and learning without copying minute
 // arrays into research.json, its digest, or unrelated background writes.
@@ -137,10 +140,10 @@ function persist(dir,state,{previousCandidateIds=state.candidates.map(c=>c.id),n
   delete state.catalog;
   delete state.permissions;
   state.revision++;
-  const raw=JSON.stringify({digest:hash(state),state});
-  if(Buffer.byteLength(raw)>archiveLimit)throw error('研究档案超过 64 MiB，保留已有记录',413);
+  const packet=encodeArchive(state);
   if(beforeCommit)beforeCommit();
-  marketData.atomicWrite(path.join(dir,'research.json'),raw,{beforeRename:beforeCommit});
+  marketData.atomicWrite(path.join(dir,'research.json'),packet.raw,{beforeRename:beforeCommit});
+  archiveCapacities.set(state,packet.archiveCapacityState);
 }
 
 // An internal projection of V6's append-only manual ledger. Its clock and root
@@ -186,7 +189,7 @@ export async function saveRecoveredMarket(root,rows,day){
       refreshDailyReview(state,day);
       persist(dir,state,{previousCandidateIds});
     }
-    return {revision:state.revision};
+    return {revision:state.revision,archiveCapacityState:archiveCapacities.get(state)??null};
   });
 }
 // The main account keeps its original path. Named books and fixtures can never

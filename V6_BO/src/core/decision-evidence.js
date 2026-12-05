@@ -8,7 +8,8 @@ const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 const dayOf=at=>new Date(at+28800000).toISOString().slice(0,10);
 const codeOK=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const real=value=>value&& !['simulated','synthetic','mock','fixture','testSample','retracted','revoked','withdrawn','invalidated','superseded','readOnlyBackup','imported','conflict','sourceConflict','quoteSourceConflict'].some(k=>value[k]===true)&&
+const real=value=>value&& !['simulated','synthetic','mock','fixture','testSample','retracted','revoked','withdrawn','invalidated','superseded','readOnlyBackup','imported','conflict','sourceConflict','quoteSourceConflict'].some(k=>Object.hasOwn(value,k)&&value[k]!==false)&&
+ !['retractedAt','revokedAt','withdrawnAt','supersededAt'].some(k=>value[k]!=null)&&
  ![value.source,value.quoteSource,value.mode,value.quoteMode].some(v=>typeof v==='string'&&/synthetic|fixture|mock|demo|simulat|(?:^|[-_:/\s])(?:test|imported)(?:$|[-_:/\s])/i.test(v))&&
  ![value.status,value.evidenceStatus,value.quoteStatus,value.quoteFreshness].some(v=>typeof v==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|invalidated|superseded|future|expired|unknown)$/i.test(v));
 const round=v=>Math.round(v*100)/100;
@@ -106,9 +107,10 @@ function fundamentalEvidence(financials,{code,day,now=Date.now()}={}){
  const missing=[];
  let features={};
  try{if(real(financials)&&Object.values(financials.datasets||{}).every(real))features=financialFeatures(financials,{code,asOf:now});}catch{ /* Invalid receipts remain absent. */ }
+ const currentCutoff=time(now)&&day===dayOf(now)&&codeOK(code);
  const valid=field=>{
   const v=features[field];
-  return v&&v.code===code&&v.source==='eastmoney-financials'&&v.unit==='percent'&&finite(v.value)&&
+  return currentCutoff&&v&&v.code===code&&v.source==='eastmoney-financials'&&v.unit==='percent'&&finite(v.value)&&
    time(v.availableAt)&&v.availableAt<=now&&time(v.recordedAt)&&v.recordedAt<=now&&
    typeof v.evidenceId==='string'&&/^[a-f0-9]{64}:/.test(v.evidenceId);
  };
@@ -174,7 +176,8 @@ function riskEvidence(row,{day,now=Date.now(),account,accountEvidence}={}){
  const budget=finite(allocation)&&allocation>0&&allocation<=100&&finite(account?.equity)&&account.equity>0&&finite(account?.cash)&&account.cash>=0?
   Math.min(allocation,account.cash/account.equity*100):null;
  const valid=quoted(row,day,now)&&day===dayOf(now)&&now-row.quoteAt<=15000&&finite(row.price)&&row.price>0&&finite(row.levels?.stop)&&row.levels.stop>0&&row.levels.stop<row.price&&
-  real(level)&&typeof level.source==='string'&&level.source&&time(level.sourceAt)&&level.sourceAt<=now&&level.quoteAt===row.quoteAt&&
+  real(level)&&['code','symbol'].every(k=>level[k]==null||level[k]===row.code)&&
+  typeof level.source==='string'&&level.source&&time(level.sourceAt)&&level.sourceAt<=now&&level.quoteAt===row.quoteAt&&
   budget!==null&&real(accountEvidence)&&accountEvidence?.kind==='server-account-snapshot'&&typeof accountEvidence.source==='string'&&accountEvidence.source&&
   time(accountEvidence.sourceAt)&&accountEvidence.sourceAt<=now&&now-accountEvidence.sourceAt<=15000;
  const lossPct=valid?(row.price-row.levels.stop)/row.price*budget:null;
@@ -223,7 +226,8 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
      try{
       const bundle=reader(evidenceRoot,{symbol:code,provider,asOf:now}),data=bundle?.marketContext?.financials;
       if(!data)continue;
-      if(bundle.symbol!==code||!time(bundle.decisionAt)||bundle.decisionAt>now||!real(data)||data.symbol!==code)throw Error('invalid financial identity');
+      if(bundle.symbol!==code||!time(bundle.decisionAt)||bundle.decisionAt>now||!real(data)||data.symbol!==code||
+       data.code!=null&&data.code!==code||data.source!=='eastmoney-financials')throw Error('invalid financial identity');
       const datasets=data.datasets;
       if(!datasets||typeof datasets!=='object'||Array.isArray(datasets)||!Object.keys(datasets).length||
         Object.keys(datasets).some(k=>!['period','quarter'].includes(k)))throw Error('financial receipt not archived');
@@ -232,7 +236,7 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
        if(!Object.hasOwn(datasets,kind))continue;
        const set=datasets[kind];
        const refs=Array.isArray(bundle.sourceRefs)?bundle.sourceRefs.filter(ref=>ref.sha256===set.rawHash&&ref.source==='eastmoney-financials'&&ref.receivedAt===set.receivedAt):[];
-       if(!real(set)||!time(set.receivedAt)||set.receivedAt>now||!refs.length||refs.some(ref=>!Number.isSafeInteger(ref.byteLength)||ref.byteLength<=0||ref.byteLength>MAX_RAW_BYTES)||
+       if(!real(set)||!time(set.receivedAt)||set.receivedAt>bundle.decisionAt||set.receivedAt>now||!refs.length||refs.some(ref=>!Number.isSafeInteger(ref.byteLength)||ref.byteLength<=0||ref.byteLength>MAX_RAW_BYTES)||
         new Set(refs.map(ref=>ref.byteLength)).size!==1)throw Error('financial receipt not archived');
        const rawKey=refs[0].sha256+':'+refs[0].byteLength;
        if(!checkedRaw.has(rawKey)){

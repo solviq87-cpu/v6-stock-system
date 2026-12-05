@@ -2,15 +2,17 @@
 // Completed public scan responses are display evidence, never execution state.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {quoteSnapshotFields,quoteObservationView}=require('./quote-observation-view');
+const {writePrivateSettings}=require('../server/settings-paths');
 const kinds=new Set(['quant','auction']),boards=new Set(['all','main','gem']);
 const forbidden=/secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private|sentinel/i;
-const fields=['asOf','board','totalScanned','candidateCount','count','items','sectorView','note','auctionEvidence','isSnapshot'];
+const fields=['asOf','board','totalScanned','candidateCount','count','items','sectorView','note','auctionEvidence','isSnapshot','completeForScope','completeForBoard'];
+const completeness=new Set(['completeForScope','completeForBoard']);
 const MAX_BYTES=16*1024*1024;
 const dayOf=at=>Number.isSafeInteger(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10).replaceAll('-',''):'';
 const validDay=day=>typeof day==='string'&&/^\d{8}$/.test(day)&&dayOf(Date.parse(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6)+'T04:00:00Z'))===day;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const digest=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
-const denied=new Set(['canTrade','canNotify','verifiedLive','canTrain','autoPromotion','canExecute']);
+const denied=new Set(['canTrade','canNotify','verifiedLive','certifiedLive','canTrain','autoPromotion','canExecute']);
 function clean(v,depth=0){
  if(depth>16)return undefined;
  if(v==null||typeof v==='string'||typeof v==='boolean')return v;
@@ -26,7 +28,7 @@ function clean(v,depth=0){
  return result;
 }
 function copyResponse(value){
- return Object.fromEntries(fields.filter(k=>Object.hasOwn(value,k)).map(k=>[k,clean(value[k])]));
+ return Object.fromEntries(fields.filter(k=>Object.hasOwn(value,k)&&(!completeness.has(k)||typeof value[k]==='boolean')).map(k=>[k,clean(value[k])]));
 }
 function belongs(row,board){
  return object(row)&&typeof row.code==='string'&&/^\d{6}$/.test(row.code)&&
@@ -45,6 +47,28 @@ function validResponse(response,board,day){
   (response.sectorView==null||Array.isArray(response.sectorView)&&response.sectorView.length<=8000&&
    Array.from(response.sectorView,(group,i)=>Object.hasOwn(response.sectorView,i)&&object(group)&&validRows(group.picks,'all')).every(Boolean));
 }
+// Detect contradictory copies of an explicitly comparable original quote.
+// Never borrow timestamps or overwrite a historical selection price. Different
+// providers, timestamps, bases and modes are separate evidence, not conflicts.
+function markComparableQuoteConflicts(result){
+ const buckets=new Map();
+ for(const rows of [result.items,...(result.sectorView||[]).map(group=>group.picks)]){
+  for(const row of rows){
+   if(!validClock(row.quoteAt)||row.quoteAt>result.asOf||!row.quoteSource||
+    !['unadjusted','qfq','hfq'].includes(row.priceBasis)||typeof row.price!=='number'||!Number.isFinite(row.price)||row.price<=0)continue;
+   const mode=row.quoteMode??row.mode??null,currency=row.currency??null;
+   if(mode!==null&&typeof mode!=='string'||currency!==null&&typeof currency!=='string')continue;
+   const key=JSON.stringify([row.code,row.quoteSource,row.quoteAt,row.priceBasis,mode,currency]);
+   let bucket=buckets.get(key);
+   if(!bucket){bucket={price:row.price,conflict:false,rows:[]};buckets.set(key,bucket);}
+   if(bucket.price!==row.price)bucket.conflict=true;
+   bucket.rows.push(row);
+  }
+ }
+ for(const bucket of buckets.values())if(bucket.conflict)for(const row of bucket.rows){
+  row.sourceConflict=true;row.snapshotPriceConflict=true;
+ }
+}
 function sanitizeResponse(response){
  const result=copyResponse(response);
  // Retain the quote for display/audit, but never let time passing rehabilitate
@@ -60,6 +84,7 @@ function sanitizeResponse(response){
  // Use original rows for clock diagnostics, not their sanitized copies.
  result.items=response.items.map(freezeRow);
  if(Array.isArray(response.sectorView))result.sectorView=response.sectorView.map(group=>({...clean(group),picks:group.picks.map(freezeRow)}));
+ markComparableQuoteConflicts(result);
  return result;
 }
 function readFile(file){
@@ -82,6 +107,8 @@ function readFile(file){
 }
 function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
  let saved={};
+ // Diagnostics must never turn a rejected snapshot into a new generation.
+ const report=code=>{try{onError(code);}catch{}};
  if(file)try{
   const parsed=readFile(file);
   if(!object(parsed)||![1,2].includes(parsed.schemaVersion)||!object(parsed.entries)||
@@ -90,26 +117,26 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
   for(const [key,entry] of Object.entries(parsed.entries)){
    const parts=key.split(':'),[kind,board]=parts;
    if(parts.length!==2||!kinds.has(kind)||!boards.has(board)||!validResponse(entry?.response,board,entry?.day)){
-    onError('market-response-snapshot-read');continue;
+    report('market-response-snapshot-read');continue;
    }
    saved[key]={day:entry.day,response:sanitizeResponse(entry.response)};
   }
- }catch(error){if(error.code!=='ENOENT')onError('market-response-snapshot-read');}
+ }catch(error){if(error.code!=='ENOENT')report('market-response-snapshot-read');}
  function remember(kind,board,response,{day,now=clock()}={}){
   if(!kinds.has(kind)||!boards.has(board)||!dayOf(now)||day>dayOf(now)||!validResponse(response,board,day)||response.asOf>now)return false;
   const key=kind+':'+board,old=saved[key];
   if(old&&(old.day>day||(old.day===day&&old.response.asOf>=response.asOf)))return false;
   const next={day,response:sanitizeResponse(response)};
   const entries={...saved,[key]:next};
-  if(file){let temp;
+  if(file){
    try{
     const payload={schemaVersion:2,entries},data=JSON.stringify({...payload,fingerprint:digest(payload)});
     if(Buffer.byteLength(data,'utf8')>MAX_BYTES)throw Error('snapshot too large');
     fs.mkdirSync(path.dirname(file),{recursive:true});
-    temp=file+'.'+process.pid+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';
-    fs.writeFileSync(temp,data,{flag:'wx',mode:0o600});fs.renameSync(temp,file);temp=null;
-   }catch{onError('market-response-snapshot-write');}
-   finally{if(temp)try{fs.unlinkSync(temp);}catch{}}
+    // Reuse the existing fsynced, read-back-verified writer and rollback boundary.
+    // Do not publish an in-memory generation when persistence was rejected.
+    writePrivateSettings(file,data);
+   }catch{report('market-response-snapshot-write');return false;}
   }
   saved=entries;return true;
  }
@@ -117,22 +144,33 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
   if(!kinds.has(kind)||!boards.has(board)||!dayOf(now))return null;
   const available=e=>e&&e.day<=dayOf(now)&&e.response.asOf<=now;
   const exact=saved[kind+':'+board],all=saved[kind+':all'];
-  const entry=available(exact)?exact:available(all)?all:null;
+  // Prefer the newest available completed scan, with an exact board winning
+  // only ties. A filtered all-market scan is explicitly incomplete for board.
+  const entry=available(exact)&&(!available(all)||exact.response.asOf>=all.response.asOf)?exact:available(all)?all:null;
   if(!entry)return null;
   const isExact=entry===exact,result=copyResponse(entry.response);
+  // Identity belongs to the stored scan, not the current read time, limit or
+  // requested board. It is not the universe/live execution version.
+  const scanSnapshotVersion=digest({kind,day:entry.day,response:entry.response});
+  const scanSnapshotBoard=entry.response.board;
+  const scanSnapshotAsOf=entry.response.asOf;
   const limit=Number.isFinite(max)?Math.max(1,Math.min(50,Math.floor(max))):20;
   const retainedRow=row=>{
    const view=quoteObservationView(row,now);
    return {...row,quoteStatus:view.quoteStatus,quoteAgeMs:view.quoteAgeMs,quoteFreshness:view.freshness,
+    scanSnapshotVersion,scanSnapshotBoard,scanSnapshotAsOf,
     canTrade:false,canNotify:false,verifiedLive:false,canTrain:false,snapshotDisplayOnly:true};
   };
-  result.items=result.items.filter(row=>belongs(row,board)).slice(0,limit).map(retainedRow);
+  const matching=result.items.filter(row=>belongs(row,board));
+  const snapshotAvailableCount=matching.length;
+  result.items=matching.slice(0,limit).map(retainedRow);
   result.sectorView=(result.sectorView||[]).map(group=>({...group,picks:group.picks.filter(row=>belongs(row,board)).map(retainedRow)})).filter(group=>group.picks.length);
   return {...result,board,isSnapshot:true,snapshotRetained:true,snapshotDay:entry.day,
+   scanSnapshotVersion,scanSnapshotBoard,scanSnapshotAsOf,snapshotAvailableCount,snapshotReturnedCount:result.items.length,
    snapshotAgeMs:now-result.asOf,snapshotSameDay:entry.day===dayOf(now),snapshotFreshness:'historical-display-only',
    canTrade:false,canNotify:false,verifiedLive:false,canTrain:false,displayOnly:true,
    ...((kind==='auction'||!isExact)?{count:result.items.length}:{}),
-   ...(!isExact?{sourceBoard:'all',completeForBoard:false,boardFallback:true}:{}),
+   ...(!isExact?{sourceBoard:'all',completeForBoard:false,completeForScope:false,boardFallback:true}:{}),
    note:`休市保留 ${entry.day.slice(0,4)}-${entry.day.slice(4,6)}-${entry.day.slice(6)} 完成的扫描结果。${!isExact?'当前板块从已保存的全部市场结果筛选，覆盖范围以现有记录为准。':''}${result.note||''}`};
  }
  return {remember,read};

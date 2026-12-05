@@ -2,10 +2,12 @@
 // Operator-declared evidence for exact registered routes. Not a legal opinion,
 // credential store, billing system, permission grant, or live feed activation.
 const validTime=x=>Number.isSafeInteger(x)&&x>946684800000&&x<4102444800000;
-const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-const dense=x=>Array.isArray(x)&&Array.from(x,(_,i)=>Object.hasOwn(x,i)).every(Boolean);
+const {isProxy}=require('node:util').types;
+const object=x=>x!==null&&typeof x==='object'&&!isProxy(x)&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
+const ownData=(x,k)=>{const d=Object.getOwnPropertyDescriptor(x,k);return d&&Object.hasOwn(d,'value')&&d.enumerable?d.value:undefined;};
+const dense=x=>Array.isArray(x)&&!isProxy(x)&&!Object.getOwnPropertySymbols(x).length&&Object.getOwnPropertyNames(x).length===x.length+1&&Array.from({length:x.length},(_,i)=>{const d=Object.getOwnPropertyDescriptor(x,String(i));return !!d&&Object.hasOwn(d,'value')&&d.enumerable;}).every(Boolean);
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-const exact=(o,keys)=>object(o)&&Object.keys(o).every(k=>keys.includes(k));
+const exact=(o,keys)=>object(o)&&!Object.getOwnPropertySymbols(o).length&&Object.getOwnPropertyNames(o).length===keys.length&&keys.every(k=>{const d=Object.getOwnPropertyDescriptor(o,k);return !!d&&Object.hasOwn(d,'value')&&d.enumerable;});
 const scopes=new Set(['personal-research','internal-research','historical-research','display','commercial-display','redistribution','model-training','broker-execution']);
 const statuses=new Set(['declared-permitted','declared-restricted','declared-revoked','unknown']);
 const currencies=new Set(['CNY','HKD','USD','JPY','EUR','GBP','KRW']);
@@ -15,6 +17,7 @@ function auditSourceCommercialEvidence({asOf,ledger,registeredRoutes}={}){
     !exact(ledger,['schemaVersion','mode','records'])||ledger.schemaVersion!==1||
     ledger.mode!=='operator-declared-source-commercial-evidence'||!dense(ledger.records)||
     ledger.records.length>registeredRoutes.length)fail();
+ if(registeredRoutes.some(r=>{const id=object(r)?ownData(r,'id'):undefined;return typeof id!=='string'||!id.trim()||id!==id.trim()||id.length>128;}))fail();
  const ids=new Set(registeredRoutes.map(r=>r.id)),seen=new Map();
  if(ids.size!==registeredRoutes.length)fail();
  for(const record of ledger.records){

@@ -42,15 +42,17 @@ function ranks(values){
  }
  return out;
 }
-function spearman(x,y){
- if(!Array.isArray(x)||!Array.isArray(y)||x.length!==y.length||x.length<MIN_PAIR_ROWS||
-  !denseFinite(x)||!denseFinite(y))return null;
- const a=ranks(x),b=ranks(y),am=mean(a),bm=mean(b);
+function correlationOfRanks(a,b){
+ const am=mean(a),bm=mean(b);
  let cov=0,aa=0,bb=0;
  for(let i=0;i<a.length;i++){
   const dx=a[i]-am,dy=b[i]-bm;cov+=dx*dy;aa+=dx*dx;bb+=dy*dy;
  }
  return aa&&bb?cov/Math.sqrt(aa*bb):null;
+}
+function spearman(x,y){
+ if(!Array.isArray(x)||!Array.isArray(y)||x.length!==y.length||x.length<MIN_PAIR_ROWS||!denseFinite(x)||!denseFinite(y))return null;
+ return correlationOfRanks(ranks(x),ranks(y));
 }
 function assessFactorRedundancy(train,ids,reliability){
  if(!Array.isArray(train)||train.length>MAX_DAYS||
@@ -82,12 +84,24 @@ function assessFactorRedundancy(train,ids,reliability){
   }
  }
  const requiredDays=Math.max(MIN_DAYS,Math.ceil(train.length*MIN_COVERAGE));
+ // Reuse frozen per-day ranks for small/medium inputs. Bound memory by
+ // original observation count; larger studies retain the existing path.
+ const cells=train.reduce((sum,d)=>sum+d.rows.length,0)*ids.length;
+ const rankedDays=Number.isSafeInteger(cells)&&cells<=500000&&ids.length<=128?train.map(d=>ids.map(id=>{
+  const values=Array.from(d.rows,row=>{
+   const v=row?.values,x=v?.[id];
+   if(!v||typeof v!=='object'||Array.isArray(v)||!Object.hasOwn(v,id)||!finite(x)||x<0||x>100)
+    throw Error('因子冗余评估不可补造缺失或无效冻结分数');
+   return x;
+  });
+  return {values,rank:ranks(values)};
+ })):null;
  const pairs=[];
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   const a=ids[i],b=ids[j],daily=[];let comparedRows=0,exactEqualRows=0,exactEqualDays=0;
-  for(const d of train){
-   const xa=[],xb=[];
-   for(const row of d.rows){
+  for(const [dayIndex,d] of train.entries()){
+   const cached=rankedDays?.[dayIndex],xa=cached?cached[i].values:[],xb=cached?cached[j].values:[];
+   if(!cached)for(const row of d.rows){
     const values=row?.values;
     const x=values?.[a],y=values?.[b];
     if(!values||typeof values!=='object'||Array.isArray(values)||!Object.hasOwn(values,a)||!Object.hasOwn(values,b)||
@@ -96,7 +110,7 @@ function assessFactorRedundancy(train,ids,reliability){
     xa.push(x);xb.push(y);
    }
    comparedRows+=xa.length;const equal=xa.filter((x,k)=>x===xb[k]).length;exactEqualRows+=equal;if(equal===xa.length)exactEqualDays++;
-   const corr=spearman(xa,xb);
+   const corr=cached?correlationOfRanks(cached[i].rank,cached[j].rank):spearman(xa,xb);
    daily.push(corr);
   }
   // Partition the declared chronological training window before removing

@@ -229,7 +229,10 @@ function reviewStatementComparability(parsed,options){
 function reviewFinancialReport(options){
  const parsed=extractFinancialReport(options);
  const candidates=parsed.rows.filter(r=>r.scope==='consolidated'&&r.period.kind==='interval'&&r.column===0&&r.valueCnyDecimal!==null);
- const cash=candidates.find(r=>r.metric==='operating-cash-flow'),profit=candidates.find(r=>r.metric==='net-profit');
+ // Do not choose the first of several current reporting periods, or
+ // overlook a malformed competing row, when constructing a single feature.
+ const uniqueCurrent=metric=>{const rows=candidates.filter(r=>r.metric===metric);return rows.length===1&&!parsed.rejected.some(r=>r.metric===metric)&&!parsed.conflicts.some(k=>{try{const [scope,m]=JSON.parse(k);return scope==='consolidated'&&m===metric;}catch{return true;}})?rows[0]:null;};
+ const cash=uniqueCurrent('operating-cash-flow'),profit=uniqueCurrent('net-profit');
  const matched=cash&&profit&&JSON.stringify(cash.period)===JSON.stringify(profit.period);
  const ratio=matched&&Number(profit.valueCnyDecimal)>0?Number(cash.valueCnyDecimal)/Number(profit.valueCnyDecimal):null;
  const usable=Number.isFinite(ratio);
@@ -244,14 +247,12 @@ function reviewFinancialReport(options){
   accountingPeriod:cash.period,dataTimeBasis:'accounting-period-date',expiresAt}:null;
  // A cash purchase line is a narrower definition than aggregate investing cash flow.
  // Never substitute a net disposal, an acquisition or a prior-year column.
- const operating=candidates.filter(r=>r.metric==='operating-cash-flow');
- const purchases=candidates.filter(r=>r.metric==='long-lived-asset-cash-purchases');
- const capex=operating.length===1&&purchases.length===1&&
-  purchases[0].period.start===operating[0].period.start&&purchases[0].period.end===operating[0].period.end&&
-  !purchases[0].valueCnyDecimal.startsWith('-')?purchases[0]:null;
+ const purchase=uniqueCurrent('long-lived-asset-cash-purchases');
+ const capex=cash&&purchase&&purchase.period.start===cash.period.start&&purchase.period.end===cash.period.end&&
+  !purchase.valueCnyDecimal.startsWith('-')?purchase:null;
  let freeCashflow=null;
  if(capex){
-  const operatingCash=operating[0],amount=cnyDifference(operatingCash.valueCnyDecimal,capex.valueCnyDecimal);
+  const operatingCash=cash,amount=cnyDifference(operatingCash.valueCnyDecimal,capex.valueCnyDecimal);
   freeCashflow={code:options.symbol,source:'cninfo-operator-pdf',value:Number(amount),valueCnyDecimal:amount,unit:'CNY',
    operatingCashCny:operatingCash.valueCnyDecimal,capexCashCny:capex.valueCnyDecimal,
    evidenceId:options.source.rawSha256+':'+sha(JSON.stringify([operatingCash,capex])),

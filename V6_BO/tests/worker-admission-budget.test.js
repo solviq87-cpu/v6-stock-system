@@ -103,9 +103,10 @@ test('release provenance shares the original bounded background slots and cannot
 test('H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown',()=>{
  let now=0,value={logicalCpus:4,availableBytes:400*1024*1024};const c=budget.createAdaptiveAdmission({sample:()=>value,monotonic:()=>now});
  assert.equal(c.update().mode,'limited');value={logicalCpus:4,availableBytes:700*1024*1024};now=60000;assert.equal(c.update().mode,'limited');
- value={logicalCpus:4,availableBytes:1024*1024*1024};now=61000;assert.equal(c.update().mode,'normal');
- now=62000;value={logicalCpus:1,availableBytes:2048*1024*1024};assert.equal(c.update().mode,'limited');
- value={logicalCpus:8,availableBytes:4096*1024*1024};now=121000;assert.equal(c.update().mode,'limited');now=122000;assert.equal(c.update().mode,'normal');
+ value={logicalCpus:4,availableBytes:1024*1024*1024};now=61000;assert.equal(c.update().mode,'limited');
+ now=120000;assert.equal(c.update().mode,'limited');now=121000;assert.equal(c.update().mode,'normal');
+ now=122000;value={logicalCpus:1,availableBytes:2048*1024*1024};assert.equal(c.update().mode,'limited');
+ value={logicalCpus:8,availableBytes:4096*1024*1024};now=123000;assert.equal(c.update().mode,'limited');now=182000;assert.equal(c.update().mode,'limited');now=183000;assert.equal(c.update().mode,'normal');
 });
 test('H06 resource unknown and regressed clock do not clear the limited mode',()=>{
  let now=0,value={logicalCpus:1,availableBytes:0},calls=0;
@@ -135,7 +136,7 @@ test('adaptive admission limits background workers when a previously normal reso
  assert.equal(missing.status,'not-observed');assert.equal(missing.mode,'limited');
  now=60000;value={logicalCpus:4,availableBytes:2048*1024*1024};
  assert.equal(c.update().mode,'limited');
- now=61000;assert.equal(c.update().mode,'normal');
+ now=61000;assert.equal(c.update().mode,'limited');now=120000;assert.equal(c.update().mode,'normal');
 });
 test('adaptive admission clock regression cannot leave two background slots available',()=>{
  let now=1000;const c=budget.createAdaptiveAdmission({
@@ -144,4 +145,16 @@ test('adaptive admission clock regression cannot leave two background slots avai
  now=999;assert.equal(c.update().mode,'limited');
  now=100000;assert.equal(c.update().mode,'limited');
  now=160000;assert.equal(c.update().mode,'normal');
+});
+
+// A recovery observation must begin the cooldown; intervening unknown or
+// non-recovered samples invalidate that window. No new timers are created.
+test('adaptive admission resets recovery window on intermediate memory and missing observations',()=>{
+ let now=0,value={logicalCpus:4,availableBytes:400*1024*1024};
+ const c=budget.createAdaptiveAdmission({sample:()=>value,monotonic:()=>now});
+ const tick=(at,mb)=>{now=at;value=mb===null?null:{logicalCpus:4,availableBytes:mb*1024*1024};return c.update().mode;};
+ assert.equal(tick(0,400),'limited');assert.equal(tick(1000,2048),'limited');
+ assert.equal(tick(60000,700),'limited');assert.equal(tick(61000,2048),'limited');
+ assert.equal(tick(120000,null),'limited');assert.equal(tick(180000,2048),'limited');
+ assert.equal(tick(239000,2048),'limited');assert.equal(tick(240000,2048),'normal');
 });

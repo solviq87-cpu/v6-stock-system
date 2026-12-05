@@ -35,7 +35,11 @@ def category(name):
 
 
 def audit(repo, sha):
+    if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{40}', sha):
+        raise ValueError('Require an exact 40-character source commit SHA')
     builder = load_builder()
+    if builder.git(repo, 'rev-parse', '--verify', sha+'^{commit}').decode().strip() != sha:
+        raise ValueError('Source SHA must resolve to the exact commit')
     entries = builder.tree_files(repo, sha)
     paths = {entry[0] for entry in entries}
     groups, sizes, categories, profiles = defaultdict(list), {}, Counter(), Counter()
@@ -81,5 +85,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     report = audit(args.repo.resolve(), args.sha)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+    # Create a new report only; never overwrite existing evidence.
+    with args.output.open('x', encoding='utf-8') as output:
+        output.write(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
     print(json.dumps({key: report[key] for key in ('sourceSha', 'trackedFiles', 'sourceBytes', 'deliveryPayloadBytes')}))

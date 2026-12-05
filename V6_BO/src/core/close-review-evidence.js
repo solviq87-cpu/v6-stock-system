@@ -11,7 +11,7 @@ const {normalizeSeat}=require('./lhb-evidence');
 const height=row=>Number.isSafeInteger(row.consecutiveLimits)&&row.consecutiveLimits>0?row.consecutiveLimits:null;
 
 function summarizePromotion(sealed,previous){
- if(!sealed?.complete||!previous?.complete||previous.tradeDate>=sealed.tradeDate||
+ if(!completePool(sealed,sealed?.tradeDate)||!completePool(previous,previous?.tradeDate)||!samePoolScope(sealed,previous)||previous.tradeDate>=sealed.tradeDate||
     sealed.records.some(row=>height(row)===null)||previous.records.some(row=>height(row)===null))return null;
  const today=new Map(sealed.records.map(row=>[row.symbol,row]));
  const stages=new Map();
@@ -42,8 +42,9 @@ async function northTurnover(day,get){
   const params=new URLSearchParams({reportName:'RPT_MUTUAL_DEAL_HISTORY',columns:'MUTUAL_TYPE,TRADE_DATE,DEAL_AMT',
    sortColumns:'TRADE_DATE',sortTypes:'-1',pageSize:'8',pageNumber:'1',filter:'(MUTUAL_TYPE="'+type+'")'});
   const data=await get('https://datacenter-web.eastmoney.com/api/data/v1/get?'+params,8500);
-  const row=data?.result?.data?.find(item=>item.MUTUAL_TYPE===type&&normalizeDay(String(item.TRADE_DATE).slice(0,10))===day);
-  return typeof row?.DEAL_AMT==='number'&&Number.isFinite(row.DEAL_AMT)&&row.DEAL_AMT>=0?row.DEAL_AMT:null;
+  const candidates=Array.isArray(data?.result?.data)?data.result.data.filter(item=>item?.MUTUAL_TYPE===type&&normalizeDay(String(item.TRADE_DATE).slice(0,10))===day):[];
+  const row=candidates.length===1?candidates[0]:null;
+  return row&&!poolBad(row)&&typeof row.DEAL_AMT==='number'&&Number.isFinite(row.DEAL_AMT)&&row.DEAL_AMT>=0?row.DEAL_AMT:null;
  };
  const [sh,sz]=await Promise.all([fetch('001'),fetch('003')]);
  return sh===null||sz===null?null:(sh+sz)*1e6;
@@ -52,10 +53,16 @@ async function northTurnover(day,get){
 function marketTurnover(rows,day){
  const close=Date.parse(day+'T15:00:00+08:00');
  const end=Date.parse(day+'T23:59:59+08:00');
- if(!Array.isArray(rows))return null;
- const parts=['1.000001','0.399001'].map(code=>rows?.find(row=>row.code===code&&row.tradeDate===day&&
-  row.quoteAt>=close&&row.quoteAt<=end&&Number.isSafeInteger(row.turnoverAmountYuan)&&row.turnoverAmountYuan>0));
- return parts.every(Boolean)?parts.reduce((sum,row)=>sum+row.turnoverAmountYuan,0):null;
+ if(!Array.isArray(rows)||normalizeDay(day)!==day||!Number.isSafeInteger(close)||!Number.isSafeInteger(end))return null;
+ const parts=['1.000001','0.399001'].map(code=>{
+  // A contradictory second receipt for the same exchange/date is not a
+  // second market; never choose whichever response happened to be first.
+  const matches=rows.filter(row=>row?.code===code&&row.tradeDate===day),row=matches.length===1?matches[0]:null;
+  return row&&!poolBad(row)&&(row.symbol==null||row.symbol===code)&&Number.isSafeInteger(row.quoteAt)&&row.quoteAt>=close&&row.quoteAt<=end&&
+   Number.isSafeInteger(row.turnoverAmountYuan)&&row.turnoverAmountYuan>0?row:null;
+ });
+ const total=parts.every(Boolean)?parts.reduce((sum,row)=>sum+row.turnoverAmountYuan,0):null;
+ return Number.isSafeInteger(total)?total:null;
 }
 
 function reasonFromF10(html,day){
@@ -116,8 +123,17 @@ const retryInterval=2*60000;
 const readyInterval=5*60000;
 const keepSessions=4;
 const maxStoreBytes=8*1024*1024;
-const poolMatches=(pool,day)=>Boolean(day&&pool?.tradeDate===day&&Array.isArray(pool.records));
-const completePool=(pool,day)=>poolMatches(pool,day)&&pool.complete===true&&pool.totalCount===pool.records.length;
+const poolMatches=(pool,day)=>Boolean(day&&normalizeDay(day)===day&&pool?.tradeDate===day&&Array.isArray(pool.records)&&pool.records.length<=10000);
+const poolBad=row=>!row||['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['unknown','partial-evidence','conflict','retracted','unavailable'].includes(row.status);
+const samePoolScope=(a,b)=>['source','provider','scope','universe','universeId','scopeId'].every(k=>a[k]==null&&b[k]==null||a[k]!=null&&a[k]===b[k]);
+const completePool=(pool,day)=>poolMatches(pool,day)&&pool.complete===true&&pool.partial!==true&&!poolBad(pool)&&
+ Number.isSafeInteger(pool.totalCount)&&pool.totalCount===pool.records.length&&
+ (pool.requestedDate==null||pool.requestedDate===day)&&(pool.dateMatched==null||pool.dateMatched===true)&&
+ (pool.fetchedCount==null||pool.fetchedCount===pool.records.length)&&(pool.invalidCount==null||pool.invalidCount===0)&&
+ Array.from(pool.records).every(row=>!poolBad(row)&&typeof row.symbol==='string'&&/^\d{6}$/.test(row.symbol)&&
+  (row.code==null||row.code===row.symbol)&&(row.tradeDate==null||row.tradeDate===day)&&
+  ['source','provider'].every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]))&&new Set(pool.records.map(row=>row.symbol)).size===pool.records.length;
 
 function promotionPool(pool){
  if(!completePool(pool,normalizeDay(pool?.tradeDate))||pool.records.length>10000)return null;
@@ -129,7 +145,7 @@ function promotionPool(pool){
   seen.add(symbol);
   records.push({symbol,name:typeof row.name==='string'?row.name.slice(0,80):null,consecutiveLimits:height(row)});
  }
- return {tradeDate:pool.tradeDate,complete:true,totalCount:records.length,records};
+ return {tradeDate:pool.tradeDate,complete:true,totalCount:records.length,records,...Object.fromEntries(['source','provider','scope','universe','universeId','scopeId'].filter(k=>pool[k]!=null).map(k=>[k,pool[k]]))};
 }
 
 function createPromotionStore(file){
@@ -228,9 +244,10 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const priority=(poolMatches(freshSealed,day)?freshSealed.records:[]).filter(row=>!known.has(row.symbol))
     .sort((a,b)=>(height(b)||0)-(height(a)||0)||(b.amountCny||0)-(a.amountCny||0)).slice(0,4);
    const backups=await Promise.allSettled(priority.map(row=>fetchReason(row.symbol,day)));
-   for(const response of backups){
+   for(const [i,response] of backups.entries()){
     const row=result(response);
-    if(row)reasons.push(row);
+    if(row&&row.code===priority[i].symbol&&typeof row.text==='string'&&row.text.trim()&&row.source==='同花顺 F10'&&
+     (row.tradeDate==null||row.tradeDate===day)&&(row.day==null||row.day===day)&&!poolBad(row))reasons.push(row);
    }
    const reasonChannels={primaryCount,f10Count:reasons.length-primaryCount,f10Attempted:priority.length};
    const priorBatch=days.get(day);
@@ -252,7 +269,12 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const previous=completePool(freshPrevious,previousDay)?freshPrevious:previousPools.get(previousDay);
    previousPools.remember(completePool(freshSealed,day)?freshSealed:null,previous===freshPrevious?freshPrevious:null);
    const sealedCodes=new Set(sealed?.records.map(row=>row.symbol));
-   const compatible=sealed?.complete&&broken?.complete&&!broken.records.some(row=>sealedCodes.has(row.symbol));
+   const sealedRetained=retained.includes('sealed'),brokenRetained=retained.includes('broken');
+   // Never combine a newly received pool with a different retained batch.
+   // If both are retained, the previous pair must itself have been compatible.
+   const pairBatch=sealedRetained===brokenRetained&&(!sealedRetained||older?.poolPair?.compatible===true||
+    older?.poolPair==null&&typeof older?.sealRate==='number');
+   const compatible=completePool(sealed,day)&&completePool(broken,day)&&samePoolScope(sealed,broken)&&pairBatch&&!broken.records.some(row=>sealedCodes.has(row.symbol));
    const touched=compatible?sealed.records.length+broken.records.length:0;
    const freshSeatsStatus=!seatsReady?'pending':!seats.size?'unavailable':seatResult.status==='rejected'?'partial':'observed';
    const keepSeats=older?.seats.length&&freshSeatsStatus!=='observed'&&(older.seatsStatus==='observed'||!seats.size);
@@ -280,7 +302,10 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const report={day,receivedAt:freshEvidence?clock():older?.receivedAt??null,source:'东方财富',thsBrief:recover('thsBrief',brief?.day===day?brief:null),sealed,broken,reasons:[...mergedReasons.values()],reasonChannels,retained,
     retryAfterMs:completeNow?null:retryInterval,northTurnover:recover('northTurnover',result(northResult)),
     marketTurnover:recover('marketTurnover',marketTurnover(result(indexResult),day)),
-    sealRate:touched?sealed.records.length/touched:null,promotion,
+    sealRate:touched?sealed.records.length/touched:null,
+    poolPair:{compatible,basis:!compatible?'incomplete-conflicting-or-mixed-batch':sealedRetained?'retained-same-pair':'same-read-batch',
+     originalPairReceivedAt:compatible?sealedRetained?older?.poolPair?.originalPairReceivedAt??older?.receivedAt??null:clock():null,
+     quoteTimeVerified:false,canTrade:false},promotion,
     down:recover('down',freshDown),
     seats:keepSeats?older.seats:[...seats.values()].sort((a,b)=>Math.abs(b.net)-Math.abs(a.net)),
     seatsStatus:finalSeatsStatus};
