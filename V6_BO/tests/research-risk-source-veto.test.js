@@ -41,3 +41,12 @@ test('unrelated source risk does not contaminate a candidate and ordinary resear
   const row=assess(options);assert.equal(row.riskStatus,'research-only');assert.equal(row.evidenceReady,true);
  }
 });
+test('declared malformed conflict flags use the existing shared conflict contract',()=>{
+ for(const owner of ['raw','match','candidate'])for(const key of ['sourceConflict','quoteSourceConflict','conflict']){
+  for(const value of [null,'false',0,{},undefined]){
+   const row=assess({[owner]:{[key]:value}});
+   assert.equal(row.riskStatus,'unknown');assert.equal(row.evidenceReady,false);
+  }
+  assert.equal(assess({[owner]:{[key]:false}}).evidenceReady,true);
+ }
+});

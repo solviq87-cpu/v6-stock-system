@@ -2,6 +2,7 @@
 /** Read-only evidence gate. No orders, no rewriting legacy scores. */
 const {isDeepStrictEqual}=require('node:util');
 const {classifyQuoteTime}=require('./market-snapshot-quote-time');
+const {hasQuoteConflict}=require('../strategy/feed-quality');
 const declared=x=>typeof x==='string'&&x.trim().length>0?x:null;
 const rank=x=>Number.isSafeInteger(x)&&x>0?x:null;
 const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -12,7 +13,7 @@ const scoreOK=x=>Number.isFinite(x)&&x>=0&&x<=100;
 const riskFlags=['isST','suspended','halt','riskWarning','blocked','riskBlocked','excluded','bad','blacklisted'];
 const negativeFlags=['tradable','canOpen','currentSourceConfirmed'];
 const artificialFlags=['simulated','synthetic','fixture','mock','imported','readOnlyBackup'];
-const conflict=x=>x?.sourceConflict===true||x?.quoteSourceConflict===true||x?.conflict===true||x?.quoteStatus==='conflict'||x?.evidenceStatus==='conflict';
+const conflict=hasQuoteConflict;
 const artificial=x=>artificialFlags.some(k=>x?.[k]===true)||/simulat|synthetic|fixture|mock|demo/i.test(typeof x?.source==='string'?x.source:'');
 const identityOK=x=>!!codeOf(x)&&(x.code==null||x.symbol==null||codeValue(x.code)===codeValue(x.symbol));
 const knownRisk=x=>riskFlags.some(k=>x[k]===true)||negativeFlags.some(k=>x[k]===false)||
