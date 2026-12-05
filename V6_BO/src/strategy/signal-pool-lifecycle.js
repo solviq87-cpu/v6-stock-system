@@ -90,7 +90,7 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   const producer=producerIdentity(item.strategy);
   const identityConflict=[item.code,p.symbol,p.code,last?.symbol,last?.code].some(id=>id!=null&&id!==symbol)||
    item.patternDate!=null&&last?.date!=null&&item.patternDate!==last.date;
-  const adverse=[item,quality,p,last].some(value=>value&&['sourceConflict','conflict','synthetic','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(value,k)&&value[k]!==false));
+  const adverse=[item,quality,p,last].some(value=>value&&(['sourceConflict','quoteSourceConflict','conflict','synthetic','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(value,k)&&value[k]!==false)||value.evidenceStatus==='conflict'||value.quoteStatus==='conflict'));
   const qualityReady=quality.usable===true&&quality.simulated===false&&quality.fresh===true&&p.usable!==false&&dated&&!expired&&producer!==false&&!identityConflict&&!adverse;
   const matched=safeArr(p.matched).filter(x=>x?.status==='matched'&&x.side==='bullish').map(x=>safeId(x.id)).filter(Boolean);
   const risks=safeArr(p.matched).filter(x=>x?.status==='matched'&&x.side==='bearish').map(x=>safeId(x.id)).filter(Boolean);

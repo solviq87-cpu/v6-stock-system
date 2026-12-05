@@ -12,12 +12,15 @@ const syntheticTag=/(?:^|[-_:/\.\s])(?:simulat(?:ed|ion)?|fixture|mock|synthetic
 const historicalTag=/(?:^|[-_:/\.\s])(?:import(?:ed)?|histor(?:y|ical)|read[-_ ]?only)(?:$|[-_:/\.\s])/i;
 const tagged=(row,pattern)=>tags(row).some(v=>typeof v==='string'&&pattern.test(v));
 const flagged=(row,keys)=>keys.some(k=>row?.[k]===true);
+// Match the shared quote contract: a declared conflict flag must be boolean false.
+const disputed=row=>row!=null&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||row.evidenceStatus==='conflict'||row.quoteStatus==='conflict');
 function validateHistoricalBars(bars,{requireDates=false}={}){
  const errors=[];
  if(!Array.isArray(bars)||bars.length<2)return {usable:false,errors:['历史K线数量不足']};
  let dated=0,previous=null;
  for(let i=0;i<bars.length;i++){
   const b=bars[i];
+  if(disputed(b))errors.push(`第${i}根K线来源冲突或冲突声明无效`);
   if(!b||![b.open,b.high,b.low,b.close].every(num)||[b.open,b.high,b.low,b.close].some(x=>x<=0)||
    b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close)||
    !Number.isSafeInteger(b.volume)||b.volume<0||(b.amount!==undefined&&(!num(b.amount)||b.amount<0))){
@@ -39,6 +42,7 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,in
  const validClock=validTime(now);
  const validTimestamp=validTime(feed.timestamp);
  const provenanceRows=[safeStock,feed,...(Array.isArray(bars)?bars:[])];
+ if(provenanceRows.some(disputed))errors.push('行情或历史K线来源冲突，禁止用于研究信号');
  const simulated=provenanceRows.some(row=>flagged(row,['simulated','synthetic','mock','fixture','test'])||tagged(row,syntheticTag));
  const historical=provenanceRows.some(row=>flagged(row,['imported','readOnlyBackup'])||tagged(row,historicalTag));
  let barDate=null,barAgeDays=null;
