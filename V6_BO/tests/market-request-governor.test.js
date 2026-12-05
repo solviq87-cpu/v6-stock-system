@@ -204,7 +204,7 @@ test('state is a detached read-only snapshot without raw URLs or response header
   assert.equal(before.lastStartAt, null);
   assert.throws(() => { before.queued = 100; }, TypeError);
   const snapshot = governor.state(EM);
-  assert.deepEqual(Object.keys(snapshot).sort(), ['active', 'cooldownLeftMs', 'cooldownUntil', 'lastStartAt', 'provider', 'queued', 'responses403', 'responses429', 'restrictionStatus', 'stateUnavailable']);
+  assert.deepEqual(Object.keys(snapshot).sort(), ['active', 'cooldownLeftMs', 'cooldownUntil', 'lastStartAt', 'provider', 'queued', 'responses403', 'responses429', 'restrictionOrigin', 'restrictionStatus', 'stateUnavailable']);
   assert.throws(() => governor.checkResponse(EM, 429, {}));
   assert.throws(() => governor.checkResponse(EM, 403, {}));
   assert.equal(governor.state(EM).responses429, 1);
@@ -259,7 +259,7 @@ for (const status of [429, 403]) test(`HTTP ${status} cooldown survives a new go
   assert.equal(fs.statSync(fixture.stateFile).mode & 0o777, 0o600);
   assert.deepEqual(fs.readdirSync(fixture.directory), ['cooldown.json']);
   const bytes = fs.readFileSync(fixture.stateFile, 'utf8'), modified = fs.statSync(fixture.stateFile).mtimeMs;
-  assert.deepEqual(JSON.parse(bytes), {schemaVersion: 1, providers: {eastmoney: {blockedUntil: resumeAt, status}}});
+  assert.deepEqual(JSON.parse(bytes), {schemaVersion: 2, providers: {eastmoney: {blockedUntil: resumeAt, status}}, legacyOther: null});
   const restarted = create(clock, {stateFile: fixture.stateFile});
   const error = await errorOf(restarted.run(EM_HISTORY, () => assert.fail('must not send during persisted cooldown')));
   assert.equal(error.resumeAt, resumeAt); assert.equal(error.status, status);
@@ -323,7 +323,8 @@ test('restriction-only persistence does not alter source caches or serialize URL
 
 test('corrupt, unknown-schema, oversized and unexpected-family state fail closed', async t => {
   for (const body of [
-    '{broken', JSON.stringify({schemaVersion: 2, providers: {}}), ' '.repeat(17000),
+    '{broken', JSON.stringify({schemaVersion: 2, providers: {}}),
+    JSON.stringify({schemaVersion: 99, providers: {}, legacyOther: null}), ' '.repeat(17000),
     JSON.stringify({schemaVersion: 1, providers: {eastmoney: {blockedUntil: -1, status: 429}}}),
     JSON.stringify({schemaVersion: 1, providers: {'url-secret.example': {blockedUntil: 42, status: 403}}}),
     JSON.stringify({schemaVersion: 1, providers: {}, credential: 'not-supported'})

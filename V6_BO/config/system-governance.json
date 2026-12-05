@@ -196,9 +196,14 @@
         "src/core/close-sequence-research.js",
         "src/core/close-response-replay.js",
         "tests/quant-research-numeric-boundaries.test.js",
-        "tests/fayo-a-five-integrity.test.js"
+        "tests/fayo-a-five-integrity.test.js",
+        "src/strategy/historical-session.js",
+        "src/strategy/position-ledger-backtest.js",
+        "src/strategy/research-v2-position-ledger-backtest.js",
+        "src/strategy/model-experiment.js",
+        "tests/historical-status-unknown.test.js"
       ],
-      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组；描述性绩效须保留原收益/样本标准差/回撤定义，可表示结果不因中间平方溢出而丢弃，最终不可表示结果仍拒绝；极端合成样本不作为真实收益验收",
+      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组；描述性绩效须保留原收益/样本标准差/回撤定义，可表示结果不因中间平方溢出而丢弃，最终不可表示结果仍拒绝；极端合成样本不作为真实收益验收；历史明确未知证券状态不得由当前状态补齐，两套账务在信号/开盘拒绝并保留受阻持仓；训练信号和价格标签同样排除，旧缺省数据保持未认证",
       "center": "research"
     },
     {
@@ -451,9 +456,12 @@
       "files": [
         "em.js",
         "src/research/shortline-quote-fallback.js",
-        "src/core/runtime-trace.js"
+        "src/core/runtime-trace.js",
+        "src/core/market-request-governor.js",
+        "src/research/market-collection-issue.js",
+        "tests/market-governor-classification-compat.test.js"
       ],
-      "acceptance": "批量、去重、限流，实测次数；按同口径记录请求数、限流及退避结果",
+      "acceptance": "批量、去重、限流，实测次数；按同口径记录请求数、限流及退避结果；已知供应商DNS绝对名别名共用原冷却；旧other来源不明冷却在分类升级时保守保留，并与真实HTTP响应分开，不以清文件或旧格式回滚绕过限制",
       "center": "data"
     },
     {
@@ -507,7 +515,10 @@
         "tests/governance-local-receipts-readout.test.mjs",
         "scripts/fayo-operations-browser-check.js",
         "tests/quant-research-numeric-boundaries.test.js",
-        "tests/fayo-a-five-integrity.test.js"
+        "tests/fayo-a-five-integrity.test.js",
+        "tests/market-governor-classification-compat.test.js",
+        "tests/historical-status-unknown.test.js",
+        "tests/phase4-execution-limit-integrity.test.js"
       ],
       "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用；本地历史回执仅核对所选文件，变更或缺失保留待复核，不代替当前整树、生产或任务验收，缺证不得显示为零",
       "center": "operations"

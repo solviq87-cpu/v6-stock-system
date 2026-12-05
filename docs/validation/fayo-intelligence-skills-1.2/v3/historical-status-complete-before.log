@@ -1,0 +1,134 @@
+✖ explicit unknown historical flags survive projection and refuse opening execution (1.689587ms)
+✖ position-ledger-backtest cannot buy on an explicit unknown signal or execution state (3.257502ms)
+✖ position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (4.136112ms)
+✖ research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state (1.894355ms)
+✖ research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (0.742054ms)
+✖ model training excludes explicit unknown signal and price-label states without borrowing current flags (954.58952ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1045.547054
+
+✖ failing tests:
+
+test at ../../tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:11:1
+✖ explicit unknown historical flags survive projection and refuse opening execution (1.689587ms)
+  AssertionError [ERR_ASSERTION]: isST cannot borrow current status
+
+  false !== null
+
+      at TestContext.<anonymous> (/tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:14:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:20:2
+✖ position-ledger-backtest cannot buy on an explicit unknown signal or execution state (3.257502ms)
+  AssertionError [ERR_ASSERTION]: isST day 27
+      at TestContext.<anonymous> (/tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:24:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:27:2
+✖ position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (4.136112ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(r.orders.some(o=>o.day===29&&o.side==='sell'&&o.status==='blocked'))
+
+      at TestContext.<anonymous> (/tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:31:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:20:2
+✖ research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state (1.894355ms)
+  AssertionError [ERR_ASSERTION]: isST day 27
+      at TestContext.<anonymous> (/tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:24:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:27:2
+✖ research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (0.742054ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(r.orders.some(o=>o.day===29&&o.side==='sell'&&o.status==='blocked'))
+
+      at TestContext.<anonymous> (/tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:31:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:36:1
+✖ model training excludes explicit unknown signal and price-label states without borrowing current flags (954.58952ms)
+  AssertionError [ERR_ASSERTION]: isST
+
+  130 !== 127
+
+      at TestContext.<anonymous> (/tmp/fayo-pit-old-reader-vvkure2q/historical-status-unknown.test.js:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 130,
+    expected: 127,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
