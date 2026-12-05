@@ -57,6 +57,12 @@ APPROVED_DEVELOPMENT_MODEL_FILES = {
         "a94427530d3d16d163baaad89bedb782d3a8cbb28bc6f5dd670e1f474b91689e",
     "scripts/fayo-ai-v2/runner.py":
         "1bac07f3942379c3c9e459e99a1e170295a408fd3b204cbf511930f53d329236",
+    ".github/workflows/fayo-ai-developer-v3.yml":
+        "4b1fd061bd2b1fd9991b5a8886db2c955b5cd0010d61b7fd2091236baabff5e4",
+    ".github/workflows/fayo-ai-developer-v3-batch.yml":
+        "55d5145349f28bbd4b019f3f672f22a7ba6f8eb0ef83537948523a21a731e403",
+    "scripts/fayo-ai-v2/orchestrator.py":
+        "eefff025019bba9ba3ca3e21a5245bcce8d28d7ce057239bafde42bf7a3c8bf4",
 }
 APPROVED_DEVELOPMENT_MODEL_INDICATORS = frozenset({
     "OpenAI API host", "OpenAI API key variable",
@@ -64,7 +70,7 @@ APPROVED_DEVELOPMENT_MODEL_INDICATORS = frozenset({
 # Detect accidental coupling of the shipped application to either developer
 # tool even when the import/launcher does not itself name a hosted provider.
 DEVELOPMENT_ENTRYPOINT = re.compile(
-    r"fayo-ai-v2[/\\]|fayo-ai-developer-v2\.yml|fayo-api-code-assistant\.yml",
+    r"fayo-ai-v2[/\\]|fayo-ai-developer-v2\.yml|fayo-ai-developer-v3(?:-batch)?\.yml|fayo-api-code-assistant\.yml",
     re.I,
 )
 
