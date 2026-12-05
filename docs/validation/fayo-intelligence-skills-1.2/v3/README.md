@@ -306,3 +306,15 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 6ed28268读取原skills-manager与readiness投影：51原候选，12工作流回执/9匹配/3待复核（24、42、43），10参考回执/6匹配。该数仅文件匹配，complete/currentTreeTested/productionCertified继续false；未刷新旧指纹冒绿、未改变原141或V3分母。原治理页动态投影本就显示这些真实失配，生产治理配置仍未发布。
 
 另对照既有docs/validation/fayo-stage4-20261203/rules-2026.json及research-trading-rule-evidence等原模块，当前可读的上交所[2026正式规则页](https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml)和[发布说明](https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20260424_10816474.shtml)仍注明7月6日施行及主板风险警示限幅调整；同时存在暂缓条款。深圳6月指南本次网页工具不可访问，不视为已重新取得。复用原官方审计，不重复建规则台账、不扩大原已核验日期或改变旧调用方限幅协议；网页可读不能认证生产通路、数据权限或全市场规则完成。
+
+## 公司行为数量及成本守恒补缺
+
+基于devba76bdc0，原公司行为纯函数缺少股份安全加法和批次数量对账，配股后合计成本也可能越界或无法在Number接口按分写回；研究包装器的||0还会把缺失/NaN期初数量或成本当零，甚至删除原未知持仓。相同6组固定合成样本旧1通过/5失败，含正常边界正例，不作为真实市场权益或收益。
+
+原paper-account-ledger中的数量/批次守恒逻辑提取为同一模块validatePositionQuantities，由原完整账户校验及公司行为共同消费；日期、预约数量、T+1与原鉴权/账务策略保留。送转后数量拒绝安全整数越界，成本复用原sumCents/storedAmount同时检查合计及整数分写回。研究Map只有确实不存在持仓时才取零，已存在的未知或异常余额拒绝，失败前后用structuredClone/deepEqual核验NaN/undefined与原持仓保留。不新建账本、不重放或修订历史，不自动修复真实资产。
+
+专项22/22、118个实际JS消费者1208/1208、0失败/跳过；静态/类型通过。五类有效合成结算（现金红利、零碎现金、送转、配股、退市现金）与固定旧源码的完整返回深度相同，输入未变，0联网。日志与SHA见settlement-conservation-*。该局部兼容不是整机回滚或真实结算认证；原141/V3未知分母与32模块状态不变。原治理14/38只补既有文件及必要验收。
+
+发布依赖：corporate-settlements.js新增消费paper-account-ledger.js的共享导出，两文件必须同批原子发布或成对撤回；无存储格式迁移，不删历史或冷却文件。全系统原独立恢复、有效备份/服务恢复、权限、真实交易时段和到期T+n门禁继续必要。本候选尚未纳入#759，不能借其CI；#759准确9b684dea后台47579749062实际verify145861422341已13965/13965、0失败/跳过，覆盖47579749073成功，真实浏览器47579749042仍待结束。未部署、重启、回滚、外发、改权限或真实下单，无新增费用。
+
+本批开放PR去重：上限100查询当时返回24个open头，全部对象可取得并逐一对其真实merge-base检查两运行文件。仅旧草稿#702/#708共享paper-account-ledger，两者相同旧blob且无本次共享数量导出，其PR差异不含corporate-settlements；原草稿保留，不合并或覆盖。#759随后独立验收合并。路径重叠检查不是文本/业务合并认证，证据settlement-conservation-pr-overlap.json。

@@ -3,6 +3,7 @@
 // settled into net cash by the source; prices/entitlements are never inferred.
 const crypto=require('node:crypto');
 const {validPublication}=require('./corporate-actions');
+const {validatePositionQuantities}=require('./paper-account-ledger');
 const round=x=>Math.round((x+Number.EPSILON)*100)/100;
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
@@ -36,11 +37,15 @@ function validateSettlement(e,{now=Date.now()}={}){
 }
 function applySettlement(account,e,options={}){
  validateSettlement(e,options);const before=account.positions[e.symbol]||{quantity:0,lots:[]};
+ validatePositionQuantities(before);
+ const nextQuantity=before.quantity+e.shareDelta;
+ if(!Number.isSafeInteger(nextQuantity)||nextQuantity<0)throw Error('公司行为结算股份数量超出安全范围');
  const basisCents=(before.lots||[]).reduce((n,l)=>sumCents(n,cents(l.cost??l.price*l.quantity,true)),0),cashDelta=cents(e.cashDelta),basisDelta=cents(e.basisDelta);
  if(before.quantity!==e.expectedQuantity||basisCents!==cents(e.expectedCostBasis))throw Error('公司行为期初持仓/成本与结算证据不一致');
+ storedAmount(sumCents(basisCents,basisDelta)); // The aggregate must also round-trip through this number-valued API.
  const next=JSON.parse(JSON.stringify(account));next.cash=storedAmount(sumCents(cents(next.cash,true),cashDelta));if(next.cash<0)throw Error('配股认购资金不足');
  const p=next.positions[e.symbol]||{quantity:0,lots:[],sellable:0};p.lots=p.lots||[];
- if(e.shareDelta>0){p.lots.push({buyDate:e.effectiveDate,sellableDate:e.effectiveDate,quantity:e.shareDelta,price:e.basisDelta/e.shareDelta,fee:0,cost:basisDelta/100,sourceActionId:e.eventId,sourceEventId:p.lots.length===1?p.lots[0].sourceEventId:null});p.quantity+=e.shareDelta;}
+ if(e.shareDelta>0){p.lots.push({buyDate:e.effectiveDate,sellableDate:e.effectiveDate,quantity:e.shareDelta,price:e.basisDelta/e.shareDelta,fee:0,cost:basisDelta/100,sourceActionId:e.eventId,sourceEventId:p.lots.length===1?p.lots[0].sourceEventId:null});p.quantity=nextQuantity;}
  if(e.shareDelta<0){p.quantity=0;p.lots=[];p.sellable=0;}
  p.sellable=p.lots.filter(l=>l.sellableDate?l.sellableDate<=e.effectiveDate:l.buyDate<e.effectiveDate).reduce((n,l)=>n+l.quantity,0);next.positions[e.symbol]=p;
  const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:e.kind==='delisting-cash'?storedAmount(sumCents(cashDelta,-basisCents)):['cash-dividend','fractional-cash'].includes(e.kind)?cashDelta/100:0,requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
@@ -74,7 +79,12 @@ module.exports.inspectSettlementAmounts=inspectSettlementAmounts;
 function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey='shares',basisKey='costBasis'}){
  const flows=[],realizations=[];
  for(const e of events.filter(e=>e.effectiveDate===date)){
-  const p=positions.get(e.symbol);const quantity=p?.[quantityKey]||0,basis=p?.[basisKey]||0;
+  const present=positions.has(e.symbol),p=positions.get(e.symbol);
+  const quantity=present?p?.[quantityKey]:0,basis=present?p?.[basisKey]:0;
+  // Only an absent position means zero. An unknown opening balance must survive
+  // as an error, not disappear when the settlement updates the existing map.
+  if(basis<0||quantity===0&&basis!==0)throw Error('公司行为期初持仓/成本无效');
+  cents(basis,true);
   const account={cash,positions:{[e.symbol]:{quantity,lots:quantity?[{quantity,cost:basis,price:p.entry,buyDate:p.buyDate||date}]:[]}}};
   const result=applySettlement(account,e,{now:Date.parse(date+'T09:30:00+08:00')});cash=result.account.cash;const next=result.account.positions[e.symbol];
   if(next.quantity){const n={...(p||{}),symbol:e.symbol,[quantityKey]:next.quantity,[basisKey]:round(basis+e.basisDelta),entry:next.quantity===quantity&&e.basisDelta===0?p.entry:(next.quantity?(basis+e.basisDelta)/next.quantity:0),buyDay:p?.buyDay??day-1,buyDate:p?.buyDate||date,sellPending:p?.sellPending||false};positions.set(e.symbol,n);}else positions.delete(e.symbol);
