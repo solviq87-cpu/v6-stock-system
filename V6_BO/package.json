@@ -5,6 +5,11 @@
   "description": "量化看盘平台 - 精选池/涨停归因/题材分类/资金监控/双通道推送",
   "main": "server.js",
   "scripts": {
+    "skills:all": "node scripts/skills-manager.js all",
+    "skills:doctor": "node scripts/system-governance.js status",
+    "governance:status": "node scripts/system-governance.js status",
+    "governance:baseline": "node scripts/system-governance.js baseline",
+    "test:governance": "node --test tests/system-governance.test.js",
     "skills:status": "node scripts/skills-manager.js status",
     "skills:plan": "node scripts/skills-manager.js plan",
     "skills:verify": "node scripts/skills-manager.js verify",
