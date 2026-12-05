@@ -26,8 +26,18 @@ function buildReport(config,skills,exists){
   return {...h,files:fileRefs(h.files),status:'RUNTIME_EVIDENCE_NOT_COLLECTED',observedAt:null,reason:'Static inventory only; no live health verdict'};
  });
  if(!Array.isArray(config.baselineMetrics)||config.baselineMetrics.some(x=>typeof x!=='string'||!/^[a-zA-Z][a-zA-Z0-9]*$/.test(x))||new Set(config.baselineMetrics).size!==config.baselineMetrics.length)throw Error('Invalid baseline metrics');
+ let v3ScopeMapping=null;
+ if(config.v3ScopeMapping!==undefined){
+  const mapping=config.v3ScopeMapping;
+  if(!mapping||Object.keys(mapping).some(k=>!['schemaVersion','scope','originalManagementDenominatorChanged','effectiveTaskDenominator','modules'].includes(k))||mapping.schemaVersion!==1||mapping.scope!=='requirements-to-existing-governance-not-completion'||mapping.originalManagementDenominatorChanged!==false||mapping.effectiveTaskDenominator!==null||!Array.isArray(mapping.modules)||mapping.modules.length!==32)throw Error('Invalid V3 scope mapping');
+  const modules=mapping.modules.map((m,i)=>{
+   if(!m||Object.keys(m).some(k=>!['id','title','chapter','governanceIds','linkageIds','requiredEvidence'].includes(k))||m.id!==`V3-M${String(i+1).padStart(2,'0')}`||['title','chapter','requiredEvidence'].some(k=>typeof m[k]!=='string'||!m[k].trim())||!Array.isArray(m.governanceIds)||!m.governanceIds.length||new Set(m.governanceIds).size!==m.governanceIds.length||m.governanceIds.some(id=>!Number.isInteger(id)||id<1||id>50)||!Array.isArray(m.linkageIds)||new Set(m.linkageIds).size!==m.linkageIds.length||m.linkageIds.some(id=>!/^L(?:0[1-9]|[1-3][0-9]|40)$/.test(id)))throw Error('Invalid V3 module reference');
+   return {...m,sourceReferences:m.governanceIds.map(id=>({governanceId:id,files:items[id-1].files})),status:'ACCEPTANCE_NOT_ESTABLISHED',developmentComplete:null,productionVerified:false};
+  });
+  v3ScopeMapping={...mapping,moduleCount:modules.length,modules,completionRate:null,source:'existing-system-governance-registry',note:'32 requirement modules are not 32 independent completed tasks. No completion denominator or production proof is inferred from source references.'};
+ }
  const candidates=skills.candidates.map(c=>({...c,externalProposalDecision:assessExternalProposal(c)}));
- return {ok:true,scope:'offline-governance-inventory',centers:config.centers,maxNewExternalFeeCny:0,candidateCount:skills.candidateCount,governanceCount:items.length,healthCount:health.length,uniquePathsChecked:checked.size,sourceReferencesPresent:items.filter(r=>r.status==='SOURCE_PRESENT_UNVERIFIED').length,runtimeVerifiedCount:0,productionVerifiedCount:0,items,health,skills:{...skills,candidates},externalActions:[],productionWrites:[],baselineMetrics:Object.fromEntries(config.baselineMetrics.map(k=>[k,null]))};
+ return {ok:true,scope:'offline-governance-inventory',v3ScopeMapping,centers:config.centers,maxNewExternalFeeCny:0,candidateCount:skills.candidateCount,governanceCount:items.length,healthCount:health.length,uniquePathsChecked:checked.size,sourceReferencesPresent:items.filter(r=>r.status==='SOURCE_PRESENT_UNVERIFIED').length,runtimeVerifiedCount:0,productionVerifiedCount:0,items,health,skills:{...skills,candidates},externalActions:[],productionWrites:[],baselineMetrics:Object.fromEntries(config.baselineMetrics.map(k=>[k,null]))};
 }
 function localBaseline(){
  const mem=process.memoryUsage();let disk=null;

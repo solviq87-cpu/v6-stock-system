@@ -174,6 +174,21 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{window.activeContext.state.taskState.scan.note='新的后台记录';window.stateListeners.forEach(fn=>fn());});
   await page.getByText('新的后台记录',{exact:true}).waitFor();
   assert.equal(await page.locator('details[data-diagnostic-path]').filter({hasText:'新的后台记录'}).evaluate(node=>node.open),true,'real changes preserve the same diagnostic group disclosure');
+  const requirementReceipt=require('../src/core/system-readiness').buildSystemReadiness({now:Date.now()});
+  for(const width of [390,1366]){
+   await page.setViewportSize({width,height:900});
+   await page.evaluate(raw=>{window.activeContext.state.systemReadiness=raw;window.stateListeners.forEach(fn=>fn());},requirementReceipt);
+   const mapping=page.locator('[data-readiness-detail="v3-requirements"]');
+   await mapping.locator('summary').click();
+   assert.equal(await mapping.locator('tbody tr').count(),32);
+   assert.ok((await mapping.locator('tbody tr td:last-child').allTextContents()).every(value=>value==='待核验'));
+   assert.match(await mapping.innerText(),/有效任务分母和完成率待审计/);
+   await page.evaluate(()=>window.stateListeners.forEach(fn=>fn()));
+   assert.equal(await mapping.evaluate(node=>node.open),true,'unchanged original mapping retains disclosure');
+   await mapping.locator('summary').click();
+  }
+  await page.evaluate(()=>window.renderRoute('settings','diagnostics','view'));
+  assert.equal(await page.locator('[data-readiness-detail="v3-requirements"]').count(),0,'static requirement inventory remains private to the existing editor diagnostics');
   await page.evaluate(()=>window.renderRoute('opportunities','ranked'));
   const datedStatus=await page.locator('#mount .fy-note').filter({hasText:/系统精选 ·/}).innerText();
   assert.match(datedStatus,/系统精选 · 待核验/,'missing original scan receipt does not certify an empty selection');
