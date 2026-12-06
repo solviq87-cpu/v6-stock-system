@@ -25,8 +25,15 @@ function normalizedDay(v){
 }
 function invalidIdentity(row){
  if(!row||typeof row!=='object')return true;
- return ['sourceConflict','conflict','simulated','synthetic','fixture','mock','testSample','imported'].some(k=>row[k]===true)||
-  row.evidenceStatus==='conflict'||row.quoteStatus==='conflict'||
+ // Historical/stale display data may have a real original time. Explicit
+ // invalidation, withdrawal or synthetic evidence is different: it must
+ // never establish a session identity, even for display-only recovery.
+ const adverseFlags=['sourceConflict','quoteSourceConflict','conflict','simulated','synthetic','fixture','mock','testSample','imported',
+  'retracted','withdrawn','revoked','invalidated','superseded','expired'];
+ const adverseStatus=/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|fixture|mock|test-sample|import(?:ed)?|future)$/i;
+ return adverseFlags.some(k=>row[k]!=null&&row[k]!==false)||
+  ['retractedAt','revokedAt','invalidatedAt','supersededAt','withdrawnAt'].some(k=>row[k]!=null)||
+  ['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row[k]==='string'&&adverseStatus.test(row[k].trim()))||
   [row.quoteMode,row.mode].some(mode=>typeof mode==='string'&&/simulat|fixture|mock|synthetic|test-sample|imported/i.test(mode))||
   quoteSnapshotFields(row).sourceConflict===true||
   row.quoteAt!=null&&row.vendorQuoteAt!=null&&row.quoteAt!==row.vendorQuoteAt||

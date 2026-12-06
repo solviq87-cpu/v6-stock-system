@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'), assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {createMarketDisplaySnapshot,originalQuoteDay}=require('../src/core/market-display-snapshot');
+const {createMarketDisplaySnapshot,originalQuoteDay,marketFieldDay}=require('../src/core/market-display-snapshot');
 const friday=Date.parse('2026-11-13T14:58:00+08:00'),sunday=Date.parse('2026-11-15T20:00:00+08:00');
 function fixture(t){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-display-snapshot-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
@@ -187,4 +187,41 @@ test('open trading day after close accepts a newer provider session but cannot b
  assert.equal(result.mood,null);
  assert.equal(result.meta.canTrade,false);
  assert.equal(h.open().select({},{openDay:true,trading:false}).meta.snapshotDay,'20261113');
+});
+
+test('withdrawn or synthetic original evidence cannot advance recovery or establish a field day',t=>{
+ const h=fixture(t),thursday=Date.parse('2026-11-12T14:58:00+08:00');
+ h.setNow(thursday);
+ h.open().select({stocks:[{code:'600001',price:9,quoteAt:thursday}],candidatePool:[{code:'600001',price:9,quoteAt:thursday}]},{openDay:true,trading:true});
+ const disk=fs.readFileSync(h.file,'utf8');
+ h.setNow(sunday);
+ const store=h.open();
+ const patches=[
+  ...['retracted','withdrawn','revoked','invalidated','superseded','expired','simulated','synthetic','fixture','mock','testSample','imported'].flatMap(k=>[{[k]:true},{[k]:'true'}]),
+  ...['retractedAt','revokedAt','invalidatedAt','supersededAt','withdrawnAt'].map(k=>({[k]:friday+1})),
+  ...['evidenceStatus','quoteStatus','quoteFreshness','freshness'].flatMap(k=>['RETRACTED','invalidated','withdrawn','simulation','conflicting','future'].map(v=>({[k]:v})))
+ ];
+ for(const patch of patches){
+  const row={code:'600002',price:10,quoteAt:friday,...patch};
+  assert.equal(originalQuoteDay({stocks:[row]},sunday),'',JSON.stringify(patch));
+  assert.equal(marketFieldDay('candidatePool',{candidatePool:[row]},sunday),null,JSON.stringify(patch));
+  assert.equal(marketFieldDay('ztPool',{ztPool:[row],ztDay:'20261113'},sunday),null,JSON.stringify(patch));
+  const result=store.select({stocks:[row],candidatePool:[row]},{openDay:false});
+  assert.equal(result.meta.snapshotDay,'20261112',JSON.stringify(patch));
+  assert.equal(result.state.candidatePool[0].code,'600001');
+ }
+ assert.equal(fs.readFileSync(h.file,'utf8'),disk);
+ assert.equal(h.open().select({},{openDay:false}).meta.snapshotDay,'20261112');
+});
+test('dated stale historical observations retain their original display-only day without implying live eligibility',t=>{
+ for(const patch of [{},{quoteStatus:'stale'},{freshness:'historical'},{retracted:false,withdrawn:false,simulated:false,quoteSourceConflict:false}]){
+  const row={code:'600002',price:10,quoteAt:friday,...patch};
+  assert.equal(originalQuoteDay({stocks:[row]},sunday),'20261113');
+  assert.equal(marketFieldDay('candidatePool',{candidatePool:[row]},sunday),'20261113');
+  const h=fixture(t);h.setNow(sunday);
+  const result=h.open().select({stocks:[row],candidatePool:[row]},{openDay:false});
+  assert.equal(result.meta.snapshotDay,'20261113');
+  assert.equal(result.meta.canTrade,false);
+  assert.equal(result.meta.isSnapshot,true);
+ }
 });
