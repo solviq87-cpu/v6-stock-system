@@ -18,7 +18,10 @@ function assertSignalBinding(code,...records){
 function candidatePlanFromRow(row,{now=Date.now(),settings={},previousPlan=null,revisionReason=null}={}) {
   if(!row||!codeOK(row.code))throw Error('候选缺少证券代码');
   const raw=row.researchSignal||(row.signal&&typeof row.signal==='object'?row.signal:null)||row.researchContext||{};
-  assertSignalBinding(row.code,row,raw,raw.researchContext,row.participationPlan);
+  // A lower-priority signal container is not permission to hide a conflicting
+  // declared identity. Separate strategies remain separate candidate rows.
+  const containers=[row.researchSignal,row.signal,row.researchContext,raw].filter(r=>r&&typeof r==='object'&&!Array.isArray(r));
+  assertSignalBinding(row.code,row,...containers.flatMap(r=>[r,r.researchContext]),row.participationPlan);
   if(row.participationPlan) {
     if(!verifyPlanIntegrity(row.participationPlan)||row.participationPlan.code!==row.code)throw Error('候选参与计划身份或内容冲突');
     return row.participationPlan;

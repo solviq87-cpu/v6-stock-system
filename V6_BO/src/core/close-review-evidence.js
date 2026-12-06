@@ -124,16 +124,22 @@ const readyInterval=5*60000;
 const keepSessions=4;
 const maxStoreBytes=8*1024*1024;
 const poolMatches=(pool,day)=>Boolean(day&&normalizeDay(day)===day&&pool?.tradeDate===day&&Array.isArray(pool.records)&&pool.records.length<=10000);
-const poolBad=row=>!row||['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
- ['unknown','partial-evidence','conflict','retracted','unavailable'].includes(row.status);
+const invalidPoolFlags=['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','retracted','withdrawn','revoked','invalidated','superseded','expired'];
+const invalidPoolState=/^(?:unknown|partial-evidence|conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|unavailable|simulat(?:ed|ion)|synthetic|mock|fixture)$/i;
+const badPoolDeclaration=row=>!!row&&typeof row==='object'&&(
+ invalidPoolFlags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['status','evidenceStatus'].some(k=>typeof row[k]==='string'&&invalidPoolState.test(row[k].trim()))||
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null));
+const poolBad=row=>!row||typeof row!=='object'||Array.isArray(row)||badPoolDeclaration(row)||badPoolDeclaration(row.quality)||badPoolDeclaration(row.feed);
+const poolRowValid=(row,pool,day)=>!poolBad(row)&&typeof row.symbol==='string'&&/^\d{6}$/.test(row.symbol)&&
+ (row.code==null||row.code===row.symbol)&&(row.tradeDate==null||row.tradeDate===day)&&
+ ['source','provider'].every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]);
 const samePoolScope=(a,b)=>['source','provider','scope','universe','universeId','scopeId'].every(k=>a[k]==null&&b[k]==null||a[k]!=null&&a[k]===b[k]);
 const completePool=(pool,day)=>poolMatches(pool,day)&&pool.complete===true&&pool.partial!==true&&!poolBad(pool)&&
  Number.isSafeInteger(pool.totalCount)&&pool.totalCount===pool.records.length&&
  (pool.requestedDate==null||pool.requestedDate===day)&&(pool.dateMatched==null||pool.dateMatched===true)&&
  (pool.fetchedCount==null||pool.fetchedCount===pool.records.length)&&(pool.invalidCount==null||pool.invalidCount===0)&&
- Array.from(pool.records).every(row=>!poolBad(row)&&typeof row.symbol==='string'&&/^\d{6}$/.test(row.symbol)&&
-  (row.code==null||row.code===row.symbol)&&(row.tradeDate==null||row.tradeDate===day)&&
-  ['source','provider'].every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]))&&new Set(pool.records.map(row=>row.symbol)).size===pool.records.length;
+ Array.from(pool.records).every(row=>poolRowValid(row,pool,day))&&new Set(pool.records.map(row=>row.symbol)).size===pool.records.length;
 
 function promotionPool(pool){
  if(!completePool(pool,normalizeDay(pool?.tradeDate))||pool.records.length>10000)return null;
@@ -241,7 +247,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    }
    const primaryCount=reasons.length;
    const known=new Set([...reasons,...(days.get(day)?.report?.reasons||[])].map(row=>row.code));
-   const priority=(poolMatches(freshSealed,day)?freshSealed.records:[]).filter(row=>!known.has(row.symbol))
+   const priority=(poolMatches(freshSealed,day)&&!poolBad(freshSealed)?freshSealed.records:[]).filter(row=>poolRowValid(row,freshSealed,day)&&!known.has(row.symbol))
     .sort((a,b)=>(height(b)||0)-(height(a)||0)||(b.amountCny||0)-(a.amountCny||0)).slice(0,4);
    const backups=await Promise.allSettled(priority.map(row=>fetchReason(row.symbol,day)));
    for(const [i,response] of backups.entries()){
