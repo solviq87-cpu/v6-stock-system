@@ -145,3 +145,62 @@ export function accountScopeLabel(key,kind='paper'){
  const name=key==='pool'?'A · 策略跟踪':key==='pre'?'B · 机会预选':null;
  return name?name+(kind==='ledger'?'模拟账本':'模拟账户'):'模拟账户身份待核验';
 }
+
+// Presentation-only breakdown of the SAME authoritative simulated account.
+// Never use declared holdings, a different epoch, available funds or partial marks.
+const visualHash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const visualTime=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+const visualNumber=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+function riskVisualScope(report){
+ return report?.protocol==='fayo-risk-workbench-v1'&&report.readOnly===true&&report.canTrade===false&&report.writesAccount===false&&
+ ['pool','pre'].includes(report.account?.id)&&visualHash(report.accountEpoch)&&visualTime(report.generatedAt);
+}
+export function riskAssetComposition(report){
+ const e=report?.equity,c=e?.coverage;
+ if(!riskVisualScope(report)||e?.protocol!=='fayo-account-equity-evidence-v1'||e.accountId!==report.account.id||e.accountEpoch!==report.accountEpoch||
+  e.observedAt!==report.generatedAt||e.source?.accountRevision!==report.accountRevision||!visualHash(e.source?.snapshotFingerprint)||
+  !visualHash(e.fingerprint)||e.status!=='complete'||e.cashMovements?.status!=='reconciled'||e.manualHoldingsIncluded!==false||
+  e.accountMutated!==false||e.canTrade!==false||!Number.isSafeInteger(c?.positions)||c.positions<0||c.pricedPositions!==c.positions||
+  ![e.cash,e.marketValue,e.equity,e.observedMarketValue].every(visualNumber)||e.marketValue!==e.observedMarketValue||
+  !Number.isFinite(e.cash+e.marketValue)||Math.abs(e.equity-e.cash-e.marketValue)>.021)return null;
+ const total=e.cash+e.marketValue;
+ return {cash:e.cash,marketValue:e.marketValue,equity:e.equity,cashPct:total>0?e.cash/total*100:null,marketPct:total>0?e.marketValue/total*100:null,positions:c.positions};
+}
+export function riskAssessmentReadout(report){
+ if(!riskVisualScope(report)||report.selectedCode!=null||!Array.isArray(report.risks))return null;
+ const rows=report.risks,ids=rows.map(r=>r?.id);
+ if(ids.some(id=>typeof id!=='string'||!id)||new Set(ids).size!==ids.length||rows.some(r=>typeof r.status!=='string'||!r.status))return null;
+ const active=rows.filter(r=>r.status!=='resolved');
+ const counts={detected:0,notTriggered:0,unable:0};
+ for(const r of active)counts[r.assessmentState==='risk-detected'?'detected':r.assessmentState==='not-triggered'?'notTriggered':'unable']++;
+ return {total:active.length,counts};
+}
+// Keep the server's original observed values and segmentation. Even when
+// the server retains an observed comparison across a gap, do not draw a bridge.
+export function riskEquityChartRuns(report){
+ const outer=report?.equityHistory,h=outer?.history;
+ if(!riskVisualScope(report)||outer?.protocol!=='fayo-account-equity-evidence-v1'||outer.accountId!==report.account.id||outer.accountEpoch!==report.accountEpoch||
+  outer.canTrade!==false||outer.accountMutated!==false||h?.protocol!=='fayo-observed-equity-history-v1'||h.accountId!==outer.accountId||
+  h.accountEpoch!==outer.accountEpoch||h.canTrade!==false||h.accountMutated!==false||!Array.isArray(h.points)||!Array.isArray(h.gaps)||
+  h.points.length>4000||h.gaps.length>12000||h.sampleCount!==h.points.length||!Number.isSafeInteger(h.maxObservationGapMs)||h.maxObservationGapMs<1||
+  h.maxObservationGapMs>3600000)return null;
+ const points=h.points;
+ if(points.length?(h.from!==points[0]?.at||h.to!==points.at(-1)?.at):h.from!==null||h.to!==null)return null;
+ if(points.some((p,i)=>!p||!visualTime(p.at)||p.at>report.generatedAt||i>0&&p.at<=points[i-1].at||!visualHash(p.evidenceId)||
+   (p.equity===null?(p.segment!==null||p.drawdownPct!==null):!visualNumber(p.equity)||!Number.isSafeInteger(p.segment)||p.segment<1||
+    p.drawdownPct!==null&&(!visualNumber(p.drawdownPct)||p.drawdownPct>100))))return null;
+ if(h.gaps.some(g=>!g||!visualTime(g.from)||!visualTime(g.to)||g.from>g.to||g.to>report.generatedAt||typeof g.code!=='string'))return null;
+ const seen=new Set(points.map(p=>p.evidenceId));if(seen.size!==points.length)return null;
+ const runs=key=>{
+  const result=[];let active=null,prior=null;
+  for(const p of points){
+   if(!visualNumber(p[key])||p.segment===null){active=null;prior=null;continue;}
+   const gap=prior&&(p.segment!==prior.segment||p.at-prior.at>h.maxObservationGapMs||
+    h.gaps.some(g=>g.from<p.at&&g.to>prior.at));
+   if(!active||gap){active=[];result.push(active);}
+   active.push({at:p.at,value:p[key]});prior=p;
+  }
+  return result;
+ };
+ return {from:h.from,to:h.to,samples:points.length,gapCount:h.gaps.length,truncated:h.truncated===true,equityRuns:runs('equity'),drawdownRuns:runs('drawdownPct')};
+}

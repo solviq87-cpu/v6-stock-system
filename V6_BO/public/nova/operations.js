@@ -367,8 +367,8 @@ function paper(ctx,ledger=false) {
       if(quote)card.append(notice(quote.note||quote.label||'账户估值沿用原始行情快照'));
       card.append(el('div',{class:'fy-toolbar'},typeof account.enabled==='boolean'?action(account.enabled===false?'恢复策略跟踪':'暂停策略跟踪',()=>review(ctx,host,'切换策略跟踪状态',account.enabled===false?'恢复后，现有策略将在满足服务端交易与风控门禁时继续模拟跟踪。':'暂停后不再由该模拟账户继续自动跟踪。',()=>mutation(ctx,'/api/paper',{account:key,action:'toggle'},reload)),'primary'):notice('自动跟踪状态未知，重新读取后操作。'),action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
       const curve=arr(account.realizedSeries).map(x=>({at:Date.parse(x.day+'T00:00:00+08:00'),value:x.value,day:x.day}));
-      card.append(el('h3',{},'已实现收益曲线'),el('small',{},'按成交日累计，单位为元，未计持仓浮盈。'),
-        curve.length?priceLine(curve,'模拟账户已实现收益曲线',{timeLabel:p=>p.day}):empty('暂无可核实的成交流水'));
+      card.append(el('section',{class:'fy-signal-settled-curve'},el('h3',{},'已实现收益曲线 · 非账户权益'),el('small',{},'仅本模拟账户按成交日累计，单位为元，未计持仓浮盈；不用于计算账户净值或连续回撤。'),
+        curve.length?priceLine(curve,'模拟账户已实现收益曲线',{timeLabel:p=>p.day}):empty('暂无可核实的成交流水'),action('查看原权益与分段回撤',()=>ctx.navigate('assets','risk'),'quiet')));
       if(key==='pool'){
         const evidence=executionEvidencePanel(data.executionScore,ctx);
         for(const details of evidence.querySelectorAll('details[id]'))if(opened.has(details.id))details.open=true;

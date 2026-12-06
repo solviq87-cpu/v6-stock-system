@@ -1360,3 +1360,25 @@
 .fayo-app.fy-product-shell .fy-main .fy-research-equity-figure :is(figcaption,small,.fy-research-equity-axis){font-size:11px;color:var(--product-muted);overflow-wrap:anywhere}
 .fayo-app.fy-product-shell .fy-main .fy-research-equity-axis{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.fayo-app.fy-product-shell .fy-main .fy-research-metric-row{grid-template-columns:repeat(2,minmax(0,1fr))}.fayo-app.fy-product-shell .fy-main .fy-research-metric-row>h4{grid-column:1/-1}.fayo-app.fy-product-shell .fy-main .fy-research-equity-workbench>select{min-height:48px;font-size:16px}}
+
+/* SIGNAL FIELD / 17 — independent account structure and observed risk evidence. */
+.fayo-app.fy-product-shell .fy-main :is(.fy-risk-asset-composition,.fy-risk-history-visual,.fy-risk-assessment-reading,.fy-signal-settled-curve){min-width:0;display:grid;gap:9px;padding:12px;margin-block:10px;border:1px solid var(--product-line);border-radius:var(--sf-radius);background:var(--product-paper);color:var(--product-ink);overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main :is(.fy-risk-asset-composition,.fy-risk-history-visual,.fy-risk-assessment-reading,.fy-signal-settled-curve)>h3{margin:0;color:var(--product-ink);font-size:16px}
+.fayo-app.fy-product-shell .fy-main .fy-risk-composition-track{height:12px;display:flex;border:1px solid var(--product-line);border-radius:4px;overflow:hidden;background:var(--product-raised)}
+.fayo-app.fy-product-shell .fy-main .fy-risk-composition-track>i[data-asset-part=cash]{background:var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-main .fy-risk-composition-track>i[data-asset-part=market]{background:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-risk-asset-composition,.fy-risk-assessment-reading) .fy-metric{min-width:0;border-color:var(--product-line);background:var(--product-raised)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-risk-asset-composition,.fy-risk-assessment-reading) .fy-metric strong{font-size:clamp(17px,2vw,23px);color:var(--product-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-risk-history-figure{margin:0;padding:10px;border:1px solid var(--product-line);border-radius:8px;background:var(--product-raised);color:var(--sf-accent);min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-risk-history-figure[data-history-kind=drawdown]{color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-risk-history-figure svg{display:block;width:100%;max-height:176px}
+.fayo-app.fy-product-shell .fy-main .fy-risk-history-figure :is(figcaption,small,.fy-risk-history-axis){font-size:11px;color:var(--product-muted);overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-risk-history-axis{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.fayo-app.fy-product-shell .fy-main .fy-signal-settled-curve>small{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-settled-curve .fy-observed-line svg{color:var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-settled-curve>button{min-height:44px}
+@media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-main :is(.fy-risk-asset-composition,.fy-risk-history-visual,.fy-risk-assessment-reading,.fy-signal-settled-curve){padding:9px}
+ .fayo-app.fy-product-shell .fy-main .fy-risk-assessment-reading>.fy-grid{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-settled-curve>button{min-height:48px}
+}
