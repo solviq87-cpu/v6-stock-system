@@ -1,0 +1,332 @@
+{
+  "base": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+  "snapshot": {
+    "at": "2026-12-06T01:34:56.196Z",
+    "repo": "solviq87-cpu/v6-stock-system",
+    "repoWideQuery": "is:open; no author restriction; topn100",
+    "repoWideCount": 23,
+    "headCount": 23,
+    "sameIdSet": true,
+    "heads": [
+      {
+        "number": 753,
+        "head": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+        "draft": true,
+        "branch": "design/fayo-signal-field-20261206"
+      },
+      {
+        "number": 751,
+        "head": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+        "draft": false,
+        "branch": "work/fayo-governance-141-reconciliation-20261206"
+      },
+      {
+        "number": 750,
+        "head": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+        "draft": false,
+        "branch": "work/fayo-governance-full-141-audit-20261206"
+      },
+      {
+        "number": 744,
+        "head": "494c4e0e5b38d108154c473d8dde39265f45c611",
+        "draft": false,
+        "branch": "work/fayo-governance-closeout-l05-20261206"
+      },
+      {
+        "number": 736,
+        "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+        "draft": true,
+        "branch": "ai-batch/47522769518-1"
+      },
+      {
+        "number": 733,
+        "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+        "draft": true,
+        "branch": "ai-batch/47518436896-1"
+      },
+      {
+        "number": 731,
+        "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+        "draft": true,
+        "branch": "ai-batch/47512483348-1"
+      },
+      {
+        "number": 726,
+        "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+        "draft": true,
+        "branch": "work/fayo-intelligence-skills-1-2-20261205"
+      },
+      {
+        "number": 725,
+        "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+        "draft": true,
+        "branch": "design/fayo-ui-2-20261205"
+      },
+      {
+        "number": 708,
+        "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+        "draft": true,
+        "branch": "integration/fayo-be-final-fixes-20261203"
+      },
+      {
+        "number": 703,
+        "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+        "draft": true,
+        "branch": "fix/fayo-deep-audit-resume-20261203"
+      },
+      {
+        "number": 702,
+        "head": "64aba76de57131437aa99432a70288ae7039a296",
+        "draft": true,
+        "branch": "work/fayo-stage4-resume-20261203"
+      },
+      {
+        "number": 678,
+        "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+        "draft": true,
+        "branch": "work/fayo-lightweight-governance-20261202"
+      },
+      {
+        "number": 677,
+        "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+        "draft": true,
+        "branch": "fix/fayo-ui-history-scope-20261202"
+      },
+      {
+        "number": 676,
+        "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+        "draft": true,
+        "branch": "fix/fayo-webhook-exact-input-20261202"
+      },
+      {
+        "number": 675,
+        "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+        "draft": true,
+        "branch": "fix/fayo-ui-feishu-exact-address-20261202"
+      },
+      {
+        "number": 674,
+        "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+        "draft": true,
+        "branch": "fix/fayo-ui-remaining-contrast-20261202"
+      },
+      {
+        "number": 673,
+        "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+        "draft": true,
+        "branch": "integration/fayo-ui-combined-20261202"
+      },
+      {
+        "number": 672,
+        "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+        "draft": true,
+        "branch": "fix/fayo-ui-reader-reentrancy-20261202"
+      },
+      {
+        "number": 671,
+        "head": "76194aeab214137531666104074325916d8f62ef",
+        "draft": true,
+        "branch": "work/fayo-realtime-coordination"
+      },
+      {
+        "number": 670,
+        "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+        "draft": true,
+        "branch": "work/fayo-ui-technical-feishu-integration"
+      },
+      {
+        "number": 669,
+        "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+        "draft": true,
+        "branch": "work/fayo-ux-depth-20261202"
+      },
+      {
+        "number": 668,
+        "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+        "draft": true,
+        "branch": "fix/fayo-dual-ui-20261202"
+      }
+    ]
+  },
+  "results": [
+    {
+      "pr": 753,
+      "head": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 751,
+      "head": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 750,
+      "head": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+      "mergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 744,
+      "head": "494c4e0e5b38d108154c473d8dde39265f45c611",
+      "mergeBase": "6c1766a6f3401529f1e81d555c443a528f4f05ea",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 736,
+      "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+      "mergeBase": "20c80c920a43c932cf6eb4f7b2848e4e9784a2b4",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 733,
+      "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+      "mergeBase": "653eccaa51b28a3b85a48b3b9e50e51b38e1ef18",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 731,
+      "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+      "mergeBase": "83cf5863fc38321de7790a8946da91c72a3d73bb",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 726,
+      "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+      "mergeBase": "41efbe50a01a740ea5d20200ab8e3c7fed0260e9",
+      "pathOverlap": [
+        "V6_BO/config/system-governance.json"
+      ],
+      "sameAsCurrentBase": {
+        "V6_BO/config/system-governance.json": false
+      }
+    },
+    {
+      "pr": 725,
+      "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+      "mergeBase": "4a65e9d8efebbb200aba91f4060e0c08215eebd8",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 708,
+      "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+      "mergeBase": "7286834e46e118fb35b772991ee6660f73cda7af",
+      "pathOverlap": [
+        "V6_BO/src/core/research-workspace.js"
+      ],
+      "sameAsCurrentBase": {
+        "V6_BO/src/core/research-workspace.js": false
+      }
+    },
+    {
+      "pr": 703,
+      "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "mergeBase": "b5b93db98e723865fb081468917b3d3f145ca35b",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 702,
+      "head": "64aba76de57131437aa99432a70288ae7039a296",
+      "mergeBase": "0fe133db32c1467186352cc301f74160bee45607",
+      "pathOverlap": [
+        "V6_BO/src/core/research-workspace.js"
+      ],
+      "sameAsCurrentBase": {
+        "V6_BO/src/core/research-workspace.js": false
+      }
+    },
+    {
+      "pr": 678,
+      "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 677,
+      "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 676,
+      "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 675,
+      "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 674,
+      "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 673,
+      "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 672,
+      "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 671,
+      "head": "76194aeab214137531666104074325916d8f62ef",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 670,
+      "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 669,
+      "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    },
+    {
+      "pr": 668,
+      "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+      "mergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "pathOverlap": [],
+      "sameAsCurrentBase": {}
+    }
+  ],
+  "scope": "path/current-base blob checks only; all original branches retained; no integration of unrelated drafts",
+  "reviewNotes": {
+    "726": "older governance draft kept separate; append only14/28/38 current paths/criteria without replacing50-ID config",
+    "702": "older workspace saveObservation/saveDiagnostic authority callbacks differ; current beforeCommit and parent bounded diagnostic map retained; new catalogue/export are additive",
+    "708": "workspace differs from current base by parent bounded native diagnostic map; retained current map, no older draft imported"
+  }
+}
