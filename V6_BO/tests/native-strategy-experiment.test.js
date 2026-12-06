@@ -184,7 +184,7 @@ test('same experiment uses the original cross-process guard and refuses concurre
 });
 test('invalid config and future clocks never create experimental state; custom capital remains explicit',t=>{
  const f=fixture(t);
- for(const experiment of [null,false,{}, {...f.options.experiment,seed:-1},{...f.options.experiment,experimentId:'../unsafe'}, {...f.options.experiment,unknown:true}]){
+ for(const experiment of [null,false,{}, {...f.options.experiment,seed:-1},{...f.options.experiment,experimentId:123},{...f.options.experiment,experimentId:true},{...f.options.experiment,experimentId:'../unsafe'}, {...f.options.experiment,unknown:true}]){
   assert.throws(()=>runUnifiedStrategyProject(history(),{experiment}));
  }
  assert.throws(()=>runUnifiedStrategyProject(history(),{...f.options,now:Date.now()+86400000}),/未来/);

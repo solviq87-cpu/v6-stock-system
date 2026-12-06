@@ -403,3 +403,6 @@ node V6_BO/scripts/unified-strategy-project.js history.json --experiment-config 
 本批最终本地检查：41项专项/原协议、442个实际JS文件4649项均0失败/取消/跳过；静态/类型及治理13/13通过。见native-experiment-local-receipt.json及native-experiment-*.log；两份夹具失败为历史调试记录，不作为新头证据。原研究工作区读偏好及旧记录字节保持，诊断仅返回有界身份摘要和结果引用，完整四账户报告不自动展开到默认接口。精确运行环境/内存身份与生产隔离仍待独立核验。
 
 并行冲突：仓库范围is:open检索（不限制作者）与23个准确头快照编号集合一致，上限100、均未截断到上限，但不保证后续搜索索引时效。新功能四运行文件/原治理逐头检查，仅#726共享治理配置、#702/#708共享原workspace路径；#708与当前基线相同，#702只有旧saveObservation/saveDiagnostic缺少后来beforeCommit保护的5行差异，无新增函数或重复原生实验实现。本批保留当前授权回调，不引入旧配置或修改这些分支；见native-experiment-pr-overlap.json。0037生产只读仍20261205aa、partial/archive-failed、独立恢复不可用，PID改变原因未知且非本执行器重启；见production-readonly-20261206-0037.json。
+
+
+V3实验复核：登记ID明确限字符串，新增数字/布尔拒绝，避免与字符串锁键混淆且不建日志；41/41、442实际JS文件4649/4649、0失败/跳过，静态/类型及治理13通过。原4bbbaa4c及其CI保留为旧候选，新准确头必须另验；原历史实验范围/默认开关/生产阻塞不变，无生产/通知/真实交易。 最新源码SHA和命令沿用关系见native-experiment-string-id-local-receipt.json及对应日志；原4bb证据只属于旧候选，不混用。

@@ -17,7 +17,7 @@ const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getProto
 function experimentOptions(history,options,validation){
  const e=options.experiment;
  if(!plain(e)||Object.keys(e).some(k=>!['root','experimentId','seed','portfolioConfig'].includes(k))||
-  typeof e.root!=='string'||!/^\w[\w-]{0,47}$/.test(e.experimentId||'')||
+  typeof e.root!=='string'||typeof e.experimentId!=='string'||!/^\w[\w-]{0,47}$/.test(e.experimentId)||
   e.seed!==undefined&&(!Number.isSafeInteger(e.seed)||e.seed<0||e.seed>0xffffffff))throw Error('实验需要私有目录、唯一ID与可选32位种子');
  const location=S.privateRoot(e.root),programRoot=path.resolve(__dirname,'../..');
  if(location===programRoot||location===path.dirname(programRoot)||['src','scripts','config','strategies','node_modules'].some(dir=>{
