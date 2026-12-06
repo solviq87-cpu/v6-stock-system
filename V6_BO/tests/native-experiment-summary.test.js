@@ -56,3 +56,10 @@ test('unknown row protocol and invalid values remain unknown rather than fallbac
  Object.assign(input.rows[0],{status:'future-success-protocol',initialCash:0,registrationId:'bad',reason:'x'.repeat(10000),terminalCounts:{completed:'1',failed:null}});
  const row=p(input,asOf).rows[0];assert.equal(row.label,'原记录待核验');assert.equal(row.initialCash,null);assert.equal(row.registrationId,null);assert.equal(row.completedCount,null);assert.equal(row.failedCount,null);assert.equal(row.reason.length,600);
 });
+test('page controls require an explicit supported workspace page contract; old summaries remain readable',async()=>{
+ const {projectNativeExperimentSummary:p}=await load;
+ assert.equal(p(fixture(),asOf).canPage,false);
+ assert.equal(p({...fixture(),pagingSupported:true},asOf).canPage,true);
+ for(const pagingSupported of ['true',1,{},false])assert.equal(p({...fixture(),pagingSupported},asOf).canPage,false);
+ assert.equal(p({...fixture(),pagingSupported:true,limit:50},asOf).canPage,false);
+});

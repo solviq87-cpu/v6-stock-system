@@ -113,6 +113,7 @@ function saveResearchProblem(root,input,{beforeCommit}={}){return researchProble
 function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now()}={}){
  const asOf=query.asOf??now,storageReceipt=store.readEventReceipt(root,{asOf}),events=storageReceipt.rows;
  if(query.symbol!==undefined&&!/^\d{6}$/.test(query.symbol)||query.offset!==undefined&&(!Number.isSafeInteger(query.offset)||query.offset<0)||
+   query.experimentOffset!==undefined&&(!Number.isSafeInteger(query.experimentOffset)||query.experimentOffset<0||query.experimentOffset>2000)||
    query.limit!==undefined&&(!Number.isSafeInteger(query.limit)||query.limit<1||query.limit>100)||
    query.runId!==undefined&&!/^[a-f0-9]{64}$/.test(query.runId)||query.compareId!==undefined&&!/^[a-f0-9]{64}$/.test(query.compareId)||query.screenId!==undefined&&!/^[a-f0-9]{64}$/.test(query.screenId)||
    query.status!==undefined&&!['all','selected','rejected','unknown'].includes(query.status)||
@@ -192,7 +193,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   preferences:{revision:preferences?.revision||0,configured:!!preferences,researchScope:preferences?'configured-research':'general-research',riskBudgetConfigured:typeof preferences?.data?.maxPositionPct==='number'&&Number.isFinite(preferences.data.maxPositionPct),value:preferences?.data||store.preferenceInput({}),history:events.filter(e=>e.kind==='preferences').map(e=>({revision:e.revision,recordedAt:e.recordedAt,objective:e.data.objective}))},
   presets:[...presetMap.values()].map(e=>({revision:e.revision,...e.data,history:events.filter(p=>p.kind==='preset'&&p.data.name===e.data.name).map(p=>({revision:p.revision,recordedAt:p.recordedAt,...p.data}))})),
   diagnostics:events.filter(e=>e.kind==='diagnostic'&&(!symbol||e.data?.symbol===symbol)).slice(-20).map(e=>require('./native-strategy-experiment').projectDiagnostic(e)||({id:e.hash,...e.data})),
-  nativeExperiments:require('./native-strategy-experiment-view').projectExperimentHistory(events,{asOf,...(query.symbol!==undefined?{symbol:String(query.symbol)}:{})}),
+  nativeExperiments:{...require('./native-strategy-experiment-view').projectExperimentHistory(events,{asOf,...(query.symbol!==undefined?{symbol:String(query.symbol)}:{}),...(query.experimentOffset!==undefined?{offset:query.experimentOffset}:{})}),pagingSupported:true},
   limits:{events:2000,maxEventBytes:2*1024*1024,totalBytes:128*1024*1024},
   note:'持久化研究记录与原账本隔离；回放只读取当时已封存版本，不联网、不下单、不推送'};
 }

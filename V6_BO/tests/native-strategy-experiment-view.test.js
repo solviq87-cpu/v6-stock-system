@@ -117,3 +117,20 @@ test('CLI read mode needs no market history, ignores new parameter proposals and
  assert.deepEqual(guarded.report,result.report);assert.deepEqual(files(f.root),before);
  for(const args of [['--read-experiment'],['history.json','--read-experiment','--experiment-config',config],['--read-experiment','--experiment-config',config,'--python-native-script','/synthetic/script.py'],['--read-experiment','--read-experiment','--experiment-config',config]])assert.throws(()=>parseArgs(args));
 });
+
+test('workspace experiment pages are independent from analysis pages, keep the cutoff and never read later registrations',t=>{
+ const f=fixture(t),W=require('../src/core/research-workspace'),at=Date.now()-10000,flags={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
+ for(let i=0;i<24;i++)S.appendEvent(f.root,'diagnostic',{type:E.REGISTER,experimentId:'page_'+i,scope:{symbols:['600001']},configuration:{initialCash:1000000},implementation:{fingerprint:'a'.repeat(64)},...flags},{requestId:'page_register_'+i,now:at+i});
+ const before=files(f.root),asOf=at+100;
+ const first=W.workspaceView(f.root,{offset:1,asOf}),last=W.workspaceView(f.root,{offset:1,experimentOffset:20,asOf});
+ assert.equal(first.runs.offset,1);assert.equal(last.runs.offset,1);assert.equal(last.nativeExperiments.pagingSupported,true);
+ assert.equal(first.nativeExperiments.rows.length,20);assert.equal(last.nativeExperiments.rows.length,4);assert.equal(last.nativeExperiments.offset,20);
+ assert.equal(new Set([...first.nativeExperiments.rows,...last.nativeExperiments.rows].map(r=>r.experimentId)).size,24);
+ const past=W.workspaceView(f.root,{asOf:at+12,experimentOffset:20});assert.equal(past.nativeExperiments.total,13);assert.equal(past.nativeExperiments.rows.length,0);
+ assert.equal(W.exportResearch(last).nativeExperiments.asOf,asOf);assert.equal(last.nativeExperiments.report,null);assert.deepEqual(files(f.root),before);
+});
+test('workspace rejects malformed independent experiment offsets instead of silently serving another page',t=>{
+ const f=fixture(t),W=require('../src/core/research-workspace');
+ for(const experimentOffset of [-1,.5,2001,'20',true,NaN,Infinity])assert.throws(()=>W.workspaceView(f.root,{experimentOffset}),/查询/);
+ assert.equal(fs.existsSync(f.root),false);
+});

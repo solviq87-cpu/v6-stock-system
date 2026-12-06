@@ -17,7 +17,7 @@ const states={
  'stored-result-unavailable-or-contradictory':'原报告待核验'
 };
 export function projectNativeExperimentSummary(input,asOf){
- const unavailable={status:'unavailable',asOf:null,total:null,offset:null,limit:null,rows:[],hasMore:null,
+ const unavailable={status:'unavailable',asOf:null,total:null,offset:null,limit:null,rows:[],hasMore:null,canPage:false,
   orphanTerminalCount:null,unsupportedRecordCount:null,unresolvedScopeCount:null,requestedSymbol:null};
  if(!authority(input)||input.schemaVersion!==1||input.mode!=='native-experiment-history-readonly'||
   input.historicalOnly!==true||input.rankingAuthorized!==false||input.autoPromotion!==false||input.verifiedLive!==false||
@@ -41,7 +41,7 @@ export function projectNativeExperimentSummary(input,asOf){
  });
  const unresolved=[input.orphanTerminalCount,input.unsupportedRecordCount,input.unresolvedScopeCount].some(x=>count(x)!==null&&x>0);
  return {status:input.total?'observed':unresolved?'unresolved':'empty',asOf,total:input.total,offset:input.offset,limit:input.limit,rows,
-  hasMore:input.offset+rows.length<input.total,
+  hasMore:input.offset+rows.length<input.total,canPage:input.pagingSupported===true&&input.limit===20,
   orphanTerminalCount:count(input.orphanTerminalCount),unsupportedRecordCount:count(input.unsupportedRecordCount),
   unresolvedScopeCount:count(input.unresolvedScopeCount),
   requestedSymbol:typeof input.requestedSymbol==='string'&&/^\d{6}$/.test(input.requestedSymbol)?input.requestedSymbol:null};
