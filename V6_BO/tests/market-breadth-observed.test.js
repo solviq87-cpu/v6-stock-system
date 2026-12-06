@@ -26,3 +26,19 @@ test('never guesses daily price limits from percent change alone',()=>{
  const r=analyzeMarketBreadth({...base,stocks:base.stocks.map(s=>({...s,limitUp:undefined,limitDown:undefined}))},opts);
  assert.equal(r.limitUp,0);assert.equal(r.limitDown,0);
 });
+
+test('withdrawn or malformed market evidence cannot contribute to qualified breadth or recent structure',()=>{
+ const {summarizeRecentStructure}=require('../src/core/market-breadth');
+ const at=Date.parse('2026-11-05T10:00:00+08:00');
+ const snapshot={...base,source:'eastmoney-clist-unverified-live',retrievedAt:new Date(at).toISOString(),stocks:base.stocks.map(s=>({...s,vendorQuoteAt:at-1000}))};
+ const cfg={asOf:at,minCoverage:1};
+ assert.equal(analyzeMarketBreadth(snapshot,cfg).decisionUsable,true);
+ assert.equal(summarizeRecentStructure(snapshot,1,{asOf:at}).status,'observed-unverified');
+ for(const patch of [{withdrawnAt:at-500},{expiredAt:at-500},{quoteWithdrawnAt:at-500},{sourceConflict:'false'},{synthetic:'false'},{evidenceStatus:'WITHDRAWN'}]){
+  for(const bad of [{...snapshot,...patch},{...snapshot,stocks:[{...snapshot.stocks[0],...patch},...snapshot.stocks.slice(1)]}]){
+   assert.equal(analyzeMarketBreadth(bad,cfg).decisionUsable,false,JSON.stringify(patch));
+   assert.equal(summarizeRecentStructure(bad,1,{asOf:at}).status,'insufficient-coverage',JSON.stringify(patch));
+  }
+ }
+ assert.equal(summarizeRecentStructure({...snapshot,source:'synthetic-feed'},1,{asOf:at}).status,'insufficient-coverage');
+});
