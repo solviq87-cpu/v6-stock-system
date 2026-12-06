@@ -9,8 +9,12 @@ const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.i
 // Keep the original display counters, but qualify decision coverage separately.
 // A first-seen copy of contradictory evidence must not drive market inference.
 const fakeSource=s=>typeof s==='string'&&/(?:simulat|synthetic|fixture|mock|demo|(?:^|[-_:])test(?:$|[-_:]))/i.test(s);
-const artificial=x=>['synthetic','simulated','mock','fixture','testSample'].some(k=>x?.[k]===true);
-const conflict=x=>['sourceConflict','quoteSourceConflict','conflict'].some(k=>x?.[k]===true)||x?.evidenceStatus==='conflict'||x?.quoteStatus==='conflict';
+const artificial=x=>['synthetic','simulated','mock','fixture','testSample'].some(k=>x?.[k]!==undefined&&x[k]!==false);
+// Explicit malformed or withdrawn evidence cannot support coverage, even when
+// a first-seen historical display count is retained for audit.
+const conflict=x=>['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>x?.[k]!==undefined&&x[k]!==false)||
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>x?.[k]!=null)||
+ ['evidenceStatus','quoteStatus'].some(k=>typeof x?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(x[k].trim()));
 const identityFields=['code','symbol','pctChange','amount','limitUp','limitDown','vendorQuoteAt','source','provider','latestPrice','volumeLots'];
 function qualifyDecisionBreadth(snapshot,minCoverage){
  const accepted=new Map(),rejected=new Set();
@@ -103,7 +107,12 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8, options = {}) {
  const amounts = rows.map(stock => stock.amount).filter(value => Number.isFinite(value) && value >= 0);
  const coverage = usableHeader ? observed / universeSize : null;
  const summary = {
-   source, date, asOf: Number.isFinite(asOf) ? asOf : null, evaluatedAt:validEvaluation?evaluatedAt:null,
+   // Read-only arithmetic is available for declared fixture labels, never for an
+   // explicitly adverse observation. Only the separate decision breadth gate
+   // can qualify market evidence. Preserve the original source classification.
+   source, sourceBasis:fakeSource(source)?'synthetic-or-test-label':'declared-unverified-source',
+   researchOnly:true, decisionEligible:false, verifiedLive:false,
+   date, asOf: Number.isFinite(asOf) ? asOf : null, evaluatedAt:validEvaluation?evaluatedAt:null,
    freshnessBasis:Object.hasOwn(options,'asOf')?'decision-cutoff':'historical-capture-cutoff', universeSize, observed, coverage,
    amountObserved: amounts.length, oldestQuoteAt: null, newestQuoteAt: null,
    minCoverage, quoteWindowMs: 90000, medianReturnPct: null, equalWeightReturnPct: null,
