@@ -236,8 +236,30 @@ export function pushReadingGroup(row={}){
  if(/^绯曜 FAYO · 系统运维与账户安全$/.test(title))return 'operations';
  return 'history';
 }
+// Outline is a separate reading aid, never a replacement for reviewed bytes.
+// Only a recognizable original four-part brief is split into sections.
+export function projectSignalBriefOutline(value){
+ if(typeof value!=='string'||!value.trim()||value.length>24000)return null;
+ const lines=value.split(/\r?\n/),heading=lines[0].trim();
+ if(!/^绯曜 FAYO · (市场|板块与资金|智能个股|持仓与账户风险|AI研究|系统运维与账户安全)( · (盘前计划|集合竞价分析|午间总结|收盘复盘|明日投资预案|本周总结与下周观察))?$/.test(heading))return null;
+ const keys=['结论','依据','条件','风险'],sections=[],metadata=[];
+ let current=null,footer=false;
+ for(const line of lines.slice(1)){
+  const hit=/^(结论|依据|条件|风险)：(.*)$/.exec(line);
+  if(hit){
+   if(footer||keys[sections.length]!==hit[1])return null;
+   current={label:hit[1],lines:[hit[2]]};sections.push(current);continue;
+  }
+  if(/^详情：/.test(line)&&sections.length===4){footer=true;current=null;continue;}
+  if(current)current.lines.push(line);
+  else if(!footer&&/^(原资料时点|原判断时点|原始时点)：/.test(line))metadata.push(line);
+ }
+ if(sections.length!==4||sections.some(s=>!s.lines.join('\n').trim()))return null;
+ const compact=value=>{const chars=[...value.trim()];return chars.length>240?chars.slice(0,239).join('')+'…（见原文）':chars.join('');};
+ return {heading,metadata,sections:sections.map(s=>({label:s.label,text:compact(s.lines.join('\n'))}))};
+}
 export function projectPushContent(row={}){
- const body=shortText(row?.text),parts={};let key='';
+ const original=typeof row?.text==='string'?row.text:'',body=shortText(original),parts={};let key='';
  for(const line of body.split(/\r?\n/)){
   const hit=/^(结论|依据|条件|风险|详情)：(.*)$/.exec(line);
   if(hit){key=hit[1];parts[key]=[parts[key],hit[2]].filter(Boolean).join('\n');}
@@ -247,7 +269,17 @@ export function projectPushContent(row={}){
  const summary=parts['结论']?trim(parts['结论']):body?trim(body):'服务端未提供消息正文';
  return {group:pushReadingGroup(row),summary,basis:trim(parts['依据']),risk:trim(parts['风险']),conditions:trim(parts['条件']),
   codes:[...new Set([row?.code,...(Array.isArray(row?.codes)?row.codes:[])].filter(x=>typeof x==='string'&&/^\d{6}$/.test(x)))],
-  validUntil:pushLogTimestamp(row?.validUntil??row?.expiresAt),original:body};
+  validUntil:pushLogTimestamp(row?.validUntil??row?.expiresAt),original};
+}
+// Local filtering only: the original server sent-only slice remains separate.
+// Never send the typed search term to a server or derive a security from prose.
+export function filterPushHistoryRows(rows,{category='',day='',group='',query=''}={}){
+ if(!Array.isArray(rows)||rows.some(row=>!row||typeof row!=='object'||Array.isArray(row)))return null;
+ const term=typeof query==='string'?query.trim().toLocaleLowerCase('zh-CN'):'';
+ return rows.map(row=>({row,view:projectPushLogReadout(row),content:projectPushContent(row)})).filter(({row,view,content})=>
+  (!category||category==='sent'||view.category===category)&&(!day||view.day===day)&&
+  (group?content.group===group:category==='internal'||category==='released'?content.group==='internal':content.group!=='internal')&&
+  (!term||[row.title,...content.codes,content.original].some(v=>typeof v==='string'&&v.toLocaleLowerCase('zh-CN').includes(term))));
 }
 export function validateFeishuDraft(webhook,secret,configured){
  const hook=webhook===undefined?'':webhook,sig=shortText(secret);

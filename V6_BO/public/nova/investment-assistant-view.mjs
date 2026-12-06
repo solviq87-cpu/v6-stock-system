@@ -1,6 +1,6 @@
 // Presentation and configuration drafts only. The existing backend owns every
 // source observation, policy verdict, private channel and delivery transition.
-import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
+import {channelStatusFor,watchChannelStatus,projectSignalBriefOutline} from './push-log-readout.mjs';
 export const ASSISTANT_CATEGORY_LABELS=Object.freeze({market:'市场提醒',sector:'板块与资金',stock:'智能个股',
   portfolio:'持仓与账户通知',research:'AI 研究',operations:'系统运行',news:'新闻与政策',security:'账户安全'});
 export const ASSISTANT_REPORT_LABELS=Object.freeze({premarket:'盘前计划',auction:'集合竞价分析',noon:'午间总结',close:'收盘复盘',evening:'明日投资预案'});
@@ -319,9 +319,17 @@ export function renderInvestmentAssistant(ctx,ui){
     const reports=rows(view.preview?.reports);
     // Render the exact original approved/blocked body; a local view must not
     // reformat reviewed text or imply a delivery receipt.
-    const briefText=(text,kind)=>el('div',{class:'fy-signal-brief-frame','data-brief-frame':kind},
-      el('div',{class:'fy-signal-brief-label'},assistantBriefLabel(kind)),
-      el('pre',{class:'fy-assistant-text fy-signal-brief-text','data-brief-kind':kind,'aria-label':assistantBriefLabel(kind)},text));
+    const briefText=(text,kind)=>{
+      const outline=projectSignalBriefOutline(text);
+      return el('div',{class:'fy-signal-brief-frame','data-brief-frame':kind},
+       el('div',{class:'fy-signal-brief-label'},assistantBriefLabel(kind)),
+       outline?el('div',{class:'fy-signal-brief-outline','aria-label':'原文阅读摘要'},
+        el('small',{},'阅读摘要 · 以下分区不替代原文或审核'),
+        outline.metadata.map(line=>el('small',{class:'fy-signal-brief-meta'},line)),
+        outline.sections.map(section=>el('div',{class:'fy-signal-brief-part','data-brief-part':section.label},el('strong',{},section.label),el('p',{},section.text)))):null,
+       el('details',{class:'fy-details fy-signal-brief-original',open:!outline},el('summary',{},'完整原始正文'),
+        el('pre',{class:'fy-assistant-text fy-signal-brief-text','data-brief-kind':kind,'aria-label':assistantBriefLabel(kind)},text)));
+    };
     wrap.append(panel('实际消息预览','SIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。',
       reports.length?el('div',{class:'fy-stack'},reports.map(row=>el('article',{class:'fy-assistant-message fy-signal-brief-preview'},
         el('div',{class:'fy-item-head'},el('h3',{},ASSISTANT_REPORT_LABELS[row.reportKey]||'当前报告'),
