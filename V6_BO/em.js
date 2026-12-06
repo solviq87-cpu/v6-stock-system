@@ -118,11 +118,14 @@ const _inflight = new Map();
 function dedup(key, fn) {
   const hit = _inflight.get(key);
   if (hit) return hit;
-  // Publish the entry before invoking the producer, including synchronous failure.
-  const p = Promise.resolve().then(fn).finally(() => {
+  // Register before the producer starts, while preserving its original
+  // synchronous start. A synchronous throw settles the same registered flight.
+  let resolveFlight, rejectFlight;
+  const p = new Promise((resolve,reject)=>{resolveFlight=resolve;rejectFlight=reject;}).finally(()=>{
     if (_inflight.get(key) === p) _inflight.delete(key);
   });
-  _inflight.set(key, p);
+  _inflight.set(key,p);
+  try { resolveFlight(fn()); } catch(error) { rejectFlight(error); }
   return p;
 }
 const inflightSize = () => _inflight.size;   // 供测试/面板观测并发去重效果
@@ -1575,7 +1578,7 @@ function flowBalance(t = {}) {
 function txGet(url, referer = 'https://gu.qq.com') {
   return nodeGetBytes(url, 8000, { 'User-Agent': 'Mozilla/5.0', 'Referer': referer });
 }
-function requestQuoteBytes(url) {
+function requestQuoteBytes(url, {withReceipt=false}={}) {
   // The server's index consumers share this same transport and supplier budget.
   // Do not expose a general URL fetcher through their fixed quote request path.
   let target;
@@ -1583,7 +1586,8 @@ function requestQuoteBytes(url) {
   if (target.protocol !== 'https:' || target.hostname !== 'qt.gtimg.cn' || target.port || target.username || target.password || target.search || target.hash ||
       url.length > 8192 || !/^\/q=(?:s_)?(?:sh|sz|bj)\d{6}(?:,(?:s_)?(?:sh|sz|bj)\d{6})*$/.test(target.pathname))
     return Promise.reject(Error('仅允许固定腾讯报价端点'));
-  return dedup('quote-bytes|' + url, () => txGet(url));
+  return dedup('quote-bytes|' + url, async()=>({bytes:await txGet(url),receivedAt:Date.now()}))
+    .then(packet=>withReceipt?{bytes:Buffer.from(packet.bytes),receivedAt:packet.receivedAt}:Buffer.from(packet.bytes));
 }
 const txJSON = async url => JSON.parse((await txGet(url)).toString('utf8'));
 
@@ -1695,7 +1699,8 @@ async function fetchBatchSnapshotTx(codes) {
     const batchCodes = requested.slice(i, i + 60);
     try {
       const batch = batchCodes.map(c => txMarket(c) + c).join(',');
-      const text = new TextDecoder('gbk').decode(await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`));
+      const {bytes,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true});
+      const text = new TextDecoder('gbk').decode(bytes);
       const re = /v_(?:sh|sz|bj)(\d{6})="([^"]*)"/g;
       const wanted = new Set(batchCodes);
       let m;
@@ -1709,7 +1714,6 @@ async function fetchBatchSnapshotTx(codes) {
           const number = observedFlowNumber(value), result = number === null ? null : number * factor;
           return Number.isFinite(result) ? result : null;
         };
-        const receivedAt = Date.now();
         let quoteAt = null;
         try { quoteAt = require('./src/core/public-market').timestamp(f[30] || ''); } catch {}
         const quoteFreshness = quoteAt === null ? 'unknown' : quoteAt > receivedAt ? 'future' : receivedAt - quoteAt > 15000 ? 'stale' : 'recent-unverified';
@@ -1882,7 +1886,7 @@ async function fetchIdxRt() {
   const symbols = { sh000001: '1.000001', sz399001: '0.399001', sz399006: '0.399006', sh000688: '1.000688' };
   const NAME = { '1.000001': '上证', '0.399001': '深成', '0.399006': '创业板', '1.000688': '科创50' };
   try {
-    const buf = await requestQuoteBytes(`https://qt.gtimg.cn/q=${Object.keys(symbols).join(',')}`);
+    const {bytes:buf,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${Object.keys(symbols).join(',')}`,{withReceipt:true});
     const text = new TextDecoder('gbk').decode(buf);
     const re = /v_((?:sh|sz)\d{6})="([^"]*)"/g;
     const out = [];
@@ -1891,7 +1895,7 @@ async function fetchIdxRt() {
       const f = m[2].split('~');
       const code = symbols[m[1]], price = /^[+]?(?:\d+\.?\d*|\.\d+)$/.test(f[3]) ? Number(f[3]) : null;
       if (f.length > 32 && Number.isFinite(price) && price > 0 && code) {
-        const receivedAt=Date.now();let quoteAt=null;
+        let quoteAt=null;
         try { quoteAt=require('./src/core/public-market').timestamp(f[30]||''); } catch {}
         const observation=batchQuoteAtPublication({price,quoteSource:'tencent-index',quoteAt,receivedAt,canTrade:false},receivedAt);
         const pct = /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(f[32]) && Number.isFinite(Number(f[32])) ? Number(f[32]) : null;

@@ -336,3 +336,13 @@ test('raw quote and original Tencent batch consumers share the same request with
  assert.equal(h.wireCalls.length,2);assert.deepEqual(h.wireCalls,[['000001'],['000002']]);
  assert.equal(h.api.inflightSize(),0);
 });
+
+test('shared Tencent bytes retain one supplier receipt and detached buffers across consumers',async()=>{
+ const h=harness();
+ const url='https://qt.gtimg.cn/q=sz000001';
+ const [a,b,rows]=await Promise.all([h.api.requestQuoteBytes(url,{withReceipt:true}),h.api.requestQuoteBytes(url,{withReceipt:true}),h.api.fetchBatchSnapshotTx(['000001'])]);
+ assert.equal(h.wireCalls.length,1);
+ assert.equal(a.receivedAt,b.receivedAt);assert.equal(rows[0].receivedAt,a.receivedAt);
+ assert.notEqual(a.bytes,b.bytes);const before=b.bytes[0];a.bytes[0]^=255;assert.equal(b.bytes[0],before);
+ assert.equal(h.api.inflightSize(),0);
+});
