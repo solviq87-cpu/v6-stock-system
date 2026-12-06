@@ -61,7 +61,7 @@ test('B26 runtime reuse counts joined and cached requests, but isolates differen
  assert.equal(first,joined);assert.equal(await run(code),first);
  root='evidence-b';assert.notEqual(await run(code),first);
  assert.equal(reads,6);
- assert.deepEqual(run.reuseStats(),{requests:4,cacheHits:1,inFlightJoins:1,loads:2,historyAdapterCalls:0,loadFailures:0,activeLoads:0,cachedResults:2,scope:'automatic-evidence-process-local'});
+ assert.deepEqual(run.reuseStats(),{requests:4,cacheHits:1,inFlightJoins:1,loads:2,historyAdapterCalls:0,loadFailures:0,evidenceRevisionChecks:6,evidenceRevisionFailures:0,evidenceReaderCalls:20,decisionComputations:2,patternComputations:2,activeLoads:0,cachedResults:2,scope:'automatic-evidence-process-local'});
  assert.throws(()=>{run.reuseStats().loads=100;},TypeError);
 });
 test('B26 failed history adapter flight is counted once and never cached',async()=>{
@@ -86,4 +86,29 @@ test('B26 a backwards-clock request cannot join a later evidence flight',async()
  assert.equal(run.reuseStats().inFlightJoins,0);
  assert.equal(run.reuseStats().historyAdapterCalls,1);
  assert.equal(run.reuseStats().activeLoads,0);
+});
+
+test('B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const E=require('../src/core/research-evidence-bundle'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'b26-revision-'));fs.chmodSync(dir,0o700);t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ t.mock.method(Date,'now',()=>at);
+ const root=path.join(dir,'evidence');
+ const {run}=runner({paths:()=>({evidenceRoot:root}),readBundle:E.readResearchEvidenceBundle});
+ const first=await run(code);assert.equal(await run(code),first);
+ E.freezeResearchEvidenceBundle(root,{symbol:code,provider:'eastmoney',priceBasis:'unadjusted',decisionAt:at,observationHash:h,trigger:'fixed-cache-regression',sourceRefs:[]});
+ const revised=await run(code);assert.notEqual(revised,first);assert.equal(await run(code),revised);
+ const find=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(x=>x.isDirectory()?find(path.join(p,x.name)):[path.join(p,x.name)]);
+ const objectFile=find(root).find(f=>f.includes(path.sep+'objects'+path.sep));assert.ok(objectFile);fs.writeFileSync(objectFile,'{}');
+ await assert.rejects(run(code),/完整性/);
+});
+test('B26 different evidence revisions never join the same pending research computation',async()=>{
+ let version=0;const {run}=runner({readBundle:()=>({revision:version})});
+ const first=run(code);version++;const second=run(code);
+ assert.notEqual(await first,await second);assert.equal(run.reuseStats().inFlightJoins,0);
+});
+test('B26 invalid evidence in an unused provider does not add a new risk gate',async()=>{
+ const {run}=runner({readBundle:(_r,{provider})=>{if(provider==='tencent')throw Error('unused provider invalid');return null;}});
+ const result=await run(code);assert.equal(await run(code),result);
+ assert.equal(run.reuseStats().decisionComputations,1);assert.equal(run.reuseStats().patternComputations,1);
+ assert.equal(run.reuseStats().historyAdapterCalls,0);assert.equal(run.reuseStats().evidenceRevisionFailures,3);
 });
