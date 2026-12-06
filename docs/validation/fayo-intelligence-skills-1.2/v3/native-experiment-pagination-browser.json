@@ -1,0 +1,107 @@
+{
+  "scope": "native modules, synthetic read-only APIs and optional-model fixtures; timings are local interaction measurements, not production or live-model certification",
+  "report": [
+    {
+      "width": 1366,
+      "passed": true,
+      "timings": {
+        "archiveAndRuleExplanationMs": 652,
+        "modelStatusMs": 97,
+        "failedModelFallbackMs": 123,
+        "changedQuestionMs": 40,
+        "nativeArchiveRenderMs": 108,
+        "disciplineReadMs": 64
+      },
+      "screenshots": {
+        "dark": "native-experiment-pagination-dark-1366.png",
+        "light": "native-experiment-pagination-light-1366.png"
+      },
+      "nativeArchive": {
+        "summaryMinTargetHeight": 44,
+        "darkContrast": {
+          "minimum": 5.5969950672891775,
+          "count": 397
+        },
+        "lightContrast": {
+          "minimum": 6.486102710215184,
+          "count": 397
+        },
+        "checks": [
+          "same-response-no-extra-call",
+          "keyboard-details",
+          "narrow-wide-hash-wrap",
+          "no-full-report",
+          "no-analysis-record",
+          "unresolved-vs-empty",
+          "missing-old-server-contract",
+          "no-experiment-write",
+          "independent-page-offset",
+          "frozen-page-cutoff",
+          "historical-write-gate",
+          "old-service-no-new-parameter"
+        ]
+      },
+      "genericHistoricalReportRendered": true,
+      "nextPlanChecks": [
+        "original incident retained",
+        "separate later-plan original fact",
+        "same-account-source-symbol binding",
+        "future receipt rejected",
+        "different rule version stays unknown",
+        "no selected next plan retains the original coverage reason",
+        "no added mutation request"
+      ]
+    },
+    {
+      "width": 390,
+      "passed": true,
+      "timings": {
+        "archiveAndRuleExplanationMs": 528,
+        "modelStatusMs": 52,
+        "failedModelFallbackMs": 51,
+        "changedQuestionMs": 55,
+        "nativeArchiveRenderMs": 61,
+        "disciplineReadMs": 44
+      },
+      "screenshots": {
+        "dark": "native-experiment-pagination-dark-390.png",
+        "light": "native-experiment-pagination-light-390.png"
+      },
+      "nativeArchive": {
+        "summaryMinTargetHeight": 44,
+        "darkContrast": {
+          "minimum": 5.5969950672891775,
+          "count": 397
+        },
+        "lightContrast": {
+          "minimum": 6.486102710215184,
+          "count": 397
+        },
+        "checks": [
+          "same-response-no-extra-call",
+          "keyboard-details",
+          "narrow-wide-hash-wrap",
+          "no-full-report",
+          "no-analysis-record",
+          "unresolved-vs-empty",
+          "missing-old-server-contract",
+          "no-experiment-write",
+          "independent-page-offset",
+          "frozen-page-cutoff",
+          "historical-write-gate",
+          "old-service-no-new-parameter"
+        ]
+      },
+      "genericHistoricalReportRendered": true,
+      "nextPlanChecks": [
+        "original incident retained",
+        "separate later-plan original fact",
+        "same-account-source-symbol binding",
+        "future receipt rejected",
+        "different rule version stays unknown",
+        "no selected next plan retains the original coverage reason",
+        "no added mutation request"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-06T02:20:06.764304+00:00",
+  "base": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+  "head": "9b17de9b57a50884617bffc98d213a9ec614e8cc",
+  "mergeTree": "6ba9bc997da6bfbde663551e28b0e86bfb7b31e4",
+  "testedHeadTree": "6ba9bc997da6bfbde663551e28b0e86bfb7b31e4",
+  "sameTree": true,
+  "worktreeClean": true,
+  "pr": 766,
+  "mergeCommit": "04d36f9a0a4d4d120e4fba3165b4a89ce595e39a",
+  "backend": {
+    "run": 47595877772,
+    "job": 145912831837,
+    "tests": 14022,
+    "pass": 14022,
+    "fail": 0,
+    "cancelled": 0,
+    "skip": 0,
+    "durationMs": 575649.450303,
+    "conclusion": "success"
+  },
+  "browser": {
+    "run": 47595877711,
+    "job": 145912635278,
+    "actualDom9": "success",
+    "actualStaticInteractions": "success",
+    "conclusion": "success"
+  },
+  "coverage": {
+    "run": 47595877728,
+    "conclusion": "success"
+  },
+  "pushSmoke": {
+    "run": 47595760476,
+    "conclusion": "success"
+  },
+  "reviews": [],
+  "reviewThreads": [],
+  "productionWrite": false,
+  "includedParents": {
+    "764": "86f5ed44062e616d22bc186e124a5284f15f3dc0",
+    "765": "b957d04f2f0e07901bf75a02badfdac335aaf569"
+  }
+}
