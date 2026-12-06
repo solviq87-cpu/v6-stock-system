@@ -193,6 +193,15 @@ const server=http.createServer((req,res)=>{
    await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
    await page.getByText('实验记录尚待关联',{exact:true}).waitFor();
    assert.equal(await page.locator('[data-native-experiments=unresolved]').count(),1,'experiments remain visible without an analysis record');
+   await page.evaluate(()=>{window.archiveView.nativeExperiments={...window.archiveView.nativeExperiments,total:0,offset:0,rows:[],orphanTerminalCount:0,unsupportedRecordCount:0,unresolvedScopeCount:0,hasMore:false,storageAvailability:'not-present'};});
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   await page.getByText('当前读取未发现原私有档案；不能把缺失当作已验证零记录。',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-native-experiments=unavailable]').count(),1);
+   assert.equal(await page.getByRole('button',{name:'实验下一页',exact:true}).count(),0);
+   await page.evaluate(()=>{window.archiveView.nativeExperiments.storageAvailability='verified';});
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   await page.getByText('当前范围未见实验登记',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-native-experiments=empty]').count(),1);
    await page.evaluate(()=>{window.archiveView.nativeExperiments=undefined;});
    await page.getByRole('button',{name:'读取研究档案',exact:true}).click();await page.getByText('实验目录待核验',{exact:true}).waitFor();
    await page.evaluate(()=>{window.archiveView.selectedRun=window.archiveOriginalRun;window.archiveView.runs={total:1,rows:[window.archiveOriginalRun]};});

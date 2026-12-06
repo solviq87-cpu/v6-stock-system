@@ -97,12 +97,13 @@ const open=fs.openSync;fs.openSync=function(file,flags,...args){if(exists(guard)
   const first=await request(port,pageQuery,editor),last=await request(port,pageQuery+'&experimentOffset=20',editor);
   assert.equal(first.status,200);assert.equal(last.status,200);assert.equal(last.body.result.runs.offset,2);
   assert.equal(first.body.result.nativeExperiments.rows.length,20);assert.equal(last.body.result.nativeExperiments.rows.length,4);
+   assert.equal(first.body.result.nativeExperiments.storageAvailability,'verified');assert.equal(last.body.result.nativeExperiments.storageAvailability,'verified');
   assert.equal(last.body.result.nativeExperiments.offset,20);assert.equal(last.body.result.nativeExperiments.pagingSupported,true);
   assert.equal(new Set([...first.body.result.nativeExperiments.rows,...last.body.result.nativeExperiments.rows].map(x=>x.experimentId)).size,24);
   const earlier=await request(port,'/api/research/workspace?symbol=600001&asOf='+(pageAt+12)+'&experimentOffset=20',editor);
   assert.equal(earlier.body.result.nativeExperiments.total,13);assert.equal(earlier.body.result.nativeExperiments.rows.length,0);
   const archiveExport=await request(port,pageQuery+'&experimentOffset=20&export=1',editor);
-  assert.equal(archiveExport.body.result.nativeExperiments.rows.length,4);assert.equal(archiveExport.body.result.nativeExperiments.report,null);
+  assert.equal(archiveExport.body.result.nativeExperiments.rows.length,4);assert.equal(archiveExport.body.result.nativeExperiments.report,null);assert.equal(archiveExport.body.result.nativeExperiments.storageAvailability,'verified');
   for(const raw of ['-1','1.5','2001','true','0&experimentOffset=20'])assert.equal((await request(port,pageQuery+'&experimentOffset='+raw,editor)).status,422);
   assert.deepEqual(S.readEvents(root),archiveBefore);fs.unlinkSync(guard);
 
