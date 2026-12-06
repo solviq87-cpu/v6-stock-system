@@ -199,3 +199,30 @@ test('no exits and constant equity retain unknown win rate and Sharpe instead of
   assert.throws(()=>lab.describeStrategyComparison(h,{signals:[]},copy),/独立组合.*账本/);
  }
 });
+
+test('C03 ordinary order and fill receipts must agree before projecting account performance',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ for(const mutate of [
+  a=>a.orders.find(o=>o.side==='buy').price++,
+  a=>a.orders.find(o=>o.side==='sell').qty++,
+  a=>a.orders.find(o=>o.side==='buy').symbol='600002',
+  a=>a.orders[1]={...a.orders[0]},
+  a=>a.orders.reverse(),
+  a=>a.fills.find(f=>f.side==='sell').fees++
+ ]){
+  const copy=JSON.parse(JSON.stringify(original));mutate(copy.systems.fourteen);
+  const before=structuredClone(copy),v=lab.describeStrategyComparison(h,{signals},copy),row=v.systems.find(x=>x.id==='fourteen');
+  assert.equal(v.status,'unavailable');assert.match(v.reason,/委托与成交回执/);
+  assert.equal(row.status,'account-evidence-unavailable');assert.equal(row.paperReturnPct,null);
+  assert.equal(row.paperDrawdownPct,null);assert.equal(row.accountMetrics,null);
+  assert.equal(row.versionAttribution,null);assert.equal(row.buyFills,null);
+  for(const pair of v.complementarity.pairs.filter(x=>x.a==='fourteen'||x.b==='fourteen')){
+   assert.equal(pair.fillEvidenceAvailable,false);assert.equal(pair.sharedPassBothBought,null);
+  }
+  assert.deepEqual(copy,before);
+ }
+ const roundtrip=JSON.parse(JSON.stringify(original));
+ roundtrip.systems.fourteen.orders=roundtrip.systems.fourteen.orders.map(o=>Object.fromEntries(Object.entries(o).reverse()));
+ const valid=lab.describeStrategyComparison(h,{signals},roundtrip);
+ assert.deepEqual(valid.systems.map(s=>s.accountMetrics),SYSTEMS.map(s=>original.systems[s].metrics));
+});
