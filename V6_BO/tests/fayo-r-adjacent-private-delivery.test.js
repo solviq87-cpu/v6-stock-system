@@ -29,6 +29,8 @@ function block(anchor){const a=source.indexOf(anchor),next=/\n  if\s*\(/g;next.l
 for(const [id,verb,anchor]of routes)for(const change of ['none','revoked','role-restored'])test('original '+id+' private delivery after '+change,async()=>{
  let resolve;const pending=new Promise(r=>resolve=r),state={allowed:true,calls:0},out={};
  const work=()=>{state.calls++;return pending;},marker='private-fixture-'+id;
+ const reuseMarker='private-reuse-fixture';
+ if(id==='automatic-evidence')Object.defineProperty(work,'reuseStats',{value:()=>({scope:reuseMarker,requests:1})});
  const result={ok:true,result:{evidence:marker},evidence:marker};
  const p=id==='holdings'||id==='learn-status'||id.startsWith('risk-workbench')?'/api/'+id:'/api/research/'+id;
  const payload=id==='strategy36/observe'?{symbol:'600000'}:id==='learn-status'?{force:true}:{};
@@ -48,6 +50,8 @@ for(const [id,verb,anchor]of routes)for(const change of ['none','revoked','role-
  assert.equal(state.calls,1,id);
  if(change==='revoked')state.allowed=false;if(change==='role-restored')revokeNoticeAuthority();resolve(result);
  await running;await new Promise(setImmediate);
- if(change==='none'){assert.equal(out.status,200);assert.ok(out.raw.includes(marker));}
- else{assert.equal(out.status,403);assert.ok(!out.raw.includes(marker));}
+ if(change==='none'){assert.equal(out.status,200);assert.ok(out.raw.includes(marker));
+  if(id==='automatic-evidence'&&source.includes('reuse:automaticResearch.reuseStats()'))assert.deepEqual(out.body.reuse,{scope:reuseMarker,requests:1});
+ }
+ else{assert.equal(out.status,403);assert.ok(!out.raw.includes(marker));assert.ok(!out.raw.includes(reuseMarker));}
 });
