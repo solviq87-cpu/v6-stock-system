@@ -51,3 +51,39 @@ test('invalid observed bar cannot be dropped to score a different historical win
  const {run}=runner({readStored:(_r,_s,{provider})=>({stock:provider==='eastmoney'?{...stock,bars:[previous,{...bar,sourceConflict:true}]}:null})});
  await assert.rejects(run(code),/收盘记录.*冲突/);
 });
+
+test('B26 runtime reuse counts joined and cached requests, but isolates different evidence roots',async()=>{
+ let root='evidence-a',reads=0;
+ const {run}=runner({paths:()=>({observationRoot:root}),readStored:(_r,_s,{provider})=>{
+  reads++;return provider==='eastmoney'?{stock:structuredClone(stock),observationHash:h}:null;
+ }});
+ const [first,joined]=await Promise.all([run(code),run(code)]);
+ assert.equal(first,joined);assert.equal(await run(code),first);
+ root='evidence-b';assert.notEqual(await run(code),first);
+ assert.equal(reads,6);
+ assert.deepEqual(run.reuseStats(),{requests:4,cacheHits:1,inFlightJoins:1,loads:2,historyAdapterCalls:0,loadFailures:0,activeLoads:0,cachedResults:2,scope:'automatic-evidence-process-local'});
+ assert.throws(()=>{run.reuseStats().loads=100;},TypeError);
+});
+test('B26 failed history adapter flight is counted once and never cached',async()=>{
+ let calls=0;
+ const {run}=runner({readStored:()=>null,fetchHistory:async()=>{calls++;return null;}});
+ const results=await Promise.allSettled([run(code),run(code)]);
+ assert.ok(results.every(result=>result.status==='rejected'));
+ assert.equal(calls,1);assert.equal(run.reuseStats().historyAdapterCalls,1);
+ assert.equal(run.reuseStats().loadFailures,1);assert.equal(run.reuseStats().activeLoads,0);
+ assert.equal(run.reuseStats().cachedResults,0);
+ await assert.rejects(run(code),/收盘记录/);
+ assert.equal(calls,2);assert.equal(run.reuseStats().loadFailures,2);
+});
+test('B26 a backwards-clock request cannot join a later evidence flight',async()=>{
+ let release;const gate=new Promise(resolve=>{release=resolve;});
+ const {run,setNow}=runner({readStored:()=>null,fetchHistory:()=>gate});
+ const original=run(code);
+ setNow(at-1);
+ await assert.rejects(run(code),/时钟发生倒退/);
+ setNow(at);release(null);
+ await assert.rejects(original,/收盘记录/);
+ assert.equal(run.reuseStats().inFlightJoins,0);
+ assert.equal(run.reuseStats().historyAdapterCalls,1);
+ assert.equal(run.reuseStats().activeLoads,0);
+});

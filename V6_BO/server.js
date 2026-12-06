@@ -26237,7 +26237,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         return row?{...row,knownAt:watch.knownAt}:null;
       }
     });
-    return automaticResearch(u.searchParams.get('symbol')).then(result=>reply(200,{ok:true,result}),
+    return automaticResearch(u.searchParams.get('symbol')).then(result=>reply(200,{ok:true,result,reuse:automaticResearch.reuseStats()}),
       e=>reply(422,{ok:false,error:String(e.message).slice(0,180)}));
   }
   // Independent four-system rule audit. Never modifies production ranking.
