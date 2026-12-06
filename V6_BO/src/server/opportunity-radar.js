@@ -10,6 +10,7 @@ const {quoteUseEligibility,quoteSourceIsLiveObservation,fundsObservationView} = 
 const {publicSignals} = require('../core/intraday-discoveries');
 const {projectRadarScan}=require('../core/radar-scan-readout');
 const {projectPublicStrategyReview}=require('../core/radar-public-strategy-review');
+const {freezeReviewAnchor}=require('../core/radar-next-session-review');
 const dayOf = at => new Date(at + 28800000).toISOString().slice(0, 10);
 const finite = Number.isFinite;
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
@@ -252,6 +253,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
           version:source.strategyVersion||null,targetHorizon:typeof s.targetHorizon==='string'?s.targetHorizon:null
         }));
       }else next.strategyEvidence=old?.strategyEvidence||[];
+      // Only revision one can freeze the price basis; never backfill a legacy root.
+      if(next.publicMarketDiscovery===true)next.firstReviewAnchor=old?old.firstReviewAnchor??null:
+        freezeReviewAnchor(next,quote,{eligible:use.canNotify===true&&!duplicates.has(code)});
       if(source.publicMarketDiscovery===true&&source.qualityEvidence?.canNotify===true&&source.evidenceArchiveStatus==='archived'&&source.signalId&&source.originalQuote){
         next.labEvidence=old?.labEvidence?.signalId===source.signalId?old.labEvidence:
           {version:1,signalId:source.signalId,at:source.ts,source:source.quoteSource,quoteAt:source.quoteAt,

@@ -305,4 +305,4 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  }else result.reviewHash=allOutcomesFromReceipt&&latest?.data.lastFreezeHash===last.hash?latest.hash:null;
  return result;
 }
-module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision};
+module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow};

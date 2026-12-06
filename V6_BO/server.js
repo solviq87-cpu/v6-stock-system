@@ -26401,6 +26401,16 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         return json(res,{ok:true,result:study.research({day:u.searchParams.get('day'),fromDay:u.searchParams.get('fromDay'),code:u.searchParams.get('code'),until:u.searchParams.has('until')?Number(u.searchParams.get('until')):Date.now(),step:u.searchParams.get('step'),publicOnly:!edit,pushes:edit?PUSH_LOG:[]})},req);
       }
       if(!edit)return json(res,{ok:false,error:'需要编辑授权'});
+      if(req.method==='GET'&&u.searchParams.get('view')==='next-session-review'){
+        const day=u.searchParams.get('day'),code=u.searchParams.get('code'),now=u.searchParams.has('until')?Number(u.searchParams.get('until')):Date.now();
+        if(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||!/^\d{6}$/.test(code||'')||!Number.isSafeInteger(now)||now<=0||now>Date.now())throw Error('原雷达复盘范围无效');
+        const options=stockObservationOptions();
+        return require('./src/server/research-workspace-job').readWorkspaceReceipt({action:'radar-next-session-read',
+          root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),workspaceRoot:options.workspaceRoot,calendarFile:options.calendarFile,day,code,now},
+          {active:()=>!res.destroyed&&isEditorReq(req,'')}).then(reply=>{
+            if(requireEditor(res,req.__tok,req))return json(res,reply,req);
+          });
+      }
       if(req.method==='GET'&&u.searchParams.get('view')==='watch-groups')
         return json(res,{ok:true,groups:originalRadarWatchGroups(Date.now()).map(({id,name})=>({id,name}))},req);
       if(req.method==='POST'){
