@@ -1,6 +1,7 @@
 'use strict';
 // Read-only cross-system evidence. Never merges independent strategy scores.
 const {evaluateOne,DEFAULTS}=require('../../myrules');
+const {projectNativeTechnicalPatterns}=require('../core/native-technical-pattern-evidence');
 const bazi=require('../../bazi');
 const {loadPack}=require('./strategy-service');
 const OWN=Object.prototype.hasOwnProperty;
@@ -87,7 +88,8 @@ function myrulesComparison(input,config){
   return {available:true,pass:verdict==='pass',verdict,excluded:exclusion?.status==='fail'?result.excluded:[],
     coverage:counts,rules,hits:counts.passed,requiredHits,
     nativePass:result.pass,nativeHits:result.hits,nativeExcluded:result.excluded,
-    ...(result.patternEvidence?{patternEvidence:result.patternEvidence}:{})};
+    ...(result.patternEvidence?{patternEvidence:result.patternEvidence}:{}),
+    technicalPatternEvidence:projectNativeTechnicalPatterns(input)};
 }
 function baziComparison(input){
   if(!input)return {available:false,reason:'未提供八字原生评估上下文'};

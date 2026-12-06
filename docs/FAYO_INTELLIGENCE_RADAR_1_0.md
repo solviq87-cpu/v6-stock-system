@@ -57,3 +57,13 @@
 - 现有 rule-comparison 的 systems.fourteen.patternEvidence 增加四个固定原规则分支 ID；它们是研究用附加证据，不是四项额外评分。inputEndDate 只是传入日期，非交易日、行情源或收盘终态认证；verifiedLive/canTrade 均为 false。
 - 新回执模块 Node 22.16.0 真实隔离语法检查及 8/8 合成夹具测试通过；源码 blob f1a1a670e8b604fb1996ad9aaf01f506ad4e4fae，单测 blob 7028e28badf22dd36b7789b70fb1d73384286133。新增5项真实原 myrules/规则对比集成测试待CI，不声称整仓或生产通过。
 - 尚未将此日线证据当作实时雷达触发，不增加调度、采集、通知、交易或付费API；其余 N 字、箱体、老鸭头、强势趋势按原口径继续核对；不修改原141项验收状态、并行UI或生产。
+
+## 第五批：原生日线形态证据分离（2026-12-06）
+
+基线 11deed99790f6c9b96c234820e55297c1f242fa9。新增只读技术形态投影并接入原 rule-comparison 的十四条研究结果附加字段 technicalPatternEvidence；不改原 analysis.js、公式、评分、排名或实时雷达。
+
+- 原 N字涨停只认最近5根输入日线中存在原条件，不推断精确触发日；依据原输入证券身份调用原 candlePatternOf，拒绝无价格限制声明及矛盾证券身份。一般N字反转、N字反包与它不同。
+- 原平台突破复用 candlePatternOf 的15根前置窗口、原放量及突破条件，不等同 WEB box_break、WEB breakout_platform 或 research36 platform。保留原输入末日作为命中事件日期，不改公式。
+- 原强势趋势复用 trendPoolCheck 的 strongOk，仅在完整60根有效输入上输出原形态条件、原选择通道、回撤及涨停基因窗口；不把 strongOk、温和优先或原资金量价代理当正式趋势池准入。使用原末收盘，不拿外部现价代替。
+- 日期顺序、证券身份、OHLC、显式复权冲突、无涨跌幅限制、停牌、未完成、撤销、公司行为等异常保护；未认证来源、交易日连续性及日线终态。所有结果只描述供应的输入，verifiedLive/canTrade/sourceAndFinalityCertified 为 false。明确列出一般N字反转、WEB箱体、老鸭头未执行，不生成替代命中。
+- 精确读取原 analysis.js blob 82ed51bc4e9a6588dbd897b760cd243e4bc42774 后，在隔离 V8 CommonJS 环境运行同一新增10个同步测试（使用 test/assert 替身，真实原分析函数及新模块，10/10）；非原生 Node CI、非完整仓库测试。新增原 rule-comparison 集成用例1项待 CI。新代码不写数据、不调行情、不增加通知、交易、调度或费用；不改原141项状态，不部署。
