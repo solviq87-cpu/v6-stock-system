@@ -390,3 +390,19 @@ test('D group: offline implementation reconciliation preserves discovery partiti
  assert.equal(r.canNotify,false);
  assert.equal(r.summary.attemptedExactRoutes,0);
 });
+
+test('increment B02/B03 one-shot receipt must match the exact CN quote class and canonical publisher',()=>{
+ const actual=require('../src/core/data-source-lineage');
+ const file=path.resolve(__dirname,'../src/core/data-source-readiness-audit.js');
+ const code=fs.readFileSync(file,'utf8'),load=require('node:module').createRequire(file);
+ const createAudit=changes=>{
+  const m={exports:{}};
+  const lineage={...actual,registeredSourceRows:()=>actual.registeredSourceRows().map(r=>r.id==='tencent'?{...r,...changes}:r)};
+  new Function('require','module',code)(id=>id==='./data-source-lineage'?lineage:load(id),m);
+  return m.exports.auditRegisteredSourceReadiness;
+ };
+ const report=snapshot();
+ assert.equal(createAudit({})({asOf:NOW,snapshot:report}).summary.successfulQuoteObservations,2);
+ for(const changes of [{market:'US'},{dataClass:'a-share-daily'},{upstreamGroup:'eastmoney'},{adapter:'candidate'}])
+  assert.throws(()=>createAudit(changes)({asOf:NOW,snapshot:report}),/健康快照来源身份/);
+});

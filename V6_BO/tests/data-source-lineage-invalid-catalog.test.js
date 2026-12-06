@@ -9,7 +9,7 @@ function catalogue(){
   access:['baostock','eastmoney-public-history'].includes(id)?'guarded-research':'registered-only',
   market:'CN',dataClass:'history',evidenceUrl:'https://example.invalid/source',adapter:'research'}));
  return {registry:{schemaVersion:1,productionEntitlementGranted:false,autoEnableNewProviders:false,defaultCanTrade:false,sources},
-  legacy:{sources:ids.map(id=>({id}))}};
+  legacy:{sources:sources.map(({id,upstreamGroup:upstream})=>({id,upstream}))}};
 }
 function isolated(change,check){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-lineage-catalog-'));
@@ -32,7 +32,11 @@ const failures=[
  ['unauthorized activation',({registry})=>{registry.autoEnableNewProviders=true;}],
  ['extra enabled route',({registry})=>{registry.sources[1].access='guarded-research';}],
  ['malformed legacy catalogue',({legacy})=>{legacy.sources={};}],
- ['duplicate legacy identity',({legacy})=>{legacy.sources.push({...legacy.sources[0]});}]
+ ['duplicate legacy identity',({legacy})=>{legacy.sources.push({...legacy.sources[0]});}],
+ ['changed historic publisher without changing its route ID',({registry})=>{registry.sources[1].upstreamGroup='tencent';}],
+ ['missing historic publisher identity',({legacy})=>{delete legacy.sources[0].upstream;}],
+ ['blank adapter identity',({registry})=>{registry.sources[0].adapter='';}],
+ ['padded adapter identity',({registry})=>{registry.sources[0].adapter=' research ';}]
 ];
 for(const [name,change] of failures)test('invalid catalogue: '+name+' keeps module bootable and rejects consensus',()=>{
  isolated(change,mod=>{
