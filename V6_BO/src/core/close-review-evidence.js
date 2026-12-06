@@ -243,7 +243,9 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    if(report)days.set(day,{key:day+':'+(report.seatsStatus==='observed'),at:0,report});
   }
   const cached=days.get(day);
-  if(cached?.key===key&&!previousPools.isRejected(day)&&!previousPools.isRejected(previousDay)&&clock()-cached.at<(cached.report.retryAfterMs??readyInterval))return cached.report;
+  const cachedRejected=cached&&(previousPools.isRejected(day)&&cached.report.sealed!=null||
+   previousPools.isRejected(previousDay)&&cached.report.promotion!=null);
+  if(cached?.key===key&&!cachedRejected&&clock()-cached.at<(cached.report.retryAfterMs??readyInterval))return cached.report;
   if(pending.has(key))return pending.get(key);
   const task=(async()=>{
    const seats=new Map();

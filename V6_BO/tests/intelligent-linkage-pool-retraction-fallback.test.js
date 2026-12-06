@@ -39,3 +39,9 @@ test('ordinary missing refresh preserves compatible retained same-session observ
  const r=runner();assert.equal((await r.read()).sealRate,.5);
  r.set('missing');const retained=await r.read();assert.equal(retained.sealRate,.5);assert.ok(retained.promotion);assert.equal(retained.poolPair.compatible,true);
 });
+test('a rejected result itself obeys the original cache interval instead of re-fetching on every read',async()=>{
+ const r=runner();await r.read();
+ r.set('withdraw-current');const first=await r.read();assert.equal(first.sealRate,null);
+ assert.equal(await r.read(),first);
+ r.set('ready');assert.equal((await r.read()).sealRate,.5);
+});
