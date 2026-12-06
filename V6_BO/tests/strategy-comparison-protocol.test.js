@@ -167,3 +167,35 @@ test('wrong buy receipt day or provenance suppresses affected account performanc
   assert.equal(pair.sharedPassBothBought,null);assert.equal(pair.bothPass,1);
  }
 });
+
+test('comparison verifies recorded win-rate count and original Sharpe arithmetic without modifying replay',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ const metrics=original.systems.fourteen.metrics;assert.equal(metrics.closedTrades,1);assert.ok(Number.isFinite(metrics.sharpeEstimate));
+ for(const mutate of [m=>m.winRatePct=m.winRatePct===100?0:100,m=>m.winRatePct=50,m=>m.sharpeEstimate+=1,m=>m.sharpeEstimate=null]){
+  const p=structuredClone(original);mutate(p.systems.fourteen.metrics);const before=structuredClone(p);
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},p),/独立组合.*账本/);assert.deepEqual(p,before);
+ }
+ assert.deepEqual(lab.describeStrategyComparison(h,{signals},original).systems.map(s=>s.accountMetrics),
+  SYSTEMS.map(s=>original.systems[s].metrics));
+});
+test('ordinary rounded zero P&L preserves legal winning, losing and breakeven replay without inventing fractional wins',()=>{
+ for(const delta of [0,1e-9,-1e-9]){
+  const h=history(),signals=SYSTEMS.map(s=>signal(s)),bars=h.stocks[0].bars;
+  bars[33].open=bars[32].open+delta;
+  const p=lab.replayStrategyPortfolios(h,signals,{config:{feeBps:0,slippageBps:0,sellTaxBps:0,minCommission:0}});
+  const a=p.systems.fourteen;assert.equal(a.metrics.closedTrades,1);assert.ok(a.fills.find(f=>f.side==='sell').pnl===0);
+  assert.equal(a.metrics.winRatePct,delta>0?100:0);
+  const copy=JSON.parse(JSON.stringify(p));
+  assert.equal(lab.describeStrategyComparison(h,{signals},copy).systems[0].accountMetrics.winRatePct,a.metrics.winRatePct);
+  copy.systems.fourteen.metrics.winRatePct=50;
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},copy),/独立组合.*账本/);
+ }
+});
+test('no exits and constant equity retain unknown win rate and Sharpe instead of a fabricated numeric zero',()=>{
+ const h=history(),p=lab.replayStrategyPortfolios(h,[]);
+ assert.equal(p.systems.fourteen.metrics.winRatePct,null);assert.equal(p.systems.fourteen.metrics.sharpeEstimate,null);
+ for(const key of ['winRatePct','sharpeEstimate']){
+  const copy=structuredClone(p);copy.systems.fourteen.metrics[key]=0;
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals:[]},copy),/独立组合.*账本/);
+ }
+});
