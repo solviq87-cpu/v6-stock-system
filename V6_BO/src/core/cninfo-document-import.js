@@ -8,11 +8,11 @@ const source = 'cninfo-operator-pdf';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const hash = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s);
 const compact = s => s.replace(/[\s\u200b\ufeff]/g, '');
-function localFile(file, limit) {
+function localFile(file, limit, {privateOnly=false}={}) {
   const fd = fs.openSync(journal.safePath(file), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
   try {
     const stat = fs.fstatSync(fd);
-    if (!stat.isFile() || stat.size < 2 || stat.size > limit) throw Error('DOCUMENT_INPUT_SIZE_OR_TYPE');
+    if (!stat.isFile() || stat.size < 2 || stat.size > limit || privateOnly&&(stat.nlink!==1||(stat.mode&0o077)!==0)) throw Error('DOCUMENT_INPUT_SIZE_OR_TYPE');
     const bytes = Buffer.alloc(stat.size);
     let offset = 0;
     while (offset < bytes.length) {
@@ -21,7 +21,7 @@ function localFile(file, limit) {
       offset += n;
     }
     const after = fs.fstatSync(fd);
-    if (stat.size !== after.size || stat.ctimeMs !== after.ctimeMs) throw Error('DOCUMENT_INPUT_CHANGED');
+    if (stat.size !== after.size || stat.ctimeMs !== after.ctimeMs || privateOnly&&(stat.mtimeMs!==after.mtimeMs||stat.nlink!==after.nlink||stat.mode!==after.mode)) throw Error('DOCUMENT_INPUT_CHANGED');
     return bytes;
   } finally { fs.closeSync(fd); }
 }
@@ -133,4 +133,30 @@ function runDocumentCommand(mode, files, {root = journal.ROOT, clock = Date.now,
   const saved = journal.appendBatch(root, [input], {now: recordedAt, requireCurrent: true}).results[0];
   return {...result, archived: true, reused: saved.reused, eventHash: saved.eventHash};
 }
-module.exports = {runDocumentCommand};
+// Separate read-only local document command: never enters the original news
+// archive, claims an issuer, executes text, or sends a network request.
+function inspectLocalPdf(files,{clock=Date.now}={}){
+ if(!Array.isArray(files)||files.length!==2)throw Error('EXPECTED_LOCAL_RECEIPT_PDF');
+ let receipt,pdf;
+ try{receipt=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(localFile(files[0],4096,{privateOnly:true})));}
+ catch{throw Error('LOCAL_PDF_RECEIPT_UNREADABLE');}
+ const keys=['schemaVersion','documentKind','permissionScope','permissionRef','pdfSha256'];
+ if(!receipt||typeof receipt!=='object'||Array.isArray(receipt)||Object.keys(receipt).length!==keys.length||!keys.every(k=>Object.hasOwn(receipt,k))||
+  receipt.schemaVersion!==1||receipt.permissionScope!=='inspect-once'||!['financial-report','research-report','announcement'].includes(receipt.documentKind)||
+  typeof receipt.permissionRef!=='string'||!/^[a-zA-Z0-9._-]{1,100}$/.test(receipt.permissionRef)||!hash(receipt.pdfSha256))throw Error('LOCAL_PDF_PERMISSION_OR_RECEIPT_INVALID');
+ try{pdf=localFile(files[1],2*1024*1024,{privateOnly:true});}catch{throw Error('LOCAL_PDF_INPUT_UNREADABLE');}
+ const now=clock();
+ const parsed=require('./fayo-e3-pdf-pages').parseLocalPdfDocument(pdf,{schemaVersion:1,documentKind:receipt.documentKind,
+  permissionScope:receipt.permissionScope,permissionRef:receipt.permissionRef,rawSha256:receipt.pdfSha256,receivedAt:now,knownAt:now,asOf:now});
+ const result={schemaVersion:1,source:parsed.source,status:parsed.status,parser:parsed.parser??'poppler-pdftotext-layout',
+  limited:parsed.limited,parserWarnings:parsed.parserWarnings,pages:[],archived:false,tableValuesVerified:false,
+  completeTextExtraction:false,sourceAuthenticated:false,researchOnly:true,canTrain:false,canTrade:false,canNotify:false};
+ if(parsed.status!=='text-extracted-review'||parsed.limited!==false||parsed.parserWarnings!==false)return result;
+ // Literal text and original page hashes remain paired. Numeric columns are
+ // only layout clues, not typed financial statements or verified figures.
+ const numeric=/^[-−(]?[\d,]+(?:\.\d+)?%?\)?$/;
+ result.pages=parsed.pages.map(p=>({...p,numericColumnLines:p.text.split(/\r?\n/).filter(line=>
+  line.trim().split(/\s{2,}/).filter(cell=>numeric.test(cell)).length>=2).length}));
+ return result;
+}
+module.exports = {runDocumentCommand,inspectLocalPdf};
