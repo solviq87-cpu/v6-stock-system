@@ -1,7 +1,7 @@
 import {opportunityRadarPanel} from './opportunity-radar.js';
 import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
-import {minutePoint,archivePoints,priceLine,createCandleInspector} from './stock-timeline.js';
+import {minutePoint,archivePoints,priceLine,createCandleInspector,stockDetailTabScrollDelta} from './stock-timeline.js';
 import {conclusionBar,linkedDecisionPanel} from './decision-view.mjs';
 import {createRiskSummary} from './risk-workbench-view.mjs';
 import {decisionSectorReader,sectorDay,projectSectorFlows} from './decision-sector-context.mjs';
@@ -1557,8 +1557,15 @@ export function createStockDrawer(ctx) {
   origin?.focus?.({preventScroll:true});
  };
  const closeButton=button(icon('close'),close,'quiet');closeButton.setAttribute('aria-label','关闭股票研究面板');
- const tabNav=h('div',{class:'fy-tabs'});
- for(const[key,label]of [['chart','走势'],['visual','图层与归因'],['evidence','依据'],['leadership','带动性'],['company','公告'],['sources','核对'],['tracking','跟踪'],['analysis','诊断'],['marks','当日标记'],['replay','联动回放']])tabNav.append(h('button',{type:'button','data-detail-tab':key,onClick:()=>{tab=key;paint();}},label));
+ const tabNav=h('div',{class:'fy-tabs',role:'group','aria-label':'股票研究分类'});
+ function revealDetailTab(target){
+  if(!target||target.parentElement!==tabNav||target.hidden||!tabNav.clientWidth||tabNav.scrollWidth<=tabNav.clientWidth)return;
+  const bounds=tabNav.getBoundingClientRect(),item=target.getBoundingClientRect();
+  const left=bounds.left+tabNav.clientLeft,right=left+tabNav.clientWidth;
+  tabNav.scrollLeft+=stockDetailTabScrollDelta(left,right,item.left,item.right);
+ }
+ tabNav.addEventListener('focusin',event=>revealDetailTab(event.target.closest?.('[data-detail-tab]')));
+ for(const[key,label]of [['chart','走势'],['visual','图层与归因'],['evidence','依据'],['leadership','带动性'],['company','公告'],['sources','核对'],['tracking','跟踪'],['analysis','诊断'],['marks','当日标记'],['replay','联动回放']])tabNav.append(h('button',{type:'button','data-detail-tab':key,onClick:event=>{tab=key;paint();revealDetailTab(event.currentTarget);}},label));
  drawer.append(h('header',{class:'fy-drawer-header'},h('div',{},h('span',{class:'fy-eyebrow'},'FAYO / STOCK LENS'),title,sectorChip),closeButton),quote,meta,overview,decisionLinks,stockRisk,decisionRadar,tabNav,body,shortline,h('footer',{class:'fy-drawer-footer'},button('在实验室继续研究',()=>{close();ctx.navigate('lab','records');}),'历史研究 · 原始时点独立核验'));
  overlay.addEventListener('click',close);
  drawer.addEventListener('keydown',event=>{
@@ -1912,7 +1919,7 @@ export function createStockDrawer(ctx) {
    displayQuote(baseline);
    if(!quote.hidden){quotePrefix='同标的独立报价 · ';refreshQuoteLabel();}
   }
-  overlay.hidden=false;drawer.hidden=false;document.body.classList.add('fy-drawer-open');paint();tabNav.scrollLeft=0;drawer.focus();loadHistory();void loadMinutes();
+  overlay.hidden=false;drawer.hidden=false;document.body.classList.add('fy-drawer-open');paint();tabNav.scrollLeft=0;drawer.scrollTop=0;drawer.focus({preventScroll:true});loadHistory();void loadMinutes();
   stockRisk.clear();if(!row.historicalClose)void stockRisk.refresh({code:nextCode,signal:controller.signal});
   if(row.historicalClose){shortline.replaceChildren();shortline.hidden=true;}
   else void checkShortline(nextCode,row,controller.signal,generation);

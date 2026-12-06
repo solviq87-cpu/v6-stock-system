@@ -66,6 +66,15 @@ export function candleSelectionIndex(rows,date){
  return index>=0?index:rows.length-1;
 }
 
+// Reveal a clipped detail tab by moving only its own horizontal strip.
+// Invalid geometry or an already visible target does not request movement.
+export function stockDetailTabScrollDelta(left,right,itemLeft,itemRight){
+ if(![left,right,itemLeft,itemRight].every(Number.isFinite)||right<=left||itemRight<itemLeft)return 0;
+ if(itemLeft<left)return itemLeft-left;
+ if(itemRight>right)return itemRight-right;
+ return 0;
+}
+
 // Read-only inspector for the exact normalized rows already drawn on the chart.
 export function createCandleInspector(rows,{selectedDate,onSelect,onIndex,active=()=>true}={}){
  const date=h('strong',{class:'fy-candle-date'});

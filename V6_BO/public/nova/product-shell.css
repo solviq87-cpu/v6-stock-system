@@ -1158,3 +1158,35 @@
  .fayo-app.fy-product-shell .fy-main [data-investment-assistant] .fy-signal-brief-preview{padding:10px}
  .fayo-app.fy-product-shell .fy-main [data-investment-assistant] .fy-signal-brief-frame>.fy-signal-brief-text{padding:12px;font-size:14px;line-height:1.75}
 }
+
+/* SIGNAL FIELD / 11 — stock evidence overview and frozen review windows.
+ * Only named evidence surfaces are themed, not all legacy research cards. */
+.fy-stock-drawer>.fy-drawer-summary{gap:10px;padding:13px 16px;background:var(--sf-chart-paper);color:var(--sf-chart-ink);border-bottom:1px solid var(--sf-chart-line)}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-conclusion{padding:12px;border:1px solid var(--sf-chart-line);border-inline-start:3px solid var(--sf-chart-accent);border-radius:10px;background:var(--sf-chart-raised);color:var(--sf-chart-ink)}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-conclusion>strong{color:var(--sf-chart-ink);font-size:16px;overflow-wrap:anywhere}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-conclusion>span{color:var(--sf-chart-muted);font-size:12px;overflow-wrap:anywhere}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-conclusion dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-conclusion dt{color:var(--sf-chart-muted);font-size:12px}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-conclusion dd{color:var(--sf-chart-ink);font-size:12px}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-reading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-reading>p{min-width:0;padding:10px;border:1px solid var(--sf-chart-line);border-radius:8px;background:var(--sf-chart-raised);color:var(--sf-chart-ink);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.fy-stock-drawer>.fy-drawer-summary>.fy-stock-reading>p>strong{display:block;margin:0 0 5px;color:var(--sf-chart-muted);font-size:12px;font-weight:650}
+.fy-stock-drawer>.fy-drawer-summary>.fy-note{background:var(--sf-chart-raised);border:1px solid var(--sf-chart-line);border-inline-start:3px solid var(--sf-chart-muted);color:var(--sf-chart-ink);border-radius:8px;overflow-wrap:anywhere}
+.fy-stock-drawer>.fy-drawer-summary>.fy-muted{color:var(--sf-chart-muted);font-size:12px;overflow-wrap:anywhere}
+.fy-stock-drawer>.fy-drawer-summary>.fy-details{border:1px solid var(--sf-chart-line);border-radius:9px;background:var(--sf-chart-raised);color:var(--sf-chart-ink);padding:8px 10px}
+.fy-stock-drawer>.fy-drawer-summary>.fy-details>summary{min-height:44px;color:var(--sf-chart-ink);overflow-wrap:anywhere}
+.fy-stock-drawer>.fy-drawer-summary>.fy-details>summary::before{color:var(--sf-chart-accent)}
+.fy-stock-drawer>.fy-drawer-summary>.fy-details>p{color:var(--sf-chart-ink);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.fy-stock-drawer>.fy-drawer-summary>.fy-details>p+p{margin-block-start:8px}
+.fy-stock-drawer>.fy-drawer-summary>.fy-details a{color:var(--sf-chart-accent);text-decoration:underline;text-underline-offset:3px}
+.fy-stock-drawer>.fy-drawer-summary :is(a,summary):focus-visible{outline:2px solid var(--sf-chart-accent);outline-offset:2px}
+.fy-stock-drawer>.fy-tabs>button[data-detail-tab]{scroll-margin-inline:8px}
+.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>.fy-pick-review-window[data-review-status=pending-close]{border-inline-start-color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>.fy-pick-review-window[data-review-status]:not([data-review-status=observed]):not([data-review-status=pending-close]){border-inline-start-color:var(--product-muted);border-inline-start-style:dashed}
+.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>[data-observation-execution]{border:1px solid var(--product-line);border-radius:10px;padding:10px;background:var(--product-raised);color:var(--product-ink);min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>[data-observation-execution]>summary{min-height:44px;color:var(--product-ink);font-weight:650}
+.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>[data-observation-execution]>p{font-size:13px;color:var(--product-ink);line-height:1.65;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>[data-observation-execution]>small{display:block;color:var(--product-muted);line-height:1.6;overflow-wrap:anywhere;margin-block:6px}
+@media(max-width:420px){
+ .fy-stock-drawer>.fy-drawer-summary>.fy-stock-reading,.fy-stock-drawer>.fy-drawer-summary>.fy-stock-conclusion dl{grid-template-columns:minmax(0,1fr)}
+}
