@@ -56,6 +56,55 @@ test('original condition cohorts disclose independent windows, never impersonate
  const other=await W.similarSamples(root,{symbol:'600000',runId:e.hash,asOf:at(91)});
  assert.ok(other.groups.every(g=>g.matchedRuns===0),'same rule label with changed frozen threshold is a different contract');
 });
+test('D08 history explanation binds original modeled contributors and both frozen outcome receipts',async t=>{
+ const root=path.join(temp(t),'workspace');let latest;
+ for(const index of [70,71,90]){const d=research(index);latest=S.appendEvent(root,'analysis',d,{now:d.asOf,requestId:'history-binding-'+index});}
+ const input={action:'explain',symbol:'600000',runId:latest.hash,asOf:at(90),question:'history'};
+ const group=(await W.similarSamples(root,input)).groups.find(g=>g.horizon===5);
+ assert.equal(group.modeled,2);
+ assert.equal(group.modeledEvidence.count,2);
+ assert.equal(group.modeledEvidence.truncated,false);
+ assert.match(group.modeledEvidence.fingerprint,/^[a-f0-9]{64}$/);
+ let sentFact,calls=0;
+ const adapter={id:'isolated-history-adapter',complete:async({prompt})=>{
+  calls++;const facts=JSON.parse(prompt.split('。条件：').at(-1));sentFact=facts.find(f=>f.horizon===5);
+  assert.ok(sentFact);assert.equal(sentFact.modeled,group.modeled);
+  assert.equal(sentFact.averageNetReturnPct,group.averageNetReturnPct);
+  assert.equal(prompt.includes(latest.hash),false);
+  return {text:JSON.stringify({answer:'依据历史样本',citations:[sentFact.id],claims:[{field:'history-mean-net-return',citation:sentFact.id,value:sentFact.averageNetReturnPct}]})};
+ }};
+ const before=S.readEvents(root,{asOf:input.asOf});
+ const result=await W.explain(root,input,{adapter,authorize:()=>true});
+ assert.equal(result.status,'completed');assert.equal(result.modelCalled,true);assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
+ const citation=result.citations.find(c=>c.id===sentFact.id);
+ assert.ok(citation);assert.equal(citation.cohort.fingerprint,group.modeledEvidence.fingerprint);
+ assert.equal(citation.cohort.count,group.modeled);assert.deepEqual(citation.refs,group.modeledEvidence.refs);
+ for(const ref of citation.refs){const sample=group.samples.find(s=>s.sampleId===ref.sampleId);
+  assert.ok(sample);assert.equal(sample.status,'paper-estimate');assert.equal(ref.entryRef,sample.entryOutcomeRunId);
+  assert.equal(ref.entryKnownAt,sample.entryOutcomeRecordedAt);assert.equal(ref.ref,sample.exitOutcomeRunId);assert.equal(ref.knownAt,sample.exitOutcomeRecordedAt);}
+ const repeat=await W.explain(root,input,{adapter,authorize:()=>true});
+ assert.equal(repeat.comparison.citationFingerprint,result.comparison.citationFingerprint);
+ assert.equal(repeat.comparison.inputFingerprint,result.comparison.inputFingerprint);assert.equal(calls,2);
+ const falseClaim=await W.explain(root,input,{authorize:()=>true,adapter:{id:'isolated-wrong-value',complete:async()=>({text:JSON.stringify({answer:'依据历史样本',citations:[sentFact.id],claims:[{field:'history-mean-net-return',citation:sentFact.id,value:sentFact.averageNetReturnPct+1}]})})}});
+ assert.equal(falseClaim.status,'failed');assert.equal(falseClaim.validationReason,'claim-conflicts-with-original-field');
+ let allowed=true;
+ const denied=await W.explain(root,input,{authorize:()=>allowed,adapter:{id:'isolated-revoked',complete:async req=>{const response=await adapter.complete(req);allowed=false;return response;}}});
+ assert.equal(denied.status,'denied');assert.equal(denied.answer,undefined);assert.equal(denied.citations,undefined);
+ assert.deepEqual(S.readEvents(root,{asOf:input.asOf}),before);
+});
+test('D08 blocked cohort rows stay visible for audit but cannot supply modeled citations',async t=>{
+ const root=path.join(temp(t),'workspace');let latest;
+ for(const index of [70,71,90]){
+  const d=research(index);if(index===90)d.bars.find(b=>b.knownAt===at(72)).tradable=false;
+  latest=S.appendEvent(root,'analysis',d,{now:d.asOf,requestId:'mixed-history-'+index});
+ }
+ const group=(await W.similarSamples(root,{symbol:'600000',runId:latest.hash,asOf:at(90)})).groups.find(g=>g.horizon===5);
+ assert.equal(group.matured,2);assert.equal(group.modeled,1);
+ assert.ok(group.samples.some(s=>s.status==='unverified-execution'));
+ assert.equal(group.modeledEvidence.count,1);assert.equal(group.modeledEvidence.refs.length,1);
+ const sample=group.samples.find(s=>s.sampleId===group.modeledEvidence.refs[0].sampleId);
+ assert.equal(sample.status,'paper-estimate');
+});
 function nativeSettlement(t){
  const dir=temp(t),day='2026-11-04',entry=stamp(day,'10:00:15'),exit=stamp('2026-11-05','11:00:00'),now=stamp('2026-11-06');let clock=entry;
  const card={authority:'fayo-decision-center',decisionId:'a'.repeat(64),code:'600000',day,calculatedAt:entry-6000,strategyAt:entry-30000,
