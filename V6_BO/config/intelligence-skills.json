@@ -815,6 +815,66 @@
           "blobSha": "b5ccfe3e48d1ee785a0eafa503a909ebdc52074b"
         },
         "scope": "参考金融情绪与文本评估；模型权重、训练数据、推理算力及模型API单独审查，不下载、不训练、不推理。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "8a75fda610d89516cc0c973391ac983f21acb8b9",
+        "ciHead": "8a75fda610d89516cc0c973391ac983f21acb8b9",
+        "workflowRunId": 47610046018,
+        "jobId": 145957578544,
+        "scope": "本地金融文本与新闻情绪研究参考：公告风险/优势线索、否定语义提示、原新闻同文去重、原发布时间和接收时间、矛盾或未知情绪不作已证实利好；按需本地规则研究，不启动FinGPT或外部推理。",
+        "files": [
+          {
+            "path": "src/strategy/issuer-event-linkage.js",
+            "blobSha": "2df35735e95f18dd6c92cad9eb06dc70d42cc9c2"
+          },
+          {
+            "path": "src/core/deep-research-evidence.js",
+            "blobSha": "7f41437e0697ae4dec16ed01d3b1b190a569db6b"
+          },
+          {
+            "path": "src/core/investment-assistant-center.js",
+            "blobSha": "8f87305c76ecfc67ee41b75140cbb8a1b18f4aae"
+          },
+          {
+            "path": "src/core/fayo-news-attention.js",
+            "blobSha": "9adf49530c7b593c4ad1510cf22129ca28a50c94"
+          },
+          {
+            "path": "tests/deep-research-evidence.test.js",
+            "blobSha": "078616a0ea2c8133b7079fe752a6e5086f7e82f8"
+          },
+          {
+            "path": "tests/investment-assistant-center.test.js",
+            "blobSha": "6bde4db8b9d47a7e252e43876cd0097300918bed"
+          },
+          {
+            "path": "tests/fayo-news-attention.test.js",
+            "blobSha": "9928706cdd7059c6335c9da9bb44e4b1fad79aee"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/deep-research-evidence.test.js",
+            "number": 2480,
+            "title": "F06/F07 original deep research report carries declared business path and catalyst evidence"
+          },
+          {
+            "testPath": "tests/investment-assistant-center.test.js",
+            "number": 7033,
+            "title": "news preserves publication time, merges duplicate headlines and does not certify keyword sentiment"
+          },
+          {
+            "testPath": "tests/fayo-news-attention.test.js",
+            "number": 5231,
+            "title": "exact texts are grouped without asserting independent confirmations or reposts"
+          },
+          {
+            "testPath": "tests/fayo-news-attention.test.js",
+            "number": 5232,
+            "title": "historical cutoff excludes future copy and retains first local receipt"
+          }
+        ]
       }
     },
     {
@@ -873,6 +933,72 @@
           "blobSha": "99190759ce42f15f7ab6ede217e4b88f4924e67e"
         },
         "scope": "参考财务交叉核验、反证与独立计算；README披露多Agent较高Token消耗，历史自报效果不作验收，不运行外部Agent。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "8a75fda610d89516cc0c973391ac983f21acb8b9",
+        "ciHead": "8a75fda610d89516cc0c973391ac983f21acb8b9",
+        "workflowRunId": 47610046018,
+        "jobId": 145957578544,
+        "scope": "本地基本面、价值及估值研究参考：财报原始字节和披露/可知时点、ROE等财务特征、零及负值、同期同行业估值比较、币种和价格口径、缺失/冲突不补造；不调用外部Agent，不认证收益。",
+        "files": [
+          {
+            "path": "src/core/public-stock-financials.js",
+            "blobSha": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+          },
+          {
+            "path": "src/core/decision-evidence.js",
+            "blobSha": "1b66799885906a9944a25ae39372bdf95cf7302d"
+          },
+          {
+            "path": "src/core/evolution-market-evidence.js",
+            "blobSha": "01a462232d22ef4a2a74ba17be02941116190262"
+          },
+          {
+            "path": "src/core/research-evidence-bundle.js",
+            "blobSha": "ca56f5ae37b9580a737f361870c3f2294070b455"
+          },
+          {
+            "path": "tests/decision-evidence.test.js",
+            "blobSha": "d292f1e31d4a8bb01bb1aa934bb92314fca0fbac"
+          },
+          {
+            "path": "tests/evolution-market-safety.test.js",
+            "blobSha": "a3adda01bed3d133cda353aa44fc085b8832a796"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2311,
+            "title": "financial bridge evaluates frozen actual report features without changing their receipt clocks"
+          },
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2312,
+            "title": "missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score"
+          },
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2313,
+            "title": "actual zero and negative financial values are assessed as values rather than missing data"
+          },
+          {
+            "testPath": "tests/decision-evidence.test.js",
+            "number": 2318,
+            "title": "financial reader verifies both original private raw files and rejects deletion, corruption, links and open permissions after cache expiry"
+          },
+          {
+            "testPath": "tests/evolution-market-safety.test.js",
+            "number": 2900,
+            "title": "59 valuation comparison requires contemporaneous price, disclosed fundamentals, units and membership"
+          },
+          {
+            "testPath": "tests/evolution-market-safety.test.js",
+            "number": 2907,
+            "title": "59 future or invalid parent snapshots cannot backdate typed disclosures and valuations"
+          }
+        ]
       }
     },
     {
@@ -983,6 +1109,61 @@
           "blobSha": "6cc0d28c44e482825bba73c84761e3d65f138f42"
         },
         "scope": "参考确定性财务计算与模型解释分离、证据溯源；模型、第三方数据和工具调用权限未验，不启动Agent。"
+      },
+      "localReferenceReview": {
+        "schemaVersion": 1,
+        "sourceCommit": "8a75fda610d89516cc0c973391ac983f21acb8b9",
+        "ciHead": "8a75fda610d89516cc0c973391ac983f21acb8b9",
+        "workflowRunId": 47610046018,
+        "jobId": 145957578544,
+        "scope": "本地自动研究/研报参考：一键研究真实代码生成结构化报告、财务采集与证据冻结、原36项规则消费解析财报、存档后原时点读回、原始证据展示与导出；不启动外部FinRobot或付费模型，不以合成测试认证真实供数。",
+        "files": [
+          {
+            "path": "src/core/stock-observation-research.js",
+            "blobSha": "68418e31f364365051ca11cf0d9ebd2a87e06d5b"
+          },
+          {
+            "path": "src/core/public-stock-financials.js",
+            "blobSha": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+          },
+          {
+            "path": "src/core/research-evidence-bundle.js",
+            "blobSha": "ca56f5ae37b9580a737f361870c3f2294070b455"
+          },
+          {
+            "path": "public/nova/research.js",
+            "blobSha": "2847f13e4ba83211f62a636c17b1f42c44a5e968"
+          },
+          {
+            "path": "tests/stock-observation-research.test.js",
+            "blobSha": "8ddacf6deebe01149a0ced729ef5a8813473b78c"
+          },
+          {
+            "path": "tests/stock-research-closed-loop.test.js",
+            "blobSha": "11c2fbda163bce5ba11aae49c854f5115c08c3b6"
+          },
+          {
+            "path": "tests/fayo-research-observation-render.test.js",
+            "blobSha": "df5593ae8d4ee7d1958197ea1b8821c7c19a8830"
+          }
+        ],
+        "checks": [
+          {
+            "testPath": "tests/stock-observation-research.test.js",
+            "number": 13018,
+            "title": "one click archives real bytes and current shapes without inventing historical eligibility"
+          },
+          {
+            "testPath": "tests/stock-research-closed-loop.test.js",
+            "number": 13056,
+            "title": "financial capture and 36 strategy evidence survive archive-only restart with original receipt time"
+          },
+          {
+            "testPath": "tests/fayo-research-observation-render.test.js",
+            "number": 5726,
+            "title": "native report preserves captured stock, original evidence and its nested 36-rule observation together"
+          }
+        ]
       }
     },
     {
