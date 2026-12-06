@@ -29,7 +29,7 @@ function catalogueIssue(registry,legacy){
      !(safe.test(r.upstreamGroup)||/^multi:[a-z][a-z0-9-]*$/.test(r.upstreamGroup))||
      !legalAccess.has(r.access)||typeof r.dataClass!=='string'||!safe.test(r.dataClass)||
      !['CN','HK','US','KR','JP','GLOBAL'].includes(r.market)||
-     typeof r.evidenceUrl!=='string'||!/^https:\/\//.test(r.evidenceUrl)||typeof r.adapter!=='string')
+     typeof r.evidenceUrl!=='string'||!/^https:\/\//.test(r.evidenceUrl)||typeof r.adapter!=='string'||!r.adapter.trim()||r.adapter!==r.adapter.trim())
    return '数据源目录字段非法';
   if(ids.has(r.id))return '数据源目录包含重复身份';
   ids.add(r.id);
@@ -38,6 +38,13 @@ function catalogueIssue(registry,legacy){
   if(!r||typeof r.id!=='string'||!safe.test(r.id)||baseIds.has(r.id))return '原始数据源目录字段或身份非法';
   baseIds.add(r.id);
   if(!ids.has(r.id))return '原始14个数据源不允许删除';
+  // Preserve publisher identity as well as the legacy route ID. These three
+  // spellings are the already-reviewed canonical historical aliases.
+  const canonical=r.upstream==='sina/tencent'?'multi:sina-tencent':
+   r.upstream==='provider-dependent'?'multi:vendor':
+   r.id==='joinquant'&&r.upstream==='joinquant'?'jqdata':r.upstream;
+  if(typeof canonical!=='string'||registry.sources.find(x=>x.id===r.id).upstreamGroup!==canonical)
+   return '原始数据源上游身份与历史目录不一致';
  }
  if(baseIds.size<14)return '原始数据源目录不完整';
  const enabled=registry.sources.filter(x=>x.access==='guarded-research').map(x=>x.id).sort();
