@@ -998,3 +998,32 @@
  .fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-holding-grid{grid-template-columns:minmax(0,1fr)}
  .fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-statuses{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}
 }
+/* SIGNAL FIELD / 05 — notification receipts, source directory and operations. */
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-inbox,.fy-signal-settings){min-width:0;gap:14px;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-news-item{background:var(--product-paper);border:1px solid var(--product-line);border-inline-start:3px solid var(--sf-accent);border-radius:11px;padding:13px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-news-source{display:block;color:var(--product-muted);line-height:1.6;border-top:1px solid var(--product-line);padding-block-start:8px;margin-block-start:8px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-news-item :is(h3,p,a){overflow-wrap:anywhere;word-break:break-word}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary{border-radius:var(--sf-radius);background:var(--product-paper);border-color:var(--product-line);border-inline-start:3px solid var(--sf-accent);min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary[data-channel-kind=private]{border-inline-start-color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary[data-channel-health]:not([data-channel-health=configured]){border-inline-start-color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary strong{color:var(--product-ink);font-size:15px}
+.fayo-app.fy-product-shell .fy-main .fy-push-record{background:var(--product-paper);border-color:var(--product-line);border-radius:11px}
+.fayo-app.fy-product-shell .fy-main .fy-push-record .fy-push-status{background:var(--product-raised);color:var(--product-ink);border:1px solid var(--product-line)}
+.fayo-app.fy-product-shell .fy-main .fy-push-record[data-delivery-category=accepted] .fy-push-status{color:var(--sf-accent);border-color:var(--fy-action-border);background:var(--sf-selected)}
+.fayo-app.fy-product-shell .fy-main .fy-push-record:is([data-delivery-category=failed],[data-delivery-category=blocked]) .fy-push-status{color:var(--sf-warn);border-color:var(--sf-warn)}
+.fy-signal-delivery-grid,.fy-signal-readiness-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr));gap:7px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-delivery-count{display:grid;gap:5px;padding:10px;background:var(--product-raised);border:1px solid var(--product-line);border-radius:9px;color:var(--product-ink);min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-delivery-count small{color:var(--product-muted);font-size:11px;line-height:1.5}
+.fayo-app.fy-product-shell .fy-main .fy-signal-delivery-count strong{font-size:21px;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-delivery-count:is([data-receipt-category=failed],[data-receipt-category=blocked],[data-readiness-state=failed]){border-inline-start:3px solid var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-source-directory{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:7px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-source-directory .fy-field{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;min-height:44px;min-width:0;border:1px solid var(--product-line);background:var(--product-raised);border-radius:8px;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-source-directory input[type=checkbox]{flex:none;accent-color:var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-source-directory .fy-field:has(input:checked){background:var(--sf-selected);border-color:var(--fy-action-border)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-inbox,.fy-signal-settings) .fy-toolbar{flex-wrap:wrap;min-width:0}
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-inbox,.fy-signal-settings) .fy-toolbar .fy-button{min-height:44px;max-width:100%;white-space:normal}
+@media(max-width:620px){
+ .fy-signal-delivery-grid,.fy-signal-readiness-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-news-item{padding:10px}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-source-directory{grid-template-columns:minmax(0,1fr)}
+}

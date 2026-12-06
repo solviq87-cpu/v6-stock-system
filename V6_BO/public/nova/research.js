@@ -346,6 +346,13 @@ function learning(ctx){
     n('p','历史观察结果、模拟研究及未来真实验证独立呈现；未验证的效果不作为模型晋级或交易依据。','fy-note')),tabs,content);
   choose('history');return root;
 }
+// Directory selection status only; no new collection or provider request.
+export function directoryScopeReadout(rows,chosen){
+ const visible=new Set((Array.isArray(rows)?rows:[]).map(row=>row.category+':'+row.code));
+ const selected=chosen instanceof Set?[...chosen]:[];
+ return {visible:selected.filter(key=>visible.has(key)).length,hidden:selected.filter(key=>!visible.has(key)).length,total:selected.length};
+}
+
 function sources(ctx){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),provider=select([['auto','自动选择'],['eastmoney','东方财富'],['tencent','腾讯公开行情']]),days=input('number','120',{min:'30',max:'500',step:'1'});
   const quoteCode=symbolInput(ctx);
@@ -355,14 +362,17 @@ function sources(ctx){
   capture.action('采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
   capture.action('核对原始历史（自动来源可补采）',async()=>{if(provider.value==='auto'){const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...automaticSummary(x),stock:x.stock}};}return request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol:symbolValue(code),provider:provider.value}));},{archive:'history'});
   capture.action('读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
-  let catalogue=[],chosen=new Set();const category=select([['industry','行业'],['concept','概念']]),search=input('search','',{placeholder:'名称或BK代码'}),choices=n('div',undefined,'fy-grid'),selected=n('p','已选 0 / 6','fy-muted');
+  let catalogue=[],chosen=new Set();const category=select([['industry','行业'],['concept','概念']]),search=input('search','',{placeholder:'名称或BK代码'}),choices=n('div',undefined,'fy-grid fy-signal-source-directory'),selected=n('p','已选 0 / 6','fy-signal-collection-receipt');selected.setAttribute('role','status');
   const sectors=workbench(ctx,'行业与概念取证','先读取板块目录，再明确选择最多六个板块。成员归属只属于本次观测，不回填历史。',[field('目录类别',category),field('搜索目录',search)]);
-  sectors.body.insertBefore(choices,sectors.actions);sectors.body.insertBefore(selected,sectors.actions);
-  function renderChoices(){choices.replaceChildren();for(const board of catalogue.filter(b=>b.category===category.value&&(!search.value||(board.name+' '+board.code).includes(search.value))).slice(0,100)){
-    const key=board.category+':'+board.code,check=input('checkbox');check.checked=chosen.has(key);check.addEventListener('change',()=>{if(check.checked&&chosen.size>=6){check.checked=false;sectors.status.textContent='最多同时选择六个板块。';return;}if(check.checked)chosen.add(key);else chosen.delete(key);selected.textContent='已选 '+chosen.size+' / 6';});choices.append(field(board.name+' · '+board.code,check));
-  }}
-  category.addEventListener('change',renderChoices);search.addEventListener('input',renderChoices);
-  function sectorRender(data){const r=data.result||data,rows=Array.isArray(r.catalogue)?r.catalogue:arr(r.catalogue?.records);if(rows.length){catalogue=rows.filter(b=>['industry','concept'].includes(b.category)&&/^BK\d{4}$/.test(b.code));chosen.clear();selected.textContent='已选 0 / 6';renderChoices();}return evidenceTree(r);}
+  const clearBoards=btn('清除已选板块',()=>{if(!chosen.size)return;chosen.clear();sectors.invalidate();renderChoices();},'quiet');
+  sectors.body.insertBefore(choices,sectors.actions);sectors.body.insertBefore(selected,sectors.actions);sectors.body.insertBefore(clearBoards,sectors.actions);
+  let shownBoards=[],matchingCount=0;
+  function paintDirectoryScope(){const scope=directoryScopeReadout(shownBoards,chosen);selected.textContent='原目录 '+catalogue.length+' 条 · 当前匹配 '+matchingCount+' 条 · 展示 '+shownBoards.length+' 条（最多100） · 已选 '+scope.total+' / 6，当前未显示 '+scope.hidden+' 项';clearBoards.disabled=scope.total===0;}
+  function renderChoices(){choices.replaceChildren();const matching=catalogue.filter(b=>b.category===category.value&&(!search.value||(b.name+' '+b.code).includes(search.value)));matchingCount=matching.length;shownBoards=matching.slice(0,100);for(const board of shownBoards){
+    const key=board.category+':'+board.code,check=input('checkbox');check.checked=chosen.has(key);check.addEventListener('change',()=>{if(check.checked&&chosen.size>=6){check.checked=false;sectors.status.textContent='最多同时选择六个板块。';return;}if(check.checked)chosen.add(key);else chosen.delete(key);paintDirectoryScope();});choices.append(field(board.name+' · '+board.code,check));
+  }paintDirectoryScope();}
+  category.addEventListener('change',renderChoices);search.addEventListener('input',renderChoices);renderChoices();
+  function sectorRender(data){const r=data.result||data,rows=Array.isArray(r.catalogue)?r.catalogue:arr(r.catalogue?.records);if(rows.length){catalogue=rows.filter(b=>['industry','concept'].includes(b.category)&&/^BK\d{4}$/.test(b.code));chosen.clear();renderChoices();}return evidenceTree(r);}
   sectors.action('读取服务端已存板块',()=>request(ctx,'/api/research/public-sectors'),{render:sectorRender,auto:true});
   sectors.action('联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{}),{render:sectorRender});
   sectors.action('采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body);return root;

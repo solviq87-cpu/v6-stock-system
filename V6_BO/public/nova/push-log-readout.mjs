@@ -15,6 +15,15 @@ export function pushLogDay(at) {
  return Number.isSafeInteger(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10):'';
 }
 
+// Count only already projected, currently displayed receipts; not device delivery.
+export function summarizePushDisplay(views){
+ const keys=['accepted','queued','blocked','not-sent','failed','unknown','released','internal'];
+ if(!Array.isArray(views))return {total:null,counts:null};
+ const counts=Object.fromEntries(keys.map(key=>[key,0]));
+ for(const view of views){const key=keys.includes(view?.category)?view.category:'unknown';counts[key]++;}
+ return {total:views.length,counts};
+}
+
 export function projectPushLogReadout(row={}) {
  row=row&&typeof row==='object'?row:{};
  const raw=typeof row.status==='string'?row.status:'';

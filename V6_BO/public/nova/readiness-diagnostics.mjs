@@ -9,6 +9,15 @@ const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<=8640000000000000?v:null;
 const version=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,80}$/.test(v)?v:null;
 const empty=status=>({status,asOf:null,ageMs:null,version:null,instanceRole:null,components:[],dependencies:[],gaps:null,trace:null,resources:null});
+// Summarize only accepted projection components, not production acceptance.
+export function summarizeReadinessDisplay(projection){
+ const keys=['normal','missing-data','unconfigured','failed','historical-snapshot','unverified'];
+ if(projection?.status!=='observed'||!Array.isArray(projection.components)||projection.components.some(row=>!keys.includes(row?.status)))return {total:null,counts:null};
+ const counts=Object.fromEntries(keys.map(key=>[key,0]));
+ for(const row of projection.components)counts[row.status]++;
+ return {total:projection.components.length,counts};
+}
+
 export function projectReadinessDiagnostics(raw,{now=Date.now(),expectedVersion=null}={}){
  if(raw==null)return empty('not-observed');
  if(raw.protocol!=='fayo-system-readiness-v1'||raw.schemaVersion!==1||raw.readOnly!==true||raw.canTrade!==false||raw.canNotify!==false||raw.writesAccount!==false)return empty('unsupported-contract');
