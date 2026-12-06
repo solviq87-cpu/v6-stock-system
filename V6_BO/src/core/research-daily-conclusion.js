@@ -58,6 +58,7 @@ function candidateProjection(row,screen,asOf,identityConflict=false){
   sourceAsOf,recordedAt:screen.recordedAt,current,expiresAt,horizon,expired,eligible,identityConflict,
   sector:c?.sector??null,selection:c?.selection??null,satisfied:list(c?.conditions?.satisfied),waiting,
   counterEvidence:risks,counterEvidenceDetails,invalidation:list(c?.conditions?.invalidation),evidenceReferences:refs,
+  ...(c?.strategyEvaluationCoverage?{strategyEvaluationCoverage:c.strategyEvaluationCoverage,strategyEvaluations:list(c.strategyEvaluations)}:{}),
   evidenceIndependence:c?.evidenceIndependence??null,limitations:list(c?.limitations),reasons:unique(reasons),...FLAGS};
 }
 function screenChanges(previous,current){
