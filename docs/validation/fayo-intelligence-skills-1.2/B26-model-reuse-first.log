@@ -1,0 +1,48 @@
+✔ rule and optional model share duplicate/late/missing evidence gates and preserve current invalidation as unknown (264.006806ms)
+✔ model completion checks authorization again and retains model failure fallback (28.041718ms)
+✔ original condition cohorts disclose independent windows, never impersonate pending five-dimensional matching (85.868273ms)
+✖ D08 history explanation binds original modeled contributors and both frozen outcome receipts (115.909944ms)
+✔ D08 blocked cohort rows stay visible for audit but cannot supply modeled citations (85.702323ms)
+✔ real original paper importer fingerprint survives projection and both replay fills retain original identifiers (46.889006ms)
+✔ future fills, changed plan fingerprints and repeated imported identities cannot establish discipline (32.203322ms)
+✔ original daily report identity carries rule/plan versions and singular fill plus observation IDs (0.907177ms)
+✔ follow-up keeps original incident and needs same plan/version/rule plus latest concrete evidence (1.660423ms)
+✔ I02 actual explain consumer rejects invented codes, prices, percentages, dates and instructions in prose (103.258208ms)
+✔ I02 structured fields must match original evidence, not language-model values (75.758028ms)
+✔ I04 unresolved original references are hidden from model values and prioritized as required evidence (32.101903ms)
+✔ I07 same frozen baseline, model cost unknown and no certified incremental forecasting effect are explicit (53.274485ms)
+✔ I08 original source retraction is linked to the same archived run without erasing the prior judgment (54.72309ms)
+✔ I06 source instructions and fabricated structured actions never become a model tool or trusted answer (50.521762ms)
+✔ I02/I04/I07 original authenticated HTTP/worker returns priorities and unconfigured baseline without invoking a service (1073.503072ms)
+✔ D08 an unresolved original reference is not emitted as a verified model citation; exact refs are bound in the receipt (50.675384ms)
+✔ D08 an equal scalar from another day or generic price field cannot impersonate the last sealed close (131.862284ms)
+✔ B27 unknown source never exports the old pass verdict or displays model prose as a supported conclusion (22.522792ms)
+✔ B27 a mixed set of citations preserves original typed claims but suppresses unsupported model commentary (0.28495ms)
+✔ D08 typed claims require their own resolved citation, including valid historical zero (0.708264ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 20
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2759.378571
+
+✖ failing tests:
+
+test at V6_BO/tests/fayo-research-discipline-boundaries.test.js:59:1
+✖ D08 history explanation binds original modeled contributors and both frozen outcome receipts (115.909944ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/workspace/fayo-141-b26-models/V6_BO/tests/fayo-research-discipline-boundaries.test.js:87:93)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

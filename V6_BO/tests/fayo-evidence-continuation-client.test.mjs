@@ -193,3 +193,14 @@ test('I07 old or mismatched baseline cannot be displayed as a same-run compariso
  await trigger(byButton(tools.node,'明确调用已授权模型'));
  assert.match(tools.node.textContent,/有引用的合成解释/);assert.doesNotMatch(tools.node.textContent,/程序与模型对照/);
 });
+
+test('B26 model panel accepts validated reused provenance and shows zero new adapter attempts',async t=>{
+ dom(t);const tools=createModelTools({role:'edit',api:async()=>modelResult({
+  baseline:{runId:run.id,asOf:cutoff,originalCounts:{support:1,opposition:0,missing:2}},
+  comparison:{sameFrozenRun:true,sameCutoff:true,modelCalls:0,requestBytes:0,responseBytes:0,elapsedMs:1,
+   reuse:{mode:'cache',adapterCalls:0},financialCost:null,predictiveGainCertified:false}
+ })},{run,asOf:cutoff,question:()=> 'support'});
+ await trigger(byButton(tools.node,'明确调用已授权模型'));
+ assert.match(tools.node.textContent,/有引用的合成解释/);assert.match(tools.node.textContent,/模型请求尝试\s*0/);
+ assert.match(tools.node.textContent,/未知：未取得费用回执/);assert.doesNotMatch(tools.node.textContent,/模型回执缺少/);
+});

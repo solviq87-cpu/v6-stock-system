@@ -1,0 +1,17 @@
+V6_BO/tests/intelligent-linkage-automatic-history-evidence.test.js
+V6_BO/tests/automatic-research-and-close.test.js
+V6_BO/tests/fayo-r-adjacent-private-delivery.test.js
+V6_BO/tests/intelligent-linkage-learning-knowledge.test.js
+V6_BO/tests/cninfo-document-import.test.js
+V6_BO/tests/e1-workspace-evidence-http.test.js
+V6_BO/tests/fayo-evidence-continuation-backend.test.js
+V6_BO/tests/fayo-nextplan-checks.test.js
+V6_BO/tests/fayo-replay-boundaries.test.js
+V6_BO/tests/fayo-review-feedback-integration.test.js
+V6_BO/tests/fayo-research-discipline-boundaries.test.js
+V6_BO/tests/mainline-backup-model.test.js
+V6_BO/tests/stage4-ai-explanation-close.test.js
+V6_BO/tests/stage4-research-layers-runtime.test.js
+V6_BO/tests/e1-reference-workbench-integration.test.js
+V6_BO/tests/fayo-evidence-workbench.test.js
+V6_BO/tests/fayo-evidence-continuation-client.test.mjs

@@ -1,0 +1,43 @@
+{
+  "task": "L29",
+  "ledgerPR": 816,
+  "exactHead": "1a933a50487609eb9374f36179f99c8e48d659cf",
+  "testedTree": "6f0c237f9d7f59fa1a64bfc8b8b9a8e937b0c9ef",
+  "base": "6839a3013db636266af76d921f95242fca7ec933",
+  "mergeCommit": "26efe27ae52b3618b13d418b64d7ca6885a18e08",
+  "mergeTreeVerifiedEqual": true,
+  "verifiedAt": "2026-12-06T20:36:19.628402+00:00",
+  "native": {
+    "run": 47696171684,
+    "job": 146229838753,
+    "tests": 14153,
+    "passed": 14153,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "run": 47696171721,
+    "job": 146229540463,
+    "actualDOM9": "success",
+    "actualResearch36": "success",
+    "actualWorkBuddyStaticInteractions": "success"
+  },
+  "coverageRun": 47696171772,
+  "reviews": [],
+  "unresolvedThreads": [],
+  "official141": {
+    "green": 40,
+    "remaining": 101,
+    "total": 141,
+    "newAccepted": [
+      "L29"
+    ]
+  },
+  "boundaries": [
+    "B26 still pending",
+    "no deployment",
+    "no production validation claim",
+    "no fees or permissions change"
+  ]
+}
