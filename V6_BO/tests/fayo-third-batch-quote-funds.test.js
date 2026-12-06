@@ -25,3 +25,26 @@ test('explicit provider conflicts and malformed reception survive the quote snap
  }
  assert.equal(quoteObservationView({...row,source:'tencent'},now).quoteStatus,'recent-unverified');
 });
+
+test('withdrawal clocks and malformed observation flags cannot reappear as fresh price after the original pool projection',()=>{
+ const row={code:'600000',price:10,quoteSource:'tencent',quoteAt:now-1000,receivedAt:now,canTrade:true,canNotify:true};
+ for(const key of ['withdrawnAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt','simulated','fixture','withdrawn']){
+  const bad={...row,[key]:key.endsWith('At')?now-500:'false'};
+  const projected={code:row.code,price:row.price,...quoteSnapshotFields(bad)};
+  for(const item of [bad,projected]){
+   assert.equal(quoteObservationView(item,now).quoteStatus,'unknown',key);
+   assert.equal(quoteUseEligibility(item,now).canTrade,false,key);
+   assert.equal(quoteUseEligibility(item,now).canNotify,false,key);
+  }
+ }
+ assert.equal(quoteObservationView({...row,withdrawn:false},now).quoteStatus,'recent-unverified');
+});
+test('expired funds clocks disable reported, source-time and receipt-only analyses',()=>{
+ for(const key of ['expiredAt','fundsExpiredAt']){
+  for(const sourceAt of [now-1000,null]){
+   const v=fundsObservationView({...funds,fundsSourceTimestamp:sourceAt,[key]:now-500},now);
+   assert.equal(v.analysisEligible,false,key);assert.equal(v.receiptAnalysisEligible,false,key);
+   assert.equal(v.reportedEstimateEligible,false,key);assert.equal(v.value,0);
+  }
+ }
+});

@@ -118,8 +118,14 @@ const _inflight = new Map();
 function dedup(key, fn) {
   const hit = _inflight.get(key);
   if (hit) return hit;
-  const p = (async () => { try { return await fn(); } finally { _inflight.delete(key); } })();
-  _inflight.set(key, p);
+  // Register before the producer starts, while preserving its original
+  // synchronous start. A synchronous throw settles the same registered flight.
+  let resolveFlight, rejectFlight;
+  const p = new Promise((resolve,reject)=>{resolveFlight=resolve;rejectFlight=reject;}).finally(()=>{
+    if (_inflight.get(key) === p) _inflight.delete(key);
+  });
+  _inflight.set(key,p);
+  try { resolveFlight(fn()); } catch(error) { rejectFlight(error); }
   return p;
 }
 const inflightSize = () => _inflight.size;   // 供测试/面板观测并发去重效果
@@ -320,8 +326,9 @@ async function fetchAllStocksTx(base, universeRows = base) {
   });
 }
 
-function normalizeStock(d) {
-  const receivedAt = Date.now();
+function normalizeStock(d, receipt) {
+  // Array.map passes an index here; only an explicit receipt object supplies the shared time.
+  const receivedAt = receipt?.receivedAt ?? Date.now();
   const quoteAt = require('./src/core/market-snapshot-quote-time').sourceQuoteTimeSeconds(d.f124);
   // The fltt=2 contract supplies JSON numbers. Preserve nulls and real zeroes;
   // record only the registered field name and observed type for unexpected shapes.
@@ -1384,12 +1391,15 @@ async function fetchBatchSnapshotEM(codes) {
   const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1` +
     `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124`;
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
-  let j = null;
-  try { j = await get(u); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
-  if (!j || !j.data || !j.data.diff) j = await curlGet(u, 8000);
-  if (!j || !j.data || !j.data.diff) throw new Error('snapshot EM+curl 双通道均无数据');
-  if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
-  return j.data.diff.filter(d => d && typeof d.f12 === 'string' && /^\d{6}$/.test(d.f12)).map(normalizeStock);
+  const {data, receivedAt} = await dedup('em-batch-quote|' + u, async () => {
+    let j = null;
+    try { j = await get(u); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
+    if (!j || !j.data || !j.data.diff) j = await curlGet(u, 8000);
+    if (!j || !j.data || !j.data.diff) throw new Error('snapshot EM+curl 双通道均无数据');
+    if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
+    return {data:j.data.diff, receivedAt:Date.now()};
+  });
+  return data.filter(d => d && typeof d.f12 === 'string' && /^\d{6}$/.test(d.f12)).map(d=>normalizeStock(d,{receivedAt}));
 }
 
 // 个股资金流历史（日K级），返回最近 n 天主力净流入
@@ -1505,9 +1515,12 @@ async function fetchBatchFlowEM(codes) {
   const one = async batch => {
     const secids = batch.map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
     const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1&fields=f12,f62,f164,f174,f184,f66,f69,f72,f75,f78,f81,f84,f87`;
-    let j = null;
-    try { j = await get(u, 8000); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
-    if (!Array.isArray(j?.data?.diff)) j = await curlGet(u, 8000); // Node 被拒时走 curl
+    const {j,retrievedAt} = await dedup('em-batch-funds|' + u, async () => {
+      let j = null;
+      try { j = await get(u, 8000); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
+      if (!Array.isArray(j?.data?.diff)) j = await curlGet(u, 8000); // Node 被拒时走 curl
+      return {j,retrievedAt:Date.now()};
+    });
     if (!Array.isArray(j?.data?.diff)) {
       // ⛔ 铁律③：批量主力资金（当日/5日/10日 + 四级单）整批取不到 → 返回 [] 是诚实的，
       //    但原来静默无日志：表现为「资金硬门槛整批不达标/全票无资金流」，
@@ -1515,7 +1528,6 @@ async function fetchBatchFlowEM(codes) {
       _srcWarn('批量资金流·两通道均失败', `本批 ${batch.length} 只（${batch[0]}…）Node/curl 双通道均无数据 —— 返回 []，调用方须按「无资金流」处理，⛔ 不拿 0 冒充`);
       return [];
     }
-    const retrievedAt = Date.now();
     const wanted=new Set(batch);
     return uniqueFlowRows(j.data.diff.filter(d=>d&&typeof d.f12==='string'&&wanted.has(d.f12)).map(d => ({
       code: d.f12, today: observedFlowNumber(d.f62), d5: observedFlowNumber(d.f164),
@@ -1566,7 +1578,7 @@ function flowBalance(t = {}) {
 function txGet(url, referer = 'https://gu.qq.com') {
   return nodeGetBytes(url, 8000, { 'User-Agent': 'Mozilla/5.0', 'Referer': referer });
 }
-function requestQuoteBytes(url) {
+function requestQuoteBytes(url, {withReceipt=false}={}) {
   // The server's index consumers share this same transport and supplier budget.
   // Do not expose a general URL fetcher through their fixed quote request path.
   let target;
@@ -1574,7 +1586,8 @@ function requestQuoteBytes(url) {
   if (target.protocol !== 'https:' || target.hostname !== 'qt.gtimg.cn' || target.port || target.username || target.password || target.search || target.hash ||
       url.length > 8192 || !/^\/q=(?:s_)?(?:sh|sz|bj)\d{6}(?:,(?:s_)?(?:sh|sz|bj)\d{6})*$/.test(target.pathname))
     return Promise.reject(Error('仅允许固定腾讯报价端点'));
-  return dedup('quote-bytes|' + url, () => txGet(url));
+  return dedup('quote-bytes|' + url, async()=>({bytes:await txGet(url),receivedAt:Date.now()}))
+    .then(packet=>withReceipt?{bytes:Buffer.from(packet.bytes),receivedAt:packet.receivedAt}:Buffer.from(packet.bytes));
 }
 const txJSON = async url => JSON.parse((await txGet(url)).toString('utf8'));
 
@@ -1686,7 +1699,8 @@ async function fetchBatchSnapshotTx(codes) {
     const batchCodes = requested.slice(i, i + 60);
     try {
       const batch = batchCodes.map(c => txMarket(c) + c).join(',');
-      const text = new TextDecoder('gbk').decode(await txGet(`https://qt.gtimg.cn/q=${batch}`));
+      const {bytes,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true});
+      const text = new TextDecoder('gbk').decode(bytes);
       const re = /v_(?:sh|sz|bj)(\d{6})="([^"]*)"/g;
       const wanted = new Set(batchCodes);
       let m;
@@ -1700,7 +1714,6 @@ async function fetchBatchSnapshotTx(codes) {
           const number = observedFlowNumber(value), result = number === null ? null : number * factor;
           return Number.isFinite(result) ? result : null;
         };
-        const receivedAt = Date.now();
         let quoteAt = null;
         try { quoteAt = require('./src/core/public-market').timestamp(f[30] || ''); } catch {}
         const quoteFreshness = quoteAt === null ? 'unknown' : quoteAt > receivedAt ? 'future' : receivedAt - quoteAt > 15000 ? 'stale' : 'recent-unverified';
@@ -1873,7 +1886,7 @@ async function fetchIdxRt() {
   const symbols = { sh000001: '1.000001', sz399001: '0.399001', sz399006: '0.399006', sh000688: '1.000688' };
   const NAME = { '1.000001': '上证', '0.399001': '深成', '0.399006': '创业板', '1.000688': '科创50' };
   try {
-    const buf = await txGet(`https://qt.gtimg.cn/q=${Object.keys(symbols).join(',')}`);
+    const {bytes:buf,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${Object.keys(symbols).join(',')}`,{withReceipt:true});
     const text = new TextDecoder('gbk').decode(buf);
     const re = /v_((?:sh|sz)\d{6})="([^"]*)"/g;
     const out = [];
@@ -1882,7 +1895,7 @@ async function fetchIdxRt() {
       const f = m[2].split('~');
       const code = symbols[m[1]], price = /^[+]?(?:\d+\.?\d*|\.\d+)$/.test(f[3]) ? Number(f[3]) : null;
       if (f.length > 32 && Number.isFinite(price) && price > 0 && code) {
-        const receivedAt=Date.now();let quoteAt=null;
+        let quoteAt=null;
         try { quoteAt=require('./src/core/public-market').timestamp(f[30]||''); } catch {}
         const observation=batchQuoteAtPublication({price,quoteSource:'tencent-index',quoteAt,receivedAt,canTrade:false},receivedAt);
         const pct = /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(f[32]) && Number.isFinite(Number(f[32])) ? Number(f[32]) : null;

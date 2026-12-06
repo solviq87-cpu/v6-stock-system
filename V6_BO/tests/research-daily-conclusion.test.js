@@ -71,3 +71,19 @@ test('invalid expiry or observation later than its archival receipt cannot quali
  b.data.rows[0].researchContext.validUntil=at(71);
  assert.equal(build([b],{asOf:at(70)+10}).priority.length,0);
 });
+
+test('A32/A48 archived adverse aliases cannot regain daily priority',()=>{
+ const cutoff=at(70)+10;
+ const cases=[{quoteSourceConflict:true},{quoteSourceConflict:'unknown'},{quality:{sourceConflict:true}},
+  {quality:{status:'withdrawn'}},{revokedAt:at(70)},{withdrawnAt:at(70)},
+  {sourceConflict:'not-a-boolean'},{firstKnownAt:at(71)},{retrievedAt:at(71)}];
+ for(const patch of cases){
+  const source=item();Object.assign(source.rationale.evidenceReferences[1],patch);
+  const frozen=screen([source]);assert.equal(build([frozen],{asOf:cutoff}).priority.length,0,JSON.stringify(patch));
+  const old=screen([item()]);Object.assign(old.data.rows[0].researchContext.evidenceReferences[1],patch);
+  assert.equal(build([old],{asOf:cutoff}).priority.length,0,JSON.stringify(patch));
+ }
+ const normal=item();normal.rationale.evidenceReferences[1].quoteSourceConflict=false;
+ normal.rationale.evidenceReferences[1].quality={sourceConflict:false};
+ assert.equal(build([screen([normal])],{asOf:cutoff}).priority.length,1);
+});

@@ -225,3 +225,19 @@ test('dated stale historical observations retain their original display-only day
   assert.equal(result.meta.isSnapshot,true);
  }
 });
+
+test('malformed container withdrawal survives display persistence and restart without falsifying field day',t=>{
+ const h=fixture(t),state={...market(),idxRt:{items:[{code:'1.000001',price:3200,quoteAt:friday}],quality:{expired:NaN}},
+  ztReviewPool:[{code:'600001',price:10,quoteAt:friday}],ztReviewPoolMeta:{tradeDate:'20261113',feed:{withdrawn:Infinity}}};
+ const result=h.open().select(state,{openDay:true,trading:true});
+ assert.equal(result.meta.snapshotFieldDays.idxRt,null);
+ assert.equal(result.meta.snapshotFieldDays.ztReviewPool,null);
+ h.setNow(sunday);
+ const restored=h.open().select({},{openDay:false});
+ assert.equal(restored.meta.snapshotFieldDays.idxRt,null);
+ assert.equal(restored.meta.snapshotFieldDays.ztReviewPool,null);
+ assert.equal(restored.state.idxRt.sourceConflict,true);
+ assert.equal(restored.state.ztReviewPoolMeta.sourceConflict,true);
+ assert.equal(restored.state.idxRt.items[0].price,3200);
+ assert.equal(restored.meta.canTrade,false);
+});

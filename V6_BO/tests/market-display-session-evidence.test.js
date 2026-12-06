@@ -78,3 +78,25 @@ test('invalid nested evidence remains diagnosed while older valid display data s
  assert.equal(r.meta.snapshotDay,'20261204');assert.equal(r.meta.snapshotFieldDays.candidatePool,null);
  assert.equal(r.state.candidatePool[0].sourceConflict,true);assert.equal(r.state.candidatePool[0].canTrade,false);
 });
+
+test('a negative index envelope cannot establish a newer original day, even with valid child clocks',()=>{
+ for(const patch of [{expiredAt:monday},{quoteWithdrawnAt:monday},{quality:{quoteExpiredAt:monday}},{feed:{status:'withdrawn'}},{withdrawn:null},{expired:NaN}]){
+  const idxRt={items:[row({quoteAt:monday,receivedAt:monday})],...patch};
+  const state={idxRt,stocks:[row()],candidatePool:[row()]};
+  assert.equal(originalQuoteDay(state,monday),'20261204');
+  assert.equal(marketFieldDay('idxRt',state,monday),null);
+  assert.equal(store(monday).select(state,{openDay:false}).meta.snapshotDay,'20261204');
+ }
+});
+test('expiry aliases and withdrawn pool receipts cannot lend their dates to otherwise valid historical rows',()=>{
+ for(const patch of [{expiredAt:friday},{quoteExpiredAt:friday},{quoteWithdrawnAt:friday},{quality:{quoteRevokedAt:friday}},{feed:{quoteInvalidatedAt:friday}},{withdrawn:null}]){
+  const bad=row(patch);
+  assert.equal(originalQuoteDay({stocks:[bad]},sunday),'');
+  assert.equal(marketFieldDay('candidatePool',{candidatePool:[bad]},sunday),null);
+  assert.equal(marketFieldDay('ztReviewPool',{ztReviewPool:[row()],ztReviewPoolMeta:{tradeDate:'2026-12-04',...patch}},sunday),null);
+ }
+ const good={idxRt:{items:[row()],expired:false,quality:{withdrawn:false}},ztReviewPool:[row()],ztReviewPoolMeta:{tradeDate:'2026-12-04',expired:false}};
+ assert.equal(originalQuoteDay(good,sunday),'20261204');
+ assert.equal(marketFieldDay('idxRt',good,sunday),'20261204');
+ assert.equal(marketFieldDay('ztReviewPool',good,sunday),'20261204');
+});

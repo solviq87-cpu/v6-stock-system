@@ -48,9 +48,13 @@ function validateExplanation(value,{facts,citations,authority={}}={}){
   const key=claim.field+'|'+claim.citation;if(seen.has(key))fail('duplicate-claim');seen.add(key);
   const fact=list(facts).find(f=>f.id===claim.citation);if(!fact)fail('claim-reference-missing');
   let expected,kind,label;
-  if(claim.field==='code'){expected=authority.code;kind='sealed-run-identity';label='原研究证券代码';}
+  if(claim.field==='code'){
+   if(fact.descriptiveOnly===true||fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required')fail('code-reference-not-bound');
+   expected=authority.code;kind='sealed-run-identity';label='原研究证券代码';
+  }
   else if(['price','historicalClose'].includes(claim.field)){
-   if(fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required'||!['close','price'].includes(fact.field)||fact.value!==authority.historicalClose?.value)fail('price-reference-not-bound');
+   if(fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required'||fact.field!=='close'||fact.value!==authority.historicalClose?.value||
+    !list(authority.historicalClose?.citations).includes(claim.citation))fail('price-reference-not-bound');
    expected=authority.historicalClose?.value;kind='sealed-daily-close';label='封存日线收盘价（'+(authority.historicalClose?.day||'未知日期')+'）';
   }else if(['condition-value','condition-threshold','condition-status'].includes(claim.field)){
    if(fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required')fail('claim-evidence-unavailable');
@@ -62,10 +66,24 @@ function validateExplanation(value,{facts,citations,authority={}}={}){
    label=claim.field==='history-mean-net-return'?'已观察历史样本平均净收益（%）':'已观察历史样本正收益频率（%，非个股概率）';
   }else fail(claim.field==='probability'?'prediction-probability-not-certified':'authoritative-field-unavailable');
   if(expected===undefined||expected===null||typeof expected==='number'&&!finite(expected)||!['string','number','boolean'].includes(typeof expected)||claim.value!==expected)fail('claim-conflicts-with-original-field');
+  // Typed claims, including historical statistics, must have their own resolved
+  // citation; a matching scalar and a verified-looking fact alone are insufficient.
+  const boundCitation=list(citations).find(c=>c.id===claim.citation);
+  if(boundCitation?.evidenceStatus!=='observed'||!Array.isArray(boundCitation.refs)||!boundCitation.refs.length)fail('claim-reference-not-backed');
   output.push({field:claim.field,citation:claim.citation,value:expected,kind,label,verifiedAgainst:'original-program-field',externalTruthCertified:false});
  }
  const rendered=output.map(c=>c.label+'：'+String(c.value)+' ['+c.citation+']').join('；');
- return {answer:value.answer+(rendered?'\n程序核对：'+rendered:''),qualitativeAnswer:value.answer,claims:output,contractVersion:VERSION,
+ // A reference to missing/withdrawn data is a valid gap citation, not a
+ // basis for model commentary. Keep independently verified typed claims,
+ // but never present qualitative model prose if any cited source is unbound.
+ const allCitationsBacked=ids.every(id=>{
+  const fact=list(facts).find(f=>f.id===id),citation=list(citations).find(c=>c.id===id);
+  return !!fact&&!!citation&&citation.evidenceStatus==='observed'&&Array.isArray(citation.refs)&&citation.refs.length>0&&
+   (fact.descriptiveOnly===true||fact.evidenceStatus==='observed'&&fact.currentValidity!=='review-required');
+ });
+ const proseAnswer=allCitationsBacked?value.answer:'原引用存在缺失或未核验依据，暂不能形成定性结论。';
+ return {answer:proseAnswer+(rendered?'\n程序核对：'+rendered:''),qualitativeAnswer:allCitationsBacked?value.answer:null,
+  modelProseSuppressed:!allCitationsBacked,claims:output,contractVersion:VERSION,
   qualitativeProseIndependentTruthCertified:false,individualProbabilityCertified:false};
 }
 const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
@@ -115,7 +133,8 @@ function buildResearchLayers({event,review,asOf,model=null}={}){
    basedOn:list(model.citations).flatMap(c=>list(c.refs).map(r=>({evidenceId:r.id,sourceRef:r.ref,knownAt:r.knownAt}))),
    verified:false,modelCalled:model.modelCalled===true,model:model.model??null});
  else base.inferences.push({origin:'optional-model-qualitative-commentary',statement:null,assumptions:[],basedOn:[],verified:false,
-  modelCalled:false,reason:'no-accepted-model-inference; original-program-evidence-only'});
+  modelCalled:model?.modelCalled===true,reason:model?.grounding?.modelProseSuppressed===true?
+   'model-prose-suppressed-unverified-citation':'no-accepted-model-inference; original-program-evidence-only'});
  return {...base,status:'original-program-layers',scope:{conditions:list(d.conditions).length,facts:factTotal,computations:computationTotal,unknowns:unknownTotal,
   displayedLimitPerSection:LAYER_LIMIT,truncated:factTotal>LAYER_LIMIT||computationTotal>LAYER_LIMIT||unknownTotal>LAYER_LIMIT,
   formulaScope:'only explicitly supported original scalar comparison; composite native rules remain unknown',currentValidity:'archived-decision-only; not a current risk clearance'}};

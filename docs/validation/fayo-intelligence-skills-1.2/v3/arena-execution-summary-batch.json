@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "scope": "41项增量原编号C08/D06新增普通纸面成交与收盘仓位投影，C05补个人账户目录隔离反例；不扩展分母",
+  "baselineCommit": "26209d96c4a125bdb55a278a88aacc4fad5e5e83",
+  "sourceBaselineBlob": "989f00ec7543aa99ec11d0a0807dc9b42def03b7",
+  "sourceCandidateBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f",
+  "comparisonTestBlob": "b5ce1138a2dfc7a30707e821d1d964dd14a6a98b",
+  "experimentTestBlob": "0e4c7b66bb2f963ba00e0029bb5130fe252dfe56",
+  "isolated": {
+    "method": "实际候选recordedExecutionSummary源码抽取至隔离V8，合成普通买卖/结算/估值凭据，finite替身。12个独立断言通过；不代表原生Node/HTTP/真实市场/生产测试；三个源码文件语法编译成功。",
+    "passed": 12,
+    "total": 12,
+    "checks": [
+      "成交额",
+      "记录费用",
+      "权益结算单独计数",
+      "成交额/初始资金",
+      "收盘仓位",
+      "有效零",
+      "未评估未知",
+      "失效身份未知",
+      "溢出未知",
+      "零权益未知",
+      "无交易及排名授权",
+      "原账本不变"
+    ]
+  },
+  "engineeringReceipts": {
+    "C04": {
+      "signedOff": true,
+      "merge": "3175b49ff7fbc24b27a3eefa71007736b03d2ebc",
+      "runs": [
+        47647001746,
+        47647001734,
+        47647001784
+      ],
+      "job": 146074308015,
+      "tests": [
+        8198,
+        8199,
+        8218,
+        8220,
+        8221,
+        13168,
+        13170,
+        13171
+      ],
+      "scope": "两次独立冻结实验、输入和权限错配拒绝、原历史不改；不认证实际收益"
+    },
+    "C05": {
+      "signedOff": false,
+      "existingTests": [
+        8212,
+        8213,
+        8221,
+        12496,
+        13274
+      ],
+      "remaining": "候选原生个人账户目录和邻接账户字节不变回归，合并树；原完整账户守恒边界继续核验"
+    },
+    "C08": {
+      "signedOff": false,
+      "remaining": "新增后台executionSummary消费接线与真实公平排名样本验证；#753持有strategy-comparison-view.mjs，本PR不直接改该文件"
+    },
+    "D06": {
+      "signedOff": false,
+      "remaining": "独立复现/收盘仓位风险投影之外仍需组合相关性、压力测试和暂停恢复的原实际消费者证据"
+    },
+    "D08": {
+      "signedOff": false,
+      "existingTests": [
+        6539
+      ],
+      "remaining": "真实跨模块自然语言证据ID与越权测试，不把归档校验当完整自然语言任务"
+    },
+    "A03_A04": {
+      "remaining": "历史候选大范围语义协调，沿已核对的旧证据和准确blob继续；不直接重新合并历史组合"
+    },
+    "C06_C07": {
+      "remaining": "真实历史制度、样本外盲测和公平收益证据，未用合成输入充当现场"
+    },
+    "F04": {
+      "remaining": "最新整体树26209d96c4a125bdb55a278a88aacc4fad5e5e83及本候选单独CI"
+    }
+  },
+  "consumerContract": {
+    "path": "strategyComparison.systems[].executionSummary",
+    "nullable": true,
+    "note": "未知/无原始身份不得显示零；仅有已评估合法零成交时显示0；普通纸面成交金额/初始资金比不称年化换手率；不含结算成本和独立滑点分解；原先胜率、夏普、回撤仍从accountMetrics取；历史旧报告无字段保持未知。无新榜单或排名授权。"
+  },
+  "productionWrites": [],
+  "newFees": 0
+}

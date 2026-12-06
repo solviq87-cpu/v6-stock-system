@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "scope": "FAYO 原141项之外原41项独立专项；固定ID",
+  "baselineSource": "用户本轮锁定 5/41",
+  "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
+  "denominator": 41,
+  "accepted": 5,
+  "remaining": 36,
+  "delta": 0,
+  "tasks": [
+    {
+      "id": "A01",
+      "status": "pending",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "逐条语义与独有验收条件尚未闭环"
+    },
+    {
+      "id": "A02",
+      "status": "pending",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "各条业务接线及样本外等原验收条件，不将存在文件视为通过"
+    },
+    {
+      "id": "A03",
+      "status": "pending",
+      "lastEvidence": "increment-ab-source-identity-20261207.json"
+    },
+    {
+      "id": "A04",
+      "status": "pending",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "分叉路径语义及独有反例；无批量覆盖"
+    },
+    {
+      "id": "A05",
+      "status": "pending",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "设备与完整业务证据"
+    },
+    {
+      "id": "B01",
+      "status": "blocked-required-external-evidence",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "数据使用许可、持续免费及逐接口实际合同尚未确证；不开通新接口"
+    },
+    {
+      "id": "B02",
+      "status": "pending",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "合规真实调用与实际字段"
+    },
+    {
+      "id": "B03",
+      "status": "pending",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "供应商真实独立性及证券覆盖"
+    },
+    {
+      "id": "B04",
+      "status": "blocked-required-external-evidence",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "合法历史成分、PIT覆盖及原始可知时点缺口"
+    },
+    {
+      "id": "B05",
+      "status": "blocked-required-external-evidence",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "未准入候选不能接入正式消费者；同证券同口径真实验证"
+    },
+    {
+      "id": "B06",
+      "status": "blocked-required-external-evidence",
+      "lastEvidence": "increment-ab-source-identity-20261207.json",
+      "remaining": "专业字段真实来源、单位、覆盖和正式消费者回执"
+    },
+    {
+      "id": "C01",
+      "status": "accepted-inherited",
+      "source": "既有锁定基线；不重复签收"
+    },
+    {
+      "id": "C02",
+      "status": "accepted-inherited",
+      "source": "既有锁定基线；不重复签收"
+    },
+    {
+      "id": "C03",
+      "status": "accepted-inherited",
+      "source": "既有锁定基线；不重复签收"
+    },
+    {
+      "id": "C04",
+      "status": "accepted-inherited",
+      "source": "既有锁定基线；不重复签收"
+    },
+    {
+      "id": "C05",
+      "status": "accepted-inherited",
+      "source": "既有锁定基线；不重复签收"
+    },
+    {
+      "id": "C06",
+      "status": "pending"
+    },
+    {
+      "id": "C07",
+      "status": "pending"
+    },
+    {
+      "id": "C08",
+      "status": "pending"
+    },
+    {
+      "id": "D01",
+      "status": "pending"
+    },
+    {
+      "id": "D02",
+      "status": "pending"
+    },
+    {
+      "id": "D03",
+      "status": "pending"
+    },
+    {
+      "id": "D04",
+      "status": "pending"
+    },
+    {
+      "id": "D05",
+      "status": "pending"
+    },
+    {
+      "id": "D06",
+      "status": "pending"
+    },
+    {
+      "id": "D07",
+      "status": "pending"
+    },
+    {
+      "id": "D08",
+      "status": "pending"
+    },
+    {
+      "id": "E01",
+      "status": "pending"
+    },
+    {
+      "id": "E02",
+      "status": "pending"
+    },
+    {
+      "id": "E03",
+      "status": "pending"
+    },
+    {
+      "id": "E04",
+      "status": "pending"
+    },
+    {
+      "id": "E05",
+      "status": "pending"
+    },
+    {
+      "id": "E06",
+      "status": "pending"
+    },
+    {
+      "id": "F01",
+      "status": "pending"
+    },
+    {
+      "id": "F02",
+      "status": "pending"
+    },
+    {
+      "id": "F03",
+      "status": "pending"
+    },
+    {
+      "id": "F04",
+      "status": "pending"
+    },
+    {
+      "id": "F05",
+      "status": "pending"
+    },
+    {
+      "id": "F06",
+      "status": "pending"
+    },
+    {
+      "id": "F07",
+      "status": "pending"
+    },
+    {
+      "id": "F08",
+      "status": "pending"
+    }
+  ],
+  "batches": [
+    {
+      "id": "original-batch-1",
+      "scope": "A01-A05/B01-B06",
+      "sourceEvidence": "increment-ab-source-identity-20261207.json",
+      "state": "engineering-patch-submitted-pending-native-and-remaining-evidence"
+    }
+  ],
+  "productionDeployment": "not-performed"
+}

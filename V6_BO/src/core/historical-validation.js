@@ -6,11 +6,27 @@ const {corporateAction}=require('./corporate-actions');
 const {institutionalReview}=require('./fayo-institutional-review');
 const {validateSettlementTable}=require('./corporate-settlements');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 function validCalendarDate(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const t=Date.parse(value+'T00:00:00Z');
  return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===value;
+}
+// This gate is for admission/comparison of provider evidence, not structural
+// inspection of quarantined bytes. An explicit negative declaration cannot
+// be erased by an identical second feed or an imported parent envelope.
+function assertAdmissibleHistoricalEvidence(data){
+ const check=(row,where)=>{
+  if(marketEvidenceAdverse(row,{historical:true}))
+   throw Error('历史行情冲突、失效或未闭合证据: '+where);
+ };
+ check(data,'dataset');
+ for(const stock of data.stocks){
+  const symbol=String(stock.code||stock.symbol);
+  check(stock,symbol);
+  for(const bar of stock.bars)check(bar,symbol+'/'+bar.date);
+ }
 }
 function validateDataset(data){
  validateUniverseHistory(data?.universeHistory);validateSettlementTable(data?.settlements);
@@ -101,4 +117,4 @@ function runValidatedBacktest(history){
   trades:result.trades,orders:result.orders,equity:result.equity,openPositions:result.openPositions,
   releaseEligible:false,reason:'研究回测不构成实盘放行；需要真实来源校验、模拟盘和人工风控验收'};
 }
-module.exports={validateDataset,validateBacktestConfig,runValidatedBacktest};
+module.exports={validateDataset,assertAdmissibleHistoricalEvidence,validateBacktestConfig,runValidatedBacktest};

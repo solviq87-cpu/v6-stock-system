@@ -351,3 +351,15 @@ test('C04/C05/D06 two independently executed frozen experiments agree and differ
  assert.deepEqual(bytes(secondRoot),secondBytes);
  assert.deepEqual(h,initial);
 });
+
+test('C05 original personal-account shaped directory is never a research journal, and neighboring account bytes stay unchanged',t=>{
+ const f=fixture(t),h=history(),personal=path.join(f.parent,'personal-account');
+ fs.mkdirSync(personal,{mode:0o700});
+ const file=path.join(personal,'paper.json'),sentinel=Buffer.from(JSON.stringify({accounts:{personal:{cash:12345,positions:{'600001':100},trades:[]}}}));
+ fs.writeFileSync(file,sentinel,{mode:0o600});
+ assert.throws(()=>runUnifiedStrategyProject(h,{experiment:{...f.options.experiment,root:personal}}),/研究历史目录损坏或超限/);
+ assert.deepEqual(fs.readdirSync(personal),['paper.json']);assert.deepEqual(fs.readFileSync(file),sentinel);
+ const valid=runUnifiedStrategyProject(h,f.options);
+ assert.equal(valid.experiment.state,'completed-research-not-certified');assert.equal(valid.report.independentPortfolios.canTrade,false);
+ assert.deepEqual(fs.readdirSync(personal),['paper.json']);assert.deepEqual(fs.readFileSync(file),sentinel);
+});

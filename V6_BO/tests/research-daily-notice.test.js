@@ -126,3 +126,23 @@ test('changed, expired and stale attachments are rejected without losing the ori
  assert.equal(refreshed.status,'prepared');assert.equal(refreshed.source.priority.length,0);assert.notEqual(refreshed.fingerprint,short.fingerprint);
  const unavailable=f.build(f.summary,{historical:true});assert.deepEqual(N.composeDailyResearchReview(report,unavailable,{now}).report,report);
 });
+
+test('A32/A48 original report attachment refuses forged industry direction and change counts',t=>{
+ const f=setup(t),before=S.readEvents(f.root);
+ for(const mutate of [
+  s=>{s.directions=[{code:'invented',name:'无依据行业',relativeReturn:999,breadth:{coverage:1}}];},
+  s=>{s.changes.screen.total=999;},
+  s=>{s.changes.screen.rows=[{symbol:'600999',kind:'judgment-changed',reason:'伪造变化'}];},
+  s=>{s.changes.analysis.sourceRunId='a'.repeat(64);}
+ ]){
+  const altered=structuredClone(f.summary);mutate(altered);
+  assert.equal(f.build(altered).reasonCodes[0],'ORIGINAL_RESEARCH_PROJECTION_MISMATCH');
+ }
+ assert.deepEqual(S.readEvents(f.root),before);assert.equal(f.build().status,'prepared');
+ const row=item();row.rationale.conditions.waiting=['新证据待核验'];
+ S.appendEvent(f.root,'screen',D.screeningRecord({items:[row]},{asOf:now,provenance:'isolated-change-identity'}),{requestId:'native_change_projection',now:now+1});
+ const view=W.workspaceView(f.root,{}, {now:now+2});
+ assert.equal(view.dailyResearchNotice.status,'prepared');
+ assert.equal(view.dailyResearchNotice.source.changes.screen.total,1);
+ assert.deepEqual(view.dailyResearchNotice.source.changes,view.dailyConclusion.changes);
+});

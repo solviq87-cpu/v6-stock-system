@@ -10,9 +10,10 @@ const friday=Date.parse('2026-11-13T10:00:00+08:00');
 function fn(name){const start=source.indexOf('function '+name+'(');assert.ok(start>=0);return source.slice(source.slice(start-6,start)==='async '?start-6:start,source.indexOf('\n}',start)+2);}
 function context(names,extra={},now=friday){
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
- const c=vm.createContext({Date:Clock,Buffer,TextDecoder,EMH:'https://push2his.eastmoney.com',
+ const c=vm.createContext({Date:Clock,Buffer,TextDecoder,URL,_inflight:new Map(),EMH:'https://push2his.eastmoney.com',
   require:name=>{assert.equal(name,'./src/core/public-market');return require('../src/core/public-market');},...extra});
- vm.runInContext(names.map(fn).join('\n'),c);return c;
+ const actual=names.includes('fetchIdxRt')?[...names,'dedup','requestQuoteBytes']:names;
+ vm.runInContext(actual.map(fn).join('\n'),c);return c;
 }
 function wire(symbol='sh000001',at='20261113100000',price='3000',pct='1'){
  const f=Array(40).fill('0');Object.assign(f,{3:price,30:at,32:pct});return `v_${symbol}="${f.join('~')}";`;

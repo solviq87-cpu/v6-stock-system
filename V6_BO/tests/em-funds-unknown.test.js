@@ -25,7 +25,7 @@ test('tencent merge keeps unknown money flow as null and preserves genuine zero'
   ]
  };
  loadFunction('function batchQuoteAtPublication(row, now) {','function batchQuoteWarn','batchQuoteAtPublication',context);
- const fetchAllStocksTx=loadFunction('async function fetchAllStocksTx(','function normalizeStock(d)','fetchAllStocksTx',context);
+ const fetchAllStocksTx=loadFunction('async function fetchAllStocksTx(','function normalizeStock(','fetchAllStocksTx',context);
  const base=[{code:'000001',mainInflow:undefined,mainPct:null},{code:'000002',mainInflow:0,mainPct:0}];
  while(base.length<1000)base.push({code:String(base.length+1).padStart(6,'0')});
  const out=await fetchAllStocksTx(base);
@@ -51,7 +51,7 @@ test('全市场补价只访问缺报价的代码，慢批次结束时再次校�
    return [{code:'000002',price:12,quoteAt:now,receivedAt:now,quoteSource:'tencent',canTrade:true}];
   }};
  loadFunction('function batchQuoteAtPublication(row, now) {','function batchQuoteWarn','batchQuoteAtPublication',context);
- const fill=loadFunction('async function fetchAllStocksTx(','function normalizeStock(d)','fetchAllStocksTx',context);
+ const fill=loadFunction('async function fetchAllStocksTx(','function normalizeStock(','fetchAllStocksTx',context);
  const [retained,filled]=await fill([raw,unknown]);
  assert.equal(requested.length,1000);
  assert.equal(requested[0],'000002');
