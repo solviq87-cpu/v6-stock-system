@@ -37,8 +37,11 @@ function quoteObservationView(row,now=Date.now()){
  if(crossDateRecent)quoteStatus='stale';
  const conflicting=explicitQuoteConflict(row)||(quoteAt!==null&&row?.tradeDate!=null&&row.tradeDate!==tradeDate);
  const withdrawn=negativeQuoteDeclaration(row)||['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row?.[k]!=null&&row[k]!==false);
- if(conflicting||withdrawn)quoteStatus='unknown';
- const missingReason=conflicting?'conflicting-quote-evidence':withdrawn?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
+ // Fresh timestamps alone do not make an explicitly non-market price a fresh market observation.
+ // Share the existing use-basis gate, without granting permissions or hiding dated historical marks.
+ const unsupportedFreshBasis=quoteStatus==='recent-unverified'&&!sourceObservationBasis(row);
+ if(conflicting||withdrawn||unsupportedFreshBasis)quoteStatus='unknown';
+ const missingReason=conflicting?'conflicting-quote-evidence':withdrawn||unsupportedFreshBasis?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
  return {quoteAt,quoteSource:quoteSource||null,source:quoteSource||null,receivedAt,tradeDate,mode,
    quoteAgeMs,quoteStatus,freshness:quoteStatus,missingReason,canTrade:false,canNotify:false,verifiedLive:false};
 }
