@@ -124,6 +124,28 @@ function freezeContext(item,screenAsOf){
   if(context[key]!=null){context[key]=null;mark(key);context.truncation.fields=[...fields];}
  }
  if(fields.size){context.status='partial';context.reason=context.reason||'CONTEXT_TRUNCATED';}
+ // Optional original strategy detail is subordinate to the existing context budget.
+ // Ordinary unmet strategy conditions are research observations, not new risk gates.
+ if(Array.isArray(r.strategyEvaluations)){
+  const all=r.strategyEvaluations;
+  const projected=all.slice(0,8).map(row=>{
+   const value=pick(row,['strategyIdentity','strategyId','name','family','status','score','adjusted','evidenceStatus','hits','counterEvidence'],'strategyEvaluations');
+   if(value&&value.strategyIdentity!==row?.strategyIdentity){value.strategyIdentity=null;mark('strategyEvaluations');}
+   if(value&&value.strategyId!==row?.strategyId){value.strategyId=null;mark('strategyEvaluations');}
+   return value;
+  });
+  const clipped=fields.delete('strategyEvaluations')||projected.length!==all.length||projected.some(v=>!v);
+  const receipt={total:all.length,retained:0,status:'partial'};
+  context.strategyEvaluationCoverage=receipt;
+  context.strategyEvaluations=[];
+  for(const value of projected){
+   if(!value)continue;
+   context.strategyEvaluations.push(value);receipt.retained++;
+   if(size(context)>MAX_CONTEXT){context.strategyEvaluations.pop();receipt.retained--;break;}
+  }
+  if(!clipped&&receipt.retained===receipt.total)receipt.status='provided';
+  if(size(context)>MAX_CONTEXT){delete context.strategyEvaluations;delete context.strategyEvaluationCoverage;}
+ }
  return context;
 }
 function attachScreenResearchContexts(record,items){

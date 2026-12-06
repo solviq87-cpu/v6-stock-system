@@ -124,3 +124,19 @@ test('eight linked areas display from one authenticated complete-run without ass
   assert.ok(!script.includes('innerHTML'));
  }finally{delete result.result.eightPointFlow;}
 });
+
+test('L29 original comprehensive research renders every independent strategy and explicit contrary/unknown conditions',async()=>{
+ const row=all[0];
+ row.rationale.strategyEvaluations=[
+  {strategyId:'alpha',name:'同名',status:'passed',score:75,evidenceStatus:'provided',hits:[{label:'趋势',weight:100}],counterEvidence:[{label:'成交量',status:'input-unavailable',observedValue:null}]},
+  {strategyId:'beta',name:'同名',status:'not-passed',score:0,evidenceStatus:'provided',hits:[],counterEvidence:[{label:'风险',status:'negative-weight-match',observedValue:5}]},
+  {strategyId:'gamma',name:'未通过',status:'not-passed',score:0,evidenceStatus:'provided',hits:[],counterEvidence:[{label:'条件',status:'condition-not-met',observedValue:0}]}];
+ const before=created.length;
+ try{
+  await ids.completeRun.fire('click');
+  const details=created.slice(before).find(x=>x.tag==='details'&&x.children[0]?.textContent.startsWith('600001 '));
+  assert.ok(details);
+  const lines=details.children.map(x=>String(x.textContent)).join('\n');
+  for(const value of ['同名 [alpha]','同名 [beta]','[gamma]','输入缺失','负权重条件命中','条件未满足','观察值 0','不改变原评分或交易资格'])assert.ok(lines.includes(value),value);
+ }finally{delete row.rationale.strategyEvaluations;}
+});
