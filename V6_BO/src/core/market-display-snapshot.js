@@ -25,8 +25,15 @@ function normalizedDay(v){
 }
 function invalidIdentity(row){
  if(!row||typeof row!=='object')return true;
- return ['sourceConflict','conflict','simulated','synthetic','fixture','mock','testSample','imported'].some(k=>row[k]===true)||
-  row.evidenceStatus==='conflict'||row.quoteStatus==='conflict'||
+ // Historical/stale display data may have a real original time. Explicit
+ // invalidation, withdrawal or synthetic evidence is different: it must
+ // never establish a session identity, even for display-only recovery.
+ const adverseFlags=['sourceConflict','quoteSourceConflict','conflict','simulated','synthetic','fixture','mock','testSample','imported',
+  'retracted','withdrawn','revoked','invalidated','superseded','expired'];
+ const adverseStatus=/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|fixture|mock|test-sample|import(?:ed)?|future)$/i;
+ return adverseFlags.some(k=>row[k]!=null&&row[k]!==false)||
+  ['retractedAt','revokedAt','invalidatedAt','supersededAt','withdrawnAt'].some(k=>row[k]!=null)||
+  ['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row[k]==='string'&&adverseStatus.test(row[k].trim()))||
   [row.quoteMode,row.mode].some(mode=>typeof mode==='string'&&/simulat|fixture|mock|synthetic|test-sample|imported/i.test(mode))||
   quoteSnapshotFields(row).sourceConflict===true||
   row.quoteAt!=null&&row.vendorQuoteAt!=null&&row.quoteAt!==row.vendorQuoteAt||
@@ -145,7 +152,9 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     const liveWindow=require('./closing-card-snapshot').beforeClose(now);
     const replaceCurrent=openDay&&liveWindow&&sourceDay===today&&(!saved||saved.day<=sourceDay);
     const fillClosed=saved?.day===sourceDay&&MARKET_FIELDS.some(key=>!populated(saved.fields[key])&&populated(state[key]));
-    const canCapture=sourceDay && sourceDay<=today && ((!saved || saved.day<sourceDay&&replaceCurrent) || replaceCurrent || fillClosed&&!openDay);
+    // A newer validated provider session may recover after close or on a non-trading day.
+    // Only same-session fields stay frozen; an older session must not block recovery.
+    const canCapture=sourceDay && sourceDay<=today && (!saved || saved.day<sourceDay || replaceCurrent || fillClosed&&!openDay);
     if(canCapture) {
       const previous=saved?.day===sourceDay?saved.fields:{};
       const fields={...previous},fieldDays=saved?.day===sourceDay?{...saved.fieldDays}:{};
@@ -155,7 +164,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
           fieldDays[key]=marketFieldDay(key,state,now);
         }
       }
-      const next={schemaVersion:1,day:sourceDay,capturedAt:now,fields,fieldDays,mood:(!replaceCurrent&&saved?.mood)||safe(mood)||null};
+      const next={schemaVersion:1,day:sourceDay,capturedAt:now,fields,fieldDays,mood:(!replaceCurrent&&saved?.day===sourceDay&&saved.mood)||safe(mood)||null};
       saved=next;dirty=true;
     }
     // A failed/throttled write still needs to be retried after the market closes,
