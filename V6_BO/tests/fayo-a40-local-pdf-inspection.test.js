@@ -49,3 +49,20 @@ test('A40 local operator command rejects unapproved scope, symlinks, public file
  assert.throws(()=>inspectLocalPdf([receipt,publicFile],{clock:()=>at}),/INPUT_UNREADABLE/);
  assert.deepEqual(fs.readdirSync(root).sort(),['link.pdf','public','receipt.json','report.pdf']);
 });
+
+test('A40/A21 local PDF fields and risk clues retain original page and exact text, not financial assertions',()=>{
+ const {extractLocalPageClues}=require('../src/core/cninfo-document-import');
+ const text='  报告期：2026年1月至9月\n单位：万元\n营业收入    1,200.00    0\n净利润    —    (20.5)\n审计意见：不存在持续经营重大不确定性\n应收账款    1    未披露\n普通文字  10  99';
+ const page={pageNumber:3,text,textHash:sha(text)};
+ const result=extractLocalPageClues(page);
+ assert.equal(result.fields.length,3);assert.equal(result.tableRows.length,3);assert.equal(result.riskLines.length,1);
+ assert.equal(result.verified,false);assert.equal(result.riskLines[0].riskConfirmed,false);
+ assert.equal(result.tableRows[0].reportedUnit,null);assert.equal(result.tableRows[0].reportPeriod,null);
+ assert.deepEqual(result.tableRows[0].cells.map(x=>x.excerpt),['1,200.00','0']);
+ assert.deepEqual(result.tableRows[1].cells.map(x=>x.excerpt),['—','(20.5)']);
+ const locations=[...result.fields.flatMap(f=>[f.value,f.line]),...result.tableRows.flatMap(r=>[r.label,...r.cells]),...result.riskLines.map(r=>r.line)];
+ for(const l of locations){assert.equal(l.page,3);assert.equal(l.pageTextHash,page.textHash);assert.equal(text.slice(l.start,l.end),l.excerpt);}
+ assert.throws(()=>extractLocalPageClues({...page,textHash:'0'.repeat(64)}),/RECEIPT/);
+ const many='审计意见：待复核\n'.repeat(70);
+ assert.equal(extractLocalPageClues({pageNumber:1,text:many,textHash:sha(many)}).limited,true);
+});
