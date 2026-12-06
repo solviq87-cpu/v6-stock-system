@@ -1,7 +1,7 @@
 import {opportunityRadarPanel} from './opportunity-radar.js';
 import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
-import {minutePoint,archivePoints,priceLine,createCandleInspector,stockDetailTabScrollDelta} from './stock-timeline.js';
+import {minutePoint,archivePoints,priceLine,createCandleInspector,stockDetailTabScrollDelta,projectStockRadarTimeline,stockRadarTimelineView} from './stock-timeline.js';
 import {conclusionBar,linkedDecisionPanel} from './decision-view.mjs';
 import {createRiskSummary} from './risk-workbench-view.mjs';
 import {decisionSectorReader,sectorDay,projectSectorFlows} from './decision-sector-context.mjs';
@@ -1551,6 +1551,7 @@ export function createStockDrawer(ctx) {
    ...(record.notifications||[]).map(n=>({at:n.at,label:n.status}))].filter(e=>e.label&&Number.isSafeInteger(e.at)&&e.at>0&&e.at<=Date.now()&&new Date(e.at+28800000).toISOString().slice(0,10)===chartDay)
    .map(e=>({...e,day:chartDay}));
  }
+ function researchTimeline(){return projectStockRadarTimeline({radar:ctx.state?.opportunityRadar,selected:row,code,day:chartDay,canEdit:ctx.role==='edit'&&ctx.canEdit===true});}
  function intraday(){
   const groups=[...livePoints.values(),archived].filter(x=>x.size).sort((a,b)=>b.size-a.size);
   const points=groups.length?[...groups[0].values()].sort((a,b)=>a.at-b.at):[];
@@ -1669,7 +1670,9 @@ export function createStockDrawer(ctx) {
    // chart cannot change the newly selected security or period.
    const historyEvidence=h('p',{class:'fy-chart-provenance'},'历史记录 · 最近一批来源 '+(historySource||'待核验')+' · 最近一批价格口径 '+({unadjusted:'未复权',forward:'前复权',backward:'后复权'}[historyBasis]||'待核验')+' · 不代表当前报价');
    updateReadout(minuteSlot,intraday());body.replaceChildren(minuteSlot,controls,historyEvidence,h('div',{class:'fy-chart'},chart(bars.slice(-90),period==='day'?events:[],selectMarker,{selectedDate:chartInspectionDate,onSelect:date=>{if(chartActive())chartInspectionDate=date;},active:chartActive})),markOutput,h('p',{class:'fy-muted'},daily.length?'实际日线 '+daily.length+' 条 · '+(period==='day'?'原始日线':'仅聚合已有日线；当前周期可能尚未结束'):historyPending?'日 K 加载中…':'该股没有已返回的日 K 记录。'),button('加载更早的历史',()=>loadHistory(true),'quiet'));
-   if(events.length)body.append(h('details',{class:'fy-details'},h('summary',{},'查看图表归档事件 · '+events.length),
+   const timeline=researchTimeline();
+   if(timeline.events.length)body.append(h('details',{class:'fy-details fy-stock-timeline-disclosure'},h('summary',{},'查看个股研究时间轴 · '+timeline.events.length+' 条原记录'),stockRadarTimelineView(timeline)));
+   if(events.length)body.append(h('details',{class:'fy-details'},h('summary',{},'查看原图表归档标记 · '+events.length),
      events.sort((a,b)=>a.at-b.at).map(e=>h('p',{},dateTime(e.at)+' · '+e.label))));
   }else if(tab==='evidence'){
    const review=row?.historicalClose?row:dailyReviewEvidence(ctx.state||{}).rows.find(item=>item.code===code&&item.reasonDay===day);
@@ -1723,10 +1726,14 @@ export function createStockDrawer(ctx) {
   }else if(tab==='tracking'){
    const tracking=projectForwardTracking(row?.forwardTracking,code);
    const tracked = tracking.entries.map(entry => {
-    const windows = entry.windows.map(window => h('div',{class:'fy-kpi'},h('span',{},window.days+' 交易日'),h('strong',{class:direction(window.pct)},window.pct==null?window.label:percent(window.pct)),h('small',{},window.date||'未到期')));
-    return h('article',{class:'fy-item'},h('strong',{},entry.date+' · '+entry.system),h('div',{class:'fy-grid four'},windows));
+    const windows = entry.windows.map(window => h('div',{class:'fy-kpi fy-stock-followup-window','data-window-state':window.state},h('span',{},'T+'+window.days+' 交易日'),h('strong',{class:direction(window.pct)},window.pct==null?window.label:percent(window.pct)),h('small',{},window.date||'目标日期待核验'),h('small',{},window.label)));
+    return h('article',{class:'fy-item fy-stock-followup-card'},h('strong',{},entry.date+' · '+entry.system),h('p',{class:'fy-muted'},'原冻结信号 '+entry.signalId+' · '+entry.cohort),h('div',{class:'fy-grid four fy-stock-followup-grid'},windows));
    });
-   body.replaceChildren(section('信号后的真实观察','1 / 5 / 20 / 60 交易日与今日涨跌分开',note(tracking.note),tracked.length?h('div',{class:'fy-stack'},tracked):empty('尚无与该股匹配的有效跟踪证据','不会显示其他股票或未经协议验证的收益。')));
+   body.replaceChildren(stockRadarTimelineView(researchTimeline()),section('信号后的原价格观察','T+1 / T+5 / T+20 / T+60 交易日与今日涨跌、模拟和人工成交分开',note(tracking.note),
+    tracking.asOf?h('p',{class:'fy-muted'},'观察档案截至 '+tracking.asOf+' · 显示 '+tracked.length+' 份原冻结信号'+(Number.isSafeInteger(tracking.totalSignals)?' / '+tracking.totalSignals+' 份':'')):null,
+    tracked.length?h('div',{class:'fy-stack'},tracked):empty('尚无与该股匹配的有效跟踪证据','不会显示其他股票或未经协议验证的收益。')),
+    section('执行与复盘证据','此处的雷达和价格观察不提供成交认证；未关联的成交、复盘或收益保持待核验。',
+     ctx.canEdit&&ctx.role==='edit'?button('进入原联动回放',()=>{tab='replay';paint();revealDetailTab(tabNav.querySelector('[data-detail-tab="replay"]'));},'quiet'):note('私有执行及复盘证据需要已授权身份。')));
   }else if(tab==='replay'){
    if(body.firstChild?.dataset?.replayCode!==code){const cutoff=row?.historicalClose&&chartDay?Math.min(Date.now(),Date.parse(chartDay+'T23:59:59+08:00')):null;
     const replay=createResearchReplay(ctx,{symbol:code,asOf:cutoff,signal:controller.signal,memory:ctx.viewMemory});replay.dataset.replayCode=code;body.replaceChildren(replay);}

@@ -1303,3 +1303,36 @@
  .fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-decision-plan{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fayo-app.fy-product-shell .fy-main .fy-decision-front-evidence>section{padding:8px}
 }
+
+/* SIGNAL FIELD / 15 — dated research journal and forward observations.
+ * A dedicated reading surface avoids conflating archive events with fills. */
+.fy-stock-drawer .fy-stock-research-timeline{padding:12px;border:1px solid var(--sf-chart-line);border-radius:10px;background:var(--sf-chart-paper);color:var(--sf-chart-ink);min-width:0}
+.fy-stock-drawer .fy-stock-research-timeline>h3{font-size:16px;margin:0 0 8px;color:var(--sf-chart-ink)}
+.fy-stock-drawer .fy-stock-research-timeline :is(.fy-stock-timeline-scope,.fy-stock-timeline-count){font-size:12px;color:var(--sf-chart-muted);line-height:1.65;overflow-wrap:anywhere}
+.fy-stock-drawer .fy-stock-research-timeline>select{min-height:44px;background:var(--sf-chart-raised);color:var(--sf-chart-ink);border-color:var(--sf-chart-line);margin-block:5px 8px}
+.fy-stock-drawer .fy-stock-timeline-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+.fy-stock-drawer .fy-stock-timeline-list>li{display:grid;grid-template-columns:minmax(70px,.55fr) minmax(0,1.45fr);gap:8px;align-items:start;min-width:0}
+.fy-stock-drawer .fy-stock-timeline-list time{font-size:11px;color:var(--sf-chart-muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;padding-block:6px}
+.fy-stock-drawer .fy-stock-timeline-list>li>div{display:grid;gap:4px;min-width:0;padding:8px;border:1px solid var(--sf-chart-line);border-inline-start:3px solid var(--sf-chart-accent);border-radius:8px;background:var(--sf-chart-raised);overflow-wrap:anywhere}
+.fy-stock-drawer .fy-stock-timeline-list>li[data-timeline-kind=risk]>div{border-inline-start-style:dashed;border-inline-start-color:var(--sf-chart-up)}
+.fy-stock-drawer .fy-stock-timeline-list>li[data-timeline-kind=notice]>div{border-inline-start-color:var(--sf-chart-muted)}
+.fy-stock-drawer .fy-stock-timeline-list :is(p,small){font-size:11px;color:var(--sf-chart-muted);margin:0;line-height:1.55}
+.fy-stock-drawer .fy-stock-timeline-list strong{color:var(--sf-chart-ink);font-size:13px}
+.fy-stock-drawer .fy-stock-timeline-list .fy-stock-timeline-type{font-weight:650;color:var(--sf-chart-accent)}
+.fy-stock-drawer .fy-stock-research-timeline>button{margin-block-start:10px;width:100%;min-height:44px;border:1px solid var(--sf-chart-line);background:var(--sf-chart-raised);color:var(--sf-chart-ink);border-radius:8px}
+.fy-stock-drawer .fy-stock-research-timeline :is(select,button):focus-visible{outline:2px solid var(--sf-chart-accent);outline-offset:2px}
+.fy-stock-drawer .fy-stock-followup-card{background:var(--sf-chart-paper);border-color:var(--sf-chart-line);border-radius:10px;min-width:0;color:var(--sf-chart-ink)}
+.fy-stock-drawer .fy-stock-followup-card>strong{color:var(--sf-chart-ink)}
+.fy-stock-drawer .fy-stock-followup-card>.fy-muted{color:var(--sf-chart-muted);overflow-wrap:anywhere}
+.fy-stock-drawer .fy-stock-followup-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.fy-stock-drawer .fy-stock-followup-window{background:var(--sf-chart-raised);border:1px solid var(--sf-chart-line);border-radius:8px;min-width:0}
+.fy-stock-drawer .fy-stock-followup-window :is(span,small){color:var(--sf-chart-muted);overflow-wrap:anywhere}
+.fy-stock-drawer .fy-stock-followup-window>strong{font-size:18px;color:var(--sf-chart-ink);overflow-wrap:anywhere}
+.fy-stock-drawer .fy-stock-followup-window[data-window-state=observed]>strong:is(.fy-up,.fy-positive){color:var(--sf-chart-up)}
+.fy-stock-drawer .fy-stock-followup-window[data-window-state=observed]>strong:is(.fy-down,.fy-negative){color:var(--sf-chart-down)}
+.fy-stock-drawer .fy-stock-followup-window:not([data-window-state=observed]){border-inline-start:3px dashed var(--sf-chart-muted)}
+@media(max-width:420px){
+ .fy-stock-drawer .fy-stock-timeline-list>li{grid-template-columns:minmax(0,1fr);gap:2px}
+ .fy-stock-drawer .fy-stock-timeline-list time{padding-block:0}
+ .fy-stock-drawer .fy-stock-research-timeline :is(select,button){min-height:48px;font-size:16px}
+}

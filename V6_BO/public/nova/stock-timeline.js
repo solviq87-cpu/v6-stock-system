@@ -1,4 +1,4 @@
-import {h,format} from './ui.js';
+import {h,format,dateTime} from './ui.js';
 
 // Track the observations already delivered to this authenticated page. Keep the
 // latest point per minute per provider. Never interpolate missing sessions.
@@ -122,4 +122,94 @@ export function priceLine(points,label,{digits=2,timeLabel,events=[],maxGapMinut
  }
  const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',coords.at(-1)[0]);dot.setAttribute('cy',coords.at(-1)[1]);dot.setAttribute('r','3');dot.setAttribute('fill','currentColor');svg.append(dot);
  return h('figure',{class:'fy-observed-line'},svg,h('figcaption',{},[timeLabel?.(first),timeLabel?.(last)].filter(Boolean).join(' 至 '),' · 最低 '+format(lo,digits)+' / 最高 '+format(hi,digits)));
+}
+
+
+// One display projection of the already authorized original radar journal.
+// The merged radar only retains the representative row's history; source
+// summaries are not a substitute for a complete cross-source event archive.
+export function projectStockRadarTimeline({radar,selected,code,day,now=Date.now(),canEdit=false}={}){
+ const result={state:'missing',day:null,events:[],rejected:0,total:0};
+ const instant=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
+ const dayOf=t=>instant(t)?new Date(t+28800000).toISOString().slice(0,10):null;
+ const text=v=>typeof v==='string'&&v.trim()?v.trim():null;
+ const rows=v=>Array.isArray(v)?v:[];
+ if(typeof code!=='string'||!/^\d{6}$/.test(code)||!/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!instant(now))return result;
+ let record,cutoff=now;
+ if(selected?.historicalClose===true){
+  // Never borrow today's radar for an explicitly archived stock. The passed
+  // archive must carry its original stock/day/signal identity.
+  const identities=[selected.rootSignalId,selected.stateEvidenceId,...rows(selected.signalIds)].filter(text);
+  if(!canEdit||selected.code!==code||selected.radarDay!==day||selected.poolDay!==day||
+     !text(selected.rootSignalId)||!text(selected.signalId)||!identities.includes(selected.signalId)||
+     selected.canTrade!==false)return result;
+  record=selected;
+ }else{
+  if(radar?.schemaVersion!==1||radar.scope!=='original-journal-observed-candidates'||radar.canTrade!==false||
+    radar.day!==day||!instant(radar.asOf)||radar.asOf>now)return result;
+  const matches=rows(radar.items).filter(r=>r?.code===code);
+  if(matches.length!==1)return result;
+  record=matches[0];cutoff=radar.asOf;
+ }
+ if(!text(record.rootSignalId)||record.canTrade!==false)return result;
+ const sources=rows(record.sourceConclusions);
+ // An edit-only merged record is never re-projected for a viewer, including
+ // after an identity change. The backend continues to own visibility.
+ if(!canEdit&&(record.publicMarketDiscovery!==true||!sources.length||sources.some(s=>s?.scope!=='public')))return result;
+ const events=[],seen=new Set();let rejected=0;
+ const known=t=>instant(t)&&t<=cutoff&&dayOf(t)===day;
+ const add=(kind,at,label,{source=null,quoteAt=null,price=null,reference=null}={})=>{
+  if(!known(at)||!text(label)){rejected++;return;}
+  const q=known(quoteAt)&&quoteAt<=at?quoteAt:null;
+  const event={kind,at,label,source:text(source),quoteAt:q,price:q!==null&&Number.isFinite(price)&&price>0?price:null,reference:text(reference)};
+  const key=JSON.stringify(event);if(!seen.has(key)){seen.add(key);events.push(event);}
+ };
+ add('discovery',record.firstDiscoveredAt,'首次发现',{source:record.firstSource,quoteAt:record.firstQuoteAt,price:record.firstPrice,reference:record.rootSignalId});
+ for(const s of sources){
+  if(!s||!['public','private'].includes(s.scope)||!text(s.rootSignalId)||!canEdit&&s.scope!=='public')continue;
+  for(const hit of rows(s.strategyEvidence)){
+   if(!text(hit?.id)||!text(hit?.label)){rejected++;continue;}
+   add('strategy',hit.firstSeenAt,'原策略命中 · '+hit.label,{source:hit.source,quoteAt:hit.quoteAt,reference:hit.id});
+  }
+ }
+ const labels={observed:'原条件确认',waiting:'原条件观察',invalid:'原机会失效',conflict:'原证据冲突',unknown:'原条件待核验'};
+ const transitions={near:'临界条件',confirmed:'条件确认',strengthened:'信号增强',weakened:'信号减弱',risk:'原风险触发',invalidated:'原机会失效'};
+ const ids=new Set([record.rootSignalId,...rows(record.signalIds)].filter(text));
+ for(const entry of rows(record.history)){
+  if(!entry||!ids.has(entry.signalId)){rejected++;continue;}
+  const types=rows(entry.eventTypes).filter(t=>Object.hasOwn(transitions,t));
+  const state=Object.hasOwn(labels,entry.kind)?labels[entry.kind]:null;
+  if(!state&&!types.length){rejected++;continue;}
+  const kind=entry.kind==='invalid'||entry.kind==='conflict'||types.some(t=>t==='risk'||t==='invalidated')?'risk':'condition';
+  add(kind,entry.at,[state,...types.map(t=>transitions[t])].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · '),
+   {quoteAt:entry.quoteAt,price:entry.price,reference:entry.signalId});
+ }
+ if(canEdit)for(const n of rows(record.notifications)){
+  if(!text(n?.status)){rejected++;continue;}
+  add('notice',n.at,'原通知回执 · '+n.status,{reference:n.id});
+ }
+ events.sort((a,b)=>a.at-b.at);
+ return {state:events.length?'available':'unavailable',day,events,rejected,total:events.length};
+}
+const timelineKinds={discovery:'发现',strategy:'策略',condition:'条件',risk:'风险',notice:'通知'};
+export function stockRadarTimelineView(projected){
+ const events=projected.events;
+ const scope=h('p',{class:'fy-muted fy-stock-timeline-scope'},'仅原雷达返回的同股同日记录（主记录保留历史、来源策略摘要及已授权通知回执），不是完整交易链。价格均为原记录观察；通知状态不等于成交或设备送达。');
+ if(!events.length)return h('section',{class:'fy-stock-research-timeline'},h('h3',{},'个股研究时间轴'),scope,h('p',{class:'fy-muted'},'当前缺少可核对的原雷达时间轴；不能据此认定无信号或无风险。'));
+ const list=h('ol',{class:'fy-stock-timeline-list'});
+ const filter=h('select',{'aria-label':'按研究事件类型筛选'},h('option',{value:'all'},'全部原事件'),Object.entries(timelineKinds).map(([value,label])=>h('option',{value},label)));
+ const status=h('p',{class:'fy-muted fy-stock-timeline-count',role:'status'});
+ let limit=30;
+ const more=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{limit+=30;paint();}},'显示更多原事件');
+ function paint(){
+  const visible=events.filter(e=>filter.value==='all'||e.kind===filter.value);
+  status.textContent=projected.day+' · 可读 '+events.length+' 条，匹配 '+visible.length+' 条，显示 '+Math.min(limit,visible.length)+' 条'+(projected.rejected?'；另有 '+projected.rejected+' 条无法核对':'');
+  list.replaceChildren(...visible.slice(0,limit).map(e=>h('li',{'data-timeline-kind':e.kind},
+    h('time',{},dateTime(e.at)),h('div',{},h('small',{class:'fy-stock-timeline-type'},timelineKinds[e.kind]),h('strong',{},e.label),
+     e.quoteAt?h('p',{},'原报价时点 '+dateTime(e.quoteAt)+(e.price!==null?' · 原记录价 '+format(e.price)+' 元':'')):null,
+     e.source?h('small',{},'原来源 '+e.source):null,e.reference?h('small',{},'原引用 '+e.reference):null))));
+  more.hidden=visible.length<=limit;
+ }
+ filter.addEventListener('change',()=>{limit=30;paint();});paint();
+ return h('section',{class:'fy-stock-research-timeline'},h('h3',{},'个股研究时间轴'),scope,filter,status,list,more);
 }
