@@ -1418,8 +1418,8 @@ function chart(rows,events=[],onEvent,{selectedDate,onSelect,active}={}) {
  const high=Math.max(...rows.map(r=>r.high)),low=Math.min(...rows.map(r=>r.low)),spread=high-low,width=(viewport-70)/rows.length;
  const y=value=>spread===0?132.5:230-(value-low)/spread*195,maxVolume=Math.max(1,...rows.map(r=>Number.isFinite(r.volume)?r.volume:0));
  function add(tag,attrs,text){const node=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))node.setAttribute(k,String(v));if(text)node.textContent=text;svg.append(node);return node;}
- for(let i=0;i<(spread===0?1:5);i++){const price=low+spread*i/4,yy=y(price);add('line',{x1:16,x2:viewport-50,y1:yy,y2:yy,stroke:'#465063','stroke-dasharray':'3 6'});add('text',{x:viewport-44,y:yy+4,fill:'#bec4d5','font-size':10},format(price));}
- rows.forEach((r,i)=>{const x=18+(i+.5)*width,color=r.close>r.open?'#ff929c':r.close<r.open?'#78d6ad':'#aeb1bf';add('line',{x1:x,x2:x,y1:y(r.high),y2:y(r.low),stroke:color});add('rect',{x:x-width*.28,y:Math.min(y(r.open),y(r.close)),width:Math.max(1,width*.56),height:Math.max(1,Math.abs(y(r.close)-y(r.open))),fill:color,rx:1});if(Number.isFinite(r.volume))add('rect',{x:x-width*.28,y:275-r.volume/maxVolume*27,width:Math.max(1,width*.56),height:r.volume/maxVolume*27,fill:color,opacity:.4});});
+ for(let i=0;i<(spread===0?1:5);i++){const price=low+spread*i/4,yy=y(price);add('line',{x1:16,x2:viewport-50,y1:yy,y2:yy,stroke:'var(--sf-chart-grid,#465063)','stroke-dasharray':'3 6'});add('text',{x:viewport-44,y:yy+4,fill:'var(--sf-chart-muted,#bec4d5)','font-size':10},format(price));}
+ rows.forEach((r,i)=>{const x=18+(i+.5)*width,color=r.close>r.open?'var(--sf-chart-up,#ff929c)':r.close<r.open?'var(--sf-chart-down,#78d6ad)':'var(--sf-chart-flat,#aeb1bf)';add('line',{x1:x,x2:x,y1:y(r.high),y2:y(r.low),stroke:color});add('rect',{x:x-width*.28,y:Math.min(y(r.open),y(r.close)),width:Math.max(1,width*.56),height:Math.max(1,Math.abs(y(r.close)-y(r.open))),fill:color,rx:1});if(Number.isFinite(r.volume))add('rect',{x:x-width*.28,y:275-r.volume/maxVolume*27,width:Math.max(1,width*.56),height:r.volume/maxVolume*27,fill:color,opacity:.4});});
  if(onEvent){
   const byDate=new Map();
   for(const e of events){
@@ -1431,16 +1431,16 @@ function chart(rows,events=[],onEvent,{selectedDate,onSelect,active}={}) {
    const i=rows.findIndex(r=>r.date===date);if(i<0)continue;
    const x=18+(i+.5)*width,yy=Math.max(13,y(rows[i].high)-8);
    const name=date+' · '+list.length+' 条机会归档';
-   const point=add('circle',{cx:x,cy:yy,r:5,fill:'#d970a9',tabindex:0,role:'button','aria-label':name});
+   const point=add('circle',{cx:x,cy:yy,r:5,fill:'var(--sf-chart-event,#d970a9)',tabindex:0,role:'button','aria-label':name});
    const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=list.map(e=>dateTime(e.at)+' '+e.label).join(' / ');point.append(title);
    point.addEventListener('click',()=>onEvent(list));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onEvent(list);}});
   }
  }
- for(const [j,window]of [5,10,20].entries()){const average=movingAverages(rows,window);const points=average.map((item,i)=>item.value==null?null:(18+(i+.5)*width)+','+y(item.value)).filter(Boolean);if(points.length>1)add('polyline',{points:points.join(' '),fill:'none',stroke:['#f5b4d9','#b6a1ff','#88d0d8'][j],'stroke-width':1.4});}
- for(const i of new Set([0,Math.floor(rows.length/2),rows.length-1]))add('text',{x:Math.min(viewport-90,18+i*width),y:289,fill:'#bec4d5','font-size':10},rows[i].date);
- const vertical=add('line',{y1:12,y2:275,stroke:'#c2b8ff','stroke-dasharray':'3 3','pointer-events':'none'});
- const horizontal=add('line',{x1:16,x2:viewport-50,stroke:'#c2b8ff','stroke-dasharray':'3 3','pointer-events':'none'});
- const cursor=add('circle',{r:3.5,fill:'#c2b8ff','pointer-events':'none'});
+ for(const [j,window]of [5,10,20].entries()){const average=movingAverages(rows,window);const points=average.map((item,i)=>item.value==null?null:(18+(i+.5)*width)+','+y(item.value)).filter(Boolean);if(points.length>1)add('polyline',{points:points.join(' '),fill:'none',stroke:['var(--sf-chart-ma5,#f5b4d9)','var(--sf-chart-ma10,#b6a1ff)','var(--sf-chart-ma20,#88d0d8)'][j],'stroke-width':1.4});}
+ for(const i of new Set([0,Math.floor(rows.length/2),rows.length-1]))add('text',{x:Math.min(viewport-90,18+i*width),y:289,fill:'var(--sf-chart-muted,#bec4d5)','font-size':10},rows[i].date);
+ const vertical=add('line',{y1:12,y2:275,stroke:'var(--sf-chart-accent,#c2b8ff)','stroke-dasharray':'3 3','pointer-events':'none'});
+ const horizontal=add('line',{x1:16,x2:viewport-50,stroke:'var(--sf-chart-accent,#c2b8ff)','stroke-dasharray':'3 3','pointer-events':'none'});
+ const cursor=add('circle',{r:3.5,fill:'var(--sf-chart-accent,#c2b8ff)','pointer-events':'none'});
  const inspector=createCandleInspector(rows,{selectedDate,onSelect,active,onIndex:(index,row)=>{
   const x=18+(index+.5)*width,yy=y(row.close);
   for(const [node,attrs] of [[vertical,{x1:x,x2:x}],[horizontal,{y1:yy,y2:yy}],[cursor,{cx:x,cy:yy}]]){

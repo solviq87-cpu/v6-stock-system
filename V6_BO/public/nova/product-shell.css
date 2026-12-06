@@ -1066,3 +1066,49 @@
 @media(forced-colors:active){
  .fayo-app.fy-product-shell .fy-main .fy-signal-group[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
 }
+
+/* SIGNAL FIELD / 09 — theme-aware historical chart and research archive.
+ * The stock drawer is outside the product shell. Keep its chart tokens local
+ * rather than modifying the login, modal, or other legacy drawer surfaces. */
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench){color-scheme:light;--sf-chart-paper:#ffffff;--sf-chart-raised:#f0f0f6;--sf-chart-ink:#1f2030;--sf-chart-muted:#555a70;--sf-chart-line:#d8d9e5;--sf-chart-grid:#74788c;--sf-chart-accent:#5545a5;--sf-chart-up:#ab233b;--sf-chart-down:#126945;--sf-chart-flat:#555a70;--sf-chart-ma5:#954466;--sf-chart-ma10:#5545a5;--sf-chart-ma20:#116b78;--sf-chart-event:#954466;--sf-chart-selected:#e9e3fb;--sf-chart-border:#8274b9;}
+:where(html[data-fy-theme="dark"]) .fy-stock-drawer .fy-chart:has(.fy-candle-workbench){color-scheme:dark;--sf-chart-paper:#181a22;--sf-chart-raised:#20232d;--sf-chart-ink:#f1f0f6;--sf-chart-muted:#aeb1bf;--sf-chart-line:#464956;--sf-chart-grid:#777e90;--sf-chart-accent:#c2b8ff;--sf-chart-up:#ff929c;--sf-chart-down:#78d6ad;--sf-chart-flat:#aeb1bf;--sf-chart-ma5:#f5b4d9;--sf-chart-ma10:#b6a1ff;--sf-chart-ma20:#88d0d8;--sf-chart-event:#e58ebf;--sf-chart-selected:#302a49;--sf-chart-border:#a59bd6;}
+@media(prefers-color-scheme:dark){
+ :where(html:not([data-fy-theme])) .fy-stock-drawer .fy-chart:has(.fy-candle-workbench){color-scheme:dark;--sf-chart-paper:#181a22;--sf-chart-raised:#20232d;--sf-chart-ink:#f1f0f6;--sf-chart-muted:#aeb1bf;--sf-chart-line:#464956;--sf-chart-grid:#777e90;--sf-chart-accent:#c2b8ff;--sf-chart-up:#ff929c;--sf-chart-down:#78d6ad;--sf-chart-flat:#aeb1bf;--sf-chart-ma5:#f5b4d9;--sf-chart-ma10:#b6a1ff;--sf-chart-ma20:#88d0d8;--sf-chart-event:#e58ebf;--sf-chart-selected:#302a49;--sf-chart-border:#a59bd6;}
+}
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench){background:var(--sf-chart-paper);color:var(--sf-chart-ink);border-color:var(--sf-chart-line)}
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench) :is(.fy-candle-legend,.fy-candle-heading,.fy-candle-count,.fy-candle-values dt){color:var(--sf-chart-muted)}
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench) :is(.fy-candle-heading strong,.fy-candle-values dd strong){color:var(--sf-chart-ink)}
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench) .fy-candle-inspector{background:var(--sf-chart-raised);color:var(--sf-chart-ink);border-color:var(--sf-chart-line)}
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench) .fy-candle-nav input{accent-color:var(--sf-chart-accent);background:transparent;border-color:transparent}
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench) .fy-candle-nav button{background:var(--sf-chart-selected);color:var(--sf-chart-ink);border-color:var(--sf-chart-border)}
+.fy-stock-drawer .fy-chart:has(.fy-candle-workbench) .fy-candle-nav :is(button,input):focus-visible{outline-color:var(--sf-chart-accent)}
+
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero{background:var(--product-paper);color:var(--product-ink);border-inline-start-color:var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero :is(.fy-brief-copy h2,.fy-brief-guidance dd,.fy-brief-stats strong){color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero :is(.fy-brief-copy p,.fy-brief-weather,.fy-brief-stats small,.fy-brief-guidance dt){color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-brief-link{color:var(--sf-accent);min-height:44px;white-space:normal}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero :is(.fy-brief-stats,.fy-brief-stats>div,.fy-brief-weather>span){border-color:var(--product-line)}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-brief-stats{background:var(--product-raised)}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-brief-guidance>div{border-inline-start-color:var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero :is(h2,p,dd,strong){overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-brief-weather{flex-wrap:wrap}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-weather-light{background:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-brief-weather[data-weather=unknown] .fy-weather-light{background:var(--product-muted)}
+
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments{min-width:0;border-radius:var(--sf-radius);overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments>h3{color:var(--product-ink);font-size:17px;line-height:1.5}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments>.fy-details{margin-block:8px;border:1px solid var(--product-line);border-radius:10px;background:var(--product-paper);color:var(--product-ink);padding:10px}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments :is(.fy-details>summary,.fy-facts>div>dd){color:var(--product-ink);min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments :is(.fy-facts>div>dt,.fy-muted){color:var(--product-muted);min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments .fy-facts>div{border-color:var(--product-line);font-variant-numeric:tabular-nums}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments .fy-details>summary{min-height:44px;white-space:normal}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments .fy-toolbar{flex-wrap:wrap;min-width:0;gap:8px}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments .fy-toolbar>.fy-button{min-height:44px;max-width:100%;white-space:normal}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments :is(button,summary):focus-visible{outline:2px solid var(--sf-accent);outline-offset:2px}
+.fayo-app.fy-product-shell .fy-main .fy-native-experiments:is([data-native-experiments=unavailable],[data-native-experiments=unresolved]){border-inline-start:3px solid var(--sf-warn)}
+@media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-main .fy-native-experiments .fy-facts{grid-template-columns:minmax(0,1fr)}
+ .fayo-app.fy-product-shell .fy-main .fy-native-experiments .fy-toolbar>.fy-button{flex:1 1 120px;min-height:48px}
+ .fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-brief-stats{flex-wrap:wrap;gap:8px}
+ .fayo-app.fy-product-shell .fy-brief-board .fy-brief-hero .fy-brief-stats>div{flex:1 1 100px;margin-inline-end:0}
+}

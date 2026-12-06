@@ -15,3 +15,15 @@ test("专题池查找不增补权限范围外的池",async()=>{({observedMinuteR
 test("原组数据不被搜索修改",async()=>{({observedMinuteRuns,candleSelectionIndex}=await timeline);({filterOpportunityPoolGroups}=await pools);({sectorBarPercent}=await market);assert.equal((()=>{const before=JSON.stringify(groups);filterOpportunityPoolGroups(groups,"重点研究");return JSON.stringify(groups)===before;})(),true);});
 test("资金榜条长仅归一化当前榜绝对值",async()=>{({observedMinuteRuns,candleSelectionIndex}=await timeline);({filterOpportunityPoolGroups}=await pools);({sectorBarPercent}=await market);assert.equal((()=>sectorBarPercent(-20,40)===50&&sectorBarPercent(0,40)===0&&sectorBarPercent(40,40)===100)(),true);});
 test("缺失、零基准和异常值不生成伪条长",async()=>{({observedMinuteRuns,candleSelectionIndex}=await timeline);({filterOpportunityPoolGroups}=await pools);({sectorBarPercent}=await market);assert.equal((()=>sectorBarPercent(null,100)===0&&sectorBarPercent(5,0)===0&&sectorBarPercent(NaN,100)===0)(),true);});
+
+// Source-level palette contracts; actual computed browser colors need a browser receipt.
+const {readFileSync}=require('node:fs'),{join}=require('node:path');
+const shellSource=readFileSync(join(__dirname,'../public/nova/product-shell.css'),'utf8');
+const marketSource=readFileSync(join(__dirname,'../public/nova/market.js'),'utf8');
+const chartPalettes=[...shellSource.matchAll(/\{color-scheme:(light|dark);((?:--sf-chart-[\w-]+:#[a-f0-9]{6};)+)\}/g)].map(([,mode,values])=>({mode,tokens:Object.fromEntries([...values.matchAll(/--sf-chart-([\w-]+):(#[a-f0-9]{6});/g)].map(([,k,v])=>[k,v]))}));
+function luminance(hex){const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;}
+function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+test('chart palette supports light, explicit dark and system dark without rewriting shell tokens',()=>{assert.deepEqual(chartPalettes.map(p=>p.mode),['light','dark','dark']);assert.deepEqual(chartPalettes[1].tokens,chartPalettes[2].tokens);assert.ok(shellSource.includes(':where(html:not([data-fy-theme])) .fy-stock-drawer .fy-chart:has(.fy-candle-workbench)'));});
+test('historical chart text and control labels meet source palette 4.5:1 contrast',()=>{for(const {tokens:t} of chartPalettes)for(const [fg,bg] of [['ink','paper'],['muted','paper'],['ink','raised'],['muted','raised'],['ink','selected']])assert.ok(contrast(t[fg],t[bg])>=4.5,fg+'/'+bg);});
+test('historical chart strokes meet source palette 3:1 contrast in both themes',()=>{for(const {tokens:t} of chartPalettes)for(const k of ['up','down','flat','accent','ma5','ma10','ma20','grid','event'])assert.ok(contrast(t[k],t.paper)>=3,k);});
+test('original K-line drawing uses scoped theme variables with original color fallbacks',()=>{const chart=marketSource.slice(marketSource.indexOf('function chart(rows,events=[]'),marketSource.indexOf('\nconst quoteCheckStatuses='));for(const k of ['up','down','flat','accent','ma5','ma10','ma20','grid','event','muted'])assert.match(chart,new RegExp('var\\(--sf-chart-'+k+',#[a-f0-9]{6}\\)'));});
