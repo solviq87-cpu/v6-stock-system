@@ -259,3 +259,18 @@ async function concurrentCompletion(root){
 test('two processes can fetch twice but CAS stores one immutable session completion across 20 publication races',async()=>{
  for(let round=0;round<20;round++)await temporary(concurrentCompletion);
 });
+test('increment A03: authorization revoked during temporary-file fsync cannot publish a watch attempt',async()=>{
+ for(const captureFails of [false,true])await temporary(async root=>{
+  register(root,intent());const due=t('2026-01-05T16:10:00');
+  const before=records(root).map(file=>[file,fs.readFileSync(file,'utf8')]);
+  let authorized=true,armed=false;const sync=fs.fsyncSync;
+  fs.fsyncSync=function(fd){const result=sync.call(this,fd);if(armed){armed=false;authorized=false;}return result;};
+  let result;try{result=await processWatch(root,{now:due,readCalendar:calendar,authorize:()=>authorized,capture:async()=>{armed=true;if(captureFails)throw Error('synthetic capture failure');return capture(due);}});}
+  finally{fs.fsyncSync=sync;}
+  assert.equal(authorized,false);assert.equal(result.status,'paused-authorization');assert.equal(result.processed,0);
+  assert.equal(read(root).counts.attempts,0);assert.deepEqual(records(root).map(file=>[file,fs.readFileSync(file,'utf8')]),before);
+  assert.ok(!fs.readdirSync(root,{recursive:true}).some(name=>name.endsWith('.tmp')));
+  authorized=true;const retry=await processWatch(root,{now:due,readCalendar:calendar,authorize:()=>authorized,capture:async()=>capture(due)});
+  assert.equal(retry.results[0].status,'completed');assert.equal(read(root).counts.attempts,1);
+ });
+});

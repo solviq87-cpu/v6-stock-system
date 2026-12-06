@@ -55,7 +55,12 @@ function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,ke
     if(jobOptions){
      const roots=researchPaths(jobOptions),research=readPriceEventResearch(roots.priceEventRoot,{asOf:now()});
      if(!allowed())return paused(result);
-     for(const pending of research.pendingTargets){if(!allowed())return paused(result);const receipt=scheduleStockResearchFollowup(roots.followupRoot,pending);if(!receipt.scheduled)throw Error('研究复访队列未接收');}
+     for(const pending of research.pendingTargets){
+      if(!allowed())return paused(result);let receipt;
+      try{receipt=scheduleStockResearchFollowup(roots.followupRoot,pending,()=>{if(!allowed())throw Error('研究复访授权已撤销');});}
+      catch(error){if(!allowed())return paused(result);throw error;}
+      if(!receipt.scheduled)throw Error('研究复访队列未接收');
+     }
      if(!allowed())return paused(result);
      followups=await processStockResearchFollowups(roots.followupRoot,{capture:guardedCapture,now,maxJobs:1,authorize:allowed});
      if(!allowed()||followups.status==='paused-authorization')return paused({...result,followups,dailyResearch});
