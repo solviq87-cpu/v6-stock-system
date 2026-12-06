@@ -55,7 +55,8 @@ function quoteModesAllowUse(row){
 }
 const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic','retracted','withdrawn','revoked','invalidated','superseded','expired'];
 const negativeQuoteDeclaration=(row,{ignoreConflict=false}={})=>['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row?.[k]==='string'&&!(ignoreConflict&&/^(?:conflict|conflicting)$/i.test(row[k].trim()))&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict|conflicting|simulation|simulated|synthetic|mock|fixture|stale|historical|future|unknown|not-realtime)$/i.test(row[k].trim()))||
- ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>row?.[k]!=null);
+ ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt',
+  'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt'].some(k=>row?.[k]!=null);
 const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended','halt'];
 function quoteSourceIsLiveObservation(row){
  return !explicitQuoteConflict(row)&&sourceObservationBasis(row);
@@ -104,7 +105,7 @@ function quoteSnapshotFields(row){
    ...(Object.hasOwn(row||{},'priceBasis')?{priceBasis:['unadjusted','qfq','hfq'].includes(row.priceBasis)?row.priceBasis:'unknown'}:{}),
    ...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
    ...flags,...(explicitQuoteConflict(row)||row?.tradeDate!=null&&typeof row.tradeDate!=='string'?{sourceConflict:true}:{}),
-   ...(negativeQuoteDeclaration(row)?{evidenceStatus:'invalidated'}:{}),
+   ...((negativeQuoteDeclaration(row)||invalidBooleanFlags(row,observationFlags))?{evidenceStatus:'invalidated'}:{}),
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),
@@ -140,7 +141,7 @@ function fundsObservationView(row,now=Date.now()){
  const invalidationFlags=['retracted','withdrawn','revoked','invalidated','superseded','expired',
   'fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired'];
  const invalidated=invalidBooleanFlags(row,invalidationFlags)||invalidationFlags.some(k=>row?.[k]===true)||
-  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt'].some(k=>row?.[k]!=null)||
+  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt','fundsExpiredAt'].some(k=>row?.[k]!=null)||
   ['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(row[k].trim()));
  let freshness='unknown',missingReason=null;
  if(conflict)missingReason='conflicting-funds-evidence';

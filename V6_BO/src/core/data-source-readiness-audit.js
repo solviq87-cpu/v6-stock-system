@@ -167,7 +167,7 @@ function consistentHttp(status,code){
 }
 function assertIdentity(row,snapshot,routeById){
  const source=routeById.get(row.provider);
- if(!source||source.adapter!=='public-quote-probe'||
+ if(!source||source.adapter!=='public-quote-probe'||source.market!=='CN'||source.dataClass!=='a-share-quote'||source.upstreamGroup!==row.provider||
   ['id','source','quoteSource'].some(k=>row[k]!==undefined&&row[k]!==row.provider)||
   row.upstreamGroup!==undefined&&row.upstreamGroup!==source.upstreamGroup||
   ['code','symbol'].some(k=>row[k]!==undefined&&row[k]!==snapshot.code)||

@@ -145,3 +145,19 @@ test('B27 a mixed set of citations preserves original typed claims but suppresse
  assert.equal(good.modelProseSuppressed,false);assert.equal(good.qualitativeAnswer,input.answer);
  assert.equal(good.qualitativeProseIndependentTruthCertified,false);
 });
+
+test('D08 typed claims require their own resolved citation, including valid historical zero',()=>{
+ const E=require('../src/core/research-explanation-contract');
+ const fact={id:'R1',value:0,evidenceStatus:'observed',currentValidity:'unknown'};
+ const historical={id:'H1',descriptiveOnly:true,positiveFractionPct:0};
+ const input=(id,field)=>({answer:'仅核对原条件',citations:[id],claims:[{field,citation:id,value:0}]});
+ for(const [f,field] of [[fact,'condition-value'],[historical,'history-positive-frequency']]){
+  const valid={id:f.id,evidenceStatus:'observed',refs:[{id:'fixture'}]};
+  const good=E.validateExplanation(input(f.id,field),{facts:[f],citations:[valid]});
+  assert.equal(good.claims[0].value,0);
+  for(const invalid of [{...valid,refs:[]},{id:f.id,evidenceStatus:'observed'},{...valid,evidenceStatus:'incomplete'},{id:f.id,refs:valid.refs}]){
+   assert.throws(()=>E.validateExplanation(input(f.id,field),{facts:[f],citations:[invalid]}),
+    error=>error.reasonCode==='claim-reference-not-backed');
+  }
+ }
+});

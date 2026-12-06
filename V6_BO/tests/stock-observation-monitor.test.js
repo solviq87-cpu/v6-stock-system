@@ -60,7 +60,7 @@ test('increment A03: monitor passes its exact authority guard into original foll
    './stock-research-watchlist':{processResearchWatchlist:async()=>{subsequent++;return {processed:0};}}
   };
   const mod={exports:{}},code=fs.readFileSync(require.resolve('../src/core/stock-observation-monitor'),'utf8');
-  const load=vm.runInThisContext('(function(require,module){'+code+'\\n})');load(id=>{assert.ok(Object.hasOwn(mocks,id),id);return mocks[id];},mod);
+  const load=new Function('require','module',code);load(id=>{assert.ok(Object.hasOwn(mocks,id),id);return mocks[id];},mod);
   const r=await mod.exports.createStockObservationMonitor({queueRoot:'fixture',jobOptions:{}},{now:()=>123456,isPrimary:()=>true}).runOnce();
   assert.equal(published,revoke?0:1);assert.equal(subsequent,revoke?0:2);if(revoke)assert.equal(r.status,'paused-authorization');
  }

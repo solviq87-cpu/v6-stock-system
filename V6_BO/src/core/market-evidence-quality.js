@@ -39,4 +39,15 @@ function evaluateMarketEvidence({catalogued,timestampComparable,volumeUnitVerifi
   independentlyVerified:false,exchangeVerified:false,
   canTrade:false,releaseReady:false};
 }
-module.exports={evaluateMarketEvidence};
+// Explicit adverse provenance must not disappear in a numerical reconciliation.
+// Legacy omission stays unknown; explicit boolean false remains compatible.
+function marketEvidenceAdverse(row,{historical=false}={}){
+ return ['simulated','synthetic','fixture','mock','testSample','sourceConflict','quoteSourceConflict','conflict',
+  'retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>historical?row!=null&&Object.hasOwn(row,k)&&row[k]!==false:row?.[k]!==undefined&&row[k]!==false)||
+  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt',
+   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>row?.[k]!=null)||
+  ['evidenceStatus','quoteStatus',...(historical?['feedStatus']:[])].some(k=>typeof row?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(row[k].trim()))||
+  (historical&&row!=null&&(Object.hasOwn(row,'readOnlyBackup')&&row.readOnlyBackup!==false||
+   ['complete','closed','isClosed','final'].some(k=>Object.hasOwn(row,k)&&row[k]!==true)));
+}
+module.exports={evaluateMarketEvidence,marketEvidenceAdverse};

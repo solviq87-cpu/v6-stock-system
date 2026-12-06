@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const {validateDataset}=require('./historical-validation');
+const {validateDataset,assertAdmissibleHistoricalEvidence}=require('./historical-validation');
 const {assertAppend}=require('./paper-session');
 const {aShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {observedTime}=require('./research-calendar-source');
@@ -60,6 +60,7 @@ function validateImport(data,{provider,datasetId,now=Date.now()}={}){
  if(!gate.usable)throw Error(gate.reason||'日K完成度门禁未通过');
  // Preserve the original source-time finality reason before inspecting the
  // additional declared clocks. Both gates must pass before any handoff.
+ assertAdmissibleHistoricalEvidence(data);
  knowledge(data,details.lastDate,'dataset');
  for(const stock of data.stocks){
   const symbol=String(stock.symbol||stock.code);knowledge(stock,stock.bars.at(-1).date,symbol);

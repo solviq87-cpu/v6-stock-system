@@ -19,7 +19,13 @@
     "sourceTests": 160,
     "sourceFailed": 0,
     "sourceSkipped": 0,
-    "browser": "in-progress-at-check"
+    "browser": {
+      "run": 47673671903,
+      "status": "success",
+      "actualDOM9Viewports": "success",
+      "staticInteractions": "success"
+    },
+    "mergeCommit": "753e040344cb60690af8bb76324e3cc7963943df"
   },
   "defect": "原复访与关注发布器已有assertCurrent，但处理尝试及monitor调度入口未传递回调，存在撤权发生于临时文件fsync与原子发布之间仍写入的反例。复用原发布器及原监控授权代次；无新服务或权限。",
   "files": [
@@ -194,7 +200,22 @@
     "commands": [
       "cd V6_BO && node --test tests/stock-research-followups.test.js tests/stock-research-watchlist.test.js tests/stock-observation-monitor.test.js"
     ],
-    "status": "pending exact CI"
+    "status": "previous exact CI failed on test wrapper; fixed wrapper pending new CI",
+    "previousHead": "0597d4e0b3a8095067de0a6d0746cac122d00191",
+    "previousCI": 47675591560,
+    "previousJob": 146164766902,
+    "tests": 14119,
+    "passed": 14118,
+    "failed": 1,
+    "skipped": 0,
+    "failedTAP": 13059,
+    "reason": "test dynamically wrapped source using literal backslash-n, SyntaxError; use direct CommonJS function constructor, no assertion weakening",
+    "isolatedWrapperVerification": {
+      "before": "failed",
+      "after": "passed, both original authorized and revoked branches",
+      "nativeNodeNotRunHere": true
+    },
+    "mergedBase": "753e040344cb60690af8bb76324e3cc7963943df"
   },
   "overlapChecked": [
     792,
