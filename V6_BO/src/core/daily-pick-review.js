@@ -94,7 +94,9 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);
 }
 const WINDOW_EVIDENCE='complete-original-window-v1';
-const sameFacts=(a,b)=>['open','high','low','close','suspended','volume','corporateAction'].every(k=>a[k]===b[k]);
+// A later receipt cannot erase an earlier explicit nontradable observation.
+const tradeBlocked=b=>b.suspended===true||b.tradable===false||b.status==='suspended'||b.volume===0;
+const sameFacts=(a,b)=>['open','high','low','close','suspended','volume','corporateAction'].every(k=>a[k]===b[k])&&tradeBlocked(a)===tradeBlocked(b);
 const identityOf=pick=>({symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'});
 const disputed=row=>row&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
  ['status','quoteStatus','evidenceStatus'].some(k=>row[k]==='conflict'));
@@ -102,10 +104,26 @@ function windowBase(days,target){return {days,target:target||null,status:'calend
  execution:'unknown',benchmark:null,netReturn:null,source:null,receivedAt:null};}
 function validOHLC(b){return b&&['open','high','low','close'].every(k=>positive(b[k]))&&
  b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high);}
+// Validate explicit receipt clocks without inventing missing legacy clocks.
+// Original observation can be at 15:00, but daily evidence cannot be
+// available before the existing 15:10 closing-review boundary.
+function barReceiptProblem(b,date){
+ const keys=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
+ const actual=keys.filter(k=>Object.hasOwn(b,k));
+ if(actual.some(k=>!clock(b[k])||b[k]<close(date)))return true;
+ const originals=['sourceTimestamp','observedAt'].filter(k=>b[k]!=null);
+ if(originals.some(k=>actual.some(r=>b[r]<b[k])))return true;
+ if(b.sourceTimestamp!=null&&b.observedAt!=null&&b.sourceTimestamp>b.observedAt)return true;
+ if(b.recordedAt!=null&&actual.some(k=>k!=='recordedAt'&&b[k]>b.recordedAt))return true;
+ return b.firstKnownAt!=null&&b.knownAt!=null&&b.firstKnownAt>b.knownAt;
+}
 function originalBarProblem(b,e,date,identity){
- if(disputed(b)||disputed(e.data)||disputed(b?.quality))return 'conflict';
- if(declaredObservationProblem(e.data,identity,e.recordedAt)||declaredObservationProblem(b,identity,e.data.asOf)||
-  !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b))return 'invalid-bar';
+ const parent=[e.data,e.data?.quality,e.data?.feed].filter(x=>x!=null);
+ const child=[b,b?.quality,b?.feed].filter(x=>x!=null);
+ if([...parent,...child].some(disputed))return 'conflict';
+ if(parent.some(x=>declaredObservationProblem(x,identity,e.recordedAt))||
+  child.some(x=>declaredObservationProblem(x,identity,e.data.asOf))||
+  !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b)||barReceiptProblem(b,date))return 'invalid-bar';
  return null;
 }
 function stockWindow(pick,sessions,days,events,now){
@@ -131,7 +149,7 @@ function stockWindow(pick,sessions,days,events,now){
  const {e,b}=matches.at(-1);
  if(matches.some(m=>!sameFacts(m.b,b)))return {...base,status:'conflict'};
  const meta={...base,source:e.data.provider,receivedAt:e.recordedAt,archiveHash:e.hash,observationHash:e.data.observationHash};
- if(b.suspended===true||b.tradable===false||b.status==='suspended'||b.volume===0)return {...meta,status:'suspended-or-no-volume'};
+ if(tradeBlocked(b))return {...meta,status:'suspended-or-no-volume'};
  const ohlc={open:b.open,high:b.high,low:b.low,close:b.close};
  if(pick.priceBasis!=='unadjusted')return {...meta,ohlc,status:'basis-unknown'};
  if(!positive(b.volume))return {...meta,ohlc,status:'volume-unknown'};
@@ -165,8 +183,7 @@ function stockWindow(pick,sessions,days,events,now){
   const row=chosen.get(date),issue=issues.get(date);
   if(issue)return {...meta,ohlc,status:issue,windowIssueDate:date};
   if(!row)return {...meta,ohlc,status:'missing-bar',windowIssueDate:date};
-  if(row.suspended===true||row.tradable===false||row.status==='suspended'||row.volume===0)
-   return {...meta,ohlc,status:'suspended-or-no-volume',windowIssueDate:date};
+  if(tradeBlocked(row))return {...meta,ohlc,status:'suspended-or-no-volume',windowIssueDate:date};
   if(!positive(row.volume))return {...meta,ohlc,status:'volume-unknown',windowIssueDate:date};
  }
  const actionUnresolved=[...chosen.values(),b].some(row=>row.corporateAction!==false||
