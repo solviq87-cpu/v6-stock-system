@@ -144,3 +144,47 @@ test('Monday open with only Friday quotes stays explicitly historical and preser
  assert.equal(result.meta.snapshotDay,'20261113');assert.equal(result.state.nextplan.plan.picked[0].code,'600001');
  assert.equal(result.state.idxDisc.day,'20261113');assert.equal(result.state.candidatePool[0].quoteAt,friday);
 });
+
+test('closed recovery advances a durable older session without inheriting its mood or rewriting a frozen same-day pool',t=>{
+ const h=fixture(t),thursday=Date.parse('2026-11-12T14:58:00+08:00');
+ h.setNow(thursday);
+ const old={stocks:[{code:'600001',price:9,quoteAt:thursday}],candidatePool:[{code:'600001',price:9,quoteAt:thursday}]};
+ h.open().select(old,{openDay:true,trading:true,mood:{tag:'thursday'}});
+ h.setNow(sunday);
+ const store=h.open(),current={stocks:[{code:'600002',price:10,quoteAt:friday}],candidatePool:[{code:'600002',price:10,quoteAt:friday}]};
+ const recovered=store.select(current,{openDay:false,mood:{tag:'friday'}});
+ assert.equal(recovered.meta.snapshotDay,'20261113');
+ assert.equal(recovered.meta.snapshotFieldDays.candidatePool,'20261113');
+ assert.equal(recovered.state.candidatePool[0].code,'600002');
+ assert.equal(recovered.mood.tag,'friday');
+ assert.equal(recovered.meta.canTrade,false);
+ const disk=fs.readFileSync(h.file,'utf8');
+ const restarted=h.open();
+ const restored=restarted.select({},{openDay:false});
+ assert.equal(restored.meta.snapshotDay,'20261113');
+ assert.equal(restored.mood.tag,'friday');
+ assert.equal(restored.state.candidatePool[0].code,'600002');
+ for(const input of [old,{...current,candidatePool:[{code:'600003',price:99,quoteAt:friday}]},
+  {stocks:[{code:'600004',price:20,quoteAt:sunday+86400000}]},
+  {stocks:[{code:'600004',price:20,quoteAt:friday,sourceConflict:true}]}]){
+  const result=restarted.select(input,{openDay:false});
+  assert.equal(result.meta.snapshotDay,'20261113');
+  assert.equal(result.state.candidatePool[0].code,'600002');
+ }
+ assert.equal(fs.readFileSync(h.file,'utf8'),disk);
+});
+test('open trading day after close accepts a newer provider session but cannot borrow the previous mood',t=>{
+ const h=fixture(t),thursday=Date.parse('2026-11-12T14:58:00+08:00');
+ h.setNow(thursday);const store=h.open();
+ store.select({stocks:[{code:'600001',quoteAt:thursday}],candidatePool:[{code:'600001',price:9,quoteAt:thursday}]},
+  {openDay:true,trading:true,mood:{tag:'old'}});
+ h.setNow(Date.parse('2026-11-13T15:10:00+08:00'));
+ const result=store.select({stocks:[{code:'600002',quoteAt:friday}],candidatePool:[{code:'600002',price:10,quoteAt:friday}]},
+  {openDay:true,trading:false});
+ assert.equal(result.meta.snapshotDay,'20261113');
+ assert.equal(result.meta.snapshotFieldDays.candidatePool,'20261113');
+ assert.equal(result.state.candidatePool[0].code,'600002');
+ assert.equal(result.mood,null);
+ assert.equal(result.meta.canTrade,false);
+ assert.equal(h.open().select({},{openDay:true,trading:false}).meta.snapshotDay,'20261113');
+});
