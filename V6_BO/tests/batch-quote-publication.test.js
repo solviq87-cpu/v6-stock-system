@@ -328,3 +328,11 @@ test('stale research fallback cannot bypass the final publication gate', async (
     {quoteSource: 'photo-fixture', receivedAt: start, canTrade: false})]});
   assert.equal((await h.api.fetchBatchSnapshot(['000001'])).length, 0);
 });
+
+test('raw quote and original Tencent batch consumers share the same request without merging different symbols',async()=>{
+ const h=harness();
+ const [bytes,one,two]=await Promise.all([h.api.requestQuoteBytes('https://qt.gtimg.cn/q=sz000001'),h.api.fetchBatchSnapshotTx(['000001']),h.api.fetchBatchSnapshotTx(['000002'])]);
+ assert.ok(Buffer.isBuffer(bytes));assert.equal(one[0].code,'000001');assert.equal(two[0].code,'000002');
+ assert.equal(h.wireCalls.length,2);assert.deepEqual(h.wireCalls,[['000001'],['000002']]);
+ assert.equal(h.api.inflightSize(),0);
+});
