@@ -34,3 +34,55 @@ test('editor alone can explicitly read the bounded GET; no automatic request',as
 test('draft input or radar date change invalidates late result',async()=>{let resolve;const states=[],ctx={role:'edit',api:()=>new Promise(r=>resolve=r)},reader=createCohortReader(ctx,x=>states.push(x));reader.sync(day);let pending=reader.load(req);reader.invalidate();resolve({ok:true,result:make()});a.equal(await pending,false);a.equal(states.at(-1).status,'idle');pending=reader.load(req);reader.sync(day,true);resolve({ok:true,result:make()});a.equal(await pending,false);a.equal(states.at(-1).status,'idle');});
 test('newer request supersedes old response and failure clears values',async()=>{const callbacks=[],states=[],ctx={role:'edit',api:()=>new Promise(r=>callbacks.push(r))},reader=createCohortReader(ctx,x=>states.push(x));reader.sync(day);const x=reader.load(req),y=reader.load({...req,code});callbacks[0]({ok:true,result:make()});a.equal(await x,false);callbacks[1]({ok:false});a.equal(await y,false);a.equal(states.at(-1).status,'unavailable');a.ok(!states.at(-1).lines.join('').includes('已观察'));});
 test('revocation and explicit stop discard received and pending values',async()=>{let resolve;const states=[],ctx={role:'edit',api:()=>new Promise(r=>resolve=r)},reader=createCohortReader(ctx,x=>states.push(x));reader.sync(day);let pending=reader.load(req);ctx.role='view';reader.sync(day);resolve({ok:true,result:make()});a.equal(await pending,false);ctx.role='edit';reader.sync(day);pending=reader.load(req);reader.stop();resolve({ok:true,result:make()});a.equal(await pending,false);a.deepEqual(states.at(-1).lines,[]);});
+
+function rankedReceipt({same=false,sourceSplit=false,partial=false,short=false,versionOnly=false,wide=false,unattributed=false}={}){
+ return backend.projectRadarStrategyCohort({...req,now,listCells:()=>cells,review:(d,c)=>{
+  const i=cells.findIndex(x=>x.day===d&&x.code===c),id=hash(i+1),high=['600002','600003'].includes(c);
+  if(partial&&i===0)return null;
+  const missing=short&&high,change=same?0:high?12:-3;
+  const rules=unattributed&&i===0?null:wide?Array.from({length:14},(_,j)=>({id:'radar/'+(high?'z':'a')+String(j).padStart(2,'0'),version:'v1'})):
+   [{id:versionOnly?'radar/rank':high?'radar/rank-high':'radar/rank-low',version:versionOnly&&high?'v2':'v1'}];
+  const target=new Date(Date.parse(d+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+  const x={rootSignalId:id,targetDay:target,calendarHash:hash(500),status:missing?'missing-bar':'observed-price-change',
+   anchor:{rootSignalId:id,code:c,day:d,priceBasis:'unadjusted',price:10,source:sourceSplit&&high?'eastmoney':'tencent'},
+   rules,changePct:missing?null:change,close:missing?null:10*(1+change/100),receivedAt:now-1,
+   binding:missing?null:{rootSignalId:id,anchorArchiveId:hash(1000+i),targetBarArchiveHash:hash(2000+i),observationHash:hash(3000+i),calendarHash:hash(500)}};
+  return {scope:'editor-original-radar-next-session',day:d,code:c,asOf:now,status:'available',rootCount:1,observedCount:missing?0:1,rows:[x],canTrade:false};
+ }});
+}
+const rankLines=r=>cohortReadout(r,req).filter(x=>/^第[0-9]+名 · /.test(x));
+test('historical order uses full original same-source qualified rule-version observations, not live ranking',()=>{
+ const r=rankedReceipt(),lines=rankLines(r);
+ a.equal(lines.length,2);a.ok(lines[0].startsWith('第1名 · radar/rank-high · v1'));a.ok(lines[0].includes('+12.00%'));a.ok(lines[1].startsWith('第2名 · radar/rank-low · v1'));
+ a.ok(lines.every(x=>x.includes('已观察 16/16')));a.equal(r.rankingModified,false);a.equal(r.performanceCertified,false);a.equal(r.canTrade,false);
+ a.ok(output(r).includes('不是可比收益认证、买卖建议或实时选股权重'));
+});
+test('valid equal zero historical observations share a displayed rank',()=>{
+ const lines=rankLines(rankedReceipt({same:true}));a.equal(lines.length,2);a.ok(lines.every(x=>x.startsWith('第1名')&&x.includes('平均价格变化 0.00%')));
+});
+test('separate providers cannot compete and singleton cohorts are not assigned ranks',()=>{
+ const r=rankedReceipt({sourceSplit:true}),s=output(r);a.deepEqual(rankLines(r),[]);
+ a.ok(s.includes('排序来源 eastmoney：符合门槛 1 个'));a.ok(s.includes('排序来源 tencent：符合门槛 1 个'));a.ok(s.includes('不足2个，不产生名次'));
+});
+test('missing outcomes and insufficient two-window coverage are excluded, not ranked last or as zero',()=>{
+ const r=rankedReceipt({short:true}),s=output(r);a.deepEqual(rankLines(r),[]);
+ a.ok(s.includes('符合门槛 1 个规则版本 · 未进入排序 1 个'));a.ok(s.includes('不足2个，不产生名次'));
+});
+test('missing cells and legacy unattributed roots block all historical ordering',()=>{
+ for(const r of [rankedReceipt({partial:true}),rankedReceipt({unattributed:true})]){
+  a.deepEqual(rankLines(r),[]);a.ok(output(r).includes('档案或规则归属不完整，暂停历史排序'));
+ }
+});
+test('two versions of a rule retain distinct visible identities and are never merged',()=>{
+ const lines=rankLines(rankedReceipt({versionOnly:true}));a.equal(lines.length,2);
+ a.ok(lines[0].startsWith('第1名 · radar/rank · v2'));a.ok(lines[1].startsWith('第2名 · radar/rank · v1'));
+});
+test('ordering examines all validated rule versions before display limit and discloses truncation',()=>{
+ const r=rankedReceipt({wide:true}),lines=rankLines(r);a.equal(r.strategies.length,28);a.equal(lines.length,24);
+ a.ok(lines[0].startsWith('第1名 · radar/z00'));a.ok(lines[13].startsWith('第1名 · radar/z13'));a.ok(lines[14].startsWith('第15名 · radar/a00'));
+ a.ok(output(r).includes('符合门槛共 28 个，仅展示前24个排序结果，可能省略并列项'));
+});
+test('invalid cohort receipts do not expose any rank or retain an old result',()=>{
+ const r=rankedReceipt();r.strategies[1].providers[0].assessment.status='insufficient-coverage';
+ a.equal(output(r),unknown);a.deepEqual(rankLines(r),[]);
+});

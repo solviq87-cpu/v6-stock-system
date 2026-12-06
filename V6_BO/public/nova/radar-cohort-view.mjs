@@ -47,6 +47,44 @@ function summary(s){
 function assessmentLine(a){
  return assessmentNames[a.status]+(a.averageDeltaPct===null?'':' · 后期−前期平均变化 '+format(a.averageDeltaPct)+' 个百分点 · 正向比例变化 '+format(a.positiveRateDeltaPoints)+' 个百分点');
 }
+
+function historicalRanking(strategies,complete){
+ const header='历史表现观察排序（同一原供应商、策略版本分列）';
+ if(!complete)return [header,'档案或规则归属不完整，暂停历史排序。'];
+ const providers=new Map();
+ const eligible=new Set(['descriptive-decline','descriptive-improvement','descriptive-mixed-or-flat']);
+ for(const g of strategies)for(const p of g.providers){
+  if(!providers.has(p.provider))providers.set(p.provider,{rows:[],excluded:0});
+  const group=providers.get(p.provider);
+  // The original two-window evidence gate must already have been verified.
+  // Sort the displayed two-decimal historical price change, not a strategy
+  // score or a predicted/realized return. Never pool different providers.
+  if(!eligible.has(p.assessment.status)){group.excluded++;continue;}
+  const mean=Number(format(p.averagePriceChangePct,2).replace(/,/g,''));
+  if(!finite(mean)){group.excluded++;continue;}
+  group.rows.push({id:g.id,version:g.version,mean:mean===0?0:mean,stats:p});
+ }
+ const groups=[...providers.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+ const out=[header,'按平均毛价格变化（两位小数）降序，同值并列；沿用每期8个观察、3个发现日、80%覆盖的原门槛。'];
+ if(!groups.length)return [...out,'无可排序原规则记录。'];
+ for(const [provider,group] of groups.slice(0,8)){
+  const rows=group.rows.sort((a,b)=>b.mean-a.mean||a.id.localeCompare(b.id)||a.version.localeCompare(b.version));
+  out.push('排序来源 '+provider+'：符合门槛 '+rows.length+' 个规则版本 · 未进入排序 '+group.excluded+' 个');
+  if(rows.length<2){out.push('同源符合门槛的规则版本不足2个，不产生名次。');continue;}
+  let rank=0,prior=null;
+  for(const [i,row] of rows.slice(0,24).entries()){
+   if(i===0||row.mean!==prior)rank=i+1;
+   prior=row.mean;
+   const title=Object.hasOwn(names,row.id)?names[row.id]+' ('+row.id+')':row.id;
+   out.push('第'+rank+'名 · '+title+' · '+row.version+' · 平均价格变化 '+percent(row.mean)+
+    ' · 已观察 '+row.stats.observed+'/'+row.stats.samples+' · 结果覆盖 '+format(row.stats.coverage*100,1)+'%'+
+    ' · 正向比例 '+format(row.stats.positiveRatePct,1)+'%');
+  }
+  if(rows.length>24)out.push('该来源符合门槛共 '+rows.length+' 个，仅展示前24个排序结果，可能省略并列项。');
+ }
+ if(groups.length>8)out.push('共有 '+groups.length+' 个原供应商，仅展示前8个来源的独立排序。');
+ return [...out,'各规则观察样本可重叠或不同；这是指定留存范围内的历史描述排序，不是可比收益认证、买卖建议或实时选股权重。'];
+}
 export function cohortReadout(r,request){
  const unknown=['跨日战绩回执待核验'];
  if(!validCohortScope(request)||r?.schemaVersion!==1||r.scope!=='editor-public-radar-strategy-cohort-v1'||
@@ -85,7 +123,7 @@ export function cohortReadout(r,request){
   '原根描述统计：'+summary(c),'歧义根 '+c.ambiguousRoots+' · 排除重复出现 '+c.discardedDuplicateOccurrences+' · 未归属规则根 '+c.unattributedRoots,
   ...(r.status==='no-public-records'?['所请求留存范围没有公开记录；不代表全市场或完整历史零信号。']:[]),
   '前期截止 '+r.splitDay+'，后期为之后至 '+r.day+'；每期至少8个观察、3个发现日、80%覆盖，仅供研究比较。',
-  ...lines.flat(),...(r.strategies.length>24?['规则版本共 '+r.strategies.length+' 个，仅展示前24个，请缩小范围。']:[]),
+  ...historicalRanking(r.strategies,complete),...lines.flat(),...(r.strategies.length>24?['规则版本共 '+r.strategies.length+' 个，仅展示前24个，请缩小范围。']:[]),
   '不同规则样本可能重叠；价格变化不是实际盈亏、交易胜率、正式衰减认证或上涨概率。'];
 }
 export function createCohortReader(ctx,emit){
@@ -125,7 +163,7 @@ export function createRadarCohortPanel(ctx){
  const submit=h('button',{type:'submit',class:'fy-button secondary'},'读取跨日战绩');
  const form=h('form',{class:'fy-stack',onSubmit:event=>{event.preventDefault();void reader.load({fromDay:from.value,day:to.value,code:code.value.trim()||null});}},
   h('div',{class:'fy-grid two'},h('label',{},'开始日期',from),h('label',{},'结束日期',to),h('label',{},'股票代码（可选）',code)),submit);
- const host=h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'跨日策略战绩与效果观察'),form,
+ const host=h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'跨日策略战绩与历史表现观察'),form,
   h('small',{class:'fy-muted'},'最多31个自然日、32个留存证券日单元。只读原公开归档，不增加采集或交易。'),output);
  for(const field of [from,to,code])field.addEventListener('input',reader.invalidate);
  function sync(d,loading=false){
