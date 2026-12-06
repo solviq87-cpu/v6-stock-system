@@ -18,13 +18,26 @@ const states={
 };
 export function projectNativeExperimentSummary(input,asOf){
  const unavailable={status:'unavailable',asOf:null,total:null,offset:null,limit:null,rows:[],hasMore:null,canPage:false,
-  orphanTerminalCount:null,unsupportedRecordCount:null,unresolvedScopeCount:null,requestedSymbol:null};
+  orphanTerminalCount:null,unsupportedRecordCount:null,unresolvedScopeCount:null,requestedSymbol:null,storageAvailability:null};
  if(!authority(input)||input.schemaVersion!==1||input.mode!=='native-experiment-history-readonly'||
   input.historicalOnly!==true||input.rankingAuthorized!==false||input.autoPromotion!==false||input.verifiedLive!==false||
   !instant(asOf)||input.asOf!==asOf||count(input.total)===null||count(input.offset)===null||
   !Number.isSafeInteger(input.limit)||input.limit<1||input.limit>50||!Array.isArray(input.rows)||input.rows.length>input.limit||
   input.rows.length&&input.offset+input.rows.length>input.total||
   input.requestedSymbol!==null&&!(typeof input.requestedSymbol==='string'&&/^\d{6}$/.test(input.requestedSymbol)))return unavailable;
+ // Distinguish a missing original journal from a verified empty one.
+ // Reject incomplete pages and contradictory metadata before reading rows.
+ if(input.rows.length!==Math.min(input.limit,Math.max(0,input.total-input.offset))||
+  Object.hasOwn(input,'hasMore')&&input.hasMore!==(input.offset+input.rows.length<input.total))return unavailable;
+ const issues=[input.orphanTerminalCount,input.unsupportedRecordCount,input.unresolvedScopeCount].map(count);
+ if(Object.hasOwn(input,'storageAvailability')&&input.storageAvailability!=='verified'){
+  return input.storageAvailability==='not-present'&&input.total===0&&issues.every(x=>x===0)?
+   {...unavailable,storageAvailability:'not-present'}:unavailable;
+ }
+ const storageAvailability=input.storageAvailability==='verified'?'verified':null;
+ // Legacy nonempty summaries and explicit orphan evidence remain readable.
+ // An uncertified empty response is not proof of a verified empty journal.
+ if(input.total===0&&storageAvailability===null&&!issues.some(x=>x!==null&&x>0))return unavailable;
  const rows=input.rows.map(row=>{
   const readable=authority(row)&&instant(row.recordedAt)&&row.recordedAt<=asOf;
   const status=readable&&Object.hasOwn(states,row.status)?row.status:'unknown-evidence-state';
@@ -39,8 +52,8 @@ export function projectNativeExperimentSummary(input,asOf){
    failedCount:readable?count(row.terminalCounts?.failed):null,
    reason:readable&&typeof row.reason==='string'?row.reason.slice(0,600):'原字段或研究权限无法核对'};
  });
- const unresolved=[input.orphanTerminalCount,input.unsupportedRecordCount,input.unresolvedScopeCount].some(x=>count(x)!==null&&x>0);
- return {status:input.total?'observed':unresolved?'unresolved':'empty',asOf,total:input.total,offset:input.offset,limit:input.limit,rows,
+ const unresolved=issues.some(x=>x===null||x>0);
+ return {status:input.total?'observed':unresolved?'unresolved':'empty',asOf,storageAvailability,total:input.total,offset:input.offset,limit:input.limit,rows,
   hasMore:input.offset+rows.length<input.total,canPage:input.pagingSupported===true&&input.limit===20,
   orphanTerminalCount:count(input.orphanTerminalCount),unsupportedRecordCount:count(input.unsupportedRecordCount),
   unresolvedScopeCount:count(input.unresolvedScopeCount),
