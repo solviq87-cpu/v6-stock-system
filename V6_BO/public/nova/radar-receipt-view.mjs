@@ -1,4 +1,5 @@
 import {h,dateTime,format,percent} from './ui.js';
+import {createRadarCohortPanel} from './radar-cohort-view.mjs';
 // Read only the original dedicated public receipts. No new ranking or polling.
 const count=v=>Number.isSafeInteger(v)&&v>=0;
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
@@ -124,11 +125,13 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
  const title=h('summary',{},'公开扫描回执'),body=h('div',{class:'fy-stack'}),scan=h('details',{class:'fy-details'},title,body);
  const output=h('div',{class:'fy-stack','aria-live':'polite'},h('p',{class:'fy-muted'},'选择原公开机会读取次日复盘；未发起请求。'));
  const review=!preview?h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'雷达次日复盘 · 原始价格与策略版本'),output):null;
- const host=h('div',{class:'fy-stack','data-radar-receipt-panel':true},scan,review),paint=(node,lines)=>node.replaceChildren(...lines.map(x=>h('p',{class:'fy-muted'},x)));
+ const cohort=!preview?createRadarCohortPanel(ctx):null;
+ const host=h('div',{class:'fy-stack','data-radar-receipt-panel':true},scan,review,cohort?.host),paint=(node,lines)=>node.replaceChildren(...lines.map(x=>h('p',{class:'fy-muted'},x)));
  let previous=null;const reader=review?createNextSessionReader(ctx,({lines})=>paint(output,lines)):null;
  function sync(radar,now,loading){const lines=loading?['正在切换归档日期，原公开回执暂不显示']:scanReadout(radar,now),key=JSON.stringify(lines);
   if(previous!==key){previous=key;title.textContent='公开扫描 · '+lines[0];paint(body,lines.slice(1));}
-  if(review){review.hidden=ctx.role!=='edit'||ctx.signal?.aborted===true;reader.sync(radar?.day,loading);}}
+  if(review){review.hidden=ctx.role!=='edit'||ctx.signal?.aborted===true;reader.sync(radar?.day,loading);}
+  cohort?.sync(radar?.day,loading);}
  function load(code,d){if(!review||ctx.role!=='edit'||ctx.signal?.aborted)return;review.open=true;return reader.load(code,d);}
  ctx.signal?.addEventListener?.('abort',()=>{host.hidden=true;body.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
  return {host,sync,load};
