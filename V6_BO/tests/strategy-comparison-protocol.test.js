@@ -226,3 +226,40 @@ test('C03 ordinary order and fill receipts must agree before projecting account 
  const valid=lab.describeStrategyComparison(h,{signals},roundtrip);
  assert.deepEqual(valid.systems.map(s=>s.accountMetrics),SYSTEMS.map(s=>original.systems[s].metrics));
 });
+
+test('C08 ordinary recorded cost, turnover basis and closing exposure are descriptive and never modify the ledger',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ const before=structuredClone(original),v=lab.describeStrategyComparison(h,{signals},original);
+ for(const row of v.systems){
+  const a=original.systems[row.id],s=row.executionSummary,ordinary=a.fills.filter(f=>f.execution!=='provider-settlement');
+  const gross=ordinary.reduce((n,f)=>n+f.qty*f.price,0),fees=ordinary.reduce((n,f)=>n+f.fees,0);
+  assert.equal(s.basis,'recorded-rounded-ordinary-paper-fills-and-close-valuations');
+  assert.equal(s.status,'paper-receipts-observed');assert.equal(s.ordinaryFillCount,ordinary.length);
+  assert.equal(s.buyFillCount,1);assert.equal(s.sellFillCount,1);assert.equal(s.settlementExitCount,0);
+  assert.equal(s.grossRecordedNotionalCny,Number(gross.toFixed(4)));
+  assert.equal(s.recordedOrdinaryFeesCny,Number(fees.toFixed(4)));
+  assert.equal(s.grossNotionalToInitialCashPct,Number((gross/a.metrics.initialCash*100).toFixed(4)));
+  assert.equal(s.valuationSessions,a.equity.length);assert.equal(s.investedCloseSessions,a.equity.filter(e=>e.positions>0).length);
+  assert.equal(s.maxMarkedInvestedPct,Number(Math.max(0,...a.equity.map(e=>(1-e.cash/e.equity)*100)).toFixed(4)));
+  assert.equal(s.canTrade,false);assert.equal(s.verifiedLive,false);assert.equal(s.rankingAuthorized,false);
+  assert.deepEqual(row.accountMetrics,a.metrics);
+ }
+ assert.deepEqual(original,before);
+ const bad=structuredClone(original);bad.systems.fourteen.orders[0].price++;
+ assert.equal(lab.describeStrategyComparison(h,{signals},bad).systems[0].executionSummary,null);
+});
+test('C08 zero ordinary costs only follow assessed receipts; unassessed is unknown',()=>{
+ const h=history(),empty=compare(h,[]).view;
+ assert.ok(empty.systems.every(x=>x.executionSummary===null));
+ const blocked=history();blocked.stocks[0].bars[32].volume=0;
+ const view=compare(blocked,SYSTEMS.map(s=>signal(s))).view;
+ for(const row of view.systems){
+  const s=row.executionSummary;
+  assert.equal(row.status,'no-buy-fills');assert.equal(row.paperReturnPct,null);
+  assert.equal(s.status,'no-ordinary-fills');assert.equal(s.ordinaryFillCount,0);
+  assert.equal(s.grossRecordedNotionalCny,0);assert.equal(s.recordedOrdinaryFeesCny,0);
+  assert.equal(s.investedCloseSessions,0);assert.equal(s.maxMarkedInvestedPct,0);
+ }
+ const zero=compare(h,SYSTEMS.map(s=>signal(s)),{feeBps:0,sellTaxBps:0,minCommission:0}).view;
+ assert.ok(zero.systems.every(x=>x.executionSummary.recordedOrdinaryFeesCny===0&&x.executionSummary.grossRecordedNotionalCny>0));
+});
