@@ -1,0 +1,82 @@
+{
+  "task": "B26",
+  "status": "original-engineering-acceptance-passed-ledger-merge-pending",
+  "originalAcceptance": "相同有效输入复用，计费模型不新增；相同研究证据共享，统计实际重复调用",
+  "candidate": "c9b1d5abb22578e486e92171f1128864142e0662",
+  "sourceBlobs": {
+    "V6_BO/src/research/automatic-research.js": "0251df499a6743500ec2ba312b4df9d4f302f3fd",
+    "V6_BO/src/core/research-content-dedup.js": "becd4eb63bf149d78195dc1250bf5e3b157354d1",
+    "V6_BO/src/core/research-governance-cache.js": "1cfeb75ae1c7e4525a366e917ca781898de02096",
+    "V6_BO/src/server/worker-admission-budget.js": "5f5d972928c00573254e8734f5654ef5b395bee4",
+    "V6_BO/src/core/single-model-interface.js": "4d034569df8f2ec4c058cb2342303c9b4eaeaa85",
+    "V6_BO/src/core/research-interaction-workbench.js": "d8b88f556d3cdfe885a0085da0ae4250bb52b11c",
+    "V6_BO/server.js": "c70fa5d5d2d4e0f3cf6dbe2e495aef648a239306"
+  },
+  "nativeCI": {
+    "run": 47698717991,
+    "job": 146237801649,
+    "tests": 14173,
+    "passed": 14173,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "browserCI": {
+    "run": 47698717990,
+    "job": 146237570458,
+    "status": "success",
+    "actualDOM9": "success",
+    "actualResearch36": "success",
+    "actualWorkBuddyStaticInteractions": "success"
+  },
+  "coverageRun": 47698718001,
+  "localOriginalConsumerTests": {
+    "files": 17,
+    "passed": 151,
+    "failed": 0,
+    "skipped": 0
+  },
+  "localExistingMechanismTests": {
+    "files": 4,
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptanceMapping": [
+    {
+      "criterion": "相同有效输入复用",
+      "evidence": "Original automatic research key consumes the detached immutable observation/bundle/calendar/workspace/member snapshot; root/security/date isolation, cache hit, joined flight, per-input revisions, corrupt input rejection, first retention, stable request clock and source mutation tested."
+    },
+    {
+      "criterion": "计费模型不新增",
+      "evidence": "No package, dependency, provider/model configuration or enablement changed. Existing local optional adapter remains explicitly enabled only by prior configuration; unavailable retains original deterministic baseline."
+    },
+    {
+      "criterion": "相同研究证据共享",
+      "evidence": "Same automatic result shared between joined callers and cached readers, deeply immutable. Original content dedup shares content while retaining independent source/time/scope references. Original sealed model explanation reuses only same archive/cutoff/facts/resolved citation and source-correction fingerprint; authorization and grounding rechecked."
+    },
+    {
+      "criterion": "统计实际重复调用",
+      "evidence": "Actual requests/cache hits/in-flight joins and local decision/pattern computations, source reader attempts, logical history adapter calls and explicit model adapter dispatches separately measured. Cache/in-flight model consumers report zero new dispatches; actual localhost HTTP fixture confirmed two identical explanations generated one request. Interface failures retained; protected failure response returns aggregate statistics, unauthorized/revoked replies omit them."
+    }
+  ],
+  "measurementBoundaries": [
+    "process-local counters; not lifetime accounting",
+    "logical history adapter counts are not provider HTTP physical request counts",
+    "explicit adapter dispatch counts are not model internal inference or Token certification",
+    "modelCalled preserves existing validated model-generated provenance; comparison.modelCalls identifies this request dispatches",
+    "local loopback HTTP tests are synthetic protocol fixtures, not real model-quality or profit evidence",
+    "fees remain unknown unless independently receipted; no new fee-bearing capability introduced"
+  ],
+  "performanceSample": "/workspace/141-b26-cache-cost.json: current local120bar warm-hit100 sample median4.219ms, p95 7.925ms versus original0.003/0.013ms; extra validation intentionally buys immediate content-revision detection; zero history requests; not a production SLA.",
+  "generatedAt": "2026-12-06T21:01:56.208629+00:00",
+  "mergeCommit": "0389171d8d248815671cebec6ba60292f0546538",
+  "mergeTree": "2707a6e96eda382b8cfdb6bf513c602f8e7f60ca",
+  "mergeTreeEqualsTestedHead": true,
+  "baseAtMerge": "26efe27ae52b3618b13d418b64d7ca6885a18e08",
+  "reviewSubmissions": [],
+  "unresolvedReviewThreads": [],
+  "officialCountBeforeLedgerMerge": 40,
+  "countAfterLedgerMerge": 41,
+  "remainingAfterLedgerMerge": 100
+}

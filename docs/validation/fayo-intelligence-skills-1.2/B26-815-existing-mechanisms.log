@@ -1,0 +1,38 @@
+✔ knowledge references preserve the original identity and never execute a metadata getter (2.738959ms)
+✔ zero reference budget does not allocate orphan content; malformed budgets fail closed (1.455526ms)
+✔ research claims cannot turn sparse or empty evidence into valid explanations (0.770616ms)
+✔ rejection review rejects sparse or duplicate journal identities without fabricating repeated evidence (0.99082ms)
+✔ malformed rejection reasons and missing action stay unknown rather than a learning result (0.323427ms)
+✔ watch condition state is program-owned and accessor input is rejected (0.565614ms)
+✔ a different condition cannot emit withdrawal; same condition retains state deduplication (2.589438ms)
+✔ commercial ledger refuses inherited, accessor and malformed route identities without granting permission (1.617044ms)
+✔ 真实研究投影进入原风险中心，保留时间与未知状态且不泄漏私有资料 (24.333261ms)
+✔ 原治理原因码完整投影，成本压力不冒充真实成本上涨或衰减认证 (5.702509ms)
+✔ 过期、未来、乱序与修改返回对象不能刷新或篡改原证据 (14.324503ms)
+✔ 原生徽章按原字段区分规则分、历史频率、估计和未分类研究值 (3.027634ms)
+✔ same-time governance conflicts remain unavailable until a newer receipt (16.531557ms)
+✔ impossible governance dates and invalidation cannot resurrect older evidence (8.197217ms)
+✔ L01 相同字节共享存储但引用元数据独立；不同内容绝不合并 (4.171211ms)
+✔ I01 三层输出契约：缺证/未来证据/无假设推断一律拒答，完整输出通过 (1.025622ms)
+✔ L01 a reference is globally unique across different content and nested provenance stays immutable (0.776555ms)
+✔ two background declarations cannot consume the independent risk reservation (3.583974ms)
+✔ uncertain termination retains admission until exit and a late stop cannot clear a reused slot (11.037881ms)
+✔ real nested workers share the same admission and parent termination reclaims orphaned child leases (118.68371ms)
+✔ simultaneous child admissions use atomic shared slots, not a budget per worker (71.795637ms)
+✔ an unbound child cannot manufacture a new independent budget (35.41451ms)
+✔ release provenance shares the original bounded background slots and cannot borrow the risk slot (0.410526ms)
+✔ H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown (0.451697ms)
+✔ H06 resource unknown and regressed clock do not clear the limited mode (0.167767ms)
+✔ H06 local resource probe uses only actual bounded OS/process readings (0.370957ms)
+✔ H06 opt-in adaptive budget limits new background work without borrowing risk slot (58.714858ms)
+✔ adaptive admission limits background workers when a previously normal resource probe becomes unknown (0.246163ms)
+✔ adaptive admission clock regression cannot leave two background slots available (0.109852ms)
+✔ adaptive admission resets recovery window on intermediate memory and missing observations (0.126517ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.922846
