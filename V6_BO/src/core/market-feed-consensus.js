@@ -4,7 +4,7 @@
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
 const {resolveUpstream}=require('./data-source-lineage');
-const {evaluateMarketEvidence}=require('./market-evidence-quality');
+const {evaluateMarketEvidence,marketEvidenceAdverse}=require('./market-evidence-quality');
 const {assessDailyTurnoverBar,TOLERANCE_BPS}=require('./daily-turnover-sanity');
 const sha=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const {aShareCalendarDate}=require('./a-share-calendar');
@@ -12,6 +12,7 @@ const validClock=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
 // Explicit nested metadata must agree with the containing dataset. Missing
 // legacy row metadata remains unknown; it cannot certify root declarations.
 function checkNestedMetadata(row,feed,upstream,symbol,location){
+ if(marketEvidenceAdverse(row))throw Error('多源逐层行情证据冲突或失效: '+location);
  const own=k=>Object.prototype.hasOwnProperty.call(row,k);
  const check=(field,expected)=>{if(own(field)&&row[field]!==undefined&&row[field]!==expected)
   throw Error('多源逐层元数据冲突: '+location+' '+field);};

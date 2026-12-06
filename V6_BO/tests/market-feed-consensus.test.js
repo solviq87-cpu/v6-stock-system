@@ -184,3 +184,15 @@ test('native publisher override cannot satisfy the history admission completenes
  assert.match(result.error,/证据不足/);
  assert.equal(fs.readFileSync(outputFile,'utf8'),saved);
 });
+
+test('原141 B02/B03/B06/B07：双源数值相同不能洗白根、证券或任一日K的负面证据',()=>{
+ for(const patch of [{sourceConflict:'false'},{quoteSourceConflict:true},{withdrawnAt:1790000000000},{quoteExpiredAt:1790000000000},{expired:true},{evidenceStatus:'WITHDRAWN'},{fixture:'false'}]){
+  for(const select of [x=>x,x=>x.stocks[0],x=>x.stocks[0].bars[0]]){
+   const a=feed('provider-A'),b=feed('provider-B');Object.assign(select(b),patch);
+   const before=JSON.stringify(b);
+   assert.throws(()=>compareMarketFeeds(a,b),/证据冲突或失效/);assert.equal(JSON.stringify(b),before);
+  }
+ }
+ const a=feed('provider-A'),b=feed('provider-B');b.stocks[0].bars[0].sourceConflict=false;
+ assert.equal(compareMarketFeeds(a,b).consensus,true);
+});

@@ -39,4 +39,13 @@ function evaluateMarketEvidence({catalogued,timestampComparable,volumeUnitVerifi
   independentlyVerified:false,exchangeVerified:false,
   canTrade:false,releaseReady:false};
 }
-module.exports={evaluateMarketEvidence};
+// Explicit adverse provenance must not disappear in a numerical reconciliation.
+// Legacy omission stays unknown; explicit boolean false remains compatible.
+function marketEvidenceAdverse(row){
+ return ['simulated','synthetic','fixture','mock','testSample','sourceConflict','quoteSourceConflict','conflict',
+  'retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row?.[k]!==undefined&&row[k]!==false)||
+  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt',
+   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>row?.[k]!=null)||
+  ['evidenceStatus','quoteStatus'].some(k=>typeof row?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(row[k].trim()));
+}
+module.exports={evaluateMarketEvidence,marketEvidenceAdverse};
