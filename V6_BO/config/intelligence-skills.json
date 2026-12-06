@@ -182,10 +182,10 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
-        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
-        "workflowRunId": 47551841859,
-        "jobId": 145773303883,
+        "sourceCommit": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "ciHead": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "workflowRunId": 47593638597,
+        "jobId": 145905683743,
         "scope": "多源数据适配参考：原供应商身份、独立上游、共享限流、原始证据归档。",
         "files": [
           {
@@ -194,7 +194,7 @@
           },
           {
             "path": "src/core/market-request-governor.js",
-            "blobSha": "eb0775d0e085023101a7668fa2783e40bd57924d"
+            "blobSha": "d8e6f95f1873d772fe52f2d4c4fc7a3032c7aebf"
           },
           {
             "path": "src/core/market-data-center.js",
@@ -206,7 +206,7 @@
           },
           {
             "path": "tests/market-request-governor.test.js",
-            "blobSha": "3dd179a1aaf90986ac924a77a0c7f06ef44b9472"
+            "blobSha": "038a25c52623b22fc83e7383bf28e03b8e25b6af"
           },
           {
             "path": "tests/fayo-d-history-archive-combination.test.js",
@@ -221,12 +221,12 @@
           },
           {
             "testPath": "tests/market-request-governor.test.js",
-            "number": 7732,
+            "number": 7820,
             "title": "supplier aliases share FIFO starts at least 1000ms apart, with only one active task"
           },
           {
             "testPath": "tests/fayo-d-history-archive-combination.test.js",
-            "number": 4283,
+            "number": 4284,
             "title": "real importer raw archive, latest admission and published projection share identity without confusing the two hashes"
           }
         ]
@@ -625,15 +625,15 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
-        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
-        "workflowRunId": 47551841859,
-        "jobId": 145773303883,
+        "sourceCommit": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "ciHead": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "workflowRunId": 47593638597,
+        "jobId": 145905683743,
         "scope": "原历史回测复用：订单及持仓账本、未来价格隔离、成本与滑点、涨跌停可成交性。",
         "files": [
           {
             "path": "src/strategy/position-ledger-backtest.js",
-            "blobSha": "9289b8ab503d868c02d156dee86d51b2ff2783c3"
+            "blobSha": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7"
           },
           {
             "path": "src/core/paper-replay.js",
@@ -651,17 +651,17 @@
         "checks": [
           {
             "testPath": "tests/position-ledger-backtest.test.js",
-            "number": 1007,
+            "number": 1017,
             "title": "tests/position-ledger-backtest.test.js"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8647,
+            "number": 8761,
             "title": "bad history cannot enter simulation"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8649,
+            "number": 8763,
             "title": "insufficient history rejected without synthetic prices"
           }
         ]
@@ -697,10 +697,10 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
-        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
-        "workflowRunId": 47551841859,
-        "jobId": 145773303883,
+        "sourceCommit": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "ciHead": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "workflowRunId": 47593638597,
+        "jobId": 145905683743,
         "scope": "选择性事件驱动仿真参考：原订单、成交、现金流、风险暂停与账务对账。",
         "files": [
           {
@@ -713,7 +713,7 @@
           },
           {
             "path": "src/strategy/position-ledger-backtest.js",
-            "blobSha": "9289b8ab503d868c02d156dee86d51b2ff2783c3"
+            "blobSha": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7"
           },
           {
             "path": "tests/position-ledger-backtest.test.js",
@@ -731,27 +731,27 @@
         "checks": [
           {
             "testPath": "tests/position-ledger-backtest.test.js",
-            "number": 1007,
+            "number": 1017,
             "title": "tests/position-ledger-backtest.test.js"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8645,
+            "number": 8759,
             "title": "paper account replays next-day execution and preserves auditable equity and signals"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8422,
+            "number": 8531,
             "title": "rejects duplicate immutable trade identifiers"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8417,
+            "number": 8526,
             "title": "rejects missing fee evidence instead of assuming zero"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8650,
+            "number": 8764,
             "title": "paper account rejects malformed optional risk pause limits"
           }
         ]
@@ -1376,16 +1376,16 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "workflowRunId": 47559561495,
-        "jobId": 145797670086,
+        "sourceCommit": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "ciHead": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "workflowRunId": 47593638597,
+        "jobId": 145905683743,
         "scope": "行情缓存、请求合并、供应商节流、历史归档幂等及重启读回。",
         "remaining": "生产全部网络出口、跨进程计数及实际供数恢复仍待验。",
         "files": [
           {
             "path": "src/core/market-request-governor.js",
-            "blobSha": "eb0775d0e085023101a7668fa2783e40bd57924d"
+            "blobSha": "d8e6f95f1873d772fe52f2d4c4fc7a3032c7aebf"
           },
           {
             "path": "src/core/market-data-center.js",
@@ -1405,7 +1405,7 @@
           },
           {
             "path": "tests/market-request-governor.test.js",
-            "blobSha": "3dd179a1aaf90986ac924a77a0c7f06ef44b9472"
+            "blobSha": "038a25c52623b22fc83e7383bf28e03b8e25b6af"
           }
         ],
         "checks": [
@@ -1426,17 +1426,17 @@
           },
           {
             "testPath": "tests/fayo-d-history-archive-combination.test.js",
-            "number": 4284,
+            "number": 4285,
             "title": "exact repeated import at the same receipt clock is idempotent and keeps original bytes"
           },
           {
             "testPath": "tests/fayo-d-history-archive-combination.test.js",
-            "number": 4285,
+            "number": 4286,
             "title": "offline restart uses actual archived receipt and refuses an expired payload after touching the projection"
           },
           {
             "testPath": "tests/market-request-governor.test.js",
-            "number": 7791,
+            "number": 7820,
             "title": "supplier aliases share FIFO starts at least 1000ms apart, with only one active task"
           }
         ]
@@ -1560,16 +1560,16 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "workflowRunId": 47559561495,
-        "jobId": 145797670086,
+        "sourceCommit": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "ciHead": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "workflowRunId": 47602445514,
+        "jobId": 145933714162,
         "scope": "选股冻结、交易与资金持仓对账、结果留档及重启幂等。",
         "remaining": "实际用户账本、全部真实入选及自然交易日结果仍待验。",
         "files": [
           {
             "path": "src/core/daily-pick-review.js",
-            "blobSha": "b6d76dbad45efa0063efa9f52b7c5d83ca9567dc"
+            "blobSha": "4a24c59b8d9494d21479367e6fd2e136069da16f"
           },
           {
             "path": "src/core/paper-account-reconciliation.js",
@@ -1614,17 +1614,17 @@
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8473,
+            "number": 8560,
             "title": "reconciles cash, realized P&L and FIFO position basis"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8476,
+            "number": 8563,
             "title": "rejects missing fee evidence instead of assuming zero"
           },
           {
             "testPath": "tests/six-linkage-persistence.test.js",
-            "number": 12642,
+            "number": 12765,
             "title": "original runner retains initial outcome, quarantines revision, is idempotent and refuses concurrent writer"
           }
         ]
@@ -1972,16 +1972,16 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "workflowRunId": 47559561495,
-        "jobId": 145797670086,
+        "sourceCommit": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "ciHead": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "workflowRunId": 47602445514,
+        "jobId": 145933714162,
         "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。",
         "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。",
         "files": [
           {
             "path": "src/core/daily-pick-review.js",
-            "blobSha": "b6d76dbad45efa0063efa9f52b7c5d83ca9567dc"
+            "blobSha": "4a24c59b8d9494d21479367e6fd2e136069da16f"
           },
           {
             "path": "src/core/pick-review-horizons.js",
@@ -1993,7 +1993,7 @@
           },
           {
             "path": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "blobSha": "404d30d8cd411f8d07513ff951a12a3cc73029a2"
+            "blobSha": "3b6577190f92463f28752038a94f4ec47b838ac0"
           }
         ],
         "checks": [
@@ -2009,27 +2009,27 @@
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6797,
+            "number": 6823,
             "title": "01 all five fixed original windows include every covered session and same original target"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6798,
+            "number": 6824,
             "title": "02 missing intermediate session remains recoverable missing instead of invented long-window return"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6800,
+            "number": 6826,
             "title": "04 duplicate intermediate session remains an explicit conflict"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6818,
+            "number": 6844,
             "title": "22 duplicated saved fact keys do not select whichever row appeared last"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6822,
+            "number": 6848,
             "title": "26 nonobserved saved status cannot carry a usable attributed return"
           }
         ]
@@ -2181,10 +2181,10 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "workflowRunId": 47559561495,
-        "jobId": 145797670086,
+        "sourceCommit": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "ciHead": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "workflowRunId": 47593638597,
+        "jobId": 145905683743,
         "scope": "本地回测与离线模拟：次日执行、成本、可成交性、现金持仓、可复现和未来泄漏防范。",
         "remaining": "真实授权历史供给、策略全覆盖及独立样本外绩效仍待验。",
         "files": [
@@ -2194,7 +2194,7 @@
           },
           {
             "path": "src/strategy/position-ledger-backtest.js",
-            "blobSha": "9289b8ab503d868c02d156dee86d51b2ff2783c3"
+            "blobSha": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7"
           },
           {
             "path": "src/strategy/walk-forward-backtest.js",
@@ -2216,32 +2216,32 @@
         "checks": [
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8704,
+            "number": 8759,
             "title": "paper account replays next-day execution and preserves auditable equity and signals"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8705,
+            "number": 8760,
             "title": "same history yields reproducible paper report"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8706,
+            "number": 8761,
             "title": "bad history cannot enter simulation"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8708,
+            "number": 8763,
             "title": "insufficient history rejected without synthetic prices"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8709,
+            "number": 8764,
             "title": "paper account rejects malformed optional risk pause limits"
           },
           {
             "testPath": "tests/position-ledger-backtest.test.js",
-            "number": 1010,
+            "number": 1017,
             "title": "tests/position-ledger-backtest.test.js"
           },
           {
@@ -2268,10 +2268,10 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "workflowRunId": 47559561495,
-        "jobId": 145797670086,
+        "sourceCommit": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "ciHead": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "workflowRunId": 47593638597,
+        "jobId": 145905683743,
         "scope": "原零费用和安全门禁：拒绝付费、积分、试用、超额、伪造授权、越权及外发。",
         "remaining": "第三方完整依赖链、许可证、数据权利、生产全部调用点及实际沙箱待验。",
         "files": [
@@ -2281,28 +2281,28 @@
           },
           {
             "path": "tests/system-governance.test.js",
-            "blobSha": "53fb87deb06ae2f4294001841e60f5bc883e2f53"
+            "blobSha": "e8b943db3f182960aa7112675089ea595f1b0c1e"
           }
         ],
         "checks": [
           {
             "testPath": "tests/system-governance.test.js",
-            "number": 13093,
+            "number": 13208,
             "title": "paid, trial, quota and payment-method risks are refused before requests"
           },
           {
             "testPath": "tests/system-governance.test.js",
-            "number": 13094,
+            "number": 13209,
             "title": "unknown, expired or self-asserted approval cannot allow execution"
           },
           {
             "testPath": "tests/system-governance.test.js",
-            "number": 13095,
+            "number": 13210,
             "title": "unsafe execution, private-data transfer and privilege escalation are blocked"
           },
           {
             "testPath": "tests/system-governance.test.js",
-            "number": 13096,
+            "number": 13211,
             "title": "reference and local-only candidates do not obtain execution rights"
           }
         ]
@@ -2437,10 +2437,10 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "4bdd077f215bee4b042c08e0ed45a40c76fc42f1",
-        "ciHead": "d044b44b43ef72167c6f056a7e000e5459dc8e53",
-        "workflowRunId": 47551841859,
-        "jobId": 145773303883,
+        "sourceCommit": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "ciHead": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+        "workflowRunId": 47593638597,
+        "jobId": 145905683743,
         "scope": "确定性事件重放参考：相同历史输入结果深相等、订单及成交、资金、持仓和原对账；重复及非法时点拒绝。",
         "files": [
           {
@@ -2453,7 +2453,7 @@
           },
           {
             "path": "src/strategy/position-ledger-backtest.js",
-            "blobSha": "9289b8ab503d868c02d156dee86d51b2ff2783c3"
+            "blobSha": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7"
           },
           {
             "path": "tests/paper-replay.test.js",
@@ -2471,32 +2471,32 @@
         "checks": [
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8646,
+            "number": 8760,
             "title": "same history yields reproducible paper report"
           },
           {
             "testPath": "tests/paper-replay.test.js",
-            "number": 8645,
+            "number": 8759,
             "title": "paper account replays next-day execution and preserves auditable equity and signals"
           },
           {
             "testPath": "tests/position-ledger-backtest.test.js",
-            "number": 1007,
+            "number": 1017,
             "title": "tests/position-ledger-backtest.test.js"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8414,
+            "number": 8523,
             "title": "reconciles cash, realized P&L and FIFO position basis"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8422,
+            "number": 8531,
             "title": "rejects duplicate immutable trade identifiers"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8421,
+            "number": 8530,
             "title": "rejects missing or malformed trade timestamps instead of sorting them as epoch zero"
           }
         ]
