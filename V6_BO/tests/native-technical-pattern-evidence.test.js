@@ -1,0 +1,24 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict');
+const A=require('../analysis');
+const {projectNativeTechnicalPatterns}=require('../src/core/native-technical-pattern-evidence');
+const stock={code:'600001',name:'样本股份',price:999,floatCap:100e8};
+const bars=(n=60)=>Array.from({length:n},(_,i)=>({date:new Date(Date.UTC(2026,7,1+i)).toISOString().slice(0,10),open:10,close:10,high:10.2,low:9.9,volume:100,pct:0,amount:1000}));
+const get=(r,id)=>r.patterns.find(x=>x.id==='analysis/'+id);
+const run=(rows,s=stock)=>projectNativeTechnicalPatterns({stock:s,rows});
+test('unknown or insufficient bars are never negative signals',()=>{a.ok(run([]).patterns.every(x=>x.status==='unknown'));a.ok(run(bars(4)).patterns.every(x=>x.status==='unknown'));});
+test('native N result retains a five-bar window, not an invented latest event date',()=>{const rows=bars(5);rows[0].pct=10;rows[1].pct=-2;rows[2].pct=10;
+ const x=get(run(rows),'n-limit-window');a.equal(x.status,'pass');a.equal(x.details.eventDate,null);a.equal(x.windowStartDate,rows[0].date);a.equal(x.windowEndDate,rows[4].date);});
+test('stock identity prevents default main-board threshold on growth-board rows',()=>{const rows=bars(5);rows[0].pct=10;rows[1].pct=-2;rows[2].pct=10;const s={...stock,code:'300001'};
+ a.equal(get(run(rows,s),'n-limit-window').status,'fail');rows[0].pct=20;rows[2].pct=20;a.equal(get(run(rows,s),'n-limit-window').status,'pass');});
+test('foreign code, duplicate or reverse chronology fails closed',()=>{for(const mutate of [r=>r[1].code='600002',r=>r[1].date=r[0].date,r=>r.reverse()]){const rows=bars();mutate(rows);a.ok(run(rows).patterns.every(x=>x.status==='unknown'));}});
+test('invalid explicit bar flags, mixed basis and missing OHLC do not produce evidence',()=>{for(const mutate of [r=>r[59].finalized=false,r=>r[59].suspended=true,r=>r[59].noPriceLimit=true,r=>{r[58].priceBasis='qfq';r[59].priceBasis='hfq';},r=>r[59].high=null]){const rows=bars();mutate(rows);a.ok(run(rows).patterns.every(x=>x.status==='unknown'));}});
+test('platform matches the original 15-bar formula and event is the last supplied bar',()=>{const rows=bars(20);Object.assign(rows[19],{open:10,close:10.6,high:10.7,volume:151,pct:6});
+ const r=get(run(rows),'platform-break');a.equal(r.status,'pass');a.equal(r.details.eventDate,rows[19].date);a.ok(A.candlePatternOf(rows).names.includes('平台突破'));rows[19].volume=150;a.equal(get(run(rows),'platform-break').status,'fail');});
+test('strong shape is original strongOk, full sixty bars and not a formal pool admission',()=>{const rows=bars();for(let i=0;i<rows.length;i++){const c=10+i*.1;Object.assign(rows[i],{open:c,close:c,high:c+.1,low:c-.1,pct:i===45?10:1});}
+ const r=get(run(rows),'strong-trend-shape'),native=A.trendPoolCheck({rows,price:rows.at(-1).close,code:stock.code,name:stock.name,floatCap:stock.floatCap});
+ a.equal(native.strongOk,true);a.equal(r.status,'pass');a.equal(r.details.nativeChannel,native.channel);a.equal(r.details.selectedStrongChannel,native.channel==='强势');a.equal(r.details.formalPoolAdmission,null);a.equal(r.details.geneWindow,60);
+ a.equal(get(run(rows.slice(1)),'strong-trend-shape').status,'unknown');});
+test('current no-limit declaration prevents historical limit-pattern admission',()=>{const rows=bars();A.setNoLimitFn(code=>code===stock.code);try{const r=run(rows);a.equal(get(r,'n-limit-window').status,'unknown');a.equal(get(r,'strong-trend-shape').status,'unknown');}finally{A.setNoLimitFn(null);}});
+test('input is unchanged and pending formulas are not claimed as native hits',()=>{const rows=bars();const before=JSON.stringify(rows);const r=run(rows);a.equal(JSON.stringify(rows),before);a.equal(r.verifiedLive,false);a.equal(r.canTrade,false);a.equal(r.sourceAndFinalityCertified,false);a.equal(r.notEvaluated.length,3);a.equal(r.patterns.length,3);});
+test('no stale current quote is substituted for last input close',()=>{const rows=bars();const r=run(rows);a.deepEqual(r,run(rows,{...stock,price:1}));});

@@ -1,0 +1,68 @@
+'use strict';
+// Public journal review only; not a new strategy evaluator, trade gate or ranker.
+const instant=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
+const dayOf=v=>instant(v)?new Date(v+28800000).toISOString().slice(0,10):null;
+const dayValid=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(Date.parse(v+'T00:00:00Z')).toISOString().slice(0,10)===v;
+const str=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160;
+const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteConflict=false}={}){
+ if(row?.publicMarketDiscovery!==true)return null;
+ const atDay=v=>instant(v)&&instant(now)&&v<=now&&dayOf(v)===day;
+ const known=archiveAvailable===true&&dayValid(day)&&instant(now)&&typeof row.code==='string'&&/^\d{6}$/.test(row.code);
+ const base={schemaVersion:1,scope:'original-public-journal-strategy-review',day:dayValid(day)?day:null,
+  available:false,priority:'unknown',reason:'原公开档案或时点不可用',archivedRuleCount:null,
+  currentAlignedRuleCount:null,archivedOnlyRuleCount:null,missingEvidenceCount:null,quoteGroups:[],rules:[],conflicts:[],
+  independentEvidenceCount:null,combinedScore:null,probability:null,rankingModified:false,canTrade:false};
+ if(!known)return base;
+ // The caller supplies the pre-merge public projection, never the private
+ // watch or combined card. Only exact original IDs enter the read-side count.
+ const parts=Array.isArray(row.sourceConclusions)?row.sourceConclusions.filter(x=>x?.scope==='public'):[];
+ if(parts.length!==1||!hash(parts[0]?.rootSignalId)||!hash(parts[0]?.stateEvidenceId)||
+    !Number.isSafeInteger(parts[0]?.revision)||parts[0].revision<1)return base;
+ const p=parts[0],raw=p.strategyEvidence;
+ if(!Array.isArray(raw)||raw.length>24)return base;
+ const conflicts=new Set(),groups=new Map(),byId=new Map(),rules=[],quoteGroups=new Map();
+ let missing=0;
+ if(quoteConflict===true||p.kind==='conflict'||row.kind==='conflict')conflicts.add('original-quote-conflict');
+ if(row.currentValid===true&&(row.kind!=='observed'||p.kind!=='observed'))conflicts.add('inconsistent-current-state');
+ for(const hit of raw){
+  if(!str(hit?.id)||!str(hit?.version)||!str(hit?.source)||!atDay(hit?.quoteAt)||!atDay(hit?.firstSeenAt)){missing++;continue;}
+  const key=JSON.stringify([hit.id,hit.version]),identity=JSON.stringify([hit.source,hit.quoteAt]);
+  if(!byId.has(hit.id))byId.set(hit.id,new Set());
+  byId.get(hit.id).add(hit.version);
+  if(!groups.has(key))groups.set(key,{id:hit.id,version:hit.version,identities:new Map()});
+  const g=groups.get(key);
+  if(!g.identities.has(identity))g.identities.set(identity,{source:hit.source,quoteAt:hit.quoteAt});
+  if(str(p.strategyVersion)&&p.strategyVersion!==hit.version)conflicts.add('record-rule-version-mismatch');
+ }
+ for(const versions of byId.values())if(versions.size>1)conflicts.add('multiple-versions-for-rule');
+ for(const g of groups.values())if(g.identities.size!==1)conflicts.add('ambiguous-rule-quote-identity');
+ const currentClock=dayOf(now)===day&&atDay(row.currentQuoteAt)&&now-row.currentQuoteAt<=15000&&str(row.currentQuoteSource)&&
+  typeof row.currentPrice==='number'&&Number.isFinite(row.currentPrice)&&row.currentPrice>0;
+ const confirmed=conflicts.size===0&&row.kind==='observed'&&p.kind==='observed'&&row.currentValid===true&&currentClock;
+ for(const [key,g]of groups){
+  const ambiguous=g.identities.size!==1||byId.get(g.id).size!==1||(str(p.strategyVersion)&&p.strategyVersion!==g.version);
+  const sample=g.identities.size===1?[...g.identities.values()][0]:null;
+  const aligned=!!(!ambiguous&&confirmed&&sample&&sample.quoteAt===row.currentQuoteAt&&sample.source===row.currentQuoteSource);
+  const state=ambiguous?'conflict':aligned?'current-source-time-aligned':'archive-only';
+  rules.push({id:g.id,version:g.version,state,quoteAt:ambiguous?null:sample.quoteAt,source:ambiguous?null:sample.source});
+  if(ambiguous)continue;
+  const qkey=JSON.stringify([sample.source,sample.quoteAt]);
+  if(!quoteGroups.has(qkey))quoteGroups.set(qkey,{source:sample.source,quoteAt:sample.quoteAt,ruleKeys:new Set()});
+  quoteGroups.get(qkey).ruleKeys.add(key);
+ }
+ rules.sort((a,b)=>a.id.localeCompare(b.id)||a.version.localeCompare(b.version));
+ const alignedCount=rules.filter(r=>r.state==='current-source-time-aligned').length;
+ const invalid=row.kind==='invalid'||p.kind==='invalid';
+ const priority=invalid?'risk-review':conflicts.size||missing?'evidence-review':
+  alignedCount?'confirmed-observation':row.kind==='waiting'?'waiting-observation':rules.length?'archive-review':'unknown';
+ const reason={ 'risk-review':'原公共记录已失效，优先核对原风险；不产生交易指令',
+  'evidence-review':'规则版本、报价身份或原证据缺失待核对',
+  'confirmed-observation':'原公共确认与归档规则的来源及报价时点一致；不证明独立事实',
+  'waiting-observation':'原条件尚待确认','archive-review':'仅有归档证据，不是当前规则命中','unknown':'未提供可核对规则证据'}[priority];
+ return {...base,available:true,priority,reason,archivedRuleCount:rules.length,currentAlignedRuleCount:alignedCount,
+  archivedOnlyRuleCount:rules.filter(r=>r.state==='archive-only').length,missingEvidenceCount:missing,
+  quoteGroups:[...quoteGroups.values()].map(q=>({source:q.source,quoteAt:q.quoteAt,ruleCount:q.ruleKeys.size})).sort((a,b)=>a.quoteAt-b.quoteAt||a.source.localeCompare(b.source)),
+  rules,conflicts:[...conflicts].sort()};
+}
+module.exports={projectPublicStrategyReview};
