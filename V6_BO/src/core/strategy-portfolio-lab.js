@@ -263,6 +263,29 @@ function recordedOrderReceiptsMatch(account){
   return isDeepStrictEqual(f,receipt);
  });
 }
+// Read-only statistics over the already validated original paper receipts.
+// Gross notional includes both ordinary buys and sells. It is not annualized
+// turnover, real fills, an unrounded ledger reconstruction, or settlement cost.
+function recordedExecutionSummary(account,assessed,lineageKnown){
+ if(!assessed||!lineageKnown)return null;
+ const ordinary=account.fills.filter(f=>f.execution!=='provider-settlement');
+ const safeRounded=n=>finite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER?Number(n.toFixed(4)):null;
+ const gross=ordinary.reduce((sum,f)=>sum+f.qty*f.price,0);
+ const fees=ordinary.reduce((sum,f)=>sum+f.fees,0);
+ const marks=account.equity;
+ const invested=marks.every(e=>e.equity>0)?Math.max(0,...marks.map(e=>(1-e.cash/e.equity)*100)):null;
+ return {schemaVersion:1,basis:'recorded-rounded-ordinary-paper-fills-and-close-valuations',
+  status:ordinary.length?'paper-receipts-observed':'no-ordinary-fills',
+  ordinaryFillCount:ordinary.length,buyFillCount:ordinary.filter(f=>f.side==='buy').length,
+  sellFillCount:ordinary.filter(f=>f.side==='sell').length,
+  settlementExitCount:account.fills.length-ordinary.length,
+  grossRecordedNotionalCny:safeRounded(gross),recordedOrdinaryFeesCny:safeRounded(fees),
+  grossNotionalToInitialCashPct:safeRounded(gross/account.metrics.initialCash*100),
+  valuationSessions:marks.length,investedCloseSessions:marks.filter(e=>e.positions>0).length,
+  maxMarkedInvestedPct:invested===null?null:safeRounded(invested),
+  verifiedLive:false,rankingAuthorized:false,canTrade:false,
+  limitations:'普通纸面买卖成交额及记录费用，不含权益结算费用或独立滑点分解；成交额/初始资金不是年化换手；持仓按收盘估值日，不代表日内占用或真实成交。'};
+}
 // Summarize an ALREADY computed independent replay. No new signals, scoring,
 // account ledger, return arithmetic, ranking or promotion logic is created.
 function describeStrategyComparison(history,native,portfolios){
@@ -349,7 +372,7 @@ function describeStrategyComparison(history,native,portfolios){
    evaluatorVersions:[...new Set(known.map(s=>s.evaluatorVersion))].sort(),
    paperReturnPct:lineageKnown&&assessed&&bought?account.metrics.returnPct:null,
    paperDrawdownPct:lineageKnown&&assessed&&bought?account.metrics.maxDrawdownPct:null,
-   accountMetrics:lineageKnown?{...account.metrics}:null,buyFills:lineageKnown?bought:null,orderCount:account.orders.length,
+   accountMetrics:lineageKnown?{...account.metrics}:null,executionSummary:recordedExecutionSummary(account,assessed,lineageKnown),buyFills:lineageKnown?bought:null,orderCount:account.orders.length,
    blockedOrders:account.metrics.blockedOrders,openPositions:account.metrics.openPositions,
    versionAttribution:lineageKnown?account.versionAttribution:null,accountEvidenceFingerprint:digest(account)};
  });
