@@ -9,6 +9,44 @@ import {readExecutionChecklist} from './execution-evidence.mjs';
 
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const price=value=>finite(value)?format(value)+' 元':'缺少后台价位';
+// Card summaries are readouts of the accepted original decision only. They
+// cannot infer strategy independence, recompute scores or grant execution.
+export function decisionCardEvidenceReadout(card){
+ const roster=card?.resonanceStrategies,count=card?.resonanceScore;
+ const validRoster=Number.isSafeInteger(count)&&count>0&&Array.isArray(roster)&&roster.length===count&&
+  roster.every(s=>s&&typeof s.id==='string'&&s.id.trim()&&typeof s.label==='string'&&s.label.trim())&&
+  new Set(roster.map(s=>s.id)).size===count;
+ const labels=validRoster?roster.map(s=>s.label):[],ids=new Map(validRoster?roster.map(s=>[s.id,s.label]):[]);
+ const groups=card?.sharedQuoteGroups;
+ const validGroups=validRoster&&Array.isArray(groups)&&groups.every(g=>Array.isArray(g)&&g.length>1&&
+  new Set(g).size===g.length&&g.every(id=>ids.has(id)));
+ const shared=validGroups?groups.map(g=>g.map(id=>ids.get(id))):null;
+ const calculatedAt=card?.calculatedAt;
+ const known=t=>Number.isSafeInteger(t)&&t>0&&t<8e15&&Number.isSafeInteger(calculatedAt)&&calculatedAt<8e15&&t<=calculatedAt;
+ const q=card?.quoteBasis;
+ const quote=q&&typeof card.code==='string'&&/^\d{6}$/.test(card.code)&&q.code===card.code&&finite(q.price)&&q.price>0&&q.price===card.price&&
+  typeof q.source==='string'&&q.source.trim()&&q.source===card.quoteSource&&known(q.quoteAt)&&known(q.receivedAt)&&q.quoteAt<=q.receivedAt&&
+  q.quoteAt===card.quoteAt&&q.receivedAt===card.receivedAt?
+  {price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt}:null;
+ return {count:validRoster?count:null,labels,shared,quote,strategyAt:known(card?.strategyAt)?card.strategyAt:null,
+  calculatedAt:known(calculatedAt)?calculatedAt:null};
+}
+function decisionFrontEvidence(card){
+ const r=decisionCardEvidenceReadout(card);
+ return h('div',{class:'fy-decision-front-evidence'},
+  h('section',{class:'fy-decision-resonance','aria-label':'原策略命中名单'},
+   h('h4',{},'原策略命中名单'),
+   r.labels.length?h('ul',{},r.labels.map(label=>h('li',{},label))):h('p',{class:'fy-muted'},'策略名单待核验'),
+   h('p',{class:'fy-muted'},r.shared?.length?'原记录共用报价：'+r.shared.map(group=>group.join('、')).join(' / '):
+    r.shared?'原记录未列出共用报价组':'共用报价组待核验'),
+   h('small',{class:'fy-muted'},'共振不是独立证据数量、上涨概率或执行许可。')),
+  h('section',{class:'fy-decision-quote-readout','aria-label':'原决策报价与时点'},
+   h('h4',{},'原决策报价（非持续实时价）'),
+   h('strong',{},r.quote?price(r.quote.price):'待核验'),
+   h('dl',{},[['报价来源',r.quote?.source||'未知'],['源端报价',r.quote?dateTime(r.quote.quoteAt):'未知'],
+    ['实际取得',r.quote?dateTime(r.quote.receivedAt):'未知'],['策略依据',r.strategyAt?dateTime(r.strategyAt):'未知'],
+    ['决策计算',r.calculatedAt?dateTime(r.calculatedAt):'未知']].map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{},value))))));
+}
 function planEvidence(card){
  const lineage=card.lineage||{},council=card.council||{},quality=card.centerQuality||lineage.quality||{},ranking=card.factorRanking;
  const components=Array.isArray(quality.quality?.components)?quality.quality.components:[];
@@ -76,7 +114,7 @@ function miniCandles(rows){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox',`0 0 ${w} ${height}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','实际历史日 K 线');
  for(const [i,r]of rows.entries()){
-  const color=r.close>=r.open?'#ed94bc':'#69cbb0',x=pad+step*(i+.5);
+  const color=r.close>r.open?'var(--sf-up,#ed94bc)':r.close<r.open?'var(--sf-down,#69cbb0)':'var(--product-muted,#acb9cf)',x=pad+step*(i+.5);
   const wick=document.createElementNS(svg.namespaceURI,'line');
   for(const [key,value]of Object.entries({x1:x,x2:x,y1:y(r.high),y2:y(r.low),stroke:color,'stroke-width':1}))wick.setAttribute(key,value);
   const body=document.createElementNS(svg.namespaceURI,'rect');
@@ -126,15 +164,17 @@ export function createDecisionHome(ctx,brief=null){
  function cardNode(card){
   const plan=card.plan||{},record=history.get(card.day+':'+card.code);
   const open=event=>ctx.chooseDecision?.(card,event.currentTarget);
-  const node=h('article',{class:'fy-decision-card','data-code':card.code,'data-day':card.day,'data-selected':String(selected(card))},
+  const node=h('article',{class:'fy-decision-card','data-code':card.code,'data-day':card.day,'data-selected':String(selected(card)),'data-signal-card':'decision'},
+   h('p',{class:'fy-signal-card-kind'},'后台决策 · 执行仍需原门禁复核'),
    h('button',{type:'button',class:'fy-decision-stock','data-code':card.code,'data-day':card.day,onClick:open,
     'aria-label':`${card.name||card.code} ${card.code}，打开决策详情`},
     h('span',{},h('strong',{},card.name||card.code),h('small',{},card.code)),
     h('span',{class:'fy-decision-score'},h('b',{},format(card.score,0)),h('small',{},'精选评分（非上涨概率）'))),
    h('div',{class:'fy-decision-tags'},h('b',{'data-resonance':card.resonanceScore},'共振 '+card.resonanceScore+' 策略'),
     ...(card.themes||[]).slice(0,2).map(t=>h('span',{},t))),
-   h('p',{class:'fy-decision-reason'},card.reason||card.selectionWhy||'尚未返回具体入选依据，不能据此确认选择原因'),
-   h('p',{class:'fy-muted'},'风险：原计划止损 '+price(plan.stop)+'；目标价不是收益保证，仍受费用、滑点及 T+1 限制。'),
+   decisionFrontEvidence(card),
+   h('p',{class:'fy-decision-reason'},h('strong',{},'入选依据 · '),card.reason||card.selectionWhy||'尚未返回具体入选依据，不能据此确认选择原因'),
+   h('p',{class:'fy-muted fy-decision-risk-readout'},'风险：原计划止损 '+price(plan.stop)+'；目标价不是收益保证，仍受费用、滑点及 T+1 限制。'),
    h('dl',{class:'fy-decision-plan'},
     h('div',{class:'fy-decision-buy'},h('dt',{},'买入区间'),h('dd',{},format(plan.buyLow)+'～'+format(plan.buyHigh))),
     h('div',{},h('dt',{},'止损位'),h('dd',{},format(plan.stop))),
@@ -146,7 +186,8 @@ export function createDecisionHome(ctx,brief=null){
      ' · 取得于 '+dateTime(record.receivedAt)+'（日线日期，非实时价）':'沿用历史行情接口')),
    h('div',{class:'fy-decision-actions'},button('查看依据',open,'quiet'),
     ctx.canEdit?button('加入模拟盘',()=>ctx.prefillPaper?.(card),'primary'):h('small',{},'当前身份仅可查看')),
-   h('small',{class:'fy-decision-proof'},card.day+' · '+dateTime(card.vendorQuoteAt??card.quoteAt)+' · '+(card.quoteSource||card.source||'')),planEvidence(card));
+   h('small',{class:'fy-decision-proof'},card.day+' · '+dateTime(card.vendorQuoteAt??card.quoteAt)+' · '+(card.quoteSource||card.source||'')),
+   h('small',{class:'fy-decision-action-scope fy-muted'},'模拟盘入口仅预填原计划；不代表实际成交。'),planEvidence(card));
   return node;
  }
  async function loadMini(card){
