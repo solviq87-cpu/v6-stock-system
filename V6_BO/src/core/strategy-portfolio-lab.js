@@ -1,4 +1,5 @@
 'use strict';
+const {isDeepStrictEqual}=require('node:util');
 /** Four INDEPENDENT research portfolios, built exclusively from dated native strategy
  * pass/fail/unknown signals. Signal at close t may fill no earlier than open t+1.
  * Paper estimates: no broker connection, no claimed live liquidity or fill guarantee. */
@@ -251,6 +252,17 @@ function assertAccountComparisonEvidence(account,{cfg,valuationDates,stocks,pass
   !recordedWinRateMatches(m.winRatePct,sellCount,definiteWins,roundedZeroExits)||
   (m.sharpeEstimate!==null&&!finite(m.sharpeEstimate))||m.sharpeEstimate!==recordedSharpeEstimate(rows)||typeof m.halted!=='boolean')invalid();
 }
+// Ordinary filled orders are copies of the exact original fill receipts.
+// Corporate settlement flows are separate records, not ordinary executions.
+function recordedOrderReceiptsMatch(account){
+ if(!Array.isArray(account?.fills)||!Array.isArray(account.orders))return false;
+ const ordinary=account.fills.filter(f=>f?.execution!=='provider-settlement');
+ const filled=account.orders.filter(o=>o?.status==='filled');
+ return ordinary.length===filled.length&&ordinary.every((f,i)=>{
+  const {status,...receipt}=filled[i];
+  return isDeepStrictEqual(f,receipt);
+ });
+}
 // Summarize an ALREADY computed independent replay. No new signals, scoring,
 // account ledger, return arithmetic, ranking or promotion logic is created.
 function describeStrategyComparison(history,native,portfolios){
@@ -284,7 +296,7 @@ function describeStrategyComparison(history,native,portfolios){
  const pairRows=[];
  const buyKeys=Object.fromEntries(SYSTEMS.map(id=>{
   const account=portfolios.systems?.[id],keys=new Set();
-  let valid=Array.isArray(account?.fills);
+  let valid=recordedOrderReceiptsMatch(account);
   if(valid)for(const fill of account.fills){
    if(fill?.side!=='buy')continue;
    const ref=fill.signalRef,key=JSON.stringify([fill.symbol,fill.signalDate]),signal=bySystem[id].get(key);
@@ -353,7 +365,7 @@ function describeStrategyComparison(history,native,portfolios){
   fingerprint:groupInputs?digest(groupInputs):null,inputs:groupInputs,productionCertified:false,rankingAuthorized:false};
  const invalidLineage=SYSTEMS.some(id=>buyKeys[id]===null);
  return {schemaVersion:1,mode:'native-strategy-protocol-comparison',status:invalidLineage?'unavailable':commonEvaluatedSignals?'shared-protocol-descriptive-only':'insufficient-common-evaluated-signals',
-  ...(invalidLineage?{reason:'独立组合买入成交与原信号身份或下一交易日不一致，保留诊断但不展示该账户收益'}:{}),
+  ...(invalidLineage?{reason:'独立组合买入成交与原信号身份或下一交易日不一致，或普通委托与成交回执不一致，保留诊断但不展示该账户收益'}:{}),
   scope:'existing-four-native-systems-only',datasetFingerprint,signalsFingerprint:digest(native.signals),protocolFingerprint,fairComparisonGroup,
   source:history.source,provider:history.provider||null,asOf:history.asOf,retrievedAt:history.retrievedAt??null,
   dataset,protocol:{...cfg,signalStart:windowDates[0],signalEnd:windowDates.at(-1),entryStart:dates[cfg.startDay],valuationThrough:dates.at(-1),
