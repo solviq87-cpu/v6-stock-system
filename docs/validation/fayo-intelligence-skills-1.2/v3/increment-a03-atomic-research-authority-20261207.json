@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41项第一批历史审计A01/A02/A03/A04相关共同缺口；原队列复用；D07关联不重复销账",
+  "base": "e9beb6dd3e75a2d4b522a0eaa504ac8f2574f009",
+  "priorLedger": {
+    "commit": "bc98bf2cbc025dd5ab677ee45872101ee89a5333",
+    "pr": 806,
+    "accepted": 5,
+    "remaining": 36
+  },
+  "priorNative": {
+    "pr": 806,
+    "ci": 47673671831,
+    "job": 146158626419,
+    "tests": 14120,
+    "failed": 0,
+    "skipped": 0,
+    "sourceJob": 146158626417,
+    "sourceTests": 160,
+    "sourceFailed": 0,
+    "sourceSkipped": 0,
+    "browser": "in-progress-at-check"
+  },
+  "defect": "原复访与关注发布器已有assertCurrent，但处理尝试及monitor调度入口未传递回调，存在撤权发生于临时文件fsync与原子发布之间仍写入的反例。复用原发布器及原监控授权代次；无新服务或权限。",
+  "files": [
+    {
+      "path": "V6_BO/src/core/stock-research-followups.js",
+      "baselineBlob": "09b05af863c61c7b169fd311ccf9f26d1cfe4537"
+    },
+    {
+      "path": "V6_BO/src/core/stock-research-watchlist.js",
+      "baselineBlob": "00ee3b5b13357e45c931a28609965ec0e0fa5c4b"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-monitor.js",
+      "baselineBlob": "f241f690dbb7e15d0f60eaafbc7ffd6f120af6b2"
+    },
+    {
+      "path": "V6_BO/tests/stock-research-followups.test.js",
+      "baselineBlob": "2509a2194ecda08a0ba74a26f9d099b1e8191e61"
+    },
+    {
+      "path": "V6_BO/tests/stock-research-watchlist.test.js",
+      "baselineBlob": "e66bb5195a841cf93b3004da1c2202fd363cb865"
+    },
+    {
+      "path": "V6_BO/tests/stock-observation-monitor.test.js",
+      "baselineBlob": "05b8ad43cdf83a8e4276ee5efd03c0a380f03bf9"
+    }
+  ],
+  "isolated": {
+    "method": "V8实际旧/新处理与发布函数，模拟文件系统、时间及授权变化；不是真实Node磁盘、生产或现场",
+    "oldCorrect": 3,
+    "candidateCorrect": 8,
+    "total": 8,
+    "scenarios": [
+      {
+        "kind": "followup",
+        "revoke": false,
+        "captureFailed": false,
+        "old": true,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        },
+        "candidateResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        }
+      },
+      {
+        "kind": "followup",
+        "revoke": true,
+        "captureFailed": false,
+        "old": false,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        },
+        "candidateResult": {
+          "published": 0,
+          "cleaned": 1,
+          "paused": true
+        }
+      },
+      {
+        "kind": "followup",
+        "revoke": true,
+        "captureFailed": true,
+        "old": false,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        },
+        "candidateResult": {
+          "published": 0,
+          "cleaned": 1,
+          "paused": true
+        }
+      },
+      {
+        "kind": "watch",
+        "revoke": false,
+        "captureFailed": false,
+        "old": true,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        },
+        "candidateResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        }
+      },
+      {
+        "kind": "watch",
+        "revoke": true,
+        "captureFailed": false,
+        "old": false,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        },
+        "candidateResult": {
+          "published": 0,
+          "cleaned": 1,
+          "paused": true
+        }
+      },
+      {
+        "kind": "watch",
+        "revoke": true,
+        "captureFailed": true,
+        "old": false,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "cleaned": 1,
+          "paused": false
+        },
+        "candidateResult": {
+          "published": 0,
+          "cleaned": 1,
+          "paused": true
+        }
+      },
+      {
+        "kind": "monitor",
+        "revoke": false,
+        "old": true,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "subsequent": 2,
+          "paused": false
+        },
+        "candidateResult": {
+          "published": 1,
+          "subsequent": 2,
+          "paused": false
+        }
+      },
+      {
+        "kind": "monitor",
+        "revoke": true,
+        "old": false,
+        "candidate": true,
+        "oldResult": {
+          "published": 1,
+          "subsequent": 0,
+          "paused": true
+        },
+        "candidateResult": {
+          "published": 0,
+          "subsequent": 0,
+          "paused": true
+        }
+      }
+    ]
+  },
+  "native": {
+    "commands": [
+      "cd V6_BO && node --test tests/stock-research-followups.test.js tests/stock-research-watchlist.test.js tests/stock-observation-monitor.test.js"
+    ],
+    "status": "pending exact CI"
+  },
+  "overlapChecked": [
+    792,
+    802,
+    804,
+    805,
+    807
+  ],
+  "acceptanceDelta": 0,
+  "productionWrites": [],
+  "newFees": 0
+}

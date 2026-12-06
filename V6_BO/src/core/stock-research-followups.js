@@ -134,7 +134,10 @@ async function processStockResearchFollowups(root,{capture,now=Date.now,maxJobs=
    if(!allowed())return paused(results);
    const dir=privateDir(path.join(state.attemptRoot,entry.event.id),true);
    if(!allowed())return paused(results);
-   const published=publish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT);results.push({...view(readState(root).jobs.find(j=>j.event.id===entry.event.id)),published,reused:!published});
+   const revoked=Error('研究复访授权已撤销');let published;
+   try{published=publish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT,()=>{if(!allowed())throw revoked;});}
+   catch(error){if(error===revoked)return paused(results);throw error;}
+   results.push({...view(readState(root).jobs.find(j=>j.event.id===entry.event.id)),published,reused:!published});
   }return {processed:results.length,results,running:false,...flags};
  }catch{throw Error('研究复访处理或完整性校验失败');}finally{active.delete(key);}
 }

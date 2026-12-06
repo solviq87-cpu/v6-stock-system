@@ -47,3 +47,21 @@ test('production push observer is admitted after gates and observer failure cann
   if(['allowed','throw','disabled'].includes(mode)){assert.equal(ctx._pushLast.sent,true,mode);assert.ok(logs.some(l=>l.status.startsWith('✅')),mode);}
  }
 });
+test('increment A03: monitor passes its exact authority guard into original follow-up publication',async()=>{
+ for(const revoke of [false,true]){
+  let epoch=0,published=0,subsequent=0;
+  const mocks={
+   './stock-observation-queue':{processStockObservationQueue:async()=>({processed:0,results:[]})},
+   '../server/stock-observation-job':{},
+   './stock-observation-research':{researchPaths:()=>({followupRoot:'fixture-followup',watchRoot:'fixture-watch',priceEventRoot:'fixture-price'})},
+   './price-event-research-agent':{readPriceEventResearch:()=>({pendingTargets:[{symbol:'600001'}]})},
+   './stock-research-followups':{scheduleStockResearchFollowup:(_root,_job,guard)=>{if(revoke)epoch++;guard?.();published++;return {scheduled:true};},processStockResearchFollowups:async()=>{subsequent++;return {processed:0};}},
+   '../research/shortline-notice-scheduler':{noticeAuthorityVersion:()=>epoch},
+   './stock-research-watchlist':{processResearchWatchlist:async()=>{subsequent++;return {processed:0};}}
+  };
+  const mod={exports:{}},code=fs.readFileSync(require.resolve('../src/core/stock-observation-monitor'),'utf8');
+  const load=vm.runInThisContext('(function(require,module){'+code+'\\n})');load(id=>{assert.ok(Object.hasOwn(mocks,id),id);return mocks[id];},mod);
+  const r=await mod.exports.createStockObservationMonitor({queueRoot:'fixture',jobOptions:{}},{now:()=>123456,isPrimary:()=>true}).runOnce();
+  assert.equal(published,revoke?0:1);assert.equal(subsequent,revoke?0:2);if(revoke)assert.equal(r.status,'paused-authorization');
+ }
+});
