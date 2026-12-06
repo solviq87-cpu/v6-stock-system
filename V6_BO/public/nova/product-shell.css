@@ -1001,7 +1001,10 @@
 }
 /* SIGNAL FIELD / 05 — notification receipts, source directory and operations. */
 .fayo-app.fy-product-shell .fy-main :is(.fy-signal-inbox,.fy-signal-settings){min-width:0;gap:14px;overflow-wrap:anywhere}
-.fayo-app.fy-product-shell .fy-main .fy-signal-news-item{background:var(--product-paper);border:1px solid var(--product-line);border-inline-start:3px solid var(--sf-accent);border-radius:11px;padding:13px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-news-item{background:var(--product-paper);border:1px solid var(--product-line);border-inline-start:3px solid var(--sf-accent);border-radius:11px;padding:13px;min-width:0;
+ --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);color:var(--product-ink)
+}
+.fayo-app.fy-product-shell .fy-main .fy-signal-news-item .fy-item-head>time{color:var(--product-muted)}
 .fayo-app.fy-product-shell .fy-main .fy-signal-news-source{display:block;color:var(--product-muted);line-height:1.6;border-top:1px solid var(--product-line);padding-block-start:8px;margin-block-start:8px}
 .fayo-app.fy-product-shell .fy-main .fy-signal-news-item :is(h3,p,a){overflow-wrap:anywhere;word-break:break-word}
 .fayo-app.fy-product-shell .fy-main .fy-push-channel-summary{border-radius:var(--sf-radius);background:var(--product-paper);border-color:var(--product-line);border-inline-start:3px solid var(--sf-accent);min-width:0;overflow-wrap:anywhere}
@@ -1301,7 +1304,12 @@
 .fayo-app.fy-product-shell .fy-main .fy-decision-card :is(button,summary):focus-visible{outline:2px solid var(--sf-accent);outline-offset:2px}
 @media(max-width:620px){
  .fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-decision-actions .fy-button{min-height:48px}
- .fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-decision-plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+ /* Keep all four original plan fields readable before the lower evidence blocks. */
+ .fayo-app.fy-product-shell .fy-main .fy-decision-cards .fy-decision-card{gap:6px}
+ .fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-signal-card-kind{padding:3px 8px}
+ .fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-decision-stock{min-height:44px}
+ .fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-decision-plan{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 6px;padding-block:5px}
+ .fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-decision-plan dt{overflow-wrap:anywhere}
  .fayo-app.fy-product-shell .fy-main .fy-decision-front-evidence>section{padding:8px}
 }
 
