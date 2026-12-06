@@ -2,49 +2,94 @@
 // Adapt existing monitor admission and trend predicates to observations only.
 // No extra provider calls, future daily closes, new probability or model weight.
 const A=require('../../analysis');
+const {createHash}=require('node:crypto');
 const {createSettledDailyResearchFilter}=require('../core/kline-source-continuity');
 const {batchDiscoveryCodes}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
-const versions=new WeakMap();let nextVersion=0;
-function identity(x){if(!x||typeof x!=='object')return null;if(!versions.has(x))versions.set(x,++nextVersion);return versions.get(x);}
+const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
+const quoteFields=['code','name','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','speed','amount','turnover','floatCap','suspended','tradable'];
+const barFields=['date','close','high','low','volume','pct','exRights','corporateAction'];
+const pick=(r,keys)=>Object.fromEntries(keys.map(k=>[k,r?.[k]]));
+// Nonfinite/undefined values cannot collide with explicit null or numbers.
+// Unrecognized object-valued data disables reuse instead of serializing it.
+function contextKey(values){
+ try{
+  const encode=v=>Array.isArray(v)?['a',...v.map(encode)]:v===null?['null']:v===undefined?['undefined']:
+   typeof v==='number'?['n',Object.is(v,-0)?'-0':String(v)]:typeof v==='string'?['s',v]:
+   typeof v==='boolean'?['b',v]:(()=>{throw Error('non-scalar context');})();
+  const raw=JSON.stringify(encode(values));
+  return raw.length<=65536?createHash('sha256').update(raw).digest('hex'):null;
+ }catch{return null;}
+}
+function samePrint(original,q,now){
+ return original&&quoteSourceIsLiveObservation(original)&&Number.isSafeInteger(q.quoteAt)&&q.quoteAt<=now&&now-q.quoteAt<=15000&&original.quoteAt===q.quoteAt&&typeof original.quoteSource==='string'&&original.quoteSource.trim()&&
+  original.quoteSource===q.quoteSource&&Number.isFinite(original.price)&&original.price>0&&original.price===q.price&&
+  (original.code==null||original.code===q.code);
+}
+function revoked(r){
+ return r.revoked===true||r.retracted===true||r.canNotify===false||r.sourceConflict===true||r.quoteSourceConflict===true||
+  ['invalidated','expired','rejected','withdrawn','conflict'].includes(r.status);
+}
 function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=()=>null,candidateRows=[],nativeSignals=[]}={}){
  const admitted=new Set(batchDiscoveryCodes({rows:quotes,receivedAt:now,now}));
  const candidates=new Map();for(const r of candidateRows||[]){if(!candidates.has(r?.code))candidates.set(r?.code,[]);candidates.get(r?.code).push(r);}
  const settled=createSettledDailyResearchFilter(now),today=new Date(now+28800000).toISOString().slice(0,10);
- const evaluate=(q,checks)=>{
-  if(A.isJunkName(q.name||'')||q.suspended===true||q.tradable===false)return [];
-  const sealed=Number.isFinite(q.pct)&&A.isLimitUp(q.code,q.name,q.pct);
-  const native=nativeSignals.filter(s=>s.code===q.code&&s.originalQuote?.quoteAt===q.quoteAt);
+ function prepare(input){
+  // A synchronous prepared snapshot supplies BOTH cache identity and execution.
+  // No object-identity shortcut for mutable K-line or fund cache rows.
+  const q=pick(input,quoteFields),admittedHere=admitted.has(q.code),blocked=A.isJunkName(q.name||'')||q.suspended===true||q.tradable===false;
+  const sealed=!blocked&&Number.isFinite(q.pct)&&A.isLimitUp(q.code,q.name,q.pct);
+  const native=blocked?[]:nativeSignals.filter(s=>s?.code===q.code&&!revoked(s)&&samePrint(s.originalQuote,q,now)&&
+   typeof s.type==='string'&&Array.isArray(s.conditionEvidence)).slice(0,24).map(s=>({
+    type:s.type,logic:s.logic,risk:s.risk,invalidWhen:s.invalidWhen,version:s.strategyVersion,
+    conditionShape:s.conditionEvidence.map(c=>[c?.id,c?.operator,c?.threshold]),
+    conditionIdentity:s.conditionEvidence.map(c=>[c?.id,c?.operator,c?.threshold,c?.value,c?.source,c?.updatedAt]),signalId:s.signalId}));
   const earlyWindow=Number.isFinite(q.pct)&&q.pct>=-1&&q.pct<2;
-  if(!admitted.has(q.code)&&!sealed&&!native.length&&!earlyWindow)return [];
-  if(!native.length&&(![q.amount,q.turnover,q.floatCap].every(Number.isFinite)||q.amount<2e8||q.turnover<2||q.turnover>15||q.floatCap<35e8))return [];
-  const out=[],add=(id,family,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family,label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
-  if(markRule(checks,'radar/market-discovery',admitted.has(q.code)))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');
-  const snapshot=getHistory(q.code),bars=snapshot?settled(snapshot).filter(b=>b.date<today).slice(-61):[];
-  if(bars.length>=27&&bars.every(b=>[b.close,b.high,b.low,b.volume].every(Number.isFinite)&&b.close>0&&b.volume>0&&b.exRights!==true&&(b.corporateAction==null||b.corporateAction===false))){
-   const funds=getFundDays(q.code),recentFunds=Array.isArray(funds)?funds.slice(-3):[];
-   const datedFunds=recentFunds.length===3&&recentFunds.every((r,i)=>typeof r.date==='string'&&r.date<=today&&(!i||recentFunds[i-1].date<r.date))?recentFunds:null;
-   const tr=A.trendCheck({rows:bars,fundDays:datedFunds,price:q.price});
-   const hygiene=A.trendHygiene(bars,q.price,q.floatCap),gentle=hygiene.capOk===true&&!A.trendVerdict(hygiene,'温和').jumpy;
-   // trendCheck expects its final row to be today's bar. Here every bar is a
-   // closed historical row, so include yesterday in the resistance boundary.
-   const priorHigh20=Math.max(...bars.slice(-20).map(b=>b.high));
-   if(markRule(checks,'radar/prior-high',admitted.has(q.code)&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','trend','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
-   if(markRule(checks,'radar/small-up',gentle&&earlyWindow&&tr?.aboveMa5&&tr.up3&&tr.shrinkUp))add('small-up','latent','原连续小阳线观察','沿用原trendCheck连续上涨、缩量且站在均线之上的条件；不是买入信号。',null,'不再满足连续上涨、缩量或均线条件');
-   if(markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原资金记录连续三日为正且原趋势条件站上均线。','资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
+  const eligible=!blocked&&(admittedHere||sealed||native.length>0||earlyWindow)&&
+   (native.length>0||[q.amount,q.turnover,q.floatCap].every(Number.isFinite)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
+  let bars=null,funds=null,original=[];
+  if(eligible){
+   const snapshot=getHistory(q.code),rows=snapshot?settled(snapshot).filter(b=>b.date<today).slice(-61):[];
+   if(rows.length>=27&&rows.every(b=>[b.close,b.high,b.low,b.volume].every(Number.isFinite)&&b.close>0&&b.volume>0&&b.exRights!==true&&(b.corporateAction==null||b.corporateAction===false))){
+    bars=rows.map(b=>pick(b,barFields));
+    const rawFunds=getFundDays(q.code),recentFunds=Array.isArray(rawFunds)?rawFunds.slice(-3):[];
+    if(recentFunds.length===3&&recentFunds.every((r,i)=>r&&typeof r.date==='string'&&r.date<=today&&(!i||recentFunds[i-1].date<r.date)))funds=recentFunds.map(r=>pick(r,['date','main']));
+   }
+   // A candidate from a different original print remains in its owning
+   // candidate archive; it must not be relabelled as this print's match.
+   original=(candidates.get(q.code)||[]).filter(c=>!revoked(c)&&samePrint(c,q,now)&&
+    Number.isSafeInteger(c.quoteAt)&&c.quoteAt<=now&&now-c.quoteAt<=15000&&new Date(c.quoteAt+28800000).toISOString().slice(0,10)===today)
+    .map(c=>({label:typeof c.strategy==='string'?c.strategy:typeof c.strategyName==='string'?c.strategyName:null,quoteAt:c.quoteAt,version:c.strategyVersion}))
+    .filter(c=>c.label).slice(0,24);
   }
-  if(markRule(checks,'radar/limit-observation',sealed))add('limit-observation','relay','涨停及连板观察','当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。','涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。','打开涨停、停牌、风险变化或报价过期');
-  for(const c of candidates.get(q.code)||[]){
-   // A current quote never renews an undated/old strategy conclusion.
-   if(c.revoked===true||c.canNotify===false||['invalidated','expired','rejected'].includes(c.status)||now-c.quoteAt>15000||!Number.isSafeInteger(c.quoteAt)||new Date(c.quoteAt+28800000).toISOString().slice(0,10)!==today||c.quoteAt>now||!c.quoteSource)continue;
-   const label=typeof c.strategy==='string'?c.strategy:typeof c.strategyName==='string'?c.strategyName:null;
-   if(label)add('original-'+label,'resonance',label,'同日原候选策略 '+label+'，原策略报价 '+new Date(c.quoteAt).toISOString()+'。','各策略可能共享同一行情，不能按命中数量提高事实置信度。','原候选撤销、跨交易日或相应证据失效');
+  const key=contextKey([today,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
+   bars?.map(b=>barFields.map(k=>b[k])),funds?.map(r=>[r.date,r.main]),
+   original.map(c=>[c.label,c.quoteAt,c.version]),
+   native.map(s=>[s.type,s.logic,s.risk,s.invalidWhen,s.version,s.signalId,s.conditionIdentity])]);
+  function run(checks){
+   if(!eligible)return [];
+   const out=[],add=(id,family,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family,label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
+   if(markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');
+   if(bars){
+    const tr=A.trendCheck({rows:bars,fundDays:funds,price:q.price});
+    const hygiene=A.trendHygiene(bars,q.price,q.floatCap),gentle=hygiene.capOk===true&&!A.trendVerdict(hygiene,'温和').jumpy;
+    // Retain the original closed-bar resistance boundary, including yesterday.
+    const priorHigh20=Math.max(...bars.slice(-20).map(b=>b.high));
+    if(markRule(checks,'radar/prior-high',admittedHere&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','trend','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
+    if(markRule(checks,'radar/small-up',gentle&&earlyWindow&&tr?.aboveMa5&&tr.up3&&tr.shrinkUp))add('small-up','latent','原连续小阳线观察','沿用原trendCheck连续上涨、缩量且站在均线之上的条件；不是买入信号。',null,'不再满足连续上涨、缩量或均线条件');
+    if(markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原资金记录连续三日为正且原趋势条件站上均线。','资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
+   }
+   if(markRule(checks,'radar/limit-observation',sealed))add('limit-observation','relay','涨停及连板观察','当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。','涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。','打开涨停、停牌、风险变化或报价过期');
+   for(const c of original)add('original-'+c.label,'resonance',c.label,'同日原候选策略 '+c.label+'，原策略报价 '+new Date(c.quoteAt).toISOString()+'。','各策略可能共享同一行情，不能按命中数量提高事实置信度。','原候选撤销、跨交易日或相应证据失效');
+   for(const s of native)out.push({id:'native/'+s.type,family:signalFamily(s.type),label:s.type,kind:'native-observation',conditionShape:s.conditionShape.map(c=>[...c]),reason:s.logic||'原盘中策略命中；正式通知仍须原审核',risk:s.risk||'独立风险尚需核验',invalidWhen:s.invalidWhen||'原策略条件失效',source:q.quoteSource,importance:3});
+   return out.slice(0,24);
   }
-  for(const s of native){if(typeof s.type!=='string'||!Array.isArray(s.conditionEvidence))continue;out.push({id:'native/'+s.type,family:signalFamily(s.type),label:s.type,kind:'native-observation',conditionShape:s.conditionEvidence.map(c=>[c.id,c.operator,c.threshold]),reason:s.logic||'原盘中策略命中；正式通知仍须原审核',risk:s.risk||'独立风险尚需核验',invalidWhen:s.invalidWhen||'原策略条件失效',source:q.quoteSource,importance:3});}
-  return out.slice(0,24);
- };
- evaluate.contextFor=q=>{const h=getHistory(q.code),f=getFundDays(q.code);return [identity(h),h?.rows?.length,h?.rows?.at(-1)?.date,identity(f),f?.length,f?.at(-1)?.date,(candidates.get(q.code)||[]).map(c=>[identity(c),c.quoteAt,c.status,c.revoked,c.canNotify,c.strategy,c.strategyName,c.quoteSource,c.strategyVersion]),nativeSignals.filter(s=>s.code===q.code).map(s=>[s.type,s.originalQuote?.quoteAt,s.conditionEvidence?.map(c=>[c.id,c.value,c.threshold,c.operator])])];};
+  return {key,run};
+ }
+ const evaluate=(q,checks)=>prepare(q).run(checks);
+ evaluate.prepare=prepare;
+ evaluate.contextFor=q=>prepare(q).key;
  return evaluate;
 }
 module.exports={createOpportunityEvaluator};

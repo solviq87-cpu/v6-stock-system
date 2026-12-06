@@ -6738,9 +6738,9 @@ function observePublicRadarQuotes(quotes,scope){
     if(!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify){recordRuleReceipt(q.code,'quote-blocked');continue;}
     const prior=_radarEvaluatedQuotes.get(q.code);
     if(prior && q.quoteAt<prior.quoteAt){recordRuleReceipt(q.code,'older-quote');continue;}
-    const key=JSON.stringify([q.quoteAt,q.quoteSource,q.price,q.pct,q.speed,q.amount,q.turnover,q.floatCap,evaluate.contextFor(q)]);
-    const reused=prior?.key===key,ruleChecks=reused?prior.ruleChecks:createRuleChecks();
-    const matches=reused?prior.matches:evaluate(q,ruleChecks);
+    const prepared=evaluate.prepare(q),key=prepared.key;
+    const reused=key!==null&&prior?.key===key,ruleChecks=reused?prior.ruleChecks:createRuleChecks();
+    const matches=reused?prior.matches:prepared.run(ruleChecks);
     recordRuleReceipt(q.code,reused?'reused':'evaluated',ruleChecks);
     _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt,ruleChecks});
     if(!matches.length){const old=_radarPublicObservations.get(q.code);if(old)_radarPublicObservations.set(q.code,{...old,...q,ts:now,status:'withdrawn',retracted:true});continue;}
