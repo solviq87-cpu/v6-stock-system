@@ -79,8 +79,8 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
     'data-risk-assessment':risk.assessmentState||'unable-to-assess','data-risk-contract':risk.riskContract?.version||'unknown'},
     h('div',{class:'fy-item-head'},h('strong',{},risk.object?.label||risk.object?.id||'风险事项'),
       h('span',{class:'fy-tag'},currentLabel)),
-    h('div',{class:'fy-risk-statuses'},h('span',{},evidenceStates[risk.evidenceState]||'证据尚未验证'),
-      h('span',{},dataStates[risk.dataState]||'数据缺失'),h('span',{},actionStates[risk.actionState]||'动作无法确认'),
+    h('div',{class:'fy-risk-statuses',role:'group','aria-label':'独立风险证据、数据及动作状态'},h('span',{'data-risk-axis':'evidence'},evidenceStates[risk.evidenceState]||'证据尚未验证'),
+      h('span',{'data-risk-axis':'data'},dataStates[risk.dataState]||'数据缺失'),h('span',{'data-risk-axis':'action'},actionStates[risk.actionState]||'动作无法确认'),
       ['warning','critical'].includes(risk.severity)?h('span',{},'原提醒：'+severity[risk.severity]):null,
       risk.executionStatus!=='not-applicable'?h('span',{},execution[risk.executionStatus]||'执行未知'):null,
       group?.muted?h('span',{},'通知静音 · 站内限制保留'):null),
@@ -358,7 +358,7 @@ export function renderRiskWorkbench(ctx){
   let accountId='pool',epoch=0,activeCategory='',lastRead=0,busy=false,controller=null;
   const chooser=h('select',{class:'fy-input','aria-label':'风险账户'},h('option',{value:'pool'},'A·跟单盘'),h('option',{value:'pre'},'B·预选盘'));
   const content=h('div',{class:'fy-stack'},unknown('正在读取原账户风险证据…'));
-  const filters=h('div',{class:'fy-toolbar','aria-label':'风险范围'});
+  const filters=h('div',{class:'fy-toolbar fy-signal-risk-filters',role:'group','aria-label':'风险范围'});
   let report=null,receipt=null,expiryTimer=null;
   const receiptTracker=createRiskReceiptTracker(),mutationGate=createRiskMutationGate();
   function dropReceipt(){clearTimeout(expiryTimer);expiryTimer=null;receipt=null;}
@@ -389,7 +389,8 @@ export function renderRiskWorkbench(ctx){
       if(failure)ctx.notify?.(failure.message,'error');else await load();
     };
     const open=new Set([...content.querySelectorAll('details[open][id]')].map(node=>node.id));
-    const active=report.risks.filter(row=>row.status!=='resolved'&&(!activeCategory||row.category===activeCategory));
+    const unresolved=report.risks.filter(row=>row.status!=='resolved');
+    const active=unresolved.filter(row=>!activeCategory||row.category===activeCategory);
     const urgent=active.filter(row=>['critical','warning'].includes(row.severity)||row.riskLevel>0||row.lastValidRisk?.riskLevel>0);
     const primary=(urgent.length?urgent:active).slice(0,urgent.length?5:2),primaryIds=new Set(primary.map(row=>row.id));
     const secondary=active.filter(row=>!primaryIds.has(row.id));
@@ -398,6 +399,7 @@ export function renderRiskWorkbench(ctx){
     const riskList=section('需要处理的事项',note(report.account.label+' · 来源读取 '+dateTime(report.generatedAt)),
       h('div',{class:'fy-metrics'},metric('需要处理',riskSummaryCount(report.summary.actionable)),metric('证据未知',riskSummaryCount(report.summary.unknown)),
         metric('风险读取时私密通知',report.runtime?.privateChannel==='configured'?'已配置':report.runtime?.privateChannel==='unconfigured'?'未就绪':'配置未知','当前配置见通道状态；无接收证据不称送达')),
+      h('p',{class:'fy-signal-collection-receipt'},'筛选：'+(category[activeCategory]||'全部')+' · 原未解除风险记录 '+active.length+' / '+unresolved.length+' 条；下方另保留缺档风险，不表示已解除或安全。'),
       ...primary.map(row=>riskCard(row,report,{ctx,mutate,canAct})),
       secondary.length?h('details',{class:'fy-details',id:'risk-other-evidence'},h('summary',{},'其他风险与证据缺口（'+secondary.length+'）'),
         ...secondary.map(row=>riskCard(row,report,{ctx,mutate,canAct}))):null,
@@ -443,7 +445,11 @@ export function renderRiskWorkbench(ctx){
     catch(error){if(turn===epoch&&!active.signal.aborted&&connection.available()){dropReceipt();report=null;lastRead=0;content.replaceChildren(unknown(error.message));}}
     finally{if(turn===epoch)busy=false;}
   }
-  filters.append(button('全部',()=>{activeCategory='';render();},'quiet'),...Object.entries(category).map(([id,label])=>button(label,()=>{activeCategory=id;render();},'quiet')));
+  const filterControls=new Map([['','全部'],...Object.entries(category)].map(([id,label])=>{
+    const control=button(label,()=>{activeCategory=id;for(const [key,node] of filterControls)node.setAttribute('aria-pressed',String(key===activeCategory));render();},'quiet');
+    control.setAttribute('aria-pressed',String(id===activeCategory));return [id,control];
+  }));
+  filters.append(...filterControls.values());
   chooser.addEventListener('change',()=>{accountId=chooser.value;dropReceipt();report=null;content.replaceChildren(unknown('正在读取所选原账户…'));void load();});
   const channelInfo=h('div',{'aria-live':'polite'});
   watchChannelStatus(ctx,()=>{const v=channelStatusFor(ctx,'private',channelFlag(report?.runtime?.privateChannel));channelInfo.replaceChildren(note('私密推送 · '+v.label+'；'+v.reason));});

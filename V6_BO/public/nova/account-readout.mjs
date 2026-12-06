@@ -123,3 +123,25 @@ export function accountOverview(paper){
  if(paper?.hidden===true)return {pool:null,pre:null,hidden:true};
  return {pool:record(paper?.pool)?paper.pool:null,pre:record(paper?.pre)?paper.pre:null,hidden:false};
 }
+
+// Presentation-only receipts; original accounting and execution permission are unchanged.
+export function accountCollectionReadout(rows){
+ const records=accountRows(rows);
+ return records===null?{count:null,label:'原集合待核验，不代表零记录'}:{count:records.length,label:'本次返回 '+records.length+' 条记录 · 原返回范围'};
+}
+
+export function holdingSelectionReadout(visible,selected){
+ const codes=new Set((accountRows(visible)||[]).map(row=>row.code));
+ const keys=selected instanceof Set?[...selected]:[];
+ const total=keys.length,shown=keys.filter(code=>codes.has(code)).length;
+ return {total,shown,hidden:total-shown};
+}
+
+export function accountValueDirection(value){
+ return typeof value==='number'&&Number.isFinite(value)?value>0?'fy-up':value<0?'fy-down':'':'';
+}
+
+export function accountScopeLabel(key,kind='paper'){
+ const name=key==='pool'?'A · 策略跟踪':key==='pre'?'B · 机会预选':null;
+ return name?name+(kind==='ledger'?'模拟账本':'模拟账户'):'模拟账户身份待核验';
+}

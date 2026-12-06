@@ -961,3 +961,40 @@
  .fayo-app.fy-product-shell .fy-main .fy-signal-research-bench>.fy-toolbar>*{max-width:100%}
  .fy-signal-comparison-grid,.fy-signal-period-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* SIGNAL FIELD / 04 — independent account records and risk evidence. */
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets{min-width:0;gap:14px;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-metrics{grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:9px;margin-block:12px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-metric{min-width:0;background:var(--product-raised);border-color:var(--product-line);border-radius:11px;padding:12px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-metric strong{font-size:clamp(18px,2vw,25px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-declared-book,.fy-signal-account-panel,.fy-signal-confirmed-position){min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-account-scope{display:block;padding:7px 10px;margin:0 0 8px;background:var(--product-raised);border-inline-start:3px solid var(--product-muted);color:var(--product-ink);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main :is([data-signal-account-scope=confirmed],[data-signal-account-scope=pool])>.fy-signal-account-scope{border-inline-start-color:var(--sf-accent)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-declared-card{padding:14px;border-radius:var(--sf-radius);background:var(--product-paper);border-color:var(--product-line);min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-declared-card[data-holding-alert=warn]{border-inline-start:3px solid var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-declared-card[data-holding-alert=danger]{border-inline-start:3px solid var(--sf-up)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-holding-grid{grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets :is(.fy-toolbar,.fy-item-head){flex-wrap:wrap;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-toolbar .fy-button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-toolbar :is(input,select){min-width:0;max-width:100%}
+.fayo-app.fy-product-shell .fy-main .fy-signal-asset-tools input[type=search]{min-width:0;flex:1 1 180px}
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-selection-status,.fy-signal-collection-receipt){margin:5px 0;padding:8px 10px;border:1px solid var(--product-line);border-radius:8px;background:var(--product-raised);color:var(--product-muted);font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-selection-status[data-hidden-selection=true]{color:var(--sf-warn);border-color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-account-panel .fy-table-wrap{max-width:100%;overflow-x:auto}
+.fayo-app.fy-product-shell .fy-main .fy-signal-account-panel .fy-table .fy-up{color:var(--sf-up)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-account-panel .fy-table .fy-down{color:var(--sf-down)}
+.fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-item{background:var(--product-paper);border-color:var(--product-line);border-radius:11px;padding:13px;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-item[data-risk-severity=critical]{border-inline-start:3px solid var(--sf-up)}
+.fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-item[data-risk-severity=warning]{border-inline-start:3px solid var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-item[data-risk-severity=unknown]{border-inline-start:3px solid var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-statuses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:5px;min-width:0}
+.fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-statuses>span{border:1px solid var(--product-line);border-radius:6px;background:var(--product-raised);padding:6px 8px;min-width:0;color:var(--product-ink);line-height:1.5;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-item[data-risk-assessment=unable-to-assess] .fy-risk-statuses>span[data-risk-axis=evidence]{border-color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-risk-filters{gap:6px;flex-wrap:wrap}
+.fayo-app.fy-product-shell .fy-main .fy-signal-risk-filters .fy-button{min-height:44px;min-width:44px;border-radius:8px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-risk-filters .fy-button[aria-pressed=true]{background:var(--sf-selected);color:var(--sf-accent);border-color:var(--fy-action-border)}
+@media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-main .fy-signal-declared-card{padding:10px}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-assets .fy-holding-grid{grid-template-columns:minmax(0,1fr)}
+ .fayo-app.fy-product-shell .fy-main [data-risk-workbench] .fy-risk-statuses{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}
+}
