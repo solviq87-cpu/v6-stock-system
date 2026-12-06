@@ -1,0 +1,70 @@
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /original-ref/. Input:
+
+'档案覆盖与读取范围\n' +
+  '日常研究结论\n' +
+  '\n' +
+  '今天的市场状态证据不足\n' +
+  '\n' +
+  '查看日期\n' +
+  '2026-11-10\n' +
+  '市场证据日\n' +
+  '未知\n' +
+  '原扫描范围\n' +
+  '1\n' +
+  '优先 / 观察\n' +
+  '0 / 1\n' +
+  '筛选来源\n' +
+  '92738c2da02dca2480500fc1266af600babeedc6eab7fca502d02b948f001897\n' +
+  '关注方向与风险\n' +
+  '优先候选与依据\n' +
+  '观察名单与等待条件\n' +
+  '相较上一版的变化\n' +
+  '\n' +
+  '完整依据、拒绝与截取原因保留在原档案。没有合格机会时优先名单为空；研究顺序不代表上涨概率。\n' +
+  '\n' +
+  '隔离合成记录 600000\n' +
+  '数据截止日\n' +
+  '2026-11-10\n' +
+  '来源\n' +
+  'tencent\n' +
+  '封存时间\n' +
+  '2026/11/10 15:30:00\n' +
+  '研究版本\n' +
+  'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n' +
+  '判断依据\n' +
+  '原冻结评分 · 满足\n' +
+  '研究证据五问\n' +
+  '\n' +
+  '规则解释与实际模型调用严格分开。只读原封存档案，不改变策略或交易。\n' +
+  '\n' +
+  '为什么入选？\n' +
+  '最强的反对理由是什么？\n' +
+  '缺哪些证据？\n' +
+  '哪些变化会使判断失效？\n' +
+  '同类历史样本后来怎样？\n' +
+  '\n' +
+  '以下仅为该封存版本有证据支持的已通过条件。不能由此认定原后台实际入选；原筛选批次与执行资格另行核对。\n' +
+  '\n' +
+  '研究引用\n' +
+  'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n' +
+  '原判断截点\n' +
+  '2026/11/10 15:29:59\n' +
+  '查看截点\n' +
+  '2026/11/10 15:30:00\n' +
+  '原冻结评分 · 满足\n' +
+  '检查模型配置\n' +
+  '明确调用已授权模型\n' +
+  '\n' +
+  '隔离调用失败，保留原规则解释 · isolated-local\n' +
+  '\n' +
+  '本人明确研究反馈\n' +
+  '原始来源与版本'
+
+    at /workspace/fayo-v3-experiment-ui/V6_BO/scripts/fayo-research-discipline-browser-check.js:141:11 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '档案覆盖与读取范围\n日常研究结论\n\n今天的市场状态证据不足\n\n查看日期\n2026-11-10\n市场证据日\n未知\n原扫描范围\n...',
+  expected: /original-ref/,
+  operator: 'match',
+  diff: 'simple'
+}

@@ -1,6 +1,7 @@
 import {createResearchReplay,createModelTools,similarEvidence} from './evidence-workbench.mjs';
 import {questions,explainSealedResearch} from './research-review.mjs';
 import {onResearchRead} from './automatic-research.js';
+import {projectNativeExperimentSummary} from './native-experiment-summary.mjs';
 /* Native research archive: all writes keep the server's version and identity gates. */
 const list = value => Array.isArray(value) ? value : [];
 const validHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -271,6 +272,22 @@ export function renderRecords(ctx){
   }else if(activeTab==='defense'){
    body.append(card('持仓研究防守',...list(view.defense?.rows).filter(object).map(p=>detail(`${p.name||p.symbol} · ${p.status==='research-structure-unavailable'?'当前研究未知（结构不完整）':value(p.status)}`,facts({'账户':p.accountId,'原报价年龄 ms':p.quoteAgeMs,'判断数据日':p.currentTradeDate,'封存时间':clock(p.currentEvidenceAt),'成本变化 %':p.costChangePct,'集中度 %':p.weightPct,'锁仓':p.locked,'静默':p.muted,'原入选依据':p.entryRunId,'当前原记录':p.currentRunId,'此前可读记录':p.latestReadableRunId,'条件评估':p.conditionsEvaluation==='unavailable'?'未知，不回退此前正常结论':null,'结构缺口':reasons(p.researchReadCompatibility?.reasons).join('；')||null,'缺失证据':p.missing,'回避板块':p.avoidedBoards}),...list(p.invalidated).filter(object).map(x=>row('原条件失效',x.name)))),facts({'说明':view.defense?.reason||view.defense?.meaning||'没有可读取的原账户资料，不能据此判断券商账户为空。'})));
   }else if(activeTab==='diagnostics'){
+   const archive=projectNativeExperimentSummary(view.nativeExperiments,view.asOf);
+   const experiments=card('历史实验摘要');experiments.classList.add('fy-native-experiments');experiments.dataset.nativeExperiments=archive.status;
+   experiments.append(n('p','仅回看原存档，不重新运行；历史研究不代表真实成交、排名或策略晋级。','muted'));
+   if(archive.status==='unavailable')experiments.append(empty('实验目录待核验','当前响应缺少可核对的原实验摘要。'));
+   else{
+    experiments.append(facts({'研究截点 · 北京时间':clock(archive.asOf),'原登记范围':archive.requestedSymbol||'全部已登记证券',
+     '可见登记总数':archive.total,'本次展示':archive.rows.length,'孤立结果记录':archive.orphanTerminalCount,
+     '未知协议记录':archive.unsupportedRecordCount,'证券范围未知记录':archive.unresolvedScopeCount}));
+    if(!archive.rows.length)experiments.append(archive.status==='unresolved'?empty('实验记录尚待关联','原记录有未决事项，不能据此推断实验结果。'):empty('当前范围未见实验登记','未生成替代实验、收益或排行榜。'));
+    for(const item of archive.rows)experiments.append(detail(`${item.experimentId||'未知实验'} · ${item.label}`,
+     facts({'状态':item.label,'登记时点 · 北京时间':clock(item.recordedAt),'虚拟初始资金（元）':item.initialCash,
+      '原完成记录':item.completedCount,'原失败记录':item.failedCount}),n('p',item.reason,'muted'),
+     detail('原记录引用',facts({'登记记录':item.registrationId,'归档结果':item.resultId,'源码观察指纹':item.programFingerprint}))));
+    if(archive.hasMore)experiments.append(n('p',`当前仅展示最近 ${archive.rows.length} 条，可见登记共 ${archive.total} 条。`,'muted'));
+   }
+   body.append(experiments);
    body.append(card('分析诊断',...list(view.quality?.sources).map(x=>row(x.source,`已知 ${x.known}/${x.total} · 缺失 ${x.missing}`)),...list(view.quality?.gaps).map(x=>row(x.field,`${x.affectedStrategies} 个体系 · ${value(x.reason)}`)),...list(view.diagnostics).map(d=>detail(`${clock(d.asOf)} · ${value(d.status)}`,...list(d.stages).map(x=>row(x.stage,`${value(x.status)}${x.durationMs!=null?' · '+x.durationMs+'ms':''}`)),row('继续条件',d.retry))),facts({'指标预热':view.inputAudit?.warmupStatus,'历史可得性':view.inputAudit?.pointInTime?.meaning}),...list(view.drift?.reports).map(d=>detail(`${d.before} → ${d.after}`,facts({'同股':d.matched,'新增':d.added,'移出':d.removed,'未知比例变化':`${value(d.beforeUnknownRate)} → ${value(d.afterUnknownRate)}`,'归因':d.attribution})))));
   }
   if(!body.childElementCount)body.append(empty('该分类尚无证据','当前已存档案没有此类结果，未生成替代数据。'));sync();
