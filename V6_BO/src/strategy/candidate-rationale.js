@@ -68,7 +68,8 @@ function matchedRules(item, evaluated) {
   for (const driver of drivers) {
     const label = text(driver?.strategy, 90);
     if(!label||!list(driver?.hits).length||driver?.pass===false||!score(driver?.score))continue;
-    rules.push({id: 'original:' + label, name: label, family: 'original',
+    const identity=text(driver?.strategyIdentity,160)||label;
+    rules.push({id: 'original:' + identity, name: label, family: 'original',
       status: 'matched', evidence: Array.isArray(driver.hits) ? driver.hits.slice(0, 4).map(v => text(typeof v === 'string' ? v : JSON.stringify(v), 180)) : [],
       type: 'original-strategy'});
   }
