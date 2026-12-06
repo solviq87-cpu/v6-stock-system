@@ -105,7 +105,8 @@
       "files": [
         "public/nova/market.js",
         "public/nova/app.js",
-        "public/nova/ui.js"
+        "public/nova/ui.js",
+        "docs/skills/fayo-design/SKILL.md"
       ]
     },
     "knowledge": {
@@ -1235,10 +1236,10 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "8a75fda610d89516cc0c973391ac983f21acb8b9",
-        "ciHead": "8a75fda610d89516cc0c973391ac983f21acb8b9",
-        "workflowRunId": 47610046018,
-        "jobId": 145957578544,
+        "sourceCommit": "c86c32645f3cee994c4103df7a57a44af4e157f8",
+        "ciHead": "c86c32645f3cee994c4103df7a57a44af4e157f8",
+        "workflowRunId": 47620114054,
+        "jobId": 145989200712,
         "scope": "本地自动研究/研报参考：一键研究真实代码生成结构化报告、财务采集与证据冻结、原36项规则消费解析财报、存档后原时点读回、原始证据展示与导出；不启动外部FinRobot或付费模型，不以合成测试认证真实供数。；补充同一原生回执的独立审查：原自动研报、财报分析及证据管理参考：原自动股票研究复用既有历史和工作区，原财务桥及原始文件验证，原深度研究HTTP/worker按权限执行，报告保留证券和原时点，失败降级、非外部FinRobot执行。",
         "files": [
           {
@@ -1271,7 +1272,7 @@
           },
           {
             "path": "src/research/automatic-research.js",
-            "blobSha": "88300b9015f4d0bf10af97701450370ef74c4804"
+            "blobSha": "4ae8b457714e08f016a184c7efc6e54738c7feb3"
           },
           {
             "path": "src/core/research-workspace-decision.js",
@@ -1296,22 +1297,30 @@
           {
             "path": "tests/deep-research-http.test.js",
             "blobSha": "fa07da56608f52bd21f69b140d6194e6ed5be62b"
+          },
+          {
+            "path": "tests/intelligent-linkage-automatic-history-evidence.test.js",
+            "blobSha": "bf92316f1056fa84ce1e6697da7a124c089f88c3"
+          },
+          {
+            "path": "tests/intelligent-linkage-learning-knowledge.test.js",
+            "blobSha": "bc25b768e698f5b04711e9e006ba04da83171901"
           }
         ],
         "checks": [
           {
             "testPath": "tests/stock-observation-research.test.js",
-            "number": 13018,
+            "number": 13056,
             "title": "one click archives real bytes and current shapes without inventing historical eligibility"
           },
           {
             "testPath": "tests/stock-research-closed-loop.test.js",
-            "number": 13056,
+            "number": 13094,
             "title": "financial capture and 36 strategy evidence survive archive-only restart with original receipt time"
           },
           {
             "testPath": "tests/fayo-research-observation-render.test.js",
-            "number": 5726,
+            "number": 5732,
             "title": "native report preserves captured stock, original evidence and its nested 36-rule observation together"
           },
           {
@@ -1338,6 +1347,36 @@
             "testPath": "tests/deep-research-http.test.js",
             "number": 2491,
             "title": "revoked permission after worker/read completion does not disclose private report or acceptance"
+          },
+          {
+            "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
+            "number": 6817,
+            "title": "automatic research rejects known nonstandard raw archive classifications before reusing projected prices"
+          },
+          {
+            "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
+            "number": 6818,
+            "title": "automatic research does not retain contradictory fresh source or security declarations"
+          },
+          {
+            "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
+            "number": 6819,
+            "title": "automatic research retains ordinary source receipts but cannot revive a nonstandard same-provider history"
+          },
+          {
+            "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
+            "number": 6820,
+            "title": "same-day rejected archive is not silently replaced by a fresh favorable receipt"
+          },
+          {
+            "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
+            "number": 6821,
+            "title": "a conflicting fresh receipt cannot silently fall back to an earlier saved window"
+          },
+          {
+            "testPath": "tests/intelligent-linkage-learning-knowledge.test.js",
+            "number": 6901,
+            "title": "invalid observed bar cannot be dropped to score a different historical window"
           }
         ]
       }
