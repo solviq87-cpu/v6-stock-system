@@ -26411,6 +26411,16 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
             if(requireEditor(res,req.__tok,req))return json(res,reply,req);
           });
       }
+      if(req.method==='GET'&&u.searchParams.get('view')==='strategy-cohort'){
+        const day=u.searchParams.get('day'),fromDay=u.searchParams.get('fromDay'),code=u.searchParams.get('code'),now=u.searchParams.has('until')?Number(u.searchParams.get('until')):Date.now();
+        if(!require('./src/core/radar-strategy-cohort').validScope({fromDay,day,code,now})||now>Date.now())throw Error('雷达跨日研究范围无效');
+        const options=stockObservationOptions();
+        return require('./src/server/research-workspace-job').readWorkspaceReceipt({action:'radar-strategy-cohort-read',
+          root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),workspaceRoot:options.workspaceRoot,calendarFile:options.calendarFile,fromDay,day,code,now},
+          {active:()=>!res.destroyed&&isEditorReq(req,'')}).then(reply=>{
+            if(requireEditor(res,req.__tok,req))return json(res,reply,req);
+          });
+      }
       if(req.method==='GET'&&u.searchParams.get('view')==='watch-groups')
         return json(res,{ok:true,groups:originalRadarWatchGroups(Date.now()).map(({id,name})=>({id,name}))},req);
       if(req.method==='POST'){

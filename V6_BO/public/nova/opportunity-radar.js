@@ -36,8 +36,9 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const category=h('select',{'aria-label':'雷达机会分类'},h('option',{value:''},'全部机会与风险'),h('option',{value:'@unread'},'未读提醒'),h('option',{value:'@focus'},'重点关注'));
  const order=h('select',{'aria-label':'机会排序'},h('option',{value:'important'},'重要与最新优先'),h('option',{value:'latest'},'最新发现优先'));
  const query=h('input',{type:'search','aria-label':'搜索机会雷达',placeholder:'股票、板块或策略'});
+ const receiptPanel=createRadarReceiptPanel(ctx,{preview});
  const counts=h('p',{class:'fy-muted','aria-live':'polite'}),summary=h('summary',{},'机会、筛选与跟踪'),content=h('div',{},
-  button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),h('div',{class:'fy-inline'},query,category,order),status,body);
+  button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),h('div',{class:'fy-inline'},query,category,order),status,receiptPanel.host,body);
  const coverageText=preview?h('p',{class:'fy-muted'}):null;
  const coverage=preview?h('details',{class:'fy-details'},h('summary',{},'采样范围与原行情时点'),coverageText):null;
  if(coverage)content.append(coverage);
@@ -123,7 +124,6 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   content.insertBefore(map.panel,body);
   if(ctx.role==='edit')content.insertBefore(button('板块轮动与三线对比',()=>ctx.navigate('lab','learning'),'quiet'),body);
  }
- const receiptPanel=createRadarReceiptPanel(ctx,{preview});content.insertBefore(receiptPanel.host,body);
  const linked=new URLSearchParams(globalThis.location?.search||'');
  const linkedCode=linked.get('symbol'),linkedSignal=linked.get('signal'),linkedDay=linked.get('day');
  let pinned=linked.has('signal')&&!preview;
