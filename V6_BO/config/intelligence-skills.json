@@ -1560,16 +1560,16 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "workflowRunId": 47559561495,
-        "jobId": 145797670086,
+        "sourceCommit": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "ciHead": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "workflowRunId": 47602445514,
+        "jobId": 145933714162,
         "scope": "选股冻结、交易与资金持仓对账、结果留档及重启幂等。",
         "remaining": "实际用户账本、全部真实入选及自然交易日结果仍待验。",
         "files": [
           {
             "path": "src/core/daily-pick-review.js",
-            "blobSha": "b6d76dbad45efa0063efa9f52b7c5d83ca9567dc"
+            "blobSha": "4a24c59b8d9494d21479367e6fd2e136069da16f"
           },
           {
             "path": "src/core/paper-account-reconciliation.js",
@@ -1614,17 +1614,17 @@
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8473,
+            "number": 8560,
             "title": "reconciles cash, realized P&L and FIFO position basis"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 8476,
+            "number": 8563,
             "title": "rejects missing fee evidence instead of assuming zero"
           },
           {
             "testPath": "tests/six-linkage-persistence.test.js",
-            "number": 12642,
+            "number": 12765,
             "title": "original runner retains initial outcome, quarantines revision, is idempotent and refuses concurrent writer"
           }
         ]
@@ -1972,16 +1972,16 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
-        "workflowRunId": 47559561495,
-        "jobId": 145797670086,
+        "sourceCommit": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "ciHead": "e055c732288c1050415d307cfcebbf19e0eda562",
+        "workflowRunId": 47602445514,
+        "jobId": 145933714162,
         "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。",
         "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。",
         "files": [
           {
             "path": "src/core/daily-pick-review.js",
-            "blobSha": "b6d76dbad45efa0063efa9f52b7c5d83ca9567dc"
+            "blobSha": "4a24c59b8d9494d21479367e6fd2e136069da16f"
           },
           {
             "path": "src/core/pick-review-horizons.js",
@@ -1993,7 +1993,7 @@
           },
           {
             "path": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "blobSha": "404d30d8cd411f8d07513ff951a12a3cc73029a2"
+            "blobSha": "3b6577190f92463f28752038a94f4ec47b838ac0"
           }
         ],
         "checks": [
@@ -2009,27 +2009,27 @@
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6797,
+            "number": 6823,
             "title": "01 all five fixed original windows include every covered session and same original target"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6798,
+            "number": 6824,
             "title": "02 missing intermediate session remains recoverable missing instead of invented long-window return"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6800,
+            "number": 6826,
             "title": "04 duplicate intermediate session remains an explicit conflict"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6818,
+            "number": 6844,
             "title": "22 duplicated saved fact keys do not select whichever row appeared last"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 6822,
+            "number": 6848,
             "title": "26 nonobserved saved status cannot carry a usable attributed return"
           }
         ]

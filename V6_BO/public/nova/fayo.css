@@ -26,6 +26,7 @@ p{margin-bottom:12px}
 small{font-size:11px}
 code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#110b1a;border:1px solid var(--fy-border);border-radius:12px;padding:16px;max-height:420px;overflow:auto}
+.fy-native-experiments :is(dd,summary){overflow-wrap:anywhere;min-width:0}
 input,select,textarea{width:100%;min-width:0;min-height:44px;background:#120c1b;border:1px solid #51395f;border-radius:10px;color:var(--fy-text);padding:10px 13px;transition:border-color .16s,box-shadow .16s}
 input::placeholder,textarea::placeholder{color:#8f7c9f}
 input:hover,select:hover,textarea:hover{border-color:#816092}

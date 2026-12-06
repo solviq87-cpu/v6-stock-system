@@ -1,5 +1,5 @@
 'use strict';
-const { evaluateStrategy, validMinScore } = require('./strategy-engine');
+const { evaluateStrategy, validMinScore, strategyIdentity } = require('./strategy-engine');
 const { classifyMarket } = require('./market-regime');
 
 const numeric=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v));
@@ -21,7 +21,7 @@ function scoreStrategy(snapshot, strategy, regimeWeights) {
 function evaluateMultiStrategy({snapshot={},market={},strategies=[],researchContext,rawSnapshot}={}) {
   const regime=classifyMarket(market);
   const configured=strategies.filter(s=>s&&Array.isArray(s.rules));
-  const identity=s=>typeof s.id==='string'&&s.id.trim()?JSON.stringify(['id',s.id]):JSON.stringify(['legacy',s.family||s.name||'default',s.name||s.family||'unnamed']);
+  const identity=strategyIdentity;
   const counts=new Map();for(const strategy of configured){const key=identity(strategy);counts.set(key,(counts.get(key)||0)+1);}
   const results=configured.map(strategy=>{
     const result={name:strategy.name||strategy.family||'unnamed',...scoreStrategy(snapshot,strategy,regime.weights)};

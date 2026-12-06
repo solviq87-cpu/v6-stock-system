@@ -8,6 +8,9 @@ function validNumber(v) {
   return (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(Number(v));
 }
 const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+// Shared by the official ensemble and its shadow comparison. A new version
+// under the same strategy ID is not an independent vote within one run.
+const strategyIdentity=s=>typeof s.id==='string'&&s.id.trim()?JSON.stringify(['id',s.id]):JSON.stringify(['legacy',s.family||s.name||'default',s.name||s.family||'unnamed']);
 function ruleSignature(rule) {
   if(!rule || typeof rule.field!=='string' || !rule.field.trim() || rule.field!==rule.field.trim())return null;
   if(rule.op==='between'){
@@ -77,4 +80,4 @@ function evaluateStrategy(snapshot, strategy) {
   return { pass: thresholdValid && rules.length > 0 && hits.length > 0 && score > 0 && score >= minScore, score, minScore, hits, hitRate: rules.length ? hits.length / rules.length : 0 };
 }
 
-module.exports = { evaluateRule, evaluateStrategy, validMinScore };
+module.exports = { evaluateRule, evaluateStrategy, validMinScore, strategyIdentity };

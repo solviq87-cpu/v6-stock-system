@@ -215,9 +215,25 @@
         "src/core/unified-strategy-project.js",
         "scripts/unified-strategy-project.js",
         "tests/native-strategy-experiment.test.js",
-        "src/core/research-workspace.js"
+        "src/core/research-workspace.js",
+        "src/core/independent-strategy-attribution.js",
+        "src/core/strategy-evidence-replay.js",
+        "tests/independent-strategy-attribution.test.js",
+        "src/core/native-strategy-experiment-view.js",
+        "tests/native-strategy-experiment-view.test.js",
+        "src/core/strategy-engine.js",
+        "src/core/multi-strategy-engine.js",
+        "src/core/strategy-ensemble-research.js",
+        "tests/strategy-ensemble-research.test.js",
+        "public/nova/research-records.js",
+        "public/nova/native-experiment-summary.mjs",
+        "public/nova/fayo.css",
+        "scripts/fayo-research-discipline-browser-check.js",
+        "tests/native-experiment-summary.test.js",
+        "server.js",
+        "tests/research-workspace-http.test.js"
       ],
-      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组；描述性绩效须保留原收益/样本标准差/回撤定义，可表示结果不因中间平方溢出而丢弃，最终不可表示结果仍拒绝；极端合成样本不作为真实收益验收；历史明确未知证券状态不得由当前状态补齐，两套账务在信号/开盘拒绝并保留受阻持仓；训练信号和价格标签同样排除，旧缺省数据保持未认证；原A08风险强度不得将无限/非数收益或分数标为ok，不可表示结果明确未知；有限市场缩放不改变可表示残差风险，稀疏市场样本及无效日期拒绝；固定普通样本与旧源码容差对照；公司行为复用原批次数量守恒门禁，股份及合计成本保持安全精度，未知研究期初余额拒绝而非默认零，失败保留原持仓；显式历史实验在原生计算前冻结输入、资金/成本/源码观察及种子元数据，复用原四账户；混合评估版本拒绝归档为完成；不声称盲测、真实成交或可晋级收益",
+      "acceptance": "相同训练时间窗、样本、成本；同输入、同费用模型与评价窗比较；独立组合须绑定原行情/信号/配置，旧结果禁止套用新输入；显式流动性约束按前日单位校验，部分退出保持成本与费用守恒；跨报告分组须绑定原生行情、研究快照、Python证据及成本协议身份，缺证不分组；描述性绩效须保留原收益/样本标准差/回撤定义，可表示结果不因中间平方溢出而丢弃，最终不可表示结果仍拒绝；极端合成样本不作为真实收益验收；历史明确未知证券状态不得由当前状态补齐，两套账务在信号/开盘拒绝并保留受阻持仓；训练信号和价格标签同样排除，旧缺省数据保持未认证；原A08风险强度不得将无限/非数收益或分数标为ok，不可表示结果明确未知；有限市场缩放不改变可表示残差风险，稀疏市场样本及无效日期拒绝；固定普通样本与旧源码容差对照；公司行为复用原批次数量守恒门禁，股份及合计成本保持安全精度，未知研究期初余额拒绝而非默认零，失败保留原持仓；显式历史实验在原生计算前冻结输入、资金/成本/源码观察及种子元数据，复用原四账户；混合评估版本拒绝归档为完成；不声称盲测、真实成交或可晋级收益；原独立策略归因与回放拒绝显式known/firstKnown/received/available/recorded内部倒序，即使均早于开盘也不得进入收益及匹配分母；缺失收据仍为未知或部分，不补造时间，新报告标注receipt校验版本；历史实验从原私密日志只读投影，按登记证券范围及原回执asOf筛选，默认摘要/分页不展开完整报告；旧源码不匹配仍可显式读原存档但不得重放；重复ID/矛盾终态/孤儿/未知范围保留待核，不偏选或用当前数据补齐；影子固定/动态策略对照沿用正式引擎身份契约，重复ID（含版本/名称/暂停差异）及重复旧身份明确未知，不择优删除；独立ID保留同因子折扣，正式评分与权限不改；原诊断页只读展示同一档案响应的历史实验有界摘要，原时点/证券范围及未知/冲突/失败保留；不读完整账户报告、不重新运行/排名/通知，旧服务缺摘要明确待核验；窄宽屏、原深浅阅读面、键盘及原模型/纪律流程保留；实验目录独立分页有明确能力标记及0–2000整数门禁，与分析页码分离；翻页固定原研究截点并沿用历史写门禁，旧服务不发送新参数；实际私密HTTP/副本/导出、非法及重复页码、读后原日志不变，异步完成恢复按钮有浏览器回归",
       "center": "research"
     },
     {
@@ -308,9 +324,12 @@
         "src/server/daily-pick-runtime.js",
         "src/core/research-decision-review.js",
         "src/core/price-event-research-agent.js",
-        "tests/hypothesis-timeline-maturity.test.js"
+        "tests/hypothesis-timeline-maturity.test.js",
+        "src/core/independent-strategy-attribution.js",
+        "src/core/strategy-evidence-replay.js",
+        "tests/independent-strategy-attribution.test.js"
       ],
-      "acceptance": "全部真实消费者、长窗口及原始信号完整；1/3/5/10/20日全量冻结结果及未到期、缺价状态；时间线结果及修订必须已到目标交易日收盘，日期无效或过早回执不计已评价，真实已成熟证据不受较晚调度期限阻塞",
+      "acceptance": "全部真实消费者、长窗口及原始信号完整；1/3/5/10/20日全量冻结结果及未到期、缺价状态；时间线结果及修订必须已到目标交易日收盘，日期无效或过早回执不计已评价，真实已成熟证据不受较晚调度期限阻塞；原独立策略归因与回放拒绝显式known/firstKnown/received/available/recorded内部倒序，即使均早于开盘也不得进入收益及匹配分母；缺失收据仍为未知或部分，不补造时间，新报告标注receipt校验版本",
       "center": "verification"
     },
     {
@@ -400,9 +419,20 @@
         "src/core/intelligence-research.js",
         "src/core/signal-evidence-chain.js",
         "src/core/system-readiness.js",
-        "src/core/runtime-trace.js"
+        "src/core/runtime-trace.js",
+        "src/core/native-strategy-experiment-view.js",
+        "tests/native-strategy-experiment-view.test.js",
+        "src/core/research-workspace.js",
+        "scripts/unified-strategy-project.js",
+        "public/nova/research-records.js",
+        "public/nova/native-experiment-summary.mjs",
+        "public/nova/fayo.css",
+        "scripts/fayo-research-discipline-browser-check.js",
+        "tests/native-experiment-summary.test.js",
+        "server.js",
+        "tests/research-workspace-http.test.js"
       ],
-      "acceptance": "行情、选股、财务、新闻、风险、账务、复盘；行情、财报、新闻、策略、模拟盘联动回执",
+      "acceptance": "行情、选股、财务、新闻、风险、账务、复盘；行情、财报、新闻、策略、模拟盘联动回执；历史实验从原私密日志只读投影，按登记证券范围及原回执asOf筛选，默认摘要/分页不展开完整报告；旧源码不匹配仍可显式读原存档但不得重放；重复ID/矛盾终态/孤儿/未知范围保留待核，不偏选或用当前数据补齐；原诊断页只读展示同一档案响应的历史实验有界摘要，原时点/证券范围及未知/冲突/失败保留；不读完整账户报告、不重新运行/排名/通知，旧服务缺摘要明确待核验；窄宽屏、原深浅阅读面、键盘及原模型/纪律流程保留；实验目录独立分页有明确能力标记及0–2000整数门禁，与分析页码分离；翻页固定原研究截点并沿用历史写门禁，旧服务不发送新参数；实际私密HTTP/副本/导出、非法及重复页码、读后原日志不变，异步完成恢复按钮有浏览器回归",
       "center": "business"
     },
     {
@@ -553,9 +583,25 @@
         "src/core/unified-strategy-project.js",
         "scripts/unified-strategy-project.js",
         "tests/native-strategy-experiment.test.js",
-        "src/core/research-workspace.js"
+        "src/core/research-workspace.js",
+        "src/core/independent-strategy-attribution.js",
+        "src/core/strategy-evidence-replay.js",
+        "tests/independent-strategy-attribution.test.js",
+        "src/core/native-strategy-experiment-view.js",
+        "tests/native-strategy-experiment-view.test.js",
+        "src/core/strategy-engine.js",
+        "src/core/multi-strategy-engine.js",
+        "src/core/strategy-ensemble-research.js",
+        "tests/strategy-ensemble-research.test.js",
+        "public/nova/research-records.js",
+        "public/nova/native-experiment-summary.mjs",
+        "public/nova/fayo.css",
+        "scripts/fayo-research-discipline-browser-check.js",
+        "tests/native-experiment-summary.test.js",
+        "server.js",
+        "tests/research-workspace-http.test.js"
       ],
-      "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用；本地历史回执仅核对所选文件，变更或缺失保留待复核，不代替当前整树、生产或任务验收，缺证不得显示为零；原A08风险强度不得将无限/非数收益或分数标为ok，不可表示结果明确未知；有限市场缩放不改变可表示残差风险，稀疏市场样本及无效日期拒绝；固定普通样本与旧源码容差对照；原研究门禁保留同股原行情及交集的明确风险否决和未知风险，策略省略或否认不得抹掉；原始输入和候选排序不改，不授予交易/推送权限；复用既有feed-quality冲突契约，显式非false的冲突声明不得冒作完整证据；实验登记先于原生计算失败，身份/参数/源码变化、原始账户/报告不一致、完整结果容量、路径、跨进程互斥及原入口兼容均有固定合成回归；离线证据不替代真实实验验收",
+      "acceptance": "复用#721风险分级与准确SHA证据；沿用现有风险分级CI；变更影响域内有效证据复用；本地历史回执仅核对所选文件，变更或缺失保留待复核，不代替当前整树、生产或任务验收，缺证不得显示为零；原A08风险强度不得将无限/非数收益或分数标为ok，不可表示结果明确未知；有限市场缩放不改变可表示残差风险，稀疏市场样本及无效日期拒绝；固定普通样本与旧源码容差对照；原研究门禁保留同股原行情及交集的明确风险否决和未知风险，策略省略或否认不得抹掉；原始输入和候选排序不改，不授予交易/推送权限；复用既有feed-quality冲突契约，显式非false的冲突声明不得冒作完整证据；实验登记先于原生计算失败，身份/参数/源码变化、原始账户/报告不一致、完整结果容量、路径、跨进程互斥及原入口兼容均有固定合成回归；离线证据不替代真实实验验收；原独立策略归因与回放拒绝显式known/firstKnown/received/available/recorded内部倒序，即使均早于开盘也不得进入收益及匹配分母；缺失收据仍为未知或部分，不补造时间，新报告标注receipt校验版本；历史实验从原私密日志只读投影，按登记证券范围及原回执asOf筛选，默认摘要/分页不展开完整报告；旧源码不匹配仍可显式读原存档但不得重放；重复ID/矛盾终态/孤儿/未知范围保留待核，不偏选或用当前数据补齐；影子固定/动态策略对照沿用正式引擎身份契约，重复ID（含版本/名称/暂停差异）及重复旧身份明确未知，不择优删除；独立ID保留同因子折扣，正式评分与权限不改；原诊断页只读展示同一档案响应的历史实验有界摘要，原时点/证券范围及未知/冲突/失败保留；不读完整账户报告、不重新运行/排名/通知，旧服务缺摘要明确待核验；窄宽屏、原深浅阅读面、键盘及原模型/纪律流程保留；实验目录独立分页有明确能力标记及0–2000整数门禁，与分析页码分离；翻页固定原研究截点并沿用历史写门禁，旧服务不发送新参数；实际私密HTTP/副本/导出、非法及重复页码、读后原日志不变，异步完成恢复按钮有浏览器回归",
       "center": "operations"
     },
     {

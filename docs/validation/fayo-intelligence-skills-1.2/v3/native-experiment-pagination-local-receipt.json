@@ -1,0 +1,60 @@
+{
+  "baseSummaryCommit": "c1ccf13bb9cbb221a7ad2ef1e02bdd1179b9a37a",
+  "currentDev": "04d36f9a0a4d4d120e4fba3165b4a89ce595e39a",
+  "sourceFiles": {
+    "V6_BO/server.js": "e0b7259b3303ae7eaf1e22aea296d0780b81d1f5826eada908ccd272c8145ce2",
+    "V6_BO/src/core/research-workspace.js": "b716fabb21740ee5d3cdd8bc66180d212230f1c74dcd17d3f3305ab9ef052e59",
+    "V6_BO/public/nova/native-experiment-summary.mjs": "ea31ef5161156d7b8f64c98e98614da3f6aaaacadf3e0ee1fe02122e1c47082d",
+    "V6_BO/public/nova/research-records.js": "82adddda068448374581c83f4f21938e9c8a48317bc0af097ebf6bbba30bc4a7",
+    "V6_BO/scripts/fayo-research-discipline-browser-check.js": "8c05b7b0ba43bd7454d09a47ad1cdb8f5605a9ed6d3009543ca3c1bbbc38bfef",
+    "V6_BO/tests/native-experiment-summary.test.js": "c771ed511f899364ec77d7c5b264acb5f765521826caf7936fa92393a48e3e11",
+    "V6_BO/tests/native-strategy-experiment-view.test.js": "c174cfd6f63e5016ba04ef660d80b84f20bc916e3b558be81a90b34fe606fe86",
+    "V6_BO/tests/research-workspace-http.test.js": "3992f60a3d2e9d10fe7ba1d7df1d039dbae709a53dcdff8afdfa9b8aa77fef14",
+    "V6_BO/config/system-governance.json": "b486fcebac09ccb627e72b2599e7622e80e29d30209b5e25e873c35e898de610"
+  },
+  "focused": {
+    "tests": 47,
+    "pass": 47,
+    "fail": 0,
+    "skip": 0
+  },
+  "http": {
+    "groups": 1,
+    "pass": 1,
+    "scope": "actual private HTTP, replica read, export, bounds/duplicate checks, cutoff and original journal unchanged"
+  },
+  "browser": {
+    "widths": [
+      1366,
+      390
+    ],
+    "originalAssertionsRetained": true,
+    "pagedChecksPassed": true,
+    "busyButtonsFailureFixedAndRechecked": true,
+    "latestTinyChange": "release detached pager refs when private view clears; syntax checked after browser pass"
+  },
+  "consumerSupport": {
+    "files": 608,
+    "tests": 6064,
+    "pass": 6064,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 174285.249406,
+    "logSha256": "d9cc7c58747850f1f147480ef80fabd082d91ba6797c03443f9211ddc958f7b2",
+    "limit": "public UI busy-state fix occurred while this support run was active; this is not final immutable-tree acceptance; exact new commit CI still mandatory"
+  },
+  "staticAndTypes": "passed; final public syntax separately checked",
+  "governance": {
+    "tests": 13,
+    "pass": 13
+  },
+  "reviewArtifact": "b24fd1858f0a322a41c2935c1a24837555b86274b63a5ef424db738306387c01",
+  "pending": [
+    "merge current dev ancestry without altering tested runtime bytes",
+    "push final exact head and create PR",
+    "actual exact-head full native/browser/coverage/review checks",
+    "production and real trading-day evidence"
+  ],
+  "productionWrite": false,
+  "v3EffectiveDenominator": null
+}

@@ -112,7 +112,7 @@ function replay(history,evidenceBundle,options,deterministic){
   }
   return [system,{...total,versionSummaryStatus,versionSummaries}];
  }));
- return {schemaVersion:1,mode:'audited-strategy-evidence-replay',canTrade:false,verifiedLive:false,
+ return {schemaVersion:1,mode:'audited-strategy-evidence-replay',receiptValidationVersion:base.receiptValidationVersion,canTrade:false,verifiedLive:false,
   datasetFingerprint:base.datasetFingerprint,evidenceBundleFingerprint:hash(evidenceBundle),
   generatedAt:evidenceBundle.generatedAt,...(deterministic?{generationTimeStatus:'unknown-deterministic-replay'}:{}),source:evidenceBundle.source,splitDay:split??null,
   splitDate:split===undefined?null:dates[split],systems:base.systems,

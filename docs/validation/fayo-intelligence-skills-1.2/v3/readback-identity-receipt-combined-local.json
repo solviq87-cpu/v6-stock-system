@@ -1,0 +1,103 @@
+{
+  "base": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+  "testedCodeMerge": "494e66c9248df8dfbc10f21e6beafe50151b5b79",
+  "parents": [
+    {
+      "parent": "86f5ed44062e616d22bc186e124a5284f15f3dc0",
+      "path": "V6_BO/scripts/unified-strategy-project.js",
+      "sha256": "08621007fb4845428a5f880c3b74dad0c052d9f99b543ece24eb7c6b2c6728ff",
+      "identical": true
+    },
+    {
+      "parent": "86f5ed44062e616d22bc186e124a5284f15f3dc0",
+      "path": "V6_BO/src/core/native-strategy-experiment-view.js",
+      "sha256": "66dda636b91a6847d77b4e6e8fe0d6083c034c96ce5ae9d7e8564471f7cae1b6",
+      "identical": true
+    },
+    {
+      "parent": "86f5ed44062e616d22bc186e124a5284f15f3dc0",
+      "path": "V6_BO/src/core/research-workspace.js",
+      "sha256": "f676691849f14be4ebfc10e6b13131065ff7bd4f88330872f973597a25c5056a",
+      "identical": true
+    },
+    {
+      "parent": "b957d04f2f0e07901bf75a02badfdac335aaf569",
+      "path": "V6_BO/src/core/strategy-engine.js",
+      "sha256": "d6ee9950949eebee1d4811656e963651fedf1e3b8c242eaa17a86522f1d8d03d",
+      "identical": true
+    },
+    {
+      "parent": "b957d04f2f0e07901bf75a02badfdac335aaf569",
+      "path": "V6_BO/src/core/multi-strategy-engine.js",
+      "sha256": "f3ba3008ce0cc42265a0813677b4cd9c65025835fb2b48c034652b18f9b9870d",
+      "identical": true
+    },
+    {
+      "parent": "b957d04f2f0e07901bf75a02badfdac335aaf569",
+      "path": "V6_BO/src/core/strategy-ensemble-research.js",
+      "sha256": "238cbb699c451327616a263440f4faf80ccb2ae6dd86e6ab5af11c7876c8a944",
+      "identical": true
+    },
+    {
+      "parent": "4964bef8191846dba5b920ff7122ea27978110b9",
+      "path": "V6_BO/src/core/independent-strategy-attribution.js",
+      "sha256": "cec245d24c448a5b1a1bb9648d6da00a4e80df819c5c9e014fdfd4df5d0c5bbc",
+      "identical": true
+    },
+    {
+      "parent": "4964bef8191846dba5b920ff7122ea27978110b9",
+      "path": "V6_BO/src/core/strategy-evidence-replay.js",
+      "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+      "identical": true
+    }
+  ],
+  "sourceCodeChangedByMerge": false,
+  "conflicts": [
+    "HANDOFF.md",
+    "DEPLOYMENT.md",
+    "V6_BO/config/system-governance.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/README.md"
+  ],
+  "resolution": "Preserved both append-only document sides; original file-path lists union; acceptance suffixes preserved; original50taskIDs and v3ScopeMapping unchanged",
+  "focused": {
+    "pass": 61,
+    "fail": 0,
+    "skip": 0
+  },
+  "consumers": {
+    "files": 607,
+    "tests": 6052,
+    "pass": 6052,
+    "fail": 0,
+    "cancelled": 0,
+    "skip": 0,
+    "durationMs": 172660.44617,
+    "originalFullLogSha256": "32fb85079956be2bb5d309d76b0582981f8928e37af383e08596fd01bd6a85d3",
+    "command": "V6_MODEL_PYTHON=/workspace/fayo-model-test-venv/bin/python OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 node --test --test-reporter=tap <all listed consumer-files>"
+  },
+  "static": "npm run check (V6_BO), exit0",
+  "types": "PATH=/workspace/fayo-v3-risk/V6_BO/node_modules/.bin:$PATH npm run check:tactics (V6_BO), exit0",
+  "governance": {
+    "pass": 13,
+    "fail": 0
+  },
+  "parent764Backend": {
+    "head": "86f5ed44062e616d22bc186e124a5284f15f3dc0",
+    "run": 47594301308,
+    "job": 145907812369,
+    "tests": 14015,
+    "pass": 14015,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 463984.270979,
+    "status": "success",
+    "browserAtObservation": "pending; not counted as complete"
+  },
+  "limits": [
+    "not final exact-head remote CI",
+    "not independent strategy certification",
+    "not production acceptance or matured trading-day evidence"
+  ],
+  "productionWrite": false,
+  "v3EffectiveDenominator": null
+}

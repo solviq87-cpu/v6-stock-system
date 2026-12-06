@@ -1,0 +1,29 @@
+
+> v6-stock-workspace@1.0.0 test:governance
+> npm --prefix V6_BO run test:governance --
+
+
+> stock-dashboard@1.0.0 test:governance
+> node --test tests/system-governance.test.js tests/pick-review-horizons.test.js
+
+✔ one rotation keeps the old short horizons and backlog, and visits 10/20 trading-day cohorts (2.505136ms)
+✔ not-yet-due and unavailable cohorts do not create observations or select a future date (0.288353ms)
+✔ legacy 1/3/5 receipts are retained by identity; missing and ambiguous 10/20 receipts are not fabricated (0.279891ms)
+✔ paid, trial, quota and payment-method risks are refused before requests (1.281967ms)
+✔ unknown, expired or self-asserted approval cannot allow execution (0.386591ms)
+✔ unsafe execution, private-data transfer and privilege escalation are blocked (0.239409ms)
+✔ reference and local-only candidates do not obtain execution rights (0.220141ms)
+✔ real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims (52.140949ms)
+✔ missing evidence and invalid governance references never produce verified verdicts (29.194652ms)
+✔ local baseline reports actual point sample but no service performance claims (0.877159ms)
+✔ shared evidence paths are checked only once, and unrelated root files are refused (26.762515ms)
+✔ V3 scope maps all 32 requested modules to existing IDs without inventing completion (17.363836ms)
+✔ V3 mapping refuses invalid references, duplicated IDs and invented verified status (25.367597ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.805938

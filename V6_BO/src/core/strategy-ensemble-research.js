@@ -3,7 +3,7 @@
 const {classifyObservedMarket}=require('./observed-market-regime');
 const {researchInstant}=require('./observed-market-timing');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
-const {evaluateRule,evaluateStrategy,validMinScore}=require('./strategy-engine');
+const {evaluateRule,evaluateStrategy,validMinScore,strategyIdentity}=require('./strategy-engine');
 const {contextVisible}=require('../strategy/research-context-evidence');
 const {auditStrategyInputProvenance,inspectStrategyScore}=require('../strategy/strategy-input-provenance');
 const families=['trend','breakout','momentum','reversal','quality','risk'];
@@ -73,11 +73,16 @@ function compareStrategyEnsemble({raw={},strategies=[],prepared}={}){
  const audit=auditStrategyInputProvenance(raw),direct=Object.create(null);
  for(const field of Object.keys(audit.fields))if(audit.fields[field].status==='raw_observed')direct[field]=inspectStrategyScore(raw,field).value;
  if(!Object.hasOwn(direct,'riskScore'))return fail('missing-direct-risk');
- const entries=[];
+ const entries=[],identities=new Set();
  for(const s of strategies){
   const family=s?.family||s?.name||'default',weight=s?.strategyWeight==null||s.strategyWeight===''?1:Number(s.strategyWeight);
   if(!s||!Array.isArray(s.rules)||s.rules.length>128||!families.includes(family)||!Number.isFinite(weight)||weight<0||weight>100||
    s.rules.some(r=>!r||typeof r.field!=='string'||!Number.isFinite(Number(r.weight))||Math.abs(Number(r.weight))>10000))return fail('invalid-strategy-configuration');
+  const identity=strategyIdentity(s);
+  // Keep the disputed pack unchanged; do not choose one version or silently
+  // deduplicate it into an apparently valid experimental comparison.
+  if(identities.has(identity))return fail('duplicate-strategy-identity');
+  identities.add(identity);
   const missing=[...new Set(s.rules.map(r=>r.field).filter(k=>!Object.hasOwn(direct,k)))],evaluated=evaluateStrategy(direct,s);
   if(evaluated.configurationValid===false||!validMinScore(s.minScore))return fail('invalid-strategy-rules');
   const positive=new Map();
