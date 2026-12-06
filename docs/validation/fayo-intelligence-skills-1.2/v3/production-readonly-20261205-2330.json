@@ -1,0 +1,32 @@
+{
+  "asOf": "2026-12-05T23:30:10.263Z",
+  "runtimeIdentityAt": "2026-12-05T23:30:06.895Z",
+  "version": "20261205aa",
+  "serverSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+  "serverBytes": 2003061,
+  "instances": 1,
+  "pid": 122512,
+  "startedAt": "2026-12-05T23:30:02.103Z",
+  "rssKiB": 152096,
+  "node": "v22.13.1",
+  "loadJudgement": "tool start/mtime + page-version heuristic; not a complete memory or source-tree identity proof",
+  "processChangeCause": "not available; no restart by this executor",
+  "recovery": {
+    "phase": "partial",
+    "referenceDay": "2026-12-04",
+    "consecutiveMisses": 5,
+    "lastAttemptIssue": "archive-failed",
+    "lastAttemptAt": 1796503674380,
+    "nextRetryAt": 1796505543631
+  },
+  "cachedIndexQuotes": {
+    "count": 4,
+    "source": "tencent-index",
+    "quoteAtMin": 1796363256000,
+    "quoteAtMax": 1796363259000,
+    "meaning": "Friday intraday timestamps; not close certification"
+  },
+  "productionWritten": false,
+  "supplierCallsByProbe": 0,
+  "deploymentAccepted": false
+}
