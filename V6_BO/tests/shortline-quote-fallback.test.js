@@ -122,3 +122,16 @@ test('wrong stock identity, bad share/amount scale, missing interval, duplicate,
     assert.deepEqual((await api.readIntraday(stock)).bars,[]);
   }
 });
+
+test('withdrawn, conflicting and simulated daily references cannot admit request-bound Sina or other minute series',async()=>{
+ const series=fixtures(5).map(([at])=>({day:at+':00',open:'10',close:'10',high:'11',low:'9',volume:'1000',amount:'10000'}));
+ const response=u=>u.hostname.includes('sina')?'var series=('+JSON.stringify(series)+');':{};
+ const bad=[{withdrawnAt:now-1000},{quoteExpiredAt:now-1},{sourceConflict:'false'},{quality:{withdrawn:true}},
+  {integrity:{evidenceStatus:'CONFLICT'}},{symbol:'600001'},{secid:'0.600000'},{tradeDate:'2026-11-19'},{source:'synthetic-feed'}];
+ for(const patch of bad){
+  const ref={...reference,...patch};
+  const {api}=reader(response);assert.deepEqual((await api.readIntraday({...stock,reference:ref})).bars,[],JSON.stringify(patch));
+ }
+ const {api}=reader(response);const good=await api.readIntraday({...stock,reference:{...reference,withdrawn:false,quality:{sourceConflict:false}}});
+ assert.equal(good.src,'V6/sina');assert.equal(good.bars.length,48);
+});
