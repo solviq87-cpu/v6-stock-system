@@ -1,0 +1,35 @@
+{
+  "task": "B26",
+  "status": "developed-pending-complete-acceptance",
+  "baselineCommit": "672d4655804f41856d0a1d6561ca7f0245c4b83b",
+  "generatedAt": "2026-12-06T20:14:24.514055+00:00",
+  "effectiveInputs": [
+    "validated observations for three original providers",
+    "validated original evidence bundles",
+    "original calendar dates and provenance",
+    "selected original workspace run and compatibility",
+    "original close members for applicable dates"
+  ],
+  "sharedSnapshot": "detached deep-frozen inputs are both hashed and consumed; scoped by symbol, requested day and original archive paths",
+  "counts": {
+    "consumerTests": 58,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "governanceTests": 13
+  },
+  "commands": [
+    "node --test $(cat /workspace/141-b26-consumer-files.txt)",
+    "npm run check",
+    "npm --prefix V6_BO run check:tactics",
+    "npm run test:governance"
+  ],
+  "boundaries": [
+    "no production deployment",
+    "no paid model or service added",
+    "local computations and history adapter logical invocations counted independently",
+    "no claim that global model or provider HTTP physical calls are measured"
+  ],
+  "negativeEvidence": "before log preserves two failing tests for price and other input revisions; first candidate run preserves mismatched expectations and invalid fixture before correction",
+  "remaining": "Original global model reuse/call receipt boundary must be resolved before B26 acceptance."
+}
