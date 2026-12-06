@@ -101,6 +101,11 @@ export function assistantStageLabel(status){
     unavailable:'资料或审核不可用'};
   return typeof status==='string'&&Object.hasOwn(labels,status)?labels[status]:'状态待核验';
 }
+// Local framing only. A readable body never proves approval or device delivery.
+export function assistantBriefLabel(kind){
+  const labels={approved:'后台返回正文 · 不代表发送或送达',draft:'独立待审草稿 · 尚未批准发送',center:'原始中心资料 · 不代表发送许可'};
+  return typeof kind==='string'&&Object.hasOwn(labels,kind)?labels[kind]:'正文性质待核验 · 不代表发送许可';
+}
 export function assistantReasonLabel(reason){
   const labels={'report-unavailable':'原始资料不足，暂不能生成报告','report-expired':'报告已超过有效时段',
     'policy-denied':'未通过统一推送审核','policy-unavailable':'统一推送审核暂不可用',
@@ -314,7 +319,9 @@ export function renderInvestmentAssistant(ctx,ui){
     const reports=rows(view.preview?.reports);
     // Render the exact original approved/blocked body; a local view must not
     // reformat reviewed text or imply a delivery receipt.
-    const briefText=(text,kind)=>el('pre',{class:'fy-assistant-text fy-signal-brief-text','data-brief-kind':kind,'aria-label':kind==='draft'?'待审原始消息正文':kind==='approved'?'已审核原始消息正文':'原始中心资料正文'},text);
+    const briefText=(text,kind)=>el('div',{class:'fy-signal-brief-frame','data-brief-frame':kind},
+      el('div',{class:'fy-signal-brief-label'},assistantBriefLabel(kind)),
+      el('pre',{class:'fy-assistant-text fy-signal-brief-text','data-brief-kind':kind,'aria-label':assistantBriefLabel(kind)},text));
     wrap.append(panel('实际消息预览','SIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。',
       reports.length?el('div',{class:'fy-stack'},reports.map(row=>el('article',{class:'fy-assistant-message fy-signal-brief-preview'},
         el('div',{class:'fy-item-head'},el('h3',{},ASSISTANT_REPORT_LABELS[row.reportKey]||'当前报告'),

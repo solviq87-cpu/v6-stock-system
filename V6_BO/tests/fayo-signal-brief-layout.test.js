@@ -18,3 +18,8 @@ test('long original sections preserve rendering budget and no extra clipped evid
 test('raw source is not copied into added layout',()=>{const x=build({...sample,source:'fixture-unrendered-source'},{now});assert.doesNotMatch(x.text,/fixture-unrendered-source/);});
 test('rendered message remains nonauthorizing and exact content is fingerprinted',()=>{const x=build(sample,{now}),{contentFingerprint,...payload}=x;assert.equal(contentFingerprint,createHash('sha256').update(JSON.stringify(payload)).digest('hex'));assert.equal(x.authorizesDelivery,false);assert.equal(x.canTrade,false);assert.deepEqual(x,build(sample,{now}));});
 test('new layout preserves prior original footer and rejects unsafe links',()=>{const x=build({...sample,researchLink:'https://example.invalid/?token=fixture-only'},{now});assert.equal(x.researchLink,null);assert.doesNotMatch(x.text,/fixture-only/);});
+
+const briefView=import('../public/nova/investment-assistant-view.mjs');
+test('original report body framing never claims device delivery',async()=>{const {assistantBriefLabel}=await briefView;assert.match(assistantBriefLabel('approved'),/不代表发送或送达/);});
+test('draft and source-only report frames preserve distinct authority boundaries',async()=>{const {assistantBriefLabel}=await briefView;assert.match(assistantBriefLabel('draft'),/尚未批准发送/);assert.match(assistantBriefLabel('center'),/不代表发送许可/);assert.notEqual(assistantBriefLabel('draft'),assistantBriefLabel('center'));});
+test('unknown frame identities fail closed and do not inherit object properties',async()=>{const {assistantBriefLabel}=await briefView;for(const v of [null,undefined,'constructor','gateway-accepted','__proto__',{}])assert.equal(assistantBriefLabel(v),'正文性质待核验 · 不代表发送许可');});

@@ -1912,7 +1912,7 @@ export function createStockDrawer(ctx) {
    displayQuote(baseline);
    if(!quote.hidden){quotePrefix='同标的独立报价 · ';refreshQuoteLabel();}
   }
-  overlay.hidden=false;drawer.hidden=false;document.body.classList.add('fy-drawer-open');paint();drawer.focus();loadHistory();void loadMinutes();
+  overlay.hidden=false;drawer.hidden=false;document.body.classList.add('fy-drawer-open');paint();tabNav.scrollLeft=0;drawer.focus();loadHistory();void loadMinutes();
   stockRisk.clear();if(!row.historicalClose)void stockRisk.refresh({code:nextCode,signal:controller.signal});
   if(row.historicalClose){shortline.replaceChildren();shortline.hidden=true;}
   else void checkShortline(nextCode,row,controller.signal,generation);
