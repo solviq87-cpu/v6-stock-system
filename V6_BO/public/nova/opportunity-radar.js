@@ -1,4 +1,5 @@
 import {createDailyPickReview} from './daily-pick-review.mjs';
+import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks} from './radar-receipt-view.mjs';
 import {watchEditor} from './opportunity-watch.mjs';
 import {deferredOpportunityMap,discoveryMap} from './discovery-map.mjs';
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
@@ -122,6 +123,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   content.insertBefore(map.panel,body);
   if(ctx.role==='edit')content.insertBefore(button('板块轮动与三线对比',()=>ctx.navigate('lab','learning'),'quiet'),body);
  }
+ const receiptPanel=createRadarReceiptPanel(ctx,{preview});content.insertBefore(receiptPanel.host,body);
  const linked=new URLSearchParams(globalThis.location?.search||'');
  const linkedCode=linked.get('symbol'),linkedSignal=linked.get('signal'),linkedDay=linked.get('day');
  let pinned=linked.has('signal')&&!preview;
@@ -163,17 +165,15 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    ' · 最近采样 '+dateTime(monitor?.checkedAt)+' · 挂牌 '+(listing?.listed??'待核验')+
    ' · 有时点行情 '+(q?.dated??'待核验')+' · 缺记录 '+(q?.absent??'待核验')+
    ' · 原合并队列 '+(radar?.system?.queue?radar.system.queue.pendingSignals+' 条信号 / '+radar.system.queue.pendingSegments+' 段':'待授权核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
-  const batch=radar?.scanReceipt;
-  if(Number.isSafeInteger(batch?.firstQuoteAt)&&Number.isSafeInteger(batch?.lastQuoteAt)&&Number.isFinite(batch.spanMs)){
-   status.textContent+=' · 上次公开子批 '+batch.qualified+'/'+batch.received+' 份合格 · 原报价 '+dateTime(batch.firstQuoteAt)+' 至 '+dateTime(batch.lastQuoteAt)+' · 跨度 '+batch.spanMs+' 毫秒';
-  }
-  if(!all.length)status.textContent=({'scanning':'正在处理原行情观察，尚未完成本批扫描','valid-empty':'原批次已完成：当前采样范围零机会','data-unavailable':'行情暂不可用，不能当作零机会','not-yet-observed':'尚未完成机会扫描，不是零机会'})[radar?.status]||status.textContent;
+  // The legacy merged scanReceipt may describe a private batch. Only the
+  // dedicated public receipt can describe the original public input queue.
+  receiptPanel.sync(radar,now,loadingHistory);
   if(coverage){
    coverage.hidden=!all.length||Boolean(radar?.error);
    status.hidden=!coverage.hidden;
    coverageText.textContent=coverage.hidden?'':status.textContent;
   }
-  expiry.watch(all.flatMap(row=>[row.currentQuoteAt,row.executionRestriction?.at]).filter(Number.isSafeInteger).map(at=>Date.now()+Math.max(0,at+15001-now)));
+  expiry.watch([...all.flatMap(row=>[row.currentQuoteAt,row.executionRestriction?.at]),...publicReadoutClocks(radar,now)].filter(Number.isSafeInteger).map(at=>Date.now()+Math.max(0,at+15001-now)));
   const rows=filtered.slice(0,shown).map(row=>{
    const fresh=Number.isSafeInteger(row.currentQuoteAt)&&now>=row.currentQuoteAt&&now-row.currentQuoteAt<=15000;
    const price=fresh?row.currentPrice:null;
@@ -227,6 +227,13 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     detail.append(h('p',{class:'fy-muted'},'状态档案可读 '+archived+' / '+row.sourceConclusions.length+
      ' · 本角色阅读状态 '+(row.unread===true?'未读':row.unread===false?'已读':'待核验')+
      (changes?.complete===false?' · 部分历史变更待核验':'')));
+   }
+   if(!preview){
+    const originalReview=strategyReadout(row,radar?.day,now);
+    if(originalReview.length){
+     detail.append(h('details',{class:'fy-details'},h('summary',{},'公开策略证据审查'),originalReview.map(line=>h('p',{class:'fy-muted'},line))));
+     if(ctx.role==='edit')detail.append(button('读取本股次日复盘',()=>receiptPanel.load(row.code,radar.day),'quiet'));
+    }
    }
    const score=row.scoreReview;
    if(!preview&&score){
