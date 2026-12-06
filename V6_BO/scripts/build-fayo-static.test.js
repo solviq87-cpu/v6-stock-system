@@ -147,7 +147,12 @@ test('the actual native FAYO source passes the unchanged static publisher valida
   for (const resource of ['shortline-sheet.css','shortline/overview.css','shortline/sample-kline.csv']) {
     const expected=fs.readFileSync(path.join(__dirname,'../public/nova',resource)).toString('base64');
     assert.ok(built.sources.some(source=>source.file===resource),resource+' recorded in build manifest');
-    assert.ok(built.html.includes(';base64,'+expected),resource+' is available offline');
+    if(resource==='shortline/sample-kline.csv'){
+      const packed=built.html.match(/const fayoEmbeddedSampleKlineUrl="data:text\/csv;charset=utf-8;base64,"\+unpack\("([A-Za-z0-9+/=]+)"\);/);
+      assert.ok(packed,'sample download is embedded as losslessly packed bytes');
+      assert.equal(require('node:zlib').inflateRawSync(Buffer.from(packed[1],'base64')).toString('utf8'),expected,'decoded original data URL payload must match every source byte');
+      assert.equal(built.sources.find(source=>source.file===resource).sha256,require('node:crypto').createHash('sha256').update(Buffer.from(expected,'base64')).digest('hex'));
+    }else assert.ok(built.html.includes(';base64,'+expected),resource+' is available offline');
     assert.ok(!built.html.includes('/nova/'+resource),resource+' no longer requires a separate request');
   }
   assert.doesNotThrow(()=>validateArtifact(built.html));
@@ -278,5 +283,28 @@ test('standalone insertion preserves literal JavaScript replacement sequences',a
   const built=await buildFayoStatic(f),sandbox={location:new URL('https://test.example/review.html'),URL,Request,Response,DOMException,Promise,console,navigator:{},fetch:async()=>new Response('{}')};
   vm.createContext(sandbox);vm.runInContext(script(built.html),sandbox);
   assert.deepEqual(Array.from(sandbox.literalDollars),literal);
+ }finally{f.close();}
+});
+
+test('packed public sample CSV reconstructs the exact original data URL without a network asset request',async()=>{
+ const f=fixture();try{
+  fs.mkdirSync(path.join(f.frontendDir,'shortline'));
+  const csv='date,close,备注\r\n'+Array.from({length:512},(_,i)=>'2026-12-04,'+(100+i)+',样例\r\n').join('');
+  const file=path.join(f.frontendDir,'shortline/sample-kline.csv');
+  fs.writeFileSync(file,csv);
+  fs.appendFileSync(path.join(f.frontendDir,'app.js'),"\nglobalThis.sampleDownload='/nova/shortline/sample-kline.csv';");
+  const built=await buildFayoStatic(f),again=await buildFayoStatic({...f,outputFile:undefined});
+  assert.equal(built.html,again.html);
+  assert.doesNotMatch(built.html,/\/nova\/shortline\/sample-kline\.csv/);
+  const calls=[],sandbox={location:new URL('https://actual-backend.example/review.html'),URL,Request,Response,DOMException,Promise,console,navigator:{},atob,btoa,TextDecoder,TextEncoder,fetch:async(...args)=>{calls.push(args);throw Error('network not allowed');}};
+  vm.createContext(sandbox);vm.runInContext(script(built.html),sandbox);
+  assert.equal(sandbox.sampleDownload,'data:text/csv;charset=utf-8;base64,'+Buffer.from(csv).toString('base64'));
+  assert.equal(calls.length,0);
+  assert.equal(fs.readFileSync(file,'utf8'),csv);
+  assert.equal(built.sources.find(s=>s.file==='shortline/sample-kline.csv')?.sha256,require('node:crypto').createHash('sha256').update(csv).digest('hex'));
+  const previous=fs.readFileSync(f.outputFile,'utf8');
+  fs.writeFileSync(file,csv+"\napi_key='synthetic-not-for-publishing'");
+  await assert.rejects(buildFayoStatic(f),/embedded credential/);
+  assert.equal(fs.readFileSync(f.outputFile,'utf8'),previous);
  }finally{f.close();}
 });

@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const api=import('../public/nova/account-readout.mjs');
+let accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel;
+test("缺失集合不当作空仓",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>accountCollectionReadout(null).count===null&&accountCollectionReadout(undefined).label.includes("不代表零"))(),true);});
+test("有效空数组保留合法零",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>accountCollectionReadout([]).count===0)(),true);});
+test("异常集合不产生计数",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>accountCollectionReadout([{},null]).count===null)(),true);});
+test("只计原返回记录数",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>accountCollectionReadout([{code:"600001"},{code:"600001"}]).count===2)(),true);});
+test("筛选后显示隐藏选择",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>{const r=holdingSelectionReadout([{code:"600001"}],new Set(["600001","600002"]));return r.total===2&&r.shown===1&&r.hidden===1;})(),true);});
+test("重复显示不重复统计选择",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>holdingSelectionReadout([{code:"600001"},{code:"600001"}],new Set(["600001"])).shown===1)(),true);});
+test("无选择保持零",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>holdingSelectionReadout([],new Set()).total===0&&holdingSelectionReadout([],new Set()).hidden===0)(),true);});
+test("异常选择集合安全降级",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>holdingSelectionReadout([],null).total===0)(),true);});
+test("零与缺失盈亏不用下跌色",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>[0,null,NaN,Infinity,"-1"].every(v=>accountValueDirection(v)===""))(),true);});
+test("保留正负涨跌语义",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>accountValueDirection(1)==="fy-up"&&accountValueDirection(-1)==="fy-down")(),true);});
+test("双模拟账户身份独立",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>accountScopeLabel("pool")!==accountScopeLabel("pre")&&accountScopeLabel("pool","ledger").includes("模拟账本"))(),true);});
+test("未知账户不冒充B账户",async()=>{({accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel}=await api);assert.equal((()=>accountScopeLabel("unknown")==="模拟账户身份待核验")(),true);});

@@ -16,6 +16,12 @@ export function opportunityPoolGroups(pools,role){
  const known=new Set(membership.flatMap(([,keys])=>keys));
  return membership.map(([label,keys],i)=>[label,allowed.filter(row=>keys.includes(row[0])||i===1&&!known.has(row[0]))]);
 }
+// Search only the caller's already role-filtered original directory.
+export function filterOpportunityPoolGroups(groups,query=''){
+ const term=String(query).trim().toLowerCase();
+ return groups.map(([label,pools])=>[label,pools.filter(row=>!term||[label,...row.slice(0,3)].some(value=>String(value??'').toLowerCase().includes(term)))]).filter(([,pools])=>pools.length);
+}
+
 export function eligiblePick(row) {
   return !!row && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name || '').trim()) &&
     !['suspended','halted'].includes(row.tradeStatus) &&

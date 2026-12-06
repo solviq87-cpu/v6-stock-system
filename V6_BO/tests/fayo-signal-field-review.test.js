@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const api=import('../public/nova/daily-pick-review.mjs');
+const zero={selected:0,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
+const counts={selected:4,observed:2,up:1,down:1,flat:0,unknown:1,pending:1};
+const rows=[{code:'600001',name:'甲',role:'selected',strategies:[{id:'quant',label:'量化'}],windows:[{days:1,status:'observed',changePct:0}]},{code:'600002',name:'乙',role:'blocked',windows:[{days:1,status:'pending-close'}]},{code:'600003',name:'丙',role:'near',windows:[{days:1,status:'observed',changePct:null},{days:3,status:'observed',changePct:2}]}];
+test('backend frozen counts preserved exactly with no invented return metric',async()=>{const {frozenReviewCounts:f}=await api;assert.deepEqual(f({status:'selected',counts}),counts);});
+test('known empty is distinct from incomplete coverage and missing archive',async()=>{const {frozenReviewCounts:f}=await api;assert.deepEqual(f({status:'screened-empty',counts:zero}),zero);assert.equal(f({status:'coverage-incomplete',counts:zero}).selected,null);assert.equal(f({status:'no-freeze',counts:null}),null);});
+test('inconsistent or unrecognized count contracts stay unknown',async()=>{const {frozenReviewCounts:f}=await api;for(const c of [{...counts,up:2},{...counts,pending:2},{...counts,flat:null},{...counts,observed:'2'}])assert.equal(f({status:'selected',counts:c}),null);assert.equal(f({status:'constructor',counts:zero}),null);});
+test('only first T+1 result can classify a frozen row, zero remains observed',async()=>{const {firstReviewWindowState:f}=await api;assert.deepEqual(rows.map(f),['observed','pending','unknown']);assert.equal(f({windows:[{days:3,status:'observed',changePct:5}]}),'unknown');assert.equal(f({}),'unknown');});
+test('role and status and text filters combine without rewriting original order',async()=>{const {filterFrozenReviewRows:f}=await api;const before=JSON.stringify(rows);assert.deepEqual(f(rows,{query:'量化',role:'selected',state:'observed'}),[rows[0]]);assert.deepEqual(f(rows,{state:'pending'}),[rows[1]]);assert.deepEqual(f(rows,{state:'unknown'}),[rows[2]]);assert.deepEqual(f(rows),rows);assert.equal(JSON.stringify(rows),before);});
+test('invalid filters fail closed, missing rows do not invent matches',async()=>{const {filterFrozenReviewRows:f}=await api;assert.deepEqual(f(rows,{role:'constructor'}),[]);assert.deepEqual(f(rows,{state:'delivered'}),[]);assert.deepEqual(f(null),[]);});

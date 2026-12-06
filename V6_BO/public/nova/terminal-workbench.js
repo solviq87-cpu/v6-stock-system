@@ -4,7 +4,7 @@ import {sectorRoles,roleBadge,recordedRole,observedBadge} from './stock-roles.js
 // All figures come from the existing authenticated state and retain their original evidence.
 // No synthetic quotes, trade actions or new backend contracts are introduced here.
 import {h,updateReadout,button,empty,section,format,money,percent,direction,dayLabel,dateTime,table,icon} from './ui.js';
-import {ticker,quoteLabel,rowsFrom,summarizeReview,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons} from './market.js';
+import {ticker,quoteLabel,rowsFrom,summarizeReview,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
 import {newsRows,stockReasons,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
 import {createDecisionBrief} from './decision-brief.mjs';
 import {createTradingHome,homeEmpty,adaptivePanel} from './home-layout.js';
@@ -138,8 +138,8 @@ function renderPanels(state,summary,reviewDay,ctx,compact) {
  const sectorDay=reviewDate(state.snapshotFieldDays?.sectors||state.sectorsDay);
  const aligned=Boolean(sectorDay&&marketDay&&sectorDay===marketDay&&(!reviewDay||sectorDay===reviewDay));
  const sectorEvidence=projectSectorFlows(state,{day:reviewDay||marketDay});
- const capital=aligned?sectorEvidence.rows.sort((a,b)=>b.value-a.value).slice(0,5):[];
- const max=Math.max(1,...capital.map(row=>Math.abs(row.value)));
+ const capital=sectorCapitalGroups(aligned?sectorEvidence.rows:[]);
+ const shown=capital.groups.flatMap(group=>group.rows);
  const dateIssue=!sectorDay?'板块资金原始交易日缺失':
   !marketDay?'大盘快照日期缺失，无法比较资金日期':
   sectorDay!==marketDay?'板块资金 '+sectorDay+' 与大盘 '+marketDay+' 不同日':
@@ -147,14 +147,18 @@ function renderPanels(state,summary,reviewDay,ctx,compact) {
  const flows=section(panelTitle('板块资金排行','assets'),
   '资金来源交易日 '+(sectorDay||'待核验'),
   !aligned?empty('资金来源交易日待核验',dateIssue+'；暂不展示排名，请进入原资金模块核对。'):
-   capital.length?h('div',{class:'fy-terminal-flows'},capital.map(row=>
-    h('div',{class:'fy-terminal-flow'},
-     h('span',{},row.name),
-     h('span',{class:'fy-terminal-bar'},h('i',{style:'width:'+Math.max(3,100*Math.abs(row.value)/max).toFixed(1)+'%'})),
-     h('strong',{class:direction(row.value)},money(row.value)+'元')))):
+   shown.length?h('div',{class:'fy-terminal-flows fy-signal-capital-preview'},
+    h('p',{class:'fy-muted'},'各类别已核对样本内按估算净额从高到低展示最多五条；左负右正，零值无条形，不可跨榜比较。'),
+    capital.groups.map(group=>h('section',{class:'fy-signal-capital-group','data-sector-kind':group.kind},
+      h('h3',{},group.label+' · 展示 '+group.rows.length+' / '+group.total+' 条'),
+      group.rows.length?group.rows.map(row=>h('div',{class:'fy-terminal-flow fy-signal-capital-row'},
+       h('span',{},row.name),sectorMeter(row.value,group.maxAbs),h('strong',{class:direction(row.value)},money(row.value)+'元'))):
+       h('p',{class:'fy-muted'},'本次没有可比较的该类记录'))),
+    capital.unclassified?h('p',{class:'fy-muted'},capital.unclassified+' 条分类未确认，未纳入榜单；原记录见资金证据入口。'):null):
+    capital.unclassified?h('p',{class:'fy-muted'},'仅有 '+capital.unclassified+' 条分类未确认记录，暂不排名；原记录见资金证据入口。'):
     empty('尚无来源与单位完整的板块资金数据',sectorEvidence.missing.join('；')||
      [...new Set(sectorEvidence.rejected.flatMap(row=>row.missing))].join('；')||'尚未取得当日板块资金记录。'),
-  sectorSources(capital,'fy-terminal-fund-sources'),
+  sectorSources(shown,'fy-terminal-fund-sources'),
   moduleButton('查看资金证据','pulse','sectors',ctx));
  return h('div',{class:'fy-terminal-panels'},
   compact&&!groups.length?homeEmpty('市场主线','当期无已核对的题材',mainline):mainline,

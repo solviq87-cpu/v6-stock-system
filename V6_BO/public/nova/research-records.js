@@ -2,6 +2,7 @@ import {createResearchReplay,createModelTools,similarEvidence} from './evidence-
 import {questions,explainSealedResearch} from './research-review.mjs';
 import {onResearchRead} from './automatic-research.js';
 import {projectNativeExperimentSummary} from './native-experiment-summary.mjs';
+import {researchCutoffInput} from './product-workspaces.mjs';
 /* Native research archive: all writes keep the server's version and identity gates. */
 const list = value => Array.isArray(value) ? value : [];
 const validHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -91,9 +92,10 @@ const requestId=()=>globalThis.crypto?.randomUUID?.()||`fayo-${Date.now()}-${Mat
 export function renderRecords(ctx){
  const root=n('div',null,'research-records');
  const status=n('p','选择股票或直接读取已有研究档案。读取不会采集行情。','status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- const symbol=input('search',typeof ctx.stock==='string'?ctx.stock:ctx.stock?.code||'','六位代码，可留空');symbol.maxLength=6;
+ const linked=ctx.role==='edit'&&ctx.researchLink?.target==='lab/records'?ctx.researchLink:null;
+ const symbol=input('search',linked?.code||(typeof ctx.stock==='string'?ctx.stock:ctx.stock?.code||''),'六位代码，可留空');symbol.maxLength=6;
  const provider=select([['eastmoney','东方财富'],['tencent','腾讯']]);
- const at=input('datetime-local');const state=select([['all','全部状态'],['selected','已入选'],['rejected','未入选'],['unknown','证据不足']]);
+ const at=input('datetime-local',linked?researchCutoffInput(linked):'');at.step='0.001';const state=select([['all','全部状态'],['selected','已入选'],['rejected','未入选'],['unknown','证据不足']]);
  const minScore=input('number','0');minScore.min='0';minScore.max='100';
  const batch=select([['','最新筛选批次']]),comparison=select([['','不对照其他版本']]);
  const filters=append(n('div',null,'fields'),field('股票',symbol),field('比较来源',provider),field('历史时点 · 北京时间',at),field('条件状态',state),field('最低评分',minScore),field('筛选批次',batch),field('版本对照',comparison));
@@ -345,6 +347,7 @@ export function renderRecords(ctx){
  for(const control of [batch,comparison])control.addEventListener('change',()=>{offset=0;experimentOffset=0;experimentPageAsOf=null;selectedId='';read();});
  const offline=()=>clear('连接已断开，私有研究视图已清空。',true);
  if(ctx.signal){globalThis.addEventListener('offline',offline,{signal:ctx.signal});ctx.signal.addEventListener('abort',()=>clear('工作区已关闭，私有资料已清空。',true),{once:true});}
- root.append(card('研究档案柜',n('p','从一次判断出发，追溯原始证据、版本差异与后续表现。','muted'),filters,toolbar,status),detailTabs,main,pagination,privateTools);
- render();if(canEdit)onResearchRead(ctx,()=>{if(!busy&&!historical()&&activeTab!=='replay'&&!preferenceDirty&&!prediction&&!nativeEvidence&&!root.matches(':focus-within'))return read({}, {automatic:true});});if(!canEdit)notice('当前身份可浏览公开市场，私有研究档案需要编辑权限。');return root;
+ root.append(card('研究档案柜',n('p','从一次判断出发，追溯原始证据、版本差异与后续表现。','muted'),
+  linked?n('p','来自同股研究入口 · '+linked.code+' · '+linked.day+'；已预填日期查询上限（非原判断时点），仅查询封存资料。','fy-signal-research-link'):null,filters,toolbar,status),detailTabs,main,pagination,privateTools);
+ render();if(canEdit)onResearchRead(ctx,()=>{if(!busy&&!historical()&&activeTab!=='replay'&&!preferenceDirty&&!prediction&&!nativeEvidence&&!root.matches(':focus-within'))return read({}, {automatic:true});});if(linked)queueMicrotask(()=>{if(!ctx.signal?.aborted&&ctx.role==='edit'&&symbol.value===linked.code&&at.value)void read();});if(!canEdit)notice('当前身份可浏览公开市场，私有研究档案需要编辑权限。');return root;
 }
