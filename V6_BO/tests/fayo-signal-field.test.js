@@ -16,3 +16,7 @@ test("合法零必须有原有效空批回执",async()=>{({projectSignalField}=a
 test("缺少原数组不能标零",async()=>{({projectSignalField}=await api);assert.equal((()=>!projectSignalField({day:data.day,status:'valid-empty'}).knownEmpty)(),true);});
 test("未知状态不被解释成有效机会",async()=>{({projectSignalField}=await api);assert.equal((()=>projectSignalField({...data,items:[row('600009','芯片','constructor')]},'stage').groups[0].name==='未归类')(),true);});
 test("不修改输入快照",async()=>{({projectSignalField}=await api);assert.equal((()=>{const old=JSON.stringify(data);projectSignalField(data,'risk');return JSON.stringify(data)===old;})(),true);});
+
+test('compact first visit prefers the full list while desktop keeps map',async()=>{const {signalFieldPresentation}=await api;assert.equal(signalFieldPresentation(undefined,true),'list');assert.equal(signalFieldPresentation(undefined,false),'map');});
+test('explicit map/list selection is preserved across viewport sizes',async()=>{const {signalFieldPresentation}=await api;for(const compact of [false,true])for(const saved of ['map','list'])assert.equal(signalFieldPresentation(saved,compact),saved);});
+test('invalid saved presentation follows the safe viewport default',async()=>{const {signalFieldPresentation}=await api;for(const saved of [null,'unknown',{},true]){assert.equal(signalFieldPresentation(saved,true),'list');assert.equal(signalFieldPresentation(saved,false),'map');}});

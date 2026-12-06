@@ -1050,3 +1050,19 @@
  .fayo-app.fy-product-shell .fy-main .fy-signal-coverage-track{border-color:CanvasText}
  .fayo-app.fy-product-shell .fy-main .fy-signal-coverage-track>i{background:Highlight;forced-color-adjust:none}
 }
+
+/* SIGNAL FIELD / 08 — compact touch reading and explicit hidden states. */
+.fayo-app.fy-product-shell .fy-main .fy-signal-field :is(.fy-signal-map,.fy-signal-groups)[hidden]{display:none!important}
+.fayo-app.fy-product-shell .fy-main .fy-signal-group>span{min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-signal-group>strong{flex:0 0 auto;font-variant-numeric:tabular-nums}
+.fayo-app.fy-product-shell .fy-main .fy-signal-group[aria-pressed=true]{box-shadow:inset 3px 0 var(--sf-accent)}
+@media(max-width:620px),(max-width:1024px) and (pointer:coarse){
+ .fayo-app.fy-product-shell .fy-main .fy-signal-group{min-height:48px;padding:10px 12px}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-member-list button{min-height:48px}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-controls{width:100%}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-controls select{flex:1 1 140px;min-width:0}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-controls button{flex:0 0 auto;min-width:48px;min-height:48px}
+}
+@media(forced-colors:active){
+ .fayo-app.fy-product-shell .fy-main .fy-signal-group[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+}

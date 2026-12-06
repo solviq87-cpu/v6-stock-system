@@ -68,11 +68,18 @@ export function projectSignalField(radar,dimension='sector'){
   status:radar?.status,groups:[...groups].map(([name,rows])=>({name,rows,count:rows.length})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh'))};
 }
 
+// Compact touch layouts open the complete, large-target list by default.
+// A deliberate selection is never overridden by a viewport change.
+export function signalFieldPresentation(saved,compact=false){
+ return saved==='map'||saved==='list'?saved:compact?'list':'map';
+}
+
 export function createSignalField(ctx,readSnapshot,{visible=()=>true}={}){
  const memory=ctx.viewMemory,saved=memory?.signalField,role=ctx.role;
  const modes=[['sector','行业板块'],['categories','主机会类别'],['stage','归档阶段'],['risk','风险归类']];
  let dimension=modes.some(([key])=>key===saved?.dimension)?saved.dimension:'sector';
- let presentation=saved?.presentation==='list'?'list':'map';
+ const compact=globalThis.matchMedia?.('(max-width: 620px), (max-width: 1024px) and (pointer: coarse)')?.matches===true;
+ let presentation=signalFieldPresentation(saved?.presentation,compact);
  let selectedDay=saved?.day||null,selectedGroup=saved?.group||'',selectedCode=saved?.code||'',shown=24;
  const stageLabel={unknown:'待核验',conflict:'证据冲突',waiting:'原观察',observed:'原条件确认',invalid:'原失效'};
  const alive=()=>!ctx.signal?.aborted&&ctx.role===role;
@@ -99,7 +106,7 @@ export function createSignalField(ctx,readSnapshot,{visible=()=>true}={}){
   map.hidden=presentation!=='map'||!field.groups.length;list.hidden=presentation!=='list'||!field.groups.length;
   const whyEmpty=field.knownEmpty?'原批次明确零机会':field.status==='scanning'?'原扫描正在处理，数量尚未确认':field.status==='data-unavailable'?'行情不可用，不能当作零机会':'尚无可读归档，不能当作零机会';
   status.textContent=(field.day?'原交易日 '+field.day+(historical?' · 历史归档':' · 本期归档'):'原交易日待核验')+' · '+(field.total?'可读唯一证券 '+field.total+' 只 / '+field.groups.length+' 组':whyEmpty)+(field.rejected?' · '+field.rejected+' 条代码缺失或重复记录未进入地图，请查看原雷达':'');
-  caption.textContent='面积仅表示已归档的股票数量，不代表市值、涨跌概率或因果关系。'+(field.groups.length>24?' 地图展示前 24 组，完整范围见列表。':'');
+  caption.textContent='面积仅表示已归档的股票数量，不代表市值、涨跌概率或因果关系。'+(field.groups.length>24?' 地图展示前 24 组，完整范围见列表。':'')+(compact?' 触屏可使用列表逐组核对。':'');
   const tile=(g,isMap)=>h('button',{type:'button',class:isMap?'fy-signal-tile':'fy-signal-group',id:'fy-sf-'+(isMap?'map-':'list-')+encodeURIComponent(g.name),
    'aria-label':g.name+' · '+g.count+' 只','aria-pressed':String(g.name===selectedGroup),title:g.name+' · '+g.count+' 只',
    style:isMap?'left:'+g.x+'%;top:'+g.y+'%;width:'+g.width+'%;height:'+g.height+'%':null,onClick:()=>onGroup(g.name,field.day)},
