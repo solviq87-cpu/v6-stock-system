@@ -1,0 +1,170 @@
+TAP version 13
+# Subtest: automatic research coalesces reads, follows the next session and never re-dates late history
+ok 1 - automatic research coalesces reads, follows the next session and never re-dates late history
+  ---
+  duration_ms: 117.451572
+  type: 'test'
+  ...
+# Subtest: replay observes field-level receipt times, preserves true zero and rejects a calendar gap
+ok 2 - replay observes field-level receipt times, preserves true zero and rejects a calendar gap
+  ---
+  duration_ms: 1.17214
+  type: 'test'
+  ...
+# Subtest: public daily backup handles a failed primary and excludes the unfinished daily candle
+ok 3 - public daily backup handles a failed primary and excludes the unfinished daily candle
+  ---
+  duration_ms: 0.937464
+  type: 'test'
+  ...
+# Subtest: net flow joins require the requested security and day, keep zero and signed amounts under their own vendor
+ok 4 - net flow joins require the requested security and day, keep zero and signed amounts under their own vendor
+  ---
+  duration_ms: 0.942612
+  type: 'test'
+  ...
+# Subtest: daily review uses the signal close for its five-day mean and preceding twenty-bar high
+ok 5 - daily review uses the signal close for its five-day mean and preceding twenty-bar high
+  ---
+  duration_ms: 0.790708
+  type: 'test'
+  ...
+# Subtest: two dated provider reports preserve different reasons for the same stock across a restart
+ok 6 - two dated provider reports preserve different reasons for the same stock across a restart
+  ---
+  duration_ms: 3.926005
+  type: 'test'
+  ...
+# Subtest: shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe
+ok 7 - shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe
+  ---
+  duration_ms: 28.811178
+  type: 'test'
+  ...
+# Subtest: paired metric counts cannot disagree with the original holdout coverage
+ok 8 - paired metric counts cannot disagree with the original holdout coverage
+  ---
+  duration_ms: 1.323283
+  type: 'test'
+  ...
+# Subtest: future research-day identity cannot be published or consumed by original risk projection
+ok 9 - future research-day identity cannot be published or consumed by original risk projection
+  ---
+  duration_ms: 1.29426
+  type: 'test'
+  ...
+# Subtest: automatic research rejects wrong-security and unfinished saved archives
+ok 10 - automatic research rejects wrong-security and unfinished saved archives
+  ---
+  duration_ms: 3.368973
+  type: 'test'
+  ...
+# Subtest: original automatic research cache is isolated against consumer mutation and clock rollback
+ok 11 - original automatic research cache is isolated against consumer mutation and clock rollback
+  ---
+  duration_ms: 20.097416
+  type: 'test'
+  ...
+# Subtest: invalid observed bar cannot be dropped to score a different historical window
+ok 12 - invalid observed bar cannot be dropped to score a different historical window
+  ---
+  duration_ms: 0.459769
+  type: 'test'
+  ...
+# Subtest: B26 runtime reuse counts joined and cached requests, but isolates different evidence roots
+not ok 13 - B26 runtime reuse counts joined and cached requests, but isolates different evidence roots
+  ---
+  duration_ms: 16.46237
+  type: 'test'
+  location: '/workspace/fayo-141-b26-inputs/V6_BO/tests/intelligent-linkage-learning-knowledge.test.js:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    12 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 12
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-141-b26-inputs/V6_BO/tests/intelligent-linkage-learning-knowledge.test.js:63:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B26 failed history adapter flight is counted once and never cached
+ok 14 - B26 failed history adapter flight is counted once and never cached
+  ---
+  duration_ms: 0.975269
+  type: 'test'
+  ...
+# Subtest: B26 a backwards-clock request cannot join a later evidence flight
+ok 15 - B26 a backwards-clock request cannot join a later evidence flight
+  ---
+  duration_ms: 0.700354
+  type: 'test'
+  ...
+# Subtest: B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success
+ok 16 - B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success
+  ---
+  duration_ms: 29.508868
+  type: 'test'
+  ...
+# Subtest: B26 different evidence revisions never join the same pending research computation
+ok 17 - B26 different evidence revisions never join the same pending research computation
+  ---
+  duration_ms: 12.517788
+  type: 'test'
+  ...
+# Subtest: B26 invalid evidence in an unused provider does not add a new risk gate
+not ok 18 - B26 invalid evidence in an unused provider does not add a new risk gate
+  ---
+  duration_ms: 5.594107
+  type: 'test'
+  location: '/workspace/fayo-141-b26-inputs/V6_BO/tests/intelligent-linkage-learning-knowledge.test.js:109:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-141-b26-inputs/V6_BO/tests/intelligent-linkage-learning-knowledge.test.js:113:62)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B26 changed observed prices cannot reuse a result under an unchanged directory or claimed hash
+ok 19 - B26 changed observed prices cannot reuse a result under an unchanged directory or claimed hash
+  ---
+  duration_ms: 10.450346
+  type: 'test'
+  ...
+# Subtest: B26 calendar, stored native inputs and close-member revisions each invalidate only the local result reuse
+not ok 20 - B26 calendar, stored native inputs and close-member revisions each invalidate only the local result reuse
+  ---
+  duration_ms: 13.292081
+  type: 'test'
+  location: '/workspace/fayo-141-b26-inputs/V6_BO/tests/intelligent-linkage-learning-knowledge.test.js:121:1'
+  failureType: 'testCodeFailure'
+  error: '十四条原生证据身份或时点无效'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    buildWorkspaceDecision (/workspace/fayo-141-b26-inputs/V6_BO/src/core/research-workspace-decision.js:176:221)
+    load (/workspace/fayo-141-b26-inputs/V6_BO/src/research/automatic-research.js:210:18)
+    /workspace/fayo-141-b26-inputs/V6_BO/src/research/automatic-research.js:242:41
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 17
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289.120719
