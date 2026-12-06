@@ -191,7 +191,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   defense,
   preferences:{revision:preferences?.revision||0,configured:!!preferences,researchScope:preferences?'configured-research':'general-research',riskBudgetConfigured:typeof preferences?.data?.maxPositionPct==='number'&&Number.isFinite(preferences.data.maxPositionPct),value:preferences?.data||store.preferenceInput({}),history:events.filter(e=>e.kind==='preferences').map(e=>({revision:e.revision,recordedAt:e.recordedAt,objective:e.data.objective}))},
   presets:[...presetMap.values()].map(e=>({revision:e.revision,...e.data,history:events.filter(p=>p.kind==='preset'&&p.data.name===e.data.name).map(p=>({revision:p.revision,recordedAt:p.recordedAt,...p.data}))})),
-  diagnostics:events.filter(e=>e.kind==='diagnostic'&&(!symbol||e.data?.symbol===symbol)).slice(-20).map(e=>({id:e.hash,...e.data})),
+  diagnostics:events.filter(e=>e.kind==='diagnostic'&&(!symbol||e.data?.symbol===symbol)).slice(-20).map(e=>require('./native-strategy-experiment').projectDiagnostic(e)||({id:e.hash,...e.data})),
   limits:{events:2000,maxEventBytes:2*1024*1024,totalBytes:128*1024*1024},
   note:'持久化研究记录与原账本隔离；回放只读取当时已封存版本，不联网、不下单、不推送'};
 }
