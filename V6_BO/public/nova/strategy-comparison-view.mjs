@@ -80,8 +80,19 @@ export function projectExecutionSummary(row,groupBound){
   grossRecordedNotionalCny:s.grossRecordedNotionalCny,recordedOrdinaryFeesCny:s.recordedOrdinaryFeesCny,
   grossNotionalToInitialCashPct:s.grossNotionalToInitialCashPct,maxMarkedInvestedPct:s.maxMarkedInvestedPct};
 }
+// The original paper account counts sell/settlement fragments, not winning stocks.
+export function projectAccountComparisonMetrics(row,groupBound){
+ const receipt=projectExecutionSummary(row,groupBound),m=row?.accountMetrics;
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!receipt||!m||![m.closedTrades,m.openPositions,m.blockedOrders].every(count)||
+  m.openPositions!==row.openPositions||m.blockedOrders!==row.blockedOrders||
+  typeof m.halted!=='boolean'||(row.status==='no-buy-fills'&&(m.closedTrades!==0||m.openPositions!==0)))return null;
+ const winRatePct=m.closedTrades>0&&finite(m.winRatePct)&&m.winRatePct>=0&&m.winRatePct<=100?m.winRatePct:null;
+ if(m.closedTrades===0&&m.winRatePct!==null&&m.winRatePct!==undefined)return null;
+ return {closedTrades:m.closedTrades,winRatePct,openPositions:m.openPositions,blockedOrders:m.blockedOrders,halted:m.halted};
+}
 function executionReceiptTable(systems,groupBound){
- const rows=systems.map(r=>({id:r.id,receipt:projectExecutionSummary(r,groupBound)}));
+ const rows=systems.map(r=>({id:r.id,receipt:projectExecutionSummary(r,groupBound),metrics:projectAccountComparisonMetrics(r,groupBound)}));
  const amount=(r,k,suffix='')=>r.receipt?.[k]==null?'未知':String(r.receipt[k])+suffix;
  return h('details',{class:'fy-details','data-fy-professional':'true','data-arena-execution-receipt':'true'},
   h('summary',{},'普通纸面成交、记录费用与收盘仓位'),
@@ -93,8 +104,13 @@ function executionReceiptTable(systems,groupBound){
    {label:'记录费用（元）',value:r=>amount(r,'recordedOrdinaryFeesCny')},
    {label:'累计成交额/初始资金',value:r=>amount(r,'grossNotionalToInitialCashPct','%')},
    {label:'持仓收盘日/估值日',value:r=>r.receipt?String(r.receipt.investedCloseSessions)+' / '+r.receipt.valuationSessions:'未知'},
-   {label:'最大收盘仓位占用',value:r=>amount(r,'maxMarkedInvestedPct','%')}],rows),
-  h('p',{class:'fy-muted'},'固定原体系顺序；仅描述记录，不新增排名、交易或生产认证。'));
+   {label:'最大收盘仓位占用',value:r=>amount(r,'maxMarkedInvestedPct','%')},
+   {label:'已平仓成交片段',value:r=>value(r.metrics?.closedTrades)},
+   {label:'片段胜率',value:r=>finite(r.metrics?.winRatePct)?format(r.metrics.winRatePct)+'%':'未知 / 无已平仓片段'},
+   {label:'期末未平仓持仓数',value:r=>value(r.metrics?.openPositions)},
+   {label:'受限委托数',value:r=>value(r.metrics?.blockedOrders)},
+   {label:'回放风险暂停',value:r=>r.metrics?r.metrics.halted?'已触发':'未触发':'未知'}],rows),
+  h('p',{class:'fy-muted'},'胜率按已平仓成交片段计算，不按股票或完整交易次数推算；没有已平仓片段时胜率未知。固定原体系顺序；仅描述记录，不新增排名、交易或生产认证。'));
 }
 export function renderStrategyComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'原策略同条件回放'},h('header',{class:'fy-section-head'},h('h2',{},'原策略同条件回放')));
