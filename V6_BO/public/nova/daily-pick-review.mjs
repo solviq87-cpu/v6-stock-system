@@ -71,7 +71,8 @@ function observationExecutionReadout(row){
   h('p',{},'人工对账不是模拟账本收益或券商核验成交。次日价格观察在上方独立展示，本执行回执未提供已认证的后续路径极值。'));
  return detail;
 }
-export function createDailyPickReview(ctx,{embedded=false}={}){
+export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLink?.target==='assets/daily-review'?ctx.researchLink:null}={}){
+ if(ctx.role!=='edit')linked=null;
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{class:'fy-pick-review-summary','aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
  const body=h('div',{class:'fy-pick-review-results'}),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
  const optionSelect=(label,options)=>h('select',{'aria-label':label},options.map(([value,text])=>h('option',{value},text)));
@@ -89,7 +90,9 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
   detail.insertBefore(summary,filterBar);
   summary.textContent='展开读取冻结名单与后续走势';node=detail;
  }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
- let data=null,sequence=0,limit=15,requested='',busyRetry=null;
+ let data=null,sequence=0,limit=15,requested=linked?.day||'',busyRetry=null;
+ if(linked){day.value=requested;filter.value=linked.code;summary.textContent='同股冻结名单 · '+linked.code+' · '+requested+'；正在读取原档案。';}
+
  const retry=h('button',{type:'button',onClick:()=>{void refresh();}},'重新读取冻结名单');retry.hidden=true;detail.append(retry);
  function cancelRetry(){clearTimeout(busyRetry);busyRetry=null;}
  ctx.signal?.addEventListener('abort',cancelRetry,{once:true});
@@ -114,7 +117,8 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
    const section=h('article',{class:'fy-pick-review-row'},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛',contrast:'排序对照'}[row.role]||'研究')),
     h('p',{},dateTime(row.at)+' · '+(row.reason||'原因未知')+(strategies?' · '+strategies:'')),
     h('p',{class:'fy-pick-review-reference'},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
-    plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null);
+    plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null,
+    typeof ctx.navigateResearch==='function'&&ctx.role==='edit'?h('button',{type:'button',class:'fy-button quiet',onClick:()=>ctx.navigateResearch('lab/records',{code:row.code,day:data.day})},'查看同股研究档案'):null);
    if(row.versions.length>1){
     const list=h('select',{'aria-label':'选择冻结版本'},row.versions.map((v,i)=>h('option',{value:v},(i+1)+' · '+v.slice(0,12))));
     const receipt=h('p');let selected=0;
@@ -177,7 +181,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
   try{
    const response=await ctx.api('/api/decision-center/pick-review'+(requested?'?day='+encodeURIComponent(requested):''),{signal:ctx.signal});
    if(id!==sequence||ctx.signal?.aborted||ctx.role!=='edit')return;
-   if(response?.ok!==true||!response.result)throw Error();
+   if(response?.ok!==true||!response.result||requested&&response.result.day!==requested)throw Error();
    data=response.result;
    paint();
   }catch(error){
@@ -194,6 +198,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
  for(const control of [roleFilter,stateFilter])control.addEventListener('change',()=>{limit=15;redraw();});
  detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();else if(!detail.open)cancelRetry();});
  detail.hidden=ctx.role!=='edit';
+ if(linked&&!detail.hidden)detail.open=true;
  return {node,snapshot(value){
   if(ctx.role!=='edit'||ctx.signal?.aborted||requested||detail.open)return;
   data=value||null;

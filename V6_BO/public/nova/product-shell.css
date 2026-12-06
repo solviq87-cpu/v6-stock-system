@@ -1382,3 +1382,14 @@
  .fayo-app.fy-product-shell .fy-main .fy-risk-assessment-reading>.fy-grid{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
  .fayo-app.fy-product-shell .fy-main .fy-signal-settled-curve>button{min-height:48px}
 }
+
+/* SIGNAL FIELD / 18 — read-only cross-workspace research handoff. */
+.fy-stock-drawer>.fy-stock-research-footer{display:grid;gap:7px}
+.fy-stock-drawer>.fy-stock-research-footer>.fy-muted{color:var(--sf-chart-muted);line-height:1.5;overflow-wrap:anywhere}
+.fy-stock-drawer .fy-stock-research-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.fy-stock-drawer .fy-stock-research-actions[hidden]{display:none}
+.fy-stock-drawer .fy-stock-research-actions .fy-button{min-height:44px;background:var(--sf-chart-raised);color:var(--sf-chart-ink);border:1px solid var(--sf-chart-line);border-radius:7px;padding:6px;white-space:normal}
+.fy-stock-drawer .fy-stock-research-actions .fy-button:focus-visible{outline:2px solid var(--sf-chart-accent);outline-offset:2px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-research-link{padding:9px;border-inline-start:3px solid var(--sf-accent);border-radius:5px;background:var(--product-raised);color:var(--product-ink);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>.fy-button{min-height:44px;max-width:100%;margin-block:3px 8px;white-space:normal}
+@media(max-width:620px){.fy-stock-drawer .fy-stock-research-actions .fy-button,.fayo-app.fy-product-shell .fy-main .fy-pick-review-row>.fy-button{min-height:48px}}

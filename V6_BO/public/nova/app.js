@@ -1,5 +1,5 @@
 import {createRadarNotifier} from './opportunity-radar.js';
-import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel} from './product-workspaces.mjs';
+import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel,researchNavigationIntent,createResearchNavigation} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference} from './ui.js';
@@ -86,6 +86,7 @@ let lastReadMonotonic=-Infinity;
 let restoreController=null,gateActionBusy=false;
 function cancelRestore(){const c=restoreController;restoreController=null;c?.abort();}
 const decisionPools={},decisionListeners=new Set(),viewMemories=new Map();
+const researchNavigation=createResearchNavigation();
 let decisionSelection=null,decisionOrigin='pulse/overview',activeViewKey='';
 const decisionDataListeners=new Set();
 let decisionPayload=null,decisionPending=null,decisionReadAt=0;
@@ -132,8 +133,20 @@ let approvedHashUrl='';
 function changeHash(hash){
  const url=new URL(hash,location.href);
  if(url.href===location.href||!leaveSettings())return;
+ researchNavigation.clear();
  approvedHashUrl=url.href;
  location.hash=url.hash;
+}
+function navigateResearch(target,input){
+ const intent=researchNavigationIntent(target,input,{role});
+ if(!intent){notify('原证券、日期或研究身份待核验，未跳转。');return false;}
+ const url=new URL('#/'+intent.target,location.href);
+ if(!leaveSettings())return false;
+ if(url.href===location.href&&!window.confirm('切换研究范围将清除当前页面未保存的研究草稿，继续？'))return false;
+ researchNavigation.prepare(target,input,{role});
+ drawer?.close();
+ if(url.href===location.href){void renderRoute();return true;}
+ approvedHashUrl=url.href;location.hash=url.hash;return true;
 }
 function navigate(view,sub='') {
  const target='#/'+view+(sub?'/'+sub:'');
@@ -219,11 +232,12 @@ async function readPool(key,loader,{append=false,signal}={}) {
   return result;
  }finally{if(!append)poolReadGuard.finish(key,token);}
 }
-function context(signal) {
- const channels=channelReader,viewRoute={...route};
+function context(signal,researchLink=null) {
+ const channels=channelReader,viewRoute={...route},memoryKey=activeViewKey;
  return {
   channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
-  get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return selectedStock;},
+  get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return researchLink?.code||selectedStock;},
+  researchLink,
   get lastRead(){return lastRead;},get fastFrame(){return fastFrame;},
   get transportDiagnostics(){
    if(role!=='edit')return null;
@@ -234,8 +248,9 @@ function context(signal) {
   },
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
-  get viewMemory(){if(!viewMemories.has(activeViewKey))viewMemories.set(activeViewKey,{});return viewMemories.get(activeViewKey);},
+  get viewMemory(){const key=signal?memoryKey:activeViewKey;if(!viewMemories.has(key))viewMemories.set(key,{});return viewMemories.get(key);},
   signal,api,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
+  navigateResearch:(target,input)=>!signal?.aborted&&navigateResearch(target,input),
   chooseDecision,prefillPaper,returnToDecision,closeStock:()=>drawer?.close(),setDecisionPool(key,value){decisionPools[key]=value;},
   onDecisionSelection(fn){return subscribeReadListener(decisionListeners,fn,signal);},
   onDecisionCenter(fn){return subscribeReadListener(decisionDataListeners,fn,signal);},
@@ -395,7 +410,8 @@ async function renderRoute() {
  rememberView();
  route=parseRoute();if(route.view==='lab'&&!workspaceIndex.has('lab/'+route.sub))route.sub='desk';routeController?.abort();listeners.clear();fastMoveListeners.clear();fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;routeController=new AbortController();
  activeViewKey=route.view+'/'+(route.sub||'overview');
- const controller=routeController,ctx=context(controller.signal);
+ const researchLink=researchNavigation.take(activeViewKey,role);
+ const controller=routeController,ctx=context(controller.signal,researchLink);
  frame.dataset.terminalView=route.view==='pulse'&&route.sub==='review'?'review':
   route.view==='pulse'&&(!route.sub||route.sub==='overview')?'home':'';
  const sub=route.sub||({opportunities:'ranked',assets:'overview',inbox:'all',settings:'preferences'}[route.view]||'');
@@ -470,7 +486,7 @@ async function renderRoute() {
    if(route.view==='lab'){const extra=await import('./research-extensions.js');if(!controller.signal.aborted)extra.appendResearchExtensions(view,route,ctx);}
   }
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}
- restoreView(controller,activeViewKey);
+ if(!researchLink)restoreView(controller,activeViewKey);
 }
 function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual,domains}={}) {
  if(!role||!refreshQueue)return Promise.resolve(false);
@@ -592,7 +608,7 @@ function logout(message='') {
  cancelRestore();gateActionBusy=false;
  configReads?.stop();configReads=null;revisionHints.reset();
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
- decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
+ decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();researchNavigation.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;
  channelReader?.invalidate('会话已结束');channelReader=null;
  refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
@@ -785,7 +801,7 @@ document.addEventListener('click',event=>{
 addEventListener('hashchange',event=>{
  if(!role||event.newURL!==location.href)return;
  const approved=approvedHashUrl===event.newURL;approvedHashUrl='';
- if(!approved&&!leaveSettings()){history.replaceState(history.state,'',event.oldURL);return;}
+ if(!approved&&!leaveSettings()){researchNavigation.clear();history.replaceState(history.state,'',event.oldURL);return;}
  renderRoute();
 });
 addEventListener('beforeunload',event=>{
