@@ -1,0 +1,53 @@
+{
+  "task": "B26",
+  "status": "candidate-pending-exact-ci-and-original-acceptance",
+  "baselineCommit": "85909409ac0f7db16ed5eb3230f8b7ad7216002c",
+  "generatedAt": "2026-12-06T20:24:32.165569+00:00",
+  "scope": "original sealed research explanation and explicitly supplied adapter, process local",
+  "reuseIdentity": [
+    "adapter object and captured implementation identity",
+    "private original archive scope",
+    "frozen run, requested cutoff and question",
+    "typed facts, resolved original citations and source correction fingerprint",
+    "exact normalized prompt"
+  ],
+  "guards": [
+    "original authorization before and after response, including cache reuse",
+    "original output and citation validation on every request",
+    "failed dispatch or invalid explanation evicts cached text",
+    "same adapter display name never merges different adapter objects",
+    "up to 48 responses and 6 shared in-flight scopes, five minute reuse TTL",
+    "captured prompt cannot change before asynchronous dispatch"
+  ],
+  "measurements": {
+    "oldPairedTests": 15,
+    "oldPassed": 11,
+    "oldFailed": 4,
+    "directConsumerTests": 71,
+    "directPassed": 71,
+    "directFailed": 0,
+    "directSkipped": 0,
+    "broaderModelTests": 327,
+    "broaderPassed": 323,
+    "broaderFailed": 0,
+    "broaderSkipped": 4,
+    "governancePassed": 13
+  },
+  "optionalSkips": "Existing LightGBM/XGBoost and five-model comparison dependencies absent locally; no skipped test is claimed as passing. Exact CI remains required.",
+  "httpEvidence": "Original loopback adapter executed against a real isolated localhost HTTP protocol fixture; two identical sealed explanations produced one server request. This is not a real model inference or quality certification.",
+  "metrics": "Per-request adapter invocations and per-adapter requests, cache hits, joins, calls and failures; cached prompt/text bytes are not counted as new adapter traffic. Local rule/history adapter counters remain separate.",
+  "compatibility": "modelCalled preserves the original validated model-response provenance contract required by existing clients; comparison.modelCalls counts actual dispatches for this request and reuse explains zero.",
+  "commands": [
+    "node --test $(cat /workspace/141-b26-model-direct-files.txt)",
+    "node --test $(cat /workspace/141-b26-model-consumer-files.txt)",
+    "npm run check",
+    "node /workspace/fayo/V6_BO/node_modules/typescript/bin/tsc --noEmit (5.9.3)",
+    "npm run test:governance"
+  ],
+  "noChanges": [
+    "no model configured or enabled",
+    "no paid service",
+    "no source storage format migration",
+    "no production deployment, permissions, account or strategy changes"
+  ]
+}

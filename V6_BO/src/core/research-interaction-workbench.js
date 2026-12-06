@@ -621,9 +621,12 @@ async function readDiscipline(roots,{symbol=null,asOf=Date.now()}={},readShortli
 }
 const modelName=()=>process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL==='1'&&/^[a-zA-Z0-9._:/-]{1,100}$/.test(process.env.V6_RESEARCH_EXPLAIN_MODEL||'')?process.env.V6_RESEARCH_EXPLAIN_MODEL:null;
 function modelStatus(){const id=modelName();return {configured:!!id,model:id,transport:id?'explicit-loopback-ollama':null,reason:id?'本地适配器已配置，实际调用仍须核对回执':'未明确启用本地语言模型或模型名称未配置',...flags};}
+const localAdapters=new WeakMap();
 function localAdapter({fetchImpl=global.fetch,id=modelName()}={}){
  if(!id)return null;
- return {id,async complete({prompt}){
+ let entries=localAdapters.get(fetchImpl);if(!entries){entries=new Map();localAdapters.set(fetchImpl,entries);}
+ if(entries.has(id))return entries.get(id);
+ const adapter=Object.freeze({id,async complete({prompt}){
    const response=await fetchImpl('http://127.0.0.1:11434/api/generate',{method:'POST',redirect:'error',
     headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
     body:JSON.stringify({model:id,prompt,stream:false,format:'json',options:{num_predict:400,temperature:0}})});
@@ -633,7 +636,8 @@ function localAdapter({fetchImpl=global.fetch,id=modelName()}={}){
    const result=JSON.parse(Buffer.concat(parts).toString('utf8'));
    if(result.model!==id||typeof result.response!=='string'||result.done!==true)throw Error('实际模型回执不一致');
    return {text:result.response};
- }};
+ }});
+ if(entries.size>=4)entries.delete(entries.keys().next().value);entries.set(id,adapter);return adapter;
 }
 const allowedQuestions=new Set(['support','opposition','missing','invalidation','history']);
 async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),newsRoot}={}){
@@ -715,18 +719,25 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
  const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts,citationFingerprint});let responseBytes=0;
  if(Buffer.byteLength(prompt)>16384)return {...base,...context,status:'not-ready',modelCalled:false,
   comparison:comparison(0,{inputFingerprint,citationFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
- const measured=()=>comparison(1,{inputFingerprint,citationFingerprint,requestBytes:Buffer.byteLength(prompt),responseBytes,
+ // Archive scope and the full original receipt identity isolate equal-looking prompts.
+ const modelRequest={prompt,reuseScope:S.digest({root:path.resolve(root),inputFingerprint,citationFingerprint})};
+ let invocation={mode:'not-started',adapterCalls:0};
+ const measured=()=>comparison(invocation.adapterCalls,{inputFingerprint,citationFingerprint,
+  requestBytes:invocation.adapterCalls?Buffer.byteLength(prompt):0,responseBytes:invocation.adapterCalls?responseBytes:0,
+  inputBytes:Buffer.byteLength(prompt),outputBytes:responseBytes,byteScope:'prompt-and-text-at-adapter-boundary',
+  reuse:invocation,reuseTotals:model.reuseStats(),modelCalledMeaning:'validated-model-response-provenance; modelCalls counts this request dispatches',
   elapsedMs:Math.max(0,require('node:perf_hooks').performance.now()-started)});
  try{
-  const r=await model.complete({prompt});responseBytes=Buffer.byteLength(r.text);
+  const r=await model.complete(modelRequest);invocation=r.reuse;responseBytes=Buffer.byteLength(r.text);
   const x=JSON.parse(r.text),authority={code:d.symbol,
    historicalClose:lastClose?{value:lastClose.close,day:lastClose.date,priceBasis:d.priceBasis,citations:[...closeCitations]}:null};
   const checked=Explanation.validateExplanation(x,{facts,citations,authority});
-  if(!authorize())return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};
+  if(!authorize()){model.discard(modelRequest);return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};}
   const accepted={...base,status:'completed',modelCalled:true,model:r.model,answer:checked.answer,grounding:checked,citations:citations.filter(c=>x.citations.includes(c.id))};
   return {...accepted,...context,researchLayers:Explanation.buildResearchLayers({event:selected,review:review.selected,asOf:input.asOf,model:accepted}),comparison:measured(),
    reason:'模型定性文字未独立核实；结构字段仅与原封存程序值核对，原规则解释保留，不能用于执行'};
  }catch(error){
+  if(error?.reuse)invocation=error.reuse;model.discard(modelRequest);
   if(!authorize())return {...base,status:'denied',modelCalled:true,model:model.status().model,reason:'模型回执后授权已变化，未返回私有内容'};
   return {...base,...context,status:'failed',modelCalled:true,model:model.status().model,comparison:measured(),
    validationReason:error?.reasonCode||'model-or-response-unavailable',reason:'模型调用、字段或引用核验失败，保留原规则解释'};
