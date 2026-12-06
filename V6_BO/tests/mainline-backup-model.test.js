@@ -14,3 +14,21 @@ test('B26 explicit model reuse freezes the dispatched prompt, isolates adapter i
  const other=createSingleModelInterface({adapter:{id:'same-name',complete:async()=>({text:'different adapter'})},clock:()=>at});
  assert.equal((await other.complete({prompt:'frozen prompt',reuseScope:scope})).text,'different adapter');
 });
+
+test('B26 shared model admission and response retention stay bounded without extra dispatches',async()=>{
+ const {createSingleModelInterface}=require('../src/core/single-model-interface');let release,calls=0;const gate=new Promise(r=>release=r);
+ const adapter={id:'bounded-explicit',complete:async()=>{calls++;await gate;return {text:'fixture'};}},model=createSingleModelInterface({adapter,clock:()=>10000});
+ const request=i=>({prompt:'same typed prompt',reuseScope:i.toString(16).padStart(64,'0')});
+ const active=Array.from({length:6},(_,i)=>model.complete(request(i)));
+ await assert.rejects(model.complete(request(6)),/已有模型研究/);assert.equal(calls,6);release();await Promise.all(active);
+ for(let i=6;i<49;i++)await model.complete(request(i));
+ assert.equal((await model.complete(request(48))).reuse.adapterCalls,0);
+ assert.equal((await model.complete(request(0))).reuse.adapterCalls,1);assert.equal(calls,50);
+});
+test('B26 a changed adapter before dispatch and a reversed reuse clock never return old model text',async()=>{
+ const {createSingleModelInterface}=require('../src/core/single-model-interface');let calls=0,now=10000;
+ const adapter={id:'original',complete:async()=>{calls++;return {text:'fixture'};}},scope='a'.repeat(64);
+ const model=createSingleModelInterface({adapter,clock:()=>now}),request={prompt:'typed facts',reuseScope:scope};
+ const pending=model.complete(request);adapter.id='changed';await assert.rejects(pending,error=>error.reuse.adapterCalls===0);assert.equal(calls,0);
+ adapter.id='original';await model.complete(request);now--;await assert.rejects(model.complete(request),/时钟发生倒退/);assert.equal(calls,1);
+});

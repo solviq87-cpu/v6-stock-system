@@ -1,0 +1,46 @@
+{
+  "task": "B26",
+  "status": "candidate-pending-exact-full-ci",
+  "parentCommit": "6033b6bbbeca616a677a31fc9dcaa27db4fbab0d",
+  "generatedAt": "2026-12-06T20:32:05.442560+00:00",
+  "runtimeDelta": "Original editor-only automatic-evidence failure response returns original aggregate reuseStats through the existing fresh-authorization reply guard. No new route or statistics collection service.",
+  "tests": {
+    "originalFailureReceipt": {
+      "passed": 29,
+      "failed": 1,
+      "total": 30
+    },
+    "firstCandidate": {
+      "passed": 60,
+      "failed": 1,
+      "total": 61,
+      "reason": "New HTTP test incorrectly assumed private,no-store; original shared reply intentionally emits no-store. Corrected the new test to the existing contract, kept the first log; runtime cache header unchanged."
+    },
+    "failureReceiptConsumers": {
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0
+    },
+    "finalUniqueConsumers": {
+      "files": 17,
+      "passed": 151,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "reuseClient": {
+      "passed": 17
+    },
+    "modelBounds": {
+      "passed": 5
+    }
+  },
+  "httpBoundary": "Actual disposable server, original login/editor and viewer/no-session HTTP checks. Invalid security rejected before history loading, zero history/model invocations. External network denied by original fixture.",
+  "bounds": "Six shared in-flight scopes; seventh denied without adapter call. Forty-eight retained responses; oldest evicted. Adapter identity mutation before dispatch produces zero calls. Reversed clock never returns cached model text.",
+  "commands": [
+    "node --test <exact files from B26-final-consumer-files.txt>",
+    "npm run check",
+    "node --check V6_BO/server.js"
+  ],
+  "releaseBoundary": "Original server/automatic-research and single-model-interface/research-interaction-workbench must move and roll back together; no storage format migration, configuration, provider or model enablement."
+}

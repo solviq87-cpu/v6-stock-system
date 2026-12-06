@@ -1,0 +1,25 @@
+✔ DOM fixture preserves native primitive conversion instead of silently dropping null or zero (2.970759ms)
+✔ a pending model call cannot be invalidated by a configuration click and leave controls locked (5.823072ms)
+✔ changing question cancels the request and does not expose a late answer (0.887117ms)
+✔ a completed label without an actual model call is shown as a failed receipt (0.498435ms)
+✔ an absent optional replay section does not become a visible null placeholder (27.444089ms)
+✔ returning to a replay restores the selected evidence and zoom only after rereading the same identity (11.120501ms)
+✔ replay refuses a receipt for a different sealed version even with the same stock and cutoff (0.703377ms)
+✔ unsupported single-character OR clauses are not interpreted as one industry name (1.606768ms)
+✔ unknown conditions cannot display late values as observations known at the historical cutoff (0.78655ms)
+✔ next-plan review preserves the original incident and same-plan follow-up while exposing a separately bound later fact (1.848024ms)
+✔ unbound, mismatched and future next-plan receipts fail only that disclosure without claiming compliance (6.643211ms)
+✔ a different rule version stays unknown and cannot reuse a positive label or evidence (1.735328ms)
+✔ a bound unknown receipt without a selected later plan preserves its specific archive gap (2.696315ms)
+✔ optional attention evidence never inserts a null child or keeps a previous disclosure on reread (5.844825ms)
+✔ I07/I08 model panel shows the same sealed baseline and correction without claiming fees or predictive value (0.641735ms)
+✔ I07 old or mismatched baseline cannot be displayed as a same-run comparison (0.405288ms)
+✔ B26 model panel accepts validated reused provenance and shows zero new adapter attempts (0.433259ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.478964
