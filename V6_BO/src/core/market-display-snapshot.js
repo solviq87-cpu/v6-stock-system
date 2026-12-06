@@ -32,11 +32,14 @@ function adverseIdentityDeclaration(row,nested=false){
  const adverseFlags=['sourceConflict','quoteSourceConflict','conflict','simulated','synthetic','fixture','mock','testSample','imported',
   'retracted','withdrawn','revoked','invalidated','superseded','expired'];
  const adverseStatus=/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|fixture|mock|test-sample|import(?:ed)?|future)$/i;
- return adverseFlags.some(k=>row[k]!=null&&row[k]!==false)||
-  ['sourceConflict','quoteSourceConflict','conflict'].some(k=>row[k]!==undefined&&row[k]!==false)||
-  ['retractedAt','revokedAt','invalidatedAt','supersededAt','withdrawnAt'].some(k=>row[k]!=null)||
+ return adverseFlags.some(k=>row[k]!==undefined&&row[k]!==false)||
+  ['retractedAt','revokedAt','invalidatedAt','supersededAt','withdrawnAt','expiredAt',
+   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt'].some(k=>row[k]!=null)||
   ['evidenceStatus','quoteStatus','quoteFreshness','freshness',...(nested?['status']:[])].some(k=>typeof row[k]==='string'&&adverseStatus.test(row[k].trim()))||
   [row.quoteMode,row.mode].some(mode=>typeof mode==='string'&&/simulat|fixture|mock|synthetic|test-sample|imported/i.test(mode));
+}
+function adverseEnvelope(row){
+ return adverseIdentityDeclaration(row,true)||adverseIdentityDeclaration(row?.quality,true)||adverseIdentityDeclaration(row?.feed,true);
 }
 function invalidIdentity(row){
  if(!row||typeof row!=='object')return true;
@@ -60,8 +63,10 @@ function safe(value, depth=0) {
       .map(([key,v])=>[key,denied.has(key)?false:safe(v,depth+1)]).filter(([,v])=>v!==undefined));
     // Preserve invalid clock/identity evidence before JSON sanitation can turn
     // NaN or Infinity into a missing legacy field at the next process start.
-    if((Object.hasOwn(value,'quoteAt')||Object.hasOwn(value,'vendorQuoteAt'))&&
-       (invalidIdentity(value)||malformedClocks(value)))out.sourceConflict=true;
+    // The containing index/pool receipt may carry a veto even without a
+    // quote clock. Keep that veto across JSON serialization and restart.
+    if(adverseEnvelope(value)||((Object.hasOwn(value,'quoteAt')||Object.hasOwn(value,'vendorQuoteAt'))&&
+       (invalidIdentity(value)||malformedClocks(value))))out.sourceConflict=true;
     return out;
   }
   if (['string','boolean'].includes(typeof value)) return value;
@@ -82,7 +87,7 @@ function sessionDayAllowed(day,isSessionDay){
  try{return validDay(day)&&isSessionDay(day)===true;}catch{return false;}
 }
 function originalQuoteDay(state, now, isSessionDay=defaultSessionDay) {
-  const rows = [...(Array.isArray(state.idxRt?.items)?state.idxRt.items:[]),
+  const rows = [...(Array.isArray(state.idxRt?.items)&&!adverseEnvelope(state.idxRt)?state.idxRt.items:[]),
     ...(Array.isArray(state.candidatePool)?state.candidatePool:[]), ...(Array.isArray(state.stocks)?state.stocks:[])];
   // Filter each session before choosing the newest one. A weekend/holiday or
   // an unavailable calendar response must not mask a valid earlier observation.
@@ -106,6 +111,8 @@ function populated(value) {
 }
 function marketFieldDay(key,state,now,isSessionDay=defaultSessionDay) {
   const value=state[key];
+  // A dated child cannot certify a withdrawn/expired containing receipt.
+  if(adverseEnvelope(value)||key==='ztReviewPool'&&adverseEnvelope(state.ztReviewPoolMeta))return null;
   const declared=key==='sectors'||key==='sectorsInd'?state.sectorsDay:
     key==='ztPool'?state.ztDay:key==='ztReviewPool'?state.ztReviewPoolMeta?.tradeDate:null;
   const rows=Array.isArray(value)?value:value?.items||value?.rows||value?.strong;
