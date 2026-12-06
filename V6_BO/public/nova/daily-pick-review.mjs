@@ -49,9 +49,9 @@ function observationExecutionReadout(row){
  return detail;
 }
 export function createDailyPickReview(ctx,{embedded=false}={}){
- const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{'aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
- const body=h('div'),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
- const detail=h('details',{class:'fy-details'},h('summary',{},'逐股依据和后续走势'),day,filter,body);
+ const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{class:'fy-pick-review-summary','aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
+ const body=h('div',{class:'fy-pick-review-results'}),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
+ const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),day,filter,body);
  let node;
  if(embedded){
   detail.firstElementChild.replaceChildren(title);
@@ -79,9 +79,9 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
   const rows=data.rows.filter(r=>[r.code,r.name,...(r.strategies||[]).flatMap(s=>[s.id,s.label])].some(v=>String(v??'').toLowerCase().includes(term)));
   for(const row of rows.slice(0,limit)){
    const plan=row.plan,strategies=(row.strategies||[]).map(s=>s.label).join('、');
-   const section=h('article',{},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛',contrast:'排序对照'}[row.role]||'研究')),
+   const section=h('article',{class:'fy-pick-review-row'},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛',contrast:'排序对照'}[row.role]||'研究')),
     h('p',{},dateTime(row.at)+' · '+(row.reason||'原因未知')+(strategies?' · '+strategies:'')),
-    h('p',{},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
+    h('p',{class:'fy-pick-review-reference'},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
     plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null);
    if(row.versions.length>1){
     const list=h('select',{'aria-label':'选择冻结版本'},row.versions.map((v,i)=>h('option',{value:v},(i+1)+' · '+v.slice(0,12))));
@@ -107,7 +107,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
    }
    for(const w of row.windows){
     const o=w.ohlc;
-    section.append(h('p',{},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
+    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
      (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'')));
    }
@@ -117,7 +117,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
     ...row.scenario.hypotheses.map(hyp=>h('p',{},hyp.name+' · 核对 '+hyp.confirm+' · 失效 '+hyp.invalidate+' · '+(hyp.evidence||[hyp.friday,hyp.monday].join(' / '))))));
    const execution=row.execution, paper=execution?.paper;
    if(execution?.plan)section.append(h('p',{},'原执行计划 · '+execution.plan.reason));
-   section.append(h('p',{},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+' · 模拟净收益未知'),
+   section.append(h('p',{class:'fy-pick-review-execution'},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+' · 模拟净收益未知'),
     h('p',{},execution?.confirmed?.length?'人工确认 '+execution.confirmed.map(f=>(f.side==='buy'?'买入 ':'卖出 ')+format(f.price,2)+' × '+f.quantity+'，费用 '+format(f.fee,2)).join('；'):'人工确认成交未知'),
     h('p',{},settledReturnText(execution?.settledReturn)),
     observationExecutionReadout(row),
