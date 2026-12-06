@@ -278,9 +278,10 @@ export function renderRecords(ctx){
    const archive=projectNativeExperimentSummary(view.nativeExperiments,view.asOf);
    const experiments=card('历史实验摘要');experiments.classList.add('fy-native-experiments');experiments.dataset.nativeExperiments=archive.status;
    experiments.append(n('p','仅回看原存档，不重新运行；历史研究不代表真实成交、排名或策略晋级。','muted'));
-   if(archive.status==='unavailable')experiments.append(empty('实验目录待核验','当前响应缺少可核对的原实验摘要。'));
+   if(archive.status==='unavailable')experiments.append(empty('实验目录待核验',archive.storageAvailability==='not-present'?'当前读取未发现原私有档案；不能把缺失当作已验证零记录。':'当前响应缺少可核对的原实验摘要。'));
    else{
     experiments.append(facts({'研究截点 · 北京时间':clock(archive.asOf),'原登记范围':archive.requestedSymbol||'全部已登记证券',
+     '原档案读取':archive.storageAvailability==='verified'?'已校验原档案链':'旧服务未回传档案校验状态',
      '可见登记总数':archive.total,'本次展示':archive.rows.length,'孤立结果记录':archive.orphanTerminalCount,
      '未知协议记录':archive.unsupportedRecordCount,'证券范围未知记录':archive.unresolvedScopeCount}));
     if(!archive.rows.length)experiments.append(archive.status==='unresolved'?empty('实验记录尚待关联','原记录有未决事项，不能据此推断实验结果。'):empty('当前范围未见实验登记','未生成替代实验、收益或排行榜。'));

@@ -1,0 +1,125 @@
+{
+  "base": "d02d746eef92d190192c66298f49bb14dcf22d12",
+  "projectorOriginalBlob": "e0dfbdaf547b77aba47801ad5cd0a05c20b15b5f",
+  "method": "Exact original and candidate pure ES module projection executed with export wrapper adapted to isolated V8 Function; not Node, filesystem, HTTP, Chromium or production",
+  "caseCount": 16,
+  "oldPass": 6,
+  "candidatePass": 16,
+  "results": [
+    {
+      "name": "missing journal",
+      "before": false,
+      "after": true,
+      "oldStatus": "empty",
+      "newStatus": "unavailable"
+    },
+    {
+      "name": "contradictory missing journal",
+      "before": false,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "unavailable"
+    },
+    {
+      "name": "bad explicit storage flag",
+      "before": false,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "unavailable"
+    },
+    {
+      "name": "legacy zero",
+      "before": false,
+      "after": true,
+      "oldStatus": "empty",
+      "newStatus": "unavailable"
+    },
+    {
+      "name": "legacy record",
+      "before": true,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "observed"
+    },
+    {
+      "name": "legacy orphan",
+      "before": true,
+      "after": true,
+      "oldStatus": "unresolved",
+      "newStatus": "unresolved"
+    },
+    {
+      "name": "verified zero",
+      "before": true,
+      "after": true,
+      "oldStatus": "empty",
+      "newStatus": "empty"
+    },
+    {
+      "name": "unknown count",
+      "before": false,
+      "after": true,
+      "oldStatus": "empty",
+      "newStatus": "unresolved"
+    },
+    {
+      "name": "unknown protocol count",
+      "before": false,
+      "after": true,
+      "oldStatus": "empty",
+      "newStatus": "unresolved"
+    },
+    {
+      "name": "unknown scope count",
+      "before": false,
+      "after": true,
+      "oldStatus": "empty",
+      "newStatus": "unresolved"
+    },
+    {
+      "name": "missing page",
+      "before": false,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "unavailable"
+    },
+    {
+      "name": "short page",
+      "before": false,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "unavailable"
+    },
+    {
+      "name": "contradictory hasMore",
+      "before": false,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "unavailable"
+    },
+    {
+      "name": "past end",
+      "before": true,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "observed"
+    },
+    {
+      "name": "valid last page",
+      "before": true,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "observed"
+    },
+    {
+      "name": "original record",
+      "before": true,
+      "after": true,
+      "oldStatus": "observed",
+      "newStatus": "observed"
+    }
+  ],
+  "productionWrite": false,
+  "fieldAcceptance": false,
+  "fullCI": "pending exact candidate"
+}
