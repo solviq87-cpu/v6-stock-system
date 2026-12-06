@@ -1336,3 +1336,27 @@
  .fy-stock-drawer .fy-stock-timeline-list time{padding-block:0}
  .fy-stock-drawer .fy-stock-research-timeline :is(select,button){min-height:48px;font-size:16px}
 }
+
+/* SIGNAL FIELD / 16 — same-report research metrics and original ledger paths. */
+.fayo-app.fy-product-shell .fy-main :is(.fy-research-metric-compare,.fy-research-equity-workbench){min-width:0;padding:12px;border:1px solid var(--product-line);border-radius:var(--sf-radius);background:var(--product-paper);color:var(--product-ink);overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-research-metric-compare>h3{margin:0 0 6px;font-size:16px;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-research-metric-row{display:grid;grid-template-columns:minmax(90px,.65fr) repeat(2,minmax(0,1fr));align-items:start;gap:8px;padding:9px 0;border-top:1px solid var(--product-line);min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-research-metric-row>h4{margin:0;font-size:13px;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-research-metric-cell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;min-width:0;font-size:11px;color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-research-metric-cell>strong{font-variant-numeric:tabular-nums;color:var(--product-ink);font-size:12px;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-research-metric-cell>:last-child:not(strong){grid-column:1/-1}
+.fayo-app.fy-product-shell .fy-main :is(.fy-research-signed-track,.fy-research-drawdown-track){height:9px;border:1px solid var(--product-line);border-radius:3px;background:var(--product-raised);overflow:hidden}
+.fayo-app.fy-product-shell .fy-main .fy-research-signed-track{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fayo-app.fy-product-shell .fy-main .fy-research-signed-track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-research-signed-track>span{display:flex;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-research-signed-track>span[data-side=negative]{justify-content:flex-end}
+.fayo-app.fy-product-shell .fy-main .fy-research-signed-track>span[data-side=negative]>i{background:var(--sf-down)}
+.fayo-app.fy-product-shell .fy-main .fy-research-signed-track>span[data-side=positive]>i{background:var(--sf-up)}
+.fayo-app.fy-product-shell .fy-main .fy-research-drawdown-track>i{display:block;height:100%;background:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-research-equity-workbench>select{min-height:44px;margin-block:4px 10px;max-width:100%}
+.fayo-app.fy-product-shell .fy-main .fy-research-equity-figure{margin:0;padding:10px;border:1px solid var(--product-line);border-radius:8px;background:var(--product-raised);color:var(--sf-accent);min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-research-equity-figure[data-equity-metric=drawdownPct]{color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-research-equity-figure>svg{width:100%;height:auto;max-height:170px;display:block}
+.fayo-app.fy-product-shell .fy-main .fy-research-equity-figure :is(figcaption,small,.fy-research-equity-axis){font-size:11px;color:var(--product-muted);overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-research-equity-axis{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.fayo-app.fy-product-shell .fy-main .fy-research-metric-row{grid-template-columns:repeat(2,minmax(0,1fr))}.fayo-app.fy-product-shell .fy-main .fy-research-metric-row>h4{grid-column:1/-1}.fayo-app.fy-product-shell .fy-main .fy-research-equity-workbench>select{min-height:48px;font-size:16px}}

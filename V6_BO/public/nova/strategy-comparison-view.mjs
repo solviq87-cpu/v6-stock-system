@@ -29,6 +29,33 @@ export function evidenceCoverageMeter(known,total,label='原证据覆盖'){
 
 export function strategyReplayStatus(status){return status==='not-evaluated'?'未评估':status==='no-buy-fills'?'无买入成交':status==='paper-estimate'?'纸面估算':'原状态待核验';}
 
+// Read-only, same-response paper metrics; never reorder systems or elect a winner.
+export function projectPaperComparisonBars(systems,comparable){
+ if(comparable!==true||!Array.isArray(systems)||systems.length!==4||systems.some(r=>!r||!Object.hasOwn(labels,r.id))||new Set(systems.map(r=>r.id)).size!==4)return null;
+ const rows=systems.map(r=>({id:r.id,ret:paperMetric(r.paperReturnPct,r.status==='paper-estimate'),
+  dd:r.status==='paper-estimate'&&finite(r.paperDrawdownPct)&&r.paperDrawdownPct>=0&&r.paperDrawdownPct<=100?r.paperDrawdownPct:null}));
+ const maxReturn=Math.max(0,...rows.map(r=>r.ret===null?0:Math.abs(r.ret)));
+ const maxDrawdown=Math.max(0,...rows.map(r=>r.dd===null?0:r.dd));
+ const percent=(n,max)=>n===null?null:max===0?0:Math.abs(n)/max*100;
+ return {maxReturn,maxDrawdown,rows:rows.map(r=>({...r,returnWidth:percent(r.ret,maxReturn),drawdownWidth:percent(r.dd,maxDrawdown)}))};
+}
+function paperComparisonBars(data,comparable){
+ const chart=projectPaperComparisonBars(data.systems,comparable);
+ if(!chart)return h('p',{class:'fy-muted'},'对比图暂不绘制：共同评估范围或原实验条件身份尚未核验。');
+ const signed=r=>r.ret===null?h('span',{class:'fy-muted'},'未知 / 不评价'):
+  h('div',{class:'fy-research-signed-track','aria-hidden':'true'},
+   ...['negative','positive'].map(side=>h('span',{'data-side':side},
+    (side==='negative'?r.ret<0:r.ret>0)?h('i',{style:'width:'+r.returnWidth.toFixed(3)+'%'}):null)));
+ const drawdown=r=>r.dd===null?h('span',{class:'fy-muted'},'未知'):
+  h('div',{class:'fy-research-drawdown-track','aria-hidden':'true'},r.dd>0?h('i',{style:'width:'+r.drawdownWidth.toFixed(3)+'%'}):null);
+ return h('section',{class:'fy-research-metric-compare','aria-label':'同报告纸面指标对照'},
+  h('h3',{},'同报告纸面指标对照'),
+  h('p',{class:'fy-muted'},'固定原体系顺序；收益左负右正，回撤独立尺度，合法零值不补条形。仅本报告描述，不作排名或真实收益认证。'),
+  h('p',{class:'fy-muted'},'净值变动半轴 '+format(chart.maxReturn)+'%；回撤全轴 '+format(chart.maxDrawdown)+'%。两个尺度不能互比。'),
+  chart.rows.map(r=>h('article',{class:'fy-research-metric-row'},h('h4',{},labels[r.id]),
+   h('div',{class:'fy-research-metric-cell'},h('span',{},'纸面净值变动'),h('strong',{},r.ret===null?'未知 / 不评价':format(r.ret)+'%'),signed(r)),
+   h('div',{class:'fy-research-metric-cell'},h('span',{},'纸面最大回撤'),h('strong',{},r.dd===null?'未知':format(r.dd)+'%'),drawdown(r)))));
+}
 export function renderStrategyComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'原策略同条件回放'},h('header',{class:'fy-section-head'},h('h2',{},'原策略同条件回放')));
  if(data?.schemaVersion!==1||data.mode!=='native-strategy-protocol-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status==='unavailable'||!Array.isArray(data.systems)||data.systems.length!==4||new Set(data.systems.map(r=>r?.id)).size!==4||data.systems.some(r=>!r||!Object.hasOwn(labels,r.id))){
@@ -51,6 +78,7 @@ export function renderStrategyComparison(data){
      h('div',{},h('dt',{},'纸面回撤'),h('dd',{},drawdown===null?'未知':format(drawdown)+'%'))),
     h('small',{class:'fy-muted'},'仅比较原回放记录，不是实际成交或策略胜负。'));
   })),
+  paperComparisonBars(data,groupBound&&Number.isSafeInteger(data.commonEvaluatedSignals)&&data.commonEvaluatedSignals>0&&Number.isSafeInteger(data.totalCandidateSignals)&&data.commonEvaluatedSignals<=data.totalCandidateSignals),
   table([{label:'体系',value:r=>labels[r.id]},{label:'状态',value:status},
    {label:'已评估 / 总信号',value:r=>value(r.coverage?.evaluated)+' / '+value(r.coverage?.total)},
    {label:'未知',value:r=>value(r.coverage?.unknown)},

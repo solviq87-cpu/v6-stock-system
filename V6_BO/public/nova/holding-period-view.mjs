@@ -2,6 +2,63 @@ import {h,table,format} from './ui.js';
 import {paperMetric} from './strategy-comparison-view.mjs';
 const periods=[1,3,5,10,20],finite=x=>typeof x==='number'&&Number.isFinite(x);
 const names={'no-buy-fills':'无买入成交','no-closed-trades':'尚无平仓','unsettled-paper-estimate':'含未平仓估值','closed-paper-estimate':'已平仓纸面估算'};
+// Only the original returned daily ledger; indices are original session
+// ordinals, not fabricated calendar dates. No synthetic baseline point.
+export function projectHoldingEquityPath(period,initialCash){
+ const report=period?.report,m=report?.metrics,rows=report?.equity;
+ if(!['no-closed-trades','unsettled-paper-estimate','closed-paper-estimate'].includes(period?.status)||
+  !Number.isSafeInteger(period.buyFills)||period.buyFills<=0||!finite(initialCash)||initialCash<=0||
+  typeof period.evidenceFingerprint!=='string'||!/^[a-f0-9]{64}$/.test(period.evidenceFingerprint)||
+  !m||m.initialCash!==initialCash||!Array.isArray(rows)||rows.length<2||rows.length>40000||
+  !Array.isArray(report.orders)||report.orders.filter(o=>o?.side==='buy'&&o.status==='filled').length!==period.buyFills||
+  !Array.isArray(report.cashFlows)||!report.cashFlows.every(f=>['initial','buy','sell','corporate-action'].includes(f?.kind))||
+  report.cashFlows.filter(f=>f.kind==='initial').length!==1)return null;
+ if(rows.some((r,i)=>!Number.isSafeInteger(r?.day)||r.day<0||(i>0&&r.day!==rows[i-1].day+1)||
+   !finite(r.value)||r.value<=0||!Array.isArray(r.unpriced)||r.unpriced.length||!finite(r.cash)||!finite(r.marketValue)||
+   Math.abs(r.value-r.cash-r.marketValue)>.021))return null;
+ if(m.finalEquity!==rows.at(-1).value||!finite(m.returnPct)||m.returnPct!==period.markedAccountReturnPct||
+  !finite(m.maxDrawdownPct)||m.maxDrawdownPct!==period.drawdownPct)return null;
+ let peak=initialCash,maxDrawdown=0;
+ const points=rows.map(r=>{peak=Math.max(peak,r.value);const fraction=1-r.value/peak;maxDrawdown=Math.max(maxDrawdown,fraction);return {day:r.day,value:r.value,drawdownPct:fraction*100};});
+ const ret=+(100*(points.at(-1).value/initialCash-1)).toFixed(4);
+ if(!finite(ret)||Math.abs(ret-m.returnPct)>1e-7||Math.abs(+(maxDrawdown*100).toFixed(4)-m.maxDrawdownPct)>1e-7)return null;
+ return {points,initialCash,returnPct:m.returnPct,maxDrawdownPct:m.maxDrawdownPct};
+}
+function equityFigure(path,metric){
+ const points=path.points,isDD=metric==='drawdownPct',values=points.map(p=>p[metric]);
+ let lo=Infinity,hi=-Infinity;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v);}
+ if(isDD)lo=0;
+ const w=320,hgt=120,ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 320 120');svg.setAttribute('role','img');svg.setAttribute('aria-label',isDD?'原日净值推导的账面回撤':'原研究账本净值');
+ const line=document.createElementNS(ns,'polyline');
+ const span=hi-lo;
+ line.setAttribute('points',values.map((v,i)=>{
+  const x=5+(w-10)*i/(values.length-1),ratio=span?(v-lo)/span:0;
+  const y=span?(isDD?5+ratio*(hgt-10):hgt-5-ratio*(hgt-10)):(isDD?5:hgt/2);
+  return x.toFixed(3)+','+y.toFixed(3);
+ }).join(' '));
+ line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','1.7');line.setAttribute('vector-effect','non-scaling-stroke');svg.append(line);
+ return h('figure',{class:'fy-research-equity-figure','data-equity-metric':metric},
+  h('figcaption',{},isDD?'回撤 · 由原净值及初始研究资金按原公式绘制':'净值 · 原逐日账本（元）'),
+  h('div',{class:'fy-research-equity-axis'},h('span',{},isDD?'0.00%':format(hi)+' 元'),h('span',{},isDD?format(hi)+'%':format(lo)+' 元')),
+  svg,h('small',{},'原日序 '+points[0].day+' 至 '+points.at(-1).day+' · '+points.length+' 个原观测点；纵轴仅本图范围，不同图斜率不可直接比较。'));
+}
+function holdingEquityDisclosure(data,initialCash){
+ const choice=h('select',{'aria-label':'选择原回测期限'},data.periods.map(p=>h('option',{value:p.holdDays},p.holdDays+' 日 · '+names[p.status])));
+ const output=h('div',{class:'fy-stack','aria-live':'polite'});
+ const details=h('details',{class:'fy-details fy-research-equity-workbench'},
+  h('summary',{},'原逐日研究净值与回撤'),h('p',{class:'fy-muted'},'只读取本报告随附的账本；日序不冒充实际日期，不补点、不重跑、不选择最佳期限。'),choice,output);
+ let last=null;
+ const paint=()=>{if(!details.open)return;const p=data.periods.find(r=>String(r.holdDays)===choice.value);if(last===p)return;last=p;
+  const path=projectHoldingEquityPath(p,initialCash);
+  output.replaceChildren(path?h('div',{class:'fy-stack'},h('p',{class:'fy-muted'},'原研究资金 '+format(path.initialCash)+' 元 · 期末 '+format(path.points.at(-1).value)+' 元 · 估值变化 '+format(path.returnPct)+'% · 最大回撤 '+format(path.maxDrawdownPct)+'%'),
+   equityFigure(path,'value'),equityFigure(path,'drawdownPct'),
+   h('p',{class:'fy-note'},'历史纸面账本估值，可能含未平仓，不代表实际成交、可实现净收益或独立样本外结果。')):
+   h('p',{class:'fy-note'},'该期限未取得完整且口径一致的逐日净值，或没有原买入成交；不绘制替代曲线。'));
+ };
+ details.addEventListener('toggle',paint);choice.addEventListener('change',paint);
+ return details;
+}
 export function renderHoldingPeriodComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'多期限原回测'},h('header',{class:'fy-section-head'},h('h2',{},'多期限原回测')));
  if(data?.schemaVersion!==1||data.mode!=='holding-period-research-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status!=='descriptive-only'||!Array.isArray(data.periods)||data.periods.length!==periods.length||data.periods.some((p,i)=>!p||p.holdDays!==periods[i]||!Object.hasOwn(names,p.status))){
@@ -17,6 +74,7 @@ export function renderHoldingPeriodComparison(data){
     h('header',{},h('h3',{},r.holdDays+' 日'),h('small',{class:'fy-signal-state'},names[r.status])),
     h('dl',{class:'fy-signal-comparison-values'},h('div',{},h('dt',{},'估值变化'),h('dd',{},marked===null?'不评价':format(marked)+'%')),
      h('div',{},h('dt',{},'全部平仓净值变化'),h('dd',{},closed===null?'未形成结果':format(closed)+'%')),
+     h('div',{},h('dt',{},'纸面最大回撤'),h('dd',{},r.status!=='no-buy-fills'&&finite(r.drawdownPct)&&r.drawdownPct>=0&&r.drawdownPct<=100?format(r.drawdownPct)+'%':'未知 / 不评价')),
      h('div',{},h('dt',{},'平仓 / 仍持有'),h('dd',{},value(r.closedTrades)+' / '+value(r.openPositions)))),
     h('small',{class:'fy-muted'},'固定参数 · 不选最佳期限'));
   })),
@@ -25,6 +83,7 @@ export function renderHoldingPeriodComparison(data){
    {label:'账户估值变化',value:r=>r.status!=='no-buy-fills'&&finite(r.markedAccountReturnPct)?format(r.markedAccountReturnPct)+'%':'无买入成交，不评价'},
    {label:'全部平仓后净值变化',value:r=>r.status==='closed-paper-estimate'&&finite(r.closedAccountReturnPct)?format(r.closedAccountReturnPct)+'%':'未形成全部平仓结果'},
    {label:'受阻订单',value:r=>r.blockedOrders}],data.periods),
+  holdingEquityDisclosure(data,c.initialCash),
   h('p',{class:'fy-note'},'账户轨迹会随持有期限改变，入场信号集合可能不同。止损可提前退出，停牌、跌停或容量限制可延后；未平仓估值不是成熟策略收益。'),
   h('details',{class:'fy-details','data-fy-professional':'true'},h('summary',{},'期限协议与完整证据'),
    h('p',{},'仅比较原研究扫描器，不是原四体系或全部策略的竞技。各期限原委托、成交、未平仓、净值、现金流及原分割指标随本次证据完整导出。'),
