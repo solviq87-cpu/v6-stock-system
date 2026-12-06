@@ -1,6 +1,8 @@
 'use strict';
 // Eastmoney's f124 is a provider-reported quote time (Unix seconds).
 // Request/retrieval time is NEVER a replacement for a missing quote time.
+// Capture timestamps must round-trip exactly through Date.toISOString();
+// a timestamp that merely parses is not sufficient.
 const {aShareCalendarDate:chinaDay,isAShareCalendarDate:dateOK,CHINA_OFFSET_MS,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const validClock=t=>Number.isSafeInteger(t)&&t>0&&t<=MAX_MARKET_INSTANT;
 const validAge=ms=>Number.isSafeInteger(ms)&&ms>=1000&&ms<=300000;
@@ -38,13 +40,17 @@ function sourceQuoteTimeSeconds(raw){
  if(typeof raw==='number')n=raw;
  else if(typeof raw==='string'&&/^\d{10}$/.test(raw))n=Number(raw);
  else return null;
- // A ten-digit Unix second value; not a raw millisecond value or loose Number cast.
+ // Strings must have exactly ten digits; numeric inputs need only meet the
+ // safe-integer and range checks. The seconds range includes its lower bound
+ // and excludes its upper bound, rejecting millisecond values before conversion.
  if(!Number.isSafeInteger(n)||n<946684800||n>=4102444800)return null;
  return n*1000;
 }
 function snapshotCaptureWindow(snapshot){
  const originalRetrievedAt=captureTime(snapshot?.retrievedAt),startedAt=captureTime(snapshot?.startedAt);
- // An absent legacy start is distinct from explicitly invalid or reversed acquisition evidence.
+ // A missing or undefined start is allowed for legacy snapshots. An unparseable
+ // supplied start is invalid, as is a start later than a valid receipt. Equal
+ // start and receipt times are allowed; an unknown receipt is handled separately.
  const invalidStart=snapshot?.startedAt!==undefined&&(startedAt===null||
    originalRetrievedAt!==null&&startedAt>originalRetrievedAt);
  return {originalRetrievedAt,startedAt,invalidStart};
@@ -60,24 +66,32 @@ function classifyQuoteTime(stock,{requestDate,retrievedAt,originalRetrievedAt=re
  if(!dateOK(requestDate))return {...base,quoteTimeStatus:'request-date-invalid'};
  const quotedDate=chinaDay(at),age=retrievedAt-at;
  const result={...base,quoteAt:at,quoteDate:quotedDate,quoteAgeMs:age};
- // A later read cannot repair future-at-receipt evidence or expose an
- // as-yet unreceived snapshot. Do not replace an unknown receipt with now.
+ // Compute age at evaluation time, but use the original receipt to decide
+ // whether the snapshot had been observed and whether the quote was already
+ // in the future at receipt. A later evaluation cannot repair either defect
+ // in receipt evidence by substituting its own clock.
  if(!validClock(originalRetrievedAt))return {...result,quoteTimeStatus:'receipt-time-unknown'};
  if(originalRetrievedAt>retrievedAt)return {...result,quoteTimeStatus:'snapshot-not-yet-observed'};
  if(age<0||at>originalRetrievedAt)return {...result,quoteTimeStatus:'future'};
- // A short age cannot renew yesterday's quote after the China-local date changes.
+ // The quote, original receipt and evaluation must all fall on the requested
+ // China-local date. A short age cannot make a quote recent across midnight.
  if(quotedDate!==requestDate||chinaDay(originalRetrievedAt)!==requestDate||chinaDay(retrievedAt)!==requestDate)return {...result,quoteTimeStatus:'historical-snapshot'};
+ // Age equal to the threshold is allowed. An invalid start only vetoes
+ // the recent status; it does not override an earlier classification.
  if(age>maxAgeMs)return {...result,quoteTimeStatus:'stale-source-time'};
  if(invalidStart)return {...result,quoteTimeStatus:'invalid-capture-window'};
  return {...result,quoteTimeStatus:'recent-source-unverified'};
 }
 function auditSnapshotQuoteTimes(snapshot,{asOf,maxAgeMs=90000}={}){
+ // With no asOf, evaluate at the original receipt, not the current wall clock.
+ // An explicit asOf permits an audit without a valid receipt but does not supply one.
  const {originalRetrievedAt,invalidStart}=snapshotCaptureWindow(snapshot),t=asOf??originalRetrievedAt;
  if(!validClock(t)||!validAge(maxAgeMs))throw Error('行情采样完成时钟或阈值无效');
  const rows=Array.isArray(snapshot?.stocks)?snapshot.stocks:[];
  const marketWindow=chinaMarketWindowHint(t);
  const states={},symbolCounts=new Map();
- // A duplicated security is ambiguous evidence, not two fresh observations.
+ // Every row sharing a six-digit string code with another row is classified
+ // as duplicate-symbol before any per-row quote-time checks.
  for(const stock of rows)if(typeof stock?.code==='string'&&/^\d{6}$/.test(stock.code))
   symbolCounts.set(stock.code,(symbolCounts.get(stock.code)||0)+1);
  for(const stock of rows){
