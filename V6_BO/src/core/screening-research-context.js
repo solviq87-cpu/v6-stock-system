@@ -3,6 +3,7 @@
 // The scanner's original order, eligibility and immutable event identity stay intact.
 const {FLAGS}=require('./research-workspace-store');
 const {researchInstant}=require('./observed-market-timing');
+const {contextVisible}=require('../strategy/research-context-evidence');
 const own=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
 const instant=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
@@ -10,8 +11,8 @@ const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const stamp=x=>['number','string'].includes(typeof x)?researchInstant(x):null;
 const size=x=>Buffer.byteLength(JSON.stringify(x));
 const MAX_CONTEXT=6*1024,MAX_ADDED=768*1024,MAX_SCREEN=2*1024*1024-32768;
-const evidenceFlags=['retracted','withdrawn','revoked','superseded','conflict','sourceConflict','simulated','synthetic','mock','fixture','testSample','stale','expired','invalidated'];
-const evidenceClocks=['observedAt','sourceTimestamp','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt','retractedAt','supersededAt','invalidatedAt'];
+const evidenceFlags=['retracted','withdrawn','revoked','superseded','conflict','sourceConflict','quoteSourceConflict','simulated','synthetic','mock','fixture','testSample','stale','expired','invalidated'];
+const evidenceClocks=['observedAt','sourceTimestamp','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt','retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt'];
 const declaredTrue=x=>[true,1,'true','1','是'].includes(x);
 const unusableStatus=x=>typeof x==='string'&&/^(?:unknown|unavailable|not-requested|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(x.trim());
 function freezeContext(item,screenAsOf){
@@ -89,7 +90,7 @@ function freezeContext(item,screenAsOf){
    // can otherwise turn a withdrawn source into an apparently usable one.
    for(const key of [...evidenceFlags,...evidenceClocks,'evidenceStatus','mode','closed','isClosed','quality','missingReason','missingReasons'])
     if(own(ref,key)&&!own(value,key))value[key]=copy(ref[key],'evidenceReferences.'+i+'.'+key);
-   const unusable=evidenceFlags.some(k=>declaredTrue(value[k]))||unusableStatus(value.status)||unusableStatus(value.evidenceStatus)||
+   const unusable=!contextVisible(ref,sourceAsOf)||evidenceFlags.some(k=>declaredTrue(value[k]))||unusableStatus(value.status)||unusableStatus(value.evidenceStatus)||
     ['simulation','simulated','synthetic','mock','fixture'].includes(value.mode)||
     typeof value.source==='string'&&['simulated','synthetic','mock','fixture'].includes(value.source.trim().toLowerCase())||
     ['retractedAt','supersededAt','invalidatedAt'].some(k=>value[k]!=null)||
@@ -123,6 +124,28 @@ function freezeContext(item,screenAsOf){
   if(context[key]!=null){context[key]=null;mark(key);context.truncation.fields=[...fields];}
  }
  if(fields.size){context.status='partial';context.reason=context.reason||'CONTEXT_TRUNCATED';}
+ // Optional original strategy detail is subordinate to the existing context budget.
+ // Ordinary unmet strategy conditions are research observations, not new risk gates.
+ if(Array.isArray(r.strategyEvaluations)){
+  const all=r.strategyEvaluations;
+  const projected=all.slice(0,8).map(row=>{
+   const value=pick(row,['strategyIdentity','strategyId','name','family','status','score','adjusted','evidenceStatus','hits','counterEvidence'],'strategyEvaluations');
+   if(value&&value.strategyIdentity!==row?.strategyIdentity){value.strategyIdentity=null;mark('strategyEvaluations');}
+   if(value&&value.strategyId!==row?.strategyId){value.strategyId=null;mark('strategyEvaluations');}
+   return value;
+  });
+  const clipped=fields.delete('strategyEvaluations')||projected.length!==all.length||projected.some(v=>!v);
+  const receipt={total:all.length,retained:0,status:'partial'};
+  context.strategyEvaluationCoverage=receipt;
+  context.strategyEvaluations=[];
+  for(const value of projected){
+   if(!value)continue;
+   context.strategyEvaluations.push(value);receipt.retained++;
+   if(size(context)>MAX_CONTEXT){context.strategyEvaluations.pop();receipt.retained--;break;}
+  }
+  if(!clipped&&receipt.retained===receipt.total)receipt.status='provided';
+  if(size(context)>MAX_CONTEXT){delete context.strategyEvaluations;delete context.strategyEvaluationCoverage;}
+ }
  return context;
 }
 function attachScreenResearchContexts(record,items){

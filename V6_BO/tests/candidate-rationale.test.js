@@ -90,3 +90,57 @@ test('empty universe retains original scan shape and adds empty explained watchl
  assert.deepEqual(report.researchWatchlist,[]);
  assert.equal(report.items.length,0);
 });
+
+test('L29 candidate explanation preserves distinct original strategies with identical names',()=>{
+ const {evaluateMultiStrategy}=require('../src/core/multi-strategy-engine');
+ const rule={field:'trendScore',op:'>=',value:60,weight:100};
+ const r=evaluateMultiStrategy({snapshot:{trendScore:90,riskScore:0},strategies:[
+  {id:'alpha',name:'同名',family:'trend',minScore:50,rules:[rule]},
+  {id:'beta',name:'同名',family:'trend',minScore:50,rules:[rule]}
+ ]});
+ const x=item();x.strategy={...x.strategy,topDrivers:r.topDrivers,strategies:r.strategies};
+ const out=candidateRationale(x,{stock,asOf:now});
+ const matches=out.selection.rules.filter(rule=>rule.type==='original-strategy');
+ assert.equal(matches.length,2);
+ assert.equal(new Set(matches.map(rule=>rule.id)).size,2);
+ assert.equal(out.selection.officialCandidate,true);
+});
+
+test('L29 full original evaluations retain non-top and rejected strategies, contrary conditions, exact identities and original gates',()=>{
+ const {evaluateMultiStrategy}=require('../src/core/multi-strategy-engine');
+ const {attachScreenResearchContexts}=require('../src/core/screening-research-context');
+ const rules=[{id:'hit',field:'trendScore',op:'>=',value:60,weight:100},
+  {id:'missing',field:'unknownMetric',op:'>',value:0,weight:10},
+  {id:'loss',field:'loss',op:'>',value:0,weight:-5}];
+ const long='x'.repeat(165);
+ const strategies=[long+'a',long+'b','third','fourth'].map(id=>({id,name:'同名',family:'trend',minScore:50,rules}));
+ strategies.push({id:'rejected',name:'未通过',family:'trend',minScore:50,rules:[{id:'miss',field:'trendScore',op:'<',value:30,weight:100}]});
+ const evaluated=evaluateMultiStrategy({snapshot:{trendScore:90,riskScore:0,loss:5},strategies});
+ const x=item();x.strategy={...x.strategy,topDrivers:evaluated.topDrivers,strategies:evaluated.strategies};
+ const out=candidateRationale(x,{stock,asOf:now});
+ assert.equal(evaluated.topDrivers.length,3);
+ assert.equal(out.strategyEvaluations.length,5);
+ assert.equal(new Set(out.strategyEvaluations.map(v=>v.strategyIdentity)).size,5);
+ assert.equal(out.selection.rules.filter(v=>v.type==='original-strategy').length,3);
+ assert.equal(out.strategyEvaluations.find(v=>v.strategyId==='fourth').counterEvidence.find(v=>v.id==='missing').status,'input-unavailable');
+ assert.equal(out.strategyEvaluations.find(v=>v.strategyId==='rejected').status,'not-passed');
+ assert.equal(out.strategyEvaluations.find(v=>v.strategyId==='third').counterEvidence.find(v=>v.id==='loss').observedValue,5);
+ const baseline=candidateRationale({...x,strategy:{...x.strategy,strategies:undefined}},{stock,asOf:now});
+ assert.deepEqual(out.selection,baseline.selection);
+ assert.deepEqual(out.reviewPriority,baseline.reviewPriority);
+ assert.deepEqual(out.risks,baseline.risks);
+ assert.equal(baseline.strategyEvaluations,undefined);
+ const duplicate=evaluateMultiStrategy({snapshot:{trendScore:90},strategies:[strategies[0],strategies[0]]});
+ const invalid=candidateRationale({...x,strategy:{...x.strategy,topDrivers:duplicate.topDrivers,strategies:duplicate.strategies}},{stock,asOf:now});
+ assert.ok(invalid.strategyEvaluations.every(v=>v.status==='invalid-configuration'&&!v.hits.length));
+ // Original archive keeps the same bounds and never truncates distinct identities into the same identity.
+ const normal={...x,rationale:{...out,strategyEvaluations:out.strategyEvaluations.filter(v=>v.strategyId==='third'||v.strategyId==='rejected')}};
+ const saved=attachScreenResearchContexts({asOf:now,rows:[{symbol:x.symbol}]},[normal]).rows[0].researchContext;
+ assert.equal(saved.strategyEvaluationCoverage.status,'provided');
+ assert.equal(saved.strategyEvaluations.length,2);
+ assert.equal(saved.strategyEvaluations[0].strategyId,'third');
+ assert.ok(saved.strategyEvaluations[0].counterEvidence.some(e=>e.status==='input-unavailable'));
+ const clipped=attachScreenResearchContexts({asOf:now,rows:[{symbol:x.symbol}]},[{...x,rationale:out}]).rows[0].researchContext;
+ assert.equal(clipped.strategyEvaluationCoverage?.status,'partial');
+ assert.ok((clipped.strategyEvaluations||[]).every(v=>v.strategyIdentity===null||v.strategyIdentity.length<=160));
+});

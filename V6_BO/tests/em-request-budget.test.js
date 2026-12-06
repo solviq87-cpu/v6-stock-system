@@ -233,3 +233,27 @@ test('explicit supplier restriction still stops the current Kline chain', async 
   assert.equal((await p).code,'MARKET_RESTRICTED'); assert.equal(h.starts.length,1);
   assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
 });
+
+test('the original single flight releases synchronous failures and same-turn observers use one producer', async () => {
+ const h=fixture();let calls=0;
+ const first=h.api.dedup('sync-failure',()=>{calls++;throw Error('fixture sync failure');});
+ const second=h.api.dedup('sync-failure',()=>{calls++;return 2;});
+ assert.equal(first,second);await assert.rejects(first,/sync failure/);
+ assert.equal(h.api.inflightSize(),0);
+ assert.equal(await h.api.dedup('sync-failure',()=>{calls++;return 3;}),3);
+ assert.equal(calls,2);assert.equal(h.api.inflightSize(),0);
+});
+test('concurrent original EM snapshot consumers share physical fetch and retain independent rows', async () => {
+ const h=fixture({respond:()=>({body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f124:epoch/1000}]}})})});
+ const a=h.api.fetchBatchSnapshot(['000001']),b=h.api.fetchBatchSnapshot(['000001']);
+ await h.advance(2000);const [x,y]=await Promise.all([a,b]);
+ assert.equal(h.starts.length,1);assert.equal(x[0].receivedAt,epoch);assert.equal(y[0].receivedAt,epoch);
+ assert.notEqual(x[0],y[0]);x[0].price=99;assert.equal(y[0].price,10);
+});
+test('identical EM funds inputs share one request, distinct scopes do not merge', async () => {
+ const h=fixture({respond:()=>({body:JSON.stringify({data:{diff:[{f12:'000001',f62:0},{f12:'000002',f62:1}]}})})});
+ const a=h.api.fetchBatchFlowEM(['000001']),b=h.api.fetchBatchFlowEM(['000001']),c=h.api.fetchBatchFlowEM(['000002']);
+ await h.advance(2000);const [x,y,z]=await Promise.all([a,b,c]);
+ assert.equal(h.starts.length,2);assert.equal(x[0].today,0);assert.equal(y[0].today,0);assert.equal(z[0].today,1);
+ assert.equal(x[0].retrievedAt,y[0].retrievedAt);assert.notEqual(x[0],y[0]);
+});

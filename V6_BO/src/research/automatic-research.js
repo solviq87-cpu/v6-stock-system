@@ -102,8 +102,15 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
  readStored=readObservedStock,retain=retainStockObservation,calendar=readResearchCalendar,
  readBundle=readResearchEvidenceBundle,readWorkspace=workspaceView}){
  const cache=new Map(),pending=new Map();
- async function load(symbol,day){
-  const start=clock(),options=paths();
+ const reuse={requests:0,cacheHits:0,inFlightJoins:0,loads:0,historyAdapterCalls:0,loadFailures:0};
+ // A reused result is scoped to the same original evidence stores, not just the ticker.
+ function scopedKey(symbol,day,options){
+  if(!options||typeof options!=='object'||Array.isArray(options))throw Error('研究档案范围无效');
+  const scope=['observationRoot','evidenceRoot','workspaceRoot','calendarFile'].map(k=>options[k]??null);
+  if(scope.some(v=>v!==null&&typeof v!=='string'))throw Error('研究档案范围无效');
+  return JSON.stringify([day,symbol,...scope]);
+ }
+ async function load(symbol,day,options,start){
   if(!timeOK(start)||!dayOK(day))throw Error('研究时点无效');
   const saved=providers.map(provider=>({provider,record:readStored(options.observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf:start})}))
    .filter(({provider,record})=>stockMatches(record?.stock,symbol,provider)).map(({record})=>record)
@@ -111,6 +118,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   let record=saved.find(r=>r.stock.bars.at(-1)?.date===day),stock=record?.stock,source='V6 行情档案';
   assertArchivedEvidence(record,day,symbol);
   if(!stock){
+   reuse.historyAdapterCalls++;
    const fresh=await fetchHistory({symbol,historyDays:120,provider:'auto'}).catch(()=>null);
    const received=clock();
    if(!timeOK(received)||received<start)throw Error('研究时钟发生倒退');
@@ -166,27 +174,41 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   return {symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
    observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,research36,canTrade:false};
  }
- return async function automatic(symbol){
+ async function automatic(symbol){
   if(symbol!=null&&symbol!==''&&!codeOK(symbol))throw Error('研究标的代码无效');
   const day=getDay();if(!dayOK(day)||!timeOK(clock()))throw Error('研究时点无效');symbol=symbol||await defaultSymbol(day);
   if(!codeOK(symbol))throw Error('最近交易日的候选池正在同步');
-  const key=day+'/'+symbol,hit=cache.get(key),at=clock();
+  const options=paths(),key=scopedKey(symbol,day,options),hit=cache.get(key),at=clock();
   if(!timeOK(at))throw Error('研究时点无效');
-  if(hit&&hit.value.asOf<=at&&hit.until>at){
+  reuse.requests++;
+  if(hit&&hit.value.asOf<=at&&hit.completedAt<=at&&hit.until>at){
+   reuse.cacheHits++;
    if(!publicReview)return hit.value;
-   const latest=publicReview(symbol,hit.value.tradeDate,clock())||null;
-   return {...hit.value,publicReview:latest};
+   const latest=publicReview(symbol,hit.value.tradeDate,at)||null;
+   return Object.freeze({...hit.value,publicReview:immutableResult(latest)});
   }
-  if(pending.has(key))return pending.get(key);
+  const flight=pending.get(key);
+  if(flight){
+   if(at<flight.startedAt)throw Error('研究时钟发生倒退');
+   reuse.inFlightJoins++;
+   const result=await flight.work,observed=clock();
+   if(!timeOK(observed)||observed<result.asOf)throw Error('研究时钟发生倒退');
+   return result;
+  }
   if(pending.size>=6)throw Error('已有研究数据正在同步，请稍候');
-  const work=load(symbol,day).then(raw=>{
+  reuse.loads++;
+  // Publish a shared flight before the load starts, even if an injected reader throws.
+  const work=Promise.resolve().then(()=>load(symbol,day,options,at)).then(raw=>{
    const completedAt=clock();if(!timeOK(completedAt)||completedAt<raw.asOf)throw Error('研究时钟发生倒退');
    const value=immutableResult(raw);
-   cache.set(key,{value,until:completedAt+(value.tradeDate===day?300000:30000)});
+   cache.set(key,{value,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
    if(cache.size>48)cache.delete(cache.keys().next().value);
    return value;
-  }).finally(()=>pending.delete(key));
-  pending.set(key,work);return work;
- };
+  }).catch(error=>{reuse.loadFailures++;throw error;}).finally(()=>pending.delete(key));
+  pending.set(key,{work,startedAt:at});return work;
+ }
+ // Counts reflect this existing runtime's real calls, not estimated network traffic.
+ Object.defineProperty(automatic,'reuseStats',{value:()=>Object.freeze({...reuse,activeLoads:pending.size,cachedResults:cache.size,scope:'automatic-evidence-process-local'}),enumerable:false});
+ return automatic;
 }
 module.exports={createAutomaticResearch,causalHistory};

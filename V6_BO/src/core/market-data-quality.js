@@ -13,6 +13,7 @@ const round=n=>Math.round(n*10000)/10000;
 const {assessDailyBarFinality}=require('./a-share-calendar');
 const {snapshotCaptureWindow,classifyQuoteTime}=require('./market-snapshot-quote-time');
 const {sourceLineage}=require('./data-source-lineage');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const clockOK=n=>Number.isSafeInteger(n)&&n>=946684800000&&n<4102444800000;
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const hashOK=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -21,8 +22,7 @@ const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
 const unsafe=x=>['simulated','synthetic','fixture','mock','testSample','canTrade','canNotify','canTrain',
  'verifiedLive','certifiedLive','exchangeVerified','autoPromotion','releaseReady','productionWeightsChanged']
  .some(k=>x?.[k]!==undefined&&x[k]!==false)||
- ['sourceConflict','quoteSourceConflict','conflict'].some(k=>x?.[k]===true)||
- x?.evidenceStatus==='conflict'||x?.quoteStatus==='conflict';
+ marketEvidenceAdverse(x);
 const closeSafe=Object.freeze({researchOnly:true,canTrade:false,canTrain:false,canNotify:false,
  verifiedExternal:false,verifiedLive:false,archiveReceiptIndependentlyVerified:false,
  exchangeCalendarVerified:false,independenceVerified:false,wholeMarketCertified:false});
@@ -131,19 +131,23 @@ function auditMarketData(history,{maxStalenessDays=5,closingEvidence}={}){
  if(!adjustment||!['qfq','hfq','unadjusted'].includes(adjustment.mode)||typeof adjustment.provider!=='string'||!adjustment.provider.trim()){
   issues.push({severity:'blocker',code:'ADJUSTMENT_UNVERIFIED',detail:'缺少明确的复权模式及供应商出处；不能判断除权除息影响'});
  }
- let zeroVolume=0, largeGaps=0, lockedBars=0;
+ let zeroVolume=0, largeGaps=0, lockedBars=0, adverseStocks=0, adverseBars=0;
+ const adverseDataset=marketEvidenceAdverse(history);
  for(const s of history.stocks){
-  const symbol=String(s.symbol||s.code);let zeros=0,gaps=0,locks=0;const bars=s.bars;
+  const symbol=String(s.symbol||s.code);let zeros=0,gaps=0,locks=0,adverse=0;const bars=s.bars;
+  if(marketEvidenceAdverse(s))adverseStocks++;
   for(let i=0;i<bars.length;i++){
    const b=bars[i];if(b.volume===0)zeros++;
+   if(marketEvidenceAdverse(b))adverse++;
    if(i>0){
     const prev=bars[i-1],gapPct=Math.abs((b.open/prev.close-1)*100);
     if(gapPct>30)gaps++;
     if(b.high===b.low&&Math.abs(b.open/prev.close-1)>=0.048)locks++;
    }
   }
-  zeroVolume+=zeros;largeGaps+=gaps;lockedBars+=locks;
+  zeroVolume+=zeros;largeGaps+=gaps;lockedBars+=locks;adverseBars+=adverse;
   const flags=[];
+  if(marketEvidenceAdverse(s)||adverse)flags.push('含冲突、撤回、失效或无效声明，禁止作为完整质量证据');
   if(zeros)flags.push('存在零成交量，需核实停牌/数据缺失');
   if(gaps)flags.push('存在超过30%的隔夜跳空，需核实公司行为及异常行情');
   if(locks)flags.push('存在疑似涨跌停一字板，纸面撮合应限制');
@@ -152,6 +156,7 @@ function auditMarketData(history,{maxStalenessDays=5,closingEvidence}={}){
  }
  if(largeGaps)issues.push({severity:'warning',code:'LARGE_GAPS',detail:`发现 ${largeGaps} 处超过30%的隔夜跳空，需要供应商核验复权及公司行为`});
  if(zeroVolume)issues.push({severity:'warning',code:'ZERO_VOLUME',detail:`发现 ${zeroVolume} 条零成交量K线，撮合时必须禁止交易`});
+ if(adverseDataset||adverseStocks||adverseBars)issues.push({severity:'blocker',code:'ADVERSE_MARKET_EVIDENCE',detail:'原行情存在冲突、撤回、失效或无效声明',dataset:adverseDataset,stocks:adverseStocks,bars:adverseBars});
  const closingReconciliation=closingEvidence===undefined?undefined:reconcileDailyCloseEvidence(history,closingEvidence);
  if(closingReconciliation&&closingReconciliation.status!=='within-declared-tolerance-unverified')
   issues.push({severity:'blocker',code:'CLOSING_RECONCILIATION_UNRESOLVED',detail:'所提供的日终报价与未复权日线对账尚有缺失、冲突或无效回执'});

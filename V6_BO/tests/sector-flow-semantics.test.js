@@ -20,6 +20,7 @@ function parsers(response) {
     pool: async (items, worker) => Promise.all(items.map(worker))
   });
   vm.runInContext([
+    section('const _inflight = new Map();','const EM = '),
     section('function observedFlowNumber(', '// 板块成分股（'),
     section('async function fetchFundFlowDays(', '// curl 子进程 GET：'),
     section('async function fetchBatchFlowEM(', '// ---------- 备用数据源：'),

@@ -66,6 +66,10 @@ function validateExplanation(value,{facts,citations,authority={}}={}){
    label=claim.field==='history-mean-net-return'?'已观察历史样本平均净收益（%）':'已观察历史样本正收益频率（%，非个股概率）';
   }else fail(claim.field==='probability'?'prediction-probability-not-certified':'authoritative-field-unavailable');
   if(expected===undefined||expected===null||typeof expected==='number'&&!finite(expected)||!['string','number','boolean'].includes(typeof expected)||claim.value!==expected)fail('claim-conflicts-with-original-field');
+  // Typed claims, including historical statistics, must have their own resolved
+  // citation; a matching scalar and a verified-looking fact alone are insufficient.
+  const boundCitation=list(citations).find(c=>c.id===claim.citation);
+  if(boundCitation?.evidenceStatus!=='observed'||!Array.isArray(boundCitation.refs)||!boundCitation.refs.length)fail('claim-reference-not-backed');
   output.push({field:claim.field,citation:claim.citation,value:expected,kind,label,verifiedAgainst:'original-program-field',externalTruthCertified:false});
  }
  const rendered=output.map(c=>c.label+'：'+String(c.value)+' ['+c.citation+']').join('；');

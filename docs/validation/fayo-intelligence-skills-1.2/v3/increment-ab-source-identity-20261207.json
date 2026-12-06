@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41项独立增量专项第一批 A01-A05/B01-B06；不计原141",
+  "baseCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
+  "baseTree": "7dedf06d3632d05c61ab5ce3a8f9a4c1bf489750",
+  "baseline": {
+    "accepted": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05"
+    ],
+    "count": 5,
+    "total": 41,
+    "source": "用户明确锁定基线；本轮不重复验收"
+  },
+  "originalWork": {
+    "A01": {
+      "historicalRows": 345,
+      "rowsWithExistingPaths": 345,
+      "missingPaths": 0,
+      "blob": "75799805c47ccba8d00af8c6f0d31feda63a3bef",
+      "remaining": "逐条语义与独有验收条件尚未闭环"
+    },
+    "A02": {
+      "historicalRows": 120,
+      "rowsWithExistingPaths": 120,
+      "missingPaths": 0,
+      "blob": "6ecbcb9a0b6af779f67ab2393f00699e446328f2",
+      "remaining": "各条业务接线及样本外等原验收条件，不将存在文件视为通过"
+    },
+    "A03": {
+      "historicIssues": 6,
+      "allRecordedPathsPresent": true,
+      "blob": "db73e2a000ed13f9cb8e665c475189f7c82eaac6",
+      "newFix": "历史来源上游被替换及探测身份交叉校验；全审计验收仍未闭环"
+    },
+    "A04": {
+      "ancestor": "e2a4dae0b1be949ccbaeaa00b433dfbec4528044",
+      "treeTruncated": false,
+      "branches": [
+        {
+          "pr": 706,
+          "head": "e7667e22d6c9649754d310687e72e5370ef11dab",
+          "changedBlobs": 204,
+          "exactAbsorbed": 161,
+          "diverged": 43,
+          "divergedSourceAndTests": 36,
+          "stillAncestor": 0
+        },
+        {
+          "pr": 707,
+          "head": "9ebe0528ff82eb3aec1966d36e2ec275c47fdbe5",
+          "changedBlobs": 332,
+          "exactAbsorbed": 280,
+          "diverged": 52,
+          "divergedSourceAndTests": 46,
+          "stillAncestor": 0
+        }
+      ],
+      "remaining": "分叉路径语义及独有反例；无批量覆盖"
+    },
+    "A05": {
+      "historicRows": 305,
+      "summaryRows": 40,
+      "blobs": [
+        "5a1d73a107e28110a4aaa47bc2f4e66281bff7eb",
+        "fe997642d08a9046e8a444b735b58632edeac221"
+      ],
+      "remaining": "设备与完整业务证据"
+    },
+    "B01": {
+      "originalEvidencePr": 796,
+      "registeredRoutes": 122,
+      "zzshareInterfaces": 68,
+      "distinctRoutes": 64,
+      "astockStaticFunctions": 187,
+      "sourceRegistryChanged": false,
+      "remaining": "数据使用许可、持续免费及逐接口实际合同尚未确证；不开通新接口"
+    },
+    "B02": {
+      "originalProbes": 13,
+      "originalHttp200": 12,
+      "newFix": "探测回执须同时匹配CN、a-share-quote和发布者",
+      "remaining": "合规真实调用与实际字段"
+    },
+    "B03": {
+      "newFix": "原14路目录身份及适配器标记必须保持原核定语义；已登记包装源不新增独立票",
+      "remaining": "供应商真实独立性及证券覆盖"
+    },
+    "B04": {
+      "remaining": "合法历史成分、PIT覆盖及原始可知时点缺口"
+    },
+    "B05": {
+      "remaining": "未准入候选不能接入正式消费者；同证券同口径真实验证"
+    },
+    "B06": {
+      "remaining": "专业字段真实来源、单位、覆盖和正式消费者回执"
+    }
+  },
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/data-source-lineage.js",
+      "baselineBlob": "a4925494587de8933579ebb1fab915bcc5d79fb6"
+    },
+    {
+      "path": "V6_BO/src/core/data-source-readiness-audit.js",
+      "baselineBlob": "bb4552196c2e21ba2846cbc150c0e5328caedd21"
+    },
+    {
+      "path": "V6_BO/tests/data-source-lineage-invalid-catalog.test.js",
+      "baselineBlob": "e3781d473c6cce90ac22f2b8c4eea57f72d00b45"
+    },
+    {
+      "path": "V6_BO/tests/data-source-readiness-audit.test.js",
+      "baselineBlob": "15c1b46165721f5109524fb757b8eb0bdc404deb"
+    }
+  ],
+  "isolatedExecution": {
+    "method": "准确远端 CommonJS 目录源码和 assertIdentity 源码在V8隔离执行；原始登记JSON及合成反例；非完整Node/HTTP/供应商实测",
+    "beforeCorrect": 3,
+    "afterCorrect": 13,
+    "total": 13,
+    "sourceSyntaxCompiled": 4
+  },
+  "nativeRegressionCommands": [
+    "cd V6_BO && node --test tests/data-source-lineage-invalid-catalog.test.js tests/data-source-readiness-audit.test.js tests/data-source-lineage.test.js"
+  ],
+  "nativeRegressionStatus": "pending exact PR CI; not claimed executed",
+  "localNativeCheckoutBlocker": "container git ls-remote failed DNS resolution for github.com",
+  "productionWrites": [],
+  "newProviderRequests": 0,
+  "newFees": 0,
+  "acceptanceDelta": 0
+}

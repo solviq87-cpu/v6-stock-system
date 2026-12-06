@@ -68,7 +68,8 @@ function matchedRules(item, evaluated) {
   for (const driver of drivers) {
     const label = text(driver?.strategy, 90);
     if(!label||!list(driver?.hits).length||driver?.pass===false||!score(driver?.score))continue;
-    rules.push({id: 'original:' + label, name: label, family: 'original',
+    const identity=typeof driver?.strategyIdentity==='string'&&driver.strategyIdentity.trim()?driver.strategyIdentity:label;
+    rules.push({id: 'original:' + identity, name: label, family: 'original',
       status: 'matched', evidence: Array.isArray(driver.hits) ? driver.hits.slice(0, 4).map(v => text(typeof v === 'string' ? v : JSON.stringify(v), 180)) : [],
       type: 'original-strategy'});
   }
@@ -88,6 +89,28 @@ function matchedRules(item, evaluated) {
     for(const s of list(item.earlyResearch.signals))if(s?.status==='matched'&&s.side==='bullish'&&typeof s.id==='string')
       rules.push({id:'pattern:'+s.id,name:text(s.label,90),family:'technical-pattern',status:'matched',evidence:[text(s.detail,180)],type:'research-pattern'});
   return [...new Map(rules.map(rule => [rule.id, rule])).values()];
+}
+// The original topDrivers is a ranking summary, not the full evaluation.
+function originalStrategyEvaluations(item,evaluated){
+ const rows=evaluated?.strategies??item?.strategy?.strategies;
+ if(!Array.isArray(rows))return null;
+ const str=v=>typeof v==='string'&&v.trim()?v:null;
+ const identities=new Map();
+ for(const row of rows){const key=str(row?.strategyIdentity);if(key)identities.set(key,(identities.get(key)||0)+1);}
+ return rows.map(row=>{
+  const strategyIdentity=str(row?.strategyIdentity),duplicateIdentity=!!strategyIdentity&&(identities.get(strategyIdentity)>1||row?.duplicateIdentity===true);
+  const invalid=row?.configurationValid===false||duplicateIdentity;
+  const usable=!!strategyIdentity&&!invalid;
+  return {strategyIdentity,strategyId:str(row?.strategyId),name:str(row?.name),family:str(row?.family),
+   status:invalid?'invalid-configuration':!usable?'unknown':row.pass===true?'passed':row.pass===false?'not-passed':'unknown',
+   score:usable&&finite(row.score)?row.score:null,adjusted:usable&&finite(row.adjusted)?row.adjusted:null,
+   evidenceStatus:usable&&Array.isArray(row.hits)&&Array.isArray(row.counterEvidence)?'provided':'unknown',
+   hits:usable?list(row.hits).map(h=>({id:str(h?.id),label:str(h?.label),weight:finite(h?.weight)?h.weight:null})):[],
+   counterEvidence:usable?list(row.counterEvidence).map(e=>({id:str(e?.id),field:str(e?.field),label:str(e?.label),
+    weight:finite(e?.weight)?e.weight:null,
+    status:['negative-weight-match','condition-not-met','input-unavailable'].includes(e?.status)?e.status:'unknown',
+    observedValue:finite(e?.observedValue)&&e?.status!=='input-unavailable'?e.observedValue:null})):[]};
+ });
 }
 function factorObservations(item) {
   const factors = item?.strategy?.extendedFactors;
@@ -123,6 +146,7 @@ function priceObservation(stock, quality, asOf) {
 function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = Date.now(),sourceStatus} = {}) {
   const symbol = String(item.symbol || ''), safe = item.quality || {}, l = item.linkageResearch || {};
   const providedRules = matchedRules(item, evaluated),rules=providedRules.slice(0,60);
+  const strategyEvaluations=originalStrategyEvaluations(item,evaluated);
   const scannerPassed=item.tradable===true;
   const supplied=stock?.symbol??stock?.code;
   const identityOK=supplied==null||supplied===symbol&&(!stock?.symbol||!stock?.code||stock.symbol===stock.code);
@@ -201,6 +225,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
       status: officialPass ? 'official-candidate' : watchEligible ? 'research-watch' : 'not-eligible',
       ruleCount: rules.length, independentFamilyCount: new Set(rules.map(r => r.family)).size, rules,
       explanation: rules.length ? '命中规则见 rules；研究候选与正式可交易资格分离' : '未找到可追溯的完整规则命中证据'},
+    ...(strategyEvaluations!==null?{strategyEvaluations}:{}),
     factors: factorObservations(item), market, sector,
     marketSectorResilience:l.resilienceResearch||{status:'unverified',marketRegime:'unknown',sectorRegime:'unknown'}, price,
     facts: unique(facts), whyUp, risks: unique(risks).slice(0, 24),

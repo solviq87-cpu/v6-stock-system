@@ -135,3 +135,17 @@ test('two processes may fetch twice but CAS publishes only one immutable complet
  const workers=[];for(let i=0;i<2;i++){const child=spawn(process.execPath,['-e',script,root,barrier],{stdio:['ignore','pipe','pipe']});let stdout='',stderr='',readyResolve,readyReject;const ready=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject;});child.stdout.on('data',data=>{stdout+=data;if(stdout.includes('ready\n'))readyResolve();});child.stderr.on('data',data=>{stderr+=data;});child.on('error',readyReject);const done=new Promise((resolve,reject)=>child.on('exit',code=>{if(!stdout.includes('ready\n'))readyReject(Error(stderr||'child stopped'));code?reject(Error(stderr||'child failed')):resolve(JSON.parse(stdout.trim().split('\n').at(-1)));}));done.catch(()=>{});workers.push({child,ready,done});}
  let timeout;try{await Promise.race([Promise.all(workers.map(w=>w.ready)),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('readiness timeout')),12000);})]);fs.writeFileSync(barrier,'go');const results=await Promise.all(workers.map(w=>w.done));assert.equal(results.filter(r=>r.results[0].published).length,1);assert.equal(read(root,{now:dueAt}).counts.completed,1);assert.equal(read(root,{now:dueAt}).counts.attempts,1);assert.equal(results.every(r=>r.exactlyOnce===false),true);}finally{clearTimeout(timeout);try{fs.unlinkSync(barrier);}catch{}for(const w of workers)if(w.child.exitCode===null&&w.child.signalCode===null)w.child.kill();}
 }));
+test('increment A03: authorization revoked during temporary-file fsync cannot publish a follow-up attempt',async()=>{
+ for(const captureFails of [false,true])await temporary(async root=>{
+  enqueueAt(root);const before=files(root).map(file=>[file,fs.readFileSync(file,'utf8')]);
+  let authorized=true,armed=false;const sync=fs.fsyncSync;
+  fs.fsyncSync=function(fd){const result=sync.call(this,fd);if(armed){armed=false;authorized=false;}return result;};
+  let result;try{result=await processFollowups(root,{now:dueAt,authorize:()=>authorized,capture:async()=>{armed=true;if(captureFails)throw Error('synthetic capture failure');return capture();}});}
+  finally{fs.fsyncSync=sync;}
+  assert.equal(authorized,false);assert.equal(result.status,'paused-authorization');assert.equal(result.processed,0);
+  assert.equal(read(root,{now:dueAt}).counts.attempts,0);assert.deepEqual(files(root).map(file=>[file,fs.readFileSync(file,'utf8')]),before);
+  assert.ok(!fs.readdirSync(root,{recursive:true}).some(name=>name.endsWith('.tmp')));
+  authorized=true;const retry=await processFollowups(root,{now:dueAt,authorize:()=>authorized,capture:async()=>capture()});
+  assert.equal(retry.results[0].status,'completed');assert.equal(read(root,{now:dueAt}).counts.attempts,1);
+ });
+});
