@@ -13,3 +13,19 @@ test('rejects non-json content-type before writing imported data',async()=>{cons
 test('rejects conflicting symbol and code aliases instead of silently choosing one',()=>{const d=history();d.stocks[0].symbol='600000';d.stocks[0].code='000001';assert.throws(()=>validateDataset(d),/symbol 与 code 不一致/);});
 test('rejects fractional or unsafe daily volume values',()=>{const d=history();d.stocks[0].bars[4].volume=1.5;assert.throws(()=>validateDataset(d),/OHLCV无效/);const e=history();e.stocks[0].bars[4].volume=Number.MAX_SAFE_INTEGER+1;assert.throws(()=>validateDataset(e),/OHLCV无效/);});
 test('rejects invalid optional turnover amount',()=>{const d=history();d.stocks[0].bars[4].amount=-1;assert.throws(()=>validateDataset(d),/OHLCV无效/);});
+
+test('historical admission refuses adverse parent, security and bar declarations without erasing structural evidence',()=>{
+ const {validateImport}=require('../src/core/market-data-center');
+ const cfg={provider:'test',datasetId:'data-001',now:Date.parse('2026-04-01T16:00:00+08:00')};
+ assert.equal(validateImport(history(),cfg).stocks,1);
+ for(const patch of [{withdrawnAt:cfg.now-1000},{expired:true},{sourceConflict:'false'},{simulated:true},{quoteStatus:'RETRACTED'},{final:false},{complete:'true'}]){
+  for(const level of [0,1,2]){
+   const d=history(),row=[d,d.stocks[0],d.stocks[0].bars[2]][level];
+   Object.assign(row,patch);
+   assert.equal(validateDataset(d).stocks,1);
+   assert.throws(()=>validateImport(d,cfg),/冲突、失效或未闭合/);
+  }
+ }
+ const good=history();Object.assign(good.stocks[0].bars[2],{sourceConflict:false,withdrawn:false,complete:true});
+ assert.equal(validateImport(good,cfg).stocks,1);
+});

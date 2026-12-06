@@ -2,7 +2,7 @@
 /** Fail-closed comparison of two OPERATOR-SUPPLIED, independently labeled feeds.
  * Comparison does not certify market truth or grant a live-trading capability. */
 const crypto=require('node:crypto');
-const {validateDataset}=require('./historical-validation');
+const {validateDataset,assertAdmissibleHistoricalEvidence}=require('./historical-validation');
 const {resolveUpstream}=require('./data-source-lineage');
 const {evaluateMarketEvidence}=require('./market-evidence-quality');
 const {assessDailyTurnoverBar,TOLERANCE_BPS}=require('./daily-turnover-sanity');
@@ -104,6 +104,8 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
  }
  // Verify each source on its own before comparing numeric rows. Matching
  // values cannot launder a future daily observation or contradictory units.
+ try{assertAdmissibleHistoricalEvidence(primary);assertAdmissibleHistoricalEvidence(secondary);}
+ catch(error){throw Error('多源逐层行情证据冲突或失效: '+error.message);}
  checkDatasetMetadata(primary,upstreamA,a.lastDate);
  checkDatasetMetadata(secondary,upstreamB,b.lastDate);
  const bs=new Map(secondary.stocks.map(s=>[String(s.code||s.symbol),s]));

@@ -86,3 +86,24 @@ test('extreme finite closing prices preserve a finite normalized discrepancy',()
  const result=run(f);assert.equal(result.status,'discrepancy-review-required');
  assert.equal(result.items[0].priceDifferenceBps,909.0909);assert.ok(Number.isFinite(result.items[0].priceDifferenceBps));
 });
+
+test('原141 B02/B03/B06/B07：收盘价一致也不得把撤回、失效或畸形声明认定为有效核对',()=>{
+ for(const patch of [{withdrawnAt:close+1000},{quoteExpiredAt:close+1000},{sourceConflict:'false'},{evidenceStatus:'WITHDRAWN'},{expired:true}]){
+  for(const select of [f=>f.history,f=>f.options.snapshot,f=>f.options.historyReceipt]){
+   const f=fixture();Object.assign(select(f),patch);assert.equal(run(f).status,'blocked',JSON.stringify(patch));
+  }
+  for(const select of [f=>f.options.snapshot.stocks[0],f=>f.history.stocks[0],f=>f.history.stocks[0].bars.at(-1)]){
+   const f=fixture();Object.assign(select(f),patch);const x=run(f);assert.equal(x.comparedSymbols,1);assert.equal(x.unknownSymbols,1);
+  }
+ }
+ const f=fixture();f.options.snapshot.stocks[0].sourceConflict=false;f.history.stocks[0].bars.at(-1).expired=false;
+ assert.equal(run(f).comparedSymbols,2);
+});
+test('原141 B06/B07：未提供额外收盘对账时，原独立质量审核仍保留负面声明及完整分母',()=>{
+ for(const select of [f=>f.history,f=>f.history.stocks[0],f=>f.history.stocks[0].bars[0]]){
+  const f=fixture();Object.assign(select(f),{withdrawnAt:close+1000});const before=JSON.stringify(f.history),x=audit(f.history);
+  assert.equal(x.reviewReady,false);assert.equal(x.issues.some(i=>i.code==='ADVERSE_MARKET_EVIDENCE'),true);
+  assert.equal(x.summary.stocks,2);assert.equal(x.summary.barsPerStock,32);assert.equal(JSON.stringify(f.history),before);
+ }
+ assert.equal(audit(fixture().history).reviewReady,true);
+});
