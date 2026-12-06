@@ -99,11 +99,20 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }
     const dates=require('../core/research-calendar-source').readResearchCalendar({asOf:Date.now(),calendarFile:p.calendarFile}).tradeDates;
     const {day,backlog}=api.dueReviewDay(api.dateList(p.root),dates,p);
-    if(!day)return {ok:true,result:{day:null}};
-    const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
-    const needed=result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
-      row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
-    return {ok:true,result:{day,backlog,hash:result.reviewHash,needed}};
+    let output={day:null};
+    if(day){
+      const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
+      const needed=result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
+        row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
+      output={day,backlog,hash:result.reviewHash,needed};
+    }
+    // Optional bounded read in this same existing authorized worker. A failed
+    // radar archive cannot suppress a valid original daily-pick review.
+    if(p.radarRoot&&authorizedCheckpoint())try{
+      output.radarReview=require('../core/radar-review-demand').readRadarReviewDemand({root:p.radarRoot,workspaceRoot:p.workspaceRoot,
+        calendarFile:p.calendarFile,through:p.through,cursor:p.radarReviewCursor});
+    }catch{output.radarReview={scope:'original-public-radar-review-demand-v1',status:'unavailable',needed:[]};}
+    return {ok:true,result:output};
   }
   if(p.action==='evolution')return require('../core/intelligence-evolution').readEvolutionReport(p);
   if(p.action==='evolution-preferences'){

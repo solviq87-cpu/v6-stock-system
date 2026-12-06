@@ -99,17 +99,20 @@ function projectRadarNextSession(records,{day,code,until,calendar,readEvents,rev
   attribution:summarize(rows),basis:'first-discovery-to-next-session-close-gross-price-change',
   returnPct:null,netReturn:null,realizedProfit:null,verifiedLive:false,canTrade:false,rankingModified:false};
 }
+function readRadarRevisionRecords(root,day,code){
+ return require('./production-signal-journal').readRadarHistory(root,day,code).map(record=>{
+  const s=stateOf(record);
+  return {...record,evidence:{...record.evidence,inputs:{metrics:{opportunityRadar:{...s,eventTypes:s.history?.at(-1)?.eventTypes}}}}};
+ });
+}
 function readRadarNextSessionReview({root,workspaceRoot,day,code,now=Date.now(),calendarFile}={}){
  const {isAShareCalendarDate}=require('./a-share-calendar'),{readResearchCalendar,symbolExchange}=require('./research-calendar-source');
  if(!codeOk(code)||!isAShareCalendarDate(day)||!time(now)||now>Date.now()||day>dayOf(now)||!symbolExchange(code))
   throw Error('原雷达复盘范围无效');
- const records=require('./production-signal-journal').readRadarHistory(root,day,code).map(record=>{
-  const s=stateOf(record);
-  return {...record,evidence:{...record.evidence,inputs:{metrics:{opportunityRadar:{...s,eventTypes:s.history?.at(-1)?.eventTypes}}}}};
- });
+ const records=readRadarRevisionRecords(root,day,code);
  const calendar=readResearchCalendar({asOf:now,symbol:code,calendarFile});
  return projectRadarNextSession(records,{day,code,until:now,calendar,
   readEvents:()=>require('./research-workspace-store').readEvents(workspaceRoot,{asOf:now}),
   reviewWindow:require('./daily-pick-review').reviewOriginalPriceWindow});
 }
-module.exports={freezeReviewAnchor,projectRadarNextSession,readRadarNextSessionReview};
+module.exports={freezeReviewAnchor,projectRadarNextSession,readRadarNextSessionReview,readRadarRevisionRecords};

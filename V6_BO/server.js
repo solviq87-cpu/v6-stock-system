@@ -16047,7 +16047,7 @@ function dailyPickOptions(){
 let _dailyPickRuntime=null;
 function dailyPickRuntime(){
   return _dailyPickRuntime??=require('./src/server/daily-pick-runtime').createDailyPickRuntime({
-    options:dailyPickOptions,enabled:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled(),
+    options:()=>({...dailyPickOptions(),radarRoot:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}),enabled:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled(),
     session:marketDisplaySession,decision:()=>decisionCenterFor(true),indices:()=>marketRecovery().display().indexSeries||[],
     collect:({symbol,provider},{authorize})=>require('./src/server/stock-observation-job').runStockObservationJob({
       symbol,provider,historyDays:120,includeContext:false,includeFinancials:false,trigger:'decision-review-history'
