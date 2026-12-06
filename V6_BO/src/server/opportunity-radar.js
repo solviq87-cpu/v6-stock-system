@@ -143,7 +143,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     entries.set(entryKey(next),{...next,stateEvidenceId:row.signalId});
     return true;
   }
-  function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock()}={}) {
+  function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock(),ruleExecution=null}={}) {
     const day=dayOf(now);restore(day);let changed=false;
     const byQuote=new Map(),duplicates=new Set();
     for(const quote of quotes){if(byQuote.has(quote?.code))duplicates.add(quote.code);else byQuote.set(quote?.code,quote);}
@@ -273,7 +273,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     }
     scanReceipt={day,checkedAt:now,received:quotes.length,qualified,scope:'original-monitor-input',fullMarketCertified:false,
       ...(publicOnly?{firstQuoteAt,lastQuoteAt,spanMs:qualified?lastQuoteAt-firstQuoteAt:null}:{})};
-    if(publicOnly)publicScanReceipt=scanReceipt;
+    if(publicOnly)publicScanReceipt={...scanReceipt,ruleExecution};
     return changed;
   }
   function notificationReceipts(rows,pushes,now) {

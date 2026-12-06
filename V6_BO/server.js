@@ -6731,19 +6731,25 @@ function observePublicRadarQuotes(quotes,scope){
    const selected=[..._radarPendingQuotes.keys()].slice(0,SCAN_YIELD_EVERY),rows=selected.flatMap(code=>{const value=_radarPendingQuotes.get(code);_radarPendingQuotes.delete(code);return value;});
    const now=Date.now(),evaluate=require('./src/strategy/opportunity-observations').createOpportunityEvaluator({quotes:rows,now,getHistory:code=>S.klines.get(code),getFundDays:code=>S.fundDays.get(code),candidateRows:S.candidatePool}),counts=new Map();
    for(const q of rows)counts.set(q.code,(counts.get(q.code)||0)+1);
-   for(const q of rows){if(counts.get(q.code)!==1||!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify)continue;
+   const {createRuleChecks,createRadarRuleBatch}=require('./src/core/radar-rule-execution');
+   const ruleBatch=createRadarRuleBatch(rows.length),reportedDuplicates=new Set();let ruleReceiptValid=true;
+   const recordRuleReceipt=(code,mode,checks)=>{try{ruleBatch.record(code,mode,checks);}catch{ruleReceiptValid=false;}};
+   for(const q of rows){if(counts.get(q.code)!==1){if(!reportedDuplicates.has(q.code)){reportedDuplicates.add(q.code);recordRuleReceipt(q.code,'duplicate');}continue;}
+    if(!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify){recordRuleReceipt(q.code,'quote-blocked');continue;}
     const prior=_radarEvaluatedQuotes.get(q.code);
-    if(prior && q.quoteAt<prior.quoteAt)continue;
+    if(prior && q.quoteAt<prior.quoteAt){recordRuleReceipt(q.code,'older-quote');continue;}
     const key=JSON.stringify([q.quoteAt,q.quoteSource,q.price,q.pct,q.speed,q.amount,q.turnover,q.floatCap,evaluate.contextFor(q)]);
-    const matches=prior?.key===key?prior.matches:evaluate(q);
-    _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt});
+    const reused=prior?.key===key,ruleChecks=reused?prior.ruleChecks:createRuleChecks();
+    const matches=reused?prior.matches:evaluate(q,ruleChecks);
+    recordRuleReceipt(q.code,reused?'reused':'evaluated',ruleChecks);
+    _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt,ruleChecks});
     if(!matches.length){const old=_radarPublicObservations.get(q.code);if(old)_radarPublicObservations.set(q.code,{...old,...q,ts:now,status:'withdrawn',retracted:true});continue;}
     const boardRisk=require('./src/core/recommendation-board-risk').assessRecommendationBoardRisk(q,{now,history:S.klines.get(q.code),
       isTradeDay:typeof isTradeDay==='function'?isTradeDay:null,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null});
     const boardReason=boardRisk.blocked?'原硬风险：已知四连板及以上，排除正式推荐；保留市场研究观察':boardRisk.status==='unknown'?'连续板高证据待核验，未认证低板安全':null;
     _radarPublicObservations.set(q.code,{...q,boardRiskEvidence:boardRisk,ts:now,type:matches.map(m=>m.label).join(' / '),publicMarketDiscovery:true,logic:matches.map(m=>m.reason).join('；'),risk:[...matches.map(m=>m.risk),boardReason].filter(Boolean).join('；'),invalidWhen:matches.map(m=>m.invalidWhen).filter(Boolean).join('；'),matchedStrategies:matches.map(m=>({id:m.id,label:m.label,family:m.family})),observationSignature:matches.map(m=>m.id).sort().join('|')+'|board-risk:'+boardRisk.status+(boardRisk.blocked?':'+boardRisk.maximumKnownConsecutive:''),conditionEvidence:[],strategyVersion:productionSignalVersion()});
    }
-   const observations=selected.map(code=>_radarPublicObservations.get(code)).filter(Boolean),changed=opportunityRadar().observe({observations,quotes:rows,publicOnly:true,newsReview:reviewRecommendationNews,now});
+   const observations=selected.map(code=>_radarPublicObservations.get(code)).filter(Boolean),changed=opportunityRadar().observe({observations,quotes:rows,publicOnly:true,newsReview:reviewRecommendationNews,now,ruleExecution:ruleReceiptValid?ruleBatch.finish():null});
    opportunityRadar().setWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});
    if(changed||!_radarPendingQuotes.size)sseSend('signal',{opportunityRadarChanged:true});
    await new Promise(resolve=>setImmediate(resolve));

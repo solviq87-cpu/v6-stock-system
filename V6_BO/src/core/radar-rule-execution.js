@@ -1,0 +1,36 @@
+'use strict';
+// Counts only original evaluator branches in one public queue subbatch.
+const RULES=Object.freeze(['radar/market-discovery','radar/prior-high','radar/small-up','radar/flow-trend','radar/limit-observation']);
+const STATES=Object.freeze(['matched','checked-no-hit','not-checked']);
+const MODES=Object.freeze(['evaluated','reused','duplicate','quote-blocked','older-quote']);
+const validCount=v=>Number.isSafeInteger(v)&&v>=0;
+function createRuleChecks(){return Object.fromEntries(RULES.map(id=>[id,'not-checked']));}
+function markRule(checks,id,matched){if(checks&&RULES.includes(id))checks[id]=matched?'matched':'checked-no-hit';return matched;}
+function validChecks(checks){return checks&&RULES.every(id=>STATES.includes(checks[id]));}
+function createRadarRuleBatch(received){
+ if(!validCount(received))throw TypeError('invalid original row count');
+ const codes=new Set(),modes=Object.fromEntries(MODES.map(k=>[k,0]));
+ const rules=RULES.map(id=>({id,matched:0,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:0,reusedNotChecked:0,reusedUnknown:0}));
+ function record(code,mode,checks){
+  if(typeof code!=='string'||!/^\d{6}$/.test(code)||codes.has(code)||!MODES.includes(mode)||codes.size>=received)throw Error('invalid original batch observation');
+  if(mode==='evaluated'&&!validChecks(checks))throw Error('missing original branch receipt');
+  codes.add(code);modes[mode]++;
+  for(const r of rules){
+   const state=checks?.[r.id];
+   if(mode==='evaluated')r[state==='matched'?'matched':state==='checked-no-hit'?'checkedNoHit':'notChecked']++;
+   if(mode==='reused')r[state==='matched'?'reusedMatched':state==='checked-no-hit'?'reusedCheckedNoHit':state==='not-checked'?'reusedNotChecked':'reusedUnknown']++;
+  }
+ }
+ function finish(){return {scope:'original-public-sub-batch-rule-execution',receivedRows:received,distinctSecurities:codes.size,modes:{...modes},rules:rules.map(r=>({...r}))};}
+ return {record,finish};
+}
+function projectRuleBatch(value,receipt){
+ if(!value||value.scope!=='original-public-sub-batch-rule-execution'||!validCount(value.receivedRows)||value.receivedRows!==receipt?.received||!validCount(value.distinctSecurities)||value.distinctSecurities>value.receivedRows||!value.modes||!MODES.every(k=>validCount(value.modes[k]))||MODES.reduce((n,k)=>n+value.modes[k],0)!==value.distinctSecurities||!Array.isArray(value.rules)||value.rules.length!==RULES.length)return null;
+ const evaluated=value.modes.evaluated,reused=value.modes.reused;
+ if(evaluated+reused>receipt.qualified)return null;
+ const keys=['matched','checkedNoHit','notChecked','reusedMatched','reusedCheckedNoHit','reusedNotChecked','reusedUnknown'];
+ const rows=[];
+ for(const id of RULES){const matches=value.rules.filter(r=>r?.id===id);const r=matches[0];if(matches.length!==1||!keys.every(k=>validCount(r[k]))||r.matched+r.checkedNoHit+r.notChecked!==evaluated||r.reusedMatched+r.reusedCheckedNoHit+r.reusedNotChecked+r.reusedUnknown!==reused)return null;rows.push({id,...Object.fromEntries(keys.map(k=>[k,r[k]]))});}
+ return {scope:value.scope,receivedRows:value.receivedRows,distinctSecurities:value.distinctSecurities,modes:Object.fromEntries(MODES.map(k=>[k,value.modes[k]])),rules:rows};
+}
+module.exports={RULES,createRuleChecks,markRule,createRadarRuleBatch,projectRuleBatch};

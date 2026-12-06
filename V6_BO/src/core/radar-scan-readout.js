@@ -1,5 +1,6 @@
 'use strict';
 // Read-side projection only: no provider, scheduler, journal write or trading authority.
+const {projectRuleBatch}=require('./radar-rule-execution');
 const instant = v => Number.isSafeInteger(v) && v > 0 && v <= 8e15;
 const count = v => Number.isSafeInteger(v) && v >= 0;
 const dayOf = v => instant(v) ? new Date(v + 28800000).toISOString().slice(0, 10) : null;
@@ -26,7 +27,8 @@ function projectRadarScan({day, now, work, receipt, items} = {}) {
       receipt.spanMs === receipt.lastQuoteAt - receipt.firstQuoteAt;
     batch = {checkedAt: receipt.checkedAt, received: receipt.received, qualified: receipt.qualified,
       firstQuoteAt: timeValid ? receipt.firstQuoteAt : null, lastQuoteAt: timeValid ? receipt.lastQuoteAt : null,
-      spanMs: timeValid ? receipt.spanMs : null, scope: 'last-public-observation-batch'};
+      spanMs: timeValid ? receipt.spanMs : null, scope: 'last-public-observation-batch',
+      ruleExecution:projectRuleBatch(receipt.ruleExecution,receipt)};
   }
   // Counts are distinct archived securities per exact rule ID and version, not
   // the number scanned, the current number of triggers or a calibrated score.
