@@ -64,3 +64,22 @@ test("C08/D06 unmodified source",async()=>{const {projectExecutionSummary}=await
 test("C08/D06 invalid units",async()=>{const {projectExecutionSummary}=await mod;assert.equal((()=>projectExecutionSummary({...good,executionSummary:{...good.executionSummary,grossRecordedNotionalCny:"20000"}},true)===null)(),true);});
 test("C08/D06 unknown session count",async()=>{const {projectExecutionSummary}=await mod;assert.equal((()=>projectExecutionSummary({...good,executionSummary:{...good.executionSummary,valuationSessions:null}},true)===null)(),true);});
 test("C08/D06 count mismatch row",async()=>{const {projectExecutionSummary}=await mod;assert.equal((()=>projectExecutionSummary({...good,buyFills:2},true)===null)(),true);});
+
+
+test('C08 account metric display binds original receipts and distinguishes a zero win rate from unknown',async()=>{
+ const {projectAccountComparisonMetrics:project}=await mod;
+ const row={...good,openPositions:0,blockedOrders:2,accountMetrics:{closedTrades:1,winRatePct:0,openPositions:0,blockedOrders:2,halted:false}};
+ const before=JSON.stringify(row);
+ assert.deepEqual(project(row,true),{closedTrades:1,winRatePct:0,openPositions:0,blockedOrders:2,halted:false});
+ assert.equal(JSON.stringify(row),before);
+ assert.equal(project(row,false),null);
+ assert.equal(project({...row,status:'not-evaluated'},true),null);
+ assert.equal(project({...row,executionSummary:undefined},true),null);
+ assert.equal(project({...row,accountMetrics:{...row.accountMetrics,openPositions:1}},true),null);
+ assert.equal(project({...row,accountMetrics:{...row.accountMetrics,winRatePct:101}},true).winRatePct,null);
+ assert.equal(project({...row,accountMetrics:{...row.accountMetrics,closedTrades:0,winRatePct:null}},true).winRatePct,null);
+ assert.equal(project({...row,accountMetrics:{...row.accountMetrics,closedTrades:0,winRatePct:0}},true),null);
+ const noTrades={...zero,openPositions:0,blockedOrders:0,accountMetrics:{closedTrades:0,winRatePct:null,openPositions:0,blockedOrders:0,halted:false}};
+ assert.deepEqual(project(noTrades,true),{closedTrades:0,winRatePct:null,openPositions:0,blockedOrders:0,halted:false});
+ assert.equal(project({...noTrades,accountMetrics:{...noTrades.accountMetrics,closedTrades:1}},true),null);
+});
