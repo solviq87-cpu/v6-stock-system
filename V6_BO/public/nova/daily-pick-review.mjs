@@ -3,6 +3,29 @@ import {h,dateTime,format} from './ui.js';
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
  'basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
+// Only the original frozen selected sample and its first follow-up window.
+export function frozenReviewCounts(result){
+ const c=result?.counts,keys=['selected','observed','up','down','flat','unknown','pending'];
+ if(!c||!['selected','coverage-incomplete','risk-blocked','screened-empty'].includes(result.status)||
+    !keys.every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)||
+    c.up+c.down+c.flat!==c.observed||c.observed+c.unknown+c.pending!==c.selected||
+    (result.status==='selected')!==(c.selected>0))return null;
+ return Object.fromEntries(keys.map(k=>[k,k==='selected'&&result.status==='coverage-incomplete'?null:c[k]]));
+}
+export function firstReviewWindowState(row){
+ const w=Array.isArray(row?.windows)?row.windows[0]:null;
+ if(w?.days!==1)return 'unknown';
+ if(w.status==='pending-close')return 'pending';
+ return w.status==='observed'&&typeof w.changePct==='number'&&Number.isFinite(w.changePct)?'observed':'unknown';
+}
+export function filterFrozenReviewRows(rows,{query='',role='all',state='all'}={}){
+ if(!Array.isArray(rows))return [];
+ const term=typeof query==='string'?query.trim().toLowerCase():'';
+ const roles=['all','selected','blocked','near','contrast'],states=['all','observed','pending','unknown'];
+ if(!roles.includes(role)||!states.includes(state))return [];
+ return rows.filter(r=>r&&typeof r==='object'&&(role==='all'||r.role===role)&&(state==='all'||firstReviewWindowState(r)===state)&&
+   [r.code,r.name,...(Array.isArray(r.strategies)?r.strategies.flatMap(s=>[s?.id,s?.label]):[])].some(v=>String(v??'').toLowerCase().includes(term)));
+}
 export function settledReturnText(result){
  if(result?.status==='not-executed')return '人工记录未执行，无法计算成交收益';
  if(result?.status!=='reconciled-manual-outcome'||result.basis!=='manual-reconciled-round-trip'||
@@ -51,11 +74,19 @@ function observationExecutionReadout(row){
 export function createDailyPickReview(ctx,{embedded=false}={}){
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{class:'fy-pick-review-summary','aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
  const body=h('div',{class:'fy-pick-review-results'}),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
- const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),day,filter,body);
+ const optionSelect=(label,options)=>h('select',{'aria-label':label},options.map(([value,text])=>h('option',{value},text)));
+ const roleFilter=optionSelect('冻结记录角色',[['all','全部角色'],['selected','首次入选'],['blocked','风控对照'],['near','接近门槛'],['contrast','排序对照']]);
+ const stateFilter=optionSelect('次日回验状态',[['all','全部 T+1 状态'],['observed','T+1 已回验'],['pending','T+1 待收盘'],['unknown','T+1 待核验']]);
+ const filterStatus=h('p',{class:'fy-review-filter-status',role:'status'},'尚未读取冻结名单');
+ const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
+ const filterBar=h('div',{class:'fy-review-filter-bar'},h('label',{class:'fy-field'},h('span',{},'冻结名单日期'),day),
+  h('label',{class:'fy-field'},h('span',{},'股票或策略'),filter),h('label',{class:'fy-field'},h('span',{},'冻结角色'),roleFilter),
+  h('label',{class:'fy-field'},h('span',{},'次日回验状态'),stateFilter),reset);
+ const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),filterBar,filterStatus,body);
  let node;
  if(embedded){
   detail.firstElementChild.replaceChildren(title);
-  detail.insertBefore(summary,day);
+  detail.insertBefore(summary,filterBar);
   summary.textContent='展开读取冻结名单与后续走势';node=detail;
  }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
  let data=null,sequence=0,limit=15,requested='',busyRetry=null;
@@ -64,7 +95,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
  ctx.signal?.addEventListener('abort',cancelRetry,{once:true});
  const redraw=()=>{
   body.replaceChildren();
-  if(!data?.counts||!Array.isArray(data.rows))return;
+  if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;
   if(diag){
    const controls=diag.controls,paired=diag.pairedDay;
@@ -75,8 +106,9 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
     ...diag.warnings.map(w=>h('p',{},dateTime(w.at)+' · '+w.reason)),
     h('p',{},'同日分组 '+diag.cohortDays+' 天。尚无经独立验证的净收益增量。')));
   }
-  const term=filter.value.trim().toLowerCase();
-  const rows=data.rows.filter(r=>[r.code,r.name,...(r.strategies||[]).flatMap(s=>[s.id,s.label])].some(v=>String(v??'').toLowerCase().includes(term)));
+  const term=filter.value.trim().toLowerCase(),filtered=!!term||roleFilter.value!=='all'||stateFilter.value!=='all';
+  const rows=filterFrozenReviewRows(data.rows,{query:term,role:roleFilter.value,state:stateFilter.value});
+  filterStatus.textContent='冻结记录 '+data.rows.length+' 条（含对照） · '+(filtered?'筛选匹配 ':'当前范围 ')+rows.length+' 条 · 展示 '+Math.min(rows.length,limit)+' 条；上方 T+1 统计不随筛选变化。';
   for(const row of rows.slice(0,limit)){
    const plan=row.plan,strategies=(row.strategies||[]).map(s=>s.label).join('、');
    const section=h('article',{class:'fy-pick-review-row'},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛',contrast:'排序对照'}[row.role]||'研究')),
@@ -107,7 +139,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
    }
    for(const w of row.windows){
     const o=w.ohlc;
-    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
+    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(Object.hasOwn(labels,w.status)?labels[w.status]:'待核验')+
      (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'')));
    }
@@ -124,16 +156,18 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
     h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));
    body.append(section);
   }
-  if(!rows.length)body.append(h('p',{},term?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':'当日没有可展示的冻结记录。'));
-  if(rows.length>limit)body.append(h('button',{type:'button',onClick:()=>{limit+=15;redraw();}},'显示更多记录'));
+  if(!rows.length)body.append(h('p',{},filtered?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':'当日没有可展示的冻结记录。'));
+  if(rows.length>limit)body.append(h('button',{type:'button',class:'fy-button quiet',onClick:()=>{limit+=15;redraw();}},'显示更多记录（'+Math.min(rows.length,limit)+'/'+rows.length+'）'));
  };
  function paint(){
    if(data.day)day.value=data.day;
    title.textContent=(requested?'所选日期':'上一交易日')+'选股复盘'+(data.day?' · '+data.day:'');
-   const c=data.counts;
-   summary.textContent=c?(data.status==='coverage-incomplete'&&!c.selected?'扫描覆盖不完整，入选总数未知':'已冻结入选 '+c.selected)+' · T+1 已回验 '+c.observed+' · 上涨 '+c.up+' · 下跌 '+c.down+' · 持平 '+c.flat+' · 未知 '+c.unknown+' · 待收盘 '+c.pending+
-     ' · 统计限于留存时段':
-     data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
+   const c=frozenReviewCounts(data);
+   if(c){
+    const entries=[['已冻结入选',c.selected,'selected'],['T+1 已回验',c.observed,'observed'],['上涨',c.up,'up'],['下跌',c.down,'down'],['持平',c.flat,'flat'],['未知',c.unknown,'unknown'],['待收盘',c.pending,'pending']];
+    summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。'),
+     ...entries.map(([label,value,kind])=>h('span',{class:'fy-review-count','data-review-count':kind},h('span',{},label+' '),h('strong',{},value===null?'未知':String(value)))));
+   }else summary.textContent=data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
    redraw();
  }
  async function refresh(attempt=0){
@@ -157,6 +191,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
  }
  day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;summary.textContent='正在读取所选日期';redraw();void refresh();});
  filter.addEventListener('input',()=>{limit=15;redraw();});
+ for(const control of [roleFilter,stateFilter])control.addEventListener('change',()=>{limit=15;redraw();});
  detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();else if(!detail.open)cancelRetry();});
  detail.hidden=ctx.role!=='edit';
  return {node,snapshot(value){
