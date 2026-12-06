@@ -1,0 +1,23 @@
+{
+  "scope": "one existing enabled-private-research/guarded-research operator entry; public endpoint only; one attempt, no retry, no SDK installation, no token or VIP",
+  "startedAt": "2026-12-06T21:13:15.243973+00:00",
+  "sdkVersion": "0.9.4",
+  "sdkSha256": "0bf71c6069ab5890ff3596632f9c3f8f1fbc6bfcac582c2f9d6a5c11ab2cfaf8",
+  "code": "600000",
+  "range": [
+    "2026-09-01",
+    "2026-12-04"
+  ],
+  "parentTimeoutSeconds": 12,
+  "socketTimeoutSeconds": 5,
+  "canTrade": false,
+  "productionEnabled": false,
+  "exitCode": 0,
+  "processStatus": "returned",
+  "businessStatus": "source-failed",
+  "rows": null,
+  "calendarRows": null,
+  "rawSha256": "6bb429c778b126b4e51cb834b617c48c1fec18c2d03ae3b3507c7daab84dff25",
+  "rawBytes": 50,
+  "elapsedSeconds": 0.834
+}

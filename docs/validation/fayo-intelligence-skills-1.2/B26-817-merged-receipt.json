@@ -1,0 +1,30 @@
+{
+  "task": "B26",
+  "ledgerPR": 817,
+  "head": "bbe4bfd464afef8aade569f5be24a4fef812a4f7",
+  "base": "0389171d8d248815671cebec6ba60292f0546538",
+  "mergeCommit": "19fbff387125afed7e66c9544da9aafec81e57a3",
+  "testedAndMergedTree": "dcacd1888bb51c1e974536a980856e2e6a5bc8c9",
+  "native": {
+    "run": 47701387239,
+    "job": 146246215359,
+    "passed": 14173,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "run": 47701387236,
+    "job": 146246012571,
+    "actualDOM9": "success",
+    "actualResearch36": "success",
+    "actualWorkBuddyStaticInteractions": "success"
+  },
+  "coverageRun": 47701387223,
+  "reviews": [],
+  "threads": [],
+  "officialGreen": 41,
+  "remaining": 100,
+  "total": 141,
+  "noDeployment": true
+}

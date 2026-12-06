@@ -1,0 +1,31 @@
+{
+  "scope": "actual SDK0.9.4, actual synthetic localhost fragmented uncompressed/compressed protocol responses; no market quote or external request",
+  "helperSha256": "cafa0da513e3a06e521dd3e456e424d91e3745a26e0713ba69a2c1e3cd3b36ab",
+  "baselineAndGuardedIdentical": true,
+  "cases": {
+    "original": [
+      {
+        "kind": "uncompressed",
+        "sha256": "62ce98037dc6277f06db8deb82fcce33b3fd7769888b0a892e6684dcb8373340",
+        "bytes": 80
+      },
+      {
+        "kind": "compressed",
+        "sha256": "51b9a5239ee2915a955611b7a5716c74b9c1ad25fbae7e666677b67972599c44",
+        "bytes": 67
+      }
+    ],
+    "guarded": [
+      {
+        "kind": "uncompressed",
+        "sha256": "62ce98037dc6277f06db8deb82fcce33b3fd7769888b0a892e6684dcb8373340",
+        "bytes": 80
+      },
+      {
+        "kind": "compressed",
+        "sha256": "51b9a5239ee2915a955611b7a5716c74b9c1ad25fbae7e666677b67972599c44",
+        "bytes": 67
+      }
+    ]
+  }
+}

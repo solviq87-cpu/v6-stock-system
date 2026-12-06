@@ -203,6 +203,8 @@ def main(argv):
     codes, start, end, dataset_id, output = parse_args(argv, clock=beijing_clock)
     try:
         import baostock as bs
+        from baostock_transport import install_baostock_transport
+        install_baostock_transport()
     except ImportError as e:
         raise ValueError("缺少baostock依赖；未发起网络请求") from e
     # BaoStock's login prints messages; never leak raw SDK output into logs.

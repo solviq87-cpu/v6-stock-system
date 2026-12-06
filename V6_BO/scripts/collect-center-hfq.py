@@ -88,6 +88,8 @@ def main(argv=None):
         raise ValueError("Research source access blocked")
     try:
         import baostock as bs
+        from baostock_transport import install_baostock_transport
+        install_baostock_transport()
     except ImportError:
         print(json.dumps({"status": "missing-dependency", "source": "baostock"}))
         return 0
