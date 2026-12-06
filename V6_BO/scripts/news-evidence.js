@@ -5,9 +5,10 @@ const fs=require('node:fs');
 const journal=require('../src/core/news-evidence-journal');
 function main(args=process.argv.slice(2)){
  const root=process.env.V6_NEWS_EVIDENCE_DIR||journal.ROOT;
+ if(args[0]==='inspect-local-pdf')return require('../src/core/cninfo-document-import').inspectLocalPdf(args.slice(1));
  if(['inspect-cninfo','import-cninfo'].includes(args[0]))return require('../src/core/cninfo-document-import').runDocumentCommand(args[0],args.slice(1),{root});
  if(args[0]==='list'&&args.length<=2)return journal.query(root,{symbol:args[1]||null});
- if(args[0]!=='import'||args.length!==2)throw Error('usage: news-evidence.js import <private-input.json> | list [symbol] | inspect-cninfo/import-cninfo <receipt> <catalogue> <pdf>');
+ if(args[0]!=='import'||args.length!==2)throw Error('usage: news-evidence.js import <private-input.json> | list [symbol] | inspect-cninfo/import-cninfo <receipt> <catalogue> <pdf> | inspect-local-pdf <private-receipt> <private-pdf>');
  const file=journal.safePath(args[1]);
  const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));let input;
  try{

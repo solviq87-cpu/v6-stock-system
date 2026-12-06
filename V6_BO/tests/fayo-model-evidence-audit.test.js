@@ -53,3 +53,28 @@ test('top-one remains comparable if the original top-three cutoff is tied',()=>{
  assert.equal(day.alertBudgets[0].paired,true);assert.equal(day.alertBudgets[1].paired,false);
  assert.equal(day.ranking,null);assert.equal(day.proposedVsOriginalTop3,undefined);
 });
+
+test('F48 rejects reversed original observation clocks even when all clocks precede decision',()=>{
+ for(const extra of [{sourceTimestamp:11},{periodEnd:11},{availableAt:9,sourceTimestamp:10},{receivedAt:9,periodEnd:10}]){
+  const r=A.projectRuleEvidence({...data(),evidence:[{...node,...extra}]});
+  assert.equal(r.boundConditions,0);assert.equal(r.unboundConditions,1);assert.equal(r.rows[0].value,null);assert.deepEqual(r.rows[0].references,[]);
+ }
+});
+test('F48 cannot bind withdrawn, synthetic, missing or malformed numeric evidence as facts',()=>{
+ const bad=[{missingReason:'source missing'},{source:' '},{field:' '},{value:Infinity},{value:NaN},
+ ...['simulated','synthetic','mock','fixture','retracted','revoked','withdrawn','invalidated','conflict'].map(k=>({[k]:true}))];
+ for(const extra of bad){
+  const evidence={...node,...extra},condition={...rule,value:evidence.value};
+  const r=A.projectRuleEvidence({...data(),conditions:[condition],evidence:[evidence]});
+  assert.equal(r.boundConditions,0);assert.equal(r.rows[0].value,null);assert.deepEqual(r.rows[0].references,[]);
+  assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+ }
+});
+test('F48 all references must be valid; finite zero, false and negative original values remain usable',()=>{
+ const second={...node,id:'b'.repeat(64),value:7,withdrawn:true};
+ assert.equal(A.projectRuleEvidence({...data(),conditions:[{...rule,evidenceIds:[node.id,second.id]}],evidence:[node,second]}).boundConditions,0);
+ for(const value of [0,false,-5,5,'observed']){
+  const r=A.projectRuleEvidence({...data(),conditions:[{...rule,value}],evidence:[{...node,value,sourceTimestamp:8,periodEnd:9,missingReason:null,withdrawn:false}]});
+  assert.equal(r.boundConditions,1);assert.equal(r.rows[0].value,value);assert.equal(r.featureContribution,null);assert.equal(r.canTrade,false);
+ }
+});

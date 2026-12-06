@@ -2,7 +2,7 @@
 // Read the ORIGINAL journal and original archived reports. Never execute an
 // evaluator, observe current code, recalculate a return, or mutate a record.
 const S=require('./research-workspace-store');
-const {REGISTER,RESULT,FAILED,projectDiagnostic}=require('./native-strategy-experiment');
+const {REGISTER,RESULT,FAILED,projectDiagnostic,archivePermissionSafe:permissionSafe,archiveReportReadable:reportReadable}=require('./native-strategy-experiment');
 const flags={...S.FLAGS,historicalOnly:true,rankingAuthorized:false,autoPromotion:false,verifiedLive:false};
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const idOK=x=>typeof x==='string'&&/^\w[\w-]{0,47}$/.test(x);
@@ -16,15 +16,6 @@ function queryOptions(value={}){
   q.symbol!==undefined&&(typeof q.symbol!=='string'||!/^\d{6}$/.test(q.symbol))||q.includeReport&&(!q.experimentId||q.offset!==0))
   throw Error('实验历史时点、分页、身份或完整报告选择无效');
  return q;
-}
-function permissionSafe(data){
- return plain(data)&&data.researchOnly===true&&data.canTrade===false&&data.canNotify===false&&data.productionWeightsChanged===false&&
-  ['rankingAuthorized','autoPromotion','verifiedLive'].every(k=>!Object.hasOwn(data,k)||data[k]===false);
-}
-function reportReadable(report){
- return plain(report)&&report.mode==='unified-offline-strategy-project'&&report.gate?.eligible===false&&
-  report.independentPortfolios?.canTrade===false&&report.independentPortfolios?.verifiedLive===false&&
-  report.strategyComparison?.canTrade===false&&report.strategyComparison?.canNotify===false&&report.strategyComparison?.eligibleForPromotion===false;
 }
 const knownScope=e=>plain(e.data.scope)&&Array.isArray(e.data.scope.symbols)&&e.data.scope.symbols.length>0&&e.data.scope.symbols.every(s=>typeof s==='string'&&/^\d{6}$/.test(s));
 function projectExperimentHistory(events,options={}){
@@ -55,8 +46,8 @@ function projectExperimentHistory(events,options={}){
   else if(completed.length>1||failed.length>1||completed.length&&failed.length){status='conflicting-terminal-evidence';reason='原完成/失败回执冲突，不覆盖或偏选';}
   else if(failed.length){status='failed-stop-and-review';reason='原失败记录保留，不重新运行';}
   else if(completed.length){
-   if(reportReadable(completed[0].data.report)){status='archived-result-not-recomputed';reason='原完整报告只读展示，未按当前代码重算或认证收益';}
-   else{status='stored-result-unavailable-or-contradictory';reason='原报告缺失或权限声明冲突，不用默认值补齐';}
+   if(reportReadable(completed[0].data.report,reg.data)){status='archived-result-not-recomputed';reason='原完整报告只读展示，未按当前代码重算或认证收益';}
+   else{status='stored-result-unavailable-or-contradictory';reason='原报告缺失、权限或冻结输入身份冲突，不用默认值补齐';}
   }
   const row={...projectDiagnostic(reg),status,reason,
    terminalCounts:{completed:completed.length,failed:failed.length},

@@ -1,4 +1,5 @@
 'use strict';
+const {isDeepStrictEqual}=require('node:util');
 /** Four INDEPENDENT research portfolios, built exclusively from dated native strategy
  * pass/fail/unknown signals. Signal at close t may fill no earlier than open t+1.
  * Paper estimates: no broker connection, no claimed live liquidity or fill guarantee. */
@@ -53,6 +54,22 @@ function executionCheck(stock,day,side,dataset){
  return {blocked:false,boundary:null};
 }
 function executionBlock(stock,day,side,dataset){const result=executionCheck(stock,day,side,dataset);return result.blocked?result.reason:null;}
+// Use the exact recorded equity series for both the original metric and its
+// comparison integrity check; do not reconstruct unrounded executions.
+function recordedSharpeEstimate(equity){
+ const returns=equity.slice(1).map((e,i)=>e.equity/equity[i].equity-1);
+ const mean=returns.length?returns.reduce((a,b)=>a+b,0)/returns.length:0;
+ const variance=returns.length>1?returns.reduce((a,b)=>a+(b-mean)**2,0)/(returns.length-1):0;
+ return returns.length>1&&variance>0?r(mean/Math.sqrt(variance)*Math.sqrt(252)):null;
+}
+function recordedWinRateMatches(rate,count,definiteWins,roundedZeroExits){
+ if(count===0)return rate===null;
+ if(!finite(rate)||rate<0||rate>100)return false;
+ // Ordinary fills store four-decimal P&L, so rounded zero may conceal
+ // either sign. Provider settlements retain the exact P&L used by the producer.
+ const possibleWins=Math.min(definiteWins+roundedZeroExits,Math.max(definiteWins,Math.round(rate/100*count)));
+ return rate===r(possibleWins/count*100);
+}
 function replayStrategyPortfolios(history,signals,{config={}}={}){
  const ds=validateDataset(history),cfg=checkConfig(config);assertUnadjustedExecutionPriceBasis(history);
  for(const stock of history.stocks){assertUnadjustedExecutionPriceBasis(stock);for(const bar of stock.bars)assertUnadjustedExecutionPriceBasis(bar);}validateFeeSchedules(cfg.feeSchedules);validateEntryPolicy(cfg.riskPolicy);const settlementsBySystem=cfg.settlementsBySystem??history.strategySettlements??{};if(history.settlements?.length&&!SYSTEMS.every(k=>Array.isArray(settlementsBySystem[k])))throw Error('独立策略账户需要各自的权益结算凭据（无权益时显式空数组）');for(const [system,rows] of Object.entries(settlementsBySystem)){if(!SYSTEMS.includes(system))throw Error('未知权益策略账户');validateSettlementTable(rows);}const universeHistory=cfg.universeHistory??history.universeHistory;validateUniverseHistory(universeHistory);
@@ -151,9 +168,7 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
    if(drawdownPct>=cfg.maxDrawdownPct)halted=true;
    equity.push({date:dates[day],cash:r(cash),equity:r(value),positions:positions.size,drawdownPct:r(drawdownPct)});
   }
-  const final=equity.at(-1),returns=equity.slice(1).map((e,i)=>e.equity/equity[i].equity-1);
-  const mean=returns.length?returns.reduce((a,b)=>a+b,0)/returns.length:0;
-  const variance=returns.length>1?returns.reduce((a,b)=>a+(b-mean)**2,0)/(returns.length-1):0;
+  const final=equity.at(-1);
   // Capital is isolated by system, not evaluator version. Do not present a
   // mixed-version account's equity or drawdown as independently funded P&L.
   const versions=[...versionStats.values()].sort((a,b)=>a.evaluatorVersion.localeCompare(b.evaluatorVersion)).map(v=>({...v,
@@ -164,7 +179,7 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
    metrics:{initialCash:cfg.initialCash,finalEquity:final.equity,returnPct:r((final.equity/cfg.initialCash-1)*100),
     maxDrawdownPct:r(Math.max(0,...equity.map(e=>e.drawdownPct))),closedTrades:closed,winRatePct:closed?r(wins/closed*100):null,
     realizedPnl:r(realized),blockedOrders:orders.filter(o=>o.status==='blocked').length,openPositions:positions.size,
-    sharpeEstimate:returns.length>1&&variance>0?r(mean/Math.sqrt(variance)*Math.sqrt(252)):null,halted,
+    sharpeEstimate:recordedSharpeEstimate(equity),halted,
     passSignalsConsidered:signalsPassed},
    equity,orders,positions:[...positions.values()],fills};
  }
@@ -181,6 +196,96 @@ function comparisonConfig(value={}){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!keys.includes(k)))throw Error('同条件回放配置只接受原研究资金、成本与退出参数');
  return checkConfig(value);
 }
+// Reconcile the original recorded summary against its own valuation and
+// transaction rows before projecting a comparison. This is a consistency
+// check, not a second ledger, reconstructed executions or real-fill evidence.
+function assertAccountComparisonEvidence(account,{cfg,valuationDates,stocks,passed}){
+ const invalid=()=>{throw Error('独立组合账本与估值、成交或资金汇总证据不一致');};
+ const m=account?.metrics,rows=account?.equity,orders=account?.orders,fills=account?.fills,positions=account?.positions;
+ if(!m||account.canTrade!==false||account.verifiedLive!==false||!finite(cfg.initialCash)||cfg.initialCash<=0||
+  m.initialCash!==cfg.initialCash||!Array.isArray(rows)||rows.length!==valuationDates.length||
+  !Array.isArray(orders)||!Array.isArray(fills)||!Array.isArray(positions))invalid();
+ const days=new Set(valuationDates),seen=new Set(),final=rows.at(-1);
+ for(let i=0;i<rows.length;i++){
+  const e=rows[i];
+  if(!e||e.date!==valuationDates[i]||![e.cash,e.equity,e.drawdownPct].every(finite)||
+   e.cash<0||e.equity<e.cash||e.drawdownPct<0||e.drawdownPct>100||
+   !Number.isSafeInteger(e.positions)||e.positions<0)invalid();
+ }
+ let mark=0;
+ for(const p of positions){
+  if(!p||!stocks.has(p.symbol)||seen.has(p.symbol)||!Number.isSafeInteger(p.qty)||p.qty<=0||
+   !finite(p.cost)||p.cost<0)invalid();
+  seen.add(p.symbol);mark+=p.qty*stocks.get(p.symbol).bars.at(-1).close;
+ }
+ // Valuations are rounded to four decimals by the original recorder.
+ // Preserve rounding error only; do not assume recorded rounded fills are
+ // exact enough to rebuild the historical ledger or corporate settlements.
+ const markedEquity=final.cash+mark;
+ const tolerance=.00011+Number.EPSILON*Math.max(1,Math.abs(markedEquity),Math.abs(final.equity))*4*(positions.length+1);
+ if(!finite(markedEquity)||Math.abs(markedEquity-final.equity)>tolerance)invalid();
+ let sellCount=0,ordinaryFills=0,pnl=0,pnlAbs=0,definiteWins=0,roundedZeroExits=0;
+ for(const f of fills){
+  if(!f||!['buy','sell'].includes(f.side)||!days.has(f.date)||!stocks.has(f.symbol)||f.executionCertified!==false)invalid();
+  if(f.execution==='provider-settlement'){
+   if(f.side!=='sell'||!Number.isSafeInteger(f.shares)||f.shares<=0||!finite(f.netPnl)||f.netPnl!==f.pnl)invalid();
+  }else{
+   if(!Number.isSafeInteger(f.qty)||f.qty<=0||!finite(f.price)||f.price<=0||!finite(f.fees)||f.fees<0)invalid();
+   ordinaryFills++;
+  }
+  if(f.side==='sell'){
+   if(!finite(f.pnl))invalid();sellCount++;pnl+=f.pnl;pnlAbs+=Math.abs(f.pnl);
+   if(f.pnl>0)definiteWins++;
+   else if(f.pnl===0&&f.execution!=='provider-settlement')roundedZeroExits++;
+  }
+ }
+ if(orders.some(o=>!o||!days.has(o.date)||!['filled','blocked','corporate-settlement'].includes(o.status)))invalid();
+ const pnlTolerance=.000051*(sellCount+1)+Number.EPSILON*pnlAbs*4*(sellCount+1);
+ if(!finite(pnl)||!finite(pnlAbs)||!finite(pnlTolerance)||
+  ![m.finalEquity,m.returnPct,m.maxDrawdownPct,m.realizedPnl].every(finite)||
+  m.finalEquity!==final.equity||m.returnPct!==r((final.equity/cfg.initialCash-1)*100)||
+  m.maxDrawdownPct!==r(Math.max(0,...rows.map(e=>e.drawdownPct)))||
+  m.closedTrades!==sellCount||Math.abs(m.realizedPnl-pnl)>pnlTolerance||
+  m.openPositions!==positions.length||final.positions!==positions.length||
+  m.passSignalsConsidered!==passed||m.blockedOrders!==orders.filter(o=>o.status==='blocked').length||
+  ordinaryFills!==orders.filter(o=>o.status==='filled').length||
+  !recordedWinRateMatches(m.winRatePct,sellCount,definiteWins,roundedZeroExits)||
+  (m.sharpeEstimate!==null&&!finite(m.sharpeEstimate))||m.sharpeEstimate!==recordedSharpeEstimate(rows)||typeof m.halted!=='boolean')invalid();
+}
+// Ordinary filled orders are copies of the exact original fill receipts.
+// Corporate settlement flows are separate records, not ordinary executions.
+function recordedOrderReceiptsMatch(account){
+ if(!Array.isArray(account?.fills)||!Array.isArray(account.orders))return false;
+ const ordinary=account.fills.filter(f=>f?.execution!=='provider-settlement');
+ const filled=account.orders.filter(o=>o?.status==='filled');
+ return ordinary.length===filled.length&&ordinary.every((f,i)=>{
+  const {status,...receipt}=filled[i];
+  return isDeepStrictEqual(f,receipt);
+ });
+}
+// Read-only statistics over the already validated original paper receipts.
+// Gross notional includes both ordinary buys and sells. It is not annualized
+// turnover, real fills, an unrounded ledger reconstruction, or settlement cost.
+function recordedExecutionSummary(account,assessed,lineageKnown){
+ if(!assessed||!lineageKnown)return null;
+ const ordinary=account.fills.filter(f=>f.execution!=='provider-settlement');
+ const safeRounded=n=>finite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER?Number(n.toFixed(4)):null;
+ const gross=ordinary.reduce((sum,f)=>sum+f.qty*f.price,0);
+ const fees=ordinary.reduce((sum,f)=>sum+f.fees,0);
+ const marks=account.equity;
+ const invested=marks.every(e=>e.equity>0)?Math.max(0,...marks.map(e=>(1-e.cash/e.equity)*100)):null;
+ return {schemaVersion:1,basis:'recorded-rounded-ordinary-paper-fills-and-close-valuations',
+  status:ordinary.length?'paper-receipts-observed':'no-ordinary-fills',
+  ordinaryFillCount:ordinary.length,buyFillCount:ordinary.filter(f=>f.side==='buy').length,
+  sellFillCount:ordinary.filter(f=>f.side==='sell').length,
+  settlementExitCount:account.fills.length-ordinary.length,
+  grossRecordedNotionalCny:safeRounded(gross),recordedOrdinaryFeesCny:safeRounded(fees),
+  grossNotionalToInitialCashPct:safeRounded(gross/account.metrics.initialCash*100),
+  valuationSessions:marks.length,investedCloseSessions:marks.filter(e=>e.positions>0).length,
+  maxMarkedInvestedPct:invested===null?null:safeRounded(invested),
+  verifiedLive:false,rankingAuthorized:false,canTrade:false,
+  limitations:'普通纸面买卖成交额及记录费用，不含权益结算费用或独立滑点分解；成交额/初始资金不是年化换手；持仓按收盘估值日，不代表日内占用或真实成交。'};
+}
 // Summarize an ALREADY computed independent replay. No new signals, scoring,
 // account ledger, return arithmetic, ranking or promotion logic is created.
 function describeStrategyComparison(history,native,portfolios){
@@ -189,6 +294,8 @@ function describeStrategyComparison(history,native,portfolios){
  if(native.dataFingerprint!==undefined&&native.dataFingerprint!==inputDigest(history))throw Error('原生数据指纹与同条件回放行情不一致');
  const symbols=history.stocks.map(s=>String(s.symbol||s.code)),allDates=new Set(dates),windowDates=dates.slice(cfg.startDay-1,-1),windowSet=new Set(windowDates),symbolsSet=new Set(symbols);
  const seen=new Set(),bySystem=Object.fromEntries(SYSTEMS.map(id=>[id,new Map()]));
+ const stocksBySymbol=new Map(history.stocks.map(s=>[String(s.symbol||s.code),s])),dateIndex=new Map(dates.map((d,i)=>[d,i]));
+ const valuationDates=dates.slice(cfg.startDay);
  for(const signal of native.signals){
   if(!signal||!SYSTEMS.includes(signal.system)||!symbolsSet.has(signal.symbol)||!allDates.has(signal.date)||!['pass','fail','unknown'].includes(signal.verdict))throw Error('同条件信号的体系、证券、日期或状态无效');
   const key=JSON.stringify([signal.symbol,signal.date]),identity=JSON.stringify([signal.system,signal.symbol,signal.date]);
@@ -212,12 +319,12 @@ function describeStrategyComparison(history,native,portfolios){
  const pairRows=[];
  const buyKeys=Object.fromEntries(SYSTEMS.map(id=>{
   const account=portfolios.systems?.[id],keys=new Set();
-  let valid=Array.isArray(account?.fills);
+  let valid=recordedOrderReceiptsMatch(account);
   if(valid)for(const fill of account.fills){
    if(fill?.side!=='buy')continue;
    const ref=fill.signalRef,key=JSON.stringify([fill.symbol,fill.signalDate]),signal=bySystem[id].get(key);
    if(!ref||ref.symbol!==fill.symbol||ref.signalDate!==fill.signalDate||
-    !signal||signal.verdict!=='pass'||ref.evaluatorVersion!==signal.evaluatorVersion||
+    !signal||fill.date!==dates[dateIndex.get(fill.signalDate)+1]||signal.verdict!=='pass'||ref.evaluatorVersion!==signal.evaluatorVersion||
     ref.provenance!==signal.provenance||keys.has(key)){valid=false;break;}
    keys.add(key);
   }
@@ -258,16 +365,16 @@ function describeStrategyComparison(history,native,portfolios){
  const digest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
  const systems=SYSTEMS.map(id=>{
   const rows=[...bySystem[id].values()],known=rows.filter(evaluated),account=portfolios.systems?.[id];
-  if(!account?.metrics||!Array.isArray(account.fills)||!Array.isArray(account.orders)||!Array.isArray(account.equity)||account.metrics.initialCash!==cfg.initialCash)throw Error('独立组合资金或账本不完整');
-  const bought=account.fills.filter(f=>f.side==='buy').length,assessed=known.length>0;
-  return {id,status:!assessed?'not-evaluated':!bought?'no-buy-fills':'paper-estimate',
+  assertAccountComparisonEvidence(account,{cfg,valuationDates,stocks:stocksBySymbol,passed:known.filter(s=>s.verdict==='pass').length});
+  const bought=account.fills.filter(f=>f.side==='buy').length,assessed=known.length>0,lineageKnown=buyKeys[id]!==null;
+  return {id,status:!lineageKnown?'account-evidence-unavailable':!assessed?'not-evaluated':!bought?'no-buy-fills':'paper-estimate',
    coverage:{total,evaluated:known.length,unknown:total-known.length,missing:total-rows.length,passed:known.filter(s=>s.verdict==='pass').length,failed:known.filter(s=>s.verdict==='fail').length},
    evaluatorVersions:[...new Set(known.map(s=>s.evaluatorVersion))].sort(),
-   paperReturnPct:assessed&&bought?account.metrics.returnPct:null,
-   paperDrawdownPct:assessed&&bought?account.metrics.maxDrawdownPct:null,
-   accountMetrics:{...account.metrics},buyFills:bought,orderCount:account.orders.length,
+   paperReturnPct:lineageKnown&&assessed&&bought?account.metrics.returnPct:null,
+   paperDrawdownPct:lineageKnown&&assessed&&bought?account.metrics.maxDrawdownPct:null,
+   accountMetrics:lineageKnown?{...account.metrics}:null,executionSummary:recordedExecutionSummary(account,assessed,lineageKnown),buyFills:lineageKnown?bought:null,orderCount:account.orders.length,
    blockedOrders:account.metrics.blockedOrders,openPositions:account.metrics.openPositions,
-   versionAttribution:account.versionAttribution,accountEvidenceFingerprint:digest(account)};
+   versionAttribution:lineageKnown?account.versionAttribution:null,accountEvidenceFingerprint:digest(account)};
  });
  const datasetFingerprint=digest(history),protocolFingerprint=digest({config:cfg,dates,symbols});
  const identityBound=native.dataFingerprint===datasetFingerprint&&
@@ -279,7 +386,9 @@ function describeStrategyComparison(history,native,portfolios){
  // Different strategy signals may compete on the same frozen input boundary.
  const fairComparisonGroup={schemaVersion:1,status:identityBound?'input-identity-bound-not-certified':'input-identity-missing',
   fingerprint:groupInputs?digest(groupInputs):null,inputs:groupInputs,productionCertified:false,rankingAuthorized:false};
- return {schemaVersion:1,mode:'native-strategy-protocol-comparison',status:commonEvaluatedSignals?'shared-protocol-descriptive-only':'insufficient-common-evaluated-signals',
+ const invalidLineage=SYSTEMS.some(id=>buyKeys[id]===null);
+ return {schemaVersion:1,mode:'native-strategy-protocol-comparison',status:invalidLineage?'unavailable':commonEvaluatedSignals?'shared-protocol-descriptive-only':'insufficient-common-evaluated-signals',
+  ...(invalidLineage?{reason:'独立组合买入成交与原信号身份或下一交易日不一致，或普通委托与成交回执不一致，保留诊断但不展示该账户收益'}:{}),
   scope:'existing-four-native-systems-only',datasetFingerprint,signalsFingerprint:digest(native.signals),protocolFingerprint,fairComparisonGroup,
   source:history.source,provider:history.provider||null,asOf:history.asOf,retrievedAt:history.retrievedAt??null,
   dataset,protocol:{...cfg,signalStart:windowDates[0],signalEnd:windowDates.at(-1),entryStart:dates[cfg.startDay],valuationThrough:dates.at(-1),

@@ -133,3 +133,133 @@ test('an explicit native dataset mismatch is rejected instead of relabeling the 
  const h=history(),signals=[],portfolios=lab.replayStrategyPortfolios(h,signals);
  assert.throws(()=>lab.describeStrategyComparison(h,{signals,dataFingerprint:'a'.repeat(64)},portfolios),/原生数据指纹/);
 });
+
+test('comparison rejects inconsistent original valuation, counts and financial summaries without altering archived rows',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ const cases=[
+  a=>a.metrics.finalEquity++,a=>a.metrics.returnPct++,a=>a.metrics.maxDrawdownPct++,
+  a=>a.metrics.realizedPnl++,a=>a.metrics.closedTrades++,a=>a.metrics.blockedOrders++,
+  a=>a.metrics.passSignalsConsidered++,a=>a.metrics.openPositions++,
+  a=>a.equity.pop(),a=>a.equity[0].date=dates[0],a=>a.equity[0].cash=-1,
+  a=>a.equity.at(-1).cash--,a=>a.equity.at(-1).positions++,
+  a=>a.positions.push({symbol:'600002',qty:100,cost:1000}),
+  a=>a.fills[0].executionCertified=true,a=>a.fills[0].qty=0,
+  a=>a.fills[1].pnl=Infinity,a=>a.orders.pop(),a=>a.canTrade=true
+ ];
+ for(const mutate of cases){
+  const p=structuredClone(original);mutate(p.systems.fourteen);const before=structuredClone(p);
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},p),/独立组合.*账本/);
+  assert.deepEqual(p,before);
+ }
+ assert.deepEqual(lab.describeStrategyComparison(h,{signals},original).systems.map(s=>s.accountMetrics),
+  SYSTEMS.map(s=>original.systems[s].metrics));
+});
+test('wrong buy receipt day or provenance suppresses affected account performance while retaining diagnostic overlap',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),p=lab.replayStrategyPortfolios(h,signals);
+ for(const change of ['date','provenance']){
+  const copy=structuredClone(p),fill=copy.systems.fourteen.fills.find(x=>x.side==='buy');
+  if(change==='date')fill.date=fill.signalDate;else fill.signalRef.provenance='wrong';
+  const view=lab.describeStrategyComparison(h,{signals},copy),row=view.systems.find(x=>x.id==='fourteen');
+  assert.equal(view.status,'unavailable');assert.equal(row.status,'account-evidence-unavailable');
+  assert.equal(row.paperReturnPct,null);assert.equal(row.paperDrawdownPct,null);assert.equal(row.accountMetrics,null);
+  assert.equal(row.buyFills,null);assert.equal(row.versionAttribution,null);
+  const pair=view.complementarity.pairs[0];assert.equal(pair.fillEvidenceAvailable,false);
+  assert.equal(pair.sharedPassBothBought,null);assert.equal(pair.bothPass,1);
+ }
+});
+
+test('comparison verifies recorded win-rate count and original Sharpe arithmetic without modifying replay',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ const metrics=original.systems.fourteen.metrics;assert.equal(metrics.closedTrades,1);assert.ok(Number.isFinite(metrics.sharpeEstimate));
+ for(const mutate of [m=>m.winRatePct=m.winRatePct===100?0:100,m=>m.winRatePct=50,m=>m.sharpeEstimate+=1,m=>m.sharpeEstimate=null]){
+  const p=structuredClone(original);mutate(p.systems.fourteen.metrics);const before=structuredClone(p);
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},p),/独立组合.*账本/);assert.deepEqual(p,before);
+ }
+ assert.deepEqual(lab.describeStrategyComparison(h,{signals},original).systems.map(s=>s.accountMetrics),
+  SYSTEMS.map(s=>original.systems[s].metrics));
+});
+test('ordinary rounded zero P&L preserves legal winning, losing and breakeven replay without inventing fractional wins',()=>{
+ for(const delta of [0,1e-9,-1e-9]){
+  const h=history(),signals=SYSTEMS.map(s=>signal(s)),bars=h.stocks[0].bars;
+  bars[33].open=bars[32].open+delta;
+  const p=lab.replayStrategyPortfolios(h,signals,{config:{feeBps:0,slippageBps:0,sellTaxBps:0,minCommission:0}});
+  const a=p.systems.fourteen;assert.equal(a.metrics.closedTrades,1);assert.ok(a.fills.find(f=>f.side==='sell').pnl===0);
+  assert.equal(a.metrics.winRatePct,delta>0?100:0);
+  const copy=JSON.parse(JSON.stringify(p));
+  assert.equal(lab.describeStrategyComparison(h,{signals},copy).systems[0].accountMetrics.winRatePct,a.metrics.winRatePct);
+  copy.systems.fourteen.metrics.winRatePct=50;
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},copy),/独立组合.*账本/);
+ }
+});
+test('no exits and constant equity retain unknown win rate and Sharpe instead of a fabricated numeric zero',()=>{
+ const h=history(),p=lab.replayStrategyPortfolios(h,[]);
+ assert.equal(p.systems.fourteen.metrics.winRatePct,null);assert.equal(p.systems.fourteen.metrics.sharpeEstimate,null);
+ for(const key of ['winRatePct','sharpeEstimate']){
+  const copy=structuredClone(p);copy.systems.fourteen.metrics[key]=0;
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals:[]},copy),/独立组合.*账本/);
+ }
+});
+
+test('C03 ordinary order and fill receipts must agree before projecting account performance',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ for(const mutate of [
+  a=>a.orders.find(o=>o.side==='buy').price++,
+  a=>a.orders.find(o=>o.side==='sell').qty++,
+  a=>a.orders.find(o=>o.side==='buy').symbol='600002',
+  a=>a.orders[1]={...a.orders[0]},
+  a=>a.orders.reverse(),
+  a=>a.fills.find(f=>f.side==='sell').fees++
+ ]){
+  const copy=JSON.parse(JSON.stringify(original));mutate(copy.systems.fourteen);
+  const before=structuredClone(copy),v=lab.describeStrategyComparison(h,{signals},copy),row=v.systems.find(x=>x.id==='fourteen');
+  assert.equal(v.status,'unavailable');assert.match(v.reason,/委托与成交回执/);
+  assert.equal(row.status,'account-evidence-unavailable');assert.equal(row.paperReturnPct,null);
+  assert.equal(row.paperDrawdownPct,null);assert.equal(row.accountMetrics,null);
+  assert.equal(row.versionAttribution,null);assert.equal(row.buyFills,null);
+  for(const pair of v.complementarity.pairs.filter(x=>x.a==='fourteen'||x.b==='fourteen')){
+   assert.equal(pair.fillEvidenceAvailable,false);assert.equal(pair.sharedPassBothBought,null);
+  }
+  assert.deepEqual(copy,before);
+ }
+ const roundtrip=JSON.parse(JSON.stringify(original));
+ roundtrip.systems.fourteen.orders=roundtrip.systems.fourteen.orders.map(o=>Object.fromEntries(Object.entries(o).reverse()));
+ const valid=lab.describeStrategyComparison(h,{signals},roundtrip);
+ assert.deepEqual(valid.systems.map(s=>s.accountMetrics),SYSTEMS.map(s=>original.systems[s].metrics));
+});
+
+test('C08 ordinary recorded cost, turnover basis and closing exposure are descriptive and never modify the ledger',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ const before=structuredClone(original),v=lab.describeStrategyComparison(h,{signals},original);
+ for(const row of v.systems){
+  const a=original.systems[row.id],s=row.executionSummary,ordinary=a.fills.filter(f=>f.execution!=='provider-settlement');
+  const gross=ordinary.reduce((n,f)=>n+f.qty*f.price,0),fees=ordinary.reduce((n,f)=>n+f.fees,0);
+  assert.equal(s.basis,'recorded-rounded-ordinary-paper-fills-and-close-valuations');
+  assert.equal(s.status,'paper-receipts-observed');assert.equal(s.ordinaryFillCount,ordinary.length);
+  assert.equal(s.buyFillCount,1);assert.equal(s.sellFillCount,1);assert.equal(s.settlementExitCount,0);
+  assert.equal(s.grossRecordedNotionalCny,Number(gross.toFixed(4)));
+  assert.equal(s.recordedOrdinaryFeesCny,Number(fees.toFixed(4)));
+  assert.equal(s.grossNotionalToInitialCashPct,Number((gross/a.metrics.initialCash*100).toFixed(4)));
+  assert.equal(s.valuationSessions,a.equity.length);assert.equal(s.investedCloseSessions,a.equity.filter(e=>e.positions>0).length);
+  assert.equal(s.maxMarkedInvestedPct,Number(Math.max(0,...a.equity.map(e=>(1-e.cash/e.equity)*100)).toFixed(4)));
+  assert.equal(s.canTrade,false);assert.equal(s.verifiedLive,false);assert.equal(s.rankingAuthorized,false);
+  assert.deepEqual(row.accountMetrics,a.metrics);
+ }
+ assert.deepEqual(original,before);
+ const bad=structuredClone(original);bad.systems.fourteen.orders[0].price++;
+ assert.equal(lab.describeStrategyComparison(h,{signals},bad).systems[0].executionSummary,null);
+});
+test('C08 zero ordinary costs only follow assessed receipts; unassessed is unknown',()=>{
+ const h=history(),empty=compare(h,[]).view;
+ assert.ok(empty.systems.every(x=>x.executionSummary===null));
+ const blocked=history();blocked.stocks[0].bars[32].volume=0;
+ const view=compare(blocked,SYSTEMS.map(s=>signal(s))).view;
+ for(const row of view.systems){
+  const s=row.executionSummary;
+  assert.equal(row.status,'no-buy-fills');assert.equal(row.paperReturnPct,null);
+  assert.equal(s.status,'no-ordinary-fills');assert.equal(s.ordinaryFillCount,0);
+  assert.equal(s.grossRecordedNotionalCny,0);assert.equal(s.recordedOrdinaryFeesCny,0);
+  assert.equal(s.investedCloseSessions,0);assert.equal(s.maxMarkedInvestedPct,0);
+ }
+ const zero=compare(h,SYSTEMS.map(s=>signal(s)),{feeBps:0,sellTaxBps:0,minCommission:0}).view;
+ assert.ok(zero.systems.every(x=>x.executionSummary.recordedOrdinaryFeesCny===0&&x.executionSummary.grossRecordedNotionalCny>0));
+});

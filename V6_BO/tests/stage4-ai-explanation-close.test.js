@@ -84,3 +84,33 @@ test('I02/I04/I07 original authenticated HTTP/worker returns priorities and unco
  assert.equal(model.body.result.comparison.modelCalls,0);assert.equal(model.body.result.baseline.runId,x.event.hash);
  for(const token of ['',app.viewerToken]){const denied=await app.request(endpoint+query,'GET',null,token);assert.ok(denied.status===403||denied.body.locked===true);assert.equal(denied.body.result,undefined);}
 });
+
+test('D08 an unresolved original reference is not emitted as a verified model citation; exact refs are bound in the receipt',async t=>{
+ const x=setup(t,{unbound:true}),response=adapter({answer:'原引用尚需核对',citations:['R1']});
+ const r=await W.explain(x.roots.root,x.input,{authorize:()=>true,adapter:response});
+ assert.equal(r.status,'completed');assert.equal(r.citations[0].evidenceStatus,'incomplete');assert.deepEqual(r.citations[0].refs,[]);
+ assert.match(r.comparison.citationFingerprint,/^[a-f0-9]{64}$/);
+ assert.match(r.comparison.inputFingerprint,/^[a-f0-9]{64}$/);
+ const denied=await W.explain(x.roots.root,x.input,{authorize:()=>true,adapter:adapter({answer:'原引用尚需核对',citations:['R1'],claims:[{field:'code',citation:'R1',value:x.d.symbol}]})});
+ assert.equal(denied.status,'failed');assert.equal(denied.validationReason,'code-reference-not-bound');
+ const good=setup(t),v=await W.explain(good.roots.root,good.input,{authorize:()=>true,adapter:response});
+ assert.equal(v.citations[0].evidenceStatus,'observed');assert.equal(v.citations[0].refs[0].id,good.d.evidence[0].id);
+ assert.notEqual(v.comparison.citationFingerprint,r.comparison.citationFingerprint);
+ const repeat=await W.explain(good.roots.root,good.input,{authorize:()=>true,adapter:response});
+ assert.equal(repeat.comparison.citationFingerprint,v.comparison.citationFingerprint);assert.equal(repeat.comparison.inputFingerprint,v.comparison.inputFingerprint);
+});
+test('D08 an equal scalar from another day or generic price field cannot impersonate the last sealed close',async t=>{
+ const x=setup(t),d=structuredClone(x.d),last=d.bars.at(-1),end=Date.parse(last.date+'T15:00:00+08:00'),older=Date.parse(d.bars.at(-2).date+'T15:00:00+08:00');
+ assert.ok(last.knownAt<=x.now);const before=S.readEvents(x.roots.root);
+ for(const [name,field,stamp,expected] of [['exact','close',end,'completed'],['old','close',older,'failed'],['generic','price',end,'failed']]){
+  const row=structuredClone(d),node={symbol:row.symbol,source:row.provider,availableAt:x.now,receivedAt:x.now,sourceTimestamp:stamp,periodEnd:stamp,status:'observed-unverified',value:last.close,field,evidenceRef:row.observationHash};
+  node.id=S.digest(node);row.evidence=[node];row.conditions=[{id:'close-check',system:'fourteen',version:'synthetic-v1',status:'pass',field,value:last.close,op:'>=',threshold:last.close,evidenceIds:[node.id]}];
+  const event=S.appendEvent(x.roots.root,'analysis',row,{now:x.now,requestId:'ai-close-day-'+name});
+  const stored=S.readEvents(x.roots.root),res=await W.explain(x.roots.root,{...x.input,runId:event.hash},{authorize:()=>true,adapter:adapter({answer:'仅核对原封存条件',citations:['R1'],claims:[{field:'historicalClose',citation:'R1',value:last.close}]})});
+  assert.equal(res.status,expected,name);
+  if(expected==='completed'){assert.equal(res.grounding.claims[0].value,last.close);assert.match(res.answer,new RegExp(last.date));}
+  else{assert.equal(res.validationReason,'price-reference-not-bound');assert.equal(res.answer,undefined);}
+  assert.deepEqual(S.readEvents(x.roots.root),stored);
+ }
+ assert.deepEqual(S.readEvents(x.roots.root).slice(0,before.length),before);
+});

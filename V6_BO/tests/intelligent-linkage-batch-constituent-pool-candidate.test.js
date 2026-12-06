@@ -1,0 +1,45 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {evaluateLinkage}=require('../src/strategy/market-sector-pattern-linkage');
+const {prepareSectorRotationResearch,bindSectorRotationResearch}=require('../src/strategy/sector-rotation-history');
+const {summarizePromotion,createCloseReviewReader}=require('../src/core/close-review-evidence');
+const {candidatePlanFromRow}=require('../src/core/participation-candidate-bridge');
+const day='2026-11-27',prev='2026-11-26',at=Date.parse(day+'T15:15:00+08:00'),code='600001',ids=[code,'600002','600003','600004','600005'],source='eastmoney-clist-unverified-live';
+const hash=crypto.createHash('sha256').update(JSON.stringify([...ids].sort())).digest('hex');
+function link(extra={}){return evaluateLinkage({symbol:code,quality:{usable:true},bars:[{date:day,code}],patterns:{positiveCount:1,riskCount:0},asOf:at,linkage:{market:{tradeDate:day,observedAt:at-1000,source,breadthScore:80,coverage:.95},sectors:{[code]:{tradeDate:day,observedAt:at-1000,source,name:'原行业',relativeStrengthScore:85,...extra}}}})}
+test('L07 sparse or inconsistent declared constituent aliases cannot support individual research',()=>{
+ for(const extra of [{memberCodes:[code,, '600002']},{memberCodes:[code,'600002'],securities:[code,'600003']}]){const r=link(extra);assert.equal(r.sectorStatus,'stale-or-invalid');assert.equal(r.multipleDomainSupport,false);}
+ assert.equal(link({memberCodes:ids,securities:[...ids].reverse()}).multipleDomainSupport,true);
+ assert.equal(link().multipleDomainSupport,true);
+});
+function rotation(leaders){const tradeDates=['2026-11-25',prev,day];return {tradeDates,records:tradeDates.map((d,i)=>{const observedAt=Date.parse(d+'T15:10:00+08:00'),common={tradeDate:d,observedAt,status:'imported-unverified',returnMethod:'equal-weight-constituents-proxy',benchmarkMethod:'equal-weight-valid-constituents-universe'},sector={category:'concept',code:'GN1',name:'概念',status:'imported-unverified',score:50+i*10,upPct:50+i*10,changePct:1,state:'broad-strength',memberCount:5,observedStocks:5,coveragePct:100,memberSetHash:hash,rank:1,rankDenominator:1,limitUpCount:1,leaders};return {schemaVersion:1,mode:'dated-sector-research-only',tradeDate:d,observedAt,knownAt:observedAt+1000,status:'imported-unverified',canTrade:false,verifiedLive:false,data:{...common,canTrade:false,verifiedLive:false,weightsChanged:false,rankingModified:false,quoteProvider:source,membershipProvider:'declared-members',classificationVersion:'v1',membershipFrozenAt:observedAt-1000,marketQuoteCoveragePct:100,study:{...common,sectors:[sector]}}}})}}
+function bind(leaders,members=ids){return bindSectorRotationResearch(prepareSectorRotationResearch(rotation(leaders),at),{symbol:code,asOf:at,sector:{symbol:code,tradeDate:day,source:'declared-members',observedAt:at-1000,category:'concept',code:'GN1',name:'概念',membershipProvider:'declared-members',classificationVersion:'v1',memberSetHash:hash,members}})}
+test('L09 disputed, withdrawn and future leader records retain an unknown stock role',()=>{
+ for(const patch of [{code:'000001'},{withdrawn:true},{sourceConflict:'false'},{knownAt:at+1},{status:'revoked'}]){
+  const r=bind([{symbol:code,changePct:5,...patch}]);assert.equal(r.stockRole,'unknown');assert.equal(r.uniqueLeader,null);
+ }
+ assert.equal(bind([{symbol:code,changePct:5}]).uniqueLeader,code);
+ assert.equal(bind([{symbol:code,changePct:5},{symbol:ids[1],changePct:5}]).uniqueLeader,null);
+});
+const pool=(d,rows)=>({tradeDate:d,complete:true,totalCount:rows.length,records:rows,source:'eastmoney',scope:'A-share'});
+const row=(symbol,consecutiveLimits=1)=>({symbol,consecutiveLimits});
+test('L20 invalidated root or row receipts cannot form a promotion comparison',()=>{
+ const before=pool(prev,[row(code)]),good=()=>pool(day,[row(code,2)]);
+ for(const patch of [{revoked:true},{invalidatedAt:at},{evidenceStatus:'WITHDRAWN'},{quality:{sourceConflict:true}},{feed:{status:'superseded'}}]){
+  assert.equal(summarizePromotion({...good(),...patch},before),null);
+  const p=good();Object.assign(p.records[0],patch);assert.equal(summarizePromotion(p,before),null);
+ }
+ assert.equal(summarizePromotion(good(),before).stages[0].promoted,1);
+});
+test('L21 invalidated pool never supplies seal rate and invalid member never triggers reason fallback',async()=>{
+ const calls=[];const market={fetchZtReason:async()=>new Map(),fetchDTCount:async()=>({qdate:day.replaceAll('-',''),tc:0}),fetchIdxRt:async()=>[],get:async()=>null};
+ const read=createCloseReviewReader({market,clock:()=>at,fetchPool:async(_d,kind)=>kind==='sealed'?pool(day,[{...row(code),feed:{status:'withdrawn'}},row(ids[1])]):pool(day,[row(ids[2])]),fetchReason:async(symbol)=>{calls.push(symbol);return null}});
+ const result=await read(day,null,{seatsReady:false});assert.equal(result.sealRate,null);assert.equal(result.poolPair.compatible,false);assert.deepEqual(calls,[ids[1]]);
+});
+test('L29 alternate candidate signal containers cannot hide conflicting original security or strategy identity',()=>{
+ const first={code,signalId:'s1',strategyId:'one',strategyVersion:'v1',signalVersion:1};
+ for(const patch of [{signal:{...first,code:'000001'}},{signal:{...first,signalId:'s2'}},{researchContext:{...first,strategyVersion:'v2'}},{signal:{...first,researchContext:{symbol:'000001'}}}]){
+  assert.throws(()=>candidatePlanFromRow({code,researchSignal:first,...patch},{now:at}),/身份冲突|版本冲突/);
+ }
+ assert.equal(candidatePlanFromRow({code,researchSignal:first,signal:{...first},researchContext:{code}},{now:at}).signalId,'s1');
+});

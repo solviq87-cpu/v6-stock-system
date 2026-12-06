@@ -220,3 +220,146 @@ test('CLI opt-in is bounded, rejects null rather than falling through, and persi
  fs.writeFileSync(efile,'null');assert.throws(()=>execFileSync(process.execPath,[script,hfile,'--experiment-config',efile],{stdio:'pipe'}));
  assert.equal(S.readEvents(f.root).length,2);
 });
+
+test('registered retries and archived reads agree on duplicate identities and conflicting terminal receipts',t=>{
+ const V=require('../src/core/native-strategy-experiment-view'),h=history();
+ for(const change of ['duplicate_registration','duplicate_result','success_and_failure']){
+  const f=fixture(t,change);runUnifiedStrategyProject(h,f.options);const [reg,result]=S.readEvents(f.root);
+  if(change==='duplicate_registration')S.appendEvent(f.root,'diagnostic',reg.data,{requestId:'conflicting_registration'});
+  if(change==='duplicate_result')S.appendEvent(f.root,'diagnostic',result.data,{requestId:'conflicting_result'});
+  if(change==='success_and_failure')S.appendEvent(f.root,'diagnostic',{...S.FLAGS,type:E.FAILED,registrationId:reg.hash},{requestId:'conflicting_failure'});
+  const before=bytes(f.root);let calls=0;
+  assert.throws(()=>E.runRegisteredExperiment(context(h,f.options),()=>{calls++;}),/冲突/,change);
+  const read=V.readNativeExperiment(f.root,{experimentId:change,includeReport:true});
+  assert.equal(read.report,null);assert.ok(read.rows.every(r=>r.status===(change==='duplicate_registration'?'ambiguous-experiment-identity':'conflicting-terminal-evidence')));
+  assert.equal(calls,0);assert.deepEqual(bytes(f.root),before);
+ }
+});
+test('stored report permission and frozen input identity are checked by both reuse and original readback',t=>{
+ const V=require('../src/core/native-strategy-experiment-view'),f=fixture(t),h=history();
+ runUnifiedStrategyProject(h,f.options);const [reg,result]=S.readEvents(f.root),original=bytes(f.root);
+ for(const change of ['receipt_permission','receipt_account','report_permission','gate','dataset','run_id','input','config','audit_orders','missing_report']){
+  const root=path.join(f.parent,change),options={experiment:{...f.options.experiment,root}};
+  const registered=S.appendEvent(root,'diagnostic',reg.data,{requestId:'imported_registration'});
+  const terminal={...structuredClone(result.data),registrationId:registered.hash};
+  if(change==='receipt_permission')terminal.canTrade=true;
+  if(change==='receipt_account')terminal.accountMutated=true;
+  if(change==='report_permission')terminal.report.canNotify=true;
+  if(change==='gate')terminal.report.gate.eligible=true;
+  if(change==='dataset')terminal.report.datasetFingerprint='a'.repeat(64);
+  if(change==='run_id')terminal.report.audit.runId='b'.repeat(64);
+  if(change==='input')terminal.report.audit.inputFingerprints.snapshots='c'.repeat(64);
+  if(change==='config')terminal.report.independentPortfolios.config.initialCash++;
+  if(change==='audit_orders')terminal.report.audit.assertions.realOrdersPlaced=true;
+  if(change==='missing_report')delete terminal.report;
+  S.appendEvent(root,'diagnostic',terminal,{requestId:'imported_terminal'});
+  const before=bytes(root);let calls=0;
+  assert.throws(()=>E.runRegisteredExperiment(context(h,options),()=>{calls++;}),/权限|身份/,change);
+  const read=V.readNativeExperiment(root,{experimentId:'trial',includeReport:true});
+  assert.equal(read.report,null,change);assert.equal(read.selected.resultId,null,change);
+  assert.equal(read.selected.status,change.startsWith('receipt_')?'contradictory-research-authority':'stored-result-unavailable-or-contradictory',change);
+  assert.equal(calls,0);assert.deepEqual(bytes(root),before);
+ }
+ assert.deepEqual(bytes(f.root),original);
+});
+test('idempotent registration returned after the initial snapshot cannot start another replay',t=>{
+ const f=fixture(t),h=history(),append=S.appendEvent;let calls=0,imported=false;
+ try{
+  S.appendEvent=(root,kind,data,options)=>{
+   if(!imported&&kind==='diagnostic'&&data.type===E.REGISTER){
+    imported=true;append(root,kind,data,options);
+   }
+   return append(root,kind,data,options);
+  };
+  assert.throws(()=>E.runRegisteredExperiment(context(h,f.options),()=>{calls++;}),/只有登记.*禁止自动重放/);
+ }finally{S.appendEvent=append;}
+ assert.equal(calls,0);assert.deepEqual(S.readEvents(f.root).map(e=>e.data.type),[E.REGISTER]);
+});
+
+test('C04 archived fair group cannot acquire conflicting inputs, certification or rank authority',t=>{
+ const V=require('../src/core/native-strategy-experiment-view'),crypto=require('node:crypto'),f=fixture(t),h=history();
+ const created=runUnifiedStrategyProject(h,f.options),[reg,result]=S.readEvents(f.root),original=bytes(f.root);
+ assert.equal(created.report.strategyComparison.fairComparisonGroup.status,'input-identity-bound-not-certified');
+ assert.equal(E.archiveReportReadable(result.data.report,reg.data),true);
+ const recalc=g=>{
+  const x=g.inputs;
+  g.fingerprint=crypto.createHash('sha256').update(JSON.stringify({datasetFingerprint:x.datasetFingerprint,snapshotsFingerprint:x.snapshotsFingerprint,
+   pythonEvidenceFingerprint:x.pythonEvidenceFingerprint,protocolFingerprint:x.protocolFingerprint,executionModelVersion:x.executionModelVersion})).digest('hex');
+ };
+ for(const [name,mutate] of [
+  ['rank',r=>r.strategyComparison.fairComparisonGroup.rankingAuthorized=true],
+  ['production',r=>r.strategyComparison.fairComparisonGroup.productionCertified=true],
+  ['live',r=>r.strategyComparison.verifiedLive=true],
+  ['dataset',r=>r.strategyComparison.datasetFingerprint='a'.repeat(64)],
+  ['signal',r=>r.independentPortfolios.inputFingerprints.signals='a'.repeat(64)],
+  ['snapshots',r=>{const g=r.strategyComparison.fairComparisonGroup;g.inputs.snapshotsFingerprint='a'.repeat(64);recalc(g);}],
+  ['python',r=>{const g=r.strategyComparison.fairComparisonGroup;g.inputs.pythonEvidenceFingerprint='a'.repeat(64);recalc(g);}],
+  ['protocol',r=>r.strategyComparison.protocolFingerprint='a'.repeat(64)],
+  ['execution',r=>r.independentPortfolios.executionModelVersion='other'],
+  ['fingerprint',r=>r.strategyComparison.fairComparisonGroup.fingerprint='a'.repeat(64)],
+  ['missing-with-inputs',r=>r.strategyComparison.fairComparisonGroup.status='input-identity-missing'],
+  ['version',r=>r.strategyComparison.fairComparisonGroup.schemaVersion=2]
+ ]){
+  const root=path.join(f.parent,'group-'+name),options={experiment:{...f.options.experiment,root}};
+  const imported=S.appendEvent(root,'diagnostic',reg.data,{requestId:'registered'});
+  const terminal={...structuredClone(result.data),registrationId:imported.hash};mutate(terminal.report);
+  S.appendEvent(root,'diagnostic',terminal,{requestId:'terminal'});
+  const before=bytes(root);let calls=0;
+  assert.equal(E.archiveReportReadable(terminal.report,reg.data),false,name);
+  assert.throws(()=>E.runRegisteredExperiment(context(h,options),()=>{calls++;}),/权限|身份/,name);
+  const read=V.readNativeExperiment(root,{experimentId:'trial',includeReport:true});
+  assert.equal(read.selected.status,'stored-result-unavailable-or-contradictory',name);
+  assert.equal(read.report,null);assert.equal(calls,0);assert.deepEqual(bytes(root),before);
+ }
+ // Legacy historical report remains readable without acquiring authority.
+ const legacy=structuredClone(result.data.report);delete legacy.strategyComparison.fairComparisonGroup;
+ assert.equal(E.archiveReportReadable(legacy,reg.data),true);
+ const unknown=structuredClone(result.data.report);Object.assign(unknown.strategyComparison.fairComparisonGroup,{status:'input-identity-missing',inputs:null,fingerprint:null});
+ assert.equal(E.archiveReportReadable(unknown,reg.data),true);
+ assert.deepEqual(bytes(f.root),original);
+});
+
+test('C04/C05/D06 two independently executed frozen experiments agree and different capital cannot alter the first archive',t=>{
+ const f=fixture(t,'first'),h=history(),initial=structuredClone(h);
+ const a=runUnifiedStrategyProject(h,f.options),original=bytes(f.root);
+ const secondRoot=path.join(f.parent,'independent-research');
+ const second={experiment:{...f.options.experiment,root:secondRoot,experimentId:'second'}};
+ const b=runUnifiedStrategyProject(h,second);
+ assert.equal(a.experiment.reused,false);assert.equal(b.experiment.reused,false);
+ assert.notEqual(a.experiment.registrationId,b.experiment.registrationId);
+ assert.notEqual(a.experiment.resultId,b.experiment.resultId);
+ assert.equal(a.report.audit.runId,b.report.audit.runId);
+ assert.deepEqual(a.report.audit.inputFingerprints,b.report.audit.inputFingerprints);
+ assert.deepEqual(a.report.nativeEvaluatorVersions,b.report.nativeEvaluatorVersions);
+ assert.deepEqual(a.report.independentPortfolios,b.report.independentPortfolios);
+ assert.deepEqual(a.report.strategyComparison,b.report.strategyComparison);
+ assert.deepEqual(bytes(f.root),original);
+ const secondBytes=bytes(secondRoot);
+ const thirdRoot=path.join(f.parent,'different-capital-research');
+ const changed={experiment:{...f.options.experiment,root:thirdRoot,experimentId:'third',portfolioConfig:{initialCash:250000}}};
+ const c=runUnifiedStrategyProject(h,changed);
+ assert.notEqual(c.report.audit.runId,a.report.audit.runId);
+ assert.notEqual(c.report.strategyComparison.fairComparisonGroup.fingerprint,a.report.strategyComparison.fairComparisonGroup.fingerprint);
+ for(const row of Object.values(c.report.independentPortfolios.systems))assert.equal(row.metrics.initialCash,250000);
+ for(const row of Object.values(a.report.independentPortfolios.systems))assert.equal(row.metrics.initialCash,1000000);
+ for(const x of [a,b,c]){
+  assert.equal(x.report.independentPortfolios.canTrade,false);
+  assert.equal(x.rankingAuthorized,false);
+  assert.equal(Object.hasOwn(x.report,'paper'),false);
+ }
+ assert.deepEqual(bytes(f.root),original);
+ assert.deepEqual(bytes(secondRoot),secondBytes);
+ assert.deepEqual(h,initial);
+});
+
+test('C05 original personal-account shaped directory is never a research journal, and neighboring account bytes stay unchanged',t=>{
+ const f=fixture(t),h=history(),personal=path.join(f.parent,'personal-account');
+ fs.mkdirSync(personal,{mode:0o700});
+ const file=path.join(personal,'paper.json'),sentinel=Buffer.from(JSON.stringify({accounts:{personal:{cash:12345,positions:{'600001':100},trades:[]}}}));
+ fs.writeFileSync(file,sentinel,{mode:0o600});
+ assert.throws(()=>runUnifiedStrategyProject(h,{experiment:{...f.options.experiment,root:personal}}),/研究历史目录损坏或超限/);
+ assert.deepEqual(fs.readdirSync(personal),['paper.json']);assert.deepEqual(fs.readFileSync(file),sentinel);
+ const valid=runUnifiedStrategyProject(h,f.options);
+ assert.equal(valid.experiment.state,'completed-research-not-certified');assert.equal(valid.report.independentPortfolios.canTrade,false);
+ assert.deepEqual(fs.readdirSync(personal),['paper.json']);assert.deepEqual(fs.readFileSync(file),sentinel);
+});

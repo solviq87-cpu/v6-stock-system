@@ -55,3 +55,33 @@ test('a slow supplementary provider cannot delay a dated receipt or replace it w
  const next=await selectedClose({...opts,day:thu,readCore,readStudy,serveAfterMs:5});
  assert.equal(next.down,3);assert.equal(next.refreshPending,undefined);
 });
+
+
+test('L20/L21 dated pool rejection survives aggregation and the combined close-review view',async()=>{
+ const denial={day:thu,sealed:true,broken:true,previousSealed:true,archiveUnavailable:false};
+ let rejected=true;
+ const readCore=Object.assign(async()=>rejected?{day:thu,poolRejections:denial}:{
+  day:thu,sealed:{tradeDate:thu,complete:true,totalCount:0,records:[]},down:0},
+  {retained:()=>null,denials:day=>rejected&&day===thu?denial:null});
+ const index={day:thu,mode:'收盘',knownAt:Date.parse(thu+'T19:00:00+08:00'),
+  ecology:[{label:'当日封板',success:1,total:2},{label:'连板晋级',success:1,total:2}],
+  tiers:[{name:'2进3',success:1,total:2,members:[{code:'600001',name:'a',status:'封住'},{code:'600002',name:'b',status:'炸板'}]}]};
+ const study={day:thu,index,knownAt:index.knownAt};
+ const readStudy={peek:()=>study,refresh:async()=>study};
+ const {retainedClose}=require('../src/core/close-review-history');
+ const retained=retainedClose(thu,readCore,readStudy,wed);
+ assert.equal(retained.poolRejections.sealed,true);assert.equal(retained.sealed,null);
+ const report=await selectedClose({...opts,day:thu,readCore,readStudy});
+ assert.equal(report.poolRejections.broken,true);assert.equal(report.sealRate,null);
+ assert.equal(report.dabanke,study);
+ const {cloudReport}=await import('../public/nova/close-review.js');
+ const view=cloudReport({closeSession:{day:thu}},report);
+ assert.deepEqual(view.rows,[]);assert.equal(view.broken,null);assert.equal(view.promotion,null);
+ assert.ok(view.stats.some(r=>r[0]==='封板率'&&r[1]==='待核验'));
+ assert.equal(view.dabanke,study);
+ rejected=false;
+ const fresh=await selectedClose({...opts,day:thu,readCore,readStudy});
+ assert.equal(fresh.sealed.totalCount,0);assert.equal(fresh.poolRejections,undefined);
+ const ordinary=cloudReport({closeSession:{day:thu}},{day:thu,dabanke:study});
+ assert.equal(ordinary.rows.length,1);assert.equal(ordinary.broken.length,1);
+});

@@ -215,7 +215,10 @@ function prepareSectorRotationResearch(input,asOf){
    last.state==='leader-concentrated'||ds>=5&&db<=-10?'divergence':switchNow?.current?.code===s.code?'switching-in':stableFive?'persistent':
    ds>=10&&db>=10&&last.score>=60?(first.score<60?'emerging':'strengthening'):db>=15&&ds>=0&&last.upPct>=60?'diffusion':'mixed';
   const leaderEvidence=result.leadingSectorReplay.find(x=>x.to===day&&x.category===s.category&&x.status==='descriptive-unverified');
-  const leaders=Array.isArray(current.leaders)&&current.leaders.length<=3&&Array.from(current.leaders).every((x,i)=>x&&typeof x.symbol==='string'&&/^\d{6}$/.test(x.symbol)&&Number.isFinite(x.changePct)&&x.changePct>0&&x.changePct<=100&&
+  const leaders=Array.isArray(current.leaders)&&current.leaders.length<=3&&Array.from(current.leaders).every((x,i)=>x&&typeof x.symbol==='string'&&/^\d{6}$/.test(x.symbol)&&
+   (x.code==null||x.code===x.symbol)&&contextVisible(x,t)&&
+   !['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','simulated','synthetic','mock','fixture'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)&&
+   Number.isFinite(x.changePct)&&x.changePct>0&&x.changePct<=100&&
    (!i||current.leaders[i-1].changePct>=x.changePct))&&new Set(current.leaders.map(x=>x.symbol)).size===current.leaders.length?
    Object.freeze(current.leaders.map(x=>Object.freeze({symbol:x.symbol,changePct:x.changePct}))):null;
   phases.push(Object.freeze({category:s.category,code:s.code,name:s.name,memberSetHash:current.memberSetHash,phase,
@@ -251,7 +254,7 @@ function bindSectorRotationResearch(prepared,{symbol,sector,asOf}={}){
 
 // Match the exact original bridge hash (not just the member count).
 function memberHash(members){
- if(!Array.isArray(members)||members.length<5||members.length>10000||members.some(x=>typeof x!=='string'||!/^\d{6}$/.test(x))||new Set(members).size!==members.length)return null;
+ if(!Array.isArray(members)||members.length<5||members.length>10000||Array.from(members).some(x=>typeof x!=='string'||!/^\d{6}$/.test(x))||new Set(members).size!==members.length)return null;
  return require('node:crypto').createHash('sha256').update(JSON.stringify([...members].sort())).digest('hex');
 }
 function qualifiedSectorRelations(input,{asOf,day,phases,source,classificationVersion}){

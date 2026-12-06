@@ -24,7 +24,11 @@ function breadthConsistent(m){
 function sectorMatches(e,symbol){
  if(!e||adverse(e)||!sameStock(e,symbol,['symbol','stockCode','stockSymbol']))return false;
  const members=['memberCodes','securities'].filter(k=>e[k]!=null);
- return members.every(k=>Array.isArray(e[k])&&e[k].length<=10000&&e[k].every(x=>typeof x==='string'&&/^\d{6}$/.test(x))&&new Set(e[k]).size===e[k].length&&e[k].includes(symbol));
+ // Different aliases must describe the same declared constituent population.
+ // Array.from exposes sparse entries; a sparse or disputed list cannot support a stock.
+ if(!members.every(k=>Array.isArray(e[k])&&e[k].length<=10000&&Array.from(e[k]).every(x=>typeof x==='string'&&/^\d{6}$/.test(x))&&new Set(e[k]).size===e[k].length&&e[k].includes(symbol)))return false;
+ if(members.length>1){const first=new Set(e[members[0]]);if(members.slice(1).some(k=>e[k].length!==first.size||e[k].some(x=>!first.has(x))))return false;}
+ return true;
 }
 const validObserved=(e,{asOf,date,maxAgeMs=1200000})=>
  e&&typeof e==='object'&&!Array.isArray(e)&&contextFresh(e,{asOf,tradeDate:date,maxAgeMs})&&dateOk(e.tradeDate)&&e.tradeDate===date&&

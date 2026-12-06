@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "scope": "C03 原四个独立模拟账户逐笔普通委托与成交回执一致性，继承#777/#784；A04/C01原#774候选继承对账附录，不重复旧开发",
+  "baselineCommit": "ecee7217e114d5eed670bacf3b2df489186a19d2",
+  "sourceBaselineBlob": "e7d1b5172b44622e7235824d5710eb0b46724b73",
+  "candidateSourceBlob": "989f00ec7543aa99ec11d0a0807dc9b42def03b7",
+  "candidateTestBlob": "4b674d420df6c2f6d086f955bba32b5526ad9cfb",
+  "method": "抽取准确原/新 buyKeys 投影和候选回执门禁在隔离 V8 执行；使用普通合成买卖/权益流、JS递归结构比较替身，非Node原生util及全函数、HTTP或现场验收。缺订单一例此前全比较函数已有计数门禁，本次只报告投影级回归。完整新增原生测试语法编译已过，精确CI待验。",
+  "cases": [
+    {
+      "name": "合法原回执",
+      "expected": true,
+      "old": true,
+      "candidate": true
+    },
+    {
+      "name": "JSON属性顺序变化",
+      "expected": true,
+      "old": true,
+      "candidate": true
+    },
+    {
+      "name": "合法权益流独立",
+      "expected": true,
+      "old": true,
+      "candidate": true
+    },
+    {
+      "name": "空成交和阻断",
+      "expected": true,
+      "old": true,
+      "candidate": true
+    },
+    {
+      "name": "委托价格错配",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "卖出数量错配",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "委托证券错配",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "同数量重复委托",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "顺序错配",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "买入原信号错配",
+      "expected": false,
+      "old": false,
+      "candidate": false
+    },
+    {
+      "name": "仅成交费用错配",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "已成交订单缺失",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    }
+  ],
+  "counts": {
+    "baselinePassed": 5,
+    "candidatePassed": 12,
+    "total": 12
+  },
+  "inheritedCandidate774": {
+    "head": "5d1875ab14023e1a85dbfe002d4677ef4be7b72d",
+    "comparedDev": "74d6084b2fdf5d029610d2ad67f1a52d77032d1d",
+    "identicalFiles": {
+      "V6_BO/public/nova/native-experiment-summary.mjs": "deef73bf0c8e5a84fff8c4e5fcdf082f68da49d7",
+      "V6_BO/public/nova/research-records.js": "6e7df8a5d59cd85d5cf982fe3723e745656ea2d1",
+      "V6_BO/scripts/fayo-research-discipline-browser-check.js": "aae51313e9277e97c90674458b09787899d5a81a",
+      "V6_BO/src/core/research-workspace.js": "d373caa84ef4effd26f8d7f7aee1474e3811db30",
+      "V6_BO/tests/native-experiment-summary.test.js": "e18e94b5f4fee00d23167e73699fb3e919badfec",
+      "V6_BO/tests/native-strategy-experiment-view.test.js": "bd3114e29e02189c08542a8a21adad87a1b2b78b",
+      "V6_BO/tests/research-workspace-http.test.js": "3f97368166894d0a66d66f380bd8ea10ad79f558",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/native-experiment-storage-page-boundary-isolated.json": "63a11bcb640e823b0eea3134fd9ae0e3411ecd3d"
+    },
+    "headCi": [
+      47616972158,
+      47616972126,
+      47616972048
+    ],
+    "historicalReceiptRestored": "2026-12-06 · #774 最新组合续验：准确候选 3823d1b570a833f16d8e23d07bee376e7fda8cf7 的原生完整CI 47614403152、实际浏览器九视口与静态互动 47614403150、提交覆盖 47614403126 均已成功，关键完整工程/启动/真实DOM步骤实际运行。保留旧源码、测试、两边交接原文；同步含已合并#777的dev 7f4fb2b2e750433c639ffe851a6a1374682632a0，新整树证据单独确认。无生产部署、外发、交易、新费用或141项状态变化。",
+    "note": "该段为旧候选DEPLOYMENT/HANDOFF内的历史记录，原样继承，不把旧记录中的各步骤当作本批重新执行。"
+  },
+  "productionWrites": [],
+  "externalActions": [],
+  "newFees": 0,
+  "remaining": [
+    "精确候选原生测试和全CI",
+    "最终组合CI",
+    "真实历史、完整逐分账务和现场验证仍待验"
+  ]
+}

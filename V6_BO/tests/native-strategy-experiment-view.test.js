@@ -33,6 +33,9 @@ test('a changed code observation blocks replay but never blocks archival read or
 test('missing private history is explicit, read-only and never initialized as an empty successful trial',t=>{
  const f=fixture(t),r=V.readNativeExperiment(f.root,{experimentId:'trial',includeReport:true});
  assert.equal(r.storageAvailability,'not-present');assert.equal(r.status,'no-registration-evidence-at-cutoff');assert.equal(r.report,null);
+ const W=require('../src/core/research-workspace'),view=W.workspaceView(f.root);
+ assert.equal(view.nativeExperiments.storageAvailability,'not-present');assert.equal(view.storageReview.availability,'not-present');
+ assert.equal(W.exportResearch(view).nativeExperiments.storageAvailability,'not-present');
  assert.equal(fs.existsSync(f.root),false);assert.deepEqual(fs.readdirSync(f.parent),[]);
 });
 test('a cutoff between registration and result cannot expose future result existence or values',t=>{
@@ -92,6 +95,7 @@ test('public or symlink roots cannot be used for historical report reads',t=>{
 test('existing workspace and historical export contain bounded catalogues while full reports stay opt-in',t=>{
  const f=fixture(t);run(f);const W=require('../src/core/research-workspace'),view=W.workspaceView(f.root),before=files(f.root);
  assert.equal(view.nativeExperiments.total,1);assert.equal(view.nativeExperiments.report,null);
+ assert.equal(view.nativeExperiments.storageAvailability,'verified');assert.equal(view.storageReview.availability,'verified');
  assert.deepEqual(W.exportResearch(view).nativeExperiments,view.nativeExperiments);
  assert.equal(W.workspaceView(f.root,{symbol:'600002'}).nativeExperiments.total,0);
  assert.deepEqual(files(f.root),before);

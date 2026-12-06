@@ -634,18 +634,34 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
  // ordinal citations; IDs are resolved back to the original archive server-side.
  const {explainSealedResearch}=await import('../../public/nova/research-review.mjs');
  const projected=explainSealedResearch({selectedRun:{...d,id:selected.hash,recordedAt:selected.recordedAt},asOf:input.asOf},input.question);
- const facts=[],citations=[];
+ const facts=[],citations=[],closeCitations=new Set();
+ const last=list(d.bars).at(-1),lastClose=validBar(last,selected,input.asOf)&&d.priceBasis==='unadjusted'?last:null;
  const priority=new Map((review.evidenceNeeds||[]).map((r,i)=>[r.conditionId,i]));
  const ordered=input.question==='missing'?[...projected.rows].sort((a,b)=>(priority.get(a.id)??10000)-(priority.get(b.id)??10000)):projected.rows;
  for(const c of ordered){
   if(input.question==='history'||facts.length>=60||c.coverageOnly)continue;
   const refs=c.evidence;
   const assessed=certified.get(c.id);
+  // The presentation projection alone is not a receipt. Resolve only exact
+  // references accepted by the server's original evidence review.
+  const checkedRefs=list(assessed?.refs).filter(r=>refs.some(e=>e.id===r.id&&e.source===r.source&&
+   e.evidenceRef===r.ref&&Math.max(e.availableAt,e.receivedAt)===r.knownAt));
   const computation=review.researchLayers.computations.find(x=>x.conditionId===c.id);
   const explicitScalar=finite(c.value)&&finite(c.threshold)&&['>','>=','<','<=','=','!='].includes(c.op);
   const computedConflict=explicitScalar&&!computation||computation&&(computation.applicable===false||computation.consistentWithArchivedStatus===false);
   const id='R'+(facts.length+1),backed=['pass','fail'].includes(c.status)&&refs.length>0&&
-   assessed&&['support','opposition'].includes(assessed.status)&&!assessed.correctionRequired&&!computedConflict;
+   assessed&&['support','opposition'].includes(assessed.status)&&assessed.version===c.version&&
+   checkedRefs.length===refs.length&&!assessed.correctionRequired&&!computedConflict;
+  // Numeric equality is not identity. A close claim must point to the
+  // selected bar's own explicit session-end observation, not an equal score
+  // or a price from another day/provider.
+  if(backed&&lastClose&&c.field==='close'&&c.value===lastClose.close&&refs.length===1){
+   const n=refs[0],at=close(lastClose.date);
+   if(n.field==='close'&&n.source===d.provider&&n.value===lastClose.close&&
+    (n.periodEnd===at||n.sourceTimestamp===at)&&
+    [n.periodEnd,n.sourceTimestamp].every(v=>v==null||day(v)===lastClose.date)&&
+    Math.max(n.availableAt,n.receivedAt)>=lastClose.knownAt)closeCitations.add(id);
+  }
   const evidenceStatus=refs.length?(backed?'observed':'incomplete'):'missing';
   // An unknown projection can retain its archived numeric display value even
   // when the source arrived after the cutoff. Do not transmit that value to a
@@ -655,7 +671,7 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
     currentValidity:assessed?.correctionRequired?'review-required':'unknown',evidenceStatus});
   citations.push({id,ruleId:text(c.id),rule:text(c.name||c.id),version:text(c.version)||null,
     evidenceStatus,missingReason:backed?null:assessed?.correctionRequired?'原引用已更正或撤销，后续适用性需要重验':text(c.missing)||'该封存条件缺少可核对的原始证据',
-    refs:refs.map(e=>({id:e.id,source:e.source,knownAt:Math.max(e.availableAt,e.receivedAt),ref:e.evidenceRef}))});
+    refs:checkedRefs.map(e=>({id:e.id,source:e.source,knownAt:e.knownAt,ref:e.ref}))});
  }
  if(input.question==='history'){
   for(const g of list(similar?.groups).filter(g=>g.modeled>0).slice(0,20)){
@@ -669,15 +685,16 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
  if(!facts.length)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'not-ready',modelCalled:false,model:model.status().model,reason:'没有可供模型解释的封存条件'};
  if(!authorize())return {...base,status:'denied',modelCalled:false,reason:'授权已变化'};
  const prompt=Explanation.explanationPrompt(input.question,facts),started=require('node:perf_hooks').performance.now();
- const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts});let responseBytes=0;
+ const citationFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,citations:citations.map(c=>({id:c.id,ruleId:c.ruleId,version:c.version,evidenceStatus:c.evidenceStatus,refs:c.refs})),sourceFingerprint:review.evidenceContext.sourceFingerprint});
+ const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts,citationFingerprint});let responseBytes=0;
  if(Buffer.byteLength(prompt)>16384)return {...base,...context,status:'not-ready',modelCalled:false,
-  comparison:comparison(0,{inputFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
- const measured=()=>comparison(1,{inputFingerprint,requestBytes:Buffer.byteLength(prompt),responseBytes,
+  comparison:comparison(0,{inputFingerprint,citationFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
+ const measured=()=>comparison(1,{inputFingerprint,citationFingerprint,requestBytes:Buffer.byteLength(prompt),responseBytes,
   elapsedMs:Math.max(0,require('node:perf_hooks').performance.now()-started)});
  try{
   const r=await model.complete({prompt});responseBytes=Buffer.byteLength(r.text);
-  const x=JSON.parse(r.text),last=list(d.bars).at(-1),authority={code:d.symbol,
-   historicalClose:validBar(last,selected,input.asOf)?{value:last.close,day:last.date,priceBasis:d.priceBasis}:null};
+  const x=JSON.parse(r.text),authority={code:d.symbol,
+   historicalClose:lastClose?{value:lastClose.close,day:lastClose.date,priceBasis:d.priceBasis,citations:[...closeCitations]}:null};
   const checked=Explanation.validateExplanation(x,{facts,citations,authority});
   if(!authorize())return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};
   const accepted={...base,status:'completed',modelCalled:true,model:r.model,answer:checked.answer,grounding:checked,citations:citations.filter(c=>x.citations.includes(c.id))};

@@ -1,0 +1,280 @@
+{
+  "base": "8a75fda610d89516cc0c973391ac983f21acb8b9",
+  "originalBlob": "8ad400e5cf4f28814b4e148e6311fb3fc32753e9",
+  "method": "Exact original/candidate portfolio JS executed in isolated V8 with mock dependency contracts (dataset validation, hash, fee/risk/settlement helpers), synthetic historical rows and original replay-produced records. Not Node full integration, production, actual liquidity or cent-level cash reconciliation.",
+  "cases": 22,
+  "oldPass": 1,
+  "candidatePass": 22,
+  "normalComparisonUnchanged": true,
+  "results": [
+    {
+      "name": "valid original",
+      "before": {
+        "pass": true,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      }
+    },
+    {
+      "name": "final equity",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "return",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": 0.8884
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "drawdown",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "realized PnL",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "closed count",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "blocked count",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "pass count",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "open count",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "missing valuation",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "wrong valuation date",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "negative cash",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "final marked cash mismatch",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "final position count",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "phantom position",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "certified fill claim",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "zero fill qty",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "nonfinite sell pnl",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "missing order",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "account trade permission",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "error": "独立组合账本与估值、成交或资金汇总证据不一致"
+      }
+    },
+    {
+      "name": "wrong buy date",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "status": "unavailable",
+        "returnPct": null
+      }
+    },
+    {
+      "name": "wrong buy provenance",
+      "before": {
+        "pass": false,
+        "status": "shared-protocol-descriptive-only",
+        "returnPct": -0.1116
+      },
+      "after": {
+        "pass": true,
+        "status": "unavailable",
+        "returnPct": null
+      }
+    }
+  ],
+  "productionWrite": false,
+  "fullCI": "pending exact candidate"
+}
