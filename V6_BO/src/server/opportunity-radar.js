@@ -282,29 +282,53 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     if(publicOnly){publicScanReceipt={...scanReceipt,ruleExecution};try{runLog.recordBatch(publicScanReceipt);}catch{ /* optional readout never blocks observation */ }}
     return changed;
   }
-  function notificationReceipts(rows,pushes,now) {
+  // Associate only exact original signal identities before public/private card merging.
+  // This is a protected read-side view; it never calls the transport or releases dedup.
+  function notificationReceipts(rows,pushes,now,day) {
     const byStock=new Map(),owners=new Map();
-    for(const row of rows.values()){
+    const channels=new Map([['飞书','feishu-public'],['飞书·私密','feishu-private'],['飞书(退回)','legacy-public-fallback'],['邮箱','email']]);
+    const idOK=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id);
+    const codeOK=code=>typeof code==='string'&&/^\d{6}$/.test(code);
+    const statusLabels={'gateway-accepted':'网关受理 · 接收端未确认',queued:'已排队 · 接收端未确认','not-sent':'本次未外发',unconfirmed:'投递未确认',unknown:'投递状态未知'};
+    for(const row of rows){
+      if(!codeOK(row.code)||!Array.isArray(row.signalIds)||!validInstant(row.firstDiscoveredAt)||dayOf(row.firstDiscoveredAt)!==day)continue;
+      const scope=row.publicMarketDiscovery===true?'public':'private';
       for(const id of row.signalIds){
-        if(!owners.has(id))owners.set(id,row.code);
-        else if(owners.get(id)!==row.code)owners.set(id,null);
+        if(!idOK(id))continue;
+        if(!owners.has(id))owners.set(id,{code:row.code,scope,first:row.firstDiscoveredAt});
+        else{const prior=owners.get(id);if(prior&&(prior.code!==row.code||prior.scope!==scope))owners.set(id,null);}
       }
     }
+    // Both old aliases exist in the original log. If both are present they must
+    // describe the same identities, not allow a convenient alias to win.
+    const key=refs=>Array.isArray(refs)&&refs.length<=1000?JSON.stringify(refs.map(r=>JSON.stringify([r?.signalId??null,r?.code??null,r?.ts??null])).sort()):null;
     for(const push of pushes){
-      if(!Number.isSafeInteger(push?.ts)||push.ts<=0||push.ts>now)continue;
-      const refs=push.signalRefs??push.extra?.signalRefs;
-      if(!Array.isArray(refs))continue;
-      const stocks=new Set();
+      if(!validInstant(push?.ts)||push.ts>now)continue;
+      const top=push.signalRefs,extra=push.extra?.signalRefs,refs=top??extra;
+      if(!Array.isArray(refs)||refs.length>1000||top!=null&&extra!=null&&(!key(top)||key(top)!==key(extra)))continue;
+      const stocks=new Map();
       for(const ref of refs){
-        const code=owners.get(ref?.signalId);
-        if(code&&(ref.code==null||ref.code===code)&&
-          (ref.ts==null||(Number.isSafeInteger(ref.ts)&&ref.ts>0&&ref.ts<=push.ts)))stocks.add(code);
+        if(!idOK(ref?.signalId))continue;
+        const owner=owners.get(ref.signalId);
+        if(!owner||push.ts<owner.first||(ref.code!=null&&ref.code!==owner.code)||
+          ref.ts!=null&&(!validInstant(ref.ts)||ref.ts>push.ts||dayOf(ref.ts)!==day))continue;
+        if(!stocks.has(owner.code))stocks.set(owner.code,new Map());
+        stocks.get(owner.code).set(ref.signalId,{id:ref.signalId,scope:owner.scope});
       }
       if(!stocks.size)continue;
       const n=require('../core/notification-delivery-view').projectPushLogDelivery(push);
-      const receipt={at:push.ts,id:push.id||null,status:n.deliveryLabel,deliveryStatus:n.deliveryStatus,
-        gatewayAccepted:n.gatewayAccepted,receiverConfirmed:n.receiverConfirmed};
-      for(const code of stocks){
+      const channel=channels.get(push.channel)||'unknown';
+      const deliveryStatus=Object.hasOwn(statusLabels,n.deliveryStatus)?n.deliveryStatus:'unknown';
+      const status=n.attemptFailed?'通道失败记录 · 接收端未确认':statusLabels[deliveryStatus];
+      // Never expose titles, notes, URLs, raw error messages, recipient identity
+      // or channel configuration through the radar.
+      for(const [code,matched] of stocks){
+        const signals=[...matched.values()];
+        const scopeWarning=signals.some(s=>s.scope==='private')&&['feishu-public','legacy-public-fallback','email'].includes(channel)
+          ?'private-signal-nonprivate-channel':'none';
+        const receipt={at:push.ts,id:typeof push.id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(push.id)?push.id:null,
+          status,deliveryStatus,gatewayAccepted:n.gatewayAccepted,receiverConfirmed:false,
+          channel,signals,scopeWarning,attemptFailed:n.attemptFailed===true};
         if(!byStock.has(code))byStock.set(code,[]);
         byStock.get(code).push(receipt);
       }
@@ -356,7 +380,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     }
     const sectors=new Map();
     for(const row of merged.values())if(row.sector){const peers=sectors.get(row.sector)||[];peers.push(row.code);sectors.set(row.sector,peers);}
-    const receipts=!publicOnly&&actor==='edit'&&pushes.length?notificationReceipts(merged,pushes,now):null;
+    const receipts=!publicOnly&&actor==='edit'&&pushes.length?notificationReceipts(projected,pushes,now,day):null;
     const rawItems=[...merged.values()].map(row=>({...row,...(publicReviews.has(row.code)?{publicStrategyReview:publicReviews.get(row.code)}:{}),notifications:receipts?.get(row.code)||[],
       changeSinceDiscoveryPct:row.currentPrice===null?null:Number(((row.currentPrice/row.firstPrice-1)*100).toFixed(3)),
       timeInObservationMs:now-row.firstDiscoveredAt,peerCount:row.sector?sectors.get(row.sector).length:null,

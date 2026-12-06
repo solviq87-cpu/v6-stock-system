@@ -110,6 +110,30 @@ export function publicationProgress(radar,now){
     p.fullMarketCertified!==false||p.progressPercent!==null||p.canTrade!==false||publicationCoverageLines(c,d,at,now).length<=1)return null;
  return {listed:c.listed,processed:c.processedListed,evaluated:c.evaluatedListed,historical:!recent(c.receivedAt,now)};
 }
+// A receipt's channel and the original signal's visibility are separate facts.
+export function notificationReceiptLines(row,role,now){
+ if(role!=='edit')return [];
+ const unavailable=['原通知回执待核验；缺失不等于未发送。'];
+ if(!time(now)||!Array.isArray(row?.notifications)||!row.notifications.length||!Array.isArray(row.signalIds))return unavailable;
+ const channels={'feishu-public':'飞书公共','feishu-private':'飞书私密','legacy-public-fallback':'历史公共退回记录',email:'邮箱',unknown:'原通道未知'};
+ const states={'gateway-accepted':'网关受理 · 接收端未确认',queued:'已排队 · 接收端未确认','not-sent':'本次未外发',unconfirmed:'投递未确认',unknown:'投递状态未知'};
+ const rows=[];
+ for(const n of row.notifications){
+  if(!time(n?.at)||n.at>now||!Object.hasOwn(channels,n.channel)||!Object.hasOwn(states,n.deliveryStatus)||
+     n.receiverConfirmed!==false||n.gatewayAccepted!==({ 'gateway-accepted':true,'not-sent':false }[n.deliveryStatus]??null)||
+     typeof n.attemptFailed!=='boolean'||n.attemptFailed&&n.deliveryStatus!=='unconfirmed'||!Array.isArray(n.signals)||!n.signals.length||n.signals.length>1000||
+     n.signals.some(s=>!hash(s?.id)||!row.signalIds.includes(s.id)||!['public','private'].includes(s.scope))||
+     new Set(n.signals.map(s=>s.id)).size!==n.signals.length)continue;
+  const warn=n.signals.some(s=>s.scope==='private')&&['feishu-public','legacy-public-fallback','email'].includes(n.channel);
+  if(n.scopeWarning!==(warn?'private-signal-nonprivate-channel':'none'))continue;
+  const refs=n.signals.slice(0,8).map(s=>(s.scope==='public'?'公开':'私密')+' '+s.id.slice(0,12)).join('、');
+  rows.push(dateTime(n.at)+' · '+channels[n.channel]+' · '+(n.attemptFailed?'通道失败记录 · 接收端未确认':states[n.deliveryStatus])+
+   ' · 原信号 '+refs+(n.signals.length>8?'（另有 '+(n.signals.length-8)+' 项）':'')+(warn?' · 历史通道范围不一致，待安全核对':''));
+ }
+ if(!rows.length)return unavailable;
+ return [...rows.slice(0,24),...(rows.length>24?['仅展示原流水前24条匹配回执']:[]),
+  '飞书网关受理不代表手机收到或用户查看；本页仅核对原流水，不触发重发。'];
+}
 const grades={'risk-review':'风险审查','evidence-review':'证据审查','confirmed-observation':'原确认时点对齐','waiting-observation':'等待原确认','archive-review':'仅归档观察',unknown:'待核验'};
 export function strategyReadout(row,d,now){
  if(!Array.isArray(row?.sourceConclusions)||!row.sourceConclusions.some(x=>x?.scope==='public'))return [];

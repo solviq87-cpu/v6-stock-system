@@ -1,5 +1,5 @@
 import {createDailyPickReview} from './daily-pick-review.mjs';
-import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks} from './radar-receipt-view.mjs';
+import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks,notificationReceiptLines} from './radar-receipt-view.mjs';
 import {watchEditor} from './opportunity-watch.mjs';
 import {deferredOpportunityMap,discoveryMap} from './discovery-map.mjs';
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
@@ -194,7 +194,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     h('p',{},'独立强度、历史有效样本、完整价格路径与校准概率待原研究回执'),
     h('p',{},'完整路径最大涨跌 '+(row.extremaReason||'待核验')+' · 概率暂不输出'),
     ...row.history.map(event=>h('small',{class:'fy-muted'},dateTime(event.at)+' · '+event.kind+' · '+(event.price===null?'价格未知':format(event.price))+' · '+event.signalId.slice(0,12))),
-    h('p',{},'提醒记录 '+(row.notifications.length?row.notifications.map(n=>dateTime(n.at)+' '+n.status).join('；'):'原队列回执待核验')));
+    h('p',{},'提醒记录 '+(ctx.role==='edit'?'原通道与信号回执见下方':'仅编辑者可核对原通知流水')));
+   if(!preview&&ctx.role==='edit')detail.append(h('details',{class:'fy-details'},h('summary',{},'飞书双通道与原通知回执'),notificationReceiptLines(row,ctx.role,now).map(line=>h('p',{class:'fy-muted'},line))));
    if(!preview&&row.sinceRead?.status==='changed'){
     const kinds={discovery:'新增',near:'接近',confirmed:'确认',strengthened:'增强',weakened:'减弱',risk:'风险',invalidated:'失效',corrected:'更正'};
     detail.append(h('p',{},'自上次已读 · '+(row.sinceRead.kinds.map(k=>kinds[k]||'条件变化').join('、')||'归档版本更新')+

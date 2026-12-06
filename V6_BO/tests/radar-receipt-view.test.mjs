@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import a from 'node:assert/strict';
-import {runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
+import {notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
 const d='2026-12-04',now=Date.parse(d+'T10:30:00+08:00'),at=now-1000,code='600001',target='2026-12-07',end=Date.parse(target+'T16:00:00+08:00');
 const ids=['market-discovery','prior-high','small-up','flow-trend','limit-observation'].map(x=>'radar/'+x);
 const rule=id=>({id,matched:1,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:1,reusedNotChecked:0,reusedUnknown:0});
@@ -74,4 +74,19 @@ test('dynamic visual progress uses only the validated publication counts',()=>{
  a.equal(publicationProgress(r,now+86400000),null);
  r.scanProgress.publicationCoverage.evaluatedPct=100;
  a.equal(publicationProgress(r,now),null);
+});
+
+test('notification readout distinguishes public and private transport without claiming actual delivery',()=>{
+ const id='a'.repeat(64),other='b'.repeat(64),r={signalIds:[id,other],notifications:[
+  {at,channel:'feishu-public',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:false,attemptFailed:false,signals:[{id,scope:'public'}],scopeWarning:'none'},
+  {at,channel:'feishu-private',deliveryStatus:'unconfirmed',gatewayAccepted:null,receiverConfirmed:false,attemptFailed:true,signals:[{id:other,scope:'private'}],scopeWarning:'none'}]};
+ const s=join(notificationReceiptLines(r,'edit',now));
+ a.ok(s.includes('飞书公共'));a.ok(s.includes('飞书私密'));a.ok(s.includes('通道失败记录'));a.ok(s.includes('接收端未确认'));a.deepEqual(notificationReceiptLines(r,'view',now),[]);
+ r.notifications[0].receiverConfirmed=true;r.notifications[1].signals[0].id='c'.repeat(64);
+ a.deepEqual(notificationReceiptLines(r,'edit',now),['原通知回执待核验；缺失不等于未发送。']);
+});
+test('notification readout keeps unknown and unsafe historical scope distinct',()=>{
+ const id='b'.repeat(64),r={signalIds:[id],notifications:[{at,channel:'legacy-public-fallback',deliveryStatus:'not-sent',gatewayAccepted:false,receiverConfirmed:false,attemptFailed:false,signals:[{id,scope:'private'}],scopeWarning:'private-signal-nonprivate-channel'}]};
+ a.ok(join(notificationReceiptLines(r,'edit',now)).includes('历史通道范围不一致'));
+ r.notifications[0].scopeWarning='none';a.ok(join(notificationReceiptLines(r,'edit',now)).includes('待核验'));
 });

@@ -243,3 +243,26 @@ test('joined opportunities retain both notification attempts and scope each rece
  assert.equal(joined.sourceConclusions.every(x=>/^[a-f0-9]{64}$/.test(x.stateEvidenceId)),true);
  assert.deepEqual(read(false).notifications,[]);
 });
+
+test('radar binds original dual-channel receipts before card merge without claiming device delivery',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const pub=signal(base);r.observe({signals:[pub],quotes:[quote(base)]});f.advance(1000);
+ const priv={...signal(f.clock()),publicMarketDiscovery:false,signalId:'b'.repeat(64),type:'私密条件',watchCondition:{state:'near',direction:'above',price:11,expiresAt:base+60000}};
+ r.observe({signals:[pub,priv],quotes:[quote(f.clock())]});
+ const ref=s=>({code:s.code,signalId:s.signalId,ts:s.ts});
+ const make=(id,channel,refs)=>({id,channel,ts:f.clock(),status:'✅ 网关已受理',detail:'accepted',title:'sensitive-test-title',extra:{signalRefs:refs},note:'sensitive-test-note'});
+ const pushes=[make('public','飞书',[ref(pub)]),make('private','飞书·私密',[ref(priv)]),make('mixed','飞书',[ref(pub),ref(priv)]),
+  make('email','邮箱',[ref(pub)]),make('unidentified','other',[ref(pub)]),
+  {...make('aliases','飞书',[ref(priv)]),signalRefs:[ref(pub)]},make('wrong-day','飞书',[{...ref(pub),ts:base-86400000}]),
+  {...make('unknown','飞书',[ref(pub)]),error:'timeout'}, {...make('bad-channel','https://sensitive.invalid/token',[ref(pub)]),status:'sensitive-test-label'}];
+ const read=(actor,publicOnly)=>r.view({day,now:f.clock(),actor,publicOnly,quotes:[quote(f.clock())],pushes}).items[0];
+ const rows=read('edit',false).notifications;
+ assert.deepEqual(rows.map(x=>x.id),['public','private','mixed','email','unidentified','unknown','bad-channel']);
+ assert.deepEqual(rows.slice(0,4).map(x=>x.channel),['feishu-public','feishu-private','feishu-public','email']);
+ assert.deepEqual(rows[0].signals,[{id:pub.signalId,scope:'public'}]);assert.deepEqual(rows[1].signals,[{id:priv.signalId,scope:'private'}]);
+ assert.equal(rows[2].scopeWarning,'private-signal-nonprivate-channel');assert.equal(rows[0].scopeWarning,'none');
+ assert.equal(rows[0].gatewayAccepted,true);assert.ok(rows.every(x=>x.receiverConfirmed===false));
+ assert.equal(rows[5].deliveryStatus,'unconfirmed');assert.equal(rows[6].channel,'unknown');
+ assert.ok(!JSON.stringify(rows).includes('sensitive'));
+ assert.deepEqual(read('view',true).notifications,[]);assert.deepEqual(read('view',false).notifications,[]);
+});
