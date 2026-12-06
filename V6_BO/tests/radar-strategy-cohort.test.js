@@ -21,3 +21,18 @@ test('early and late windows with adequate fixed coverage give descriptive direc
 test('too few samples do not make a decline diagnosis',()=>{const s=run().strategies[0];a.equal(s.assessment.status,'insufficient-coverage');a.equal(s.assessment.averageDeltaPct,null);});
 test('missing cell blocks descriptive comparison even when remaining samples are positive',()=>{const multi=cells.flatMap(c=>[c,{...c,code:'600001'}]);const r=full({review:(d,c)=>d===cells[0].day&&c===code?null:receipt(d,c,[row(d,c,multi.findIndex(x=>x.day===d&&x.code===c))])});a.equal(r.status,'partial');a.equal(r.strategies[0].assessment.status,'cohort-incomplete');a.equal(r.strategies[0].assessment.decayCertified,false);});
 test('malformed target archive binding and inconsistent rule version fail closed',()=>{for(const patch of [{binding:null},{rules:[rule,{...rule,version:'v2'}]},{receivedAt:now+1}]){const r=run({review:(d,c)=>receipt(d,c,[row(d,c,cells.findIndex(x=>x.day===d),10,patch)])});a.equal(r.unavailableCells,8);a.equal(r.counts.observed,0);}});
+test('different original providers cannot create a combined decay conclusion even with sufficient coverage',()=>{
+ const multi=cells.flatMap(c=>[c,{...c,code:'600001'}]);
+ const r=full({review:(d,c)=>{const x=row(d,c,multi.findIndex(v=>v.day===d&&v.code===c),d<'2026-11-15'?10:-10);x.anchor.source=d<'2026-11-15'?'tencent':'eastmoney';return receipt(d,c,[x]);}});
+ const g=r.strategies[0];a.equal(g.samples,16);a.equal(g.providerScope,'mixed-original-providers');a.equal(g.assessment.status,'mixed-provider-cohort');a.equal(g.assessment.averageDeltaPct,null);a.equal(g.assessment.positiveRateDeltaPoints,null);a.equal(g.providers.length,2);a.ok(g.providers.every(p=>p.samples===8&&p.assessment.status==='insufficient-coverage'));
+});
+test('provider strata conserve root samples and allow within-source comparison only',()=>{
+ const multi=cells.flatMap(c=>[c,{...c,code:'600001'},{...c,code:'600002'},{...c,code:'600003'}]);
+ const r=run({code:null,listCells:()=>multi,review:(d,c)=>{const x=row(d,c,multi.findIndex(v=>v.day===d&&v.code===c),d<'2026-11-15'?10:-10);x.anchor.source=['600000','600001'].includes(c)?'tencent':'eastmoney';return receipt(d,c,[x]);}});
+ const g=r.strategies[0];a.equal(g.samples,32);a.equal(g.providers.reduce((n,p)=>n+p.samples,0),g.samples);a.equal(g.providers.reduce((n,p)=>n+p.observed,0),g.observed);a.equal(g.assessment.status,'mixed-provider-cohort');a.ok(g.providers.every(p=>p.samples===16&&p.assessment.status==='descriptive-decline'&&p.assessment.decayCertified===false));
+});
+test('one declared provider preserves the original descriptive comparison and incomplete archive still blocks every stratum',()=>{
+ const r=full(),g=r.strategies[0];a.equal(g.providerScope,'single-original-provider');a.equal(g.providers.length,1);a.equal(g.providers[0].provider,'tencent');a.deepEqual(g.assessment,g.providers[0].assessment);
+ const partial=full({review:(d,c)=>d===cells[0].day&&c===code?null:receipt(d,c,[row(d,c,cells.findIndex(x=>x.day===d)*2+(c===code?0:1))])});
+ a.equal(partial.status,'partial');a.ok(partial.strategies.every(s=>s.providers.every(p=>p.assessment.status==='cohort-incomplete')));
+});

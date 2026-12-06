@@ -50,7 +50,7 @@ function validateRow(x,d,c,now){
   if(x.changePct!==null||x.close!==null||x.binding!==null)return null;
   if(x.status==='pending-close'&&(!dayOK(x.targetDay)||now>=Date.parse(x.targetDay+'T15:10:00+08:00')))return null;
  }
- return {id:x.rootSignalId,day:d,code:c,rules:rules||[],status:x.status,changePct:x.changePct};
+ return {id:x.rootSignalId,day:d,code:c,rules:rules||[],provider:a?.source??null,status:x.status,changePct:x.changePct};
 }
 function newStats(){return {samples:0,observed:0,pending:0,unknown:0,positive:0,negative:0,flat:0,mean:0,observedDays:new Set()};}
 function add(s,row){
@@ -102,7 +102,7 @@ function projectRadarStrategyCohort({fromDay,day,code=null,now,listCells,review}
  for(const r of allRows)duplicates.set(r.id,(duplicates.get(r.id)||0)+1);
  const ambiguousRoots=[...duplicates.values()].filter(n=>n>1).length;
  const roots=allRows.filter(r=>duplicates.get(r.id)===1);
- const total=newStats(),groups=new Map();let unattributedRoots=0,invalidated=0;
+ const total=newStats(),groups=new Map();let unattributedRoots=0;
  for(const row of roots){
   add(total,row);
   if(!row.rules.length)unattributedRoots++;
@@ -110,16 +110,26 @@ function projectRadarStrategyCohort({fromDay,day,code=null,now,listCells,review}
    const key=JSON.stringify([rule.id,rule.version]);
    if(!groups.has(key)){
     if(groups.size>=MAX_GROUPS)return {...base,status:'range-too-broad',retainedCells:cells.length};
-    groups.set(key,{...rule,total:newStats(),early:newStats(),late:newStats()});
+    groups.set(key,{...rule,total:newStats(),early:newStats(),late:newStats(),providers:new Map()});
    }
-   const g=groups.get(key);add(g.total,row);add(row.day<=base.splitDay?g.early:g.late,row);
+   const g=groups.get(key),early=row.day<=base.splitDay;add(g.total,row);add(early?g.early:g.late,row);
+   // Equal raw-price conventions do not prove equal provider histories.
+   // Preserve the overall descriptive totals but assess time changes within
+   // one declared source rather than treating a provider mix as decay.
+   if(!g.providers.has(row.provider))g.providers.set(row.provider,{total:newStats(),early:newStats(),late:newStats()});
+   const pg=g.providers.get(row.provider);add(pg.total,row);add(early?pg.early:pg.late,row);
   }
  }
  const complete=unavailableCells===0&&ambiguousRoots===0;
  const attributionComplete=complete&&unattributedRoots===0;
  const strategies=[...groups.values()].map(g=>{
   const totals=finish(g.total),early=finish(g.early),late=finish(g.late);
-  return {id:g.id,version:g.version,...totals,early,late,assessment:assessment(early,late,attributionComplete)};
+  const providers=[...g.providers.entries()].map(([provider,p])=>{const pe=finish(p.early),pl=finish(p.late);
+   return {provider,...finish(p.total),early:pe,late:pl,assessment:assessment(pe,pl,attributionComplete)};
+  }).sort((a,b)=>a.provider.localeCompare(b.provider));
+  const mixed=providers.length>1,combined=assessment(early,late,attributionComplete);
+  return {id:g.id,version:g.version,...totals,early,late,providerScope:mixed?'mixed-original-providers':'single-original-provider',providers,
+   assessment:!attributionComplete||!mixed?combined:{status:'mixed-provider-cohort',averageDeltaPct:null,positiveRateDeltaPoints:null,decayCertified:false}};
  }).sort((a,b)=>a.id.localeCompare(b.id)||a.version.localeCompare(b.version));
  return {...base,status:complete?(roots.length?'available':'no-public-records'):'partial',
   retainedCells:cells.length,readCells,unavailableCells,scopeComplete:complete,
