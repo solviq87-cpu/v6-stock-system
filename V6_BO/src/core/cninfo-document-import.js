@@ -192,6 +192,7 @@ function inspectLocalPdf(files,{clock=Date.now}={}){
  result.pages=parsed.pages.map(p=>({...p,numericColumnLines:p.text.split(/\r?\n/).filter(line=>
   line.trim().split(/\s{2,}/).filter(cell=>numeric.test(cell)).length>=2).length,
   fieldEvidence:extractLocalPageClues(p)}));
+ result.financialReview=require('./fayo-e3-financial-table').reviewLocalFinancialReport(parsed);
  return result;
 }
 module.exports = {runDocumentCommand,inspectLocalPdf,extractLocalPageClues};

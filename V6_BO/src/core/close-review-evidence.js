@@ -232,14 +232,23 @@ function createPromotionStore(file,canPersist){
 function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchReason=fetchF10Reason,fetchBrief,clock=Date.now,poolFile,reportDirectory,canPersist=()=>true}){
  const previousPools=createPromotionStore(poolFile,canPersist);
  const days=new Map(), pending=new Map();
+ function denials(day,previousDay){
+  if(!day||normalizeDay(day)!==day)return null;
+  const result={day,sealed:previousPools.isRejected(day),broken:previousPools.isRejected(day,'broken'),
+   previousSealed:previousPools.isRejected(previousDay),archiveUnavailable:!previousPools.archiveReadable()};
+  return result.sealed||result.broken||result.previousSealed||result.archiveUnavailable?result:null;
+ }
  function retained(day){
   if(!day||normalizeDay(day)!==day)return null;
   // A retained report is not a new source receipt. A persisted denial must
   // not be bypassed through the separate report cache after a restart.
   const currentRejected=previousPools.isRejected(day)||previousPools.isRejected(day,'broken');
   if(currentRejected)return null;
-  const sanitize=report=>report?.promotion&&previousPools.isRejected(report.promotion.previousDay)?
-   {...report,promotion:null}:report;
+  const sanitize=report=>{
+   if(!report)return report;
+   const rejected=denials(day,report.promotion?.previousDay);
+   return rejected?{...report,promotion:rejected.previousSealed?null:report.promotion,poolRejections:rejected}:report;
+  };
   const memory=days.get(day)?.report;
   if(memory||!reportDirectory)return sanitize(memory||null);
   if(!previousPools.archiveReadable())return null;
@@ -360,7 +369,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const brief=result(briefResult);
    const freshEvidence=poolMatches(freshSealed,day)||poolMatches(freshBroken,day)||explicitlyRejectedPool(freshSealed,day)||explicitlyRejectedPool(freshBroken,day)||explicitlyRejectedPool(freshPrevious,previousDay)||freshDown!==null||
     reasons.length>0||seats.size>0||brief?.day===day||Number.isFinite(result(northResult))||Number.isFinite(marketTurnover(result(indexResult),day));
-   const report={day,receivedAt:freshEvidence?clock():older?.receivedAt??null,source:'东方财富',thsBrief:recover('thsBrief',brief?.day===day?brief:null),sealed,broken,reasons:[...mergedReasons.values()],reasonChannels,retained,
+   const report={day,poolRejections:denials(day,previousDay),receivedAt:freshEvidence?clock():older?.receivedAt??null,source:'东方财富',thsBrief:recover('thsBrief',brief?.day===day?brief:null),sealed,broken,reasons:[...mergedReasons.values()],reasonChannels,retained,
     retryAfterMs:completeNow?null:retryInterval,northTurnover:recover('northTurnover',result(northResult)),
     marketTurnover:recover('marketTurnover',marketTurnover(result(indexResult),day)),
     sealRate:touched?sealed.records.length/touched:null,
@@ -380,7 +389,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
   pending.set(key,task);
   try{return await task;}finally{pending.delete(key);}
  }
- return Object.assign(read,{retained});
+ return Object.assign(read,{retained,denials});
 }
 
 module.exports={createCloseReviewReader,summarizePromotion,seatFrom,marketTurnover,reasonFromF10,thsDailyBrief,fetchThsDailyBrief};
