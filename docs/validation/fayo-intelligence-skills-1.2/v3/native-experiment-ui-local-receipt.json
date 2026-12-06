@@ -1,0 +1,72 @@
+{
+  "base": "9b17de9b57a50884617bffc98d213a9ec614e8cc",
+  "dependencyPr": 766,
+  "scope": "original research diagnostics summary only; no new page, model call, source fetch or experiment writer",
+  "files": {
+    "V6_BO/public/nova/native-experiment-summary.mjs": "ea2db031205eb59bbdfc6ad916196c98d8d3b56ecb6cdb0cca044f20f9e53c12",
+    "V6_BO/public/nova/research-records.js": "daaed9661099e25ac3461fd7a4a0c001579565e180217c2adacbffb5327bbbe1",
+    "V6_BO/public/nova/fayo.css": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8",
+    "V6_BO/scripts/fayo-research-discipline-browser-check.js": "7477538fb9cfd8ba177d058787a7ff5ff867015adf9a3cb8ebcb09f97ac503d9",
+    "V6_BO/tests/native-experiment-summary.test.js": "fd1681403a2967c534fca32bc14e884c9bdae1ac68033f3681d6b702f01b3ba0",
+    "V6_BO/config/system-governance.json": "30c2665d9817aa32202bc3d19034fc122884624438b11e9fe06bbbc3a989c42a"
+  },
+  "projector": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "skip": 0
+  },
+  "staticAndView": {
+    "command": "node --test --test-reporter=tap V6_BO/scripts/build-fayo-static.test.js V6_BO/tests/native-experiment-summary.test.js V6_BO/tests/fayo-r-forecast-coverage-view.test.js",
+    "tests": 31,
+    "pass": 31,
+    "fail": 0,
+    "skip": 0
+  },
+  "browser": {
+    "command": "V6_UI_BROWSER=/usr/bin/chromium V6_UI_QA_DIR=<isolated output> node V6_BO/scripts/fayo-research-discipline-browser-check.js",
+    "viewports": [
+      1366,
+      390
+    ],
+    "themes": [
+      "original-dark",
+      "original-product-reading-surface"
+    ],
+    "result": "all original and new assertions passed",
+    "firstFailures": "First two additions disrupted original selected-question/expanded-details fixture state. Moved archive scenarios after unchanged original model assertions; no assertion removed or relaxed. Kept both failures.",
+    "summaryMinTargetHeightPx": 44,
+    "minimumObservedTextContrast": {
+      "dark": 5.5969950672891775,
+      "light": 6.486102710215184
+    },
+    "fixtureOnly": true,
+    "originalAssertionLinesRetained": 37
+  },
+  "static": "npm run check (V6_BO), exit0",
+  "types": "PATH=/workspace/fayo-v3-risk/V6_BO/node_modules/.bin:$PATH npm run check:tactics (V6_BO), exit0",
+  "governance": {
+    "tests": 13,
+    "pass": 13,
+    "idsAndStatusesUnchanged": true,
+    "v3ScopeMappingUnchanged": true
+  },
+  "reviewArtifact": {
+    "scope": "frontend-only-backend-required",
+    "bytes": 2023119,
+    "sha256": "e5f95084c23ccbfedb6d7845eaee08aa83a8c6e6f9039f61967f2697f8e63bd6",
+    "newModuleIncluded": true,
+    "published": false,
+    "opened": false
+  },
+  "limits": [
+    "snapshot catalogue currently exposes only its first bounded page; UI states displayed subset and total explicitly",
+    "no full-report or account rendering, experiment creation, resume or promotion",
+    "real phone, browser text zoom, whole application accessibility/performance and production acceptance not certified",
+    "unmerged dependency766 and exact UI commit CI/reviews remain gates"
+  ],
+  "productionWrite": false,
+  "notification": false,
+  "realTrading": false,
+  "v3EffectiveDenominator": null
+}
