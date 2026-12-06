@@ -1,0 +1,131 @@
+✖ a later intraday unlock does not prove an opening buy at the upper limit (7.487277ms)
+✖ an opening lower-limit sell stays held despite a later rebound (8.084358ms)
+✖ explicit unknown daily limits cannot borrow a current stock limit (0.381625ms)
+✖ declared no-limit sessions do not silently use the limited-price model (0.325652ms)
+✖ slippage respects supplied upper and lower price boundaries (2.605361ms)
+✖ replays from an older execution model cannot be relabeled by a new comparison (3.527673ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.188891
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-portfolio-opening-limits.test.js:8:1
+✖ a later intraday unlock does not prove an opening buy at the upper limit (7.487277ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-opening-limits.test.js:10:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-opening-limits.test.js:12:1
+✖ an opening lower-limit sell stays held despite a later rebound (8.084358ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(p.orders.some(o=>o.side==='sell'&&o.date===dates[33]&&o.status==='blocked'))
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-opening-limits.test.js:14:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-opening-limits.test.js:17:1
+✖ explicit unknown daily limits cannot borrow a current stock limit (0.381625ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-opening-limits.test.js:19:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /制度|涨跌停/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-opening-limits.test.js:21:1
+✖ declared no-limit sessions do not silently use the limited-price model (0.325652ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-opening-limits.test.js:23:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /不适用/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-opening-limits.test.js:25:1
+✖ slippage respects supplied upper and lower price boundaries (2.605361ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  11.0999 !== 11
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-opening-limits.test.js:28:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 11.0999,
+    expected: 11,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-opening-limits.test.js:30:1
+✖ replays from an older execution model cannot be relabeled by a new comparison (3.527673ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-opening-limits.test.js:33:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /回放输入指纹/,
+    operator: 'throws',
+    diff: 'simple'
+  }

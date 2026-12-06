@@ -3,6 +3,8 @@
 // price, corporate-action assertion, production weight or external model API.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {detectPatterns}=require('../strategy/a-share-patterns');
+const {hasQuoteConflict}=require('../strategy/feed-quality');
+const {barOwnersMatch}=require('../strategy/kline-bar-validation');
 const OBJECTIVE='next-session-reported-candle-direction-v1',RULE='fixed-pattern-balance-candle-v1';
 const MIN_DAYS=20,MAX_EVENTS=500,MAX_FILE=1024*1024,MAX_TOTAL=128*1024*1024;
 const flags={researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
@@ -55,6 +57,11 @@ function validate(input,now){
  const {stock,observationHash,evidenceBundleHash,decisionAt,tradeDates}=input||{},id=identity(stock);
  if(!time(now)||!time(decisionAt)||decisionAt>now||!sealed(observationHash)||!sealed(evidenceBundleHash)||!Array.isArray(tradeDates)||tradeDates.length<2||tradeDates.length>1000||tradeDates.some((d,i)=>!day(d)||(i&&d<=tradeDates[i-1])))throw Error('观察引用、决策时间或明确交易日历无效');
  const observedAt=stamp(stock.observedAt);if(!time(observedAt)||observedAt>decisionAt||!Array.isArray(stock.bars)||!stock.bars.length||stock.bars.length>500)throw Error('观察时间或K线范围无效');
+ // Reject objections before normalization can discard ownership or quality fields.
+ if(!barOwnersMatch(stock,stock.bars))throw Error('研究日K证券或市场身份不一致');
+ const evidenceRows=[stock,stock.feed,...stock.bars];
+ if(evidenceRows.some(hasQuoteConflict))throw Error('研究来源冲突或冲突声明无效');
+ if(evidenceRows.some(row=>['withdrawn','retracted','superseded'].some(key=>row?.[key]===true)))throw Error('研究证据已撤回或替代');
  let previous='';const indices=new Map(tradeDates.map((d,i)=>[d,i]));
  const bars=stock.bars.map(b=>{
   if(!b||b.closed===false||b.isClosed===false||!day(b.date)||b.date<=previous||!indices.has(b.date)||!['open','high','low','close','volume'].every(k=>finite(b[k]))||Math.min(b.open,b.close,b.low)<=0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close)||!Number.isSafeInteger(b.volume)||b.volume<0)throw Error('研究OHLCV或日期无效');previous=b.date;

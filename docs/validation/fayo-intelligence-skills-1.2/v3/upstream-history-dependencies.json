@@ -1,0 +1,110 @@
+[
+  {
+    "project": "zzshare",
+    "pinnedSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+    "fetchedOriginSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+    "recentHistory": [
+      "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4 docs: label group 2702 QR code and expiry",
+      "9b977429b4a4dd75bd6ac45964346935cedb8875 docs: add second group QR code beside returns chart",
+      "87e5984757d3a4f5206e1c52914fe85ee759293f docs: clarify market data coverage and research workflows",
+      "cd3cf905ed7f026d70f96f17757b25b60b78b176 docs: improve zzshare agent skill guidance",
+      "e3119c61d8842e264adda8f1a20366bedc56727c docs: move Agent support section before Pro Tips",
+      "870a8c7bc6fa0987641d8ac943e70b9c55374240 feat: publish resilient transport and structured Agent support in 0.4.19"
+    ],
+    "highestFetchedVersionTag": "v0.4.19",
+    "historyFetchScope": "30 additional commits; not full historical enumeration",
+    "productionInstalled": false,
+    "dataEntitlementVerified": false,
+    "pyprojectSha256": "7159ee98174b6680f23f6176f873098c63f8bbafe0f9183b7dfe1cd23cc8f066",
+    "declaredVersion": "0.4.19",
+    "requiresPython": ">=3.8",
+    "baseDependencies": [
+      "requests>=2.25.0",
+      "pandas>=1.3.0"
+    ],
+    "optionalDependencyGroups": [
+      "mcp"
+    ],
+    "reviewedFileSha256": {
+      "CHANGELOG.md": "1c68b8a1049d46576beb73c2db1284e9b9fac01c18bfc72e6107ab91cc629922",
+      "README.md": "d4702e0214b1d6cb33d7abc43f79facca8381ee9a2d0f97640f281e1fff2419c",
+      "LICENSE": "175e1df9f7ad4dd51e39072fd8a7f08daba04db911b4846921ac3199199a0870"
+    }
+  },
+  {
+    "project": "a-stock-data",
+    "pinnedSha": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+    "fetchedOriginSha": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+    "recentHistory": [
+      "0121f1ed0fa44025c13f96cb8b03062b31fc3938 fix(#66): 逐笔换用腾讯成交明细接口、只在整秒分界处接头；宏观日历收下没评级的条目（v3.10.5）",
+      "f21534946c42be3ad048ac938eecb1bad84cb8ab （金融开源）docs: v3.10.4 CHANGELOG 改用中性来源说法",
+      "2be2e1b90df32df0047bd4b119ca8e743aa1023c （金融开源）docs: v3.10.4 版本号、CHANGELOG、README 同步（#64）",
+      "482565366cc28e3887bd7d213b5293584ea0ed18 （金融开源）fix(#64): 基金复权补读新浪 s/u（等差+折算口径）",
+      "bf447c1d05fa75eac907426601d602125c81a0cd docs: v3.10.3 CHANGELOG 测试计数更正，新增测试示例换中性占位名",
+      "cb57c7aba720380b48a11dd065c6db57a2c39db9 chore: 去掉赞助按钮（FUNDING.yml）"
+    ],
+    "highestFetchedVersionTag": "v3.10.5",
+    "historyFetchScope": "30 additional commits; not full historical enumeration",
+    "productionInstalled": false,
+    "dataEntitlementVerified": false,
+    "reviewedFileSha256": {
+      "CHANGELOG.md": "e0a7b83f145c6081b69622174fbe9c86b04985a719f7bf4235bbbcb0ab32af12",
+      "README.md": "bda3cfbeef2cf7410a625fb800bfacfa11d9e831fb1b0c87174f80531e211eda",
+      "LICENSE": "199bab40163ad21135c2c4d5db43bffdadb14ed80762b048f04931cc48700bbf"
+    }
+  },
+  {
+    "project": "risk-aware",
+    "pinnedSha": "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1",
+    "fetchedOriginSha": "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1",
+    "recentHistory": [
+      "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1 Website: its own icon, and installable as an app that always loads the latest version (#73)",
+      "6f8fbb5e3df34e37afa54628edfe82aed575dcfe CI: Bump sigstore/cosign-installer (#71)",
+      "40df24d3bcbf5fe1e943bc2952f943f6202ea8c1 Drop the Open Market News dataset; pull imports a folder you collected (0.10.1) (#69)",
+      "8033f3fa9165244658d212bb7ef3ca2627743009 Open news anyone may share: agency releases and GDELT headlines, collected hourly (0.10.0) (#68)",
+      "413fb06cd3def24307a5ed17de1672dc661f837b Use the dashboard on your phone, at home or away, with an access code (0.9.0) (#66)",
+      "1782e4aa10c949aa7aa97a9cba375473f063a7fa Website deploys survive a slow artifact API: deploy in its own job with one retry (#64)"
+    ],
+    "highestFetchedVersionTag": "v0.10.1",
+    "historyFetchScope": "30 additional commits; not full historical enumeration",
+    "productionInstalled": false,
+    "dataEntitlementVerified": false,
+    "pyprojectSha256": "f9914862fbeec4fbe856c8b7941568f66207247d07f5a152e4c2c7f461d4fb6e",
+    "declaredVersion": "0.10.1",
+    "requiresPython": ">=3.10",
+    "baseDependencies": [
+      "pandas>=2.2",
+      "numpy>=1.26",
+      "yfinance>=0.2.54",
+      "requests>=2.31",
+      "feedparser>=6.0",
+      "beautifulsoup4>=4.12",
+      "pyyaml>=6.0",
+      "pydantic>=2.6",
+      "typer>=0.12",
+      "rich>=13.7",
+      "python-dotenv>=1.0",
+      "matplotlib>=3.8",
+      "mcp>=1.2"
+    ],
+    "optionalDependencyGroups": [
+      "ibkr",
+      "schwab",
+      "tastytrade",
+      "futu",
+      "tiger",
+      "longbridge",
+      "dashboard",
+      "llm",
+      "mcp",
+      "brokers",
+      "all",
+      "dev"
+    ],
+    "reviewedFileSha256": {
+      "CHANGELOG.md": "fabea1a3a78deac811b4f2e36a0a5aa02eac3c1719bf60e0658951a82563e2e6",
+      "README.md": "0b816741feee666b326ccc5b57b5be906bb39210484297071d1f9d714a0fd3ee",
+      "LICENSE": "6a18ea2827c5e5c6b90c40bc1dbff67c09d21a1c4af865119c4be223ee3d8978"
+    }
+  }
+]

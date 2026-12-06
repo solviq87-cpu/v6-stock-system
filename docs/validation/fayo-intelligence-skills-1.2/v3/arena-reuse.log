@@ -1,0 +1,31 @@
+✔ native daily evaluates each date with prefix only, no fabricated Python or GPT results (35.851899ms)
+✔ native daily has reproducible provenance and no forward leakage from later bars (32.112163ms)
+✔ rejects snapshot observed after signal date or for another stock (9.646723ms)
+✔ missing GPT factor fields never become zero or fake research pass (14.523059ms)
+✔ native runner rejects orphan, future and non-session evidence keys (1.115689ms)
+✔ default native clock is an explicit undated deterministic reconstruction, not a source receipt (36.820426ms)
+✔ a delayed close never enters earlier price-rule replay and does not suppress independent strategies (20.843349ms)
+✔ unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts (39.562672ms)
+✔ a malformed Python result is quarantined for its own security-day while the other verdicts survive (13.063344ms)
+✔ unified pipeline runs native daily research without Python and explicitly marks Python unconfigured (29.494234ms)
+✔ unified pipeline executes trusted Python per date and feeds evidence into strategy replay (684.313904ms)
+✔ unified pipeline rejects fabricated future dates from Python before producing a report (20.456191ms)
+✔ 四套策略信号独立计账，t 日收盘信号只能在 t+1 开盘成交，并执行 T+1 (8.113557ms)
+✔ 停牌、零成交、一字涨停、ST 全部阻止新仓且保留可审核拒绝记录 (6.389823ms)
+✔ 无法卖出的停牌股票保留持仓，现金与持仓账本不造假 (4.244025ms)
+✔ 重复、未来观察、未知策略、非法成本及越界配置全部拒绝 (1.832977ms)
+✔ 真实行情审核不把模拟行情或没有复权来源的历史标记成外部已验证 (1.175088ms)
+✔ 行情质量报告指出零成交和潜在公司行为大跳空，不自动修改历史价格 (0.811712ms)
+✔ 统一工程使用原生真实信号证据驱动四个隔离账户，而非伪造 pass (113.787063ms)
+✔ 修改未来K线不能改变更早交易日生成的原生策略信号 (38.443338ms)
+✔ 最低佣金计入可买数量，独立账户不产生负现金或无效订单 (0.669127ms)
+✔ one project produces native evidence, research ranking, ledger and risk gate (68.727401ms)
+✔ unified project rejects future-dated snapshot evidence (3.229588ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 845.709991

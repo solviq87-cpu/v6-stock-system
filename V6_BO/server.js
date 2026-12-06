@@ -25429,11 +25429,11 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     }).catch(()=>reply({ok:false,error:'研究档案任务未完成，原档案保留'},503));
     if(req.method==='GET'){
       try{
-        const allowed=['symbol','runId','compareId','screenId','asOf','offset','limit','status','minScore','export','token'];
+        const allowed=['symbol','runId','compareId','screenId','asOf','offset','experimentOffset','limit','status','minScore','export','token'];
         if([...u.searchParams.keys()].some(k=>!allowed.includes(k)))throw Error('未知研究查询');
         if([...u.searchParams.keys()].some(k=>u.searchParams.getAll(k).length!==1)||u.searchParams.has('export')&&!['0','1'].includes(u.searchParams.get('export')))throw Error('重复或无效查询');
         const query=Object.fromEntries([...u.searchParams].filter(([k])=>['symbol','runId','compareId','screenId','status'].includes(k)));
-        for(const key of ['asOf','offset','limit','minScore'])if(u.searchParams.has(key)){if(!/^\d+(\.\d+)?$/.test(u.searchParams.get(key)))throw Error('无效数值');query[key]=Number(u.searchParams.get(key));}
+        for(const key of ['asOf','offset','experimentOffset','limit','minScore'])if(u.searchParams.has(key)){if(!/^\d+(\.\d+)?$/.test(u.searchParams.get(key)))throw Error('无效数值');query[key]=Number(u.searchParams.get(key));}
         const accounts=Object.fromEntries(Object.entries(PAPER).map(([id,a])=>[id,{positions:Object.fromEntries(Object.entries(a.positions||{}).map(([symbol,p])=>[symbol,Object.fromEntries(['name','shares','buyPrice','cost','buyTs','locked','mute'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))]))}]));
         const symbols=new Set(Object.values(accounts).flatMap(a=>Object.keys(a.positions))),quotes=[...S.lastPx].filter(([s])=>symbols.has(s));
         return job({action:'view',root,query,accounts,quotes,now:Date.now(),export:u.searchParams.get('export')==='1'});

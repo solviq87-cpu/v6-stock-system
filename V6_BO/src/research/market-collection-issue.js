@@ -5,10 +5,12 @@
 const adapterIssues = new Set([
   'access-denied', 'rate-limited', 'timeout', 'network-unavailable',
   'certificate-error', 'http-error', 'source-failed', 'empty-response',
-  'invalid-response', 'invalid-clock', 'no-usable-data', 'local-capacity'
+  'invalid-response', 'invalid-clock', 'no-usable-data', 'local-capacity',
+  'legacy-cooldown-unattributed'
 ]);
 function collectionIssue(error) {
   if (error instanceof SyntaxError) return 'invalid-response';
+  if (error?.code === 'MARKET_RESTRICTED' && error.restrictionOrigin === 'legacy-other-unattributed') return 'legacy-cooldown-unattributed';
   const status = error?.statusCode ?? error?.status ?? error?.response?.status;
   if (status === 401 || status === 403) return 'access-denied';
   if (status === 429) return 'rate-limited';

@@ -1,0 +1,24 @@
+{
+  "observedAt": "2026-12-05T18:53:28.664Z",
+  "productionVersion": "20261205aa",
+  "productionServerSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+  "processStartedAt": "2026-12-05T18:53:23.026Z",
+  "loadedMatchesDiskByMtime": true,
+  "versionToGitShaVerified": false,
+  "repositoryServerSha256": "bce7e97b2aeff40c7091d1dd8526b9651cefa4810d18222a843148ac9d9ddd55",
+  "serverBytesMatchRepository": false,
+  "marketRecoveryPhase": "partial",
+  "referenceDay": "2026-12-04",
+  "continuity": {
+    "observedAt": "2026-12-05T18:53:40.596Z",
+    "allFiveFilesPresent": true,
+    "historicalContinuityVerified": false,
+    "feishuDeliveryVerified": false
+  },
+  "productionModified": false,
+  "notes": [
+    "Different process identity observed compared to 18:12 UTC; exit cause unknown",
+    "Recent log shows repeated startup sequences, local push log fallback, supplier restrictions and insufficient candidate evidence",
+    "No raw business logs, individual securities, configuration contents or private file hashes copied"
+  ]
+}

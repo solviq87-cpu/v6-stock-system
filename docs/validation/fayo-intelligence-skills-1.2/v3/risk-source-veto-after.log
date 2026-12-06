@@ -1,0 +1,24 @@
+✔ missing independent regime and missing quote remain unknown and non-tradable (3.111114ms)
+✔ explicit ST risk remains blocked even with complete research evidence (0.342464ms)
+✔ complete research evidence is not a buy signal (0.288414ms)
+✔ live market research integrates risk evidence without altering candidate rank (5.972114ms)
+✔ research page exposes read-only evidence table (0.990758ms)
+✔ blocked candidate never counts as evidence-ready even with full matching data (0.590998ms)
+✔ malformed candidates and intersections are rejected without crashing or suppressing later valid candidates (0.334523ms)
+✔ candidate cap counts accepted unique codes, not invalid input positions (1.457591ms)
+✔ duplicate candidates retain original explicit IDs, strategy versions and ranks; any hard risk vetoes the group (0.657207ms)
+✔ late duplicate after the display cap cannot bypass the hard-risk veto (1.714326ms)
+✔ conflicting quote-time evidence remains unknown in the strict live consumer (0.418649ms)
+✔ original quote hard risk cannot disappear when a strategy omits or denies it (8.175165ms)
+✔ matched intersection retains its explicit hard-risk veto (1.267074ms)
+✔ declared unknown or malformed source risk fields cannot become complete research evidence (0.597477ms)
+✔ a risky duplicate source quote cannot hide behind a clean first observation (0.216846ms)
+✔ unrelated source risk does not contaminate a candidate and ordinary research remains read-only (0.329125ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.89787

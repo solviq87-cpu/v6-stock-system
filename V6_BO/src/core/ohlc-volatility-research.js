@@ -4,6 +4,7 @@
 const {validateHistoricalBars}=require('../strategy/feed-quality');
 const {createHash}=require('node:crypto');
 const {closeSequenceResearch}=require('./close-sequence-research');
+const {highLowSpreadReview,logRatio}=require('./high-low-spread-review');
 const formulas={
  parkinson:'mean(log(H/L)^2)/(4*log(2))',
  garmanKlass:'mean(0.5*log(H/L)^2-(2*log(2)-1)*log(C/O)^2)',
@@ -21,7 +22,6 @@ const formulaFingerprint=createHash('sha256').update(JSON.stringify({formulas,as
 const finite=Number.isFinite;
 function sum(xs){let total=0,correction=0;for(const x of xs){const next=total+x;correction+=Math.abs(total)>=Math.abs(x)?total-next+x:x-next+total;total=next;}return total+correction;}
 function variance(xs){let count=0,mean=0,m2=0;for(const x of xs){const delta=x-mean;mean+=delta/++count;m2+=delta*(x-mean);}return count>1?Math.max(0,m2/(count-1)):null;}
-function logRatio(a,b){const ratio=a/b;return ratio>0&&finite(ratio)?Math.log(ratio):Math.log(a)-Math.log(b);}
 function ohlcVolatilityResearch(bars,{asOf,priceBasis,source='unknown',symbol,sampleSet='unknown',periodsPerYear=252}={}){
  source=typeof source==='string'&&source.length<=160?source:'unknown';
  const base={schemaVersion:1,mode:'ohlc-descriptive-research',status:'not-evaluated',canTrade:false,canNotify:false,autoPromotion:false,
@@ -56,15 +56,21 @@ function ohlcVolatilityResearch(bars,{asOf,priceBasis,source='unknown',symbol,sa
   if(b.close>=peak){if(underwater)completedDurations.push(underwater);underwater=0;peak=b.close;}else{underwater++;maxUnderwater=Math.max(maxUnderwater,underwater);}
   const drawdown=100*(1-b.close/peak);squaredDrawdowns.push(drawdown*drawdown);maxDrawdown=Math.max(maxDrawdown,drawdown);
  }
- const simple=close.map(Math.expm1),tailMass=n*.05;
+ const tailMass=n*.05;
  let es=null;
- if(tailMass>=5&&simple.every(finite)){
-  const sorted=[...simple].sort((a,b)=>a-b),whole=Math.floor(tailMass),fraction=tailMass-whole;
-  es=-100*(sum(sorted.slice(0,whole))+(fraction?fraction*sorted[whole]:0))/tailMass;
+ if(tailMass>=5){
+  // expm1 preserves ordering; a gain outside the loss tail need not be representable.
+  const sorted=[...close].sort((a,b)=>a-b),whole=Math.floor(tailMass),fraction=tailMass-whole;
+  const tail=sorted.slice(0,whole).map(Math.expm1);
+  const boundary=fraction?fraction*Math.expm1(sorted[whole]):0;
+  if(tail.every(finite)&&finite(boundary)){
+   const estimate=-100*((sum(tail)+boundary)/tailMass);
+   if(finite(estimate))es=estimate;
+  }
  }
  return {...base,status:'descriptive-only',sample:{referenceDate:bars[0].date,from:bars[1].date,to:bars.at(-1).date,returnObservations:n,rangeObservations:n,periodsPerYear,calendarCoverageCertified:false,
   availabilityClocksProvidedForEveryBar:bars.every(b=>clocks.some(k=>Object.hasOwn(b,k)))},estimates,
-  estimatedSpread:require('./high-low-spread-review').highLowSpreadReview(bars,priceBasis),
+  estimatedSpread:highLowSpreadReview(bars,priceBasis),
   decomposition:{overnightVariance:ov,intradayVariance:iv,overnightSquared,intradaySquared,crossTerm,realizedClosePath:totalSquared,reconciliationError:totalSquared-overnightSquared-intradaySquared-crossTerm},
   sequenceResearch:closeSequenceResearch(bars,close,{symbol,source,asOf}),
   pathRisk:{ulcerIndexPct:Math.sqrt(mean(squaredDrawdowns)),maxDrawdownPct:maxDrawdown,maxUnderwaterObservedBars:maxUnderwater,ongoingUnderwaterObservedBars:underwater,completedUnderwaterObservedBars:completedDurations,

@@ -34,10 +34,13 @@ export function renderStrategyComparison(data){
  if(data?.schemaVersion!==1||data.mode!=='native-strategy-protocol-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status==='unavailable'||!Array.isArray(data.systems)||data.systems.length!==4||new Set(data.systems.map(r=>r?.id)).size!==4||data.systems.some(r=>!r||!Object.hasOwn(labels,r.id))){
   host.append(h('p',{class:'fy-note',role:'status'},'同条件回放未完成 · '+(data?.reason||'缺少可核对的研究协议')));return host;
  }
+ const group=data.fairComparisonGroup,hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ const groupBound=group?.schemaVersion===1&&group.status==='input-identity-bound-not-certified'&&group.productionCertified===false&&group.rankingAuthorized===false&&hash(group.fingerprint)&&group.inputs?.datasetFingerprint===data.datasetFingerprint&&group.inputs?.protocolFingerprint===data.protocolFingerprint&&[group.inputs?.datasetFingerprint,group.inputs?.protocolFingerprint,group.inputs?.snapshotsFingerprint,group.inputs?.pythonEvidenceFingerprint].every(hash)&&['native-paper-prior-liquidity-v1','native-paper-prior-liquidity-open-limits-v2','native-paper-prior-liquidity-daily-state-v3'].includes(group.inputs?.executionModelVersion);
  const p=data.protocol||{},status=r=>strategyReplayStatus(r.status);
  host.append(h('p',{class:'fy-note',role:'status'},'共同可评估信号 '+value(data.commonEvaluatedSignals)+' / '+value(data.totalCandidateSignals)+' · '+(data.commonEvaluatedSignals>0?'仅为同协议描述，未选出赢家。':'覆盖不足，不能判定策略优劣。')),
   h('p',{class:'fy-muted'},'同一导入样本 · '+String(data.source||'来源未知')+' · '+String(data.dataset?.stocks??'未知')+'只证券；信号 '+String(p.signalStart||'未知')+' 至 '+String(p.signalEnd||'未知')),
   h('p',{class:'fy-muted'},'各体系独立使用相同研究资金 '+value(p.initialCash)+'；佣金 '+value(p.feeBps)+'bp、滑点 '+value(p.slippageBps)+'bp、卖出税费 '+value(p.sellTaxBps)+'bp、最低佣金 '+value(p.minCommission)+'（均为研究设定）。'),
+  h('p',{class:'fy-note','data-fair-comparison-group':groupBound?'identity-bound':'unverified'},groupBound?'已记录实验条件身份；跨报告比较仍需核验同一分组及原始证据。':'实验条件身份待核验；跨报告比较条件尚未满足。'),
   h('div',{class:'fy-signal-comparison-grid','aria-label':'四体系原覆盖与回放状态'},data.systems.map(r=>{
    const eligible=r.status==='paper-estimate',ret=paperMetric(r.paperReturnPct,eligible),drawdown=paperMetric(r.paperDrawdownPct,eligible);
    return h('article',{class:'fy-signal-comparison-card','data-research-status':eligible?'paper':r.status==='no-buy-fills'?'empty':'unknown'},
@@ -71,6 +74,8 @@ export function renderStrategyComparison(data){
    h('p',{},'最多持仓 '+value(p.maxPositions)+'，单笔研究资金比例 '+(finite(p.allocationPct)?format(p.allocationPct*100)+'%':'未知')+'；账面回撤暂停阈值 '+value(p.maxDrawdownPct)+'%。这些设定不改变正式账户风险预算。'),
    h('p',{},'输入记录的取得时点 '+(data.retrievedAt?dateTime(data.retrievedAt):'未知')+'（未独立核验）；不代表每个历史日当时已知的信息。'),
    h('ul',{},(data.limitations||[]).map(text=>h('li',{},text))),
+   h('p',{class:'fy-muted'},'执行模型版本 '+(groupBound?group.inputs.executionModelVersion:'未知')),
+   h('p',{class:'fy-muted'},'实验条件身份 '+(groupBound?group.fingerprint:'未知')),
    h('p',{class:'fy-muted'},'数据指纹 '+String(data.datasetFingerprint||'未知')),
    h('p',{class:'fy-muted'},'信号指纹 '+String(data.signalsFingerprint||'未知')),
    h('p',{class:'fy-muted'},'协议指纹 '+String(data.protocolFingerprint||'未知'))));

@@ -1,0 +1,86 @@
+test_all_wrappers_propagate_failures (test_transport_offline.TransportTests.test_all_wrappers_propagate_failures) ... ok
+test_backoff_configuration (test_transport_offline.TransportTests.test_backoff_configuration) ... 2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 2.0s
+2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 2/3 after 3.0s
+ok
+test_budget_caps_attempt_timeout (test_transport_offline.TransportTests.test_budget_caps_attempt_timeout) ... ok
+test_budget_detects_late_response (test_transport_offline.TransportTests.test_budget_detects_late_response) ... ok
+test_budget_prevents_long_wait (test_transport_offline.TransportTests.test_budget_prevents_long_wait) ... ok
+test_business_errors_with_data_still_raise (test_transport_offline.TransportTests.test_business_errors_with_data_still_raise) ... ok
+test_daily_minute_and_realtime_successful_empty_frames (test_transport_offline.TransportTests.test_daily_minute_and_realtime_successful_empty_frames) ... ok
+test_error_statuses_not_empty (test_transport_offline.TransportTests.test_error_statuses_not_empty) ... ok
+test_invalid_configuration (test_transport_offline.TransportTests.test_invalid_configuration) ... ok
+test_invalid_json_and_envelope (test_transport_offline.TransportTests.test_invalid_json_and_envelope) ... ok
+test_long_retry_after_is_not_shortened (test_transport_offline.TransportTests.test_long_retry_after_is_not_shortened) ... ok
+test_network_and_timeout_retry_exhaustion (test_transport_offline.TransportTests.test_network_and_timeout_retry_exhaustion) ... 2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/1 after 0.0s
+2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/1 after 0.0s
+ok
+test_no_retry_permanent_statuses (test_transport_offline.TransportTests.test_no_retry_permanent_statuses) ... ok
+test_owned_session_closed_once (test_transport_offline.TransportTests.test_owned_session_closed_once) ... ok
+test_partial_stock_basic_results_not_returned_on_failure (test_transport_offline.TransportTests.test_partial_stock_basic_results_not_returned_on_failure) ... ok
+test_retry_after_seconds_and_http_date (test_transport_offline.TransportTests.test_retry_after_seconds_and_http_date) ... 1970-01-01 00:01:40 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 5.0s
+1970-01-01 00:01:40 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 5.0s
+ok
+test_session_reused_and_external_session_not_owned (test_transport_offline.TransportTests.test_session_reused_and_external_session_not_owned) ... ok
+test_successful_empty_data_preserved (test_transport_offline.TransportTests.test_successful_empty_data_preserved) ... ok
+test_tls_and_invalid_url_not_retried (test_transport_offline.TransportTests.test_tls_and_invalid_url_not_retried) ... ok
+test_transient_statuses_retry_and_close (test_transport_offline.TransportTests.test_transient_statuses_retry_and_close) ... 2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+2026-12-05 18:41:57 - zzshare - [33mWARNING[0m - Temporary request failure; retry 1/3 after 0.0s
+ok
+test_tuple_timeouts_forwarded (test_transport_offline.TransportTests.test_tuple_timeouts_forwarded) ... ok
+test_wrappers_propagate_exhausted_network_errors (test_transport_offline.TransportTests.test_wrappers_propagate_exhausted_network_errors) ... ok
+test_bse_code_is_not_accepted_as_shanghai_margin (test_official_data.OfficialDataTests.test_bse_code_is_not_accepted_as_shanghai_margin) ... ok
+test_bse_cookie_redirect_retried_once (test_official_data.OfficialDataTests.test_bse_cookie_redirect_retried_once) ... ok
+test_bse_pagination_units_and_zero_book (test_official_data.OfficialDataTests.test_bse_pagination_units_and_zero_book) ... ok
+test_bse_repeated_redirect_fails (test_official_data.OfficialDataTests.test_bse_repeated_redirect_fails) ... ok
+test_bse_stale_duplicate_incomplete_drift_fail (test_official_data.OfficialDataTests.test_bse_stale_duplicate_incomplete_drift_fail) ... ok
+test_bse_wrong_code_or_missing_book_fails (test_official_data.OfficialDataTests.test_bse_wrong_code_or_missing_book_fails) ... ok
+test_calendar_invalid_parameters (test_official_data.OfficialDataTests.test_calendar_invalid_parameters) ... ok
+test_calendar_leap_year_and_source_flags (test_official_data.OfficialDataTests.test_calendar_leap_year_and_source_flags) ... ok
+test_calendar_missing_duplicate_wrong_month_and_unknown_flags (test_official_data.OfficialDataTests.test_calendar_missing_duplicate_wrong_month_and_unknown_flags) ... ok
+test_cni_current_file_keeps_month_end (test_official_data.OfficialDataTests.test_cni_current_file_keeps_month_end) ... ok
+test_cni_hong_kong_code_is_not_padded_into_shenzhen (test_official_data.OfficialDataTests.test_cni_hong_kong_code_is_not_padded_into_shenzhen) ... ok
+test_cni_unsupported_security_fails (test_official_data.OfficialDataTests.test_cni_unsupported_security_fails) ... ok
+test_csi_leading_zeros_dates_provenance (test_official_data.OfficialDataTests.test_csi_leading_zeros_dates_provenance) ... ok
+test_http_errors_propagate (test_official_data.OfficialDataTests.test_http_errors_propagate) ... ok
+test_index_code_and_provider_validation_before_network (test_official_data.OfficialDataTests.test_index_code_and_provider_validation_before_network) ... ok
+test_index_missing_column_wrong_code_duplicate_and_mixed_dates (test_official_data.OfficialDataTests.test_index_missing_column_wrong_code_duplicate_and_mixed_dates) ... ok
+test_malformed_and_empty_excel_fail (test_official_data.OfficialDataTests.test_malformed_and_empty_excel_fail) ... ok
+test_malformed_pagination_totals_are_not_truncated (test_official_data.OfficialDataTests.test_malformed_pagination_totals_are_not_truncated) ... ok
+test_margin_filter_empty_is_distinct_from_source_failure (test_official_data.OfficialDataTests.test_margin_filter_empty_is_distinct_from_source_failure) ... ok
+test_returned_margin_security_matches_exchange (test_official_data.OfficialDataTests.test_returned_margin_security_matches_exchange) ... ok
+test_sse_incomplete_stale_or_schema_drift_fail (test_official_data.OfficialDataTests.test_sse_incomplete_stale_or_schema_drift_fail) ... ok
+test_sse_margin_preserves_missing_short_amount_and_zero_buy (test_official_data.OfficialDataTests.test_sse_margin_preserves_missing_short_amount_and_zero_buy) ... ok
+test_szse_excel_units_and_thousands_separator (test_official_data.OfficialDataTests.test_szse_excel_units_and_thousands_separator) ... ok
+test_valuation_keeps_two_denominators_and_null (test_official_data.OfficialDataTests.test_valuation_keeps_two_denominators_and_null) ... ok
+test_weight_percent_not_fraction (test_official_data.OfficialDataTests.test_weight_percent_not_fraction) ... ok
+test_weights_invalid_total (test_official_data.OfficialDataTests.test_weights_invalid_total) ... ok
+test_all_tencent_checkpoints (test_v37_adjust_factor.SinaAdjustTests.test_all_tencent_checkpoints) ... ok
+test_dataframe_dates_index_and_metadata (test_v37_adjust_factor.SinaAdjustTests.test_dataframe_dates_index_and_metadata) ... ok
+test_existing_empty_early_and_zero_checks (test_v37_adjust_factor.SinaAdjustTests.test_existing_empty_early_and_zero_checks) ... ok
+test_fund_factor_must_be_one (test_v37_adjust_factor.SinaAdjustTests.test_fund_factor_must_be_one) ... ok
+test_fund_fields_match_raw_fixtures (test_v37_adjust_factor.SinaAdjustTests.test_fund_fields_match_raw_fixtures) ... ok
+test_fund_fixture_invariants (test_v37_adjust_factor.SinaAdjustTests.test_fund_fixture_invariants) ... ok
+test_fund_qfq_rounded_zero_rejected (test_v37_adjust_factor.SinaAdjustTests.test_fund_qfq_rounded_zero_rejected) ... ok
+test_http_404_remains_http_error (test_v37_adjust_factor.SinaAdjustTests.test_http_404_remains_http_error) ... ok
+test_invalid_kind_is_value_error_without_network (test_v37_adjust_factor.SinaAdjustTests.test_invalid_kind_is_value_error_without_network) ... ok
+test_list_prices_metadata_and_inputs_unchanged (test_v37_adjust_factor.SinaAdjustTests.test_list_prices_metadata_and_inputs_unchanged) ... ok
+test_malformed_fund_fields_are_runtime_errors (test_v37_adjust_factor.SinaAdjustTests.test_malformed_fund_fields_are_runtime_errors) ... ok
+test_mixed_or_partial_fund_fields_rejected (test_v37_adjust_factor.SinaAdjustTests.test_mixed_or_partial_fund_fields_rejected) ... ok
+test_nonpositive_fund_qfq_recommends_hfq (test_v37_adjust_factor.SinaAdjustTests.test_nonpositive_fund_qfq_recommends_hfq) ... ok
+test_nonpositive_fund_split_rejected (test_v37_adjust_factor.SinaAdjustTests.test_nonpositive_fund_split_rejected) ... ok
+test_python39_syntax (test_v37_adjust_factor.SinaAdjustTests.test_python39_syntax) ... ok
+test_sentinel_before_first_real_event (test_v37_adjust_factor.SinaAdjustTests.test_sentinel_before_first_real_event) ... ok
+test_sentinel_only_fund_keeps_prices (test_v37_adjust_factor.SinaAdjustTests.test_sentinel_only_fund_keeps_prices) ... ok
+test_stock_fields_unchanged (test_v37_adjust_factor.SinaAdjustTests.test_stock_fields_unchanged) ... ok
+test_stock_malformed_rows_preserve_legacy_exception_types (test_v37_adjust_factor.SinaAdjustTests.test_stock_malformed_rows_preserve_legacy_exception_types) ... ok
+test_stock_none_factor_preserves_runtime_error (test_v37_adjust_factor.SinaAdjustTests.test_stock_none_factor_preserves_runtime_error) ... ok
+test_stock_prices_unchanged (test_v37_adjust_factor.SinaAdjustTests.test_stock_prices_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 69 tests in 0.755s
+
+OK
+{"classes": ["test_transport_offline.TransportTests", "test_official_data.OfficialDataTests", "test_v37_adjust_factor.SinaAdjustTests"], "tests": 69, "failures": 0, "errors": 0, "skipped": 0, "blockedOperations": [], "liveDataVerified": false}

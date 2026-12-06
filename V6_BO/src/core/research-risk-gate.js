@@ -2,6 +2,7 @@
 /** Read-only evidence gate. No orders, no rewriting legacy scores. */
 const {isDeepStrictEqual}=require('node:util');
 const {classifyQuoteTime}=require('./market-snapshot-quote-time');
+const {hasQuoteConflict}=require('../strategy/feed-quality');
 const declared=x=>typeof x==='string'&&x.trim().length>0?x:null;
 const rank=x=>Number.isSafeInteger(x)&&x>0?x:null;
 const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -12,7 +13,7 @@ const scoreOK=x=>Number.isFinite(x)&&x>=0&&x<=100;
 const riskFlags=['isST','suspended','halt','riskWarning','blocked','riskBlocked','excluded','bad','blacklisted'];
 const negativeFlags=['tradable','canOpen','currentSourceConfirmed'];
 const artificialFlags=['simulated','synthetic','fixture','mock','imported','readOnlyBackup'];
-const conflict=x=>x?.sourceConflict===true||x?.quoteSourceConflict===true||x?.conflict===true||x?.quoteStatus==='conflict'||x?.evidenceStatus==='conflict';
+const conflict=hasQuoteConflict;
 const artificial=x=>artificialFlags.some(k=>x?.[k]===true)||/simulat|synthetic|fixture|mock|demo/i.test(typeof x?.source==='string'?x.source:'');
 const identityOK=x=>!!codeOf(x)&&(x.code==null||x.symbol==null||codeValue(x.code)===codeValue(x.symbol));
 const knownRisk=x=>riskFlags.some(k=>x[k]===true)||negativeFlags.some(k=>x[k]===false)||
@@ -72,7 +73,10 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
   const origins=rows.map((row,index)=>candidateOrigin(row,candidateGroups.positions.get(code)[index]));
   const c=rows[0],reasons=[],raws=originals.groups.get(code)||[],matches=joined.groups.get(code)||[];
   const observed=raws[0],match=matches[0];
-  const risk=rows.some(knownRisk),riskUnknown=rows.some(missingRisk);
+  // A strategy projection may omit source fields; it cannot erase a veto or
+  // unknown risk already carried by the same security's original evidence.
+  const riskEvidence=[...rows,...raws,...matches];
+  const risk=riskEvidence.some(knownRisk),riskUnknown=riskEvidence.some(missingRisk);
   const identityReady=!candidateGroups.badCodes.has(code)&&compatibleCandidates(rows);
   const scoreReady=scoreOK(c.finalScore)&&(match?.candidateScore===undefined||Object.is(match.candidateScore,c.finalScore));
   const rawReady=!originals.badCodes.has(code)&&sameRows(raws)&&!conflict(observed)&&!artificial(observed)&&
@@ -96,7 +100,7 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
    }
    if(!timeReady)timeStatus='unknown';
   }
-  if(risk)reasons.push('已有候选标记为高风险或不可交易');
+  if(risk)reasons.push('候选或原始同股证据标记为高风险或不可交易');
   if(!identityReady)reasons.push('候选证券身份或重复证据存在冲突');
   if(riskUnknown)reasons.push('原风险或选股证据缺失、异常或冲突');
   if(!breadthReady)reasons.push('市场宽度覆盖不足或来源日期不一致');

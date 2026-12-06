@@ -1,0 +1,33 @@
+TAP version 13
+# Subtest: real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress
+not ok 1 - real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress
+  ---
+  duration_ms: 4961.573129
+  type: 'test'
+  location: '/workspace/fayo-v3-experiment-ui/V6_BO/tests/research-workspace-http.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 20
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 20
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-v3-experiment-ui/V6_BO/tests/research-workspace-http.test.js:99:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5032.209396

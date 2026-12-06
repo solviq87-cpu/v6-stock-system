@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+ok 1 - native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+  ---
+  duration_ms: 58.023855
+  type: 'test'
+  ...
+# Subtest: embedded catalog avoids a network asset while actual API requests remain real and unchanged
+ok 2 - embedded catalog avoids a network asset while actual API requests remain real and unchanged
+  ---
+  duration_ms: 36.364645
+  type: 'test'
+  ...
+# Subtest: legacy and out-of-tree module imports cannot enter the new product artifact
+ok 3 - legacy and out-of-tree module imports cannot enter the new product artifact
+  ---
+  duration_ms: 7.691908
+  type: 'test'
+  ...
+# Subtest: external CSS resources, active logo markup and ambiguous source assets fail before output
+ok 4 - external CSS resources, active logo markup and ambiguous source assets fail before output
+  ---
+  duration_ms: 13.10926
+  type: 'test'
+  ...
+# Subtest: embedded credential literals and private catalog fields are rejected without replacing prior output
+ok 5 - embedded credential literals and private catalog fields are rejected without replacing prior output
+  ---
+  duration_ms: 12.775947
+  type: 'test'
+  ...
+# Subtest: source files and hard links to canonical bytes cannot be used as output targets
+ok 6 - source files and hard links to canonical bytes cannot be used as output targets
+  ---
+  duration_ms: 11.432733
+  type: 'test'
+  ...
+# Subtest: standalone review reserves publisher attestation space before replacing output
+ok 7 - standalone review reserves publisher attestation space before replacing output
+  ---
+  duration_ms: 298.6636
+  type: 'test'
+  ...
+# Subtest: the actual native FAYO source passes the unchanged static publisher validation
+ok 8 - the actual native FAYO source passes the unchanged static publisher validation
+  ---
+  duration_ms: 589.209174
+  type: 'test'
+  ...
+# Subtest: actual standalone app executes after its root markup and reaches the native login gate
+ok 9 - actual standalone app executes after its root markup and reaches the native login gate
+  ---
+  duration_ms: 1578.497903
+  type: 'test'
+  ...
+# Subtest: actual standalone models page renders the embedded catalog when network assets are denied
+ok 10 - actual standalone models page renders the embedded catalog when network assets are denied
+  ---
+  duration_ms: 708.010164
+  type: 'test'
+  ...
+# Subtest: approved product styles retain cascade order, source hashes and publisher asset guards
+ok 11 - approved product styles retain cascade order, source hashes and publisher asset guards
+  ---
+  duration_ms: 127.161164
+  type: 'test'
+  ...
+# Subtest: literal replacement metacharacters in generated script and CSS survive HTML insertion
+ok 12 - literal replacement metacharacters in generated script and CSS survive HTML insertion
+  ---
+  duration_ms: 6.799407
+  type: 'test'
+  ...
+# Subtest: artifact-only identifier compaction preserves public properties, function and class names
+ok 13 - artifact-only identifier compaction preserves public properties, function and class names
+  ---
+  duration_ms: 6.32115
+  type: 'test'
+  ...
+# Subtest: standalone insertion preserves literal JavaScript replacement sequences
+ok 14 - standalone insertion preserves literal JavaScript replacement sequences
+  ---
+  duration_ms: 9.168317
+  type: 'test'
+  ...
+# Subtest: due population is read from the original evaluator rather than relabeling observed outcomes
+ok 15 - due population is read from the original evaluator rather than relabeling observed outcomes
+  ---
+  duration_ms: 4.162021
+  type: 'test'
+  ...
+# Subtest: 100 percent conditional hits disclose 50 percent evidence coverage and both due-population bounds
+ok 16 - 100 percent conditional hits disclose 50 percent evidence coverage and both due-population bounds
+  ---
+  duration_ms: 1.36732
+  type: 'test'
+  ...
+# Subtest: all missing due outcomes show known zero evidence coverage and unknown conditional hit rate
+ok 17 - all missing due outcomes show known zero evidence coverage and unknown conditional hit rate
+  ---
+  duration_ms: 1.236263
+  type: 'test'
+  ...
+# Subtest: not-yet-due cohorts preserve a zero denominator without reporting success
+ok 18 - not-yet-due cohorts preserve a zero denominator without reporting success
+  ---
+  duration_ms: 2.164741
+  type: 'test'
+  ...
+# Subtest: point-only forecasts do not invent an interval or a nominal target
+ok 19 - point-only forecasts do not invent an interval or a nominal target
+  ---
+  duration_ms: 3.327366
+  type: 'test'
+  ...
+# Subtest: observed zero hit rate remains distinct from full outcome availability
+ok 20 - observed zero hit rate remains distinct from full outcome availability
+  ---
+  duration_ms: 1.663916
+  type: 'test'
+  ...
+# Subtest: older reports without population evidence remain unknown instead of reconstructing a favorable denominator
+ok 21 - older reports without population evidence remain unknown instead of reconstructing a favorable denominator
+  ---
+  duration_ms: 1.714993
+  type: 'test'
+  ...
+# Subtest: price width, relative width, declared target and calibration status stay separate and preserve zero
+ok 22 - price width, relative width, declared target and calibration status stay separate and preserve zero
+  ---
+  duration_ms: 1.802696
+  type: 'test'
+  ...
+# Subtest: missing or contradictory archive authority produces an unknown summary rather than an empty success
+ok 23 - missing or contradictory archive authority produces an unknown summary rather than an empty success
+  ---
+  duration_ms: 2.5158
+  type: 'test'
+  ...
+# Subtest: a valid archived experiment remains unverified and renders only original bounded summary fields
+ok 24 - a valid archived experiment remains unverified and renders only original bounded summary fields
+  ---
+  duration_ms: 2.730824
+  type: 'test'
+  ...
+# Subtest: default UI never touches a supplied full report or account contents
+ok 25 - default UI never touches a supplied full report or account contents
+  ---
+  duration_ms: 0.399221
+  type: 'test'
+  ...
+# Subtest: future or unsafe individual records stay visible as unknown and expose no capital or favorable result
+ok 26 - future or unsafe individual records stay visible as unknown and expose no capital or favorable result
+  ---
+  duration_ms: 0.576849
+  type: 'test'
+  ...
+# Subtest: catalogue cutoff and explicit security scope cannot silently become latest or all securities
+ok 27 - catalogue cutoff and explicit security scope cannot silently become latest or all securities
+  ---
+  duration_ms: 0.47759
+  type: 'test'
+  ...
+# Subtest: bad count and page shapes are rejected while genuine zero counts remain zero
+ok 28 - bad count and page shapes are rejected while genuine zero counts remain zero
+  ---
+  duration_ms: 0.361545
+  type: 'test'
+  ...
+# Subtest: registration, failure and conflicting terminal states never receive an invented running or successful label
+ok 29 - registration, failure and conflicting terminal states never receive an invented running or successful label
+  ---
+  duration_ms: 0.364308
+  type: 'test'
+  ...
+# Subtest: unlinked evidence is not described as an empty experiment history
+ok 30 - unlinked evidence is not described as an empty experiment history
+  ---
+  duration_ms: 0.260973
+  type: 'test'
+  ...
+# Subtest: unknown row protocol and invalid values remain unknown rather than fallback performance
+ok 31 - unknown row protocol and invalid values remain unknown rather than fallback performance
+  ---
+  duration_ms: 0.507154
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3605.852351

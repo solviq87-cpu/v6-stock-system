@@ -1,0 +1,142 @@
+'use strict';
+// Immutable, opt-in historical experiments on the ORIGINAL workspace journal
+// and unified runner. No new account engine, collector, scheduler or authority.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const S=require('./research-workspace-store');
+const {withAccountLock}=require('./account-process-lock');
+const {readBoundedEvidenceBytes}=require('./bounded-evidence-json');
+const {comparisonConfig,describeStrategyComparison}=require('./strategy-portfolio-lab');
+const {SYSTEMS}=require('./independent-strategy-attribution');
+const {buildRunAudit}=require('./unified-run-audit');
+const {validateDataset}=require('./historical-validation');
+const REGISTER='native-strategy-experiment-registration-v1',RESULT='native-strategy-experiment-result-v1',FAILED='native-strategy-experiment-failed-v1';
+const flags={...S.FLAGS,historicalOnly:true,rankingAuthorized:false,autoPromotion:false,verifiedLive:false};
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const jsonHash=x=>sha(JSON.stringify(x));
+const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+function experimentOptions(history,options,validation){
+ const e=options.experiment;
+ if(!plain(e)||Object.keys(e).some(k=>!['root','experimentId','seed','portfolioConfig'].includes(k))||
+  typeof e.root!=='string'||typeof e.experimentId!=='string'||!/^\w[\w-]{0,47}$/.test(e.experimentId)||
+  e.seed!==undefined&&(!Number.isSafeInteger(e.seed)||e.seed<0||e.seed>0xffffffff))throw Error('实验需要私有目录、唯一ID与可选32位种子');
+ const location=S.privateRoot(e.root),programRoot=path.resolve(__dirname,'../..');
+ if(location===programRoot||location===path.dirname(programRoot)||['src','scripts','config','strategies','node_modules'].some(dir=>{
+  const protectedDir=path.join(programRoot,dir);return location===protectedDir||location.startsWith(protectedDir+path.sep);
+ }))throw Error('实验目录不得写入程序、配置或依赖目录');
+ if(validation.stocks*validation.barsPerStock>20000)throw Error('注册实验限制总K线20000条，不截断实验输入');
+ const endAt=Date.parse(history.stocks[0].bars.at(-1).date+'T15:00:00+08:00'),asOfAt=Date.parse(history.asOf+'T15:00:00+08:00');
+ const now=options.now??Date.parse(history.asOf+'T15:10:00+08:00');
+ if(!Number.isSafeInteger(now)||now<=0||now>Date.now()||!Number.isSafeInteger(endAt)||!Number.isSafeInteger(asOfAt)||now<Math.max(endAt,asOfAt))throw Error('实验研究时钟无效、位于未来或早于输入窗口及声明截至日收盘');
+ if(Object.hasOwn(e,'portfolioConfig')&&options.portfolioConfig!==undefined)throw Error('实验资金与成本配置只能有一个来源');
+ const requested=Object.hasOwn(e,'portfolioConfig')?e.portfolioConfig:options.portfolioConfig;
+ if(requested!==undefined&&!plain(requested))throw Error('实验资金与成本配置无效');
+ const portfolioConfig=comparisonConfig({initialCash:1000000,...requested});
+ if(portfolioConfig.startDay>=validation.barsPerStock)throw Error('实验起点超过历史覆盖');
+ return {...options,now,portfolioConfig,experiment:{root:e.root,experimentId:e.experimentId,seed:e.seed??0}};
+}
+function sourceObservation(){
+ const root=path.resolve(__dirname,'../..'),modules=[];let bytes=0;
+ function observe(file){
+  const receipt=readBoundedEvidenceBytes(file,{maxBytes:1024*1024});bytes+=receipt.raw.length;
+  if(modules.length>=1024||bytes>16*1024*1024)throw Error('实验源码观察超过预算');
+  modules.push({path:path.relative(root,file).split(path.sep).join('/'),sha256:sha(receipt.raw)});
+ }
+ // Hash the bounded source corpus, not the require cache: lazy dependencies
+ // may load during replay without any source edit. No private data/config read.
+ function walk(dir,json=false){
+  const entries=fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
+  for(const entry of entries){
+   const file=path.join(dir,entry.name);
+   if(entry.isSymbolicLink())throw Error('实验源码路径禁止符号链接');
+   if(entry.isDirectory())walk(file,json);
+   else if(entry.isFile()&&(/\.(?:c?js|mjs)$/.test(entry.name)||json&&entry.name.endsWith('.json')))observe(file);
+  }
+ }
+ walk(path.join(root,'src'));walk(path.join(root,'strategies'),true);
+ for(const relative of ['myrules.js','bazi.js','scripts/unified-strategy-project.js'])observe(path.join(root,relative));
+ modules.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+ return {status:'observed-research-program-files-not-memory-or-release-certification',fingerprint:S.digest(modules),modules};
+}
+function singleVersionBindings(native){
+ return SYSTEMS.map(id=>{
+  const values=[...new Set(native.signals.filter(s=>s.system===id).map(s=>s.evaluatorVersion))];
+  if(values.length!==1||typeof values[0]!=='string'||!values[0])throw Error('每个实验体系须为单一评估版本，混合版本不能共用资金');
+  return {id,version:values[0]};
+ });
+}
+function manifest(history,options){
+ const implementation=sourceObservation(),dates=history.stocks[0].bars.map(b=>b.date);
+ // Only the pre-computable input fields/run ID are registered here. No
+ // placeholder strategy evidence or outcome is written as observed data.
+ const audit=buildRunAudit(history,options,{details:[]},options.pythonExecution);
+ return {schemaVersion:1,type:REGISTER,experimentId:options.experiment.experimentId,
+  classification:'historical-replay-not-blind-or-prospective-certification',seed:options.experiment.seed,
+  randomness:'no-random-draws-in-native-replay; seed-is-registration-metadata',researchAt:options.now,
+  scope:{systems:SYSTEMS.map(id=>({id,programFingerprint:implementation.fingerprint})),symbols:history.stocks.map(s=>String(s.symbol||s.code)),dates},
+  configuration:options.portfolioConfig,unifiedRunId:audit.runId,inputFingerprints:audit.inputFingerprints,
+  implementation,...flags};
+}
+function registration(events,id){return events.find(e=>e.kind==='diagnostic'&&e.data?.type===REGISTER&&e.data.experimentId===id);}
+function response(reg,result,reused){return {schemaVersion:1,mode:'registered-native-strategy-experiment',
+ experiment:{id:reg.data.experimentId,registrationId:reg.hash,resultId:result.hash,registeredAt:reg.recordedAt,
+  completedAt:result.recordedAt,state:'completed-research-not-certified',reused},report:result.data.report,...flags};}
+function projectDiagnostic(event){
+ const d=event?.data;if(![REGISTER,RESULT,FAILED].includes(d?.type))return null;
+ const fingerprint=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)?x:null;
+ const id=typeof d.experimentId==='string'&&/^\w[\w-]{0,47}$/.test(d.experimentId)?d.experimentId:null;
+ const capital=d.configuration?.initialCash;
+ // The original workspace diagnostics are a summary, not an unbounded second
+ // delivery of four accounts and hundreds of source hashes on every read.
+ return {id:fingerprint(event.hash),type:d.type,recordedAt:Number.isSafeInteger(event.recordedAt)&&event.recordedAt>0&&event.recordedAt<=8e15?event.recordedAt:null,
+  registrationId:fingerprint(d.type===REGISTER?event.hash:d.registrationId),
+  experimentId:d.type===REGISTER?id:null,
+  status:d.type===REGISTER?'registered-historical-experiment':d.type===RESULT?'completed-research-not-certified':'failed-research-experiment',
+  initialCash:d.type===REGISTER&&typeof capital==='number'&&Number.isFinite(capital)&&capital>0&&capital<=1e15?capital:null,
+  programFingerprint:d.type===REGISTER?fingerprint(d.implementation?.fingerprint):null,
+  reportReference:d.type===RESULT&&plain(d.report)?fingerprint(event.hash):null,...flags};
+}
+function runRegisteredExperiment({history,options},execute){
+ // Keep the writer boundary safe for future internal consumers as well as CLI.
+ options=experimentOptions(history,options,validateDataset(history));
+ const clean=manifest(history,options),id=clean.experimentId,root=S.privateRoot(options.experiment.root,true);
+ // Reuse the existing interprocess lock in a sibling guard; no extra file is
+ // placed in the strict workspace journal or any personal account ledger.
+ return withAccountLock(root+'.native-experiment-'+id,()=>{
+  const events=S.readEvents(root),old=registration(events,id),requestId='arena_register_'+id;
+  if(old&&S.digest(old.data)!==S.digest(clean))throw Error('实验ID已冻结，不能更改数据、参数、版本、种子或源码观察');
+  if(!old&&events.some(e=>e.requestId===requestId))throw Error('实验请求ID已被其他研究占用');
+  const reg=old||S.appendEvent(root,'diagnostic',clean,{requestId,beforeCommitLocked:ctx=>{
+   const found=registration(ctx.events,id);if(found&&found.requestId!==requestId)throw Error('实验身份并发冲突');
+   return true;
+  }});
+  const prior=events.filter(e=>e.kind==='diagnostic'&&e.data?.registrationId===reg.hash);
+  const completed=prior.find(e=>e.data.type===RESULT);
+  if(completed)return response(reg,completed,true);
+  if(prior.some(e=>e.data.type===FAILED))throw Error('实验失败记录已保留，禁止自动重试或覆盖；请审查后使用新实验ID');
+  if(old)throw Error('实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果');
+  try{
+   const executed=execute();if(executed?.then)throw Error('实验须使用原有界同步回放器');
+   const {value,native}=executed||{},versions=singleVersionBindings(native);
+   if(S.digest(sourceObservation())!==S.digest(clean.implementation))throw Error('实验执行期间源码观察发生变化');
+   if(value?.mode!=='unified-offline-strategy-project'||value.canTrade!==false||value.verifiedLive!==false||value.gate?.eligible!==false||
+    value.datasetFingerprint!==jsonHash(history)||value.asOf!==history.asOf||S.digest(value.coverage)!==S.digest(native.coverage)||
+    value.audit?.runId!==clean.unifiedRunId||S.digest(value.audit?.inputFingerprints)!==S.digest(clean.inputFingerprints)||
+    S.digest(value.audit)!==S.digest(buildRunAudit(history,options,native,options.pythonExecution))||
+    S.digest(value.independentPortfolios?.config)!==S.digest(clean.configuration))throw Error('原回放身份、参数或研究权限边界不一致');
+   const comparison=describeStrategyComparison(history,native,value.independentPortfolios);
+   if(S.digest(comparison)!==S.digest(value.strategyComparison))throw Error('原完整账户证据与比较报告不一致');
+   const report=Object.fromEntries(['mode','datasetFingerprint','asOf','coverage','audit','independentPortfolios','strategyDiagnostics','strategyComparison','gate','warnings'].map(k=>[k,value[k]]));
+   report.nativeEvaluatorVersions=versions;
+   const result=S.appendEvent(root,'diagnostic',{type:RESULT,registrationId:reg.hash,report,...flags},{requestId:'arena_result_'+id});
+   return response(reg,result,false);
+  }catch(error){
+   // Fixed reason avoids copying stack paths, provider URLs or credentials.
+   // The original exception still reaches the authorized local caller.
+   try{S.appendEvent(root,'diagnostic',{type:FAILED,registrationId:reg.hash,
+    reason:'原统一回放或完整结果归档未完成；未删失败、未截断证据、未编造成交',...flags},{requestId:'arena_failed_'+id});}
+   catch{if(error&&typeof error==='object')error.experimentFailureArchive='unavailable';}
+   throw error;
+  }
+ });
+}
+module.exports={experimentOptions,runRegisteredExperiment,projectDiagnostic,REGISTER,RESULT,FAILED};

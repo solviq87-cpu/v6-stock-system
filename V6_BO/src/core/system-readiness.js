@@ -5,6 +5,42 @@ const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-v
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
 const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
 const PROTOCOL='fayo-system-readiness-v1';
+// Static requirements are separate from live component receipts. Build once from
+// the existing read-only registry; a missing deployment file remains unknown.
+function projectLocalWorkflowReceipts(report,{observedAt=Date.now()}={}){
+ const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=51;
+ if(!Number.isSafeInteger(observedAt)||observedAt<=0||observedAt>8e15||report?.scope!=='offline-inventory-not-runtime-or-license-verification'||
+  report.profile!=='zero-cost'||report.maxNewExternalFeeCny!==0||!Array.isArray(report.candidates)||report.candidates.length!==51||
+  !count(report.localWorkflowReviewRecordedCount)||!count(report.localWorkflowReviewFileMatchCount))return null;
+ const numbers=new Set(),pending=[];let recorded=0,matching=0;
+ for(const c of report.candidates){
+  if(!Number.isInteger(c?.number)||c.number<1||c.number>51||numbers.has(c.number))return null;
+  numbers.add(c.number);
+  if(c.localWorkflowReview===undefined)continue;
+  const e=c.localWorkflowEvidence,r=c.localWorkflowReview;
+  if(!Array.isArray(r?.files)||!Number.isInteger(e?.fileCount)||e.fileCount<1||e.fileCount>32||e.fileCount!==r.files.length||
+   !Number.isInteger(e.matchingFiles)||e.matchingFiles<0||e.matchingFiles>e.fileCount||
+   !['workflow-files-match','workflow-files-changed-or-unavailable','recorded-not-checked'].includes(e.status)||
+   (e.status==='workflow-files-match')!==(e.matchingFiles===e.fileCount)||
+   ['complete','productionVerified','currentTreeTested','externalApproved'].some(k=>e[k]!==false))return null;
+  recorded++;if(e.status==='workflow-files-match')matching++;else pending.push(c.number);
+ }
+ if(recorded!==report.localWorkflowReviewRecordedCount||matching!==report.localWorkflowReviewFileMatchCount)return null;
+ return {schemaVersion:1,scope:'local-workflow-file-receipts-not-acceptance',observedAt,
+  recordedGroups:recorded,matchingGroups:matching,pendingGroups:recorded-matching,pendingCandidateNumbers:pending.sort((a,b)=>a-b),
+  complete:false,currentTreeTested:false,productionCertified:false};
+}
+const {requirementMapping,localWorkflowReceipts}=(()=>{
+ try{
+  const report=require('../../scripts/system-governance').run(['status']),m=report.v3ScopeMapping;
+  return {localWorkflowReceipts:projectLocalWorkflowReceipts(report.skills),requirementMapping:m?{schemaVersion:1,scope:'static-v3-requirements-not-acceptance',source:m.source,
+   moduleCount:m.moduleCount,effectiveTaskDenominator:null,completionRate:null,
+   originalManagementDenominatorChanged:false,productionCertified:false,
+   rows:m.modules.map(({id,title,chapter,governanceIds,linkageIds,requiredEvidence})=>
+    ({id,title,chapter,governanceIds,linkageIds,requiredEvidence,status:'ACCEPTANCE_NOT_ESTABLISHED'}))}:null};
+ }catch{return {requirementMapping:null,localWorkflowReceipts:null};}
+})();
+
 const TASKS={ztpre:'涨停前形态扫描',trendScan:'全市场趋势扫描',steadyUp:'连续收涨',bigmoney:'大单流入',similar:'相似走势跟随',pre:'启动前埋伏',learnall:'学习库入库',ztpreIngest:'涨停前入库',kbf:'K线回填'};
 const cap=10000;
 const ts=(value,now)=>Number.isSafeInteger(value)&&value>0&&value<=now?value:null;
@@ -288,6 +324,8 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),
   sourceCadenceHealth,
+  requirementMapping:requirementMapping?JSON.parse(JSON.stringify(requirementMapping)):null,
+  localWorkflowReceipts:localWorkflowReceipts&&localWorkflowReceipts.observedAt<=now?JSON.parse(JSON.stringify(localWorkflowReceipts)):null,
   evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.
@@ -377,4 +415,4 @@ function projectTimingBreakdown(trace,hooks){
  if(samples!==trace.observedSpanCount)return result('invalid-evidence');
  return result(samples?'observed':'not-observed',rows);
 }
-module.exports={buildSystemReadiness,projectSourceCadenceHealth,PROTOCOL};
+module.exports={buildSystemReadiness,projectSourceCadenceHealth,projectLocalWorkflowReceipts,PROTOCOL};

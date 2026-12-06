@@ -9,18 +9,29 @@ const {randomBytes} = require('node:crypto');
 // also put every retry and transport fallback through run(), then check the HTTP
 // response before interpreting its body. This module never performs network I/O.
 const RESTRICTION_CODE = 'MARKET_RESTRICTED';
-const FAMILIES = new Set(['eastmoney', 'tencent', 'sina', 'ths', 'other']);
+const FAMILIES = new Set(['eastmoney', 'tencent', 'sina', 'ths', 'zzshare', 'other']);
+// State V2 records this classification boundary. Repartitioning "other" again
+// requires a reviewed migration; adding a family alone can discard a cooldown.
 const MAX_STATE_BYTES = 16384;
 const belongsTo = (host, domain) => host === domain || host.endsWith('.' + domain);
 
-function providerFor(target) {
-  let host;
+function requestIdentity(target) {
+  let host, absoluteName;
   try {
     const url = new URL(target);
     if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password)
       throw new TypeError('Invalid market request URL');
     host = url.hostname.toLowerCase();
+    absoluteName = host.endsWith('.');
+    if (absoluteName) host = host.slice(0, -1);
   } catch { throw new TypeError('Invalid market request URL'); }
+  const provider = providerForHost(host);
+  return {provider, legacyOtherEligible: provider === 'zzshare' || absoluteName && provider !== 'other'};
+}
+function providerForHost(host) {
+  // SDK aliases share this physical supplier. A restriction must not disable
+  // unrelated official research sources in the conservative "other" bucket.
+  if (host === 'api.zizizaizai.com') return 'zzshare';
   if (belongsTo(host, 'eastmoney.com')) return 'eastmoney';
   if (['gtimg.cn', 'gtimg.com', 'qq.com'].some(domain => belongsTo(host, domain))) return 'tencent';
   if (['sinajs.cn', 'sina.com.cn', 'sina.cn'].some(domain => belongsTo(host, domain))) return 'sina';
@@ -34,15 +45,16 @@ function isMarketRestrictionError(error) {
   return !!error && error.code === RESTRICTION_CODE;
 }
 
-function restrictionError(provider, status, resumeAt) {
+function restrictionError(provider, status, resumeAt, restrictionOrigin = 'provider-response') {
   return Object.assign(new Error('Market supplier temporarily restricted'), {
     name: 'MarketRestrictionError', code: RESTRICTION_CODE,
-    provider, status, statusCode: status, resumeAt
+    provider, status, statusCode: status, resumeAt, restrictionOrigin,
+    ...(restrictionOrigin === 'legacy-other-unattributed' ? {inheritedFrom: 'other'} : {})
   });
 }
 
 function unavailableError(provider) {
-  const error = restrictionError(provider, null, Number.MAX_SAFE_INTEGER);
+  const error = restrictionError(provider, null, Number.MAX_SAFE_INTEGER, 'state-unavailable');
   error.message = 'Market request state unavailable';
   error.stateUnavailable = true;
   return error;
@@ -81,7 +93,8 @@ function checkStateDirectory(stateFile, create) {
 }
 
 function readPrivateState(stateFile, {ownLock = false} = {}) {
-  if (!checkStateDirectory(stateFile, false)) return {};
+  const empty = () => ({providers: {}, legacyOther: null});
+  if (!checkStateDirectory(stateFile, false)) return empty();
   if (!ownLock) {
     let lockExists = false;
     try { fs.lstatSync(stateFile + '.lock'); lockExists = true; }
@@ -92,7 +105,7 @@ function readPrivateState(stateFile, {ownLock = false} = {}) {
   }
   let stat;
   try { stat = fs.lstatSync(stateFile); }
-  catch (error) { if (error.code === 'ENOENT') return {}; throw error; }
+  catch (error) { if (error.code === 'ENOENT') return empty(); throw error; }
   if (stat.isSymbolicLink() || !stat.isFile() || stat.nlink !== 1) throw Error('Invalid state file');
   checkOwner(stat);
   if ((stat.mode & 0o777) !== 0o600 || stat.size > MAX_STATE_BYTES) throw Error('Invalid state file permissions or size');
@@ -106,15 +119,26 @@ function readPrivateState(stateFile, {ownLock = false} = {}) {
     const input = fs.readFileSync(descriptor, 'utf8');
     if (Buffer.byteLength(input) > MAX_STATE_BYTES) throw Error('State file too large');
     const parsed = JSON.parse(input);
-    if (!parsed || parsed.schemaVersion !== 1 || Object.keys(parsed).some(key => !['schemaVersion', 'providers'].includes(key)) ||
+    const version = parsed?.schemaVersion;
+    const keys = version === 2 ? ['schemaVersion', 'providers', 'legacyOther'] : ['schemaVersion', 'providers'];
+    if (!parsed || ![1, 2].includes(version) || Object.keys(parsed).some(key => !keys.includes(key)) ||
+        (version === 2 && !Object.hasOwn(parsed, 'legacyOther')) ||
         !parsed.providers || typeof parsed.providers !== 'object' || Array.isArray(parsed.providers)) throw Error('Invalid state schema');
+    const restriction = value => {
+      if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !['blockedUntil', 'status'].includes(key)) ||
+          !Number.isSafeInteger(value.blockedUntil) || value.blockedUntil < 1 || ![403, 429].includes(value.status)) throw Error('Invalid provider state');
+      return {blockedUntil: value.blockedUntil, status: value.status};
+    };
     const result = {};
     for (const [family, value] of Object.entries(parsed.providers)) {
-      if (!FAMILIES.has(family) || !value || Object.keys(value).some(key => !['blockedUntil', 'status'].includes(key)) ||
-          !Number.isSafeInteger(value.blockedUntil) || value.blockedUntil < 1 || ![403, 429].includes(value.status)) throw Error('Invalid provider state');
-      result[family] = {blockedUntil: value.blockedUntil, status: value.status};
+      if (!FAMILIES.has(family)) throw Error('Invalid provider state');
+      result[family] = restriction(value);
     }
-    return result;
+    // V1 cannot tell whether "other" came from a newly classified supplier.
+    // Keep this uncertainty separately; never invent a provider response.
+    const legacyOther = version === 1 ? result.other ?? null
+      : parsed.legacyOther === null ? null : restriction(parsed.legacyOther);
+    return {providers: result, legacyOther};
   } finally { if (descriptor !== undefined) fs.closeSync(descriptor); }
 }
 
@@ -141,7 +165,11 @@ function retryAfterMs(headers, at) {
     const asctime = /^[A-Za-z]{3} [A-Za-z]{3} (?: \d|\d{2}) \d{2}:\d{2}:\d{2} \d{4}$/.test(text);
     const milliseconds = /^\d+(?:\.\d+)?$/.test(text)
       ? Number(text) * 1000 : standardDate || asctime ? Date.parse(asctime ? text + ' GMT' : text) - at : 0;
-    return Number.isFinite(milliseconds) && milliseconds > 0 && milliseconds <= Number.MAX_SAFE_INTEGER - at
+    // A syntactically valid delay can exceed our clock representation. It must
+    // reach checkResponse's fail-closed guard, never become a shorter cooldown.
+    if (/^\d+(?:\.\d+)?$/.test(text) &&
+        (!Number.isFinite(milliseconds) || milliseconds > Number.MAX_SAFE_INTEGER - at)) return Infinity;
+    return Number.isFinite(milliseconds) && milliseconds > 0
       ? Math.ceil(milliseconds) : 0;
   } catch { return 0; }
 }
@@ -163,6 +191,7 @@ function createMarketRequestGovernor({
     if (!Number.isSafeInteger(value) || value < minimum) throw new TypeError('Invalid market request option: ' + name);
   }
   const buckets = new Map();
+  let legacyOther = null;
   let stateUnavailable = false, lastClockAt = null;
   const clockHorizon = Math.max(minIntervalMs, maxWaitMs, cooldown429Ms, cooldown403Ms);
   // A queue uses one clock across all supplier families. A broken clock must
@@ -195,8 +224,7 @@ function createMarketRequestGovernor({
   }
   function rejectRestrictedQueue(bucket) {
     cancelTimer(bucket);
-    for (const item of bucket.queue.splice(0)) item.reject(restrictionError(
-      bucket.provider, bucket.restrictionStatus, bucket.cooldownUntil));
+    for (const item of bucket.queue.splice(0)) item.reject(requestRestrictionError(bucket.provider, effectiveRestriction(bucket, item.legacyOtherEligible)));
   }
   function failClosed() {
     stateUnavailable = true;
@@ -213,11 +241,25 @@ function createMarketRequestGovernor({
       bucket.restrictionStatus = status;
     }
   }
-  function mergeState(providers) {
-    for (const [family, value] of Object.entries(providers)) {
+  function effectiveRestriction(bucket, eligible) {
+    let value = {resumeAt: bucket?.cooldownUntil ?? 0, status: bucket?.restrictionStatus ?? null,
+      origin: bucket?.cooldownUntil ? 'provider-response' : null};
+    if (eligible && legacyOther && (legacyOther.blockedUntil > value.resumeAt ||
+        legacyOther.blockedUntil === value.resumeAt && legacyOther.status === 403 && value.status !== 403))
+      value = {resumeAt: legacyOther.blockedUntil, status: legacyOther.status, origin: 'legacy-other-unattributed'};
+    return value;
+  }
+  function requestRestrictionError(provider, value) {
+    return restrictionError(provider, value.status, value.resumeAt, value.origin);
+  }
+  function mergeState(state) {
+    for (const [family, value] of Object.entries(state.providers)) {
       const bucket = bucketFor(family);
       mergeRestriction(bucket, value.blockedUntil, value.status);
     }
+    const incoming = state.legacyOther;
+    if (incoming && (!legacyOther || incoming.blockedUntil > legacyOther.blockedUntil ||
+        incoming.blockedUntil === legacyOther.blockedUntil && incoming.status === 403)) legacyOther = {...incoming};
   }
   function refreshState() {
     if (stateUnavailable) return false;
@@ -241,7 +283,7 @@ function createMarketRequestGovernor({
       for (const [family, bucket] of buckets) if (bucket.cooldownUntil > 0) {
         providers[family] = {blockedUntil: bucket.cooldownUntil, status: bucket.restrictionStatus};
       }
-      const output = JSON.stringify({schemaVersion: 1, providers});
+      const output = JSON.stringify({schemaVersion: 2, providers, legacyOther});
       if (Buffer.byteLength(output) > MAX_STATE_BYTES) throw Error('State output too large');
       temporary = path.join(path.dirname(stateFile), '.cooldown-' + process.pid + '-' + randomBytes(12).toString('hex') + '.tmp');
       temporaryDescriptor = fs.openSync(temporary, fs.constants.O_WRONLY | fs.constants.O_CREAT |
@@ -266,9 +308,11 @@ function createMarketRequestGovernor({
     if (!refreshState()) { item.reject(unavailableError(bucket.provider)); return; }
     at = readClock();
     if (at === null) { item.reject(unavailableError(bucket.provider)); return; }
-    if (at < bucket.cooldownUntil) {
-      item.reject(restrictionError(bucket.provider, bucket.restrictionStatus, bucket.cooldownUntil));
-      rejectRestrictedQueue(bucket); return;
+    const restriction = effectiveRestriction(bucket, item.legacyOtherEligible);
+    if (at < restriction.resumeAt) {
+      item.reject(requestRestrictionError(bucket.provider, restriction));
+      if (at < bucket.cooldownUntil) rejectRestrictedQueue(bucket);
+      return;
     }
     if (at >= item.deadline) { item.reject(queueError('MARKET_QUEUE_TIMEOUT')); return; }
     // Reservation and invocation are synchronous: concurrent callers cannot all
@@ -295,8 +339,8 @@ function createMarketRequestGovernor({
         const completedAt = refreshState() ? readClock() : null;
         if (completedAt === null) item.reject(unavailableError(bucket.provider));
         else if (isMarketRestrictionError(error)) item.reject(error);
-        else if (completedAt < bucket.cooldownUntil)
-          item.reject(restrictionError(bucket.provider, bucket.restrictionStatus, bucket.cooldownUntil));
+        else if (completedAt < effectiveRestriction(bucket, item.legacyOtherEligible).resumeAt)
+          item.reject(requestRestrictionError(bucket.provider, effectiveRestriction(bucket, item.legacyOtherEligible)));
         else item.reject(error);
         pump(bucket);
       }
@@ -311,7 +355,9 @@ function createMarketRequestGovernor({
     // Deadlines are checked at dispatch, including after an event-loop stall.
     // Expired work is discarded, never sent late to the supplier.
     for (let i = 0; i < bucket.queue.length;) {
-      if (at >= bucket.queue[i].deadline) bucket.queue.splice(i, 1)[0].reject(queueError('MARKET_QUEUE_TIMEOUT'));
+      const item = bucket.queue[i], restriction = effectiveRestriction(bucket, item.legacyOtherEligible);
+      if (at < restriction.resumeAt) bucket.queue.splice(i, 1)[0].reject(requestRestrictionError(bucket.provider, restriction));
+      else if (at >= item.deadline) bucket.queue.splice(i, 1)[0].reject(queueError('MARKET_QUEUE_TIMEOUT'));
       else i++;
     }
     while (bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
@@ -328,16 +374,17 @@ function createMarketRequestGovernor({
     bucket.timer = setTimer(() => { bucket.timer = null; pump(bucket); }, Math.min(0x7fffffff, Math.max(0, wakeAt - at)));
   }
   function run(target, task) {
-    let provider;
+    let provider, legacyOtherEligible;
     try {
-      provider = providerFor(target);
+      ({provider, legacyOtherEligible} = requestIdentity(target));
       if (typeof task !== 'function') throw new TypeError('Market request task must be a function');
     } catch (error) { return Promise.reject(error); }
     const bucket = bucketFor(provider), at = readClock();
     if (at === null || !refreshState()) return Promise.reject(unavailableError(provider));
-    if (at < bucket.cooldownUntil) return Promise.reject(restrictionError(provider, bucket.restrictionStatus, bucket.cooldownUntil));
+    const restriction = effectiveRestriction(bucket, legacyOtherEligible);
+    if (at < restriction.resumeAt) return Promise.reject(requestRestrictionError(provider, restriction));
     return new Promise((resolve, reject) => {
-      const item = {task, resolve, reject, deadline: at + maxWaitMs};
+      const item = {task, resolve, reject, deadline: at + maxWaitMs, legacyOtherEligible};
       if (!bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
         start(bucket, item, at);
       } else if (bucket.queue.length >= maxQueue) reject(queueError('MARKET_QUEUE_FULL'));
@@ -345,7 +392,7 @@ function createMarketRequestGovernor({
     });
   }
   function checkResponse(target, status, headers) {
-    const provider = providerFor(target);
+    const {provider, legacyOtherEligible} = requestIdentity(target);
     if (status !== 429 && status !== 403) return;
     if (!refreshState()) throw unavailableError(provider);
     const bucket = bucketFor(provider), at = readClock();
@@ -359,18 +406,26 @@ function createMarketRequestGovernor({
     rejectRestrictedQueue(bucket);
     persistRestriction();
     if (stateUnavailable) throw unavailableError(provider);
-    throw restrictionError(provider, status, bucket.cooldownUntil);
+    const effective = effectiveRestriction(bucket, legacyOtherEligible);
+    // Preserve the actual observed HTTP status even if a different, older
+    // restriction determines the longer retry deadline.
+    const error = restrictionError(provider, status, effective.resumeAt);
+    error.cooldownStatus = effective.status;
+    error.cooldownOrigin = effective.origin;
+    throw error;
   }
   function state(target) {
-    const provider = providerFor(target);
+    const {provider, legacyOtherEligible} = requestIdentity(target);
     refreshState();
     const at = readClock(), bucket = buckets.get(provider);
+    const restriction = effectiveRestriction(bucket, legacyOtherEligible);
     // A detached, frozen snapshot contains no URL, query, credentials or headers.
     return Object.freeze({
       provider, active: bucket ? bucket.active : 0, queued: bucket ? bucket.queue.length : 0,
-      cooldownUntil: stateUnavailable ? Number.MAX_SAFE_INTEGER : bucket ? bucket.cooldownUntil : 0,
-      cooldownLeftMs: stateUnavailable ? Number.MAX_SAFE_INTEGER : bucket ? Math.max(0, bucket.cooldownUntil - at) : 0,
-      restrictionStatus: bucket?.restrictionStatus ?? null,
+      cooldownUntil: stateUnavailable ? Number.MAX_SAFE_INTEGER : restriction.resumeAt,
+      cooldownLeftMs: stateUnavailable ? Number.MAX_SAFE_INTEGER : Math.max(0, restriction.resumeAt - at),
+      restrictionStatus: restriction.status,
+      restrictionOrigin: stateUnavailable ? 'state-unavailable' : restriction.origin,
       responses403: bucket?.responses403 ?? 0, responses429: bucket?.responses429 ?? 0,
       lastStartAt: bucket ? bucket.lastStartAt : null, stateUnavailable
     });

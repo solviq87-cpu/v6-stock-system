@@ -1,0 +1,66 @@
+✖ a foreign historical candle cannot be relabelled as the enclosing research symbol (12.02903ms)
+✖ explicit parent, feed and nested candle conflicts reject before any archive write (3.045195ms)
+✖ a withdrawn input cannot score or revise an already frozen hypothesis (7.633412ms)
+✔ explicit false conflict flags and matching candle ownership remain compatible (3.735673ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.10131
+
+✖ failing tests:
+
+test at V6_BO/tests/price-event-source-integrity.test.js:9:1
+✖ a foreign historical candle cannot be relabelled as the enclosing research symbol (12.02903ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo-v3-timeline/V6_BO/tests/price-event-source-integrity.test.js:13:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /证券|身份/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/price-event-source-integrity.test.js:16:1
+✖ explicit parent, feed and nested candle conflicts reject before any archive write (3.045195ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo-v3-timeline/V6_BO/tests/price-event-source-integrity.test.js:20:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /冲突|证据/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/price-event-source-integrity.test.js:23:1
+✖ a withdrawn input cannot score or revise an already frozen hypothesis (7.633412ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/fayo-v3-timeline/V6_BO/tests/price-event-source-integrity.test.js:28:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /撤回|证据/,
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,56 @@
+{
+  "base": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+  "scope": "original shadow ensemble duplicate identity guard, not a new strategy registry or independent evidence certification",
+  "sourceFiles": {
+    "V6_BO/src/core/strategy-engine.js": "d6ee9950949eebee1d4811656e963651fedf1e3b8c242eaa17a86522f1d8d03d",
+    "V6_BO/src/core/multi-strategy-engine.js": "f3ba3008ce0cc42265a0813677b4cd9c65025835fb2b48c034652b18f9b9870d",
+    "V6_BO/src/core/strategy-ensemble-research.js": "238cbb699c451327616a263440f4faf80ccb2ae6dd86e6ab5af11c7876c8a944",
+    "V6_BO/tests/strategy-ensemble-research.test.js": "8ce376b55e1512132c27d51916bfdcd028d1a3cb1e48113b243c68ebc500940e",
+    "V6_BO/config/system-governance.json": "b8b4814fa6f2d55c9f49370e6012be6542ee7b74e1938137807b40a88211ea4f"
+  },
+  "before": {
+    "existingPass": 15,
+    "newFail": 3
+  },
+  "focused": {
+    "tests": 31,
+    "pass": 31,
+    "fail": 0,
+    "skipped": 0
+  },
+  "consumers": {
+    "files": 606,
+    "tests": 6035,
+    "pass": 6035,
+    "fail": 0,
+    "skipped": 0,
+    "runs": [
+      {
+        "path": "/workspace/ensemble-identity-consumers.log",
+        "sha256": "550f0478ce3d24085f507d044c92645b6e25fd7ce61e7fe637d989d770ae2ff8",
+        "summary": "1..4649\n# tests 4649\n# suites 0\n# pass 4649\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 145708.003153\n"
+      },
+      {
+        "path": "/workspace/ensemble-identity-additional.log",
+        "sha256": "c7905adacda2d592d5545766a30b42b7ac86b488b86c2beeaf36cf32a8443e02",
+        "summary": "1..1386\n# tests 1386\n# suites 0\n# pass 1386\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 31942.35232\n"
+      }
+    ]
+  },
+  "static": "npm run check (V6_BO), exit0",
+  "types": "PATH=/workspace/fayo-v3-risk/V6_BO/node_modules/.bin:$PATH npm run check:tactics (V6_BO), exit0",
+  "governance": {
+    "command": "npm run test:governance",
+    "pass": 13,
+    "fail": 0
+  },
+  "consumerCommand": "V6_MODEL_PYTHON=/workspace/fayo-model-test-venv/bin/python OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 node --test --test-reporter=tap <listed files>; two disjoint file sets",
+  "limits": [
+    "static literal-require impact graph is not exhaustive for dynamic source readers",
+    "not exact-commit remote CI",
+    "not production acceptance, new real experiments or trading-window evidence"
+  ],
+  "denominatorChanged": false,
+  "productionWrite": false,
+  "archivedLogNormalization": "Only trailing whitespace and final blank lines stripped from selected small logs; consumer original hashes refer to original full local logs."
+}

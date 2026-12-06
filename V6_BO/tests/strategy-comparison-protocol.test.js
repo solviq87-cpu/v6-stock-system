@@ -94,3 +94,42 @@ test('F21.3 incompatible fill lineage is unknown and mixed evaluator versions ar
  const changed=lab.describeStrategyComparison(h,{signals},portfolios).complementarity.pairs[0];
  assert.equal(changed.fillEvidenceAvailable,false);assert.equal(changed.sharedPassBothBought,null);assert.equal(changed.bothPass,2);
 });
+
+test('comparison rejects reusing an old replay with revised data, signals or costs',()=>{
+ for(const change of ['history','signals','config','missing']){
+  const h=history(),signals=[signal('fourteen')],p=lab.replayStrategyPortfolios(h,signals);
+  if(change==='history')h.stocks[0].bars[32].volume++;
+  if(change==='signals')signals[0].verdict='fail';
+  if(change==='config')p.config.feeBps++;
+  if(change==='missing')delete p.inputFingerprints;
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},p),/回放输入指纹/);
+ }
+});
+test('comparison input binding survives serialization without changing ledger returns',()=>{
+ const h=history(),signals=[signal('fourteen')],p=lab.replayStrategyPortfolios(h,signals);
+ const copy=JSON.parse(JSON.stringify(p));
+ const view=lab.describeStrategyComparison(JSON.parse(JSON.stringify(h)),{signals:JSON.parse(JSON.stringify(signals))},copy);
+ assert.equal(view.systems[0].accountMetrics.returnPct,p.systems.fourteen.metrics.returnPct);
+ assert.equal(view.eligibleForPromotion,false);
+});
+
+test('fair comparison group binds dataset, research evidence and execution configuration',()=>{
+ const h=history(),base=runUnifiedStrategyProject(h).strategyComparison;
+ assert.equal(base.fairComparisonGroup.status,'input-identity-bound-not-certified');
+ assert.match(base.fairComparisonGroup.fingerprint,/^[a-f0-9]{64}$/);
+ assert.equal(base.fairComparisonGroup.productionCertified,false);
+ const revised=history();revised.stocks[0].bars[32].volume++;
+ for(const other of [runUnifiedStrategyProject(revised).strategyComparison,
+  runUnifiedStrategyProject(h,{portfolioConfig:{feeBps:9}}).strategyComparison,
+  runUnifiedStrategyProject(h,{snapshots:{['600001/'+dates[31]]:{symbol:'600001',observedThrough:dates[31]}}}).strategyComparison]){
+  assert.notEqual(other.fairComparisonGroup.fingerprint,base.fairComparisonGroup.fingerprint);
+ }
+});
+test('missing native input identities cannot acquire a fair experiment group',()=>{
+ const {view}=compare(history(),[]);
+ assert.equal(view.fairComparisonGroup.status,'input-identity-missing');assert.equal(view.fairComparisonGroup.fingerprint,null);
+});
+test('an explicit native dataset mismatch is rejected instead of relabeling the replay',()=>{
+ const h=history(),signals=[],portfolios=lab.replayStrategyPortfolios(h,signals);
+ assert.throws(()=>lab.describeStrategyComparison(h,{signals,dataFingerprint:'a'.repeat(64)},portfolios),/原生数据指纹/);
+});

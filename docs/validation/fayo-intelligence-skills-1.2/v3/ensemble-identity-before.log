@@ -1,0 +1,97 @@
+✔ offensive and defensive regimes (7.012111ms)
+✔ duplicate factor discount (3.190405ms)
+✔ zero caps pause without redistribution (0.893295ms)
+✔ cap recovery is isolated (0.772023ms)
+✔ missing or conflicting direct risk abstains (0.35877ms)
+✔ missing fields are not imputed (0.443668ms)
+✔ stale original source clock (0.329015ms)
+✔ stale and duplicate quote coverage (0.162365ms)
+✔ future or missing knowledge (0.448716ms)
+✔ fabricated context and invalid cap (0.272591ms)
+✔ unchanged original ensemble (1.205495ms)
+✔ negative rules preserved; duplicate rules fail closed (0.539743ms)
+✔ pausing a duplicated family never boosts remaining shadow contribution (1.53338ms)
+✔ optional adaptive policy pauses offensive families during defensive regime without changing fixed lane (0.770921ms)
+✔ missing previous session cannot be called recovery (0.498651ms)
+✖ shadow comparison abstains on duplicate explicit identities even across names, versions or paused rows (1.840132ms)
+✖ shadow comparison shares original legacy identity fallbacks without conflating independent ids (0.878062ms)
+✖ optional duplicate shadow diagnosis does not alter the original official exclusion result (1.054388ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 15
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.61931
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-ensemble-research.test.js:32:1
+✖ shadow comparison abstains on duplicate explicit identities even across names, versions or paused rows (1.840132ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'research-comparison'
+  - 'unknown'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-ensemble/V6_BO/tests/strategy-ensemble-research.test.js:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'research-comparison',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-ensemble-research.test.js:44:1
+✖ shadow comparison shares original legacy identity fallbacks without conflating independent ids (0.878062ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'duplicate-strategy-identity'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-ensemble/V6_BO/tests/strategy-ensemble-research.test.js:48:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'duplicate-strategy-identity',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-ensemble-research.test.js:55:1
+✖ optional duplicate shadow diagnosis does not alter the original official exclusion result (1.054388ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'duplicate-strategy-identity'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-ensemble/V6_BO/tests/strategy-ensemble-research.test.js:59:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'duplicate-strategy-identity',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

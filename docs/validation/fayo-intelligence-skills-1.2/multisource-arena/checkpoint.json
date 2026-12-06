@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "baselineSha": "6c1766a6f3401529f1e81d555c443a528f4f05ea",
+  "parentGovernance": "../LINKAGE_1_4_MATRIX.md",
+  "original141DenominatorChanged": false,
+  "scope": [
+    "multisource-v2",
+    "arena-1.0"
+  ],
+  "fullScopeEnumerationComplete": false,
+  "overallCompletionRate": null,
+  "upstreams": [
+    {
+      "name": "zzshare",
+      "sha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "license": "MIT",
+      "audit": "SDK source reviewed; 68 interfaces + 2 aliases; permissions and live use incomplete"
+    },
+    {
+      "name": "a-stock-data",
+      "sha": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+      "license": "Apache-2.0",
+      "audit": "intake only; full embedded source/87 claimed endpoints not yet certified"
+    },
+    {
+      "name": "risk-aware-trading-agents",
+      "sha": "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1",
+      "license": "MIT; LICENSE file verified, copyright 2026 contributors",
+      "audit": "intake only; no code or datasets imported"
+    }
+  ],
+  "changes": [
+    {
+      "id": "DATA-SUPPLIER-001",
+      "status": "targeted-tests-passed",
+      "implementation": "V6_BO/src/core/market-request-governor.js",
+      "test": "V6_BO/tests/zzshare-supplier-isolation.test.js",
+      "result": {
+        "tests": 40,
+        "pass": 40,
+        "fail": 0,
+        "skip": 0
+      },
+      "productionAccepted": false,
+      "rollback": "Program-only rollback; older governors reject unknown persisted family names. Never delete cooldown state to force recovery; retain compatible governor or perform authorized state review."
+    }
+  ],
+  "observedGaps": [
+    "rt_k anonymous response has no original quote time or trade date; never substitute receipt time",
+    "uplimit_stocks returned 479 topic rows for 37 unique securities; row count is not stock count",
+    "daily/minute/rt units require separate contracts",
+    "SDK trend conversion estimates amount and fills missing values with zero; do not reuse",
+    "VIP sentiment_timing/topic_anchor_ranking excluded",
+    "stock_moneyflow/market_mf/sentiment_market_top_n present in docs/stubs but absent from callable implementation"
+  ],
+  "arenaReuseCandidates": [
+    "V6_BO/src/core/paper-account-ledger.js",
+    "V6_BO/src/core/paper-durable-order-service.js",
+    "V6_BO/src/core/paper-fill-evidence.js",
+    "V6_BO/src/core/paper-replay.js",
+    "V6_BO/src/core/daily-pick-review.js",
+    "V6_BO/src/core/pick-review-horizons.js",
+    "V6_BO/src/strategy/walk-forward-backtest.js"
+  ],
+  "next": [
+    "Finish source and permission audits without repeating saved probes",
+    "Implement raw typed adapter using existing governor/cadence/archive",
+    "Audit account isolation and strategy registration before Arena implementation"
+  ],
+  "productionDeployed": false,
+  "externalMessagesSent": 0,
+  "paidServicesAdded": 0,
+  "arenaReviewedPaths": [
+    "src/riskaware/arena.py: AgentSpec, QuoteCache, isolated account paths, New York scheduler",
+    "src/riskaware/research/bench.py: frozen tasks, seed and training-cutoff classification"
+  ],
+  "arenaExcludedDefaults": [
+    "US trading calendar and Yahoo price feed",
+    "fixed 30% cash floor",
+    "USD starting capital and float ledger without A-share precision validation",
+    "live broker adapters",
+    "paid model API or arbitrary CLI command invocation",
+    "licensed news headlines not distributed with reference project"
+  ]
+}

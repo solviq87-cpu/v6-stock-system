@@ -1,0 +1,10 @@
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('隔离调用失败，保留原规则解释 · isolated-local', { exact: true }) to be visible[22m
+
+    at /workspace/fayo-v3-experiment-ui/V6_BO/scripts/fayo-research-discipline-browser-check.js:138:73 {
+  log: [
+    "  - waiting for getByText('隔离调用失败，保留原规则解释 · isolated-local', { exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}

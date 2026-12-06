@@ -12,6 +12,8 @@ const {strategyHealth}=require('./strategy-health-monitor');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function runUnifiedStrategyProject(history,options={}){
  const validation=validateDataset(history);
+ if(options.experiment!==undefined)options=require('./native-strategy-experiment').experimentOptions(history,options,validation);
+ const execute=()=>{
  const native=runNativeDaily(history,{snapshots:options.snapshots||{},pythonEvidence:options.pythonEvidence||{},splitDay:options.splitDay??history.splitDay,generatedAt:options.generatedAt||'1970-01-01T00:00:00Z'});
  const research=runOfflineResearchClosure(history,{now:options.now});
  // The ranking and paper ledger are research-only; never promote a pass into an order.
@@ -22,12 +24,15 @@ function runUnifiedStrategyProject(history,options={}){
  const strategyDiagnostics=strategyHealth(native,independentPortfolios,{...(options.strategyHealth||{}),sessionDates:history.stocks[0].bars.map(b=>b.date),universeCount:history.stocks.length,marketQuality});
  const blockers=['未核验真实行情供应商与公司行为','没有独立模拟盘持续样本外验收'];
  for(const [system,v] of Object.entries(coverage))if(!v.evaluated)blockers.push(`${system}无可评估原生信号`);
- return {schemaVersion:1,mode:'unified-offline-strategy-project',canTrade:false,verifiedLive:false,
+ const value={schemaVersion:1,mode:'unified-offline-strategy-project',canTrade:false,verifiedLive:false,
   datasetFingerprint:hash(history),validation,asOf:research.asOf,coverage,
   audit:buildRunAudit(history,options,native,options.pythonExecution),marketQuality,independentPortfolios,strategyDiagnostics,
   strategyComparison:describeStrategyComparison(history,native,independentPortfolios),
   native:{signals:native.signals,details:native.details,replay:native.replay},ranking:research.ranking,
   paper:research.paper,backtest:research.backtest,gate:{eligible:false,blockers},
   warnings:['研究排行榜不是交易指令','历史回测和纸面撮合不能证明真实成交或未来收益']};
+ return {value,native};
+ };
+ return options.experiment!==undefined?require('./native-strategy-experiment').runRegisteredExperiment({history,options},execute):execute().value;
 }
 module.exports={runUnifiedStrategyProject};

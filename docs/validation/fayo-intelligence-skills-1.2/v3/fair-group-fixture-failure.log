@@ -1,0 +1,71 @@
+✔ opening sale loss does not overwrite the previous-close risk observation (6.435369ms)
+✔ opening sale profit cannot inflate a budget declared as previous-close allocation (1.594556ms)
+✔ four accounts keep the original entry evaluator version through realized exits (10.073086ms)
+✔ blocked passing signals and no-evidence systems never invent version performance (2.000966ms)
+✔ invalid evaluator identity and adjusted execution price declarations fail closed (3.315041ms)
+✔ comparison is opt-in and leaves original backtest, paper and native results unchanged (150.553568ms)
+✔ unknown inputs and zero transactions are not treated as zero-return winners (0.989927ms)
+✔ same capital, costs and next-session execution are shared without changing original ledger math (2.221318ms)
+✔ own coverage and common evaluated coverage remain separate (1.049888ms)
+✔ known signals that cannot buy retain failures rather than fabricated performance (1.100133ms)
+✔ duplicates, future knowledge and mismatched accounts cannot certify a comparison (1.862649ms)
+✔ malformed options fail closed without changing original completed research (205.246842ms)
+✔ existing unified CLI reuses its already-computed portfolios and binds all fingerprints (28.042087ms)
+✔ interactive evidence is retained completely or the comparison is unavailable, never truncated (56.930692ms)
+✔ F21.3 paired candidate overlap counts exact common verdicts, unknowns and missing rows (1.429838ms)
+✔ F21.3 blocked duplicate candidates are not fake fills and missing pairs never report perfect independence (0.919722ms)
+✔ F21.3 incompatible fill lineage is unknown and mixed evaluator versions are disclosed (1.716639ms)
+✔ comparison rejects reusing an old replay with revised data, signals or costs (2.356732ms)
+✔ comparison input binding survives serialization without changing ledger returns (1.366323ms)
+✖ fair comparison group binds dataset, research evidence and execution configuration (76.996719ms)
+✔ missing native input identities cannot acquire a fair experiment group (0.757488ms)
+✔ an explicit native dataset mismatch is rejected instead of relabeling the replay (0.563006ms)
+✔ 四套策略信号独立计账，t 日收盘信号只能在 t+1 开盘成交，并执行 T+1 (10.90126ms)
+✔ 停牌、零成交、一字涨停、ST 全部阻止新仓且保留可审核拒绝记录 (5.391522ms)
+✔ 无法卖出的停牌股票保留持仓，现金与持仓账本不造假 (2.368529ms)
+✔ 重复、未来观察、未知策略、非法成本及越界配置全部拒绝 (1.481326ms)
+✔ 真实行情审核不把模拟行情或没有复权来源的历史标记成外部已验证 (0.750638ms)
+✔ 行情质量报告指出零成交和潜在公司行为大跳空，不自动修改历史价格 (0.454784ms)
+✔ 统一工程使用原生真实信号证据驱动四个隔离账户，而非伪造 pass (92.789599ms)
+✔ 修改未来K线不能改变更早交易日生成的原生策略信号 (38.638395ms)
+✔ 最低佣金计入可买数量，独立账户不产生负现金或无效订单 (0.941304ms)
+✔ participation caps purchases using previous-day shares rather than today volume (6.358925ms)
+✔ explicit unknown volume units cannot inherit a stock unit or fabricate fills (1.100454ms)
+✔ sub-lot participation rejects the order and retains a reason (1.129066ms)
+✔ turnover threshold rejects explicit unknown amount units (1.106633ms)
+✔ partial exits preserve remaining cost and quantity, fees and cash conservation (1.739264ms)
+✔ blocked exit preserves holdings until previous-day liquidity recovers (1.243098ms)
+✔ liquidity parameters are validated and accepted by the common comparison config (0.890438ms)
+✔ no explicit participation setting preserves original quantities (0.734234ms)
+✔ each partial exit pays its own minimum commission and realizes only its cost slice (1.64363ms)
+✔ lot-valued volume is never silently interpreted as shares (1.068425ms)
+✔ an exit whose fees exceed proceeds and cash cannot overdraw an account (1.456278ms)
+✔ unified audit is reproducible and remains explicitly unverified (97.002445ms)
+✔ audit identifies changed snapshots even without new trade signals (37.788412ms)
+✔ audit binds supplied Python script fingerprint (30.706491ms)
+✔ CLI parses flags in either order and refuses mixed evidence (0.640752ms)
+✔ one project produces native evidence, research ranking, ledger and risk gate (63.287638ms)
+✔ unified project rejects future-dated snapshot evidence (3.136573ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 47
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 698.172079
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-comparison-protocol.test.js:116:1
+✖ fair comparison group binds dataset, research evidence and execution configuration (76.996719ms)
+  Error: 快照来源或观察日期无效: 600001/2025-02-01
+      at runNativeDaily (/workspace/fayo/V6_BO/src/core/native-strategy-daily-runner.js:176:143)
+      at runUnifiedStrategyProject (/workspace/fayo/V6_BO/src/core/unified-strategy-project.js:15:15)
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-comparison-protocol.test.js:124:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

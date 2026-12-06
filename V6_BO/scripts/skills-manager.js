@@ -11,7 +11,7 @@ const {isProxy}=require('node:util').types;
 const own=(x,k)=>Object.hasOwn(x,k);
 const dense=x=>Array.isArray(x)&&!isProxy(x)&&Object.getOwnPropertyNames(x).length===x.length+1&&Array.from({length:x.length},(_,i)=>own(x,i)).every(Boolean);
 const plain=x=>!!x&&typeof x==='object'&&!isProxy(x)&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
-const candidateFields=new Set(['number','id','name','aliases','policy','group','routeIds','upstreamHint','upstreamVersion','licenseAtPinnedVersion','integritySha256','upstreamAudit','externalServicePolicy','publicUpstreamObservation','resourceIndex','localReferenceReview']);
+const candidateFields=new Set(['number','id','name','aliases','policy','group','routeIds','upstreamHint','upstreamVersion','licenseAtPinnedVersion','integritySha256','upstreamAudit','externalServicePolicy','publicUpstreamObservation','resourceIndex','localReferenceReview','localWorkflowReview']);
 const servicePolicies=new Set(['DENY_UNREVIEWED_EXTERNAL_USE','EXCLUDE_PAID_POINTS_AND_UNVERIFIED_ROUTES','EXCLUDE_PAID_EXTERNAL_USE_LOCAL_WORKFLOW','PERSONAL_RESEARCH_ONLY_PENDING_DATA_TERMS']);
 // Validate bounded inert data before reading metadata. Inventory remains a
 // read-only candidate registry; executable objects are not inventory evidence.
@@ -57,47 +57,58 @@ function pinnedObservation(candidate) {
 const referenceFilePath = value => typeof value === 'string' && value.length <= 180 &&
   /^(?:src\/(?:core|server|strategy|research)|scripts|public\/nova|tests)\/[a-zA-Z0-9_./-]+\.(?:js|mjs|cjs)$/.test(value) &&
   value.split('/').every(part => part && part !== '.' && part !== '..' && !part.startsWith('.'));
-function validateLocalReferenceReview(candidate) {
-  const r = candidate.localReferenceReview;
-  if (r === undefined) return null;
-  if (candidate.policy !== 'reference' || !pinnedObservation(candidate) || candidate.publicUpstreamObservation.licenseEvidence === null ||
-      !exactKeys(r,['schemaVersion','sourceCommit','ciHead','workflowRunId','jobId','scope','files','checks']) ||
-      r.schemaVersion !== 1 || !gitSha(r.sourceCommit) || !gitSha(r.ciHead) ||
-      ![r.workflowRunId,r.jobId].every(x=>Number.isSafeInteger(x)&&x>0) ||
-      typeof r.scope !== 'string' || !r.scope.trim() || r.scope.length > 1000 ||
-      !Array.isArray(r.files) || !r.files.length || r.files.length > 32 ||
-      !Array.isArray(r.checks) || !r.checks.length || r.checks.length > 40) throw Error('Invalid local reference review');
-  const paths = new Set(), numbers = new Set();
-  for (const f of r.files) {
-    if (!exactKeys(f,['path','blobSha']) || !referenceFilePath(f.path) || !gitSha(f.blobSha) || paths.has(f.path))
-      throw Error('Invalid local reference file identity');
+// Evidence records do not confer execution or production approval.
+function validateLocalReview(candidate,kind) {
+  const workflow=kind==='workflow',label='Invalid local '+kind;
+  const r=candidate[workflow?'localWorkflowReview':'localReferenceReview'];
+  if(r===undefined)return null;
+  const allowed=workflow?candidate.policy==='local-workflow':
+    candidate.policy==='reference'&&pinnedObservation(candidate)&&candidate.publicUpstreamObservation.licenseEvidence!==null;
+  const keys=['schemaVersion','sourceCommit','ciHead','workflowRunId','jobId','scope','files','checks'];
+  if(workflow)keys.push('remaining');
+  if(!allowed||!exactKeys(r,keys)||r.schemaVersion!==1||!gitSha(r.sourceCommit)||!gitSha(r.ciHead)||
+      ![r.workflowRunId,r.jobId].every(x=>Number.isSafeInteger(x)&&x>0)||
+      typeof r.scope!=='string'||!r.scope.trim()||r.scope.length>1000||
+      workflow&&(typeof r.remaining!=='string'||!r.remaining.trim()||r.remaining.length>1500)||
+      !Array.isArray(r.files)||!r.files.length||r.files.length>32||
+      !Array.isArray(r.checks)||!r.checks.length||r.checks.length>40)throw Error(label+' review');
+  const paths=new Set(),numbers=new Set();
+  for(const f of r.files){
+    if(!exactKeys(f,['path','blobSha'])||!referenceFilePath(f.path)||!gitSha(f.blobSha)||paths.has(f.path))
+      throw Error(label+' file identity');
     paths.add(f.path);
   }
-  if (!r.files.some(f=>!f.path.startsWith('tests/'))) throw Error('Missing local implementation evidence');
-  for (const c of r.checks) {
-    if (!exactKeys(c,['testPath','number','title']) || !paths.has(c.testPath) || !c.testPath.startsWith('tests/') ||
-        !Number.isSafeInteger(c.number) || c.number < 1 || numbers.has(c.number) ||
-        typeof c.title !== 'string' || !c.title.trim() || c.title.length > 400 || /#\s*(?:SKIP|TODO)\b/i.test(c.title))
-      throw Error('Invalid local reference test receipt');
+  if(!r.files.some(f=>!f.path.startsWith('tests/')))throw Error('Missing local implementation evidence');
+  for(const c of r.checks){
+    if(!exactKeys(c,['testPath','number','title'])||!paths.has(c.testPath)||!c.testPath.startsWith('tests/')||
+        !Number.isSafeInteger(c.number)||c.number<1||numbers.has(c.number)||
+        typeof c.title!=='string'||!c.title.trim()||c.title.length>400||/#\s*(?:SKIP|TODO)\b/i.test(c.title))
+      throw Error(label+' test receipt');
     numbers.add(c.number);
   }
   return r;
 }
-function localReferenceReviewView(candidate, readEvidenceBlob) {
-  const r = validateLocalReferenceReview(candidate);
-  if (!r) return {status:'not-recorded',sourceCommit:null,fileCount:0,matchingFiles:0,nativeChecksRecorded:0,currentTreeTested:false,externalApproved:false};
+function validateLocalReferenceReview(candidate){return validateLocalReview(candidate,'reference');}
+function validateLocalWorkflowReview(candidate){return validateLocalReview(candidate,'workflow');}
+function localReviewView(candidate,readEvidenceBlob,kind){
+  const workflow=kind==='workflow',r=validateLocalReview(candidate,kind);
+  const boundary=workflow?{complete:false,productionVerified:false,remaining:r?.remaining??null}:{};
+  if(!r)return {status:'not-recorded',sourceCommit:null,fileCount:0,matchingFiles:0,nativeChecksRecorded:0,currentTreeTested:false,externalApproved:false,...boundary};
   let matchingFiles=0;
-  if (typeof readEvidenceBlob==='function') for (const f of r.files) {
-    try { if (readEvidenceBlob(f.path)===f.blobSha) matchingFiles++; } catch { /* missing or changed */ }
+  if(typeof readEvidenceBlob==='function')for(const f of r.files){
+    try{if(readEvidenceBlob(f.path)===f.blobSha)matchingFiles++;}catch{/* missing or changed */}
   }
   return {
-    status:typeof readEvidenceBlob!=='function'?'recorded-not-checked':matchingFiles===r.files.length?'reference-files-match':'reference-files-changed-or-unavailable',
+    status:typeof readEvidenceBlob!=='function'?'recorded-not-checked':matchingFiles===r.files.length?kind+'-files-match':kind+'-files-changed-or-unavailable',
     sourceCommit:r.sourceCommit,ciHead:r.ciHead,workflowRunId:r.workflowRunId,jobId:r.jobId,
     scope:r.scope,fileCount:r.files.length,matchingFiles,nativeChecksRecorded:r.checks.length,
-    currentTreeTested:false,externalApproved:false,
-    note:'Local reference evidence only; matching selected files is not a fresh whole-tree test, license or data authorization.'
+    currentTreeTested:false,externalApproved:false,...boundary,
+    note:workflow?'Scoped local workflow evidence only; incomplete gates remain explicit. Matching selected files cannot certify current production, data rights, full task acceptance or execution authority.':
+      'Local reference evidence only; matching selected files is not a fresh whole-tree test, license or data authorization.'
   };
 }
+function localReferenceReviewView(candidate,readEvidenceBlob){return localReviewView(candidate,readEvidenceBlob,'reference');}
+function localWorkflowReviewView(candidate,readEvidenceBlob){return localReviewView(candidate,readEvidenceBlob,'workflow');}
 // Check a bounded, ordinary repository file; never read a symlink or a path
 // outside the declared source/test roots, and do not expose the file contents.
 function readReferenceBlob(root,name) {
@@ -157,6 +168,7 @@ function validateInventory(config, routes) {
     }
     pinnedObservation(c);
     validateLocalReferenceReview(c);
+    validateLocalWorkflowReview(c);
     ids.add(c.id);
     for (const name of [c.id, c.name, ...c.aliases]) {
       if (typeof name !== 'string' || !normalize(name)) throw Error('Invalid candidate alias');
@@ -196,6 +208,7 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan', readEv
     status: c.policy === 'reference' ? 'REFERENCE_ONLY' : c.policy === 'source-pending' ? 'LICENSE_OR_ACCESS_PENDING' : 'REUSE_OR_LOCAL_REVIEW_PENDING',
     sourceRoutes: c.routeIds.map(routeView),
     localReferenceEvidence: localReferenceReviewView(c,readEvidenceBlob),
+    localWorkflowEvidence: localWorkflowReviewView(c,readEvidenceBlob),
     exactRouteReview:{status:c.routeIds.length?'registered-routes-rights-pending':'no-exact-route-declared',
       marketCoverageVerified:false,sourceAvailabilityVerified:false,localWorkflowReviewOnly:c.policy==='local-workflow',
       uniqueRouteCount:c.routeIds.length,sharedRouteCount:c.routeIds.filter(id=>refs.get(id).length>1).length,
@@ -215,7 +228,7 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan', readEv
     dependencyChainVerified: false,
     runtimeVerified: false,
   }));
-  return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, pinnedReferenceCount: candidates.filter(c => c.upstreamReferenceObserved).length, observedLicenseFileCount: candidates.filter(c => c.upstreamLicenseFileObserved).length, resourceReferenceCount: candidates.reduce((n,c) => n + (c.resourceIndex?.length ?? 0),0), referenceReviewRecordedCount: candidates.filter(c=>c.localReferenceEvidence.status!=='not-recorded').length, referenceReviewFileMatchCount: candidates.filter(c=>c.localReferenceEvidence.status==='reference-files-match').length, maxNewExternalFeeCny: 0, sourceRouteReview, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
+  return { ok: true, mode, profile: 'zero-cost', scope: 'offline-inventory-not-runtime-or-license-verification', candidateCount: candidates.length, aliasCount: aliases.size, reuseGroupCount: Object.keys(groups).length, pinnedReferenceCount: candidates.filter(c => c.upstreamReferenceObserved).length, observedLicenseFileCount: candidates.filter(c => c.upstreamLicenseFileObserved).length, resourceReferenceCount: candidates.reduce((n,c) => n + (c.resourceIndex?.length ?? 0),0), referenceReviewRecordedCount: candidates.filter(c=>c.localReferenceEvidence.status!=='not-recorded').length, referenceReviewFileMatchCount: candidates.filter(c=>c.localReferenceEvidence.status==='reference-files-match').length, localWorkflowReviewRecordedCount: candidates.filter(c=>c.localWorkflowEvidence.status!=='not-recorded').length, localWorkflowReviewFileMatchCount: candidates.filter(c=>c.localWorkflowEvidence.status==='workflow-files-match').length, maxNewExternalFeeCny: 0, sourceRouteReview, plannedInstalls: [], plannedExternalCalls: [], plannedEnables: [], next: 'Review existing code and exact-route entitlement with data:sources:readiness; a separate approved security/cost gate is required before any installation or enablement.', groups, candidates };
 }
 function run(argv = process.argv.slice(2)) {
   if (argv.length > 1 || !MODES.has(argv[0] ?? 'status')) throw Error('Usage: skills-manager.js [status|plan|verify|all] (read-only; all is preview only)');
@@ -236,4 +249,4 @@ if (require.main === module) {
   try { process.stdout.write(JSON.stringify(run(), null, 2) + '\n'); }
   catch { console.error('Skill inventory check rejected; no external action performed.'); process.exitCode = 2; }
 }
-module.exports = { validateInventory, inventoryReport, assertInventoryData, validateLocalReferenceReview, localReferenceReviewView, readReferenceBlob, run };
+module.exports = { validateInventory, inventoryReport, assertInventoryData, validateLocalReferenceReview, localReferenceReviewView, validateLocalWorkflowReview, localWorkflowReviewView, readReferenceBlob, run };

@@ -1,0 +1,36 @@
+✖ legacy unattributed other cooldown is not bypassed by reclassifying zzshare (9.705205ms)
+✔ persisting a newer other response cannot erase or extend the old unattributed deadline (4.770288ms)
+✔ malformed V2 migration metadata never dispatches or rewrites original bytes (8.558803ms)
+✔ a late legacy cooldown rejects only affected queued aliases, retaining canonical work (2.132785ms)
+✔ an in-flight error cannot authorize fallback after a legacy restriction becomes known (1.331541ms)
+✔ new-classification other responses remain independent after restart (3.149553ms)
+✔ DNS absolute-name aliases cannot leave their physical supplier cooldown (1.033733ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.573504
+
+✖ failing tests:
+
+test at V6_BO/tests/market-governor-classification-compat.test.js:9:1
+✖ legacy unattributed other cooldown is not bypassed by reclassifying zzshare (9.705205ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'rate-limited'
+  - 'legacy-cooldown-unattributed'
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/market-governor-classification-compat.test.js:19:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'rate-limited',
+    expected: 'legacy-cooldown-unattributed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,5 +1,14 @@
 'use strict';
 
+// For positive finite prices, preserve small moves without rounding a/b to a
+// less accurate value near 1. The log difference handles ratio overflow/underflow.
+function logRatio(a, b) {
+  const delta = a - b;
+  if (Math.abs(delta) <= b / 2) return Math.log1p(delta / b);
+  const ratio = a / b;
+  return ratio > 0 && Number.isFinite(ratio) ? Math.log(ratio) : Math.log(a) - Math.log(b);
+}
+
 // Corwin & Schultz (2012), two-day high/low estimator, Table I.
 // Called after the existing complete-bar, corporate-action and as-of checks.
 function highLowSpreadReview(bars, priceBasis) {
@@ -10,12 +19,16 @@ function highLowSpreadReview(bars, priceBasis) {
     counted, verifiedInsideLimitsMeanBps: null, limitsUnavailableMeanBps: null,
     negativeEstimates, executableQuote: false, continuousCalendarCertified: false };
   if (priceBasis !== 'unadjusted') return result;
-  const denominator = 3 - 2 * Math.SQRT2;
+  const alphaScale = 1 + Math.SQRT2;
   function bands(bar) {
     if (bar.high === bar.low || bar.limitLocked === true || bar.limitUp === true || bar.limitDown === true) return 'priceLimitOrFlat';
     const {limitDownPrice: low, limitUpPrice: high} = bar;
-    if (!Number.isFinite(low) || !Number.isFinite(high) || low <= 0 || high <= low) return 'limitsUnavailable';
-    return bar.low <= low || bar.high >= high ? 'priceLimitOrFlat' : 'verifiedInsideLimits';
+    const lowKnown = Number.isFinite(low) && low > 0;
+    const highKnown = Number.isFinite(high) && high > 0;
+    if (lowKnown && highKnown && high <= low) return 'limitsUnavailable';
+    // A known limit touch is still observable when the opposite limit is missing.
+    if ((lowKnown && bar.low <= low) || (highKnown && bar.high >= high)) return 'priceLimitOrFlat';
+    return lowKnown && highKnown ? 'verifiedInsideLimits' : 'limitsUnavailable';
   }
   for (let i = 1; i < bars.length; i++) {
     const a = bars[i - 1], b = bars[i], from = Date.parse(a.date), to = Date.parse(b.date);
@@ -26,10 +39,9 @@ function highLowSpreadReview(bars, priceBasis) {
     const first = bands(a), second = bands(b);
     if (first === 'priceLimitOrFlat' || second === 'priceLimitOrFlat') { counted.priceLimitOrFlat++; continue; }
     if (a.close < b.low || a.close > b.high) { counted.outsidePriorClose++; continue; }
-    const logRange = (h, l) => Math.log(h) - Math.log(l);
-    const beta = logRange(a.high,a.low) ** 2 + logRange(b.high,b.low) ** 2;
-    const joint = logRange(Math.max(a.high,b.high),Math.min(a.low,b.low));
-    const alpha = (Math.sqrt(2 * beta) - Math.sqrt(beta)) / denominator - joint / Math.sqrt(denominator);
+    const rootBeta = Math.hypot(logRatio(a.high, a.low), logRatio(b.high, b.low));
+    const joint = logRatio(Math.max(a.high, b.high), Math.min(a.low, b.low));
+    const alpha = (rootBeta - joint) * alphaScale;
     const group = first === 'verifiedInsideLimits' && second === first ? first : 'limitsUnavailable';
     counted[group]++;
     if (alpha < 0) negativeEstimates++;
@@ -40,4 +52,4 @@ function highLowSpreadReview(bars, priceBasis) {
   return result;
 }
 
-module.exports = { highLowSpreadReview };
+module.exports = { highLowSpreadReview, logRatio };

@@ -1,0 +1,48 @@
+{
+  "base": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+  "scope": "internal chronology of original independent signal receipts; not real fills or complete point-in-time assets",
+  "sourceFiles": {
+    "V6_BO/src/core/independent-strategy-attribution.js": "cec245d24c448a5b1a1bb9648d6da00a4e80df819c5c9e014fdfd4df5d0c5bbc",
+    "V6_BO/src/core/strategy-evidence-replay.js": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+    "V6_BO/tests/independent-strategy-attribution.test.js": "ebe19f2f4f53673d45fcc7cfd8ba02cfc2774623e41d4ebf272f38b8f4dbbedc",
+    "V6_BO/config/system-governance.json": "a1a8104f3a6fc68afe6cdb342fb0ee229967614d8e615721d0d2786ca9e03d5b"
+  },
+  "before": {
+    "pass": 17,
+    "newNegativeFail": 3,
+    "positiveCompatibilityPass": true
+  },
+  "focused": {
+    "tests": 36,
+    "pass": 36,
+    "fail": 0,
+    "skip": 0
+  },
+  "consumers": {
+    "files": 606,
+    "tests": 6036,
+    "pass": 6036,
+    "fail": 0,
+    "cancelled": 0,
+    "skip": 0,
+    "durationMs": 176155.864954,
+    "originalFullLogSha256": "c4feffc8c9089838d09352e0a7d9501953c88f843c478f6d7feff75c6c3f27ef",
+    "command": "V6_MODEL_PYTHON=/workspace/fayo-model-test-venv/bin/python OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 node --test --test-reporter=tap <all files in consumer-files.json>"
+  },
+  "static": "npm run check in V6_BO, exit0",
+  "types": "PATH=/workspace/fayo-v3-risk/V6_BO/node_modules/.bin:$PATH npm run check:tactics in V6_BO, exit0",
+  "governance": {
+    "tests": 13,
+    "pass": 13,
+    "fail": 0
+  },
+  "archivedLogNormalization": "Small logs trailing whitespace only stripped; full consumer original hash + summary preserved; remote exact-commit CI separately required",
+  "pending": [
+    "combined tree with #764/#765 not yet tested",
+    "exact head remote CI/reviews",
+    "production recovery and actual loaded version",
+    "real trading dates and matured horizons"
+  ],
+  "denominatorChanged": false,
+  "productionWrite": false
+}

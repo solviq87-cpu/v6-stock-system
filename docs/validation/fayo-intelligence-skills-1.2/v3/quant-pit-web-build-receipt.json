@@ -1,0 +1,15 @@
+{
+  "scope": "original deterministic browser build only; not deployment",
+  "file": "V6_WEB/dist/assets/analysis.bundle.js",
+  "bytes": 99578,
+  "sha256": "b4ea841c288474b640eba799c6f396b696a8eee21d3a465fdc990ed65888ca5c",
+  "repeatBuildIdentical": true,
+  "webTestPass": 43,
+  "ciFailureRun": 47576276724,
+  "ciFailureJob": 145850205914,
+  "previousHead": "6ed28268a40fb4684b4bc58f65a4bc3e145dfa2d",
+  "reason": "tracked dist was not rebuilt after shared vendor source change",
+  "gatePreserved": true,
+  "productionChanged": false,
+  "staticArtifactTestsPass": 14
+}

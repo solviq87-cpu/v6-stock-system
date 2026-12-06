@@ -86,5 +86,25 @@ const open=fs.openSync;fs.openSync=function(file,flags,...args){if(exists(guard)
   for(const command of [settings,review,body])assert.equal((await request(port,'/api/research/workspace',editor,command)).status,409,'replica refuses every workspace mutation');
   assert.equal((await request(port,workbench,editor,{...template,expectedRevision:1,requestId:'replica_template_001'})).status,403);
   assert.deepEqual(S.readEvents(root),original);assert.deepEqual(S.readEvents(templateRoot),originalTemplates);
+
+  // New archive pagination uses the same private, replica-readable GET boundary.
+  const pageAt=Date.now(),archiveFlags={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
+  for(let i=0;i<24;i++)S.appendEvent(root,'diagnostic',{type:require('../src/core/native-strategy-experiment').REGISTER,experimentId:'http_page_'+i,
+   scope:{symbols:['600001']},configuration:{initialCash:1000000},implementation:{fingerprint:'a'.repeat(64)},...archiveFlags},{requestId:'http_page_register_'+i,now:pageAt+i});
+  fs.writeFileSync(clockFile,String(pageAt+10000));const archiveBefore=S.readEvents(root);fs.writeFileSync(guard,'readonly archive paging');
+  const pageQuery='/api/research/workspace?symbol=600001&offset=2&asOf='+(pageAt+100);
+  assert.equal((await request(port,pageQuery+'&experimentOffset=20',viewer)).status,403);
+  const first=await request(port,pageQuery,editor),last=await request(port,pageQuery+'&experimentOffset=20',editor);
+  assert.equal(first.status,200);assert.equal(last.status,200);assert.equal(last.body.result.runs.offset,2);
+  assert.equal(first.body.result.nativeExperiments.rows.length,20);assert.equal(last.body.result.nativeExperiments.rows.length,4);
+  assert.equal(last.body.result.nativeExperiments.offset,20);assert.equal(last.body.result.nativeExperiments.pagingSupported,true);
+  assert.equal(new Set([...first.body.result.nativeExperiments.rows,...last.body.result.nativeExperiments.rows].map(x=>x.experimentId)).size,24);
+  const earlier=await request(port,'/api/research/workspace?symbol=600001&asOf='+(pageAt+12)+'&experimentOffset=20',editor);
+  assert.equal(earlier.body.result.nativeExperiments.total,13);assert.equal(earlier.body.result.nativeExperiments.rows.length,0);
+  const archiveExport=await request(port,pageQuery+'&experimentOffset=20&export=1',editor);
+  assert.equal(archiveExport.body.result.nativeExperiments.rows.length,4);assert.equal(archiveExport.body.result.nativeExperiments.report,null);
+  for(const raw of ['-1','1.5','2001','true','0&experimentOffset=20'])assert.equal((await request(port,pageQuery+'&experimentOffset='+raw,editor)).status,422);
+  assert.deepEqual(S.readEvents(root),archiveBefore);fs.unlinkSync(guard);
+
  }finally{await stop();fs.rmSync(dir,{recursive:true,force:true});}
 });

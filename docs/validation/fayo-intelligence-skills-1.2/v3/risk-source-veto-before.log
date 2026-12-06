@@ -1,0 +1,105 @@
+✖ original quote hard risk cannot disappear when a strategy omits or denies it (5.604481ms)
+✖ matched intersection retains its explicit hard-risk veto (4.627523ms)
+✖ declared unknown or malformed source risk fields cannot become complete research evidence (0.64549ms)
+✖ a risky duplicate source quote cannot hide behind a clean first observation (0.51974ms)
+✔ unrelated source risk does not contaminate a candidate and ordinary research remains read-only (0.895125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.958973
+
+✖ failing tests:
+
+test at V6_BO/tests/research-risk-source-veto.test.js:14:1
+✖ original quote hard risk cannot disappear when a strategy omits or denies it (5.604481ms)
+  AssertionError [ERR_ASSERTION]: suspended
+  + actual - expected
+
+  + 'research-only'
+  - 'blocked'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-risk/V6_BO/tests/research-risk-source-veto.test.js:18:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'research-only',
+    expected: 'blocked',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-risk-source-veto.test.js:25:1
+✖ matched intersection retains its explicit hard-risk veto (4.627523ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'research-only'
+  - 'blocked'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-risk/V6_BO/tests/research-risk-source-veto.test.js:27:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'research-only',
+    expected: 'blocked',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-risk-source-veto.test.js:30:1
+✖ declared unknown or malformed source risk fields cannot become complete research evidence (0.64549ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'research-only'
+  - 'unknown'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-risk/V6_BO/tests/research-risk-source-veto.test.js:32:44)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'research-only',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-risk-source-veto.test.js:35:1
+✖ a risky duplicate source quote cannot hide behind a clean first observation (0.51974ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'blocked'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-risk/V6_BO/tests/research-risk-source-veto.test.js:37:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'blocked',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
