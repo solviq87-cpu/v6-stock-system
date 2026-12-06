@@ -48,9 +48,13 @@ function validateExplanation(value,{facts,citations,authority={}}={}){
   const key=claim.field+'|'+claim.citation;if(seen.has(key))fail('duplicate-claim');seen.add(key);
   const fact=list(facts).find(f=>f.id===claim.citation);if(!fact)fail('claim-reference-missing');
   let expected,kind,label;
-  if(claim.field==='code'){expected=authority.code;kind='sealed-run-identity';label='原研究证券代码';}
+  if(claim.field==='code'){
+   if(fact.descriptiveOnly===true||fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required')fail('code-reference-not-bound');
+   expected=authority.code;kind='sealed-run-identity';label='原研究证券代码';
+  }
   else if(['price','historicalClose'].includes(claim.field)){
-   if(fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required'||!['close','price'].includes(fact.field)||fact.value!==authority.historicalClose?.value)fail('price-reference-not-bound');
+   if(fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required'||fact.field!=='close'||fact.value!==authority.historicalClose?.value||
+    !list(authority.historicalClose?.citations).includes(claim.citation))fail('price-reference-not-bound');
    expected=authority.historicalClose?.value;kind='sealed-daily-close';label='封存日线收盘价（'+(authority.historicalClose?.day||'未知日期')+'）';
   }else if(['condition-value','condition-threshold','condition-status'].includes(claim.field)){
    if(fact.evidenceStatus!=='observed'||fact.currentValidity==='review-required')fail('claim-evidence-unavailable');
