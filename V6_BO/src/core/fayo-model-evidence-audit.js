@@ -100,11 +100,14 @@ function projectRuleEvidence(data){
  const rows=data.conditions.map(c=>{
   const ids=Array.isArray(c?.evidenceIds)?c.evidenceIds:[];
   const valid=ids.length>0&&ids.length<=20&&new Set(ids).size===ids.length&&ids.every(id=>{
-   const n=nodes.get(id);return hash(id)&&!duplicates.has(id)&&n?.symbol===data.symbol&&typeof n.field==='string'&&!!n.field&&typeof n.source==='string'&&!!n.source&&
-    ['observed-unverified','derived-unverified'].includes(n.status)&&n.value!==null&&n.value!==undefined&&clock(n.availableAt,data.asOf)&&clock(n.receivedAt,data.asOf)&&
-    (n.sourceTimestamp==null||clock(n.sourceTimestamp,data.asOf))&&(n.periodEnd==null||clock(n.periodEnd,data.asOf));
+   const n=nodes.get(id);return hash(id)&&!duplicates.has(id)&&n?.symbol===data.symbol&&typeof n.field==='string'&&!!n.field.trim()&&typeof n.source==='string'&&!!n.source.trim()&&
+    ['observed-unverified','derived-unverified'].includes(n.status)&&!n.missingReason&&n.value!==null&&n.value!==undefined&&
+    (typeof n.value!=='number'||finite(n.value))&&
+    !['simulated','synthetic','mock','fixture','retracted','revoked','withdrawn','invalidated','conflict'].some(k=>n[k]===true)&&
+    clock(n.availableAt,data.asOf)&&clock(n.receivedAt,data.asOf)&&
+    [n.sourceTimestamp,n.periodEnd].every(t=>t==null||(clock(t,data.asOf)&&t<=n.availableAt&&t<=n.receivedAt));
   });
-  const usable=valid&&['pass','fail'].includes(c?.status)&&['number','string','boolean'].includes(typeof c.value)&&
+  const usable=valid&&['pass','fail'].includes(c?.status)&&['number','string','boolean'].includes(typeof c.value)&&(typeof c.value!=='number'||finite(c.value))&&
    ids.some(id=>Object.is(nodes.get(id).value,c.value));
   return {ruleId:typeof c?.id==='string'?c.id:null,system:typeof c?.system==='string'?c.system:null,version:typeof c?.version==='string'?c.version:null,
    status:usable?'bound-frozen-rule':'unknown',originalVerdict:c?.status??null,value:usable?c.value:null,threshold:usable?c.threshold??null:null,
