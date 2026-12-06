@@ -53,6 +53,22 @@ function executionCheck(stock,day,side,dataset){
  return {blocked:false,boundary:null};
 }
 function executionBlock(stock,day,side,dataset){const result=executionCheck(stock,day,side,dataset);return result.blocked?result.reason:null;}
+// Use the exact recorded equity series for both the original metric and its
+// comparison integrity check; do not reconstruct unrounded executions.
+function recordedSharpeEstimate(equity){
+ const returns=equity.slice(1).map((e,i)=>e.equity/equity[i].equity-1);
+ const mean=returns.length?returns.reduce((a,b)=>a+b,0)/returns.length:0;
+ const variance=returns.length>1?returns.reduce((a,b)=>a+(b-mean)**2,0)/(returns.length-1):0;
+ return returns.length>1&&variance>0?r(mean/Math.sqrt(variance)*Math.sqrt(252)):null;
+}
+function recordedWinRateMatches(rate,count,definiteWins,roundedZeroExits){
+ if(count===0)return rate===null;
+ if(!finite(rate)||rate<0||rate>100)return false;
+ // Ordinary fills store four-decimal P&L, so rounded zero may conceal
+ // either sign. Provider settlements retain the exact P&L used by the producer.
+ const possibleWins=Math.min(definiteWins+roundedZeroExits,Math.max(definiteWins,Math.round(rate/100*count)));
+ return rate===r(possibleWins/count*100);
+}
 function replayStrategyPortfolios(history,signals,{config={}}={}){
  const ds=validateDataset(history),cfg=checkConfig(config);assertUnadjustedExecutionPriceBasis(history);
  for(const stock of history.stocks){assertUnadjustedExecutionPriceBasis(stock);for(const bar of stock.bars)assertUnadjustedExecutionPriceBasis(bar);}validateFeeSchedules(cfg.feeSchedules);validateEntryPolicy(cfg.riskPolicy);const settlementsBySystem=cfg.settlementsBySystem??history.strategySettlements??{};if(history.settlements?.length&&!SYSTEMS.every(k=>Array.isArray(settlementsBySystem[k])))throw Error('独立策略账户需要各自的权益结算凭据（无权益时显式空数组）');for(const [system,rows] of Object.entries(settlementsBySystem)){if(!SYSTEMS.includes(system))throw Error('未知权益策略账户');validateSettlementTable(rows);}const universeHistory=cfg.universeHistory??history.universeHistory;validateUniverseHistory(universeHistory);
@@ -151,9 +167,7 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
    if(drawdownPct>=cfg.maxDrawdownPct)halted=true;
    equity.push({date:dates[day],cash:r(cash),equity:r(value),positions:positions.size,drawdownPct:r(drawdownPct)});
   }
-  const final=equity.at(-1),returns=equity.slice(1).map((e,i)=>e.equity/equity[i].equity-1);
-  const mean=returns.length?returns.reduce((a,b)=>a+b,0)/returns.length:0;
-  const variance=returns.length>1?returns.reduce((a,b)=>a+(b-mean)**2,0)/(returns.length-1):0;
+  const final=equity.at(-1);
   // Capital is isolated by system, not evaluator version. Do not present a
   // mixed-version account's equity or drawdown as independently funded P&L.
   const versions=[...versionStats.values()].sort((a,b)=>a.evaluatorVersion.localeCompare(b.evaluatorVersion)).map(v=>({...v,
@@ -164,7 +178,7 @@ function replayStrategyPortfolios(history,signals,{config={}}={}){
    metrics:{initialCash:cfg.initialCash,finalEquity:final.equity,returnPct:r((final.equity/cfg.initialCash-1)*100),
     maxDrawdownPct:r(Math.max(0,...equity.map(e=>e.drawdownPct))),closedTrades:closed,winRatePct:closed?r(wins/closed*100):null,
     realizedPnl:r(realized),blockedOrders:orders.filter(o=>o.status==='blocked').length,openPositions:positions.size,
-    sharpeEstimate:returns.length>1&&variance>0?r(mean/Math.sqrt(variance)*Math.sqrt(252)):null,halted,
+    sharpeEstimate:recordedSharpeEstimate(equity),halted,
     passSignalsConsidered:signalsPassed},
    equity,orders,positions:[...positions.values()],fills};
  }
@@ -209,7 +223,7 @@ function assertAccountComparisonEvidence(account,{cfg,valuationDates,stocks,pass
  const markedEquity=final.cash+mark;
  const tolerance=.00011+Number.EPSILON*Math.max(1,Math.abs(markedEquity),Math.abs(final.equity))*4*(positions.length+1);
  if(!finite(markedEquity)||Math.abs(markedEquity-final.equity)>tolerance)invalid();
- let sellCount=0,ordinaryFills=0,pnl=0,pnlAbs=0;
+ let sellCount=0,ordinaryFills=0,pnl=0,pnlAbs=0,definiteWins=0,roundedZeroExits=0;
  for(const f of fills){
   if(!f||!['buy','sell'].includes(f.side)||!days.has(f.date)||!stocks.has(f.symbol)||f.executionCertified!==false)invalid();
   if(f.execution==='provider-settlement'){
@@ -218,7 +232,11 @@ function assertAccountComparisonEvidence(account,{cfg,valuationDates,stocks,pass
    if(!Number.isSafeInteger(f.qty)||f.qty<=0||!finite(f.price)||f.price<=0||!finite(f.fees)||f.fees<0)invalid();
    ordinaryFills++;
   }
-  if(f.side==='sell'){if(!finite(f.pnl))invalid();sellCount++;pnl+=f.pnl;pnlAbs+=Math.abs(f.pnl);}
+  if(f.side==='sell'){
+   if(!finite(f.pnl))invalid();sellCount++;pnl+=f.pnl;pnlAbs+=Math.abs(f.pnl);
+   if(f.pnl>0)definiteWins++;
+   else if(f.pnl===0&&f.execution!=='provider-settlement')roundedZeroExits++;
+  }
  }
  if(orders.some(o=>!o||!days.has(o.date)||!['filled','blocked','corporate-settlement'].includes(o.status)))invalid();
  const pnlTolerance=.000051*(sellCount+1)+Number.EPSILON*pnlAbs*4*(sellCount+1);
@@ -230,8 +248,8 @@ function assertAccountComparisonEvidence(account,{cfg,valuationDates,stocks,pass
   m.openPositions!==positions.length||final.positions!==positions.length||
   m.passSignalsConsidered!==passed||m.blockedOrders!==orders.filter(o=>o.status==='blocked').length||
   ordinaryFills!==orders.filter(o=>o.status==='filled').length||
-  (sellCount===0?m.winRatePct!==null:!finite(m.winRatePct)||m.winRatePct<0||m.winRatePct>100)||
-  (m.sharpeEstimate!==null&&!finite(m.sharpeEstimate))||typeof m.halted!=='boolean')invalid();
+  !recordedWinRateMatches(m.winRatePct,sellCount,definiteWins,roundedZeroExits)||
+  (m.sharpeEstimate!==null&&!finite(m.sharpeEstimate))||m.sharpeEstimate!==recordedSharpeEstimate(rows)||typeof m.halted!=='boolean')invalid();
 }
 // Summarize an ALREADY computed independent replay. No new signals, scoring,
 // account ledger, return arithmetic, ranking or promotion logic is created.
