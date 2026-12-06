@@ -133,8 +133,9 @@ function readReceipts(root,{asOf=Date.now(),provider,datasetId,verifyRaw=false}=
  return events.filter(event=>(provider===undefined||event.data.provider===provider)&&(datasetId===undefined||event.data.datasetId===datasetId));
 }
 
- // A valid blob hash proves bytes, not the truth of the accompanying claims.
- // Reuse the existing importer and consensus gates at original recorded clocks.
+ // A matching blob hash proves byte integrity, not the validity of receipt claims.
+ // Recheck the primary import at receivedAt and the independent reference, if
+ // present, at availableAt before rerunning the existing consensus gate.
 function verifyAdmittedContent(d,raw,referenceRaw){
  const decode=(bytes,label)=>{
   if(!Buffer.isBuffer(bytes))throw Error(label+'缺少原始字节');
@@ -173,9 +174,9 @@ function appendReceipt({root,raw,provider,datasetId,receivedAt,availableAt=recei
  if(!validTime(receivedAt)||!validTime(availableAt)||receivedAt>availableAt||!['admitted','quarantined'].includes(status)||
     typeof independentReferenceRequired!=='boolean'||status==='admitted'&&independentReferenceRequired&&!referenceRaw)
   throw Error('行情回执时点或状态无效');
- // Validate every existing reference BEFORE saving a new hash. Checking only
- // the incoming blob would allow an append to hide corruption of an older raw
- // receipt, including an independent reference used for an earlier admission.
+ // Verify all existing market-import blob references before saving incoming
+ // bytes. This includes quarantined responses and independent references, so
+ // an append fails even if the incoming bytes are intact but an older blob is not.
  const all=readReceipts(root,{verifyRaw:true}),events=all.filter(e=>e.data.provider===provider&&e.data.datasetId===datasetId),previous=events.at(-1);
  const rawEvidence=describeRaw(raw),independentReference=referenceRaw?{rawEvidence:describeRaw(referenceRaw),capturedAt:availableAt,
   provider:typeof referenceMetadata?.provider==='string'&&referenceMetadata.provider.length<=128?referenceMetadata.provider:null,
@@ -236,9 +237,9 @@ function readMarketDataEvidence({root,asOf=Date.now(),provider,datasetId}={}){
 function readMarketDataAsOf({root,decisionAt,provider,datasetId}={}){
  if(!validTime(decisionAt)||typeof provider!=='string'||typeof datasetId!=='string')throw Error('行情历史回放需要明确时点及来源');
  const events=readReceipts(root,{asOf:decisionAt,provider,datasetId});
- // Verify the entire locally visible series, including earlier quarantine
- // and independent-reference blobs; a newer intact snapshot cannot hide
- // corruption in the historical inputs. Later raw versions stay out of scope.
+ // Verify every primary and independent-reference blob in the requested series
+ // that was recorded by decisionAt, including quarantined responses. Only an
+ // admitted receipt can supply the snapshot; later receipts are outside this check.
  verifyReceiptRaw(root,events);
  const selected=events.filter(event=>event.data.status==='admitted').at(-1);
  if(!selected)return {status:'unavailable-at-decision',data:null,decisionAt,...store.FLAGS};
@@ -246,8 +247,8 @@ function readMarketDataAsOf({root,decisionAt,provider,datasetId}={}){
  return {status:'available-research-snapshot',data,decisionAt,archiveHash:selected.hash,version:selected.data.version,
   dataVersion:selected.data.dataVersion,receivedAt:selected.data.receivedAt,availableAt:selected.recordedAt,...store.FLAGS};
 }
-// Official background receipts are a second *kind of record* in the existing
-// evidence journal and blob directory, not a second store or market feed.
+// Official background receipts use provider-specific protocols in the existing
+// evidence journal and blob directory; they are not a separate store or market feed.
 const BACKGROUND_PROTOCOL='fayo-event-data-v1';
 // A distinct record version lets an older reader skip ETF receipts while reading
 // its existing sources from the same immutable journal after a code rollback.
@@ -365,8 +366,9 @@ function readBackgroundAsOf({root,provider,scope:input,decisionAt}={}){
  root=backgroundRoot(root);if(!validTime(decisionAt))throw Error('背景数据历史查询时点无效');
  const scope=backgroundScope(provider,input),scopeId=backgroundScopeId(provider,scope),events=backgroundEvents(root,decisionAt);
  const series=events.filter(e=>e.data.scopeId===scopeId);
- // Verify the visible immutable raw receipt chain; future records must not
- // become available merely because their reporting dates are earlier.
+ // Verify the raw bytes and recomputed projection for each receipt in this
+ // scope recorded by decisionAt. A reporting date does not establish when a
+ // receipt became locally available.
  let data=null;for(const e of series)data=readBackgroundReceipt(root,e);
  const selected=series.at(-1);
  return {schemaVersion:1,protocol:backgroundProtocol(provider),status:selected?'available-research-snapshot':'unavailable-at-decision',provider,scope,decisionAt,
@@ -378,8 +380,9 @@ function archiveBackgroundResult(result,{root,raw,byteBasis,scope}={}){
  return {...result,archiveReceipt:{hash:e.hash,scopeId:e.data.scopeId,dataVersion:e.data.dataVersion,version:e.data.version,availableAt:e.recordedAt,firstKnownAt:e.data.firstKnownAt,sourceRevisionKnown:false}};
 }
 
-// A report can inspect the latest locally available revision per scope without
-// expanding the private raw data into the shared state or starting a collector.
+// The overview checks the latest visible receipt per displayed scope, within
+// the row and byte limits. It exposes selected projected fields, not raw
+// responses, and neither verifies older blobs nor starts a collector.
 function readBackgroundOverview({root,asOf=Date.now()}={}){
  const limit=12,maxBytes=24*1024*1024;
  const empty={schemaVersion:1,mode:'official-background-archive-overview',asOf,status:'unconfigured',visibleReceipts:null,totalScopes:null,
