@@ -140,6 +140,11 @@ function renderPanels(state,summary,reviewDay,ctx,compact) {
  const sectorEvidence=projectSectorFlows(state,{day:reviewDay||marketDay});
  const capital=sectorCapitalGroups(aligned?sectorEvidence.rows:[]);
  const shown=capital.groups.flatMap(group=>group.rows);
+ const unclassified=aligned?sectorEvidence.rows.filter(row=>!['industry','theme'].includes(row.kind)).slice(0,5):[];
+ const unclassifiedEvidence=unclassified.length?h('details',{class:'fy-details','data-sector-unclassified':'true'},
+  h('summary',{},'分类未确认 · 同日原始资金记录（不排名）'),
+  h('p',{class:'fy-muted'},'按原记录顺序展示 '+unclassified.length+' / '+capital.unclassified+' 条，不计算名次或相对强弱。'),
+  h('ul',{class:'fy-evidence-list'},unclassified.map(row=>h('li',{},row.name+' · '+money(row.value)+'元')))):null;
  const dateIssue=!sectorDay?'板块资金原始交易日缺失':
   !marketDay?'大盘快照日期缺失，无法比较资金日期':
   sectorDay!==marketDay?'板块资金 '+sectorDay+' 与大盘 '+marketDay+' 不同日':
@@ -158,12 +163,13 @@ function renderPanels(state,summary,reviewDay,ctx,compact) {
     capital.unclassified?h('p',{class:'fy-muted'},'仅有 '+capital.unclassified+' 条分类未确认记录，暂不排名；原记录见资金证据入口。'):
     empty('尚无来源与单位完整的板块资金数据',sectorEvidence.missing.join('；')||
      [...new Set(sectorEvidence.rejected.flatMap(row=>row.missing))].join('；')||'尚未取得当日板块资金记录。'),
-  sectorSources(shown,'fy-terminal-fund-sources'),
+  unclassifiedEvidence,
+  sectorSources([...shown,...unclassified],'fy-terminal-fund-sources'),
   moduleButton('查看资金证据','pulse','sectors',ctx));
  return h('div',{class:'fy-terminal-panels'},
   compact&&!groups.length?homeEmpty('市场主线','当期无已核对的题材',mainline):mainline,
   compact&&!roleItems.length?homeEmpty('涨停板分类','当期无同日板块记录',board):board,
-  compact&&!capital.length?homeEmpty('板块资金排行','当期无同日金额记录',flows):flows);
+  compact&&!shown.length&&!unclassified.length?homeEmpty('板块资金排行','当期无同日金额记录',flows):flows);
 }
 function renderReviewRows(summary,ctx,tradeDate,expanded=false,onExpand=()=>{}) {
  const data=summary.rows.slice(0,200);
