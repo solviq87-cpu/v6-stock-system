@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "scope": "C04/C08 stored fair group identity and nested authority only",
+  "baselineCommit": "51f9fbd0f622da592be34ff73cf56a2e5434c039",
+  "baselineBlob": "d91881a2ca5c21563ad7b43ed297969b3b71648b",
+  "candidateBlob": "e874a857e89ede66e71cc411a398d70044174f7f",
+  "candidateTestBlob": "5938ef62b889ba2afa50ce96cb54e777b5aafa89",
+  "method": "Exact extracted old archiveReportReadable and candidate helper executed in isolated V8 with synthetic plain report and canonical/ordered digest stand-ins, not native SHA256/Node/HTTP/production. Syntax compilation passed. Native tests newly committed, pending exact CI.",
+  "cases": [
+    {
+      "name": "valid",
+      "expected": true,
+      "baseline": true,
+      "candidate": true
+    },
+    {
+      "name": "canonical serialization",
+      "expected": true,
+      "baseline": true,
+      "candidate": true
+    },
+    {
+      "name": "legacy missing group",
+      "expected": true,
+      "baseline": true,
+      "candidate": true
+    },
+    {
+      "name": "explicit unknown group",
+      "expected": true,
+      "baseline": true,
+      "candidate": true
+    },
+    {
+      "name": "nested rank authorization",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "nested production certification",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "nested verifiedLive",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "dataset mismatch",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "signal mismatch",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "group dataset mismatch",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "self-consistent wrong snapshots",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "wrong python identity",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "wrong protocol identity",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "wrong execution model",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "wrong group fingerprint",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "fake unknown group",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    },
+    {
+      "name": "unsupported group version",
+      "expected": false,
+      "baseline": true,
+      "candidate": false
+    }
+  ],
+  "counts": {
+    "baselinePassed": 4,
+    "candidatePassed": 17,
+    "total": 17
+  },
+  "limitations": [
+    "Does not establish actual market data, historical returns or sample-out ranking.",
+    "Legacy missing group remains historical only, no new authority; no old journal rewrite.",
+    "Cannot independently authenticate mutually altered original records; checks internal consistency of stored fields only.",
+    "Native CI and final combination pending."
+  ],
+  "productionWrites": [],
+  "newFees": 0
+}
