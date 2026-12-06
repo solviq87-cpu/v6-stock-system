@@ -57,6 +57,45 @@ function paperComparisonBars(data,comparable){
    h('div',{class:'fy-research-metric-cell'},h('span',{},'纸面净值变动'),h('strong',{},r.ret===null?'未知 / 不评价':format(r.ret)+'%'),signed(r)),
    h('div',{class:'fy-research-metric-cell'},h('span',{},'纸面最大回撤'),h('strong',{},r.dd===null?'未知':format(r.dd)+'%'),drawdown(r)))));
 }
+ // Read-only consumption of the original #794 paper receipt, never recompute an account.
+export function projectExecutionSummary(row,groupBound){
+ const s=row?.executionSummary;
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ const number=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER;
+ if(groupBound!==true||!row||!['paper-estimate','no-buy-fills'].includes(row.status)||
+  !/^[a-f0-9]{64}$/.test(row.accountEvidenceFingerprint||'')||
+  !s||s.schemaVersion!==1||s.basis!=='recorded-rounded-ordinary-paper-fills-and-close-valuations'||
+  s.verifiedLive!==false||s.rankingAuthorized!==false||s.canTrade!==false)return null;
+ const {ordinaryFillCount,buyFillCount,sellFillCount,settlementExitCount,valuationSessions,investedCloseSessions}=s;
+ if(![ordinaryFillCount,buyFillCount,sellFillCount,settlementExitCount,valuationSessions,investedCloseSessions].every(count)||
+  buyFillCount+sellFillCount!==ordinaryFillCount||!Number.isSafeInteger(buyFillCount+sellFillCount)||
+  row.buyFills!==buyFillCount||(row.status==='paper-estimate')!==(buyFillCount>0)||
+  s.status!==(ordinaryFillCount?'paper-receipts-observed':'no-ordinary-fills')||
+  valuationSessions===0||investedCloseSessions>valuationSessions)return null;
+ const fields=['grossRecordedNotionalCny','recordedOrdinaryFeesCny','grossNotionalToInitialCashPct','maxMarkedInvestedPct'];
+ if(fields.some(k=>s[k]!==null&&!number(s[k]))||
+  (s.maxMarkedInvestedPct!==null&&s.maxMarkedInvestedPct>100)||
+  (!ordinaryFillCount&&fields.slice(0,3).some(k=>s[k]!==null&&s[k]!==0)))return null;
+ return {ordinaryFillCount,buyFillCount,sellFillCount,settlementExitCount,valuationSessions,investedCloseSessions,
+  grossRecordedNotionalCny:s.grossRecordedNotionalCny,recordedOrdinaryFeesCny:s.recordedOrdinaryFeesCny,
+  grossNotionalToInitialCashPct:s.grossNotionalToInitialCashPct,maxMarkedInvestedPct:s.maxMarkedInvestedPct};
+}
+function executionReceiptTable(systems,groupBound){
+ const rows=systems.map(r=>({id:r.id,receipt:projectExecutionSummary(r,groupBound)}));
+ const amount=(r,k,suffix='')=>r.receipt?.[k]==null?'未知':String(r.receipt[k])+suffix;
+ return h('details',{class:'fy-details','data-fy-professional':'true','data-arena-execution-receipt':'true'},
+  h('summary',{},'普通纸面成交、记录费用与收盘仓位'),
+  h('p',{class:'fy-note'},'仅原研究账户回执；缺档、身份不符或未评估为未知。累计成交额/初始资金不是年化换手；不含权益结算费用或独立滑点分解，收盘仓位不代表日内占用。'),
+  table([{label:'原体系',value:r=>labels[r.id]},
+   {label:'普通成交（买/卖）',value:r=>r.receipt?String(r.receipt.ordinaryFillCount)+'（'+r.receipt.buyFillCount+'/'+r.receipt.sellFillCount+'）':'未知'},
+   {label:'权益结算退出',value:r=>amount(r,'settlementExitCount')},
+   {label:'纸面成交额（元）',value:r=>amount(r,'grossRecordedNotionalCny')},
+   {label:'记录费用（元）',value:r=>amount(r,'recordedOrdinaryFeesCny')},
+   {label:'累计成交额/初始资金',value:r=>amount(r,'grossNotionalToInitialCashPct','%')},
+   {label:'持仓收盘日/估值日',value:r=>r.receipt?String(r.receipt.investedCloseSessions)+' / '+r.receipt.valuationSessions:'未知'},
+   {label:'最大收盘仓位占用',value:r=>amount(r,'maxMarkedInvestedPct','%')}],rows),
+  h('p',{class:'fy-muted'},'固定原体系顺序；仅描述记录，不新增排名、交易或生产认证。'));
+}
 export function renderStrategyComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'原策略同条件回放'},h('header',{class:'fy-section-head'},h('h2',{},'原策略同条件回放')));
  if(data?.schemaVersion!==1||data.mode!=='native-strategy-protocol-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status==='unavailable'||!Array.isArray(data.systems)||data.systems.length!==4||new Set(data.systems.map(r=>r?.id)).size!==4||data.systems.some(r=>!r||!Object.hasOwn(labels,r.id))){
@@ -85,6 +124,7 @@ export function renderStrategyComparison(data){
    {label:'未知',value:r=>value(r.coverage?.unknown)},
    {label:'纸面净值变动',value:r=>r.status==='paper-estimate'&&finite(r.paperReturnPct)?format(r.paperReturnPct)+'%':'未评估或无买入成交'},
    {label:'纸面回撤',value:r=>r.status==='paper-estimate'&&finite(r.paperDrawdownPct)?format(r.paperDrawdownPct)+'%':'未知'}],data.systems),
+  executionReceiptTable(data.systems,groupBound),
   h('p',{class:'fy-note'},'零交易不表示策略胜出；纸面估算含成本和可能未平仓估值，不等于真实成交、独立收益验证或启用批准。'),
   ...(Array.isArray(data.complementarity?.pairs)&&data.complementarity.pairs.length===6?
    [h('details',{class:'fy-details'},h('summary',{},'策略互补性 · 重复候选与覆盖'),
