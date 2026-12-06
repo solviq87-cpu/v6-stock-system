@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-06",
+  "scope": "41项增量专项的10个固定编号：A03/A04/C03-C08/D06/D08；不重复原141项，不将测试数计为任务数",
+  "baseline": "635b2a22f92a1b1fc060a9a611fe63cf4291dbac",
+  "sourceBaselineBlob": "7aabfd6062213591b78254982c67b6aa6f6394eb",
+  "candidateBlob": "b4fb8aa9d589e80fffbc6e0eb359359bebca6701",
+  "nativeExperimentTestBlob": "6cd6b042fd6ba29eaab0d0e9b9e20f3cbf2deaae",
+  "D08": {
+    "method": "准确旧/新 validProblem 源码隔离执行；合成档案、摘要替身，非原生Node/SHA256/HTTP/现场。3个候选源码和测试文件语法编译成功。原生私有日志回读反例已提交，待准确CI。",
+    "cases": [
+      {
+        "name": "valid",
+        "expected": true,
+        "old": true,
+        "candidate": true
+      },
+      {
+        "name": "canonical journal order",
+        "expected": true,
+        "old": true,
+        "candidate": true
+      },
+      {
+        "name": "hypothesis mismatch",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "request fingerprint mismatch",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "expired identity changed",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "self-resealed credential text",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "untrimmed hypothesis",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "evidence refs changed",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "overlapping windows resealed",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "fake independent days",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "training authority",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "promotion authority",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      },
+      {
+        "name": "statistical certification",
+        "expected": false,
+        "old": true,
+        "candidate": false
+      }
+    ],
+    "counts": {
+      "baselinePassed": 2,
+      "candidatePassed": 13,
+      "total": 13
+    },
+    "remaining": [
+      "原生CI和最终合并树",
+      "真实跨模块自然语言回答与证据绑定仍待独立验证"
+    ]
+  },
+  "audit": {
+    "oldHead": "a727762c8a618cd3f8a084b00afd89b303feb075",
+    "sampled": 9,
+    "identical": 6,
+    "modified": 3,
+    "identicalPaths": [
+      "V6_BO/scripts/helpers/holdings-browser-observation.js",
+      "V6_BO/src/core/private-risk-feishu-delivery.js",
+      "V6_BO/src/core/pushed-outcome-review.js",
+      "V6_BO/scripts/disaster-recovery.js",
+      "V6_BO/src/core/private-output-directory.js",
+      "V6_BO/src/core/production-signal-journal.js"
+    ],
+    "modifiedPaths": [
+      "V6_BO/src/strategy/model-experiment.js",
+      "V6_BO/src/core/market-data-center.js",
+      "V6_BO/src/core/quote-observation-view.js"
+    ],
+    "oldIntegrationCompare": {
+      "head": "9ebe0528ff82eb3aec1966d36e2ec275c47fdbe5",
+      "status": "diverged",
+      "ahead": 96,
+      "behind": 342,
+      "filesReturned": 300,
+      "complete": false,
+      "note": "API文件返回上限，不做全量继承声明，不直接合并旧组合"
+    }
+  },
+  "existingReceipts": {
+    "C03": {
+      "merge": "51f9fbd0f622da592be34ff73cf56a2e5434c039",
+      "CI": 47636018502,
+      "browser": 47636018530,
+      "smoke": 47636018525,
+      "backendJob": 146039456152,
+      "tests": [
+        13150,
+        13165,
+        13167,
+        13170
+      ],
+      "scope": "原独立组合工程账务对账通过；非真实资金/生产认证"
+    },
+    "C04_C08": {
+      "pr": 789,
+      "candidate": "518485434ea2555c0e1e9581c667cacff1918b14",
+      "CI": 47636797460,
+      "browser": 47636797341,
+      "coverage": 47636797360,
+      "backendJob": 146041917295,
+      "test": 8219,
+      "merge": "635b2a22f92a1b1fc060a9a611fe63cf4291dbac",
+      "mergeCI": "pending at receipt"
+    },
+    "C05": {
+      "backendJob": 146041917295,
+      "tests": [
+        8197,
+        8198,
+        8207,
+        8208,
+        8211,
+        8212,
+        8707
+      ],
+      "scope": "冻结资金、原档案、重试、私有路径，新增独立实验不同资金回归待CI"
+    },
+    "C06": {
+      "backendJob": 146041917295,
+      "tests": [
+        234,
+        1643,
+        1987,
+        1998,
+        2031,
+        9026,
+        9222,
+        12494
+      ],
+      "scope": "历史规则、T+1与权益数量工程证据；真实制度覆盖不完整"
+    },
+    "C07": {
+      "backendJob": 146041917295,
+      "tests": [
+        2879,
+        3185,
+        6760,
+        9065,
+        9845,
+        13217
+      ],
+      "scope": "防前视、成熟标签、隔离窗口；真实盲测未认证"
+    },
+    "D06": {
+      "backendJob": 146041917295,
+      "tests": [
+        9437,
+        9271
+      ],
+      "scope": "组合约束及模型输入证据；新增两次独立实验回归待CI"
+    },
+    "D08": {
+      "backendJob": 146041917295,
+      "tests": [
+        3708,
+        11388,
+        11389,
+        11394
+      ],
+      "scope": "原研究请求证据及权限边界；新归档身份修复待CI"
+    }
+  },
+  "productionWrites": [],
+  "newFees": 0
+}

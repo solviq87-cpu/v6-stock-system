@@ -318,3 +318,36 @@ test('C04 archived fair group cannot acquire conflicting inputs, certification o
  assert.equal(E.archiveReportReadable(unknown,reg.data),true);
  assert.deepEqual(bytes(f.root),original);
 });
+
+test('C04/C05/D06 two independently executed frozen experiments agree and different capital cannot alter the first archive',t=>{
+ const f=fixture(t,'first'),h=history(),initial=structuredClone(h);
+ const a=runUnifiedStrategyProject(h,f.options),original=bytes(f.root);
+ const secondRoot=path.join(f.parent,'independent-research');
+ const second={experiment:{...f.options.experiment,root:secondRoot,experimentId:'second'}};
+ const b=runUnifiedStrategyProject(h,second);
+ assert.equal(a.experiment.reused,false);assert.equal(b.experiment.reused,false);
+ assert.notEqual(a.experiment.registrationId,b.experiment.registrationId);
+ assert.notEqual(a.experiment.resultId,b.experiment.resultId);
+ assert.equal(a.report.audit.runId,b.report.audit.runId);
+ assert.deepEqual(a.report.audit.inputFingerprints,b.report.audit.inputFingerprints);
+ assert.deepEqual(a.report.nativeEvaluatorVersions,b.report.nativeEvaluatorVersions);
+ assert.deepEqual(a.report.independentPortfolios,b.report.independentPortfolios);
+ assert.deepEqual(a.report.strategyComparison,b.report.strategyComparison);
+ assert.deepEqual(bytes(f.root),original);
+ const secondBytes=bytes(secondRoot);
+ const thirdRoot=path.join(f.parent,'different-capital-research');
+ const changed={experiment:{...f.options.experiment,root:thirdRoot,experimentId:'third',portfolioConfig:{initialCash:250000}}};
+ const c=runUnifiedStrategyProject(h,changed);
+ assert.notEqual(c.report.audit.runId,a.report.audit.runId);
+ assert.notEqual(c.report.strategyComparison.fairComparisonGroup.fingerprint,a.report.strategyComparison.fairComparisonGroup.fingerprint);
+ for(const row of Object.values(c.report.independentPortfolios.systems))assert.equal(row.metrics.initialCash,250000);
+ for(const row of Object.values(a.report.independentPortfolios.systems))assert.equal(row.metrics.initialCash,1000000);
+ for(const x of [a,b,c]){
+  assert.equal(x.report.independentPortfolios.canTrade,false);
+  assert.equal(x.rankingAuthorized,false);
+  assert.equal(Object.hasOwn(x.report,'paper'),false);
+ }
+ assert.deepEqual(bytes(f.root),original);
+ assert.deepEqual(bytes(secondRoot),secondBytes);
+ assert.deepEqual(h,initial);
+});
