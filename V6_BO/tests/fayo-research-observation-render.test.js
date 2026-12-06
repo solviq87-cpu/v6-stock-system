@@ -7,7 +7,7 @@ async function render(result){
  const boxes=[],evidence=[],nodes=[],metrics=[],buttons=[],downloads=[],events=[],tables=[];
  const node=(...values)=>{const out={values,append(...children){this.values.push(...children);}};nodes.push(out);return out;};
  const append=(parent,...children)=>{parent.append(...children.flat(Infinity).filter(x=>x!=null));return parent;};
- const dataTable=(columns,rows)=>{const table={headers:columns.map(([label])=>label),cells:rows.map(row=>columns.map(([,get])=>get(row)))};tables.push(table);return node(table);};
+ const dataTable=(columns,rows)=>{const table={headers:Array.from(columns,([label])=>label),cells:Array.from(rows,row=>Array.from(columns,([,get])=>get(row)))};tables.push(table);return node(table);};
  const c=vm.createContext({Object,Array,Number,Set,projectSixPatternReadout,append,dataTable,labels:{},arr:x=>Array.isArray(x)?x:[],clock:String,val:x=>x??'未知',finite:Number.isFinite,
   n:node,box:(...x)=>{boxes.push(x);events.push({kind:'box',label:x[0]});return node(...x);},facts:node,metrics:x=>{metrics.push(x);events.push({kind:'metrics'});return node(x);},toolbar:node,
   btn:(label,click)=>{buttons.push({label,click});return node(label);},download:(...x)=>downloads.push(x),
