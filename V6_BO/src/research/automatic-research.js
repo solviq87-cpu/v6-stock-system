@@ -185,7 +185,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    reuse.cacheHits++;
    if(!publicReview)return hit.value;
    const latest=publicReview(symbol,hit.value.tradeDate,at)||null;
-   return immutableResult({...hit.value,publicReview:latest});
+   return Object.freeze({...hit.value,publicReview:immutableResult(latest)});
   }
   const flight=pending.get(key);
   if(flight){
