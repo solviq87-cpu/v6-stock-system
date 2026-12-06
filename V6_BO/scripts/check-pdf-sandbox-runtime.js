@@ -3,7 +3,7 @@
 // override or arbitrary command. Production parser errors remain private.
 const fs=require('node:fs'),crypto=require('node:crypto');
 const {spawnSync}=require('node:child_process');
-const {sandboxArgs,parsePdfDocument}=require('../src/core/fayo-e3-pdf-pages');
+const {sandboxArgs,parsePdfDocument,parseLocalPdfDocument}=require('../src/core/fayo-e3-pdf-pages');
 const fixture=require('../tests/helpers/financial-pdf-fixture');
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 const marker='明确合成 PDF 运行探针';
@@ -59,12 +59,18 @@ function main(){
  const parsed=parsePdfDocument(raw,metadata);
  const originalParserPassed=parsed.status==='text-extracted-review'&&parsed.parserWarnings===false&&parsed.limited===false&&
   parsed.pages.length===1&&parsed.pages[0].text.includes(marker);
- const ok=!result.error&&result.status===0&&!result.signal&&stderr.length===0&&originalParserPassed;
+ const local=parseLocalPdfDocument(raw,{schemaVersion:1,documentKind:'research-report',permissionScope:'inspect-once',permissionRef:'fixed-synthetic-probe',
+  rawSha256:digest(raw),receivedAt:at,knownAt:at,asOf:at});
+ const localParserPassed=local.status==='text-extracted-review'&&local.parserWarnings===false&&local.limited===false&&
+  local.pages.length===1&&local.pages[0].textHash===parsed.pages[0]?.textHash&&local.pages[0].text.includes(marker)&&
+  local.source.sourceKind==='operator-local-file'&&local.sourceAuthenticated===false&&local.canTrade===false;
+ const ok=!result.error&&result.status===0&&!result.signal&&stderr.length===0&&originalParserPassed&&localParserPassed;
  console.log(JSON.stringify({schemaVersion:1,mode:'fixed-synthetic-pdf-sandbox-preflight',ok,node:process.versions.node,platform:process.platform,osRelease:osRelease(),
   tools:toolSpecs.map(tool),readOnlyRestrictions:restrictions(),syntheticInputSha256:digest(raw),sandboxArgumentsSha256:digest(JSON.stringify(sandboxArgs())),
   execution:{exit:result.status,signal:result.signal,errno:result.error?.code||null,stderrBytes:stderr.length,stderrSha256:digest(stderr),
    stderrCategories:classify(stderr.toString('utf8')),rawStderrWithheld:true,stdoutBytes:result.stdout?.length||0},
   originalParser:{status:parsed.status,parserWarnings:parsed.parserWarnings,limited:parsed.limited,pages:parsed.pages.length,markerPresent:originalParserPassed},
+  localInspection:{status:local.status,pages:local.pages.length,markerPresent:localParserPassed},
   externalRequests:0,productionWrites:0,sandboxBypass:false,warningGateRelaxed:false},null,2));
  return ok?0:1;
 }
