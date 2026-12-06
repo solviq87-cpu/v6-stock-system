@@ -104,8 +104,8 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
  }
  // Verify each source on its own before comparing numeric rows. Matching
  // values cannot launder a future daily observation or contradictory units.
- assertAdmissibleHistoricalEvidence(primary);
- assertAdmissibleHistoricalEvidence(secondary);
+ try{assertAdmissibleHistoricalEvidence(primary);assertAdmissibleHistoricalEvidence(secondary);}
+ catch(error){throw Error('多源逐层行情证据冲突或失效: '+error.message);}
  checkDatasetMetadata(primary,upstreamA,a.lastDate);
  checkDatasetMetadata(secondary,upstreamB,b.lastDate);
  const bs=new Map(secondary.stocks.map(s=>[String(s.code||s.symbol),s]));

@@ -6,6 +6,7 @@ const {corporateAction}=require('./corporate-actions');
 const {institutionalReview}=require('./fayo-institutional-review');
 const {validateSettlementTable}=require('./corporate-settlements');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 function validCalendarDate(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -17,13 +18,7 @@ function validCalendarDate(value){
 // be erased by an identical second feed or an imported parent envelope.
 function assertAdmissibleHistoricalEvidence(data){
  const check=(row,where)=>{
-  const flags=['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired','synthetic','simulated','fixture','mock','testSample','readOnlyBackup'];
-  const clocks=['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'];
-  const statuses=['evidenceStatus','quoteStatus','feedStatus'];
-  if(flags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
-     clocks.some(k=>row[k]!=null)||
-     statuses.some(k=>typeof row[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(row[k].trim()))||
-     ['complete','closed','isClosed','final'].some(k=>Object.hasOwn(row,k)&&row[k]!==true))
+  if(marketEvidenceAdverse(row,{historical:true}))
    throw Error('历史行情冲突、失效或未闭合证据: '+where);
  };
  check(data,'dataset');
