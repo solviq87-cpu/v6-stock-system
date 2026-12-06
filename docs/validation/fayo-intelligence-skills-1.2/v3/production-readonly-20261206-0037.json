@@ -1,0 +1,38 @@
+{
+  "asOf": "2026-12-06T00:37:24.923Z",
+  "runtimeAsOf": "2026-12-06T00:37:21.929Z",
+  "capabilityAsOf": "2026-12-06T00:37:32.443Z",
+  "version": "20261205aa",
+  "serverSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+  "serverBytes": 2003061,
+  "instances": 1,
+  "processes": [
+    {
+      "pid": 80822,
+      "startedAt": "2026-12-06T00:37:16.100Z",
+      "rss": "152116 kB"
+    }
+  ],
+  "identityProof": "selected disk-file SHA + page version + start/mtime heuristic only; not full loaded process/source inventory proof",
+  "processChangeCause": "not available; no restart by this executor",
+  "recovery": {
+    "phase": "partial",
+    "referenceDay": "2026-12-04",
+    "lastAttemptIssue": "archive-failed",
+    "lastAttemptAt": 1796503674380,
+    "consecutiveMisses": 5,
+    "nextRetryAt": 1796505543631
+  },
+  "cachedIndexQuoteTime": {
+    "source": [
+      "tencent-index"
+    ],
+    "count": 4,
+    "min": 1796363256000,
+    "max": 1796363259000,
+    "acceptance": "Friday intraday timestamps, not a close or actual trading-session certification"
+  },
+  "independentRecoveryAvailable": false,
+  "productionWritten": false,
+  "deploymentAccepted": false
+}

@@ -1,0 +1,35 @@
+✔ opt-in preserves the original runner and original history/options (73.888979ms)
+✔ registration precedes complete results, freezes one version per system and defaults to equal one-million accounts (173.927241ms)
+✔ identical retry returns the original complete result without replay or journal changes (216.505407ms)
+✖ frozen data, costs, seed, snapshots and strategy version cannot be changed under the same experiment ID (290.105866ms)
+✔ mixed strategy versions are rejected before creating a journal or lock (9.063611ms)
+✔ failed experiments retain an immutable failure and cannot automatically retry (115.29322ms)
+✔ oversized complete results fail without truncation and preserve the registration and failed record (200.929786ms)
+✔ existing research records retain exact bytes and original reader compatibility (118.491059ms)
+✔ public paths and symlink aliases are rejected without writing the target (1.248648ms)
+✔ same experiment uses the original cross-process guard and refuses concurrent execution (105.973481ms)
+✔ invalid config and future clocks never create experimental state; custom capital remains explicit (112.256664ms)
+✔ CLI opt-in is bounded, rejects null rather than falling through, and persists readable results (409.539223ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1959.599761
+
+✖ failing tests:
+
+test at V6_BO/tests/native-strategy-experiment.test.js:49:1
+✖ frozen data, costs, seed, snapshots and strategy version cannot be changed under the same experiment ID (290.105866ms)
+  Error: 快照包含未知股票、非交易日或未来日期: extra
+      at runNativeDaily (/workspace/fayo-v3-experiments/V6_BO/src/core/native-strategy-daily-runner.js:157:71)
+      at context (/workspace/fayo-v3-experiments/V6_BO/tests/native-strategy-experiment.test.js:19:15)
+      at TestContext.<anonymous> (/workspace/fayo-v3-experiments/V6_BO/tests/native-strategy-experiment.test.js:57:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
