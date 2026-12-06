@@ -4,7 +4,7 @@ const load=import('../public/nova/native-experiment-summary.mjs');
 const asOf=Date.parse('2026-12-04T16:00:00+08:00');
 const flags={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
 const record={...flags,experimentId:'stored_case',recordedAt:asOf-1000,status:'archived-result-not-recomputed',reason:'原完整报告只读展示',initialCash:1000000,registrationId:'a'.repeat(64),resultId:'b'.repeat(64),programFingerprint:'c'.repeat(64),terminalCounts:{completed:1,failed:0}};
-const fixture=()=>({...flags,schemaVersion:1,mode:'native-experiment-history-readonly',asOf,historicalOnly:true,rankingAuthorized:false,autoPromotion:false,verifiedLive:false,total:1,offset:0,limit:20,rows:[structuredClone(record)],orphanTerminalCount:0,unsupportedRecordCount:0,unresolvedScopeCount:0,requestedSymbol:null});
+const fixture=()=>({...flags,schemaVersion:1,mode:'native-experiment-history-readonly',asOf,historicalOnly:true,rankingAuthorized:false,autoPromotion:false,verifiedLive:false,total:1,offset:0,limit:20,rows:[structuredClone(record)],orphanTerminalCount:0,unsupportedRecordCount:0,unresolvedScopeCount:0,requestedSymbol:null,storageAvailability:'verified'});
 test('missing or contradictory archive authority produces an unknown summary rather than an empty success',async()=>{
  const {projectNativeExperimentSummary:p}=await load;
  for(const input of [null,{}, {...fixture(),canTrade:true},{...fixture(),canNotify:true},{...fixture(),accountMutated:true},{...fixture(),rankingAuthorized:true},{...fixture(),autoPromotion:true},{...fixture(),verifiedLive:true}]){
@@ -62,4 +62,33 @@ test('page controls require an explicit supported workspace page contract; old s
  assert.equal(p({...fixture(),pagingSupported:true},asOf).canPage,true);
  for(const pagingSupported of ['true',1,{},false])assert.equal(p({...fixture(),pagingSupported},asOf).canPage,false);
  assert.equal(p({...fixture(),pagingSupported:true,limit:50},asOf).canPage,false);
+});
+
+test('missing storage is not verified zero; legacy records remain readable without claiming integrity',async()=>{
+ const {projectNativeExperimentSummary:p}=await load,empty={...fixture(),total:0,rows:[],pagingSupported:true};
+ const missing=p({...empty,storageAvailability:'not-present'},asOf);
+ assert.equal(missing.status,'unavailable');assert.equal(missing.total,null);assert.equal(missing.storageAvailability,'not-present');assert.equal(missing.canPage,false);
+ assert.equal(p(empty,asOf).status,'empty');
+ assert.equal(p({...fixture(),storageAvailability:'not-present'},asOf).status,'unavailable');
+ for(const storageAvailability of ['unknown',null,false,undefined])assert.equal(p({...fixture(),storageAvailability},asOf).status,'unavailable');
+ const legacy={...fixture()};delete legacy.storageAvailability;
+ assert.equal(p(legacy,asOf).status,'observed');assert.equal(p(legacy,asOf).storageAvailability,null);
+ assert.equal(p({...legacy,total:0,rows:[]},asOf).status,'unavailable');
+ assert.equal(p({...legacy,total:0,rows:[],orphanTerminalCount:1},asOf).status,'unresolved');
+});
+test('unknown issue counts never become an all-clear empty catalogue',async()=>{
+ const {projectNativeExperimentSummary:p}=await load,input={...fixture(),total:0,rows:[]};
+ for(const key of ['orphanTerminalCount','unsupportedRecordCount','unresolvedScopeCount']){
+  for(const v of [null,undefined,'0',-1,2001]){const r=p({...input,[key]:v},asOf);assert.equal(r.status,'unresolved');assert.equal(r[key],null);}
+ }
+});
+test('page cardinality and explicit hasMore must match original total and offset',async()=>{
+ const {projectNativeExperimentSummary:p}=await load,input={...fixture(),pagingSupported:true};
+ for(const patch of [{total:24,rows:[]},{total:24,rows:[record]},{hasMore:true},{hasMore:'false'},{offset:1,rows:[record]}]){
+  const r=p({...input,...patch},asOf);assert.equal(r.status,'unavailable');assert.equal(r.canPage,false);
+ }
+ const final=p({...input,total:24,offset:20,rows:Array(4).fill(record),hasMore:false},asOf);
+ assert.equal(final.rows.length,4);assert.equal(final.hasMore,false);assert.equal(final.canPage,true);
+ const past=p({...input,total:13,offset:20,rows:[],hasMore:false},asOf);
+ assert.equal(past.status,'observed');assert.equal(past.rows.length,0);assert.equal(past.canPage,true);
 });
