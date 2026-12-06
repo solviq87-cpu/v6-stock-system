@@ -100,3 +100,41 @@ test('27 original analysis guard rejects all declared ambiguous conflict aliases
  for(const k of ['sourceConflict','quoteSourceConflict','conflict'])assert.equal(declaredObservationProblem({[k]:false},identity,after),false);
  assert.equal(declaredObservationProblem({quoteStatus:'conflict'},identity,after),true);assert.equal(declaredObservationProblem({complete:false},identity,after),true);
 });
+
+test('28 earlier nontradable or suspended receipts cannot be hidden by a later otherwise identical bar',t=>{
+ for(const patch of [{tradable:false},{status:'suspended'}])for(const i of [0,1]){
+  const cfg=setup(t),rows=bars();
+  observe(cfg,[{...bar(sessions[i]),...patch}],end(sessions[i]));
+  observe(cfg,rows);const r=review(cfg);
+  const w=missing(r,'conflict',i===0?1:3);
+  if(i===1)assert.equal(w.windowIssueDate,sessions[i]);
+ }
+});
+test('29 nested parent and bar evidence conflicts or withdrawals cannot reach a mature review',t=>{
+ for(const level of ['parentQuality','parentFeed','barQuality','barFeed'])for(const [patch,status] of [[{quoteSourceConflict:null},'conflict'],[{status:'withdrawn'},'invalid-bar']]){
+  const cfg=setup(t),rows=bars(),extra={};
+  if(level==='parentQuality')extra.quality=patch;
+  else if(level==='parentFeed')extra.feed=patch;
+  else if(level==='barQuality')rows[0].quality=patch;
+  else rows[0].feed=patch;
+  observe(cfg,rows,after,extra);const r=review(cfg);
+  missing(r,status,1);assert.equal(r.counts.observed,0);
+ }
+});
+test('30 explicitly pre-close or internally reversed daily receipt clocks cannot certify returns',t=>{
+ const d=sessions[1],endAt=close(d),cases=[
+  {receivedAt:endAt-1},{availableAt:endAt-1},{firstKnownAt:null},
+  {sourceTimestamp:endAt+2000},{observedAt:endAt+2000},
+  {firstKnownAt:endAt+2000},{availableAt:endAt+3000,recordedAt:endAt+2000},
+  {receivedAt:endAt+3000,recordedAt:endAt+2000},
+  {sourceTimestamp:endAt,observedAt:endAt-1000}
+ ];
+ for(const patch of cases)sourceCase(t,r=>Object.assign(r[1],patch),'invalid-bar');
+});
+test('31 coherent closing evidence and explicit false conflicts preserve existing five-window results',t=>{
+ const cfg=setup(t),rows=bars();
+ for(const row of rows){const endAt=close(row.date);Object.assign(row,{sourceTimestamp:endAt-600000,observedAt:endAt,firstKnownAt:endAt+1000,availableAt:endAt+1000,receivedAt:endAt+1500,recordedAt:endAt+2000,quality:{quoteSourceConflict:false},feed:{sourceConflict:false}});}
+ observe(cfg,rows,after,{quality:{conflict:false},feed:{sourceConflict:false}});
+ const r=review(cfg);assert.equal(r.counts.observed,1);
+ for(const w of r.rows[0].windows){assert.equal(w.status,'observed');assert.ok(Math.abs(w.changePct-5)<1e-8);}
+});
