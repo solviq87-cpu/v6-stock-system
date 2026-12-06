@@ -9,6 +9,12 @@ function buildStrategyReport(result) {
   for (const driver of result.topDrivers||[]) {
     lines.push(`${driver.strategy}：${driver.score}；命中 ${driver.hits.map(h=>h.label).join('、')||'无'}`);
   }
+  for(const strategy of result.strategies||[]){
+    const label=strategy.strategyId?`${strategy.name} [${strategy.strategyId}]`:strategy.name;
+    if(strategy.configurationValid===false){lines.push(`${label}：配置无效，未参与有效策略支持`);continue;}
+    const counter=(strategy.counterEvidence||[]).map(e=>`${e.label}（${e.status==='input-unavailable'?'输入缺失':e.status==='negative-weight-match'?'负权重条件命中':'条件未满足'}）`);
+    if(counter.length)lines.push(`${label}：反面或待核验条件 ${counter.join('、')}`);
+  }
   return lines;
 }
 module.exports={buildStrategyReport};

@@ -90,3 +90,18 @@ test('empty universe retains original scan shape and adds empty explained watchl
  assert.deepEqual(report.researchWatchlist,[]);
  assert.equal(report.items.length,0);
 });
+
+test('L29 candidate explanation preserves distinct original strategies with identical names',()=>{
+ const {evaluateMultiStrategy}=require('../src/core/multi-strategy-engine');
+ const rule={field:'trendScore',op:'>=',value:60,weight:100};
+ const r=evaluateMultiStrategy({snapshot:{trendScore:90,riskScore:0},strategies:[
+  {id:'alpha',name:'同名',family:'trend',minScore:50,rules:[rule]},
+  {id:'beta',name:'同名',family:'trend',minScore:50,rules:[rule]}
+ ]});
+ const x=item();x.strategy={...x.strategy,topDrivers:r.topDrivers,strategies:r.strategies};
+ const out=candidateRationale(x,{stock,asOf:now});
+ const matches=out.selection.rules.filter(rule=>rule.type==='original-strategy');
+ assert.equal(matches.length,2);
+ assert.equal(new Set(matches.map(rule=>rule.id)).size,2);
+ assert.equal(out.selection.officialCandidate,true);
+});
