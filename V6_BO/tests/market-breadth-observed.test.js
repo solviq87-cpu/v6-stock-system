@@ -40,5 +40,14 @@ test('withdrawn or malformed market evidence cannot contribute to qualified brea
    assert.equal(summarizeRecentStructure(bad,1,{asOf:at}).status,'insufficient-coverage',JSON.stringify(patch));
   }
  }
- assert.equal(summarizeRecentStructure({...snapshot,source:'synthetic-feed'},1,{asOf:at}).status,'insufficient-coverage');
+ // The original descriptive fixture view remains available, without qualifying
+ // synthetic-labelled data as evidence for decisions or live prices.
+ const synthetic={...snapshot,source:'synthetic-feed'};
+ const descriptive=summarizeRecentStructure(synthetic,1,{asOf:at});
+ assert.equal(descriptive.sourceBasis,'synthetic-or-test-label');
+ assert.equal(descriptive.researchOnly,true);
+ assert.equal(descriptive.decisionEligible,false);
+ assert.equal(descriptive.verifiedLive,false);
+ assert.equal(descriptive.canTrade,false);
+ assert.equal(analyzeMarketBreadth(synthetic,cfg).decisionUsable,false);
 });

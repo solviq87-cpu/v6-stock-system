@@ -88,7 +88,7 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8, options = {}) {
  }
  const rows = [];
  const usableHeader = Number.isSafeInteger(asOf) && asOf > 0 && validEvaluation && evaluatedAt>=asOf && validDate(date) &&
-   !invalidStart && !artificial(snapshot) && !conflict(snapshot) && !fakeSource(source) &&
+   !invalidStart && !artificial(snapshot) && !conflict(snapshot) &&
    Number.isFinite(minCoverage) && minCoverage > 0 && minCoverage <= 1 &&
    date === aShareCalendarDate(asOf) && date === aShareCalendarDate(evaluatedAt) && typeof source === 'string' && source.trim() &&
    Number.isSafeInteger(universeSize) && universeSize > 0 && counts.size <= universeSize;
@@ -107,7 +107,12 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8, options = {}) {
  const amounts = rows.map(stock => stock.amount).filter(value => Number.isFinite(value) && value >= 0);
  const coverage = usableHeader ? observed / universeSize : null;
  const summary = {
-   source, date, asOf: Number.isFinite(asOf) ? asOf : null, evaluatedAt:validEvaluation?evaluatedAt:null,
+   // Read-only arithmetic is available for declared fixture labels, never for an
+   // explicitly adverse observation. Only the separate decision breadth gate
+   // can qualify market evidence. Preserve the original source classification.
+   source, sourceBasis:fakeSource(source)?'synthetic-or-test-label':'declared-unverified-source',
+   researchOnly:true, decisionEligible:false, verifiedLive:false,
+   date, asOf: Number.isFinite(asOf) ? asOf : null, evaluatedAt:validEvaluation?evaluatedAt:null,
    freshnessBasis:Object.hasOwn(options,'asOf')?'decision-cutoff':'historical-capture-cutoff', universeSize, observed, coverage,
    amountObserved: amounts.length, oldestQuoteAt: null, newestQuoteAt: null,
    minCoverage, quoteWindowMs: 90000, medianReturnPct: null, equalWeightReturnPct: null,
