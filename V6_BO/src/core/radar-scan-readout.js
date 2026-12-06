@@ -1,6 +1,7 @@
 'use strict';
 // Read-side projection only: no provider, scheduler, journal write or trading authority.
 const {projectRuleBatch}=require('./radar-rule-execution');
+const {projectPublicationCoverage}=require('./radar-publication-coverage');
 const instant = v => Number.isSafeInteger(v) && v > 0 && v <= 8e15;
 const count = v => Number.isSafeInteger(v) && v >= 0;
 const dayOf = v => instant(v) ? new Date(v + 28800000).toISOString().slice(0, 10) : null;
@@ -30,6 +31,8 @@ function projectRadarScan({day, now, work, receipt, items} = {}) {
       spanMs: timeValid ? receipt.spanMs : null, scope: 'last-public-observation-batch',
       ruleExecution:projectRuleBatch(receipt.ruleExecution,receipt)};
   }
+  const publicationCoverage=workValid&&work.publicationCoverage?.checkedAt<=work.asOf?
+    projectPublicationCoverage(work.publicationCoverage,{day,now}):null;
   // Counts are distinct archived securities per exact rule ID and version, not
   // the number scanned, the current number of triggers or a calibrated score.
   const groups = new Map(), verified = new Set(), missing = new Set();
@@ -54,7 +57,7 @@ function projectRadarScan({day, now, work, receipt, items} = {}) {
     .sort((a,b) => b.archivedSecurities - a.archivedSecurities || a.id.localeCompare(b.id) || a.version.localeCompare(b.version));
   return {schemaVersion:1, day:validDay ? day : null, scope:'original-public-radar-readout',
     currentDay:current, work:{status:workStatus, pending, reportedAt:workValid ? work.asOf : null,
-      failure:workValid && knownFailure ? work.failed : null}, lastBatch:batch,
+      failure:workValid && knownFailure ? work.failed : null}, lastBatch:batch, publicationCoverage,
     archive:{scope:'public-archive-observed-strategies', securitiesWithVerifiedHits:verified.size,
       securitiesWithMissingEvidence:missing.size, strategies, available:validDay && instant(now) && Array.isArray(items)},
     progressPercent:null, fullMarketCertified:false, canTrade:false};

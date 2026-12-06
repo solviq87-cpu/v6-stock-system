@@ -25,6 +25,30 @@ function executionLines(b){
  }
  return lines;
 }
+
+function publicationCoverageLines(c,d,at,now){
+ const unknown=['交易所名册分母或同批扫描覆盖待核验'];
+ if(c?.schemaVersion!==1||c.scope!=='original-market-publication-dated-listing'||c.day!==d||chinaDay(now)!==d||
+   !hash(c.snapshotVersion)||!hash(c.rosterSha256)||![c.rosterReceivedAt,c.receivedAt,c.checkedAt].every(t=>time(t)&&t<=at&&chinaDay(t)===d)||
+   c.rosterReceivedAt>c.receivedAt||c.receivedAt>c.checkedAt||!count(c.listed)||c.listed===0||c.listed>6500||
+   !count(c.receivedListed)||c.receivedListed>c.listed||!count(c.outsideRoster)||c.receivedListed+c.outsideRoster>6500||
+   c.missingListed!==c.listed-c.receivedListed||c.fullMarketCertified!==false||c.allRulesCertified!==false||
+   c.canTrade!==false||c.tradablePopulation!==null)return unknown;
+ const modes=['evaluated','reused','duplicate','quote-blocked','older-quote'],keys=['pending',...modes,'superseded','abandoned'],m=c.counts;
+ if(!keys.every(k=>count(m?.[k])&&m[k]<=6500)||keys.reduce((n,k)=>n+m[k],0)!==c.receivedListed)return unknown;
+ const processed=modes.reduce((n,k)=>n+m[k],0),evaluated=m.evaluated,accounted=evaluated+m.reused;
+ const ratio=n=>+(100*n/c.listed).toFixed(2),status=m.pending?'pending':accounted===c.listed?'settled-received-scope':'settled-with-gaps';
+ if(c.processedListed!==processed||c.evaluatedListed!==evaluated||c.evaluationAccountedListed!==accounted||
+   c.processedPct!==ratio(processed)||c.evaluatedPct!==ratio(evaluated)||c.evaluationAccountedPct!==ratio(accounted)||c.status!==status)return unknown;
+ const freshness=recent(c.receivedAt,now)?'本次行情发布批次':'上次行情发布批次（历史进度，非实时行情）';
+ return [freshness+' · '+dateTime(c.receivedAt)+' · 批次 '+c.snapshotVersion.slice(0,12),
+  '交易所挂牌名册 '+c.listed+' 只 · 本批收到 '+c.receivedListed+' 只 · 名册内未收到 '+c.missingListed+' 只 · 名册外 '+c.outsideRoster+' 只',
+  '名册实算覆盖 '+evaluated+'/'+c.listed+' · '+format(c.evaluatedPct,2)+'% · 原缓存复用 '+m.reused+' 只 · 实算或缓存覆盖 '+format(c.evaluationAccountedPct,2)+'%',
+  '实际经过原队列处理 '+processed+'/'+c.listed+' · '+format(c.processedPct,2)+'% · 待处理 '+m.pending+' 只',
+  '重复 '+m.duplicate+' · 报价门禁 '+m['quote-blocked']+' · 旧报价 '+m['older-quote']+' · 被新报价替换 '+m.superseded+' · 中止 '+m.abandoned,
+  (status==='pending'?'原发布批次仍有待处理证券':status==='settled-with-gaps'?'原批次处理结束，仍有未评价缺口':'原挂牌成员均有实算或缓存记录')+' · '+dateTime(c.checkedAt),
+  '名册证据 '+c.rosterSha256.slice(0,12)+' · '+dateTime(c.rosterReceivedAt)+' · 挂牌分母非可交易总数，不认证全部策略、行情真实性或交易许可。'];
+}
 export function scanReadout(radar,now){
  const p=radar?.scanProgress,d=radar?.day,at=radar?.asOf;
  if(p?.schemaVersion!==1||p.scope!=='original-public-radar-readout'||!day(d)||p.day!==d||!time(at)||!time(now)||at>now||p.fullMarketCertified!==false||p.progressPercent!==null||p.canTrade!==false)return ['公开扫描回执待核验','不以旧合并回执或空列表推断全市场完成。'];
@@ -36,7 +60,7 @@ export function scanReadout(radar,now){
   else if(w.pending>0&&['pending-reported','pending-unconfirmed'].includes(w.status))status=(w.status==='pending-reported'&&recent(w.reportedAt,now)?'原队列报告待处理 ':'上次报告待处理（时效待核验） ')+w.pending+' 只';
   if(status!=='原公开队列状态未知')status+=' · '+dateTime(w.reportedAt);
  }
- const lines=[status],b=p.lastBatch;
+ const lines=[status,...publicationCoverageLines(p.publicationCoverage,d,at,now)],b=p.lastBatch;
  if(b?.scope==='last-public-observation-batch'&&same(b.checkedAt)&&count(b.received)&&count(b.qualified)&&b.qualified<=b.received){
   lines.push('上次公开子批：'+b.qualified+'/'+b.received+' 行合格 · '+dateTime(b.checkedAt));
   if(b.qualified>0&&same(b.firstQuoteAt)&&same(b.lastQuoteAt)&&b.firstQuoteAt<=b.lastQuoteAt&&b.lastQuoteAt<=b.checkedAt&&b.spanMs===b.lastQuoteAt-b.firstQuoteAt)lines.push('原报价 '+dateTime(b.firstQuoteAt)+' 至 '+dateTime(b.lastQuoteAt)+' · '+b.spanMs+' 毫秒');
@@ -73,6 +97,7 @@ export function strategyReadout(row,d,now){
 export function publicReadoutClocks(radar,now){
  const p=radar?.scanProgress,out=[];
  if(p?.scope==='original-public-radar-readout'&&p.day===radar.day&&p.currentDay===true&&recent(p.work?.reportedAt,now))out.push(p.work.reportedAt);
+ if(p?.scope==='original-public-radar-readout'&&p.day===radar.day&&p.currentDay===true&&p.publicationCoverage&&recent(p.publicationCoverage.receivedAt,now)&&publicationCoverageLines(p.publicationCoverage,radar.day,radar.asOf,now).length>1)out.push(p.publicationCoverage.receivedAt);
  for(const row of Array.isArray(radar?.items)?radar.items:[]){const r=row?.publicStrategyReview;if(r?.scope==='original-public-journal-strategy-review'&&r.day===radar.day&&r.available===true&&Array.isArray(r.rules)&&r.rules.length<=24)for(const x of r.rules)if(x?.state==='current-source-time-aligned'&&recent(x.quoteAt,now))out.push(x.quoteAt);}
  return out;
 }

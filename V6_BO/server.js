@@ -4056,7 +4056,7 @@ function marketSnapshotRuntime() {
       try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
-      if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication');
+      if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication',{receivedAt:at,snapshotVersion:version});
       if(changed&&typeof publishOpportunityStudy==='function')publishOpportunityStudy(rows,at,true);
       if(changed)try{sseSend('market',{changed:true});}catch{/* Committed quotes remain authoritative. */}
     }
@@ -6716,24 +6716,47 @@ function replaceQueuedWatchObservation(row) {
   return true;
 }
 let _radarEvaluatedQuotes=new Map(),_radarPublicObservations=new Map(),_radarPendingQuotes=new Map(),_radarObserving=false;
-function observePublicRadarQuotes(quotes,scope){
+let _radarPublicationCoverage=null;
+function reportRadarWork(work){
+ opportunityRadar().setWork({...work,publicationCoverage:_radarPublicationCoverage?.receipt()??null});
+}
+function observePublicRadarQuotes(quotes,scope,publication=null){
  if(typeof isReplica!=='function'||isReplica()||typeof isContinuousTrading!=='function'||!isContinuousTrading()||!Array.isArray(quotes))return;
  const grouped=new Map();for(const q of quotes){if(!/^\d{6}$/.test(q?.code||''))continue;const group=grouped.get(q.code)||[];if(group.length<2)group.push({...q});grouped.set(q.code,group);}
- for(const[code,group]of grouped){const prior=_radarPendingQuotes.get(code),at=group[0].quoteAt;if(!prior||!Number.isSafeInteger(at)||!Number.isSafeInteger(prior[0].quoteAt)||at>=prior[0].quoteAt)_radarPendingQuotes.set(code,group);}
- if(_radarPendingQuotes.size>6500){const dropped=_radarPendingQuotes.size;_radarPendingQuotes.clear();try{opportunityRadar().setWork({pending:0,failed:'capacity-exceeded',dropped});sseSend('signal',{opportunityRadarChanged:true});}catch{}return;}
- try{opportunityRadar().setWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',source:scope});}catch{_radarPendingQuotes.clear();return;}
+ // The original market publication, never the monitor subset, owns the roster denominator.
+ const queuedAt=Date.now();
+ if(scope==='all-market-publication'){
+  _radarPublicationCoverage=null;
+  try{
+   if(publication){
+    const day=require('./src/core/a-share-calendar').aShareCalendarDate(publication.receivedAt);
+    _radarPublicationCoverage=require('./src/core/radar-publication-coverage').createRadarPublicationCoverage({
+     ...publication,roster:exchangeRoster.forDay(day),groups:grouped,now:queuedAt});
+   }
+  }catch{/* Optional coverage must not interrupt the original observation. */}
+ }
+ for(const[code,group]of grouped){
+  const prior=_radarPendingQuotes.get(code),at=group[0].quoteAt;
+  if(!prior||!Number.isSafeInteger(at)||!Number.isSafeInteger(prior[0].quoteAt)||at>=prior[0].quoteAt){
+   if(prior)_radarPublicationCoverage?.record(code,prior,'superseded',queuedAt);
+   _radarPendingQuotes.set(code,group);
+  }else _radarPublicationCoverage?.record(code,group,'superseded',queuedAt);
+ }
+ if(_radarPendingQuotes.size>6500){const dropped=_radarPendingQuotes.size;_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();try{reportRadarWork({pending:0,failed:'capacity-exceeded',dropped});sseSend('signal',{opportunityRadarChanged:true});}catch{}return;}
+ try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',source:scope});}catch{_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();return;}
  if(_radarObserving||!_radarPendingQuotes.size)return;_radarObserving=true;
  // The same macro-task yielding used by the original scanners. One bounded,
  // input-triggered consumer; no timer, provider loop, worker or duplicate store.
  setImmediate(async()=>{let failed=null;try{
   while(_radarPendingQuotes.size){
-   if(isReplica()||!isContinuousTrading()){_radarPendingQuotes.clear();break;}
-   const selected=[..._radarPendingQuotes.keys()].slice(0,SCAN_YIELD_EVERY),rows=selected.flatMap(code=>{const value=_radarPendingQuotes.get(code);_radarPendingQuotes.delete(code);return value;});
+   if(isReplica()||!isContinuousTrading()){_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
+   const selected=[..._radarPendingQuotes.keys()].slice(0,SCAN_YIELD_EVERY),selectedGroups=new Map(),rows=selected.flatMap(code=>{
+    const value=_radarPendingQuotes.get(code);selectedGroups.set(code,value);_radarPendingQuotes.delete(code);return value;});
    const now=Date.now(),evaluate=require('./src/strategy/opportunity-observations').createOpportunityEvaluator({quotes:rows,now,getHistory:code=>S.klines.get(code),getFundDays:code=>S.fundDays.get(code),candidateRows:S.candidatePool}),counts=new Map();
    for(const q of rows)counts.set(q.code,(counts.get(q.code)||0)+1);
    const {createRuleChecks,createRadarRuleBatch}=require('./src/core/radar-rule-execution');
-   const ruleBatch=createRadarRuleBatch(rows.length),reportedDuplicates=new Set();let ruleReceiptValid=true;
-   const recordRuleReceipt=(code,mode,checks)=>{try{ruleBatch.record(code,mode,checks);}catch{ruleReceiptValid=false;}};
+   const ruleBatch=createRadarRuleBatch(rows.length),reportedDuplicates=new Set(),recordedModes=new Map();let ruleReceiptValid=true;
+   const recordRuleReceipt=(code,mode,checks)=>{try{ruleBatch.record(code,mode,checks);recordedModes.set(code,mode);}catch{ruleReceiptValid=false;}};
    for(const q of rows){if(counts.get(q.code)!==1){if(!reportedDuplicates.has(q.code)){reportedDuplicates.add(q.code);recordRuleReceipt(q.code,'duplicate');}continue;}
     if(!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify){recordRuleReceipt(q.code,'quote-blocked');continue;}
     const prior=_radarEvaluatedQuotes.get(q.code);
@@ -6750,12 +6773,16 @@ function observePublicRadarQuotes(quotes,scope){
     _radarPublicObservations.set(q.code,{...q,boardRiskEvidence:boardRisk,ts:now,type:matches.map(m=>m.label).join(' / '),publicMarketDiscovery:true,logic:matches.map(m=>m.reason).join('；'),risk:[...matches.map(m=>m.risk),boardReason].filter(Boolean).join('；'),invalidWhen:matches.map(m=>m.invalidWhen).filter(Boolean).join('；'),matchedStrategies:matches.map(m=>({id:m.id,label:m.label,family:m.family})),observationSignature:matches.map(m=>m.id).sort().join('|')+'|board-risk:'+boardRisk.status+(boardRisk.blocked?':'+boardRisk.maximumKnownConsecutive:''),conditionEvidence:[],strategyVersion:productionSignalVersion()});
    }
    const observations=selected.map(code=>_radarPublicObservations.get(code)).filter(Boolean),changed=opportunityRadar().observe({observations,quotes:rows,publicOnly:true,newsReview:reviewRecommendationNews,now,ruleExecution:ruleReceiptValid?ruleBatch.finish():null});
-   opportunityRadar().setWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});
+   const finishedAt=Date.now();
+   if(ruleReceiptValid&&recordedModes.size===selected.length){
+    for(const [code,mode] of recordedModes)_radarPublicationCoverage?.record(code,selectedGroups.get(code),mode,finishedAt);
+   }else _radarPublicationCoverage?.abandon(finishedAt);
+   reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});
    if(changed||!_radarPendingQuotes.size)sseSend('signal',{opportunityRadarChanged:true});
    await new Promise(resolve=>setImmediate(resolve));
   }
- }catch{failed='observation-failed';_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
- finally{_radarObserving=false;try{opportunityRadar().setWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',...(failed?{failed}:{})});}catch{}if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
+ }catch{failed='observation-failed';_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
+ finally{_radarObserving=false;try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',...(failed?{failed}:{})});}catch{}if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
  });
 }
 function observeOpportunityRadar(now, watchQuotes=[]) {

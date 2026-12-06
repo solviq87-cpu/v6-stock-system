@@ -23,3 +23,34 @@ test('viewer sends no request and editor reads exactly one explicit GET',async()
 test('day switch and role change discard pending response',async()=>{let resolve;const states=[],ctx={role:'edit',api:()=>new Promise(r=>resolve=r)},r=createNextSessionReader(ctx,s=>states.push(s));r.sync(d);let pending=r.load(code,d);r.sync('2026-12-03',true);resolve({ok:true,result:result()});a.equal(await pending,false);a.equal(states.at(-1).status,'idle');r.sync(d);pending=r.load(code,d);ctx.role='view';r.sync(d);resolve({ok:true,result:result()});a.equal(await pending,false);a.equal(states.at(-1).status,'idle');});
 test('new selection supersedes old receipt and failure clears previous values',async()=>{const callbacks=[],states=[],ctx={role:'edit',api:()=>new Promise(r=>callbacks.push(r))},r=createNextSessionReader(ctx,s=>states.push(s));r.sync(d);const first=r.load(code,d),second=r.load('600002',d);callbacks[0]({ok:true,result:result()});a.equal(await first,false);callbacks[1]({ok:false});a.equal(await second,false);a.equal(states.at(-1).status,'unavailable');a.ok(!join(states.at(-1).lines).includes('0.00%'));});
 test('native AbortController logout clears and rejects late response',async()=>{let resolve;const controller=new AbortController(),states=[],ctx={role:'edit',signal:controller.signal,api:()=>new Promise(r=>resolve=r)},r=createNextSessionReader(ctx,s=>states.push(s));r.sync(d);const pending=r.load(code,d);controller.abort();resolve({ok:true,result:result()});a.equal(await pending,false);a.deepEqual(states.at(-1).lines,[]);a.equal(await r.load(code,d),false);});
+
+function listedReceipt(){
+ return {schemaVersion:1,scope:'original-market-publication-dated-listing',day:d,snapshotVersion:'a'.repeat(64),rosterSha256:'b'.repeat(64),rosterReceivedAt:at-1000,receivedAt:at,checkedAt:now,
+  listed:8,receivedListed:7,outsideRoster:1,missingListed:1,counts:{pending:1,evaluated:1,reused:1,duplicate:1,'quote-blocked':1,'older-quote':1,superseded:1,abandoned:0},
+  processedListed:5,evaluatedListed:1,evaluationAccountedListed:2,processedPct:62.5,evaluatedPct:12.5,evaluationAccountedPct:25,status:'pending',
+  fullMarketCertified:false,allRulesCertified:false,canTrade:false,tradablePopulation:null};
+}
+test('dated listing progress separates execution, cached and missing securities',()=>{
+ const r=radar();r.scanProgress.publicationCoverage=listedReceipt();const s=join(scanReadout(r,now));
+ a.ok(s.includes('名册实算覆盖 1/8 · 12.50%'));a.ok(s.includes('实算或缓存覆盖 25.00%'));
+ a.ok(s.includes('实际经过原队列处理 5/8 · 62.50%'));a.ok(s.includes('名册内未收到 1 只'));a.ok(s.includes('被新报价替换 1'));
+ a.ok(s.includes('挂牌分母非可交易总数'));
+});
+test('absent or forged listing coverage never shows a fake percentage',()=>{
+ for(const patch of [null,{...listedReceipt(),evaluatedPct:100},{...listedReceipt(),listed:6},{...listedReceipt(),fullMarketCertified:true},
+ {...listedReceipt(),checkedAt:now+1},{...listedReceipt(),counts:{...listedReceipt().counts,pending:0}},
+ {...listedReceipt(),snapshotVersion:'bad'},{...listedReceipt(),allRulesCertified:true}]){
+  const r=radar();r.scanProgress.publicationCoverage=patch;const s=join(scanReadout(r,now));a.ok(s.includes('交易所名册分母或同批扫描覆盖待核验'));a.ok(!s.includes('名册实算覆盖'));
+ }
+});
+test('stale publication is labelled history and next-day receipt is not shown',()=>{
+ const r=radar();r.scanProgress.publicationCoverage=listedReceipt();
+ a.ok(join(scanReadout(r,now+16000)).includes('历史进度，非实时行情'));
+ a.ok(!join(scanReadout(r,now+86400000)).includes('名册实算覆盖'));
+ a.ok(publicReadoutClocks(r,now).includes(at));a.ok(!publicReadoutClocks(r,now+16000).includes(at));
+});
+test('known zero and fully accounted listing remain distinct from verified all-market strategies',()=>{
+ const r=radar(),c=listedReceipt();r.scanProgress.publicationCoverage={...c,listed:2,receivedListed:2,missingListed:0,outsideRoster:0,counts:{pending:0,evaluated:0,reused:2,duplicate:0,'quote-blocked':0,'older-quote':0,superseded:0,abandoned:0},processedListed:2,evaluatedListed:0,evaluationAccountedListed:2,processedPct:100,evaluatedPct:0,evaluationAccountedPct:100,status:'settled-received-scope'};
+ const s=join(scanReadout(r,now));a.ok(s.includes('名册实算覆盖 0/2 · 0.00%'));a.ok(s.includes('实算或缓存覆盖 100.00%'));
+ a.ok(s.includes('不认证全部策略'));a.ok(!s.includes('全市场扫描已完成'));
+});
