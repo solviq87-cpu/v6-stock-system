@@ -1001,12 +1001,16 @@
 }
 /* SIGNAL FIELD / 05 — notification receipts, source directory and operations. */
 .fayo-app.fy-product-shell .fy-main :is(.fy-signal-inbox,.fy-signal-settings){min-width:0;gap:14px;overflow-wrap:anywhere}
-.fayo-app.fy-product-shell .fy-main .fy-signal-news-item{background:var(--product-paper);border:1px solid var(--product-line);border-inline-start:3px solid var(--sf-accent);border-radius:11px;padding:13px;min-width:0;
+.fayo-app.fy-product-shell .fy-main .fy-news-item.fy-signal-news-item{background:var(--product-paper);border:1px solid var(--product-line);border-inline-start:3px solid var(--sf-accent);border-radius:11px;padding:13px;min-width:0;
  --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);color:var(--product-ink)
 }
 .fayo-app.fy-product-shell .fy-main .fy-signal-news-item .fy-item-head>time{color:var(--product-muted)}
 .fayo-app.fy-product-shell .fy-main .fy-signal-news-source{display:block;color:var(--product-muted);line-height:1.6;border-top:1px solid var(--product-line);padding-block-start:8px;margin-block-start:8px}
 .fayo-app.fy-product-shell .fy-main .fy-signal-news-item :is(h3,p,a){overflow-wrap:anywhere;word-break:break-word}
+/* Measured inbox contrast: override the legacy dark-card palette only on the themed news surface. */
+.fayo-app.fy-product-shell .fy-main .fy-news-item.fy-signal-news-item h3{color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-news-item.fy-signal-news-item :is(small,p):where(:not(.fy-note):not(.fy-positive):not(.fy-negative):not(.fy-up):not(.fy-down)){color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-news-item.fy-signal-news-item :is(h3>a:not(.fy-button):not(.fy-role-badge),.fy-tagline>.fy-button.text){color:var(--product-wine)}
 .fayo-app.fy-product-shell .fy-main .fy-push-channel-summary{border-radius:var(--sf-radius);background:var(--product-paper);border-color:var(--product-line);border-inline-start:3px solid var(--sf-accent);min-width:0;overflow-wrap:anywhere}
 .fayo-app.fy-product-shell .fy-main .fy-push-channel-summary[data-channel-kind=private]{border-inline-start-color:var(--product-muted)}
 .fayo-app.fy-product-shell .fy-main .fy-push-channel-summary[data-channel-health]:not([data-channel-health=configured]){border-inline-start-color:var(--sf-warn)}
