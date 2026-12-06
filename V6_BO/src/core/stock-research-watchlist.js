@@ -254,8 +254,10 @@ async function processResearchWatchlist(root,{capture,now=Date.now,calendarFile,
    if(current.bytes+Buffer.byteLength(encode(event))>MAX_BYTES)
     return {processed:1,results:[],status:'watch-bytes-capacity',...FLAGS};
    if(!allowed())return paused();
-   if(publish(current.hdir,body.sequence,event,8192))
-    return {processed:1,results:[{...event,published:true,reused:false}],...FLAGS};
+   const revoked=Error('股票研究关注授权已撤销');let published;
+   try{published=publish(current.hdir,body.sequence,event,8192,()=>{if(!allowed())throw revoked;});}
+   catch(error){if(error===revoked)return paused();throw error;}
+   if(published)return {processed:1,results:[{...event,published:true,reused:false}],...FLAGS};
   }
   return {processed:1,results:[],status:'watch-publication-conflict',...FLAGS};
  }catch{throw Error('股票研究关注处理或完整性校验失败');}
