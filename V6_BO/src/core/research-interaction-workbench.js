@@ -354,7 +354,8 @@ function modeledCohortEvidence(realized,identity,asOf){
    specificationHash:o.specificationHash??null,netReturnPct:o.netReturnPct}));
  }
  // Incremental digest avoids the canonical archive's per-array length limit.
- let fingerprint=S.digest({protocol:'fayo-modeled-cohort-evidence-v1',identity,asOf,count:realized.length});
+ // The read cutoff controls eligibility; the cohort identity changes only when its actual evidence changes.
+ let fingerprint=S.digest({protocol:'fayo-modeled-cohort-evidence-v1',identity,count:realized.length});
  for(const value of sampleDigests)fingerprint=S.digest({previous:fingerprint,sample:value});
  const refs=realized.slice(0,6).map(o=>({id:o.runId,sampleId:o.sampleId,source:identity.provider,
   knownAt:o.exitOutcomeRecordedAt,ref:o.exitOutcomeRunId,entryRef:o.entryOutcomeRunId,entryKnownAt:o.entryOutcomeRecordedAt}));
