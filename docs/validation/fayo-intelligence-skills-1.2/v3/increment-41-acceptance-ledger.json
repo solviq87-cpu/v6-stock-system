@@ -23,7 +23,8 @@
     {
       "id": "A03",
       "status": "pending",
-      "lastEvidence": "increment-ab-source-identity-20261207.json"
+      "lastEvidence": "increment-a03-atomic-research-authority-20261207.json",
+      "remaining": "atomic-research authority repair original native test wrapper fixed, exact new CI pending; full deep audit scope not signed"
     },
     {
       "id": "A04",
@@ -140,7 +141,14 @@
     },
     {
       "id": "D08",
-      "status": "pending"
+      "status": "pending",
+      "lastEvidence": "d08-typed-citation-20261207.json",
+      "mergedPR": 801,
+      "mergeCommit": "5a18ca54752006a43ff75803ed9b5c3c6390fa8a",
+      "mergedCI": 47675639769,
+      "passed": 14117,
+      "failed": 0,
+      "remaining": "real cross-module natural-language workflow with evidence and permission remains to be signed; no external model invoked"
     },
     {
       "id": "E01",
@@ -204,7 +212,30 @@
       "id": "original-batch-1",
       "scope": "A01-A05/B01-B06",
       "sourceEvidence": "increment-ab-source-identity-20261207.json",
-      "state": "engineering-patch-submitted-pending-native-and-remaining-evidence"
+      "state": "source-patch-merged; exact merge CI and original full conditions pending",
+      "pr": 806,
+      "mergeCommit": "753e040344cb60690af8bb76324e3cc7963943df",
+      "nativeEvidence": {
+        "prCI": 47673671831,
+        "backendJob": 146158626419,
+        "tests": 14120,
+        "fail": 0,
+        "skip": 0,
+        "sourceJob": 146158626417,
+        "sourceTests": 160,
+        "sourceFail": 0,
+        "browserRun": 47673671903,
+        "browserActualPassed": true
+      }
+    },
+    {
+      "id": "original-batch-1-a03-repair",
+      "scope": "A01/A02/A03/A04 existing authorization boundary",
+      "pr": 809,
+      "priorFailedHead": "0597d4e0b3a8095067de0a6d0746cac122d00191",
+      "priorCI": 47675591560,
+      "sourceEvidence": "increment-a03-atomic-research-authority-20261207.json",
+      "state": "native failure wrapper fixed, pending exact CI"
     }
   ],
   "productionDeployment": "not-performed"
