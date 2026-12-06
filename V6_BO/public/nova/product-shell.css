@@ -861,7 +861,8 @@
 .fayo-app.fy-product-shell .fy-main .fy-pick-review-detail :is(input,select,button){max-width:100%;min-height:44px}
 @media(max-width:900px){.fy-signal-workbench{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){
- .fayo-app.fy-product-shell .fy-home-layout .fy-home-indices{grid-template-columns:repeat(auto-fit,minmax(min(146px,100%),1fr));gap:8px}
+ .fayo-app.fy-product-shell .fy-home-layout .fy-home-indices{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .fayo-app.fy-product-shell .fy-main .fy-home-indices .fy-overview-index{padding:7px 5px}
  .fayo-app.fy-product-shell .fy-main .fy-signal-field{padding:10px}
  .fayo-app.fy-product-shell .fy-main .fy-signal-map{height:250px}
  .fayo-app.fy-product-shell .fy-main .fy-signal-field .fy-signal-tile{padding:5px}

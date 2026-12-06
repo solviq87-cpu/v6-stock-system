@@ -117,8 +117,10 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  }
  const watches=ctx.role==='edit'&&!preview?watchEditor(mutate,()=>ctx.api('/api/opportunity-radar?view=watch-groups',{signal:ctx.signal})):null;
  if(watches)host.append(watches.host);
- const signalField=preview?createSignalField(ctx,()=>({data:historyData||ctx.state?.opportunityRadar,historical:!!historyData}),{visible:()=>disclosure.open}):null;
- if(signalField){content.insertBefore(signalField.host,body);disclosure.addEventListener('toggle',()=>signalField.paint());}
+ // Keep the original live opportunity rows ahead of the optional archive map.
+ const fieldDisclosure=preview?h('details',{class:'fy-details fy-signal-field-disclosure'},h('summary',{},'信号场 · 归档机会地图')):null;
+ const signalField=preview?createSignalField(ctx,()=>({data:historyData||ctx.state?.opportunityRadar,historical:!!historyData}),{visible:()=>disclosure.open&&fieldDisclosure.open}):null;
+ if(signalField){fieldDisclosure.append(signalField.host);content.append(fieldDisclosure);fieldDisclosure.addEventListener('toggle',()=>signalField.paint());disclosure.addEventListener('toggle',()=>signalField.paint());}
  const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar,deferredOpportunityMap(ctx,{getDay:()=>historyData?.day,onDayChange:fn=>{syncArchiveDay=fn;}}));
  if(map){
   content.insertBefore(map.panel,body);

@@ -580,7 +580,9 @@ function pushLog(ctx) {
   container.addEventListener('focusout',()=>queueMicrotask(()=>{if(pendingHistory)synchronizeHistory();}));
   const reload=()=>{pendingHistory=false;historyHint.textContent='';void reader.refresh(true);void loadHistory(true);};
   const filterChanged=()=>{limit=30;if(lastSlice&&lastSlice.sentOnly===(filter.value==='sent'))historyRender.flush();else void loadHistory();};
-  filter.addEventListener('change',filterChanged);dayFilter.addEventListener('change',filterChanged);groupFilter.addEventListener('change',filterChanged);
+  // Changing the dated sent slice must revalidate the original protected list.
+  // Other local filters retain the accepted snapshot; diagnostic reads stay independent.
+  filter.addEventListener('change',filterChanged);dayFilter.addEventListener('change',()=>{if(filter.value==='sent')void loadHistory();else filterChanged();});groupFilter.addEventListener('change',filterChanged);
   search.addEventListener('input',()=>{limit=30;historyRender.schedule();});
   for(const control of [search,filter,dayFilter,groupFilter])control.addEventListener('focusout',()=>queueMicrotask(()=>{if(pendingHistory)synchronizeHistory();}));
   ctx.signal?.addEventListener('abort',()=>{lastSlice=null;generation++;container.replaceChildren();},{once:true});

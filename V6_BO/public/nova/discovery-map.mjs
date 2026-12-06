@@ -115,7 +115,7 @@ export function createSignalField(ctx,readSnapshot,{visible=()=>true}={}){
   updateReadout(list,...(presentation==='list'?field.groups.map(g=>tile(g,false)):[]));
   if(!group){updateReadout(members);updateReadout(inspector,h('p',{class:'fy-muted'},whyEmpty+'；等待原始证据。'));remember();return;}
   updateReadout(members,h('h4',{},group.name+' · '+group.count+' 只'),h('div',{class:'fy-signal-member-list'},group.rows.slice(0,shown).map(r=>
-   h('button',{type:'button',class:'fy-button quiet','data-code':r.code,'aria-pressed':String(r.code===selectedCode),onClick:()=>onStock(r.code,field.day,group.name)},h('span',{},r.name||'名称待核验'),h('small',{},r.code)))),
+   h('button',{type:'button',class:'fy-button quiet','data-code':r.code,'aria-label':'查看归档证据 '+(r.name||'名称待核验')+' '+r.code,'aria-pressed':String(r.code===selectedCode),onClick:()=>onStock(r.code,field.day,group.name)},h('span',{},r.name||'名称待核验'),h('small',{},r.code)))),
    group.rows.length>shown?button('显示更多证券（'+shown+'/'+group.count+'）',()=>{if(alive()&&snapshot().data?.day===field.day){shown+=24;paint();}},'quiet'):null);
   if(!row){updateReadout(inspector,h('p',{class:'fy-muted'},'证券证据待核验'));remember();return;}
   const price=Number.isFinite(row.firstPrice)&&row.firstPrice>0?format(row.firstPrice)+' 元':'待核验';

@@ -1,7 +1,8 @@
 'use strict';
 // Operator/CI-only, fixed synthetic input. Never accepts a file, URL, environment
 // override or arbitrary command. Production parser errors remain private.
-const fs=require('node:fs'),crypto=require('node:crypto');
+const fs=require('node:fs'),crypto=require('node:crypto'),os=require('node:os'),path=require('node:path');
+const {inspectLocalPdf}=require('../src/core/cninfo-document-import');
 const {spawnSync}=require('node:child_process');
 const {sandboxArgs,parsePdfDocument,parseLocalPdfDocument}=require('../src/core/fayo-e3-pdf-pages');
 const fixture=require('../tests/helpers/financial-pdf-fixture');
@@ -64,13 +65,35 @@ function main(){
  const localParserPassed=local.status==='text-extracted-review'&&local.parserWarnings===false&&local.limited===false&&
   local.pages.length===1&&local.pages[0].textHash===parsed.pages[0]?.textHash&&local.pages[0].text.includes(marker)&&
   local.source.sourceKind==='operator-local-file'&&local.sourceAuthenticated===false&&local.canTrade===false;
- const ok=!result.error&&result.status===0&&!result.signal&&stderr.length===0&&originalParserPassed&&localParserPassed;
+ // A40/A21: exercise the actual operator file reader, sandbox and evidence projection
+ // together. Only the existing fixed synthetic PDF is permitted; no input paths,
+ // real report facts, or raw extracted text are emitted.
+ let operator={ok:false,code:'LOCAL_OPERATOR_INSPECTION_FAILED'};
+ let root;
+ try{
+  root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-local-pdf-probe-'));
+  const receipt=path.join(root,'receipt.json'),file=path.join(root,'report.pdf');
+  fs.writeFileSync(file,raw,{mode:0o600,flag:'wx'});
+  fs.writeFileSync(receipt,JSON.stringify({schemaVersion:1,documentKind:'research-report',permissionScope:'inspect-once',permissionRef:'fixed-synthetic-probe',pdfSha256:digest(raw)}),{mode:0o600,flag:'wx'});
+  const r=inspectLocalPdf([receipt,file],{clock:()=>at}),p=r.pages?.[0];
+  const unit=p?.fieldEvidence?.fields?.find(x=>x.label==='单位'&&x.value?.excerpt==='元');
+  const bound=!!unit&&unit.value.page===p.pageNumber&&unit.value.pageTextHash===p.textHash&&
+   Number.isSafeInteger(unit.value.start)&&Number.isSafeInteger(unit.value.end)&&p.text.slice(unit.value.start,unit.value.end)===unit.value.excerpt;
+  const unchanged=fs.readFileSync(file).equals(raw)&&fs.readdirSync(root).sort().join(',')==='receipt.json,report.pdf';
+  const authority=r.archived===false&&r.sourceAuthenticated===false&&r.researchOnly===true&&r.tableValuesVerified===false&&
+   r.canTrain===false&&r.canTrade===false&&r.canNotify===false;
+  operator={ok:r.status==='text-extracted-review'&&r.parserWarnings===false&&r.limited===false&&r.pages.length===1&&
+   p?.textHash===local.pages[0]?.textHash&&bound&&unchanged&&authority,fieldPageBinding:bound,readOnly:unchanged,researchOnlyAuthority:authority};
+ }catch{operator={ok:false,code:'LOCAL_OPERATOR_INSPECTION_FAILED'};}
+ finally{if(root)fs.rmSync(root,{recursive:true,force:true});}
+ const ok=!result.error&&result.status===0&&!result.signal&&stderr.length===0&&originalParserPassed&&localParserPassed&&operator.ok;
  console.log(JSON.stringify({schemaVersion:1,mode:'fixed-synthetic-pdf-sandbox-preflight',ok,node:process.versions.node,platform:process.platform,osRelease:osRelease(),
   tools:toolSpecs.map(tool),readOnlyRestrictions:restrictions(),syntheticInputSha256:digest(raw),sandboxArgumentsSha256:digest(JSON.stringify(sandboxArgs())),
   execution:{exit:result.status,signal:result.signal,errno:result.error?.code||null,stderrBytes:stderr.length,stderrSha256:digest(stderr),
    stderrCategories:classify(stderr.toString('utf8')),rawStderrWithheld:true,stdoutBytes:result.stdout?.length||0},
   originalParser:{status:parsed.status,parserWarnings:parsed.parserWarnings,limited:parsed.limited,pages:parsed.pages.length,markerPresent:originalParserPassed},
   localInspection:{status:local.status,pages:local.pages.length,markerPresent:localParserPassed},
+  localOperatorInspection:operator,
   externalRequests:0,productionWrites:0,sandboxBypass:false,warningGateRelaxed:false},null,2));
  return ok?0:1;
 }

@@ -69,7 +69,17 @@ function validateExplanation(value,{facts,citations,authority={}}={}){
   output.push({field:claim.field,citation:claim.citation,value:expected,kind,label,verifiedAgainst:'original-program-field',externalTruthCertified:false});
  }
  const rendered=output.map(c=>c.label+'：'+String(c.value)+' ['+c.citation+']').join('；');
- return {answer:value.answer+(rendered?'\n程序核对：'+rendered:''),qualitativeAnswer:value.answer,claims:output,contractVersion:VERSION,
+ // A reference to missing/withdrawn data is a valid gap citation, not a
+ // basis for model commentary. Keep independently verified typed claims,
+ // but never present qualitative model prose if any cited source is unbound.
+ const allCitationsBacked=ids.every(id=>{
+  const fact=list(facts).find(f=>f.id===id),citation=list(citations).find(c=>c.id===id);
+  return !!fact&&!!citation&&citation.evidenceStatus==='observed'&&Array.isArray(citation.refs)&&citation.refs.length>0&&
+   (fact.descriptiveOnly===true||fact.evidenceStatus==='observed'&&fact.currentValidity!=='review-required');
+ });
+ const proseAnswer=allCitationsBacked?value.answer:'原引用存在缺失或未核验依据，暂不能形成定性结论。';
+ return {answer:proseAnswer+(rendered?'\n程序核对：'+rendered:''),qualitativeAnswer:allCitationsBacked?value.answer:null,
+  modelProseSuppressed:!allCitationsBacked,claims:output,contractVersion:VERSION,
   qualitativeProseIndependentTruthCertified:false,individualProbabilityCertified:false};
 }
 const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
@@ -119,7 +129,8 @@ function buildResearchLayers({event,review,asOf,model=null}={}){
    basedOn:list(model.citations).flatMap(c=>list(c.refs).map(r=>({evidenceId:r.id,sourceRef:r.ref,knownAt:r.knownAt}))),
    verified:false,modelCalled:model.modelCalled===true,model:model.model??null});
  else base.inferences.push({origin:'optional-model-qualitative-commentary',statement:null,assumptions:[],basedOn:[],verified:false,
-  modelCalled:false,reason:'no-accepted-model-inference; original-program-evidence-only'});
+  modelCalled:model?.modelCalled===true,reason:model?.grounding?.modelProseSuppressed===true?
+   'model-prose-suppressed-unverified-citation':'no-accepted-model-inference; original-program-evidence-only'});
  return {...base,status:'original-program-layers',scope:{conditions:list(d.conditions).length,facts:factTotal,computations:computationTotal,unknowns:unknownTotal,
   displayedLimitPerSection:LAYER_LIMIT,truncated:factTotal>LAYER_LIMIT||computationTotal>LAYER_LIMIT||unknownTotal>LAYER_LIMIT,
   formulaScope:'only explicitly supported original scalar comparison; composite native rules remain unknown',currentValidity:'archived-decision-only; not a current risk clearance'}};

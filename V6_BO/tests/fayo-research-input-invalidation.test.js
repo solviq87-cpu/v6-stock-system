@@ -5,10 +5,17 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 function fixture(){
  const source=fs.readFileSync(require.resolve('../public/nova/research.js'),'utf8');
  const start=source.indexOf('function workbench('),end=source.indexOf('function importEvidence(',start);assert.ok(start>=0&&end>start);
- const node=(tag,text='')=>({tag,textContent:text,children:[],handlers:{},disabled:false,isConnected:true,matches:()=>false,querySelector:()=>null,contains(x){return this.children.includes(x);},setAttribute(){},append(...xs){this.children.push(...xs);},replaceChildren(...xs){this.children=xs;},get firstChild(){return this.children[0];},addEventListener(type,fn){this.handlers[type]=fn;}});
+ const node=(tag,text='',classes='')=>{
+  const el={tag,textContent:text,className:classes,attributes:{},children:[],handlers:{},disabled:false,isConnected:true,matches:()=>false,querySelector:()=>null,contains(x){return this.children.includes(x);},setAttribute(key,value){this.attributes[key]=String(value);},append(...xs){this.children.push(...xs);},replaceChildren(...xs){this.children=xs;},get firstChild(){return this.children[0];},addEventListener(type,fn){this.handlers[type]=fn;}};
+  el.classList={add:(...tokens)=>{el.className=[...new Set([...el.className.split(/\s+/).filter(Boolean),...tokens])].join(' ');}};return el;
+ };
  const automatic=[];
- const context={n:node,toolbar:()=>node('toolbar'),box:()=>node('section'),append:(el,...xs)=>{el.append(...xs);return el;},btn:(label,run)=>Object.assign(node('button',label),{click:run}),renderReport:x=>x,onResearchRead:(_ctx,run,invalidate)=>automatic.push({run,invalidate})};
- vm.createContext(context);vm.runInContext(source.slice(start,end)+'\nthis.make=workbench;',context);
+ const context={n:node,toolbar:()=>node('toolbar'),box:(_title,_description,...children)=>{const box=node('section','','fy-panel fy-stack');box.append(...children);return box;},append:(el,...xs)=>{el.append(...xs);return el;},btn:(label,run)=>Object.assign(node('button',label),{click:run}),renderReport:x=>x,onResearchRead:(_ctx,run,invalidate)=>automatic.push({run,invalidate})};
+ const display=fs.readFileSync(require.resolve('../public/nova/strategy-comparison-view.mjs'),'utf8');
+ const displayStart=display.indexOf('export function researchDisplayPhase('),displayEnd=display.indexOf('export function evidenceCoverageMeter(',displayStart);
+ assert.ok(displayStart>=0&&displayEnd>displayStart);
+ const helper=display.slice(displayStart,displayEnd).replace(/^export /,'');
+ vm.createContext(context);vm.runInContext(helper+'\n'+source.slice(start,end)+'\nthis.make=workbench;',context);
  const abort=new AbortController(),w=context.make({role:'edit',signal:abort.signal},'title','description');
  const edit=()=>w.body.handlers.input({target:{matches:()=>true}});return {w,edit,abort,automatic};
 }
@@ -59,4 +66,12 @@ test('invalid new input cannot restore the previous result and leaving the pane 
  const {w,edit,abort}=fixture();let invalid=false;const button=w.action('run',async()=>{if(invalid)throw Error('invalid input');return {value:1};});
  await button.click();edit();invalid=true;await button.click();assert.equal(w.output.firstChild,undefined);assert.equal(w.status.textContent,'invalid input');
  invalid=false;await button.click();assert.ok(w.output.firstChild);abort.abort();assert.equal(w.output.firstChild,undefined);
+});
+
+
+test('result scope uses the real display helper and invalidation keeps its explicit state',async()=>{
+ const {w,edit}=fixture();const scope=w.body.children.find(el=>el.className==='fy-signal-result-scope');
+ assert.ok(scope);assert.equal(scope.attributes['data-research-state'],'idle');
+ const button=w.action('run',async()=>({value:0}));await button.click();
+ assert.equal(scope.attributes['data-research-state'],'read');edit();assert.equal(scope.attributes['data-research-state'],'invalid');
 });

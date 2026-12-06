@@ -114,3 +114,34 @@ test('D08 an equal scalar from another day or generic price field cannot imperso
  }
  assert.deepEqual(S.readEvents(x.roots.root).slice(0,before.length),before);
 });
+
+test('B27 unknown source never exports the old pass verdict or displays model prose as a supported conclusion',async t=>{
+ const x=setup(t,{unbound:true});let prompt;
+ const r=await W.explain(x.roots.root,x.input,{authorize:()=>true,adapter:{id:'isolated',complete:async req=>{
+  prompt=req.prompt;return {text:JSON.stringify({answer:'条件充分支持结论',citations:['R1']})};
+ }}});
+ assert.equal(r.status,'completed');assert.equal(r.modelCalled,true);
+ assert.equal(r.grounding.modelProseSuppressed,true);assert.equal(r.grounding.qualitativeAnswer,null);
+ assert.doesNotMatch(r.answer,/条件充分支持结论/);assert.match(r.answer,/暂不能形成定性结论/);
+ assert.doesNotMatch(prompt,/"archivedStatus":"pass"/);assert.match(prompt,/"archivedStatus":"unknown"/);
+ assert.equal(r.researchLayers.inferences[0].statement,null);
+ assert.equal(r.researchLayers.inferences[0].modelCalled,true);
+ assert.equal(r.researchLayers.inferences[0].reason,'model-prose-suppressed-unverified-citation');
+ assert.equal(r.citations[0].evidenceStatus,'incomplete');assert.deepEqual(r.citations[0].refs,[]);
+ assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+ const original=S.readEvents(x.roots.root).find(e=>e.hash===x.event.hash);
+ assert.equal(original.data.conditions[0].status,'pass');
+});
+test('B27 a mixed set of citations preserves original typed claims but suppresses unsupported model commentary',()=>{
+ const E=require('../src/core/research-explanation-contract');
+ const facts=[{id:'R1',value:0,evidenceStatus:'observed',currentValidity:'unknown'},{id:'R2',evidenceStatus:'incomplete',value:null}];
+ const citations=[{id:'R1',evidenceStatus:'observed',refs:[{id:'real-archive'}]},{id:'R2',evidenceStatus:'incomplete',refs:[]}];
+ const input={answer:'原条件充分支持结论',citations:['R1','R2'],claims:[{field:'condition-value',citation:'R1',value:0}]};
+ const result=E.validateExplanation(input,{facts,citations});
+ assert.equal(result.modelProseSuppressed,true);assert.equal(result.qualitativeAnswer,null);
+ assert.equal(result.claims[0].value,0);assert.match(result.answer,/封存条件值：0/);
+ assert.doesNotMatch(result.answer,/原条件充分支持结论/);
+ const good=E.validateExplanation({...input,citations:['R1']},{facts,citations});
+ assert.equal(good.modelProseSuppressed,false);assert.equal(good.qualitativeAnswer,input.answer);
+ assert.equal(good.qualitativeProseIndependentTruthCertified,false);
+});

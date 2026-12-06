@@ -666,7 +666,7 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
   // An unknown projection can retain its archived numeric display value even
   // when the source arrived after the cutoff. Do not transmit that value to a
   // model through the missing-evidence or invalidation question.
-  facts.push({id,field:['close','price'].includes(c.field)?c.field:null,system:['fourteen','bazi','gpt','python','research36'].includes(c.system)?c.system:'other',status:backed?c.status:'unknown',archivedStatus:c.status,
+  facts.push({id,field:['close','price'].includes(c.field)?c.field:null,system:['fourteen','bazi','gpt','python','research36'].includes(c.system)?c.system:'other',status:backed?c.status:'unknown',archivedStatus:backed?c.status:'unknown',
     value:backed&&finite(c.value)?c.value:null,threshold:backed&&finite(c.threshold)?c.threshold:null,op:backed&&['>','>=','<','<=','=','!='].includes(c.op)?c.op:null,
     currentValidity:assessed?.correctionRequired?'review-required':'unknown',evidenceStatus});
   citations.push({id,ruleId:text(c.id),rule:text(c.name||c.id),version:text(c.version)||null,
