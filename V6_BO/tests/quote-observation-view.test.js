@@ -88,3 +88,46 @@ test('cross-date funds remain dated estimates but cannot enter current analysis;
  const current=funds({...base,fundsSourceTimestamp:at},at);assert.equal(current.analysisEligible,true);assert.equal(current.analysisValue,0);
  assert.equal(funds({...base,mainInflow:null},at).analysisValue,null);
 });
+
+test('explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence',()=>{
+ const {quoteUseEligibility}=require('../src/core/quote-observation-view');
+ const valid={...row,price:10.32,receivedAt:now,canTrade:true,canNotify:true};
+ const invalid=[
+  ...['simulated','readOnlyBackup','imported','fixture','mock','synthetic'].flatMap(k=>[{[k]:true},{[k]:'true'},{[k]:null}]),
+  ...['quoteMode','mode'].flatMap(k=>['simulated','historical','carried-mark','cost-basis','fixture','research-only','backtest'].map(v=>({[k]:v}))),
+  ...['priceBasis','adjustment','adjust','priceAdjustment'].flatMap(k=>['qfq','hfq',null].map(v=>({[k]:v}))),
+  ...['tencent-mock','fixture-feed','test-feed','synthetic-feed','imported-feed','readOnlyBackup','simulated-tencent'].map(quoteSource=>({quoteSource}))
+ ];
+ for(const patch of invalid){
+  const sample={...valid,...patch},state={stocksAt:now,stocks:[sample],candidatePool:[sample]};
+  const observation=view(sample,now);
+  assert.equal(observation.quoteStatus,'unknown',JSON.stringify(patch));
+  assert.equal(observation.missingReason,'observation-only-source',JSON.stringify(patch));
+  assert.equal(quoteUseEligibility(sample,now).canTrade,false);
+  assert.equal(quoteUseEligibility(sample,now).canNotify,false);
+  const risk=riskEvidenceView(state,now);
+  assert.equal(risk.marketQuotes.recent,0);
+  assert.equal(risk.marketQuotes.unknown,1);
+  const dashboard=dashboardView(state,null,now);
+  assert.equal(dashboard.rows[0].quoteStatus,'unknown');
+  assert.equal(dashboard.rows[0].price,10.32);
+  assert.equal(dashboard.rows[0].currentQuote,null);
+ }
+});
+test('ordinary observed prices and dated historical marks keep their distinct display semantics',()=>{
+ const valid={...row,price:10.32,receivedAt:now,canTrade:true,canNotify:true};
+ for(const patch of [{},{quoteMode:'public-live-unverified'},{quoteMode:'index-observation',canTrade:false},
+   {priceBasis:'unadjusted'},{simulated:false,imported:false,readOnlyBackup:false},{quoteSource:'sina',source:'sina'},
+   {quoteAt:now-15000,receivedAt:now}]){
+  const sample={...valid,...patch};
+  assert.equal(view(sample,now).quoteStatus,'recent-unverified');
+  assert.equal(riskEvidenceView({stocksAt:now,stocks:[sample]},now).marketQuotes.recent,1);
+ }
+ for(const patch of [{quoteMode:'historical'},{quoteMode:'carried-mark'},{priceBasis:'qfq'},{}]){
+  const sample={...valid,...patch,quoteAt:now-60000};
+  const result=view(sample,now);
+  assert.equal(result.quoteStatus,'stale');
+  assert.equal(result.quoteAt,now-60000);
+  assert.equal(result.canTrade,false);
+ }
+});
