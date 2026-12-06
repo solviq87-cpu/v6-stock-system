@@ -2,6 +2,7 @@
 // Read-only, exact native analysis predicates, on supplied bars only.
 // This neither certifies historical bars nor creates a live radar signal.
 const A=require('../../analysis');
+const {projectResearchPatternCandidates}=require('./research-pattern-candidates');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const positive=v=>finite(v)&&v>0;
 const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&
@@ -62,10 +63,11 @@ function projectNativeTechnicalPatterns({stock,rows}={}){
      hiWindow:tResult.hi60Win,geneWindow:tResult.zt60Win,formalPoolAdmission:null}:null,
     !name||unlimited?'原证券名称或限幅身份不足':null)
   ],
+  researchPatterns:projectResearchPatternCandidates(window),
   notEvaluated:[
-   {id:'research/n-reversal',reason:'一般N字反转与原N字涨停不是同一公式'},
-   {id:'web/box_break',reason:'独立WEB箱体突破公式未在此原日线入口执行'},
-   {id:'research/old-duck-head',reason:'尚未确认原生规则，不以相近形态代替'}
+   {id:'research/n-reversal',reason:'一般N字反转不是原N字涨停；独立实验结果见 researchPatterns'},
+   {id:'web/box_break',reason:'原WEB运行时未执行；独立收盘公式重放见 researchPatterns'},
+   {id:'research/old-duck-head',reason:'尚未确认原生规则；独立实验再金叉定义见 researchPatterns'}
   ]};
 }
 module.exports={projectNativeTechnicalPatterns};
