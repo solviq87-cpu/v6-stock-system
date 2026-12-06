@@ -9,6 +9,7 @@ const evidence = require('../core/signal-evidence-chain');
 const {quoteUseEligibility,quoteSourceIsLiveObservation,fundsObservationView} = require('../core/quote-observation-view');
 const {publicSignals} = require('../core/intraday-discoveries');
 const {projectRadarScan}=require('../core/radar-scan-readout');
+const {projectPublicStrategyReview}=require('../core/radar-public-strategy-review');
 const dayOf = at => new Date(at + 28800000).toISOString().slice(0, 10);
 const finite = Number.isFinite;
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
@@ -335,6 +336,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         maxFavorablePct:null,maxAdversePct:null,extremaReason:'完整后续价格路径尚未取得',
         waiting:conditions.filter(c=>c.satisfied!==true)};
     }).sort((a,b)=>(b.kind==='invalid')-(a.kind==='invalid')||b.observedAt-a.observedAt);
+    // Review the original public projection before any public/private card merge.
+    const publicReviews=new Map(projected.filter(row=>row.publicMarketDiscovery===true).map(row=>[row.code,
+      projectPublicStrategyReview(row,{day,now,archiveAvailable:!error&&!failedWrites.public.size,quoteConflict:conflicts.has(row.code)})]));
     const merged=new Map();
     for(const row of projected){
       const old=merged.get(row.code);
@@ -348,7 +352,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     const sectors=new Map();
     for(const row of merged.values())if(row.sector){const peers=sectors.get(row.sector)||[];peers.push(row.code);sectors.set(row.sector,peers);}
     const receipts=!publicOnly&&actor==='edit'&&pushes.length?notificationReceipts(merged,pushes,now):null;
-    const rawItems=[...merged.values()].map(row=>({...row,notifications:receipts?.get(row.code)||[],
+    const rawItems=[...merged.values()].map(row=>({...row,...(publicReviews.has(row.code)?{publicStrategyReview:publicReviews.get(row.code)}:{}),notifications:receipts?.get(row.code)||[],
       changeSinceDiscoveryPct:row.currentPrice===null?null:Number(((row.currentPrice/row.firstPrice-1)*100).toFixed(3)),
       timeInObservationMs:now-row.firstDiscoveredAt,peerCount:row.sector?sectors.get(row.sector).length:null,
       peerCodes:row.sector?sectors.get(row.sector).filter(code=>code!==row.code):[]}));
