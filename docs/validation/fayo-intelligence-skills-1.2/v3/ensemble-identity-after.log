@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: invalid minimum-score configuration cannot create a winning strategy
+ok 1 - invalid minimum-score configuration cannot create a winning strategy
+  ---
+  duration_ms: 3.019104
+  type: 'test'
+  ...
+# Subtest: invalid strategy does not artificially increase a valid strategy score
+ok 2 - invalid strategy does not artificially increase a valid strategy score
+  ---
+  duration_ms: 1.493052
+  type: 'test'
+  ...
+# Subtest: empty and zero-hit strategies never appear as winners
+ok 3 - empty and zero-hit strategies never appear as winners
+  ---
+  duration_ms: 1.983489
+  type: 'test'
+  ...
+# Subtest: missing and invalid snapshot values never pass numeric rules
+ok 4 - missing and invalid snapshot values never pass numeric rules
+  ---
+  duration_ms: 1.070157
+  type: 'test'
+  ...
+# Subtest: missing or invalid thresholds fail closed
+ok 5 - missing or invalid thresholds fail closed
+  ---
+  duration_ms: 0.342976
+  type: 'test'
+  ...
+# Subtest: normal numeric and numeric-string rules retain expected results
+ok 6 - normal numeric and numeric-string rules retain expected results
+  ---
+  duration_ms: 0.213671
+  type: 'test'
+  ...
+# Subtest: empty strategy cannot pass; normal weighted score still passes
+ok 7 - empty strategy cannot pass; normal weighted score still passes
+  ---
+  duration_ms: 0.349454
+  type: 'test'
+  ...
+# Subtest: whitespace-only data is not interpreted as zero
+ok 8 - whitespace-only data is not interpreted as zero
+  ---
+  duration_ms: 0.208733
+  type: 'test'
+  ...
+# Subtest: no matching rules or zero-weight matches cannot select at a zero threshold
+ok 9 - no matching rules or zero-weight matches cannot select at a zero threshold
+  ---
+  duration_ms: 0.275263
+  type: 'test'
+  ...
+# Subtest: absent, invalid or negative minimum scores fail closed
+ok 10 - absent, invalid or negative minimum scores fail closed
+  ---
+  duration_ms: 0.423276
+  type: 'test'
+  ...
+# Subtest: offensive and defensive regimes
+ok 11 - offensive and defensive regimes
+  ---
+  duration_ms: 8.997052
+  type: 'test'
+  ...
+# Subtest: duplicate factor discount
+ok 12 - duplicate factor discount
+  ---
+  duration_ms: 3.493908
+  type: 'test'
+  ...
+# Subtest: zero caps pause without redistribution
+ok 13 - zero caps pause without redistribution
+  ---
+  duration_ms: 0.801744
+  type: 'test'
+  ...
+# Subtest: cap recovery is isolated
+ok 14 - cap recovery is isolated
+  ---
+  duration_ms: 0.720061
+  type: 'test'
+  ...
+# Subtest: missing or conflicting direct risk abstains
+ok 15 - missing or conflicting direct risk abstains
+  ---
+  duration_ms: 0.425368
+  type: 'test'
+  ...
+# Subtest: missing fields are not imputed
+ok 16 - missing fields are not imputed
+  ---
+  duration_ms: 0.35959
+  type: 'test'
+  ...
+# Subtest: stale original source clock
+ok 17 - stale original source clock
+  ---
+  duration_ms: 0.343516
+  type: 'test'
+  ...
+# Subtest: stale and duplicate quote coverage
+ok 18 - stale and duplicate quote coverage
+  ---
+  duration_ms: 0.150046
+  type: 'test'
+  ...
+# Subtest: future or missing knowledge
+ok 19 - future or missing knowledge
+  ---
+  duration_ms: 0.356055
+  type: 'test'
+  ...
+# Subtest: fabricated context and invalid cap
+ok 20 - fabricated context and invalid cap
+  ---
+  duration_ms: 0.328253
+  type: 'test'
+  ...
+# Subtest: unchanged original ensemble
+ok 21 - unchanged original ensemble
+  ---
+  duration_ms: 1.178941
+  type: 'test'
+  ...
+# Subtest: negative rules preserved; duplicate rules fail closed
+ok 22 - negative rules preserved; duplicate rules fail closed
+  ---
+  duration_ms: 0.62572
+  type: 'test'
+  ...
+# Subtest: pausing a duplicated family never boosts remaining shadow contribution
+ok 23 - pausing a duplicated family never boosts remaining shadow contribution
+  ---
+  duration_ms: 0.898149
+  type: 'test'
+  ...
+# Subtest: optional adaptive policy pauses offensive families during defensive regime without changing fixed lane
+ok 24 - optional adaptive policy pauses offensive families during defensive regime without changing fixed lane
+  ---
+  duration_ms: 0.768875
+  type: 'test'
+  ...
+# Subtest: missing previous session cannot be called recovery
+ok 25 - missing previous session cannot be called recovery
+  ---
+  duration_ms: 0.410617
+  type: 'test'
+  ...
+# Subtest: shadow comparison abstains on duplicate explicit identities even across names, versions or paused rows
+ok 26 - shadow comparison abstains on duplicate explicit identities even across names, versions or paused rows
+  ---
+  duration_ms: 1.369937
+  type: 'test'
+  ...
+# Subtest: shadow comparison shares original legacy identity fallbacks without conflating independent ids
+ok 27 - shadow comparison shares original legacy identity fallbacks without conflating independent ids
+  ---
+  duration_ms: 1.040653
+  type: 'test'
+  ...
+# Subtest: optional duplicate shadow diagnosis does not alter the original official exclusion result
+ok 28 - optional duplicate shadow diagnosis does not alter the original official exclusion result
+  ---
+  duration_ms: 0.864158
+  type: 'test'
+  ...
+# Subtest: the actual configured pack version and content identity survive the original evaluation
+ok 29 - the actual configured pack version and content identity survive the original evaluation
+  ---
+  duration_ms: 17.183457
+  type: 'test'
+  ...
+# Subtest: a custom config without a declared version retains unknown version and identical evaluation behavior
+ok 30 - a custom config without a declared version retains unknown version and identical evaluation behavior
+  ---
+  duration_ms: 8.021708
+  type: 'test'
+  ...
+# Subtest: original scanner, candidate rationale and frozen screen consume the same real pack metadata without invented horizons
+ok 31 - original scanner, candidate rationale and frozen screen consume the same real pack metadata without invented horizons
+  ---
+  duration_ms: 19.461358
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.650829
