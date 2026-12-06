@@ -76,7 +76,42 @@ function manifest(history,options){
   configuration:options.portfolioConfig,unifiedRunId:audit.runId,inputFingerprints:audit.inputFingerprints,
   implementation,...flags};
 }
-function registration(events,id){return events.find(e=>e.kind==='diagnostic'&&e.data?.type===REGISTER&&e.data.experimentId===id);}
+// Both replay reuse and archive readback consume the same stored permission
+// and frozen-input identity checks; neither certifies actual market returns.
+function archivePermissionSafe(data){
+ return plain(data)&&data.researchOnly===true&&data.canTrade===false&&data.canNotify===false&&data.productionWeightsChanged===false&&
+  ['rankingAuthorized','autoPromotion','verifiedLive','accountMutated'].every(k=>!Object.hasOwn(data,k)||data[k]===false);
+}
+function archiveReportReadable(report,registered){
+ const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ if(!plain(report)||!plain(registered)||report.mode!=='unified-offline-strategy-project'||report.gate?.eligible!==false||
+  report.independentPortfolios?.canTrade!==false||report.independentPortfolios?.verifiedLive!==false||
+  report.strategyComparison?.canTrade!==false||report.strategyComparison?.canNotify!==false||report.strategyComparison?.eligibleForPromotion!==false||
+  ['canTrade','canNotify','productionWeightsChanged','rankingAuthorized','autoPromotion','verifiedLive','accountMutated'].some(k=>Object.hasOwn(report,k)&&report[k]!==false)||
+  !sealed(registered.unifiedRunId)||!plain(registered.inputFingerprints)||!sealed(registered.inputFingerprints.history)||
+  report.datasetFingerprint!==registered.inputFingerprints.history||report.audit?.runId!==registered.unifiedRunId||
+  report.audit?.assertions?.realOrdersPlaced!==false||!plain(report.audit?.inputFingerprints)||
+  !plain(registered.configuration)||!plain(report.independentPortfolios?.config))return false;
+ try{return S.digest(report.audit.inputFingerprints)===S.digest(registered.inputFingerprints)&&
+  S.digest(report.independentPortfolios.config)===S.digest(registered.configuration);}
+ catch{return false;}
+}
+function registration(events,id){
+ const matches=events.filter(e=>e.kind==='diagnostic'&&e.data?.type===REGISTER&&e.data.experimentId===id);
+ if(matches.length>1)throw Error('实验登记身份冲突，禁止复用或自动重放');
+ return matches[0];
+}
+function reusableExperiment(events,reg,history){
+ const prior=events.filter(e=>e.kind==='diagnostic'&&[RESULT,FAILED].includes(e.data?.type)&&e.data.registrationId===reg.hash);
+ if(!archivePermissionSafe(reg.data)||prior.some(e=>!archivePermissionSafe(e.data)||e.sequence<=reg.sequence||e.recordedAt<reg.recordedAt))
+  throw Error('实验原回执权限或时序冲突，禁止复用');
+ if(prior.length>1)throw Error('实验原完成/失败回执冲突，禁止复用或自动重放');
+ if(prior[0]?.data.type===FAILED)throw Error('实验失败记录已保留，禁止自动重试或覆盖；请审查后使用新实验ID');
+ if(!prior.length)throw Error('实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果');
+ const result=prior[0],report=result.data.report;
+ if(!archiveReportReadable(report,reg.data)||report.asOf!==history.asOf)throw Error('实验原报告权限、冻结身份或截至日不一致，禁止复用');
+ return response(reg,result,true);
+}
 function response(reg,result,reused){return {schemaVersion:1,mode:'registered-native-strategy-experiment',
  experiment:{id:reg.data.experimentId,registrationId:reg.hash,resultId:result.hash,registeredAt:reg.recordedAt,
   completedAt:result.recordedAt,state:'completed-research-not-certified',reused},report:result.data.report,...flags};}
@@ -109,11 +144,13 @@ function runRegisteredExperiment({history,options},execute){
    const found=registration(ctx.events,id);if(found&&found.requestId!==requestId)throw Error('实验身份并发冲突');
    return true;
   }});
-  const prior=events.filter(e=>e.kind==='diagnostic'&&e.data?.registrationId===reg.hash);
-  const completed=prior.find(e=>e.data.type===RESULT);
-  if(completed)return response(reg,completed,true);
-  if(prior.some(e=>e.data.type===FAILED))throw Error('实验失败记录已保留，禁止自动重试或覆盖；请审查后使用新实验ID');
-  if(old)throw Error('实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果');
+  // The original journal can return an idempotently reused registration
+  // even if the pre-append snapshot did not see it. Never replay that trial.
+  if(old||reg.reused){
+   const current=old?events:S.readEvents(root),found=registration(current,id);
+   if(!found||found.hash!==reg.hash||S.digest(found.data)!==S.digest(clean))throw Error('实验登记身份冲突，禁止复用或自动重放');
+   return reusableExperiment(current,found,history);
+  }
   try{
    const executed=execute();if(executed?.then)throw Error('实验须使用原有界同步回放器');
    const {value,native}=executed||{},versions=singleVersionBindings(native);
@@ -127,6 +164,7 @@ function runRegisteredExperiment({history,options},execute){
    if(S.digest(comparison)!==S.digest(value.strategyComparison))throw Error('原完整账户证据与比较报告不一致');
    const report=Object.fromEntries(['mode','datasetFingerprint','asOf','coverage','audit','independentPortfolios','strategyDiagnostics','strategyComparison','gate','warnings'].map(k=>[k,value[k]]));
    report.nativeEvaluatorVersions=versions;
+   if(!archiveReportReadable(report,reg.data))throw Error('原归档报告权限或冻结身份不一致');
    const result=S.appendEvent(root,'diagnostic',{type:RESULT,registrationId:reg.hash,report,...flags},{requestId:'arena_result_'+id});
    return response(reg,result,false);
   }catch(error){
@@ -139,4 +177,4 @@ function runRegisteredExperiment({history,options},execute){
   }
  });
 }
-module.exports={experimentOptions,runRegisteredExperiment,projectDiagnostic,REGISTER,RESULT,FAILED};
+module.exports={experimentOptions,runRegisteredExperiment,projectDiagnostic,archivePermissionSafe,archiveReportReadable,REGISTER,RESULT,FAILED};
