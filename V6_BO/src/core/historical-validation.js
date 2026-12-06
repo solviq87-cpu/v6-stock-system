@@ -12,6 +12,27 @@ function validCalendarDate(value){
  const t=Date.parse(value+'T00:00:00Z');
  return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===value;
 }
+// This gate is for admission/comparison of provider evidence, not structural
+// inspection of quarantined bytes. An explicit negative declaration cannot
+// be erased by an identical second feed or an imported parent envelope.
+function assertAdmissibleHistoricalEvidence(data){
+ const check=(row,where)=>{
+  const flags=['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired','synthetic','simulated','fixture','mock','testSample','readOnlyBackup'];
+  const clocks=['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'];
+  const statuses=['evidenceStatus','quoteStatus','feedStatus'];
+  if(flags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+     clocks.some(k=>row[k]!=null)||
+     statuses.some(k=>typeof row[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(row[k].trim()))||
+     ['complete','closed','isClosed','final'].some(k=>Object.hasOwn(row,k)&&row[k]!==true))
+   throw Error('历史行情冲突、失效或未闭合证据: '+where);
+ };
+ check(data,'dataset');
+ for(const stock of data.stocks){
+  const symbol=String(stock.code||stock.symbol);
+  check(stock,symbol);
+  for(const bar of stock.bars)check(bar,symbol+'/'+bar.date);
+ }
+}
 function validateDataset(data){
  validateUniverseHistory(data?.universeHistory);validateSettlementTable(data?.settlements);
  if(data?.settlements?.some(e=>e.effectiveDate>data.asOf))throw Error('权益结算超过数据截至日期');
@@ -101,4 +122,4 @@ function runValidatedBacktest(history){
   trades:result.trades,orders:result.orders,equity:result.equity,openPositions:result.openPositions,
   releaseEligible:false,reason:'研究回测不构成实盘放行；需要真实来源校验、模拟盘和人工风控验收'};
 }
-module.exports={validateDataset,validateBacktestConfig,runValidatedBacktest};
+module.exports={validateDataset,assertAdmissibleHistoricalEvidence,validateBacktestConfig,runValidatedBacktest};

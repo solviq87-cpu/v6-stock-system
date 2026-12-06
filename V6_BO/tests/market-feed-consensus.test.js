@@ -184,3 +184,33 @@ test('native publisher override cannot satisfy the history admission completenes
  assert.match(result.error,/证据不足/);
  assert.equal(fs.readFileSync(outputFile,'utf8'),saved);
 });
+
+test('matching independent feeds cannot launder adverse declarations at any original level',()=>{
+ for(const patch of [{withdrawnAt:Date.parse('2025-02-10T08:00:00Z')},{expired:true},{quoteSourceConflict:'false'},{synthetic:true},{evidenceStatus:'WITHDRAWN'},{final:false},{complete:'true'}]){
+  for(const level of [0,1,2]){
+   const a=feed('provider-A'),b=feed('provider-B');
+   for(const data of [a,b])Object.assign([data,data.stocks[0],data.stocks[0].bars[2]][level],patch);
+   assert.throws(()=>compareMarketFeeds(a,b),/冲突、失效或未闭合/);
+  }
+ }
+ const a=feed('provider-A'),b=feed('provider-B');
+ Object.assign(a.stocks[0].bars[2],{sourceConflict:false,withdrawn:false,final:true});
+ assert.equal(compareMarketFeeds(a,b).consensus,true);
+});
+test('original history importer preserves admitted bytes when a matching comparison feed is withdrawn',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-consensus-withdrawn-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const outputFile=path.join(dir,'history.json'),secondaryFile=path.join(dir,'independent.json');
+ const primary=amountFeed('eastmoney-public-history'),other=amountFeed('baostock');
+ primary.observedAt=other.observedAt=Date.parse('2025-02-10T08:00:00Z');
+ fs.writeFileSync(secondaryFile,JSON.stringify(other));
+ const center=createMarketDataCenter({url:'https://data.example.org/history',outputFile,provider:primary.provider,datasetId:primary.datasetId,secondaryFile,fetchImpl:async()=>response(primary)});
+ assert.equal((await center.sync()).updated,true);
+ const saved=fs.readFileSync(outputFile,'utf8');
+ other.stocks[0].bars[2].withdrawnAt=other.observedAt;
+ fs.writeFileSync(secondaryFile,JSON.stringify(other));
+ const refused=await center.sync();
+ assert.match(refused.error,/冲突、失效或未闭合/);
+ assert.equal(refused.evidence.status,'quarantined');
+ assert.equal(fs.readFileSync(outputFile,'utf8'),saved);
+});
