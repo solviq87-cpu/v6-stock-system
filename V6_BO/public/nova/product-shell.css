@@ -1027,3 +1027,26 @@
  .fayo-app.fy-product-shell .fy-main .fy-signal-news-item{padding:10px}
  .fayo-app.fy-product-shell .fy-main .fy-signal-source-directory{grid-template-columns:minmax(0,1fr)}
 }
+/* SIGNAL FIELD / 06 — Feishu text preview and bounded accessibility polish. */
+.fayo-app.fy-product-shell .fy-main .fy-signal-brief-preview{min-width:0;padding:13px;border:1px solid var(--product-line);border-radius:12px;background:var(--product-paper);color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-signal-brief-preview>.fy-item-head{flex-wrap:wrap;gap:7px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-brief-text{box-sizing:border-box;width:100%;min-width:0;max-width:100%;max-height:none;margin:10px 0;padding:13px;border:1px solid var(--product-line);border-inline-start:3px solid var(--sf-accent);border-radius:9px;background:var(--product-raised);color:var(--product-ink);font:inherit;font-size:13px;line-height:1.75;font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.fayo-app.fy-product-shell .fy-main .fy-signal-brief-text[data-brief-kind=draft]{border-inline-start-color:var(--sf-warn)}
+.fayo-app.fy-product-shell .fy-main .fy-assistant-center-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-assistant-center-grid>.fy-details{min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main :is(.fy-signal-field,.fy-signal-lab,.fy-signal-assets,.fy-signal-inbox,.fy-signal-settings) :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--sf-accent);outline-offset:2px}
+.fayo-app.fy-product-shell .fy-main .fy-signal-field .fy-signal-tile:focus-visible{outline-offset:-3px}
+@media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-main .fy-signal-brief-preview{padding:10px}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-brief-text{padding:10px;font-size:13px}
+ .fayo-app.fy-product-shell .fy-main .fy-assistant-center-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ .fayo-app.fy-product-shell .fy-main :is(.fy-signal-field,.fy-signal-lab,.fy-signal-assets,.fy-signal-inbox,.fy-signal-settings) :is(button,a,summary){animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .fy-stock-drawer .fy-candle-workbench,.fy-stock-drawer .fy-candle-nav :is(button,input){animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media(forced-colors:active){
+ .fayo-app.fy-product-shell .fy-main :is(.fy-signal-field,.fy-signal-lab,.fy-signal-assets,.fy-signal-inbox,.fy-signal-settings) :is(button,a,summary):focus-visible{outline:2px solid Highlight}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-coverage-track{border-color:CanvasText}
+ .fayo-app.fy-product-shell .fy-main .fy-signal-coverage-track>i{background:Highlight;forced-color-adjust:none}
+}

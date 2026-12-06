@@ -312,19 +312,22 @@ export function renderInvestmentAssistant(ctx,ui){
       notice(calendar+' · '+(view.preview?.authorityReady===true?'当前实例可进入发送复核':'实例身份、授权或通道未就绪')),
       notice('消息优先级由正式规则裁决；偏好不会降低原风险门槛。')));
     const reports=rows(view.preview?.reports);
-    wrap.append(panel('实际消息预览','已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。',
-      reports.length?el('div',{class:'fy-stack'},reports.map(row=>el('article',{class:'fy-assistant-message'},
+    // Render the exact original approved/blocked body; a local view must not
+    // reformat reviewed text or imply a delivery receipt.
+    const briefText=(text,kind)=>el('pre',{class:'fy-assistant-text fy-signal-brief-text','data-brief-kind':kind,'aria-label':kind==='draft'?'待审原始消息正文':kind==='approved'?'已审核原始消息正文':'原始中心资料正文'},text);
+    wrap.append(panel('实际消息预览','SIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。',
+      reports.length?el('div',{class:'fy-stack'},reports.map(row=>el('article',{class:'fy-assistant-message fy-signal-brief-preview'},
         el('div',{class:'fy-item-head'},el('h3',{},ASSISTANT_REPORT_LABELS[row.reportKey]||'当前报告'),
           el('span',{class:'fy-tag'},assistantStageLabel(row.status))),
         notice([assistantReasonLabel(row.reason),Array.isArray(row.policy?.reasonCodes)?row.policy.reasonCodes.filter(code=>typeof code==='string').join('、'):'',
           row.policy?.priority,row.policy?.ruleVersion].filter(Boolean).join(' · ')||'后台未提供审核说明'),
-        typeof row.text==='string'?el('pre',{class:'fy-assistant-text'},row.text):
+        typeof row.text==='string'?briefText(row.text,'approved'):
           row.status==='blocked'&&row.reviewDraft?.scope==='scheduled-close-market-review-v1'&&
           row.reviewDraft.requiresIndependentReview===true&&row.reviewDraft.authorizesDelivery===false&&
           typeof row.reviewDraft.text==='string'?el('details',{class:'fy-details'},
             el('summary',{},'原始收盘待审草稿（尚未批准发送）'),
             notice('来源、策略和独立风险审核待完成；不是参与建议或发送回执。'),
-            el('pre',{class:'fy-assistant-text'},row.reviewDraft.text),
+            briefText(row.reviewDraft.text,'draft'),
             el('small',{},'消息编号 '+row.reviewDraft.messageId),
             el('small',{},'审核摘要 '+row.reviewDraft.payloadDigest)):
           notice('当前没有获准展示的消息正文。'),
@@ -334,7 +337,7 @@ export function renderInvestmentAssistant(ctx,ui){
       cards.length?el('div',{class:'fy-assistant-center-grid'},cards.map(card=>el('details',{class:'fy-details'},
         el('summary',{},ASSISTANT_CATEGORY_LABELS[card.id]||label(card.title),' · ',card.ready===true?'已有原始资料':'资料待核验'),
         notice(card.mode==='dated-observation'?'历史观察，不能作为当前参与条件':card.mode==='current-observation'?'原时点观察':'状态待核验'),
-        typeof card.message?.text==='string'?el('pre',{class:'fy-assistant-text'},card.message.text):notice('暂无可核验摘要')))):empty('暂无中心资料')));
+        typeof card.message?.text==='string'?briefText(card.message.text,'center'):notice('暂无可核验摘要')))):empty('暂无中心资料')));
     let history=assistantHistoryRows(view),historyRequest=0,nextHistoryCursor=null;
     const historyBox=el('div'),historyPageNotice=notice('当前显示近期记录；可按下面的条件查询已保存区间。');
     const historyFilter=select('assistant-history-status',[['','全部阶段'],...['generated','pending-review','approved','queued','sending','gateway-accepted','failed','unknown','expired','revoked','blocked','deduplicated','unavailable'].map(key=>[key,assistantStageLabel(key)])],'');
