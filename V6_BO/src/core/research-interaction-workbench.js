@@ -338,6 +338,29 @@ function ruleSignature(conditions,system){
  if(!rows.length||rows.some(c=>!text(c.id)||!text(c.version)||!['pass','fail'].includes(c.status)))return null;
  return S.digest(rows.map(c=>[c.id,c.version,c.field,c.op,c.threshold,c.status]).sort((a,b)=>a[0].localeCompare(b[0])));
 }
+// The bounded display list also contains blocked observations. Bind the model
+// only to the exact paper-estimate contributors, including both outcome receipts.
+function modeledCohortEvidence(realized,identity,asOf){
+ if(!realized.length)return null;
+ const seen=new Set(),sampleDigests=[];
+ for(const o of realized){
+  if(!hash(o.sampleId)||seen.has(o.sampleId)||!hash(o.runId)||!hash(o.entryOutcomeRunId)||!hash(o.exitOutcomeRunId)||
+   !time(o.signalRecordedAt,asOf)||!time(o.entryOutcomeRecordedAt,asOf)||!time(o.exitOutcomeRecordedAt,asOf)||
+   o.status!=='paper-estimate'||!finite(o.netReturnPct))return null;
+  seen.add(o.sampleId);
+  sampleDigests.push(S.digest({sampleId:o.sampleId,runId:o.runId,signalRecordedAt:o.signalRecordedAt,
+   entryDate:o.entryDate,exitDate:o.exitDate,entryOutcomeRunId:o.entryOutcomeRunId,exitOutcomeRunId:o.exitOutcomeRunId,
+   entryOutcomeRecordedAt:o.entryOutcomeRecordedAt,exitOutcomeRecordedAt:o.exitOutcomeRecordedAt,
+   specificationHash:o.specificationHash??null,netReturnPct:o.netReturnPct}));
+ }
+ // Incremental digest avoids the canonical archive's per-array length limit.
+ let fingerprint=S.digest({protocol:'fayo-modeled-cohort-evidence-v1',identity,asOf,count:realized.length});
+ for(const value of sampleDigests)fingerprint=S.digest({previous:fingerprint,sample:value});
+ const refs=realized.slice(0,6).map(o=>({id:o.runId,sampleId:o.sampleId,source:identity.provider,
+  knownAt:o.exitOutcomeRecordedAt,ref:o.exitOutcomeRunId,entryRef:o.entryOutcomeRunId,entryKnownAt:o.entryOutcomeRecordedAt}));
+ return {protocol:'fayo-modeled-cohort-evidence-v1',fingerprint,count:realized.length,displayedCount:refs.length,
+  truncated:refs.length<realized.length,refs};
+}
 async function similarSamples(root,{symbol,runId,asOf}){
  const {events,selected}=readRuns(root,symbol,runId,asOf);
  if(!selected)return {status:'unknown',groups:[],reason:'没有匹配封存研究',...flags};
@@ -364,6 +387,7 @@ async function similarSamples(root,{symbol,runId,asOf}){
     averageNetReturnPct:realized.length?realized.reduce((n,o)=>n+o.netReturnPct,0)/realized.length:null,
     positiveFractionPct:realized.length?100*realized.filter(o=>o.netReturnPct>0).length/realized.length:null,
     samples:rows.slice(-30).map(o=>({...o,signalRecordedAt:index.get(o.runId)?.recordedAt??null})),
+    modeledEvidence:modeledCohortEvidence(realized,{selectedRunId:selected.hash,system:sys.id,version:sys.version,regime:d.regime,provider:d.provider,priceBasis:d.priceBasis,horizon,conditionSignature:sig},asOf),
     status:realized.length?'descriptive-only':'unknown'});
   }
  }
@@ -674,18 +698,19 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
     refs:checkedRefs.map(e=>({id:e.id,source:e.source,knownAt:e.knownAt,ref:e.ref}))});
  }
  if(input.question==='history'){
-  for(const g of list(similar?.groups).filter(g=>g.modeled>0).slice(0,20)){
+  for(const g of list(similar?.groups).filter(g=>g.modeled>0&&g.modeledEvidence?.count===g.modeled&&g.modeledEvidence.refs.length&&finite(g.averageNetReturnPct)&&finite(g.positiveFractionPct)).slice(0,20)){
    const id='H'+(facts.length+1);
    facts.push({id,horizon:g.horizon,modeled:g.modeled,independentDays:g.independentDays,nonOverlappingWindows:g.nonOverlappingWindows,
     distinctSymbols:g.distinctSymbols,averageNetReturnPct:g.averageNetReturnPct,positiveFractionPct:g.positiveFractionPct,descriptiveOnly:true,individualPrediction:false});
    citations.push({id,ruleId:g.conditionSignature,rule:'原前向评测同条件分组（非五维相似匹配）',version:g.version,evidenceStatus:'observed',missingReason:null,
-    refs:g.samples.slice(0,6).map(x=>({id:x.runId,source:g.provider,knownAt:x.exitOutcomeRecordedAt,ref:x.exitOutcomeRunId}))});
+    refs:g.modeledEvidence.refs,cohort:{protocol:g.modeledEvidence.protocol,fingerprint:g.modeledEvidence.fingerprint,count:g.modeledEvidence.count,
+     displayedCount:g.modeledEvidence.displayedCount,truncated:g.modeledEvidence.truncated}});
   }
  }
  if(!facts.length)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'not-ready',modelCalled:false,model:model.status().model,reason:'没有可供模型解释的封存条件'};
  if(!authorize())return {...base,status:'denied',modelCalled:false,reason:'授权已变化'};
  const prompt=Explanation.explanationPrompt(input.question,facts),started=require('node:perf_hooks').performance.now();
- const citationFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,citations:citations.map(c=>({id:c.id,ruleId:c.ruleId,version:c.version,evidenceStatus:c.evidenceStatus,refs:c.refs})),sourceFingerprint:review.evidenceContext.sourceFingerprint});
+ const citationFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,citations:citations.map(c=>({id:c.id,ruleId:c.ruleId,version:c.version,evidenceStatus:c.evidenceStatus,refs:c.refs,...(c.cohort?{cohort:c.cohort}:{})})),sourceFingerprint:review.evidenceContext.sourceFingerprint});
  const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts,citationFingerprint});let responseBytes=0;
  if(Buffer.byteLength(prompt)>16384)return {...base,...context,status:'not-ready',modelCalled:false,
   comparison:comparison(0,{inputFingerprint,citationFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
