@@ -37,8 +37,11 @@ function quoteObservationView(row,now=Date.now()){
  if(crossDateRecent)quoteStatus='stale';
  const conflicting=explicitQuoteConflict(row)||(quoteAt!==null&&row?.tradeDate!=null&&row.tradeDate!==tradeDate);
  const withdrawn=negativeQuoteDeclaration(row)||['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row?.[k]!=null&&row[k]!==false);
- if(conflicting||withdrawn)quoteStatus='unknown';
- const missingReason=conflicting?'conflicting-quote-evidence':withdrawn?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
+ // Fresh timestamps alone do not make an explicitly non-market price a fresh market observation.
+ // Share the existing use-basis gate, without granting permissions or hiding dated historical marks.
+ const unsupportedFreshBasis=quoteStatus==='recent-unverified'&&!sourceObservationBasis(row);
+ if(conflicting||withdrawn||unsupportedFreshBasis)quoteStatus='unknown';
+ const missingReason=conflicting?'conflicting-quote-evidence':withdrawn||unsupportedFreshBasis?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
  return {quoteAt,quoteSource:quoteSource||null,source:quoteSource||null,receivedAt,tradeDate,mode,
    quoteAgeMs,quoteStatus,freshness:quoteStatus,missingReason,canTrade:false,canNotify:false,verifiedLive:false};
 }
@@ -131,8 +134,17 @@ function fundsObservationView(row,now=Date.now()){
    row?.fundsSourceTimestamp!=null&&row?.sourceTimestamp!=null&&row.fundsSourceTimestamp!==row.sourceTimestamp||
    row?.fundsRetrievedAt!=null&&row?.retrievedAt!=null&&row.fundsRetrievedAt!==row.retrievedAt||
    tradeDate!==null&&row?.fundsTradeDate!=null&&row.fundsTradeDate!==tradeDate;
+ // An explicitly withdrawn/invalidated funds record is not a supplier
+ // estimate, including the receipt-only monitor path. Price-only conflict
+ // and status aliases remain separate from the independent funds stream.
+ const invalidationFlags=['retracted','withdrawn','revoked','invalidated','superseded','expired',
+  'fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired'];
+ const invalidated=invalidBooleanFlags(row,invalidationFlags)||invalidationFlags.some(k=>row?.[k]===true)||
+  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt'].some(k=>row?.[k]!=null)||
+  ['fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(row[k].trim()));
  let freshness='unknown',missingReason=null;
  if(conflict)missingReason='conflicting-funds-evidence';
+ else if(invalidated)missingReason='invalidated-funds-evidence';
  else if(value===null)missingReason='missing-funds';
  else if(!source)missingReason='missing-source';
  else if(quoteAt===null)missingReason='missing-original-funds-time';
@@ -155,7 +167,7 @@ function fundsObservationView(row,now=Date.now()){
  // A recent local retrieval of a cumulative estimate is a distinct use from
  // a recent vendor timestamp. Only the existing bounded funds monitor can opt
  // into this lesser evidence; never label it as source-verified real time.
- const receiptEligible=!conflict&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
+ const receiptEligible=!conflict&&!invalidated&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
    ['vendor-order-size-estimate','vendor-active-order-estimate'].includes(row?.fundsMethod)&&
    receivedAt!==null&&receivedAt<=now&&now-receivedAt<=15000&&day(receivedAt)===day(now)&&
    (row?.fundsTradeDate==null||row.fundsTradeDate===day(receivedAt))&&
@@ -163,7 +175,7 @@ function fundsObservationView(row,now=Date.now()){
  // A source-reported estimate may remain visible after its current-use window
  // expires. Share this evidence contract with the original assistant; stale
  // display never grants current analysis or certifies actual money movement.
- const reportedEstimateEligible=!conflict&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
+ const reportedEstimateEligible=!conflict&&!invalidated&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
    ['vendor-order-size-estimate','vendor-active-order-estimate'].includes(row?.fundsMethod)&&
    ['recent-unverified','stale'].includes(freshness)&&quoteAt!==null&&receivedAt!==null&&
    quoteAt<=receivedAt&&receivedAt<=now;

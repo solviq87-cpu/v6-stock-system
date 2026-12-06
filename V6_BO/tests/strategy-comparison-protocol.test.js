@@ -133,3 +133,37 @@ test('an explicit native dataset mismatch is rejected instead of relabeling the 
  const h=history(),signals=[],portfolios=lab.replayStrategyPortfolios(h,signals);
  assert.throws(()=>lab.describeStrategyComparison(h,{signals,dataFingerprint:'a'.repeat(64)},portfolios),/原生数据指纹/);
 });
+
+test('comparison rejects inconsistent original valuation, counts and financial summaries without altering archived rows',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),original=lab.replayStrategyPortfolios(h,signals);
+ const cases=[
+  a=>a.metrics.finalEquity++,a=>a.metrics.returnPct++,a=>a.metrics.maxDrawdownPct++,
+  a=>a.metrics.realizedPnl++,a=>a.metrics.closedTrades++,a=>a.metrics.blockedOrders++,
+  a=>a.metrics.passSignalsConsidered++,a=>a.metrics.openPositions++,
+  a=>a.equity.pop(),a=>a.equity[0].date=dates[0],a=>a.equity[0].cash=-1,
+  a=>a.equity.at(-1).cash--,a=>a.equity.at(-1).positions++,
+  a=>a.positions.push({symbol:'600002',qty:100,cost:1000}),
+  a=>a.fills[0].executionCertified=true,a=>a.fills[0].qty=0,
+  a=>a.fills[1].pnl=Infinity,a=>a.orders.pop(),a=>a.canTrade=true
+ ];
+ for(const mutate of cases){
+  const p=structuredClone(original);mutate(p.systems.fourteen);const before=structuredClone(p);
+  assert.throws(()=>lab.describeStrategyComparison(h,{signals},p),/独立组合.*账本/);
+  assert.deepEqual(p,before);
+ }
+ assert.deepEqual(lab.describeStrategyComparison(h,{signals},original).systems.map(s=>s.accountMetrics),
+  SYSTEMS.map(s=>original.systems[s].metrics));
+});
+test('wrong buy receipt day or provenance suppresses affected account performance while retaining diagnostic overlap',()=>{
+ const h=history(),signals=SYSTEMS.map(s=>signal(s)),p=lab.replayStrategyPortfolios(h,signals);
+ for(const change of ['date','provenance']){
+  const copy=structuredClone(p),fill=copy.systems.fourteen.fills.find(x=>x.side==='buy');
+  if(change==='date')fill.date=fill.signalDate;else fill.signalRef.provenance='wrong';
+  const view=lab.describeStrategyComparison(h,{signals},copy),row=view.systems.find(x=>x.id==='fourteen');
+  assert.equal(view.status,'unavailable');assert.equal(row.status,'account-evidence-unavailable');
+  assert.equal(row.paperReturnPct,null);assert.equal(row.paperDrawdownPct,null);assert.equal(row.accountMetrics,null);
+  assert.equal(row.buyFills,null);assert.equal(row.versionAttribution,null);
+  const pair=view.complementarity.pairs[0];assert.equal(pair.fillEvidenceAvailable,false);
+  assert.equal(pair.sharedPassBothBought,null);assert.equal(pair.bothPass,1);
+ }
+});
