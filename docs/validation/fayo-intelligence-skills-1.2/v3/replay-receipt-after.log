@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: no supplied independent evidence never fabricates four strategy returns
+ok 1 - no supplied independent evidence never fabricates four strategy returns
+  ---
+  duration_ms: 3.833386
+  type: 'test'
+  ...
+# Subtest: dated native evidence yields strictly later execution and cost-aware return
+ok 2 - dated native evidence yields strictly later execution and cost-aware return
+  ---
+  duration_ms: 2.293484
+  type: 'test'
+  ...
+# Subtest: reject duplicates, fake provenance and unrecognized strategy
+ok 3 - reject duplicates, fake provenance and unrecognized strategy
+  ---
+  duration_ms: 1.412291
+  type: 'test'
+  ...
+# Subtest: unknown and final-session signals never create fake trades
+ok 4 - unknown and final-session signals never create fake trades
+  ---
+  duration_ms: 0.683226
+  type: 'test'
+  ...
+# Subtest: offline closure exposes four independent unavailable states without changing ranking
+ok 5 - offline closure exposes four independent unavailable states without changing ranking
+  ---
+  duration_ms: 27.823848
+  type: 'test'
+  ...
+# Subtest: independent attribution rejects adjusted execution prices
+ok 6 - independent attribution rejects adjusted execution prices
+  ---
+  duration_ms: 0.26644
+  type: 'test'
+  ...
+# Subtest: opening locked limits and suspended rows cannot be estimated fills
+ok 7 - opening locked limits and suspended rows cannot be estimated fills
+  ---
+  duration_ms: 0.983917
+  type: 'test'
+  ...
+# Subtest: a 20 percent board uses the original opening-price gate, not a fixed 10 percent rule
+ok 8 - a 20 percent board uses the original opening-price gate, not a fixed 10 percent rule
+  ---
+  duration_ms: 0.456726
+  type: 'test'
+  ...
+# Subtest: gross move and declared fee, tax and slippage reconcile to the same original net estimate
+ok 9 - gross move and declared fee, tax and slippage reconcile to the same original net estimate
+  ---
+  duration_ms: 0.517116
+  type: 'test'
+  ...
+# Subtest: explicit future, reversed or malformed signal receipts cannot become an earlier paper trade
+ok 10 - explicit future, reversed or malformed signal receipts cannot become an earlier paper trade
+  ---
+  duration_ms: 1.468064
+  type: 'test'
+  ...
+# Subtest: matched policy comparison uses same feasible opportunity and keeps missing or unknown decisions outside denominator
+ok 11 - matched policy comparison uses same feasible opportunity and keeps missing or unknown decisions outside denominator
+  ---
+  duration_ms: 1.414084
+  type: 'test'
+  ...
+# Subtest: direct attribution preserves evaluator versions and rejects explicit future observation cutoffs
+ok 12 - direct attribution preserves evaluator versions and rejects explicit future observation cutoffs
+  ---
+  duration_ms: 1.456006
+  type: 'test'
+  ...
+# Subtest: first availability and revision at the opening cutoff cannot enter the matched pool
+ok 13 - first availability and revision at the opening cutoff cannot enter the matched pool
+  ---
+  duration_ms: 1.330898
+  type: 'test'
+  ...
+# Subtest: security-date comparison rejects mismatched cost assumptions at identical rounded net and checks all four identities
+ok 14 - security-date comparison rejects mismatched cost assumptions at identical rounded net and checks all four identities
+  ---
+  duration_ms: 0.480912
+  type: 'test'
+  ...
+# Subtest: missed-selection funnel includes unknown, blocked and unsupplied decisions; excursion ends at exit open
+ok 15 - missed-selection funnel includes unknown, blocked and unsupplied decisions; excursion ends at exit open
+  ---
+  duration_ms: 0.467121
+  type: 'test'
+  ...
+# Subtest: an imported price path cannot certify historical universe membership or the two opening sessions
+ok 16 - an imported price path cannot certify historical universe membership or the two opening sessions
+  ---
+  duration_ms: 1.711179
+  type: 'test'
+  ...
+# Subtest: explicit internally reversed availability clocks cannot certify a before-entry receipt
+ok 17 - explicit internally reversed availability clocks cannot certify a before-entry receipt
+  ---
+  duration_ms: 1.021143
+  type: 'test'
+  ...
+# Subtest: partial receipts still reject explicit chronology conflicts instead of ignoring missing core fields
+ok 18 - partial receipts still reject explicit chronology conflicts instead of ignoring missing core fields
+  ---
+  duration_ms: 0.614102
+  type: 'test'
+  ...
+# Subtest: the original replay keeps contradictory clocks out of per-version returns and matched comparisons
+ok 19 - the original replay keeps contradictory clocks out of per-version returns and matched comparisons
+  ---
+  duration_ms: 2.170639
+  type: 'test'
+  ...
+# Subtest: equal numeric and ISO clocks, honest partial receipts and undated legacy evidence retain their meanings
+ok 20 - equal numeric and ISO clocks, honest partial receipts and undated legacy evidence retain their meanings
+  ---
+  duration_ms: 0.681443
+  type: 'test'
+  ...
+# Subtest: separates in-sample and out-of-sample by both signal and label dates
+ok 21 - separates in-sample and out-of-sample by both signal and label dates
+  ---
+  duration_ms: 15.798733
+  type: 'test'
+  ...
+# Subtest: refuses lookahead and missing observation cutoff
+ok 22 - refuses lookahead and missing observation cutoff
+  ---
+  duration_ms: 1.333963
+  type: 'test'
+  ...
+# Subtest: does not invent results for strategies without evidence
+ok 23 - does not invent results for strategies without evidence
+  ---
+  duration_ms: 1.656016
+  type: 'test'
+  ...
+# Subtest: rejects duplicate native evidence and invalid split
+ok 24 - rejects duplicate native evidence and invalid split
+  ---
+  duration_ms: 1.735907
+  type: 'test'
+  ...
+# Subtest: sample-window stats expose drawdown and label small samples as insufficient
+ok 25 - sample-window stats expose drawdown and label small samples as insufficient
+  ---
+  duration_ms: 4.738896
+  type: 'test'
+  ...
+# Subtest: versioned replay reports only paired within-window opportunities and preserves late evidence exclusion
+ok 26 - versioned replay reports only paired within-window opportunities and preserves late evidence exclusion
+  ---
+  duration_ms: 2.600845
+  type: 'test'
+  ...
+# Subtest: replay bundle generation timestamp must be parseable but is not a historical signal receipt
+ok 27 - replay bundle generation timestamp must be parseable but is not a historical signal receipt
+  ---
+  duration_ms: 1.69155
+  type: 'test'
+  ...
+# Subtest: replay bundle cannot claim an explicit source receipt after its own generation time
+ok 28 - replay bundle cannot claim an explicit source receipt after its own generation time
+  ---
+  duration_ms: 0.764378
+  type: 'test'
+  ...
+# Subtest: finite extreme returns keep finite aggregate values and stable log-wealth drawdown
+ok 29 - finite extreme returns keep finite aggregate values and stable log-wealth drawdown
+  ---
+  duration_ms: 0.591799
+  type: 'test'
+  ...
+# Subtest: legacy native reconstruction is isolated from imported timestamped evidence
+ok 30 - legacy native reconstruction is isolated from imported timestamped evidence
+  ---
+  duration_ms: 4.487378
+  type: 'test'
+  ...
+# Subtest: original replay preserves explicit availability and rejects source clocks later than the bundle
+ok 31 - original replay preserves explicit availability and rejects source clocks later than the bundle
+  ---
+  duration_ms: 1.642226
+  type: 'test'
+  ...
+# Subtest: malformed observation cutoffs cannot masquerade as earlier calendar dates
+ok 32 - malformed observation cutoffs cannot masquerade as earlier calendar dates
+  ---
+  duration_ms: 4.464033
+  type: 'test'
+  ...
+# Subtest: native evaluator version must be a bounded nonblank canonical string
+ok 33 - native evaluator version must be a bounded nonblank canonical string
+  ---
+  duration_ms: 2.148295
+  type: 'test'
+  ...
+# Subtest: each replay window retains the exact signal observation cutoff and evaluator version
+ok 34 - each replay window retains the exact signal observation cutoff and evaluator version
+  ---
+  duration_ms: 5.04125
+  type: 'test'
+  ...
+# Subtest: mixed native versions stay visible and do not masquerade as a single version evaluation
+ok 35 - mixed native versions stay visible and do not masquerade as a single version evaluation
+  ---
+  duration_ms: 9.583911
+  type: 'test'
+  ...
+# Subtest: existing future cutoff rejection and honest dated research controls remain intact
+ok 36 - existing future cutoff rejection and honest dated research controls remain intact
+  ---
+  duration_ms: 0.720933
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171.956124

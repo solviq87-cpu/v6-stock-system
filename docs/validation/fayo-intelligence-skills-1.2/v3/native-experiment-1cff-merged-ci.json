@@ -1,0 +1,42 @@
+{
+  "recordedAt": "2026-12-06T01:33:57.751288+00:00",
+  "pr": 763,
+  "head": "1cff698bbbf41f51b2adb0325879751e8eb8ab3b",
+  "merge": "6bc13afeeb1a15595eedda1b43c6758fa6716a45",
+  "backend": {
+    "run": 47591713235,
+    "job": 145899544072,
+    "conclusion": "success",
+    "native": {
+      "tests": 14002,
+      "pass": 14002,
+      "fail": 0,
+      "cancelled": 0,
+      "skip": 0,
+      "durationMs": 380092.120652
+    }
+  },
+  "browser": {
+    "run": 47591713332,
+    "job": 145899384896,
+    "conclusion": "success",
+    "actualDomNineViewportsStep": "success-not-skipped",
+    "actualStaticInteractionStep": "success-not-skipped",
+    "realDeviceVerified": false
+  },
+  "coverage": {
+    "run": 47591713222,
+    "conclusion": "success"
+  },
+  "pushSmoke": {
+    "run": 47591708956,
+    "conclusion": "success"
+  },
+  "reviewsBeforeMerge": [],
+  "reviewThreadsBeforeMerge": [],
+  "liveGitBase": "fbf7d40b83874f5a03fc26c3c0970d927fd61110",
+  "mergeTreeEqualToTestedHead": "22b360ff95da508b7c643e2146125827f04331e1",
+  "merged": true,
+  "productionWritten": false,
+  "v3ActualAcceptance": false
+}

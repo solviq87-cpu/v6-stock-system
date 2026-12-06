@@ -28,3 +28,33 @@ test('pausing a duplicated family never boosts remaining shadow contribution',()
 
 test('optional adaptive policy pauses offensive families during defensive regime without changing fixed lane',()=>{const old=run(prepareStrategyResearch(market(true),at)),x=market(true);x.adaptivePolicy=true;const p=prepareStrategyResearch(x,at),r=run(p);assert.equal(p.policyState,'defensive-pause');assert.equal(p.adaptiveCaps.momentum,0);assert.equal(r.fixed.score,old.fixed.score);assert.ok(r.dynamic.score<=old.dynamic.score);});
 test('missing previous session cannot be called recovery',()=>{const x=market();x.adaptivePolicy=true;const p=prepareStrategyResearch(x,at);assert.equal(p.policyState,'limited-observation');assert.equal(p.transition.status,'unknown');assert.equal(p.adaptiveCaps.breakout,.5);});
+
+test('shadow comparison abstains on duplicate explicit identities even across names, versions or paused rows',()=>{
+ const p=prepareStrategyResearch(market(),at);
+ for(const patch of [{},{name:'different-name',family:'momentum'},{version:'later'},{strategyWeight:0}]){
+  const first={...strategies[0],id:'fayo/trend',version:'1'};
+  const pack=[first,{...first,...patch}];
+  const original=evaluateMultiStrategy({snapshot:raw,strategies:pack});
+  assert.ok(original.strategies.every(s=>s.duplicateIdentity));
+  const r=run(p,raw,pack);
+  assert.equal(r.status,'unknown');assert.equal(r.reason,'duplicate-strategy-identity');
+  assert.equal(r.fixed,null);assert.equal(r.dynamic,null);assert.equal(r.canTrade,false);
+ }
+});
+test('shadow comparison shares original legacy identity fallbacks without conflating independent ids',()=>{
+ const p=prepareStrategyResearch(market(),at);
+ for(const pack of [[strategies[0],structuredClone(strategies[0])],
+  [{family:'trend',minScore:25,rules:[rule('trendScore')]},{name:'trend',family:'trend',minScore:25,rules:[rule('trendScore')]}]]){
+  assert.equal(run(p,raw,pack).reason,'duplicate-strategy-identity');
+ }
+ const pack=[{...strategies[0],id:'one'},{...strategies[0],id:'two'}],before=structuredClone(pack);
+ const r=run(p,raw,pack);assert.equal(r.status,'research-comparison');
+ assert.deepEqual(r.overlapFields,['trendScore']);assert.ok(r.strategies.every(x=>x.novelty===.5));
+ assert.deepEqual(pack,before);
+});
+test('optional duplicate shadow diagnosis does not alter the original official exclusion result',()=>{
+ const pack=[{...strategies[0],id:'same'},{...strategies[1],id:'same'}],p=prepareStrategyResearch(market(),at);
+ const original=evaluateMultiStrategy({snapshot:raw,strategies:pack});
+ const {strategyResearch,...withResearch}=evaluateMultiStrategy({snapshot:raw,strategies:pack,rawSnapshot:raw,researchContext:p});
+ assert.deepEqual(withResearch,original);assert.equal(strategyResearch.reason,'duplicate-strategy-identity');
+});
