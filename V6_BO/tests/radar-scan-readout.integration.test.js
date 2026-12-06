@@ -50,3 +50,20 @@ test('original radar publishes only same-day original listing coverage; later pr
     assert.equal(radar.view({day,now}).scanProgress.publicationCoverage,null);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('original public runtime log excludes private batches and historical view cannot change live log',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-radar-run-log-'));
+ let now=Date.parse('2026-12-04T02:30:00Z');const day='2026-12-04';
+ try{
+  const radar=createOpportunityRadar({root,clock:()=>now});
+  radar.setWork({pending:2,scope:'coalesced-original-public-input'});
+  now++;radar.observe({publicOnly:true,quotes:[{code:'600001'}]});
+  now++;radar.observe({publicOnly:false,quotes:[{code:'600002'},{code:'600003'}]});
+  now++;radar.setWork({pending:0,scope:'coalesced-original-public-input'});
+  const events=radar.view({day,now}).scanProgress.runtimeLog;
+  assert.deepEqual(events.entries.map(e=>e.kind),['queue','public-batch','queue']);
+  assert.equal(events.entries[1].received,1);assert.equal(events.entries[2].pending,0);
+  assert.equal(radar.view({day:'2026-12-03',now}).scanProgress.runtimeLog,null);
+  assert.deepEqual(radar.view({day,now}).scanProgress.runtimeLog,events);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import a from 'node:assert/strict';
-import {scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
+import {runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
 const d='2026-12-04',now=Date.parse(d+'T10:30:00+08:00'),at=now-1000,code='600001',target='2026-12-07',end=Date.parse(target+'T16:00:00+08:00');
 const ids=['market-discovery','prior-high','small-up','flow-trend','limit-observation'].map(x=>'radar/'+x);
 const rule=id=>({id,matched:1,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:1,reusedNotChecked:0,reusedUnknown:0});
@@ -53,4 +53,25 @@ test('known zero and fully accounted listing remain distinct from verified all-m
  const r=radar(),c=listedReceipt();r.scanProgress.publicationCoverage={...c,listed:2,receivedListed:2,missingListed:0,outsideRoster:0,counts:{pending:0,evaluated:0,reused:2,duplicate:0,'quote-blocked':0,'older-quote':0,superseded:0,abandoned:0},processedListed:2,evaluatedListed:0,evaluationAccountedListed:2,processedPct:100,evaluatedPct:0,evaluationAccountedPct:100,status:'settled-received-scope'};
  const s=join(scanReadout(r,now));a.ok(s.includes('名册实算覆盖 0/2 · 0.00%'));a.ok(s.includes('实算或缓存覆盖 100.00%'));
  a.ok(s.includes('不认证全部策略'));a.ok(!s.includes('全市场扫描已完成'));
+});
+
+test('runtime log shows original transitions newest first and retains genuine zeros',()=>{
+ const r=radar();
+ r.scanProgress.runtimeLog={schemaVersion:1,scope:'original-public-runtime-log',day:d,persistent:false,canTrade:false,truncated:false,entries:[
+ {at,kind:'queue',pending:2,failure:null,publication:null},
+ {at:now,kind:'public-batch',received:2,qualified:0,evaluated:0,reused:0}]};
+ const lines=runtimeLogReadout(r,now);
+ a.ok(lines[1].includes('0/2 行合格'));a.ok(lines[2].includes('待处理 2'));
+ a.ok(!join(lines).includes('999'));
+ a.ok(join(runtimeLogReadout(r,now+86400000)).includes('不可用'));
+ r.scanProgress.runtimeLog.entries[1].qualified=3;
+ a.deepEqual(runtimeLogReadout(r,now),['公开运行日志不可用；本进程不提供历史日志。']);
+});
+test('dynamic visual progress uses only the validated publication counts',()=>{
+ const r=radar();r.scanProgress.publicationCoverage=listedReceipt();
+ a.deepEqual(publicationProgress(r,now),{listed:8,processed:5,evaluated:1,historical:false});
+ a.equal(publicationProgress(r,now+16000).historical,true);
+ a.equal(publicationProgress(r,now+86400000),null);
+ r.scanProgress.publicationCoverage.evaluatedPct=100;
+ a.equal(publicationProgress(r,now),null);
 });

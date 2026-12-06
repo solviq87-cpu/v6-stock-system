@@ -76,6 +76,40 @@ export function scanReadout(radar,now){
  }else lines.push('公开归档统计未知，不按零计');
  return [...lines,'子批、缓存及归档观察不是全市场覆盖率、当前命中总量或策略收益。'];
 }
+// Only validated original events; no client-side timers or fabricated progress.
+export function runtimeLogReadout(radar,now){
+ const d=radar?.day,at=radar?.asOf,p=radar?.scanProgress,l=p?.runtimeLog;
+ const unavailable=['公开运行日志不可用；本进程不提供历史日志。'];
+ if(!day(d)||chinaDay(now)!==d||!time(at)||at>now||p?.schemaVersion!==1||p.day!==d||p.scope!=='original-public-radar-readout'||p.canTrade!==false||
+    l?.schemaVersion!==1||l.scope!=='original-public-runtime-log'||l.day!==d||l.persistent!==false||l.canTrade!==false||
+    typeof l.truncated!=='boolean'||!Array.isArray(l.entries)||l.entries.length>48||l.truncated&&l.entries.length!==48)return unavailable;
+ const rows=[];let last=0;
+ for(const e of l.entries){
+  if(!time(e?.at)||e.at<last||e.at>at||chinaDay(e.at)!==d)return unavailable;
+  last=e.at;
+  if(e.kind==='queue'){
+   if(!count(e.pending)||e.pending>6500||![null,'capacity-exceeded','observation-failed'].includes(e.failure))return unavailable;
+   let line=dateTime(e.at)+' · '+(e.failure==='capacity-exceeded'?'队列容量超限':e.failure==='observation-failed'?'观察失败':'原公开队列待处理 '+e.pending+' 只');
+   const c=e.publication;
+   if(c!==null){
+    if(!hash(c?.snapshotVersion)||!count(c.listed)||c.listed<1||c.listed>6500||!count(c.processed)||!count(c.evaluated)||c.evaluated>c.processed||c.processed>c.listed)return unavailable;
+    line+=' · 批次 '+c.snapshotVersion.slice(0,12)+' · 原名册实算 '+c.evaluated+'/'+c.listed+' · 已处理 '+c.processed+'/'+c.listed;
+   }
+   rows.push(line);
+  }else if(e.kind==='public-batch'){
+   if(!count(e.received)||!count(e.qualified)||e.qualified>e.received||
+      !(e.evaluated===null&&e.reused===null||count(e.evaluated)&&count(e.reused)&&e.evaluated+e.reused<=e.qualified))return unavailable;
+   rows.push(dateTime(e.at)+' · 公开子批 '+e.qualified+'/'+e.received+' 行合格 · '+(e.evaluated===null?'实算/缓存待核验':'实算 '+e.evaluated+' · 缓存 '+e.reused));
+  }else return unavailable;
+ }
+ return ['仅本进程当日公开事件；'+(l.truncated?'已截断，仅最近48条。':'不代表完整历史。'),...(rows.length?rows.reverse():['本进程尚未记录公开事件。']),'原队列为空不等于全市场扫描完成。'];
+}
+export function publicationProgress(radar,now){
+ const p=radar?.scanProgress,d=radar?.day,at=radar?.asOf,c=p?.publicationCoverage;
+ if(!day(d)||!time(at)||!time(now)||at>now||p?.schemaVersion!==1||p.scope!=='original-public-radar-readout'||p.day!==d||
+    p.fullMarketCertified!==false||p.progressPercent!==null||p.canTrade!==false||publicationCoverageLines(c,d,at,now).length<=1)return null;
+ return {listed:c.listed,processed:c.processedListed,evaluated:c.evaluatedListed,historical:!recent(c.receivedAt,now)};
+}
 const grades={'risk-review':'风险审查','evidence-review':'证据审查','confirmed-observation':'原确认时点对齐','waiting-observation':'等待原确认','archive-review':'仅归档观察',unknown:'待核验'};
 export function strategyReadout(row,d,now){
  if(!Array.isArray(row?.sourceConclusions)||!row.sourceConclusions.some(x=>x?.scope==='public'))return [];
@@ -151,13 +185,22 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
  const output=h('div',{class:'fy-stack','aria-live':'polite'},h('p',{class:'fy-muted'},'选择原公开机会读取次日复盘；未发起请求。'));
  const review=!preview?h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'雷达次日复盘 · 原始价格与策略版本'),output):null;
  const cohort=!preview?createRadarCohortPanel(ctx):null;
- const host=h('div',{class:'fy-stack','data-radar-receipt-panel':true},scan,review,cohort?.host),paint=(node,lines)=>node.replaceChildren(...lines.map(x=>h('p',{class:'fy-muted'},x)));
- let previous=null;const reader=review?createNextSessionReader(ctx,({lines})=>paint(output,lines)):null;
+ const logBody=!preview?h('div',{class:'fy-stack'}):null,logPanel=logBody?h('details',{class:'fy-details','data-radar-runtime-log':true},h('summary',{},'公开运行日志 · 原始事件'),logBody):null;
+ const progressBody=!preview?h('div',{class:'fy-stack','data-radar-publication-progress':true}):null;
+ const host=h('div',{class:'fy-stack','data-radar-receipt-panel':true},scan,progressBody,logPanel,review,cohort?.host),paint=(node,lines)=>node.replaceChildren(...lines.map(x=>h('p',{class:'fy-muted'},x)));
+ let previous=null,previousLog=null,previousProgress=null;const reader=review?createNextSessionReader(ctx,({lines})=>paint(output,lines)):null;
  function sync(radar,now,loading){const lines=loading?['正在切换归档日期，原公开回执暂不显示']:scanReadout(radar,now),key=JSON.stringify(lines);
   if(previous!==key){previous=key;title.textContent='公开扫描 · '+lines[0];paint(body,lines.slice(1));}
+  if(logBody){const events=loading?['正在切换日期，原运行日志暂不显示']:runtimeLogReadout(radar,now),logKey=JSON.stringify(events);
+   if(previousLog!==logKey){previousLog=logKey;paint(logBody,events);}}
+  if(progressBody){const progress=loading?null:publicationProgress(radar,now),progressKey=JSON.stringify(progress);
+   if(previousProgress!==progressKey){previousProgress=progressKey;
+    progressBody.replaceChildren(...(progress?[h('p',{class:'fy-muted'},(progress.historical?'历史批次':'原发布批次')+' · 挂牌名册范围，非全市场策略认证'),
+     h('p',{class:'fy-muted'},'实算 '+progress.evaluated+'/'+progress.listed),h('progress',{max:progress.listed,value:progress.evaluated,'aria-label':'名册实算覆盖'}),
+     h('p',{class:'fy-muted'},'已处理 '+progress.processed+'/'+progress.listed),h('progress',{max:progress.listed,value:progress.processed,'aria-label':'名册原队列处理覆盖'})]:[]));}}
   if(review){review.hidden=ctx.role!=='edit'||ctx.signal?.aborted===true;reader.sync(radar?.day,loading);}
   cohort?.sync(radar?.day,loading);}
  function load(code,d){if(!review||ctx.role!=='edit'||ctx.signal?.aborted)return;review.open=true;return reader.load(code,d);}
- ctx.signal?.addEventListener?.('abort',()=>{host.hidden=true;body.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
+ ctx.signal?.addEventListener?.('abort',()=>{host.hidden=true;body.replaceChildren();logBody?.replaceChildren();progressBody?.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
  return {host,sync,load};
 }

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {projectRadarScan}=require('../src/core/radar-scan-readout');
+const {projectRadarScan,createRadarRunLog}=require('../src/core/radar-scan-readout');
 const day='2026-12-04', now=Date.parse('2026-12-04T02:30:00Z');
 const work={pending:42,asOf:now-1000,scope:'coalesced-original-public-input'};
 const receipt={day,checkedAt:now-500,received:100,qualified:80,scope:'original-monitor-input',fullMarketCertified:false,
@@ -58,4 +58,37 @@ test('absent input remains unknown and conflicting labels fall back to exact ID'
   assert.equal(read({items:null}).archive.available,false);
   const r=read({items:[row('600001',[hit]),row('600002',[{...hit,label:'其他名称'}])]});
   assert.equal(r.archive.strategies[0].label,hit.id);
+});
+
+test('runtime log retains original queue transitions and public batches without fabricating completion',()=>{
+ const l=createRadarRunLog();
+ assert.equal(l.recordWork(work),true);
+ assert.equal(l.recordWork({...work,asOf:now-900}),false);
+ assert.equal(l.recordBatch(receipt),true);
+ assert.equal(l.recordWork({...work,pending:0,asOf:now,failed:'observation-failed'}),true);
+ const v=l.read({day,now});
+ assert.equal(v.persistent,false);assert.equal(v.canTrade,false);
+ assert.deepEqual(v.entries.map(e=>e.kind),['queue','public-batch','queue']);
+ assert.equal(v.entries[1].evaluated,null);assert.equal(v.entries[2].failure,'observation-failed');
+});
+test('runtime log rejects unknown scope, malformed batches and backwards clocks',()=>{
+ const l=createRadarRunLog();
+ assert.equal(l.recordWork({...work,scope:'private'}),false);
+ assert.equal(l.recordBatch({...receipt,qualified:101}),false);
+ l.recordWork(work);assert.equal(l.recordBatch({...receipt,checkedAt:now-2000}),false);
+ assert.equal(l.read({day,now:now-2000}),null);
+ assert.equal(l.read({day,now}).entries.length,1);
+});
+test('runtime log caps retained events, isolates calendar days and detaches output',()=>{
+ const l=createRadarRunLog();
+ for(let i=0;i<60;i++)l.recordBatch({...receipt,checkedAt:now+i});
+ const v=l.read({day,now:now+60});
+ assert.equal(v.entries.length,48);assert.equal(v.truncated,true);
+ assert.equal(v.entries[0].at,now+12);
+ v.entries[0].received=999;
+ assert.equal(l.read({day,now:now+60}).entries[0].received,receipt.received);
+ const next='2026-12-05',later=now+86400000;
+ assert.equal(l.read({day,now:later}),null);assert.deepEqual(l.read({day:next,now:later}).entries,[]);
+ l.recordWork({...work,asOf:later});
+ assert.equal(l.read({day:next,now:later}).entries.length,1);assert.equal(l.read({day:next,now:later}).truncated,false);
 });

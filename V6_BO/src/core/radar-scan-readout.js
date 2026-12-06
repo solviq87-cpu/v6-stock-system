@@ -62,4 +62,40 @@ function projectRadarScan({day, now, work, receipt, items} = {}) {
       securitiesWithMissingEvidence:missing.size, strategies, available:validDay && instant(now) && Array.isArray(items)},
     progressPercent:null, fullMarketCertified:false, canTrade:false};
 }
-module.exports = {projectRadarScan};
+// A bounded, process-local log of original PUBLIC runtime receipts.
+const RUN_LOG_LIMIT=48;
+function createRadarRunLog(){
+  let activeDay=null,lastAt=null,events=[],truncated=false;
+  function append(at,payload,coalesce){
+    if(!instant(at)||lastAt!==null&&at<lastAt)return false;
+    const d=dayOf(at);
+    if(activeDay!==d){activeDay=d;events=[];truncated=false;}
+    lastAt=at;
+    const previous=events.at(-1);
+    if(coalesce&&previous&&JSON.stringify({...previous,at})===JSON.stringify({at,...payload}))return false;
+    events.push({at,...payload});
+    if(events.length>RUN_LOG_LIMIT){events.shift();truncated=true;}
+    return true;
+  }
+  function recordWork(work){
+    const at=work?.asOf;if(!instant(at))return false;
+    const p=projectRadarScan({day:dayOf(at),now:at,work});
+    if(p.work.status==='unknown')return false;
+    const c=p.publicationCoverage;
+    return append(at,{kind:'queue',pending:p.work.pending,failure:p.work.failure,
+      publication:c?{snapshotVersion:c.snapshotVersion,listed:c.listed,processed:c.processedListed,evaluated:c.evaluatedListed}:null},true);
+  }
+  function recordBatch(receipt){
+    const at=receipt?.checkedAt;if(!instant(at))return false;
+    const b=projectRadarScan({day:dayOf(at),now:at,receipt}).lastBatch;if(!b)return false;
+    return append(at,{kind:'public-batch',received:b.received,qualified:b.qualified,
+      evaluated:b.ruleExecution?.modes.evaluated??null,reused:b.ruleExecution?.modes.reused??null},false);
+  }
+  function read({day,now}={}){
+    if(!instant(now)||dayOf(now)!==day||lastAt!==null&&now<lastAt)return null;
+    return {schemaVersion:1,scope:'original-public-runtime-log',day,persistent:false,canTrade:false,
+      truncated:activeDay===day&&truncated,entries:activeDay===day?events.map(e=>e.kind==='queue'?{...e,publication:e.publication?{...e.publication}:null}:{...e}):[]};
+  }
+  return {recordWork,recordBatch,read};
+}
+module.exports = {projectRadarScan,createRadarRunLog};
