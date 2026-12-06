@@ -3,6 +3,7 @@
 // not another scanner, persistence system, notification queue or trade gate.
 const {FLAGS,digest}=require('./research-workspace-store');
 const {conditionChanges}=require('./research-workspace-decision');
+const {contextVisible}=require('../strategy/research-context-evidence');
 const list=x=>Array.isArray(x)?x:[];
 const stamp=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const text=(x,n=180)=>typeof x==='string'?x.slice(0,n):'';
@@ -25,7 +26,7 @@ function candidateProjection(row,screen,asOf,identityConflict=false){
  const expiresAt=expiryTimes.length&&expiryTimes.every(stamp)?Math.min(...expiryTimes):null;
  const expired=expiresAt!==null&&asOf>=expiresAt;
  const horizon=c?.horizon??c?.holdingPeriod??null;
- const refs=list(c?.evidenceReferences),refVisible=r=>r&&typeof r.source==='string'&&r.source.trim()&&!/simulat|synthetic|fixture|mock|demo/i.test(r.source)&&
+ const refs=list(c?.evidenceReferences),refVisible=r=>r&&contextVisible(r,sourceAsOf)&&typeof r.source==='string'&&r.source.trim()&&!/simulat|synthetic|fixture|mock|demo/i.test(r.source)&&
   stamp(r.observedAt)&&r.observedAt<=sourceAsOf&&r.tradeDate===day(sourceAsOf)&&day(r.observedAt)===r.tradeDate&&refStates.has(r.status)&&
   !['retracted','withdrawn','conflict','sourceConflict','simulated','synthetic','mock','fixture','invalidated','expired','superseded'].some(k=>r[k]===true)&&
   ['knownAt','availableAt','recordedAt','receivedAt'].some(k=>stamp(r[k]))&&

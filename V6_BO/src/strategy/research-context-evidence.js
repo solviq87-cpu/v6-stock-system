@@ -6,16 +6,19 @@ const declared=(e,k)=>e?.[k]!==undefined&&e[k]!==null;
 // declare withdrawal in status, a flag, or its quality receipt; none of these
 // may disappear when the market/sector context is projected into a candidate.
 const flags=['retracted','withdrawn','revoked','superseded','conflict','sourceConflict','quoteSourceConflict','simulated','synthetic','mock','fixture','testSample','stale','expired','invalidated'];
-const invalidationClocks=['retractedAt','supersededAt','invalidatedAt'];
+const invalidationClocks=['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt'];
 const truth=x=>[true,1,'true','1','是'].includes(x);
+// An unrecognized adverse declaration cannot qualify as evidence.
+const adverse=(o,k)=>o!=null&&Object.hasOwn(o,k)&&o[k]!=null&&![false,0,'false','0','否'].includes(o[k]);
 const unavailable=x=>typeof x==='string'&&/^(?:unknown|unavailable|not-requested|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(x.trim());
 function declaredProblem(e){
  return (Object.hasOwn(e,'quoteSourceConflict')&&e.quoteSourceConflict!==false)||
-  flags.some(k=>truth(e[k]))||unavailable(e.status)||unavailable(e.evidenceStatus)||
+  flags.some(k=>adverse(e,k)||adverse(e.quality,k))||unavailable(e.status)||unavailable(e.evidenceStatus)||
+  unavailable(e.quality?.status)||unavailable(e.quality?.evidenceStatus)||
   ['simulation','simulated','synthetic','mock','fixture'].includes(e.mode)||
   typeof e.source==='string'&&['simulated','fixture','synthetic','mock'].includes(e.source.trim().toLowerCase())||
   e.closed===false||e.isClosed===false||e.quality?.usable===false||e.quality?.fresh===false||
-  truth(e.quality?.simulated)||unavailable(e.quality)||invalidationClocks.some(k=>declared(e,k))||
+  truth(e.quality?.simulated)||unavailable(e.quality)||invalidationClocks.some(k=>declared(e,k)||declared(e.quality,k))||
   typeof e.missingReason==='string'&&!!e.missingReason.trim()||Array.isArray(e.missingReasons)&&e.missingReasons.length>0;
 }
 // The same context feeds the breadth/sector and index-resilience projections.

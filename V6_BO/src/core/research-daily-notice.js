@@ -4,6 +4,8 @@
 const {createHash}=require('node:crypto');
 const {canonical,digest,FLAGS}=require('./research-workspace-store');
 const {buildDailyConclusion,renderDailyConclusion}=require('./research-daily-conclusion');
+const {buildMarketSectorStockLinkage}=require('./market-sector-stock-linkage');
+const {enrichMarketLinkageHistory}=require('./market-linkage-history');
 const {researchInstant}=require('./observed-market-timing');
 const MODE='daily-research-review-attachment';
 const MAX_ATTACHMENT_BYTES=128*1024,MAX_REPORT_BYTES=256*1024;
@@ -38,7 +40,7 @@ function originalEvent(event,kind,id,sourceAt,cutoff,expectedDay){
  }catch{return null;}
  return {kind,id,sourceAsOf:sourceAt,recordedAt:event.recordedAt,tradeDate:expectedDay};
 }
-function buildDailyResearchAttachment(summary,{now=Date.now(),screenEvent,analysisEvent,historical=false}={}){
+function buildDailyResearchAttachment(summary,{now=Date.now(),screenEvent,analysisEvent,projectionEvents,historical=false}={}){
  let s;
  try{s=clone(summary,MAX_REPORT_BYTES);}catch{return unavailable('RESEARCH_SUMMARY_INVALID');}
  if(!plain(s)||s.schemaVersion!==1||s.mode!=='frozen-daily-research-conclusion'||
@@ -55,14 +57,23 @@ function buildDailyResearchAttachment(summary,{now=Date.now(),screenEvent,analys
  const analysis=s.sourceRunId===null?null:originalEvent(analysisEvent,'analysis',s.sourceRunId,s.market.sourceAsOf,s.asOf,s.viewDate);
  if(s.sourceScreenId!==null&&!screen||s.sourceRunId!==null&&!analysis||
   s.market.sourceRunId!==s.sourceRunId||analysis&&s.market.tradeDate!==s.viewDate)return unavailable('ORIGINAL_RESEARCH_SOURCE_MISMATCH',dataDay);
- // Reuse the original projection's rejection rules instead of trusting a
- // caller-supplied eligible flag, condition list or summary denominator. The
- // historical changes and linkage presentation remain supplied by workspace.
+ // Bind directions and changes to the same original read scope, not a
+ // caller-authored summary. The workspace supplies its existing bounded
+ // numerical archive. No new read, scan, fetch or delivery authority.
  try{
-  const expected=buildDailyConclusion([screen&&screenEvent,analysis&&analysisEvent].filter(Boolean),{
-   screenEvent:screen&&screenEvent,selectedEvent:analysis&&analysisEvent,asOf:s.asOf,
+  const input=projectionEvents===undefined?[screen&&screenEvent,analysis&&analysisEvent].filter(Boolean):projectionEvents;
+  if(!Array.isArray(input)||input.length>2000)return unavailable('ORIGINAL_RESEARCH_PROJECTION_MISMATCH',dataDay);
+  const originals=input.filter(e=>e&&['screen','analysis'].includes(e.kind)&&stamp(e.recordedAt)&&e.recordedAt<=s.asOf);
+  if(new Set(originals.map(e=>e.hash)).size!==originals.length||originals.some(e=>!stamp(e.data?.asOf)||
+    !originalEvent(e,e.kind,e.hash,e.data.asOf,s.asOf,day(e.data.asOf)))||
+    screen&&!originals.some(e=>e.hash===screen.id)||analysis&&!originals.some(e=>e.hash===analysis.id))
+   return unavailable('ORIGINAL_RESEARCH_PROJECTION_MISMATCH',dataDay);
+  const selected=analysis&&originals.find(e=>e.hash===analysis.id),chosen=screen&&originals.find(e=>e.hash===screen.id);
+  const linkage=selected?enrichMarketLinkageHistory(buildMarketSectorStockLinkage(originals,{selectedEvent:selected,asOf:s.asOf}),
+   originals,{selectedEvent:selected,asOf:s.asOf}):null;
+  const expected=buildDailyConclusion(originals,{screenEvent:chosen,selectedEvent:selected,marketLinkage:linkage,asOf:s.asOf,
    priorityLimit:s.coverage.priorityLimit,watchLimit:s.coverage.watchLimit});
-  if(['priority','watch','coverage','dispositions','market','risks','noOpportunityReason','limitations','delivery']
+  if(['priority','watch','coverage','dispositions','market','directions','changes','risks','noOpportunityReason','limitations','delivery']
    .some(key=>digest(s[key])!==digest(expected[key])))return unavailable('ORIGINAL_RESEARCH_PROJECTION_MISMATCH',dataDay);
  }catch{return unavailable('ORIGINAL_RESEARCH_PROJECTION_MISMATCH',dataDay);}
  const candidates=[...s.priority,...s.watch];

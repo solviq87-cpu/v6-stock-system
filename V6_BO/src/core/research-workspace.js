@@ -146,7 +146,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
  const dailyReview=selectedRunReview(latestForCalculation,scorecard.attempts,{asOf});
  const researchOverview=terminalOverview(linkageView,dailyReview);
  const dailyConclusion=buildDailyConclusion(numericalEvents,{screenEvent:screen,selectedEvent:latest,marketLinkage:linkageView,asOf});
- const dailyResearchNotice=buildDailyResearchAttachment(dailyConclusion,{now,screenEvent:screen,analysisEvent:latest,historical:query.asOf!==undefined});
+ const dailyResearchNotice=buildDailyResearchAttachment(dailyConclusion,{now,screenEvent:screen,analysisEvent:latest,projectionEvents:numericalEvents,historical:query.asOf!==undefined});
  const forecastEvaluation=modelForecast.evaluationView(root,numericalEvents,{asOf,symbol:query.symbol,runId:query.runId,offset,limit});
  try{forecastEvaluation.input=latestForCalculation?modelForecast.prepareInput(latestForCalculation):null;
   if(latest&&!latestForCalculation)forecastEvaluation.inputReason='所选旧记录结构不完整，保留原记录但不能进行数值评估';}catch{forecastEvaluation.input=null;forecastEvaluation.inputReason='所选研究缺少可核对的闭合价格、证券身份或交易日历';}
