@@ -62,6 +62,23 @@ function renderSelection(report){
   for(const rule of selection.rules||[]){
    add(d,'p','✓ '+(rule.name||rule.id)+'｜'+(rule.evidence||[]).filter(Boolean).join('；'));
   }
+  const evaluations=rationale.strategyEvaluations;
+  add(d,'p','原多策略综合研究（独立策略结果，不改变原评分或交易资格）','muted');
+  if(!Array.isArray(evaluations)||!evaluations.length)add(d,'p','原策略逐项证据未提供，不能判断是否存在反证','muted');
+  else for(const evaluation of evaluations){
+   const identity=evaluation.strategyId||evaluation.strategyIdentity||'身份未知';
+   const label=(evaluation.name||'原策略')+' ['+identity+']';
+   const statuses={passed:'原条件通过','not-passed':'原条件未通过','invalid-configuration':'配置无效，不计有效支持',unknown:'状态未知'};
+   add(d,'p',label+'｜'+(statuses[evaluation.status]||'状态未知')+'｜原分 '+(evaluation.score??'未知'));
+   if(evaluation.status==='invalid-configuration')continue;
+   for(const hit of evaluation.hits||[])add(d,'p','原条件命中：'+(hit.label||hit.id||'未知')+'｜权重 '+(hit.weight??'未知'),'muted');
+   for(const e of evaluation.counterEvidence||[]){
+    const status={'negative-weight-match':'负权重条件命中','condition-not-met':'条件未满足','input-unavailable':'输入缺失',unknown:'状态未知'}[e.status]||'状态未知';
+    add(d,'p','反面或待核验条件：'+(e.label||e.id||'未知')+'｜'+status+'｜观察值 '+(e.observedValue??'未知'),'muted');
+   }
+   if(evaluation.evidenceStatus!=='provided')add(d,'p','原逐规则证据不完整，反证状态未知','muted');
+   else if(!(evaluation.counterEvidence||[]).length)add(d,'p','本次原规则未报告反面或待核验条件，不代表没有风险','muted');
+  }
   const market=rationale.market||{},sector=rationale.sector||{};
   add(d,'p','大盘：'+(market.status==='imported-unverified'?('宽度分数 '+(market.breadthScore??'未知')):'证据不足')+
    '；板块：'+(sector.name||'未知')+'｜'+(sector.relativeStrength??'未知'));
