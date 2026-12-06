@@ -131,6 +131,16 @@ const badPoolDeclaration=row=>!!row&&typeof row==='object'&&(
  ['status','evidenceStatus'].some(k=>typeof row[k]==='string'&&invalidPoolState.test(row[k].trim()))||
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null));
 const poolBad=row=>!row||typeof row!=='object'||Array.isArray(row)||badPoolDeclaration(row)||badPoolDeclaration(row.quality)||badPoolDeclaration(row.feed);
+// A missing/partial response can fall back to retained evidence. An explicit
+// same-session rejection cannot: this is an invalidation, not mere absence.
+const rejectedPoolState=/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|mock|fixture)$/i;
+const rejectedPoolDeclaration=row=>!!row&&typeof row==='object'&&(
+ invalidPoolFlags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['status','evidenceStatus'].some(k=>typeof row[k]==='string'&&rejectedPoolState.test(row[k].trim()))||
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null));
+const rejectedPoolRow=row=>!!row&&(rejectedPoolDeclaration(row)||rejectedPoolDeclaration(row.quality)||rejectedPoolDeclaration(row.feed));
+const explicitlyRejectedPool=(pool,day)=>!!day&&normalizeDay(day)===day&&pool?.tradeDate===day&&(
+ rejectedPoolRow(pool)||Array.isArray(pool.records)&&pool.records.length<=10000&&pool.records.some(rejectedPoolRow));
 const poolRowValid=(row,pool,day)=>!poolBad(row)&&typeof row.symbol==='string'&&/^\d{6}$/.test(row.symbol)&&
  (row.code==null||row.code===row.symbol)&&(row.tradeDate==null||row.tradeDate===day)&&
  ['source','provider'].every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]);
@@ -167,13 +177,22 @@ function createPromotionStore(file){
   }
  }
  let pools=new Map(initial.map(pool=>[pool.tradeDate,pool]));
+ // Volatile denial receipts prevent revival within this reader. Original disk
+ // snapshots stay untouched; restart-level invalidation requires its own contract.
+ const rejectedDays=new Set();
  let saved=file?JSON.stringify([...pools.values()]):'';
  return {
-  get:day=>pools.get(day)||null,
+  get:day=>rejectedDays.has(day)?null:pools.get(day)||null,
+  isRejected:day=>rejectedDays.has(day),
+  reject(day){
+   if(normalizeDay(day)!==day)return;
+   rejectedDays.add(day);
+   if(rejectedDays.size>keepSessions*2)rejectedDays.delete([...rejectedDays].sort()[0]);
+  },
   remember(...observations){
    for(const observation of observations){
     const pool=promotionPool(observation);
-    if(pool)pools.set(pool.tradeDate,pool);
+    if(pool){pools.set(pool.tradeDate,pool);rejectedDays.delete(pool.tradeDate);}
    }
    pools=new Map([...pools].sort(([a],[b])=>b.localeCompare(a)).slice(0,keepSessions));
    if(!file||!pools.size)return;
@@ -224,7 +243,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    if(report)days.set(day,{key:day+':'+(report.seatsStatus==='observed'),at:0,report});
   }
   const cached=days.get(day);
-  if(cached?.key===key&&clock()-cached.at<(cached.report.retryAfterMs??readyInterval))return cached.report;
+  if(cached?.key===key&&!previousPools.isRejected(day)&&!previousPools.isRejected(previousDay)&&clock()-cached.at<(cached.report.retryAfterMs??readyInterval))return cached.report;
   if(pending.has(key))return pending.get(key);
   const task=(async()=>{
    const seats=new Map();
@@ -266,12 +285,18 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
     return older[field];
    }
    function choosePool(field,fresh){
+    if(explicitlyRejectedPool(fresh,day)){
+     if(field==='sealed')previousPools.reject(day);
+     return null;
+    }
     if(completePool(fresh,day))return fresh;
+    if(field==='sealed'&&previousPools.isRejected(day))return null;
     if(completePool(older?.[field],day))return recover(field,null);
     return poolMatches(fresh,day)?fresh:null;
    }
    const sealed=choosePool('sealed',freshSealed);
    const broken=choosePool('broken',freshBroken);
+   if(explicitlyRejectedPool(freshPrevious,previousDay))previousPools.reject(previousDay);
    const previous=completePool(freshPrevious,previousDay)?freshPrevious:previousPools.get(previousDay);
    previousPools.remember(completePool(freshSealed,day)?freshSealed:null,previous===freshPrevious?freshPrevious:null);
    const sealedCodes=new Set(sealed?.records.map(row=>row.symbol));
@@ -303,7 +328,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const completeNow=compatible&&completePool(freshSealed,day)&&completePool(freshBroken,day)&&freshDown!==null&&
     (!published||finalSeatsStatus==='observed')&&!missingReasons;
    const brief=result(briefResult);
-   const freshEvidence=poolMatches(freshSealed,day)||poolMatches(freshBroken,day)||freshDown!==null||
+   const freshEvidence=poolMatches(freshSealed,day)||poolMatches(freshBroken,day)||explicitlyRejectedPool(freshSealed,day)||explicitlyRejectedPool(freshBroken,day)||explicitlyRejectedPool(freshPrevious,previousDay)||freshDown!==null||
     reasons.length>0||seats.size>0||brief?.day===day||Number.isFinite(result(northResult))||Number.isFinite(marketTurnover(result(indexResult),day));
    const report={day,receivedAt:freshEvidence?clock():older?.receivedAt??null,source:'东方财富',thsBrief:recover('thsBrief',brief?.day===day?brief:null),sealed,broken,reasons:[...mergedReasons.values()],reasonChannels,retained,
     retryAfterMs:completeNow?null:retryInterval,northTurnover:recover('northTurnover',result(northResult)),
