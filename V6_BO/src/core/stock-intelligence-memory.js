@@ -20,9 +20,9 @@ const hash=x=>crypto.createHash('sha256').update(encode(x)).digest('hex');
 function calendar(dates){if(!Array.isArray(dates)||dates.length<2||dates.length>1000||dates.some((d,i)=>!day(d)||(i&&d<=dates[i-1])))throw Error('需要明确、递增且无重复的交易日历');return new Map(dates.map((d,i)=>[d,i]));}
 // Reject adverse provenance before reducing inputs to the memory schema.
 const adverseHistoryEvidence=row=>row!=null&&typeof row==='object'&&(
- hasQuoteConflict(row)||['retracted','withdrawn','revoked','superseded','invalidated','mock','fixture','simulated','synthetic','testSample'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
- ['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null)||
- ['status','evidenceStatus','quoteStatus','qualityStatus','mode'].some(k=>typeof row[k]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|superseded|invalidated|simulated|simulation|synthetic|mock|fixture)$/i.test(row[k].trim())));
+ hasQuoteConflict(row)||['retracted','withdrawn','revoked','superseded','invalidated','expired','mock','fixture','simulated','synthetic','testSample'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>row[k]!=null)||
+ ['status','evidenceStatus','quoteStatus','qualityStatus','mode'].some(k=>typeof row[k]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|superseded|invalidated|expired|simulated|simulation|synthetic|mock|fixture)$/i.test(row[k].trim())));
 const adverseHistoryRow=row=>[row,row?.quality,row?.feed].some(adverseHistoryEvidence);
 function normalizeStock(stock){
  if(!stock||!/^\d{6}$/.test(String(stock.symbol||stock.code||''))||!Array.isArray(stock.bars)||stock.bars.length>500)throw Error('股票代码或历史上限无效');
@@ -133,7 +133,11 @@ function readEvents(root,symbol){
   // Hash consistency is not source authenticity. Check the writer's
   // time/authority invariants again even for a re-sealed record.
   if(eventHash!==hash(payload)||event.schemaVersion!==1||event.revision!==i+1||event.previousHash!==previousHash||
-   event.stock?.symbol!==String(symbol)||!Number.isSafeInteger(event.decisionAt)||event.decisionAt<=0||event.decisionAt<previousDecision||
+   event.stock?.symbol!==String(symbol)||adverseHistoryRow(event.stock)||
+   !Array.isArray(event.stock?.bars)||event.stock.bars.length>500||
+   event.stock.bars.some(b=>!b||typeof b!=='object'||adverseHistoryRow(b)||
+    ['symbol','code'].some(k=>b[k]!=null&&b[k]!==String(symbol)))||
+   !Number.isSafeInteger(event.decisionAt)||event.decisionAt<=0||event.decisionAt<previousDecision||
    !Number.isSafeInteger(event.recordedAt)||event.recordedAt<event.decisionAt||event.recordedAt<previousRecorded||
    !finite(observed)||observed>event.decisionAt||Object.keys(flags).some(k=>event[k]!==flags[k])||invalidProbability)
    throw Error('历史链完整性校验失败：时点、来源或研究权限无效');
@@ -238,7 +242,7 @@ function appendSnapshot(root,{stock,context={},forecast=null,decisionAt}={},asse
  if((fs.statSync(privateRoot).mode&0o077)!==0)throw Error('存储根目录必须为私有0700目录');
  const dir=safePath(path.join(privateRoot,s.symbol));fs.mkdirSync(dir,{recursive:true,mode:0o700});fs.chmodSync(dir,0o700);
  const events=readEvents(root,s.symbol),intakeHash=hash({stock:s,context,forecast,decisionAt});
-  const same=events.find(e=>e.intakeHash===intakeHash);if(same)return {revision:same.revision,eventHash:same.eventHash,reused:true,...flags};
+  const same=events.find(e=>e.intakeHash===intakeHash);if(same){assertCurrent?.();return {revision:same.revision,eventHash:same.eventHash,reused:true,...flags};}
   if(events.length>=MAX_EVENTS||decisionAt<(events.at(-1)?.decisionAt||0))throw Error('历史达到上限或决策时点倒退');
   const recordedAt=Date.now();
   if(!Number.isSafeInteger(recordedAt)||recordedAt<decisionAt||recordedAt<(events.at(-1)?.recordedAt??0))throw Error('历史记录时钟倒退或无效');

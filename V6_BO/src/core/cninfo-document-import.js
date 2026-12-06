@@ -133,6 +133,40 @@ function runDocumentCommand(mode, files, {root = journal.ROOT, clock = Date.now,
   const saved = journal.appendBatch(root, [input], {now: recordedAt, requireCurrent: true}).results[0];
   return {...result, archived: true, reused: saved.reused, eventHash: saved.eventHash};
 }
+// Narrow, page-local extraction. Exact literal clues are never verified
+// financial amounts, report periods, audit conclusions or issuer statements.
+function extractLocalPageClues(page){
+ if(!page||!Number.isSafeInteger(page.pageNumber)||page.pageNumber<1||page.pageNumber>100||
+  typeof page.text!=='string'||page.text.length>2*1024*1024||sha(page.text)!==page.textHash)
+  throw Error('LOCAL_PDF_PAGE_RECEIPT_INVALID');
+ const result={fields:[],tableRows:[],riskLines:[],limited:false,verified:false};
+ const cap=64,location=(start,end)=>({page:page.pageNumber,pageTextHash:page.textHash,
+  offsetEncoding:'utf16-code-unit',start,end,excerpt:page.text.slice(start,end)});
+ const add=(key,row)=>{if(result[key].length>=cap){result.limited=true;return;}result[key].push(row);};
+ const labels=/^(报告期|报告期间|披露日期|公告日期|证券代码|股票代码|币种|单位|审计意见|审计报告意见类型)\s*[:：]\s*(\S.*?)\s*$/;
+ const risk=/(审计意见|持续经营重大不确定性|保留意见|否定意见|无法表示意见|监管问询|诉讼|减持|质押|退市风险|商誉减值|资产减值)/;
+ const financial=/^(?:营业收入|净利润|扣除非经常性损益后的净利润|归属于(?:母公司所有者|上市公司股东)的净利润|经营活动产生的现金流量净额|资产总计|负债合计|应收账款|存货|商誉|有息负债|货币资金|自由现金流)$/;
+ const number=/^(?:[-−－]?(?:\d{1,15}|\d{1,3}(?:,\d{3}){1,4})(?:\.\d{1,8})?%?|[（(][\d,.]+[）)]|—|--|-|未披露|不适用)$/;
+ let offset=0;
+ for(const raw of page.text.split('\n')){
+  const line=raw.trim(),start=offset+raw.indexOf(line);
+  offset+=raw.length+1;
+  if(!line)continue;
+  if(line.length>512){result.limited=true;continue;}
+  const match=labels.exec(line);
+  if(match){
+   const valueStart=start+line.lastIndexOf(match[2]);
+   add('fields',{label:match[1],value:location(valueStart,valueStart+match[2].length),line:location(start,start+line.length),status:'literal-unverified'});
+  }
+  if(risk.test(line))add('riskLines',{line:location(start,start+line.length),status:'context-review-required',riskConfirmed:false});
+  const cells=line.split(/(?: {2,}|\t+)/).map(x=>x.trim()).filter(Boolean);
+  if(cells.length<2||cells.length>8||!financial.test(cells[0])||!cells.slice(1).every(v=>number.test(v)))continue;
+  let cursor=0;
+  const bound=cells.map(value=>{const at=line.indexOf(value,cursor);cursor=at+value.length;return location(start+at,start+cursor);});
+  add('tableRows',{label:bound[0],cells:bound.slice(1),reportedUnit:null,reportPeriod:null,status:'unbound-columns-review-required',valuesVerified:false});
+ }
+ return result;
+}
 // Separate read-only local document command: never enters the original news
 // archive, claims an issuer, executes text, or sends a network request.
 function inspectLocalPdf(files,{clock=Date.now}={}){
@@ -156,7 +190,8 @@ function inspectLocalPdf(files,{clock=Date.now}={}){
  // only layout clues, not typed financial statements or verified figures.
  const numeric=/^[-−(]?[\d,]+(?:\.\d+)?%?\)?$/;
  result.pages=parsed.pages.map(p=>({...p,numericColumnLines:p.text.split(/\r?\n/).filter(line=>
-  line.trim().split(/\s{2,}/).filter(cell=>numeric.test(cell)).length>=2).length}));
+  line.trim().split(/\s{2,}/).filter(cell=>numeric.test(cell)).length>=2).length,
+  fieldEvidence:extractLocalPageClues(p)}));
  return result;
 }
-module.exports = {runDocumentCommand,inspectLocalPdf};
+module.exports = {runDocumentCommand,inspectLocalPdf,extractLocalPageClues};
