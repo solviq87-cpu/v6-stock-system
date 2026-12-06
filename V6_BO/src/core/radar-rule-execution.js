@@ -12,7 +12,9 @@ function createRadarRuleBatch(received){
  const codes=new Set(),modes=Object.fromEntries(MODES.map(k=>[k,0]));
  const rules=RULES.map(id=>({id,matched:0,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:0,reusedNotChecked:0,reusedUnknown:0}));
  function record(code,mode,checks){
-  if(typeof code!=='string'||!/^\d{6}$/.test(code)||codes.has(code)||!MODES.includes(mode)||codes.size>=received)throw Error('invalid original batch observation');
+  // The original public queue retains at most two rows per security.
+  const accounted=codes.size+modes.duplicate+(mode==='duplicate'?2:1);
+  if(typeof code!=='string'||!/^\d{6}$/.test(code)||codes.has(code)||!MODES.includes(mode)||accounted>received)throw Error('invalid original batch observation');
   if(mode==='evaluated'&&!validChecks(checks))throw Error('missing original branch receipt');
   codes.add(code);modes[mode]++;
   for(const r of rules){
@@ -27,7 +29,11 @@ function createRadarRuleBatch(received){
 function projectRuleBatch(value,receipt){
  if(!value||value.scope!=='original-public-sub-batch-rule-execution'||!validCount(value.receivedRows)||value.receivedRows!==receipt?.received||!validCount(value.distinctSecurities)||value.distinctSecurities>value.receivedRows||!value.modes||!MODES.every(k=>validCount(value.modes[k]))||MODES.reduce((n,k)=>n+value.modes[k],0)!==value.distinctSecurities||!Array.isArray(value.rules)||value.rules.length!==RULES.length)return null;
  const evaluated=value.modes.evaluated,reused=value.modes.reused;
- if(evaluated+reused>receipt.qualified)return null;
+ // Every original row must be represented. Duplicate securities consume two
+ // rows and no qualified slot; older quotes passed the original quote gate.
+ if(!validCount(receipt.qualified)||receipt.qualified>receipt.received||
+    value.distinctSecurities+value.modes.duplicate!==value.receivedRows||
+    evaluated+reused+value.modes['older-quote']!==receipt.qualified)return null;
  const keys=['matched','checkedNoHit','notChecked','reusedMatched','reusedCheckedNoHit','reusedNotChecked','reusedUnknown'];
  const rows=[];
  for(const id of RULES){const matches=value.rules.filter(r=>r?.id===id);const r=matches[0];if(matches.length!==1||!keys.every(k=>validCount(r[k]))||r.matched+r.checkedNoHit+r.notChecked!==evaluated||r.reusedMatched+r.reusedCheckedNoHit+r.reusedNotChecked+r.reusedUnknown!==reused)return null;rows.push({id,...Object.fromEntries(keys.map(k=>[k,r[k]]))});}
