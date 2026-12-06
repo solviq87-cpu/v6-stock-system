@@ -23,8 +23,9 @@ function normalizedDay(v){
  const day=/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw.replaceAll('-',''):raw;
  return validDay(day)?day:null;
 }
-function invalidIdentity(row){
- if(!row||typeof row!=='object')return true;
+// The root and its explicit quality/feed declarations describe one observation.
+function adverseIdentityDeclaration(row,nested=false){
+ if(!row||typeof row!=='object')return false;
  // Historical/stale display data may have a real original time. Explicit
  // invalidation, withdrawal or synthetic evidence is different: it must
  // never establish a session identity, even for display-only recovery.
@@ -32,9 +33,17 @@ function invalidIdentity(row){
   'retracted','withdrawn','revoked','invalidated','superseded','expired'];
  const adverseStatus=/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|fixture|mock|test-sample|import(?:ed)?|future)$/i;
  return adverseFlags.some(k=>row[k]!=null&&row[k]!==false)||
+  ['sourceConflict','quoteSourceConflict','conflict'].some(k=>row[k]!==undefined&&row[k]!==false)||
   ['retractedAt','revokedAt','invalidatedAt','supersededAt','withdrawnAt'].some(k=>row[k]!=null)||
-  ['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row[k]==='string'&&adverseStatus.test(row[k].trim()))||
-  [row.quoteMode,row.mode].some(mode=>typeof mode==='string'&&/simulat|fixture|mock|synthetic|test-sample|imported/i.test(mode))||
+  ['evidenceStatus','quoteStatus','quoteFreshness','freshness',...(nested?['status']:[])].some(k=>typeof row[k]==='string'&&adverseStatus.test(row[k].trim()))||
+  [row.quoteMode,row.mode].some(mode=>typeof mode==='string'&&/simulat|fixture|mock|synthetic|test-sample|imported/i.test(mode));
+}
+function invalidIdentity(row){
+ if(!row||typeof row!=='object')return true;
+ // A fresh timestamp cannot turn a deliberately artificial source into an original quote.
+ const fakeSource=typeof row.quoteSource==='string'&&(/simulat/i.test(row.quoteSource)||
+   /(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic|demo)(?:$|[-_:/\.\s])/i.test(row.quoteSource));
+ return adverseIdentityDeclaration(row)||adverseIdentityDeclaration(row.quality,true)||adverseIdentityDeclaration(row.feed,true)||fakeSource||
   quoteSnapshotFields(row).sourceConflict===true||
   row.quoteAt!=null&&row.vendorQuoteAt!=null&&row.quoteAt!==row.vendorQuoteAt||
   row.tradeDate!=null&&normalizedDay(row.tradeDate)===null;
@@ -68,11 +77,23 @@ function originalTime(row,now){
     row.tradeDate!=null&&normalizedDay(row.tradeDate)!==dayOf(row.quoteAt))return null;
  return row.quoteAt;
 }
-function originalQuoteDay(state, now) {
+const defaultSessionDay=day=>![0,6].includes(new Date(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'T12:00:00Z').getUTCDay());
+function sessionDayAllowed(day,isSessionDay){
+ try{return validDay(day)&&isSessionDay(day)===true;}catch{return false;}
+}
+function originalQuoteDay(state, now, isSessionDay=defaultSessionDay) {
   const rows = [...(Array.isArray(state.idxRt?.items)?state.idxRt.items:[]),
     ...(Array.isArray(state.candidatePool)?state.candidatePool:[]), ...(Array.isArray(state.stocks)?state.stocks:[])];
-  let latest=null;
-  for(const row of rows){const at=originalTime(row,now);if(at!==null&&(latest===null||at>latest))latest=at;}
+  // Filter each session before choosing the newest one. A weekend/holiday or
+  // an unavailable calendar response must not mask a valid earlier observation.
+  const sessions=new Map();let latest=null;
+  for(const row of rows){
+    const at=originalTime(row,now);
+    if(at===null||latest!==null&&at<=latest)continue;
+    const day=dayOf(at);
+    if(!sessions.has(day))sessions.set(day,sessionDayAllowed(day,isSessionDay));
+    if(sessions.get(day))latest=at;
+  }
   return latest===null?'':dayOf(latest);
 }
 function populated(value) {
@@ -83,14 +104,14 @@ function populated(value) {
   }
   return value !== undefined && value !== null && value !== '' && value !== 0;
 }
-function marketFieldDay(key,state,now) {
+function marketFieldDay(key,state,now,isSessionDay=defaultSessionDay) {
   const value=state[key];
   const declared=key==='sectors'||key==='sectorsInd'?state.sectorsDay:
     key==='ztPool'?state.ztDay:key==='ztReviewPool'?state.ztReviewPoolMeta?.tradeDate:null;
   const rows=Array.isArray(value)?value:value?.items||value?.rows||value?.strong;
   if(declared){
     const day=normalizedDay(declared);
-    if(!day||day>dayOf(now))return null;
+    if(!day||day>dayOf(now)||!sessionDayAllowed(day,isSessionDay))return null;
     // A declared field day is not authority to override contradictory raw dates.
     if(Array.isArray(rows)&&(!dense(rows)||rows.some(row=>{
       if(!row||typeof row!=='object'||invalidIdentity(row)||malformedClocks(row))return true;
@@ -105,9 +126,10 @@ function marketFieldDay(key,state,now) {
     const at=row?.vendorQuoteAt??row?.quoteAt;
     return !invalidIdentity(row)&&!malformedClocks(row)&&originalTime({...row,quoteAt:at},now)!==null?dayOf(at):null;
   }));
-  return days.size===1?[...days][0]:null;
+  const day=days.size===1?[...days][0]:null;
+  return day&&sessionDayAllowed(day,isSessionDay)?day:null;
 }
-function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSessionDay=day=>![0,6].includes(new Date(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'T12:00:00Z').getUTCDay())}={}) {
+function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSessionDay=defaultSessionDay}={}) {
   let saved = null, lastWrite=0, dirty=false,lastClock=null;
   function sample(){
     let at;try{at=clock();}catch{return null;}
@@ -131,12 +153,12 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       data=JSON.parse(text);
     }finally{fs.closeSync(fd);}
     if(data?.schemaVersion!==1||!validDay(data.day)||!validTime(data.capturedAt)||data.capturedAt>now||
-       data.day>dayOf(data.capturedAt)||!isSessionDay(data.day)||!data.fields||typeof data.fields!=='object'||Array.isArray(data.fields))
+       data.day>dayOf(data.capturedAt)||!sessionDayAllowed(data.day,isSessionDay)||!data.fields||typeof data.fields!=='object'||Array.isArray(data.fields))
       throw Error('snapshot schema or original capture time');
     {
       const fields=Object.fromEntries(MARKET_FIELDS.filter(k=>k in data.fields&&validField(k,data.fields[k])).map(k=>[k,safe(data.fields[k])]));
       saved={schemaVersion:1,day:data.day,capturedAt:data.capturedAt,fields,
-        fieldDays:Object.fromEntries(Object.keys(fields).map(key=>[key,marketFieldDay(key,fields,data.capturedAt)])),mood:safe(data.mood)};
+        fieldDays:Object.fromEntries(Object.keys(fields).map(key=>[key,marketFieldDay(key,fields,data.capturedAt,isSessionDay)])),mood:safe(data.mood)};
     }
     }
   } catch(error) { if(error.code!=='ENOENT')onError('market-display-snapshot-read'); }
@@ -144,9 +166,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     const now=sample();
     if(now===null)return {state,mood,meta:{trading:false,isSnapshot:true,snapshotRetained:false,snapshotDay:'',
       snapshotCapturedAt:null,snapshotSource:'unavailable',clockInvalid:true,canTrade:false}};
-    const today=dayOf(now),rawSourceDay=originalQuoteDay(state,now);
-    let sourceDay='';
-    try {if(rawSourceDay&&isSessionDay(rawSourceDay))sourceDay=rawSourceDay;} catch {}
+    const today=dayOf(now),sourceDay=originalQuoteDay(state,now,isSessionDay);
     // A retained provider quote can seed an old installation, but cannot replace
     // Friday's durable snapshot with a weekend recomputation or a Sunday receipt.
     const liveWindow=require('./closing-card-snapshot').beforeClose(now);
@@ -161,7 +181,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       for(const key of MARKET_FIELDS) if((replaceCurrent || !populated(fields[key])) && (populated(state[key]) || !(key in fields))) {
         if(state[key]!==undefined && validField(key,state[key])) {
           fields[key]=safe(state[key]);
-          fieldDays[key]=marketFieldDay(key,state,now);
+          fieldDays[key]=marketFieldDay(key,state,now,isSessionDay);
         }
       }
       const next={schemaVersion:1,day:sourceDay,capturedAt:now,fields,fieldDays,mood:(!replaceCurrent&&saved?.day===sourceDay&&saved.mood)||safe(mood)||null};
