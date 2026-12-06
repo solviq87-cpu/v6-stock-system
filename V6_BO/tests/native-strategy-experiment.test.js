@@ -275,3 +275,46 @@ test('idempotent registration returned after the initial snapshot cannot start a
  }finally{S.appendEvent=append;}
  assert.equal(calls,0);assert.deepEqual(S.readEvents(f.root).map(e=>e.data.type),[E.REGISTER]);
 });
+
+test('C04 archived fair group cannot acquire conflicting inputs, certification or rank authority',t=>{
+ const V=require('../src/core/native-strategy-experiment-view'),crypto=require('node:crypto'),f=fixture(t),h=history();
+ const created=runUnifiedStrategyProject(h,f.options),[reg,result]=S.readEvents(f.root),original=bytes(f.root);
+ assert.equal(created.report.strategyComparison.fairComparisonGroup.status,'input-identity-bound-not-certified');
+ assert.equal(E.archiveReportReadable(result.data.report,reg.data),true);
+ const recalc=g=>{
+  const x=g.inputs;
+  g.fingerprint=crypto.createHash('sha256').update(JSON.stringify({datasetFingerprint:x.datasetFingerprint,snapshotsFingerprint:x.snapshotsFingerprint,
+   pythonEvidenceFingerprint:x.pythonEvidenceFingerprint,protocolFingerprint:x.protocolFingerprint,executionModelVersion:x.executionModelVersion})).digest('hex');
+ };
+ for(const [name,mutate] of [
+  ['rank',r=>r.strategyComparison.fairComparisonGroup.rankingAuthorized=true],
+  ['production',r=>r.strategyComparison.fairComparisonGroup.productionCertified=true],
+  ['live',r=>r.strategyComparison.verifiedLive=true],
+  ['dataset',r=>r.strategyComparison.datasetFingerprint='a'.repeat(64)],
+  ['signal',r=>r.independentPortfolios.inputFingerprints.signals='a'.repeat(64)],
+  ['snapshots',r=>{const g=r.strategyComparison.fairComparisonGroup;g.inputs.snapshotsFingerprint='a'.repeat(64);recalc(g);}],
+  ['python',r=>{const g=r.strategyComparison.fairComparisonGroup;g.inputs.pythonEvidenceFingerprint='a'.repeat(64);recalc(g);}],
+  ['protocol',r=>r.strategyComparison.protocolFingerprint='a'.repeat(64)],
+  ['execution',r=>r.independentPortfolios.executionModelVersion='other'],
+  ['fingerprint',r=>r.strategyComparison.fairComparisonGroup.fingerprint='a'.repeat(64)],
+  ['missing-with-inputs',r=>r.strategyComparison.fairComparisonGroup.status='input-identity-missing'],
+  ['version',r=>r.strategyComparison.fairComparisonGroup.schemaVersion=2]
+ ]){
+  const root=path.join(f.parent,'group-'+name),options={experiment:{...f.options.experiment,root}};
+  const imported=S.appendEvent(root,'diagnostic',reg.data,{requestId:'registered'});
+  const terminal={...structuredClone(result.data),registrationId:imported.hash};mutate(terminal.report);
+  S.appendEvent(root,'diagnostic',terminal,{requestId:'terminal'});
+  const before=bytes(root);let calls=0;
+  assert.equal(E.archiveReportReadable(terminal.report,reg.data),false,name);
+  assert.throws(()=>E.runRegisteredExperiment(context(h,options),()=>{calls++;}),/权限|身份/,name);
+  const read=V.readNativeExperiment(root,{experimentId:'trial',includeReport:true});
+  assert.equal(read.selected.status,'stored-result-unavailable-or-contradictory',name);
+  assert.equal(read.report,null);assert.equal(calls,0);assert.deepEqual(bytes(root),before);
+ }
+ // Legacy historical report remains readable without acquiring authority.
+ const legacy=structuredClone(result.data.report);delete legacy.strategyComparison.fairComparisonGroup;
+ assert.equal(E.archiveReportReadable(legacy,reg.data),true);
+ const unknown=structuredClone(result.data.report);Object.assign(unknown.strategyComparison.fairComparisonGroup,{status:'input-identity-missing',inputs:null,fingerprint:null});
+ assert.equal(E.archiveReportReadable(unknown,reg.data),true);
+ assert.deepEqual(bytes(f.root),original);
+});
