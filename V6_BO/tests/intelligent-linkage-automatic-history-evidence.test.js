@@ -37,3 +37,13 @@ test('automatic research retains ordinary source receipts but cannot revive a no
  const bad=make({saved:{stock:earlier,sampleClassification:{rows:[{date:'2026-11-19',status:'nonstandard'}]}},fresh:fresh({})});
  await assert.rejects(bad.run(code),/无效研究证据/);assert.equal(bad.counts().writes,0);
 });
+
+test('same-day rejected archive is not silently replaced by a fresh favorable receipt',async()=>{
+ const x=make({saved:{stock:{...stock,bars:[{...bar,sourceConflict:true}]}},fresh:fresh({})});
+ await assert.rejects(x.run(code),/收盘记录.*冲突/);assert.equal(x.counts().writes,0);
+});
+test('a conflicting fresh receipt cannot silently fall back to an earlier saved window',async()=>{
+ const earlier={...stock,bars:[{...bar,date:'2026-11-19',knownAt:at-86400000}]};
+ const x=make({saved:{stock:earlier},fresh:fresh({stock:{...stock,bars:[{...bar,quality:{sourceConflict:true}}]}})});
+ await assert.rejects(x.run(code),/无效研究证据/);assert.equal(x.counts().writes,0);
+});

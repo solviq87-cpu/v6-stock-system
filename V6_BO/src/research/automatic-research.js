@@ -38,9 +38,16 @@ function archivedNonstandard(record,day){
 function stockMatches(stock,symbol,provider){
  return stock?.symbol===symbol&&stock.provider===provider&&providers.includes(provider)&&stock.priceBasis==='unadjusted'&&
   (stock.code==null||stock.code===symbol)&&(stock.source==null||stock.source===provider)&&Array.isArray(stock.bars)&&stock.bars.length>0&&stock.bars.length<=500&&
-  !invalidHistoryDeclaration(stock,{symbol,provider,source:provider,priceBasis:'unadjusted',currency:'CNY'})&&
-  Array.from(stock.bars).every((b,i)=>dayOK(b?.date)&&(!i||b.date>stock.bars[i-1].date)&&
-   !invalidHistoryDeclaration(b,{symbol,provider,source:provider,priceBasis:'unadjusted',currency:'CNY'}));
+  Array.from(stock.bars).every((b,i)=>dayOK(b?.date)&&(!i||b.date>stock.bars[i-1].date));
+}
+function invalidHistoryStock(stock,symbol,provider){
+ const identity={symbol,provider,source:provider,priceBasis:'unadjusted',currency:'CNY'};
+ return invalidHistoryDeclaration(stock,identity)||stock.bars.some(b=>invalidHistoryDeclaration(b,identity));
+}
+function assertArchivedEvidence(record,day,symbol){
+ if(archivedNonstandard(record,day))throw Error('原归档含非标准样本，不能作为当前研究证据');
+ if(record?.stock&&invalidHistoryStock(record.stock,symbol,record.stock.provider))
+  throw Error('收盘记录存在冲突或未完成证据');
 }
 function usableBar(b){
  return b&&['open','high','low','close'].every(k=>typeof b[k]==='number'&&Number.isFinite(b[k])&&b[k]>0)&&
@@ -102,7 +109,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    .filter(({provider,record})=>stockMatches(record?.stock,symbol,provider)).map(({record})=>record)
    .sort((a,b)=>b.stock.bars.at(-1).date.localeCompare(a.stock.bars.at(-1).date)||b.stock.bars.length-a.stock.bars.length);
   let record=saved.find(r=>r.stock.bars.at(-1)?.date===day),stock=record?.stock,source='V6 行情档案';
-  if(archivedNonstandard(record,day))throw Error('原归档含非标准样本，不能作为当前研究证据');
+  assertArchivedEvidence(record,day,symbol);
   if(!stock){
    const fresh=await fetchHistory({symbol,historyDays:120,provider:'auto'}).catch(()=>null);
    const received=clock();
@@ -110,7 +117,9 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    if(stockMatches(fresh?.stock,symbol,fresh?.stock?.provider)&&fresh.status==='observed-unverified'&&fresh.units?.volume==='shares'&&fresh.priceBasis==='unadjusted'&&
     timeOK(fresh.retrievedAt)&&fresh.retrievedAt<=received){
     const identity={symbol,provider:fresh.stock.provider,source:fresh.stock.provider,priceBasis:'unadjusted',currency:'CNY'};
-    if(invalidHistoryDeclaration(fresh,identity)||archivedNonstandard(saved.find(r=>r.stock.provider===fresh.stock.provider),day))
+    const previous=saved.find(r=>r.stock.provider===fresh.stock.provider);
+    if(invalidHistoryDeclaration(fresh,identity)||invalidHistoryStock(fresh.stock,symbol,fresh.stock.provider)||
+      archivedNonstandard(previous,day)||previous&&invalidHistoryStock(previous.stock,symbol,fresh.stock.provider))
      throw Error('原行情或同源归档有无效研究证据，拒绝封存');
     stock={...fresh.stock,name:fresh.stock.name||closeMember?.(symbol,day)?.name||symbol};source='公开行情补采';
     // Keep the earliest proven receipt for unchanged price bars across sessions.
@@ -121,7 +130,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   const asOf=clock();
   if(!timeOK(asOf)||asOf<start)throw Error('研究时钟发生倒退');
   if(!stock)throw Error('行情源暂未返回 '+symbol+' 的收盘记录，联网后自动重试');
-  if(archivedNonstandard(record,day))throw Error('原归档含非标准样本，不能作为当前研究证据');
+  assertArchivedEvidence(record,day,symbol);
   if(!timeOK(stock.observedAt)||stock.observedAt>asOf)throw Error('收盘记录观察时点无效');
   const bars=stock.bars.filter(b=>b.date<=day&&timeOK(b.knownAt)&&b.knownAt>=closeAt(b.date)&&b.knownAt<=asOf);
   // A rejected observed bar is not a missing session. Preserve the original
