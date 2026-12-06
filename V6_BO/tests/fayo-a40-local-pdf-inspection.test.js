@@ -66,3 +66,34 @@ test('A40/A21 local PDF fields and risk clues retain original page and exact tex
  const many='审计意见：待复核\n'.repeat(70);
  assert.equal(extractLocalPageClues({pageNumber:1,text:many,textHash:sha(many)}).limited,true);
 });
+
+
+test('A40 local report binds strict columns and disclosure evidence without issuer authority',()=>{
+ const {reviewLocalFinancialReport,extractFinancialReport}=require('../src/core/fayo-e3-financial-table');
+ const text=[
+  '证券代码：600001','2026年第三季度报告','合并利润表','2026年1—9月','单位：万元  币种：人民币',
+  '项目  2026年前三季度  2025年前三季度','（1-9月）  （1-9月）','营业收入    1,200.00    900','净利润    0    (20.5)',
+  '公司负责人：样本','审计意见','本公司2025年度审计报告不包含强调事项段'
+ ].join('\n');
+ const local=P.decodeLocalPdfOutput(pdf,Buffer.from(text+'\f'),{...meta,documentKind:'financial-report'});
+ const result=reviewLocalFinancialReport(local);
+ assert.equal(result.status,'local-structured-clues');assert.equal(result.symbol,'600001');
+ assert.equal(result.sourceUrl,null);assert.equal(result.publishedAt,null);assert.equal(result.sourceAuthenticated,false);
+ assert.equal(result.canTrade,false);assert.equal(result.canTrain,false);assert.equal(result.claimVerified,false);
+ assert.equal(result.rows.length,4);
+ const revenue=result.rows.find(r=>r.metric==='revenue'&&r.column===0),profit=result.rows.find(r=>r.metric==='net-profit'&&r.column===1);
+ assert.equal(revenue.valueCnyDecimal,'12000000');assert.equal(profit.valueCnyDecimal,'-205000');
+ assert.equal(revenue.reportedUnit,'万元');assert.equal(revenue.period.end,'2026-09-30');
+ for(const row of result.rows){const ref=row.locations.cell;assert.equal(text.slice(ref.start,ref.end),ref.excerpt);}
+ assert.equal(result.disclosureReview.sections[0].label,'审计与持续经营');
+ assert.throws(()=>extractFinancialReport({pages:local.pages,source:local.source,symbol:'600001',asOf:at}),/INVALID_REPORT_RECEIPT/);
+ for(const replacement of [text.replace('证券代码：600001','无证券代码'),text.replace('证券代码：600001','证券代码：600001 股票代码：600002')]){
+  const bad=P.decodeLocalPdfOutput(pdf,Buffer.from(replacement+'\f'),{...meta,documentKind:'financial-report'});
+  assert.equal(reviewLocalFinancialReport(bad).rows.length,0);
+ }
+ const wrongUnit=P.decodeLocalPdfOutput(pdf,Buffer.from(text.replace('万元','美元')+'\f'),{...meta,documentKind:'financial-report'});
+ assert.equal(reviewLocalFinancialReport(wrongUnit).rows.length,0);
+ const scanned=P.decodeLocalPdfOutput(pdf,Buffer.from(text+'\f\f'),{...meta,documentKind:'financial-report'});
+ assert.equal(reviewLocalFinancialReport(scanned).status,'local-layout-review-required');
+ assert.equal(reviewLocalFinancialReport({...local,source:{...local.source,sourceUrl:'https://example.test'}}).rows.length,0);
+});

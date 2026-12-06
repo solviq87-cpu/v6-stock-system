@@ -32,16 +32,33 @@ function archivedDays(directories,latest,isTradingDay){
   return [...result].sort().reverse().slice(0,120);
 }
 
+// A dated rejection is evidence, not an empty response eligible for substitution.
+function poolDenials(value,day){
+ if(!value||value.day!==day)return null;
+ const flags=['sealed','broken','previousSealed','archiveUnavailable'];
+ const result={day,...Object.fromEntries(flags.map(k=>[k,value[k]===true]))};
+ return flags.some(k=>result[k])?result:null;
+}
+function applyPoolDenials(report,day,readCore,previous){
+ const fromReport=poolDenials(report?.poolRejections,day),live=poolDenials(readCore.denials?.(day,previous),day);
+ if(!live&&!fromReport)return report;
+ const denied={day,...Object.fromEntries(['sealed','broken','previousSealed','archiveUnavailable'].map(k=>[k,Boolean(live?.[k]||fromReport?.[k])]))};
+ const sealed=denied.sealed||denied.archiveUnavailable,broken=denied.broken||denied.archiveUnavailable;
+ return {...report,day,poolRejections:denied,
+  ...(sealed?{sealed:null}:{}),...(broken?{broken:null}:{}),
+  ...(sealed||denied.previousSealed?{promotion:null}:{}),
+  ...(sealed||broken?{sealRate:null,poolPair:{compatible:false,basis:'source-rejected-or-archive-unavailable',quoteTimeVerified:false,canTrade:false}}:{})};
+}
 function hasCloseEvidence(report,day){
   if(!report||report.day!==day)return false;
-  return [report.sealed,report.broken].some(p=>p?.tradeDate===day&&p.complete)||
+  return Boolean(poolDenials(report.poolRejections,day))||[report.sealed,report.broken].some(p=>p?.tradeDate===day&&p.complete)||
     Number.isSafeInteger(report.down)||Number.isFinite(report.marketTurnover)||Number.isFinite(report.northTurnover)||
     report.thsBrief?.day===day||Boolean(report.reasons?.length||report.seats?.length);
 }
 
-function retainedClose(day,readCore,readStudy){
+function retainedClose(day,readCore,readStudy,previous){
   if(!validDate(day))return null;
-  const report=readCore.retained(day),extra=readStudy.peek(day);
+  const report=applyPoolDenials(readCore.retained(day),day,readCore,previous),extra=readStudy.peek(day);
   const core=hasCloseEvidence(report,day)?report:null,study=extra?.day===day?extra:null;
   return core||study?{...core,day,dabanke:study}:null;
 }
@@ -49,16 +66,20 @@ function retainedClose(day,readCore,readStudy){
 async function selectedClose({day,latest,recent,previousDay,seatsReady,readCore,readStudy,serveAfterMs}){
   if(!validDate(day)||!latest||day>latest)return null;
   const archived=day<latest;
-  const retained=retainedClose(day,readCore,readStudy);
+  const prior=previousDay(day);
+  const retained=retainedClose(day,readCore,readStudy,prior);
   if(archived&&!recent.includes(day))return retained;
   const core=hasCloseEvidence(retained,day)?retained:null;
   let report=core,extra=retained?.dabanke||null,signalReceipt;
   const available=new Promise(resolve=>{signalReceipt=resolve;});
-  const compose=()=>report||extra?{...report,day,dabanke:extra}:null;
+  const compose=()=>{
+    const checked=applyPoolDenials(report,day,readCore,prior);
+    return checked||extra?{...checked,day,dabanke:extra}:null;
+  };
   if(compose())signalReceipt();
   const completed=Promise.allSettled([
     (async()=>{
-      const fresh=archived&&core?.sealed?.complete&&core.retryAfterMs===null?core:await readCore(day,previousDay(day),{seatsReady});
+      const fresh=archived&&core?.sealed?.complete&&core.retryAfterMs===null?core:await readCore(day,prior,{seatsReady});
       if(hasCloseEvidence(fresh,day)){report=fresh;signalReceipt();}
     })(),
     (async()=>{

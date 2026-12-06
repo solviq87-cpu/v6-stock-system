@@ -78,15 +78,22 @@ function reportMetric(label){
  if(/^归属于母公司(?:所有者|股东)的净利润(?:（净亏损以-号填列）)?$/.test(name))return 'parent-net-profit';
  return metrics.get(name);
 }
-function extractFinancialReport({pages,source,symbol,asOf}={}){
+// Preserve line boundaries for local issuer declarations; a following
+// year on another line is not part of a security identifier.
+function localSecurityCodes(text){
+ return text.slice(0,2400).split(/\r?\n/).flatMap(line=>[...compactText(line).matchAll(/(?:证券代码|股票代码)[:：](\d{6})(?!\d)/g)].map(m=>m[1]));
+}
+function extractReport({pages,source,symbol,asOf}={},local=false){
  if(!Array.isArray(pages)||!pages.length||pages.length>100||!/^\d{6}$/.test(symbol||'')||
   !time(asOf)||!source||!time(source.knownAt)||source.knownAt>asOf||
   !/^[a-f0-9]{64}$/.test(source.rawSha256||'')||
-  !/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i.test(source.sourceUrl||'')||
+  (local?source.sourceKind!=='operator-local-file'||source.permissionScope!=='inspect-once'||source.sourceUrl!=null||
+   source.permissionIndependentlyVerified!==false||source.receivedAt!==source.knownAt||source.asOf!==asOf||source.knownAt!==asOf:
+   !/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i.test(source.sourceUrl||''))||
   Array.from(pages,(p,i)=>!p||p.pageNumber!==i+1||typeof p.text!=='string'||p.text.length>100000||sha(p.text)!==p.textHash).some(Boolean))
   throw Error('INVALID_REPORT_RECEIPT');
  const first=compactText(pages[0].text.slice(0,2400));
- const symbols=[...first.matchAll(/(?:证券代码|股票代码)[:：](\d{6})(?!\d)/g)].map(m=>m[1]);
+ const symbols=local?localSecurityCodes(pages[0].text):[...first.matchAll(/(?:证券代码|股票代码)[:：](\d{6})(?!\d)/g)].map(m=>m[1]);
  if(!symbols.length||symbols.some(code=>code!==symbol))
   throw Error('UNBOUND_REPORT_SECURITY');
  const records=[],rejected=[];let active=null;
@@ -173,6 +180,8 @@ function extractFinancialReport({pages,source,symbol,asOf}={}){
  return {schemaVersion:1,source:{...source},symbol,rows:records.filter(r=>!conflicts.has(JSON.stringify([r.scope,r.metric,r.period]))),
   conflicts:[...conflicts],rejected,complete:false,...flags};
 }
+// The original official-source API does not accept local receipts.
+function extractFinancialReport(options){return extractReport(options);}
 // Source cells are exact CNY decimals with at most eight fractional digits.
 function cnyDifference(left,right){
  function scaled(value){
@@ -561,13 +570,14 @@ function statementStage(taskId,quote,{knownAt}={}){
  const executed=tri(positive,negative);
  return {...result,stage:positive&&negative?'conflicting-source-words':cancelled?'cancelled':inProgress?'in-progress':executed===true&&!prospective?'reported-execution':planned?'plan':negative?'not-executed':'context-only',executionReported:executed};
 }
-function reviewDisclosureSections(evidence,{knownAt,asOf},pages){
+function reviewDisclosureSections(evidence,{knownAt,asOf},pages,local=false){
  const unknown=()=>({status:'unbound-document',sections:[],...flags});
  if(!time(knownAt)||!time(asOf)||knownAt>asOf||evidence.receivedAt!=null&&(!time(evidence.receivedAt)||evidence.receivedAt>knownAt)||
-  !/^[a-f0-9]{64}$/.test(evidence.sourceRevisionId||'')||!/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i.test(evidence.url||'')||
+  !/^[a-f0-9]{64}$/.test(evidence.sourceRevisionId||'')||
+  (local?evidence.url!=null:!/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i.test(evidence.url||''))||
   !/^\d{6}$/.test(evidence.securities[0])||!pages.length||pages.some(p=>!p.text.trim())||evidence.attachment?.pages!==pages.length)return unknown();
  const header=compactText(pages[0].text.slice(0,2400));
- const codes=[...header.matchAll(/(?:证券代码|股票代码)[:：](\d{6})(?!\d)/g)].map(m=>m[1]);
+ const codes=local?localSecurityCodes(pages[0].text):[...header.matchAll(/(?:证券代码|股票代码)[:：](\d{6})(?!\d)/g)].map(m=>m[1]);
  if(!codes.length||codes.some(c=>c!==evidence.securities[0]))return unknown();
  const sections=[],byTask=new Map(),attachmentReferences=[];let active=null,truncated=false;
  for(const page of pages){
@@ -635,3 +645,34 @@ function reviewArchivedFinancialReport(evidence,{knownAt,asOf}={}){
  catch{return {status:'unsupported-or-unbound-layout',parserVersion:'cninfo-two-column-continuation-v2',...flags,disclosureReview};}
 }
 module.exports.reviewArchivedFinancialReport=reviewArchivedFinancialReport;
+
+
+// Read-only local document inspection. Never create a publisher URL,
+// publication date, strategy feature, score, or certified operating fact.
+function reviewLocalFinancialReport(parsed){
+ const unknown=reason=>({status:'local-layout-review-required',reason,rows:[],disclosureReview:null,
+  sourceAuthenticated:false,publicationDate:null,complete:false,...flags});
+ const source=parsed?.source,pages=parsed?.pages;
+ if(parsed?.status!=='text-extracted-review'||parsed.limited!==false||parsed.parserWarnings!==false||
+  parsed.sourceAuthenticated!==false||parsed.canTrain!==false||parsed.canTrade!==false||parsed.canNotify!==false||
+  source?.sourceKind!=='operator-local-file'||source.permissionScope!=='inspect-once'||
+  source.permissionIndependentlyVerified!==false||source.sourceUrl!=null||!time(source.knownAt)||
+  source.receivedAt!==source.knownAt||source.asOf!==source.knownAt||
+  !['financial-report','research-report','announcement'].includes(source.documentKind)||
+  !/^[a-f0-9]{64}$/.test(source.rawSha256||'')||!Array.isArray(pages)||!pages.length||pages.length>100||
+  Array.from(pages,(p,i)=>!p||p.pageNumber!==i+1||typeof p.text!=='string'||p.text.length>100000||
+   sha(p.text)!==p.textHash||p.status!=='extracted-text-unverified'||!p.text.trim()).some(Boolean))return unknown('incomplete-or-unbound-receipt');
+ const symbols=[...new Set(localSecurityCodes(pages[0].text))];
+ if(symbols.length!==1)return unknown('unbound-document-security');
+ const symbol=symbols[0],asOf=source.knownAt;
+ try{
+  const report=extractReport({pages,source,symbol,asOf},true);
+  const evidence={sourceRevisionId:source.rawSha256,url:null,securities:[symbol],receivedAt:asOf,
+   publishedAt:null,attachment:{pages:pages.length}};
+  return {...report,status:report.rows.length?'local-structured-clues':'local-no-supported-table',
+   sourceAuthenticated:false,publicationDate:null,publishedAt:null,sourceUrl:null,
+   declarationIdentityVerified:false,disclosureReview:reviewDisclosureSections(evidence,{knownAt:asOf,asOf},pages,true),
+   complete:false,...flags};
+ }catch{return unknown('unsupported-or-unbound-layout');}
+}
+module.exports.reviewLocalFinancialReport=reviewLocalFinancialReport;

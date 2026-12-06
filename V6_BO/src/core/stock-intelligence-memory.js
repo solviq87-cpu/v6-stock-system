@@ -134,9 +134,13 @@ function readEvents(root,symbol){
   // time/authority invariants again even for a re-sealed record.
   if(eventHash!==hash(payload)||event.schemaVersion!==1||event.revision!==i+1||event.previousHash!==previousHash||
    event.stock?.symbol!==String(symbol)||adverseHistoryRow(event.stock)||
+   event.stock.code!=null&&event.stock.code!==String(symbol)||
    !Array.isArray(event.stock?.bars)||event.stock.bars.length>500||
    event.stock.bars.some(b=>!b||typeof b!=='object'||adverseHistoryRow(b)||
-    ['symbol','code'].some(k=>b[k]!=null&&b[k]!==String(symbol)))||
+    ['symbol','code'].some(k=>b[k]!=null&&b[k]!==String(symbol))||
+    b.source!==undefined&&b.source!==event.stock.source||
+    b.provider!==undefined&&b.provider!==(event.stock.provider||event.stock.source)||
+    b.priceBasis!==undefined&&b.priceBasis!==event.stock.priceBasis)||
    !Number.isSafeInteger(event.decisionAt)||event.decisionAt<=0||event.decisionAt<previousDecision||
    !Number.isSafeInteger(event.recordedAt)||event.recordedAt<event.decisionAt||event.recordedAt<previousRecorded||
    !finite(observed)||observed>event.decisionAt||Object.keys(flags).some(k=>event[k]!==flags[k])||invalidProbability)

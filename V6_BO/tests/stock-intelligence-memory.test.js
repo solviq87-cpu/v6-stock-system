@@ -378,3 +378,18 @@ test('A37/B25/L34/L35 memory rejects additional withdrawal and expiry clocks and
  assert.equal(fs.readFileSync(file,'utf8'),original);
  assert.equal(appendSnapshot(root,args,()=>{}).reused,true);
 }));
+
+
+test('A37/B25/L34/L35 re-sealed stock memory rejects changed source identity and price basis',()=>temp(root=>{
+ const f=fixture(30),args={stock:f.stock,decisionAt:f.asOf};
+ appendSnapshot(root,args);
+ const file=path.join(root,'600001','000001.json'),original=fs.readFileSync(file,'utf8');
+ for(const mutate of [e=>{e.stock.code='600002';},e=>{e.stock.bars.at(-1).source='other-source';},
+  e=>{e.stock.bars.at(-1).provider='other-provider';},e=>{e.stock.bars.at(-1).priceBasis='other-basis';}]){
+  const e=JSON.parse(original);mutate(e);const raw=resealMemoryFixture(e);fs.writeFileSync(file,raw);
+  assert.throws(()=>readStockMemory(root,'600001'),/完整性/);
+  assert.throws(()=>appendSnapshot(root,args),/完整性/);
+  assert.equal(fs.readFileSync(file,'utf8'),raw);
+ }
+ fs.writeFileSync(file,original);assert.equal(readStockMemory(root,'600001').totalRevisions,1);
+}));
