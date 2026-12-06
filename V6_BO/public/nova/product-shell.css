@@ -1412,3 +1412,13 @@
  .fayo-app.fy-product-shell .fy-main .fy-push-filters :is(input,select,button){min-height:48px;font-size:16px}
  .fayo-app.fy-product-shell .fy-main .fy-signal-brief-outline{padding:7px}
 }
+
+/* SIGNAL FIELD / 20 — bounded local interaction and reduced-motion support.
+ * Never hide or defer account/quote/risk validity updates for animation. */
+.fayo-app.fy-product-shell .fy-main :is(.fy-push-history,.fy-pick-review-results,.fy-signal-groups,.fy-signal-member-list){min-width:0}
+.fayo-app.fy-product-shell .fy-main :is(.fy-push-history,.fy-pick-review-results) :is(pre,.fy-signal-brief-text){overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+ .fayo-app.fy-product-shell :is(.fy-main,.fy-reference-topnav,.fy-workspace-nav,.fy-command,.fy-product-dock),
+ .fayo-app.fy-product-shell :is(.fy-main,.fy-reference-topnav,.fy-workspace-nav,.fy-command,.fy-product-dock) *,
+ .fy-stock-drawer,.fy-stock-drawer *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

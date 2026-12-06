@@ -25,6 +25,25 @@ export function createExpiryRepaint({repaint,signal,page=globalThis.document,now
  else{page?.addEventListener?.('visibilitychange',visibility);signal?.addEventListener('abort',stop,{once:true});}
  return {watch,stop};
 }
+// Coalesce only local, user-driven presentation work. Source/authority expiry,
+// permission changes and new response acceptance must still paint synchronously.
+export function createLocalRenderQueue(render,{signal,
+ requestFrame=fn=>typeof globalThis.requestAnimationFrame==='function'?globalThis.requestAnimationFrame(fn):globalThis.setTimeout(fn,0),
+ cancelFrame=id=>typeof globalThis.cancelAnimationFrame==='function'?globalThis.cancelAnimationFrame(id):globalThis.clearTimeout(id)
+}={}){
+ let pending=null,stopped=false;
+ function cancel(){const job=pending;pending=null;if(job?.id!=null)cancelFrame(job.id);}
+ function schedule(){
+  if(stopped||signal?.aborted||pending)return false;
+  const job={id:null};pending=job;
+  job.id=requestFrame(()=>{if(pending!==job)return;pending=null;if(!stopped&&!signal?.aborted)render();});
+  return true;
+ }
+ function flush(){cancel();if(stopped||signal?.aborted)return false;render();return true;}
+ function stop(){stopped=true;cancel();signal?.removeEventListener('abort',stop);}
+ if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true});
+ return {schedule,cancel,flush,stop};
+}
 function bindEvent(node,name,handler){
  let events=eventBindings.get(node);
  if(!events){events=new Map();eventBindings.set(node,events);}
@@ -43,6 +62,7 @@ export function updateReadout(parent,...children){
  const key=node=>node?.nodeType===1?(node.dataset?.code||node.id||node.getAttribute('data-fast-section')||''):'';
  function sync(host,nodes){
   const keyed=new Map([...host.children].filter(node=>key(node)).map(node=>[key(node),node]));
+  const incomingKeys=new Set(nodes.map(key).filter(Boolean));
   for(const [index,next] of nodes.entries()){
    let old=host.childNodes[index];
    const id=key(next),same=id&&keyed.get(id);
@@ -52,7 +72,7 @@ export function updateReadout(parent,...children){
    }
    if(!old){host.append(next);continue;}
    if(old===next)continue;
-   if(old.nodeName!==next.nodeName||key(old)!==id){host.insertBefore(next,old);if(!key(old)||!nodes.some(n=>key(n)===key(old)))old.remove();continue;}
+   if(old.nodeName!==next.nodeName||key(old)!==id){host.insertBefore(next,old);if(!key(old)||!incomingKeys.has(key(old)))old.remove();continue;}
    if(old.nodeType===3){if(old.data!==next.data)old.data=next.data;continue;}
    if(old.nodeType!==1)continue;
    const managed=eventBindings.get(next),previous=eventBindings.get(old);

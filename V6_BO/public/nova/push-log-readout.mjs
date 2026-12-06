@@ -273,13 +273,24 @@ export function projectPushContent(row={}){
 }
 // Local filtering only: the original server sent-only slice remains separate.
 // Never send the typed search term to a server or derive a security from prose.
-export function filterPushHistoryRows(rows,{category='',day='',group='',query=''}={}){
+export function createPushHistoryFilter(rows){
  if(!Array.isArray(rows)||rows.some(row=>!row||typeof row!=='object'||Array.isArray(row)))return null;
- const term=typeof query==='string'?query.trim().toLocaleLowerCase('zh-CN'):'';
- return rows.map(row=>({row,view:projectPushLogReadout(row),content:projectPushContent(row)})).filter(({row,view,content})=>
-  (!category||category==='sent'||view.category===category)&&(!day||view.day===day)&&
-  (group?content.group===group:category==='internal'||category==='released'?content.group==='internal':content.group!=='internal')&&
-  (!term||[row.title,...content.codes,content.original].some(v=>typeof v==='string'&&v.toLocaleLowerCase('zh-CN').includes(term))));
+ // Build exactly once for the accepted, page-local response. No global cache,
+ // persistence or identity-only reuse across network responses.
+ const entries=rows.map(row=>{
+  const view=projectPushLogReadout(row),content=projectPushContent(row);
+  return {entry:{row,view,content},fields:[row.title,...content.codes,content.original].filter(v=>typeof v==='string').map(v=>v.toLocaleLowerCase('zh-CN'))};
+ });
+ return ({category='',day='',group='',query=''}={})=>{
+  const term=typeof query==='string'?query.trim().toLocaleLowerCase('zh-CN'):'';
+  return entries.filter(({entry:{view,content},fields})=>
+   (!category||category==='sent'||view.category===category)&&(!day||view.day===day)&&
+   (group?content.group===group:category==='internal'||category==='released'?content.group==='internal':content.group!=='internal')&&
+   (!term||fields.some(v=>v.includes(term)))).map(item=>item.entry);
+ };
+}
+export function filterPushHistoryRows(rows,options={}){
+ const filter=createPushHistoryFilter(rows);return filter?filter(options):null;
 }
 export function validateFeishuDraft(webhook,secret,configured){
  const hook=webhook===undefined?'':webhook,sig=shortText(secret);

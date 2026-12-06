@@ -1,4 +1,4 @@
-import {h,dateTime,format} from './ui.js';
+import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
@@ -97,6 +97,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  function cancelRetry(){clearTimeout(busyRetry);busyRetry=null;}
  ctx.signal?.addEventListener('abort',cancelRetry,{once:true});
  const redraw=()=>{
+  redrawQueue.cancel();
   body.replaceChildren();
   if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;
@@ -163,6 +164,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   if(!rows.length)body.append(h('p',{},filtered?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':'当日没有可展示的冻结记录。'));
   if(rows.length>limit)body.append(h('button',{type:'button',class:'fy-button quiet',onClick:()=>{limit+=15;redraw();}},'显示更多记录（'+Math.min(rows.length,limit)+'/'+rows.length+'）'));
  };
+ const redrawQueue=createLocalRenderQueue(redraw,{signal:ctx.signal});
  function paint(){
    if(data.day)day.value=data.day;
    title.textContent=(requested?'所选日期':'上一交易日')+'选股复盘'+(data.day?' · '+data.day:'');
@@ -194,7 +196,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   }
  }
  day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;summary.textContent='正在读取所选日期';redraw();void refresh();});
- filter.addEventListener('input',()=>{limit=15;redraw();});
+ filter.addEventListener('input',()=>{limit=15;redrawQueue.schedule();});
  for(const control of [roleFilter,stateFilter])control.addEventListener('change',()=>{limit=15;redraw();});
  detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();else if(!detail.open)cancelRetry();});
  detail.hidden=ctx.role!=='edit';

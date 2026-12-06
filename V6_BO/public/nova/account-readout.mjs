@@ -191,12 +191,21 @@ export function riskEquityChartRuns(report){
     p.drawdownPct!==null&&(!visualNumber(p.drawdownPct)||p.drawdownPct>100))))return null;
  if(h.gaps.some(g=>!g||!visualTime(g.from)||!visualTime(g.to)||g.from>g.to||g.to>report.generatedAt||typeof g.code!=='string'))return null;
  const seen=new Set(points.map(p=>p.evidenceId));if(seen.size!==points.length)return null;
+ // Original strict overlap: gap.from < next.at && gap.to > previous.at.
+ // Prefix maximum end plus binary search avoids a full gap scan per sample.
+ const gapIndex=h.gaps.slice().sort((a,b)=>a.from-b.from);
+ const maxEnds=[];for(const gap of gapIndex)maxEnds.push(Math.max(maxEnds.at(-1)??-Infinity,gap.to));
+ const overlaps=(previous,next)=>{
+  let low=0,high=gapIndex.length;
+  while(low<high){const mid=Math.floor((low+high)/2);if(gapIndex[mid].from<next)low=mid+1;else high=mid;}
+  return low>0&&maxEnds[low-1]>previous;
+ };
  const runs=key=>{
   const result=[];let active=null,prior=null;
   for(const p of points){
    if(!visualNumber(p[key])||p.segment===null){active=null;prior=null;continue;}
    const gap=prior&&(p.segment!==prior.segment||p.at-prior.at>h.maxObservationGapMs||
-    h.gaps.some(g=>g.from<p.at&&g.to>prior.at));
+    overlaps(prior.at,p.at));
    if(!active||gap){active=[];result.push(active);}
    active.push({at:p.at,value:p[key]});prior=p;
   }
