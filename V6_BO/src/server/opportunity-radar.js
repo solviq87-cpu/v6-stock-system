@@ -8,6 +8,7 @@ const journal = require('../core/production-signal-journal');
 const evidence = require('../core/signal-evidence-chain');
 const {quoteUseEligibility,quoteSourceIsLiveObservation,fundsObservationView} = require('../core/quote-observation-view');
 const {publicSignals} = require('../core/intraday-discoveries');
+const {projectRadarScan}=require('../core/radar-scan-readout');
 const dayOf = at => new Date(at + 28800000).toISOString().slice(0, 10);
 const finite = Number.isFinite;
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
@@ -39,7 +40,7 @@ function conditionView(condition, now) {
 // This is a view of the original signal journal. State changes append observations
 // to that same journal and retain the original trigger and signal identity.
 function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
-  let loadedDay=null, entries=new Map(), latestQuotes=new Map(), error=null,scanReceipt=null;const confirmations=new Map();let publicWork=null;
+  let loadedDay=null, entries=new Map(), latestQuotes=new Map(), error=null,scanReceipt=null,publicScanReceipt=null;const confirmations=new Map();let publicWork=null;
   const failedWrites={public:new Set(),private:new Set()};
   const receiverFile=path.join(root,'receiver-preferences.json');let receiverCache=null,receiverIdentity=null;
   const receiverDefault=()=>({revision:0,actors:{}});
@@ -272,6 +273,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     }
     scanReceipt={day,checkedAt:now,received:quotes.length,qualified,scope:'original-monitor-input',fullMarketCertified:false,
       ...(publicOnly?{firstQuoteAt,lastQuoteAt,spanMs:qualified?lastQuoteAt-firstQuoteAt:null}:{})};
+    if(publicOnly)publicScanReceipt=scanReceipt;
     return changed;
   }
   function notificationReceipts(rows,pushes,now) {
@@ -353,7 +355,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     const {items,receiver}=receiverProjection(rawItems,actor);
     const writeError=failedWrites.public.size>0||(!publicOnly&&failedWrites.private.size>0);
     const viewError=error||(writeError?'状态未保存，原记录保留':null);
-    return {schemaVersion:1,day,asOf:now,items,receiver,scanReceipt:scanReceipt?.day===day?scanReceipt:null,total:items.length,categories:CATEGORIES,error:viewError,
+    return {schemaVersion:1,day,asOf:now,items,receiver,scanProgress:projectRadarScan({day,now,work:publicWork,receipt:publicScanReceipt,items:viewError?null:rawItems}),scanReceipt:scanReceipt?.day===day?scanReceipt:null,total:items.length,categories:CATEGORIES,error:viewError,
       scope:'original-journal-observed-candidates',status:viewError?'partial':items.length?'observed':publicWork?.failed?'data-unavailable':publicWork?.pending>0?'scanning':scanReceipt?.day===day?(scanReceipt.qualified?'valid-empty':'data-unavailable'):'not-yet-observed',
       system:{publicWork,monitor,listing,lastSuccessfulScanAt:monitor?.checkedAt||null,queue,unreadCount:receiver.status==='available'?items.filter(x=>x.unread).length:null,unreadReason:receiver.status==='available'?null:'接收状态不可用，不能当作零未读'},canTrade:false};
   }
