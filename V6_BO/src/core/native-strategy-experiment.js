@@ -82,6 +82,30 @@ function archivePermissionSafe(data){
  return plain(data)&&data.researchOnly===true&&data.canTrade===false&&data.canNotify===false&&data.productionWeightsChanged===false&&
   ['rankingAuthorized','autoPromotion','verifiedLive','accountMutated'].every(k=>!Object.hasOwn(data,k)||data[k]===false);
 }
+// A stored outer report is not authority to change the inner fair group.
+function archiveComparisonIdentitySafe(report,registered){
+ const c=report.strategyComparison,p=report.independentPortfolios,inputs=registered.inputFingerprints;
+ const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ if(!plain(c)||!plain(p)||['canTrain','verifiedLive','weightsChanged','pointInTimeCertified','rankingAuthorized','productionCertified'].some(k=>Object.hasOwn(c,k)&&c[k]!==false))return false;
+ if(Object.hasOwn(c,'datasetFingerprint')&&c.datasetFingerprint!==inputs.history)return false;
+ if(Object.hasOwn(p,'inputFingerprints')){
+  const f=p.inputFingerprints;
+  if(!plain(f)||f.dataset!==inputs.history||!sealed(f.signals)||c.signalsFingerprint!==f.signals)return false;
+ }
+ // Legacy reports lacking the group are still historical, not certified.
+ if(!Object.hasOwn(c,'fairComparisonGroup'))return true;
+ const g=c.fairComparisonGroup;
+ if(!plain(g)||g.schemaVersion!==1||g.productionCertified!==false||g.rankingAuthorized!==false)return false;
+ if(g.status==='input-identity-missing')return g.inputs===null&&g.fingerprint===null;
+ if(g.status!=='input-identity-bound-not-certified'||!plain(g.inputs))return false;
+ const expected={datasetFingerprint:inputs.history,snapshotsFingerprint:inputs.snapshots,
+  pythonEvidenceFingerprint:inputs.pythonEvidence,protocolFingerprint:c.protocolFingerprint,
+  executionModelVersion:p.executionModelVersion};
+ if(![expected.datasetFingerprint,expected.snapshotsFingerprint,expected.pythonEvidenceFingerprint,expected.protocolFingerprint].every(sealed)||
+  typeof expected.executionModelVersion!=='string'||!expected.executionModelVersion)return false;
+ // Reconstruct the original producer's key order; the journal sorts keys.
+ return S.digest(g.inputs)===S.digest(expected)&&g.fingerprint===jsonHash(expected);
+}
 function archiveReportReadable(report,registered){
  const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
  if(!plain(report)||!plain(registered)||report.mode!=='unified-offline-strategy-project'||report.gate?.eligible!==false||
@@ -92,7 +116,7 @@ function archiveReportReadable(report,registered){
   report.datasetFingerprint!==registered.inputFingerprints.history||report.audit?.runId!==registered.unifiedRunId||
   report.audit?.assertions?.realOrdersPlaced!==false||!plain(report.audit?.inputFingerprints)||
   !plain(registered.configuration)||!plain(report.independentPortfolios?.config))return false;
- try{return S.digest(report.audit.inputFingerprints)===S.digest(registered.inputFingerprints)&&
+ try{return archiveComparisonIdentitySafe(report,registered)&&S.digest(report.audit.inputFingerprints)===S.digest(registered.inputFingerprints)&&
   S.digest(report.independentPortfolios.config)===S.digest(registered.configuration);}
  catch{return false;}
 }
