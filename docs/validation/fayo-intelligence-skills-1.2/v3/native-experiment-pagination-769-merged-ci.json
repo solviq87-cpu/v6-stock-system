@@ -1,0 +1,62 @@
+{
+  "pr": 769,
+  "mergedAt": "2026-12-06T02:50:19Z",
+  "base": "04d36f9a0a4d4d120e4fba3165b4a89ce595e39a",
+  "head": "8571d2f6e1d520cd4a1645119f1bbae8abe2358a",
+  "testedMergeCommit": "5e581cfdeecac0f1dddfdde632bb80ca3c0a420c",
+  "mergeCommit": "2bfd64147291b6470d9e627107f66d1a5ffcda8d",
+  "testedHeadTree": "487366185d379235fb10314c1777c47435d0be1a",
+  "mergeTree": "487366185d379235fb10314c1777c47435d0be1a",
+  "actualMergedTree": "487366185d379235fb10314c1777c47435d0be1a",
+  "sameTree": true,
+  "worktreeClean": null,
+  "verificationMethod": "GitHub commit/tree and workflow job logs; original local worktree not accessible",
+  "backend": {
+    "run": 47598434350,
+    "job": 145921067583,
+    "tests": 14034,
+    "pass": 14034,
+    "fail": 0,
+    "cancelled": 0,
+    "skip": 0,
+    "conclusion": "success"
+  },
+  "browser": {
+    "run": 47598434412,
+    "job": 145920853912,
+    "actualDom9": "success",
+    "actualResearch36": "success",
+    "actualStaticInteractions": "success",
+    "staticInteractionTests": 13,
+    "staticInteractionPass": 13,
+    "reused": false,
+    "conclusion": "success"
+  },
+  "coverage": {
+    "run": 47598434360,
+    "conclusion": "success"
+  },
+  "pushSmoke": {
+    "run": 47598410135,
+    "conclusion": "success"
+  },
+  "reviews": [],
+  "reviewThreads": [],
+  "discussion": [],
+  "postMergePushSmoke": {
+    "run": 47600245478,
+    "conclusion": "success"
+  },
+  "postMergeBackend": {
+    "run": 47600245502,
+    "observedStatus": "in_progress"
+  },
+  "postMergeBrowser": {
+    "run": 47600245608,
+    "observedStatus": "in_progress"
+  },
+  "scope": "原实验摘要只读、独立分页、冻结截点及历史写门禁；不代表真实实验收益、生产、V3整体验收",
+  "effectiveTaskDenominator": null,
+  "originalManagementDenominatorChanged": false,
+  "productionWrite": false
+}
