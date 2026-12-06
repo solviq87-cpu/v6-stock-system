@@ -124,6 +124,17 @@ function checkReference(ref,inst,day,rows,receivedAt,required) {
   // Sina returns request-bound rows with no instrument identity in the body.
   // An independently identified unadjusted daily bar corroborates its prices.
   if(!ref){ requireThat(!required,'新浪响应未带证券身份，缺少同日独立原始日K参照');return; }
+  // A matching price is not corroboration after its reference has been withdrawn,
+  // invalidated, or explicitly marked as synthetic. Preserve the original failover
+  // contract: this only rejects an ineligible reference, never authorizes an order.
+  const adverse=x=>['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired','simulated','synthetic','mock','fixture','testSample','imported'].some(k=>x?.[k]!==undefined&&x[k]!==false)||
+    ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>x?.[k]!=null)||
+    ['evidenceStatus','quoteStatus'].some(k=>typeof x?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(x[k].trim()));
+  requireThat(!adverse(ref)&&!adverse(ref.quality)&&!adverse(ref.integrity)&&
+    (ref.symbol==null||ref.symbol===inst.code)&&(ref.secid==null||ref.secid===inst.secid)&&
+    (ref.tradeDate==null||ref.tradeDate===day)&&
+    typeof ref.source==='string'&&!/simulat|synthetic|mock|fixture|(?:^|[-_:/\.\s])(?:test|demo)(?:$|[-_:/\.\s])/i.test(ref.source),
+    '日K参照已撤回、冲突或身份不符');
   requireThat(ref.code===inst.code && ref.date===day && ref.priceBasis==='unadjusted' &&
     Number.isSafeInteger(ref.knownAt) && ref.knownAt<=receivedAt && ref.knownAt>=Date.parse(day+'T15:00:00+08:00') &&
     typeof ref.source==='string' && ref.source.trim() && (!required || !/sina|新浪/i.test(ref.source)) &&
