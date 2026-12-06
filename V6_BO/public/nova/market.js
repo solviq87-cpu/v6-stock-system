@@ -511,21 +511,43 @@ export function sectorBarPercent(value,maxAbs){
  return Number.isFinite(value)&&Number.isFinite(maxAbs)&&maxAbs>0?Math.min(100,Math.abs(value)/maxAbs*100):0;
 }
 
+// Signed presentation of an accepted value. Each half uses the same local
+// scale; a known zero is not given a minimum bar and missing is not zero.
+export function sectorSignedMeter(value,maxAbs){
+ if(!Number.isFinite(value)||!Number.isFinite(maxAbs)||maxAbs<0||Math.abs(value)>maxAbs)return {side:'unknown',percent:null};
+ if(value===0)return {side:'flat',percent:0};
+ return {side:value>0?'up':'down',percent:sectorBarPercent(value,maxAbs)};
+}
+export function sectorCapitalGroups(rows){
+ const accepted=Array.isArray(rows)?rows.filter(r=>r&&Number.isFinite(r.value)):[];
+ return {groups:[['行业','industry'],['概念','theme']].map(([label,kind])=>{
+  const sample=accepted.filter(r=>r.kind===kind);
+  const ranked=sample.slice().sort((a,b)=>b.value-a.value).slice(0,5);
+  return {label,kind,total:sample.length,rows:ranked,maxAbs:Math.max(0,...ranked.map(r=>Math.abs(r.value)))};
+ }),unclassified:accepted.filter(r=>!['industry','theme'].includes(r.kind)).length};
+}
+export function sectorMeter(value,maxAbs){
+ const meter=sectorSignedMeter(value,maxAbs);
+ const half=side=>h('span',{class:'fy-sector-meter-half','data-half':side},
+  meter.side===side?h('i',{'data-side':side,style:'width:'+meter.percent.toFixed(2)+'%'}):null);
+ return h('div',{class:'fy-sector-meter fy-sector-signed-meter','data-meter-state':meter.side,'aria-hidden':'true'},half('down'),half('up'));
+}
+
 function sectorFlowSummary(state,ctx){
  const day=sectorDay(state?.sectorsDay||state?.snapshotFieldDays?.sectors),flow=projectSectorFlows(state||{},{day});
  const original=()=>h('details',{class:'fy-details'},h('summary',{},'查看全部原始板块记录与依据 · '+flow.total+' 条'),renderEvidence(state?.sectors,ctx));
  if(!flow.rows.length)return h('div',{class:'fy-stack'},h('p',{class:'fy-note'},'板块资金待核验 · '+(flow.missing.join('；')||'暂无满足来源、时点和口径的记录')),original());
  const row=(r,key,maxAbs)=>h('article',{class:'fy-sector-compact-row'},h('strong',{},r.name),h('span',{class:direction(r.pct)},r.pct===null?'涨跌幅未知':percent(r.pct)),
   h('b',{class:direction(r.value)},money(r.value)+'元'),
-  h('div',{class:'fy-sector-meter','aria-hidden':'true'},h('i',{'data-side':r[key]>0?'up':r[key]<0?'down':'flat',style:'width:'+sectorBarPercent(r[key],maxAbs).toFixed(2)+'%'})),
+  sectorMeter(r[key],maxAbs),
   h('small',{},'来源 '+(r.source||'待核验')+' · 归属日 '+(r.day||day||'待核验')+' · '+(r.dateBasis||'日期口径待核验')+' · 原时点 '+(r.sourceTimestamp?dateTime(r.sourceTimestamp):'未提供')+' · 取得 '+dateTime(r.retrievedAt)));
  const ranked=(rows,key,asc)=>rows.filter(r=>Number.isFinite(r[key])).slice().sort((a,b)=>asc?a[key]-b[key]:b[key]-a[key]).slice(0,3);
  const block=(label,rows,key)=>{
   const maxAbs=Math.max(0,...rows.map(r=>Math.abs(r[key])));
-  return h('section',{class:'fy-stack fy-sector-rank'},h('h3',{},label),rows.length?h('div',{class:'fy-sector-compact'},h('small',{class:'fy-muted'},'条长按本榜展示样本的'+(key==='pct'?'涨跌幅':'估算净额')+'绝对值归一；不可跨榜比较。'),rows.map(r=>row(r,key,maxAbs))):h('p',{class:'fy-muted'},'该已核对样本无对应记录'));
+  return h('section',{class:'fy-stack fy-sector-rank','data-rank-metric':key},h('h3',{},label),rows.length?h('div',{class:'fy-sector-compact'},h('small',{class:'fy-muted'},'左负、右正；零值无条形。按本榜展示样本的'+(key==='pct'?'涨跌幅':'估算净额')+'最大绝对值缩放；不可跨榜比较。'),rows.map(r=>row(r,key,maxAbs))):h('p',{class:'fy-muted'},'该已核对样本无对应记录'));
  };
  const buckets=[['行业','industry'],['概念','theme'],['分类未确认','unknown']].flatMap(([label,kind])=>{
-  const rows=flow.rows.filter(r=>r.kind===kind);if(kind==='unknown')return rows.length?[h('p',{class:'fy-note'},label+' · '+rows.length+' 条；不能确认同类口径，保留原始记录而不参与强弱或资金排名。')]:[];return rows.length?[h('section',{class:'fy-stack'},h('h3',{},label+' · '+rows.length+' 个已核对样本'),h('div',{class:'fy-grid two'},
+  const rows=flow.rows.filter(r=>r.kind===kind);if(kind==='unknown')return rows.length?[h('p',{class:'fy-note'},label+' · '+rows.length+' 条；不能确认同类口径，保留原始记录而不参与强弱或资金排名。')]:[];return rows.length?[h('section',{class:'fy-stack fy-sector-classification','data-sector-kind':kind},h('h3',{},label+' · '+rows.length+' 个已核对样本'),h('div',{class:'fy-grid two fy-sector-rank-grid'},
    block('涨幅靠前',ranked(rows,'pct',false),'pct'),block('涨幅靠后',ranked(rows,'pct',true),'pct'),block('估算净流入靠前',ranked(rows.filter(r=>r.value>0),'value',false),'value'),block('估算净流出靠前',ranked(rows.filter(r=>r.value<0),'value',true),'value')))]:[];
  });
  return h('div',{class:'fy-stack'},h('p',{},day+' · 已核对 '+flow.rows.length+' / '+flow.total+' 条；只在各类别已核对样本内比较。'),h('p',{class:'fy-muted'},plainResearchMeaning('主力净额')+' 不等于当前实时资金。'),
