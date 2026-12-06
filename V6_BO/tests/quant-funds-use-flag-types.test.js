@@ -21,3 +21,57 @@ test('original supplied-source amounts retain zero, signed values and legal omit
   }
  }
 });
+
+test('explicit funds invalidations cannot enter any current, receipt-only or historical supplier estimate consumer',()=>{
+ const {projectAssistantFunds}=require('../src/core/investment-assistant-message');
+ const base={...quote(),volume:2000,amount:20000};
+ const patches=[
+  ...['retracted','withdrawn','revoked','invalidated','superseded','expired','fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired'].flatMap(k=>[{[k]:true},{[k]:'true'},{[k]:null}]),
+  ...['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt'].map(k=>({[k]:now})),
+  ...['fundsEvidenceStatus','fundsStatus','fundsFreshness'].flatMap(k=>['withdrawn','retracted','invalidated','revoked','superseded','expired','conflict','simulation','fixture'].map(v=>({[k]:v})))
+ ];
+ for(const patch of patches){
+  const row={...base,...patch},label=JSON.stringify(patch),flow=fundsObservationView(row,now);
+  assert.equal(flow.analysisEligible,false,label);
+  assert.equal(flow.analysisValue,null,label);
+  assert.equal(flow.receiptAnalysisEligible,false,label);
+  assert.equal(flow.reportedEstimateEligible,false,label);
+  assert.equal(flow.freshness,'unknown',label);
+  assert.equal(flow.value,100,label);
+  assert.equal(flow.analysisMissingReason,'invalidated-funds-evidence',label);
+  const local=fundsObservationView({...row,fundsSourceTimestamp:null},now);
+  assert.equal(local.receiptAnalysisEligible,false,label);
+  assert.equal(local.receiptAnalysisValue,null,label);
+  const stale=fundsObservationView({...row,fundsSourceTimestamp:now-60000},now);
+  assert.equal(stale.reportedEstimateEligible,false,label);
+  const assistant=projectAssistantFunds(row,{now});
+  assert.equal(assistant.kind,'unknown',label);
+  assert.equal(assistant.value,null,label);
+  assert.equal(assistant.currentValue,null,label);
+  assert.equal(assistant.activity.volume,2000,label);
+  const frame=marketFrame([row],now);
+  assert.equal(frame.count,1,label);
+  assert.equal(frame.groups[0].flow,null,label);
+ }
+});
+test('valid zero, negative, stale and receipt-only funds retain their distinct original evidence contracts',()=>{
+ for(const patch of [{mainInflow:0},{mainInflow:-100},{mainInflow:100},{quoteSourceConflict:true,quoteStatus:'conflict'},
+  {fundsWithdrawn:false,retracted:false},{fundsSourceTimestamp:null},{fundsSourceTimestamp:now-60000}]){
+  const row={...quote(),...patch},flow=fundsObservationView(row,now);
+  if(patch.fundsSourceTimestamp===null){
+   assert.equal(flow.analysisEligible,false);
+   assert.equal(flow.receiptAnalysisEligible,true);
+   assert.equal(flow.receiptBasis,'local-receipt-only');
+  }else if(patch.fundsSourceTimestamp===now-60000){
+   assert.equal(flow.analysisEligible,false);
+   assert.equal(flow.reportedEstimateEligible,true);
+   assert.equal(flow.freshness,'stale');
+  }else{
+   assert.equal(flow.analysisEligible,true);
+   assert.equal(flow.analysisValue,row.mainInflow);
+   assert.equal(flow.reportedEstimateEligible,true);
+  }
+  assert.equal(flow.canTrade,false);
+  assert.equal(flow.canNotify,false);
+ }
+});
