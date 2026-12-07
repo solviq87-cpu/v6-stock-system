@@ -148,8 +148,26 @@ export function strategyReadout(row,d,now){
  if(aligned.length!==r.currentAlignedRuleCount||r.rules.filter(x=>x.state==='archive-only').length!==r.archivedOnlyRuleCount)return unknown;
  const current=x=>chinaDay(now)===d&&recent(x.quoteAt,now),n=aligned.filter(current).length;
  const grade=r.priority==='confirmed-observation'&&!n?'archive-review':r.priority;
+ const c=r.confluence;let confluence='同股同价共振：原价格证据尚未提供';
+ if(c!==undefined&&c!==null){
+  const priced=aligned.filter(x=>positive(x.price)),missing=aligned.filter(x=>x.price===null).length;
+  if(!aligned.every(x=>x.price===null||positive(x.price))||c.scope!=='original-public-same-quote-price-v1'||
+   c.independentEvidenceCount!==null||c.canTrade!==false||!count(c.ruleCount)||!count(c.missingPriceCount)||
+   c.ruleCount!==priced.length||c.missingPriceCount!==missing||
+   priced.some(x=>x.price!==c.price||x.source!==c.source||x.quoteAt!==c.quoteAt)||
+   (!priced.length&&(c.price!==null||c.source!==null||c.quoteAt!==null)))return unknown;
+  const blocked=r.priority==='risk-review'||r.conflicts.length>0||r.missingEvidenceCount>0;
+  const expected=blocked?'blocked':priced.length>=2?'multiple-same-quote':missing?'price-evidence-incomplete':priced.length===1?'single-rule':'no-current-confirmation';
+  if(c.status!==expected)return unknown;
+  confluence=blocked?'同股同价共振：证据冲突或缺失，暂停确认':
+   !n?'同股同价共振：无时效内原确认':
+   c.status==='multiple-same-quote'?'同股同价共振：'+priced.length+' 条原规则 · '+format(c.price)+' 元 · '+c.source+' · '+dateTime(c.quoteAt):
+   c.status==='price-evidence-incomplete'?'同股同价共振：原价格证据不完整':
+   '同股同价共振：'+priced.length+' 条已核对规则，不构成多策略共振';
+  if(c.missingPriceCount)confluence+=' · 缺原价 '+c.missingPriceCount+' 条';
+ }
  return ['公开证据审查等级：'+grades[grade]+'（非收益评级）','原归档规则 '+r.archivedRuleCount+' · 时效内原确认对齐 '+n+' · 缺证据 '+r.missingEvidenceCount,
-  '同报价不构成独立验证；不输出上涨概率。',...(r.conflicts.length?['原证据冲突 '+r.conflicts.length+' 类']:[]),
+  confluence,'同报价不构成独立验证；不输出上涨概率。',...(r.conflicts.length?['原证据冲突 '+r.conflicts.length+' 类']:[]),
   ...r.rules.map(x=>(names[x.id]||x.id)+' · '+x.version+' · '+(x.state==='conflict'?'证据冲突':x.state==='current-source-time-aligned'&&current(x)?'原确认时点对齐':'归档观察'))];
 }
 export function publicReadoutClocks(radar,now){
