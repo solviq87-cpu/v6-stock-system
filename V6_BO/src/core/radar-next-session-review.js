@@ -111,8 +111,8 @@ function projectRadarNextSession(records,{day,code,until,calendar,readEvents,rev
   attribution:summarize(rows),basis:'first-discovery-to-next-session-close-gross-price-change',
   returnPct:null,netReturn:null,realizedProfit:null,verifiedLive:false,canTrade:false,rankingModified:false};
 }
-function readRadarRevisionRecords(root,day,code){
- return require('./production-signal-journal').readRadarHistory(root,day,code).map(record=>{
+function readRadarRevisionRecords(root,day,code,scopeBudget){
+ return require('./production-signal-journal').readRadarHistory(root,day,code,scopeBudget).map(record=>{
   const s=stateOf(record);
   return {...record,evidence:{...record.evidence,inputs:{metrics:{opportunityRadar:{...s,eventTypes:s.history?.at(-1)?.eventTypes}}}}};
  });

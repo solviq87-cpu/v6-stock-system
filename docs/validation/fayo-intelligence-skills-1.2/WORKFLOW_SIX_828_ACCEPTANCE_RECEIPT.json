@@ -1494,5 +1494,67 @@
         "blobSha": "4cf8cbb8ac0d08e9855beed1b240e9c0f742d46a"
       }
     ]
+  },
+  "mainlineIntegration": {
+    "upstreamPr": 826,
+    "upstreamCommit": "951a9acd81841f722a9b4993a1c269cede005cd0",
+    "previousPrHead": "e3d700e791b81efad611885d03cce77035ab301e",
+    "conflicts": {
+      "paths": [
+        "HANDOFF.md",
+        "DEPLOYMENT.md"
+      ],
+      "resolution": "Both parents complete lines preserved in their original order; no business implementation file conflict."
+    },
+    "historicalReceiptPolicy": "Retain the exact d724 source-native receipts under original B38 acceptance. File matching is a separate current-state projection; it is not current whole-tree or task acceptance.",
+    "affectedWorkflow": {
+      "taskId": "A38",
+      "path": "V6_BO/src/core/production-signal-journal.js",
+      "historicalBlob": "851d771d42f77202e0501d95a6b65bfdca9e69ad",
+      "currentBlob": "aa1ad06baf569ffbc6499f261b51f39641b11974",
+      "historicalChecksRetained": 13,
+      "currentSelectedFilesMatching": 9,
+      "selectedFileCount": 10,
+      "currentStatus": "workflow-files-changed-or-unavailable"
+    },
+    "currentInventoryProjection": {
+      "candidateCount": 51,
+      "workflowReceiptsRecorded": 17,
+      "workflowFileMatches": 16,
+      "complete": false,
+      "currentTreeTested": false,
+      "productionVerified": false,
+      "externalApproved": false
+    },
+    "consumerCompatibilityReview": "Upstream adds an optional internal scopeBudget. reserveScope returns immediately when omitted; A38 opportunity-radar still uses readEvidence(root,{date,code,limit:200}) without it, and appendEvidence is unchanged.",
+    "localCombinationVerification": {
+      "files": 8,
+      "tests": 81,
+      "pass": 81,
+      "fail": 0,
+      "skipped": 0,
+      "log": {
+        "name": "workflow-six-951-combination-local.log",
+        "bytes": 8679,
+        "sha256": "5980c953679ddff98b1478e650fe4adc014dd826de1376d63f056b86814e06f8"
+      }
+    },
+    "requiredCombinationGate": "Exact updated PR head, actual checkout/tree, original complete CI, all 13 A38 titles in that CI, browser/coverage/smoke and normal merge. Previous-head green does not satisfy this gate.",
+    "combinationEvidenceLocation": "https://github.com/solviq87-cpu/v6-stock-system/pull/828",
+    "immutableFinalEvidenceLocation": "The normal PR merge commit message records the actual final head, run/job identities and combined A38 checks; no source file can embed its own final commit identity.",
+    "unchangedOriginalRepairFiles": [
+      {
+        "path": "V6_BO/src/core/research-daily-conclusion.js",
+        "blobSha": "65f29f3fd4e326a3d8a7200bf0a097dd34f53948"
+      },
+      {
+        "path": "V6_BO/src/core/watch-condition-alert.js",
+        "blobSha": "40e5b21c0eac79237e54a1b6c5b6d7a654fbe7a1"
+      },
+      {
+        "path": "V6_BO/src/core/close-review-evidence.js",
+        "blobSha": "e9ecea0e5ed82031e1ac6a82bff6badb01f29d3d"
+      }
+    ]
   }
 }

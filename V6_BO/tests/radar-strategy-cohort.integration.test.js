@@ -24,3 +24,17 @@ test('editor cohort route does not expose private archive through viewer permiss
  const viewer=await server.request(url,'GET',null,server.viewerToken);a.equal(viewer.body.ok,false);a.equal(viewer.body.result,undefined);
  const editor=await server.request(url);a.equal(editor.body.ok,true);a.equal(editor.body.result.scope,'editor-public-radar-strategy-cohort-v1');a.equal(editor.body.result.canTrade,false);
 });
+
+test('real journal shared scope charges descriptor bytes and records without altering ordinary reads',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-radar-scope-budget-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const root=path.join(dir,'signal');const at=Date.parse(day+'T10:10:00+08:00');const radar=createOpportunityRadar({root,clock:()=>at,canWrite:()=>true});
+ const quote={code,name:'样本股份',price:10,quoteAt:at-500,receivedAt:at-200,quoteSource:'tencent',priceBasis:'unadjusted',quoteMode:'public-live-unverified',pct:0,canNotify:true,canTrade:true};
+ const signal={...quote,ts:at,type:'趋势票',publicMarketDiscovery:true,signalId:'a'.repeat(64),evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},logic:'原条件',strategyVersion:'v1',matchedStrategies:[{id:'radar/a',label:'A',family:'trend'}]};
+ radar.observe({signals:[signal],quotes:[quote]});
+ const {readRadarHistory}=require('../src/core/production-signal-journal');const unbounded=readRadarHistory(root,day,code);a.ok(unbounded.length>0);
+ const files=fs.readdirSync(path.join(root,day,code)).filter(n=>/^[a-f0-9]{64}\.json$/.test(n));a.ok(files.length>0,'original journal fixture must contain at least one evidence file');const bytes=files.reduce((sum,n)=>sum+fs.statSync(path.join(root,day,code,n)).size+1,0);
+ const allowance={remainingBytes:bytes,remainingRecords:files.length};a.deepEqual(readRadarHistory(root,day,code,allowance),unbounded);a.deepEqual(allowance,{remainingBytes:0,remainingRecords:0});
+ a.throws(()=>readRadarHistory(root,day,code,allowance),{code:'SIGNAL_SCOPE_BUDGET'});
+ a.throws(()=>readRadarHistory(root,day,code,{remainingBytes:bytes-1,remainingRecords:files.length}),{code:'SIGNAL_SCOPE_BUDGET'});
+ a.deepEqual(readRadarHistory(root,day,code),unbounded);
+});
