@@ -78,4 +78,6 @@ test('L09 an effective window must also cover the actual member observation befo
  assert.equal(read({}).status,'unknown');
  assert.equal(read({effectiveFrom:frame-2000}).uniqueLeader,code);
  assert.equal(read({effectiveFrom:frame-2000,sourceTimestamp:frame-3000}).status,'unknown');
+ assert.equal(read({observedAt:frame+1000,effectiveFrom:frame-2000,sourceTimestamp:frame+1}).status,'unknown');
+ assert.equal(read({observedAt:frame+1000,effectiveFrom:frame-2000,sourceTimestamp:frame-1}).uniqueLeader,code);
 });

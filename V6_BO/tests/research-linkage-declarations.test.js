@@ -131,6 +131,7 @@ test('L07 original linkage explanation and screen retain the classification inte
  ref.status='observed-unverified';
  const saved=screeningRecord({items:[x.item],asOf:at},{asOf:at,provenance:'synthetic-linkage-declaration-audit'}).rows[0].researchContext;
  assert.equal(saved.status,'partial');
+ assert.equal(saved.sector.status,'unknown');assert.equal(saved.sector.relativeStrength,null);
  assert.equal(saved.evidenceReferences.find(v=>v.kind==='sector').effectiveTo,at);
  assert.equal(saved.evidenceReferences.find(v=>v.kind==='sector').status,'unknown');
 });

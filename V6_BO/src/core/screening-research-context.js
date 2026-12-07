@@ -93,7 +93,10 @@ function freezeContext(item,screenAsOf){
    if(ref.kind==='sector')for(const key of ['effectiveFrom','effectiveTo'])
     if(ref[key]!=null)value[key]=stamp(ref[key])??'invalid';
    const invalidMembership=ref.kind==='sector'&&(ref.effectiveFrom!=null||ref.effectiveTo!=null)&&!sectorMembershipWindow(ref,{asOf:sourceAsOf}).valid;
-   if(invalidMembership){value.reportedStatus=value.status;value.status='unknown';}
+   if(invalidMembership){
+    value.reportedStatus=value.status;value.status='unknown';
+    if(context.sector)context.sector={status:'unknown',name:null,relativeStrength:null,source:null};
+   }
    const unusable=invalidMembership||!contextVisible(ref,sourceAsOf)||evidenceFlags.some(k=>declaredTrue(value[k]))||unusableStatus(value.status)||unusableStatus(value.evidenceStatus)||
     ['simulation','simulated','synthetic','mock','fixture'].includes(value.mode)||
     typeof value.source==='string'&&['simulated','synthetic','mock','fixture'].includes(value.source.trim().toLowerCase())||

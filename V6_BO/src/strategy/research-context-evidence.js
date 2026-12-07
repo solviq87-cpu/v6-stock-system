@@ -92,7 +92,7 @@ function sectorMembershipWindow(e,{asOf,observedAt=e?.observedAt}={}){
  const cutoff=researchInstant(asOf),at=researchInstant(observedAt),receiptAt=researchInstant(e?.observedAt);
  const sourceAt=declared(e,'sourceTimestamp')?researchInstant(e.sourceTimestamp):receiptAt;
  if(!e||typeof e!=='object'||Array.isArray(e)||[cutoff,at,receiptAt,sourceAt].some(t=>t===null)||
-    receiptAt>cutoff||at>cutoff||sourceAt>receiptAt)return {valid:false,reason:'membership-observation-unavailable'};
+    receiptAt>cutoff||at>cutoff||sourceAt>receiptAt||declared(e,'sourceTimestamp')&&sourceAt>at)return {valid:false,reason:'membership-observation-unavailable'};
  const from=declared(e,'effectiveFrom')?researchInstant(e.effectiveFrom):null;
  const to=declared(e,'effectiveTo')?researchInstant(e.effectiveTo):null;
  if(declared(e,'effectiveFrom')&&from===null||declared(e,'effectiveTo')&&to===null||

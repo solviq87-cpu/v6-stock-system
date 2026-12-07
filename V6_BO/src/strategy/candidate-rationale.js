@@ -145,6 +145,15 @@ function priceObservation(stock, quality, asOf) {
 }
 function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = Date.now(),sourceStatus} = {}) {
   const symbol = String(item.symbol || ''), safe = item.quality || {}, l = item.linkageResearch || {};
+  // Keep valid market observations independent when an older projected
+  // sector result is read after its explicit membership interval expired.
+  const membershipRejected=!!l.sectorEvidence&&(l.sectorEvidence.effectiveFrom!=null||l.sectorEvidence.effectiveTo!=null)&&
+    !sectorMembershipWindow(l.sectorEvidence,{asOf}).valid;
+  const resilience=membershipRejected&&l.resilienceResearch?{
+    ...l.resilienceResearch,sectorRegime:'unknown',sectorChangePct:null,relativeToCorePct:null,sectorName:null,sectorSource:null,
+    support:[],risks:[],status:l.resilienceResearch.marketRegime&&l.resilienceResearch.marketRegime!=='unknown'?'market-observed-sector-unverified':'unverified',
+    reason:'sector-membership-interval-invalid'
+  }:l.resilienceResearch;
   const providedRules = matchedRules(item, evaluated),rules=providedRules.slice(0,60);
   const strategyEvaluations=originalStrategyEvaluations(item,evaluated);
   const scannerPassed=item.tradable===true;
@@ -174,7 +183,8 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   if(item?.sectorRotationResearch?.status==='descriptive-unverified'&&item.sectorRotationResearch.riskReview===true)
     risks.push('已绑定板块历史阶段风险：'+text(item.sectorRotationResearch.phase,90));
   for (const risk of l.risks || []) risks.push(text(risk));
-  for (const risk of l.resilienceResearch?.risks || []) risks.push(text(risk));
+  for (const risk of resilience?.risks || []) risks.push(text(risk));
+  if(membershipRejected)risks.push('板块成分生效区间待核对');
   for (const news of item?.issuerEvidence?.riskClues || []) risks.push('公告风险标题待核对：' + text(news.title, 100));
   if ((item?.issuerEvidence?.conflicts || []).length) risks.push('公告标题存在正负面冲突，需核对原文');
   const price=identityOK&&binding!=='ambiguous'?priceObservation(stock,safe,asOf):null;
@@ -197,7 +207,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
       observations.push('同日市场上涨家数占比较高，与个股上涨同向，不证明因果关系');
     if (sectorKnown && sector.relativeStrength >= 70)
       observations.push('所属板块相对强度较高，与个股上涨同期出现，不等于资金驱动已证实');
-    if (sectorKnown && l.resilienceResearch?.sectorRegime === 'countertrend-observed')
+    if (sectorKnown && resilience?.sectorRegime === 'countertrend-observed')
       observations.push('大盘指数普跌时所属板块相对逆势上涨，同期出现不构成上涨因果证明');
     if (rules.some(r => r.family === 'technical-pattern'))
       observations.push('K线出现看涨形态，仅说明走势特征，不构成上涨原因认证');
@@ -227,7 +237,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
       explanation: rules.length ? '命中规则见 rules；研究候选与正式可交易资格分离' : '未找到可追溯的完整规则命中证据'},
     ...(strategyEvaluations!==null?{strategyEvaluations}:{}),
     factors: factorObservations(item), market, sector,
-    marketSectorResilience:l.resilienceResearch||{status:'unverified',marketRegime:'unknown',sectorRegime:'unknown'}, price,
+    marketSectorResilience:resilience||{status:'unverified',marketRegime:'unknown',sectorRegime:'unknown'}, price,
     facts: unique(facts), whyUp, risks: unique(risks).slice(0, 24),
     issuerEvidenceStatus: text(item?.issuerEvidence?.status, 80) || 'unknown',
     limitations: ['研究解释不修改原策略、权重、风险状态或模拟交易指令',
