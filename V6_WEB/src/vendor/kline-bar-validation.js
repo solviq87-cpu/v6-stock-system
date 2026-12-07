@@ -4,7 +4,7 @@
 const numericInput = value =>
  (typeof value === 'number' && Number.isFinite(value)) ||
  (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
-const completeOHLCV = row => !!row && typeof row === 'object' &&
+const completeOHLCV = row => !!row && typeof row === 'object' && !Array.isArray(row) &&
  ['open','high','low','close'].every(key=>numericInput(row[key])) &&
  numericInput(row.volume ?? row.vol) &&
  (row.volume==null||row.vol==null||numericInput(row.volume)&&numericInput(row.vol)&&Number(row.volume)===Number(row.vol));

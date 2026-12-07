@@ -3,7 +3,7 @@
 // module neither scores stocks nor evaluates future returns or changes weights.
 const {createHash}=require('node:crypto');
 const {observedTime}=require('../core/research-calendar-source');
-const {barOwnersMatch}=require('./kline-bar-validation');
+const {barOwnersMatch,completeOHLCV}=require('./kline-bar-validation');
 const {dailyModelClock,modelEvidenceClock,clockFields,nullableSourceFields}=require('./model-evidence-clock');
 const {researchInstant}=require('../core/observed-market-timing');
 const definition=require('../../strategies/public-research-factors.json');
@@ -74,7 +74,7 @@ function featureObservation(stock={},options={}){
   const parent=options.parentEvidence,stockTimes=declaredClocks(stock,cutoff),metadataTimes=declaredClocks(metadata,cutoff,adjustmentAt),parentTimes=declaredClocks(parent,cutoff);
   if(!stockTimes.valid||!metadataTimes.valid||!parentTimes.valid)return stop('CONTEXT_NOT_AVAILABLE_AT_CUTOFF');
   if(!Array.isArray(tradingDates)||tradingDates.length<21||tradingDates.length>20000||
-    tradingDates.some((d,i)=>!dateOK(d)||(i>0&&d<=tradingDates[i-1])))return stop('INVALID_TRADING_CALENDAR');
+    Array.from(tradingDates,(d,i)=>!Object.hasOwn(tradingDates,i)||!dateOK(d)||(i>0&&d<=tradingDates[i-1])).some(Boolean))return stop('INVALID_TRADING_CALENDAR');
   const end=tradingDates.indexOf(asOf);
   if(end<20)return stop('INSUFFICIENT_CALENDAR_HISTORY');
   const requiredDates=tradingDates.slice(end-20,end+1);
@@ -95,7 +95,7 @@ function featureObservation(stock={},options={}){
   const barTimes=[],clocks=[];
   for(const b of window){
     if(b.complete!==true||b.closed===false||b.isClosed===false||b.final===false)return stop('INCOMPLETE_BAR');
-    if(![b.open,b.high,b.low,b.close,b.volume].every(finite)||
+    if(!completeOHLCV(b)||![b.open,b.high,b.low,b.close,b.volume].every(finite)||
       Math.min(b.open,b.high,b.low,b.close)<=0||b.volume<0||
       b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close))return stop('INVALID_OHLCV');
     if(b.suspended===true||b.tradable===false||b.volume===0)return stop('SUSPENDED_OR_ZERO_VOLUME');
