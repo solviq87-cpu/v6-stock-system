@@ -26524,9 +26524,18 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
     const day=u.searchParams.get('day'),revision=u.searchParams.get('revision'),code=u.searchParams.get('code');
+    const asOf=u.searchParams.get('asOf');
+    if(asOf!==null&&(!/^\d{1,15}$/.test(asOf)||!Number.isSafeInteger(Number(asOf))||Number(asOf)<=0||Number(asOf)>Date.now()))return json(res,{ok:false,error:'复盘时点无效'},req);
+    const reviewNow=asOf===null?Date.now():Number(asOf);
+    const caseOffset=u.searchParams.get('caseOffset'),caseLimit=u.searchParams.get('caseLimit');
+    const caseCode=u.searchParams.get('caseCode'),caseCategory=u.searchParams.get('caseCategory');
+    if(caseOffset!==null&&(!/^\d{1,5}$/.test(caseOffset)||Number(caseOffset)>24000)||caseLimit!==null&&(!/^\d{1,3}$/.test(caseLimit)||Number(caseLimit)<1||Number(caseLimit)>100)||
+      caseCode!==null&&!/^\d{6}$/.test(caseCode)||caseCategory!==null&&!['loss','missing','nonexecution','modelCounterexample','pending'].includes(caseCategory))return json(res,{ok:false,error:'案例分页范围无效'},req);
     if(revision&&(!day||!/^\d{6}$/.test(code||'')||!/^[a-f0-9]{64}$/.test(revision)))return json(res,{ok:false,error:'冻结版本身份无效'},req);
-    if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>aShareCalendarDate()))return json(res,{ok:false,error:'复盘日期无效'},req);
-    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day,revision,code}).then(reply=>{
+    if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>aShareCalendarDate(reviewNow)))return json(res,{ok:false,error:'复盘日期无效'},req);
+    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day,revision,code,
+      ...(caseOffset!==null?{caseOffset:Number(caseOffset)}:{}),...(caseLimit!==null?{caseLimit:Number(caseLimit)}:{}),
+      ...(caseCode!==null?{caseCode}:{}),...(caseCategory!==null?{caseCategory}:{}),...(asOf!==null?{now:reviewNow}:{})}).then(reply=>{
       if(requireEditor(res,req.__tok,req))return json(res,reply,req);
     });
   }

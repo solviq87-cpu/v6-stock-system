@@ -392,3 +392,21 @@ test('assigned and fallback public prose preserves setters, short circuit result
  assert.equal(after.out.values[2],'原值');assert.equal(after.out.values[4],0,'nullish fallback preserves an existing zero');
  assert.equal(packPublicText(source,ts).packed,packed.packed,'identical source yields deterministic dictionary bytes');
 });
+
+test('compact dictionary references preserve token boundaries, expression precedence and constructed argument values',()=>{
+ const ts=require('../../V6_WEB/node_modules/typescript'),{inflateRawSync}=require('node:zlib');
+ const prose='原始研究说明必须保留完整证据与未知状态，页面读取不得改变正式判断。',literal=JSON.stringify(prose);
+ const values=Array.from({length:1200},(_,i)=>prose+' 第'+i+'条');
+ const source='(()=>{"use strict";const values='+JSON.stringify(values)+';let assigned;assigned='+literal+';'+
+  'function message(){return'+literal+';}function prefix(){return'+literal+'+1;}function Hold(value){this.value=value;}'+
+  'function choose(value){return value;}globalThis.out={values,assigned,returned:message(),prefix:prefix(),suffix:2+'+literal+
+  ',call:choose('+literal+'),constructed:new Hold('+literal+').value,conditional:true?'+literal+':"无",fallback:""||'+literal+
+  ',kept:0??'+literal+',keys:Object.keys({'+literal+':1})};})();';
+ const packed=packPublicText(source,ts);assert.ok(packed.packed);
+ assert.ok(packed.bundle.includes('values=[__fyT['),'array references do not spend redundant grouping bytes');
+ assert.ok(packed.bundle.includes('return(__fyT['),'adjacent keyword and reference retain their lexical boundary');
+ const before={},after={__fyT:Object.freeze(JSON.parse(inflateRawSync(Buffer.from(packed.packed,'base64')).toString('utf8')))};
+ vm.runInNewContext(source,before);vm.runInNewContext(packed.bundle,after);
+ assert.equal(JSON.stringify(after.out),JSON.stringify(before.out));
+ assert.equal(after.out.kept,0);assert.deepEqual(Array.from(after.out.keys),[prose]);
+});

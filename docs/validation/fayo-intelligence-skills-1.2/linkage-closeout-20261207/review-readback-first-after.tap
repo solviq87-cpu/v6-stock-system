@@ -1,0 +1,634 @@
+TAP version 13
+# Subtest: the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday
+ok 1 - the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday
+  ---
+  duration_ms: 197.771892
+  type: 'test'
+  ...
+# Subtest: lost sources, verified empty, no freeze and late snapshots stay distinct
+ok 2 - lost sources, verified empty, no freeze and late snapshots stay distinct
+  ---
+  duration_ms: 26.131762
+  type: 'test'
+  ...
+# Subtest: a pending receipt stops certifying the read view when a trading-day outcome first becomes due
+ok 3 - a pending receipt stops certifying the read view when a trading-day outcome first becomes due
+  ---
+  duration_ms: 58.513184
+  type: 'test'
+  ...
+# Subtest: missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection
+ok 4 - missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection
+  ---
+  duration_ms: 47.16241
+  type: 'test'
+  ...
+# Subtest: isolated native review endpoint leaves missing records unknown and keeps the viewer outside the private journal
+ok 5 - isolated native review endpoint leaves missing records unknown and keeps the viewer outside the private journal
+  ---
+  duration_ms: 1359.743453
+  type: 'test'
+  ...
+# Subtest: exchange-sample coverage keeps absent prices, explicit suspension, duplicate identifiers and the unknown listed denominator
+ok 6 - exchange-sample coverage keeps absent prices, explicit suspension, duplicate identifiers and the unknown listed denominator
+  ---
+  duration_ms: 2.023201
+  type: 'test'
+  ...
+# Subtest: the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict
+ok 7 - the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict
+  ---
+  duration_ms: 1.115259
+  type: 'test'
+  ...
+# Subtest: native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries
+ok 8 - native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries
+  ---
+  duration_ms: 3.891349
+  type: 'test'
+  ...
+# Subtest: an opening receipt visible by 09:30 may describe a gap; a later close or a late opening receipt cannot explain it
+ok 9 - an opening receipt visible by 09:30 may describe a gap; a later close or a late opening receipt cannot explain it
+  ---
+  duration_ms: 0.583688
+  type: 'test'
+  ...
+# Subtest: backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates
+ok 10 - backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates
+  ---
+  duration_ms: 0.370177
+  type: 'test'
+  ...
+# Subtest: the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair
+ok 11 - the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair
+  ---
+  duration_ms: 1.811681
+  type: 'test'
+  ...
+# Subtest: four-stage review compares consecutive exchange sessions and preserves the original receipt
+ok 12 - four-stage review compares consecutive exchange sessions and preserves the original receipt
+  ---
+  duration_ms: 52.669249
+  type: 'test'
+  ...
+# Subtest: four-stage review accepts the immediately preceding exchange session at the frozen cutoff
+ok 13 - four-stage review accepts the immediately preceding exchange session at the frozen cutoff
+  ---
+  duration_ms: 0.654182
+  type: 'test'
+  ...
+# Subtest: a frozen zero requires a complete original scan; contradictory archived zero stays unknown after restart
+ok 14 - a frozen zero requires a complete original scan; contradictory archived zero stays unknown after restart
+  ---
+  duration_ms: 72.234562
+  type: 'test'
+  ...
+# Subtest: closed session cannot be backfilled as an originally frozen weekend or lunch candidate
+ok 15 - closed session cannot be backfilled as an originally frozen weekend or lunch candidate
+  ---
+  duration_ms: 3.623593
+  type: 'test'
+  ...
+# Subtest: a new completed scan receipt remains distinguishable even if both observed zero picks
+ok 16 - a new completed scan receipt remains distinguishable even if both observed zero picks
+  ---
+  duration_ms: 20.952474
+  type: 'test'
+  ...
+# Subtest: same-key retry must reconfirm journal directory sync after a write has become visible
+ok 17 - same-key retry must reconfirm journal directory sync after a write has become visible
+  ---
+  duration_ms: 17.084682
+  type: 'test'
+  ...
+# Subtest: ambiguous paper entries and a paper fill without a settled exit have no executable net return
+ok 18 - ambiguous paper entries and a paper fill without a settled exit have no executable net return
+  ---
+  duration_ms: 0.812769
+  type: 'test'
+  ...
+# Subtest: shared PC and mobile view labels reconciled, zero, nonexecuted and unknown returns separately
+ok 19 - shared PC and mobile view labels reconciled, zero, nonexecuted and unknown returns separately
+  ---
+  duration_ms: 22.442122
+  type: 'test'
+  ...
+# Subtest: review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads
+ok 20 - review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads
+  ---
+  duration_ms: 0.659057
+  type: 'test'
+  ...
+# Subtest: review backfill separates permission refusal, incomplete archive and short recoverable failure
+ok 21 - review backfill separates permission refusal, incomplete archive and short recoverable failure
+  ---
+  duration_ms: 1.05075
+  type: 'test'
+  ...
+# Subtest: one repeatedly failed source does not occupy another source for the same stock
+ok 22 - one repeatedly failed source does not occupy another source for the same stock
+  ---
+  duration_ms: 0.395548
+  type: 'test'
+  ...
+# Subtest: runtime and frozen journal retain material control and selected inputs once per original quote
+ok 23 - runtime and frozen journal retain material control and selected inputs once per original quote
+  ---
+  duration_ms: 73.207727
+  type: 'test'
+  ...
+# Subtest: original control journal changes on a new price under the same role and reason
+ok 24 - original control journal changes on a new price under the same role and reason
+  ---
+  duration_ms: 14.327291
+  type: 'test'
+  ...
+# Subtest: a legacy freeze is revalidated under its original receipt without a migration write
+ok 25 - a legacy freeze is revalidated under its original receipt without a migration write
+  ---
+  duration_ms: 25.307471
+  type: 'test'
+  ...
+# Subtest: revoking and restoring primary during collection cannot record success or suppress a fresh epoch
+ok 26 - revoking and restoring primary during collection cannot record success or suppress a fresh epoch
+  ---
+  duration_ms: 1.065836
+  type: 'test'
+  ...
+# Subtest: existing scheduler advances through all five follow-ups and the backlog without another timer
+ok 27 - existing scheduler advances through all five follow-ups and the backlog without another timer
+  ---
+  duration_ms: 0.358908
+  type: 'test'
+  ...
+# Subtest: L32 stored displayed gross change cannot contradict the original saved OHLC return
+ok 28 - L32 stored displayed gross change cannot contradict the original saved OHLC return
+  ---
+  duration_ms: 109.231055
+  type: 'test'
+  ...
+# Subtest: L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+ok 29 - L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+  ---
+  duration_ms: 249.070813
+  type: 'test'
+  ...
+# Subtest: L32 cached valid prices remain identical and cannot acquire invented execution returns
+not ok 30 - L32 cached valid prices remain identical and cannot acquire invented execution returns
+  ---
+  duration_ms: 33.856057
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:32:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          archiveHash: '5cea2a10afed789e756ecfdca6ba6af52bf4a53880dca529cb597907589b96aa',
+          benchmark: {
+            changePct: 1.0000000000000009,
+    ...
+            startPrice: 3000,
+    -       startSource: undefined,
+            status: 'observed',
+            target: '2026-11-23'
+          },
+          changePct: 5.000000000000004,
+          days: 1,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      days: 1
+      target: '2026-11-23'
+      status: 'observed'
+      ohlc:
+        open: 10
+        high: 11
+        low: 9
+        close: 10.5
+      changePct: 5.000000000000004
+      execution: 'unknown'
+      benchmark:
+        code: '1.000001'
+        target: '2026-11-23'
+        startPrice: 3000
+        startAt: 1795140599500
+        status: 'observed'
+        closePrice: 3030
+        endSource: 'isolated original index'
+        receivedAt: 1795421400000
+        changePct: 1.0000000000000009
+        referenceHash: 'badb4a6148f7541a57f40d43508aa5d567232d750f529187637a8732c1918067'
+      netReturn: ~
+      source: 'tencent'
+      receivedAt: 1795421400000
+      archiveHash: '5cea2a10afed789e756ecfdca6ba6af52bf4a53880dca529cb597907589b96aa'
+      observationHash: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+      rawChangePct: 5.000000000000004
+      touches:
+        target: false
+        stop: false
+      order: ~
+      windowEvidenceVersion: 'complete-original-window-v1'
+      windowEvidenceDates:
+        0: '2026-11-23'
+    1:
+      days: 3
+      target: '2026-11-25'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+    2:
+      days: 5
+      target: '2026-11-27'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+    3:
+      days: 10
+      target: '2026-12-04'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+    4:
+      days: 20
+      target: '2026-12-18'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+  actual:
+    0:
+      archiveHash: '5cea2a10afed789e756ecfdca6ba6af52bf4a53880dca529cb597907589b96aa'
+      benchmark:
+        changePct: 1.0000000000000009
+        closePrice: 3030
+        code: '1.000001'
+        endSource: 'isolated original index'
+        receivedAt: 1795421400000
+        referenceHash: 'badb4a6148f7541a57f40d43508aa5d567232d750f529187637a8732c1918067'
+        startAt: 1795140599500
+        startPrice: 3000
+        status: 'observed'
+        target: '2026-11-23'
+      changePct: 5.000000000000004
+      days: 1
+      execution: 'unknown'
+      netReturn: ~
+      observationHash: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+      ohlc:
+        close: 10.5
+        high: 11
+        low: 9
+        open: 10
+      order: ~
+      rawChangePct: 5.000000000000004
+      receivedAt: 1795421400000
+      source: 'tencent'
+      status: 'observed'
+      target: '2026-11-23'
+      touches:
+        stop: false
+        target: false
+      windowEvidenceDates:
+        0: '2026-11-23'
+      windowEvidenceVersion: 'complete-original-window-v1'
+    1:
+      benchmark: ~
+      changePct: ~
+      days: 3
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-11-25'
+    2:
+      benchmark: ~
+      changePct: ~
+      days: 5
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-11-27'
+    3:
+      benchmark: ~
+      changePct: ~
+      days: 10
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-12-04'
+    4:
+      benchmark: ~
+      changePct: ~
+      days: 20
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-12-18'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:33:98)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: L33 stored execution views require original source readback instead of a matching decision ID alone
+ok 31 - L33 stored execution views require original source readback instead of a matching decision ID alone
+  ---
+  duration_ms: 39.214471
+  type: 'test'
+  ...
+# Subtest: L33 duplicate execution receipt identities cannot silently select the first positive copy
+ok 32 - L33 duplicate execution receipt identities cannot silently select the first positive copy
+  ---
+  duration_ms: 41.460732
+  type: 'test'
+  ...
+# Subtest: L32 standalone index fallback rejects internally inconsistent prior receipts
+ok 33 - L32 standalone index fallback rejects internally inconsistent prior receipts
+  ---
+  duration_ms: 0.567379
+  type: 'test'
+  ...
+# Subtest: 01 all five fixed original windows include every covered session and same original target
+ok 34 - 01 all five fixed original windows include every covered session and same original target
+  ---
+  duration_ms: 69.58638
+  type: 'test'
+  ...
+# Subtest: 02 missing intermediate session remains recoverable missing instead of invented long-window return
+ok 35 - 02 missing intermediate session remains recoverable missing instead of invented long-window return
+  ---
+  duration_ms: 24.040324
+  type: 'test'
+  ...
+# Subtest: 03 older valid intermediate evidence cannot substitute for a missing row in the chosen target archive
+ok 36 - 03 older valid intermediate evidence cannot substitute for a missing row in the chosen target archive
+  ---
+  duration_ms: 27.930222
+  type: 'test'
+  ...
+# Subtest: 04 duplicate intermediate session remains an explicit conflict
+ok 37 - 04 duplicate intermediate session remains an explicit conflict
+  ---
+  duration_ms: 20.122125
+  type: 'test'
+  ...
+# Subtest: 05 same-target archive with contradictory intermediate price cannot manufacture an observed return
+ok 38 - 05 same-target archive with contradictory intermediate price cannot manufacture an observed return
+  ---
+  duration_ms: 27.468938
+  type: 'test'
+  ...
+# Subtest: 06 earlier same-source conflicting intermediate receipt is not ignored by later target archive
+ok 39 - 06 earlier same-source conflicting intermediate receipt is not ignored by later target archive
+  ---
+  duration_ms: 25.15594
+  type: 'test'
+  ...
+# Subtest: 07 wrong security at an intermediate session cannot enter a mature window
+ok 40 - 07 wrong security at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 20.886015
+  type: 'test'
+  ...
+# Subtest: 08 wrong source at an intermediate session cannot enter a mature window
+ok 41 - 08 wrong source at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 22.270091
+  type: 'test'
+  ...
+# Subtest: 09 wrong currency at an intermediate session cannot enter a mature window
+ok 42 - 09 wrong currency at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 20.736244
+  type: 'test'
+  ...
+# Subtest: 10 adjusted price basis at an intermediate session cannot enter a mature window
+ok 43 - 10 adjusted price basis at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 19.973525
+  type: 'test'
+  ...
+# Subtest: 11 late original knowledge at an intermediate session cannot enter a mature window
+ok 44 - 11 late original knowledge at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 16.761343
+  type: 'test'
+  ...
+# Subtest: 12 late original receipt at an intermediate session cannot enter a mature window
+ok 45 - 12 late original receipt at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 15.876987
+  type: 'test'
+  ...
+# Subtest: 13 malformed OHLC at an intermediate session cannot enter a mature window
+ok 46 - 13 malformed OHLC at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 17.044982
+  type: 'test'
+  ...
+# Subtest: 14 incomplete bar at an intermediate session cannot enter a mature window
+ok 47 - 14 incomplete bar at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 19.166532
+  type: 'test'
+  ...
+# Subtest: 15 invalid volume at an intermediate session cannot enter a mature window
+ok 48 - 15 invalid volume at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 20.020129
+  type: 'test'
+  ...
+# Subtest: 16 suspended bar at an intermediate session cannot enter a mature window
+ok 49 - 16 suspended bar at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 17.904277
+  type: 'test'
+  ...
+# Subtest: 17 explicitly nontradable bar at an intermediate session cannot enter a mature window
+ok 50 - 17 explicitly nontradable bar at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 19.714301
+  type: 'test'
+  ...
+# Subtest: 18 empty traded volume at an intermediate session cannot enter a mature window
+ok 51 - 18 empty traded volume at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 17.834947
+  type: 'test'
+  ...
+# Subtest: 19 ambiguous explicit conflict flag at an intermediate session cannot enter a mature window
+ok 52 - 19 ambiguous explicit conflict flag at an intermediate session cannot enter a mature window
+  ---
+  duration_ms: 24.579289
+  type: 'test'
+  ...
+# Subtest: 20 unknown corporate action still preserves raw target OHLC without attributed return
+ok 53 - 20 unknown corporate action still preserves raw target OHLC without attributed return
+  ---
+  duration_ms: 22.824114
+  type: 'test'
+  ...
+# Subtest: 21 explicit target or archive conflict does not become a T+1 return
+ok 54 - 21 explicit target or archive conflict does not become a T+1 return
+  ---
+  duration_ms: 51.899789
+  type: 'test'
+  ...
+# Subtest: 22 duplicated saved fact keys do not select whichever row appeared last
+ok 55 - 22 duplicated saved fact keys do not select whichever row appeared last
+  ---
+  duration_ms: 25.423891
+  type: 'test'
+  ...
+# Subtest: 23 duplicated stored horizon is a conflict only for that horizon
+ok 56 - 23 duplicated stored horizon is a conflict only for that horizon
+  ---
+  duration_ms: 25.126976
+  type: 'test'
+  ...
+# Subtest: 24 valid older T+1 remains readable; old long-window receipt needs original archive revalidation
+ok 57 - 24 valid older T+1 remains readable; old long-window receipt needs original archive revalidation
+  ---
+  duration_ms: 32.576177
+  type: 'test'
+  ...
+# Subtest: 25 corrupted saved value, source, time, hash or coverage cannot certify current observed result
+ok 58 - 25 corrupted saved value, source, time, hash or coverage cannot certify current observed result
+  ---
+  duration_ms: 206.436511
+  type: 'test'
+  ...
+# Subtest: 26 nonobserved saved status cannot carry a usable attributed return
+ok 59 - 26 nonobserved saved status cannot carry a usable attributed return
+  ---
+  duration_ms: 25.971031
+  type: 'test'
+  ...
+# Subtest: 27 original analysis guard rejects all declared ambiguous conflict aliases without mutating legitimate false
+ok 60 - 27 original analysis guard rejects all declared ambiguous conflict aliases without mutating legitimate false
+  ---
+  duration_ms: 0.504611
+  type: 'test'
+  ...
+# Subtest: 28 earlier nontradable or suspended receipts cannot be hidden by a later otherwise identical bar
+ok 61 - 28 earlier nontradable or suspended receipts cannot be hidden by a later otherwise identical bar
+  ---
+  duration_ms: 118.933791
+  type: 'test'
+  ...
+# Subtest: 29 nested parent and bar evidence conflicts or withdrawals cannot reach a mature review
+ok 62 - 29 nested parent and bar evidence conflicts or withdrawals cannot reach a mature review
+  ---
+  duration_ms: 135.643608
+  type: 'test'
+  ...
+# Subtest: 30 explicitly pre-close or internally reversed daily receipt clocks cannot certify returns
+ok 63 - 30 explicitly pre-close or internally reversed daily receipt clocks cannot certify returns
+  ---
+  duration_ms: 207.097927
+  type: 'test'
+  ...
+# Subtest: 31 coherent closing evidence and explicit false conflicts preserve existing five-window results
+ok 64 - 31 coherent closing evidence and explicit false conflicts preserve existing five-window results
+  ---
+  duration_ms: 23.160646
+  type: 'test'
+  ...
+# Subtest: original paper entry compatibility and detailed projections agree on the same verified fill
+ok 65 - original paper entry compatibility and detailed projections agree on the same verified fill
+  ---
+  duration_ms: 3.356316
+  type: 'test'
+  ...
+# Subtest: missing blank or non-string original event identity cannot certify an entry in either view
+ok 66 - missing blank or non-string original event identity cannot certify an entry in either view
+  ---
+  duration_ms: 0.450779
+  type: 'test'
+  ...
+# Subtest: malformed or oversized original event identities remain unknown in both views
+ok 67 - malformed or oversized original event identities remain unknown in both views
+  ---
+  duration_ms: 0.291199
+  type: 'test'
+  ...
+# Subtest: missing or invalid original plan identity cannot certify a paper entry in either view
+ok 68 - missing or invalid original plan identity cannot certify a paper entry in either view
+  ---
+  duration_ms: 0.291956
+  type: 'test'
+  ...
+# Subtest: duplicate matching checklist rows cannot create a fill from their first entry
+ok 69 - duplicate matching checklist rows cannot create a fill from their first entry
+  ---
+  duration_ms: 0.24608
+  type: 'test'
+  ...
+# Subtest: wrong receipt hash or an unknown original checklist state does not qualify
+ok 70 - wrong receipt hash or an unknown original checklist state does not qualify
+  ---
+  duration_ms: 0.14921
+  type: 'test'
+  ...
+# Subtest: invalid time price quantity and source remain blocked by the original projection
+ok 71 - invalid time price quantity and source remain blocked by the original projection
+  ---
+  duration_ms: 0.312191
+  type: 'test'
+  ...
+# Subtest: G07 real private HTTP reads original frozen discovery and exact reconciled manual costs while viewers and public state cannot receive them
+ok 72 - G07 real private HTTP reads original frozen discovery and exact reconciled manual costs while viewers and public state cannot receive them
+  ---
+  duration_ms: 2265.06781
+  type: 'test'
+  ...
+1..72
+# tests 72
+# suites 0
+# pass 71
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3777.094858

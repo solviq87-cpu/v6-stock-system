@@ -95,21 +95,26 @@ function publicContextView(context,asOf){
  // Recompute descriptive ratios from compatible complete, disjoint receipts.
  // Explicitly contradictory scope, status or child metadata cannot be repaired
  // by a later batch receipt. Legacy undeclared scope remains unverified.
- const adverse=r=>['sourceConflict','conflict','simulated','synthetic','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(r,k)&&r[k]!==false)||
-  ['unknown','unavailable','partial-evidence','retracted','conflict'].includes(r.status);
- const scopeKeys=['scope','universeScope','board','universeId'];
+ const adverseDeclaration=r=>record(r)&&(
+  ['sourceConflict','quoteSourceConflict','conflict','simulated','synthetic','mock','fixture','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>Object.hasOwn(r,k)&&r[k]!==false)||
+  ['status','evidenceStatus'].some(k=>typeof r[k]==='string'&&/^(?:unknown|unavailable|partial-evidence|conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(r[k].trim()))||
+  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>r[k]!=null));
+ const adverse=r=>!record(r)||[r,r.quality,r.feed].some(adverseDeclaration);
+ const sourceCompatible=r=>['source','provider','upstream'].every(k=>r[k]==null||r[k]==='eastmoney');
+ const scopeKeys=['scope','universeScope','board','universe','universeId','scopeId'];
  const scopeValue=(r,k)=>typeof r?.[k]==='string'&&r[k].trim()?r[k]:null;
+ if(adverse(context)||!sourceCompatible(context)||!flowClocksOK(context,retrievedAt))return out;
  const projectPool=(p,kind)=>{
   if(!record(p)||!available(p)||p.source!==undefined&&p.source!=='eastmoney'||!day(p.tradeDate)||p.tradeDate!==context.tradeDate||!Array.isArray(p.records)||p.records.length>10000)return null;
   const received=p.retrievedAt==null?retrievedAt:flowTime(p.retrievedAt);
   if(!flowClock(received)||received>retrievedAt||!flowClocksOK(p,received))return null;
   const rows=Array.from(p.records),symbols=rows.map(r=>r?.symbol);
-  const valid=!adverse(p)&&(p.requestedDate==null||p.requestedDate===p.tradeDate)&&(p.dateMatched==null||p.dateMatched===true)&&
+  const valid=!adverse(p)&&sourceCompatible(p)&&(p.requestedDate==null||p.requestedDate===p.tradeDate)&&(p.dateMatched==null||p.dateMatched===true)&&
    (p.fetchedCount==null||p.fetchedCount===rows.length)&&(p.invalidCount==null||p.invalidCount===0)&&
    (p.kind==null||p.kind===kind)&&(p.poolType==null||p.poolType===kind)&&
    scopeKeys.every(k=>p[k]==null||scopeValue(p,k)!==null)&&symbols.every(s=>typeof s==='string'&&/^\d{6}$/.test(s))&&new Set(symbols).size===symbols.length&&
    rows.every(r=>record(r)&&!adverse(r)&&(r.code==null||r.code===r.symbol)&&(r.tradeDate==null||r.tradeDate===p.tradeDate)&&
-    (r.source==null||r.source==='eastmoney')&&(r.provider==null||r.provider==='eastmoney')&&flowClocksOK(r,received));
+    sourceCompatible(r)&&scopeKeys.every(k=>r[k]==null||scopeValue(r,k)!==null&&scopeValue(r,k)===scopeValue(p,k))&&flowClocksOK(r,received));
   return {tradeDate:p.tradeDate,fetchedCount:rows.length,totalCount:Number.isSafeInteger(p.totalCount)&&p.totalCount>=0?p.totalCount:null,
    complete:valid&&p.complete===true&&p.partial===false&&p.totalCount===rows.length,symbols,sourceTimestamp:null,
    retrievedAt:received,originalReceiptDeclared:p.retrievedAt!=null,scope:Object.fromEntries(scopeKeys.map(k=>[k,scopeValue(p,k)])),...flags};
@@ -117,8 +122,8 @@ function publicContextView(context,asOf){
  const sealed=projectPool(pools?.sealed,'sealed'),broken=projectPool(pools?.broken,'broken');
  if(sealed&&broken){
   const overlap=sealed.symbols.some(s=>broken.symbols.includes(s)),total=sealed.fetchedCount+broken.fetchedCount;
-  const sameScope=scopeKeys.every(k=>sealed.scope[k]===broken.scope[k]&&(pools[k]==null||scopeValue(pools,k)!==null&&scopeValue(pools,k)===sealed.scope[k]));
-  const parentCompatible=(pools.tradeDate==null||pools.tradeDate===context.tradeDate)&&pools.complete!==false&&pools.overlapDetected!==true&&!adverse(pools);
+  const sameScope=scopeKeys.every(k=>sealed.scope[k]===broken.scope[k]&&[pools,context].every(r=>r[k]==null||scopeValue(r,k)!==null&&scopeValue(r,k)===sealed.scope[k]));
+  const parentCompatible=(pools.tradeDate==null||pools.tradeDate===context.tradeDate)&&pools.complete!==false&&pools.overlapDetected!==true&&!adverse(pools)&&sourceCompatible(pools)&&flowClocksOK(pools,retrievedAt);
   const complete=sealed.complete&&broken.complete&&!overlap&&sameScope&&parentCompatible;
   out.sentiment={status:complete?'descriptive-unverified':'unknown',tradeDate:context.tradeDate,sealed,broken,complete,
    scopeStatus:!sameScope?'conflicting-scope':scopeKeys.some(k=>sealed.scope[k]!==null)?'same-declared-scope-unverified':'scope-not-declared',

@@ -14,7 +14,13 @@ function settledReturn(pick,plans,confirmed,now){
  if(plans.length!==1)return {...unknown,reason:plans.length?'ambiguous-plans':'no-matching-plan'};
  const plan=plans[0];
  if(!Number.isSafeInteger(plan.frozenAt)||!Array.isArray(plan.fills)||plan.frozenAt<pick.at||plan.frozenAt>now||plan.fills.some(f=>!Number.isSafeInteger(f?.executedAt)||f.executedAt<plan.frozenAt||f.executedAt>now))return {...unknown,reason:'outside-frozen-selection'};
- if(plan.notExecuted)return {...unknown,status:'not-executed',reason:'manual-nonexecution-receipt'};
+ if(plan.notExecuted){
+  const receipt=plan.notExecuted;
+  if(plan.fills.length||!hash(plan.id)||!time(receipt.recordedAt)||receipt.recordedAt<plan.frozenAt||receipt.recordedAt>now||
+   typeof receipt.reason!=='string'||!receipt.reason.trim())return {...unknown,reason:'nonexecution-source-invalid'};
+  return {...unknown,status:'not-executed',reason:'manual-nonexecution-receipt',planRecordId:plan.id,decisionId:pick.decisionId,
+   symbol:pick.code,recordedAt:receipt.recordedAt,nonexecutionReason:receipt.reason};
+ }
  const {row,gap}=require('../research/shortline-manual-import').reconciledManualSettlement(plan,now,confirmed.positions);
  if(!row||!row.snapshotVerified||typeof row.costBasis!=='number'||!Number.isFinite(row.costBasis)||row.costBasis<=0||
   typeof row.pnlAmount!=='number'||!Number.isFinite(row.pnlAmount)||!Number.isFinite(100*row.pnlAmount/row.costBasis)||

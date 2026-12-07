@@ -142,11 +142,14 @@ const rejectedPoolDeclaration=row=>!!row&&typeof row==='object'&&(
 const rejectedPoolRow=row=>!!row&&(rejectedPoolDeclaration(row)||rejectedPoolDeclaration(row.quality)||rejectedPoolDeclaration(row.feed));
 const explicitlyRejectedPool=(pool,day)=>!!day&&normalizeDay(day)===day&&pool?.tradeDate===day&&(
  rejectedPoolRow(pool)||Array.isArray(pool.records)&&pool.records.length<=10000&&pool.records.some(rejectedPoolRow));
+const poolScopeKeys=['source','provider','scope','universeScope','board','universe','universeId','scopeId'];
+const poolScopeValid=row=>poolScopeKeys.every(k=>row[k]==null||typeof row[k]==='string'&&row[k].trim().length>0);
 const poolRowValid=(row,pool,day)=>!poolBad(row)&&typeof row.symbol==='string'&&/^\d{6}$/.test(row.symbol)&&
  (row.code==null||row.code===row.symbol)&&(row.tradeDate==null||row.tradeDate===day)&&
- ['source','provider'].every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]);
-const samePoolScope=(a,b)=>['source','provider','scope','universe','universeId','scopeId'].every(k=>a[k]==null&&b[k]==null||a[k]!=null&&a[k]===b[k]);
+ poolScopeValid(row)&&poolScopeKeys.every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]);
+const samePoolScope=(a,b)=>poolScopeKeys.every(k=>a[k]==null&&b[k]==null||a[k]!=null&&a[k]===b[k]);
 const completePool=(pool,day)=>poolMatches(pool,day)&&pool.complete===true&&pool.partial!==true&&!poolBad(pool)&&
+ poolScopeValid(pool)&&
  Number.isSafeInteger(pool.totalCount)&&pool.totalCount===pool.records.length&&
  (pool.requestedDate==null||pool.requestedDate===day)&&(pool.dateMatched==null||pool.dateMatched===true)&&
  (pool.fetchedCount==null||pool.fetchedCount===pool.records.length)&&(pool.invalidCount==null||pool.invalidCount===0)&&
@@ -162,7 +165,7 @@ function promotionPool(pool){
   seen.add(symbol);
   records.push({symbol,name:typeof row.name==='string'?row.name.slice(0,80):null,consecutiveLimits:height(row)});
  }
- return {tradeDate:pool.tradeDate,complete:true,totalCount:records.length,records,...Object.fromEntries(['source','provider','scope','universe','universeId','scopeId'].filter(k=>pool[k]!=null).map(k=>[k,pool[k]]))};
+ return {tradeDate:pool.tradeDate,complete:true,totalCount:records.length,records,...Object.fromEntries(poolScopeKeys.filter(k=>pool[k]!=null).map(k=>[k,pool[k]]))};
 }
 
 function createPromotionStore(file,canPersist){
@@ -247,6 +250,13 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
   if(currentRejected)return null;
   const sanitize=report=>{
    if(!report)return report;
+   const brokenValid=completePool(report.broken,day),sealedValid=completePool(report.sealed,day);
+   const symbols=sealedValid?new Set(report.sealed.records.map(row=>row.symbol)):null;
+   const paired=sealedValid&&brokenValid&&samePoolScope(report.sealed,report.broken)&&
+    !report.broken.records.some(row=>symbols.has(row.symbol));
+   if(!paired)report={...report,sealRate:null,
+    broken:report.broken&&!brokenValid?{...report.broken,complete:false,partial:true}:report.broken,
+    poolPair:{...report.poolPair,compatible:false,basis:'retained-pair-invalid',quoteTimeVerified:false,canTrade:false}};
    const rejected=denials(day,report.promotion?.previousDay);
    return rejected?{...report,promotion:rejected.previousSealed?null:report.promotion,poolRejections:rejected}:report;
   };
@@ -332,7 +342,9 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
     }
     if(previousPools.isRejected(day,field))return null;
     if(completePool(older?.[field],day))return recover(field,null);
-    return poolMatches(fresh,day)?fresh:null;
+    // Retain partial diagnostics, but never pass the supplier's rejected
+    // completeness declaration to consumers that use it as their gate.
+    return poolMatches(fresh,day)?{...fresh,complete:false,partial:true}:null;
    }
    const sealed=choosePool('sealed',freshSealed);
    const broken=choosePool('broken',freshBroken);

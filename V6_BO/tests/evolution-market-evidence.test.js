@@ -83,6 +83,28 @@ test('59 chooses the latest known revision for each report without leaking later
  const after=financial({financials:{versions:[v2,v1]},code:'600000',asOf:second});assert.equal(after.metrics.find(m=>m.id==='roePct').value,-4);assert.ok(after.risks.some(r=>r.id==='roePct'));assert.equal(after.metrics.find(m=>m.id==='roePct').evidence.recordedAt,second);
  assert.equal(financial({financials:{versions:[v1,{...v2,simulated:true}]},code:'600000',asOf:second}).metrics.find(m=>m.id==='roePct').value,12);
 });
+test('L17 a newly disclosed or revised F10 report cannot borrow missing financial fields from an older report',()=>{
+ const first=t('2026-11-02T10:00:00'),second=t('2026-11-05T10:00:00'),third=t('2026-11-06T10:00:00');
+ const v1=finance(financialRow(),first),v2=finance({...financialRow(),ROEJQ:null,XSMLL:null,PARENTNETPROFITTZ:null,UPDATE_DATE:'2026-11-04'},second);
+ const lateOld=finance(financialRow(),third),read=(versions,asOf)=>financial({financials:{versions},code:'600000',asOf});
+ for(const versions of [[v1,v2,lateOld],[lateOld,v2,v1]]){
+  assert.equal(read(versions,second-1).metrics.find(m=>m.id==='roePct').value,12,'the earlier cutoff keeps the original receipt');
+  const current=read(versions,third);
+  for(const field of ['roePct','grossMarginPct','earningsGrowthPct'])assert.equal(current.metrics.find(m=>m.id===field).value,null,field+' must remain a current-revision gap');
+  assert.equal(current.metrics.find(m=>m.id==='revenueGrowthPct').value,4);
+  assert.equal(current.metrics.find(m=>m.id==='revenueGrowthPct').evidence.recordedAt,second,'a later download of an older UPDATE_DATE cannot restore that older revision');
+ }
+ const older=finance({...financialRow(),REPORT_DATE:'2026-06-30',NOTICE_DATE:'2026-08-30',UPDATE_DATE:'2026-08-30'},first);
+ assert.equal(read([older,v2],second).metrics.find(m=>m.id==='roePct').value,null,'a new reporting period must not be patched with an old period');
+});
+test('L17 a same-source typed copy cannot fill a missing field in the current raw F10 report',()=>{
+ const at=t('2026-11-05T10:00:00'),raw=finance({...financialRow(),ROEJQ:null},at);
+ const copy={code:'600000',value:99,unit:'percent',source:'eastmoney-financials',reportDate:'2026-09-30',publicationDate:'2026-10-30',updatedDate:'2026-10-30',recordedAt:at,availableAt:at,evidenceHash:'b'.repeat(64),revisionId:'typed-copy'};
+ raw.features={roePct:copy};
+ assert.equal(financial({financials:raw,code:'600000',asOf:at}).metrics.find(m=>m.id==='roePct').value,null);
+ const independent={symbol:'600000',features:{receivableGrowthPct:{...copy,source:'audited-report-unit-case',value:0}}};
+ assert.equal(financial({financials:{versions:[raw,independent]},code:'600000',asOf:at}).metrics.find(m=>m.id==='receivableGrowthPct').value,0,'an independently identified supplementary observation retains its own contract');
+});
 test('59 optional evidence requires disclosure, revision, receipt, units and identity',()=>{
  const at=t('2026-11-02T10:00:00'),e={code:'600000',value:0.5,unit:'ratio',source:'audited-report-unit-case',reportDate:'2026-09-30',publicationDate:'2026-10-30',updatedDate:'2026-10-30',recordedAt:at,availableAt:at,evidenceHash:'a'.repeat(64),revisionId:'r1'};
  const f={symbol:'600000',features:{operatingCashToProfit:e}},read=financials=>financial({financials,code:'600000',asOf:at}).metrics.find(m=>m.id==='operatingCashToProfit');

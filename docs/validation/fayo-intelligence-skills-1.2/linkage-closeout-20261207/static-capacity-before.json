@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "FAYO artifact identity is invalid: exceeds 2097152 byte limit (2099758 bytes)"
+}

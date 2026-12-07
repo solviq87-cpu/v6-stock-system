@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "baseline": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "formalClosure": false,
+  "originalIds": [
+    "L17",
+    "L20",
+    "L21",
+    "L32",
+    "L33"
+  ],
+  "firstFullNative": {
+    "command": "npm test",
+    "counts": {
+      "tests": 14840,
+      "suites": 0,
+      "pass": 14804,
+      "fail": 31,
+      "cancelled": 0,
+      "skipped": 5,
+      "todo": 0
+    },
+    "fullLogSha256": "9d7ab987c6b059909c2f62591cd4b910eef2ebbcd6c3d5b164bb3e141a417709",
+    "failuresEvidence": "full-native-first-failures.txt",
+    "notPassed": true,
+    "diagnosis": "Original full runner put /usr/bin/python3 on PATH. ML Python defaulted to it because /opt/pyvenv is absent. Existing primary runtime has the required scikit-learn. Full recheck with explicit V6_MODEL_PYTHON is running; no test or dependency modified."
+  },
+  "recheck": {
+    "command": "V6_MODEL_PYTHON=\"$CODEX_PRIMARY_RUNTIME_PYTHON\" npm test",
+    "status": "running; result will be registered from actual log"
+  },
+  "localStatic": {
+    "command": "npm run check",
+    "passed": true
+  },
+  "localTactics": {
+    "command": "npm --prefix V6_BO run check:tactics",
+    "passed": true
+  },
+  "web": {
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "skipped": 0,
+    "buildPassed": true,
+    "trackedDistUnchanged": true
+  },
+  "finalGate": "Exact source CI and actual browser; refresh only previously accepted shared source references; exact final head original required checks and same-tree normal merge.",
+  "productionDeployed": false,
+  "productionRestarted": false,
+  "realTradesPlaced": false,
+  "realNotificationsSent": false,
+  "newExternalFeesCny": 0
+}

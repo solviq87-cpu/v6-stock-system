@@ -351,14 +351,19 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
  if(at!==null)for(const version of visibleVersions){
   if(isTest(version)||version?.retracted===true)continue;
   let fields={};try{fields=financialFeatures(version,{code:String(code),asOf:at});}catch{fields={};}
+  // A newly disclosed period/revision replaces the supplier's whole receipt,
+  // including its gaps. Do not manufacture a complete current report by taking
+  // a missing field from an older revision or a later download of that revision.
+  const period=version?.datasets?.period;
+  if(latest&&period?.source===latest.source&&!latestChecks.some(check=>check.rawHash===period.rawHash&&check.receivedAt===period.receivedAt))fields={};
   const cash=fields.operatingCashToProfit;
   if(cash&&(cashStatus!=='observed-unverified'||cash.recordedAt!==latest?.receivedAt||cash.reportDate!==latest?.reportDate||cash.updatedDate!==latest?.updatedDate))delete fields.operatingCashToProfit;
   // Supplementary typed observations must carry their own disclosed revision,
   // unit and receipt. No unverified supplier numeric alias is interpreted here.
   for(const [key,,unit] of FINANCIAL_FIELDS){
-   // The original F10 check owns this supplier field when its report is
-   // present. A typed copy cannot substitute for a withdrawn or missing ratio.
-   if(key==='operatingCashToProfit'&&latest&&version?.features?.[key]?.source===latest.source)continue;
+   // The original raw F10 receipt owns its supplier fields. A typed copy from
+   // that same source cannot substitute for any current missing field.
+   if(latest&&version?.features?.[key]?.source===latest.source)continue;
    const e=version?.features?.[key],received=receipt(e),available=instant(e?.availableAt),publication=instant(e?.publishedAt)||instant(e?.publicationDate,true),updated=instant(e?.updatedAt)||instant(e?.updatedDate,true);
    if(version?.symbol===String(code)&&!isTest(version)&&version.retracted!==true&&!isTest(e)&&e?.code===String(code)&&source(e)&&e.unit===unit&&finite(e.value)&&dayOK(e.reportDate)&&publication!==null&&updated!==null&&received!==null&&available!==null&&instant(e.reportDate)<=publication&&publication<=updated&&updated<=received&&updated<=available&&received<=at&&available<=at&&/^[a-f0-9]{64}$/.test(e.evidenceHash||'')&&typeof e.revisionId==='string'&&e.revisionId.length)fields[key]={...e,recordedAt:received,availableAt:available};
   }
