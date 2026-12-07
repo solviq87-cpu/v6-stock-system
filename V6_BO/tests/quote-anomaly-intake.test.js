@@ -80,3 +80,69 @@ test('L02 rejects offline and conflicting price aliases and quote-prefixed inval
   const q=createQuoteAnomalyIntake();assert.equal(observe(q,[row('600001',patch)]),1);assert.equal(take(q).code,'600001');
  }
 });
+
+// Execute the original full-A projection and committed publication, not just
+// the source string or an isolated intake. Only the supplier and comparison
+// transports, clock and unrelated consumers are substituted.
+test('L02 original durable full-A publication reaches the existing anomaly sampler',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+ const server=fs.readFileSync(require.resolve('../server.js'),'utf8'),em=fs.readFileSync(require.resolve('../em.js'),'utf8');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-l02-native-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file=path.join(root,'stocks.json'),load=require('node:module').createRequire(require.resolve('../server.js'));
+ let now=at,authority=1,replica=false;
+ const DateClock=class extends Date{static now(){return now;}};
+ const extract=(source,name)=>{const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}\n',start);assert.ok(start>=0&&end>start,name);return source.slice(start,end+2);};
+ const codes=Array.from({length:1000},(_,i)=>String(600001+i));
+ const supplier=codes.map((code,i)=>row(code,{sourceConflict:[0,2,3,4].includes(i),
+  quoteFreshness:'recent-unverified',canTrade:i!==0,canNotify:i!==0,
+  ...(i===2?{quoteAt:at-16000}:i===3?{quoteMode:'public-observation'}:i===4?{priceBasis:'qfq'}:{})}));
+ let fetches=0;
+ const collect=new Function('Date','FULL_MIN_OK','loadUniverse','fetchBatchSnapshotTx',
+  extract(em,'batchQuoteAtPublication')+'\nasync '+extract(em,'fetchAllStocksTx')+'\nreturn fetchAllStocksTx;')(
+  DateClock,1000,()=>[],async requested=>{fetches++;assert.deepEqual(requested,codes);return supplier;});
+ const S={candidatePool:[{code:'600099'}],lastPx:new Map()},decisionCrossChecks=new Map(),requests=[],responses=[];
+ let pendingTransport=null,ingested=0;
+ const readStockCrossCheck=async code=>{requests.push(code);if(pendingTransport)await pendingTransport;return responses.shift()||result(code,now);};
+ const start=server.indexOf('const checkStockQuote=async (code,automatic=null)=>'),end=server.indexOf('\nfunction marketDisplayState()',start);
+ assert.ok(start>=0&&end>start);
+ const scopeRequire=name=>name==='./src/research/shortline-notice-scheduler'?{noticeAuthorityVersion:()=>authority}:load(name);
+ const sampler=new Function('require','Date','S','decisionCrossChecks','readStockCrossCheck','isReplica','researchPrimary','centerEvidenceEnabled','marketDisplaySession',
+  server.slice(start,end)+'\nreturn {observeQuoteAnomalies,sampleDecisionCrossChecks};')(
+  scopeRequire,DateClock,S,decisionCrossChecks,readStockCrossCheck,()=>replica,()=>true,()=>true,()=>({trading:true}));
+ const createRuntime=filename=>new Function('require','Date','STOCKS_SNAP_FILE','S','em','exchangeRoster','supplementMarketListings','ingestPx','observeQuoteAnomalies','sseSend','_diskFail',
+  'let _stocksSnapshotRuntime=null;\n'+extract(server,'marketSnapshotRuntime')+'\nreturn marketSnapshotRuntime();')(
+  load,DateClock,filename,S,{fetchAllStocks:()=>collect([],codes.map(code=>({code})))},{forDay:()=>null},(_roster,rows)=>rows,
+  ()=>{ingested++;},sampler.observeQuoteAnomalies,()=>{},()=>{});
+ const runtime=createRuntime(file),rows=await runtime.refresh();assert.equal(fetches,1);assert.equal(ingested,1);
+ const saved=JSON.parse(fs.readFileSync(file,'utf8')),version=crypto.createHash('sha256').update(JSON.stringify({at:saved.at,rows:saved.rows})).digest('hex');
+ assert.equal(saved.snapshotVersion,version);assert.equal(S.stocksVersion,version);assert.equal(runtime.status().consumerVersion,version);
+ assert.equal(rows[0].quoteFreshness,'unknown');assert.equal(rows[0].canTrade,false);assert.equal(rows[0].canNotify,false);
+ await sampler.sampleDecisionCrossChecks();assert.deepEqual(requests,['600001']);
+ const receipt=decisionCrossChecks.get('600001').anomalyTrigger;
+ assert.equal(receipt.snapshotVersion,version);assert.equal(receipt.price,10);assert.equal(receipt.quoteAt,at-1000);
+ assert.equal(receipt.receivedAt,at);assert.equal(receipt.originalPriceReplaced,false);assert.equal(receipt.canTrade,false);
+ now+=30000;await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099');
+ now+=30000;await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099','stale, adjusted and observation-only conflicts do not nominate');
+ const oldVersion=S.stocksVersion,oldCount=ingested;now+=1000;
+ const invalid=createRuntime(path.join(root,'absent','stocks.json'));
+ const later=row('600006',{quoteAt:now-1000,receivedAt:now});
+ assert.equal(invalid.save([later,...supplier.slice(10,110)]),false);
+ assert.equal(S.stocksVersion,oldVersion);assert.equal(ingested,oldCount);
+ await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099','failed durable write never nominates its anomaly');
+ now+=1000;assert.equal(runtime.save([later,...supplier.slice(10,110)]),true);
+ responses.push({code:'600006',status:'rate-limited'});await sampler.sampleDecisionCrossChecks();
+ assert.equal(requests.at(-1),'600006');assert.equal(decisionCrossChecks.has('600006'),false);
+ now+=30000;await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099');
+ now+=30000;responses.push(result('600006',at));await sampler.sampleDecisionCrossChecks();
+ assert.equal(requests.at(-1),'600006');assert.equal(decisionCrossChecks.get('600006').anomalyTrigger,undefined);
+ now+=1000;assert.equal(runtime.save([row('600007',{quoteAt:now-1000,receivedAt:now}),...supplier.slice(10,110)]),true);
+ authority++;now+=1000;await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099');
+ now+=1000;assert.equal(runtime.save([row('600008',{quoteAt:now-1000,receivedAt:now}),...supplier.slice(10,110)]),true);
+ let release;pendingTransport=new Promise(resolve=>{release=resolve;});
+ const running=sampler.sampleDecisionCrossChecks();await Promise.resolve();assert.equal(requests.at(-1),'600008');
+ const before=requests.length;await sampler.sampleDecisionCrossChecks();assert.equal(requests.length,before);
+ authority++;release();await running;pendingTransport=null;assert.equal(decisionCrossChecks.has('600008'),false);
+ replica=true;now+=1000;assert.equal(runtime.save([row('600009',{quoteAt:now-1000,receivedAt:now}),...supplier.slice(10,110)]),true);
+ const count=requests.length;await sampler.sampleDecisionCrossChecks();assert.equal(requests.length,count);
+ assert.equal(fs.existsSync(file+'.write-pending'),false);
+});
