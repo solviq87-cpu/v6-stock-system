@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "project": "FAYO Intelligence Radar",
+  "originalScope": "R01-R24",
+  "capturedAt": "2026-12-07T08:43:45.376Z",
+  "baseline": {
+    "pr": 830,
+    "head": "9693824169021d8d11fe9c5ee6f4d5a8f095d3be",
+    "tree": "c53f05f159bc2252320c4bb7fc10295ac75eb317",
+    "base": "35250126ac4704e3b1d13bda5e23d81c20365a1b"
+  },
+  "previousAcceptance": {
+    "softwareClosed": 20,
+    "r19PendingExactCIAndMerge": true,
+    "engineeringEvidence": 23,
+    "total": 24
+  },
+  "originalPatternTargets": [
+    "N字反转",
+    "倍量过左峰",
+    "均线粘合",
+    "箱体突破",
+    "老鸭头",
+    "强势趋势"
+  ],
+  "productionReadOnly": {
+    "asOf": "2026-12-07T08:43:45.376Z",
+    "version": "20261205aa",
+    "loadedMatchesDisk": true,
+    "instanceCount": 1,
+    "pageVersions": {
+      "pc": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      }
+    },
+    "sourceSnapshotAsOf": "2026-12-07T08:43:32.456Z",
+    "dataDate": "20261207",
+    "circuitState": "降级/重试中",
+    "currentAndHistoricalFieldDays": {
+      "stocksAt": null,
+      "idxRt": "20261207",
+      "candidatePool": null,
+      "sectors": "20261207",
+      "sectorsAt": null,
+      "sectorsDay": null,
+      "sectorsInd": "20261207",
+      "ztPool": "20261204",
+      "ztReviewPool": "20261204",
+      "ztReviewPoolMeta": null,
+      "ztDay": null,
+      "ztDayProbed": null,
+      "ztBySector": null,
+      "ztTopics": null,
+      "ztReasonHit": null,
+      "auction": null,
+      "preselect": null,
+      "bigMoney": null,
+      "abMove": null,
+      "extLink": null,
+      "global": null,
+      "external": null,
+      "ztPre": null,
+      "ztPreBasis": null,
+      "trendScan": null,
+      "trendScanBasis": null,
+      "steadyUp": null,
+      "steadyUpBasis": null,
+      "myrules": null,
+      "buzhang": null,
+      "pre": null,
+      "nextplan": null,
+      "idxDisc": null
+    },
+    "independentRecoveryAvailable": false,
+    "independentRecoveryReason": "The existing MCP gateway runs inside server.js; no separate lifecycle control endpoint is available through that gateway.",
+    "protectedBusinessData": "Access-code gate observed; lock-page HTTP 200 proves reachability only.",
+    "productionWrites": 0,
+    "actualMessagesSent": 0,
+    "actualTrades": 0,
+    "productionAccepted": false
+  },
+  "currentWork": {
+    "r12": "Implemented and native software chain verified; pending exact complete CI and normal merge.",
+    "r13": "Implemented original six-target evaluation/readout and verified; pending exact complete CI and normal merge.",
+    "r24": "Not accepted: current deployed program remains 20261205aa and independent recovery is unavailable."
+  },
+  "originalScopeSource": {
+    "commit": "fa56b18409a6746e7a41814b6e3555d25f5c5658",
+    "path": "docs/FAYO_INTELLIGENCE_RADAR_1_0.md",
+    "note": "Earliest recovered engineering scope, not a reconstructed verbatim user checklist."
+  },
+  "localValidation": {
+    "node": "24.22.3",
+    "native": {
+      "tests": 366,
+      "pass": 366,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "web": {
+      "build": "passed",
+      "trackedOutputsChanged": false,
+      "tests": 43,
+      "pass": 43,
+      "fail": 0
+    },
+    "check": "passed",
+    "browser": {
+      "widths": [
+        1440,
+        390
+      ],
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "journeys": 4,
+      "pageErrors": 0,
+      "externalRequests": 0,
+      "writes": 0,
+      "sixOriginalPatterns": true,
+      "scope": "Synthetic inputs, original browser and native modules; not production market evidence."
+    }
+  },
+  "r12": {
+    "implementation": "Original snapshot commit -> original server publication -> original setImmediate queue -> evaluator -> Radar/journal -> exact publication coverage",
+    "inputPopulation": 5581,
+    "originalBatchSize": 10,
+    "batches": 559,
+    "lastBatch": 1,
+    "firstPublicationEvaluated": 5581,
+    "secondPublicationReused": 5581,
+    "secondPublicationEvaluated": 0,
+    "interruptedEvaluated": 10,
+    "interruptedAbandoned": 5571,
+    "oldFailureTest": {
+      "pass": 4,
+      "fail": 4
+    },
+    "repairedFailureTest": {
+      "pass": 8,
+      "fail": 0
+    },
+    "scope": "Deterministic synthetic upstream inputs and clocks, actual native original execution; not real production quotes."
+  },
+  "r13": {
+    "originalSignalsUnchangedScenarios": 36,
+    "originalNonNullCachePreserved": 36,
+    "oldRuleWindow": 61,
+    "shapeWindowMax": 80,
+    "cacheBudgetPreserved": 65536,
+    "targets": [
+      "N字反转",
+      "倍量过左峰",
+      "均线粘合",
+      "箱体突破",
+      "老鸭头",
+      "强势趋势"
+    ],
+    "independentReview": "No remaining blockers after correcting duplicated cache encoding.",
+    "costComparison": {
+      "iterationsPerVersion": 300,
+      "oldP50Ms": 0.632,
+      "oldP95Ms": 2.755,
+      "newP50Ms": 2.148,
+      "newP95Ms": 3.963,
+      "scope": "Synthetic single-security 80-row local compute, not a production SLA."
+    },
+    "canTrade": false,
+    "canNotify": false,
+    "verifiedLive": false
+  },
+  "failuresRetained": [
+    "Original capacity failure cleared by consumer completion: 4/8 failed before repair.",
+    "Initial new interruption fixture conflated superseded with abandoned; corrected to nonoverlapping extra members without changing the production counter.",
+    "Initial full-chain fixture injected batch size 64; final fixture executes the original server constant 10, 559 batches.",
+    "Initial 80-row duplicate encoding invalidated cache keys at the original budget; corrected with a unique field union and the original cap.",
+    "Old backend had no six-pattern receipt; original readout integration failed before wiring."
+  ],
+  "logSha256": {
+    "radar-final-combined-native.tap": "910d58cc42c60e813e2fe47aa0968c2cbbcd2ac671ef88b38fe46f61e20529cc",
+    "radar-combined-check.log": "225f4657d07f6a192e63beb3c84536544cd0a9c5c309d5246f32bfb4a3624fd8",
+    "radar-final-browser/report.json": "81f6e842fe0d8772919227b2e4a4a6cc2e5c007dbab81f9bb579df03ff480e5d",
+    "r12-queue-before.log": "2457f4f10331c3f9e8a70194ba4f8e7d82fd88b182e85341d4f30a3d55cfb1d9",
+    "r12-native-original-batch.log": "340f55ef7aeb931912662c24285c5c4b9f3d00cda0bc23fc3fb11ef95710f015"
+  },
+  "acceptance": {
+    "status": "pending-exact-CI-and-normal-merge",
+    "parentPR": 830,
+    "parentHead": "9693824169021d8d11fe9c5ee6f4d5a8f095d3be",
+    "parentBackendRun": 47782250653,
+    "parentBackendJob": 146504117248,
+    "parentNativeTestsPassed": 14503,
+    "softwareClosedWhenGatesComplete": 23,
+    "engineeringEvidence": 23,
+    "total": 24,
+    "remaining": [
+      "R24"
+    ],
+    "finalRunAndMergeReceipt": "Recorded in the same PR final receipt after exact head verification.",
+    "parentMerged": true,
+    "parentMergeCommit": "d6918629d8d60f011e1c071f26af57a1c0aeb3e6",
+    "parentMergedTree": "c53f05f159bc2252320c4bb7fc10295ac75eb317",
+    "parentBrowserRun": 47782251019,
+    "parentCoverageRun": 47782250747,
+    "parentThreeCI": "success",
+    "parentExactTreeVerified": true,
+    "softwareClosedBeforeThisCandidate": 21
+  }
+}

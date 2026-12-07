@@ -18,7 +18,7 @@ function barOk(row,code){
   [row.complete,row.finalized,row.tradable].every(v=>v==null||v===true)&&
   (row.corporateAction==null||row.corporateAction===false);
 }
-function projectNativeTechnicalPatterns({stock,rows}={}){
+function createTechnicalPatternWindow({stock,rows}={}){
  const code=codeOk(stock?.code)?stock.code:null;
  const name=typeof stock?.name==='string'&&stock.name.trim()?stock.name:null;
  const chronology=code&&Array.isArray(rows)&&rows.every((r,i)=>day(r?.date)&&(!i||rows[i-1].date<r.date)&&
@@ -32,6 +32,10 @@ function projectNativeTechnicalPatterns({stock,rows}={}){
   // Use the declared input security identity instead of the native default 10% board.
   return bars.map(b=>({...b,code,name:b.name||name||''}));
  }
+ return {code,name,chronology,window};
+}
+function projectNativeTechnicalPatterns({stock,rows}={}){
+ const {code,name,chronology,window}=createTechnicalPatternWindow({stock,rows});
  function row(id,label,rule,bars,match,details,reason){
   return {id,label,sourceRule:rule,status:typeof match==='boolean'?(match?'pass':'fail'):'unknown',
    windowBars:bars?.length??null,windowStartDate:bars?.[0]?.date??null,
@@ -70,4 +74,4 @@ function projectNativeTechnicalPatterns({stock,rows}={}){
    {id:'research/old-duck-head',reason:'尚未确认原生规则；独立实验再金叉定义见 researchPatterns'}
   ]};
 }
-module.exports={projectNativeTechnicalPatterns};
+module.exports={projectNativeTechnicalPatterns,createTechnicalPatternWindow};

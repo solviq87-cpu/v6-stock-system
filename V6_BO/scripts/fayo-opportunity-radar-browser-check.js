@@ -28,17 +28,25 @@ async function workspaceSamples(root,now){
  const {createOpportunityRadar}=require('../src/server/opportunity-radar');
  const {createRadarPublicationCoverage}=require('../src/core/radar-publication-coverage');
  const {projectRadarStrategyCohort}=require('../src/core/radar-strategy-cohort');
+ const {createOpportunityEvaluator}=require('../src/strategy/opportunity-observations');
+ const {createRuleChecks,createRadarRuleBatch}=require('../src/core/radar-rule-execution');
  const today='2026-12-03',historyDay='2026-11-20',fromDay='2026-11-09',code='600321';
  const hash=n=>n.toString(16).padStart(64,'0'),radars=new Map();
  for(const day of [today,historyDay]){
   const at=day===today?now-1000:Date.parse(day+'T10:30:00+08:00');
   const radar=createOpportunityRadar({root:path.join(root,day),clock:()=>at,canWrite:()=>true});
-  const q={code,name:'公开回执样本',price:10,pct:0,volume:100,quoteAt:at-200,receivedAt:at,
+  const q={code,name:'公开回执样本',price:10,pct:0,volume:100,amount:3e8,turnover:5,floatCap:50e8,quoteAt:at-200,receivedAt:at,
    quoteSource:'tencent',quoteMode:'public-live-unverified',priceBasis:'unadjusted',canNotify:true,canTrade:true};
   const signal={...q,ts:at,type:'趋势票',publicMarketDiscovery:true,signalId:hash(day===today?1:2),
    evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},logic:'原条件样本',strategyVersion:'v1',
    matchedStrategies:[{id:'radar/prior-high',label:'原前高',family:'trend'}]};
-  radar.observe({signals:[signal],quotes:[q],publicOnly:true});
+  // The actual evaluator and accumulator provide both executed and reused
+  // receipts. Missing daily bars stay unknown; no pattern invents a signal.
+  const publicQuotes=[q,{...q,code:'600322'}],evaluate=createOpportunityEvaluator({quotes:publicQuotes,now:at});
+  const checks=publicQuotes.map(()=>createRuleChecks());publicQuotes.forEach((quote,i)=>evaluate(quote,checks[i]));
+  const batch=createRadarRuleBatch(2);batch.record(code,'evaluated',checks[0]);batch.record('600322','reused',checks[1]);
+  radar.observe({signals:[signal],quotes:publicQuotes,publicOnly:true,ruleExecution:batch.finish()});
+  assert.equal(radar.view({day,now:at}).scanProgress.lastBatch.ruleExecution.patternExecution.patterns.length,6);
   const group=[q],groups=new Map([[code,group],['600322',[{...q,code:'600322'}]]]);
   const publication=createRadarPublicationCoverage({receivedAt:at,snapshotVersion:hash(10),now:at,
    roster:{day,receivedAt:at-500,sha256:hash(11),codes:new Set([code,'600322','600323'])},groups});
@@ -138,6 +146,16 @@ async function checkRadarWorkspace(browser,f,out,errors){
    assert.deepEqual(await panel.getByLabel('名册原队列处理覆盖',{exact:true}).evaluate(e=>({value:e.value,max:e.max})),{value:1,max:3});
    const log=receipt.locator('[data-radar-runtime-log]');await expand(log.locator('summary'));
    await log.getByText(/原名册实算 1\/3/).waitFor();assert.equal(reads.length,0,'opening the workspace does not request research');
+   const scan=receipt.locator('details').filter({has:page.locator('summary').filter({hasText:/^公开扫描 ·/})});
+   await expand(scan.locator('summary'));
+   for(const name of ['N字反转（实验定义）','倍量过左峰（原第13条）','均线粘合突破（原第3条子条件）',
+    '箱体突破（原WEB收盘重放）','老鸭头（实验定义）','强势趋势（原形态条件）']){
+    await scan.getByText(name+'：实算 命中 0 / 未命中 0 / 未检查 1；缓存 命中 0 / 未命中 0 / 未检查 1 / 回执未知 0',{exact:true}).waitFor();
+    await scan.getByText(name+' · 缺项：未取得原日线（实算 1 / 缓存 1）',{exact:true}).waitFor();
+   }
+   assert.ok((await scan.innerText()).includes('不改变原信号、排名、推送或交易准入'));
+   assert.equal(reads.length,0,'pattern readout reuses public state without research requests');
+   if(out)await scan.screenshot({path:path.join(out,'six-pattern-'+role+'-'+width+'.png')});
    const cohort=receipt.locator('details').filter({has:page.locator('summary').filter({hasText:'每日战绩、跨日策略与历史表现观察'})});
    const review=receipt.locator('details').filter({has:page.locator('summary').filter({hasText:'雷达次日复盘 · 原始价格与策略版本'})});
    if(role==='view'){
@@ -204,7 +222,7 @@ async function checkRadarWorkspace(browser,f,out,errors){
    assert.deepEqual(writes,[],'the added read-only journey must not write or send');assert.deepEqual(external,[]);
    if(out)await panel.screenshot({path:path.join(out,'workspace-'+role+'-'+width+'.png')});
    results.push({width,role,scope:'synthetic core receipts and intercepted local GET; native full-workspace DOM',reads,
-    publicationProgress:true,runtimeLog:true,historicalDateClears:true,editorResearch:role==='edit',viewerResearchHidden:role==='view',
+    publicationProgress:true,runtimeLog:true,sixOriginalPatterns:true,patternMissingHistory:true,patternExecutedAndReusedSeparate:true,historicalDateClears:true,editorResearch:role==='edit',viewerResearchHidden:role==='view',
     priceOnlyUnknownPerformance:role==='edit',priceOnlyLateReceiptDiscarded:role==='edit',externalRequests:0,writes:0});
   }catch(error){
    if(out){await page.screenshot({path:path.join(out,'workspace-failed-'+role+'-'+width+'.png'),fullPage:true});

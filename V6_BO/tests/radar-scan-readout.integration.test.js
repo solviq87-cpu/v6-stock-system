@@ -67,3 +67,36 @@ test('original public runtime log excludes private batches and historical view c
   assert.deepEqual(radar.view({day,now}).scanProgress.runtimeLog,events);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('six-pattern execution reaches the original public readout without leaking private batches or promoting signals',async()=>{
+ const {createOpportunityEvaluator}=require('../src/strategy/opportunity-observations');
+ const {createRuleChecks,createRadarRuleBatch}=require('../src/core/radar-rule-execution');
+ const {scanReadout}=await import('../public/nova/radar-receipt-view.mjs');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-radar-six-public-'));
+ let now=Date.parse('2026-12-04T02:30:00Z');const day='2026-12-04';
+ const quotes=['600001','600002'].map(code=>({code,name:'原形态研究样本',price:12,pct:1,volume:100000,
+  amount:3e8,turnover:5,floatCap:50e8,quoteAt:now-200,receivedAt:now,quoteSource:'tencent',
+  quoteMode:'public-live-unverified',priceBasis:'unadjusted',canNotify:true,canTrade:true}));
+ try{
+  const evaluate=createOpportunityEvaluator({quotes,now}),checks=quotes.map(()=>createRuleChecks());
+  quotes.forEach((q,i)=>evaluate(q,checks[i]));
+  const batch=createRadarRuleBatch(2);batch.record(quotes[0].code,'evaluated',checks[0]);batch.record(quotes[1].code,'reused',checks[1]);
+  const radar=createOpportunityRadar({root,clock:()=>now});
+  radar.observe({publicOnly:true,quotes,ruleExecution:batch.finish()});
+  const view=radar.view({day,now,publicOnly:true}),patterns=view.scanProgress.lastBatch.ruleExecution.patternExecution;
+  assert.equal(patterns.evaluated,1);assert.equal(patterns.reused,1);assert.equal(patterns.patterns.length,6);
+  assert.equal(patterns.canTrade,false);assert.equal(patterns.canNotify,false);assert.equal(view.items.length,0);
+  for(const p of patterns.patterns){
+   assert.equal(p.matched,0);assert.equal(p.checkedNoHit,0);assert.equal(p.notChecked,1);
+   assert.equal(p.reusedNotChecked,1);assert.equal(p.reusedUnknown,0);
+   assert.deepEqual(p.missingReasons,[{reason:'history-missing',evaluated:1,reused:1}]);
+  }
+  const text=scanReadout(view,now).join('\n');
+  assert.ok(text.includes('N字反转（实验定义）'));assert.ok(text.includes('倍量过左峰（原第13条）'));
+  assert.ok(text.includes('未取得原日线（实算 1 / 缓存 1）'));
+  now+=1000;
+  radar.observe({publicOnly:false,quotes:[{...quotes[0],code:'600003',quoteAt:now}],ruleExecution:batch.finish()});
+  assert.deepEqual(radar.view({day,now,publicOnly:true}).scanProgress.lastBatch.ruleExecution.patternExecution,patterns);
+  assert.equal(radar.view({day:'2026-12-03',now,publicOnly:true}).scanProgress.lastBatch,null);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
