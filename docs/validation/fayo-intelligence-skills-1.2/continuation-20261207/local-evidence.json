@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "dev": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "pr": 832,
+    "completed": 66,
+    "total": 141,
+    "A": 35,
+    "B": 23,
+    "L": 8
+  },
+  "originalTaskIds": [
+    "A11",
+    "A29",
+    "B05",
+    "B09",
+    "B11",
+    "B22",
+    "L25",
+    "L34",
+    "L35",
+    "L38"
+  ],
+  "engineeringClosureCandidates": [
+    "A11",
+    "A29",
+    "B22",
+    "L25",
+    "L34",
+    "L35",
+    "L38"
+  ],
+  "remainYellow": {
+    "B05": "All original desktop/mobile price surfaces require complete validation; this batch fixes shared cards and original paper account but does not close every card.",
+    "B09": "Physical same-set request sharing is verified within one process; cross-process original sharing remains.",
+    "B11": "Registry/CLI identity reuse is verified; all 14 functional runtime groups and trigger/consumer chains remain."
+  },
+  "localLogs": [
+    {
+      "file": "a11-defense-before.tap",
+      "bytes": 4360,
+      "sha256": "dd9ab6c936134264966c36680df728bfab0ca6603c684936832f74193a553fef",
+      "counts": {
+        "tests": 4,
+        "pass": 0,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b11-before.tap",
+      "bytes": 2389,
+      "sha256": "278004ec19066f87f7fa9f5a3a6f7c8338f8e93344a9adf79e16df640948f3f7",
+      "counts": {
+        "tests": 3,
+        "pass": 1,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "a11-b11-after.tap",
+      "bytes": 39406,
+      "sha256": "4ab90691d7e38503d8a3f929cd36ebda9f847e6a130dbb0247290f75851f4b3b",
+      "counts": {
+        "tests": 160,
+        "pass": 160,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b05-before.log",
+      "bytes": 2866,
+      "sha256": "8b8d1cc4dba88cefbb2e4eaf330b0464d62fbf909ca103b1c660fb68ee9aadf5",
+      "counts": {}
+    },
+    {
+      "file": "b05-after.tap",
+      "bytes": 6631,
+      "sha256": "6aa7356c6edd9b8a804c6e5306c4903a184702a621b9b98e6fcfa54aa86c1f0f",
+      "counts": {
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b09-before.tap",
+      "bytes": 2069,
+      "sha256": "9302aae6ffe88eccdbf8738d8a1c711f86a924079ebf7fc9dcfc0320b77e3c66",
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b09-after.tap",
+      "bytes": 16759,
+      "sha256": "4ae1fcdadb963b2359a3ae26cc1139639e94780a3f74c2c198aa46893009f706",
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b05-card-before.tap",
+      "bytes": 1008,
+      "sha256": "1d5b44f0331f05d8d31e8df524a10567bdfe2a4e922021165bd30898156aaf47",
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b05-card-after.tap",
+      "bytes": 8241,
+      "sha256": "66a25e7c52d64958b2b145ee23c7d208685ae9757fd6f4b420b5a0ed3bae427b",
+      "counts": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b05-null-regression.tap",
+      "bytes": 3162,
+      "sha256": "b589114de5116a7999984f9d2e464d73af5b1b2f68030b93998f33452a1bb8f3",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b05-valuation-before.tap",
+      "bytes": 2073,
+      "sha256": "9eb0d90e021df227b24d7054054f214bbb24be52210df02ee0582bbeb8e537a7",
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "b05-valuation-after.tap",
+      "bytes": 25657,
+      "sha256": "dc577021f06bac3279d464454d796017b98dfeb18568aa4bce3e4f4e6a24e450",
+      "counts": {
+        "tests": 98,
+        "pass": 98,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "l38-published-http.tap",
+      "bytes": 1401,
+      "sha256": "e8667860d1cd51752e99b8546191491f027714f4c5d82929c45d87e805508185",
+      "counts": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "l38-published-http-after.tap",
+      "bytes": 5218,
+      "sha256": "feec2b767b66e37c3a19ceadeaccb8af8c410d4e3db691061289009a966f290a",
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "l38-published-browser.log",
+      "bytes": 5039,
+      "sha256": "cd9f29f9d6114ed83051fc1e8a0a70c9a3f4446746c485c5fbb428bef8ce442b",
+      "counts": {}
+    },
+    {
+      "file": "continuation-static.log",
+      "bytes": 2976,
+      "sha256": "826eea3a8a9466c77232a1af3fd1b960447b170fca115d372523bcc914d147d8",
+      "counts": {}
+    },
+    {
+      "file": "continuation-web-build.log",
+      "bytes": 215,
+      "sha256": "2155dcde6a93e4b74e38b347931cd886716c86dd96be0e5d1899683ff1b44bd2"
+    },
+    {
+      "file": "continuation-web-tests.log",
+      "bytes": 4453,
+      "sha256": "5bf54e7244715e0974d2d6cda10e12b7a8af81fb06caf146c34c69c62c721386"
+    },
+    {
+      "file": "continuation-parity-recheck.tap",
+      "bytes": 6239,
+      "sha256": "13a42bc6ea7af21ba89d3a5492d528b8b8addbdea7095991f498ff6026ffe519"
+    },
+    {
+      "file": "continuation-final-static.log",
+      "bytes": 2976,
+      "sha256": "826eea3a8a9466c77232a1af3fd1b960447b170fca115d372523bcc914d147d8"
+    }
+  ],
+  "fullRegression": {
+    "localSource": "a739f6f7d01a3141da94b90e37a540c292d68bc2",
+    "counts": {
+      "tests": 14620,
+      "pass": 14614,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 5,
+      "todo": 0
+    },
+    "file": "continuation-full-native.tap",
+    "bytes": 3615220,
+    "sha256": "33ee10e43b83c59928c70b6f2b8da02876e27f0c943d536f8fe1db2259dbf679",
+    "failedTitle": "browser retains the exact existing shared historical-session implementation",
+    "repair": "Sync the original browser core mirror byte-for-byte with the changed backend price-basis module; regenerate the existing analysis bundle using the pinned original build and dependencies already in the local offline npm cache.",
+    "environmentSkips": "Existing PowerShell wrapper and optional LightGBM/XGBoost model tests; not counted as passed. Exact original CI must execute its full supported environment.",
+    "recheck": {
+      "originalWeb": {
+        "tests": 43,
+        "pass": 43,
+        "fail": 0,
+        "skipped": 0
+      },
+      "basisAndSharedParity": {
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "exactSourceCi": "pending; source CI, final-head gates, tested-tree identity and normal merge are required before new green counts",
+  "productionDeployed": false,
+  "realNotificationsSent": false,
+  "realTradesPlaced": false,
+  "newExternalFeesCny": 0
+}

@@ -78,7 +78,8 @@ function independentQuote(state,code){
 export function stockPriceReadout(row,ctx){
  const read=projectCardPrices(row,independentQuote(ctx.state,row.code)),r=read.record,q=read.current;
  const proof=x=>[x.day||'交易日未知',x.quoteAt?dateTime(x.quoteAt):'源端报价时间未知',x.source||'来源未知',
-  x.receivedAt?'取得 '+dateTime(x.receivedAt):'采集时间未知',x.priceBasis?'未复权口径':null,x.status].filter(Boolean).join(' · ');
+  x.receivedAt?'取得 '+dateTime(x.receivedAt):'采集时间未知',
+  ({unadjusted:'未复权口径',qfq:'前复权口径',hfq:'后复权口径',unknown:'价格口径待核验'})[x.priceBasis]||null,x.status].filter(Boolean).join(' · ');
  return h('div',{class:'fy-stock-prices'},
   h('div',{class:'fy-stock-meta','data-price-role':'current'},h('small',{},'当前行情'),
    q?h('strong',{class:direction(q.pct)},format(q.price)):h('strong',{},'待核验'),

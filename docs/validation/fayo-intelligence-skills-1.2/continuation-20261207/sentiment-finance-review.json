@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-12-07",
+  "baseline": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+  "sourceTreeFrozen": true,
+  "frontendDependenciesChanged": false,
+  "ownedFiles": [
+    {
+      "path": "src/core/fayo-news-attention.js",
+      "blobSha": "754dab849afc3df9139de58bb4319010abb15855"
+    },
+    {
+      "path": "src/core/decision-evidence.js",
+      "blobSha": "fdf61f55561fd27857de0583816ec9500d90760a"
+    },
+    {
+      "path": "src/server/decision-financial-cache.js",
+      "blobSha": "d60814713715833df1a7cd1531d3da0272023538"
+    },
+    {
+      "path": "public/nova/evidence-workbench.mjs",
+      "blobSha": "10075a5699b847177d2f0595a2c2dc05b4802bc3"
+    },
+    {
+      "path": "tests/fayo-financial-revision-continuation.test.js",
+      "blobSha": "5c1c022cb5f86a9cee520a825340ef277ca3785f"
+    },
+    {
+      "path": "tests/fayo-news-rule-workflow.test.js",
+      "blobSha": "bce963d16815234690b23e14af858a8c2c4ad517"
+    },
+    {
+      "path": "tests/fayo-evidence-continuation-client.test.mjs",
+      "blobSha": "2808ef0952f9b26420afa587443c4caacf3f2ba9"
+    }
+  ],
+  "sharedGlue": {
+    "path": "src/core/research-interaction-workbench.js",
+    "owner": "/root/knowledge_failure",
+    "change": "原 readReplay 在同次 Journal.queryAt 成功后带回 attention 为 newsAttention；读档失败保留 unavailable/null；前端只消费同 symbol/asOf。",
+    "blobSha": "25d56a7f255fe38c911bce54a199959e76ddf0a8"
+  },
+  "reviews": {
+    "A29": {
+      "id": "alphaear-sentiment",
+      "policy": "local-workflow",
+      "candidateForEngineeringClosure": true,
+      "closureGate": "由 root 在精确候选提交及原全量 CI/浏览器门禁通过后登记；本文件未登记 CI 编号。",
+      "scope": "复用原 news-evidence-journal → fayo-news-attention → research-interaction-workbench.readReplay → nova/evidence-workbench：按同一证券/截点消费当日及前两日可知的本地新闻规则判断；复用 news-context-v2 的否定、传闻、语义反转规则，同口径同正文去重；缺文/缺时点/过期/修订与撤回冲突保持未知；counts 仅按 exactTextGroups，ungroupedRecords 单列，totalClassifications 为两者合计；引用、首次可知与历史截点保留，重启重读及坏档拒绝，不生成市场情绪或预测认证。",
+      "remaining": "外部 alphaear 软件、模型及社交聚合未安装或启用；新闻真实性、社交样本许可/偏差/机器人处理、全市场情绪和收益预测没有认证。上述边界不改变原本地工作流目标。",
+      "actualEntryPoints": [
+        "GET /api/research/news-evidence",
+        "GET /api/research/evidence-workbench?mode=replay",
+        "public/nova/evidence-workbench.mjs createResearchReplay"
+      ],
+      "files": [
+        {
+          "path": "src/core/news-sentiment.js",
+          "blobSha": "614f360cfbaa045cdaabe7ed2e698637c3b2f30d"
+        },
+        {
+          "path": "src/core/news-evidence-journal.js",
+          "blobSha": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4"
+        },
+        {
+          "path": "src/core/fayo-news-attention.js",
+          "blobSha": "754dab849afc3df9139de58bb4319010abb15855"
+        },
+        {
+          "path": "src/core/research-interaction-workbench.js",
+          "blobSha": "25d56a7f255fe38c911bce54a199959e76ddf0a8"
+        },
+        {
+          "path": "public/nova/evidence-workbench.mjs",
+          "blobSha": "10075a5699b847177d2f0595a2c2dc05b4802bc3"
+        },
+        {
+          "path": "tests/fayo-news-rule-workflow.test.js",
+          "blobSha": "bce963d16815234690b23e14af858a8c2c4ad517"
+        },
+        {
+          "path": "tests/fayo-evidence-continuation-client.test.mjs",
+          "blobSha": "2808ef0952f9b26420afa587443c4caacf3f2ba9"
+        }
+      ],
+      "checks": [
+        {
+          "testPath": "tests/fayo-news-rule-workflow.test.js",
+          "title": "A29 original news journal deduplicates rule sentiment by text and keeps unknown separate from neutral"
+        },
+        {
+          "testPath": "tests/fayo-news-rule-workflow.test.js",
+          "title": "A29 conflicting headlines over one body and withdrawn copies retain unknown text groups"
+        },
+        {
+          "testPath": "tests/fayo-news-rule-workflow.test.js",
+          "title": "A29 revision without its source clock and expired or unknown publication remain unknown rather than neutral"
+        },
+        {
+          "testPath": "tests/fayo-news-rule-workflow.test.js",
+          "title": "A29 journal → original research replay carries one bound rule summary, restart and corrupt archive preserve the gap"
+        },
+        {
+          "testPath": "tests/fayo-evidence-continuation-client.test.mjs",
+          "title": "A29 replay renders same-cutoff local rule counts, explicit unknown and references without promoting market sentiment"
+        }
+      ]
+    },
+    "L25": {
+      "id": "选股→财务排雷",
+      "candidateForEngineeringClosure": true,
+      "closureGate": "由 root 在精确候选提交及原全量 CI 通过后登记；本文件未登记 CI 编号。",
+      "scope": "复用原 decision-financial-cache/reader 的同股回执：同一 GET 共享有界路径元数据，证券自身已提交回执/对象目录或已引用 raw 字节变化立刻撤下旧投影，仍由原串行 worker 校验私有原文件/SHA256/解析字段；把实际打开 fd 的纳秒文件身份绑定 worker 回执，parent 复核同一身份后才发布，新 rawHash 在 worker 读后被改写不得成为缓存新基线；同输入复用，不因别股新 raw 刷新该股；原 buildDecisionCenter、commandConditionContext 与 server decisionBackground/readReady/SSE 失效回调均实际消费同一修订链；重复修订观察不重采或重复通知。",
+      "remaining": "没有把隔离财报内容认证为真实上市公司披露或独立市场供数；未改变原六小时供数检查、缓存 TTL、worker 容量/重试或交易/通知权限。此边界不增设生产/自然交易日为原工程闭环条件。",
+      "remainingTechnicalGapsForOriginalScope": [],
+      "actualEntryPoints": [
+        "server.js decisionCenterInput(includePrivate) → decisionFinancialReader().read(pool.slice(0,10)) → src/core/decision-center.js buildDecisionCenter",
+        "GET /api/selection-command/context?view=conditions&financials=1 → src/core/command-selection-view.js commandConditionContext",
+        "server.js decisionBackground() → readExistingFinancials/readReady → onChange → sseSendEdit(evidence/evidence-revoked)"
+      ],
+      "files": [
+        {
+          "path": "src/server/decision-financial-cache.js",
+          "blobSha": "d60814713715833df1a7cd1531d3da0272023538"
+        },
+        {
+          "path": "src/core/decision-evidence.js",
+          "blobSha": "fdf61f55561fd27857de0583816ec9500d90760a"
+        },
+        {
+          "path": "src/core/research-evidence-bundle.js",
+          "blobSha": "ca56f5ae37b9580a737f361870c3f2294070b455"
+        },
+        {
+          "path": "src/core/decision-center.js",
+          "blobSha": "b2e5bf455ddc0e5d80575e0ee8c62796a772196b"
+        },
+        {
+          "path": "src/core/command-selection-view.js",
+          "blobSha": "65e6ef26e85198e5da5d8b3085d2a413a2000fea"
+        },
+        {
+          "path": "src/server/decision-center-background.js",
+          "blobSha": "92360edf8113d05fd556b089d082d6639df30c2d"
+        },
+        {
+          "path": "server.js",
+          "blobSha": "f96b9918834152ea82fe1a458e0ba2ee5c32fbe6"
+        },
+        {
+          "path": "tests/fayo-financial-revision-continuation.test.js",
+          "blobSha": "5c1c022cb5f86a9cee520a825340ef277ca3785f"
+        }
+      ],
+      "checks": [
+        {
+          "testPath": "tests/fayo-financial-revision-continuation.test.js",
+          "title": "L25 a committed manual revision invalidates the original worker projection before TTL and reaches financial research"
+        },
+        {
+          "testPath": "tests/fayo-financial-revision-continuation.test.js",
+          "title": "L25 a newly archived withdrawal or changed original bytes cannot keep a cached clean financial score"
+        },
+        {
+          "testPath": "tests/fayo-financial-revision-continuation.test.js",
+          "title": "L25 unchanged archives share one checked projection and a change during validation queues only the original next generation"
+        },
+        {
+          "testPath": "tests/fayo-financial-revision-continuation.test.js",
+          "title": "L25 a new raw hash changed after the real worker verified it cannot become the parent cache baseline"
+        },
+        {
+          "testPath": "tests/fayo-financial-revision-continuation.test.js",
+          "title": "L25 one bounded multi-stock read shares path observations and an unrelated raw receipt does not refresh an unchanged stock"
+        },
+        {
+          "testPath": "tests/fayo-financial-revision-continuation.test.js",
+          "title": "L25 the original server background factory emits one revision invalidation and reuses the verified replacement without recollecting"
+        }
+      ],
+      "actualCompositionProof": "原 server.js decisionBackground() 工厂源码在隔离 VM 执行，保留真实 background/cache/readReady/worker 和原 SSE 回调表达式；仅源传输替换为实际 archiveRawEvidence/freezeResearchEvidenceBundle 的隔离供数。首次 evidence 一次，后续手工新回执使旧 proof 发 evidence-revoked 一次，新回执被复用；下一轮无重复源采集或通知。未向任何用户/外部系统发送 SSE 或消息。",
+      "performanceEvidence": {
+        "stocksInRealBatch": 10,
+        "initialWorkers": 1,
+        "uniqueLstatPerCachedGet": 75,
+        "repeatedIdenticalReads": 20,
+        "newWorkersForRepeats": 0,
+        "changedOtherStockNewWorkers": 1,
+        "unchangedStockNewWorkers": 0
+      }
+    }
+  },
+  "testRuns": {
+    "financial": {
+      "log": "/workspace/scratch/f2e2c37f123b/financial-consumer-tests.log",
+      "tests": 102,
+      "pass": 102,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "newsAndUi": {
+      "log": "/workspace/scratch/f2e2c37f123b/news-consumer-tests.log",
+      "tests": 152,
+      "pass": 152,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "newFinancialChain": {
+      "log": "/workspace/scratch/f2e2c37f123b/financial-original-chain-tests.log",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "negativeControls": {
+    "financial": {
+      "log": "/workspace/scratch/f2e2c37f123b/financial-baseline-negative-tests.log",
+      "tests": 6,
+      "pass": 0,
+      "fail": 6,
+      "skipped": 0,
+      "cancelled": 0,
+      "meaning": "恢复基线 main-thread decision-financial-cache；真实 worker 仍运行当前 reader，6 个新增反例均失败，包含新 rawHash 读后改写与原 server SSE 修订通知。"
+    },
+    "news": {
+      "log": "/workspace/scratch/f2e2c37f123b/news-baseline-negative-tests.log",
+      "tests": 4,
+      "pass": 0,
+      "fail": 4,
+      "skipped": 0,
+      "cancelled": 0,
+      "meaning": "仅恢复基线 fayo-news-attention；4 个新增原 journal/replay 规则消费用例均失败。"
+    }
+  },
+  "verification": {
+    "syntaxChecks": "4 changed runtime modules passed node --check",
+    "gitDiffCheck": "passed",
+    "accountsAndExternalEffects": "isolated temporary private archives only; no production data, trades, services, schedule, fees, dependencies or outbound calls added"
+  },
+  "coordination": "未编辑 HANDOFF/DEPLOYMENT/总台账/config，也未 checkout/commit/push；缓存版本、共同文件最终 blob 和 CI 编号由 root 统筹。"
+}

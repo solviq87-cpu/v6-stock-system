@@ -23,7 +23,7 @@ const rawError=message=>Object.assign(Error(message),{code:'FAYO_FINANCIAL_RAW_I
 // Read the original stock-observation archive without creating directories,
 // restoring files or following links. The bytes, not merely the bundle's hash
 // reference, must still be present and match the recorded receipt exactly.
-function verifyFinancialRaw(observationRoot,reference){
+function verifyFinancialRaw(observationRoot,reference,onVerified){
  let fd;
  try{
   if(typeof observationRoot!=='string'||!path.isAbsolute(observationRoot)||observationRoot.includes('\0'))throw rawError('原始财报响应目录未配置或无效');
@@ -44,11 +44,17 @@ function verifyFinancialRaw(observationRoot,reference){
   fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|(fs.constants.O_NONBLOCK||0));
   const opened=fs.fstatSync(fd);
   if(!opened.isFile()||(opened.mode&0o077)!==0||opened.dev!==before.dev||opened.ino!==before.ino||opened.size!==reference.byteLength)throw rawError('原始财报响应在读取前已变化');
+  const binding=fs.fstatSync(fd,{bigint:true}),identity=st=>['dev','ino','mode','nlink','size','mtimeNs','ctimeNs'].map(k=>st[k]).join(':');
   const bytes=Buffer.alloc(reference.byteLength+1);let length=0,read;
   while(length<bytes.length&&(read=fs.readSync(fd,bytes,length,bytes.length-length,null))>0)length+=read;
   const after=fs.fstatSync(fd);
   if(length!==reference.byteLength||after.size!==opened.size||after.mtimeMs!==opened.mtimeMs||after.ctimeMs!==opened.ctimeMs||(after.mode&0o077)!==0)throw rawError('原始财报响应在读取期间已变化');
   if(crypto.createHash('sha256').update(bytes.subarray(0,length)).digest('hex')!==reference.sha256)throw rawError('原始财报响应内容与封存 SHA256 不一致');
+  const verified=fs.fstatSync(fd,{bigint:true});
+  if(identity(binding)!==identity(verified))throw rawError('原始财报响应在校验期间已变化');
+  // The disposable cache worker binds this private identity to its reply.
+  // It is never returned as a financial value or an external source attestation.
+  onVerified?.(reference.sha256,identity(verified));
   return bytes.subarray(0,length);
  }catch(error){
   if(error.code==='FAYO_FINANCIAL_RAW_INVALID')throw error;
@@ -213,9 +219,9 @@ function financialDatasetMatchesRaw(stored,parsed){
  }
  return true;
 }
-function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.now,ttlMs=30000,readBundle,readRaw}={}){
+function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.now,ttlMs=30000,readBundle,readRaw,onRawVerified}={}){
  const reader=readBundle||require('./research-evidence-bundle').readResearchFinancialEvidenceBundle,
-  checkRaw=readRaw||verifyFinancialRaw,cache=new Map();
+  checkRaw=readRaw||((root,ref)=>verifyFinancialRaw(root,ref,onRawVerified)),cache=new Map();
  function read(codes,{now=clock()}={}){
   const byCode={},missingByCode={};
   for(const code of [...new Set(Array.isArray(codes)?codes:[])].filter(codeOK).slice(0,50)){

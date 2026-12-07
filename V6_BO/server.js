@@ -16966,12 +16966,44 @@ function ingestPx(rows) {
   }
 }
 function paperPrices() {
-  const m = new Map();
-  for (const s of S.stocks) if (s.price > 0) m.set(s.code, s.price);
-  for (const c of (S.trendPool || [])) if (c.price) m.set(c.code, c.price);
-  for (const c of S.candidatePool) if (c.price) m.set(c.code, c.price);
-  const t = Date.now();
-  for (const [c, e] of S.lastPx) if (e && e.p > 0 && t - e.t < 180000 && Number.isSafeInteger(e.quoteAt) && e.quoteAt <= t && t - e.quoteAt <= 15000) m.set(c, e.p);
+  const m = new Map(), observations = new Map(), rejected = new Map(), t = Date.now();
+  const contract = require('./src/core/quote-observation-view');
+  const basis = require('./src/core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis;
+  const add = (row, origin) => {
+    if (!row || !/^\d{6}$/.test(row.code) || typeof row.price !== 'number' || !Number.isFinite(row.price) || row.price <= 0) return;
+    let declared, reason = null;
+    try { declared = basis(row); } catch { reason = 'adjusted-or-conflicting-price-basis'; }
+    // Existing raw read-only backups may remain labelled valuation marks;
+    // this exception never changes their original execution permissions.
+    const valuationSource = row.readOnlyBackup === true ? {...row, readOnlyBackup:false} : row;
+    if (!reason && !contract.quoteSourceIsLiveObservation(valuationSource)) reason = 'invalid-or-observation-only-source';
+    if (!reason && (row.quoteAt != null && (!Number.isSafeInteger(row.quoteAt) || row.quoteAt <= 0 || row.quoteAt > t) ||
+        row.receivedAt != null && (!Number.isSafeInteger(row.receivedAt) || row.receivedAt <= 0 || row.receivedAt > t || row.receivedAt < row.quoteAt) ||
+        row.quoteAt != null && row.tradeDate != null && row.tradeDate !== new Date(row.quoteAt + 28800000).toISOString().slice(0, 10))) reason = 'invalid-original-observation-time';
+    if (reason) {
+      const rows = rejected.get(row.code) || [];
+      if (rows.length < 4) rows.push({origin, reason});
+      rejected.set(row.code, rows); return;
+    }
+    const at = row.quoteAt || 0, previous = observations.get(row.code);
+    // A frozen pool row cannot replace a newer original quote merely because
+    // the pool is iterated last. Missing legacy clocks remain explicitly unknown.
+    if (previous && at < (previous.row.quoteAt || 0)) return;
+    m.set(row.code, row.price);
+    observations.set(row.code, {price:row.price, origin,
+      priceBasis:declared.basis === 'declared-unadjusted-unverified' ? 'unadjusted' : null,
+      row:{code:row.code, price:row.price, ...contract.quoteSnapshotFields(row)}});
+  };
+  for (const row of S.stocks || []) add(row, 'stocks');
+  for (const row of S.trendPool || []) add(row, 'trend-pool');
+  for (const row of S.candidatePool || []) add(row, 'candidate-pool');
+  for (const [code, e] of S.lastPx || []) if (e && e.p > 0 && e.t <= t && t - e.t < 180000 && Number.isSafeInteger(e.quoteAt) && e.quoteAt <= t && t - e.quoteAt <= 15000) {
+    const row = e.wireQuote || {...e, code, price:e.p};
+    if (row.code === code && row.price === e.p) add(row, 'last-price-observation');
+  }
+  // Private, detached provenance travels with this exact price map. Equal
+  // numbers from a different historical/adjusted row cannot relabel the mark.
+  Object.defineProperties(m, {valuationObservations:{value:observations}, valuationRejections:{value:rejected}});
   return m;
 }
 // ⛔ 2026-10-28 补（用户「买卖都按正常 A 股逻辑」收口 · 买卖对称）：
@@ -17408,7 +17440,12 @@ function paperSnap(key, pmPaper) {
     totalPnl: +(eq - cfg.initial).toFixed(2), totalPct: +((eq / cfg.initial - 1) * 100).toFixed(2),
     positions: Object.values(acc.positions).map(pp => {
       const price = pmPaper.get(pp.code) || pp.lastPrice || pp.buyPrice;
-      const valuationQuote=require('./src/core/quote-observation-view').valuationObservation(S,pp.code,price,pp,pmPaper.has(pp.code),Date.now());
+      const selected=pmPaper.valuationObservations?.get(pp.code), contract=require('./src/core/quote-observation-view');
+      const valuationQuote=selected?.price===price ? {...contract.quoteObservationView(selected.row,Date.now()),
+        valuationKind:'observed-price',priceBasis:selected.priceBasis,origin:selected.origin} :
+        contract.valuationObservation(S,pp.code,price,pp,pmPaper.has(pp.code),Date.now());
+      const excluded=pmPaper.valuationRejections?.get(pp.code);
+      if(excluded?.length)valuationQuote.excludedPriceSources=excluded.map(row=>({...row}));
       // ⛔ 2026-10-07 改：面板这列原本也是自然日，与卖出判据（已改交易日）不是一个口径 ——
       //    同一张表上"持有 8 天"配一条"持有超 4 个交易日"的卖出理由，谁看都像算错了。
       //    现在两处同为交易日口径，另给 natDays 供文案说明休市占了几天。
