@@ -65,3 +65,22 @@ test('read-time recheck cannot edit the stored or visible market event through i
  for(let d=0;d<20;d++)for(let m=0;m<=5;m++)tick(d,m,100);for(let m=0;m<5;m++)tick(20,m,100);const at=tick(20,5,110);
  const v=r.view(at).events[0];assert.equal(v.canTrade,false);assert.equal(v.price,110);assert.equal(v.investigation.status,'unavailable');assert.equal(r.view(at).events[0].price,110);
 });
+
+test('A22/L14 duplicate and sparse security identities never establish news association',()=>{
+ for(const mutate of [
+  f=>f.row.codes=['600000','600000'],
+  f=>{f.row.codes=new Array(1);f.entry.evidence.securities=new Array(1);},
+  f=>{f.row.codes=['600000',null];f.entry.evidence.securities=['600000',null];}
+ ]){const f=fixture();mutate(f);empty(run(f));}
+ const f=fixture();assert.equal(run(f).currentLocalEvidence,true);
+});
+test('A22 declared malformed news bucket discards partial matches and reports unavailable',()=>{
+ const f=fixture();f.news.badAll={invalid:true};
+ const v=run(f);empty(v);assert.equal(v.status,'unavailable');
+ assert.equal(v.reason,'invalid-cached-news-bucket');
+});
+test('A22 existing news reader failure remains unavailable without granting action rights',()=>{
+ const {createIndexNewsInvestigator}=require('../src/core/index-news-association');
+ const invoke=createIndexNewsInvestigator({readNews:()=>{throw Error('unavailable');}});
+ const v=invoke(event);empty(v);assert.equal(v.status,'unavailable');assert.equal(v.reason,'local-journal-check-failed');
+});

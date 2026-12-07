@@ -43,3 +43,20 @@ test('optional legacy IDs, null fallback and matching numeric-string aliases rem
 test('tagged fake ordinary records cannot certify an empty snapshot',()=>{
  const x=empty();x.account.positions=new Date(0);Object.defineProperty(x.account.positions,Symbol.toStringTag,{value:'Object'});rejected(x);
 });
+
+test('A26 read-only reconciliation rejects proxy evidence without executing traps',()=>{
+ for(const target of ['input','account','positions','trades','trade','holding','prototype','revoked-trades']){
+  let x=pair({tradeId:'a'},{tradeId:'b'}),calls=0;
+  const trap=()=>{calls++;throw Error('proxy trap must not execute');};
+  const wrap=v=>new Proxy(v,{get:trap,getPrototypeOf:trap,getOwnPropertyDescriptor:trap,ownKeys:trap});
+  if(target==='input')x=wrap(x);
+  else if(target==='account')x.account=wrap(x.account);
+  else if(target==='positions')x.account.positions=wrap(x.account.positions);
+  else if(target==='trades')x.trades=wrap(x.trades);
+  else if(target==='trade')x.trades[0]=wrap(x.trades[0]);
+  else if(target==='holding')x.account.positions['600001']=wrap(x.account.positions['600001']);
+  else if(target==='prototype')Object.setPrototypeOf(x.account,wrap({}));
+  else {const p=Proxy.revocable(x.trades,{});p.revoke();x.trades=p.proxy;}
+  rejected(x);assert.equal(calls,0,target);
+ }
+});

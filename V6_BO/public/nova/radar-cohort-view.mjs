@@ -195,7 +195,7 @@ export function createRadarCohortPanel(ctx){
  const form=h('form',{class:'fy-stack',onSubmit:event=>{event.preventDefault();void reader.load({fromDay:from.value,day:to.value,code:code.value.trim()||null});}},
   h('div',{class:'fy-grid two'},h('label',{},'开始日期',from),h('label',{},'结束日期',to),h('label',{},'股票代码（可选）',code)),submit);
  const host=h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'每日战绩、跨日策略与历史表现观察'),form,
-  h('small',{class:'fy-muted'},'最多31个自然日；新版最多512个留存证券日单元，日志共享32MiB/8192记录上限。实际容量以服务回执为准；超限不返回截断战绩。只读原公开归档。'),output);
+  h('small',{class:'fy-muted'},'最多31个自然日、512个留存证券日单元，实际容量以服务回执为准。超限时请缩小日期范围或指定股票，不展示截断战绩。只读原公开归档。'),output);
  for(const field of [from,to,code])field.addEventListener('input',reader.invalidate);
  function sync(d,loading=false){
   const allowed=ctx.role==='edit'&&!ctx.signal?.aborted&&!loading&&date(d);
