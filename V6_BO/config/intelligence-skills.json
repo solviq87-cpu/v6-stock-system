@@ -346,19 +346,19 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "ciHead": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "workflowRunId": 47815801320,
-        "jobId": 146617999961,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "仅研究的本地替代：原四视角会商、原计划及账户风险、共同题材组合风险。",
         "files": [
           {
             "path": "src/core/decision-center.js",
-            "blobSha": "25ec0a523637be9b2d7c4755a00f54fc881316a7"
+            "blobSha": "cb3c1d732219f9ff23c9708cb1be31657bc67efb"
           },
           {
             "path": "src/core/decision-evidence.js",
-            "blobSha": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+            "blobSha": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
           },
           {
             "path": "src/core/portfolio-adverse-path-evidence.js",
@@ -376,17 +376,17 @@
         "checks": [
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2341,
+            "number": 2356,
             "title": "real receipt bridge reaches all four council views and all nine radar axes through the decision center"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2337,
+            "number": 2352,
             "title": "risk score traces the original plan and account and disclaims gap and T+1 execution risk"
           },
           {
             "testPath": "tests/c-adverse-path-odds.test.js",
-            "number": 1128,
+            "number": 1131,
             "title": "C8.3 simultaneous common-theme retreat counts each held security exactly once"
           }
         ]
@@ -1171,10 +1171,10 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "本地基本面、价值及估值研究参考：财报原始字节和披露/可知时点、ROE等财务特征、零及负值、同期同行业估值比较、币种和价格口径、缺失/冲突不补造；不调用外部Agent，不认证收益。；补充同一原生回执的独立审查：原企业基本面、价值研究与估值参考：冻结财务原始证据、来源及可知时点，现金流/盈利质量与风险反证，原估值单位、同期披露、可比行业样本及无法核实时的未知状态；非真实估值认证或外部Agent运行。",
         "files": [
           {
@@ -1183,11 +1183,11 @@
           },
           {
             "path": "src/core/decision-evidence.js",
-            "blobSha": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+            "blobSha": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
           },
           {
             "path": "src/core/evolution-market-evidence.js",
-            "blobSha": "9d49a11454cc02fa71694d1ccf9904bd0e39e214"
+            "blobSha": "2e402246445647e1f52cc208c5ec53b90a451ee7"
           },
           {
             "path": "src/core/research-evidence-bundle.js",
@@ -1205,37 +1205,37 @@
         "checks": [
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2339,
+            "number": 2348,
             "title": "financial bridge evaluates frozen actual report features without changing their receipt clocks"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2340,
+            "number": 2349,
             "title": "missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2341,
+            "number": 2350,
             "title": "actual zero and negative financial values are assessed as values rather than missing data"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2346,
+            "number": 2355,
             "title": "financial reader verifies both original private raw files and rejects deletion, corruption, links and open permissions after cache expiry"
           },
           {
             "testPath": "tests/evolution-market-safety.test.js",
-            "number": 2935,
+            "number": 2944,
             "title": "59 valuation comparison requires contemporaneous price, disclosed fundamentals, units and membership"
           },
           {
             "testPath": "tests/evolution-market-safety.test.js",
-            "number": 2942,
+            "number": 2951,
             "title": "59 future or invalid parent snapshots cannot backdate typed disclosures and valuations"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2354,
+            "number": 2363,
             "title": "F19.3/4 same-period turnover and margin evidence retains units and explicit deterioration without invented industry or valuation"
           }
         ]
@@ -1271,19 +1271,19 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "ciHead": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "workflowRunId": 47815801320,
-        "jobId": 146617999961,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "多角色研究参考：本地基本面、技术、资金及情绪独立会商，支持、回避、缺证及原始证据解释；不是外部Agent执行。",
         "files": [
           {
             "path": "src/core/decision-center.js",
-            "blobSha": "25ec0a523637be9b2d7c4755a00f54fc881316a7"
+            "blobSha": "cb3c1d732219f9ff23c9708cb1be31657bc67efb"
           },
           {
             "path": "src/core/decision-evidence.js",
-            "blobSha": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+            "blobSha": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
           },
           {
             "path": "public/nova/research-review.mjs",
@@ -1301,22 +1301,22 @@
         "checks": [
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2341,
+            "number": 2356,
             "title": "real receipt bridge reaches all four council views and all nine radar axes through the decision center"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2334,
+            "number": 2349,
             "title": "missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score"
           },
           {
             "testPath": "tests/fayo-research-review.test.mjs",
-            "number": 5836,
+            "number": 5868,
             "title": "five questions disclose exact evidence, late receipts stay unknown and no model call"
           },
           {
             "testPath": "tests/fayo-research-review.test.mjs",
-            "number": 5837,
+            "number": 5869,
             "title": "cross-stock references and coverage-only conditions cannot prove pass"
           }
         ]
@@ -1352,10 +1352,10 @@
       },
       "localReferenceReview": {
         "schemaVersion": 1,
-        "sourceCommit": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "ciHead": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "workflowRunId": 47815801320,
-        "jobId": 146617999961,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "本地自动研究/研报参考：一键研究真实代码生成结构化报告、财务采集与证据冻结、原36项规则消费解析财报、存档后原时点读回、原始证据展示与导出；不启动外部FinRobot或付费模型，不以合成测试认证真实供数。；补充同一原生回执的独立审查：原自动研报、财报分析及证据管理参考：原自动股票研究复用既有历史和工作区，原财务桥及原始文件验证，原深度研究HTTP/worker按权限执行，报告保留证券和原时点，失败降级、非外部FinRobot执行。",
         "files": [
           {
@@ -1400,7 +1400,7 @@
           },
           {
             "path": "src/core/decision-evidence.js",
-            "blobSha": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+            "blobSha": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
           },
           {
             "path": "tests/automatic-research-and-close.test.js",
@@ -1426,72 +1426,72 @@
         "checks": [
           {
             "testPath": "tests/stock-observation-research.test.js",
-            "number": 13763,
+            "number": 13864,
             "title": "one click archives real bytes and current shapes without inventing historical eligibility"
           },
           {
             "testPath": "tests/stock-research-closed-loop.test.js",
-            "number": 13801,
+            "number": 13902,
             "title": "financial capture and 36 strategy evidence survive archive-only restart with original receipt time"
           },
           {
             "testPath": "tests/fayo-research-observation-render.test.js",
-            "number": 5830,
+            "number": 5862,
             "title": "native report preserves captured stock, original evidence and its nested 36-rule observation together"
           },
           {
             "testPath": "tests/automatic-research-and-close.test.js",
-            "number": 993,
+            "number": 996,
             "title": "automatic research coalesces reads, follows the next session and never re-dates late history"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2340,
+            "number": 2355,
             "title": "financial reader verifies both original private raw files and rejects deletion, corruption, links and open permissions after cache expiry"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2341,
+            "number": 2356,
             "title": "real receipt bridge reaches all four council views and all nine radar axes through the decision center"
           },
           {
             "testPath": "tests/deep-research-http.test.js",
-            "number": 2510,
+            "number": 2525,
             "title": "real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks"
           },
           {
             "testPath": "tests/deep-research-http.test.js",
-            "number": 2515,
+            "number": 2530,
             "title": "revoked permission after worker/read completion does not disclose private report or acceptance"
           },
           {
             "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
-            "number": 7093,
+            "number": 7131,
             "title": "automatic research rejects known nonstandard raw archive classifications before reusing projected prices"
           },
           {
             "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
-            "number": 7094,
+            "number": 7132,
             "title": "automatic research does not retain contradictory fresh source or security declarations"
           },
           {
             "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
-            "number": 7095,
+            "number": 7133,
             "title": "automatic research retains ordinary source receipts but cannot revive a nonstandard same-provider history"
           },
           {
             "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
-            "number": 7096,
+            "number": 7134,
             "title": "same-day rejected archive is not silently replaced by a fresh favorable receipt"
           },
           {
             "testPath": "tests/intelligent-linkage-automatic-history-evidence.test.js",
-            "number": 7097,
+            "number": 7135,
             "title": "a conflicting fresh receipt cannot silently fall back to an earlier saved window"
           },
           {
             "testPath": "tests/intelligent-linkage-learning-knowledge.test.js",
-            "number": 7177,
+            "number": 7215,
             "title": "invalid observed bar cannot be dropped to score a different historical window"
           }
         ]
@@ -1682,20 +1682,20 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "ciHead": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "workflowRunId": 47815801320,
-        "jobId": 146617999961,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "原财报特征、现金流、同比、来源与时效校验。",
         "remaining": "行业全覆盖比较、完整估值和实际授权财报供给仍待验。",
         "files": [
           {
             "path": "src/core/decision-evidence.js",
-            "blobSha": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+            "blobSha": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
           },
           {
             "path": "src/core/decision-center.js",
-            "blobSha": "25ec0a523637be9b2d7c4755a00f54fc881316a7"
+            "blobSha": "cb3c1d732219f9ff23c9708cb1be31657bc67efb"
           },
           {
             "path": "tests/decision-evidence.test.js",
@@ -1705,27 +1705,27 @@
         "checks": [
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2333,
+            "number": 2348,
             "title": "financial bridge evaluates frozen actual report features without changing their receipt clocks"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2334,
+            "number": 2349,
             "title": "missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2340,
+            "number": 2355,
             "title": "financial reader verifies both original private raw files and rejects deletion, corruption, links and open permissions after cache expiry"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2344,
+            "number": 2359,
             "title": "F19.1 preserves cash-flow same-period values, receipt and raw identity without changing four-rule score"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2348,
+            "number": 2363,
             "title": "F19.3/4 same-period turnover and margin evidence retains units and explicit deterioration without invented industry or valuation"
           }
         ]
@@ -2060,10 +2060,10 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "证券身份、交易所、交易日、收盘时间、价格口径、单位及真实零值校验。 原25号标准化工程机制；实际登记年度日历、原历史观察值重放、后台/Web与原公开因子入口共同验证。",
         "remaining": "真实跨市场证券范围、全部供应商单位及生产消费者同口径仍待验。 原生产数据与对账条件继续保留，未认证全部供应商真实供给或外部许可。",
         "files": [
@@ -2145,7 +2145,7 @@
           },
           {
             "path": "src/core/decision-evidence.js",
-            "blobSha": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+            "blobSha": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
           },
           {
             "path": "tests/feed-scan-backtest.test.js",
@@ -2159,17 +2159,17 @@
         "checks": [
           {
             "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
-            "number": 7310,
+            "number": 7324,
             "title": "18 every declared stock, feed and historical bar exchange must agree"
           },
           {
             "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
-            "number": 7311,
+            "number": 7325,
             "title": "19 mixed historical price basis cannot be sealed as one raw price"
           },
           {
             "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
-            "number": 7312,
+            "number": 7326,
             "title": "20 explicit incomplete final bar or invalid original clock never freezes"
           },
           {
@@ -2179,12 +2179,12 @@
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2342,
+            "number": 2351,
             "title": "liquidity keeps quote source time and known zero while rejecting missing units or wrong dates"
           },
           {
             "testPath": "tests/feed-scan-backtest.test.js",
-            "number": 627,
+            "number": 630,
             "title": "tests/feed-scan-backtest.test.js"
           },
           {
@@ -2194,12 +2194,12 @@
           },
           {
             "testPath": "tests/fayo-d-fund-calendar-combined.test.js",
-            "number": 4311,
+            "number": 4320,
             "title": "default checked-in calendar and real funds cache agree on the ten actual sessions"
           },
           {
             "testPath": "tests/fayo-d-fund-calendar-combined.test.js",
-            "number": 4314,
+            "number": 4323,
             "title": "BSE without bundled exchange evidence remains unknown even for a full sample"
           },
           {
@@ -2214,42 +2214,42 @@
           },
           {
             "testPath": "tests/public-quote-real-sample-20261110.test.js",
-            "number": 10439,
+            "number": 10453,
             "title": "Eastmoney fltt=2 f43/f60 are already quoted in CNY, no implicit 100x adjustment"
           },
           {
             "testPath": "tests/public-quote-real-sample-20261110.test.js",
-            "number": 10440,
+            "number": 10454,
             "title": "Tencent share-volume, price and vendor-original timestamp are independently parsed"
           },
           {
             "testPath": "tests/public-quote-real-sample-20261110.test.js",
-            "number": 10441,
+            "number": 10455,
             "title": "actual 6-second vendor time gap is not silently collapsed to a single timestamp"
           },
           {
             "testPath": "tests/public-quote-real-sample-20261110.test.js",
-            "number": 10442,
+            "number": 10456,
             "title": "wrong f43 unit is isolated as an outlier, not auto divided by 100"
           },
           {
             "testPath": "tests/fayo-d-daily-history-integrity.test.js",
-            "number": 4200,
+            "number": 4209,
             "title": "fractional lots convert exactly to integer shares, not binary float or rounded sub-shares"
           },
           {
             "testPath": "tests/public-stock-history.test.js",
-            "number": 10478,
+            "number": 10492,
             "title": "EM uses fixed unadjusted daily parameters, real CNY amount, lots to shares and response-time knowledge"
           },
           {
             "testPath": "tests/market-feed-input-integrity.test.js",
-            "number": 8157,
+            "number": 8171,
             "title": "A25 original backend and browser utility consumers reject sparse rows and contradictory volume without changing strict units or valid zeros"
           },
           {
             "testPath": "tests/public-factor-features.test.js",
-            "number": 10377,
+            "number": 10391,
             "title": "A25 public research factor uses the original volume contract and a dense exchange calendar"
           }
         ]
@@ -2271,16 +2271,16 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "选股冻结、交易与资金持仓对账、结果留档及重启幂等。 原选股冻结、成交、现金与FIFO持仓对账、影子审计日志、复盘与重启；失败流水不污染有效重算。",
         "remaining": "实际用户账本、全部真实入选及自然交易日结果仍待验。",
         "files": [
           {
             "path": "src/core/daily-pick-review.js",
-            "blobSha": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+            "blobSha": "e4f46fb84256f738b847ae04c5f68bb93d5f473c"
           },
           {
             "path": "src/core/paper-account-reconciliation.js",
@@ -2349,62 +2349,62 @@
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 9021,
+            "number": 9035,
             "title": "reconciles cash, realized P&L and FIFO position basis"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 9024,
+            "number": 9038,
             "title": "rejects missing fee evidence instead of assuming zero"
           },
           {
             "testPath": "tests/six-linkage-persistence.test.js",
-            "number": 13555,
+            "number": 13583,
             "title": "original runner retains initial outcome, quarantines revision, is idempotent and refuses concurrent writer"
           },
           {
             "testPath": "tests/paper-account-reconciliation.test.js",
-            "number": 9037,
+            "number": 9051,
             "title": "A26/L31 oversold evidence does not credit cash or consume a partial FIFO lot"
           },
           {
             "testPath": "tests/phase4-paper-reconciliation-identity-integrity.test.js",
-            "number": 9967,
+            "number": 9981,
             "title": "A26 read-only reconciliation rejects proxy evidence without executing traps"
           },
           {
             "testPath": "tests/paper-shadow-reconciliation.test.js",
-            "number": 9280,
+            "number": 9294,
             "title": "writes PASS shadow audit after a settled event without mutating snapshot"
           },
           {
             "testPath": "tests/paper-shadow-reconciliation.test.js",
-            "number": 9284,
+            "number": 9298,
             "title": "records ALERT for a cash mismatch rather than changing the account"
           },
           {
             "testPath": "tests/paper-shadow-reconciliation.test.js",
-            "number": 9285,
+            "number": 9299,
             "title": "fails closed when snapshot provider fails and does not append a false PASS"
           },
           {
             "testPath": "tests/phase4-shadow-audit-chain-integrity.test.js",
-            "number": 10076,
+            "number": 10090,
             "title": "independent instances racing the same settlement append exactly one row"
           },
           {
             "testPath": "tests/phase4-shadow-audit-chain-integrity.test.js",
-            "number": 10080,
+            "number": 10094,
             "title": "legitimate PASS/ALERT, restart, duplicate retry and snapshot nonmutation remain intact"
           },
           {
             "testPath": "tests/pick-execution-evidence-consistency.test.js",
-            "number": 10122,
+            "number": 10136,
             "title": "original paper entry compatibility and detailed projections agree on the same verified fill"
           },
           {
             "testPath": "tests/pick-execution-evidence-consistency.test.js",
-            "number": 10125,
+            "number": 10139,
             "title": "missing or invalid original plan identity cannot certify a paper entry in either view"
           }
         ]
@@ -2556,10 +2556,10 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "策略信号身份、版本配置、冻结、前向结果、重启与冲突保留。 原扫描器、信号冻结与前向回执、CLI和重启归档；现有每日选股调度器复用原权限freeze/update、1/3/5/10/20交易日轮转及有界补采，缺失、失败、改版及撤回保持原证据。",
         "remaining": "生产策略全量触发、持续自然交易日样本与实时覆盖仍待验。 原本地真实模块与临时档案、受控市场输入；真实全市场选中结果、自然交易日实际收益、全部策略触发及生产长期运行未验。",
         "files": [
@@ -2585,7 +2585,7 @@
           },
           {
             "path": "src/core/daily-pick-review.js",
-            "blobSha": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+            "blobSha": "e4f46fb84256f738b847ae04c5f68bb93d5f473c"
           },
           {
             "path": "src/server/daily-pick-runtime.js",
@@ -2597,7 +2597,7 @@
           },
           {
             "path": "src/server/research-workspace-job.js",
-            "blobSha": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+            "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
           },
           {
             "path": "tests/daily-pick-review.test.js",
@@ -2607,37 +2607,37 @@
         "checks": [
           {
             "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
-            "number": 7293,
+            "number": 7307,
             "title": "01 original producer version and configuration identity are bound to the frozen signal"
           },
           {
             "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
-            "number": 7294,
+            "number": 7308,
             "title": "02 exact same producer replay and changed later price cannot rewrite the original"
           },
           {
             "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
-            "number": 7313,
+            "number": 7327,
             "title": "21 fixed future outcome rejects incomplete, synthetic, withdrawn or wrong-exchange bars"
           },
           {
             "testPath": "tests/six-linkage-persistence.test.js",
-            "number": 13548,
+            "number": 13576,
             "title": "signal journal freezes actual observed signal and never records duplicate same-date events"
           },
           {
             "testPath": "tests/six-linkage-persistence.test.js",
-            "number": 13549,
+            "number": 13577,
             "title": "future price cannot leak into a point-in-time forward label before its observation date"
           },
           {
             "testPath": "tests/six-linkage-persistence.test.js",
-            "number": 13550,
+            "number": 13578,
             "title": "runtime research state survives restart, rejects corruption and rejects backward snapshot"
           },
           {
             "testPath": "tests/six-linkage-persistence.test.js",
-            "number": 13555,
+            "number": 13583,
             "title": "original runner retains initial outcome, quarantines revision, is idempotent and refuses concurrent writer"
           },
           {
@@ -2689,10 +2689,10 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "复用原深度研究事件/关系档案、私有 HTTP 工作者和模块69关系投影，在原页面展示原关系方向、业务/间接/概念分类、逐步来源与修订/有效期；事件时点业务路径与当前持仓分开，未知因果/价格影响及缺失持仓不补造；当前撤回连线移除、原事件截点关系保留。完整原消费者界面经双端真实 HTTP/worker 导入与撤回验证。",
         "remaining": "仅验原本地工作流，不认证外部 AlphaEar 安装、独立来源真实性、真实持仓或全市场事件覆盖、自然交易日效果与生产部署。",
         "files": [
@@ -2714,7 +2714,7 @@
           },
           {
             "path": "src/server/research-workspace-job.js",
-            "blobSha": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+            "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
           },
           {
             "path": "public/nova/deep-research.js",
@@ -2748,42 +2748,42 @@
         "checks": [
           {
             "testPath": "tests/research-relationship-logic.test.mjs",
-            "number": 12120,
+            "number": 12134,
             "title": "A31 actual relationship producer reaches visible directional projection with evidence for every hop and no inferred causal price"
           },
           {
             "testPath": "tests/research-relationship-logic.test.mjs",
-            "number": 12121,
+            "number": 12135,
             "title": "A31 withdrawn current relation is absent while original event cutoff retains its original two-hop proof"
           },
           {
             "testPath": "tests/research-relationship-logic.test.mjs",
-            "number": 12122,
+            "number": 12136,
             "title": "A31 sparse account, unknown module, duplicate relation and inconsistent path cannot display a complete propagation claim"
           },
           {
             "testPath": "tests/research-relationship-logic.test.mjs",
-            "number": 12123,
+            "number": 12137,
             "title": "A31 bounded path display retains the count of original paths omitted before projection"
           },
           {
             "testPath": "tests/deep-research-evidence.test.js",
-            "number": 2505,
+            "number": 2514,
             "title": "F30.3 directed business path follows event-time versions and current holding exposure only"
           },
           {
             "testPath": "tests/deep-research-http.test.js",
-            "number": 2516,
+            "number": 2525,
             "title": "real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks"
           },
           {
             "testPath": "tests/deep-research-http.test.js",
-            "number": 2520,
+            "number": 2529,
             "title": "real worker rechecks revocation at durable commit and never mutates existing evidence or ledger"
           },
           {
             "testPath": "tests/deep-research-http.test.js",
-            "number": 2521,
+            "number": 2530,
             "title": "revoked permission after worker/read completion does not disclose private report or acceptance"
           }
         ]
@@ -2805,10 +2805,10 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "原本地研究报告工作流：原筛选与分析不可变档案经 research-workspace / buildDailyConclusion 汇总市场、方向、候选、风险反证、缺口和变化，再由同一 workspaceView、私有 HTTP 工作者、exportResearch 及原日常研究结论页面消费；附件绑定原记录身份与正文并保持只读。保留原完整分母、版本、时点和旧档案，撤回/冲突变化同步进入实际报告、附件与导出，相同引用不重复生成变化。",
         "remaining": "只验原报告本地工程机制，不认证实时全市场覆盖、外部 AlphaEar 安装/模型能力、来源授权、自然交易日效果或生产发布。composeDailyResearchReview 仍是准备内容的辅助函数，未接入生产发送；实际共享快照接线、规则/来源复核、原通知审批、真实私密接收与更正投递仍按原相关消息、数据和生产任务验收。本记录必须绑定准确候选 CI 与原消费者浏览器结果后方可正式登记。",
         "files": [
@@ -2842,7 +2842,7 @@
           },
           {
             "path": "src/server/research-workspace-job.js",
-            "blobSha": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+            "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
           },
           {
             "path": "public/nova/research-records.js",
@@ -2876,92 +2876,92 @@
         "checks": [
           {
             "testPath": "tests/research-daily-conclusion.test.js",
-            "number": 11919,
+            "number": 11933,
             "title": "daily conclusion consumes frozen scanner evidence, retains full denominator and applies ceilings without a quota"
           },
           {
             "testPath": "tests/research-daily-conclusion.test.js",
-            "number": 11920,
+            "number": 11934,
             "title": "historical, incomplete, future-clock and expired candidates never appear as current qualified opportunities"
           },
           {
             "testPath": "tests/research-daily-conclusion.test.js",
-            "number": 11921,
+            "number": 11935,
             "title": "changed screen membership is not fabricated withdrawal; later records cannot enter an earlier summary"
           },
           {
             "testPath": "tests/research-daily-conclusion.test.js",
-            "number": 11922,
+            "number": 11936,
             "title": "existing workspace view, pagination and export share one original daily conclusion"
           },
           {
             "testPath": "tests/research-daily-conclusion.test.js",
-            "number": 11925,
+            "number": 11939,
             "title": "A32/A48 archived adverse aliases cannot regain daily priority"
           },
           {
             "testPath": "tests/research-daily-notice.test.js",
-            "number": 11926,
+            "number": 11940,
             "title": "actual workspace view and original export consume the frozen attachment without granting delivery"
           },
           {
             "testPath": "tests/research-daily-notice.test.js",
-            "number": 11928,
+            "number": 11942,
             "title": "source revisions and changed explanations change the attachment identity while retaining original references"
           },
           {
             "testPath": "tests/research-daily-notice.test.js",
-            "number": 11929,
+            "number": 11943,
             "title": "immutable source bodies and original candidate projections cannot be replaced by self-consistent summary edits"
           },
           {
             "testPath": "tests/research-daily-notice.test.js",
-            "number": 11931,
+            "number": 11945,
             "title": "missing originals, historical views, cross-day sources and future receipts are explicit unavailable attachments"
           },
           {
             "testPath": "tests/research-daily-notice.test.js",
-            "number": 11934,
+            "number": 11948,
             "title": "changed, expired and stale attachments are rejected without losing the original read-only report"
           },
           {
             "testPath": "tests/research-daily-notice.test.js",
-            "number": 11935,
+            "number": 11949,
             "title": "A32/A48 original report attachment refuses forged industry direction and change counts"
           },
           {
             "testPath": "tests/research-daily-notice.test.js",
-            "number": 11936,
+            "number": 11950,
             "title": "A32 archived evidence withdrawal changes the actual report, export and attachment without erasing the original"
           },
           {
             "testPath": "tests/research-daily-priority-boundaries.test.js",
-            "number": 11943,
+            "number": 11957,
             "title": "P1: separately archived counterevidence must affect candidate review and risk summary"
           },
           {
             "testPath": "tests/research-daily-priority-boundaries.test.js",
-            "number": 11940,
+            "number": 11954,
             "title": "P1: prior-day references must not qualify as same-day market/sector evidence"
           },
           {
             "testPath": "tests/research-workspace.test.js",
-            "number": 12462,
+            "number": 12490,
             "title": "all screening rows are retrievable with scope, status filters, pages and independent scan batches"
           },
           {
             "testPath": "tests/research-workspace.test.js",
-            "number": 12463,
+            "number": 12491,
             "title": "historical replay is immutable, hides later preferences/runs and never borrows current holdings"
           },
           {
             "testPath": "tests/research-workspace.test.js",
-            "number": 12467,
+            "number": 12495,
             "title": "the screen archive distinguishes a recorded empty input from a missing or ambiguous historical list"
           },
           {
             "testPath": "tests/research-workspace-http.test.js",
-            "number": 12431,
+            "number": 12459,
             "title": "real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress"
           }
         ]
@@ -3109,20 +3109,20 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "ciHead": "ba19981198bc723a349aaa84a703229dfbb237b0",
-        "workflowRunId": 47815801320,
-        "jobId": 146617999961,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "本地四视角、九雷达、财务资金技术风险证据、反证及研究解释。 原decision-center四视角会商与九雷达；财报、技术规则和资金原来源、时钟及缺证/风险约束，原研究解释及反证；按原七章默认本地规则，不调用外部模型。",
         "remaining": "真实输入、生产消费者及需用的免费授权AI仍待验。 原业务代码与受控财报、资金、技术输入的完整工程回归；不认证生产现场数据、真实财报供给、行情或外部模型能力。",
         "files": [
           {
             "path": "src/core/decision-center.js",
-            "blobSha": "25ec0a523637be9b2d7c4755a00f54fc881316a7"
+            "blobSha": "cb3c1d732219f9ff23c9708cb1be31657bc67efb"
           },
           {
             "path": "src/core/decision-evidence.js",
-            "blobSha": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+            "blobSha": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
           },
           {
             "path": "public/nova/research-review.mjs",
@@ -3144,32 +3144,32 @@
         "checks": [
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2334,
+            "number": 2349,
             "title": "missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2337,
+            "number": 2352,
             "title": "risk score traces the original plan and account and disclaims gap and T+1 execution risk"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2341,
+            "number": 2356,
             "title": "real receipt bridge reaches all four council views and all nine radar axes through the decision center"
           },
           {
             "testPath": "tests/fayo-research-review.test.mjs",
-            "number": 5836,
+            "number": 5868,
             "title": "five questions disclose exact evidence, late receipts stay unknown and no model call"
           },
           {
             "testPath": "tests/fayo-research-review.test.mjs",
-            "number": 5837,
+            "number": 5869,
             "title": "cross-stock references and coverage-only conditions cannot prove pass"
           },
           {
             "testPath": "tests/decision-evidence.test.js",
-            "number": 2333,
+            "number": 2348,
             "title": "financial bridge evaluates frozen actual report features without changing their receipt clocks"
           }
         ]
@@ -3191,16 +3191,16 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
-        "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。",
-        "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。",
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
+        "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。补齐原人工日志当日持仓、实际操作、含费FIFO已实现盈亏及买100卖40余60反例；按操作日期和档案知晓时点隔离后录更正与未来数据，经原私有HTTP/worker和电脑、手机复盘组件消费；人工账务、冻结选股分母与模拟口径保持独立。",
+        "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。原真实供数与自然交易日待验属于现场认证边界，不扩大本地工作流工程结案条件；完整原模拟(paper)历史全账、券商实际成交、同日市值浮盈及生产部署/现场均未认证，缺证据继续保持未知。",
         "files": [
           {
             "path": "src/core/daily-pick-review.js",
-            "blobSha": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+            "blobSha": "e4f46fb84256f738b847ae04c5f68bb93d5f473c"
           },
           {
             "path": "src/core/pick-review-horizons.js",
@@ -3213,6 +3213,38 @@
           {
             "path": "tests/intelligent-linkage-daily-window-closeout.test.js",
             "blobSha": "3b6577190f92463f28752038a94f4ec47b838ac0"
+          },
+          {
+            "path": "src/core/daily-trade-review.js",
+            "blobSha": "0e7f2128e969088fc6f16169dcba5e7979d6b66b"
+          },
+          {
+            "path": "src/core/manual-decision-loop.js",
+            "blobSha": "4ca38e20cfdc6cbff6b8c221f1360d82a31a2e06"
+          },
+          {
+            "path": "src/server/research-workspace-job.js",
+            "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
+          },
+          {
+            "path": "public/nova/daily-pick-review.mjs",
+            "blobSha": "d8fb1d7bcb927ae6e9308be7f332f4779aede54d"
+          },
+          {
+            "path": "scripts/fayo-pick-review-browser.cjs",
+            "blobSha": "1ecedee50b61fb41b2c72e37a2fa288f3111ce51"
+          },
+          {
+            "path": "tests/helpers/daily-trade-review-fixture.js",
+            "blobSha": "400946265dd0cadb7cc24ef50b472b481ec55fda"
+          },
+          {
+            "path": "tests/daily-trade-review.test.js",
+            "blobSha": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+          },
+          {
+            "path": "tests/daily-trade-review-http.test.js",
+            "blobSha": "dc3d876c86bb8c43a60adff44a4cacf58764d0e7"
           }
         ],
         "checks": [
@@ -3228,28 +3260,73 @@
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 7139,
+            "number": 7153,
             "title": "01 all five fixed original windows include every covered session and same original target"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 7140,
+            "number": 7154,
             "title": "02 missing intermediate session remains recoverable missing instead of invented long-window return"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 7142,
+            "number": 7156,
             "title": "04 duplicate intermediate session remains an explicit conflict"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 7160,
+            "number": 7174,
             "title": "22 duplicated saved fact keys do not select whichever row appeared last"
           },
           {
             "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
-            "number": 7164,
+            "number": 7178,
             "title": "26 nonobserved saved status cannot carry a usable attributed return"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2168,
+            "title": "A36 original daily review includes unselected manual holdings and actual operations without a frozen signal"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2169,
+            "title": "dated holdings use execution time while knowledge and later corrections retain separate prefixes"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2170,
+            "title": "voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2171,
+            "title": "complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2172,
+            "title": "company action cash and quantity are inherited from the existing position projection without price guesses"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2173,
+            "title": "missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2174,
+            "title": "A36 future-date account unknowns preserve the original daily review no-freeze contract"
+          },
+          {
+            "testPath": "tests/daily-trade-review.test.js",
+            "number": 2175,
+            "title": "dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total"
+          },
+          {
+            "testPath": "tests/daily-trade-review-http.test.js",
+            "number": 2167,
+            "title": "A36 private original review HTTP and worker expose dated unselected holdings without writes or public disclosure"
           }
         ]
       }
@@ -3270,10 +3347,10 @@
       "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "原不可变 analysis 与原已成熟 forecast-problem-intake 作为唯一已接入知识来源；原 diagnostic 链保存可追溯知识版本/明确有效期/撤回事件，原来源门禁与成熟误差门禁复核当前状态。原 workspaceView -> 受控 worker -> 私有 HTTP -> 原研究档案知识页及 exportResearch 全消费：结论、失效案例、版本与来源可检索；当前撤回/过期/来源修订不可用，历史时点保留原结论、证据与版本。",
         "remaining": "仅为原工作区本地知识机制；外部 Quant-KB 包安装、外部来源真实性/权利、未接入资料类型、全部 AI 消费及长期真实市场知识覆盖仍按原独立任务（包括 L34/L35）核验，不将合成验收档案视为真实市场证明或生产发布。",
         "files": [
@@ -3307,7 +3384,7 @@
           },
           {
             "path": "src/server/research-workspace-job.js",
-            "blobSha": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+            "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
           },
           {
             "path": "public/nova/research-records.js",
@@ -3337,52 +3414,52 @@
         "checks": [
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12072,
+            "number": 12086,
             "title": "knowledge original archive writer feeds workspace and export with source identity, versions, expiry and counterevidence"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12073,
+            "number": 12087,
             "title": "knowledge withdrawal removes current consumption, survives process restart and preserves original-cutoff replay"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12074,
+            "number": 12088,
             "title": "knowledge source correction invalidates current lookup without rewriting old version; next original source creates version two"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12075,
+            "number": 12089,
             "title": "knowledge CAS, request identity and live publish authority cannot bypass the original append-only guard"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12076,
+            "number": 12090,
             "title": "knowledge source intake rejects future expiry mistakes, unbound payloads, unsupported records and unknown source identities"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12077,
+            "number": 12091,
             "title": "knowledge source revision at the original publish guard cannot publish a stale citation"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12078,
+            "number": 12092,
             "title": "knowledge consumer rejects a resealed summary that no longer matches its original immutable source"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12079,
+            "number": 12093,
             "title": "knowledge real mature forecast failure source remains searchable after later outcome correction and original as-of replay stays intact"
           },
           {
             "testPath": "tests/research-workspace-http.test.js",
-            "number": 12431,
+            "number": 12459,
             "title": "real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress"
           },
           {
             "testPath": "tests/research-knowledge-index.test.js",
-            "number": 12080,
+            "number": 12094,
             "title": "knowledge capacity reserves withdrawal of a current version after all 500 registrations while preserving historical replay"
           }
         ]
@@ -4237,10 +4314,10 @@
       "externalServicePolicy": "EXCLUDE_PAID_EXTERNAL_USE_LOCAL_WORKFLOW",
       "localWorkflowReview": {
         "schemaVersion": 1,
-        "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
-        "workflowRunId": 47851927187,
-        "jobId": 146743379136,
+        "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "workflowRunId": 47884220740,
+        "jobId": 146857471235,
         "scope": "原本地盘后研究工作流：createCloseReviewReader 接受原指定交易日及来源的封板/炸板池、前一交易日晋级分母、成交额、原因与席位证据，经原持久报告和负面回执、selectedClose / retainedClose、原受保护 HTTP 及 cloudReport 六段页面消费。缺失、真零、不同日期/范围/批次、撤回/冲突/expiredAt 与历史有效记录分离，负面回执经重启不被旧缓存复活。原收盘研究仍在既有定时入口按主实例、阶段、证券去重及重试预算推进。",
         "remaining": "只验原盘后本地工程机制；受控供数不等于真实当日供应商持续供数、全市场完整覆盖、独立来源认证、外部 Cue 服务许可或安装。真实收盘时段自然触发、生产部署、长期数据覆盖及后续交易日结果仍属原数据、生产和复盘现场任务；本项不授予通知/交易权，不证明生产消息已发送或送达。准确候选 CI 与原六段页面/历史选择浏览器回执仍待正式绑定。",
         "files": [
@@ -4270,7 +4347,7 @@
           },
           {
             "path": "src/server/research-workspace-job.js",
-            "blobSha": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+            "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
           },
           {
             "path": "public/nova/close-review.js",
@@ -4371,47 +4448,47 @@
           },
           {
             "testPath": "tests/intelligent-linkage-pool-retraction-fallback.test.js",
-            "number": 7217,
+            "number": 7231,
             "title": "L20/L21 same-day explicit rejection does not revive a retained valid sealed pair"
           },
           {
             "testPath": "tests/intelligent-linkage-pool-retraction-fallback.test.js",
-            "number": 7218,
+            "number": 7232,
             "title": "L21 invalidated broken-pool row cannot borrow the old compatible pair"
           },
           {
             "testPath": "tests/intelligent-linkage-pool-retraction-fallback.test.js",
-            "number": 7222,
+            "number": 7236,
             "title": "L20/L21 persisted negative sealed, broken and previous-session receipts survive reader recreation"
           },
           {
             "testPath": "tests/intelligent-linkage-pool-retraction-fallback.test.js",
-            "number": 7224,
+            "number": 7238,
             "title": "A48 expired pool receipts stay rejected through the real report cache, restart and close-review consumer"
           },
           {
             "testPath": "tests/intelligent-linkage-event-review-boundaries.test.js",
-            "number": 7173,
+            "number": 7187,
             "title": "duplicates and wrong security do not affect pool promotion"
           },
           {
             "testPath": "tests/intelligent-linkage-event-review-boundaries.test.js",
-            "number": 7174,
+            "number": 7188,
             "title": "fresh pool plus retained opposite pool cannot fabricate seal rate"
           },
           {
             "testPath": "tests/intelligent-linkage-batch-constituent-pool-candidate.test.js",
-            "number": 7128,
+            "number": 7142,
             "title": "L20 invalidated root or row receipts cannot form a promotion comparison"
           },
           {
             "testPath": "tests/intelligent-linkage-batch-constituent-pool-candidate.test.js",
-            "number": 7129,
+            "number": 7143,
             "title": "L21 invalidated pool never supplies seal rate and invalid member never triggers reason fallback"
           },
           {
             "testPath": "tests/intelligent-trading-day-workflows.test.js",
-            "number": 7368,
+            "number": 7382,
             "title": "A48 close turnover refuses conflicting duplicate exchange receipts, bad time and wrong identity"
           },
           {
@@ -4426,12 +4503,12 @@
           },
           {
             "testPath": "tests/shortline-auto-identify.test.js",
-            "number": 13281,
+            "number": 13309,
             "title": "同日收盘后的可信证据只用于当前标的的盘后研究，历史特征保持原时点"
           },
           {
             "testPath": "tests/shortline-auto-identify.test.js",
-            "number": 13282,
+            "number": 13310,
             "title": "主实例收盘轮转自动归档，盘中及副本跳过，重复标的不重复派发"
           }
         ]
