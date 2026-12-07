@@ -12,6 +12,14 @@ const clockOK=at=>Number.isSafeInteger(at)&&at>0&&at<=MAX_MARKET_INSTANT;
 const adverseFlags=['simulated','synthetic','fixture','mock','testSample','imported','readOnlyBackup',
  'retracted','withdrawn','revoked','invalidated','superseded','expired','stale','suspended','halt'];
 const conflictFlags=['sourceConflict','quoteSourceConflict','conflict'];
+const providerFamily=value=>typeof value==='string'?(/^(tencent|eastmoney|sina|ths)(?:$|[-_:])/i.exec(value.trim())?.[1]?.toLowerCase()||null):null;
+const nonMarketAlias=value=>typeof value==='string'&&(/simulat|readOnlyBackup/i.test(value)||/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic|demo|paper|backtest)(?:$|[-_:/\.\s])/i.test(value));
+function invalidOriginalAlias(row){
+ // A recognized price-source alias cannot mask a different or offline source.
+ // Keep independent funds provenance separate, as in the shared quote view.
+ const family=providerFamily(row.source);
+ return !!(family&&row.source!==row.fundsSource&&(family!==row.quoteSource||nonMarketAlias(row.source)));
+}
 const badStatus=/^(?:stale|expired|historical|future|simulated|simulation|synthetic|fixture|mock|test|demo|paper|backtest|retracted|withdrawn|revoked|invalidated|superseded|not-realtime)$/i;
 
 function originalAnomaly(row,at,version){
@@ -19,14 +27,15 @@ function originalAnomaly(row,at,version){
     !SUPPLIERS.has(row.quoteSource)||row.quoteMode!=='public-live-unverified'||
     row.mode!=null&&row.mode!=='public-live-unverified'||row.priceBasis!=='unadjusted'||
     ['adjust','adjustment','priceAdjustment'].some(k=>row[k]!=null&&row[k]!=='unadjusted')||
-    row.quoteProvider!=null&&row.quoteProvider!==row.quoteSource||
+    row.quoteProvider!=null&&row.quoteProvider!==row.quoteSource||invalidOriginalAlias(row)||
     !Number.isFinite(row.price)||row.price<=0||!clockOK(row.quoteAt)||!clockOK(row.receivedAt)||
     row.quoteAt>row.receivedAt||row.receivedAt>at||at-row.quoteAt>FRESH_MS||
     aShareCalendarDate(row.quoteAt)!==aShareCalendarDate(at)||
     row.tradeDate!=null&&row.tradeDate!==aShareCalendarDate(at)||
     ['vendorQuoteAt','quoteTimestamp'].some(k=>row[k]!=null&&row[k]!==row.quoteAt)||
     adverseFlags.some(k=>row[k]!=null&&row[k]!==false)||row.tradable===false||
-    ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>row[k]!=null)||
+    ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt',
+     'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>row[k]!=null)||
     ['quoteStatus','quoteFreshness','evidenceStatus','freshness'].some(k=>typeof row[k]==='string'&&badStatus.test(row[k].trim()))||
     conflictFlags.some(k=>row[k]!=null&&typeof row[k]!=='boolean'))return null;
  // A declared conflict can set canTrade/canNotify false and freshness unknown.

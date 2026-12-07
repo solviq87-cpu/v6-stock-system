@@ -70,3 +70,13 @@ test('L02 original server has one publication intake and one existing cross-chec
  assert.equal((server.match(/tracedInterval\('decision-cross-check',/g)||[]).length,1);
  assert.ok(server.includes("scope.authority===automatic.authority"));
 });
+
+test('L02 rejects offline and conflicting price aliases and quote-prefixed invalidation clocks before intake',()=>{
+ for(const patch of [{source:'tencent-demo'},{source:'tencent-paper'},{source:'tencent-backtest'},{source:'eastmoney'},{source:'ths'},
+  ...['quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].map(k=>({[k]:at-500}))]){
+  const q=createQuoteAnomalyIntake();assert.equal(observe(q,[row('600001',patch)]),0,JSON.stringify(patch));assert.equal(take(q),null);
+ }
+ for(const patch of [{},{source:'tencent-batch'},{source:'eastmoney',fundsSource:'eastmoney'}]){
+  const q=createQuoteAnomalyIntake();assert.equal(observe(q,[row('600001',patch)]),1);assert.equal(take(q).code,'600001');
+ }
+});
