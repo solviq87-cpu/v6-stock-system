@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "repository": "solviq87-cpu/v6-stock-system",
+  "sourceSha": "4e09f25e096f03520750dee2f0fac62c08ae2097",
+  "sourceTree": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+  "baseSha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "level": "L4",
+  "clockSensitive": false,
+  "phase": "acceptance",
+  "suite": "browser",
+  "policyHash": "a7fab9202144ba1c55d5836bae4e2919d3683d9207f07695d600e8dcb5c4254d",
+  "lock": "2a6c8e634b322741e47c451bbec84fca768a3aada943dca0f49be39ff256f833",
+  "config": "7d79a95c7bbdcdebe593b395aa2bac047950d55b3fe15b3986223df467d2e167",
+  "runnerHash": "d15badfe8e44a45f9100840df0ca0c99214e90d9d4b8b3c3f72a0b14ed24bbb4",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "image": "20261129.29.1",
+    "release": "7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "day": "2026-12-07",
+    "chinaDay": "2026-12-07",
+    "timezone": "system",
+    "python": "Python 3.12.3",
+    "bwrap": "unavailable",
+    "poppler": "unavailable",
+    "browser": "Google Chrome 158.0.8127.88",
+    "osRelease": "87458b3b1f1ca0e5c693ade771de7007c3783bdc692fa6b39eb6414bf2af2763"
+  }
+}

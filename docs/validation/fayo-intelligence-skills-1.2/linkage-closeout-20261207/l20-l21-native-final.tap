@@ -1,0 +1,431 @@
+TAP version 13
+# Subtest: complete same-source pools compute tiers, including true zero promotion, without using a different date
+ok 1 - complete same-source pools compute tiers, including true zero promotion, without using a different date
+  ---
+  duration_ms: 4.517236
+  type: 'test'
+  ...
+# Subtest: the pool helper rejects the vendor silently serving latest for a historical request
+ok 2 - the pool helper rejects the vendor silently serving latest for a historical request
+  ---
+  duration_ms: 2.793679
+  type: 'test'
+  ...
+# Subtest: supplemental reader coalesces requests and isolates mismatched reasons, seat dates and pool overlaps
+ok 3 - supplemental reader coalesces requests and isolates mismatched reasons, seat dates and pool overlaps
+  ---
+  duration_ms: 6.385536
+  type: 'test'
+  ...
+# Subtest: market turnover requires both verified same-day closing exchange quotes
+ok 4 - market turnover requires both verified same-day closing exchange quotes
+  ---
+  duration_ms: 0.395102
+  type: 'test'
+  ...
+# Subtest: F10 fallback accepts only a dated same-row limit-up attribution
+ok 5 - F10 fallback accepts only a dated same-row limit-up attribution
+  ---
+  duration_ms: 1.100067
+  type: 'test'
+  ...
+# Subtest: an incomplete refresh preserves only verified same-session fields, then accepts fresh valid values
+ok 6 - an incomplete refresh preserves only verified same-session fields, then accepts fresh valid values
+  ---
+  duration_ms: 47.821087
+  type: 'test'
+  ...
+# Subtest: a verified saved sealed pool supplies the requested previous session after restart
+ok 7 - a verified saved sealed pool supplies the requested previous session after restart
+  ---
+  duration_ms: 8.73402
+  type: 'test'
+  ...
+# Subtest: recent sessions come from the exchange calendar, disk enumeration ignores future and nonregular files
+ok 8 - recent sessions come from the exchange calendar, disk enumeration ignores future and nonregular files
+  ---
+  duration_ms: 10.660338
+  type: 'test'
+  ...
+# Subtest: independent day requests keep source totals, confirmed zero, corrections and wrong-day responses separate
+ok 9 - independent day requests keep source totals, confirmed zero, corrections and wrong-day responses separate
+  ---
+  duration_ms: 1.230599
+  type: 'test'
+  ...
+# Subtest: past the backfill window, valid dated receipts survive outages and unknown dates start no requests
+ok 10 - past the backfill window, valid dated receipts survive outages and unknown dates start no requests
+  ---
+  duration_ms: 0.247201
+  type: 'test'
+  ...
+# Subtest: observed close conditions change with the actual K line and reject a future receipt
+ok 11 - observed close conditions change with the actual K line and reject a future receipt
+  ---
+  duration_ms: 113.013947
+  type: 'test'
+  ...
+# Subtest: a slow supplementary provider cannot delay a dated receipt or replace it with another day
+ok 12 - a slow supplementary provider cannot delay a dated receipt or replace it with another day
+  ---
+  duration_ms: 6.019317
+  type: 'test'
+  ...
+# Subtest: L20/L21 dated pool rejection survives aggregation and the combined close-review view
+ok 13 - L20/L21 dated pool rejection survives aggregation and the combined close-review view
+  ---
+  duration_ms: 7.881735
+  type: 'test'
+  ...
+# Subtest: research agent status and public factor computation require editor rights on real HTTP routes
+ok 14 - research agent status and public factor computation require editor rights on real HTTP routes
+  ---
+  duration_ms: 3483.033716
+  type: 'test'
+  ...
+# Subtest: L07 sparse or inconsistent declared constituent aliases cannot support individual research
+ok 15 - L07 sparse or inconsistent declared constituent aliases cannot support individual research
+  ---
+  duration_ms: 6.129538
+  type: 'test'
+  ...
+# Subtest: L09 disputed, withdrawn and future leader records retain an unknown stock role
+ok 16 - L09 disputed, withdrawn and future leader records retain an unknown stock role
+  ---
+  duration_ms: 9.714771
+  type: 'test'
+  ...
+# Subtest: L20 invalidated root or row receipts cannot form a promotion comparison
+ok 17 - L20 invalidated root or row receipts cannot form a promotion comparison
+  ---
+  duration_ms: 3.168529
+  type: 'test'
+  ...
+# Subtest: L21 invalidated pool never supplies seal rate and invalid member never triggers reason fallback
+ok 18 - L21 invalidated pool never supplies seal rate and invalid member never triggers reason fallback
+  ---
+  duration_ms: 6.281184
+  type: 'test'
+  ...
+# Subtest: L29 alternate candidate signal containers cannot hide conflicting original security or strategy identity
+ok 19 - L29 alternate candidate signal containers cannot hide conflicting original security or strategy identity
+  ---
+  duration_ms: 5.679671
+  type: 'test'
+  ...
+# Subtest: first observed correction cannot explain earlier index window
+ok 20 - first observed correction cannot explain earlier index window
+  ---
+  duration_ms: 4.100414
+  type: 'test'
+  ...
+# Subtest: identical body with different headlines preserves counter evidence
+ok 21 - identical body with different headlines preserves counter evidence
+  ---
+  duration_ms: 0.859371
+  type: 'test'
+  ...
+# Subtest: policy excludes wrong security and future returns, invalid edition clock
+ok 22 - policy excludes wrong security and future returns, invalid edition clock
+  ---
+  duration_ms: 3.054699
+  type: 'test'
+  ...
+# Subtest: duplicates and wrong security do not affect pool promotion
+ok 23 - duplicates and wrong security do not affect pool promotion
+  ---
+  duration_ms: 1.521103
+  type: 'test'
+  ...
+# Subtest: fresh pool plus retained opposite pool cannot fabricate seal rate
+ok 24 - fresh pool plus retained opposite pool cannot fabricate seal rate
+  ---
+  duration_ms: 5.876928
+  type: 'test'
+  ...
+# Subtest: linked research withholds incompatible pool scope, identity, date and original receipt clocks
+ok 25 - linked research withholds incompatible pool scope, identity, date and original receipt clocks
+  ---
+  duration_ms: 5.515497
+  type: 'test'
+  ...
+# Subtest: wrong-security bar is rejected before memory archive creation
+ok 26 - wrong-security bar is rejected before memory archive creation
+  ---
+  duration_ms: 9.583035
+  type: 'test'
+  ...
+# [close-review] previous-session snapshot could not be read: unexpected snapshot schema
+# Subtest: L20/L21 same-day explicit rejection does not revive a retained valid sealed pair
+ok 27 - L20/L21 same-day explicit rejection does not revive a retained valid sealed pair
+  ---
+  duration_ms: 24.091754
+  type: 'test'
+  ...
+# Subtest: L21 invalidated broken-pool row cannot borrow the old compatible pair
+ok 28 - L21 invalidated broken-pool row cannot borrow the old compatible pair
+  ---
+  duration_ms: 7.109919
+  type: 'test'
+  ...
+# Subtest: L20 previous-session explicit revocation suppresses retained promotion input during this reader lifetime
+ok 29 - L20 previous-session explicit revocation suppresses retained promotion input during this reader lifetime
+  ---
+  duration_ms: 3.260759
+  type: 'test'
+  ...
+# Subtest: ordinary missing refresh preserves compatible retained same-session observations
+ok 30 - ordinary missing refresh preserves compatible retained same-session observations
+  ---
+  duration_ms: 10.935187
+  type: 'test'
+  ...
+# Subtest: a rejected result itself obeys the original cache interval instead of re-fetching on every read
+ok 31 - a rejected result itself obeys the original cache interval instead of re-fetching on every read
+  ---
+  duration_ms: 1.696919
+  type: 'test'
+  ...
+# Subtest: L20/L21 persisted negative sealed, broken and previous-session receipts survive reader recreation
+ok 32 - L20/L21 persisted negative sealed, broken and previous-session receipts survive reader recreation
+  ---
+  duration_ms: 69.382927
+  type: 'test'
+  ...
+# Subtest: B08/B46 ordinary absence remains recoverable; denied persistence writes nothing
+ok 33 - B08/B46 ordinary absence remains recoverable; denied persistence writes nothing
+  ---
+  duration_ms: 12.770588
+  type: 'test'
+  ...
+# Subtest: A48 expired pool receipts stay rejected through the real report cache, restart and close-review consumer
+ok 34 - A48 expired pool receipts stay rejected through the real report cache, restart and close-review consumer
+  ---
+  duration_ms: 205.65509
+  type: 'test'
+  ...
+# Subtest: L20/L21 original HTTP and persisted close reader carry same-scope themes, revisions and risk rejection across restart
+ok 35 - L20/L21 original HTTP and persisted close reader carry same-scope themes, revisions and risk rejection across restart
+  ---
+  duration_ms: 3357.297716
+  type: 'test'
+  ...
+# Subtest: L20/L21 close-pool promotion and ratios respect every declared universe alias
+ok 36 - L20/L21 close-pool promotion and ratios respect every declared universe alias
+  ---
+  duration_ms: 11.84767
+  type: 'test'
+  ...
+# Subtest: L20 promotion archive retains original universe fields across recreation and does not match another scope
+ok 37 - L20 promotion archive retains original universe fields across recreation and does not match another scope
+  ---
+  duration_ms: 19.698356
+  type: 'test'
+  ...
+# Subtest: L20/L21 row scope and malformed universe declarations cannot qualify a complete close pool
+ok 38 - L20/L21 row scope and malformed universe declarations cannot qualify a complete close pool
+  ---
+  duration_ms: 5.534424
+  type: 'test'
+  ...
+# Subtest: L21 linked research rejects nested withdrawals and expiration at context, pair, pool and row boundaries
+ok 39 - L21 linked research rejects nested withdrawals and expiration at context, pair, pool and row boundaries
+  ---
+  duration_ms: 9.217531
+  type: 'test'
+  ...
+# Subtest: L20/L21 linked research checks pool providers and every declared scope without borrowing parent identity
+ok 40 - L20/L21 linked research checks pool providers and every declared scope without borrowing parent identity
+  ---
+  duration_ms: 1.887017
+  type: 'test'
+  ...
+# Subtest: L20/L21 original close-review consumer keeps dated themes and descriptive risks while withholding incompatible pool ratio
+ok 41 - L20/L21 original close-review consumer keeps dated themes and descriptive risks while withholding incompatible pool ratio
+  ---
+  duration_ms: 113.267731
+  type: 'test'
+  ...
+# Subtest: L20 chosen pool classification and roles cannot be replaced by another same-day population
+ok 42 - L20 chosen pool classification and roles cannot be replaced by another same-day population
+  ---
+  duration_ms: 28.82335
+  type: 'test'
+  ...
+# Subtest: L21 same-batch broken pool enters original theme risk observation without turning into a prediction
+ok 43 - L21 same-batch broken pool enters original theme risk observation without turning into a prediction
+  ---
+  duration_ms: 3.323865
+  type: 'test'
+  ...
+# Subtest: L20 external fallback retains its own dates, members and unknown classification instead of borrowing the full-pool tags
+ok 44 - L20 external fallback retains its own dates, members and unknown classification instead of borrowing the full-pool tags
+  ---
+  duration_ms: 4.991746
+  type: 'test'
+  ...
+# Subtest: L21 retained reports revalidate broken-pool status and scope before restoring a previously compatible pair
+ok 45 - L21 retained reports revalidate broken-pool status and scope before restoring a previously compatible pair
+  ---
+  duration_ms: 10.889351
+  type: 'test'
+  ...
+# Subtest: connector preserves stock order, original unknown domains and empirical forecasts without promoting
+ok 46 - connector preserves stock order, original unknown domains and empirical forecasts without promoting
+  ---
+  duration_ms: 201.975238
+  type: 'test'
+  ...
+# Subtest: zero is known outflow condition false; missing/wrong stock/future source evidence remain unknown
+ok 47 - zero is known outflow condition false; missing/wrong stock/future source evidence remain unknown
+  ---
+  duration_ms: 278.593823
+  type: 'test'
+  ...
+# Subtest: untrusted public metadata is projected and pool ratios require actual disjoint complete rows
+ok 48 - untrusted public metadata is projected and pool ratios require actual disjoint complete rows
+  ---
+  duration_ms: 2.686765
+  type: 'test'
+  ...
+# Subtest: explicit persistence stores full raw history and causal context without changing forecasts
+ok 49 - explicit persistence stores full raw history and causal context without changing forecasts
+  ---
+  duration_ms: 185.648896
+  type: 'test'
+  ...
+# Subtest: invalid duplicate symbols and worker invalid inputs fail without publishing memory
+ok 50 - invalid duplicate symbols and worker invalid inputs fail without publishing memory
+  ---
+  duration_ms: 147.424573
+  type: 'test'
+  ...
+# Subtest: explicit fund units, source and identity conflicts cannot be silently relabeled
+ok 51 - explicit fund units, source and identity conflicts cannot be silently relabeled
+  ---
+  duration_ms: 5.101843
+  type: 'test'
+  ...
+# Subtest: fund clocks cannot exceed their own receipt, move past the parent receipt or predate the session
+ok 52 - fund clocks cannot exceed their own receipt, move past the parent receipt or predate the session
+  ---
+  duration_ms: 1.65733
+  type: 'test'
+  ...
+# Subtest: intraday or incomplete funds retain descriptive values but cannot supply closed-day evidence
+ok 53 - intraday or incomplete funds retain descriptive values but cannot supply closed-day evidence
+  ---
+  duration_ms: 2.987872
+  type: 'test'
+  ...
+# Subtest: chronological fund history retains real negative and zero amounts, missing values and research-only flags
+ok 54 - chronological fund history retains real negative and zero amounts, missing values and research-only flags
+  ---
+  duration_ms: 14.950609
+  type: 'test'
+  ...
+# Subtest: malformed, duplicated or cross-sector records fail without inventing flow
+ok 55 - malformed, duplicated or cross-sector records fail without inventing flow
+  ---
+  duration_ms: 0.935774
+  type: 'test'
+  ...
+# Subtest: linked condition stops incomplete daily support while valid zero and negative are known not-met
+ok 56 - linked condition stops incomplete daily support while valid zero and negative are known not-met
+  ---
+  duration_ms: 101.544341
+  type: 'test'
+  ...
+# Subtest: five-day research features cannot bypass the projected partial or unfinished flag
+ok 57 - five-day research features cannot bypass the projected partial or unfinished flag
+  ---
+  duration_ms: 72.179251
+  type: 'test'
+  ...
+# Subtest: public collector quarantines repeated sessions instead of retaining first value
+ok 58 - public collector quarantines repeated sessions instead of retaining first value
+  ---
+  duration_ms: 6.959204
+  type: 'test'
+  ...
+# Subtest: actual source field order/units and pool scale are parsed, missing numbers stay null
+ok 59 - actual source field order/units and pool scale are parsed, missing numbers stay null
+  ---
+  duration_ms: 24.5868
+  type: 'test'
+  ...
+# Subtest: only one context intake runs at a time, without automatic retries
+ok 60 - only one context intake runs at a time, without automatic retries
+  ---
+  duration_ms: 3.781553
+  type: 'test'
+  ...
+# Subtest: requested pool dates never replace actual dates; incomplete pages, unknown totals and overlaps cannot produce sentiment ratios
+ok 61 - requested pool dates never replace actual dates; incomplete pages, unknown totals and overlaps cannot produce sentiment ratios
+  ---
+  duration_ms: 7.131287
+  type: 'test'
+  ...
+# Subtest: history keeps original dates, never fills absent dates, reports undeclared completeness and empty pools honestly
+ok 62 - history keeps original dates, never fills absent dates, reports undeclared completeness and empty pools honestly
+  ---
+  duration_ms: 2.97285
+  type: 'test'
+  ...
+# Subtest: request completion timestamps and raw hashes are retained; partial transport failures remain separate
+ok 63 - request completion timestamps and raw hashes are retained; partial transport failures remain separate
+  ---
+  duration_ms: 1.820296
+  type: 'test'
+  ...
+# Subtest: observation capture can retain exact raw bytes while normal context responses omit them
+ok 64 - observation capture can retain exact raw bytes while normal context responses omit them
+  ---
+  duration_ms: 2.698399
+  type: 'test'
+  ...
+# Subtest: input bounds and arbitrary URL transport are rejected before fetching
+ok 65 - input bounds and arbitrary URL transport are rejected before fetching
+  ---
+  duration_ms: 1.387995
+  type: 'test'
+  ...
+# Subtest: capture writes immutable private dated artifacts and refuses public/symlink paths
+ok 66 - capture writes immutable private dated artifacts and refuses public/symlink paths
+  ---
+  duration_ms: 4.102037
+  type: 'test'
+  ...
+# Subtest: default weekend intake requests pools for the actual latest market session, without inventing a calendar
+ok 67 - default weekend intake requests pools for the actual latest market session, without inventing a calendar
+  ---
+  duration_ms: 1.696401
+  type: 'test'
+  ...
+# Subtest: market 503 falls back to actual optional-flow dates; entirely missing data leaves tradeDate null
+ok 68 - market 503 falls back to actual optional-flow dates; entirely missing data leaves tradeDate null
+  ---
+  duration_ms: 5.621316
+  type: 'test'
+  ...
+# Subtest: Beijing 92 prefix uses secid market zero; B-share prefixes are excluded
+ok 69 - Beijing 92 prefix uses secid market zero; B-share prefixes are excluded
+  ---
+  duration_ms: 2.867306
+  type: 'test'
+  ...
+# Subtest: explicit target remains a query upper bound while stale responses expose actual dates
+ok 70 - explicit target remains a query upper bound while stale responses expose actual dates
+  ---
+  duration_ms: 0.834243
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4681.052399

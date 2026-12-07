@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "originalTask": "L17",
+  "originalRequirement": "新报告发布或修订后更新受影响的基本面分析",
+  "baseline": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "date": "2026-12-07",
+  "status": "local-engineering-complete; exact-head CI and original ledger registration pending",
+  "formalClosure": false,
+  "originalCloseWhen": "实际原报告写入→所有适用个股财务读入口的修订/历史/撤回合同及准确 CI 通过；来源真实市场披露的真实性单独说明，不另加上线或自然日门槛",
+  "runtimeChange": {
+    "file": "V6_BO/src/core/evolution-market-evidence.js",
+    "description": "原财务健康投影复用已有最新 F10 原回执选择，将缺项替换语义从现金流比率扩展到原来源全部财务字段；旧期间、旧 UPDATE_DATE 的晚到下载和同源 typed copy 不能补齐最新缺项。独立来源保留自己的证据合同。",
+    "addedLines": 8,
+    "removedLines": 3
+  },
+  "before": {
+    "command": "node --test --test-name-pattern='L17' tests/evolution-market-evidence.test.js",
+    "failures": 2,
+    "expected": [
+      null,
+      null
+    ],
+    "actual": [
+      12,
+      99
+    ],
+    "evidence": "L17-baseline-failures.tap"
+  },
+  "native": {
+    "cwd": "V6_BO",
+    "command": "node --test --test-reporter=tap tests/fayo-l17-financial-linkage.test.js tests/fayo-financial-revision-continuation.test.js tests/decision-financial-cache.test.js tests/decision-evidence.test.js tests/public-stock-financials.test.js tests/evolution-market-evidence.test.js tests/financial-cash-ratio.test.js tests/evolution-market-safety.test.js tests/evolution-market-integration.test.js tests/function-integration-financial-report.test.js tests/financial-disclosure-review.test.js tests/research36-observation.test.js tests/research-decision-evidence-declarations.test.js tests/intelligent-linkage-financial-watch-execution.test.js tests/e1-financial-raw-binding.test.js tests/e1-financial-cache-await.test.js tests/decision-center-background.test.js",
+    "files": 17,
+    "tests": 177,
+    "pass": 177,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "evidence": "L17-native-targeted.tap"
+  },
+  "browser": {
+    "command": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium V6_UI_QA_DIR=<private-artifact-dir> node scripts/fayo-l17-financial-browser-check.cjs",
+    "viewports": [
+      1440,
+      390
+    ],
+    "scenariosPerViewport": 10,
+    "totalReadbacks": 20,
+    "originalNovaPage": true,
+    "originalHttpAndWorker": true,
+    "originalViewSourceSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+    "scenarios": [
+      "initial-report",
+      "new-report-zero",
+      "negative-revision",
+      "current-missing",
+      "withdrawn-current",
+      "historical-original",
+      "historical-zero",
+      "historical-negative",
+      "other-security",
+      "return-to-withdrawn-security"
+    ],
+    "maxPageOverflowPx": 0,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "originalArchiveBytesPreserved": true,
+    "evidence": "L17-browser-local.json",
+    "screenshotsInspected": [
+      "390 negative revision: -2.00 percent and original risk shown",
+      "1440 withdrawn current: unknown with missing original receipt shown"
+    ],
+    "mobileTable": "原表格按既有样式局部横向滚动，页面无横向溢出；本轮未修改 UI。"
+  },
+  "consumers": [
+    {
+      "entry": "decision-financial-cache / original disposable worker",
+      "contract": "按股票原档案变更立即失效，受限 worker 读回原 bytes；复用 #833 L25，未重复计入专项数量",
+      "evidence": "原 cache/revision/background 测试及 L17 新档案测试"
+    },
+    {
+      "entry": "decision-center / enrichDecisionEvidence",
+      "contract": "同股票、同原可得时点接受新期/零/负/缺项/撤回，原基本面消费；新测试原 native consumer",
+      "evidence": "fayo-l17-financial-linkage.test.js current()"
+    },
+    {
+      "entry": "selection-command condition context",
+      "contract": "同 cutoff 原财务上下文与 decision-center/evolution 一致；新测试原 native consumer",
+      "evidence": "fayo-l17-financial-linkage.test.js current()"
+    },
+    {
+      "entry": "/api/research/evolution / research-workspace-job / original financialHealth / nova evolution-view",
+      "contract": "实际 HTTP + worker + 双端 DOM 当前/历史切换；原读取拒绝错股、被改原 bytes、越权、未来 cutoff",
+      "evidence": "fayo-l17-financial-linkage.test.js; fayo-l17-financial-browser-check.cjs"
+    },
+    {
+      "entry": "research36-observation / research workspace frozen observations",
+      "contract": "冻结结果保留原输入与原 cutoff，后续修订不改写旧结果与 bytes",
+      "evidence": "L17 frozen snapshot assertions; research36-observation and original declarations tests"
+    },
+    {
+      "entry": "original financial PDF table / news-evidence history",
+      "contract": "独立原披露导入消费者保持自身版本/撤回/原日期合同；无当前 F10 回填",
+      "evidence": "function-integration-financial-report.test.js; financial-disclosure-review.test.js"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/evolution-market-evidence.js",
+      "sha256": "4c9ee96cc7f75993672a1f01b924ef75600ecf3712ac587c2bc593e7cb248860"
+    },
+    {
+      "path": "V6_BO/tests/evolution-market-evidence.test.js",
+      "sha256": "2beacc9ecaa73942351b3e4d92a4ea15a0ba9ffdaa92567d0d1e0aa22f6c1ebc"
+    },
+    {
+      "path": "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+      "sha256": "ac033f9ac2b72bb9640256fc1091a839d6dbb2522996580ed223babcdf19bc81"
+    },
+    {
+      "path": "V6_BO/tests/helpers/financial-linkage-fixture.js",
+      "sha256": "fa6ae522bec0a3ac8e6f8f32551a178a314b6205e7ea28ee111e8f4a8dcf1a0d"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-l17-financial-browser-check.cjs",
+      "sha256": "c4741ea163a5171c338da1ef66ff2c95ddfe45422ea02bc30f7f4e82475cf163"
+    }
+  ],
+  "unchangedScope": [
+    "评分权重、阈值和交易/通知/生产权限未改",
+    "既有财报 worker/cache/SSE 机制复用",
+    "原冻结研究、原档案字节未覆盖",
+    "没有新增供数器、后台定时器或前端替代页面"
+  ],
+  "unverified": [
+    "fixture 原 bytes 走实际原档案/读入口，但不能证明真实市场披露正文、供应商在线供数和现实公告真实性",
+    "未执行生产环境写入、上线、外发或交易",
+    "本回执不声称完整准确头 CI 已通过，也不登记正式关闭；由集成者完成最终原门禁和准确来源哈希复核"
+  ],
+  "taskCounting": "本回执只支撑原 L17；177 项断言和 20 个浏览器读回不算新增原任务。"
+}

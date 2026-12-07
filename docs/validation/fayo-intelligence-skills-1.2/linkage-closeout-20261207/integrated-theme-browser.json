@@ -1,0 +1,122 @@
+{
+  "scope": "original close reader/store/HTTP and actual nova desktop/mobile routes with synthetic sources",
+  "physicalDevices": false,
+  "externalRequests": 0,
+  "pageErrors": [],
+  "actualAssets": [
+    {
+      "width": 1440,
+      "sha256": "aeacc5a999c9363975ca907f78f096484264679dea2f8e169084f876cc0c97bf"
+    },
+    {
+      "width": 390,
+      "sha256": "aeacc5a999c9363975ca907f78f096484264679dea2f8e169084f876cc0c97bf"
+    },
+    {
+      "width": 1440,
+      "sha256": "aeacc5a999c9363975ca907f78f096484264679dea2f8e169084f876cc0c97bf"
+    },
+    {
+      "width": 390,
+      "sha256": "aeacc5a999c9363975ca907f78f096484264679dea2f8e169084f876cc0c97bf"
+    }
+  ],
+  "cases": [
+    {
+      "mode": "revision",
+      "widths": [
+        1440,
+        390
+      ],
+      "nativeRefresh": true
+    },
+    {
+      "mode": "scope-conflict",
+      "widths": [
+        1440,
+        390
+      ],
+      "nativeRefresh": true
+    },
+    {
+      "mode": "overlap",
+      "widths": [
+        1440,
+        390
+      ],
+      "nativeRefresh": true
+    },
+    {
+      "mode": "mixed",
+      "widths": [
+        1440,
+        390
+      ],
+      "nativeRefresh": true
+    },
+    {
+      "mode": "withdrawn",
+      "widths": [
+        1440,
+        390
+      ],
+      "nativeRefresh": true
+    },
+    {
+      "mode": "previous-withdrawn",
+      "widths": [
+        1440,
+        390
+      ],
+      "nativeRefresh": true
+    }
+  ],
+  "denialSurvivedProcessRestart": true,
+  "recoveredAfterValidSource": true,
+  "readers": [
+    {
+      "width": 1440,
+      "reads": [
+        {
+          "path": "/api/close-review-evidence?list=1",
+          "status": 200
+        },
+        {
+          "path": "/api/close-review-evidence?date=2026-11-20",
+          "status": 200
+        },
+        {
+          "path": "/api/close-review-evidence?list=1",
+          "status": 200
+        },
+        {
+          "path": "/api/close-review-evidence?date=2026-11-20",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "reads": [
+        {
+          "path": "/api/close-review-evidence?list=1",
+          "status": 200
+        },
+        {
+          "path": "/api/close-review-evidence?date=2026-11-20",
+          "status": 200
+        },
+        {
+          "path": "/api/close-review-evidence?list=1",
+          "status": 200
+        },
+        {
+          "path": "/api/close-review-evidence?date=2026-11-20",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "canTrade": false,
+  "canNotify": false
+}

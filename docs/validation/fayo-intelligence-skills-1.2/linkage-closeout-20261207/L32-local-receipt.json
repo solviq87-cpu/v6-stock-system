@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "originalTask": "L32",
+  "baseline": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "date": "2026-12-07",
+  "originalRequirement": "基于真实后续结果形成有效性证据，不直接改正式权重。",
+  "formalClosure": false,
+  "status": "local native/HTTP evidence; exact-head full CI and normal merge pending",
+  "changes": [
+    "Existing saved daily receipts revalidate original OHLC and benchmark identities and recomputed gross price change. Stored paper/manual execution is reconstructed from original journals at its recorded cutoff; no serialized outcome alone certifies fills or net returns.",
+    "Existing daily-pick reader consumes 20 exchange sessions and original frozen selected rows. Group identity includes rule/protocol fingerprint and phase, strategy ID, original source, unadjusted price basis and horizons 1/3/5/10/20.",
+    "Missing dates, missing identities, unavailable archives, duplicate selections and incomplete windows retain unknown denominators. Only complete days enter equal-day gross endpoint means. Manual settlements and explicit nonexecution remain separately counted.",
+    "Current original source revisions and withdrawal, including empty replacement bars, are reread before current strategy observations. Earlier historical cutoff remains reproducible and archived receipts are never rewritten.",
+    "Current source verification is limited to 1200 selected rows, displayed groups to 200 and reference previews to 20 per group. All member hashes contribute to a streaming full fingerprint without violating the original 10000-item archive serializer limit.",
+    "Existing private worker/HTTP/nova component adds the original evaluation, case search/pagination and latest 50 actual outcome cutoff choices; authorization, no-store, late-date responses and viewer denial remain intact."
+  ],
+  "before": {
+    "evidence": "review-readback-before.tap",
+    "tests": 6,
+    "fail": 6,
+    "reason": "new negative tests expose trusted saved prices/benchmark/execution and duplicate-fill readback"
+  },
+  "firstAfter": {
+    "evidence": "review-readback-first-after.tap",
+    "pass": 71,
+    "tests": 72,
+    "remaining": "The standalone benchmark test fixture used quoteSource while the original archived benchmark contract requires source. Corrected that fixture; retained all assertions and failure log."
+  },
+  "native": {
+    "command": "node --test --test-reporter=tap V6_BO/tests/fayo-l32-strategy-review-linkage.test.js V6_BO/tests/fayo-review-receipt-readback.test.js V6_BO/tests/intelligent-linkage-review-case-index.test.js V6_BO/tests/fayo-signal-field-review.test.js V6_BO/tests/fayo-ux-acceptance-group1.test.mjs",
+    "counts": {
+      "tests": 40,
+      "suites": 0,
+      "pass": 40,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "evidence": "review-final-targeted.tap"
+  },
+  "staticIntegration": {
+    "evidence": "static-final-local.txt",
+    "actualBuilderTests": 20,
+    "pass": 20,
+    "fail": 0,
+    "artifactBytes": 2091749,
+    "hardLimitBytes": 2097152,
+    "releaseReserveBytes": 1024,
+    "remainingAfterReserveBytes": 4379,
+    "note": "Actual final UI source builder check. Earlier 25-test builder+publisher and dual-viewport static browser receipt retained separately."
+  },
+  "browserEvidence": "l33-local-receipt.json and review-linkage-browser.json; actual original worker/HTTP/nova routes, not a mocked result",
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "sha256": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc"
+    },
+    {
+      "path": "V6_BO/src/core/pick-execution-evidence.js",
+      "sha256": "1337c217067f97e2256b8743a5af044cac082cb18075726af02c82d623974bfa"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-benchmark.js",
+      "sha256": "968c52f42e97450b834a5fa866513d547cf1201bc0007010c777350531070268"
+    },
+    {
+      "path": "V6_BO/src/core/observation-execution-projection.js",
+      "sha256": "05e9da376b74ee8cfb71dcbe6117d9508d07f5894e3d9416c85bcf4552339d31"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "b1d3e32e9289656c9b20d21823f227738bd19bb5ff999d9a4cbcbccfd17431da"
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566"
+    },
+    {
+      "path": "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+      "sha256": "a8dcdb7a1e989f5d0396cf0f4dfd3a2d295f6b575fb7ffc5805c2047ff6e44c9"
+    },
+    {
+      "path": "V6_BO/tests/fayo-review-receipt-readback.test.js",
+      "sha256": "2e0917b81fd54c6243206c640e5314a139a2dff1476b8a76f58d96095d8febb2"
+    }
+  ],
+  "boundaries": [
+    "Synthetic source input exercises actual native journals, HTTP, worker and DOM. Real market truth and investment effectiveness are not certified.",
+    "Only original first selection per role/security enters each day; later same-day freeze versions remain in the original journal and version reader, not additional independent samples.",
+    "Independent effect, cost-adjusted strategy return and automatic weight changes are not inferred.",
+    "Source and final exact-tree CI remain required before conditional ledger registration takes effect."
+  ],
+  "productionDeployed": false,
+  "realNotificationsSent": false,
+  "realTradesPlaced": false,
+  "changesWeights": false,
+  "newExternalFeesCny": 0
+}

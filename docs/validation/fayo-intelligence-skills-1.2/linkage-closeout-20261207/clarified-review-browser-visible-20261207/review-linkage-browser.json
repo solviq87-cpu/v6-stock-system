@@ -1,0 +1,288 @@
+{
+  "passed": true,
+  "formalAcceptance": false,
+  "scope": "synthetic-original-journals-authenticated-worker-http-native-nova",
+  "productionDeployed": false,
+  "physicalDevices": false,
+  "realMarketCertified": false,
+  "views": [
+    {
+      "width": 1440,
+      "route": "/#/assets/daily-review",
+      "reads": [
+        {
+          "query": "?day=2026-11-04",
+          "status": 200
+        },
+        {
+          "query": "",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-04",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&caseOffset=50",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&caseCode=600000&caseCategory=modelCounterexample",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&caseCode=000001&caseCategory=nonexecution",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-04",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-02",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&asOf=1796025601200",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/m#/assets/daily-review",
+      "reads": [
+        {
+          "query": "?day=2026-11-04",
+          "status": 200
+        },
+        {
+          "query": "",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-04",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&caseOffset=50",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&caseCode=600000&caseCategory=modelCounterexample",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&caseCode=000001&caseCategory=nonexecution",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-04",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-02",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03&asOf=1796025601200",
+          "status": 200
+        },
+        {
+          "query": "?day=2026-11-03",
+          "status": 200
+        }
+      ],
+      "overflow": false
+    }
+  ],
+  "originalReviewHash": "26fe936eaab633cb9ef05a9f819ef661d09ea78d6a78c1bd86d4a5c2daddf9d7",
+  "currentReviewHash": "ecb6bcd5da7189ae87ce3854f106790475630e736dc917f92f3a9eae3f4067f6",
+  "originalCaseCounts": {
+    "total": 65,
+    "loss": 1,
+    "missing": 61,
+    "nonexecution": 1,
+    "modelCounterexample": 2,
+    "pending": 0
+  },
+  "withdrawnCaseCounts": {
+    "total": 68,
+    "loss": 0,
+    "missing": 65,
+    "nonexecution": 1,
+    "modelCounterexample": 2,
+    "pending": 0
+  },
+  "strategyBefore": [
+    3,
+    2,
+    1
+  ],
+  "strategyAfter": [
+    3,
+    0,
+    3
+  ],
+  "sourceWithdrawalBeforeNewOutcome": {
+    "savedReviewHash": "26fe936eaab633cb9ef05a9f819ef661d09ea78d6a78c1bd86d4a5c2daddf9d7",
+    "retainedLossCaseId": "7cb5e78a0506c9f869a6f0203eb0f1a87e782604fd1f4533a7438ba8198fb9b2",
+    "savedReceiptRecordedAt": 1796025601200,
+    "originalStatus": "observed",
+    "originalReceiptUsableForResearch": true,
+    "currentStrategy": [
+      3,
+      0,
+      3
+    ],
+    "noNewOutcomes": true,
+    "bothViewportsExplicitlyDistinguishSavedReceipt": true
+  },
+  "exactSavedReceiptHashAndTimeVisible": true,
+  "modelOutcomeAndKnowledgeTimeLabelsDistinct": true,
+  "unknownReceiptMetadataDisplay": {
+    "nullHash": true,
+    "unmatchedHash": true,
+    "scope": "display-only-negative-response-over-original-read"
+  },
+  "strategyGroupDisplay": {
+    "shown": 5,
+    "total": 5,
+    "omitted": 0,
+    "originalSourceBasisVisible": true,
+    "expandedCountVerified": true,
+    "truncatedGroupNoticeExercised": false
+  },
+  "allFourCaseKindsVisible": true,
+  "originalReferencesVerified": true,
+  "paginationPreservesDenominators": true,
+  "filtersBeforePagination": true,
+  "lateDayResponseIgnored": true,
+  "sourceWithdrawalRechecked": true,
+  "withdrawnKnowledgeAuditable": true,
+  "historicalReviewSelectorVerified": true,
+  "futureReplayRejected": true,
+  "viewerPrivateReads": 0,
+  "denials": [
+    {
+      "role": "anonymous",
+      "status": 200,
+      "locked": true,
+      "readOnly": null,
+      "needPassword": true
+    },
+    {
+      "role": "view",
+      "status": 200,
+      "locked": true,
+      "readOnly": true,
+      "needPassword": null
+    }
+  ],
+  "originalJournalPrefixesPreserved": true,
+  "browserReadWrites": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "externalRequests": [],
+  "actualAssets": [
+    {
+      "width": 1440,
+      "path": "/nova/app.js",
+      "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+    },
+    {
+      "width": 1440,
+      "path": "/nova/daily-pick-review.mjs",
+      "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a"
+    },
+    {
+      "width": 1440,
+      "path": "/nova/operations.js",
+      "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+    },
+    {
+      "width": 390,
+      "path": "/nova/app.js",
+      "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+    },
+    {
+      "width": 390,
+      "path": "/nova/daily-pick-review.mjs",
+      "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a"
+    },
+    {
+      "width": 390,
+      "path": "/nova/operations.js",
+      "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+    }
+  ]
+}

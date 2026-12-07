@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "baseline": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "formalClosure": false,
+  "originalIds": [
+    "L17",
+    "L20",
+    "L21",
+    "L32",
+    "L33"
+  ],
+  "firstFullNative": {
+    "command": "npm test",
+    "counts": {
+      "tests": 14840,
+      "suites": 0,
+      "pass": 14804,
+      "fail": 31,
+      "cancelled": 0,
+      "skipped": 5,
+      "todo": 0
+    },
+    "fullLogSha256": "9d7ab987c6b059909c2f62591cd4b910eef2ebbcd6c3d5b164bb3e141a417709",
+    "failuresEvidence": "full-native-first-failures.txt",
+    "notPassed": true,
+    "diagnosis": "Original full runner put /usr/bin/python3 on PATH. ML Python defaulted to it because /opt/pyvenv is absent. Existing primary runtime has the required scikit-learn. Full recheck with explicit V6_MODEL_PYTHON is running; no test or dependency modified."
+  },
+  "recheck": {
+    "command": "V6_MODEL_PYTHON=\"$CODEX_PRIMARY_RUNTIME_PYTHON\" npm test",
+    "status": "completed",
+    "exitCode": 0,
+    "counts": {
+      "tests": 14840,
+      "suites": 0,
+      "pass": 14835,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 5,
+      "todo": 0
+    },
+    "fullLogSha256": "905187cdf4a754996b83165c815443388f0ecf733a87c561cc38304c0c1a34ca",
+    "fullLogBytes": 3594281,
+    "skippedOriginalCases": [
+      "ok 6206 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 8411 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 8926 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 8928 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 8929 - day-grouped ranker requires comparable relevance within a day # SKIP optional LightGBM absent"
+    ],
+    "interpretation": "Original full native runner completed with zero failures. Five original PowerShell/optional LightGBM-XGBoost environment skips remain unpassed locally; exact CI must execute all with zero skips. No tests or dependencies were changed."
+  },
+  "localStatic": {
+    "command": "npm run check",
+    "passed": true
+  },
+  "localTactics": {
+    "command": "npm --prefix V6_BO run check:tactics",
+    "passed": true
+  },
+  "web": {
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "skipped": 0,
+    "buildPassed": true,
+    "trackedDistUnchanged": true
+  },
+  "finalGate": "Exact source CI and actual browser; refresh only previously accepted shared source references; exact final head original required checks and same-tree normal merge.",
+  "productionDeployed": false,
+  "productionRestarted": false,
+  "realTradesPlaced": false,
+  "realNotificationsSent": false,
+  "newExternalFeesCny": 0
+}

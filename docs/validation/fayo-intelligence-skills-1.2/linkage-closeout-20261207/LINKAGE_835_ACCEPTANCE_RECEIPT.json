@@ -1,0 +1,1700 @@
+{
+  "schemaVersion": 1,
+  "originalTaskIds": [
+    "L17",
+    "L20",
+    "L21",
+    "L32",
+    "L33"
+  ],
+  "closedOriginalIdsAfterNormalMerge": [
+    "L17",
+    "L20",
+    "L21",
+    "L32",
+    "L33"
+  ],
+  "baseline": {
+    "pr": 833,
+    "mergeSha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "formalGreen": 73,
+    "total": 141,
+    "A": 37,
+    "B": 24,
+    "L": 12
+  },
+  "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+  "sourceTree": "4455db119d31bef3824dda0ec7d0a6bf79549f6c",
+  "sourceCi": {
+    "sourceHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+    "sourceTree": "4455db119d31bef3824dda0ec7d0a6bf79549f6c",
+    "workflowRunId": 47851927187,
+    "workflowHeadSha": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+    "workflowStatus": "completed",
+    "workflowConclusion": "success",
+    "workflowUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47851927187",
+    "jobId": 146743379136,
+    "actualTestStep": {
+      "name": "Verify source and run tests",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-07T15:18:20Z",
+      "completed_at": "2026-12-07T15:29:13Z"
+    },
+    "testedMergeCommit": "994d7a6fb67d890ae34b9bb00c56055c7a25ce53",
+    "testedTree": "4455db119d31bef3824dda0ec7d0a6bf79549f6c",
+    "testedMergeParents": [
+      "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "d311e0b43d9a743bef4e432a1e0c9dcd284819ed"
+    ],
+    "jobs": [
+      {
+        "id": 146742573253,
+        "name": "verify-web",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379077,
+        "name": "cloud-records-cas-client",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379079,
+        "name": "cloud-records-backup-preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379082,
+        "name": "cloud-records-real-login",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379085,
+        "name": "cloud-records-http-auth",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379097,
+        "name": "a-share-session-data-quality",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379109,
+        "name": "cloud-records-ledger-anchor-audit",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379114,
+        "name": "cloud-ledger-failclosed",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379136,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379145,
+        "name": "multi-source-data-lineage",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379221,
+        "name": "cloud-records-cas",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146743379255,
+        "name": "workbuddy-readonly-audit",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "counts": {
+      "tests": 14864,
+      "suites": 0,
+      "pass": 14864,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tap": {
+      "file": "linkage-clarified-ci.tap",
+      "bytes": 3600599,
+      "sha256": "079a0cf0a7a2d2aca96d7713847c9f08e189499399971e05744f3d9b07be5e91",
+      "derivation": "Exact largest native TAP block from saved decoded job log, removing only per-line GitHub timestamps and optional line-leading BOM transport markers."
+    },
+    "log": {
+      "file": "linkage-clarified-ci.log",
+      "bytes": 6349786,
+      "sha256": "128793a0184c9d646765ea6ee7f9c3283f4b4be39f611dc11ded92ad3d67abaa"
+    }
+  },
+  "integratedDev": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "retained834IntegrationCommit": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "priorSourceCiEvidence": "PRE_INTEGRATION_SOURCE_CI_SUMMARY.json",
+  "nativeChecksByOriginalTask": {
+    "L17": [
+      {
+        "testPath": "tests/fayo-l17-financial-linkage.test.js",
+        "number": 5166,
+        "title": "L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged"
+      },
+      {
+        "testPath": "tests/fayo-l17-financial-linkage.test.js",
+        "number": 5167,
+        "title": "L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader"
+      },
+      {
+        "testPath": "tests/evolution-market-evidence.test.js",
+        "number": 2919,
+        "title": "L17 a newly disclosed or revised F10 report cannot borrow missing financial fields from an older report"
+      },
+      {
+        "testPath": "tests/evolution-market-evidence.test.js",
+        "number": 2920,
+        "title": "L17 a same-source typed copy cannot fill a missing field in the current raw F10 report"
+      }
+    ],
+    "L20": [
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7321,
+        "title": "L20/L21 close-pool promotion and ratios respect every declared universe alias"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7322,
+        "title": "L20 promotion archive retains original universe fields across recreation and does not match another scope"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7323,
+        "title": "L20/L21 row scope and malformed universe declarations cannot qualify a complete close pool"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7325,
+        "title": "L20/L21 linked research checks pool providers and every declared scope without borrowing parent identity"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7326,
+        "title": "L20/L21 original close-review consumer keeps dated themes and descriptive risks while withholding incompatible pool ratio"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7327,
+        "title": "L20 chosen pool classification and roles cannot be replaced by another same-day population"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7329,
+        "title": "L20 external fallback retains its own dates, members and unknown classification instead of borrowing the full-pool tags"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-http.test.js",
+        "number": 7320,
+        "title": "L20/L21 original HTTP and persisted close reader carry same-scope themes, revisions and risk rejection across restart"
+      }
+    ],
+    "L21": [
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7321,
+        "title": "L20/L21 close-pool promotion and ratios respect every declared universe alias"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7323,
+        "title": "L20/L21 row scope and malformed universe declarations cannot qualify a complete close pool"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7324,
+        "title": "L21 linked research rejects nested withdrawals and expiration at context, pair, pool and row boundaries"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7325,
+        "title": "L20/L21 linked research checks pool providers and every declared scope without borrowing parent identity"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7326,
+        "title": "L20/L21 original close-review consumer keeps dated themes and descriptive risks while withholding incompatible pool ratio"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7328,
+        "title": "L21 same-batch broken pool enters original theme risk observation without turning into a prediction"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-scope-receipts.test.js",
+        "number": 7330,
+        "title": "L21 retained reports revalidate broken-pool status and scope before restoring a previously compatible pair"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-theme-http.test.js",
+        "number": 7320,
+        "title": "L20/L21 original HTTP and persisted close reader carry same-scope themes, revisions and risk rejection across restart"
+      }
+    ],
+    "L32": [
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5168,
+        "title": "L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained"
+      },
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5169,
+        "title": "L32 original source corrections invalidate current evaluation without rewriting its archived outcomes or historical cutoff"
+      },
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5170,
+        "title": "L32 revoked source and unavailable daily journal retain unknown coverage instead of a successful-only cohort"
+      },
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5171,
+        "title": "L32 an explicit source withdrawal with no replacement bars cannot leave old positive windows current"
+      },
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5172,
+        "title": "L32 identical names with different original rule versions or protocol phases cannot pool strategy evidence"
+      },
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5173,
+        "title": "L32 duplicate frozen evidence is quarantined and incomplete days do not enter complete-day means"
+      },
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5174,
+        "title": "L32 within-budget original cohorts above ten thousand references retain a complete stable fingerprint"
+      },
+      {
+        "testPath": "tests/fayo-l32-strategy-review-linkage.test.js",
+        "number": 5175,
+        "title": "L32 real worker and private HTTP expose original evaluation, preserve journals, and reject invalid pagination and viewer access"
+      },
+      {
+        "testPath": "tests/fayo-review-receipt-readback.test.js",
+        "number": 5865,
+        "title": "L32 stored displayed gross change cannot contradict the original saved OHLC return"
+      },
+      {
+        "testPath": "tests/fayo-review-receipt-readback.test.js",
+        "number": 5866,
+        "title": "L32 cached index evidence must match its original anchor, end quote, clocks and content hash"
+      },
+      {
+        "testPath": "tests/fayo-review-receipt-readback.test.js",
+        "number": 5867,
+        "title": "L32 cached valid prices remain identical and cannot acquire invented execution returns"
+      },
+      {
+        "testPath": "tests/fayo-review-receipt-readback.test.js",
+        "number": 5870,
+        "title": "L32 standalone index fallback rejects internally inconsistent prior receipts"
+      }
+    ],
+    "L33": [
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7257,
+        "title": "L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7258,
+        "title": "L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7259,
+        "title": "L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7260,
+        "title": "L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7261,
+        "title": "L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7262,
+        "title": "L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7263,
+        "title": "L33 code and category filters run before pagination while preserving every original case denominator"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7264,
+        "title": "L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7265,
+        "title": "L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-review-case-index.test.js",
+        "number": 7266,
+        "title": "L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff"
+      },
+      {
+        "testPath": "tests/fayo-review-receipt-readback.test.js",
+        "number": 5868,
+        "title": "L33 stored execution views require original source readback instead of a matching decision ID alone"
+      },
+      {
+        "testPath": "tests/fayo-review-receipt-readback.test.js",
+        "number": 5869,
+        "title": "L33 duplicate execution receipt identities cannot silently select the first positive copy"
+      }
+    ]
+  },
+  "originalConditions": {
+    "L17": {
+      "original": "新报告发布或修订后更新受影响的基本面分析。",
+      "closure": "最新F10整份原回执替换；原决策/选股/演进财务消费者与原HTTP/worker/nova同cutoff消费。新期、零、负、缺项、撤回、错股和原bytes变化已覆盖，冻结旧结果与旧时点保留。",
+      "local": "L17-local-receipt.json"
+    },
+    "L20": {
+      "original": "利用同日期、同范围的有效专题数据。",
+      "closure": "同日同域原池、成员、分类、归因和角色；持久化保留完整范围，原fallback不借异域分类。原HTTP、源修订、前日撤回、重启和双端消费者已覆盖。",
+      "local": "l20-l21-local-receipt.json"
+    },
+    "L21": {
+      "original": "研究题材退潮风险，不直接认定必然下跌。",
+      "closure": "原broken/poolPair实际进入题材炸板风险观察。混批、缺池、重叠、错范围、撤回及过期取消比例支持；保留原批次/来源/时点及未知分类，不认证必然下跌。",
+      "local": "l20-l21-local-receipt.json"
+    },
+    "L32": {
+      "original": "基于真实后续结果形成有效性证据，不直接改正式权重。",
+      "closure": "原20交易日冻结样本按规则/协议阶段/策略/来源/价格口径/五期限进入只读评估。原后续OHLC、基准和执行回读校验，撤回后重核；缺冻结、缺证和失败分母保留，完整日毛价均值与人工结算分列，权重不变。",
+      "local": "L32-local-receipt.json"
+    },
+    "L33": {
+      "original": "保留失败、缺失、未成交及误判样本。",
+      "closure": "原五窗口收低/缺证、原已结束执行记录及原成熟模型反例组成有界只读索引，支持原页面筛选/分页/历史时点回查。未执行绑定原计划与时钟，模型反例绑定预测/模型/结果/知识版本；同股同源关联不冒充该次选股误判。",
+      "local": "l33-local-receipt.json"
+    }
+  },
+  "originalNativeTap": {
+    "file": "SOURCE_NATIVE_CI.tap.gz",
+    "bytes": 700225,
+    "sha256": "413784f09d17a82807ec36d495bf00f4b5ed9871094bb51e789e5af1e2607dd5",
+    "uncompressed": {
+      "file": "linkage-clarified-ci.tap",
+      "bytes": 3600599,
+      "sha256": "079a0cf0a7a2d2aca96d7713847c9f08e189499399971e05744f3d9b07be5e91"
+    }
+  },
+  "sharedEvidenceRefresh": {
+    "file": "SHARED_REVIEWS_PREVIOUS_CURRENT.json",
+    "ids": [
+      "A02",
+      "A11",
+      "A12",
+      "A24",
+      "A25",
+      "A26",
+      "A30",
+      "A31",
+      "A32",
+      "A36",
+      "A37",
+      "A48"
+    ],
+    "recounted": false,
+    "previousAndCurrentPreserved": true
+  },
+  "localReceipts": [
+    {
+      "file": "L17-local-receipt.json",
+      "bytes": 6865,
+      "sha256": "6763ebec1a35a3822d63252fb2e53e1c0622eec9754abdc37eb41c981b4a9c54"
+    },
+    {
+      "file": "l20-l21-local-receipt.json",
+      "bytes": 10759,
+      "sha256": "87b051e5e85a3f7c6bc5cd87c56cb2986862d6d26996ef16a7c582d42664eeca"
+    },
+    {
+      "file": "L32-local-receipt.json",
+      "bytes": 5748,
+      "sha256": "44733e56d79003210e5777d0d020d248599747ba7fcc21552f5687d14b4e66d1"
+    },
+    {
+      "file": "l33-local-receipt.json",
+      "bytes": 11001,
+      "sha256": "a3eb29ed4788a2fe7823f7fd86d32ba99fe30f33cf228c4f8fc3e6e92fbe5f70"
+    },
+    {
+      "file": "local-integration.json",
+      "bytes": 2967,
+      "sha256": "36d317e625b702dc8599fc0b77b0a7fa79f5df10c68ba1f6a35afef2f510043b"
+    },
+    {
+      "file": "MODEL_ENV_LOCAL_DIAGNOSIS.json",
+      "bytes": 57435,
+      "sha256": "e73c9ceb25e64b35f121cb803562910ddc3321dafbd7e79eaac6c6b58eb706ef"
+    },
+    {
+      "file": "full-native-local-summary.json",
+      "bytes": 1414,
+      "sha256": "71f2c91500f0788e764ce8fb2168de795c0e24aaede646992ddbae25bacb69cf"
+    },
+    {
+      "file": "static-capacity-local-receipt.json",
+      "bytes": 4537,
+      "sha256": "6d3ec1c7e5d6648981f391613c69a13487c0bc8740c875195146a61aad8606b2"
+    },
+    {
+      "file": "INTEGRATED_834_SOURCE_PRESERVATION.json",
+      "bytes": 36005,
+      "sha256": "02a5794942b7ef9ca10038037280b52e06a5ba5d5f64374b8686d9f6c2b8d638"
+    },
+    {
+      "file": "integrated-L17-source-receipt-20261207.json",
+      "bytes": 4884,
+      "sha256": "ba53b2ed16747a30ed600d6942adef1f3cebde07897f6922cda2b42f39fa5289"
+    },
+    {
+      "file": "integrated-review-linkage-source-receipt.json",
+      "bytes": 20811,
+      "sha256": "96460e6aec6a638e0330edc6b3154917b575a189f6ccad7bcab734c9d722debe"
+    },
+    {
+      "file": "integrated-theme-static-local-receipt.json",
+      "bytes": 35385,
+      "sha256": "5f137fd379733e09cec9e79def005954ea6a482305bc39a666f539cf1bd2d4b8"
+    },
+    {
+      "file": "clarified-static-local-receipt.json",
+      "bytes": 35866,
+      "sha256": "e8236f7a752c7eb4baaea869fd4a018f1a4129d0f868f253c849e5e27e189257"
+    },
+    {
+      "file": "clarified-review-linkage-source-receipt.json",
+      "bytes": 19312,
+      "sha256": "600b0f34515cc5ec692ecfb28848d03335cfe5ffbb785ada9fad77d82b2f5d1b"
+    }
+  ],
+  "sourceBrowserSnapshot": {
+    "sourceHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+    "sourceTree": "4455db119d31bef3824dda0ec7d0a6bf79549f6c",
+    "testedMergeCommit": "994d7a6fb67d890ae34b9bb00c56055c7a25ce53",
+    "workflowRunId": 47851927498,
+    "workflowUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47851927498",
+    "status": "completed",
+    "conclusion": "success",
+    "jobId": 146742575321,
+    "jobStatus": "completed",
+    "jobConclusion": "success",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-07T15:16:05Z",
+        "completed_at": "2026-12-07T15:16:07Z"
+      },
+      {
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-07T15:16:07Z",
+        "completed_at": "2026-12-07T15:16:14Z"
+      },
+      {
+        "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-07T15:16:14Z",
+        "completed_at": "2026-12-07T15:16:17Z"
+      },
+      {
+        "name": "Install existing locked AST parser",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-07T15:16:17Z",
+        "completed_at": "2026-12-07T15:16:19Z"
+      },
+      {
+        "name": "Determine impacted real browser consumers and layout scope",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-07T15:16:19Z",
+        "completed_at": "2026-12-07T15:16:23Z"
+      },
+      {
+        "name": "Compute exact browser evidence identity",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-07T15:16:23Z",
+        "completed_at": "2026-12-07T15:16:26Z"
+      },
+      {
+        "name": "Restore browser evidence index",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-07T15:16:26Z",
+        "completed_at": "2026-12-07T15:16:27Z"
+      },
+      {
+        "name": "Verify prior exact browser run and job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-07T15:16:27Z",
+        "completed_at": "2026-12-07T15:16:27Z"
+      },
+      {
+        "name": "Install existing locked static build dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-07T15:16:27Z",
+        "completed_at": "2026-12-07T15:16:29Z"
+      },
+      {
+        "name": "Find pre-installed Chromium/Google Chrome",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-07T15:16:29Z",
+        "completed_at": "2026-12-07T15:16:29Z"
+      },
+      {
+        "name": "Install free Chinese fonts for accurate visual review",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-07T15:16:29Z",
+        "completed_at": "2026-12-07T15:16:32Z"
+      },
+      {
+        "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-07T15:16:32Z",
+        "completed_at": "2026-12-07T15:16:34Z"
+      },
+      {
+        "name": "Reject a browser test clock that moves backward",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-07T15:16:34Z",
+        "completed_at": "2026-12-07T15:16:34Z"
+      },
+      {
+        "name": "Check original offline PDF parser runtime for native financial evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-12-07T15:16:34Z",
+        "completed_at": "2026-12-07T15:16:50Z"
+      },
+      {
+        "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-07T15:16:50Z",
+        "completed_at": "2026-12-07T15:38:59Z"
+      },
+      {
+        "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-07T15:38:59Z",
+        "completed_at": "2026-12-07T15:39:03Z"
+      },
+      {
+        "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-07T15:39:03Z",
+        "completed_at": "2026-12-07T15:39:38Z"
+      },
+      {
+        "name": "Save temporary fixture screenshots and geometry for reviewers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-07T15:39:38Z",
+        "completed_at": "2026-12-07T15:39:44Z"
+      },
+      {
+        "name": "State QA boundaries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-07T15:39:44Z",
+        "completed_at": "2026-12-07T15:39:44Z"
+      },
+      {
+        "name": "Record browser selection, real results and field limitations",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-07T15:39:44Z",
+        "completed_at": "2026-12-07T15:39:45Z"
+      },
+      {
+        "name": "Preserve browser scoped evidence and per-suite failure logs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-07T15:39:45Z",
+        "completed_at": "2026-12-07T15:39:46Z"
+      },
+      {
+        "name": "Preserve small immutable completion input",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-07T15:39:46Z",
+        "completed_at": "2026-12-07T15:39:48Z"
+      },
+      {
+        "name": "Post Restore browser evidence index",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 42,
+        "started_at": "2026-12-07T15:39:48Z",
+        "completed_at": "2026-12-07T15:39:49Z"
+      },
+      {
+        "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 43,
+        "started_at": "2026-12-07T15:39:49Z",
+        "completed_at": "2026-12-07T15:39:49Z"
+      },
+      {
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 44,
+        "started_at": "2026-12-07T15:39:49Z",
+        "completed_at": "2026-12-07T15:39:49Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 45,
+        "started_at": "2026-12-07T15:39:49Z",
+        "completed_at": "2026-12-07T15:39:49Z"
+      }
+    ],
+    "allSourceChecks": [
+      {
+        "name": "workbuddy-readonly-audit",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "cloud-records-cas",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "multi-source-data-lineage",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "cloud-ledger-failclosed",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "cloud-records-ledger-anchor-audit",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "a-share-session-data-quality",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "cloud-records-http-auth",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "cloud-records-real-login",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "cloud-records-backup-preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "cloud-records-cas-client",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "per-commit-evidence",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "per-sha-b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "per-sha-d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "per-sha-81657950ae067924427abd87ab6a1745e1e4ec08",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "visual-geometry",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "commit-status-coverage",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "verify-web",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "select",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "actualOriginalSteps": [
+      "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "Verify research36 evidence import, configuration, privacy and responsive layout",
+      "Verify the WorkBuddy static artifact preserves current page interactions"
+    ],
+    "browserExecutions": [
+      {
+        "args": [
+          "scripts/fayo-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 142049,
+        "log": "browser-4019fc874d89.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-frontend-resources-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 13029,
+        "log": "browser-425a808720c2.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-static-artifact-browser-check.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 6206,
+        "log": "browser-6cacfbec6d9d.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-safe-area-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 1594,
+        "log": "browser-033a23439361.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-chart-ink-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 9680,
+        "log": "browser-e1b39c84cb70.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-authority-linkage-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 39386,
+        "log": "browser-217fc320f23a.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-capability-closure-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 74469,
+        "log": "browser-cc387f406c7f.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-intraday-discovery-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 11425,
+        "log": "browser-b9680b2e3b58.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-opportunity-radar-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 28180,
+        "log": "browser-63a4350de4f0.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-radar-card-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 10244,
+        "log": "browser-04f39e791340.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-capability-market-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 66302,
+        "log": "browser-1a0a92553b70.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-capability-account-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 46651,
+        "log": "browser-9a4f3b9a8925.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-capability-research-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 73774,
+        "log": "browser-c89b54271e1e.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-capability-final-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 29969,
+        "log": "browser-36c4c9e7618f.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-command-evidence-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 10479,
+        "log": "browser-0e8b1f4aaa54.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-replay-boundaries-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 14926,
+        "log": "browser-b653767ce797.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-research-discipline-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 9612,
+        "log": "browser-0b7919430619.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-decision-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 42885,
+        "log": "browser-07dccec97931.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-execution-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 6073,
+        "log": "browser-fe039863ad79.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-risk-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 17183,
+        "log": "browser-0a43b3784675.log"
+      },
+      {
+        "args": [
+          "--test",
+          "--test-concurrency=1",
+          "scripts/ui-unified-workspace-browser-check.js",
+          "scripts/ui-original-workspace-browser-check.js",
+          "scripts/ui-reference-browser-check.js",
+          "scripts/ui-learning-workbench-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 115308,
+        "log": "browser-8b0f6c7716a6.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-advanced-safety-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 16754,
+        "log": "browser-bfa217975018.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-intelligence-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 8962,
+        "log": "browser-f082f0f83b42.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-deep-research-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 14536,
+        "log": "browser-0fd9e6f5686b.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-research-knowledge-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 14108,
+        "log": "browser-54f3dd788015.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-evolution-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 35323,
+        "log": "browser-78e142dcfacb.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-financial-disclosure-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 11381,
+        "log": "browser-ddebcf284cea.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-ai-explanation-browser-check.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 4856,
+        "log": "browser-160fa9181db7.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-review-linkage-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 21071,
+        "log": "browser-e67f8c76cdd1.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-theme-risk-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 8624,
+        "log": "browser-a5c2eef5c596.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-l17-financial-browser-check.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 23474,
+        "log": "browser-731486ef744e.log"
+      },
+      {
+        "args": [
+          "tests/helpers/stage4-research-layers-browser-check.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 17475,
+        "log": "browser-3f645b1b4137.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-operations-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 6133,
+        "log": "browser-25d9778f17ab.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-product-close-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 4132,
+        "log": "browser-5458260c6438.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-authority-cost-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 12134,
+        "log": "browser-ad7c225c7347.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-product-export-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 5944,
+        "log": "browser-4c7bb25546f1.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-records-storage-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 13981,
+        "log": "browser-0740f1959a5a.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-risk-execution-evidence-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 13074,
+        "log": "browser-3f83e679ccbc.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-opportunity-visual-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 33848,
+        "log": "browser-c7e64fa2cbd5.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-pick-review-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 11506,
+        "log": "browser-802b78e24308.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-selection-template-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 9274,
+        "log": "browser-c2247e41ddf6.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-settings-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 25545,
+        "log": "browser-7afcf3f704a3.log"
+      },
+      {
+        "args": [
+          "scripts/shortline-notice-history-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 5356,
+        "log": "browser-566dcf4fa628.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-session-paths-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 15652,
+        "log": "browser-2969b27e4cc5.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-assistant-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 24818,
+        "log": "browser-33e865a583b2.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-product-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 10857,
+        "log": "browser-f87dc5172def.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-source-review-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 13093,
+        "log": "browser-af7838266f37.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-manual-loop-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 30380,
+        "log": "browser-b06616bfcbbb.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-kline-learning-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 29347,
+        "log": "browser-a8ce8bb73983.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-close-freeze-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 4336,
+        "log": "browser-1f68dba81aab.log"
+      },
+      {
+        "args": [
+          "scripts/ui-mobile-roles-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 6249,
+        "log": "browser-49834b5e8af8.log"
+      },
+      {
+        "args": [
+          "scripts/ui-cache-upgrade-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 3744,
+        "log": "browser-1a2a9071f56d.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-offline-entry-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 2898,
+        "log": "browser-6307509e348e.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-pending-evidence-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 8749,
+        "log": "browser-17bf5393aeab.log"
+      },
+      {
+        "args": [
+          "scripts/ui-picks-three-k-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 14724,
+        "log": "browser-6ca5e994b272.log"
+      },
+      {
+        "args": [
+          "scripts/ui-stream-recovery-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 4296,
+        "log": "browser-8c7c21c84c23.log"
+      },
+      {
+        "args": [
+          "scripts/ui-stock-list-import-browser-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 7437,
+        "log": "browser-187b7d131e62.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-decision-review-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 4902,
+        "log": "browser-04a47b01a666.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-workspace-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 14208,
+        "log": "browser-fac9faf4427a.log"
+      },
+      {
+        "args": [
+          "scripts/ui-model-forecast-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 6475,
+        "log": "browser-37ab22dbfc13.log"
+      },
+      {
+        "args": [
+          "scripts/ui-model-library-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 10752,
+        "log": "browser-babb49dfeea5.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-summary-cards-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 21227,
+        "log": "browser-fdacd8ba2d93.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-selection-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 39855,
+        "log": "browser-7abe90f68bf8.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-navigation-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 16294,
+        "log": "browser-0b8427bf0b3a.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-tab-race-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 14120,
+        "log": "browser-edffc2c82678.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-recovery-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 21310,
+        "log": "browser-0374559e7e5c.log"
+      },
+      {
+        "args": [
+          "scripts/ui-research-context-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 9976,
+        "log": "browser-7dfe327963c6.log"
+      },
+      {
+        "args": [
+          "scripts/ui-market-linkage-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 9024,
+        "log": "browser-97d69bc3a793.log"
+      },
+      {
+        "args": [
+          "scripts/ui-model-library-context-check.js"
+        ],
+        "exitCode": 0,
+        "durationMs": 6934,
+        "log": "browser-a8bb07ebb57b.log"
+      }
+    ],
+    "registeredSuiteCount": 69,
+    "executedSuiteCount": 69,
+    "reused": false,
+    "archive": {
+      "file": "linkage-clarified-browser-ci.zip",
+      "bytes": 62496,
+      "sha256": "f3801d40f90e23696a671d4aab553b749c7705a19d1ddf6175a915a78a159626"
+    },
+    "archiveMetadata": {
+      "id": 16075458222,
+      "name": "ci-browser-994d7a6fb67d890ae34b9bb00c56055c7a25ce53",
+      "size_in_bytes": 62496,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16075458222",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16075458222/zip",
+      "expired": false,
+      "created_at": "2026-12-07T15:39:46Z",
+      "expires_at": "2026-12-21T15:39:45Z",
+      "updated_at": "2026-12-07T15:39:46Z",
+      "digest": "sha256:f3801d40f90e23696a671d4aab553b749c7705a19d1ddf6175a915a78a159626",
+      "workflow_run": {
+        "id": 47851927498,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "work/fayo-141-linkage-closeout-20261207",
+        "head_sha": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed"
+      }
+    },
+    "report": {
+      "file": "linkage-clarified-browser-ci.json",
+      "bytes": 89811,
+      "sha256": "d63ff3d273e3e52fd6366b5bae3e4b20df59e53259d151c5f2622f7e2b21714e"
+    },
+    "fixtureOnly": true,
+    "realDeviceVerified": false
+  },
+  "finalGate": {
+    "pr": 835,
+    "required": "Exact final head original complete CI, full actual browser suite including the three new original consumers, commit coverage/smoke, unresolved-review check, and normal merge whose Git tree equals the tested merge tree. The exact source browser has already completed successfully with all 69 original commands and the three original steps. Final registration head CI/browser and normal merge remain required; source CI alone does not close a task.",
+    "afterNormalMerge": {
+      "green": 78,
+      "yellow": 63,
+      "red": 0,
+      "total": 141,
+      "A": 37,
+      "B": 24,
+      "L": 17
+    }
+  },
+  "original41AndRadarRecounted": false,
+  "realMarketSourceAuthenticityVerified": false,
+  "physicalDevicesVerified": false,
+  "productionDeployment": false,
+  "productionRestart": false,
+  "realNotificationsSent": false,
+  "realTradesPlaced": false,
+  "newExternalFeesCny": 0,
+  "registrationStage": "linkage-clarified",
+  "knownFailedSourceNotRegistered": "6ddad60304743d2e7d4232616c6b32c144cb9448",
+  "sourceBrowserPassConfirmed": true,
+  "sourceBrowserEvidenceFiles": [
+    "SOURCE_BROWSER_SUMMARY.json",
+    "SOURCE_BROWSER_REPORT.json",
+    "SOURCE_BROWSER_ARTIFACT.zip",
+    "SOURCE_BROWSER_INPUT.json"
+  ],
+  "sourceBrowserInputProofs": {
+    "input": {
+      "file": "linkage-clarified-browser-input.json",
+      "bytes": 123120,
+      "sha256": "cd7a949a60fb12f1b3ba354d9d57ce9e11cd7e18007659260cf7d874f6f43db5"
+    },
+    "summary": {
+      "file": "linkage-clarified-browser-summary.json",
+      "bytes": 23341,
+      "sha256": "30a58c1849164a7c0e6ee5225b02c57973fda9917f481d13561f6c8336ca6b3b"
+    },
+    "archive": {
+      "file": "linkage-clarified-browser-ci.zip",
+      "bytes": 62496,
+      "sha256": "f3801d40f90e23696a671d4aab553b749c7705a19d1ddf6175a915a78a159626"
+    },
+    "report": {
+      "file": "linkage-clarified-browser-ci.json",
+      "bytes": 89811,
+      "sha256": "d63ff3d273e3e52fd6366b5bae3e4b20df59e53259d151c5f2622f7e2b21714e"
+    },
+    "allSourceChecksVerified": 19,
+    "allSourceChecksHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed"
+  },
+  "selectedStaticReceipt": {
+    "receipt": {
+      "file": "clarified-static-local-receipt.json",
+      "bytes": 35866,
+      "sha256": "e8236f7a752c7eb4baaea869fd4a018f1a4129d0f868f253c849e5e27e189257"
+    },
+    "rawBrowserReceipt": {
+      "file": "clarified-static-artifact-browser.json",
+      "bytes": 25302,
+      "sha256": "9eaf057c6395877606e502f50673bc6e31d5bb8dec984040f9deac7cc27cb443"
+    },
+    "artifact": {
+      "file": "fayo-static-artifact.html",
+      "bytes": 2093463,
+      "sha256": "b4ad6e53d78c793015213867ea4ce39c5b424efc6a3d59fb47fc0d4b8e01cfc4"
+    },
+    "sourceInputCount": 123,
+    "hardLimitBytes": 8388608,
+    "releaseReserveBytes": 1024,
+    "remainingAfterReserveBytes": 6294121
+  },
+  "clarifiedLocalReviewProof": {
+    "receipt": {
+      "file": "clarified-review-linkage-source-receipt.json",
+      "bytes": 19312,
+      "sha256": "600b0f34515cc5ec692ecfb28848d03335cfe5ffbb785ada9fad77d82b2f5d1b"
+    },
+    "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+    "files": [
+      {
+        "path": "V6_BO/public/nova/daily-pick-review.mjs",
+        "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a",
+        "gitBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71"
+      },
+      {
+        "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+        "sha256": "fca77f069a6fcb9ad5be7948c7da3cf1ed09864734236ddac0bfc1c441bfd525",
+        "gitBlob": "93c61790d1b10bfa7fc15654d5b8e67a6c0bca89"
+      },
+      {
+        "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+        "sha256": "5664e3524edb633976112dcff8a8cda9c3897bee15f8a059be7185f4179f58e5",
+        "gitBlob": "6bf65e1b88c73fd5336cfffa34e40a43f8ee4224"
+      },
+      {
+        "path": "V6_BO/public/nova/product-shell.css",
+        "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+        "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+      },
+      {
+        "path": "V6_BO/src/core/daily-pick-review.js",
+        "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+        "gitBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+      },
+      {
+        "path": "V6_BO/src/core/pick-review-diagnostics.js",
+        "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+        "gitBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d"
+      },
+      {
+        "path": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+        "sha256": "c4500f8a7726580a6962a9e7d7680eaaf3fc6518e6ecfe386b155b3f91a83651",
+        "gitBlob": "f785991faf881b846770aec1090411eb6abd1ed1"
+      },
+      {
+        "path": "V6_BO/tests/helpers/review-case-fixture.js",
+        "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41",
+        "gitBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d"
+      }
+    ],
+    "formalAcceptance": false,
+    "formalClosure": false,
+    "originalBrowsers": [
+      {
+        "script": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+        "exitCode": 0,
+        "report": {
+          "file": "clarified-review-linkage-browser.json",
+          "bytes": 6962,
+          "sha256": "f7faf5fe77c69f2aabc17b75c6d53c922e9c3f9156b7c7ed58d78189d92fa64f"
+        }
+      },
+      {
+        "script": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+        "exitCode": 0,
+        "report": {
+          "file": "clarified-pick-review-browser.json",
+          "bytes": 8340,
+          "sha256": "5baa127d9ca3f6f2da4b195e6f2b6c132e2ef0377764d3ce48eb0a054b9ee3ac"
+        }
+      }
+    ],
+    "perRunInputBindings": {
+      "newOriginalBrowser": {
+        "scope": "actual before/after manifest for this final new-browser run",
+        "inputManifest": {
+          "file": "source-before.json",
+          "bytes": 1800,
+          "sha256": "5c6fa68321f061c20a6e3d4e24820435e1c57917efb85b30ff32fd2710412f49"
+        },
+        "execution": {
+          "file": "execution.json",
+          "bytes": 1892,
+          "sha256": "3fefaa91cd6fcc8c3ce27f3b09d7c21be4d270ce6d62cb39e48f174e14592fae"
+        },
+        "sourceStableDuringThisRun": true,
+        "files": [
+          {
+            "path": "V6_BO/public/nova/daily-pick-review.mjs",
+            "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a",
+            "gitBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71"
+          },
+          {
+            "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+            "sha256": "fca77f069a6fcb9ad5be7948c7da3cf1ed09864734236ddac0bfc1c441bfd525",
+            "gitBlob": "93c61790d1b10bfa7fc15654d5b8e67a6c0bca89"
+          },
+          {
+            "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+            "sha256": "5664e3524edb633976112dcff8a8cda9c3897bee15f8a059be7185f4179f58e5",
+            "gitBlob": "6bf65e1b88c73fd5336cfffa34e40a43f8ee4224"
+          },
+          {
+            "path": "V6_BO/public/nova/product-shell.css",
+            "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+            "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+          },
+          {
+            "path": "V6_BO/src/core/daily-pick-review.js",
+            "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+            "gitBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+          },
+          {
+            "path": "V6_BO/src/core/pick-review-diagnostics.js",
+            "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+            "gitBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d"
+          },
+          {
+            "path": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+            "sha256": "c4500f8a7726580a6962a9e7d7680eaaf3fc6518e6ecfe386b155b3f91a83651",
+            "gitBlob": "f785991faf881b846770aec1090411eb6abd1ed1"
+          },
+          {
+            "path": "V6_BO/tests/helpers/review-case-fixture.js",
+            "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41",
+            "gitBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d"
+          }
+        ]
+      },
+      "oldOriginalPickBrowser": {
+        "scope": "earlier complete successful original-pick run with unchanged relevant entry/UI/CSS/core; no new run or before/after snapshot invented",
+        "sourceContextManifest": {
+          "file": "source-before.json",
+          "bytes": 1802,
+          "sha256": "445c335cad24803e7e0d9e354acfabf8e40533afa76562fb4c03c98416e0f45a"
+        },
+        "verifiedUnchangedRelevantInputFiles": [
+          {
+            "path": "V6_BO/public/nova/daily-pick-review.mjs",
+            "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a",
+            "gitBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71"
+          },
+          {
+            "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+            "sha256": "5664e3524edb633976112dcff8a8cda9c3897bee15f8a059be7185f4179f58e5",
+            "gitBlob": "6bf65e1b88c73fd5336cfffa34e40a43f8ee4224"
+          },
+          {
+            "path": "V6_BO/public/nova/product-shell.css",
+            "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+            "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+          },
+          {
+            "path": "V6_BO/src/core/daily-pick-review.js",
+            "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+            "gitBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+          },
+          {
+            "path": "V6_BO/src/core/pick-review-diagnostics.js",
+            "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+            "gitBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d"
+          }
+        ],
+        "excludedNonInputContextFiles": [
+          "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+          "V6_BO/tests/helpers/pick-linkage-fixture.js",
+          "V6_BO/tests/helpers/review-case-fixture.js"
+        ]
+      }
+    },
+    "crossRunWholeSourceEqualityClaimed": false
+  },
+  "preservedOriginal41": {
+    "mergePr": 836,
+    "integrationBase": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "retained834IntegrationCommit": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "ledgerFile": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "ledgerGitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+    "ledgerSha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+    "accepted": 18,
+    "acceptedStatusCount": 13,
+    "acceptedInheritedStatusCount": 5,
+    "denominator": 41,
+    "remaining": 23,
+    "exactIncomingLedgerPreserved": true,
+    "independentFromOriginal141": true,
+    "recounted": false
+  },
+  "registrationGuards": {
+    "binder": {
+      "file": "bind-linkage-integrated-shared-receipts.py",
+      "bytes": 32908,
+      "sha256": "46263619681377e4fcda08bfece920c3084c2f21d4d6868fd293278ea1eeb633"
+    },
+    "script": {
+      "file": "register-linkage-integrated-closeout.py",
+      "bytes": 53410,
+      "sha256": "04dce2228e45b746b38801fea9aa5156d47351fe8d1ba902bc9033a8bdbe1f9d"
+    }
+  }
+}

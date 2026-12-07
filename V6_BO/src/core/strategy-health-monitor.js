@@ -179,4 +179,80 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
    productionReady:0},
   note:'策略健康指标基于离线估算，不是统计显著性或可交易资格证明'};
 }
-module.exports={strategyHealth,rollingPaperDiagnosis};
+// Consume the existing frozen daily-pick journal without treating its gross
+// endpoint observations as the separate four-system paper account above.
+function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus='available',maxGroups=200}={}){
+ const S=require('./research-workspace-store'),groups=new Map(),seen=new Set(),references=[],groupKeys=new Set();
+ maxGroups=Number.isSafeInteger(maxGroups)&&maxGroups>0&&maxGroups<=200?maxGroups:200;
+ const summary={expectedDays:expectedDays.length,readDays:0,noFreezeDays:0,unavailableDays:0,selected:0,duplicateRows:0,
+  missingIdentity:0,manualSettled:0,manualNonexecution:0,executionUnknown:0};
+ const dated=[],validId=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160,duplicates=new Map();
+ for(const r of Array.isArray(reviews)?reviews:[])for(const row of Array.isArray(r?.rows)?r.rows:[])if(row?.role==='selected'){
+  const id=JSON.stringify([r.day,row.freezeHash,row.code]);duplicates.set(id,(duplicates.get(id)||0)+1);
+ }
+ for(const review of Array.isArray(reviews)?reviews:[]){
+  if(!review||!expectedDays.includes(review.day)||dated.includes(review.day)){summary.unavailableDays++;continue;}
+  dated.push(review.day);
+  if(!Array.isArray(review.rows)||review.status==='unavailable'){summary.unavailableDays++;continue;}
+  summary.readDays++;if(review.status==='no-freeze')summary.noFreezeDays++;
+  for(const row of review.rows.filter(r=>r?.role==='selected')){
+   const identity=JSON.stringify([review.day,row.freezeHash,row.code]);
+   if(seen.has(identity)){summary.duplicateRows++;continue;}seen.add(identity);summary.selected++;
+   const fingerprint=hashOK(row.ruleFingerprint)?row.ruleFingerprint:null;
+   const protocolValid=row.protocol==null||hashOK(row.protocol.fingerprint)&&S.digest(row.protocol.spec??null)===row.protocol.fingerprint&&
+    ['training','validation','holdout','purge'].includes(row.protocol.phase);
+   const protocol=protocolValid&&hashOK(row.protocol?.fingerprint)?row.protocol.fingerprint:null,phase=protocol?row.protocol.phase:null;
+   const declaredStrategies=Array.isArray(row.strategies)?row.strategies:[];
+   const strategies=declaredStrategies.length<=16?[...new Set(declaredStrategies.map(s=>s?.id).filter(validId))]:[];
+   const validIdentity=fingerprint!==null&&protocolValid&&hashOK(row.freezeHash)&&/^\d{6}$/.test(row.code||'')&&validId(row.source)&&row.priceBasis==='unadjusted'&&strategies.length>0;
+   if(!validIdentity)summary.missingIdentity++;
+   const execution=row.execution?.settledReturn;
+   if(execution?.status==='reconciled-manual-outcome'&&execution.brokerVerified===false&&hashOK(execution.planRecordId)&&hashOK(execution.reconciliationId)&&hashOK(execution.sourceFingerprint))summary.manualSettled++;
+   else if(execution?.status==='not-executed'&&hashOK(execution.planRecordId)&&execution.decisionId===row.decisionId&&execution.symbol===row.code)summary.manualNonexecution++;
+   else summary.executionUnknown++;
+   for(const strategy of strategies.length?strategies:['unknown'])for(const days of [1,3,5,10,20]){
+    // Unknown versions remain separate frozen cases and never form a claimed
+    // comparable strategy cohort merely because their display names match.
+    const key=JSON.stringify([fingerprint||row.freezeHash,protocol,phase,strategy,row.source,row.priceBasis,days]);
+    groupKeys.add(key);
+    const windows=Array.isArray(row.windows)?row.windows.filter(w=>w?.days===days):[],w=windows.length===1?windows[0]:null;
+    const observed=duplicates.get(identity)===1&&validIdentity&&sourceStatus==='available'&&w?.status==='observed'&&Number.isFinite(w.changePct)&&w.changePct>=-100;
+    const ref={day:review.day,freezeHash:row.freezeHash??null,decisionId:row.decisionId??null,code:row.code??null,reviewHash:review.originalReviewHash||review.reviewHash||null,
+     horizon:days,target:w?.target??null,status:duplicates.get(identity)>1?'conflict':w?.status||'unknown',archiveHash:w?.archiveHash??null,receivedAt:w?.receivedAt??null,changePct:observed?w.changePct:null};
+    references.push(S.digest([key,ref]));
+    let g=groups.get(key);
+    if(!g&&groups.size>=maxGroups)continue;
+    if(!g){g={id:S.digest(key),strategy,rule:row.rule??null,ruleFingerprint:fingerprint,protocol,protocolPhase:phase,source:row.source??null,priceBasis:row.priceBasis??null,horizon:days,
+     versionVerified:validIdentity,expectedSamples:0,observed:0,up:0,down:0,flat:0,pending:0,unknown:0,byDay:new Map(),references:[],referenceCount:0};groups.set(key,g);}
+    g.versionVerified=g.versionVerified&&validIdentity;g.expectedSamples++;
+    const pending=w?.status==='pending-close',bucket=g.byDay.get(review.day)||{expected:0,values:[]};bucket.expected++;
+    if(observed){g.observed++;g[w.changePct>0?'up':w.changePct<0?'down':'flat']++;bucket.values.push(w.changePct);}
+    else if(pending)g.pending++;else g.unknown++;
+    g.byDay.set(review.day,bucket);
+    g.referenceCount++;if(g.references.length<20)g.references.push(ref);
+   }
+  }
+ }
+ summary.unavailableDays+=expectedDays.filter(d=>!dated.includes(d)).length;
+ const rows=[...groups.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(g=>{
+  const days=[...g.byDay.entries()].sort(([a],[b])=>a.localeCompare(b));
+  const complete=days.filter(([,d])=>d.expected>0&&d.values.length===d.expected),means=complete.map(([,d])=>d.values.reduce((sum,v)=>sum+v/d.values.length,0));
+  const average=means.length?means.reduce((sum,v)=>sum+v/means.length,0):null;
+  const {byDay,...base}=g;
+  return {...base,selectedDays:days.length,completeDays:complete.length,incompleteDays:days.length-complete.length,
+   meanCompleteDayGrossPct:g.versionVerified&&Number.isFinite(average)?average:null,
+   coverage:g.expectedSamples?g.observed/g.expectedSamples:null,referencesTruncated:g.referenceCount>g.references.length,
+   netStrategyReturnPct:null,registeredComparisonEffect:null,independentEffect:null,verifiedEffective:false};
+ });
+ // Fixed-width member hashes keep the complete fingerprint below the archive
+ // serializer's per-array limit; the displayed groups and previews stay bounded.
+ references.sort();const fingerprint=crypto.createHash('sha256');fingerprint.update('frozen-review-members-v1\n');for(const ref of references)fingerprint.update(ref);
+ return {schemaVersion:1,mode:'original-frozen-strategy-evidence-v1',asOf,status:!expectedDays.length?'calendar-unknown':sourceStatus!=='available'?'source-unavailable':summary.unavailableDays||summary.missingIdentity||summary.duplicateRows||groupKeys.size>maxGroups?'partial':'available',
+  period:{from:expectedDays[0]??null,through:expectedDays.at(-1)??null},summary,groups:rows,totalGroups:groupKeys.size,truncatedGroups:Math.max(0,groupKeys.size-maxGroups),groupBudget:maxGroups,
+  evidenceFingerprint:fingerprint.digest('hex'),fingerprintVersion:'frozen-review-members-v1',referenceCount:references.length,sourceStatus,
+  scope:'same-rule-source-basis-and-horizon; complete-day gross endpoint observations',
+  missingPolicy:'all frozen selections retained; incomplete days excluded from the mean and counted explicitly',
+  manualExecutionBasis:'original user manual settlements counted separately; broker verification unknown',
+  researchOnly:true,canTrade:false,canApprove:false,canNotify:false,changesWeights:false,changesProduction:false,independentEffect:null};
+}
+module.exports={strategyHealth,rollingPaperDiagnosis,frozenPickStrategyEvaluation};

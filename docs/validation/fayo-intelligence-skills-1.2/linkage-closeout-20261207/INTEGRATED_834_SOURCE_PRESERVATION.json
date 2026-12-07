@@ -1,0 +1,861 @@
+{
+  "schemaVersion": 1,
+  "formalClosure": false,
+  "previousSource": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+  "integratedDev": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "inheritedPr": 834,
+  "commonBaseline": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "preservedNonsharedFiles": [
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/public/nova/close-review.js",
+      "blobSha": "8dbdb00ffb7218fa10ce7bf86193bddeffe66aab"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "blobSha": "247c37a241ffd6533adc682a2db0a58b67f5f2df"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/scripts/fayo-l17-financial-browser-check.cjs",
+      "blobSha": "129e90997551324e4fcfb525a9d0a4a6816a44f5"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+      "blobSha": "16fbec275d04389db88e49d4426569d470f55ee6"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/scripts/fayo-theme-risk-browser.cjs",
+      "blobSha": "26e3833d08d22506a8e8bd7a53e03bd416c0d22a"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/scripts/pack-fayo-public-text.js",
+      "blobSha": "038d11443789186aa303043a9c8c66edc3be38b8"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/server.js",
+      "blobSha": "3594bd0aed6b5a3eeabab2c54b99ffae1c6bd905"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/close-review-evidence.js",
+      "blobSha": "7611c102ecf6cc4e397df2c0a4f649f8854e25db"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "blobSha": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/evolution-market-evidence.js",
+      "blobSha": "9d49a11454cc02fa71694d1ccf9904bd0e39e214"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/linked-market-intelligence.js",
+      "blobSha": "cb451d60cef651c161411c585d36bde7d4be89cf"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/observation-execution-projection.js",
+      "blobSha": "b4a7f7be80f14dbf5f206a20b0a89a04f2106b52"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/pick-execution-evidence.js",
+      "blobSha": "be4f2fe418a66dadd6b120c56644951221b02c98"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/pick-review-benchmark.js",
+      "blobSha": "413d9f663aa1b4e7a70aa216c050e0a8e7888bdc"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "blobSha": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "blobSha": "b4594f27ee53ed9ef11d89b5ad724eb4dabf6944"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "blobSha": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/evolution-market-evidence.test.js",
+      "blobSha": "fc9ecc2beb0d83cb836a90fa801b4962f85ead4a"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/factor-agent-http.test.js",
+      "blobSha": "a155d55a29cba45d08fff412deb77a24befeb548"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+      "blobSha": "bae4b6dfee66f7fefb9c4d2984f49d94c29e64f5"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+      "blobSha": "b49dbf4e4fe7878cb15d4a8cff5e5fa24cc678d6"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/fayo-review-receipt-readback.test.js",
+      "blobSha": "d9804ef859d012053ab0948f37702cf17def3f7b"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/helpers/financial-linkage-fixture.js",
+      "blobSha": "120de4137ee2d94ee54d92a52dca710f9788f913"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+      "blobSha": "f785991faf881b846770aec1090411eb6abd1ed1"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/helpers/review-case-fixture.js",
+      "blobSha": "b0fd2a1d914cbe7256148140a298093fc628f76d"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/helpers/theme-close-fixture.js",
+      "blobSha": "f61b1129bb775e9fc2cdc14e58d78675e309bcb2"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+      "blobSha": "cc9e981398830f487b6a2fea99aeac99a5fd5350"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/intelligent-linkage-theme-http.test.js",
+      "blobSha": "7581cdb340fce5575cdf12506163f4243a98c6ed"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+      "blobSha": "595bc6d6b9e8f3cd46f36081c59c3a195c30d0bf"
+    },
+    {
+      "source": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "path": "scripts/ci/browser-suites.json",
+      "blobSha": "3bb0a226aac09e543ff0c162182f100d77faf16a"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/docs/AUTO_UPDATE_WORKBUDDY_20261113.md",
+      "blobSha": "f17f1fa3f99983b07fafa646b7798cd1f9df490f"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/public/nova/discovery-map.mjs",
+      "blobSha": "b773feb2c4ca6c227af22dfc91e23e6940fb994b"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+      "blobSha": "c97304d13301fe22b9fa34bda177c1601d21853d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/public/nova/product-shell.css",
+      "blobSha": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/scripts/build-workbuddy-static.js",
+      "blobSha": "b6fa04c5c915e733b362e6478bd7845ae45ea659"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+      "blobSha": "40365ed56acf47f53c045b757be40ae55618b38d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+      "blobSha": "be795f0d514e86a68be340c07bc49a691efcb56c"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+      "blobSha": "629ffff2bb9226f5956fc331394bd31e0e5c3288"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+      "blobSha": "fe0a91f1469054dcdfbd7fee8dafd1e0c09882f3"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/scripts/repository-auto-update.js",
+      "blobSha": "5dc7a72739048fed6526101766ebf4bdd80c5fe6"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/scripts/workbuddy-readonly-audit.js",
+      "blobSha": "3c06e3625d467c81b11f586cd9db48def6cda712"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "blobSha": "078c97faf0fe0e3750044b91c4d66a863496b66c"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "blobSha": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "blobSha": "18fde4561d173ea536891ef5e75ac690324f65bb"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "blobSha": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/src/core/workbuddy-static-publisher.js",
+      "blobSha": "9bd6f36764ad59b380e04db9d82da22422011608"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+      "blobSha": "d6b97a38b6755dcc45f698c465048bf6be622abb"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/fixtures/c06-legacy-boundary-snapshots.json",
+      "blobSha": "f7358ee04f1f845d219946189ba11479c0a7702e"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
+      "blobSha": "f680ef9bd2cac9befbbc944a3a20748c5f59e84f"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
+      "blobSha": "0bdd41e873542b280d154941245f4d86a2cd7bf9"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/helpers/signal-field-groups-browser-check.cjs",
+      "blobSha": "09d1c41fc4eca365e25813520f5ea6818b69c434"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/investment-assistant-ui.test.js",
+      "blobSha": "d4143bb46350b752a715345175fc275caccadf94"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/legacy-authority-integration.test.js",
+      "blobSha": "364724241b416369e69012350ebbfe7ac2a4a938"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/repository-auto-update-cli.test.js",
+      "blobSha": "d0e64e5cac3e4930845d05af5459d74af42d7bbe"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "blobSha": "4869079654a3366652974280eacf1fd6475d5812"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/workbuddy-readonly-audit.test.js",
+      "blobSha": "6854ae7fa8faa24159e339f9c4c6019f177fa30c"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/workbuddy-static-publisher.test.js",
+      "blobSha": "416cb35529aa5e21ec450fb6998fa3e9ba781d72"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_BO/tests/workbuddy-static-site.test.js",
+      "blobSha": "0c0938b5722203553d40345a848bededa737620d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_WEB/dist/assets/analysis.bundle.js",
+      "blobSha": "05365bbebefdeef9bea799d53e4d84cc686976bb"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "V6_WEB/src/core/a-share-price-limit.js",
+      "blobSha": "078c97faf0fe0e3750044b91c4d66a863496b66c"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/README.md",
+      "blobSha": "ebdca146578b84a312ae028113dec69cd2648730"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "blobSha": "baf77c32f99e7303001babdfa59415af082795ec"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+      "blobSha": "db4bd9f871f8b21252652915a89cf0437d0eda52"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-gate-repair-20261207.json",
+      "blobSha": "bd07d8f0b13c49ffa7fca9518a2a2bfbc0b3a1aa"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/703-historical-smoke-reuse.json",
+      "blobSha": "b04f388dbccae1e3b1a1dcf21892485114fba120"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-before.json",
+      "blobSha": "7c9c6317cea4653313c057acf29fab1642ed96ce"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-resumed-browser.json",
+      "blobSha": "65a20c37b53315ba02f1b519c5a5e8002ad561f3"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-resumed-receipt.json",
+      "blobSha": "5d9f51d0b25078979eef0d217e0a128a47cee9d7"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-revocation-test-race.json",
+      "blobSha": "f9f142ba3edb57ee705cad1a167e5cea380308fc"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/b03-source-clarification-receipt.json",
+      "blobSha": "93c99404441de33a5cf28631df4ef64e7311da04"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/c06-fixed-final.json",
+      "blobSha": "d68673bcbaaeced199d083dc11a16308d5fd0c77"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/c06-old-failure.json",
+      "blobSha": "11da5faf784679b34af0dc06d6c79a5d553bd487"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-curl-probe.json",
+      "blobSha": "c2872d0b89946b31e12b4ecf238bf4dcc43c5b0a"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-final-receipt.json",
+      "blobSha": "97d66a4f2a0cfe0d6160741508bbdb0d6d1cb76f"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-final-tests.json",
+      "blobSha": "5a33389764374a7e624649cdfe5584f474912bcb"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-independent-final.json",
+      "blobSha": "af41f22549c3d34fedef2c309bfd4e5988535c69"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-independent-first.json",
+      "blobSha": "71b4d1d560bff72399f0d5bbfdda139527f1168d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-initial-curl-failure.json",
+      "blobSha": "b8a22eaa0f90c3721b32633fa0ddb1ba680ce2f1"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/combined-static-artifact.json",
+      "blobSha": "5ec6d45d81fe0d9ce6491603993b06a7b715c745"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/combined-static-check.log",
+      "blobSha": "d94fcd6e5ab1272630a369aa6251b0b76f9ca97b"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/combined-types.json",
+      "blobSha": "364689f0299df81a978bb7ad29e796a09f66c8f5"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-compatibility.json",
+      "blobSha": "e68d8d457cbca69e9136f250d50de19b0e557e5d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-consumer-regression.tap",
+      "blobSha": "8e139957c0bc7357c6290d96163d41fda0bb2b82"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-fixed-focused.tap",
+      "blobSha": "5373aa4b2ea67ba24bbf31eb417678997671b00d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-indicator-failure-receipt.json",
+      "blobSha": "f71a7826d6dc3535c430ba033d5bad02eae9365d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-old-failure.json",
+      "blobSha": "dea32de81e979b2737bf5f2ad9e935a832221024"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-complete-browser-local-failure.log",
+      "blobSha": "2a7ad56ff3d52e0bfc03f0d1c66ac72321cfd06e"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-empty-before.json",
+      "blobSha": "50093c3ccd7433c5703460b87f8887ef621ab106"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-empty-before.log",
+      "blobSha": "b10ab3dde406b7befd2186b94aea5c10d0f580d9"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-empty-final.json",
+      "blobSha": "b2f8e63cbd5b754d051950369739366327e55631"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-native-and-sw.log",
+      "blobSha": "8f5050458a9f11f098043d7532bb436673d984ab"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-preview-peer-review.json",
+      "blobSha": "772f79620d048d886a8a3e914ba9612b8f4292f6"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-preview-repair-final-receipt.json",
+      "blobSha": "a885606f705a7ece6d4377b39b2a3a35e9a0b52a"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-static-browser-final.json",
+      "blobSha": "6e866c13c1a6cb17ffdfdee59a48c7ecc7b857e7"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/manifest.json",
+      "blobSha": "f4155431c751c7a5181e5b3714876be00b08c3ac"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/market-complete-resumed.json",
+      "blobSha": "ce78c00305de0678a0a7e5f82ec9152da496cef3"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/market-kline-reproduced-before.json",
+      "blobSha": "56556346ac37ea13b68cdee0b66e42d4b68667ec"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/opportunity-full-resumed.json",
+      "blobSha": "ba4be3af08eff100e1771c5165854feecdacd076"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/opportunity-readable-final.json",
+      "blobSha": "16b669fab3d298c3020f4a2994e4aeafc2e326f8"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-browser-receipt.json",
+      "blobSha": "8222ea8610fd10f49d221740307c2931054d6c24"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-market-complete.log",
+      "blobSha": "c7058c5bbce3a3dc1a6e75e8ff04bd5b51c1c030"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-repair-receipt.json",
+      "blobSha": "ae96214024112d313aa5f684ba18fcc1de040c52"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-targeted-after.log",
+      "blobSha": "f69bde138199d185738c8b14e16a649838424164"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-unit-before.log",
+      "blobSha": "5e0353c44c261fa108d911f74d34c98180573d8c"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-834-receipt.json",
+      "blobSha": "2c09e201a723de40bb501c9eb289efc0d35ad5e8"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-assistant-http.json",
+      "blobSha": "c962949355347424e18b914c81d219b94f9e8e85"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-assistant-native.json",
+      "blobSha": "c49b7099fbbe6d1d6c53feb9554d95048b57f8ba"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-backend-focused.json",
+      "blobSha": "25a84119afd2836de9c0b37f164567856a588f28"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-signal-field-tests.json",
+      "blobSha": "77ab1c94cdc11a2ffc64297bdcea2f60b9aafdd8"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-browser.json",
+      "blobSha": "bc602b74b36e6316d6929421035420f6175d851a"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-build-tests.json",
+      "blobSha": "9f02f0de98affd8ec948bfeffd8d69165a423746"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-check.json",
+      "blobSha": "2009655bec31f1e7b236f8288d5866ae50b614f7"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-types-check.json",
+      "blobSha": "d117942b7d7fee2329dfbd424997c39b21a77f8a"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-web-tests.json",
+      "blobSha": "810a4478a7e8a3a652d522f6db73f5bd6b84d469"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-groups-before.json",
+      "blobSha": "e17e1705c49a5ea01d6de325b1951c00b3d64dee"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-groups-resumed.json",
+      "blobSha": "1f2a354f7a007531bc68bea6fe6c7e022547bee0"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-labels-before.json",
+      "blobSha": "6bae7be419d5962352bdd8c3033c0fb49875590d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-readable-final.json",
+      "blobSha": "c5d051aa7ac0ea89e8ea5e06c1db6688edca696f"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-capacity-final-browser.json",
+      "blobSha": "02e2112caac773d17b6c2bc885d90bcec2102e2a"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-final-build-tests.json",
+      "blobSha": "537fab320bce6a330a2b2b3437356f037e764501"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-final-check.json",
+      "blobSha": "3a3fef7a28838571e936b01c91f8d903510fdf85"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-final-types.json",
+      "blobSha": "d93f9c0e47d53fb1f594651fdafadcae6b1de08d"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-history-merge-20261207.json",
+      "blobSha": "7b736429b35cde4496d9483102b89dc6fc2ab80a"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-repairs-20261207.json",
+      "blobSha": "31ae46955dfe37bbdb68247c0a4763dc36ecefb8"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-repairs-20261207.md",
+      "blobSha": "f46abcffe65fe8e28db554aaab72437cb7719cd3"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-753-final-merge-20261207.json",
+      "blobSha": "4c4c5d5c4228e3e6fcdf9f8e9271642f5ee800d1"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a04-absorption-review-20261207.json",
+      "blobSha": "74048a45d16dfcad28e2a1b73657fb899eb0aa62"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a04-absorption-review-20261207.md",
+      "blobSha": "04efb133468d4b42fd932a0b16d844078b028d2b"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-exit-review-20261207.json",
+      "blobSha": "2c4e35f5b3d0ab81fb82f634b943637a86fa875e"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-exit-review-20261207.md",
+      "blobSha": "33fd6282c8df678e71be1543a2cd2df2edcd82c9"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-paper-boundary-20261207.json",
+      "blobSha": "accecf5013f98d6d5e86cb6a0c76e6f3d101dc10"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-paper-boundary-20261207.md",
+      "blobSha": "db7ead469998538dd3166532aea4345a5bab7b52"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.json",
+      "blobSha": "774d495fb2a22d3f3b9a744ae32048c6b2890c87"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.md",
+      "blobSha": "3288efe92ea394d3c90fb5893dc9fa3e6121a971"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "blobSha": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+    },
+    {
+      "source": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "path": "docs/validation/fayo-unified-acceptance-20261202/scope-recovery.md",
+      "blobSha": "6a4f39eef582a1a724b67bceeef70344351b371f"
+    }
+  ],
+  "resolvedSharedFiles": [
+    "DEPLOYMENT.md",
+    "HANDOFF.md",
+    "V6_BO/public/sw.js",
+    "V6_BO/scripts/build-fayo-static.test.js"
+  ],
+  "sourceCiBeforeIntegration": {
+    "sourceHead": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+    "sourceTree": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+    "workflowRunId": 47831647203,
+    "workflowHeadSha": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+    "workflowStatus": "completed",
+    "workflowConclusion": "success",
+    "workflowUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47831647203",
+    "jobId": 146672363841,
+    "actualTestStep": {
+      "name": "Verify source and run tests",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-07T13:34:22Z",
+      "completed_at": "2026-12-07T13:45:06Z"
+    },
+    "testedMergeCommit": "4e09f25e096f03520750dee2f0fac62c08ae2097",
+    "testedTree": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+    "testedMergeParents": [
+      "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+      "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc"
+    ],
+    "jobs": [
+      {
+        "id": 146671801304,
+        "name": "verify-web",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363721,
+        "name": "cloud-records-http-auth",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363727,
+        "name": "cloud-records-cas",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363754,
+        "name": "cloud-records-real-login",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363780,
+        "name": "a-share-session-data-quality",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363803,
+        "name": "cloud-records-ledger-anchor-audit",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363841,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363855,
+        "name": "cloud-records-backup-preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363870,
+        "name": "workbuddy-readonly-audit",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672363987,
+        "name": "cloud-records-cas-client",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672364047,
+        "name": "cloud-ledger-failclosed",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146672364129,
+        "name": "multi-source-data-lineage",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "counts": {
+      "tests": 14840,
+      "suites": 0,
+      "pass": 14840,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tap": {
+      "file": "linkage-source-ci.tap",
+      "bytes": 3592794,
+      "sha256": "8bf029b0937ae912ff4c19e694d43a2dbde36641ad33e68df21d377b99f05a1e",
+      "derivation": "Exact largest native TAP block from saved decoded job log, removing only per-line GitHub timestamps and optional line-leading BOM transport markers."
+    },
+    "log": {
+      "file": "linkage-source-ci.log",
+      "bytes": 6337670,
+      "sha256": "75e5275baa54e2cded97b0bcac904b4aa18edc52f8a6a4488331f862cdc67b90"
+    }
+  },
+  "sourceCiBeforeIntegrationIsNotCombinedAcceptance": true,
+  "integratedLocalTests": {
+    "integrated-review-paper.tap": {
+      "tests": 49,
+      "pass": 49,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "integrated-static.tap": {
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "inheritedCapacity": {
+    "fromPr": 834,
+    "htmlMaxBytes": 8388608,
+    "releaseReserveBytes": 1024,
+    "userAuthorizationInherited": true,
+    "current141PackingOptimizationRetained": true,
+    "old2MiBEvidencePreservedAsHistorical": true
+  },
+  "newCompleteCiRequired": true,
+  "formalGreen": 73,
+  "conditionalGreenAfterFiveOriginalIdsAndNormalMerge": 78,
+  "newlyAffectedPreviousReview": "A11 due to inherited paper-application-service.js source change; not a new task",
+  "allChangedSharedReviews": [
+    "A02",
+    "A11",
+    "A12",
+    "A24",
+    "A25",
+    "A26",
+    "A30",
+    "A31",
+    "A32",
+    "A36",
+    "A37",
+    "A48"
+  ],
+  "productionDeployed": false,
+  "newExternalFeesCny": 0
+}

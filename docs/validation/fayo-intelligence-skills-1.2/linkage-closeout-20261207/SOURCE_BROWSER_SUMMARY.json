@@ -1,0 +1,917 @@
+{
+  "sourceHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+  "sourceTree": "4455db119d31bef3824dda0ec7d0a6bf79549f6c",
+  "testedMergeCommit": "994d7a6fb67d890ae34b9bb00c56055c7a25ce53",
+  "workflowRunId": 47851927498,
+  "workflowUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47851927498",
+  "status": "completed",
+  "conclusion": "success",
+  "jobId": 146742575321,
+  "jobStatus": "completed",
+  "jobConclusion": "success",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-07T15:16:05Z",
+      "completed_at": "2026-12-07T15:16:07Z"
+    },
+    {
+      "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-12-07T15:16:07Z",
+      "completed_at": "2026-12-07T15:16:14Z"
+    },
+    {
+      "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-12-07T15:16:14Z",
+      "completed_at": "2026-12-07T15:16:17Z"
+    },
+    {
+      "name": "Install existing locked AST parser",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-12-07T15:16:17Z",
+      "completed_at": "2026-12-07T15:16:19Z"
+    },
+    {
+      "name": "Determine impacted real browser consumers and layout scope",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-12-07T15:16:19Z",
+      "completed_at": "2026-12-07T15:16:23Z"
+    },
+    {
+      "name": "Compute exact browser evidence identity",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-12-07T15:16:23Z",
+      "completed_at": "2026-12-07T15:16:26Z"
+    },
+    {
+      "name": "Restore browser evidence index",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-12-07T15:16:26Z",
+      "completed_at": "2026-12-07T15:16:27Z"
+    },
+    {
+      "name": "Verify prior exact browser run and job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-12-07T15:16:27Z",
+      "completed_at": "2026-12-07T15:16:27Z"
+    },
+    {
+      "name": "Install existing locked static build dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-07T15:16:27Z",
+      "completed_at": "2026-12-07T15:16:29Z"
+    },
+    {
+      "name": "Find pre-installed Chromium/Google Chrome",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-07T15:16:29Z",
+      "completed_at": "2026-12-07T15:16:29Z"
+    },
+    {
+      "name": "Install free Chinese fonts for accurate visual review",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11,
+      "started_at": "2026-12-07T15:16:29Z",
+      "completed_at": "2026-12-07T15:16:32Z"
+    },
+    {
+      "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12,
+      "started_at": "2026-12-07T15:16:32Z",
+      "completed_at": "2026-12-07T15:16:34Z"
+    },
+    {
+      "name": "Reject a browser test clock that moves backward",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13,
+      "started_at": "2026-12-07T15:16:34Z",
+      "completed_at": "2026-12-07T15:16:34Z"
+    },
+    {
+      "name": "Check original offline PDF parser runtime for native financial evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14,
+      "started_at": "2026-12-07T15:16:34Z",
+      "completed_at": "2026-12-07T15:16:50Z"
+    },
+    {
+      "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15,
+      "started_at": "2026-12-07T15:16:50Z",
+      "completed_at": "2026-12-07T15:38:59Z"
+    },
+    {
+      "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16,
+      "started_at": "2026-12-07T15:38:59Z",
+      "completed_at": "2026-12-07T15:39:03Z"
+    },
+    {
+      "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17,
+      "started_at": "2026-12-07T15:39:03Z",
+      "completed_at": "2026-12-07T15:39:38Z"
+    },
+    {
+      "name": "Save temporary fixture screenshots and geometry for reviewers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18,
+      "started_at": "2026-12-07T15:39:38Z",
+      "completed_at": "2026-12-07T15:39:44Z"
+    },
+    {
+      "name": "State QA boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19,
+      "started_at": "2026-12-07T15:39:44Z",
+      "completed_at": "2026-12-07T15:39:44Z"
+    },
+    {
+      "name": "Record browser selection, real results and field limitations",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-07T15:39:44Z",
+      "completed_at": "2026-12-07T15:39:45Z"
+    },
+    {
+      "name": "Preserve browser scoped evidence and per-suite failure logs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21,
+      "started_at": "2026-12-07T15:39:45Z",
+      "completed_at": "2026-12-07T15:39:46Z"
+    },
+    {
+      "name": "Preserve small immutable completion input",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22,
+      "started_at": "2026-12-07T15:39:46Z",
+      "completed_at": "2026-12-07T15:39:48Z"
+    },
+    {
+      "name": "Post Restore browser evidence index",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 42,
+      "started_at": "2026-12-07T15:39:48Z",
+      "completed_at": "2026-12-07T15:39:49Z"
+    },
+    {
+      "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 43,
+      "started_at": "2026-12-07T15:39:49Z",
+      "completed_at": "2026-12-07T15:39:49Z"
+    },
+    {
+      "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 44,
+      "started_at": "2026-12-07T15:39:49Z",
+      "completed_at": "2026-12-07T15:39:49Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 45,
+      "started_at": "2026-12-07T15:39:49Z",
+      "completed_at": "2026-12-07T15:39:49Z"
+    }
+  ],
+  "allSourceChecks": [
+    {
+      "name": "workbuddy-readonly-audit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-records-cas",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "multi-source-data-lineage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-ledger-failclosed",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-records-ledger-anchor-audit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "a-share-session-data-quality",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-records-http-auth",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-records-real-login",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-records-backup-preflight",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-records-cas-client",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "per-commit-evidence",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "per-sha-b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "per-sha-d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "per-sha-81657950ae067924427abd87ab6a1745e1e4ec08",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "visual-geometry",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "commit-status-coverage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify-web",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "select",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "actualOriginalSteps": [
+    "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+    "Verify research36 evidence import, configuration, privacy and responsive layout",
+    "Verify the WorkBuddy static artifact preserves current page interactions"
+  ],
+  "browserExecutions": [
+    {
+      "args": [
+        "scripts/fayo-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 142049,
+      "log": "browser-4019fc874d89.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-frontend-resources-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 13029,
+      "log": "browser-425a808720c2.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-static-artifact-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 6206,
+      "log": "browser-6cacfbec6d9d.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-safe-area-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 1594,
+      "log": "browser-033a23439361.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-chart-ink-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9680,
+      "log": "browser-e1b39c84cb70.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-authority-linkage-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 39386,
+      "log": "browser-217fc320f23a.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-closure-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 74469,
+      "log": "browser-cc387f406c7f.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-intraday-discovery-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 11425,
+      "log": "browser-b9680b2e3b58.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-opportunity-radar-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 28180,
+      "log": "browser-63a4350de4f0.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-radar-card-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10244,
+      "log": "browser-04f39e791340.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-market-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 66302,
+      "log": "browser-1a0a92553b70.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-account-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 46651,
+      "log": "browser-9a4f3b9a8925.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-research-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 73774,
+      "log": "browser-c89b54271e1e.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-final-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 29969,
+      "log": "browser-36c4c9e7618f.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-command-evidence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10479,
+      "log": "browser-0e8b1f4aaa54.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-replay-boundaries-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14926,
+      "log": "browser-b653767ce797.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-research-discipline-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9612,
+      "log": "browser-0b7919430619.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-decision-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 42885,
+      "log": "browser-07dccec97931.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-execution-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6073,
+      "log": "browser-fe039863ad79.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-risk-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 17183,
+      "log": "browser-0a43b3784675.log"
+    },
+    {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "scripts/ui-unified-workspace-browser-check.js",
+        "scripts/ui-original-workspace-browser-check.js",
+        "scripts/ui-reference-browser-check.js",
+        "scripts/ui-learning-workbench-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 115308,
+      "log": "browser-8b0f6c7716a6.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-advanced-safety-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 16754,
+      "log": "browser-bfa217975018.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-intelligence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 8962,
+      "log": "browser-f082f0f83b42.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-deep-research-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14536,
+      "log": "browser-0fd9e6f5686b.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-research-knowledge-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14108,
+      "log": "browser-54f3dd788015.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-evolution-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 35323,
+      "log": "browser-78e142dcfacb.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-financial-disclosure-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 11381,
+      "log": "browser-ddebcf284cea.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-ai-explanation-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 4856,
+      "log": "browser-160fa9181db7.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-review-linkage-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 21071,
+      "log": "browser-e67f8c76cdd1.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-theme-risk-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 8624,
+      "log": "browser-a5c2eef5c596.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-l17-financial-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 23474,
+      "log": "browser-731486ef744e.log"
+    },
+    {
+      "args": [
+        "tests/helpers/stage4-research-layers-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 17475,
+      "log": "browser-3f645b1b4137.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-operations-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6133,
+      "log": "browser-25d9778f17ab.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-close-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 4132,
+      "log": "browser-5458260c6438.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-authority-cost-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 12134,
+      "log": "browser-ad7c225c7347.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-export-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 5944,
+      "log": "browser-4c7bb25546f1.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-records-storage-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 13981,
+      "log": "browser-0740f1959a5a.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-risk-execution-evidence-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 13074,
+      "log": "browser-3f83e679ccbc.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-opportunity-visual-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 33848,
+      "log": "browser-c7e64fa2cbd5.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-pick-review-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 11506,
+      "log": "browser-802b78e24308.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-selection-template-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 9274,
+      "log": "browser-c2247e41ddf6.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-settings-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 25545,
+      "log": "browser-7afcf3f704a3.log"
+    },
+    {
+      "args": [
+        "scripts/shortline-notice-history-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 5356,
+      "log": "browser-566dcf4fa628.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-session-paths-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 15652,
+      "log": "browser-2969b27e4cc5.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-assistant-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 24818,
+      "log": "browser-33e865a583b2.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10857,
+      "log": "browser-f87dc5172def.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-source-review-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 13093,
+      "log": "browser-af7838266f37.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-manual-loop-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 30380,
+      "log": "browser-b06616bfcbbb.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-kline-learning-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 29347,
+      "log": "browser-a8ce8bb73983.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-close-freeze-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4336,
+      "log": "browser-1f68dba81aab.log"
+    },
+    {
+      "args": [
+        "scripts/ui-mobile-roles-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6249,
+      "log": "browser-49834b5e8af8.log"
+    },
+    {
+      "args": [
+        "scripts/ui-cache-upgrade-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 3744,
+      "log": "browser-1a2a9071f56d.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-offline-entry-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 2898,
+      "log": "browser-6307509e348e.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-pending-evidence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 8749,
+      "log": "browser-17bf5393aeab.log"
+    },
+    {
+      "args": [
+        "scripts/ui-picks-three-k-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14724,
+      "log": "browser-6ca5e994b272.log"
+    },
+    {
+      "args": [
+        "scripts/ui-stream-recovery-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4296,
+      "log": "browser-8c7c21c84c23.log"
+    },
+    {
+      "args": [
+        "scripts/ui-stock-list-import-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 7437,
+      "log": "browser-187b7d131e62.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-decision-review-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4902,
+      "log": "browser-04a47b01a666.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-workspace-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14208,
+      "log": "browser-fac9faf4427a.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-forecast-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6475,
+      "log": "browser-37ab22dbfc13.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-library-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10752,
+      "log": "browser-babb49dfeea5.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-summary-cards-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 21227,
+      "log": "browser-fdacd8ba2d93.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-selection-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 39855,
+      "log": "browser-7abe90f68bf8.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-navigation-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 16294,
+      "log": "browser-0b8427bf0b3a.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-tab-race-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14120,
+      "log": "browser-edffc2c82678.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-recovery-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 21310,
+      "log": "browser-0374559e7e5c.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-context-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9976,
+      "log": "browser-7dfe327963c6.log"
+    },
+    {
+      "args": [
+        "scripts/ui-market-linkage-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9024,
+      "log": "browser-97d69bc3a793.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-library-context-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6934,
+      "log": "browser-a8bb07ebb57b.log"
+    }
+  ],
+  "registeredSuiteCount": 69,
+  "executedSuiteCount": 69,
+  "reused": false,
+  "archive": {
+    "file": "linkage-clarified-browser-ci.zip",
+    "bytes": 62496,
+    "sha256": "f3801d40f90e23696a671d4aab553b749c7705a19d1ddf6175a915a78a159626"
+  },
+  "archiveMetadata": {
+    "id": 16075458222,
+    "name": "ci-browser-994d7a6fb67d890ae34b9bb00c56055c7a25ce53",
+    "size_in_bytes": 62496,
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16075458222",
+    "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16075458222/zip",
+    "expired": false,
+    "created_at": "2026-12-07T15:39:46Z",
+    "expires_at": "2026-12-21T15:39:45Z",
+    "updated_at": "2026-12-07T15:39:46Z",
+    "digest": "sha256:f3801d40f90e23696a671d4aab553b749c7705a19d1ddf6175a915a78a159626",
+    "workflow_run": {
+      "id": 47851927498,
+      "repository_id": 1449079415,
+      "head_repository_id": 1449079415,
+      "head_branch": "work/fayo-141-linkage-closeout-20261207",
+      "head_sha": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed"
+    }
+  },
+  "report": {
+    "file": "linkage-clarified-browser-ci.json",
+    "bytes": 89811,
+    "sha256": "d63ff3d273e3e52fd6366b5bae3e4b20df59e53259d151c5f2622f7e2b21714e"
+  },
+  "fixtureOnly": true,
+  "realDeviceVerified": false
+}
