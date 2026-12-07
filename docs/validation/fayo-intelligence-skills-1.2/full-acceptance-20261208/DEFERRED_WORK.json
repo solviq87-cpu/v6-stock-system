@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "scope": "preserved-unfinished-changes-excluded-from-acceptance",
+  "branch": "work/fayo-141-selection-review-20261208",
+  "baseSha": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "trackedOrUntrackedSourceFiles": [
+    {
+      "path": "V6_BO/public/nova/decision-view.mjs",
+      "bytes": 27391,
+      "sha256": "08e508b7686c3619f2a50291a33650c0b9b106f3e57222106f9b7f4f4c32c841"
+    },
+    {
+      "path": "V6_BO/src/core/command-selection-view.js",
+      "bytes": 8540,
+      "sha256": "8a2c3d369faf6f1760d4e7f55370f1ad5af780f9d0440a39841294d9f0a20781"
+    },
+    {
+      "path": "V6_BO/src/core/daily-trade-review.js",
+      "bytes": 6449,
+      "sha256": "95751943141a1f3958f0b248b1c5c9f937f96be5bae797add3f0f78c9221ac31"
+    },
+    {
+      "path": "V6_BO/src/core/decision-center.js",
+      "bytes": 22900,
+      "sha256": "105bddcdffd23e25d00c23daa2be12040d7cbc6f136f649a8d8ee9e75224c86d"
+    },
+    {
+      "path": "V6_BO/src/core/decision-evidence.js",
+      "bytes": 28662,
+      "sha256": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c"
+    },
+    {
+      "path": "V6_BO/src/core/manual-decision-loop.js",
+      "bytes": 34426,
+      "sha256": "9e94e34f4b688a8453bc32464b5f9128d4fb6682e9969ba4439fc70fe75f261e"
+    },
+    {
+      "path": "V6_BO/tests/helpers/financial-selection-fixture.js",
+      "bytes": 8362,
+      "sha256": "09edaaeaf00e45ffee7168452bdf960e69d45385670c6401ea62d66f940bcf2d"
+    },
+    {
+      "path": "V6_BO/tests/helpers/stock-observation-pool-fixture.cjs",
+      "bytes": 2127,
+      "sha256": "56ac2e46339ccd689ec43d84bb04a6a19cbbf39a40b6fef86acc46a0943da666"
+    },
+    {
+      "path": "V6_BO/tests/stock-observation-pool-publication.test.js",
+      "bytes": 1724,
+      "sha256": "7b048678aa080bff6e9c1ade20acba01cb98dd31b19e198bd1f614e302457ddd"
+    }
+  ],
+  "committed": false,
+  "merged": false,
+  "accepted": false,
+  "deployed": false,
+  "newDevelopmentPausedByUser": true,
+  "preservedPatch": {
+    "file": "DEFERRED_SOURCE.patch.gz",
+    "bytes": 13752,
+    "sha256": "486dcffab77e496efbb58599e1f048b4e6cfa223173934a1c5e91530dec9cc4b",
+    "uncompressedBytes": 38990,
+    "uncompressedSha256": "40dba99d679fb34d565c5681de7d1175b7ab0b2145fbe277c763135b58edcbe8",
+    "appliesCleanlyToBaseline": true,
+    "appliedToAcceptanceTree": false
+  }
+}
