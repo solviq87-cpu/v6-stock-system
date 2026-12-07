@@ -12,6 +12,51 @@ const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const positive=v=>finite(v)&&v>0;
 const recent=(at,now)=>time(at)&&time(now)&&at<=now&&now-at<=15000;
 const names={'radar/market-discovery':'市场异动','radar/prior-high':'突破前高','radar/small-up':'连续小阳观察','radar/flow-trend':'资金趋势','radar/limit-observation':'涨停观察'};
+// These are the six original targets. Similar native N-limit/platform shapes
+// do not substitute for the independent N-reversal or WEB box definitions.
+const patternDefinitions=[
+ ['research/n-reversal','research-bar-patterns-v1','research','N字反转（实验定义）'],
+ ['fourteen/volume-left-peak','v6-fourteen-native-2','native','倍量过左峰（原第13条）'],
+ ['fourteen/ma-glue-break','v6-fourteen-native-2','native','均线粘合突破（原第3条子条件）'],
+ ['research/web-box-break-close','research-bar-patterns-v1','research','箱体突破（原WEB收盘重放）'],
+ ['research/old-duck-head','research-bar-patterns-v1','research','老鸭头（实验定义）'],
+ ['analysis/strong-trend-shape','native-analysis-shapes-v1','native','强势趋势（原形态条件）']
+];
+const patternReasonLabels={
+ 'evaluator-not-eligible':'原评价门禁未通过',
+ 'history-missing':'未取得原日线',
+ 'history-incompatible':'原日线身份、口径或时点不相容',
+ 'history-window-insufficient':'原日线窗口不足',
+ 'history-input-invalid':'原日线输入未通过校验',
+ 'security-identity-unavailable':'证券名称或限幅身份不足',
+ 'pattern-calculation-unavailable':'原形态计算未取得结果',
+ 'pattern-receipt-unavailable':'未取得形态执行回执'
+};
+function patternExecutionLines(r){
+ const p=r.patternExecution,m=r.modes,unknown=['六类形态本批识别回执待核验'];
+ if(p==null)return ['六类形态本批识别回执未提供，不能从五个公开信号分支推断。'];
+ if(p.schemaVersion!==1||p.scope!=='original-public-sub-batch-pattern-execution'||p.evaluated!==m.evaluated||p.reused!==m.reused||
+    p.verifiedLive!==false||p.sourceAndFinalityCertified!==false||p.canTrade!==false||p.canNotify!==false||
+    !Array.isArray(p.patterns)||p.patterns.length!==patternDefinitions.length)return unknown;
+ const lines=['六类形态 · 本公开子批所供日线识别；实验定义与原条件分别列示。'];
+ const fields=['matched','checkedNoHit','notChecked','reusedMatched','reusedCheckedNoHit','reusedNotChecked','reusedUnknown'];
+ for(const [id,version,kind,label]of patternDefinitions){
+  const rows=p.patterns.filter(x=>x?.id===id),x=rows[0];
+  if(rows.length!==1||x.version!==version||x.kind!==kind||!fields.every(k=>count(x[k]))||
+     x.matched+x.checkedNoHit+x.notChecked!==m.evaluated||x.reusedMatched+x.reusedCheckedNoHit+x.reusedNotChecked+x.reusedUnknown!==m.reused||
+     !Array.isArray(x.missingReasons)||x.missingReasons.length>Object.keys(patternReasonLabels).length)return unknown;
+  let evaluatedMissing=0,reusedMissing=0;const reasons=[],seen=new Set();
+  for(const reason of x.missingReasons){
+   if(!Object.hasOwn(patternReasonLabels,reason?.reason)||seen.has(reason.reason)||!count(reason.evaluated)||!count(reason.reused)||reason.evaluated+reason.reused===0)return unknown;
+   seen.add(reason.reason);evaluatedMissing+=reason.evaluated;reusedMissing+=reason.reused;
+   reasons.push(patternReasonLabels[reason.reason]+'（实算 '+reason.evaluated+' / 缓存 '+reason.reused+'）');
+  }
+  if(evaluatedMissing!==x.notChecked||reusedMissing!==x.reusedNotChecked)return unknown;
+  lines.push(label+'：实算 命中 '+x.matched+' / 未命中 '+x.checkedNoHit+' / 未检查 '+x.notChecked+'；缓存 命中 '+x.reusedMatched+' / 未命中 '+x.reusedCheckedNoHit+' / 未检查 '+x.reusedNotChecked+' / 回执未知 '+x.reusedUnknown);
+  if(reasons.length)lines.push(label+' · 缺项：'+reasons.join('、'));
+ }
+ return [...lines,'形态识别不改变原信号、排名、推送或交易准入；日线来源与定稿仍按原证据核验。'];
+}
 function executionLines(b){
  const r=b.ruleExecution,m=r?.modes,ks=['evaluated','reused','duplicate','quote-blocked','older-quote'];
  const fields=['matched','checkedNoHit','notChecked','reusedMatched','reusedCheckedNoHit','reusedNotChecked','reusedUnknown'];
@@ -23,7 +68,7 @@ function executionLines(b){
   if(rows.length!==1||!fields.every(k=>count(x[k]))||x.matched+x.checkedNoHit+x.notChecked!==m.evaluated||x.reusedMatched+x.reusedCheckedNoHit+x.reusedNotChecked+x.reusedUnknown!==m.reused)return unknown;
   lines.push(name+'：实算 命中 '+x.matched+' / 未产生信号 '+x.checkedNoHit+' / 未执行 '+x.notChecked+'；缓存 命中 '+x.reusedMatched+' / 未产生信号 '+x.reusedCheckedNoHit+' / 未执行 '+x.reusedNotChecked+' / 未知 '+x.reusedUnknown);
  }
- return lines;
+ return [...lines,...patternExecutionLines(r)];
 }
 
 function publicationCoverageLines(c,d,at,now){

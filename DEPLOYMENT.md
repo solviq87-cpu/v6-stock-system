@@ -1,3 +1,5 @@
+> 2026-12-07 · 原24项R12/R13增量未部署：原公开队列失败状态保留、同批原六目标识别及真实缺失读出。server.js、opportunity-observations、radar-rule-execution、radar-pattern-execution、native-technical-pattern-evidence、nova/radar-receipt-view与SW14须同批发布/回退，并保留#830及此前全部依赖；无数据格式迁移或私有配置写入。原生组合366/366、Web43/43、1440/390编辑/查看四旅程和静态通过，准确新CI与正常合并另验；全部门禁通过后原软件23/24，R24仍待生产。16:43–16:44只读确认生产20261205aa、单进程加载磁盘一致、网关independentRecovery=false及业务访问码保护，沿用既有独立恢复门禁，未部署/重启、外发或交易。完整范围见原Radar台账末节。
+
 > 2026-12-07 · 原24项原价格证据修复，未部署：em.js仅补原spot未复权声明；Radar分离可核OHLC与未知归因；原历史比较拒绝明确错股/复权/撤回并禁缓存复用；analysis仅追加原回撤比例，原强势阈值/评分不变。上述em、analysis、opportunity-observations、native-technical-pattern-evidence、radar-next-session-review、nova/native-pattern-readout、nova/radar-receipt-view与SW13须同批发布/回退，无数据迁移或历史倒填，不删档案。原40文件442/442、Web43/43及双端页面通过；原Web构建生成包字节一致。新准确CI/同树合并见本轮PR。原24项软件结案纠偏20项，R19准确新门禁完成后21/24、工程23/24；生产验收R24仍未通过，原141/41不动。未部署、重启、外发、交易或增加费用。
 
 > 2026-12-07 · 原141再次正常同步并行#829：最新dev f51925be，仅新增浏览器脚本及Radar文档/回执；本批业务源码与所选工作流文件无新增交叠。双方HANDOFF/DEPLOYMENT全部原行/顺序保留，A38历史9/10及17登记/16全匹配的披露不变。当前组合以其自身原完整CI、实际浏览器、覆盖/冒烟及正常合并为准；最终回执记同一PR#828和合并提交。原六项及50→56条件不变，未部署/外发/交易/增费。

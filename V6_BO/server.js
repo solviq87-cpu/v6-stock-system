@@ -6716,9 +6716,9 @@ function replaceQueuedWatchObservation(row) {
   return true;
 }
 let _radarEvaluatedQuotes=new Map(),_radarPublicObservations=new Map(),_radarPendingQuotes=new Map(),_radarObserving=false;
-let _radarPublicationCoverage=null;
+let _radarPublicationCoverage=null,_radarQueueFailure=null;
 function reportRadarWork(work){
- opportunityRadar().setWork({...work,publicationCoverage:_radarPublicationCoverage?.receipt()??null});
+ opportunityRadar().setWork({...work,...(_radarQueueFailure||{}),publicationCoverage:_radarPublicationCoverage?.receipt()??null});
 }
 function observePublicRadarQuotes(quotes,scope,publication=null){
  if(typeof isReplica!=='function'||isReplica()||typeof isContinuousTrading!=='function'||!isContinuousTrading()||!Array.isArray(quotes))return;
@@ -6742,12 +6742,12 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
    _radarPendingQuotes.set(code,group);
   }else _radarPublicationCoverage?.record(code,group,'superseded',queuedAt);
  }
- if(_radarPendingQuotes.size>6500){const dropped=_radarPendingQuotes.size;_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();try{reportRadarWork({pending:0,failed:'capacity-exceeded',dropped});sseSend('signal',{opportunityRadarChanged:true});}catch{}return;}
+ if(_radarPendingQuotes.size>6500){_radarQueueFailure={failed:'capacity-exceeded',dropped:_radarPendingQuotes.size};_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();try{reportRadarWork({pending:0});sseSend('signal',{opportunityRadarChanged:true});}catch{}return;}
  try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',source:scope});}catch{_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();return;}
  if(_radarObserving||!_radarPendingQuotes.size)return;_radarObserving=true;
  // The same macro-task yielding used by the original scanners. One bounded,
  // input-triggered consumer; no timer, provider loop, worker or duplicate store.
- setImmediate(async()=>{let failed=null;try{
+ setImmediate(async()=>{try{
   while(_radarPendingQuotes.size){
    if(isReplica()||!isContinuousTrading()){_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
    const selected=[..._radarPendingQuotes.keys()].slice(0,SCAN_YIELD_EVERY),selectedGroups=new Map(),rows=selected.flatMap(code=>{
@@ -6777,12 +6777,15 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
    if(ruleReceiptValid&&recordedModes.size===selected.length){
     for(const [code,mode] of recordedModes)_radarPublicationCoverage?.record(code,selectedGroups.get(code),mode,finishedAt);
    }else _radarPublicationCoverage?.abandon(finishedAt);
+   // An overflow can interrupt this consumer while it yields. Enqueuing or
+   // abandoning a retry is not recovery; a completed observation is.
+   _radarQueueFailure=null;
    reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});
    if(changed||!_radarPendingQuotes.size)sseSend('signal',{opportunityRadarChanged:true});
    await new Promise(resolve=>setImmediate(resolve));
   }
- }catch{failed='observation-failed';_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
- finally{_radarObserving=false;try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',...(failed?{failed}:{})});}catch{}if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
+ }catch{_radarQueueFailure={failed:'observation-failed'};_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
+ finally{_radarObserving=false;try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});}catch{}if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
  });
 }
 function observeOpportunityRadar(now, watchQuotes=[]) {

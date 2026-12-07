@@ -8,6 +8,68 @@ const radar=()=>({day:d,asOf:now,scanReceipt:{qualified:999,received:999},scanPr
 const row=()=>({code,sourceConclusions:[{scope:'public'},{scope:'private',strategyEvidence:[{id:'private-secret'}]}],publicStrategyReview:{schemaVersion:1,scope:'original-public-journal-strategy-review',day:d,available:true,priority:'confirmed-observation',archivedRuleCount:1,currentAlignedRuleCount:1,archivedOnlyRuleCount:0,missingEvidenceCount:0,rules:[{id:ids[0],version:'v1',state:'current-source-time-aligned',quoteAt:at,source:'tencent'}],conflicts:[],independentEvidenceCount:null,combinedScore:null,probability:null,rankingModified:false,canTrade:false}});
 const result=()=>({schemaVersion:1,scope:'editor-original-radar-next-session',day:d,code,asOf:end,status:'available',rows:[{rootSignalId:'a'.repeat(64),targetDay:target,calendarHash:'c'.repeat(64),status:'observed-price-change',anchor:{rootSignalId:'a'.repeat(64),code,day:d,priceBasis:'unadjusted',price:10},close:10,changePct:0,receivedAt:end-100,binding:{rootSignalId:'a'.repeat(64),anchorArchiveId:'b'.repeat(64),calendarHash:'c'.repeat(64),targetBarArchiveHash:'d'.repeat(64),observationHash:'e'.repeat(64)}}],rootCount:1,observedCount:1,attribution:{scope:'requested-code-day-original-first-discovery-rules',performanceCertified:false,independentEvidenceCount:null,realizedProfit:null,winRate:null,strategies:[{id:ids[0],version:'v1',samples:1,observed:1,pending:0,unknown:0,positive:0,negative:0,flat:1,averagePriceChangePct:0,positiveRatePct:0}]},basis:'first-discovery-to-next-session-close-gross-price-change',returnPct:null,netReturn:null,realizedProfit:null,rankingModified:false,canTrade:false});
 const join=x=>x.join('\n');
+const patternDefinitions=[
+ ['research/n-reversal','research-bar-patterns-v1','research'],
+ ['fourteen/volume-left-peak','v6-fourteen-native-2','native'],
+ ['fourteen/ma-glue-break','v6-fourteen-native-2','native'],
+ ['research/web-box-break-close','research-bar-patterns-v1','research'],
+ ['research/old-duck-head','research-bar-patterns-v1','research'],
+ ['analysis/strong-trend-shape','native-analysis-shapes-v1','native']
+];
+function withPatterns(){
+ const r=radar();
+ r.scanProgress.lastBatch.ruleExecution.patternExecution={schemaVersion:1,scope:'original-public-sub-batch-pattern-execution',
+  evaluated:1,reused:1,verifiedLive:false,sourceAndFinalityCertified:false,canTrade:false,canNotify:false,
+  patterns:patternDefinitions.map(([id,version,kind])=>({...rule(id),version,kind,missingReasons:[]}))};
+ return r;
+}
+test('the six original daily patterns keep identity, formula scope and cached counts separate',()=>{
+ const s=join(scanReadout(withPatterns(),now));
+ for(const label of ['N字反转（实验定义）','倍量过左峰（原第13条）','均线粘合突破（原第3条子条件）',
+  '箱体突破（原WEB收盘重放）','老鸭头（实验定义）','强势趋势（原形态条件）'])a.ok(s.includes(label+':')||s.includes(label+'：'),label);
+ a.ok(s.includes('实算 命中 1 / 未命中 0 / 未检查 0；缓存 命中 0 / 未命中 1'));
+ a.ok(s.includes('市场异动：实算 命中 1'));a.ok(s.includes('不改变原信号、排名、推送或交易准入'));
+ a.ok(!s.includes('N字涨停'));a.ok(!s.includes('原平台突破'));
+});
+test('legacy public branches do not imply that any of the six daily patterns executed',()=>{
+ const s=join(scanReadout(radar(),now));a.ok(s.includes('六类形态本批识别回执未提供'));
+ a.ok(s.includes('市场异动：实算 命中 1'));a.ok(!s.includes('老鸭头（实验定义）：实算'));
+});
+test('invalid pattern counters, identity, authority or unsupported reasons discard only the new readout',()=>{
+ for(const mutate of [p=>p.evaluated=2,p=>p.reused=2,p=>p.patterns[0].matched=2,p=>p.patterns[0].version='unknown',
+  p=>p.patterns[0].kind='native',p=>p.patterns[5]={...p.patterns[0]},p=>p.patterns.pop(),p=>p.canNotify=true,
+  p=>p.canTrade=true,p=>p.verifiedLive=true,p=>p.sourceAndFinalityCertified=true,
+  p=>p.patterns[0].missingReasons=[{reason:'private-owner-note',evaluated:1,reused:0}]]){
+  const r=withPatterns();mutate(r.scanProgress.lastBatch.ruleExecution.patternExecution);const s=join(scanReadout(r,now));
+  a.ok(s.includes('六类形态本批识别回执待核验'));a.ok(s.includes('市场异动：实算 命中 1'));
+  a.ok(!s.includes('N字反转（实验定义）：实算'));a.ok(!s.includes('private-owner-note'));
+ }
+});
+test('a six-pattern payload cannot outlive or repair its parent public batch identity',()=>{
+ const r=withPatterns();r.scanProgress.lastBatch.ruleExecution.rules[0].matched=2;
+ a.ok(!join(scanReadout(r,now)).includes('N字反转（实验定义）：实算'));
+ const historical=withPatterns();historical.scanProgress.lastBatch.checkedAt=now+1;
+ a.ok(!join(scanReadout(historical,now)).includes('N字反转（实验定义）：实算'));
+});
+test('pattern missing history is explicit and cannot be counted as a known no-hit',()=>{
+ const r=withPatterns(),p=r.scanProgress.lastBatch.ruleExecution.patternExecution;
+ Object.assign(p.patterns[4],{matched:0,notChecked:1,reusedCheckedNoHit:0,reusedNotChecked:1,
+  missingReasons:[{reason:'history-window-insufficient',evaluated:1,reused:1}]});
+ const s=join(scanReadout(r,now));
+ a.ok(s.includes('老鸭头（实验定义）：实算 命中 0 / 未命中 0 / 未检查 1；缓存 命中 0 / 未命中 0 / 未检查 1'));
+ a.ok(s.includes('老鸭头（实验定义） · 缺项：原日线窗口不足（实算 1 / 缓存 1）'));
+ for(const mutate of [p=>p.patterns[4].missingReasons=[],p=>p.patterns[4].missingReasons[0].evaluated=0,
+  p=>p.patterns[4].missingReasons.push({...p.patterns[4].missingReasons[0]}),p=>p.patterns[4].missingReasons[0].reused=0]){
+  const broken=structuredClone(r);mutate(broken.scanProgress.lastBatch.ruleExecution.patternExecution);
+  a.ok(join(scanReadout(broken,now)).includes('六类形态本批识别回执待核验'));
+ }
+});
+test('legacy cached checks stay unknown and are never assigned a fabricated reason',()=>{
+ const r=withPatterns(),p=r.scanProgress.lastBatch.ruleExecution.patternExecution;
+ for(const x of p.patterns)Object.assign(x,{reusedCheckedNoHit:0,reusedUnknown:1});
+ const s=join(scanReadout(r,now));a.ok(s.includes('/ 回执未知 1'));
+ a.ok(!s.includes(' · 缺项：'));a.ok(!s.includes('六类形态本批识别回执待核验'));
+});
 test('dedicated public subbatch excludes the generic private receipt',()=>{const r=radar(),s=join(scanReadout(r,now));a.ok(s.includes('2/2 行合格'));a.ok(s.includes('实算 命中 1'));a.ok(s.includes('缓存 命中 0'));a.ok(!s.includes('999'));delete r.scanProgress;a.ok(!join(scanReadout(r,now)).includes('999'));});
 test('stale and historical queue never imply current or full-market completion',()=>{const r=radar();a.ok(scanReadout(r,now+16000)[0].includes('时效待核验'));a.equal(scanReadout(r,now+86400000)[0],'原公开队列状态未知');r.scanProgress.work={status:'queue-empty-reported',pending:0,reportedAt:at};a.ok(scanReadout(r,now)[0].includes('非全市场扫描完成'));});
 test('bad rule arithmetic and fabricated percent are rejected',()=>{const r=radar();r.scanProgress.lastBatch.ruleExecution.rules[0].matched=2;a.ok(join(scanReadout(r,now)).includes('逐策略原执行回执待核验'));r.scanProgress.progressPercent=100;a.equal(scanReadout(r,now)[0],'公开扫描回执待核验');});
