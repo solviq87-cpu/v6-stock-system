@@ -68,3 +68,14 @@ test('L09 rotation checks all constituent aliases and effective interval at the 
   const bad=read(patch);assert.equal(bad.status,'unknown',JSON.stringify(patch));assert.notEqual(bad.uniqueLeader,code);
  }
 });
+
+// A later frozen frame cannot move an older original constituent receipt forward.
+test('L09 an effective window must also cover the actual member observation before the frame',()=>{
+ const prepared=prepareSectorRotationResearch(rotation([{symbol:code,changePct:5}]),at),frame=prepared.observedAt;
+ const sector={symbol:code,tradeDate:day,source:'declared-members',observedAt:frame-1000,category:'concept',code:'GN1',name:'概念',
+  membershipProvider:'declared-members',classificationVersion:'v1',memberSetHash:hash,members:ids,effectiveFrom:frame-500,effectiveTo:at+1};
+ const read=extra=>bindSectorRotationResearch(prepared,{symbol:code,asOf:at,sector:{...sector,...extra}});
+ assert.equal(read({}).status,'unknown');
+ assert.equal(read({effectiveFrom:frame-2000}).uniqueLeader,code);
+ assert.equal(read({effectiveFrom:frame-2000,sourceTimestamp:frame-3000}).status,'unknown');
+});

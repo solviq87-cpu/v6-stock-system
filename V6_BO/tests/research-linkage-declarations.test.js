@@ -111,3 +111,26 @@ test('direct existing rationale input preserves a source rejection instead of er
  assert.equal(r.reviewPriority.lane,'evidence-review');
  assert.equal(r.evidenceReferences.find(v=>v.kind==='market').status,'withdrawn');
 });
+
+test('L07 original linkage explanation and screen retain the classification interval and reject expiry',()=>{
+ const x=fixture(),sector=x.context.sectors['600001'];
+ Object.assign(sector,{members:['600001','600002'],effectiveFrom:observedAt-10,effectiveTo:at+1});
+ const valid=consume(x);
+ assert.equal(valid.rationale.sector.status,'imported-unverified');
+ for(const ref of [valid.link.sectorEvidence,valid.rationale.evidenceReferences.find(v=>v.kind==='sector'),valid.saved.evidenceReferences.find(v=>v.kind==='sector')]){
+  assert.equal(ref.effectiveFrom,observedAt-10);assert.equal(ref.effectiveTo,at+1);
+ }
+ // Re-reading a formerly positive projection cannot erase the explicit bound.
+ x.item.linkageResearch.sectorEvidence.effectiveTo=at;
+ x.item.rationale=candidateRationale(x.item,{stock:x.stock,asOf:at});
+ assert.equal(x.item.rationale.sector.status,'unknown');
+ assert.equal(x.item.rationale.reviewPriority.lane,'evidence-review');
+ // Even a positive stale rationale cannot make the screen archive complete.
+ x.item.rationale.sector.status='imported-unverified';
+ const ref=x.item.rationale.evidenceReferences.find(v=>v.kind==='sector');
+ ref.status='observed-unverified';
+ const saved=screeningRecord({items:[x.item],asOf:at},{asOf:at,provenance:'synthetic-linkage-declaration-audit'}).rows[0].researchContext;
+ assert.equal(saved.status,'partial');
+ assert.equal(saved.evidenceReferences.find(v=>v.kind==='sector').effectiveTo,at);
+ assert.equal(saved.evidenceReferences.find(v=>v.kind==='sector').status,'unknown');
+});

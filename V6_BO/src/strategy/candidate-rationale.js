@@ -2,7 +2,7 @@
 // Research-only explanation based exclusively on the scanner's own evidence.
 // No causal return attribution, guessed quotes, score mutation or trading action.
 const {summarizeConditions}=require('../core/research-decision-review');
-const {contextFresh,contextReference}=require('./research-context-evidence');
+const {contextFresh,contextReference,sectorMembershipWindow}=require('./research-context-evidence');
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const text = (v, size = 160) => typeof v === 'string' ? v.slice(0, size) : '';
 const unique = values => [...new Set(values.filter(Boolean))];
@@ -183,7 +183,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   const marketKnown=l.marketStatus==='observed-unverified'&&score(l.marketBreadth)&&!!text(l.marketSource,120).trim()&&
     boundContext(l.marketEvidence,l.marketSource);
   const sectorKnown=l.sectorStatus==='observed-unverified'&&score(l.sectorStrength)&&!!text(l.sectorSource,120).trim()&&!!text(l.sector,80).trim()&&
-    boundContext(l.sectorEvidence,l.sectorSource);
+    boundContext(l.sectorEvidence,l.sectorSource)&&(!l.sectorEvidence||sectorMembershipWindow(l.sectorEvidence,{asOf}).valid);
   const market = {status: marketKnown ? 'imported-unverified' : 'unknown',
     breadthScore: marketKnown && finite(l.marketBreadth) ? l.marketBreadth : null,
     source: marketKnown ? text(l.marketSource, 120) : null};
@@ -197,7 +197,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
       observations.push('同日市场上涨家数占比较高，与个股上涨同向，不证明因果关系');
     if (sectorKnown && sector.relativeStrength >= 70)
       observations.push('所属板块相对强度较高，与个股上涨同期出现，不等于资金驱动已证实');
-    if (l.resilienceResearch?.sectorRegime === 'countertrend-observed')
+    if (sectorKnown && l.resilienceResearch?.sectorRegime === 'countertrend-observed')
       observations.push('大盘指数普跌时所属板块相对逆势上涨，同期出现不构成上涨因果证明');
     if (rules.some(r => r.family === 'technical-pattern'))
       observations.push('K线出现看涨形态，仅说明走势特征，不构成上涨原因认证');

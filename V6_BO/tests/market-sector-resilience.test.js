@@ -123,3 +123,13 @@ test('optional fields not supplied leave existing explanation contract unchanged
  assert.equal(x.positiveContextCount,2);
  assert.equal(x.resilienceResearch,undefined);
 });
+
+test('L07 direct index resilience cannot ignore a declared constituent validity interval',()=>{
+ const input=source();Object.assign(input.sector,{effectiveFrom:observedAt-1,effectiveTo:asOf+1});
+ assert.equal(evaluate(input).sectorRegime,'countertrend-observed');
+ for(const patch of [{effectiveTo:asOf},{effectiveFrom:observedAt+1},{effectiveTo:'bad'},{sourceTimestamp:observedAt-2}]){
+  const r=evaluate({...input,sector:{...input.sector,...patch}});
+  assert.equal(r.marketRegime,'systemic-selloff-observed');assert.equal(r.sectorRegime,'unknown');
+  assert.equal(r.relativeToCorePct,null);assert.deepEqual(r.support,[]);
+ }
+});

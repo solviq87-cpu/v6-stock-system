@@ -50,6 +50,9 @@ function contextReference(e,status){
   ...Object.fromEntries(times.map(key=>[key,declared(e,key)?researchInstant(e[key]):null]))};
  for(const key of [...flags,...invalidationClocks,'evidenceStatus','mode','closed','isClosed','quality','missingReason','missingReasons'])
   if(declared(e,key)||key==='quoteSourceConflict'&&Object.hasOwn(e,key))reference[key]=structuredClone(e[key]);
+ // An explicit invalid bound must not disappear into a legacy absent field.
+ for(const key of ['effectiveFrom','effectiveTo'])if(declared(e,key))
+  reference[key]=researchInstant(e[key])??'invalid';
  return reference;
 }
 // Freshness is measured from the original source clock when supplied.
@@ -83,16 +86,27 @@ function closedResearchBarClock(bar,asOf){
 // Legacy score-only / hash-only context remains explicitly unverified; any
 // supplied member alias, count, hash or interval must agree before supporting
 // a stock. A receipt never certifies the publisher or grants trading rights.
-function sectorMembershipEvidence(e,{symbol,asOf,observedAt=e?.observedAt,minMembers=1}={}){
- const invalid=reason=>({valid:false,status:'invalid',reason,members:null,memberCount:null,memberSetHash:null,effectiveFrom:null,effectiveTo:null,providerVerified:false});
- const cutoff=researchInstant(asOf),at=researchInstant(observedAt),sourceAt=declared(e,'sourceTimestamp')?researchInstant(e.sourceTimestamp):at;
- if(!e||typeof e!=='object'||Array.isArray(e)||cutoff===null||at===null||sourceAt===null||sourceAt>at||at>cutoff||
-    typeof symbol!=='string'||!/^\d{6}$/.test(symbol))return invalid('membership-observation-unavailable');
+// Use both the original constituent receipt and any separately bound market
+// frame. A frame is not permission to move the constituent observation clock.
+function sectorMembershipWindow(e,{asOf,observedAt=e?.observedAt}={}){
+ const cutoff=researchInstant(asOf),at=researchInstant(observedAt),receiptAt=researchInstant(e?.observedAt);
+ const sourceAt=declared(e,'sourceTimestamp')?researchInstant(e.sourceTimestamp):receiptAt;
+ if(!e||typeof e!=='object'||Array.isArray(e)||[cutoff,at,receiptAt,sourceAt].some(t=>t===null)||
+    receiptAt>cutoff||at>cutoff||sourceAt>receiptAt)return {valid:false,reason:'membership-observation-unavailable'};
  const from=declared(e,'effectiveFrom')?researchInstant(e.effectiveFrom):null;
  const to=declared(e,'effectiveTo')?researchInstant(e.effectiveTo):null;
  if(declared(e,'effectiveFrom')&&from===null||declared(e,'effectiveTo')&&to===null||
-    from!==null&&from>sourceAt||to!==null&&to<=cutoff||from!==null&&to!==null&&from>=to)
-  return invalid('membership-not-effective-at-observation');
+    from!==null&&from>Math.min(sourceAt,at)||to!==null&&to<=cutoff||from!==null&&to!==null&&from>=to)
+  return {valid:false,reason:'membership-not-effective-at-observation'};
+ return {valid:true,effectiveFrom:from,effectiveTo:to};
+}
+
+function sectorMembershipEvidence(e,{symbol,asOf,observedAt=e?.observedAt,minMembers=1}={}){
+ const invalid=reason=>({valid:false,status:'invalid',reason,members:null,memberCount:null,memberSetHash:null,effectiveFrom:null,effectiveTo:null,providerVerified:false});
+ const window=sectorMembershipWindow(e,{asOf,observedAt});
+ if(!window.valid)return invalid(window.reason);
+ if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))return invalid('membership-observation-unavailable');
+ const {effectiveFrom:from,effectiveTo:to}=window;
  const aliases=['members','memberCodes','securities'].filter(k=>declared(e,k));
  let members=null,memberSetHash=null;
  if(aliases.length){
@@ -119,4 +133,4 @@ function sectorMembershipEvidence(e,{symbol,asOf,observedAt=e?.observedAt,minMem
   effectiveFrom:from,effectiveTo:to,providerVerified:false};
 }
 
-module.exports={contextVisible,contextReference,contextFresh,closedResearchBarClock,sectorMembershipEvidence};
+module.exports={contextVisible,contextReference,contextFresh,closedResearchBarClock,sectorMembershipEvidence,sectorMembershipWindow};
