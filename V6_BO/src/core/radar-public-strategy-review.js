@@ -5,6 +5,7 @@ const dayOf=v=>instant(v)?new Date(v+28800000).toISOString().slice(0,10):null;
 const dayValid=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(Date.parse(v+'T00:00:00Z')).toISOString().slice(0,10)===v;
 const str=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160;
 const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteConflict=false}={}){
  if(row?.publicMarketDiscovery!==true)return null;
  const atDay=v=>instant(v)&&instant(now)&&v<=now&&dayOf(v)===day;
@@ -12,7 +13,7 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  const base={schemaVersion:1,scope:'original-public-journal-strategy-review',day:dayValid(day)?day:null,
   available:false,priority:'unknown',reason:'原公开档案或时点不可用',archivedRuleCount:null,
   currentAlignedRuleCount:null,archivedOnlyRuleCount:null,missingEvidenceCount:null,quoteGroups:[],rules:[],conflicts:[],
-  independentEvidenceCount:null,combinedScore:null,probability:null,rankingModified:false,canTrade:false};
+  independentEvidenceCount:null,combinedScore:null,probability:null,rankingModified:false,canTrade:false,confluence:null};
  if(!known)return base;
  // The caller supplies the pre-merge public projection, never the private
  // watch or combined card. Only exact original IDs enter the read-side count.
@@ -30,22 +31,30 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
   const key=JSON.stringify([hit.id,hit.version]),identity=JSON.stringify([hit.source,hit.quoteAt]);
   if(!byId.has(hit.id))byId.set(hit.id,new Set());
   byId.get(hit.id).add(hit.version);
-  if(!groups.has(key))groups.set(key,{id:hit.id,version:hit.version,identities:new Map()});
+  if(!groups.has(key))groups.set(key,{id:hit.id,version:hit.version,identities:new Map(),prices:new Set(),priceUnknown:false});
   const g=groups.get(key);
   if(!g.identities.has(identity))g.identities.set(identity,{source:hit.source,quoteAt:hit.quoteAt});
+  if(positive(hit.price))g.prices.add(hit.price);else g.priceUnknown=true;
   if(str(p.strategyVersion)&&p.strategyVersion!==hit.version)conflicts.add('record-rule-version-mismatch');
  }
  for(const versions of byId.values())if(versions.size>1)conflicts.add('multiple-versions-for-rule');
- for(const g of groups.values())if(g.identities.size!==1)conflicts.add('ambiguous-rule-quote-identity');
+ for(const g of groups.values()){
+  if(g.identities.size!==1)conflicts.add('ambiguous-rule-quote-identity');
+  if(g.prices.size>1)conflicts.add('ambiguous-rule-price');
+  const sample=g.identities.size===1?[...g.identities.values()][0]:null;
+  if(sample&&sample.source===row.currentQuoteSource&&sample.quoteAt===row.currentQuoteAt&&positive(row.currentPrice)&&
+   g.prices.size===1&&![...g.prices].includes(row.currentPrice))conflicts.add('original-rule-price-conflict');
+ }
  const currentClock=dayOf(now)===day&&atDay(row.currentQuoteAt)&&now-row.currentQuoteAt<=15000&&str(row.currentQuoteSource)&&
   typeof row.currentPrice==='number'&&Number.isFinite(row.currentPrice)&&row.currentPrice>0;
  const confirmed=conflicts.size===0&&row.kind==='observed'&&p.kind==='observed'&&row.currentValid===true&&currentClock;
  for(const [key,g]of groups){
-  const ambiguous=g.identities.size!==1||byId.get(g.id).size!==1||(str(p.strategyVersion)&&p.strategyVersion!==g.version);
+  const ambiguous=g.identities.size!==1||g.prices.size>1||byId.get(g.id).size!==1||(str(p.strategyVersion)&&p.strategyVersion!==g.version);
   const sample=g.identities.size===1?[...g.identities.values()][0]:null;
   const aligned=!!(!ambiguous&&confirmed&&sample&&sample.quoteAt===row.currentQuoteAt&&sample.source===row.currentQuoteSource);
   const state=ambiguous?'conflict':aligned?'current-source-time-aligned':'archive-only';
-  rules.push({id:g.id,version:g.version,state,quoteAt:ambiguous?null:sample.quoteAt,source:ambiguous?null:sample.source});
+  rules.push({id:g.id,version:g.version,state,quoteAt:ambiguous?null:sample.quoteAt,source:ambiguous?null:sample.source,
+   price:!ambiguous&&!g.priceUnknown&&g.prices.size===1?[...g.prices][0]:null});
   if(ambiguous)continue;
   const qkey=JSON.stringify([sample.source,sample.quoteAt]);
   if(!quoteGroups.has(qkey))quoteGroups.set(qkey,{source:sample.source,quoteAt:sample.quoteAt,ruleKeys:new Set()});
@@ -54,6 +63,10 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  rules.sort((a,b)=>a.id.localeCompare(b.id)||a.version.localeCompare(b.version));
  const alignedCount=rules.filter(r=>r.state==='current-source-time-aligned').length;
  const invalid=row.kind==='invalid'||p.kind==='invalid';
+ const exact=rules.filter(r=>r.state==='current-source-time-aligned'&&positive(r.price)&&r.price===row.currentPrice);
+ const incomplete=rules.filter(r=>r.state==='current-source-time-aligned'&&!positive(r.price)).length;
+ const confluence={scope:'original-public-same-quote-price-v1',status:invalid||conflicts.size||missing?'blocked':exact.length>=2?'multiple-same-quote':incomplete?'price-evidence-incomplete':exact.length===1?'single-rule':'no-current-confirmation',
+  ruleCount:exact.length,missingPriceCount:incomplete,source:exact.length?row.currentQuoteSource:null,quoteAt:exact.length?row.currentQuoteAt:null,price:exact.length?row.currentPrice:null,independentEvidenceCount:null,canTrade:false};
  const priority=invalid?'risk-review':conflicts.size||missing?'evidence-review':
   alignedCount?'confirmed-observation':row.kind==='waiting'?'waiting-observation':rules.length?'archive-review':'unknown';
  const reason={ 'risk-review':'原公共记录已失效，优先核对原风险；不产生交易指令',
@@ -63,6 +76,6 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  return {...base,available:true,priority,reason,archivedRuleCount:rules.length,currentAlignedRuleCount:alignedCount,
   archivedOnlyRuleCount:rules.filter(r=>r.state==='archive-only').length,missingEvidenceCount:missing,
   quoteGroups:[...quoteGroups.values()].map(q=>({source:q.source,quoteAt:q.quoteAt,ruleCount:q.ruleKeys.size})).sort((a,b)=>a.quoteAt-b.quoteAt||a.source.localeCompare(b.source)),
-  rules,conflicts:[...conflicts].sort()};
+  rules,conflicts:[...conflicts].sort(),confluence};
 }
 module.exports={projectPublicStrategyReview};

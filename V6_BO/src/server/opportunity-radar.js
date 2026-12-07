@@ -24,6 +24,17 @@ const CATEGORIES = ['刚刚发现','即将触发','提前观察','重点机会',
 // raw quote. Their count never votes on probability or trading permission.
 function mergeSameQuote(left,right,now){
  if(!left||left.quoteAt!==right.quoteAt||left.quoteSource!==right.quoteSource||![left.ts,right.ts].every(t=>Number.isSafeInteger(t)&&t<=now&&now-t<=15000))return right;
+ // Common source/time alone is insufficient for public rule attribution.
+ // Never transfer an older rule version or a withdrawn/waiting observation.
+ // Two legacy unversioned observations may retain their source IDs and labels;
+ // their null versions remain unknown to the independent confluence projection.
+ const sameVersion=left.strategyVersion==null&&right.strategyVersion==null||
+  typeof left.strategyVersion==='string'&&left.strategyVersion.trim()!==''&&left.strategyVersion===right.strategyVersion;
+ if(right.publicMarketDiscovery===true&&(
+  left.publicMarketDiscovery!==true||left.code!==right.code||!finite(left.price)||left.price<=0||left.price!==right.price||
+  !sameVersion||
+  left.priceBasis!==right.priceBasis||left.retracted===true||right.retracted===true||left.status==='withdrawn'||right.status==='withdrawn'||
+  left.waiting===true||right.waiting===true))return right;
  const hits=row=>row.matchedStrategies||[{id:'native/'+row.type,label:row.type||'原候选研究',family:signalFamily(row.type||'')}];
  const matchedStrategies=[...new Map([...hits(left),...hits(right)].map(hit=>[hit.id,hit])).values()].slice(0,24);
  return {...right,matchedStrategies,mergedSignalIds:[...new Set([...(left.mergedSignalIds||[]),left.signalId,...(right.mergedSignalIds||[]),right.signalId].filter(Boolean))],
@@ -251,7 +262,8 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         next.strategyEvidence=(source.matchedStrategies||[]).filter(s=>typeof s.id==='string'&&s.id).slice(0,24).map(s=>({
           id:s.id,label:s.label||s.id,firstSeenAt:priorStrategies.get(s.id)?.firstSeenAt||rawTime,
           quoteAt:validInstant(source.quoteAt)?source.quoteAt:null,source:source.quoteSource||null,
-          version:source.strategyVersion||null,targetHorizon:typeof s.targetHorizon==='string'?s.targetHorizon:null
+          version:source.strategyVersion||null,targetHorizon:typeof s.targetHorizon==='string'?s.targetHorizon:null,
+          ...(source.publicMarketDiscovery===true?{price:finite(source.price)&&source.price>0?source.price:null}: {})
         }));
       }else next.strategyEvidence=old?.strategyEvidence||[];
       // Only revision one can freeze the price basis; never backfill a legacy root.
@@ -395,4 +407,4 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
   function watchState(code){restore(dayOf(clock()));const row=entries.get('private:'+code);return row?.watchCondition||null;}
   return {observe,view,watchState,updateReceiver,setWork(work){if(!Number.isSafeInteger(work?.pending)||work.pending<0||work.pending>6500)throw Error('公开观察批次无效');publicWork={...work,asOf:clock()};try{runLog.recordWork(publicWork);}catch{ /* keep original queue available */ }}};
 }
-module.exports={createOpportunityRadar,conditionView,CATEGORIES,signalFamily};
+module.exports={createOpportunityRadar,conditionView,CATEGORIES,signalFamily,mergeSameQuote};

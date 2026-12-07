@@ -213,7 +213,7 @@ test('merged source conclusions retain their own first quote, scope, strategy an
  assert.equal(parts.length,2);
  const p=parts.find(v=>v.scope==='public'),w=parts.find(v=>v.scope==='private');
  assert.equal(p.firstDiscoveredAt,base);assert.equal(p.strategyVersion,'original-A');
- assert.deepEqual(p.strategyEvidence,[{id:'trend-A',label:'趋势A',firstSeenAt:base,quoteAt:pub.quoteAt,source:'tencent',version:'original-A',targetHorizon:null}]);
+ assert.deepEqual(p.strategyEvidence,[{id:'trend-A',label:'趋势A',firstSeenAt:base,quoteAt:pub.quoteAt,source:'tencent',version:'original-A',targetHorizon:null,price:10}]);
  assert.equal(w.firstDiscoveredAt,privateSignal.ts);assert.equal(w.firstQuoteAt,privateSignal.quoteAt);
  assert.equal(w.rootSignalId,privateSignal.signalId);assert.equal(w.strategyVersion,'private-B');
  assert.equal(visible.sourceConclusions.length,1);
