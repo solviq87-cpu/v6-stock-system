@@ -1,0 +1,40 @@
+{
+  "identity": {
+    "schemaVersion": 1,
+    "repository": "solviq87-cpu/v6-stock-system",
+    "sourceSha": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "baseSha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "level": "L4",
+    "clockSensitive": false,
+    "phase": "acceptance",
+    "suite": "backend",
+    "policyHash": "a7fab9202144ba1c55d5836bae4e2919d3683d9207f07695d600e8dcb5c4254d",
+    "lock": "2a6c8e634b322741e47c451bbec84fca768a3aada943dca0f49be39ff256f833",
+    "config": "7d79a95c7bbdcdebe593b395aa2bac047950d55b3fe15b3986223df467d2e167",
+    "runnerHash": "d15badfe8e44a45f9100840df0ca0c99214e90d9d4b8b3c3f72a0b14ed24bbb4",
+    "environment": {
+      "node": "v22.23.5",
+      "platform": "linux",
+      "arch": "x64",
+      "image": "20261129.29.1",
+      "release": "7.0.0-1020-azure",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "day": "2026-12-07",
+      "chinaDay": "2026-12-07",
+      "timezone": "system",
+      "python": "Python 3.11.18",
+      "bwrap": "unavailable",
+      "poppler": "unavailable",
+      "browser": "Google Chrome 158.0.8127.88",
+      "osRelease": "87458b3b1f1ca0e5c693ade771de7007c3783bdc692fa6b39eb6414bf2af2763"
+    }
+  },
+  "result": "success",
+  "runId": 47841373871,
+  "attempt": 1,
+  "workflowPath": ".github/workflows/v6-ci.yml",
+  "eventHeadSha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "jobId": 146706157655,
+  "jobName": "verify"
+}

@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-final-integrated-original41-document-and-budget-review",
+  "reviewer": "/root/production_audit",
+  "reviewedAtBeijing": "2026-12-07T23:57:08.530206+08:00",
+  "snapshot": {
+    "worktree": "/workspace/scratch/60ab9e82daa8/original41-integrated",
+    "parentCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "parentTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "status": "uncommitted integrated snapshot; review binds listed actual bytes, not an invented future commit",
+    "sourceBindings": [
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+        "bytes": 304353,
+        "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+        "bytes": 188192,
+        "sha256": "83c4422fae691d247ff68c41924ee27c5e7f90f2e10c9e2d2e76d6562a2e487c"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+        "bytes": 59737,
+        "sha256": "b0d289b7952aae3caac1b97d75380c51b5c1aae595134dc3fed5291b0b333d92"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+        "bytes": 40976,
+        "sha256": "23470b1ad3284ba17fa2236f26ccb34532cf7a125ef5772bebfef0b499966eca"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+        "bytes": 12375,
+        "sha256": "c076939cd67d2b7e50fd6d1dd9b2aa60cdbfc494e037d0e9f8a40bf088f2c760"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.json",
+        "bytes": 66854,
+        "sha256": "202b06697a275a08d5947af4dbcb779c0c69c464baa630a7f3410e1171eef208"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.md",
+        "bytes": 420,
+        "sha256": "dd5724da37d08cdaa18e9484a7b4f475ad51748777f899264a177a3b2cac9bec"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-integration-20261207.json",
+        "bytes": 103113,
+        "sha256": "77c5798833e239c1a377bc85e4859fa28e3fcec0e475cec23b769aed120da82f"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+        "bytes": 40371,
+        "sha256": "c963eb0b6e5827391ae9c2af108e4b6d5056f3edc98e85707632616b7c7926ab"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-original-scope-independent-review-20261207.json",
+        "bytes": 61931,
+        "sha256": "ddaf92d0e293d60316e66985ca30bc3c80d659b208e0d083eb0dcf01b27496b4"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/manifest.json",
+        "bytes": 59191,
+        "sha256": "ba08dd2dab5a16eceb28eb177b8cf55a3424312a7fb02e3b24f5611edc16426b"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/.github/workflows/v6-ui-browser.yml",
+        "bytes": 15279,
+        "sha256": "eb3a8fd99e2b231eef88573af4681e98a67a55e1c5c36b2eae813061f72373d6"
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/HANDOFF.md",
+        "bytes": 437039,
+        "sha256": "2763546fc04b58a3c9d082961f163f68ba8604fe010adfda19d97234a35341b3"
+      }
+    ],
+    "originalTaskbook": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt",
+      "bytes": 41702,
+      "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab"
+    }
+  },
+  "decision": {
+    "blockingFindings": [],
+    "readyToCommit": true,
+    "statement": "无阻断，可提交此准确整合快照；随后按原完整门禁、审查与正常同树合并推进。",
+    "currentFormalAccepted": 18,
+    "currentFormalRemaining": 23,
+    "pendingCandidateIds": [
+      "B01",
+      "B06",
+      "C06",
+      "F04",
+      "F08"
+    ],
+    "conditionalTotalAfterActualOriginalConditions": 23,
+    "formalAcceptanceDeltaByReview": 0,
+    "doesNotCertifyFutureCiOrMerge": true
+  },
+  "resolvedFindings": [
+    {
+      "id": "MASTER-REVIEW-01/CONCURRENT837-EARLY-ACCEPTANCE-COUNT",
+      "status": "resolved",
+      "evidence": "Unique ledger formal18/remaining23/delta13; B01/B06/C06/F04/F08 allpending plus candidateAcceptance. Current41row view and18noncandidate remaining supplement agree exactly."
+    },
+    {
+      "id": "MASTER-REVIEW-02",
+      "status": "resolved-and-retained",
+      "evidence": "Accepted A-family/E02 current remaining has no new obligation; nonclaims are separate. Historical original text remains retained."
+    },
+    {
+      "id": "MASTER-REVIEW-03/F08-EXTRA-ZIP-GATE",
+      "status": "resolved",
+      "evidence": "Original formalHTML and final combination/retained conditions are required. Complete sourceZIP explicitly optional extra; no new F08 prerequisite."
+    },
+    {
+      "id": "INTEGRATION-INTENTIONAL-PATH-LIST",
+      "status": "resolved",
+      "evidence": "source-admission-reconciliation-20261206.json added. The10declared shared revisions exactly match10actual modified tracked paths."
+    },
+    {
+      "id": "E03-IGNORED-ORIGINAL-LOGS",
+      "status": "resolved",
+      "evidence": "3original logs absent from66e source checkpoint are explicitly identified bysourceKind, match their original retained manifest/source bytes, and are staged. No claim they were in66e Git tree."
+    }
+  ],
+  "accountingAndScope": {
+    "originalIds": 41,
+    "noNewIds": true,
+    "formal18Ids": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C08",
+      "D04",
+      "D06",
+      "D08",
+      "E01",
+      "E02",
+      "E04",
+      "E06"
+    ],
+    "pendingFive": [
+      "B01",
+      "B06",
+      "C06",
+      "F04",
+      "F08"
+    ],
+    "other18Ids": [
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "C07",
+      "D01",
+      "D02",
+      "D03",
+      "D05",
+      "D07",
+      "E03",
+      "E05",
+      "F01",
+      "F02",
+      "F03",
+      "F05",
+      "F06",
+      "F07"
+    ],
+    "currentLongTable": "increment-original41-current-20261207.md/json",
+    "singleAuthority": "increment-41-acceptance-ledger.json",
+    "masterIsSupplementalIndexOnly": true,
+    "sourceManifestCount": 162,
+    "sourceManifestIdenticalToEarlierIndependentlyReviewedBase": true,
+    "B06C06ScopeSupportedBy": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-837-scope-review.json",
+      "bytes": 61931,
+      "sha256": "ddaf92d0e293d60316e66985ca30bc3c80d659b208e0d083eb0dcf01b27496b4"
+    },
+    "B01E03E05F03LocalDeltasSupportedBy": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-master-final-review.json",
+      "bytes": 13353,
+      "sha256": "8c94de2ab67b3cd1fe4cef407133973c75879d417f2f549a37a3adf2c5f22bab"
+    },
+    "original141StatusNotReauditedOrRecounted": true,
+    "original141BlobPreserved": "636ff5d399580d187e50ef3676d0e2f0c5c63150"
+  },
+  "preservation": {
+    "concurrent837ParentRetained": true,
+    "fourHistoryCopies": [
+      {
+        "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+        "historyPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-original41-current-20261207.json",
+        "bytes": 39102,
+        "sha256": "769774902313808de20cd93507d6fc1376ad7fe71ab53a7fb6ac546d562da494",
+        "equal": true
+      },
+      {
+        "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+        "historyPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-original41-current-20261207.md",
+        "bytes": 23264,
+        "sha256": "d2f2b02132edecadc12fab4b8159018d5dfda9c7498f5f6a84fc468999c5b5d4",
+        "equal": true
+      },
+      {
+        "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+        "historyPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-remaining-scope-20261207.json",
+        "bytes": 11284,
+        "sha256": "9461e7257d349f01c1bd5bc5c04373e20b589663a6093ff164b13e6fcdb694eb",
+        "equal": true
+      },
+      {
+        "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+        "historyPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-remaining-scope-20261207.md",
+        "bytes": 6699,
+        "sha256": "00da472fd9d7fef3768f89b53b28880a5d5db51fef5e9441286d5a534aa149f3",
+        "equal": true
+      }
+    ],
+    "old837CheckpointExactTextRetained": true,
+    "sourceSupplementEntriesVerified": 173,
+    "sourceKindGitCheckpointEntries": 170,
+    "explicitOriginalLogEntries": [
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/run.log",
+        "bytes": 168,
+        "sha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+        "matchesOriginalLogAndManifest": true,
+        "stagedBytesMatch": true,
+        "sourceNotClaimedIn66eTree": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/run.log",
+        "bytes": 154,
+        "sha256": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08",
+        "matchesOriginalLogAndManifest": true,
+        "stagedBytesMatch": true,
+        "sourceNotClaimedIn66eTree": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/safe-area.log",
+        "bytes": 5210,
+        "sha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+        "matchesOriginalLogAndManifest": true,
+        "stagedBytesMatch": true,
+        "sourceNotClaimedIn66eTree": true
+      }
+    ],
+    "allSupplementInputAndIntegratedHashesMatch": true,
+    "original836SameNameEvidenceNotOverwritten": "Existing837 original paths remain unchanged; local richer836 receipts copied underextended names with explicit relocation map.",
+    "sourceRelocations": {
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json"
+    },
+    "newRuntimeFilesOrEdits": 0,
+    "originalTestsEdited": 0,
+    "newSourcesEnabled": 0
+  },
+  "evidenceDeltas": {
+    "B01": "Existing45purpose families/68identities/187function positions and independent review preserved; current route union68 vs original64 separately labelled.",
+    "B06": "Original7professional categories,83dispositions and original68/187identities preserved; zero new approved fields/providers.",
+    "C06": "Existing rules/counterexamples/accounting/risk plus actual bounded original-consumer readback preserved; unknown/legacy/live-execution distinctions remain.",
+    "E03": {
+      "originalManifestFiles": 42,
+      "all42PresentAndHashVerified": true,
+      "newNormalWidths": [
+        360,
+        1024,
+        1536
+      ],
+      "nineNormalWidths": [
+        320,
+        360,
+        390,
+        402,
+        768,
+        1024,
+        1366,
+        1536,
+        1920
+      ],
+      "notCartesian": true,
+      "physicalDeviceStatus": "pending",
+      "exactSafeAreaElementAttribution": "limited inference remains stated; not new physical-device certification"
+    },
+    "E05": "Current revision/existence observation complete; paired continuity/binding validity/receiver-delivery remains pending; no resend.",
+    "F03": "18symbolic domains/13existing tools/specific remaining retained; optional unused domains may have evidence-backed not-configured disposition; no new restore performed."
+  },
+  "workflowReview": {
+    "path": ".github/workflows/v6-ui-browser.yml",
+    "originalTimeoutMinutes": 25,
+    "newTimeoutMinutes": 35,
+    "onlySemanticChange": "job total wall-time budget",
+    "allCommandsAssertionsViewportsPerInteractionDeadlinesUnchanged": true,
+    "newCommentPreservesUncertainty": "PR837 cancel cause is explicitly not identified; near25minute duration is not asserted proof of timeout.",
+    "doesNotTreatCancelledJobAsPass": true,
+    "newExactCandidateFullGatesStillRequired": true
+  },
+  "publicationBoundary": {
+    "parentPlan": "Append a new commit with59017 parent and useexpected59017/force=false normalfast-forward update; reject drift and reintegrate.",
+    "thisReviewerPushed": false,
+    "note": "This is a required concurrency safeguard recorded from parent intent, not an observation of a completed push/merge."
+  },
+  "operations": {
+    "newTests": 0,
+    "networkRequests": 0,
+    "runtimeEdits": 0,
+    "ledgerEdits": 0,
+    "productionRequests": 0,
+    "messages": 0,
+    "newCosts": 0,
+    "evidenceCopyWrittenEarlier": "Only the separately requested837scope review JSON; no reviewed source or ledger was changed by this reviewer.",
+    "scratchReviewFilesWritten": 1
+  },
+  "selfReferencePolicy": "Bind reviewed file bytes only. This final review may be copied as separate evidence; do not edit its hashed master/current/ledger to insert its own hash. Any subsequent material reviewed-file change requires a bounded follow-up review."
+}

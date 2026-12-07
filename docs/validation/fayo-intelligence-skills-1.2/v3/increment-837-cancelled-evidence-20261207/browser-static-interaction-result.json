@@ -1,0 +1,18 @@
+{
+  "source": "browser.log",
+  "jobId": 146746470388,
+  "stepNumber": 17,
+  "command": "node --test scripts/workbuddy-static-browser-check.js scripts/workbuddy-module-browser-check.js scripts/workbuddy-news-browser-check.js",
+  "counts": {
+    "tests": 13,
+    "suites": 0,
+    "pass": 13,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 40631.449861
+  },
+  "stepConclusion": "success",
+  "overallJobConclusion": "cancelled"
+}

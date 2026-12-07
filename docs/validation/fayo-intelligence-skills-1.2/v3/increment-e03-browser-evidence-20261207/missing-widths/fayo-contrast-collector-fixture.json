@@ -1,0 +1,80 @@
+{
+  "checked": 5,
+  "pass": 3,
+  "fail": 1,
+  "unresolved": 1,
+  "exempt": 1,
+  "truncated": false,
+  "unresolvedReasons": {
+    "image-or-gradient": 1
+  },
+  "failExamples": [
+    {
+      "tag": "p",
+      "classes": [],
+      "kind": "text",
+      "status": "fail",
+      "ratio": 2.323,
+      "threshold": 4.5,
+      "foreground": [
+        170,
+        170,
+        170,
+        1
+      ],
+      "background": [
+        255,
+        255,
+        255,
+        1
+      ],
+      "fontSize": 16,
+      "fontWeight": 400
+    }
+  ],
+  "unresolvedExamples": [
+    {
+      "tag": "p",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    }
+  ],
+  "svgElements": 0,
+  "elementsVisited": 6,
+  "surfaceProfiles": [
+    {
+      "node": "p",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "p",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(rgb(255, 255, 255), rgb(0, 0, 0))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "unresolved",
+      "minRatio": 1,
+      "maxRatio": 21,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pullRequest": 836,
+  "observedAt": "2026-12-07T15:11:58.679Z",
+  "conclusion": "All original full ready-PR gates actually succeeded; normal merge verified with identical tested/source/merged trees; no CI discrepancy or remaining monitoring blocker.",
+  "method": "Readonly live GitHub API, completed full job logs and immutable completion/scoped artifacts; ZIP digests independently verified. Existing saved complete logs reused. No code changes, test reruns, CI changes, merge or production actions by this monitoring pass.",
+  "identity": {
+    "base": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "actualMerge": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "mergedAt": "2026-12-07T14:47:10Z",
+    "devObserved": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "mergeParents": [
+      "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "81657950ae067924427abd87ab6a1745e1e4ec08"
+    ],
+    "sourceTestedMergeTreeEqual": true,
+    "unexpectedDevDrift": false
+  },
+  "runs": [
+    {
+      "id": 47841373871,
+      "number": 5576,
+      "name": "V6 CI",
+      "event": "pull_request",
+      "attempt": 1,
+      "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-12-07T14:23:48Z",
+      "completedBy": "2026-12-07T14:35:21Z",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373871",
+      "jobs": 12
+    },
+    {
+      "id": 47841373819,
+      "number": 4352,
+      "name": "V6 UI Browser Geometry",
+      "event": "pull_request",
+      "attempt": 1,
+      "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-12-07T14:23:48Z",
+      "completedBy": "2026-12-07T14:44:04Z",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373819",
+      "jobs": 1
+    },
+    {
+      "id": 47841373728,
+      "number": 1823,
+      "name": "V6 PR Commit Coverage",
+      "event": "pull_request",
+      "attempt": 1,
+      "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-12-07T14:23:48Z",
+      "completedBy": "2026-12-07T14:24:04Z",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373728",
+      "jobs": 1
+    },
+    {
+      "id": 47841264580,
+      "number": 3269,
+      "name": "V6 Per-Commit Smoke",
+      "event": "push",
+      "attempt": 1,
+      "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "status": "completed",
+      "conclusion": "success",
+      "createdAt": "2026-12-07T14:23:15Z",
+      "completedBy": "2026-12-07T14:23:59Z",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841264580",
+      "jobs": 4
+    }
+  ],
+  "completionChecks": {
+    "backend": {
+      "level": "L4",
+      "validationPhase": "acceptance",
+      "sourceSha": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "baseSha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "reused": false,
+      "excluded": [],
+      "result": "success",
+      "suiteReady": true,
+      "mergeAllowed": false,
+      "stepOutcomes": {
+        "evidence_key": "success",
+        "reuse": "success",
+        "noopenai": "success",
+        "archivecheck": "success",
+        "sourcecheck": "success",
+        "eightpointcheck": "success",
+        "yellowfourcheck": "success",
+        "feedcheck": "success",
+        "releasecheck": "success",
+        "smokecheck": "success",
+        "offlineboot": "success"
+      }
+    },
+    "browser": {
+      "level": "L4",
+      "validationPhase": "acceptance",
+      "sourceSha": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "baseSha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "reused": false,
+      "excluded": [],
+      "result": "success",
+      "suiteReady": true,
+      "mergeAllowed": false,
+      "stepOutcomes": {
+        "scope": "success",
+        "evidence_key": "success",
+        "reuse": "success",
+        "browser": "success",
+        "browser_batch": "success",
+        "research36": "success",
+        "static_browser": "success"
+      }
+    }
+  },
+  "backend": {
+    "runId": 47841373871,
+    "verifyJobId": 146706157655,
+    "actualFullNpmTestStep": 20,
+    "fullNpmTest": {
+      "tests": 14825,
+      "pass": 14825,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 555298.425467
+    },
+    "subsequentActualSuites": {
+      "independentAShareLab": {
+        "tests": 21,
+        "pass": 21,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 170.751999
+      },
+      "eightPoint": {
+        "tests": 41,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1216.196411
+      },
+      "yellowFour": {
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 163.180757
+      },
+      "offlineNormalBoot": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 241.24101
+      }
+    },
+    "actualSourceBuildStep": 19,
+    "actualFullServerSmokeStep": 26,
+    "actualOfflineNormalBootStep": 27,
+    "webJobId": 146705619419,
+    "webBuildAndTreeAuditTap": [
+      {
+        "tests": 43,
+        "pass": 43,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 4252.32581
+      },
+      {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 5056.800524
+      },
+      {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 416.537279
+      }
+    ],
+    "conditionalSkippedWorkflowSteps": [
+      10,
+      11
+    ],
+    "conditionalSkipReason": "Draft-only preflight and precise-subset path do not run during this L4 full acceptance. Actual npm test has no skips.",
+    "fullJobLog": {
+      "path": "verify.log",
+      "bytes": 6331010,
+      "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49"
+    }
+  },
+  "browser": {
+    "runId": 47841373819,
+    "jobId": 146705619068,
+    "batchStep": 15,
+    "catalogBatches": 66,
+    "executedBatches": 66,
+    "uniqueNonOptionScriptPaths": 69,
+    "catalogArgsMultisetEqual": true,
+    "allExitCodeZero": true,
+    "all66LogsNonempty": true,
+    "catalogSourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "catalogSha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+    "batchManifest": {
+      "path": "browser-batch-log-manifest.json",
+      "bytes": 23752,
+      "sha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7"
+    },
+    "actualBrowser": "Google Chrome 158.0.8127.88",
+    "research36Step": 16,
+    "research36": {
+      "fixtureOnly": true,
+      "realDeviceVerified": false,
+      "observations": [
+        {
+          "width": 320,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        },
+        {
+          "width": 390,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        },
+        {
+          "width": 1440,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        }
+      ]
+    },
+    "workbuddyStaticStep": 17,
+    "workbuddyActualTap": [
+      {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 27674.833865
+      }
+    ],
+    "actualSingleFile": {
+      "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+      "browser": "158.0.8127.88",
+      "artifactSha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+      "sizeBytes": 2095005,
+      "sources": 123,
+      "widths": [
+        390,
+        1440
+      ],
+      "restoredLabel": "模型与方法资料库",
+      "catalogEntries": 53,
+      "reportFile": "/home/runner/work/_temp/v6-ui-report/6cacfbec6d9d/fayo-static-artifact-browser.json"
+    },
+    "singleFileBatchLog": {
+      "path": "browser-scoped/browser-6cacfbec6d9d.log",
+      "bytes": 415,
+      "sha256": "4b38a2812a447d1e9642f8c808b00f688c3ebf51be3ec7ca87c9233270c1402e"
+    },
+    "singleFileProvenance": "This run regenerated and opened the actual single file; bytes/hash match #834 as an observed equality, not reused validation.",
+    "fullJobLog": {
+      "path": "browser.log",
+      "bytes": 97333,
+      "sha256": "f969292b72a9ab7c58f400ab112535a2cacb3a40cff563eb14697e06fa37acae"
+    }
+  },
+  "coverageAndSmoke": {
+    "coverageRun": 47841373728,
+    "coverageJob": 146705618610,
+    "originalPushRun": 47841264580,
+    "headSmokeJob": 146705355507,
+    "headSmokeTap": [
+      {
+        "tests": 41,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 318.302195
+      }
+    ],
+    "postMergeMutableStatus": "Mutable v6/per-commit-smoke status now points to successful post-merge dev-push run 47846039502; original ready-PR coverage 47841373728 and original head smoke 47841264580 remain separately identified by their successful jobs/logs before merge.",
+    "postMergeSmokeRun": 47846039502,
+    "postMergeSmokeConclusion": "success",
+    "postMergeSmokeNotSubstitutedForOriginalReadyPRGates": true
+  },
+  "evidence": {
+    "fullJobLogs": 18,
+    "perBatchLogs": 66,
+    "jobManifest": {
+      "path": "job-log-manifest.json",
+      "bytes": 11903,
+      "sha256": "7fa7a3f1738514a5118039a46aa6a4dea3c055984366668a3e43bd10721a6ac1"
+    },
+    "batchManifest": {
+      "path": "browser-batch-log-manifest.json",
+      "bytes": 23752,
+      "sha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7"
+    },
+    "remoteMetadata": {
+      "path": "remote-evidence-final.json",
+      "bytes": 155178,
+      "sha256": "39443f31b117982144be0335077b056befca428239556547ebe7983edea9b8c5"
+    },
+    "mergeMetadata": {
+      "path": "merge-evidence-final.json",
+      "bytes": 10450,
+      "sha256": "ca91d644ad57c23f65daf67f34093d2707a82229831ad15605cf5a4854ca53ff"
+    },
+    "completionReports": [
+      {
+        "path": "backend-completion/report-backend.json",
+        "bytes": 33999,
+        "sha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c"
+      },
+      {
+        "path": "browser-completion/report-browser.json",
+        "bytes": 45861,
+        "sha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4"
+      }
+    ],
+    "downloadedArtifacts": [
+      {
+        "label": "backend-completion",
+        "id": 16070156650,
+        "bytes": 2520,
+        "sha256": "14e3cd94795bb12e9be6af002d8ee146273578b14171b2e70a501f63341948f1",
+        "members": 1,
+        "files": [
+          "report-backend.json"
+        ]
+      },
+      {
+        "label": "browser-completion",
+        "id": 16071945660,
+        "bytes": 4226,
+        "sha256": "fcfe6716918dec4686a024a028650755cd7555de36d655e7e38a6be4fed515dd",
+        "members": 1,
+        "files": [
+          "report-browser.json"
+        ]
+      },
+      {
+        "label": "browser-scoped",
+        "id": 16071875727,
+        "bytes": 54778,
+        "sha256": "88598d1ed989605facb2caa613d20a5a63ef231468824701d9e86b393fe0336e",
+        "members": 73,
+        "files": [
+          "browser-033a23439361.log",
+          "browser-0374559e7e5c.log",
+          "browser-04f39e791340.log",
+          "browser-04a47b01a666.log",
+          "browser-0740f1959a5a.log",
+          "browser-07dccec97931.log",
+          "browser-0a43b3784675.log",
+          "browser-0b7919430619.log",
+          "browser-0b8427bf0b3a.log",
+          "browser-0e8b1f4aaa54.log",
+          "browser-0fd9e6f5686b.log",
+          "browser-160fa9181db7.log",
+          "browser-17bf5393aeab.log",
+          "browser-187b7d131e62.log",
+          "browser-1a0a92553b70.log",
+          "browser-1a2a9071f56d.log",
+          "browser-1f68dba81aab.log",
+          "browser-217fc320f23a.log",
+          "browser-25d9778f17ab.log",
+          "browser-2969b27e4cc5.log",
+          "browser-33e865a583b2.log",
+          "browser-36c4c9e7618f.log",
+          "browser-37ab22dbfc13.log",
+          "browser-3f645b1b4137.log",
+          "browser-3f83e679ccbc.log",
+          "browser-4019fc874d89.log",
+          "browser-425a808720c2.log",
+          "browser-49834b5e8af8.log",
+          "browser-4c7bb25546f1.log",
+          "browser-5458260c6438.log",
+          "browser-54f3dd788015.log",
+          "browser-566dcf4fa628.log",
+          "browser-6307509e348e.log",
+          "browser-63a4350de4f0.log",
+          "browser-6ca5e994b272.log",
+          "browser-6cacfbec6d9d.log",
+          "browser-78e142dcfacb.log",
+          "browser-7abe90f68bf8.log",
+          "browser-7afcf3f704a3.log",
+          "browser-7dfe327963c6.log",
+          "browser-802b78e24308.log",
+          "browser-8b0f6c7716a6.log",
+          "browser-8c7c21c84c23.log",
+          "browser-97d69bc3a793.log",
+          "browser-9a4f3b9a8925.log",
+          "browser-a8bb07ebb57b.log",
+          "browser-a8ce8bb73983.log",
+          "browser-ad7c225c7347.log",
+          "browser-af7838266f37.log",
+          "browser-b06616bfcbbb.log",
+          "browser-b653767ce797.log",
+          "browser-b9680b2e3b58.log",
+          "browser-babb49dfeea5.log",
+          "browser-bfa217975018.log",
+          "browser-c2247e41ddf6.log",
+          "browser-c89b54271e1e.log",
+          "browser-c7e64fa2cbd5.log",
+          "browser-cc387f406c7f.log",
+          "browser-ddebcf284cea.log",
+          "browser-e1b39c84cb70.log",
+          "browser-edffc2c82678.log",
+          "browser-f082f0f83b42.log",
+          "browser-f87dc5172def.log",
+          "browser-fac9faf4427a.log",
+          "browser-fdacd8ba2d93.log",
+          "browser-fe039863ad79.log",
+          "cache-browser/receipt.json",
+          "executions-browser.json",
+          "plan.json",
+          "identity-browser.json",
+          "report-browser.json",
+          "reuse-browser.json",
+          "started.json"
+        ]
+      },
+      {
+        "label": "backend-scoped",
+        "id": 16068944372,
+        "bytes": 6797,
+        "sha256": "e003addf98232f61a6eedf4035437bcc4be1bb614b31aa351d226ae95cf379ad",
+        "members": 6,
+        "files": [
+          "identity-backend.json",
+          "cache-backend/receipt.json",
+          "report-backend.json",
+          "plan.json",
+          "reuse-backend.json",
+          "started.json"
+        ]
+      }
+    ],
+    "geometryArtifact": {
+      "id": 16071961141,
+      "name": "v6-isolated-ui-geometry-4352",
+      "size_in_bytes": 115443636,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071961141",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071961141/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:43:55Z",
+      "expires_at": "2026-12-14T14:43:50Z",
+      "updated_at": "2026-12-07T14:43:55Z",
+      "digest": "sha256:4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e",
+      "workflow_run": {
+        "id": 47841373819,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      },
+      "downloadedLocally": false,
+      "reason": "Large screenshot archive not duplicated; live immutable artifact identity/digest/expiry retained."
+    }
+  },
+  "scope": {
+    "engineeringGates": "Original L4 full backend, catalog browser, research36, WorkBuddy static, commit coverage, original per-SHA smoke and normal same-tree merge.",
+    "nativeFayoSummary": "Original FAYO native suite reports 8 scenarios across 6 viewport widths. Nine-CSS-viewport wording describes the retained multi-suite layout scope, not every current native screen at nine widths.",
+    "productionAcceptanceStillSeparate": [
+      "live-market",
+      "physical-phone",
+      "actual-delivery",
+      "independent-host"
+    ],
+    "deployAllowed": false,
+    "suiteReportMergeAllowedNote": "Each isolated completion report has suiteReady=true and mergeAllowed=false because global review/coverage/merge decisions are separate. This receipt independently verifies all identified original runs plus the actual normal merge.",
+    "taskLedger": "This CI monitor does not independently relabel the remaining original41 tasks or certify physical devices, actual delivery, production market truth or independent-host deployment."
+  }
+}

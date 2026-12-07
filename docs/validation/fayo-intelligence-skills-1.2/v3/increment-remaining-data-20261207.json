@@ -1,0 +1,756 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 B01–B06 当前范围核对；既有注册表和原唯一台账继续为依据",
+  "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "taskbookSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+  "newProviderRequests": 0,
+  "newFees": 0,
+  "registryChanges": false,
+  "acceptanceDelta": 0,
+  "tasks": [
+    {
+      "id": "B01",
+      "originalTaskbookLine": 136,
+      "originalRequirement": "B01 新候选开源准入补齐。沿#743已有68接口登记、V3 source-evidence及上游AST/离线测试。核对zzshare、a-stock-data、risk-aware-trading-agents的未判定接口及独有利用价值；确认真实来源、原始数据许可、免费层、字段、单位、日期、历史范围、分页、覆盖、错误契约及上游独立性。已读/已拒绝的候选不再重复做初始审计。退出：合法可用、有限用途、待授权、拒绝逐项有原因，不把187个静态函数当187个接口。",
+      "sourceFiles": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+          "bytes": 289653,
+          "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+          "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+          "bytes": 24784,
+          "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+          "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+          "bytes": 3417,
+          "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+          "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+        }
+      ],
+      "currentFindings": [
+        "原68接口逐项处置与原名称集合精确相等，原2别名和3不可调用项独立保留；路由统计复核为63非空标量与5显式声明并集68，旧64含缺失值口径保留，不当成68活接口或独立上游。",
+        "45用途族逐一唯一映射68原接口和187原函数位置，187=83辅助+4传输支持+12代码工具+88公开候选函数，不冒作187接口。104非下划线定义均有原说明，30无说明均为内部helper，两个_macro_get源位置均保留。",
+        "各用途族已核对固定源码所声明的字段、单位、日期与可知时点、历史分页覆盖、错误/空态及现有FAYO消费者；已区分重复、仅代码参考、有限研究候选、待授权未证与原拒绝。无价值证据时保留未确认，不启用候选。",
+        "三候选固定源码/代码许可继承，真实原始数据许可和持续免费仍unknown；risk-aware只作代码参考，原美股日历/30%现金/经纪商/付费模型排除，所有原未准入标记保留。"
+      ],
+      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "minimalNextAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+      "newAcceptanceProposed": true,
+      "historicalReviewBeforeUseDisposition": {
+        "currentFindings": [
+          "已有68接口逐项处置与原名称集合精确相等，64路由、2别名和3不可调用条目分开；全部68条有原因。",
+          "187个静态函数用(name,line)形成187唯一位置、名称186，全部not-admitted、permission/fees/storage unknown，不冒作187接口。104个非下划线定义均有原说明；无说明30个全是下划线辅助函数，不追加30个接口缺口。",
+          "三候选固定源码和代码LICENSE指纹继承；risk-aware仅代码设计参考，原美股日历/30%现金/经纪商/付费模型等排除；SDK许可不等于原始数据许可。"
+        ],
+        "remaining": "原候选逐用途、字段、单位、日期、覆盖、错误契约及独立价值仍有待核；已逐项待授权或拒绝的接口不能作为正式可用。是否满足B01仅准入处置的退出条件另经独立审查，不把B02真实准入偷换为B01门槛。",
+        "minimalNextAction": "沿原68条与187函数对应源位置补唯一用途/未确认契约的原因；复用已存拒绝与待授权，不重做最初审计、安装、请求或购买。",
+        "newAcceptanceProposed": false
+      },
+      "supplementalEvidence": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json",
+        "bytes": 163162,
+        "sha256": "3adae6ffaa2f00d916a9c3f491483b12d559676049af59410a045dbfecbcf730"
+      },
+      "independentReviewEvidence": "increment-b01-final-independent-review-20261207.json",
+      "historicalBeforeFinalIntegration": {
+        "id": "B01",
+        "originalTaskbookLine": 136,
+        "originalRequirement": "B01 新候选开源准入补齐。沿#743已有68接口登记、V3 source-evidence及上游AST/离线测试。核对zzshare、a-stock-data、risk-aware-trading-agents的未判定接口及独有利用价值；确认真实来源、原始数据许可、免费层、字段、单位、日期、历史范围、分页、覆盖、错误契约及上游独立性。已读/已拒绝的候选不再重复做初始审计。退出：合法可用、有限用途、待授权、拒绝逐项有原因，不把187个静态函数当187个接口。",
+        "sourceFiles": [
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+            "bytes": 39050,
+            "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+            "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+            "bytes": 2823,
+            "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+            "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+            "bytes": 5263,
+            "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+            "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+          },
+          {
+            "path": "V6_BO/config/data-source-registry-2026.json",
+            "bytes": 46074,
+            "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+            "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+          },
+          {
+            "path": "V6_BO/src/core/data-source-lineage.js",
+            "bytes": 7104,
+            "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+            "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+          },
+          {
+            "path": "V6_BO/src/core/data-source-readiness-audit.js",
+            "bytes": 35417,
+            "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+            "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+          },
+          {
+            "path": "V6_BO/src/core/source-commercial-evidence.js",
+            "bytes": 6391,
+            "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+            "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+            "bytes": 289653,
+            "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+            "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+            "bytes": 24784,
+            "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+            "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+            "bytes": 3417,
+            "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+            "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+          }
+        ],
+        "currentFindings": [
+          "原68接口逐项处置与原名称集合精确相等，原2别名和3不可调用项独立保留；路由统计复核为63非空标量与5显式声明并集68，旧64含缺失值口径保留，不当成68活接口或独立上游。",
+          "45用途族逐一唯一映射68原接口和187原函数位置，187=83辅助+4传输支持+12代码工具+88公开候选函数，不冒作187接口。104非下划线定义均有原说明，30无说明均为内部helper，两个_macro_get源位置均保留。",
+          "各用途族已核对固定源码所声明的字段、单位、日期与可知时点、历史分页覆盖、错误/空态及现有FAYO消费者；已区分重复、仅代码参考、有限研究候选、待授权未证与原拒绝。无价值证据时保留未确认，不启用候选。",
+          "三候选固定源码/代码许可继承，真实原始数据许可和持续免费仍unknown；risk-aware只作代码参考，原美股日历/30%现金/经纪商/付费模型排除，所有原未准入标记保留。"
+        ],
+        "remaining": "原用途与契约处置已经根代理及另一独立代理复核通过，待本批真实完整门禁和正常合并登记。B02—B06的真实许可/持续免费、实发字段、历史覆盖与正式消费者继续按各原ID待验，不因此批准新源。",
+        "minimalNextAction": "继承原未准入状态，在本批真实门禁和正常合并后激活B01处置层验收；无新供应商请求、安装、购买或注册。",
+        "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+        "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+        "newAcceptanceProposed": true,
+        "historicalReviewBeforeUseDisposition": {
+          "currentFindings": [
+            "已有68接口逐项处置与原名称集合精确相等，64路由、2别名和3不可调用条目分开；全部68条有原因。",
+            "187个静态函数用(name,line)形成187唯一位置、名称186，全部not-admitted、permission/fees/storage unknown，不冒作187接口。104个非下划线定义均有原说明；无说明30个全是下划线辅助函数，不追加30个接口缺口。",
+            "三候选固定源码和代码LICENSE指纹继承；risk-aware仅代码设计参考，原美股日历/30%现金/经纪商/付费模型等排除；SDK许可不等于原始数据许可。"
+          ],
+          "remaining": "原候选逐用途、字段、单位、日期、覆盖、错误契约及独立价值仍有待核；已逐项待授权或拒绝的接口不能作为正式可用。是否满足B01仅准入处置的退出条件另经独立审查，不把B02真实准入偷换为B01门槛。",
+          "minimalNextAction": "沿原68条与187函数对应源位置补唯一用途/未确认契约的原因；复用已存拒绝与待授权，不重做最初审计、安装、请求或购买。",
+          "newAcceptanceProposed": false
+        },
+        "supplementalEvidence": {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json",
+          "bytes": 163162,
+          "sha256": "3adae6ffaa2f00d916a9c3f491483b12d559676049af59410a045dbfecbcf730"
+        },
+        "independentReviewEvidence": "increment-b01-final-independent-review-20261207.json"
+      }
+    },
+    {
+      "id": "B02",
+      "originalTaskbookLine": 137,
+      "originalRequirement": "B02 候选接口真实准入。只对确有增量价值且免费合规的未验证接口，按既有总预算做最小真实请求、字段/时点/样本与已有供应商对照、影子运行。接口失败如实阻塞，尊重冷却，不绕过权限，不反复试探。沿原网关复用，不增加并行请求/第二重试层。退出：实际回执和准入结论；失败接口不参与正式业务。",
+      "sourceFiles": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+          "bytes": 11175,
+          "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+          "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+          "bytes": 3417,
+          "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+          "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+        },
+        {
+          "path": "V6_BO/src/core/market-request-governor.js",
+          "bytes": 26240,
+          "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+          "gitBlob": "5cac234eba9aa8c17dfbf1c328de30798439f068"
+        },
+        {
+          "path": "V6_BO/tests/data-source-readiness-audit.test.js",
+          "bytes": 24625,
+          "sha256": "18175f85eba34742f776ded1f314c2863eb6d8d5b2cb450df5a895a08434ae4d",
+          "gitBlob": "4a07a4ae90c810e5a86917aad621cea27a6eb9ea"
+        },
+        {
+          "path": "V6_BO/tests/zzshare-supplier-isolation.test.js",
+          "bytes": 1738,
+          "sha256": "89ce88e53fec5c8e7d926c4649c488b6e4312dd23b2d820ace8bed297012bd4a",
+          "gitBlob": "bbd304e108d97be8eac0e980d04c8e7c2b16807d"
+        }
+      ],
+      "currentFindings": [
+        "原13次一次性匿名探测保留12个HTTP200与1个503；不等同当前合法准入。",
+        "rt_k缺原报价时间/交易日、daily仅单证券单日、单位仍待；479题材关系行仅37证券，不能冒充涨停家数。",
+        "原探测身份已校验CN/a-share-quote/发布者，失败与冷却仍由原网关保持。"
+      ],
+      "remaining": "只有证明免费、合法且确有增量用途的接口才可做有预算的最小真实字段/时点/样本对照；目前无据确认新增接口准入。",
+      "minimalNextAction": "先用原回执锁定确实缺少的字段与许可，不重复13次旧探测；满足准入前置后沿原网关做单次必要验证，失败保留原冷却。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+      "newAcceptanceProposed": false
+    },
+    {
+      "id": "B03",
+      "originalTaskbookLine": 138,
+      "originalRequirement": "B03 同源识别与真实覆盖。对新候选所用上游、股票/指数/ETF/沪深京范围、历史池、分钟/逐笔、公告和财务字段建立可比身份；不把相同腾讯/东财等上游当独立验证。只补现有注册表没有的映射或覆盖证据。退出：新来源与原系统同口径比较，错范围/缺字段/单位混用拒绝。",
+      "sourceFiles": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+          "bytes": 289653,
+          "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+          "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/b03-source-clarification-receipt.json",
+          "bytes": 2446,
+          "sha256": "6abfa50a2d976d4d50f00d56552ba0cf7c6ee7e888c86d44504460919a3d7b74",
+          "gitBlob": "93c99404441de33a5cf28631df4ef64e7311da04"
+        },
+        {
+          "path": "V6_BO/src/core/multi-source-price-consensus.js",
+          "bytes": 17903,
+          "sha256": "065746f616efc0b85c73784f039b3a7fb11d50ca075027408d7c5dac9a1aed04",
+          "gitBlob": "23695347cd5f3664798bac449a8f4dc9e54649b6"
+        },
+        {
+          "path": "V6_BO/tests/multi-source-publisher-lineage.test.js",
+          "bytes": 3644,
+          "sha256": "87fb783141533361917f21a351b6c434a2ab7e77ad4cf5a8b30d3b2d17ba9ec3",
+          "gitBlob": "dcb86854503e7357ec4c426901e27157ce12d37c"
+        },
+        {
+          "path": "V6_BO/tests/data-source-lineage-invalid-catalog.test.js",
+          "bytes": 4567,
+          "sha256": "c394376bec258908def8b3a4dbe14f413f26dc1fed4e5ba69a848844d54f9933",
+          "gitBlob": "9bcf1fb85422918143d1021afcdacc7749d3513d"
+        }
+      ],
+      "currentFindings": [
+        "原14路身份与122路目录保持；同一上游SDK不增加独立票。",
+        "announcements_backup原固定源码两分支已说明：深市前缀到深交所，其余到东财，不是仅唯一深交所；只第一页、日期截十位，没有逐票完整证券/时点身份。",
+        "39个静态映射及14歧义仅是host-overlap，不能认证真实独立性或完整覆盖。"
+      ],
+      "remaining": "需候选与现有来源同证券/日期/单位/市场范围的真实可比证据，尤其公告页数/原始发布时间/主体和沪深京适用性；不能凭别名或静态主机认证。",
+      "minimalNextAction": "保留已修两分支说明，将证券/市场/字段/日期/单位未证处沿原映射登记；无合法输入时不新增来源、不投票。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+      "newAcceptanceProposed": false
+    },
+    {
+      "id": "B04",
+      "originalTaskbookLine": 139,
+      "originalRequirement": "B04 历史成分、PIT及数据回补独有缺口。复用原历史仓库；核验合法历史指数/行业/题材成员，证券上市退市、ST/停牌、财务披露及修订、复权事件首次可知时间，原日期覆盖、断点回补和归档回执。只补原141和既有历史任务未覆盖的独有字段/验证。退出：真实历史样本中无当前成员回填、未来信息或假完整记录；缺历史则研究保持未知。",
+      "sourceFiles": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "V6_BO/src/core/historical-universe.js",
+          "bytes": 10641,
+          "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+          "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd"
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-history.js",
+          "bytes": 25922,
+          "sha256": "2fd16fea2e595d81364fcc658c4ab5aaed3928f82af7169637f899d8acfa3e07",
+          "gitBlob": "b745513587b9bdde9ed97a27c693a0578b3d8dcf"
+        },
+        {
+          "path": "V6_BO/src/core/historical-execution-price-basis.js",
+          "bytes": 2449,
+          "sha256": "a067f1668a21695d044f722b15b040ceead80a2f9975807cb732574406434d1c",
+          "gitBlob": "ac1c680ea9fb745ff153f207570fd0a8994aba66"
+        },
+        {
+          "path": "V6_BO/tests/historical-corporate-pit.test.js",
+          "bytes": 2625,
+          "sha256": "f5097d0a9c699931f2491eb5c0c3e75bcdefb380d584b032cbeb14bbef05e179",
+          "gitBlob": "c415fea9ad1261792519a4749badb9ede8677793"
+        },
+        {
+          "path": "V6_BO/tests/quant-history-import-completeness.test.js",
+          "bytes": 5818,
+          "sha256": "75788aef01c05e0c0f51ec9f9707d358eb668514778d1116894d8d6d8155a0ad",
+          "gitBlob": "4487ad2acfcd287ae293ec58f6827bb44db62db8"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/quant-pit-combined-local-receipt.json",
+          "bytes": 6698,
+          "sha256": "81d94504ea6751c8365d79cf5893c7e045b518c962692c525bde7b15db121c13",
+          "gitBlob": "3fa2bd05eeacc27889b0a1f6164508986c15aabc"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/historical-status-local-receipt.json",
+          "bytes": 5069,
+          "sha256": "17b4607e700af88fb649be6d86476530d4169caca08b47a0cfab0e0e10eeda36",
+          "gitBlob": "36448f1ca1dea5bf2f8e6eeaac109a604e231b46"
+        }
+      ],
+      "currentFindings": [
+        "原历史仓库、成员/上市退市/ST停牌、可知时点与完整导入边界已有实现，旧修复继承。",
+        "SDK的历史覆盖说明不是逐日成分PIT证据；当前成员不准回填，缺原时点/制度事实维持unknown。"
+      ],
+      "remaining": "独有合法历史成分、逐证券制度状态、财务披露修订/复权首次可知时点及完整范围的实际档案仍待核实；不得把已有静态校验当真实历史覆盖。",
+      "minimalNextAction": "按声明的研究证券/窗口和原始归档定位真正缺的字段；同一原141历史问题仅交叉引用，未取得历史保持研究未知，不重建历史库。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+      "newAcceptanceProposed": false
+    },
+    {
+      "id": "B05",
+      "originalTaskbookLine": 140,
+      "originalRequirement": "B05 新数据接入全链验证。被批准的新适配器必须沿原统一快照走正式消费者，不能让卡片、AI、策略各自请求。验证同股同日同时点、原单位和范围一致，缓存/限流/故障/恢复与既有来源共存。凡是141原行情真实性或已有网关整改的同一缺陷，交原负责人，只关联。退出：新的数据价值有真实对照及正式调用证据，原行情和业务不退化。",
+      "sourceFiles": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "V6_BO/src/core/market-data-evidence.js",
+          "bytes": 33275,
+          "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+          "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0"
+        },
+        {
+          "path": "V6_BO/src/core/market-data-quality.js",
+          "bytes": 13403,
+          "sha256": "3e631376fca81f2879b28c5875ef935a65cc155030bd04d93c54c3352fe87833",
+          "gitBlob": "09535e27438b26b6197c89032dd68fbc886feeed"
+        },
+        {
+          "path": "V6_BO/src/core/multi-source-price-consensus.js",
+          "bytes": 17903,
+          "sha256": "065746f616efc0b85c73784f039b3a7fb11d50ca075027408d7c5dac9a1aed04",
+          "gitBlob": "23695347cd5f3664798bac449a8f4dc9e54649b6"
+        },
+        {
+          "path": "V6_BO/src/core/market-request-governor.js",
+          "bytes": 26240,
+          "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+          "gitBlob": "5cac234eba9aa8c17dfbf1c328de30798439f068"
+        },
+        {
+          "path": "V6_BO/tests/data-source-runtime-usage.test.js",
+          "bytes": 6563,
+          "sha256": "b117b24fec46e00162b6bb3eb6ac461d91fe75070f937129d0acd5cbb4570f6b",
+          "gitBlob": "2b3656d0310e43e7ea3fd83da637268a74217184"
+        },
+        {
+          "path": "V6_BO/tests/data-source-lineage.test.js",
+          "bytes": 8816,
+          "sha256": "e41d603dd2c6120229bf1ca39563baa3d217a0d928cea087ed4a38fb4332bc18",
+          "gitBlob": "0a3cbc0386f11bc5239822d0e871083c4df0b774"
+        }
+      ],
+      "currentFindings": [
+        "原统一快照、证据/质量和请求预算已存在；122条登记没有自动启用或生产数据授权。",
+        "无已批准新候选可据以宣称新正式消费者；现有行情治理实现与反例继承、不另建请求层。"
+      ],
+      "remaining": "需获准新适配器同股同日同时点、单位/覆盖、缓存/限流/故障恢复及正式消费者的真实回执；准入条件未满足不能硬接。",
+      "minimalNextAction": "等待可用输入并沿现有快照接唯一消费者，先验同口径与失效；原141同一行情缺陷交原责任线，不改其实现/台账。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+      "newAcceptanceProposed": false
+    },
+    {
+      "id": "B06",
+      "originalTaskbookLine": 141,
+      "originalRequirement": "B06 专业投研增强的独有数据覆盖。对V3新增的历史情绪、题材扩散和成员变更、竞价盘口/逐笔、人气、龙虎榜、财务估值、公告/事件等候选字段逐项核验；保留实际证据、估计与事实边界。只引入有独立用途并获准的数据，不强行购买VIP或引入失效数据。退出：经原研究消费者核验的字段、原始证据与不可用说明；真实数据缺失不编造结论。",
+      "sourceFiles": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+          "bytes": 24784,
+          "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+          "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+          "bytes": 11175,
+          "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+          "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11"
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-research.js",
+          "bytes": 91742,
+          "sha256": "6a252445def39ee3fb038871f1c106e41b188c1490924a138bb8546a430b4151",
+          "gitBlob": "23e630c92b30a4dc3205ccd509f586f6207838e1"
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "bytes": 16906,
+          "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+          "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-history.js",
+          "bytes": 25922,
+          "sha256": "2fd16fea2e595d81364fcc658c4ab5aaed3928f82af7169637f899d8acfa3e07",
+          "gitBlob": "b745513587b9bdde9ed97a27c693a0578b3d8dcf"
+        }
+      ],
+      "currentFindings": [
+        "历史情绪、题材/成员、竞价/逐笔、人气、龙虎榜、财务和公告候选均已有原目录/部分回执；缺失、估计与事实仍分开。",
+        "原VIP两接口及不可调用三条均排除；不把对接口目录的计数当专业字段完整可用。",
+        "837已补七类83条字段/合同/语义需求与原消费者、不可用原因，独立复核有界处置可作候选；83不等于全站字段全集，新准入字段仍为0。"
+      ],
+      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "minimalNextAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+      "newAcceptanceProposed": true,
+      "historicalBeforeFinalIntegration": {
+        "id": "B06",
+        "originalTaskbookLine": 141,
+        "originalRequirement": "B06 专业投研增强的独有数据覆盖。对V3新增的历史情绪、题材扩散和成员变更、竞价盘口/逐笔、人气、龙虎榜、财务估值、公告/事件等候选字段逐项核验；保留实际证据、估计与事实边界。只引入有独立用途并获准的数据，不强行购买VIP或引入失效数据。退出：经原研究消费者核验的字段、原始证据与不可用说明；真实数据缺失不编造结论。",
+        "sourceFiles": [
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+            "bytes": 39050,
+            "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+            "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+            "bytes": 2823,
+            "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+            "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+            "bytes": 5263,
+            "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+            "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+          },
+          {
+            "path": "V6_BO/config/data-source-registry-2026.json",
+            "bytes": 46074,
+            "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+            "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+          },
+          {
+            "path": "V6_BO/src/core/data-source-lineage.js",
+            "bytes": 7104,
+            "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+            "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+          },
+          {
+            "path": "V6_BO/src/core/data-source-readiness-audit.js",
+            "bytes": 35417,
+            "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+            "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+          },
+          {
+            "path": "V6_BO/src/core/source-commercial-evidence.js",
+            "bytes": 6391,
+            "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+            "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+            "bytes": 24784,
+            "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+            "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+            "bytes": 11175,
+            "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+            "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11"
+          },
+          {
+            "path": "V6_BO/src/core/intelligence-research.js",
+            "bytes": 91742,
+            "sha256": "6a252445def39ee3fb038871f1c106e41b188c1490924a138bb8546a430b4151",
+            "gitBlob": "23e630c92b30a4dc3205ccd509f586f6207838e1"
+          },
+          {
+            "path": "V6_BO/src/core/public-stock-financials.js",
+            "bytes": 16906,
+            "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+            "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+          },
+          {
+            "path": "V6_BO/src/core/intelligence-history.js",
+            "bytes": 25922,
+            "sha256": "2fd16fea2e595d81364fcc658c4ab5aaed3928f82af7169637f899d8acfa3e07",
+            "gitBlob": "b745513587b9bdde9ed97a27c693a0578b3d8dcf"
+          }
+        ],
+        "currentFindings": [
+          "历史情绪、题材/成员、竞价/逐笔、人气、龙虎榜、财务和公告候选均已有原目录/部分回执；缺失、估计与事实仍分开。",
+          "原VIP两接口及不可调用三条均排除；不把对接口目录的计数当专业字段完整可用。"
+        ],
+        "remaining": "各获准字段仍须原始来源/单位/时点/覆盖与原研究消费者的实际对照；不足字段明确不可用，不能由SDK结构推成投资结论。",
+        "minimalNextAction": "沿原用途逐字段引用实际回执及不可用原因，复用原研究消费者；无独立用途或免费授权则不引入。",
+        "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+        "original141Boundary": "原行情真实性、PIT、请求预算、既有治理同一要求只引用原负责人；本轮不修改原141、不重复计数。",
+        "newAcceptanceProposed": false
+      },
+      "supplementalEvidence": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.json",
+        "sha256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d"
+      }
+    }
+  ],
+  "latestStatusAuthority": "increment-41-acceptance-ledger.json",
+  "scopeEvolutionNote": "原基线源码hash不变；837后已满足的原处置范围按当前唯一台账继承，原未宣称的真实数据/研究/现场范围保留。"
+}

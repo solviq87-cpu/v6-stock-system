@@ -1,0 +1,1382 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-concurrent837-original-B06-C06-F08-scope-inheritance-review",
+  "reviewer": "/root/production_audit",
+  "reviewedAtBeijing": "2026-12-07T23:53:26.390372+08:00",
+  "snapshot": {
+    "repository": "solviq87-cpu/v6-stock-system",
+    "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "tree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "sourceBaseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "sourceBaseTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "readMethod": "git show of already-fetched immutable objects; local exact artifact read",
+    "runtimePathsChangedAgainstBase": [],
+    "reviewDoesNotAuthorizeOverwriteOfConcurrentBranch": true
+  },
+  "originalTaskbook": {
+    "path": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt",
+    "bytes": 41702,
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "clauses": {
+      "B06": {
+        "line": 141,
+        "text": "B06 专业投研增强的独有数据覆盖。对V3新增的历史情绪、题材扩散和成员变更、竞价盘口/逐笔、人气、龙虎榜、财务估值、公告/事件等候选字段逐项核验；保留实际证据、估计与事实边界。只引入有独立用途并获准的数据，不强行购买VIP或引入失效数据。退出：经原研究消费者核验的字段、原始证据与不可用说明；真实数据缺失不编造结论。"
+      },
+      "C06": {
+        "line": 150,
+        "text": "C06 A股成交规则的独有研究验证。继承已有T+1、费用、开盘涨跌停门禁、数量守恒、部分成交及前日流动性模型；核对历史交易日及制度版本、股/手、申报价格、停复牌、除权、最小价格单位、卖出可用量、费用和滑点。尚无当日真实盘口时，不把前日流动性近似当实际可成交。退出：制度版本和反例、独立模拟账务及风险边界；不放宽原四连板与实时15秒门禁。"
+      },
+      "F04": {
+        "line": 179,
+        "text": "F04 最终同版CI和跨模块逻辑。仅对最后真实组合源码运行原必需check、类型、原生全量、覆盖、实际浏览器、构建/启动、关键消费者、安全、版本及资源门禁。核对每个关键job和步骤真实运行、无未经解释的skip，审查线程关闭，合并树与测试树一致。不得降低门禁或把父级绿色转借新版本；这是集成验收，不是把已完成专项再开发一次。"
+      },
+      "F08": {
+        "line": 183,
+        "text": "F08 总验收及交接。只合并真实有效成果，分别统计原141、历史专项与真正独有剩余，记录已继承、已完成、已开发待验、阻塞、研究保留和真实问题修复。每一项有原编号、证据、责任人、准确SHA和下一步。最终同时提供统一组合身份、正式包、未验条件及保留的原状态；不宣称没有证据的100%。"
+      }
+    },
+    "supportingOriginalRules": {
+      "line109": "- 已验收继承：必要的原证据有效，无新缺陷；无需再开发或重签同一任务。",
+      "line115": "- 待真实条件/阻塞：数据授权、交易日、真实手机、生产控制面、样本外、未来到期；保留原原因，不假设完成。",
+      "line116": "- 研究不晋级/明确不适用：保留研究成果或正式不准入证据；符合原任务允许的范围才结案。",
+      "line194": "每批完成5—10个可独立核验的小任务；复杂原条款可分步骤，但不把步骤计为新增任务。尽量集中提交，保留真实代码、失败与修后证据。优先使用已有运行回执，不为报告而重复执行无关全量测试；最终组合按原正式门禁执行。",
+      "line205": "交叉引用/不适用/研究不晋级：单独标注处置依据，不涂成虚假绿色功能。"
+    }
+  },
+  "evidenceBindings": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 285357,
+      "sha256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d",
+      "gitBlob": "d02344502d69960b38d571580feb54029f341eb8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-independent-review.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 47387,
+      "sha256": "b1d16f41dc1a00e4eb52424a72897e1f2ca04e9fe96d3d804169bf0fd975a440",
+      "gitBlob": "3ef6f526f648756ecc53c0d4241749fa650472c5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/review-c06-scope.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 21224,
+      "sha256": "366ccdd5463f4cd0cc3942a32c1c1c0712c56582bdcc9677e4969cfdd2968379",
+      "gitBlob": "a2ceb96e3f354c4a55c021e56b56af60889cf987"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-readback.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 12902,
+      "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+      "gitBlob": "d5d4d94537cb1eb67914b7dbdf9880a5933b7c41"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-execution-receipt.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 10295,
+      "sha256": "778d8525e83f272cf9bc1f7898e1f8f49465c4a613648796853217a27d5178ce",
+      "gitBlob": "a38f698702babe38c043e7bd756e6343cfa8f1e1"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/independent-review.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 5087,
+      "sha256": "71e236de69b1044142fa63ede8697fa47b6c332cbc24ad0215dad9b51ffa3521",
+      "gitBlob": "89e3b01dfe73795ff1d102848075d693ea98cd01"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/final-docs-review.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 14745,
+      "sha256": "f16ac7a403d20c40ef13524debd6a3436861455add69b8b78a16709e0a1a4aa5",
+      "gitBlob": "ac4f42496c74c817ba387a22f86a8e676c02391d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/manifest.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 2357,
+      "sha256": "73d3285a9f098154333a01d57b0010387f86acaf2ac8116991c968ffd0bdb900",
+      "gitBlob": "f30ac86bcda6949e0c6bdcafc836d61317294689"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f04-f08-original-scope-review-20261207.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 18659,
+      "sha256": "29c85044db448d1f6b2b00fe6d748625beafc2c70f6ec0b5f5359c276779b8b5",
+      "gitBlob": "86795fd0a441c97b3ccd7257fbe7bf113ac1e973"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 5178,
+      "sha256": "00ad1ce9944844c81ae2b1cb61f46c16eccfbddaf4de86def702ac1f2cdf1d03",
+      "gitBlob": "1eb0e54e3cfd6b024cb3bda573919c5f530456d0"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "commit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "bytes": 46018,
+      "sha256": "7a02888c74b1c29476a84713eee83cbbe0c3195a91cc64d18dc29b9c4c70344f",
+      "gitBlob": "e536fdb14f264c9e289012aa36cd5873680691ad"
+    }
+  ],
+  "B06": {
+    "originalEngineeringExitSupported": true,
+    "acceptanceKind": "bounded-field-consumer-and-unavailability-disposition",
+    "reason": "The original exit expressly accepts unavailable explanations. Each named professional category is tied to real existing consumers/contracts or explicit absence of a consumer binding; candidate-level and static-function exclusions remain reasoned. This is substantive disposition, not a blanket unknown label or a claim of new working data.",
+    "counts": {
+      "professionalCategories": 7,
+      "supportCrossReferenceCategories": 1,
+      "uniqueCategoryFieldRows": 83,
+      "byCategory": {
+        "sentiment": 12,
+        "theme_members": 9,
+        "auction_ticks": 10,
+        "popularity": 6,
+        "lhb": 10,
+        "financial": 23,
+        "announcement_event": 10,
+        "support_only": 3
+      },
+      "existingSourceFieldOrContractKeys": 60,
+      "candidateDeclaredOrSemanticRequirements": 23,
+      "originalZzshareIdentitiesMatched": 68,
+      "originalAstocksFunctionIntervalsMatched": 187,
+      "aliasesMatched": 2,
+      "documentedNotCallableMatched": 3,
+      "sourceFilesVerified": 29,
+      "newlyAvailableFields": 0,
+      "newlyAdmittedProviders": 0
+    },
+    "perCategoryReview": [
+      {
+        "category": "sentiment",
+        "sufficient": true,
+        "evidence": [
+          "V6_BO/public/nova/shortline/market.mjs:10-17,26-47,50-108",
+          "V6_BO/src/core/intelligence-research.js:871-894"
+        ],
+        "finding": "六项原收盘观测及五个辅助数值字段存在。缺失保持null/未判定；date、availableAt/knownAt与cutoff可追踪。合成情绪/风格K线明确为模型尺度需求，不能替代原事实，VIP排除。"
+      },
+      {
+        "category": "theme_members",
+        "sufficient": true,
+        "evidence": [
+          "V6_BO/src/core/market-sector-stock-linkage.js:17-51,99-117",
+          "V6_BO/src/core/eastmoney-current-board-members.js:185-229",
+          "V6_BO/src/core/research-sector-structure.js:41-80"
+        ],
+        "finding": "成员集合、生效/可知时间、同窗return/turnover/activation在原代码中有合同。当前东财成员明确非历史回填；2005-01-01占位不能认作真实调入。未知历史/来源认证仍在输出中保留。"
+      },
+      {
+        "category": "auction_ticks",
+        "sufficient": true,
+        "evidence": [
+          "V6_BO/src/research/shortline-auction-observation.js:3-5,13-51",
+          "V6_BO/src/research/shortline-v6-data.js:464-471",
+          "V6_BO/src/core/e2-market-evidence-coverage.js:10-25,71-77"
+        ],
+        "finding": "原消费者核09:25价格、昨收和同日未复权开盘，附原quoteAt/receivedAt/knownAt；明确没有逐笔主动买卖、竞价成交额/量比供给。新逐笔/盘口字段保持需求而非可用字段。"
+      },
+      {
+        "category": "popularity",
+        "sufficient": true,
+        "evidence": [
+          "V6_BO/src/core/data-source-readiness-audit.js:49-90,119-127",
+          "V6_BO/src/core/intelligence-research.js:871-894",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json:ths_hot_list[4945,4962],em_hot_rank[4964,4992]"
+        ],
+        "finding": "候选明确没有已核对的原人气消费绑定，6项为声明/语义需求。未把通用研究模板或旧schema说成新榜单接线；许可、排名窗口/分母和首次可知未认证时不可用。"
+      },
+      {
+        "category": "lhb",
+        "sufficient": true,
+        "evidence": [
+          "V6_BO/src/core/lhb-evidence.js:20-80,82-115",
+          "V6_BO/em.js:770-785",
+          "V6_BO/src/core/close-review-evidence.js:30-35,365-382"
+        ],
+        "finding": "原证券/日期、席位、金额及分页契约存在。净额矛盾拒绝，缺乏可解释身份保留歧义，接收时间不代providerPublishedAt。旧东财消费者不证明任何新SDK/zzshare源可用。"
+      },
+      {
+        "category": "financial",
+        "sufficient": true,
+        "evidence": [
+          "V6_BO/src/core/public-stock-financials.js:15-45,64-94,121-150,154-201",
+          "V6_BO/src/core/decision-evidence.js:88-169",
+          "V6_BO/src/core/data-source-readiness-audit.js:67-72"
+        ],
+        "finding": "原报告期/披露日/修订日/币种、percent/ratio/每股单位、同报告期锚定和rawHash原收到时点可核。PE/PEG/一致预期/筹码等仍为未认证需求或估计；无新字段继承旧行情路由授权。"
+      },
+      {
+        "category": "announcement_event",
+        "sufficient": true,
+        "evidence": [
+          "V6_BO/src/core/data-source-readiness-audit.js:63-65",
+          "V6_BO/src/core/research-announcement-chain.js:5-50",
+          "V6_BO/src/core/decision-evidence.js:125-129",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json:aStockData.branchClarifications"
+        ],
+        "finding": "公告目录键是原合同需求，公告链要求主体及发布/可知时点；新备用源仅title/time/pdf、截日/单页/证券和原响应绑定不足明确不可用。AI归纳不成为原始事实。"
+      }
+    ],
+    "identityChecks": {
+      "missingOrExtraOriginalNames": [],
+      "missingOrExtraFunctionIntervals": [],
+      "dispositionOrReasonMismatches": [],
+      "all83CandidateUseUnavailable": true,
+      "all83ConnectionUnitKnownAtCoveragePermissionFactReplacementClaimsFalse": true,
+      "allSourceBytesMatchBaseAnd837": true
+    },
+    "boundaries": [
+      "83 rows are requirements/dispositions, not83 live fields or a new denominator.60 labels include declared readiness contracts; no new live consumer call is certified.",
+      "23 semantic requirements are clearly not verified upstream response schemas. Popularity has no approved original binding and is explicitly unavailable.",
+      "Historical13 probe metadata rows remain old evidence, not new provider calls or admitted interfaces.",
+      "B02 actual permission/supply, B03 independent comparable coverage, B04 historicalPIT, B05 formal full chain remain their own original items.",
+      "a-stock Eastmoney/Tencent wrappers do not add independent votes; model-estimates and vendor partitions do not replace facts."
+    ],
+    "noNewEngineeringImplementationRequiredByThisEvidence": true,
+    "formalAcceptanceChanged": false
+  },
+  "C06": {
+    "originalEngineeringExitSupported": true,
+    "acceptanceKind": "bounded-research-rules-accounting-and-risk-scope",
+    "reason": "Original rules versions/counterexamples, independent simulation accounts and risk boundaries were already implemented and verified. The new evidence supplies the previously missing explicit disposition through the original experiment registration/comparison/journal consumers. Actual unknown/security/market facts stay unknown or blocked; no all-market/all-history/live-book condition is invented.",
+    "sourceFilesVerified": 30,
+    "immutableManifestFilesVerified": [
+      "review-c06-scope.json",
+      "c06-scope-readback.json",
+      "c06-scope-readback.cjs",
+      "c06-scope-execution-receipt.json",
+      "independent-review.json",
+      "final-docs-review.json",
+      "review-diagnostic-correction.json"
+    ],
+    "originalExecution": {
+      "reportedToolChunk": "239b03",
+      "reportedExitCode": 0,
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "exactStartOrEndTimeKnown": false,
+      "scriptRetrospectivelyCapturedWithoutRerun": true,
+      "savedScriptSha256": "ebf102dbec3fb6a1c0afbc1eadf1c6a1ab46ed11027c50d6a7ab8ca687756d55",
+      "readbackSha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+      "independentlyRerunByThisReviewer": false,
+      "originalTemporaryJournalPreserved": false,
+      "journalLimit": "2 records and byte-stable retry were observed by original execution; JSON retains identities/boolean outcomes but not both original journal byte arrays. No reconstructed raw transcript or new timestamp is claimed."
+    },
+    "observedOriginalConsumers": {
+      "experimentDates": 44,
+      "fixtureDates": "2025-01-01 through2025-02-13 natural-date software fixture, not2025 trading-calendar certification",
+      "experimentSameIdRetryByteStable": true,
+      "changedInputRejected": true,
+      "datasetIdentityMatchesRegistration": true,
+      "protocolFingerprint": "c706502bb8dc147c7191185f254f2a0369576746f7af45a4ba553b00e2b33091",
+      "researchFlagsRemainFalse": [
+        "canTrade",
+        "canTrain",
+        "canNotify",
+        "verifiedLive",
+        "eligibleForPromotion",
+        "pointInTimeCertified"
+      ],
+      "legacyResearchLimitEvidence": "legacy-undeclared-approximation",
+      "explicitUnknownBlocked": true,
+      "declaredUnadjustedSubcentBlocked": true,
+      "noLimitUnsupportedBlocked": true
+    },
+    "scopeLayers": [
+      {
+        "class": "original-engineering-contract",
+        "status": "inherited-tested-and-readback-confirmed"
+      },
+      {
+        "class": "bounded-official-rule-reference",
+        "status": "bounded-shadow-reference-only"
+      },
+      {
+        "class": "bounded-calendar-and-facts",
+        "status": "declared-scope-research-unverified"
+      },
+      {
+        "class": "legacy-or-conservative-research",
+        "status": "research-not-certified"
+      },
+      {
+        "class": "explicit-unknown-conflict-or-unsupported",
+        "status": "blocked-or-unknown"
+      }
+    ],
+    "retainedLimits": [
+      "Official shadow references are bounded toSSE/SZSE reviewed dates2026-07-06..2026-12-03 and original observedAt. They are not per-security eligibility or exhaustive later rules.",
+      "2026 explicit calendar is research-only. Before observation, outside year and unsupportedBSE remain unavailable.",
+      "Prior-day liquidity, legacy status omissions and default costs are research approximations; each output retains executionCertified=false.",
+      "Original actual STAR minimum and explicitly unadjusted A-share tick defects were already fixed in834. KeepETF0.001 and legacy math separately.",
+      "Automatic publication keeps15s and four-board rules. Original manual imported/simulated180s is a different existing contract, not a relaxed automatic gate.",
+      "Existing33/189/51 and bounded execution overlap; do not add them as new tests or tasks."
+    ],
+    "noNewRuntimeCodeRequired": true,
+    "formalAcceptanceChanged": false
+  },
+  "F08": {
+    "originalFormalPackageRequiresFullSourceZip": false,
+    "reason": "Original line183 says formal package without prescribing full-sourceZIP. Existing formal FAYO HTML is the established frontend artifact and remains byte/source-identical. Backend dependencies and deployment remain explicitly separate.",
+    "establishedArtifact": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact.html",
+      "bytes": 2095005,
+      "sha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820"
+    },
+    "originalBrowserReceipt": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact-browser.json",
+      "bytes": 24944,
+      "sha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac"
+    },
+    "artifactBytesAndHashMatchOriginalReceipt": true,
+    "sourceInputsVerifiedAgainst837": 123,
+    "inputMismatches": [],
+    "inputManifest": [
+      {
+        "path": "V6_BO/public/assets/model-library-catalog.json",
+        "sha256": "4309ef827a4946fd59f98c87de8c3ab70faac65ab1b63c0c57eb6bffdbe5f32e"
+      },
+      {
+        "path": "V6_BO/public/nova/account-readout.mjs",
+        "sha256": "dd9ebae2ee4c5c1f071d5a944215a6b66256a3e791cec6276f73e01e5d8fd737"
+      },
+      {
+        "path": "V6_BO/public/nova/advanced-risk-view.js",
+        "sha256": "a2a7773253b1284afa0647291e34fba3713dcad7612e0dc5966d02710d028747"
+      },
+      {
+        "path": "V6_BO/public/nova/app.js",
+        "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+      },
+      {
+        "path": "V6_BO/public/nova/automatic-research.js",
+        "sha256": "5bd5d3b376dacd209f49e58e90c1d3fd91e74a2f98aaac8161a2f5c6bd78bd9d"
+      },
+      {
+        "path": "V6_BO/public/nova/capital-policy-workspaces.mjs",
+        "sha256": "88e52a4749a3f0df99396557e2e850db7c7834791ffd81ea487dfbe1f2239351"
+      },
+      {
+        "path": "V6_BO/public/nova/client.js",
+        "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215"
+      },
+      {
+        "path": "V6_BO/public/nova/close-review.js",
+        "sha256": "db7213c9330e157174fc81358b68e98cfc574a23a7693386f56c954b16ab54ea"
+      },
+      {
+        "path": "V6_BO/public/nova/command-selection.mjs",
+        "sha256": "e1276fa53d09e0cfc27b26be99f01a4d1df1ef92082a89c725056750cb532180"
+      },
+      {
+        "path": "V6_BO/public/nova/dabanke-view.js",
+        "sha256": "bb6c840216d636a7b2b30c66a3f7dc3a8da26aa90d8dd1c3a53a60f3fe8720ae"
+      },
+      {
+        "path": "V6_BO/public/nova/daily-pick-review.mjs",
+        "sha256": "a916854c147bda1e0b8d3f9554348cef63839d578f94bb7a750edc7974aeedb5"
+      },
+      {
+        "path": "V6_BO/public/nova/decision-brief.css",
+        "sha256": "6938519977444091ed1db01d48bc391156cb1951041ec13b7e500e569d0c4441"
+      },
+      {
+        "path": "V6_BO/public/nova/decision-brief.mjs",
+        "sha256": "2a9f1b897cc5c09281a6d43acda9b837af3fee7ff035194a364e9c8f4c38e1f7"
+      },
+      {
+        "path": "V6_BO/public/nova/decision-mini-kline.mjs",
+        "sha256": "818c2e0ef7ba9770ab18ddc1aae3a15ce9ee3e7854d478ace3f7e09b95d4de2a"
+      },
+      {
+        "path": "V6_BO/public/nova/decision-model.mjs",
+        "sha256": "ea0fcc1e2940942c22d1705061ebb0d03a0d28dfd7eec73cd49d2c4680bb358d"
+      },
+      {
+        "path": "V6_BO/public/nova/decision-sector-context.mjs",
+        "sha256": "9af478571f3a595861039bfede94325be30849379611769c84ce6a3714037b33"
+      },
+      {
+        "path": "V6_BO/public/nova/decision-view.mjs",
+        "sha256": "f265733c4eee49a7d810874b0bf71de39effd37d703f72e78706b980bb3db17c"
+      },
+      {
+        "path": "V6_BO/public/nova/deep-research.js",
+        "sha256": "5a912bad398edabb02bce9962c13d2fe476da2f53c7f9400ee2f3839fa74f825"
+      },
+      {
+        "path": "V6_BO/public/nova/discovery-map.mjs",
+        "sha256": "855a1297fecc9c9987b2dc3e6d2ecb49118cd2f5ddc0e30d3a7a2150345b80fe"
+      },
+      {
+        "path": "V6_BO/public/nova/event-research.mjs",
+        "sha256": "3133f55b18ef6aca58f8ffb50d5cc4fbf4757db681b75024c1dc9dd038b4b4c0"
+      },
+      {
+        "path": "V6_BO/public/nova/evidence-workbench.mjs",
+        "sha256": "761dfc5fc86469b3ac8b4c35ae75a63c913b8555687c588a5f7e14bb1020af86"
+      },
+      {
+        "path": "V6_BO/public/nova/evolution-view.js",
+        "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+      },
+      {
+        "path": "V6_BO/public/nova/execution-evidence.mjs",
+        "sha256": "042bbf800aa5d86c41c77eee950e9ee316b475394f30fa0e9a4ced12c90becc9"
+      },
+      {
+        "path": "V6_BO/public/nova/fayo.css",
+        "sha256": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8"
+      },
+      {
+        "path": "V6_BO/public/nova/holding-period-view.mjs",
+        "sha256": "f4556721711c0c28ece017ac08eb6bfdf60cac331fccd413437d5439c4708cff"
+      },
+      {
+        "path": "V6_BO/public/nova/home-layout.js",
+        "sha256": "aa54e3ed387ea1636b7a0a7888eb05c84b16cb614c906a36cb9e80cfbd7ff7ed"
+      },
+      {
+        "path": "V6_BO/public/nova/home-pick-readout.mjs",
+        "sha256": "66a8ef7969cdde159e20a66438e2e0b848ab3da806106405ce0c8846e75454fb"
+      },
+      {
+        "path": "V6_BO/public/nova/home-session.mjs",
+        "sha256": "355baa65f49d7a4b47d958e18b8822ac3232962b225ab71d7c2a1fb221f3707b"
+      },
+      {
+        "path": "V6_BO/public/nova/index-continuity-view.mjs",
+        "sha256": "322b22624e7b77db64b26b722fa89576a95e495c92bb20cace7e52b0ac0ee9a6"
+      },
+      {
+        "path": "V6_BO/public/nova/index.html",
+        "sha256": "c0b1ef1afbcfca6426b1dc9145be3e661ab04cdb36ea4698c2d6209d372b9384"
+      },
+      {
+        "path": "V6_BO/public/nova/intelligence-view.mjs",
+        "sha256": "a60c084781ea25c1942bfd54ecb59017c1be755e31c1efd589ce21dcab660bed"
+      },
+      {
+        "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+        "sha256": "8c72f2e00d11f2af1f153982bd1d3d669850d585756cf18409f65c11e1c0c0f5"
+      },
+      {
+        "path": "V6_BO/public/nova/kline-factor-engine.js",
+        "sha256": "91d45e9c8ae0a6f3254a52c7f51fbb10ee909e5ad1dc111301716740d166d51f"
+      },
+      {
+        "path": "V6_BO/public/nova/kline-learning-view.js",
+        "sha256": "2d0a3dc42be19f271fcee462b33d4393834047ebd8f13c44954f43eb5080ce00"
+      },
+      {
+        "path": "V6_BO/public/nova/kline-synced-history.js",
+        "sha256": "5b4fb02ceeb54f70c07548be8a4d25a151468f366cdec8394c96cd8da8e780c4"
+      },
+      {
+        "path": "V6_BO/public/nova/manual-loop.js",
+        "sha256": "f5ec3b18d8e9a18bb082c6a5cabbee12b62f929962c9f218c5c9150b9d1aa287"
+      },
+      {
+        "path": "V6_BO/public/nova/mark.svg",
+        "sha256": "94ca055f45822f6fe796ac701a7fc041034a012d3117fabbeff84f0c4a49f4cb"
+      },
+      {
+        "path": "V6_BO/public/nova/market-evidence.js",
+        "sha256": "5458858299798218acf248e240bd54c35cfcb662f8bc823db0f61defe5f0d747"
+      },
+      {
+        "path": "V6_BO/public/nova/market-expansion-view.mjs",
+        "sha256": "fd23a23333c646d1f7bc646e03a93181cb1fe3b126a6d9877fddb52ad87120b3"
+      },
+      {
+        "path": "V6_BO/public/nova/market.js",
+        "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a"
+      },
+      {
+        "path": "V6_BO/public/nova/mobile-viewport.mjs",
+        "sha256": "f28227b6399eb14fedf3c3766edda7af9714a508351c9e28458cf5ce7cdb7b46"
+      },
+      {
+        "path": "V6_BO/public/nova/native-experiment-summary.mjs",
+        "sha256": "ccdcc3c88dad9dffc4a40b4357746d9f5919c810895878c6d9649123c95701d3"
+      },
+      {
+        "path": "V6_BO/public/nova/native-pattern-readout.mjs",
+        "sha256": "8d374e112e5a25445a5fbabf3357f4510d2b5a1fc8009bba7600a86214fa340e"
+      },
+      {
+        "path": "V6_BO/public/nova/operations.js",
+        "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+      },
+      {
+        "path": "V6_BO/public/nova/opportunity-map.mjs",
+        "sha256": "81da13953e1ac5a4a495da58853490cda0c602cefc51c5fa4874857494108fe1"
+      },
+      {
+        "path": "V6_BO/public/nova/opportunity-observation-window.mjs",
+        "sha256": "37a7801552ea93de0ff2828d0ccfd92721c24def99f110b8e537df09afb8d16b"
+      },
+      {
+        "path": "V6_BO/public/nova/opportunity-patterns.mjs",
+        "sha256": "b390857e80c16e74f5bc1c14026d2e36e983cd136ef30ed23f4d2141132fac9c"
+      },
+      {
+        "path": "V6_BO/public/nova/opportunity-radar.js",
+        "sha256": "a441c6ec7419f6e1365cb29312107e13349f5ef0c368db2096c0a421b3ef43ed"
+      },
+      {
+        "path": "V6_BO/public/nova/opportunity-stock.mjs",
+        "sha256": "b5a58fe625b4ca313af85efddc40cedc1caba444d53e6982f5d3bfcfc8edfe9a"
+      },
+      {
+        "path": "V6_BO/public/nova/opportunity-watch.mjs",
+        "sha256": "1af5c7ddcd113a867c4d3274d6479adaca5eae1cae5619f44ee2beea7dde0768"
+      },
+      {
+        "path": "V6_BO/public/nova/participation-lifecycle.js",
+        "sha256": "3c04bd2c3ff9a0a8f83e3f9ad3098ea9c3bbfe507b44e14400312984b321d451"
+      },
+      {
+        "path": "V6_BO/public/nova/product-shell.css",
+        "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50"
+      },
+      {
+        "path": "V6_BO/public/nova/product-workspaces.mjs",
+        "sha256": "0ad040ad80ea1b10c68bc53541ae56934ea09e6b03eddd03bb427ceb6fa3d5df"
+      },
+      {
+        "path": "V6_BO/public/nova/push-log-readout.mjs",
+        "sha256": "7a3369535ea8c3a5e2727e1696aaa5792cb8a9e4f37fefd470c498a169e7bb18"
+      },
+      {
+        "path": "V6_BO/public/nova/radar-cohort-view.mjs",
+        "sha256": "a0e1a83ec2c0d435765db6618b3d1ca8eb114a99904d782ee86eac06fdd37e7f"
+      },
+      {
+        "path": "V6_BO/public/nova/radar-receipt-view.mjs",
+        "sha256": "c031d5bfe484e646c91603eff89b63f710e260f09e4a8aa6e4c9d1dcd2e3a5bf"
+      },
+      {
+        "path": "V6_BO/public/nova/readiness-diagnostics.mjs",
+        "sha256": "fae84736f8680ef2fcccd894f81ee0b597044a8c706cae0113ec23a4587324df"
+      },
+      {
+        "path": "V6_BO/public/nova/relative-charts.mjs",
+        "sha256": "eb3f9aa2b63f4366942a50d31581c8000ca550d18c6b006e241cffcc97a445a3"
+      },
+      {
+        "path": "V6_BO/public/nova/research-card-archive.mjs",
+        "sha256": "fc58eaba7b9d9085d9e5c68c013e8190596d5536e1b9f1d34b714a36d362d24e"
+      },
+      {
+        "path": "V6_BO/public/nova/research-extensions.js",
+        "sha256": "e843b7ed318a101855e58f405833cb641225e7febe183994ad508b68d406f29c"
+      },
+      {
+        "path": "V6_BO/public/nova/research-records.js",
+        "sha256": "a94aae3866c3259cd33f119e67fcffa7bfccf8552b99ea9388c5e7a20bad6687"
+      },
+      {
+        "path": "V6_BO/public/nova/research-review.mjs",
+        "sha256": "45d4c8779498e4f1764a016461d19f51809206988796a63c1b0a70721feadf2e"
+      },
+      {
+        "path": "V6_BO/public/nova/research.js",
+        "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d"
+      },
+      {
+        "path": "V6_BO/public/nova/review-pool.js",
+        "sha256": "fc760709b103557442adc36a3ce788b48f5081cba2828e5e7fe7799ed33bb5ed"
+      },
+      {
+        "path": "V6_BO/public/nova/risk-workbench-read-scope.mjs",
+        "sha256": "472c992769994dc434004a3894f2bcbc02848764fc6644404055aa53be8a4194"
+      },
+      {
+        "path": "V6_BO/public/nova/risk-workbench-view.mjs",
+        "sha256": "d10f0a259d37477ae5e3d443a6d52f3046fa7361d0fe93e86d5024429db5b206"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline-host.mjs",
+        "sha256": "09f714d6fa8a1fc38ed9111d4405315d3cc3fabf39b2f4cbb251addc046b3065"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline-sheet.css",
+        "sha256": "597c6ba67e40cba3effede0cd48d98f82f66cdbf670eef010dfa912c1e9f8ff5"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/backtest-analytics.mjs",
+        "sha256": "75452eb7f24871889ed9ba9235e2bbb6c9f0b344c69a06f44085dec67ab90d92"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/backtest.mjs",
+        "sha256": "728301d529116cf2449be2abb7aed2f4824cd4ac6c51e23e9547926e955da515"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/book-session.mjs",
+        "sha256": "c44d48a4555810623d42dca2f1a518924988023767f7d6aaec50ab72712aae85"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/context.mjs",
+        "sha256": "9b10504ee61b16eafe3ff1b1793fb36470d39895be4e1e2cef05207920e9922b"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/factor-dictionary.mjs",
+        "sha256": "9eced6f53aedbd87eb504ef2d5bd967cf9925d335ee95cefb2ecaaca1888ac89"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/factor-performance.mjs",
+        "sha256": "a1046469e58223029ba46673b2ee3329dfb5dccb43534586fb9144acc5c1a2c2"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/home-performance.mjs",
+        "sha256": "86afd4aa073dffbf0088e7f6947518d92bc7f09d3a92f638a27e3d06688c0040"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/icons.mjs",
+        "sha256": "4b942bc05f6f7dcc3eb81f489a7ca1f4f6d806525215dfdf9090ce0a09279b99"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/import-wizard.mjs",
+        "sha256": "28dbc35650bb3a2246ccbabbfd728e142ddd968203991c04217d471236bb08ce"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/index-evidence.mjs",
+        "sha256": "956b69d09e6582846c91a7cac0d6217cb4ad338a5b78917eaa0a183ad45c7134"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/journal-data.mjs",
+        "sha256": "8f881c0046a64806362b5bfae7ca6f743117b9082aea11964cd55d12d74211d7"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/journal.mjs",
+        "sha256": "7c6018ceeefaed432550e48694574a9161f9028f9de14da873f0c58a5b4a8771"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/learning.mjs",
+        "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/market.mjs",
+        "sha256": "0195767d7e8ce7ed33c5d376f4c49c3eee0923c086713700b57675f71cb32d30"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/model-context.mjs",
+        "sha256": "8ec31e4461cce4f2c72b4d001496970135542eec8a54c54f44086995e0528397"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/numeric-factors.js",
+        "sha256": "4f60d5aa77291e9d9d532a139d230afc179b95a72bae9e03b07dc612d8fadb4a"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/numeric-factors.mjs",
+        "sha256": "3b2171ddc6d550b636e4e3e38d5630a8dc85e239c87ad8f0ee88629a8edcb455"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/overview.css",
+        "sha256": "78a51fe6db0ed440f960206676285cef899b6cfb53634bfe1a7dd3fec288c045"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/overview.mjs",
+        "sha256": "35d1412b93bf996c234d595955a2fc70e4fbdbd465b4cdfd9c4f555a9fa0b18f"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/pattern-evidence.mjs",
+        "sha256": "3d037f05cf213e10cb0c335ae5e28d961769447e3c115a0f3fcf2bc434d64182"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/preflight.mjs",
+        "sha256": "069649ddede181c26f92d94b43f6807a1c2636238de8e048d879c95089e6cddd"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/pressure.js",
+        "sha256": "df330861140f649ef1873cf4c98a7402072ea628a63bba6f9a103347271df53e"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/pressure.mjs",
+        "sha256": "be90b5794d02fa8f22925006528929f1503552505363b9e2fce06df1ec9c6710"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/quote-links.mjs",
+        "sha256": "208df2aa5e3850bf32f0907a0f757852c0114ab0d6806d4d7aad5b8bdf3e4514"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/recognize.mjs",
+        "sha256": "61d6f5fe57a8cfab66b2fd53e657a96a44f76b38ca36980f074394a4575735c0"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/review.mjs",
+        "sha256": "89d41d1868bf93781caa3638956b96a4554abead1c44421862fc1247443105c2"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/sample-kline.csv",
+        "sha256": "f8659346175e60334fdbb8bc53a6a3b48fb4321678d5ccbdf7b5469057b9613a"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/sample-quality.js",
+        "sha256": "834408f11541df3c3ae8b8d4ef5ad5561de40bffe96d336142db03237241a0b9"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/sample-quality.mjs",
+        "sha256": "efa0d5e2f4ebee7b6d48d63fb00d412c23be7842e7d367ec303ca10cfaeed7d1"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/settings.mjs",
+        "sha256": "c5de81aea97c5d8ddbb2b7a91f3d311c459652d306ddf0474c82df8a5b4491fa"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/signal-window.mjs",
+        "sha256": "96256f9dfd8a3d7629238ae1cb6d68f2252edf542f31c563d021c631b8f90d12"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/stock-risk-evidence.mjs",
+        "sha256": "237cabb6bd93321c1d62707a449096999f41eb3210c0cd278448f35b7c769606"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/structure-core.js",
+        "sha256": "e6a51d89e7832b20994e4aa32fbe4504cad7bfa21e58cbb87a6a3b3a674cb4a6"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/structure-events.mjs",
+        "sha256": "a25d662bbda7cef6612076ca37ab1301aff865bf2d9c42807650f16843c365c5"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/structure.mjs",
+        "sha256": "b0ad2facac6b83a71d8aed0fe322b0ed8239a748ed40075dc6b167561496c41a"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/ths-board-directory.mjs",
+        "sha256": "733b71c2ad6d10cd2787be010ed087e9432aaec580d6b45368f2f106205084a0"
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/web-notices.mjs",
+        "sha256": "4a580184afa48e0617eb63cdb0c03c26b91f292d2251e74b47af480fbbdcbf78"
+      },
+      {
+        "path": "V6_BO/public/nova/stock-roles.js",
+        "sha256": "9a49b7c78ae63d79bca4882859cd2d0b4fe0bb4d5c2fc6351c324c84694d5d12"
+      },
+      {
+        "path": "V6_BO/public/nova/stock-timeline.js",
+        "sha256": "7180353733defed75861d015ef32a554ddac3365e3ec7efc8ddce5074f862e3f"
+      },
+      {
+        "path": "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38"
+      },
+      {
+        "path": "V6_BO/public/nova/system-picks.mjs",
+        "sha256": "88b0cf1e90ce9a1fcf8bd8e1680f8be85a1ac0f2eabf77e94211819b3d80ea8f"
+      },
+      {
+        "path": "V6_BO/public/nova/tactics-view.js",
+        "sha256": "00ad147c6758929fc15bea58ea842dd023facf398b9308df290a638f89cc86d2"
+      },
+      {
+        "path": "V6_BO/public/nova/tactics.js",
+        "sha256": "f78517861e02342d6722791b31b703c13a4eba9b9baee57ec06ec8107b009138"
+      },
+      {
+        "path": "V6_BO/public/nova/terminal-workbench.js",
+        "sha256": "b9ffac88bcbbc2874d4715a4c90d06f52b4c034f645148ea23f21be042e21726"
+      },
+      {
+        "path": "V6_BO/public/nova/treemap-binary.mjs",
+        "sha256": "16aa680f39365bea3eb077517392f0e9b7a4bc043dac52ab6cc951cfb21848f9"
+      },
+      {
+        "path": "V6_BO/public/nova/turnover-crowding-view.mjs",
+        "sha256": "1915805ebdefa9302cc7d3ede85ad6b0f44f3ad40d5f674df392d3f583187334"
+      },
+      {
+        "path": "V6_BO/public/nova/ui.js",
+        "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5"
+      },
+      {
+        "path": "V6_BO/public/nova/vendor/lightweight-charts/fancy-canvas.LICENSE",
+        "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+      },
+      {
+        "path": "V6_BO/public/nova/vendor/lightweight-charts/LICENSE",
+        "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+      },
+      {
+        "path": "V6_BO/public/nova/vendor/lightweight-charts/lightweight-charts.standalone.production.mjs",
+        "sha256": "680b84e43263c5f6a2f48757f20d9410070d13f74033de0feb32cacd3b37bd36"
+      },
+      {
+        "path": "V6_BO/public/nova/vendor/lightweight-charts/NOTICE",
+        "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+      },
+      {
+        "path": "V6_BO/public/nova/vendor/ruptures/LICENSE",
+        "sha256": "f29c48be39fff974e2d631b2317c194409531cc86e16e05f3968ead0456bc920"
+      },
+      {
+        "path": "V6_BO/public/nova/vendor/tslearn/LICENSE",
+        "sha256": "c9c8a8ea6c789f502ad9a264e60448d31486f95f09512493cf1ced34a7f71871"
+      },
+      {
+        "path": "V6_BO/public/nova/workbook-view.js",
+        "sha256": "b7de9e90571d67c6fa394bf9d3ecc5d39f4f8b552f3514cc2c3750e64730bb6c"
+      },
+      {
+        "path": "V6_BO/public/nova/workbook.js",
+        "sha256": "c32f74eaa2ebf1b9e8d810719bf74f0444bce4ffd958ec0256cfdfdbf2d9d84c"
+      }
+    ],
+    "originalFixtureWidths": [
+      390,
+      1440
+    ],
+    "actualDeviceCertified": false,
+    "productionDataCertified": false,
+    "newBuildOrBrowserRun": false,
+    "extraSourceArchive": "May be supplied as optional additional deliverable; cannot become an extra originalF08 exit condition.",
+    "finiteRemainingAtThisReview": [
+      "Bind accurate final integrated candidate/actualtested/normalmerge identity to its own original complete gates and review result.",
+      "Deliver the real formal artifact path/hash together with separate141/historical/original41 status scopes and retained pending conditions.",
+      "Current837 gate-and-delivery finalCombination fields are stillnull/not-yet-submitted historical snapshot. Later immutable final receipt must bind actual identities."
+    ],
+    "doesNotRequireAllOtherOriginalItemsGreen": true
+  },
+  "integrationFindings": [
+    {
+      "id": "CONCURRENT837-EARLY-ACCEPTANCE-COUNT",
+      "severity": "blocking-document-accounting",
+      "remoteObserved": {
+        "topLevelAccepted": 23,
+        "topLevelRemaining": 18,
+        "topLevelDelta": 18,
+        "lastFormalAccepted": 18,
+        "conditionalCandidateIds": [
+          "B01",
+          "B06",
+          "C06",
+          "F04",
+          "F08"
+        ]
+      },
+      "finding": "59017 ledger saysaccepted23 and marks the5 new candidatesaccepted while effectiveOn saysconditional and formal18. This repeats the previously corrected local machine-readable count problem.",
+      "requiredCorrection": "Carry forward the local formal18/remaining23/delta13 fix. KeepB01/B06/C06/F04/F08 pending plus candidateAcceptance; proposed23/remaining18 separately until each original condition has actually occurred. Do not drop the newly completedB06/C06 evidence."
+    },
+    {
+      "id": "B01-ROUTE-CORRECTION-PRESERVATION",
+      "severity": "nonblocking-inheritance-note",
+      "finding": "B06 candidateCoverage.zzshareDistinctRoutes=64 expressly inherits the old audit count; its review labels it retained historical. Local B01 independently corrected current distinct route union to63scalar+5explicit=68. Preserve both identities, label64 historical, and do not overwrite that newer current correction when incorporatingB06."
+    },
+    {
+      "id": "F08-EXTRA-ZIP-GATE",
+      "severity": "blocking-for-old-local-snapshot-only",
+      "finding": "Old local master makesfullZIP mandatory. Remote original-scope review and verified existing HTML support removing that extra gate while retaining optional source delivery."
+    }
+  ],
+  "sourceHashVerification": [
+    {
+      "originalId": "B06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 24784,
+      "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 11175,
+      "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 3417,
+      "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 2823,
+      "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 39050,
+      "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 289653,
+      "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 46074,
+      "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/config/data-source-catalog.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 2109,
+      "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/data-source-readiness-audit.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 35417,
+      "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/data-source-lineage.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 7104,
+      "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/e2-market-evidence-coverage.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 8929,
+      "sha256": "8468d35ceb48d1420f569f1cab9b2a619d0e1219165fd4b39a44f3d07777ba92",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/evidence-contract.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 17138,
+      "sha256": "d96c7a382b54ab2e4d497b5180a44853728476e6be5daf5f689301cd4d4262c7",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/public/nova/shortline/market.mjs",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 43982,
+      "sha256": "0195767d7e8ce7ed33c5d376f4c49c3eee0923c086713700b57675f71cb32d30",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/intelligence-research.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 91742,
+      "sha256": "6a252445def39ee3fb038871f1c106e41b188c1490924a138bb8546a430b4151",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 16717,
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/eastmoney-current-board-members.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 18142,
+      "sha256": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/research-sector-structure.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 6422,
+      "sha256": "f6c0e9c1a8ad5ec3fc53916752dba73524a39a204078dd246a5f31ad487c2746",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/research/shortline-auction-observation.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 3778,
+      "sha256": "9cf9a4df211fdeadeef92423e14b505c85f7e325d590dfd9e5363b2e14ce1bcc",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/research/shortline-v6-data.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 46897,
+      "sha256": "51bae0abeb810e4db2a740874c582cd8f0eb814062e5fda5613b99f9060569e6",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/lhb-evidence.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 7610,
+      "sha256": "94f6181791c781182877ac1722228be43e81d5e1b9858e0bd27c2febb0da6209",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/em.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 130550,
+      "sha256": "b870999d437d8f379c9723d6fea69efa48bbfc35790f14dc64c2d619358004e7",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/close-review-evidence.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 23400,
+      "sha256": "61924ca5b792487043f730de3c00f5cec75533f413241f0fec84d8077e79d46d",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/public-stock-financials.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 16906,
+      "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/decision-evidence.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 25283,
+      "sha256": "e6281cd1219803574dae30f1648f580e51d0e30fe867c88b4fb3635c5cea7586",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/src/core/research-announcement-chain.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 5747,
+      "sha256": "a00d2a974b59821ab4794439b7f397d06d8ff4a405c775edaf5a80844907ed5f",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/scripts/audit-data-source-readiness.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 2931,
+      "sha256": "0145b0a34f7804aeab5209abcd15197daafdc72c5ae9096039b37ece1aaf6316",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/tests/shortline-market-engine.test.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 6832,
+      "sha256": "080bbcd8041c813d692220f0d690e0857bb5b8402f0ea1aa7ed475ec9c609384",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/tests/shortline-auction-observation.test.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 3865,
+      "sha256": "43a5789636c7cbb4fe05a62148b19c47939f46a04f02f45dde6fde9a7f4ab29b",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "B06",
+      "path": "V6_BO/tests/data-source-lineage.test.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 8816,
+      "sha256": "e41d603dd2c6120229bf1ca39563baa3d217a0d928cea087ed4a38fb4332bc18",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 20508,
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/unified-strategy-project.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 3037,
+      "sha256": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/unified-run-audit.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 1802,
+      "sha256": "beecf0aff05505d06e24f54478881f0869df98d2fdf577d010350dae10425434",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/historical-validation.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 9131,
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/strategy/model-experiment.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 14755,
+      "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/research-trading-rule-evidence.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 4630,
+      "sha256": "5da8ac7bfc2dfa956835bfc7685d102fe3ac3d40f57b65c542f85d4aafdee0fb",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/research-order-session-rules.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 6967,
+      "sha256": "6c5cfd78ea50560bcc167e556b84cc3db87119b93c233994c29988565a90de00",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/research-price-cage.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 5231,
+      "sha256": "0c5585f186299aa5434c1ee3923aa2ed9fb81275e10c09cf1653ff721e3ca5ea",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/research-calendar-source.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/config/research-calendar-2026.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 30639,
+      "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 49141,
+      "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 7046,
+      "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/paper-account-ledger.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 12054,
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/trading-fees.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 7559,
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/execution-risk.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 1685,
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/myrules.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 19627,
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/src/core/corporate-settlements.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 9847,
+      "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 7711,
+      "sha256": "b7dfeacd4d15d028fd81d4702988d1a91150d49682c91888fd0238fe47c1f877",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/tests/phase4-execution-limit-integrity.test.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 12983,
+      "sha256": "64a34d9aa02bd1b50edaba42f4631913528eab9020bd4bc3e21d38297fb76b52",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/tests/native-strategy-experiment.test.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 28529,
+      "sha256": "4260ddc127efa65694cd6c457a7090eb293e857c2d7d35e6fec90393cb07d92f",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "V6_BO/tests/stage4-trading-rule-evidence.test.js",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 3427,
+      "sha256": "2b48bce6160d984c96184ace0ad030e35402c5e909b6e087cc9cec71a99f78cf",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 29642,
+      "sha256": "7181a5dce18c8ac83a91bf6abaf6b8b82527e59b56a15d9df23242bb77a80bac",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-paper-boundary-20261207.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 10488,
+      "sha256": "6e71297acf494c9930c77f8f63a9945b650451aca3819e63eed079c571f05ff0",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-exit-review-20261207.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 26487,
+      "sha256": "22e43d360739894a7fb53226718d54be4314918979fca8944a882b8cae378e8d",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 1312,
+      "sha256": "adf4e6bff90e41225513b0195a423e91e44d2c1928e0444d6fe3aa638b50729f",
+      "sameBytesAtReviewedCommit": true
+    },
+    {
+      "originalId": "C06",
+      "path": "docs/validation/fayo-stage4-20261203/account-close.rules.md",
+      "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "bytes": 7325,
+      "sha256": "777522b17ac68eb64a426d85f0868fb0a5a6ced98462b80a9a4e390224a00d8c",
+      "sameBytesAtReviewedCommit": true
+    }
+  ],
+  "decision": {
+    "B06CandidateSupported": true,
+    "C06CandidateSupported": true,
+    "F08ExistingHtmlPackageReusable": true,
+    "newRuntimeBlockerFound": false,
+    "newTestsRequiredForThisReadOnlyReview": false,
+    "unmodified59017LedgerReadyForAuthoritativeAcceptance": false,
+    "reason": "Preserve actual completed scope and correct premature counts; final exact candidate mandatory gates/review/normal same-tree merge still need actual evidence. CI result is not certified by this scope review.",
+    "formalCountNow": 18,
+    "proposedCountAfterOwnConditions": 23,
+    "formalAcceptanceDeltaByReview": 0
+  },
+  "operations": {
+    "networkRequests": 0,
+    "newTests": 0,
+    "runtimeEdits": 0,
+    "repositoryWrites": 0,
+    "ledgerEdits": 0,
+    "providerRequests": 0,
+    "productionRequests": 0,
+    "messages": 0,
+    "newCosts": 0,
+    "scratchReviewFilesWritten": 1
+  },
+  "retainedLocalReview": {
+    "path": "/workspace/scratch/60ab9e82daa8/verification/original41-master-final-review.json",
+    "bytes": 13353,
+    "sha256": "8c94de2ab67b3cd1fe4cef407133973c75879d417f2f549a37a3adf2c5f22bab"
+  },
+  "selfReferencePolicy": "Standalone immutable review of preexisting Git objects and local evidence; no modification of reviewed master or ledger, no self-referential master hash."
+}

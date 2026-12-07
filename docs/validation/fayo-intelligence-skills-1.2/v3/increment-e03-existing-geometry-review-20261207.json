@@ -1,0 +1,897 @@
+{
+  "schemaVersion": 1,
+  "scope": "Only read existing #836 retained geometry reports to disambiguate six conservative contrast observations; no browser rerun and no runtime edit.",
+  "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "actualTestedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+  "actualRunId": 47841373819,
+  "actualJobId": 146705619068,
+  "archive": {
+    "id": 16071961141,
+    "name": "v6-isolated-ui-geometry-4352",
+    "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+    "bytes": 115443636,
+    "sha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+  },
+  "sources": [
+    {
+      "path": "V6_BO/scripts/fayo-contrast-audit.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-contrast-audit.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 8691,
+      "sha256": "21937405f72809a7e04680f3d3d035a170eeaa9b665757429d032b01163812cd",
+      "gitBlob": "1211e239bc76acebd159be18cd03b012fa3f0c42"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-safe-area-browser-check.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-safe-area-browser-check.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 4474,
+      "sha256": "d01a8b821476f067993004afb6145a2748a20a712cd0d411f262e5424494c171",
+      "gitBlob": "4d2bb19795795e6610909a6d24bd12dd6ced10e9"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-browser-check.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-browser-check.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 110157,
+      "sha256": "1a2293c277dd97d15f8170fedc0c8053285e26b97c357368003ae76a113c3a06",
+      "gitBlob": "e7013a56cf810269e0253061ce6532c8bb070be3"
+    },
+    {
+      "path": "V6_BO/public/nova/close-review.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/close-review.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 32462,
+      "sha256": "db7213c9330e157174fc81358b68e98cfc574a23a7693386f56c954b16ab54ea",
+      "gitBlob": "87a09953496d511bec63f1cf9f088919b5f381ee"
+    },
+    {
+      "path": "V6_BO/public/nova/fayo.css",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/fayo.css",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 202566,
+      "sha256": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8",
+      "gitBlob": "c1f35b2bde929392c763429b802cff3fcaed01e1"
+    },
+    {
+      "path": "V6_BO/public/nova/product-shell.css",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/product-shell.css",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 153097,
+      "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+      "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+    }
+  ],
+  "reports": [
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-close-review-320.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-320.json",
+      "bytes": 6801,
+      "sha256": "448a6e0a8d2730bd8262ae152c51dc0e8ccc434dd3a90f10bb9b8325404f91f1",
+      "originalCounts": {
+        "checked": 222,
+        "pass": 211,
+        "fail": 0,
+        "unresolved": 11,
+        "exempt": 0,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6,
+          "composited-effect": 5
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "composited-effect",
+          "status": "pass",
+          "count": 5,
+          "minRatio": 6.812,
+          "threshold": 4.5
+        }
+      ]
+    },
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-close-review-390.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-390.json",
+      "bytes": 6801,
+      "sha256": "4a0574b2f0073b986d2b16fd2e39efcb2b8a6bec583397768375ecd2436df20e",
+      "originalCounts": {
+        "checked": 222,
+        "pass": 211,
+        "fail": 0,
+        "unresolved": 11,
+        "exempt": 0,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6,
+          "composited-effect": 5
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "composited-effect",
+          "status": "pass",
+          "count": 5,
+          "minRatio": 6.812,
+          "threshold": 4.5
+        }
+      ]
+    },
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-close-review-402.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-402.json",
+      "bytes": 6801,
+      "sha256": "a6f24f8d087e757cacde6d014199811864d0f659888d0c770b8a7fc01b51b02e",
+      "originalCounts": {
+        "checked": 222,
+        "pass": 211,
+        "fail": 0,
+        "unresolved": 11,
+        "exempt": 0,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6,
+          "composited-effect": 5
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "composited-effect",
+          "status": "pass",
+          "count": 5,
+          "minRatio": 6.812,
+          "threshold": 4.5
+        }
+      ]
+    },
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-close-review-768.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-768.json",
+      "bytes": 5445,
+      "sha256": "8e87364ad61dcd8658526255977e28b9b995e489dcdc32b0e83a3f26bd4713be",
+      "originalCounts": {
+        "checked": 222,
+        "pass": 216,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        }
+      ]
+    },
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-close-review-1366.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-1366.json",
+      "bytes": 5447,
+      "sha256": "db0b17a9628ccfe7ece1e9cdf5af9aac90cb62b64b3832e5da31e4943e068419",
+      "originalCounts": {
+        "checked": 246,
+        "pass": 240,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        }
+      ]
+    },
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-close-review-1920.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-1920.json",
+      "bytes": 5447,
+      "sha256": "b4b6916c18b0a0b1a2e0fc350f6e81fe2e5e8606cf16111bde54895c249357b5",
+      "originalCounts": {
+        "checked": 246,
+        "pass": 240,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        }
+      ]
+    },
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-workspace-pulse_review-390.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-workspace-pulse_review-390.json",
+      "bytes": 6811,
+      "sha256": "282098d4b6281aaabefb72ad3b7e76831282cf7a3b090d92aa084c07373012b6",
+      "originalCounts": {
+        "checked": 297,
+        "pass": 286,
+        "fail": 0,
+        "unresolved": 11,
+        "exempt": 2,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6,
+          "composited-effect": 5
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "composited-effect",
+          "status": "pass",
+          "count": 5,
+          "minRatio": 6.812,
+          "threshold": 4.5
+        }
+      ]
+    },
+    {
+      "archiveEntry": "4019fc874d89/fayo-contrast-workspace-pulse_review-1366.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-workspace-pulse_review-1366.json",
+      "bytes": 5457,
+      "sha256": "43d8f0f8e4107962fb82f62b9ed8a16e2663482fa94172cc00d415f347e5726c",
+      "originalCounts": {
+        "checked": 321,
+        "pass": 315,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 2,
+        "truncated": false,
+        "unresolvedReasons": {
+          "image-or-gradient": 6
+        }
+      },
+      "selectedSixSurfaceProfilesAreIdentical": true,
+      "allSurfaceProfiles": [
+        {
+          "node": "h3",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 8.899,
+          "threshold": 4.5
+        },
+        {
+          "node": "span.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        },
+        {
+          "node": "strong",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "span",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 14,
+          "threshold": 4.5
+        },
+        {
+          "node": "small.fy-muted",
+          "reason": "image-or-gradient",
+          "status": "pass",
+          "count": 1,
+          "minRatio": 9.156,
+          "threshold": 4.5
+        }
+      ]
+    }
+  ],
+  "sixGradientProfiles": [
+    {
+      "node": "h3",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        243,
+        237,
+        247,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-close-reason",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(120deg, rgb(33, 28, 64), rgb(20, 25, 48))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 14,
+      "maxRatio": 15.079,
+      "count": 1,
+      "index": 1,
+      "sourceRole": "股票名称标题"
+    },
+    {
+      "node": "small",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        193,
+        189,
+        223,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-close-reason",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(120deg, rgb(33, 28, 64), rgb(20, 25, 48))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 8.899,
+      "maxRatio": 9.585,
+      "count": 1,
+      "index": 2,
+      "sourceRole": "股票代码小字"
+    },
+    {
+      "node": "span.fy-muted",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        200,
+        192,
+        212,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-close-reason",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(120deg, rgb(33, 28, 64), rgb(20, 25, 48))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 9.156,
+      "maxRatio": 9.861,
+      "count": 1,
+      "index": 3,
+      "sourceRole": "股票题材说明"
+    },
+    {
+      "node": "strong",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        243,
+        237,
+        247,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-close-reason",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(120deg, rgb(33, 28, 64), rgb(20, 25, 48))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 14,
+      "maxRatio": 15.079,
+      "count": 1,
+      "index": 4,
+      "sourceRole": "涨停原因标签"
+    },
+    {
+      "node": "span",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        243,
+        237,
+        247,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-close-reason",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(120deg, rgb(33, 28, 64), rgb(20, 25, 48))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 14,
+      "maxRatio": 15.079,
+      "count": 1,
+      "index": 5,
+      "sourceRole": "涨停原因正文"
+    },
+    {
+      "node": "small.fy-muted",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        200,
+        192,
+        212,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-close-reason",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(120deg, rgb(33, 28, 64), rgb(20, 25, 48))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 9.156,
+      "maxRatio": 9.861,
+      "count": 1,
+      "index": 6,
+      "sourceRole": "原因卡片的来源/日期说明（具体来源取决于原夹具）"
+    }
+  ],
+  "safeAreaSpecificObservation": {
+    "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-033a23439361.log",
+    "bytes": 5210,
+    "sha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+    "counts": {
+      "checked": 297,
+      "pass": 291,
+      "fail": 0,
+      "unresolved": 6,
+      "exempt": 2
+    },
+    "afterInsetsCleared": true,
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "persistedElementDetails": false,
+    "relationship": "The same-source Native close-review reports identify exactly six gradient text profiles on article.fy-close-reason and already classify each pass in the second-pass bounds. The safe-area script printed only aggregate counts, so exact element-by-element equality with that specific 844×390 snapshot is an inference, not a separately retained direct measurement.",
+    "doesNotCertifyPhysicalIOS": true
+  },
+  "conclusions": {
+    "newlyFoundProductFailures": 0,
+    "sixProfilesAlreadyPassInExistingReports": true,
+    "originalConservativeUnresolvedCountsPreserved": true,
+    "secondPassBoundsMinimumRatio": 8.899,
+    "requiredRatio": 4.5,
+    "originalCollectorBehavior": "Keeps original conservative counts; profiles separately bound opaque gradients and composited surfaces. Thus unresolved in the first count is not identical to unresolved in the retained second-pass profiles.",
+    "scopeLimit": "This finding is restricted to these six known gradient profiles in eight existing same-version reports. It does not certify all accessibility, all nine final-FAYO viewport widths, physical phones, or a live market.",
+    "minimumNextStep": "Inherit these existing profile results and retain the original aggregate plus its exact-snapshot storage limit. Do not open six repair tasks or rerun the whole UI. Continue only separately recorded original E03 gaps."
+  },
+  "operations": {
+    "productionRequests": 0,
+    "newBrowserRuns": 0,
+    "runtimeEdits": 0,
+    "repoEdits": 0,
+    "costsAdded": 0
+  }
+}

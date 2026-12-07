@@ -1,0 +1,14 @@
+{
+  "checked": 26,
+  "pass": 26,
+  "fail": 0,
+  "unresolved": 0,
+  "exempt": 0,
+  "truncated": false,
+  "unresolvedReasons": {},
+  "failExamples": [],
+  "unresolvedExamples": [],
+  "svgElements": 0,
+  "elementsVisited": 51,
+  "surfaceProfiles": []
+}

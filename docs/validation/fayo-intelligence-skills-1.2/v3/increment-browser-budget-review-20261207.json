@@ -1,0 +1,1101 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-07T15:56:30.809154Z",
+  "purpose": "Bounded independent read-only review of the requested browser job budget edit and inherited E03 evidence bytes. No new browser run or test suite.",
+  "outcome": "no-blocking-defect-in-reviewed-budget-change-or-final-e03-evidence-copy",
+  "candidate": {
+    "worktree": "/workspace/scratch/60ab9e82daa8/original41-integrated",
+    "observedHead": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "comparisonBaseline": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "baselineTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "finalRemoteHeadNotYetProvided": true,
+    "reviewBindsWorkingFileHashesNotUncreatedCommit": true
+  },
+  "workflowChange": {
+    "path": ".github/workflows/v6-ui-browser.yml",
+    "before": {
+      "bytes": 14970,
+      "sha256": "96d2ed2481cf36008ec28f87e26c196c87116db3ad33b2c7a72810d7e9f116f8",
+      "gitBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1"
+    },
+    "after": {
+      "bytes": 15279,
+      "sha256": "eb3a8fd99e2b231eef88573af4681e98a67a55e1c5c36b2eae813061f72373d6",
+      "gitBlob": "3120410a1d2e485336cf90c8dfc1b423847ab3d3"
+    },
+    "changes": [
+      {
+        "field": "jobs.visual-geometry.timeout-minutes",
+        "before": 25,
+        "after": 35
+      },
+      {
+        "kind": "explanatory-comments",
+        "addedLines": 4,
+        "content": [
+          "    # PR837 completed all 66 batches and the following suites near 25 minutes,",
+          "    # but the job/report concluded cancelled. The cause is not explicit in logs.",
+          "    # Retain every command/assertion/interaction deadline; allow report/upload",
+          "    # and cache finalization within a bounded 35-minute total budget."
+        ]
+      }
+    ],
+    "onlyThoseChanges": true,
+    "nonCommentContentIdenticalAfterReversingSingleTimeoutValue": true,
+    "exactDiff": "diff --git a/.github/workflows/v6-ui-browser.yml b/.github/workflows/v6-ui-browser.yml\nindex b41116148..3120410a1 100644\n--- a/.github/workflows/v6-ui-browser.yml\n+++ b/.github/workflows/v6-ui-browser.yml\n@@ -27,7 +27,11 @@ jobs:\n     # research36, then the final retained static interaction suite. No assertion\n     # failed. Keep every command, viewport and per-interaction deadline; allow\n     # a bounded 25-minute total budget for this complete serial acceptance job.\n-    timeout-minutes: 25\n+    # PR837 completed all 66 batches and the following suites near 25 minutes,\n+    # but the job/report concluded cancelled. The cause is not explicit in logs.\n+    # Retain every command/assertion/interaction deadline; allow report/upload\n+    # and cache finalization within a bounded 35-minute total budget.\n+    timeout-minutes: 35\n     defaults:\n       run:\n         working-directory: V6_BO\n",
+    "allOriginalCommandsParametersConditionsEnvironmentsAndStepOrderUnchanged": true,
+    "originalJobBudgetIsDistinctFromPerInteractionDeadlines": true
+  },
+  "unchangedScope": {
+    "catalog": {
+      "path": "scripts/ci/browser-suites.json",
+      "bytes": 4020,
+      "sha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+      "gitBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b",
+      "matchesBaselineBytes": true,
+      "batchCount": 66,
+      "nonOptionUniqueScriptPathCount": 69,
+      "matches837ActualExecutionArgumentMultiset": true
+    },
+    "scriptPathCountingRule": "Unique non-option catalog arguments, including the existing tests/helpers/stage4-research-layers-browser-check.cjs; no assumption that every path begins scripts/.",
+    "all69OriginalScriptBytesEqualBaseline": true,
+    "viewportAndPerInteractionDeadlineAndAssertionContentUnchanged": true,
+    "scripts": [
+      {
+        "path": "V6_BO/scripts/fayo-advanced-safety-browser-check.js",
+        "bytes": 14904,
+        "sha256": "988b0a860065274df97a51f278c06efb4d90fe1538bc98bedd1cfeb17c0ff01b",
+        "gitBlob": "d525b317cda6a882317cc8de094c81c1a8938558",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-ai-explanation-browser-check.cjs",
+        "bytes": 153,
+        "sha256": "06ce847b921d58413c98ce4ce738bbac11f4f5b2d424b2b97fe67fdb5b903bb7",
+        "gitBlob": "b9dc7968e8d1db5e1333d12a68dc7c657dbfc741",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+        "bytes": 22701,
+        "sha256": "ad97126322098551f977915183bffdf0f80ff7e0587f7c5e0ef2f2c4889dfd6c",
+        "gitBlob": "40365ed56acf47f53c045b757be40ae55618b38d",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-authority-cost-browser.cjs",
+        "bytes": 5889,
+        "sha256": "65487e9432f4a4ae212bf91438767ec023f1e9a597815ba3510c53b24d8eebd2",
+        "gitBlob": "e681be426ab7ab7a27405b5002eb19ba1da3f711",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-authority-linkage-browser-check.js",
+        "bytes": 12300,
+        "sha256": "84b8a31182925c4637b77dd977db4f0af62f75c2fd366b2c10f69d55a9550e56",
+        "gitBlob": "7f47848a34c23fa93eb03dedde0b5f42ac79d389",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-browser-check.js",
+        "bytes": 110157,
+        "sha256": "1a2293c277dd97d15f8170fedc0c8053285e26b97c357368003ae76a113c3a06",
+        "gitBlob": "e7013a56cf810269e0253061ce6532c8bb070be3",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-capability-account-browser-check.js",
+        "bytes": 18229,
+        "sha256": "22e46bd0e134b7895c5e6e476f619e06ca28203dc567ee8d2ea8ead546b7af20",
+        "gitBlob": "0e7e721b14251cee0779e6fd61cf57d1e226a972",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-capability-closure-browser-check.js",
+        "bytes": 20953,
+        "sha256": "989c89f1bfc011a5e35809ba63f03f02a110a4afa554105cf826852afb9a9fb4",
+        "gitBlob": "d0fb2c203edd68419ac7df3e993177cd13aa9da7",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-capability-final-browser-check.js",
+        "bytes": 18230,
+        "sha256": "f9d42c95debb86bbed688b81032c2d912241bf3440777b88803755a3a6f9c20e",
+        "gitBlob": "9eeb5a21d97f75927239a6f6aaeed1beb08fb5e7",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+        "bytes": 21840,
+        "sha256": "484539f6493759c8345894a2e92a1cea4ed9f151717c48c581b36a0867deba1f",
+        "gitBlob": "be795f0d514e86a68be340c07bc49a691efcb56c",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-capability-research-browser-check.js",
+        "bytes": 16232,
+        "sha256": "e54ec28544ec8175744352d395cc804a5277bc4579463b4a2ae6a190629dbb7e",
+        "gitBlob": "1ba5cde2abf7dbd7254f85c650aee408c063511c",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-chart-ink-browser-check.js",
+        "bytes": 9107,
+        "sha256": "5b0935acd37c73c4b257971f402896d43e157a4645844a9ca2954c25a5e9f485",
+        "gitBlob": "a1e4b9163b375489bac0b150a7f3df3d5ccb6619",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-close-freeze-browser-check.js",
+        "bytes": 5533,
+        "sha256": "f073250c3ae18bd483b8226d307f24fde104d2298e3a715525eae01c4352da28",
+        "gitBlob": "ed315e7a3221ead872307cf20cf3c738d920a684",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-command-evidence-browser-check.js",
+        "bytes": 11188,
+        "sha256": "55e67d0a8a3d58ef3bc37e01a28fa44cf5cc04a48cedd31b24e73022491871d8",
+        "gitBlob": "2cf5e3ca542808c6f1ff8afa6b6a06787e3e9ad9",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-decision-browser-check.js",
+        "bytes": 32582,
+        "sha256": "12310957d2ef671e28d03a179ac45fdaa543f3f363a55e02cb72cd978928b277",
+        "gitBlob": "626aea3fd9b321db6277330160712bdbe788d7ec",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-deep-research-browser-check.js",
+        "bytes": 29394,
+        "sha256": "e22c9adc34f3d6de03125c227cbdbb3e66cc9262a5c90ca7971059743724d1e1",
+        "gitBlob": "cadcb6b1f64c88175f5042e179f7788c7d02cd6a",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-evolution-browser-check.js",
+        "bytes": 16702,
+        "sha256": "cc63b99bcf0325bd08736b5d16536553181ab2828535ebe1f750e34a8ffe54da",
+        "gitBlob": "359808f8bd5aa864cd29be6a3cddb533e2b56ae4",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-execution-browser-check.js",
+        "bytes": 14195,
+        "sha256": "f009a8c288ee2f40c49ce6a44156251ffb626c628e7bce03ae18bf2ff4c86da0",
+        "gitBlob": "c499bd2f8abf6b8d19d179e03e47600491cf5174",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
+        "bytes": 18385,
+        "sha256": "8719247b9e9a06600e1db1787e6337f9280008095700d00f4732d5d897fa8ffa",
+        "gitBlob": "93a97966f07c77dc387eac5833db30cbe7d46586",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-frontend-resources-browser.cjs",
+        "bytes": 13371,
+        "sha256": "11eedaf22923ca7d560f05544a661f17754ad7f9db8f05f4a925939824c68ba7",
+        "gitBlob": "8153904f11d98259a2ab4468a5d3a7a212dbc278",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-intelligence-browser-check.js",
+        "bytes": 27105,
+        "sha256": "dec78cebbd3b4507c091ddbc8d5811dc0759a96371627e5cbd0dc2609b984360",
+        "gitBlob": "51f7573b7d32e6831408649ff1cc8c7f7e50a8a4",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-intraday-discovery-browser-check.js",
+        "bytes": 10746,
+        "sha256": "cbfc3f61a5966f2262d7b68b2ac6e99ea301c29e69e0f0be9cb02d59b487a4b1",
+        "gitBlob": "978b94c89c8af5b29a5dca491a200dd72038df5e",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+        "bytes": 17066,
+        "sha256": "e9fb6a40a30acefdd0c9010f55b6da16d1dab40b30c250b6715418e9829d64a2",
+        "gitBlob": "a1ab258f726299272d6c48a957a3ba001d2a0438",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-manual-loop-browser-check.js",
+        "bytes": 11250,
+        "sha256": "86fd4fa807f3518ad1dd0f0fb956c514eb60a9a7856b343543e1a5121e2df78d",
+        "gitBlob": "710d6de52860e8061d6d1b4e931974ec9a09f2aa",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-offline-entry-browser-check.js",
+        "bytes": 3109,
+        "sha256": "03664027ac053d9e0c66216889f86a8e2afcd4db8dfc19059e077665ed86fce4",
+        "gitBlob": "eadd261c69d6a96d363d20f52c83f5775caef919",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-operations-browser-check.js",
+        "bytes": 34114,
+        "sha256": "2cef6f4e9fcd3534234f892c211358f4d9fdfffb3303da4a39927d48ec3fedde",
+        "gitBlob": "bbac80d7026a58576c7ae1f60c186b3a7231fe48",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js",
+        "bytes": 25518,
+        "sha256": "b20f3a2154707315e9fcf92f6882e2f868b4a07735e43797858cac36587ffa53",
+        "gitBlob": "e1d72e37214ec98f30fb66d3a3f95402901354fb",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+        "bytes": 27361,
+        "sha256": "db8983ec5d0cf7ad414e46bcd7f3aee5c708a30d0ffb81fbca2aa9f86c50b5b1",
+        "gitBlob": "629ffff2bb9226f5956fc331394bd31e0e5c3288",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-pending-evidence-browser-check.js",
+        "bytes": 10829,
+        "sha256": "ce28fae6c6342d71bee62e8a7fd289d884dbbe2988c9ee3164620da2a7f93521",
+        "gitBlob": "2f7712d7787ff9c3a0a65cc5f080d3a3d362cabd",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+        "bytes": 8523,
+        "sha256": "129b88d77fff1628e683d5734138d618b3bed154f6f4ff8965ce4109899c26d9",
+        "gitBlob": "3a463221e8aecf2f0218ffb929a12d839e866e56",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-product-browser-check.js",
+        "bytes": 3311,
+        "sha256": "4a17968f9ede7b5b98e9f8c1c0d8cebe28c53e14cafab28d51fd999e4be47326",
+        "gitBlob": "b4f655784da115d81e6c7800eb9d114fda6b3f36",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-product-close-browser.cjs",
+        "bytes": 6263,
+        "sha256": "f735d0e5aec4f10a768ded163ed31244c01a708a67a3c3d30e1d15caae5c85a5",
+        "gitBlob": "5e553be344be22a5836f87f1a9cdc1e4f4fbfdc1",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-product-export-browser.cjs",
+        "bytes": 7650,
+        "sha256": "8094b450fa5cf36e7e22f86ebf7eececd7127e70aa98662ae21d5e37972939aa",
+        "gitBlob": "31d9fbb81dfde4e21b3ec14864f759c21ee52647",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-radar-card-browser-check.js",
+        "bytes": 7123,
+        "sha256": "d05c06904247efcc2d67db633e061abed5a128a20406c2d89af76db88f6cac1c",
+        "gitBlob": "b82f6abd4f83c12856033c1b28934a691137fb1f",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-records-storage-browser.cjs",
+        "bytes": 9650,
+        "sha256": "c6a3ffd57554782b865340a2653f935aaef336cca2f334d33e3103bb715e9408",
+        "gitBlob": "37bef67f68ca7d5f1f2b77d45d06bbabd5abd5a1",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-replay-boundaries-browser-check.js",
+        "bytes": 13519,
+        "sha256": "789c6664442caf941c843c664ac127da3707ef33f40e8892c1cf76dc6ecf7e8b",
+        "gitBlob": "8c31bb1432dc428ae56c291cda5b90736215078b",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-research-discipline-browser-check.js",
+        "bytes": 30525,
+        "sha256": "7566906b1599c7b3aeb4d3ec450ba183531c8cc811695771f71503ee1c9c4561",
+        "gitBlob": "aae51313e9277e97c90674458b09787899d5a81a",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-research-knowledge-browser-check.js",
+        "bytes": 13271,
+        "sha256": "3516cbd596d98d9e317eca6754cebc9c6c35d9d9641dff64696bac782be94781",
+        "gitBlob": "81f02c486cf05b7a929c44843879c84dcc575188",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-risk-browser-check.js",
+        "bytes": 45169,
+        "sha256": "9b6caa642e6df2b2554b1cc3b75840195b57696bf3e2015d99aaa19caf1157da",
+        "gitBlob": "552f5cf9f95ad754097acd04a63503d1124f19b5",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-risk-execution-evidence-browser.cjs",
+        "bytes": 23837,
+        "sha256": "ddf7d1aa1352e253b1101d26faa2894d176c161aa1fd48bc9c2b4fff1f5284f0",
+        "gitBlob": "bb60e1afcbebe679b8b91ee2f9e9687e46dc19f1",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-safe-area-browser-check.js",
+        "bytes": 4474,
+        "sha256": "d01a8b821476f067993004afb6145a2748a20a712cd0d411f262e5424494c171",
+        "gitBlob": "4d2bb19795795e6610909a6d24bd12dd6ced10e9",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-selection-template-browser.cjs",
+        "bytes": 3093,
+        "sha256": "61d8b6b0aadd812ccb4560b2dfcba5ee2f8c01a6b64883f53bca1e6907a75709",
+        "gitBlob": "b110ffc2c52ebff45c781b9084d11b80e1137eae",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-session-paths-browser-check.js",
+        "bytes": 9603,
+        "sha256": "faaa6ac66139d55d6102253c3ab2d6267b70d82addc1886348defd4e80d2c3a0",
+        "gitBlob": "fa9076fd4fa905f9789590024b5632906dabf84a",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-settings-browser-check.js",
+        "bytes": 22360,
+        "sha256": "85b3e4b4417d5c906af2d07cdb6970214eaadc9adc52d899edbcc070abdb4010",
+        "gitBlob": "e2fa4a9465a7f0c2643ed298f2454142c7813551",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-source-review-browser-check.js",
+        "bytes": 12879,
+        "sha256": "6937928fdf539da92762add6962c227f1893747d4fa084f01948da0d434b6ec2",
+        "gitBlob": "cb6ee9e80a211cdc7b81f4bd137ffcd246be6b55",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+        "bytes": 9707,
+        "sha256": "da531776063cbbfd4aa98b99edc7b6c1e6aa0616a491307045faa1dc47e3f766",
+        "gitBlob": "fe0a91f1469054dcdfbd7fee8dafd1e0c09882f3",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/shortline-notice-history-browser-check.js",
+        "bytes": 5087,
+        "sha256": "721688ddf9c1804a0bbea896f09cc982eb4902f5757a2b9ef15432d5e855a160",
+        "gitBlob": "d17fd9e187fa3d4c3912bc3c4dd01cf519892a5d",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-cache-upgrade-browser-check.js",
+        "bytes": 5475,
+        "sha256": "ad9dfcf2697384e805ca6ac32857238c8d93c35a7a8426b55fc7b0500a5fe35c",
+        "gitBlob": "9867bdfc8ffbef74367c2053f8eaf8164d9e297c",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-learning-workbench-check.js",
+        "bytes": 13125,
+        "sha256": "bce651d02c382712610f78e682be9c7150695ee53dec9444e8a6f66f4922d1c4",
+        "gitBlob": "31b933a06b739817bdc670787fda4fdaafa2abfd",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-market-linkage-check.js",
+        "bytes": 8775,
+        "sha256": "2efa9f4c4c493bad4fa8acd7bde8699dd9817cf4111fd5ba1cfb937457af3cc3",
+        "gitBlob": "982f4634314a26a450a844211c7e87b38bfc23c4",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-mobile-roles-browser-check.js",
+        "bytes": 6556,
+        "sha256": "037ff52c5060cda9bea60b305f3e001001014c891da3f3b714cbf9794e71ced6",
+        "gitBlob": "9635a11962fa01c1cfe0bfe4b7df38a2750b4914",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-model-forecast-check.js",
+        "bytes": 7759,
+        "sha256": "54e6e931386b608efda1d625f92881fcf9fac35b49e198033f635285e32f2f6d",
+        "gitBlob": "2411478fd2d33754cb4443a5b6788f780bd01cfe",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-model-library-check.js",
+        "bytes": 14596,
+        "sha256": "d5919489ebb5d57fb670fe900bc1e23e83d12dd80155e9bda30efc2850705834",
+        "gitBlob": "da123d4a55a05175f52d556fef7138d6ecd0e24a",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-model-library-context-check.js",
+        "bytes": 9688,
+        "sha256": "d4ebeccebed8085a5f1ff6b178b0ea4fcb782b1746eaaccff66bc015fcaeaa8f",
+        "gitBlob": "c9d12b8b54eeb385b9e164121f860b751c2a223b",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-original-workspace-browser-check.js",
+        "bytes": 15258,
+        "sha256": "1952fb9fc73fb27de7067bacef32d5aaf138103d9dd436d0f163b9a20a3b4134",
+        "gitBlob": "54ae545c9ecb3a959db25b56a0a2b34c701c2c19",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-picks-three-k-browser-check.js",
+        "bytes": 8776,
+        "sha256": "3895c512ba03c8ab676eb958186679d85d0444bf9f2beb7f82b5b33ca69f4c33",
+        "gitBlob": "b9675a98bef4f91d95c6025da7d58fc53cb19e76",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-reference-browser-check.js",
+        "bytes": 10833,
+        "sha256": "ea427ea03e00278f21f2bfa5d169c1cd51c9a8b488b837e9505c94899ecaa198",
+        "gitBlob": "2ef22ae73c114b335c624ce3f3934b64b5d292a1",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-context-check.js",
+        "bytes": 13664,
+        "sha256": "9df58da09951c218c6098bb8a4743a522079e5d84182c4b31be6a1c6e3b2c662",
+        "gitBlob": "00fa762fa897cf20bb588560067f414494853979",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-decision-review-check.js",
+        "bytes": 7214,
+        "sha256": "6d5bd72610f426323c62e945460fb6fc82310db78fdbb2e78a4f7b6330dbf699",
+        "gitBlob": "ca8fea0e318f5ba26dde87945bd4bf68bc0f8364",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-navigation-check.js",
+        "bytes": 10871,
+        "sha256": "cce43c1972eee2b370c1f0ef0d85d65b725c6ae1d7c64ba35d554ef0a3ae0b19",
+        "gitBlob": "e636ed12ba57d40f0b00dc0ee7aee02f0845c591",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-recovery-check.js",
+        "bytes": 18999,
+        "sha256": "2b75279f31075959dd27da7fcb43064ec7c777786b0f3a4a5228a33b22e0c299",
+        "gitBlob": "514db659f258e365dd89086b8398125c89aaf7c2",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-selection-check.js",
+        "bytes": 12442,
+        "sha256": "78c54bdb992cd8b41be746baffe8e5bc436e9555fd48bced970da26dd29d8057",
+        "gitBlob": "8be5e9b62d5b79b02a356f48932ca03d9f41fe8f",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-summary-cards-check.js",
+        "bytes": 13574,
+        "sha256": "07c1712498208d738d9b71dd485247e88d819ac9a92d7a753a73d7bf4bb6a473",
+        "gitBlob": "dc7e951b23eba9a0663b48562a9d7a8081e78f05",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-tab-race-check.js",
+        "bytes": 7121,
+        "sha256": "6669a96318c5855ed6fe436c8ac29405270c28391a582a52db0d5743dc22720f",
+        "gitBlob": "11ed6c06e36ec7e3355c59320b1e6e770fbe9f5b",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-research-workspace-check.js",
+        "bytes": 12713,
+        "sha256": "52307389affd4814846b68c2f67274589de6edddee662529c8e385a8ba1bc333",
+        "gitBlob": "b688c618798b7c777a06338a8bd84908c30c201a",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-stock-list-import-browser-check.js",
+        "bytes": 7224,
+        "sha256": "975571685cae52da30a8ce85505bdc136a12ca92966208f272cd174334c0d708",
+        "gitBlob": "2744004792a52f7af9b0e21a6d5c96e78a1a187d",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-stream-recovery-browser-check.js",
+        "bytes": 4413,
+        "sha256": "81e3869764755f322da1aedaa91b8e5ed4eab56d631e508d1f9ec50d29d9c31a",
+        "gitBlob": "2463236918c96eb800ea0624104849375a1194dc",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/scripts/ui-unified-workspace-browser-check.js",
+        "bytes": 8417,
+        "sha256": "042601ded2dad7198761168217cddf331bdb48513baa6481c26784bc473def9a",
+        "gitBlob": "7b27d887fda5aeae7345972ef80a96912abc5f89",
+        "matchesBaseline": true
+      },
+      {
+        "path": "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs",
+        "bytes": 17161,
+        "sha256": "6f57f08680b391193589bb3f8a392b4a3f559712ce6e320ffc76568c7965e78b",
+        "gitBlob": "e6ead688084a8a559b9e8cc99464132c4d2f6e26",
+        "matchesBaseline": true
+      }
+    ],
+    "otherWorkflowCount": 12,
+    "otherWorkflows": [
+      {
+        "path": ".github/workflows/fayo-ai-developer-v2.yml",
+        "bytes": 6528,
+        "sha256": "a94427530d3d16d163baaad89bedb782d3a8cbb28bc6f5dd670e1f474b91689e",
+        "gitBlob": "7250005d43eb1bd2abfa65d89a46272aebd2f352",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/fayo-ai-developer-v3-batch.yml",
+        "bytes": 5149,
+        "sha256": "55d5145349f28bbd4b019f3f672f22a7ba6f8eb0ef83537948523a21a731e403",
+        "gitBlob": "9ba3ce47a7192e4f9de59fc44b1ce25489569a59",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/fayo-ai-developer-v3.yml",
+        "bytes": 10269,
+        "sha256": "c0f38ed075dfa9403953f9bfdee1e3e4dc2961339a6f8cb3e1a969f0b633b155",
+        "gitBlob": "2d2a01690148094c35998dc4db957481100c1512",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/fayo-api-code-assistant.yml",
+        "bytes": 11716,
+        "sha256": "20c7f78726d5eb3181ed2d93b864e2a9a3397d420639dcc83c5076b5fdc522c0",
+        "gitBlob": "225448394379af3fc33b0dde032f9b103e26a5d9",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/v6-ci-acceptance-index.yml",
+        "bytes": 1224,
+        "sha256": "181ba0e7760fd6fe7a2f933a35ddbf010b9437280e0e25dfa84d6114ca514af2",
+        "gitBlob": "824ef235542dbef2031088ad0f78795a76f7e266",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/v6-ci.yml",
+        "bytes": 25364,
+        "sha256": "4c9cea7df6260a29b9c4e927c27cdf45987679ea9e6f36d3987201ff2e39fc27",
+        "gitBlob": "37f0f51c0c71788a338b7fc19540077a463332b8",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/v6-complete-engineering-bundle.yml",
+        "bytes": 17099,
+        "sha256": "d3efe960c1121097cb58998fd80e0c694b77e72713609a79d843e50f3627ede8",
+        "gitBlob": "7b8d10cb060a635cc5c5c0b1b2ea740b4d32d493",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/v6-per-commit-smoke.yml",
+        "bytes": 7627,
+        "sha256": "8f521821e2b2bbfa20ceebfc99054225a83a0ae37e5db8477633ee8ba2439ddd",
+        "gitBlob": "8da495a0a852e6e07e781c6572ffd1fc4b321e49",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/v6-pr-commit-coverage.yml",
+        "bytes": 1654,
+        "sha256": "0a26497f351b185032d7e72915abed977227131333b2ca18a297026dfc09a1a0",
+        "gitBlob": "443389bbb24ad6b2c834186e3e58f4482ddce736",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/v6-public-quote-diagnostic.yml",
+        "bytes": 3092,
+        "sha256": "c236a7ad4b061f7a60726a611e7ee3a943b5e2980d2f615414fa66f848ca4212",
+        "gitBlob": "4866948201fa7c56dea07d1b5c1e517665492606",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/v6-windows-oneclick.yml",
+        "bytes": 11452,
+        "sha256": "199755d85fe86f9e2c261de844a10d19ce6601fdc0e40d55612fd6089e6c8c89",
+        "gitBlob": "03fc7fdb98f1e7ed29e59db0e9b59c5e794e4559",
+        "matchesBaseline": true
+      },
+      {
+        "path": ".github/workflows/workbuddy-auto-update.yml",
+        "bytes": 12074,
+        "sha256": "b7451328b2a5adde6f1a3aec9f2eeaa04144ee575822786e42e474b8c23deb7f",
+        "gitBlob": "58a9a048bdea1c27d09141b398a823120d1d1f0e",
+        "matchesBaseline": true
+      }
+    ],
+    "gateAndRuntimeDiff": {
+      "command": [
+        "git",
+        "diff",
+        "--name-only",
+        "59017ad0178091daa6650961b8d513c9ba239bbf",
+        "--",
+        ".github",
+        "scripts",
+        "V6_BO",
+        "V6_WEB",
+        "WEB",
+        "package.json",
+        "package-lock.json",
+        "config"
+      ],
+      "changedPaths": [
+        ".github/workflows/v6-ui-browser.yml"
+      ],
+      "untrackedPathsUnderTheseScopes": []
+    },
+    "boundary": "This review concerns CI/runtime source and original browser test semantics. Concurrent documentation and acceptance-ledger edits are outside this bounded review."
+  },
+  "priorCancellationEvidence": {
+    "receipt": {
+      "path": "/workspace/scratch/60ab9e82daa8/ci837-monitor/browser-ci-receipt.json",
+      "bytes": 13702,
+      "sha256": "48b579a20e629b30457519bf3bd415b4828f22d558cab8c2e89e73fd6dfdb697",
+      "gitBlob": "13efffb9f2ecb1972c13d9f51232ce9d45adc0f9"
+    },
+    "runId": 47853031742,
+    "jobId": 146746470388,
+    "runAndJobConclusion": "cancelled",
+    "completionResult": "cancelled",
+    "suiteReady": false,
+    "actualCompletedTests": {
+      "browserBatches": 66,
+      "uniqueScriptPaths": 69,
+      "allBatchExitCodes": 0,
+      "research36Widths": [
+        320,
+        390,
+        1440
+      ],
+      "researchCatalogAndResultsPerWidth": 36,
+      "staticTestsPassed": 13,
+      "staticFailures": 0,
+      "staticSkipped": 0
+    },
+    "jobElapsedSeconds": 1512,
+    "originalTotalJobBudgetMinutes": 25,
+    "causeExplicitlyEstablished": false,
+    "assessment": "The actual tests completed near the prior total job budget and the report recorded cancelled during evidence/cleanup. A total-budget cause is consistent with the timing, not proven; the retained logs/API do not identify a cancellation actor or explicit timeout error. No failed product assertion was found. Increasing only the total budget supplies bounded finalization headroom without altering test definitions; the next exact candidate still needs its own successful required job."
+  },
+  "e03EvidenceInheritance": {
+    "directory": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207",
+    "receipt": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/receipt.json",
+      "bytes": 44243,
+      "sha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e",
+      "gitBlob": "99200a7262de9c53d8929f4308226c18e6b41e33"
+    },
+    "manifest": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/manifest.json",
+      "bytes": 59191,
+      "sha256": "ba08dd2dab5a16eceb28eb177b8cf55a3424312a7fb02e3b24f5611edc16426b",
+      "gitBlob": "82eaacb59e77136eb06b4a0dda57c81178250a93"
+    },
+    "sourceIdentity": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/source-identity.json",
+      "bytes": 120267,
+      "sha256": "b638fb1ec1cb8444ce03ad18edda81aa11b0b91f2c6761a88608caeb392cacf5",
+      "gitBlob": "cf4f6684304d1822dd246020cd7450ef144388f6"
+    },
+    "standaloneReceipt": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-integrated/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+      "bytes": 44243,
+      "sha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e",
+      "gitBlob": "99200a7262de9c53d8929f4308226c18e6b41e33"
+    },
+    "standaloneReceiptEqualsPackageReceipt": true,
+    "rawOriginalBytesPreserved": true,
+    "manifestUnchanged": true,
+    "verifiedCopiedFiles": 42,
+    "verifiedFiles": [
+      {
+        "packagePath": "missing-widths/fayo-browser-report.json",
+        "bytes": 70579,
+        "sha256": "5236ff0ac9b748b1003db341a7cd98c4406a82e2532b6443ffe950dca72b92d4",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-assets-1024.json",
+        "bytes": 1246,
+        "sha256": "f39d00b992d9995f027334355dd90cd96c49c2c4ffb8c18a688012da73a55d73",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-assets-1536.json",
+        "bytes": 1246,
+        "sha256": "d4a06491dcb4aaeb7b80ed574ef595a3f7bb8b265c3efd412b8be0b6ae123f90",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-assets-360.json",
+        "bytes": 3178,
+        "sha256": "2b3722c6e6524f0b48e47e9aee143ba50d1a4f12dc878ea7f7181b6ab9c56c21",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-close-review-1024.json",
+        "bytes": 5447,
+        "sha256": "208a7222efdeaa096a886e5dcbbfc812b0e98da7f74608e0aa183fa7fd7aaeb1",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-close-review-1536.json",
+        "bytes": 5447,
+        "sha256": "527804e3ba439216ef2f60eebb1725c609b1bf61df89d2e41c0a2479ce6bfcd3",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-close-review-360.json",
+        "bytes": 6801,
+        "sha256": "2b4b400e260004f40897dbf0337e1c18608cfdd365d50487f9ac048dd9832f32",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-collector-fixture.json",
+        "bytes": 1411,
+        "sha256": "f4e121e824da4226ee6c8c7303aab43b9322f44b5fa599ec0c03344d06fa82f2",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-lab-1024.json",
+        "bytes": 1240,
+        "sha256": "1f089c43e573d2f2c6271ab398acabfef9a042df805c98b6ab52373b6c9c4ee0",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-lab-1536.json",
+        "bytes": 1240,
+        "sha256": "f5b25b2394f0993b74655e10903d244b0f2ffeceae7fa59c822138d83f988961",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-lab-360.json",
+        "bytes": 2565,
+        "sha256": "8be28b459e5e4b864234f14142b0baadc2ea6a62087cd1226e49b6f89369c204",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-market-reading-fixture.json",
+        "bytes": 249,
+        "sha256": "96e77ae02cc6061900a0a6649386d41b14fd0093d3fe52c52a545eb1122964ff",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-opportunities-1024.json",
+        "bytes": 414,
+        "sha256": "c3016de1ecbe6c615e0cc1e248265b9b7a080771788ffc6949ad93541957f171",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-opportunities-1536.json",
+        "bytes": 414,
+        "sha256": "db66e18e929379cbb9f73b7f0c16b9914ba427854e49cf12c122db1846476ad4",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-opportunities-360.json",
+        "bytes": 2382,
+        "sha256": "f5449e9a8d4393f303befc475f0876d64b915520566aaafa76d9c8b771d7f1af",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-pulse-1024.json",
+        "bytes": 9479,
+        "sha256": "979a6c21c6a499b531dba166e55dd77e21d4f3e410f56cacffea232f4a9b5402",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-pulse-1536.json",
+        "bytes": 9479,
+        "sha256": "de23645c14f6966b5c6c13ffbbaa7626076c7fb4c71c35d9685e4bd4ebc51ea8",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-pulse-360.json",
+        "bytes": 17471,
+        "sha256": "a84d6ceafb7f0be41081be973bc446a662d6e71b38ab8ff06e408eaf9e906edf",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-settings-1024.json",
+        "bytes": 1245,
+        "sha256": "091b4a6a43753fb45b933b55f9f5f5cba136bc3560bcd0e48872cfd138b5b59b",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-settings-1536.json",
+        "bytes": 1245,
+        "sha256": "17e906a185381563a3d1655c747f622c2a3d22461454f3e9cbe22c6c1d3a6e70",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-settings-360.json",
+        "bytes": 2570,
+        "sha256": "34d1c52829065daeae1f9ba598bf423a9234e7ab5ff208add77f2a1b6a8cb1f1",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-contrast-shared-surfaces-fixture.json",
+        "bytes": 249,
+        "sha256": "5e4f4acef5df295f057533ff3a74c8cde206b16e3e73e585bbdf4c5761ef07d9",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-layout-1024.json",
+        "bytes": 1241,
+        "sha256": "030312f93af3fd911613a534d507a9fecf6daf2edaa93dbdbf0c6b9f451671d0",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-layout-1536.json",
+        "bytes": 1175,
+        "sha256": "6d16b0bd88e589d48768023a89f00058c9df3c4ffa4b8eae1527319fa5519b84",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/fayo-layout-360.json",
+        "bytes": 1139,
+        "sha256": "6030a3f09f76386382ec0b9022984f7540da1a112d906764785473891776e104",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "missing-widths/run.log",
+        "bytes": 168,
+        "sha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-browser-report.json",
+        "bytes": 226094,
+        "sha256": "e66f4b9ec36c030890133a2cf937d928f6bc85394098ad5b717c2d9d6b5c4717",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-close-review-320.json",
+        "bytes": 6801,
+        "sha256": "448a6e0a8d2730bd8262ae152c51dc0e8ccc434dd3a90f10bb9b8325404f91f1",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-close-review-390.json",
+        "bytes": 6801,
+        "sha256": "4a0574b2f0073b986d2b16fd2e39efcb2b8a6bec583397768375ecd2436df20e",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-close-review-402.json",
+        "bytes": 6801,
+        "sha256": "a6f24f8d087e757cacde6d014199811864d0f659888d0c770b8a7fc01b51b02e",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-close-review-768.json",
+        "bytes": 5445,
+        "sha256": "8e87364ad61dcd8658526255977e28b9b995e489dcdc32b0e83a3f26bd4713be",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-close-review-1366.json",
+        "bytes": 5447,
+        "sha256": "db0b17a9628ccfe7ece1e9cdf5af9aac90cb62b64b3832e5da31e4943e068419",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-close-review-1920.json",
+        "bytes": 5447,
+        "sha256": "b4b6916c18b0a0b1a2e0fc350f6e81fe2e5e8606cf16111bde54895c249357b5",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-workspace-pulse_review-390.json",
+        "bytes": 6811,
+        "sha256": "282098d4b6281aaabefb72ad3b7e76831282cf7a3b090d92aa084c07373012b6",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/fayo-contrast-workspace-pulse_review-1366.json",
+        "bytes": 5457,
+        "sha256": "43d8f0f8e4107962fb82f62b9ed8a16e2663482fa94172cc00d415f347e5726c",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/run.log",
+        "bytes": 154,
+        "sha256": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/safe-area.log",
+        "bytes": 5210,
+        "sha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/browser-batch-log-manifest.json",
+        "bytes": 23752,
+        "sha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "ci836-native/report-browser.json",
+        "bytes": 45861,
+        "sha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "e03-existing-geometry-review.json",
+        "bytes": 25719,
+        "sha256": "dd151d663d8edc7cec306c1706c0e925c2e7572f4989aa4a53a4e5908abad215",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "source-identity.json",
+        "bytes": 120267,
+        "sha256": "b638fb1ec1cb8444ce03ad18edda81aa11b0b91f2c6761a88608caeb392cacf5",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      },
+      {
+        "packagePath": "receipt.json",
+        "bytes": 44243,
+        "sha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e",
+        "matchesOriginalManifest": true,
+        "matchesOriginalSourceBytes": true
+      }
+    ],
+    "resolvedFinding": {
+      "initialFinding": "Three original .log files were absent after the local Git checkpoint/integration copy; .gitignore line9 (*.log) excluded them. Receipt and manifest remained intact, but the package initially lacked those bytes.",
+      "remediationBy": "parent /root",
+      "remediation": "The parent restored the exact original bytes and explicitly added these three files to the Git index; this reviewer independently verified their hashes, source equality and index bytes. The manifest was not modified.",
+      "files": [
+        {
+          "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/run.log",
+          "bytes": 168,
+          "sha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+          "gitBlob": "c26aa2047bda8b2dde3b577f83ecd3208fd5ee87",
+          "presentInGitIndex": true,
+          "indexBytesEqualFile": true
+        },
+        {
+          "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/run.log",
+          "bytes": 154,
+          "sha256": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08",
+          "gitBlob": "baeef81c70ad3ff6d0d91b5ec6ad5a96a65329c2",
+          "presentInGitIndex": true,
+          "indexBytesEqualFile": true
+        },
+        {
+          "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/safe-area.log",
+          "bytes": 5210,
+          "sha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+          "gitBlob": "341b8c584e1e8a3cc8ae96d309e841ca67fb3732",
+          "presentInGitIndex": true,
+          "indexBytesEqualFile": true
+        }
+      ],
+      "remainingMissingFiles": [],
+      "remainingMismatches": []
+    },
+    "originalClaimBoundariesRetained": {
+      "newActualReportRecords": 5,
+      "newNormalWidths": [
+        360,
+        1024,
+        1536
+      ],
+      "specialRecords": [
+        {
+          "kind": "readonly",
+          "width": 390
+        },
+        {
+          "kind": "fresh-login",
+          "width": 390
+        }
+      ],
+      "originalSixNormalWidths": [
+        320,
+        390,
+        402,
+        768,
+        1366,
+        1920
+      ],
+      "normalWidthUnion": [
+        320,
+        360,
+        390,
+        402,
+        768,
+        1024,
+        1366,
+        1536,
+        1920
+      ],
+      "geometryFailures": 0,
+      "physicalDeviceVerified": false,
+      "safeAreaExactSnapshotElementProfilesNotPersisted": true,
+      "pulseSvgConservativeUnresolvedProfilesPreserved": true,
+      "pngContentPersisted": false,
+      "pngHashesOnly": 65
+    }
+  },
+  "operations": {
+    "newTestsRun": 0,
+    "newBrowserRuns": 0,
+    "workflowOrProductEditsByReviewer": 0,
+    "ciReruns": 0,
+    "prOrBranchWrites": 0,
+    "productionOperations": 0
+  },
+  "nextCondition": "Await the actual final remote head and source tree for the continued PR. Verify that head through its own full browser CI and retain its completion/batch logs; neither this review nor the cancelled #837 run constitutes that acceptance."
+}

@@ -1,0 +1,1598 @@
+{
+  "schemaVersion": 1,
+  "sourceCandidate": "59017ad0178091daa6650961b8d513c9ba239bbf",
+  "localSupplementCommit": "66e82597fb81df6f3132a623f4d2e7fdd23c6733",
+  "formalAccepted": 18,
+  "sameCandidateIds": [
+    "B01",
+    "B06",
+    "C06",
+    "F04",
+    "F08"
+  ],
+  "conditionalAfterAccepted": 23,
+  "newTaskIds": 0,
+  "upstreamFilesPreserved": true,
+  "onlyIntentionalSharedRevisions": [
+    "README.md",
+    "DEPLOYMENT.md",
+    "HANDOFF.md",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+    ".github/workflows/v6-ui-browser.yml"
+  ],
+  "sourceEvidenceRelocations": {
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json"
+  },
+  "sourceSupplementFiles": [
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/a-share-session-data-quality.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/a-share-session-data-quality.log.json",
+      "sourceSha256": "831b04ead1ee69fb5b9ba570c4acadb417bea135083549a2e26939e0dbcc587d",
+      "sourceBytes": 14935,
+      "integratedSha256": "831b04ead1ee69fb5b9ba570c4acadb417bea135083549a2e26939e0dbcc587d",
+      "integratedBytes": 14935,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-completion.zip.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-completion.zip.json",
+      "sourceSha256": "c30cdf544fae14cdd3c1ef7cad6d1937742b5350d8d6562492ec9dd95672a036",
+      "sourceBytes": 3567,
+      "integratedSha256": "c30cdf544fae14cdd3c1ef7cad6d1937742b5350d8d6562492ec9dd95672a036",
+      "integratedBytes": 3567,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-completion/report-backend.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-completion/report-backend.json",
+      "sourceSha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c",
+      "sourceBytes": 33999,
+      "integratedSha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c",
+      "integratedBytes": 33999,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-scoped.zip.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped.zip.json",
+      "sourceSha256": "8d897e3eb1cff91e57cac3ed07d05aab8b477f323109df690da5079fe3dbfbaf",
+      "sourceBytes": 9267,
+      "integratedSha256": "8d897e3eb1cff91e57cac3ed07d05aab8b477f323109df690da5079fe3dbfbaf",
+      "integratedBytes": 9267,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-scoped/cache-backend/receipt.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/cache-backend/receipt.json",
+      "sourceSha256": "4b6bfa40366501005639713544aa3b2d95299a3deebc54ec471f2510973ddabb",
+      "sourceBytes": 1470,
+      "integratedSha256": "4b6bfa40366501005639713544aa3b2d95299a3deebc54ec471f2510973ddabb",
+      "integratedBytes": 1470,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-scoped/identity-backend.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/identity-backend.json",
+      "sourceSha256": "19ab12748cfd8ced86ba29238bc5077b06e0ab23a9c1a10ce84617b580dff609",
+      "sourceBytes": 1170,
+      "integratedSha256": "19ab12748cfd8ced86ba29238bc5077b06e0ab23a9c1a10ce84617b580dff609",
+      "integratedBytes": 1170,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-scoped/plan.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/plan.json",
+      "sourceSha256": "a5d4f135f339a270855af7029af390aaa497958c9c8deb71598678b05e4eab4f",
+      "sourceBytes": 33096,
+      "integratedSha256": "a5d4f135f339a270855af7029af390aaa497958c9c8deb71598678b05e4eab4f",
+      "integratedBytes": 33096,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-scoped/report-backend.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/report-backend.json",
+      "sourceSha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c",
+      "sourceBytes": 33999,
+      "integratedSha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c",
+      "integratedBytes": 33999,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-scoped/reuse-backend.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/reuse-backend.json",
+      "sourceSha256": "1d0633161e48abfa121b2532493dcc9cedc8d2f38aa7b6b4395017c8ead7080c",
+      "sourceBytes": 99,
+      "integratedSha256": "1d0633161e48abfa121b2532493dcc9cedc8d2f38aa7b6b4395017c8ead7080c",
+      "integratedBytes": 99,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-scoped/started.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/started.json",
+      "sourceSha256": "fa888fe98a2fb8a38087654db50e8fb6d7d66604a672f2c8a4e7049fef6d2626",
+      "sourceBytes": 26,
+      "integratedSha256": "fa888fe98a2fb8a38087654db50e8fb6d7d66604a672f2c8a4e7049fef6d2626",
+      "integratedBytes": 26,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-batch-log-manifest.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-batch-log-manifest.json",
+      "sourceSha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+      "sourceBytes": 23752,
+      "integratedSha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+      "integratedBytes": 23752,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-catalog-at-source-tree.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-catalog-at-source-tree.json",
+      "sourceSha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+      "sourceBytes": 4020,
+      "integratedSha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+      "integratedBytes": 4020,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-completion.zip.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-completion.zip.json",
+      "sourceSha256": "f7eb9135569493f51fdca6114b8d84af06f2d5649ed1c967e8736f177f901597",
+      "sourceBytes": 5843,
+      "integratedSha256": "f7eb9135569493f51fdca6114b8d84af06f2d5649ed1c967e8736f177f901597",
+      "integratedBytes": 5843,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-completion/report-browser.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-completion/report-browser.json",
+      "sourceSha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+      "sourceBytes": 45861,
+      "integratedSha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+      "integratedBytes": 45861,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped.zip.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped.zip.json",
+      "sourceSha256": "e6cf0c12f1d25eb3f3cd9b793a8e8710bb709638c10e0c8bdd93a4136d986cec",
+      "sourceBytes": 73244,
+      "integratedSha256": "e6cf0c12f1d25eb3f3cd9b793a8e8710bb709638c10e0c8bdd93a4136d986cec",
+      "integratedBytes": 73244,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-033a23439361.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-033a23439361.log.json",
+      "sourceSha256": "064d93aa0a0b1fd2e916207dd21109badc00ca7dcb1e6bff07569bea76702d7d",
+      "sourceBytes": 1497,
+      "integratedSha256": "064d93aa0a0b1fd2e916207dd21109badc00ca7dcb1e6bff07569bea76702d7d",
+      "integratedBytes": 1497,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-0374559e7e5c.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0374559e7e5c.log.json",
+      "sourceSha256": "564f7216c4f61f3c535da07d15a6343c8949f619b26ebbc15a9de87747edae02",
+      "sourceBytes": 320,
+      "integratedSha256": "564f7216c4f61f3c535da07d15a6343c8949f619b26ebbc15a9de87747edae02",
+      "integratedBytes": 320,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-04a47b01a666.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-04a47b01a666.log.json",
+      "sourceSha256": "811d6c64887c17a67ae253fbd0b4e169fde2777dce05d3aed7a65c906303dcff",
+      "sourceBytes": 324,
+      "integratedSha256": "811d6c64887c17a67ae253fbd0b4e169fde2777dce05d3aed7a65c906303dcff",
+      "integratedBytes": 324,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-04f39e791340.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-04f39e791340.log.json",
+      "sourceSha256": "aed21d33c0984924b30588236635041c352cf1d7db8adb6c69fe7a7e619df3f2",
+      "sourceBytes": 836,
+      "integratedSha256": "aed21d33c0984924b30588236635041c352cf1d7db8adb6c69fe7a7e619df3f2",
+      "integratedBytes": 836,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-0740f1959a5a.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0740f1959a5a.log.json",
+      "sourceSha256": "19c803ba53ec26c2a9d335f8717365e1ea1161956a303050da7e5370fed5f138",
+      "sourceBytes": 712,
+      "integratedSha256": "19c803ba53ec26c2a9d335f8717365e1ea1161956a303050da7e5370fed5f138",
+      "integratedBytes": 712,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-07dccec97931.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-07dccec97931.log.json",
+      "sourceSha256": "6197c38ec048f609c24125c513850b162a04711b5e51f820223712342c1635de",
+      "sourceBytes": 1229,
+      "integratedSha256": "6197c38ec048f609c24125c513850b162a04711b5e51f820223712342c1635de",
+      "integratedBytes": 1229,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-0a43b3784675.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0a43b3784675.log.json",
+      "sourceSha256": "dad97a8f9e5b1e33e506264b0d4be917807281e3da5c45635fd65282f837d89f",
+      "sourceBytes": 1429,
+      "integratedSha256": "dad97a8f9e5b1e33e506264b0d4be917807281e3da5c45635fd65282f837d89f",
+      "integratedBytes": 1429,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-0b7919430619.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0b7919430619.log.json",
+      "sourceSha256": "649da2b38926af0df13bb4b2ab01b55835de13698e726aaf52dbe2e59fc0ca8e",
+      "sourceBytes": 1513,
+      "integratedSha256": "649da2b38926af0df13bb4b2ab01b55835de13698e726aaf52dbe2e59fc0ca8e",
+      "integratedBytes": 1513,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-0b8427bf0b3a.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0b8427bf0b3a.log.json",
+      "sourceSha256": "a2bb2b523b25bb1fbb6a0f6fa32ec88018a76588b18fea5affa98f6a81e89af2",
+      "sourceBytes": 324,
+      "integratedSha256": "a2bb2b523b25bb1fbb6a0f6fa32ec88018a76588b18fea5affa98f6a81e89af2",
+      "integratedBytes": 324,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-0e8b1f4aaa54.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0e8b1f4aaa54.log.json",
+      "sourceSha256": "28084b803bd3b2502575dafd5f90839b04d381fdc48997273c614a9bb744509b",
+      "sourceBytes": 1529,
+      "integratedSha256": "28084b803bd3b2502575dafd5f90839b04d381fdc48997273c614a9bb744509b",
+      "integratedBytes": 1529,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-0fd9e6f5686b.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0fd9e6f5686b.log.json",
+      "sourceSha256": "8869a71b5ea444f8efd7eac9e5504d5062ba9814694cc1d6aa8c2a80790bf192",
+      "sourceBytes": 1005,
+      "integratedSha256": "8869a71b5ea444f8efd7eac9e5504d5062ba9814694cc1d6aa8c2a80790bf192",
+      "integratedBytes": 1005,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-160fa9181db7.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-160fa9181db7.log.json",
+      "sourceSha256": "51887489cd6af973ef4e1521c6e7d4dd4b4e30ae8350b5d843ccd4671b9cb5d8",
+      "sourceBytes": 624,
+      "integratedSha256": "51887489cd6af973ef4e1521c6e7d4dd4b4e30ae8350b5d843ccd4671b9cb5d8",
+      "integratedBytes": 624,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-17bf5393aeab.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-17bf5393aeab.log.json",
+      "sourceSha256": "d2ec0c019ffe5a052a2254e19344a3271cf6d9148411c70fa5bf867f1ae02a68",
+      "sourceBytes": 660,
+      "integratedSha256": "d2ec0c019ffe5a052a2254e19344a3271cf6d9148411c70fa5bf867f1ae02a68",
+      "integratedBytes": 660,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-187b7d131e62.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-187b7d131e62.log.json",
+      "sourceSha256": "3d3c7e2383dfcc7b4285213a8bd9e31e7e27004772d212a0ff76a17a0b3d1b3e",
+      "sourceBytes": 448,
+      "integratedSha256": "3d3c7e2383dfcc7b4285213a8bd9e31e7e27004772d212a0ff76a17a0b3d1b3e",
+      "integratedBytes": 448,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-1a0a92553b70.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-1a0a92553b70.log.json",
+      "sourceSha256": "433308ea354272605cb87c8d2fe283c7612636a776e4101e9121e653d96afb4a",
+      "sourceBytes": 2838,
+      "integratedSha256": "433308ea354272605cb87c8d2fe283c7612636a776e4101e9121e653d96afb4a",
+      "integratedBytes": 2838,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-1a2a9071f56d.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-1a2a9071f56d.log.json",
+      "sourceSha256": "d9a64591f054a500454160d43a100ca2e9de03f6727e24e51fca5d227b0f7623",
+      "sourceBytes": 408,
+      "integratedSha256": "d9a64591f054a500454160d43a100ca2e9de03f6727e24e51fca5d227b0f7623",
+      "integratedBytes": 408,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-1f68dba81aab.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-1f68dba81aab.log.json",
+      "sourceSha256": "ef578d12e8dd80f722d9dda8dd0a2b8484491e7574848393268e2ae31675dc71",
+      "sourceBytes": 504,
+      "integratedSha256": "ef578d12e8dd80f722d9dda8dd0a2b8484491e7574848393268e2ae31675dc71",
+      "integratedBytes": 504,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-217fc320f23a.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-217fc320f23a.log.json",
+      "sourceSha256": "de80949d3152fa2891da920b890c2adaed10d21d8299dccada5e45f03bf2aa8c",
+      "sourceBytes": 2033,
+      "integratedSha256": "de80949d3152fa2891da920b890c2adaed10d21d8299dccada5e45f03bf2aa8c",
+      "integratedBytes": 2033,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-25d9778f17ab.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-25d9778f17ab.log.json",
+      "sourceSha256": "d5279a6bbd5a7b66d2e479b5a6a2d323ea971e3c556b3016e87385fb21366729",
+      "sourceBytes": 528,
+      "integratedSha256": "d5279a6bbd5a7b66d2e479b5a6a2d323ea971e3c556b3016e87385fb21366729",
+      "integratedBytes": 528,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-2969b27e4cc5.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-2969b27e4cc5.log.json",
+      "sourceSha256": "03af14f0895b09a0d9f71f51dcbe111428dc012629ef9033eda16fbdd3c4e11e",
+      "sourceBytes": 608,
+      "integratedSha256": "03af14f0895b09a0d9f71f51dcbe111428dc012629ef9033eda16fbdd3c4e11e",
+      "integratedBytes": 608,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-33e865a583b2.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-33e865a583b2.log.json",
+      "sourceSha256": "a522cd61c37d3b6c1190ff98a7e731e4984152277eebff4b7e05551f8af0e4f9",
+      "sourceBytes": 2217,
+      "integratedSha256": "a522cd61c37d3b6c1190ff98a7e731e4984152277eebff4b7e05551f8af0e4f9",
+      "integratedBytes": 2217,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-36c4c9e7618f.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-36c4c9e7618f.log.json",
+      "sourceSha256": "cb2f8e247f64a06472e3175c9c88d66f0159f51a2487275a9c5e1340c203eaaa",
+      "sourceBytes": 2253,
+      "integratedSha256": "cb2f8e247f64a06472e3175c9c88d66f0159f51a2487275a9c5e1340c203eaaa",
+      "integratedBytes": 2253,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-37ab22dbfc13.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-37ab22dbfc13.log.json",
+      "sourceSha256": "5f3b8a1be8f00c0b18ea919dd11536ee3f4251396a182766682c1bebca829d09",
+      "sourceBytes": 316,
+      "integratedSha256": "5f3b8a1be8f00c0b18ea919dd11536ee3f4251396a182766682c1bebca829d09",
+      "integratedBytes": 316,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-3f645b1b4137.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-3f645b1b4137.log.json",
+      "sourceSha256": "dc5cc3c0daebe7e20d6c0bc36ee60e379d7b2bc98fb46fe7156d9220abdbc315",
+      "sourceBytes": 897,
+      "integratedSha256": "dc5cc3c0daebe7e20d6c0bc36ee60e379d7b2bc98fb46fe7156d9220abdbc315",
+      "integratedBytes": 897,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-3f83e679ccbc.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-3f83e679ccbc.log.json",
+      "sourceSha256": "ab1a902879f9bf6e6d9c7918f235440aab4b2945e18327af3f8bae00b032c9b3",
+      "sourceBytes": 1129,
+      "integratedSha256": "ab1a902879f9bf6e6d9c7918f235440aab4b2945e18327af3f8bae00b032c9b3",
+      "integratedBytes": 1129,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-4019fc874d89.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-4019fc874d89.log.json",
+      "sourceSha256": "b017080c21ccea3714c647435423c72e6d4e8d1a940f414a9efd54f5ddb8b102",
+      "sourceBytes": 424,
+      "integratedSha256": "b017080c21ccea3714c647435423c72e6d4e8d1a940f414a9efd54f5ddb8b102",
+      "integratedBytes": 424,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-425a808720c2.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-425a808720c2.log.json",
+      "sourceSha256": "3d88868aec5f54539f114437d1ad2ce88eb6638e1ca971beac08f30054243c06",
+      "sourceBytes": 724,
+      "integratedSha256": "3d88868aec5f54539f114437d1ad2ce88eb6638e1ca971beac08f30054243c06",
+      "integratedBytes": 724,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-49834b5e8af8.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-49834b5e8af8.log.json",
+      "sourceSha256": "04393345967505fca9b245899376d2e123aed6a0553c81b68fb7ca16187e1ce2",
+      "sourceBytes": 1049,
+      "integratedSha256": "04393345967505fca9b245899376d2e123aed6a0553c81b68fb7ca16187e1ce2",
+      "integratedBytes": 1049,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-4c7bb25546f1.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-4c7bb25546f1.log.json",
+      "sourceSha256": "e512d2747235e3a12e294e1d2d028742787947883900e1e7088fd33b110745df",
+      "sourceBytes": 668,
+      "integratedSha256": "e512d2747235e3a12e294e1d2d028742787947883900e1e7088fd33b110745df",
+      "integratedBytes": 668,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-5458260c6438.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-5458260c6438.log.json",
+      "sourceSha256": "0a084953332fe5ed630cea141a5be86cfd9157300598aef2c9b50a160801ef5c",
+      "sourceBytes": 628,
+      "integratedSha256": "0a084953332fe5ed630cea141a5be86cfd9157300598aef2c9b50a160801ef5c",
+      "integratedBytes": 628,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-54f3dd788015.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-54f3dd788015.log.json",
+      "sourceSha256": "f2e5e66e63811b4cf482f5c04c233b96e04d7b1c0a5b3d1ccabcd96ba6635e60",
+      "sourceBytes": 656,
+      "integratedSha256": "f2e5e66e63811b4cf482f5c04c233b96e04d7b1c0a5b3d1ccabcd96ba6635e60",
+      "integratedBytes": 656,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-566dcf4fa628.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-566dcf4fa628.log.json",
+      "sourceSha256": "4f9519fd7ab34c7a9966702dd232eb54af8a02225a57b5cc4383f1926236e059",
+      "sourceBytes": 656,
+      "integratedSha256": "4f9519fd7ab34c7a9966702dd232eb54af8a02225a57b5cc4383f1926236e059",
+      "integratedBytes": 656,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-6307509e348e.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-6307509e348e.log.json",
+      "sourceSha256": "71cbf7461d0485253a37eb27c809104b9a8f730fcc396f5d2d752857f4e8e90f",
+      "sourceBytes": 496,
+      "integratedSha256": "71cbf7461d0485253a37eb27c809104b9a8f730fcc396f5d2d752857f4e8e90f",
+      "integratedBytes": 496,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-63a4350de4f0.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-63a4350de4f0.log.json",
+      "sourceSha256": "b88ed8617c1e9c49f0fcad4bbbf11cbb180cb2abf35620d98570bf7932f8ddf9",
+      "sourceBytes": 1573,
+      "integratedSha256": "b88ed8617c1e9c49f0fcad4bbbf11cbb180cb2abf35620d98570bf7932f8ddf9",
+      "integratedBytes": 1573,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-6ca5e994b272.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-6ca5e994b272.log.json",
+      "sourceSha256": "e0f13ce6ff54a39a65d9a42069edc75fa692641626b905f0ba8f4cd79402ccfc",
+      "sourceBytes": 299,
+      "integratedSha256": "e0f13ce6ff54a39a65d9a42069edc75fa692641626b905f0ba8f4cd79402ccfc",
+      "integratedBytes": 299,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-6cacfbec6d9d.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-6cacfbec6d9d.log.json",
+      "sourceSha256": "c9b49a9b9c00c94ce874157ed11d02962211a297bfb5863ee0cfa0ef57f3a674",
+      "sourceBytes": 700,
+      "integratedSha256": "c9b49a9b9c00c94ce874157ed11d02962211a297bfb5863ee0cfa0ef57f3a674",
+      "integratedBytes": 700,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-78e142dcfacb.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-78e142dcfacb.log.json",
+      "sourceSha256": "4f6eee8b3b82bd5629a0192eca728344e883fc48c417f80760597f25cb107110",
+      "sourceBytes": 1253,
+      "integratedSha256": "4f6eee8b3b82bd5629a0192eca728344e883fc48c417f80760597f25cb107110",
+      "integratedBytes": 1253,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-7abe90f68bf8.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-7abe90f68bf8.log.json",
+      "sourceSha256": "ceef78e42a37f0e435b93fc659154cc6ed92b0bf3fe2b593ebca2ce0592b5686",
+      "sourceBytes": 336,
+      "integratedSha256": "ceef78e42a37f0e435b93fc659154cc6ed92b0bf3fe2b593ebca2ce0592b5686",
+      "integratedBytes": 336,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-7afcf3f704a3.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-7afcf3f704a3.log.json",
+      "sourceSha256": "40a7dc5d6ca6f896402649f0351c759e03f9ce63ae800320bb32ec14ea5ade15",
+      "sourceBytes": 508,
+      "integratedSha256": "40a7dc5d6ca6f896402649f0351c759e03f9ce63ae800320bb32ec14ea5ade15",
+      "integratedBytes": 508,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-7dfe327963c6.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-7dfe327963c6.log.json",
+      "sourceSha256": "2a9aa650f40ceb4909d9507f6c0d385b650dbe22c3c6bc0be4297240fb7888d8",
+      "sourceBytes": 328,
+      "integratedSha256": "2a9aa650f40ceb4909d9507f6c0d385b650dbe22c3c6bc0be4297240fb7888d8",
+      "integratedBytes": 328,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-802b78e24308.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-802b78e24308.log.json",
+      "sourceSha256": "31b0215a8762ddbb2bba2e28d5d354998b23c828eef3f0bb839b7f7954c04f06",
+      "sourceBytes": 532,
+      "integratedSha256": "31b0215a8762ddbb2bba2e28d5d354998b23c828eef3f0bb839b7f7954c04f06",
+      "integratedBytes": 532,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-8b0f6c7716a6.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-8b0f6c7716a6.log.json",
+      "sourceSha256": "449c26aa601f5c23eebf326a318bbc8283fae39dd9a04c4ebe6de37f79bc0a79",
+      "sourceBytes": 7078,
+      "integratedSha256": "449c26aa601f5c23eebf326a318bbc8283fae39dd9a04c4ebe6de37f79bc0a79",
+      "integratedBytes": 7078,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-8c7c21c84c23.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-8c7c21c84c23.log.json",
+      "sourceSha256": "31b687939a0e5d53c3891fe2e87486d1725f286631f1189d5f4ffe1947ebb032",
+      "sourceBytes": 384,
+      "integratedSha256": "31b687939a0e5d53c3891fe2e87486d1725f286631f1189d5f4ffe1947ebb032",
+      "integratedBytes": 384,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-97d69bc3a793.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-97d69bc3a793.log.json",
+      "sourceSha256": "2272a75c4c63a0b6ed6b3a82908d4c09bc46a4ca9831b180217c3e987db015e0",
+      "sourceBytes": 332,
+      "integratedSha256": "2272a75c4c63a0b6ed6b3a82908d4c09bc46a4ca9831b180217c3e987db015e0",
+      "integratedBytes": 332,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-9a4f3b9a8925.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-9a4f3b9a8925.log.json",
+      "sourceSha256": "9d857bf00bdbd2d1b3b3547b4680fce79331cffa636e4bb2b3b6376c9b08fbe5",
+      "sourceBytes": 1561,
+      "integratedSha256": "9d857bf00bdbd2d1b3b3547b4680fce79331cffa636e4bb2b3b6376c9b08fbe5",
+      "integratedBytes": 1561,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-a8bb07ebb57b.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-a8bb07ebb57b.log.json",
+      "sourceSha256": "fef3a71485e776a44c932d902b00a746ea8e2298b953fd1310cb331e44aca5dd",
+      "sourceBytes": 368,
+      "integratedSha256": "fef3a71485e776a44c932d902b00a746ea8e2298b953fd1310cb331e44aca5dd",
+      "integratedBytes": 368,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-a8ce8bb73983.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-a8ce8bb73983.log.json",
+      "sourceSha256": "0a48196a06c8539276f06441f07d7ff118c04a98acc20a70465562e61f8b0420",
+      "sourceBytes": 552,
+      "integratedSha256": "0a48196a06c8539276f06441f07d7ff118c04a98acc20a70465562e61f8b0420",
+      "integratedBytes": 552,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-ad7c225c7347.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-ad7c225c7347.log.json",
+      "sourceSha256": "03d22a308db175f08abd45bccda489e4052eafafb4408c6d901f2c9eed3bf165",
+      "sourceBytes": 1021,
+      "integratedSha256": "03d22a308db175f08abd45bccda489e4052eafafb4408c6d901f2c9eed3bf165",
+      "integratedBytes": 1021,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-af7838266f37.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-af7838266f37.log.json",
+      "sourceSha256": "cda451789037ce638ec35ea1dd152af123b66f7031a7e385e940442c260eeac8",
+      "sourceBytes": 613,
+      "integratedSha256": "cda451789037ce638ec35ea1dd152af123b66f7031a7e385e940442c260eeac8",
+      "integratedBytes": 613,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-b06616bfcbbb.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-b06616bfcbbb.log.json",
+      "sourceSha256": "cf3f652a5d5922ce1613e6db2a860582e9d23c69c1f0d647f9e38fd78a67d383",
+      "sourceBytes": 460,
+      "integratedSha256": "cf3f652a5d5922ce1613e6db2a860582e9d23c69c1f0d647f9e38fd78a67d383",
+      "integratedBytes": 460,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-b653767ce797.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-b653767ce797.log.json",
+      "sourceSha256": "e3ce70a303bf0d57d4aab59f7aaaa2e57fa9e055fa2c10f5d5e18690643f9a48",
+      "sourceBytes": 865,
+      "integratedSha256": "e3ce70a303bf0d57d4aab59f7aaaa2e57fa9e055fa2c10f5d5e18690643f9a48",
+      "integratedBytes": 865,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-b9680b2e3b58.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-b9680b2e3b58.log.json",
+      "sourceSha256": "01ce1e93334b286f7335b20685db7e9b102a3662fdd95c4bb05448f2f182ff69",
+      "sourceBytes": 1049,
+      "integratedSha256": "01ce1e93334b286f7335b20685db7e9b102a3662fdd95c4bb05448f2f182ff69",
+      "integratedBytes": 1049,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-babb49dfeea5.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-babb49dfeea5.log.json",
+      "sourceSha256": "c579ab1acad55315db030f27c8e325a4385d46817fee93a61af9f868e2dd2121",
+      "sourceBytes": 368,
+      "integratedSha256": "c579ab1acad55315db030f27c8e325a4385d46817fee93a61af9f868e2dd2121",
+      "integratedBytes": 368,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-bfa217975018.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-bfa217975018.log.json",
+      "sourceSha256": "651f53d4fc821b7b946e54ef02990fc11a7007987353d4b3a75c28db531569b1",
+      "sourceBytes": 752,
+      "integratedSha256": "651f53d4fc821b7b946e54ef02990fc11a7007987353d4b3a75c28db531569b1",
+      "integratedBytes": 752,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-c2247e41ddf6.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-c2247e41ddf6.log.json",
+      "sourceSha256": "985a9d3b620c851a5f083474186241349f22475a9e7762903b13b43746b70909",
+      "sourceBytes": 596,
+      "integratedSha256": "985a9d3b620c851a5f083474186241349f22475a9e7762903b13b43746b70909",
+      "integratedBytes": 596,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-c7e64fa2cbd5.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-c7e64fa2cbd5.log.json",
+      "sourceSha256": "e4f6901af800466f72be68688f81ff5ee2b2b10fbec0e7261654e0ef1cc05977",
+      "sourceBytes": 1697,
+      "integratedSha256": "e4f6901af800466f72be68688f81ff5ee2b2b10fbec0e7261654e0ef1cc05977",
+      "integratedBytes": 1697,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-c89b54271e1e.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-c89b54271e1e.log.json",
+      "sourceSha256": "9a35dc2f54b27b33aa2a169bef65737a76e7d43c5c2975fbd15d591eeb8061e9",
+      "sourceBytes": 1569,
+      "integratedSha256": "9a35dc2f54b27b33aa2a169bef65737a76e7d43c5c2975fbd15d591eeb8061e9",
+      "integratedBytes": 1569,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-cc387f406c7f.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-cc387f406c7f.log.json",
+      "sourceSha256": "b52c5b8f722d9d5bce469f0a2c529270315611a8a9c7801ff3ec5c5c5eee8fb9",
+      "sourceBytes": 1601,
+      "integratedSha256": "b52c5b8f722d9d5bce469f0a2c529270315611a8a9c7801ff3ec5c5c5eee8fb9",
+      "integratedBytes": 1601,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-ddebcf284cea.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-ddebcf284cea.log.json",
+      "sourceSha256": "ca54e82a709ec496e59bbc8a04e3f3481661c1495309d3189b67a14f12eb03df",
+      "sourceBytes": 933,
+      "integratedSha256": "ca54e82a709ec496e59bbc8a04e3f3481661c1495309d3189b67a14f12eb03df",
+      "integratedBytes": 933,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-e1b39c84cb70.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-e1b39c84cb70.log.json",
+      "sourceSha256": "d865f3f0edcd7cc471b0d4a0c65882418891f1870ff5fe1bfe27412c52e795f3",
+      "sourceBytes": 1205,
+      "integratedSha256": "d865f3f0edcd7cc471b0d4a0c65882418891f1870ff5fe1bfe27412c52e795f3",
+      "integratedBytes": 1205,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-edffc2c82678.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-edffc2c82678.log.json",
+      "sourceSha256": "dc36259424162bfb42e33e0b7d0167b3be9c68ccfa03ba659f5d8305dbd1f786",
+      "sourceBytes": 320,
+      "integratedSha256": "dc36259424162bfb42e33e0b7d0167b3be9c68ccfa03ba659f5d8305dbd1f786",
+      "integratedBytes": 320,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-f082f0f83b42.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-f082f0f83b42.log.json",
+      "sourceSha256": "9e72a920f9abbbac05cb1f494f465ddc47c9e7083e7065305d1aadff6ebb153b",
+      "sourceBytes": 1065,
+      "integratedSha256": "9e72a920f9abbbac05cb1f494f465ddc47c9e7083e7065305d1aadff6ebb153b",
+      "integratedBytes": 1065,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-f87dc5172def.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-f87dc5172def.log.json",
+      "sourceSha256": "5c6cc554096d9e3e0b1ae29f5e9a6fe651d48dd1940e9200eb76583cc9e27fa5",
+      "sourceBytes": 319,
+      "integratedSha256": "5c6cc554096d9e3e0b1ae29f5e9a6fe651d48dd1940e9200eb76583cc9e27fa5",
+      "integratedBytes": 319,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-fac9faf4427a.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-fac9faf4427a.log.json",
+      "sourceSha256": "0e1f4e84b7bfb5487308a24060913d4187f8512a4c361ceba439d126f137f864",
+      "sourceBytes": 324,
+      "integratedSha256": "0e1f4e84b7bfb5487308a24060913d4187f8512a4c361ceba439d126f137f864",
+      "integratedBytes": 324,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-fdacd8ba2d93.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-fdacd8ba2d93.log.json",
+      "sourceSha256": "8a4f358690e0fa9d65fe4aac8c9d593e4be625ab6166f21e7985ec33a639b923",
+      "sourceBytes": 328,
+      "integratedSha256": "8a4f358690e0fa9d65fe4aac8c9d593e4be625ab6166f21e7985ec33a639b923",
+      "integratedBytes": 328,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/browser-fe039863ad79.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-fe039863ad79.log.json",
+      "sourceSha256": "e200b196636fb0bad462644496a20c19aafc5831b33645a96434f2729fb99e47",
+      "sourceBytes": 753,
+      "integratedSha256": "e200b196636fb0bad462644496a20c19aafc5831b33645a96434f2729fb99e47",
+      "integratedBytes": 753,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/cache-browser/receipt.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/cache-browser/receipt.json",
+      "sourceSha256": "12c1511093684eca0f75b1084b3499986e646904403558e016312ce49e92b037",
+      "sourceBytes": 1626,
+      "integratedSha256": "12c1511093684eca0f75b1084b3499986e646904403558e016312ce49e92b037",
+      "integratedBytes": 1626,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/executions-browser.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/executions-browser.json",
+      "sourceSha256": "b50f6fe7adcec78914dd33cebc781bbbbb649851033201ba4f1f404929686027",
+      "sourceBytes": 10926,
+      "integratedSha256": "b50f6fe7adcec78914dd33cebc781bbbbb649851033201ba4f1f404929686027",
+      "integratedBytes": 10926,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/identity-browser.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/identity-browser.json",
+      "sourceSha256": "642604146444264a385a3c1d24f3ec4e4a97b0e1897b78831a724f1540f7e832",
+      "sourceBytes": 1169,
+      "integratedSha256": "642604146444264a385a3c1d24f3ec4e4a97b0e1897b78831a724f1540f7e832",
+      "integratedBytes": 1169,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/plan.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/plan.json",
+      "sourceSha256": "a5d4f135f339a270855af7029af390aaa497958c9c8deb71598678b05e4eab4f",
+      "sourceBytes": 33096,
+      "integratedSha256": "a5d4f135f339a270855af7029af390aaa497958c9c8deb71598678b05e4eab4f",
+      "integratedBytes": 33096,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/report-browser.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/report-browser.json",
+      "sourceSha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+      "sourceBytes": 45861,
+      "integratedSha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+      "integratedBytes": 45861,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/reuse-browser.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/reuse-browser.json",
+      "sourceSha256": "5a7c882f99bc12c06cbc30d75637086ec4db1f8c37085bbce926c0f4609eb2be",
+      "sourceBytes": 99,
+      "integratedSha256": "5a7c882f99bc12c06cbc30d75637086ec4db1f8c37085bbce926c0f4609eb2be",
+      "integratedBytes": 99,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-scoped/started.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/started.json",
+      "sourceSha256": "30b8482b9efd7ecf250423bc4752db5fd89d9e8b2a6bde2175e5752921cc982e",
+      "sourceBytes": 26,
+      "integratedSha256": "30b8482b9efd7ecf250423bc4752db5fd89d9e8b2a6bde2175e5752921cc982e",
+      "integratedBytes": 26,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser.log.json",
+      "sourceSha256": "de25c00f2d559db7e222b3802ee5b7b2e6060ea68c35330f623a2963decc6401",
+      "sourceBytes": 25278,
+      "integratedSha256": "de25c00f2d559db7e222b3802ee5b7b2e6060ea68c35330f623a2963decc6401",
+      "integratedBytes": 25278,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/ci-receipt-final.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/ci-receipt-final.json",
+      "sourceSha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+      "sourceBytes": 17686,
+      "integratedSha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+      "integratedBytes": 17686,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/cloud-ledger-failclosed.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-ledger-failclosed.log.json",
+      "sourceSha256": "5ff0e8c194c80c62bf9c6776003b3529f743f02c9dc795365667bede195cfe21",
+      "sourceBytes": 6390,
+      "integratedSha256": "5ff0e8c194c80c62bf9c6776003b3529f743f02c9dc795365667bede195cfe21",
+      "integratedBytes": 6390,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/cloud-records-backup-preflight.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-backup-preflight.log.json",
+      "sourceSha256": "4ec113120057ec63c72b9aed37c8148a1ce4da415d77d569eaa0fd7124abf0b2",
+      "sourceBytes": 6497,
+      "integratedSha256": "4ec113120057ec63c72b9aed37c8148a1ce4da415d77d569eaa0fd7124abf0b2",
+      "integratedBytes": 6497,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/cloud-records-cas-client.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-cas-client.log.json",
+      "sourceSha256": "a2f1942b302b46732317de55dff54c7a80843551082d8065b4556fa3b25fa630",
+      "sourceBytes": 7415,
+      "integratedSha256": "a2f1942b302b46732317de55dff54c7a80843551082d8065b4556fa3b25fa630",
+      "integratedBytes": 7415,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/cloud-records-cas.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-cas.log.json",
+      "sourceSha256": "41ae108591a08c354c8d07f4d8df45e703c78d404c23da3ea8f1fdfe033f7097",
+      "sourceBytes": 7832,
+      "integratedSha256": "41ae108591a08c354c8d07f4d8df45e703c78d404c23da3ea8f1fdfe033f7097",
+      "integratedBytes": 7832,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/cloud-records-http-auth.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-http-auth.log.json",
+      "sourceSha256": "4a58ac8e2889c4fcdf90490cdf7d6dfc4a3cece46d23d5867d0d035620a0b32d",
+      "sourceBytes": 7294,
+      "integratedSha256": "4a58ac8e2889c4fcdf90490cdf7d6dfc4a3cece46d23d5867d0d035620a0b32d",
+      "integratedBytes": 7294,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+      "sourceSha256": "7c2b9ad0c260a94efa5a48ce7bd6a94b1b17cc4e9c569c75fb6a54ff670d6536",
+      "sourceBytes": 6572,
+      "integratedSha256": "7c2b9ad0c260a94efa5a48ce7bd6a94b1b17cc4e9c569c75fb6a54ff670d6536",
+      "integratedBytes": 6572,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/cloud-records-real-login.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-real-login.log.json",
+      "sourceSha256": "46fe5393fb492354d1741375efc580c3d9ddfb3199db3ca51e3b73b9d3392fad",
+      "sourceBytes": 5623,
+      "integratedSha256": "46fe5393fb492354d1741375efc580c3d9ddfb3199db3ca51e3b73b9d3392fad",
+      "integratedBytes": 5623,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/coverage.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/coverage.log.json",
+      "sourceSha256": "ee7da38f0de2308722e3deacdce1ae0a374af7dec98d8b9d6a26f2e354054fe1",
+      "sourceBytes": 5287,
+      "integratedSha256": "ee7da38f0de2308722e3deacdce1ae0a374af7dec98d8b9d6a26f2e354054fe1",
+      "integratedBytes": 5287,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/downloaded-artifacts-manifest.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/downloaded-artifacts-manifest.json",
+      "sourceSha256": "f1812d25d953360e29337ad55bd6e65769d2e4e009e648c025620e0104aa2028",
+      "sourceBytes": 3486,
+      "integratedSha256": "f1812d25d953360e29337ad55bd6e65769d2e4e009e648c025620e0104aa2028",
+      "integratedBytes": 3486,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/job-log-manifest.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/job-log-manifest.json",
+      "sourceSha256": "7fa7a3f1738514a5118039a46aa6a4dea3c055984366668a3e43bd10721a6ac1",
+      "sourceBytes": 11903,
+      "integratedSha256": "7fa7a3f1738514a5118039a46aa6a4dea3c055984366668a3e43bd10721a6ac1",
+      "integratedBytes": 11903,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/manifest.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/manifest.json",
+      "sourceSha256": "8752d2e51c3dfd757d598f3b8317b7f0f9eaaebad6d6d1b7eec0084911ceedd8",
+      "sourceBytes": 40173,
+      "integratedSha256": "8752d2e51c3dfd757d598f3b8317b7f0f9eaaebad6d6d1b7eec0084911ceedd8",
+      "integratedBytes": 40173,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/merge-evidence-final.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/merge-evidence-final.json",
+      "sourceSha256": "ca91d644ad57c23f65daf67f34093d2707a82229831ad15605cf5a4854ca53ff",
+      "sourceBytes": 10450,
+      "integratedSha256": "ca91d644ad57c23f65daf67f34093d2707a82229831ad15605cf5a4854ca53ff",
+      "integratedBytes": 10450,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/multi-source-data-lineage.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/multi-source-data-lineage.log.json",
+      "sourceSha256": "f7ce96351730cebe9b0a3d99ae9967be604826b9cb14f06a0d878933a6d02371",
+      "sourceBytes": 26072,
+      "integratedSha256": "f7ce96351730cebe9b0a3d99ae9967be604826b9cb14f06a0d878933a6d02371",
+      "integratedBytes": 26072,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/remote-evidence-final.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/remote-evidence-final.json",
+      "sourceSha256": "39443f31b117982144be0335077b056befca428239556547ebe7983edea9b8c5",
+      "sourceBytes": 155178,
+      "integratedSha256": "39443f31b117982144be0335077b056befca428239556547ebe7983edea9b8c5",
+      "integratedBytes": 155178,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/research36-actual-result.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/research36-actual-result.json",
+      "sourceSha256": "53a56e01057f1ea286b5c224af5a7d53a5a03ac2d48ae9abafb781add829a4a8",
+      "sourceBytes": 915,
+      "integratedSha256": "53a56e01057f1ea286b5c224af5a7d53a5a03ac2d48ae9abafb781add829a4a8",
+      "integratedBytes": 915,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/smoke-146705239801.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-146705239801.log.json",
+      "sourceSha256": "f545078d91aa84acf4ad16f8fa5a23e8798fc5204a46603b3df69e83c280f2f5",
+      "sourceBytes": 2972,
+      "integratedSha256": "f545078d91aa84acf4ad16f8fa5a23e8798fc5204a46603b3df69e83c280f2f5",
+      "integratedBytes": 2972,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/smoke-146705355499.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-146705355499.log.json",
+      "sourceSha256": "c62e959f380ee257a5c1c6497387a0792081d842a556fec03316a708a0fb6627",
+      "sourceBytes": 10569,
+      "integratedSha256": "c62e959f380ee257a5c1c6497387a0792081d842a556fec03316a708a0fb6627",
+      "integratedBytes": 10569,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/smoke-146705625055.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-146705625055.log.json",
+      "sourceSha256": "bd7caa0098601de88fe7c7f3174730048a5aaa3c67eaadbcd3f1152478924411",
+      "sourceBytes": 2952,
+      "integratedSha256": "bd7caa0098601de88fe7c7f3174730048a5aaa3c67eaadbcd3f1152478924411",
+      "integratedBytes": 2952,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/smoke-head.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-head.log.json",
+      "sourceSha256": "6dcdfba495514d7127a380f6cce6f00e86c52d2443376e86a2c6cd50742e9709",
+      "sourceBytes": 15409,
+      "integratedSha256": "6dcdfba495514d7127a380f6cce6f00e86c52d2443376e86a2c6cd50742e9709",
+      "integratedBytes": 15409,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/static-artifact-actual-result.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/static-artifact-actual-result.json",
+      "sourceSha256": "81d173ad46fa093a98b3a948901bd7176514e75ec0611250472c4cfd7afa0753",
+      "sourceBytes": 1103,
+      "integratedSha256": "81d173ad46fa093a98b3a948901bd7176514e75ec0611250472c4cfd7afa0753",
+      "integratedBytes": 1103,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/verify-web.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/verify-web.log.json",
+      "sourceSha256": "73e62b0521d7b054a6bb731117315988addeeb700ce880876a5e07d0d2498f7b",
+      "sourceBytes": 22861,
+      "integratedSha256": "73e62b0521d7b054a6bb731117315988addeeb700ce880876a5e07d0d2498f7b",
+      "integratedBytes": 22861,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/verify.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/verify.log.json",
+      "sourceSha256": "4aeb19f22c96855b4f28a13527572f705c993aa110b997faeea8a5e7ff8b7fd1",
+      "sourceBytes": 1598551,
+      "integratedSha256": "4aeb19f22c96855b4f28a13527572f705c993aa110b997faeea8a5e7ff8b7fd1",
+      "integratedBytes": 1598551,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/workbuddy-readonly-audit.log.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/workbuddy-readonly-audit.log.json",
+      "sourceSha256": "27ff49ab21d415e593e6c4183e780e54a99316033d685380b757fc9b0206353d",
+      "sourceBytes": 7243,
+      "integratedSha256": "27ff49ab21d415e593e6c4183e780e54a99316033d685380b757fc9b0206353d",
+      "integratedBytes": 7243,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json",
+      "sourceSha256": "9fc2d0c344740b7ac9eb6d3b5b98fcb3e6f79eda95acb0fa636c2571848a461a",
+      "sourceBytes": 7227,
+      "integratedSha256": "9fc2d0c344740b7ac9eb6d3b5b98fcb3e6f79eda95acb0fa636c2571848a461a",
+      "integratedBytes": 7227,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-final-independent-review-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-final-independent-review-20261207.json",
+      "sourceSha256": "7976ae86bf7a243fec6afcaadbb931110f55322ef69669a434e26a407cf8ae1e",
+      "sourceBytes": 56157,
+      "integratedSha256": "7976ae86bf7a243fec6afcaadbb931110f55322ef69669a434e26a407cf8ae1e",
+      "integratedBytes": 56157,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-original-exit-review-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-original-exit-review-20261207.json",
+      "sourceSha256": "8e555015db0bfcaa55f621b52917e603d3a2b3c2dcc084d2eaf06ff2330644f6",
+      "sourceBytes": 8235,
+      "integratedSha256": "8e555015db0bfcaa55f621b52917e603d3a2b3c2dcc084d2eaf06ff2330644f6",
+      "integratedBytes": 8235,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json",
+      "sourceSha256": "3adae6ffaa2f00d916a9c3f491483b12d559676049af59410a045dbfecbcf730",
+      "sourceBytes": 163162,
+      "integratedSha256": "3adae6ffaa2f00d916a9c3f491483b12d559676049af59410a045dbfecbcf730",
+      "integratedBytes": 163162,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
+      "sourceSha256": "4e766c9e013be86bef4047424fb2b90930ca4f4b8dd8be1fc3e1ac63488203a6",
+      "sourceBytes": 70175,
+      "integratedSha256": "4e766c9e013be86bef4047424fb2b90930ca4f4b8dd8be1fc3e1ac63488203a6",
+      "integratedBytes": 70175,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/browser-batch-log-manifest.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/browser-batch-log-manifest.json",
+      "sourceSha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+      "sourceBytes": 23752,
+      "integratedSha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+      "integratedBytes": 23752,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-browser-report.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-browser-report.json",
+      "sourceSha256": "e66f4b9ec36c030890133a2cf937d928f6bc85394098ad5b717c2d9d6b5c4717",
+      "sourceBytes": 226094,
+      "integratedSha256": "e66f4b9ec36c030890133a2cf937d928f6bc85394098ad5b717c2d9d6b5c4717",
+      "integratedBytes": 226094,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1366.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1366.json",
+      "sourceSha256": "db0b17a9628ccfe7ece1e9cdf5af9aac90cb62b64b3832e5da31e4943e068419",
+      "sourceBytes": 5447,
+      "integratedSha256": "db0b17a9628ccfe7ece1e9cdf5af9aac90cb62b64b3832e5da31e4943e068419",
+      "integratedBytes": 5447,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1920.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1920.json",
+      "sourceSha256": "b4b6916c18b0a0b1a2e0fc350f6e81fe2e5e8606cf16111bde54895c249357b5",
+      "sourceBytes": 5447,
+      "integratedSha256": "b4b6916c18b0a0b1a2e0fc350f6e81fe2e5e8606cf16111bde54895c249357b5",
+      "integratedBytes": 5447,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-320.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-320.json",
+      "sourceSha256": "448a6e0a8d2730bd8262ae152c51dc0e8ccc434dd3a90f10bb9b8325404f91f1",
+      "sourceBytes": 6801,
+      "integratedSha256": "448a6e0a8d2730bd8262ae152c51dc0e8ccc434dd3a90f10bb9b8325404f91f1",
+      "integratedBytes": 6801,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-390.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-390.json",
+      "sourceSha256": "4a0574b2f0073b986d2b16fd2e39efcb2b8a6bec583397768375ecd2436df20e",
+      "sourceBytes": 6801,
+      "integratedSha256": "4a0574b2f0073b986d2b16fd2e39efcb2b8a6bec583397768375ecd2436df20e",
+      "integratedBytes": 6801,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-402.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-402.json",
+      "sourceSha256": "a6f24f8d087e757cacde6d014199811864d0f659888d0c770b8a7fc01b51b02e",
+      "sourceBytes": 6801,
+      "integratedSha256": "a6f24f8d087e757cacde6d014199811864d0f659888d0c770b8a7fc01b51b02e",
+      "integratedBytes": 6801,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-768.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-768.json",
+      "sourceSha256": "8e87364ad61dcd8658526255977e28b9b995e489dcdc32b0e83a3f26bd4713be",
+      "sourceBytes": 5445,
+      "integratedSha256": "8e87364ad61dcd8658526255977e28b9b995e489dcdc32b0e83a3f26bd4713be",
+      "integratedBytes": 5445,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-1366.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-1366.json",
+      "sourceSha256": "43d8f0f8e4107962fb82f62b9ed8a16e2663482fa94172cc00d415f347e5726c",
+      "sourceBytes": 5457,
+      "integratedSha256": "43d8f0f8e4107962fb82f62b9ed8a16e2663482fa94172cc00d415f347e5726c",
+      "integratedBytes": 5457,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-390.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-390.json",
+      "sourceSha256": "282098d4b6281aaabefb72ad3b7e76831282cf7a3b090d92aa084c07373012b6",
+      "sourceBytes": 6811,
+      "integratedSha256": "282098d4b6281aaabefb72ad3b7e76831282cf7a3b090d92aa084c07373012b6",
+      "integratedBytes": 6811,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/report-browser.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/report-browser.json",
+      "sourceSha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+      "sourceBytes": 45861,
+      "integratedSha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+      "integratedBytes": 45861,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/e03-existing-geometry-review.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/e03-existing-geometry-review.json",
+      "sourceSha256": "dd151d663d8edc7cec306c1706c0e925c2e7572f4989aa4a53a4e5908abad215",
+      "sourceBytes": 25719,
+      "integratedSha256": "dd151d663d8edc7cec306c1706c0e925c2e7572f4989aa4a53a4e5908abad215",
+      "integratedBytes": 25719,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/manifest.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/manifest.json",
+      "sourceSha256": "ba08dd2dab5a16eceb28eb177b8cf55a3424312a7fb02e3b24f5611edc16426b",
+      "sourceBytes": 59191,
+      "integratedSha256": "ba08dd2dab5a16eceb28eb177b8cf55a3424312a7fb02e3b24f5611edc16426b",
+      "integratedBytes": 59191,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-browser-report.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-browser-report.json",
+      "sourceSha256": "5236ff0ac9b748b1003db341a7cd98c4406a82e2532b6443ffe950dca72b92d4",
+      "sourceBytes": 70579,
+      "integratedSha256": "5236ff0ac9b748b1003db341a7cd98c4406a82e2532b6443ffe950dca72b92d4",
+      "integratedBytes": 70579,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-1024.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-1024.json",
+      "sourceSha256": "f39d00b992d9995f027334355dd90cd96c49c2c4ffb8c18a688012da73a55d73",
+      "sourceBytes": 1246,
+      "integratedSha256": "f39d00b992d9995f027334355dd90cd96c49c2c4ffb8c18a688012da73a55d73",
+      "integratedBytes": 1246,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-1536.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-1536.json",
+      "sourceSha256": "d4a06491dcb4aaeb7b80ed574ef595a3f7bb8b265c3efd412b8be0b6ae123f90",
+      "sourceBytes": 1246,
+      "integratedSha256": "d4a06491dcb4aaeb7b80ed574ef595a3f7bb8b265c3efd412b8be0b6ae123f90",
+      "integratedBytes": 1246,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-360.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-360.json",
+      "sourceSha256": "2b3722c6e6524f0b48e47e9aee143ba50d1a4f12dc878ea7f7181b6ab9c56c21",
+      "sourceBytes": 3178,
+      "integratedSha256": "2b3722c6e6524f0b48e47e9aee143ba50d1a4f12dc878ea7f7181b6ab9c56c21",
+      "integratedBytes": 3178,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-1024.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-1024.json",
+      "sourceSha256": "208a7222efdeaa096a886e5dcbbfc812b0e98da7f74608e0aa183fa7fd7aaeb1",
+      "sourceBytes": 5447,
+      "integratedSha256": "208a7222efdeaa096a886e5dcbbfc812b0e98da7f74608e0aa183fa7fd7aaeb1",
+      "integratedBytes": 5447,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-1536.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-1536.json",
+      "sourceSha256": "527804e3ba439216ef2f60eebb1725c609b1bf61df89d2e41c0a2479ce6bfcd3",
+      "sourceBytes": 5447,
+      "integratedSha256": "527804e3ba439216ef2f60eebb1725c609b1bf61df89d2e41c0a2479ce6bfcd3",
+      "integratedBytes": 5447,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-360.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-360.json",
+      "sourceSha256": "2b4b400e260004f40897dbf0337e1c18608cfdd365d50487f9ac048dd9832f32",
+      "sourceBytes": 6801,
+      "integratedSha256": "2b4b400e260004f40897dbf0337e1c18608cfdd365d50487f9ac048dd9832f32",
+      "integratedBytes": 6801,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-collector-fixture.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-collector-fixture.json",
+      "sourceSha256": "f4e121e824da4226ee6c8c7303aab43b9322f44b5fa599ec0c03344d06fa82f2",
+      "sourceBytes": 1411,
+      "integratedSha256": "f4e121e824da4226ee6c8c7303aab43b9322f44b5fa599ec0c03344d06fa82f2",
+      "integratedBytes": 1411,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-1024.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-1024.json",
+      "sourceSha256": "1f089c43e573d2f2c6271ab398acabfef9a042df805c98b6ab52373b6c9c4ee0",
+      "sourceBytes": 1240,
+      "integratedSha256": "1f089c43e573d2f2c6271ab398acabfef9a042df805c98b6ab52373b6c9c4ee0",
+      "integratedBytes": 1240,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-1536.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-1536.json",
+      "sourceSha256": "f5b25b2394f0993b74655e10903d244b0f2ffeceae7fa59c822138d83f988961",
+      "sourceBytes": 1240,
+      "integratedSha256": "f5b25b2394f0993b74655e10903d244b0f2ffeceae7fa59c822138d83f988961",
+      "integratedBytes": 1240,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-360.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-360.json",
+      "sourceSha256": "8be28b459e5e4b864234f14142b0baadc2ea6a62087cd1226e49b6f89369c204",
+      "sourceBytes": 2565,
+      "integratedSha256": "8be28b459e5e4b864234f14142b0baadc2ea6a62087cd1226e49b6f89369c204",
+      "integratedBytes": 2565,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-market-reading-fixture.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-market-reading-fixture.json",
+      "sourceSha256": "96e77ae02cc6061900a0a6649386d41b14fd0093d3fe52c52a545eb1122964ff",
+      "sourceBytes": 249,
+      "integratedSha256": "96e77ae02cc6061900a0a6649386d41b14fd0093d3fe52c52a545eb1122964ff",
+      "integratedBytes": 249,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-1024.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-1024.json",
+      "sourceSha256": "c3016de1ecbe6c615e0cc1e248265b9b7a080771788ffc6949ad93541957f171",
+      "sourceBytes": 414,
+      "integratedSha256": "c3016de1ecbe6c615e0cc1e248265b9b7a080771788ffc6949ad93541957f171",
+      "integratedBytes": 414,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-1536.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-1536.json",
+      "sourceSha256": "db66e18e929379cbb9f73b7f0c16b9914ba427854e49cf12c122db1846476ad4",
+      "sourceBytes": 414,
+      "integratedSha256": "db66e18e929379cbb9f73b7f0c16b9914ba427854e49cf12c122db1846476ad4",
+      "integratedBytes": 414,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-360.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-360.json",
+      "sourceSha256": "f5449e9a8d4393f303befc475f0876d64b915520566aaafa76d9c8b771d7f1af",
+      "sourceBytes": 2382,
+      "integratedSha256": "f5449e9a8d4393f303befc475f0876d64b915520566aaafa76d9c8b771d7f1af",
+      "integratedBytes": 2382,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-1024.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-1024.json",
+      "sourceSha256": "979a6c21c6a499b531dba166e55dd77e21d4f3e410f56cacffea232f4a9b5402",
+      "sourceBytes": 9479,
+      "integratedSha256": "979a6c21c6a499b531dba166e55dd77e21d4f3e410f56cacffea232f4a9b5402",
+      "integratedBytes": 9479,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-1536.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-1536.json",
+      "sourceSha256": "de23645c14f6966b5c6c13ffbbaa7626076c7fb4c71c35d9685e4bd4ebc51ea8",
+      "sourceBytes": 9479,
+      "integratedSha256": "de23645c14f6966b5c6c13ffbbaa7626076c7fb4c71c35d9685e4bd4ebc51ea8",
+      "integratedBytes": 9479,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-360.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-360.json",
+      "sourceSha256": "a84d6ceafb7f0be41081be973bc446a662d6e71b38ab8ff06e408eaf9e906edf",
+      "sourceBytes": 17471,
+      "integratedSha256": "a84d6ceafb7f0be41081be973bc446a662d6e71b38ab8ff06e408eaf9e906edf",
+      "integratedBytes": 17471,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-1024.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-1024.json",
+      "sourceSha256": "091b4a6a43753fb45b933b55f9f5f5cba136bc3560bcd0e48872cfd138b5b59b",
+      "sourceBytes": 1245,
+      "integratedSha256": "091b4a6a43753fb45b933b55f9f5f5cba136bc3560bcd0e48872cfd138b5b59b",
+      "integratedBytes": 1245,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-1536.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-1536.json",
+      "sourceSha256": "17e906a185381563a3d1655c747f622c2a3d22461454f3e9cbe22c6c1d3a6e70",
+      "sourceBytes": 1245,
+      "integratedSha256": "17e906a185381563a3d1655c747f622c2a3d22461454f3e9cbe22c6c1d3a6e70",
+      "integratedBytes": 1245,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-360.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-360.json",
+      "sourceSha256": "34d1c52829065daeae1f9ba598bf423a9234e7ab5ff208add77f2a1b6a8cb1f1",
+      "sourceBytes": 2570,
+      "integratedSha256": "34d1c52829065daeae1f9ba598bf423a9234e7ab5ff208add77f2a1b6a8cb1f1",
+      "integratedBytes": 2570,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-shared-surfaces-fixture.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-shared-surfaces-fixture.json",
+      "sourceSha256": "5e4f4acef5df295f057533ff3a74c8cde206b16e3e73e585bbdf4c5761ef07d9",
+      "sourceBytes": 249,
+      "integratedSha256": "5e4f4acef5df295f057533ff3a74c8cde206b16e3e73e585bbdf4c5761ef07d9",
+      "integratedBytes": 249,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-1024.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-1024.json",
+      "sourceSha256": "030312f93af3fd911613a534d507a9fecf6daf2edaa93dbdbf0c6b9f451671d0",
+      "sourceBytes": 1241,
+      "integratedSha256": "030312f93af3fd911613a534d507a9fecf6daf2edaa93dbdbf0c6b9f451671d0",
+      "integratedBytes": 1241,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-1536.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-1536.json",
+      "sourceSha256": "6d16b0bd88e589d48768023a89f00058c9df3c4ffa4b8eae1527319fa5519b84",
+      "sourceBytes": 1175,
+      "integratedSha256": "6d16b0bd88e589d48768023a89f00058c9df3c4ffa4b8eae1527319fa5519b84",
+      "integratedBytes": 1175,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-360.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-360.json",
+      "sourceSha256": "6030a3f09f76386382ec0b9022984f7540da1a112d906764785473891776e104",
+      "sourceBytes": 1139,
+      "integratedSha256": "6030a3f09f76386382ec0b9022984f7540da1a112d906764785473891776e104",
+      "integratedBytes": 1139,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/receipt.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/receipt.json",
+      "sourceSha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e",
+      "sourceBytes": 44243,
+      "integratedSha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e",
+      "integratedBytes": 44243,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/source-identity.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/source-identity.json",
+      "sourceSha256": "b638fb1ec1cb8444ce03ad18edda81aa11b0b91f2c6761a88608caeb392cacf5",
+      "sourceBytes": 120267,
+      "integratedSha256": "b638fb1ec1cb8444ce03ad18edda81aa11b0b91f2c6761a88608caeb392cacf5",
+      "integratedBytes": 120267,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+      "sourceSha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e",
+      "sourceBytes": 44243,
+      "integratedSha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e",
+      "integratedBytes": 44243,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-existing-geometry-review-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-existing-geometry-review-20261207.json",
+      "sourceSha256": "dd151d663d8edc7cec306c1706c0e925c2e7572f4989aa4a53a4e5908abad215",
+      "sourceBytes": 25719,
+      "integratedSha256": "dd151d663d8edc7cec306c1706c0e925c2e7572f4989aa4a53a4e5908abad215",
+      "integratedBytes": 25719,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+      "sourceSha256": "ff52b078a34f89d287f8d7330df1a727e4369f41c0bb300b59aa85341565f57b",
+      "sourceBytes": 99775,
+      "integratedSha256": "ff52b078a34f89d287f8d7330df1a727e4369f41c0bb300b59aa85341565f57b",
+      "integratedBytes": 99775,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+      "sourceSha256": "4d08eb18ef67e9105571f3edc788193a63000f8869b48d75b8c386ae4126e29b",
+      "sourceBytes": 1682,
+      "integratedSha256": "4d08eb18ef67e9105571f3edc788193a63000f8869b48d75b8c386ae4126e29b",
+      "integratedBytes": 1682,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.json",
+      "sourceSha256": "c1189f64bbf4deb8dc6b76507a95e84cbecc596e84e19318e7dccd69c6feffaf",
+      "sourceBytes": 66005,
+      "integratedSha256": "202b06697a275a08d5947af4dbcb779c0c69c464baa630a7f3410e1171eef208",
+      "integratedBytes": 66854,
+      "unchangedOriginalBytes": false
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.md",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.md",
+      "sourceSha256": "e74330f7b861ef31ed69ce742d43da5a0669d7f636caea7c912b190acd492f54",
+      "sourceBytes": 63795,
+      "integratedSha256": "dd5724da37d08cdaa18e9484a7b4f475ad51748777f899264a177a3b2cac9bec",
+      "integratedBytes": 420,
+      "unchangedOriginalBytes": false
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-initial-review-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-initial-review-20261207.json",
+      "sourceSha256": "9ef87c2039d356dcf0cdd16bb8fb5bc6f5edb6bddb4eace3e2285a4fa10be9da",
+      "sourceBytes": 19237,
+      "integratedSha256": "9ef87c2039d356dcf0cdd16bb8fb5bc6f5edb6bddb4eace3e2285a4fa10be9da",
+      "integratedBytes": 19237,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-observation-current-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-observation-current-20261207.json",
+      "sourceSha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+      "sourceBytes": 9462,
+      "integratedSha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+      "integratedBytes": 9462,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json",
+      "sourceSha256": "ff518acef378a09ab4a6f51dc7300df2d4127e5b4923fb9f0413eaf46d1ca240",
+      "sourceBytes": 32830,
+      "integratedSha256": "7882f19e6969ec70ed0e1384d83f65ea38c9f62de68d448d36a07ce52b899eec",
+      "integratedBytes": 45717,
+      "unchangedOriginalBytes": false
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+      "sourceSha256": "cc9a2d72efff025be319dcbcbbf5e299d06855c58405ebea7835a2e5394e3b5f",
+      "sourceBytes": 114362,
+      "integratedSha256": "e7dacecdc84487fc6180a242ce050811a910cbbf6d2c3ea49b7137873263b436",
+      "integratedBytes": 114603,
+      "unchangedOriginalBytes": false
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+      "sourceSha256": "ee5c1e425c797bf607d51ddf9512664b4b3fcac154d353c5e353df3e9f6fc9bf",
+      "sourceBytes": 171942,
+      "integratedSha256": "b6e3e8306d52669127f540dc986a939160f0fe2c5f6b72a35a06d9f07e4fb8d1",
+      "integratedBytes": 202247,
+      "unchangedOriginalBytes": false
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "sourceSha256": "c963eb0b6e5827391ae9c2af108e4b6d5056f3edc98e85707632616b7c7926ab",
+      "sourceBytes": 40371,
+      "integratedSha256": "c963eb0b6e5827391ae9c2af108e4b6d5056f3edc98e85707632616b7c7926ab",
+      "integratedBytes": 40371,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/run.log",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/run.log",
+      "sourceKind": "original E03 byte-preserved execution log; ignored by generic git rule, explicitly staged for this evidence batch",
+      "sourceSha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+      "sourceBytes": 168,
+      "integratedSha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+      "integratedBytes": 168,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/run.log",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/run.log",
+      "sourceKind": "original E03 byte-preserved execution log; ignored by generic git rule, explicitly staged for this evidence batch",
+      "sourceSha256": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08",
+      "sourceBytes": 154,
+      "integratedSha256": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08",
+      "integratedBytes": 154,
+      "unchangedOriginalBytes": true
+    },
+    {
+      "originalPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/safe-area.log",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/safe-area.log",
+      "sourceKind": "original E03 byte-preserved execution log; ignored by generic git rule, explicitly staged for this evidence batch",
+      "sourceSha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+      "sourceBytes": 5210,
+      "integratedSha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+      "integratedBytes": 5210,
+      "unchangedOriginalBytes": true
+    }
+  ],
+  "scopeCorrection": "F08 original formal HTML is valid when bound and provided; complete source ZIP is optional extra, not an additional acceptance gate.",
+  "original141Blob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+  "productionActions": 0,
+  "newCosts": 0
+}

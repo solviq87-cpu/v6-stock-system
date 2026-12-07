@@ -1,0 +1,128 @@
+{
+  "label": "settings-360",
+  "scope": "visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review",
+  "checked": 34,
+  "pass": 28,
+  "fail": 0,
+  "unresolved": 6,
+  "exempt": 0,
+  "truncated": false,
+  "unresolvedReasons": {
+    "composited-effect": 6
+  },
+  "failExamples": [],
+  "unresolvedExamples": [
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "div",
+      "classes": [
+        "fy-toast"
+      ],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    }
+  ],
+  "svgElements": 9,
+  "elementsVisited": 623,
+  "surfaceProfiles": [
+    {
+      "node": "span",
+      "kind": "text",
+      "originalReason": "composited-effect",
+      "foreground": [
+        85,
+        90,
+        112,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-solid",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "nav.fy-dock",
+          "color": [
+            255,
+            255,
+            255,
+            1
+          ],
+          "image": null,
+          "effects": [],
+          "filteredBackdrop": true
+        }
+      ],
+      "status": "pass",
+      "minRatio": 6.812,
+      "maxRatio": 6.812,
+      "count": 5
+    },
+    {
+      "node": "div.fy-toast",
+      "kind": "text",
+      "originalReason": "composited-effect",
+      "foreground": [
+        246,
+        217,
+        242,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "bounded-filtered-backdrop",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "div.fy-toast",
+          "color": [
+            53,
+            32,
+            63,
+            0.95
+          ],
+          "image": null,
+          "effects": [],
+          "filteredBackdrop": true
+        }
+      ],
+      "status": "pass",
+      "minRatio": 9.744,
+      "maxRatio": 11.584,
+      "count": 1
+    }
+  ]
+}

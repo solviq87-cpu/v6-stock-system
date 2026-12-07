@@ -1,0 +1,61 @@
+{
+  "label": "lab-1024",
+  "scope": "visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review",
+  "checked": 63,
+  "pass": 62,
+  "fail": 0,
+  "unresolved": 1,
+  "exempt": 0,
+  "truncated": false,
+  "unresolvedReasons": {
+    "composited-effect": 1
+  },
+  "failExamples": [],
+  "unresolvedExamples": [
+    {
+      "tag": "div",
+      "classes": [
+        "fy-toast"
+      ],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    }
+  ],
+  "svgElements": 26,
+  "elementsVisited": 730,
+  "surfaceProfiles": [
+    {
+      "node": "div.fy-toast",
+      "kind": "text",
+      "originalReason": "composited-effect",
+      "foreground": [
+        246,
+        217,
+        242,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "bounded-filtered-backdrop",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "div.fy-toast",
+          "color": [
+            53,
+            32,
+            63,
+            0.95
+          ],
+          "image": null,
+          "effects": [],
+          "filteredBackdrop": true
+        }
+      ],
+      "status": "pass",
+      "minRatio": 9.744,
+      "maxRatio": 11.584,
+      "count": 1
+    }
+  ]
+}

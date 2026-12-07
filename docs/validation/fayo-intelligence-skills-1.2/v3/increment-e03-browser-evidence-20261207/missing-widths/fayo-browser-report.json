@@ -1,0 +1,2906 @@
+{
+  "scope": "real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification",
+  "report": [
+    {
+      "width": 360,
+      "metrics": {
+        "width": 360,
+        "scrollWidth": 360,
+        "duplicateIds": [],
+        "docks": 1,
+        "iframeCount": 0,
+        "oldShells": 0,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "",
+            "right": 451.65625,
+            "width": 89.578125
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "",
+            "right": 521.671875,
+            "width": 66.015625
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "",
+            "right": 627.6875,
+            "width": 102.015625
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "",
+            "right": 733.703125,
+            "width": 102.015625
+          },
+          {
+            "tag": "TABLE",
+            "cls": "fy-table",
+            "right": 605,
+            "width": 560
+          },
+          {
+            "tag": "THEAD",
+            "cls": "",
+            "right": 605,
+            "width": 560
+          },
+          {
+            "tag": "TR",
+            "cls": "",
+            "right": 605,
+            "width": 560
+          },
+          {
+            "tag": "TH",
+            "cls": "",
+            "right": 489.359375,
+            "width": 285.5625
+          },
+          {
+            "tag": "TH",
+            "cls": "",
+            "right": 605,
+            "width": 115.640625
+          },
+          {
+            "tag": "TBODY",
+            "cls": "",
+            "right": 605,
+            "width": 560
+          },
+          {
+            "tag": "TR",
+            "cls": "",
+            "right": 605,
+            "width": 560
+          },
+          {
+            "tag": "TD",
+            "cls": "",
+            "right": 489.359375,
+            "width": 285.5625
+          },
+          {
+            "tag": "TD",
+            "cls": "",
+            "right": 605,
+            "width": 115.640625
+          },
+          {
+            "tag": "TABLE",
+            "cls": "fy-table",
+            "right": 605,
+            "width": 560
+          },
+          {
+            "tag": "THEAD",
+            "cls": "",
+            "right": 605,
+            "width": 560
+          }
+        ],
+        "reviewOverflow": [],
+        "brand": "绯曜 FAYO",
+        "brandBox": {
+          "left": 18,
+          "right": 166,
+          "top": 6.5,
+          "bottom": 50.5,
+          "width": 148,
+          "height": 44
+        }
+      },
+      "workspaces": null,
+      "ledgerParity": {
+        "positionCode": true,
+        "authoritativeCash": true,
+        "realizedPnl": true
+      },
+      "ledgerReading": {
+        "headings": [
+          {
+            "contrast": 6.812220849647405,
+            "stacked": true
+          },
+          {
+            "contrast": 6.812220849647405,
+            "stacked": true
+          }
+        ],
+        "links": [
+          7.483071000760957
+        ],
+        "metrics": [
+          {
+            "value": "¥ 88,888.88",
+            "contained": true
+          },
+          {
+            "value": "—",
+            "contained": true
+          },
+          {
+            "value": "¥ 100,000.00",
+            "contained": true
+          },
+          {
+            "value": "¥ 345.67",
+            "contained": true
+          },
+          {
+            "value": "已核对",
+            "contained": true
+          },
+          {
+            "value": "¥ 50,000.00",
+            "contained": true
+          },
+          {
+            "value": "—",
+            "contained": true
+          },
+          {
+            "value": "¥ 50,000.00",
+            "contained": true
+          },
+          {
+            "value": "¥ 0.00",
+            "contained": true
+          },
+          {
+            "value": "已核对",
+            "contained": true
+          }
+        ]
+      },
+      "shellTouch": {
+        "headerTop": 0,
+        "headerPadding": 24,
+        "dockPadding": 24,
+        "dockBottom": 900,
+        "viewportHeight": 900,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 67.1875,
+            "height": 48,
+            "top": 828,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 67.203125,
+            "height": 48,
+            "top": 828,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 67.203125,
+            "height": 48,
+            "top": 828,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 67.203125,
+            "height": 48,
+            "top": 828,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 67.1875,
+            "height": 48,
+            "top": 828,
+            "bottom": 876,
+            "hit": true
+          }
+        ],
+        "overflow": 0
+      },
+      "entryReadyMs": 510,
+      "requests": 72,
+      "checks": [
+        "new-native-shell",
+        "five-workspaces",
+        "workflow-board",
+        "source-date",
+        "three-period-chart",
+        "older-history",
+        "focus-return",
+        "local-filter",
+        "weekend-retention",
+        "accounting-schema",
+        "no-automatic-writes",
+        "revocation-clears",
+        "no-external-egress"
+      ]
+    },
+    {
+      "width": 1024,
+      "metrics": {
+        "width": 1024,
+        "scrollWidth": 1024,
+        "duplicateIds": [],
+        "docks": 0,
+        "iframeCount": 0,
+        "oldShells": 0,
+        "offenders": [],
+        "reviewOverflow": [],
+        "brand": "FAYO\n绯曜",
+        "brandBox": {
+          "left": 0,
+          "right": 183,
+          "top": 0,
+          "bottom": 74,
+          "width": 183,
+          "height": 74
+        }
+      },
+      "workspaces": null,
+      "ledgerParity": {
+        "positionCode": true,
+        "authoritativeCash": true,
+        "realizedPnl": true
+      },
+      "ledgerReading": {
+        "headings": [
+          {
+            "contrast": 6.812220849647405,
+            "stacked": false
+          },
+          {
+            "contrast": 6.812220849647405,
+            "stacked": false
+          }
+        ],
+        "links": [
+          7.483071000760957
+        ],
+        "metrics": [
+          {
+            "value": "¥ 88,888.88",
+            "contained": true
+          },
+          {
+            "value": "—",
+            "contained": true
+          },
+          {
+            "value": "¥ 100,000.00",
+            "contained": true
+          },
+          {
+            "value": "¥ 345.67",
+            "contained": true
+          },
+          {
+            "value": "已核对",
+            "contained": true
+          },
+          {
+            "value": "¥ 50,000.00",
+            "contained": true
+          },
+          {
+            "value": "—",
+            "contained": true
+          },
+          {
+            "value": "¥ 50,000.00",
+            "contained": true
+          },
+          {
+            "value": "¥ 0.00",
+            "contained": true
+          },
+          {
+            "value": "已核对",
+            "contained": true
+          }
+        ]
+      },
+      "shellTouch": null,
+      "entryReadyMs": 367,
+      "requests": 70,
+      "checks": [
+        "new-native-shell",
+        "five-workspaces",
+        "workflow-board",
+        "source-date",
+        "three-period-chart",
+        "older-history",
+        "focus-return",
+        "local-filter",
+        "weekend-retention",
+        "accounting-schema",
+        "no-automatic-writes",
+        "revocation-clears",
+        "no-external-egress"
+      ]
+    },
+    {
+      "width": 1536,
+      "metrics": {
+        "width": 1536,
+        "scrollWidth": 1536,
+        "duplicateIds": [],
+        "docks": 0,
+        "iframeCount": 0,
+        "oldShells": 0,
+        "offenders": [],
+        "reviewOverflow": [],
+        "brand": "FAYO\n绯曜",
+        "brandBox": {
+          "left": 0,
+          "right": 217,
+          "top": 0,
+          "bottom": 74,
+          "width": 217,
+          "height": 74
+        }
+      },
+      "workspaces": null,
+      "ledgerParity": {
+        "positionCode": true,
+        "authoritativeCash": true,
+        "realizedPnl": true
+      },
+      "ledgerReading": {
+        "headings": [
+          {
+            "contrast": 6.812220849647405,
+            "stacked": false
+          },
+          {
+            "contrast": 6.812220849647405,
+            "stacked": false
+          }
+        ],
+        "links": [
+          7.483071000760957
+        ],
+        "metrics": [
+          {
+            "value": "¥ 88,888.88",
+            "contained": true
+          },
+          {
+            "value": "—",
+            "contained": true
+          },
+          {
+            "value": "¥ 100,000.00",
+            "contained": true
+          },
+          {
+            "value": "¥ 345.67",
+            "contained": true
+          },
+          {
+            "value": "已核对",
+            "contained": true
+          },
+          {
+            "value": "¥ 50,000.00",
+            "contained": true
+          },
+          {
+            "value": "—",
+            "contained": true
+          },
+          {
+            "value": "¥ 50,000.00",
+            "contained": true
+          },
+          {
+            "value": "¥ 0.00",
+            "contained": true
+          },
+          {
+            "value": "已核对",
+            "contained": true
+          }
+        ]
+      },
+      "shellTouch": null,
+      "entryReadyMs": 1054,
+      "requests": 69,
+      "checks": [
+        "new-native-shell",
+        "five-workspaces",
+        "workflow-board",
+        "source-date",
+        "three-period-chart",
+        "older-history",
+        "focus-return",
+        "local-filter",
+        "weekend-retention",
+        "accounting-schema",
+        "no-automatic-writes",
+        "revocation-clears",
+        "no-external-egress"
+      ]
+    },
+    {
+      "kind": "readonly",
+      "width": 390,
+      "checks": [
+        "restricted-features-explained",
+        "no-private-endpoint-attempt",
+        "valid-reader-session-retained",
+        "native-identity-switch",
+        "prior-session-and-views-cleared"
+      ]
+    },
+    {
+      "kind": "fresh-login",
+      "width": 390,
+      "checks": [
+        "new-gate",
+        "wrong-password-denied",
+        "real-login-form",
+        "token-only-persistence",
+        "password-cleared"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/lock/status",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/stream",
+      "query": {
+        "dev": "5442360d-5790-4898-8a84-452607b3cb3b",
+        "dname": "绯曜设备"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600103",
+        "n": "240"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600103",
+        "period": "minute",
+        "day": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool",
+        "code": "600103"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "revision": 0,
+        "action": "v6:sync",
+        "payload": {
+          "code": "600103",
+          "day": "2026-11-13"
+        }
+      },
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "list": "1"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-12"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "list": "1"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "period": "minute",
+        "day": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool",
+        "code": "600101"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "revision": 1,
+        "action": "v6:sync",
+        "payload": {
+          "code": "600101"
+        }
+      },
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2025-12-15"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2025-01-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2024-05-28"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2024-05-28"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quote-cross-check",
+      "query": {
+        "code": "600101"
+      },
+      "method": "POST",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/stock-news-risk",
+      "query": {
+        "code": "600101"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evidence-workbench",
+      "query": {
+        "mode": "replay",
+        "symbol": "600101",
+        "asOf": "1796657194399",
+        "window": "14"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/paper/ledger",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/lock/status",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/stream",
+      "query": {
+        "dev": "c57129b3-9bb5-44de-8282-1de9abec057c",
+        "dname": "绯曜设备"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600103",
+        "n": "240"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600103",
+        "period": "minute",
+        "day": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool",
+        "code": "600103"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "revision": 2,
+        "action": "v6:sync",
+        "payload": {
+          "code": "600103",
+          "day": "2026-11-13"
+        }
+      },
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "list": "1"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-12"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "list": "1"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "period": "minute",
+        "day": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool",
+        "code": "600101"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "revision": 3,
+        "action": "v6:sync",
+        "payload": {
+          "code": "600101"
+        }
+      },
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2025-12-15"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2025-01-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2024-05-28"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2024-05-28"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quote-cross-check",
+      "query": {
+        "code": "600101"
+      },
+      "method": "POST",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/stock-news-risk",
+      "query": {
+        "code": "600101"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evidence-workbench",
+      "query": {
+        "mode": "replay",
+        "symbol": "600101",
+        "asOf": "1796657214202",
+        "window": "14"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/paper/ledger",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/lock/status",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/stream",
+      "query": {
+        "dev": "01a7f083-dc16-4d5a-972c-289a3ee6c1a5",
+        "dname": "绯曜设备"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600103",
+        "n": "240"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600103",
+        "period": "minute",
+        "day": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool",
+        "code": "600103"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "revision": 4,
+        "action": "v6:sync",
+        "payload": {
+          "code": "600103",
+          "day": "2026-11-13"
+        }
+      },
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "list": "1"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-12"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "list": "1"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "query": {
+        "date": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "period": "minute",
+        "day": "2026-11-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool",
+        "code": "600101"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "revision": 5,
+        "action": "v6:sync",
+        "payload": {
+          "code": "600101"
+        }
+      },
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2025-12-15"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2025-01-13"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2024-05-28"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/kline",
+      "query": {
+        "code": "600101",
+        "n": "240",
+        "end": "2024-05-28"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quote-cross-check",
+      "query": {
+        "code": "600101"
+      },
+      "method": "POST",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/stock-news-risk",
+      "query": {
+        "code": "600101"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evidence-workbench",
+      "query": {
+        "mode": "replay",
+        "symbol": "600101",
+        "asOf": "1796657231555",
+        "window": "14"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/quant-picks",
+      "query": {
+        "board": "all",
+        "max": "50"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/shortline",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/paper/ledger",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/lock/status",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/stream",
+      "query": {
+        "dev": "fc47cd06-faff-4225-8674-effd742047e7",
+        "dname": "绯曜设备"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/lock/status",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/stream",
+      "query": {
+        "dev": "442b2589-c692-4846-8053-8d6aa5922e37",
+        "dname": "绯曜设备"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-reader"
+    },
+    {
+      "path": "/api/lock/status",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": ""
+    },
+    {
+      "path": "/api/lock/unlock",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "password": "wrong-synthetic-password",
+        "role": "auto",
+        "fp": "e2bb0e89-6e0b-4b07-a796-ae150fd2373a",
+        "name": "绯曜研究设备"
+      },
+      "authorization": ""
+    },
+    {
+      "path": "/api/lock/unlock",
+      "query": {},
+      "method": "POST",
+      "body": {
+        "password": "synthetic-fayo-password",
+        "role": "auto",
+        "fp": "e2bb0e89-6e0b-4b07-a796-ae150fd2373a",
+        "name": "绯曜研究设备"
+      },
+      "authorization": ""
+    },
+    {
+      "path": "/api/lock/status",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/state",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/config",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/research/evolution",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/settings/feishu",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/risk-workbench",
+      "query": {
+        "account": "pool"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/stream",
+      "query": {
+        "dev": "e2bb0e89-6e0b-4b07-a796-ae150fd2373a",
+        "dname": "绯曜设备"
+      },
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    },
+    {
+      "path": "/api/decision-center",
+      "query": {},
+      "method": "GET",
+      "body": null,
+      "authorization": "Bearer fayo-synthetic-session"
+    }
+  ],
+  "resources": [
+    "/m",
+    "/nova/fayo.css",
+    "/nova/product-shell.css",
+    "/nova/decision-brief.css",
+    "/nova/app.js",
+    "/nova/mark.svg",
+    "/nova/opportunity-radar.js",
+    "/nova/product-workspaces.mjs",
+    "/nova/stock-timeline.js",
+    "/nova/shortline/context.mjs",
+    "/nova/ui.js",
+    "/nova/terminal-workbench.js",
+    "/nova/market.js",
+    "/nova/client.js",
+    "/nova/push-log-readout.mjs",
+    "/nova/mobile-viewport.mjs",
+    "/nova/daily-pick-review.mjs",
+    "/nova/radar-receipt-view.mjs",
+    "/nova/opportunity-watch.mjs",
+    "/nova/discovery-map.mjs",
+    "/nova/stock-roles.js",
+    "/nova/market-evidence.js",
+    "/nova/decision-brief.mjs",
+    "/nova/home-layout.js",
+    "/nova/decision-view.mjs",
+    "/nova/decision-sector-context.mjs",
+    "/nova/intelligence-view.mjs",
+    "/nova/close-review.js",
+    "/nova/risk-workbench-view.mjs",
+    "/nova/evolution-view.js",
+    "/nova/evidence-workbench.mjs",
+    "/nova/index-continuity-view.mjs",
+    "/nova/decision-model.mjs",
+    "/nova/system-picks.mjs",
+    "/nova/review-pool.js",
+    "/nova/participation-lifecycle.js",
+    "/nova/tactics-view.js",
+    "/nova/radar-cohort-view.mjs",
+    "/nova/treemap-binary.mjs",
+    "/nova/execution-evidence.mjs",
+    "/nova/dabanke-view.js",
+    "/nova/home-session.mjs",
+    "/nova/home-pick-readout.mjs",
+    "/nova/command-selection.mjs",
+    "/nova/decision-mini-kline.mjs",
+    "/nova/account-readout.mjs",
+    "/nova/risk-workbench-read-scope.mjs",
+    "/nova/tactics.js",
+    "/nova/research-card-archive.mjs",
+    "/nova/automatic-research.js",
+    "/nova/mark.svg",
+    "/nova/shortline/web-notices.mjs",
+    "/nova/shortline/book-session.mjs",
+    "/nova/shortline/factor-dictionary.mjs",
+    "/nova/shortline/home-performance.mjs",
+    "/nova/shortline/quote-links.mjs",
+    "/nova/shortline/ths-board-directory.mjs",
+    "/nova/shortline-host.mjs",
+    "/nova/research.js",
+    "/nova/strategy-comparison-view.mjs",
+    "/nova/native-pattern-readout.mjs",
+    "/nova/holding-period-view.mjs",
+    "/nova/research-records.js",
+    "/nova/operations.js",
+    "/nova/kline-learning-view.js",
+    "/nova/market-expansion-view.mjs",
+    "/nova/event-research.mjs",
+    "/nova/research-extensions.js",
+    "/nova/turnover-crowding-view.mjs",
+    "/nova/research-review.mjs",
+    "/nova/native-experiment-summary.mjs",
+    "/nova/relative-charts.mjs",
+    "/nova/kline-factor-engine.js",
+    "/nova/kline-synced-history.js",
+    "/nova/readiness-diagnostics.mjs",
+    "/nova/manual-loop.js",
+    "/nova/investment-assistant-view.mjs",
+    "/nova/deep-research.js",
+    "/nova/advanced-risk-view.js",
+    "/nova/workbook-view.js",
+    "/nova/shortline/signal-window.mjs",
+    "/nova/shortline/settings.mjs",
+    "/nova/workbook.js",
+    "/nova/mark.svg",
+    "/",
+    "/nova/fayo.css",
+    "/nova/product-shell.css",
+    "/nova/decision-brief.css",
+    "/nova/app.js",
+    "/nova/mark.svg",
+    "/nova/opportunity-radar.js",
+    "/nova/product-workspaces.mjs",
+    "/nova/stock-timeline.js",
+    "/nova/shortline/context.mjs",
+    "/nova/ui.js",
+    "/nova/mobile-viewport.mjs",
+    "/nova/terminal-workbench.js",
+    "/nova/client.js",
+    "/nova/push-log-readout.mjs",
+    "/nova/market.js",
+    "/nova/daily-pick-review.mjs",
+    "/nova/radar-receipt-view.mjs",
+    "/nova/opportunity-watch.mjs",
+    "/nova/discovery-map.mjs",
+    "/nova/stock-roles.js",
+    "/nova/market-evidence.js",
+    "/nova/decision-brief.mjs",
+    "/nova/home-layout.js",
+    "/nova/decision-sector-context.mjs",
+    "/nova/decision-view.mjs",
+    "/nova/intelligence-view.mjs",
+    "/nova/close-review.js",
+    "/nova/risk-workbench-view.mjs",
+    "/nova/evolution-view.js",
+    "/nova/evidence-workbench.mjs",
+    "/nova/index-continuity-view.mjs",
+    "/nova/decision-model.mjs",
+    "/nova/system-picks.mjs",
+    "/nova/review-pool.js",
+    "/nova/participation-lifecycle.js",
+    "/nova/tactics-view.js",
+    "/nova/treemap-binary.mjs",
+    "/nova/dabanke-view.js",
+    "/nova/radar-cohort-view.mjs",
+    "/nova/home-session.mjs",
+    "/nova/home-pick-readout.mjs",
+    "/nova/command-selection.mjs",
+    "/nova/decision-mini-kline.mjs",
+    "/nova/execution-evidence.mjs",
+    "/nova/account-readout.mjs",
+    "/nova/risk-workbench-read-scope.mjs",
+    "/nova/tactics.js",
+    "/nova/research-card-archive.mjs",
+    "/nova/automatic-research.js",
+    "/nova/mark.svg",
+    "/nova/shortline/web-notices.mjs",
+    "/nova/shortline/book-session.mjs",
+    "/nova/shortline/factor-dictionary.mjs",
+    "/nova/shortline/home-performance.mjs",
+    "/nova/shortline/quote-links.mjs",
+    "/nova/shortline/ths-board-directory.mjs",
+    "/nova/shortline-host.mjs",
+    "/nova/research.js",
+    "/nova/strategy-comparison-view.mjs",
+    "/nova/native-pattern-readout.mjs",
+    "/nova/holding-period-view.mjs",
+    "/nova/research-records.js",
+    "/nova/operations.js",
+    "/nova/kline-learning-view.js",
+    "/nova/research-extensions.js",
+    "/nova/event-research.mjs",
+    "/nova/market-expansion-view.mjs",
+    "/nova/turnover-crowding-view.mjs",
+    "/nova/research-review.mjs",
+    "/nova/native-experiment-summary.mjs",
+    "/nova/deep-research.js",
+    "/nova/advanced-risk-view.js",
+    "/nova/workbook-view.js",
+    "/nova/relative-charts.mjs",
+    "/nova/kline-factor-engine.js",
+    "/nova/kline-synced-history.js",
+    "/nova/readiness-diagnostics.mjs",
+    "/nova/manual-loop.js",
+    "/nova/investment-assistant-view.mjs",
+    "/nova/workbook.js",
+    "/nova/shortline/signal-window.mjs",
+    "/nova/shortline/settings.mjs",
+    "/nova/mark.svg",
+    "/",
+    "/nova/fayo.css",
+    "/nova/product-shell.css",
+    "/nova/decision-brief.css",
+    "/nova/mark.svg",
+    "/nova/app.js",
+    "/nova/opportunity-radar.js",
+    "/nova/product-workspaces.mjs",
+    "/nova/stock-timeline.js",
+    "/nova/shortline/context.mjs",
+    "/nova/ui.js",
+    "/nova/client.js",
+    "/nova/market.js",
+    "/nova/terminal-workbench.js",
+    "/nova/push-log-readout.mjs",
+    "/nova/mobile-viewport.mjs",
+    "/nova/daily-pick-review.mjs",
+    "/nova/radar-receipt-view.mjs",
+    "/nova/opportunity-watch.mjs",
+    "/nova/discovery-map.mjs",
+    "/nova/stock-roles.js",
+    "/nova/market-evidence.js",
+    "/nova/decision-brief.mjs",
+    "/nova/home-layout.js",
+    "/nova/decision-view.mjs",
+    "/nova/decision-sector-context.mjs",
+    "/nova/intelligence-view.mjs",
+    "/nova/close-review.js",
+    "/nova/risk-workbench-view.mjs",
+    "/nova/evolution-view.js",
+    "/nova/evidence-workbench.mjs",
+    "/nova/index-continuity-view.mjs",
+    "/nova/decision-model.mjs",
+    "/nova/system-picks.mjs",
+    "/nova/review-pool.js",
+    "/nova/participation-lifecycle.js",
+    "/nova/tactics-view.js",
+    "/nova/radar-cohort-view.mjs",
+    "/nova/treemap-binary.mjs",
+    "/nova/home-session.mjs",
+    "/nova/home-pick-readout.mjs",
+    "/nova/command-selection.mjs",
+    "/nova/decision-mini-kline.mjs",
+    "/nova/execution-evidence.mjs",
+    "/nova/dabanke-view.js",
+    "/nova/account-readout.mjs",
+    "/nova/risk-workbench-read-scope.mjs",
+    "/nova/tactics.js",
+    "/nova/research-card-archive.mjs",
+    "/nova/automatic-research.js",
+    "/nova/mark.svg",
+    "/nova/shortline/web-notices.mjs",
+    "/nova/shortline/book-session.mjs",
+    "/nova/shortline/factor-dictionary.mjs",
+    "/nova/shortline/home-performance.mjs",
+    "/nova/shortline/quote-links.mjs",
+    "/nova/shortline/ths-board-directory.mjs",
+    "/nova/shortline-host.mjs",
+    "/nova/research.js",
+    "/nova/strategy-comparison-view.mjs",
+    "/nova/native-pattern-readout.mjs",
+    "/nova/holding-period-view.mjs",
+    "/nova/research-records.js",
+    "/nova/operations.js",
+    "/nova/kline-learning-view.js",
+    "/nova/research-extensions.js",
+    "/nova/event-research.mjs",
+    "/nova/market-expansion-view.mjs",
+    "/nova/research-review.mjs",
+    "/nova/turnover-crowding-view.mjs",
+    "/nova/native-experiment-summary.mjs",
+    "/nova/relative-charts.mjs",
+    "/nova/kline-factor-engine.js",
+    "/nova/kline-synced-history.js",
+    "/nova/deep-research.js",
+    "/nova/advanced-risk-view.js",
+    "/nova/workbook-view.js",
+    "/nova/readiness-diagnostics.mjs",
+    "/nova/manual-loop.js",
+    "/nova/investment-assistant-view.mjs",
+    "/nova/workbook.js",
+    "/nova/shortline/signal-window.mjs",
+    "/nova/shortline/settings.mjs",
+    "/nova/mark.svg",
+    "/m",
+    "/nova/fayo.css",
+    "/nova/product-shell.css",
+    "/nova/decision-brief.css",
+    "/nova/app.js",
+    "/nova/mark.svg",
+    "/nova/opportunity-radar.js",
+    "/nova/product-workspaces.mjs",
+    "/nova/stock-timeline.js",
+    "/nova/shortline/context.mjs",
+    "/nova/ui.js",
+    "/nova/market.js",
+    "/nova/terminal-workbench.js",
+    "/nova/push-log-readout.mjs",
+    "/nova/mobile-viewport.mjs",
+    "/nova/client.js",
+    "/nova/daily-pick-review.mjs",
+    "/nova/radar-receipt-view.mjs",
+    "/nova/opportunity-watch.mjs",
+    "/nova/discovery-map.mjs",
+    "/nova/stock-roles.js",
+    "/nova/market-evidence.js",
+    "/nova/decision-brief.mjs",
+    "/nova/home-layout.js",
+    "/nova/decision-view.mjs",
+    "/nova/decision-sector-context.mjs",
+    "/nova/intelligence-view.mjs",
+    "/nova/close-review.js",
+    "/nova/risk-workbench-view.mjs",
+    "/nova/evolution-view.js",
+    "/nova/evidence-workbench.mjs",
+    "/nova/index-continuity-view.mjs",
+    "/nova/decision-model.mjs",
+    "/nova/system-picks.mjs",
+    "/nova/review-pool.js",
+    "/nova/participation-lifecycle.js",
+    "/nova/tactics-view.js",
+    "/nova/radar-cohort-view.mjs",
+    "/nova/treemap-binary.mjs",
+    "/nova/home-session.mjs",
+    "/nova/home-pick-readout.mjs",
+    "/nova/command-selection.mjs",
+    "/nova/decision-mini-kline.mjs",
+    "/nova/execution-evidence.mjs",
+    "/nova/dabanke-view.js",
+    "/nova/account-readout.mjs",
+    "/nova/risk-workbench-read-scope.mjs",
+    "/nova/tactics.js",
+    "/nova/research-card-archive.mjs",
+    "/nova/automatic-research.js",
+    "/nova/mark.svg",
+    "/nova/operations.js",
+    "/nova/readiness-diagnostics.mjs",
+    "/nova/research-review.mjs",
+    "/nova/manual-loop.js",
+    "/nova/investment-assistant-view.mjs",
+    "/nova/mark.svg",
+    "/",
+    "/nova/fayo.css",
+    "/nova/product-shell.css",
+    "/nova/decision-brief.css",
+    "/nova/app.js",
+    "/nova/mark.svg",
+    "/nova/opportunity-radar.js",
+    "/nova/product-workspaces.mjs",
+    "/nova/stock-timeline.js",
+    "/nova/shortline/context.mjs",
+    "/nova/ui.js",
+    "/nova/client.js",
+    "/nova/market.js",
+    "/nova/terminal-workbench.js",
+    "/nova/push-log-readout.mjs",
+    "/nova/mobile-viewport.mjs",
+    "/nova/daily-pick-review.mjs",
+    "/nova/radar-receipt-view.mjs",
+    "/nova/opportunity-watch.mjs",
+    "/nova/discovery-map.mjs",
+    "/nova/evidence-workbench.mjs",
+    "/nova/index-continuity-view.mjs",
+    "/nova/decision-view.mjs",
+    "/nova/risk-workbench-view.mjs",
+    "/nova/decision-sector-context.mjs",
+    "/nova/decision-model.mjs",
+    "/nova/decision-brief.mjs",
+    "/nova/intelligence-view.mjs",
+    "/nova/system-picks.mjs",
+    "/nova/stock-roles.js",
+    "/nova/review-pool.js",
+    "/nova/participation-lifecycle.js",
+    "/nova/tactics-view.js",
+    "/nova/market-evidence.js",
+    "/nova/evolution-view.js",
+    "/nova/radar-cohort-view.mjs",
+    "/nova/treemap-binary.mjs",
+    "/nova/account-readout.mjs",
+    "/nova/home-layout.js",
+    "/nova/close-review.js",
+    "/nova/risk-workbench-read-scope.mjs",
+    "/nova/command-selection.mjs",
+    "/nova/decision-mini-kline.mjs",
+    "/nova/execution-evidence.mjs",
+    "/nova/tactics.js",
+    "/nova/research-card-archive.mjs",
+    "/nova/automatic-research.js",
+    "/nova/home-session.mjs",
+    "/nova/home-pick-readout.mjs",
+    "/nova/dabanke-view.js",
+    "/nova/mark.svg",
+    "/nova/operations.js",
+    "/nova/readiness-diagnostics.mjs",
+    "/nova/research-review.mjs",
+    "/nova/manual-loop.js",
+    "/nova/investment-assistant-view.mjs",
+    "/",
+    "/nova/fayo.css",
+    "/nova/product-shell.css",
+    "/nova/decision-brief.css",
+    "/nova/app.js",
+    "/nova/mark.svg",
+    "/nova/opportunity-radar.js",
+    "/nova/product-workspaces.mjs",
+    "/nova/stock-timeline.js",
+    "/nova/shortline/context.mjs",
+    "/nova/ui.js",
+    "/nova/client.js",
+    "/nova/market.js",
+    "/nova/terminal-workbench.js",
+    "/nova/push-log-readout.mjs",
+    "/nova/mobile-viewport.mjs",
+    "/nova/daily-pick-review.mjs",
+    "/nova/radar-receipt-view.mjs",
+    "/nova/opportunity-watch.mjs",
+    "/nova/discovery-map.mjs",
+    "/nova/stock-roles.js",
+    "/nova/market-evidence.js",
+    "/nova/decision-brief.mjs",
+    "/nova/home-layout.js",
+    "/nova/decision-view.mjs",
+    "/nova/decision-sector-context.mjs",
+    "/nova/intelligence-view.mjs",
+    "/nova/close-review.js",
+    "/nova/risk-workbench-view.mjs",
+    "/nova/evolution-view.js",
+    "/nova/evidence-workbench.mjs",
+    "/nova/index-continuity-view.mjs",
+    "/nova/decision-model.mjs",
+    "/nova/system-picks.mjs",
+    "/nova/review-pool.js",
+    "/nova/participation-lifecycle.js",
+    "/nova/tactics-view.js",
+    "/nova/treemap-binary.mjs",
+    "/nova/radar-cohort-view.mjs",
+    "/nova/home-session.mjs",
+    "/nova/home-pick-readout.mjs",
+    "/nova/dabanke-view.js",
+    "/nova/command-selection.mjs",
+    "/nova/decision-mini-kline.mjs",
+    "/nova/execution-evidence.mjs",
+    "/nova/account-readout.mjs",
+    "/nova/risk-workbench-read-scope.mjs",
+    "/nova/tactics.js",
+    "/nova/research-card-archive.mjs",
+    "/nova/automatic-research.js",
+    "/nova/mark.svg",
+    "/nova/mark.svg",
+    "/nova/shortline/web-notices.mjs",
+    "/nova/shortline/book-session.mjs",
+    "/nova/shortline/factor-dictionary.mjs"
+  ],
+  "geometryFailures": [],
+  "performanceScope": "isolated navigation wall time to authenticated home; not production latency or a cross-device benchmark"
+}

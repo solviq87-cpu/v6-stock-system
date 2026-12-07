@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41固定原编号的剩余条件复核；不新增分母、不代签研究/现场",
+  "sourceHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "formalMainlineAtReview": 18,
+  "formalReceipt": "increment-836-final-merge-20261207.json",
+  "newCandidateIds": [
+    "B01",
+    "B06",
+    "C06",
+    "F04",
+    "F08"
+  ],
+  "conditionalCountAfterNewCandidate": 23,
+  "scopeRows": 18,
+  "original141": "原权威台账只引用；本批无改动",
+  "rows": [
+    {
+      "originalId": "B02",
+      "title": "真实准入请求",
+      "reviewStatus": "既有13次回执继承；当前无合格新调用候选",
+      "remaining": "原13次实际探测和不准入结论保留；新候选与原供应商/消费者的字段、日期、单位对照及必要影子回执尚不完整。当前可新增调用的免费合规候选集合为空。",
+      "nextOriginalAction": "先继承原回执；仅在原候选取得免费合规与独有价值证据后按原预算补最小对照，不要求全68接口成功、不重打失败接口。",
+      "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "B03",
+      "title": "同源与覆盖",
+      "reviewStatus": "同源与拒绝工程已证；候选对照待补",
+      "remaining": "静态主机重合、原路由身份拒绝与公告两分支已核；新候选到原消费契约的实际字段/单位/证券范围/日期可比证据尚不完整。",
+      "nextOriginalAction": "复用原回执补具名候选同口径对照或不可比拒绝原因；不要求每个包装源独立，不要求全部沪深京覆盖。",
+      "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "B04",
+      "title": "历史PIT资产",
+      "reviewStatus": "外部证据阻塞",
+      "remaining": "合法历史成分、上市退市/停牌/ST、修订和复权首次可知证据仍有原覆盖缺口。",
+      "nextOriginalAction": "用原历史库接纳有合法来源和首次可知时间的实际样本；缺历史保持未知。",
+      "evidence": "increment-ab-source-identity-20261207.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "B05",
+      "title": "新数据全链",
+      "reviewStatus": "依赖准入",
+      "remaining": "没有新获准适配器可用于正式消费者验收；原141统一快照与一致性工程直接交叉引用。",
+      "nextOriginalAction": "新接口获准后沿原统一快照核正式消费者，不增加旁路请求。",
+      "evidence": "increment-ab-source-identity-20261207.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "C07",
+      "title": "盲测与样本外",
+      "reviewStatus": "研究保留",
+      "remaining": "冻结输入、时间隔离、费用/风险和不晋级门禁已有；独立真实盲测、完整PIT历史池和真实效力未认证。",
+      "nextOriginalAction": "沿原实验补确实存在的事前协议和独立成熟数据；继续研究不晋级。",
+      "evidence": "increment-resume-review-20261207/research-retained-review.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "D01",
+      "title": "指标及算法余项",
+      "reviewStatus": "离线研究待证",
+      "remaining": "原带通/Kalman/EMA有限数学验证已补；十族均线/MAMA/Hilbert等原独有范围、完整因果响应与真实样本外贡献仍未整体验收。",
+      "nextOriginalAction": "继承已证公式；只在原独有条件与有效输入明确时补离线验证，不按本批测试数量宣称全部算法完成。",
+      "evidence": "increment-d01-filter-math-20261207/receipt.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "D02",
+      "title": "财务及跨资产",
+      "reviewStatus": "真实数据待证",
+      "remaining": "原财报/市场结构/同主体/跨时区模块已存在；原独有字段、时点、主体和真实统计覆盖尚无全部回执。",
+      "nextOriginalAction": "沿原消费者取得合法同主体/同期间/原可知时点证据；缺覆盖保持未知。",
+      "evidence": "increment-original41-continuation-20261207.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "D03",
+      "title": "模型统计反证",
+      "reviewStatus": "研究保留",
+      "remaining": "真实诊断消费者已接配对、数值模型及OOD；原事件概率、事前安慰剂设计、条件交换性协议仍缺。",
+      "nextOriginalAction": "具备真实事件/协议后运行原helper；不制造概率或事后p值，不改正式参数。",
+      "evidence": "increment-resume-review-20261207/research-retained-review.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "D05",
+      "title": "策略生命周期",
+      "reviewStatus": "研究与审批待证",
+      "remaining": "原四策略健康、学习五关人工审批、历史读回、撤销与研究回退均有消费者；同窗真实净增益及实际批准尚缺。",
+      "nextOriginalAction": "保留研究/待审批，按原版本补真实成本风险证据，不另建生命周期。",
+      "evidence": "increment-resume-review-20261207/research-retained-review.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "D07",
+      "title": "选股成熟复盘",
+      "reviewStatus": "到期与真实证据待验",
+      "remaining": "原冻结、T+1/3/5及隔离工程继承；尚未取得覆盖V3独有T+10/20、失败/未入选对照及公平归因的完整真实成熟回执。",
+      "nextOriginalAction": "沿原冻结样本与实际交易日逐窗口补证；同一141复盘要求只交叉引用。",
+      "evidence": "increment-historical-source-continuation-20261207.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "E03",
+      "title": "双端实际交互",
+      "reviewStatus": "浏览器与真机分层",
+      "remaining": "原最终组合浏览器九视口/深浅主题由准确CI验证；物理手机、实际触控和现场性能没有本轮回执。",
+      "nextOriginalAction": "继承准确浏览器证据，按原设备范围登记物理手机、实际触控与现场性能，不把视口当真机，不额外要求未约定设备。",
+      "evidence": "increment-836-final-merge-20261207.json",
+      "acceptedByThisReview": false,
+      "additionalEvidence": [
+        "increment-836-final-evidence-20261207/report-browser.json",
+        "increment-production-readonly-latest-20261207.json"
+      ]
+    },
+    {
+      "originalId": "E05",
+      "title": "公私通知与送达",
+      "reviewStatus": "实际送达待验",
+      "remaining": "原设置CAS/读回/元数据、隔离和安全回归可继承；23:07只读已确认公私两路配置、绑定及revision元数据存在，未暴露凭据；这不是发布前后或恢复连续性对照。网关受理、手机送达和已读分别未认证，本轮没有新增真实外发测试授权。",
+      "nextOriginalAction": "在原明确发送授权和既有设备条件具备时验收，先核原设置/去重/未知状态，勿重复发测试消息。",
+      "evidence": "increment-production-readonly-latest-20261207.json",
+      "acceptedByThisReview": false,
+      "additionalEvidence": [
+        "increment-703-evidence-20261207/resumed-assistant-native.json",
+        "increment-41-closeout-20261207.json",
+        "increment-settings-continuity-readonly-20261207.json"
+      ]
+    },
+    {
+      "originalId": "F01",
+      "title": "独立运行",
+      "reviewStatus": "平台控制面阻塞",
+      "remaining": "当前已连接网关内嵌业务进程，independentRecovery.available=false；本连接未暴露业务停止后仍可用的独立恢复入口，不据此推断整个平台没有其他控制能力。",
+      "nextOriginalAction": "提供既有平台的独立控制/恢复入口及真实恢复回执，不买新服务器。",
+      "evidence": "increment-production-readonly-latest-20261207.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "F02",
+      "title": "生产身份",
+      "reviewStatus": "准确运行身份待证",
+      "remaining": "22:29–22:34只读核到20261205aa、源文件hash和单进程；版本/mtime一致不构成准确运行Git SHA；业务health仍访问码锁页，落盘行情partial。",
+      "nextOriginalAction": "沿现有只读权限补准确构建/运行对应及具体异常证据，不猜故障原因或主动外呼。",
+      "evidence": "increment-production-readonly-latest-20261207.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "F03",
+      "title": "完整恢复",
+      "reviewStatus": "恢复条件待验",
+      "remaining": "原备份/私有数据保全工程继承，23:07只读核到原配置/账户/学习/投递文件存在；单点元数据不能认证独立恢复、完整候选恢复或最新合法数据不丢。",
+      "nextOriginalAction": "条件具备后沿原备份做完整隔离恢复/回滚并记时间，保留运行新增数据。",
+      "evidence": "increment-production-readonly-latest-20261207.json",
+      "acceptedByThisReview": false,
+      "additionalEvidence": [
+        "increment-settings-continuity-readonly-20261207.json"
+      ]
+    },
+    {
+      "originalId": "F05",
+      "title": "整机时序闭环",
+      "reviewStatus": "自然现场待证",
+      "remaining": "真实盘前/竞价/盘中/午休/收盘/休市与全部原路径尚无本轮完整同版回执；持久快照各字段日期不同，当日完整性未证，部分数据不可用；未将其定性为已确认错日代码缺陷。",
+      "nextOriginalAction": "在原生产条件具备后观察完整实际路径、拒绝、资源与恢复；不以合成数据代签。",
+      "evidence": "increment-production-readonly-latest-20261207.json",
+      "acceptedByThisReview": false
+    },
+    {
+      "originalId": "F06",
+      "title": "成熟与长期运行",
+      "reviewStatus": "自然周期待验",
+      "remaining": "T+1/3/5/10/20、独立成本后比较、真机/送达/长期运行等原真实条件仍分别待证。",
+      "nextOriginalAction": "引用D07/E03/E05/F03同一专题证据及原负责人，不重复开发或造第二套测试；按原冻结计划等待真实到期并保留失败样本，继续可独立工程。",
+      "evidence": "increment-production-readonly-latest-20261207.json",
+      "acceptedByThisReview": false,
+      "crossReferences": [
+        "D07",
+        "E03",
+        "E05",
+        "F03"
+      ]
+    },
+    {
+      "originalId": "F07",
+      "title": "正式发布回滚",
+      "reviewStatus": "依赖原发布门禁",
+      "remaining": "原独立恢复/准确身份/完整候选备份/配置连续性未齐；本轮没有部署或重启。",
+      "nextOriginalAction": "所有原门禁和权限具备后沿原签名发布流程，不能绕过网关或强行重启。",
+      "evidence": "increment-production-readonly-latest-20261207.json",
+      "acceptedByThisReview": false
+    }
+  ]
+}

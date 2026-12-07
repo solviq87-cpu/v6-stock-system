@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "representation": "gzip+base64-original-utf8-log",
+  "originalPath": "browser-scoped/browser-e1b39c84cb70.log",
+  "originalBytes": 8034,
+  "originalSha256": "5bb1894689704559e48f186b1e7241b1b453481b6e8ec96fc3437835ab5edcbf",
+  "originalEncoding": "UTF-8; original BOM, line endings and all whitespace retained as bytes",
+  "gzip": {
+    "mtime": 0,
+    "filename": "",
+    "compressionLevel": 9,
+    "bytes": 711,
+    "sha256": "75f27e2c4f7943d566b766b611e86b94a94e2aaa012c83706765212a30845050"
+  },
+  "restore": "base64.b64decode(payloadBase64, validate=True), then gzip.decompress; verify originalBytes and originalSha256 before use. Do not decode/re-encode text or trim.",
+  "payloadBase64": "H4sIAAAAAAAC/+2ZT2+bMBTA7/kUFqdNogiDAbPbsusmTdtu0w4OeIkVFzPbJI2qfvfZaRogI1mpWNRJjhTk5/f878ez/YzvZwB4Cym2ikrvHfBggoMwwDDKAow932pVIWpqdUwJTjQtgdpVekU1K8ChJJC0Kqk0qiXf1St1KEhua06VKfrdiADc759GsWWlXpnsOA/9p7w13dk2TGOSesdcZvJaG0m1ZI8V/jhmKk10Y/O8mijVFtUrSdVK8NI21FZYrY/9sb8oSfxWQHFHSMJDum1rK6TSc1Ksl1I0VdmrCWadsmmbRvkf1dyy6gvRTJjyMAnyHLcacndGswf7md1RbseapNle8eCPI/uRLCifHC8KkrOAIcYdLjDsCHFyDcAwgCgfBNzX9AFHSTQasBbFek4UU9cFnKGWBcy7tKN4HOC8AxW26YOvnQGMgzhLh/jiIMvRGbwQxuFUfKHj+0/5Ro7vJHyLFZH6GyvW110fcGeDyzvLL4TRKLr9nfJEuAQ4teHEEOC+4hRwNBVf6PgO8A0n4xs5vkP+C6fiGzu+Q/6bTsUXOb5D/osv8oVxmrqz24vObjiEL0PrDm/PPbyhZDzhgei3xUcWilb6hlU3nOxEo73R9bvob8zqk6HJALvwbwhwMh1gF/8NenA4GWAXAA56cDYZYBcBXlqDZ4davYILxarlV7tTvueMqOd+2z/eIChyS9u7gl8NoxoUotJScB9QI28IN/ssKLgBDTZEMlLpDnFiW/0guIHUI3N/TD0Z2dZ+7m5q02PNNm1U2nlBnlwu3kAU+iA2f5S97RvVpH68ErFmEYp8E/Ng+0AnhvvRlZ+ILuy4tWxoT03vCt6UtJyTckkPBkf9g//3MTT1/9z7ii7J5TeQ+iDLfZCkr3UIpdhWr7X7T9P++Wuhm4xuMrrJeIXJaPfN2cPsN9m6LfhiHwAA"
+}

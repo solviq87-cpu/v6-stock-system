@@ -42,7 +42,7 @@
   "rows": [
     {
       "originalId": "A01",
-      "originalRequirement": "前三阶段原345条接续",
+      "originalRequirement": "A01 前三阶段剩余条款收口（原65/136/144）。沿345行prior-task-crosswalk、原矩阵及#705证据检查remaining字段。优先查找未被合并或仅有研究测试的独有条款；已完成的因果指标、队列、授权、冻结和通知历史修复不重复实施。退出：原ID、原依据、唯一剩余条件、源码和消费者均可追溯；已完成项继承证据，不重开。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -50,13 +50,41 @@
       "prAndMergeStatus": "#836",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "本项不认证：345条子项全部工程/数学/样本外或现场验收；保存候选的原聊天逐句真实性",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "前三阶段剩余条款收口（原65/136/144）",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 467664,
+          "sha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+          "gitBlob": "75799805c47ccba8d00af8c6f0d31feda63a3bef"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 250191,
+          "sha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+          "gitBlob": "d2f521bb6db14b9c332dea85c1df3fee6818c9c0"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": [
+        "不据此宣称：345条子项全部工程/数学/样本外或现场验收",
+        "不据此宣称：保存候选的原聊天逐句真实性"
+      ]
     },
     {
       "originalId": "A02",
-      "originalRequirement": "第四阶段120条接续",
+      "originalRequirement": "A02 第四阶段120项原线续作。对照#702最新头与dev，并复核历史组合#704—#707。按原A01—O08保持身份，辨别保存的研究数学、原真实worker/journal/HTTP/nova、交易制度影子、账户消费者和现场缺口；不按旧47/73或原自报数回退进度。退出：独有未合并增量和缺消费者清单，候选真实接续，历史未验要求不丢失。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -64,13 +92,41 @@
       "prAndMergeStatus": "#836",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "本项不认证：第四阶段120个子项全部样本外/历史数据/现场有效性；关闭原702整条或将其每次提交冒作已merge祖先",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "第四阶段120项原线续作",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-stage4-20261203/matrix.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1610896,
+          "sha256": "bbd368fa9446f456e589677feafc6f9e26ecd1157417cc5d2225c1b9d792e753",
+          "gitBlob": "6ecbcb9a0b6af779f67ab2393f00699e446328f2"
+        },
+        {
+          "path": "V6_BO/src/server/research-workspace-job.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20896,
+          "sha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+          "gitBlob": "69b0e88f5519efedec2223436df45c170a7a7679"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": [
+        "不据此宣称：第四阶段120个子项全部样本外/历史数据/现场有效性",
+        "不据此宣称：关闭原702整条或将其每次提交冒作已merge祖先"
+      ]
     },
     {
       "originalId": "A03",
-      "originalRequirement": "原登记缺陷深审",
+      "originalRequirement": "A03 独立深层代码审计。以#703原缺陷记录、准确源码及测试为起点，查明持仓草稿观察、非2xx业务回执、收盘复盘消费、备份/恢复目录、归档有界读取、模型时点及量化权限等已修内容是否保留。仅对遗漏回归、当前新增反例或未合入差异动手；按真实缺陷唯一ID登记。退出：旧失败—新成功—真实消费者—合并树证据，重复根因只修一次。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/adaptive-research-monitor.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -78,13 +134,49 @@
       "prAndMergeStatus": "#836",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "本项不认证：整个仓库所有模块均已深审或不存在其他缺陷；原始真实生产恢复、物理设备、市场效果或未声明范围全部完成",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "独立深层代码审计",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/adaptive-research-monitor.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 12174,
+          "sha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+          "gitBlob": "b9c6fd8e264e27a455e16e2a4de8e9e8585c2d38"
+        },
+        {
+          "path": "docs/validation/fayo-deep-audit-20261203/issues.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 15999,
+          "sha256": "36d11363565346dc78986fc963dfc5cf24beb1ce63ec1657700ee92438b9b20d",
+          "gitBlob": "6c1054302f39b9aa76aac598db2070d0de84707f"
+        },
+        {
+          "path": "docs/validation/fayo-deep-audit-20261203/quant-audit.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 45845,
+          "sha256": "d23fd5dad08801ed19b6eb80f0ae1d7382459eac0bb1b174f633fc12bfaacb40",
+          "gitBlob": "35087d6ed97f6e3f9f4ff12ff38426d635d887a1"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": [
+        "不据此宣称：整个仓库所有模块均已深审或不存在其他缺陷",
+        "不据此宣称：原始真实生产恢复、物理设备、市场效果或未声明范围全部完成"
+      ]
     },
     {
       "originalId": "A04",
-      "originalRequirement": "旧候选与新组合协调",
+      "originalRequirement": "A04 旧候选与新组合协调。对#706/#707已关闭未直接合并的历史代码，不按PR号重合并；逐提交、blob及语义检查已纳入部分，找出遗漏的独有变更。针对#702/#703/#725/#753与其他活跃PR明确文件责任。退出：最终组合无丢失有效成果，无同功能重复模块，保留双方独有反例。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a04-absorption-review-20261207.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -92,13 +184,29 @@
       "prAndMergeStatus": "#834",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "旧候选与新组合协调",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a04-absorption-review-20261207.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 16519,
+          "sha256": "59d38357c9a27a5bb101e52922e5773054a86db2e211e28c80aa53211f57ea42",
+          "gitBlob": "74048a45d16dfcad28e2a1b73657fb899eb0aa62"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a04-absorption-review-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "A05",
-      "originalRequirement": "原305条与117能力残留管理",
+      "originalRequirement": "A05 三组305条、117能力及早期专项的残留缺口。只查未验的真实设备、运行/通信、配置兼容、原业务入口和历史条款遗漏。原117能力、原40汇总及原有UI功能不是重新开发项；使用原original-items.tsv、tasks.tsv及原能力表。退出：原入口仍完整，独有剩余条款都有证据或原因；若无缺口则整包继承。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -106,27 +214,156 @@
       "prAndMergeStatus": "#836",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "本项不认证：305条或117能力全部现实业务变体；真机、真实送达、生产配置及运行/升级连续性",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "三组305条、117能力及早期专项的残留缺口",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-unified-acceptance-20261202/original-items.tsv",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 224815,
+          "sha256": "11d23ff531c65b76067497677866160d70a7765de1b67dc94402f1f52e88bad9",
+          "gitBlob": "5a1d73a107e28110a4aaa47bc2f4e66281bff7eb"
+        },
+        {
+          "path": "docs/validation/fayo-unified-acceptance-20261202/tasks.tsv",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 37148,
+          "sha256": "f8545c6b4d645bdb5f2fcea2cad3c027fb85bf3ff1eea728965f33040f0b4f66",
+          "gitBlob": "fe997642d08a9046e8a444b735b58632edeac221"
+        },
+        {
+          "path": "docs/validation/fayo-unified-acceptance-20261202/CAPABILITY_CLOSURE.md",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 23075,
+          "sha256": "4cbbc688ce6dd8c54b20e62f6eab90afc857e76049ce0d0776d7719e9c7ebf9c",
+          "gitBlob": "fb211290cd96299c485e0a0aadef56a5fd4f9bc2"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": [
+        "不据此宣称：305条或117能力全部现实业务变体",
+        "不据此宣称：真机、真实送达、生产配置及运行/升级连续性"
+      ]
     },
     {
       "originalId": "B01",
-      "originalRequirement": "固定候选准入处置",
+      "originalRequirement": "B01 新候选开源准入补齐。沿#743已有68接口登记、V3 source-evidence及上游AST/离线测试。核对zzshare、a-stock-data、risk-aware-trading-agents的未判定接口及独有利用价值；确认真实来源、原始数据许可、免费层、字段、单位、日期、历史范围、分页、覆盖、错误契约及上游独立性。已读/已拒绝的候选不再重复做初始审计。退出：合法可用、有限用途、待授权、拒绝逐项有原因，不把187个静态函数当187个接口。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/config/data-source-registry-2026.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
-      "prAndMergeStatus": "本续作候选待正常合并",
-      "acceptanceStatus": "候选：原退出范围验收",
+      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
+      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承固定候选完整处置，纠正必须全部数据可用的额外门槛",
-      "remaining": "实际数据授权、持续免费、真实上游独立性和各字段可用性未认证；B02/B03/B04/B05/B06的独立实际退出不由B01代签；无新增来源启用",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
+      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "title": "新候选开源准入补齐",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 289653,
+          "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+          "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 24784,
+          "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+          "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 3417,
+          "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+          "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-final-independent-review-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+      ],
+      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "notCertified": [
+        "实际数据授权、持续免费、真实上游独立性和各字段可用性未认证",
+        "B02/B03/B04/B05/B06的独立实际退出不由B01代签；无新增来源启用"
+      ]
     },
     {
       "originalId": "B02",
-      "originalRequirement": "候选接口真实准入",
+      "originalRequirement": "B02 候选接口真实准入。只对确有增量价值且免费合规的未验证接口，按既有总预算做最小真实请求、字段/时点/样本与已有供应商对照、影子运行。接口失败如实阻塞，尊重冷却，不绕过权限，不反复试探。沿原网关复用，不增加并行请求/第二重试层。退出：实际回执和准入结论；失败接口不参与正式业务。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -134,13 +371,117 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "既有13次回执继承；当前无合格新调用候选",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "先继承原回执；仅在原候选取得免费合规与独有价值证据后按原预算补最小对照，不要求全68接口成功、不重打失败接口。",
-      "remaining": "原13次实际探测和不准入结论保留；新候选与原供应商/消费者的字段、日期、单位对照及必要影子回执尚不完整。当前可新增调用的免费合规候选集合为空。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "只有证明免费、合法且确有增量用途的接口才可做有预算的最小真实字段/时点/样本对照；目前无据确认新增接口准入。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "title": "候选接口真实准入",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 11175,
+          "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+          "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 3417,
+          "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+          "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+        },
+        {
+          "path": "V6_BO/src/core/market-request-governor.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 26240,
+          "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+          "gitBlob": "5cac234eba9aa8c17dfbf1c328de30798439f068"
+        },
+        {
+          "path": "V6_BO/tests/data-source-readiness-audit.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 24625,
+          "sha256": "18175f85eba34742f776ded1f314c2863eb6d8d5b2cb450df5a895a08434ae4d",
+          "gitBlob": "4a07a4ae90c810e5a86917aad621cea27a6eb9ea"
+        },
+        {
+          "path": "V6_BO/tests/zzshare-supplier-isolation.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1738,
+          "sha256": "89ce88e53fec5c8e7d926c4649c488b6e4312dd23b2d820ace8bed297012bd4a",
+          "gitBlob": "bbd304e108d97be8eac0e980d04c8e7c2b16807d"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+      ],
+      "nextOriginalAction": "先用原回执锁定确实缺少的字段与许可，不重复13次旧探测；满足准入前置后沿原网关做单次必要验证，失败保留原冷却。",
+      "notCertified": []
     },
     {
       "originalId": "B03",
-      "originalRequirement": "同源识别与可比覆盖",
+      "originalRequirement": "B03 同源识别与真实覆盖。对新候选所用上游、股票/指数/ETF/沪深京范围、历史池、分钟/逐笔、公告和财务字段建立可比身份；不把相同腾讯/东财等上游当独立验证。只补现有注册表没有的映射或覆盖证据。退出：新来源与原系统同口径比较，错范围/缺字段/单位混用拒绝。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/data-source-lineage.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -148,13 +489,117 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "同源与拒绝工程已证；候选对照待补",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "复用原回执补具名候选同口径对照或不可比拒绝原因；不要求每个包装源独立，不要求全部沪深京覆盖。",
-      "remaining": "静态主机重合、原路由身份拒绝与公告两分支已核；新候选到原消费契约的实际字段/单位/证券范围/日期可比证据尚不完整。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "需候选与现有来源同证券/日期/单位/市场范围的真实可比证据，尤其公告页数/原始发布时间/主体和沪深京适用性；不能凭别名或静态主机认证。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "title": "同源识别与真实覆盖",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 289653,
+          "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+          "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/b03-source-clarification-receipt.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2446,
+          "sha256": "6abfa50a2d976d4d50f00d56552ba0cf7c6ee7e888c86d44504460919a3d7b74",
+          "gitBlob": "93c99404441de33a5cf28631df4ef64e7311da04"
+        },
+        {
+          "path": "V6_BO/src/core/multi-source-price-consensus.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 17903,
+          "sha256": "065746f616efc0b85c73784f039b3a7fb11d50ca075027408d7c5dac9a1aed04",
+          "gitBlob": "23695347cd5f3664798bac449a8f4dc9e54649b6"
+        },
+        {
+          "path": "V6_BO/tests/multi-source-publisher-lineage.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 3644,
+          "sha256": "87fb783141533361917f21a351b6c434a2ab7e77ad4cf5a8b30d3b2d17ba9ec3",
+          "gitBlob": "dcb86854503e7357ec4c426901e27157ce12d37c"
+        },
+        {
+          "path": "V6_BO/tests/data-source-lineage-invalid-catalog.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 4567,
+          "sha256": "c394376bec258908def8b3a4dbe14f413f26dc1fed4e5ba69a848844d54f9933",
+          "gitBlob": "9bcf1fb85422918143d1021afcdacc7749d3513d"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+      ],
+      "nextOriginalAction": "保留已修两分支说明，将证券/市场/字段/日期/单位未证处沿原映射登记；无合法输入时不新增来源、不投票。",
+      "notCertified": []
     },
     {
       "originalId": "B04",
-      "originalRequirement": "历史成分与PIT资产",
+      "originalRequirement": "B04 历史成分、PIT及数据回补独有缺口。复用原历史仓库；核验合法历史指数/行业/题材成员，证券上市退市、ST/停牌、财务披露及修订、复权事件首次可知时间，原日期覆盖、断点回补和归档回执。只补原141和既有历史任务未覆盖的独有字段/验证。退出：真实历史样本中无当前成员回填、未来信息或假完整记录；缺历史则研究保持未知。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/strategy/historical-session.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -162,13 +607,133 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "外部证据阻塞",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "用原历史库接纳有合法来源和首次可知时间的实际样本；缺历史保持未知。",
-      "remaining": "合法历史成分、上市退市/停牌/ST、修订和复权首次可知证据仍有原覆盖缺口。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "独有合法历史成分、逐证券制度状态、财务披露修订/复权首次可知时点及完整范围的实际档案仍待核实；不得把已有静态校验当真实历史覆盖。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "title": "历史成分、PIT及数据回补独有缺口",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "V6_BO/src/core/historical-universe.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10641,
+          "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+          "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd"
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-history.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 25922,
+          "sha256": "2fd16fea2e595d81364fcc658c4ab5aaed3928f82af7169637f899d8acfa3e07",
+          "gitBlob": "b745513587b9bdde9ed97a27c693a0578b3d8dcf"
+        },
+        {
+          "path": "V6_BO/src/core/historical-execution-price-basis.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2449,
+          "sha256": "a067f1668a21695d044f722b15b040ceead80a2f9975807cb732574406434d1c",
+          "gitBlob": "ac1c680ea9fb745ff153f207570fd0a8994aba66"
+        },
+        {
+          "path": "V6_BO/tests/historical-corporate-pit.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2625,
+          "sha256": "f5097d0a9c699931f2491eb5c0c3e75bcdefb380d584b032cbeb14bbef05e179",
+          "gitBlob": "c415fea9ad1261792519a4749badb9ede8677793"
+        },
+        {
+          "path": "V6_BO/tests/quant-history-import-completeness.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5818,
+          "sha256": "75788aef01c05e0c0f51ec9f9707d358eb668514778d1116894d8d6d8155a0ad",
+          "gitBlob": "4487ad2acfcd287ae293ec58f6827bb44db62db8"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/quant-pit-combined-local-receipt.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6698,
+          "sha256": "81d94504ea6751c8365d79cf5893c7e045b518c962692c525bde7b15db121c13",
+          "gitBlob": "3fa2bd05eeacc27889b0a1f6164508986c15aabc"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/historical-status-local-receipt.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5069,
+          "sha256": "17b4607e700af88fb649be6d86476530d4169caca08b47a0cfab0e0e10eeda36",
+          "gitBlob": "36448f1ca1dea5bf2f8e6eeaac109a604e231b46"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+      ],
+      "nextOriginalAction": "按声明的研究证券/窗口和原始归档定位真正缺的字段；同一原141历史问题仅交叉引用，未取得历史保持研究未知，不重建历史库。",
+      "notCertified": []
     },
     {
       "originalId": "B05",
-      "originalRequirement": "新获准数据全链消费",
+      "originalRequirement": "B05 新数据接入全链验证。被批准的新适配器必须沿原统一快照走正式消费者，不能让卡片、AI、策略各自请求。验证同股同日同时点、原单位和范围一致，缓存/限流/故障/恢复与既有来源共存。凡是141原行情真实性或已有网关整改的同一缺陷，交原负责人，只关联。退出：新的数据价值有真实对照及正式调用证据，原行情和业务不退化。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/data-source-lineage.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -176,27 +741,247 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "依赖准入",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "新接口获准后沿原统一快照核正式消费者，不增加旁路请求。",
-      "remaining": "没有新获准适配器可用于正式消费者验收；原141统一快照与一致性工程直接交叉引用。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "需获准新适配器同股同日同时点、单位/覆盖、缓存/限流/故障恢复及正式消费者的真实回执；准入条件未满足不能硬接。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "title": "新数据接入全链验证",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "V6_BO/src/core/market-data-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 33275,
+          "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+          "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0"
+        },
+        {
+          "path": "V6_BO/src/core/market-data-quality.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 13403,
+          "sha256": "3e631376fca81f2879b28c5875ef935a65cc155030bd04d93c54c3352fe87833",
+          "gitBlob": "09535e27438b26b6197c89032dd68fbc886feeed"
+        },
+        {
+          "path": "V6_BO/src/core/multi-source-price-consensus.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 17903,
+          "sha256": "065746f616efc0b85c73784f039b3a7fb11d50ca075027408d7c5dac9a1aed04",
+          "gitBlob": "23695347cd5f3664798bac449a8f4dc9e54649b6"
+        },
+        {
+          "path": "V6_BO/src/core/market-request-governor.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 26240,
+          "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+          "gitBlob": "5cac234eba9aa8c17dfbf1c328de30798439f068"
+        },
+        {
+          "path": "V6_BO/tests/data-source-runtime-usage.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6563,
+          "sha256": "b117b24fec46e00162b6bb3eb6ac461d91fe75070f937129d0acd5cbb4570f6b",
+          "gitBlob": "2b3656d0310e43e7ea3fd83da637268a74217184"
+        },
+        {
+          "path": "V6_BO/tests/data-source-lineage.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 8816,
+          "sha256": "e41d603dd2c6120229bf1ca39563baa3d217a0d928cea087ed4a38fb4332bc18",
+          "gitBlob": "0a3cbc0386f11bc5239822d0e871083c4df0b774"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+      ],
+      "nextOriginalAction": "等待可用输入并沿现有快照接唯一消费者，先验同口径与失效；原141同一行情缺陷交原责任线，不改其实现/台账。",
+      "notCertified": []
     },
     {
       "originalId": "B06",
-      "originalRequirement": "专业投研字段处置",
+      "originalRequirement": "B06 专业投研增强的独有数据覆盖。对V3新增的历史情绪、题材扩散和成员变更、竞价盘口/逐笔、人气、龙虎榜、财务估值、公告/事件等候选字段逐项核验；保留实际证据、估计与事实边界。只引入有独立用途并获准的数据，不强行购买VIP或引入失效数据。退出：经原研究消费者核验的字段、原始证据与不可用说明；真实数据缺失不编造结论。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/data-source-readiness-audit.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-b-source-disposition-20261207/field-consumer-disposition.json",
-      "prAndMergeStatus": "本续作候选待正常合并",
-      "acceptanceStatus": "候选：原退出范围验收",
+      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
+      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "补齐七类83字段的原合同、消费者与不可用说明",
-      "remaining": "没有因此启用新适配器或声称新专业数据可用、许可/永久免费/完整历史覆盖已验证；原现有供应商字段消费不代签新候选；缺真实字段继续不可用且不生成确定性结论",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
+      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
+      "title": "专业投研增强的独有数据覆盖",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 39050,
+          "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+          "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2823,
+          "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+          "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5263,
+          "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+          "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 46074,
+          "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+          "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-lineage.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7104,
+          "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+          "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 35417,
+          "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+          "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+        },
+        {
+          "path": "V6_BO/src/core/source-commercial-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6391,
+          "sha256": "b2030173f8baf5dd3d774e20b32a468d05cb51b0f07009cdae7c16935670899c",
+          "gitBlob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 24784,
+          "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+          "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 11175,
+          "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+          "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11"
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-research.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 91742,
+          "sha256": "6a252445def39ee3fb038871f1c106e41b188c1490924a138bb8546a430b4151",
+          "gitBlob": "23e630c92b30a4dc3205ccd509f586f6207838e1"
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 16906,
+          "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+          "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-history.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 25922,
+          "sha256": "2fd16fea2e595d81364fcc658c4ab5aaed3928f82af7169637f899d8acfa3e07",
+          "gitBlob": "b745513587b9bdde9ed97a27c693a0578b3d8dcf"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-original-scope-independent-review-20261207.json"
+      ],
+      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "notCertified": [
+        "没有因此启用新适配器或声称新专业数据可用、许可/永久免费/完整历史覆盖已验证",
+        "原现有供应商字段消费不代签新候选；缺真实字段继续不可用且不生成确定性结论"
+      ]
     },
     {
       "originalId": "C01",
-      "originalRequirement": "原实验档案与分页",
+      "originalRequirement": "C01 原实验档案的缺失及分页完整性。直接接续#774，保留#766/#769既有冻结档案和历史分页。核对storageReceipt、storageAvailability、未知计数、空档/缺档、hasMore、分页、旧版本读取与导出；对准确头跑原生HTTP及浏览器必要回归，合并最新树后才登记。禁止重写分页或重新跑旧实验。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment-view.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -204,13 +989,37 @@
       "prAndMergeStatus": "既有锁定基线",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "原实验档案的缺失及分页完整性",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment-view.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7949,
+          "sha256": "00389ac404f8cf5f2035d03280c4c68cffac46545a9d053b58a502a8dc729d4a",
+          "gitBlob": "31e4f559c2322dae6820a85c4b3078d12e9a1167"
+        },
+        {
+          "path": "V6_BO/public/nova/native-experiment-summary.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5302,
+          "sha256": "ccdcc3c88dad9dffc4a40b4357746d9f5919c810895878c6d9649123c95701d3",
+          "gitBlob": "7739885cffc51cca4c5218db2c563dca15067eb7"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-ab-source-identity-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "C02",
-      "originalRequirement": "实验回读与重试身份",
+      "originalRequirement": "C02 原实验回读与重试身份。直接接续#775。复用原研究日志、统一报告及权限门禁；重复登记、重复成功终态、成功失败冲突、错运行ID/数据指纹/参数/资金配置/权限均拒绝；合法幂等重试只读原结果。退出：原生真实持久化、拒绝重新回放及权限反例、准确合并树证据。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -218,13 +1027,37 @@
       "prAndMergeStatus": "既有锁定基线",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "原实验回读与重试身份",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20508,
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+        },
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment-view.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7949,
+          "sha256": "00389ac404f8cf5f2035d03280c4c68cffac46545a9d053b58a502a8dc729d4a",
+          "gitBlob": "31e4f559c2322dae6820a85c4b3078d12e9a1167"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-ab-source-identity-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "C03",
-      "originalRequirement": "独立组合账务",
+      "originalRequirement": "C03 独立组合账务与收益对账。直接接续#777。原期末现金、持仓估值日期及收盘价、成交与阻断次数、持仓数量、已实现损益、收益和回撤、买入与原信号/下一交易日绑定须自洽；错配只出诊断，不进入正常排名。退出：合法结果不变、错配拒绝、四组合及实际原生消费者回归。不能把隔离22项结果当生产账务认证。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/strategy-portfolio-lab.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -232,13 +1065,37 @@
       "prAndMergeStatus": "既有锁定基线",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "独立组合账务与收益对账",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20508,
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+        },
+        {
+          "path": "V6_BO/src/core/paper-account-ledger.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 12054,
+          "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+          "gitBlob": "bb436fe5183539c988f4e876f6bd260df9dedb09"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-ab-source-identity-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "C04",
-      "originalRequirement": "公平实验与固定输入",
+      "originalRequirement": "C04 公平实验身份与固定输入。继承原fairComparisonGroup、dataset/signals/config指纹、冻结日志及交易规则门禁；补齐各策略版本、共同市场、窗口、初始资金、费用、执行模型、原始信号时点及公平分组的独有遗漏。不同输入不能共榜；旧无绑定结果只能按规定重算新实验，不篡改旧历史。退出：两次可复现实验、输入错配拒绝、原结果保留及权限检查。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -246,13 +1103,37 @@
       "prAndMergeStatus": "既有锁定基线",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "公平实验身份与固定输入",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20508,
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+        },
+        {
+          "path": "V6_BO/public/nova/strategy-comparison-view.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 17233,
+          "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38",
+          "gitBlob": "f39c486ad19a94bdca50d144ddcb942628224d80"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-ab-source-identity-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "C05",
-      "originalRequirement": "研究账户隔离",
+      "originalRequirement": "C05 独立实验账户与个人模拟盘隔离。复用已有四个研究组合和原paper账户服务，核实实验ID、路径、资金与权限、冻结参数及重启幂等；保留私有目录门禁，禁止共享个人资产、伪造成交或新增第二套正式账本。V3中100万元研究配置仅在明确实验配置下使用，不修改个人模拟盘及原默认资金。退出：交叉账户/目录/权限/重复订单反例，现金与持仓守恒，历史原件不被覆盖。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/research-workspace-store.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -260,27 +1141,88 @@
       "prAndMergeStatus": "既有锁定基线",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "独立实验账户与个人模拟盘隔离",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20508,
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+        },
+        {
+          "path": "V6_BO/src/core/paper-durable-order-service.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5966,
+          "sha256": "13b9e536c206f783397b8c20ff74408b95ccaa0b9bcf033657b5250a023ec585",
+          "gitBlob": "96c404ad4a97bf612629f382522eb8b28d83e475"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-ab-source-identity-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "C06",
-      "originalRequirement": "成交规则有界研究",
+      "originalRequirement": "C06 A股成交规则的独有研究验证。继承已有T+1、费用、开盘涨跌停门禁、数量守恒、部分成交及前日流动性模型；核对历史交易日及制度版本、股/手、申报价格、停复牌、除权、最小价格单位、卖出可用量、费用和滑点。尚无当日真实盘口时，不把前日流动性近似当实际可成交。退出：制度版本和反例、独立模拟账务及风险边界；不放宽原四连板与实时15秒门禁。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/research-trading-rule-evidence.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-c06-scope-disposition-20261207/manifest.json",
-      "prAndMergeStatus": "本续作候选待正常合并",
-      "acceptanceStatus": "候选：原退出范围验收",
+      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
+      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "补齐五类有界研究范围和原实验身份证据",
-      "remaining": "逐证券真实完整历史制度/盘口/可执行成交、实际费用和生产放行未认证；旧夹具/研究收益不是真实行情、盲测或独立样本外收益；原手动180秒合同不冒称全部15秒；临时journal已清理，原JSON仅保存判断和实验身份",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
+      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "owner": "当前原41工作线；与原141相同要求交叉引用",
+      "title": "A股成交规则的独有研究验证",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/paper-durable-order-service.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5966,
+          "sha256": "13b9e536c206f783397b8c20ff74408b95ccaa0b9bcf033657b5250a023ec585",
+          "gitBlob": "96c404ad4a97bf612629f382522eb8b28d83e475"
+        },
+        {
+          "path": "V6_BO/src/core/trading-fees.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7559,
+          "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+          "gitBlob": "c71b94d9afeb06476d1ac03ccc7def512902e624"
+        },
+        {
+          "path": "V6_BO/src/strategy/historical-session.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 9049,
+          "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+          "gitBlob": "8c50a12bbed1e4d88a0b446f0ddfa6303f0bc58e"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-original-scope-independent-review-20261207.json"
+      ],
+      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "notCertified": [
+        "逐证券真实完整历史制度/盘口/可执行成交、实际费用和生产放行未认证",
+        "旧夹具/研究收益不是真实行情、盲测或独立样本外收益",
+        "原手动180秒合同不冒称全部15秒；临时journal已清理，原JSON仅保存判断和实验身份"
+      ]
     },
     {
       "originalId": "C07",
-      "originalRequirement": "公平盲测与样本外",
+      "originalRequirement": "C07 公平基准、盲测与样本外。复用既有回测、实验、历史研究和原策略注册，补齐历史股票池、训练截止、验证/测试隔离、封存预测、全样本/失败样本、基准、成本、交易限制和统计区间。确认无未来函数、幸存者偏差的已知风险及模型历史记忆局限；不同市场环境分开。退出：独立样本外证据足够才允许研究排名/晋级；否则保持研究状态和真实不确定性。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/research-validation-suite.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -288,13 +1230,93 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "研究保留",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "沿原实验补确实存在的事前协议和独立成熟数据；继续研究不晋级。",
-      "remaining": "冻结输入、时间隔离、费用/风险和不晋级门禁已有；独立真实盲测、完整PIT历史池和真实效力未认证。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "对所声明的具体实验，绑定当时的完整历史池/证券状态、训练可知截止、隔离验证/测试、封存预测及全尝试/失败分母；不能用当前成分或事后收集时点倒填。；提供同窗、同市场环境、同成本与交易限制的独立测试结果和不确定性；当前已读真实回放 matchedFeasible=0，不支持真实优越性或晋级。；原盲态计划必须由实际 journal 接收早于独立测试区间；模型训练历史记忆/污染风险仍需明确披露，不能据文本时间或哈希自证没有记忆。",
+      "owner": "当前原41工作线；同一原141消费者由原责任线处理",
+      "title": "公平基准、盲测与样本外",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/historical-universe.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10641,
+          "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+          "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd"
+        },
+        {
+          "path": "V6_BO/src/strategy/model-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 14755,
+          "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06",
+          "gitBlob": "067a0eefcc9fb73ec024dc16fd1f9b434b9f0bfe"
+        },
+        {
+          "path": "V6_BO/src/strategy/model-evidence-clock.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 3366,
+          "sha256": "900ea77d5b8315fe4533de973f54f56847b5bb8ae708c492c244de1d725cc417",
+          "gitBlob": "806ae2d26aee35c7b76b14dfac72947fca281404"
+        },
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20508,
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+        },
+        {
+          "path": "V6_BO/src/core/evolution-research-statistics.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 77423,
+          "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+          "gitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c"
+        },
+        {
+          "path": "V6_BO/src/core/research-stage4-crossasset.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 31317,
+          "sha256": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b",
+          "gitBlob": "b697f1d44c1d515abc34ddc5764f3839fff28160"
+        },
+        {
+          "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 34872,
+          "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+          "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f"
+        },
+        {
+          "path": "V6_BO/public/nova/strategy-comparison-view.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 17233,
+          "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38",
+          "gitBlob": "f39c486ad19a94bdca50d144ddcb942628224d80"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json",
+        "docs/validation/fayo-stage3/model-real-replay.json",
+        "docs/validation/fayo-stage3/model-protocol.json",
+        "docs/validation/fayo-stage4-20261203/crossasset-close.md",
+        "docs/validation/fayo-stage4-20261203/crossasset-wiring.md",
+        "V6_BO/tests/native-strategy-experiment.test.js",
+        "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+        "V6_BO/tests/evolution-statistics.test.js"
+      ],
+      "nextOriginalAction": "先对原已存实验目录逐个提取 protocol/cohort/version/cost/knownAt/失败分母与 F06/F07 状态，形成仅含已有证据的缺口表；只复用已冻结数据，不重新跑或篡改旧实验。",
+      "notCertified": []
     },
     {
       "originalId": "C08",
-      "originalRequirement": "Arena多维比较",
+      "originalRequirement": "C08 Arena多维比较及排行榜。仅在共同数据/日期/执行模型/样本及真实权限一致后展示相应研究排名；收益、回撤、换手、成本、风险、覆盖、胜率、空仓和无效样本明确分开。复用现有strategy-comparison-view与已存档实验，不重建独立页面。退出：合法零、未知、无成交、跨组错配、无权用户和历史冻结均正确；无公平证据时不出虚假名次。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/public/nova/strategy-comparison-view.mjs",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -302,13 +1324,37 @@
       "prAndMergeStatus": "#753",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "Arena多维比较及排行榜",
+      "implementation": [
+        {
+          "path": "V6_BO/public/nova/strategy-comparison-view.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 17233,
+          "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38",
+          "gitBlob": "f39c486ad19a94bdca50d144ddcb942628224d80"
+        },
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment-view.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7949,
+          "sha256": "00389ac404f8cf5f2035d03280c4c68cffac46545a9d053b58a502a8dc729d4a",
+          "gitBlob": "31e4f559c2322dae6820a85c4b3078d12e9a1167"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "D01",
-      "originalRequirement": "指标算法独有余项",
+      "originalRequirement": "D01 独立指标与新算法余项。以原136/144/120条文与当前模块为依据，检查自适应均线、波动/路径、RSRS、Theil–Sen、因果滤波、分数阶差分、趋势扫描、统计稳健等研究的未完成独有部分。原数学实现已在则继承，不重复编写同公式；指标同口径独立算术、防重绘、缺失、预热及真实样本外贡献分别验证。退出：有增益证据才提出晋级，无证据保留离线或拒绝。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/research-causal-cycle.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -316,13 +1362,54 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "离线研究待证",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承已证公式；只在原独有条件与有效输入明确时补离线验证，不按本批测试数量宣称全部算法完成。",
-      "remaining": "原带通/Kalman/EMA有限数学验证已补；十族均线/MAMA/Hilbert等原独有范围、完整因果响应与真实样本外贡献仍未整体验收。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "既有滤波、Kalman、EMA独立数学24/24及836完整门禁已继承；十族自适应均线、MAMA/FAMA/Hilbert的原研究处置及真实独立同窗贡献尚未完成。不强制将无价值证据的公式装入生产；保留原候选、独立算术、防重绘/预热/缺失与研究不晋级边界。",
+      "owner": "当前原41工作线；与原141相同要求交叉引用",
+      "title": "独立指标与新算法余项",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/research-causal-cycle.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5294,
+          "sha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+          "gitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551"
+        },
+        {
+          "path": "V6_BO/src/core/research-kalman-trend.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2863,
+          "sha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+          "gitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff"
+        },
+        {
+          "path": "V6_BO/src/core/research-fracdiff.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1612,
+          "sha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+          "gitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5"
+        },
+        {
+          "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 14239,
+          "sha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+          "gitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json"
+      ],
+      "nextOriginalAction": "逐原候选冻结公式变体、已有基线和适用理由；只有合法共同样本与原评估条件齐备才比较贡献，不以缺少证据冒称无价值。",
+      "notCertified": []
     },
     {
       "originalId": "D02",
-      "originalRequirement": "财务结构与跨资产",
+      "originalRequirement": "D02 财务质量、市场结构及跨资产研究。继承原财报单位、修订、商誉、可比性、行业结构、跨资产时间和同主体研究的修复；沿原任务检查剩余独有字段、原文可得时点、报告期、单位、主体、跨市场错时、成分及统计样本。退出：合法真实数据和消费者有回执；无覆盖不输出确定性或伪造关联。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/public-stock-financials.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -330,13 +1417,137 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "真实数据待证",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "沿原消费者取得合法同主体/同期间/原可知时点证据；缺覆盖保持未知。",
-      "remaining": "原财报/市场结构/同主体/跨时区模块已存在；原独有字段、时点、主体和真实统计覆盖尚无全部回执。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。；行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。；跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。；独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。",
+      "owner": "当前原41工作线；同一原141消费者由原责任线处理",
+      "title": "财务质量、市场结构及跨资产研究",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/fayo-e3-financial-table.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 59477,
+          "sha256": "0c10d85b5208755a1d980db68d3f9b19c93885c76fb891b7c0a0d181ee70db27",
+          "gitBlob": "1d613b2eee14e4cd87060a1abe6383e5905e6691"
+        },
+        {
+          "path": "V6_BO/src/core/cninfo-document-import.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 14794,
+          "sha256": "d9e8b7c30d8f3108d492149cd777d611a3d221c13bf8235e8dbc96b1ca49147a",
+          "gitBlob": "db8bc339425d1d65be8861b02696afcf6a7b6e82"
+        },
+        {
+          "path": "V6_BO/src/core/news-evidence-journal.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 23294,
+          "sha256": "8f8a9fb1cd6783badd72551d5b396bc68ec5525a8e00f17af2a6560d3b86da70",
+          "gitBlob": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4"
+        },
+        {
+          "path": "V6_BO/src/core/research-statement-comparability.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5063,
+          "sha256": "e61cb7ae8b1d48fc1c5c198d290ed3ac87c50b42e9e33db017994605e684bfca",
+          "gitBlob": "0ff9809bf0d2d52ec2828e819cc4914beca62bfa"
+        },
+        {
+          "path": "V6_BO/src/research/shortline-pressure.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 16319,
+          "sha256": "af9af0bb0c944cc491fbcb2c01b0f7a2aae6b25584443797e1e043be66b42c8c",
+          "gitBlob": "43fd439b380f8561fccd116694a294a2436dd2f1"
+        },
+        {
+          "path": "V6_BO/src/core/research-sector-structure.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6422,
+          "sha256": "f6c0e9c1a8ad5ec3fc53916752dba73524a39a204078dd246a5f31ad487c2746",
+          "gitBlob": "bc62e9e81305873576f75feb9fef5bc90fd5ace5"
+        },
+        {
+          "path": "V6_BO/src/core/conditional-market-research.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10178,
+          "sha256": "1cbd1a0e24a66b7097074237d87800006844eb1ec0c3fac2753834e9d2f6334e",
+          "gitBlob": "09b1bd30bcb6a81e4c487d9db9cc7a4aab106f5e"
+        },
+        {
+          "path": "V6_BO/src/core/research-stage4-crossasset.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 31317,
+          "sha256": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b",
+          "gitBlob": "b697f1d44c1d515abc34ddc5764f3839fff28160"
+        },
+        {
+          "path": "V6_BO/src/core/research-cross-market-clock.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1697,
+          "sha256": "640a78387415f1f4a539f1c680bbbc0728866fd1bc00c2b6129fb94bfba28321",
+          "gitBlob": "6017304d18f0f0a941c144739b03ce0c26b705e4"
+        },
+        {
+          "path": "V6_BO/src/core/cross-market-lead-review.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 12912,
+          "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54",
+          "gitBlob": "c5b588896cbcd0d2e6f7780d006ae96be2430d5c"
+        },
+        {
+          "path": "V6_BO/src/core/evolution-research-statistics.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 77423,
+          "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+          "gitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c"
+        },
+        {
+          "path": "V6_BO/public/nova/research.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 86761,
+          "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d",
+          "gitBlob": "d1d2740cb0b74d24c0212a68f511f29072ea3eb5"
+        },
+        {
+          "path": "V6_BO/public/nova/evolution-view.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 38728,
+          "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+          "gitBlob": "19577b74cbef770d51ed6a1d3eba3587643dfc25"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+        "docs/validation/fayo-stage4-20261203/financial-close.json",
+        "docs/validation/fayo-stage4-20261203/financial-close.md",
+        "docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
+        "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+        "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+        "docs/validation/fayo-stage4-20261203/crossasset-close.md",
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/financial-forecast-chain.test.js",
+        "V6_BO/tests/fayo-a40-local-pdf-inspection.test.js",
+        "V6_BO/tests/research-stage4-sector-d.test.js",
+        "V6_BO/tests/research-stage4-crossasset-sector.test.js",
+        "V6_BO/tests/research-stage4-crossasset.test.js"
+      ],
+      "nextOriginalAction": "先将当前限定财务字段与旧financial-close逐项对齐，再对现有原文件/原月报/原raw capture仅做来源、期间、身份、单位和knownAt的只读清点；有原材料才沿原入口重放，缺者按字段列unknown。",
+      "notCertified": []
     },
     {
       "originalId": "D03",
-      "originalRequirement": "模型统计与反证",
+      "originalRequirement": "D03 模型评价、标签、反证和统计。原成熟标签/因果时点/数值边界已做部分继承；补齐剩余独有的配对基准、分层样本外、重叠标签、时间错位安慰剂、条件排列、概率校准、排序质量、样本权重、极端值和分布外拒绝。退出：固定数据/版本/窗口、独立可复现实验、结果及不确定性；不自动改正式策略参数。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/evolution-research-statistics.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -344,13 +1555,142 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "研究保留",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "具备真实事件/协议后运行原helper；不制造概率或事后p值，不改正式参数。",
-      "remaining": "真实诊断消费者已接配对、数值模型及OOD；原事件概率、事前安慰剂设计、条件交换性协议仍缺。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "对实际研究固定数据/版本/窗口、训练可知截点、失败/极端/重叠样本和完整试验历史，给可复现实验与不确定性；已读夹具/数学oracle不替代真实独立结果。；E06 无原同语义事件概率生产者；F01 无事前固定且保留簇结构的真实事件/错位方案；F02 无已论证交换性分层和预登记检验。没有这些前提，保留研究候选，不强接伪概率/伪事件。；概率校准和排序质量依原B23/B24/同窗IC消费者，按真实目标和成熟覆盖验收；条件概率/行业环境OOD不能由数值围栏或单一分数代签。；F06分层覆盖、F07盲态和全部失败试验，与C07共享证据但验收身份不同；不重复计数，原参数及自动晋级权限不变。",
+      "owner": "当前原41工作线；同一原141消费者由原责任线处理",
+      "title": "模型评价、标签、反证和统计",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/research-trend-scan-labels.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 3474,
+          "sha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+          "gitBlob": "dfaed97902664cdb66a68163e5f89a59de89aa50"
+        },
+        {
+          "path": "V6_BO/src/core/research-stats-validity.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10062,
+          "sha256": "00d56570d86ec90bb0d22f87a0acdfe67e355026c8844ead6c591c67ea0deea0",
+          "gitBlob": "75cefe2553c196cccfb44acc65aeece017bbc501"
+        },
+        {
+          "path": "V6_BO/src/core/research-group-learning.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5991,
+          "sha256": "c70c180c0155ec9df3c8902fae3262f9e65bddcc98242f30cfac9965de34c742",
+          "gitBlob": "26305316e097e76dc46ad78556335a77ec970658"
+        },
+        {
+          "path": "V6_BO/src/core/research-interaction-study.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 4145,
+          "sha256": "c9903e7eee123120415fa43d72c37426774e25e946412ef0dba82e17b0d08c46",
+          "gitBlob": "43fc12e73291ab2a88eee5c0c6c3b7ee7c8720f7"
+        },
+        {
+          "path": "V6_BO/src/core/research-crosswindow-consistency.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 4244,
+          "sha256": "7a7e30102caca1ccd34b50a6557d07020459bc561462a52e9cf370aaec56f31f",
+          "gitBlob": "6fe762935e6607d531d8c10973801b56874b05e0"
+        },
+        {
+          "path": "V6_BO/src/core/research-stage4-validation-review.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 19219,
+          "sha256": "13f03b1c7ea0ab311144fab1ad22ca951481db152aada3e1049b1479ac628660",
+          "gitBlob": "98c56a9eccd3f2c4293ed4bb9053a6e127fd8003"
+        },
+        {
+          "path": "V6_BO/src/core/evolution-model-causality.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 17648,
+          "sha256": "98549e347c7d2a237a85ffeaa7aec16866806462d6f80b38ddae142bd2481979",
+          "gitBlob": "b494f184da19575092b0ca8c72e3b1966e05f228"
+        },
+        {
+          "path": "V6_BO/src/core/evolution-research-statistics.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 77423,
+          "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+          "gitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c"
+        },
+        {
+          "path": "V6_BO/src/core/research-cohort-coverage.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2996,
+          "sha256": "8f9f1c8f3cebb7b1b9bb8e04cc2a919000afb168aeb91318ec50ea8d42064a35",
+          "gitBlob": "357871e97e004c6a9b801a16edd5556064bdf0b8"
+        },
+        {
+          "path": "V6_BO/src/core/probability-reliability.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 25881,
+          "sha256": "1c0283ce0af238233c95d4ddcd0a5b04680188e82fcfc234268dc02cc6691038",
+          "gitBlob": "94bab237db4b4c5758029f0f45764eaf66d4ede0"
+        },
+        {
+          "path": "V6_BO/src/core/factor-model-comparison.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 15224,
+          "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14",
+          "gitBlob": "f5c1648fc81db29e08d2d0eeb07c9398edd52e1c"
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-evolution.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 25689,
+          "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+          "gitBlob": "8472ae2ff689891087c0413ccf8211b0e7136726"
+        },
+        {
+          "path": "V6_BO/src/server/research-workspace-job.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20896,
+          "sha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+          "gitBlob": "69b0e88f5519efedec2223436df45c170a7a7679"
+        },
+        {
+          "path": "V6_BO/public/nova/evolution-view.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 38728,
+          "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+          "gitBlob": "19577b74cbef770d51ed6a1d3eba3587643dfc25"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+        "docs/validation/fayo-stage4-20261203/validation-close.md",
+        "docs/validation/fayo-stage4-20261203/statistical-boundaries.md",
+        "docs/validation/fayo-stage4-20261203/label-maturity.md",
+        "V6_BO/tests/fixtures/stage4-hac-reference.json",
+        "V6_BO/tests/research-stage4-validation-review.test.js",
+        "V6_BO/tests/stage4-validation-wiring-http.test.js",
+        "V6_BO/tests/research-stage4-validation-boundaries.test.js",
+        "V6_BO/tests/research-stage4-stats-f.test.js",
+        "V6_BO/tests/probability-reliability.test.js"
+      ],
+      "nextOriginalAction": "把已有六类实际消费者及数学oracle明确登记；对E06/F01/F02依据现有原producer输出补正式候选/未采用原因。若现有冻结共同队列足够，复用原diagnostic生成描述性HAC/配对/影响回执；否则列其精确缺口。",
+      "notCertified": []
     },
     {
       "originalId": "D04",
-      "originalRequirement": "多角色研究与独立裁决",
+      "originalRequirement": "D04 多角色研究与独立裁决。复用现有AI和程序化研究中心、证据链与独立风控，验证V3独有角色分工、反证、失败超时及结论冲突。不新增付费模型；角色不能绕过统一数据、直接改策略权重、风控或账户。退出：事实/计算/推断区分，证据可追溯，风险否决独立，权限或证据不足时不输出伪共识。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -358,13 +1698,37 @@
       "prAndMergeStatus": "#753",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "多角色研究与独立裁决",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 25283,
+          "sha256": "e6281cd1219803574dae30f1648f580e51d0e30fe867c88b4fb3635c5cea7586",
+          "gitBlob": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+        },
+        {
+          "path": "V6_BO/src/core/decision-center.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22135,
+          "sha256": "90972fd92bf4ca3ee1ce0d024e62b465227a37cb67f2c9b91b045500e5e10540",
+          "gitBlob": "25ec0a523637be9b2d7c4755a00f54fc881316a7"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "D05",
-      "originalRequirement": "策略竞争及生命周期",
+      "originalRequirement": "D05 新旧策略竞争及生命周期。沿原四套策略注册、候选研究及发布管理，核查版本、研究/影子/候选/正式状态、对照与退役、晋级失败回退；只补V3真正独有的Champion-Challenger控制和证据，不重复原141策略治理。退出：同窗真实增益、成本及风险合格后才受控审批；历史策略及原版本可以读回，自动优化不得直接生产生效。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/strategy-health-monitor.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -372,13 +1736,102 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "研究与审批待证",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "保留研究/待审批，按原版本补真实成本风险证据，不另建生命周期。",
-      "remaining": "原四策略健康、学习五关人工审批、历史读回、撤销与研究回退均有消费者；同窗真实净增益及实际批准尚缺。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "沿原V3-M23/M24逐条件绑定所比较的四策略/候选版本、既有状态和原审批/回退消费者；先识别确实独有且未覆盖的控制，当前只读未确认这样的运行代码缺陷。；原候选真正晋级须原同窗真实独立成熟队列，完整尝试/未成交/未结算分母、原费用和成本压力及同结果组合风险证据；单看IC或synthetic成功不满足。；原数值候选缺可信readProspectiveReview或完整独立队列时审批继续拒绝；验证实际原风险适配器是否就绪应沿原责任线，不能伪造批准回执。；研究退役/回退后原版本和历史可读已有工程；真实收益资格不足维持候选/研究，不启动自动生产变更。",
+      "owner": "当前原41工作线；同一原141消费者由原责任线处理",
+      "title": "新旧策略竞争及生命周期",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/strategy-health-monitor.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 17290,
+          "sha256": "509193eb608ec3a53993926eab51590f8decc9624ba8636fb6faebfe2c610378",
+          "gitBlob": "aac9bfbe4058bd0583f93e8e83a63774e5702f0f"
+        },
+        {
+          "path": "V6_BO/src/core/factor-model-comparison.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 15224,
+          "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14",
+          "gitBlob": "f5c1648fc81db29e08d2d0eeb07c9398edd52e1c"
+        },
+        {
+          "path": "V6_BO/src/core/learning-profile-registry.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 25709,
+          "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+          "gitBlob": "3bf3d2efe5cdb1cb7644257d6f87cf4423a65483"
+        },
+        {
+          "path": "V6_BO/src/core/factor-shadow-evolution.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 47290,
+          "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+          "gitBlob": "f2a696a2d4695c46c2adb90c08c82bd5a70c9c70"
+        },
+        {
+          "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10997,
+          "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5",
+          "gitBlob": "749e636e65988861f8085ce3eb1c43ef76215179"
+        },
+        {
+          "path": "V6_BO/src/core/fayo-research-governance.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 32924,
+          "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce",
+          "gitBlob": "aecb42eb2a183e1ce301780afc1c7fd46fabdf26"
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/learning.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 78275,
+          "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238",
+          "gitBlob": "b5dd645f02a144e6965aea6bbc6283b075819610"
+        },
+        {
+          "path": "V6_BO/src/research/shortline/store.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 24105,
+          "sha256": "49411663ced837e3abdc8b8cd7699336fd5f508df72e918a6470481996bdd8bd",
+          "gitBlob": "e0832c14b0f4bf6cd5a212c67386a35a513b692f"
+        },
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20508,
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+        "docs/FAYO_RESEARCH_GOVERNANCE_20261126.md",
+        "docs/validation/fayo-a-learning-registry-history-20261127.md",
+        "docs/validation/fayo-a-learning-registry-publication-20261127.md",
+        "V6_BO/tests/fayo-model-governance-integration.test.js",
+        "V6_BO/tests/strategy-governance-review.test.js",
+        "V6_BO/tests/learning-profile.test.js",
+        "V6_BO/tests/fayo-a-learning-registry-history.test.js",
+        "V6_BO/tests/fayo-a-learning-registry-publication.test.js",
+        "V6_BO/tests/factor-model-comparison.test.js"
+      ],
+      "nextOriginalAction": "先按原V3-M23/M24把当前四体系健康、研究注册器、数值候选五关/前瞻/人工批准逐条件映射，复用原真实store集成回归；只审已有封存候选和原风险回读绑定，不执行promote/rollback。",
+      "notCertified": []
     },
     {
       "originalId": "D06",
-      "originalRequirement": "实验室及组合研究",
+      "originalRequirement": "D06 策略实验室和组合研究。复用原model-experiment、portfolio-lab及私有研究档案；补独有的实验参数冻结、随机性、可复现记录、组合权重约束、相关暴露/集中度、压力测试、回撤及实验暂停恢复。禁止自动将研究配置写入正式策略或真实账户。退出：相同输入可重现、组合风险有证据、实验与正式状态隔离。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/strategy-portfolio-lab.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -386,13 +1839,45 @@
       "prAndMergeStatus": "#753",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "策略实验室和组合研究",
+      "implementation": [
+        {
+          "path": "V6_BO/src/strategy/model-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 14755,
+          "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06",
+          "gitBlob": "067a0eefcc9fb73ec024dc16fd1f9b434b9f0bfe"
+        },
+        {
+          "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 34872,
+          "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+          "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f"
+        },
+        {
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 20508,
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "D07",
-      "originalRequirement": "真实成熟选股复盘",
+      "originalRequirement": "D07 真实选股质量及复盘剩余证据。原冻结信号、真实日历、T+1/3/5及补采退避、历史价格隔离已做成果继承；补V3额外T+10/20、成熟日期/来源与策略归因、失败及未入选对照的独有缺口。逐日保留当时完整样本，冻结记录不以后来数据改写；收益、价格变化和可执行结果区分。退出：真实成熟数据和公平比较回执。未到期不补造数据、不算完成；原141同一复盘要求交叉引用。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/daily-pick-review.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -400,13 +1885,116 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "到期与真实证据待验",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "沿原冻结样本与实际交易日逐窗口补证；同一141复盘要求只交叉引用。",
-      "remaining": "原冻结、T+1/3/5及隔离工程继承；尚未取得覆盖V3独有T+10/20、失败/未入选对照及公平归因的完整真实成熟回执。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "对原实际逐日冻结队列逐期限核实应到期日、原始价格/来源/实际取得时间、策略及版本、失败/缺证/撤回/未入选对照覆盖；不足覆盖须保留真实分母，未到期不得补造。；已实现长窗口明细不等同公平长窗口质量报告：当前dailyDiagnostics的对照/失败汇总是T+1。若原V3/B21仍要求T+10/20公平汇总，先核已有其他消费者是否已覆盖，单一责任线补验；本轮不据范围差异认定新产品bug。；现有已读回执多为隔离工程/合成输入，尚无可将D07整项签为真实成熟T+10/20及同窗归因的完整实际队列回执。；V3与原141同一复盘条件只关联；D07保留独有真实验收身份，既有B22失败保留机制不重开。",
+      "owner": "当前原41工作线；同一原141消费者由原责任线处理",
+      "title": "真实选股质量及复盘剩余证据",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/pick-review-horizons.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1394,
+          "sha256": "8c0a140290865c3cb843d8acc9d4f7c42c16d51e9aff56ba1083c8df0feebfeb",
+          "gitBlob": "ad01ebb07220c641141d0afd45bebf1055a24d49"
+        },
+        {
+          "path": "V6_BO/src/core/daily-pick-review.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22543,
+          "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+          "gitBlob": "50a1929f29b633f7db82811358da610a691ff19b"
+        },
+        {
+          "path": "V6_BO/src/server/daily-pick-runtime.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6269,
+          "sha256": "26bc9a79ea4b517925d7b9f724f10e0b80df96e5171cc125441fe3dbc832169f",
+          "gitBlob": "fb92f4bb4fd068a3895a3e29399fac44c6bdf4f3"
+        },
+        {
+          "path": "V6_BO/src/core/decision-model.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 32218,
+          "sha256": "b6e985e4937a00d68e806ad7a06dad6aaa67a5f00fb426d0b8dcc5784d744757",
+          "gitBlob": "ec0dfdf1a3f3c912c011301df67bcc51f72b34ea"
+        },
+        {
+          "path": "V6_BO/src/core/pick-review-diagnostics.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5973,
+          "sha256": "77c3b9f578ca2145abe2ef4251f01dc16417188158f47eade66a466ac5f4aa24",
+          "gitBlob": "ef7b1e67e577a0945a6cceb45075d4966bbcb398"
+        },
+        {
+          "path": "V6_BO/src/core/pick-review-protocol.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2579,
+          "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+          "gitBlob": "97009c2a50bda3754e830d4087d06310447bda8d"
+        },
+        {
+          "path": "V6_BO/src/core/holding-period-comparison.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 24680,
+          "sha256": "991616197dae2d088f628378d6931ee98c2ab9115380ff2bc15d93a4a2918670",
+          "gitBlob": "22c937e23154b596554c4a18b14d65bcdab6e821"
+        },
+        {
+          "path": "V6_BO/src/core/independent-strategy-attribution.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 15511,
+          "sha256": "cec245d24c448a5b1a1bb9648d6da00a4e80df819c5c9e014fdfd4df5d0c5bbc",
+          "gitBlob": "7c370f4741ce83c5e52ddc0ea2b25e1c7a948d9d"
+        },
+        {
+          "path": "V6_BO/src/core/strategy-evidence-replay.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 9341,
+          "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+          "gitBlob": "24dafdb7b5befafa64b76fb82ceecdf188201e62"
+        },
+        {
+          "path": "V6_BO/src/core/forward-tracking-store.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 12856,
+          "sha256": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc",
+          "gitBlob": "daed89cd4f07a7cb3ebab76830db2ae21d5ff65e"
+        },
+        {
+          "path": "V6_BO/src/core/research-calendar-source.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6711,
+          "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+          "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+        "V6_BO/tests/pick-review-horizons.test.js",
+        "V6_BO/tests/daily-pick-review.test.js",
+        "V6_BO/tests/holding-period-comparison.test.js",
+        "V6_BO/tests/independent-strategy-attribution.test.js",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md"
+      ],
+      "nextOriginalAction": "先用原冻结/观察档案只读列出每个signalId/策略版本/期限的expectedTarget、状态、来源与回执、对照覆盖，汇总已有成熟与未到期分母；不采新数据、不重跑信号。",
+      "notCertified": []
     },
     {
       "originalId": "D08",
-      "originalRequirement": "自然语言证据绑定",
+      "originalRequirement": "D08 自然语言与研究可追溯性。原研究任务、API、导出和模型适配继续复用；仅补V3尚缺的结构化研究请求、跨模块查询、自然语言回答与真实证据ID绑定、缺失处理、越权/提示注入等反例。退出：可重现的回答依据、原权限及来源门禁，无明文凭据、无新增外部模型费用。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/d08-typed-citation-20261207.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -414,13 +2002,37 @@
       "prAndMergeStatus": "#813",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "自然语言与研究可追溯性",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/research-explanation-contract.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 23336,
+          "sha256": "a38804957b9d4422179f0272dfe99ced4643561f50e2a2b5039ae4c613953eec",
+          "gitBlob": "537b22931c853b970d93ad80fd08914bd1a956b7"
+        },
+        {
+          "path": "V6_BO/src/core/research-explanation-projection.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10436,
+          "sha256": "4ba07c3f2e020c9635a057cc1f33fbf3fb437255cde3f7c7743c6068f548f419",
+          "gitBlob": "7350472c42a6a9ac74f5250717c963e3f077b9da"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/d08-typed-citation-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "E01",
-      "originalRequirement": "原设计组合整合",
+      "originalRequirement": "E01 原设计分支整合与冲突消解。接续#753最新头，对#725和#702及最新dev的共享文件逐差异核查；保留石墨/雾紫、独立浅色主题、导航和业务投影等已完成源码。对operations.js、readiness-diagnostics.mjs、strategy-comparison-view.mjs及其他实际交叉路径保留V3和原治理功能。退出：无主线功能丢失、无旧UI覆盖新功能、必要准确头CI及原生浏览器通过。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/public/nova/strategy-comparison-view.mjs",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -428,13 +2040,45 @@
       "prAndMergeStatus": "#753",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "原设计分支整合与冲突消解",
+      "implementation": [
+        {
+          "path": "V6_BO/public/nova/market.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 185584,
+          "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a",
+          "gitBlob": "60a3e74fd366dd905be0e5d50327f448d4600900"
+        },
+        {
+          "path": "V6_BO/public/nova/operations.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 145496,
+          "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec",
+          "gitBlob": "30a6249afe8d977cba61b6513d182793ecc00067"
+        },
+        {
+          "path": "V6_BO/public/nova/research.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 86761,
+          "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d",
+          "gitBlob": "d1d2740cb0b74d24c0212a68f511f29072ea3eb5"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "E02",
-      "originalRequirement": "信号场原业务接线",
+      "originalRequirement": "E02 现有信号场与真实业务的剩余接线。保留地图/列表、归档计数、同股证据、机会雷达、当前价/冻结价、专题池、复盘、K线及分时已完成增量。仅核对未覆盖的工作区、空态、无权状态、历史时点、旧服务及新增V3数据诊断的真实路由。禁止原型合成值进入产品；地图面积不解释为收益或概率。退出：真实数据/证据/权限一致，地图与列表同一集合，所有原路由可达。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -442,13 +2086,50 @@
       "prAndMergeStatus": "#836",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "本项不认证：隔离夹具等于供应商真实行情认证；当前生产已部署；物理手机或现场全链已验收",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "现有信号场与真实业务的剩余接线",
+      "implementation": [
+        {
+          "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 37249,
+          "sha256": "8c72f2e00d11f2af1f153982bd1d3d669850d585756cf18409f65c11e1c0c0f5",
+          "gitBlob": "c97304d13301fe22b9fa34bda177c1601d21853d"
+        },
+        {
+          "path": "V6_BO/public/nova/market.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 185584,
+          "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a",
+          "gitBlob": "60a3e74fd366dd905be0e5d50327f448d4600900"
+        },
+        {
+          "path": "V6_BO/public/nova/product-workspaces.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 4550,
+          "sha256": "0ad040ad80ea1b10c68bc53541ae56934ea09e6b03eddd03bb427ceb6fa3d5df",
+          "gitBlob": "bfff6897743fb836aa0b244516cdc4dab1a8b7a2"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": [
+        "不据此宣称：隔离夹具等于供应商真实行情认证",
+        "不据此宣称：当前生产已部署",
+        "不据此宣称：物理手机或现场全链已验收"
+      ]
     },
     {
       "originalId": "E03",
-      "originalRequirement": "双端与物理手机",
+      "originalRequirement": "E03 双端可读性及交互实测。不是重设计，而是对最终源码实际DOM、320/390等窄屏、原九视口、深浅主题、iOS安全区、焦点、键盘、触控、长股票名、图表、筛选、滚动保持、缺失价格进行必要验收。保持原117能力及5图。退出：实际浏览器证据、性能/可访问性和物理手机验证分别登记；草稿跳过不得冒充通过。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/public/nova/shortline/market.mjs",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -456,13 +2137,91 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "浏览器与真机分层",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承准确浏览器证据，按原设备范围登记物理手机、实际触控与现场性能，不把视口当真机，不额外要求未约定设备。",
-      "remaining": "原最终组合浏览器九视口/深浅主题由准确CI验证；物理手机、实际触控和现场性能没有本轮回执。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "物理手机/iOS安全区、真实触控/键盘与屏幕可读性没有现场回执；按原E03单列，不用于推翻E02或F04工程验收。",
+      "owner": {
+        "engineering": "原UI维护者/总纲根代理",
+        "physical": "原部署软件与用户已有手机的受授权现场"
+      },
+      "title": "双端可读性及交互实测",
+      "implementation": [
+        {
+          "path": "V6_BO/public/nova/product-shell.css",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 153097,
+          "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+          "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+        },
+        {
+          "path": "V6_BO/public/nova/ui.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 21309,
+          "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5",
+          "gitBlob": "bf952ec25411fdd823002ea8cf656edf37cb926a"
+        },
+        {
+          "path": "V6_BO/public/nova/market.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 185584,
+          "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a",
+          "gitBlob": "60a3e74fd366dd905be0e5d50327f448d4600900"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-browser-check.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 110157,
+          "sha256": "1a2293c277dd97d15f8170fedc0c8053285e26b97c357368003ae76a113c3a06",
+          "gitBlob": "e7013a56cf810269e0253061ce6532c8bb070be3"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-safe-area-browser-check.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 4474,
+          "sha256": "d01a8b821476f067993004afb6145a2748a20a712cd0d411f262e5424494c171",
+          "gitBlob": "4d2bb19795795e6610909a6d24bd12dd6ced10e9"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-contrast-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 8691,
+          "sha256": "21937405f72809a7e04680f3d3d035a170eeaa9b665757429d032b01163812cd",
+          "gitBlob": "1211e239bc76acebd159be18cd03b012fa3f0c42"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-frontend-resources-browser.cjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 13371,
+          "sha256": "11eedaf22923ca7d560f05544a661f17754ad7f9db8f05f4a925939824c68ba7",
+          "gitBlob": "8153904f11d98259a2ab4468a5d3a7a212dbc278"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 27361,
+          "sha256": "db8983ec5d0cf7ad414e46bcd7f3aee5c708a30d0ffb81fbca2aa9f86c50b5b1",
+          "gitBlob": "629ffff2bb9226f5956fc331394bd31e0e5c3288"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/B36-frontend-resource-local-receipt.json"
+      ],
+      "nextOriginalAction": "直接继承本次已补齐的原九宽和已有渐变文字/性能/可访问性结果；不再补360/1024/1536或重跑UI。物理手机按原授权和既有设备/部署方单列现场记录，不购买设备，不将浏览器模拟当iOS真机。",
+      "notCertified": []
     },
     {
       "originalId": "E04",
-      "originalRequirement": "原文本简报生产者",
+      "originalRequirement": "E04 信号简报生产者补齐。继承#753第六批原投资助理六中心及原报告的msg_type=text、时间标识、原四段/原风险及链接、原预览和指纹前生成器。仅对未迁移且确有必要的旧推送生产者做差异对照，先查#703及其他通知工作线。不要重造发送器、签名、队列、审核、频控或通道。保留用户已确认风格；如果文本已满足阅读需求，不强行开发飞书交互卡片。交互卡片属于未实现可选项，须确认现有通道支持、无费用及不增加风险后才评估实施。退出：原生生成/指纹/审核/截断/权限反例；无丢原证据，无真实外发测试。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -470,13 +2229,37 @@
       "prAndMergeStatus": "#753",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "信号简报生产者补齐",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/investment-assistant-message.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 24778,
+          "sha256": "9b3416a91d4751636504ecbab81955c5de75061362dd24ddc7e6374ad3a7b618",
+          "gitBlob": "eec82fcc24c7aacef692083bc0bd3a3e1d056a6d"
+        },
+        {
+          "path": "V6_BO/public/nova/push-log-readout.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22404,
+          "sha256": "7a3369535ea8c3a5e2727e1696aaa5792cb8a9e4f37fefd470c498a169e7bb18",
+          "gitBlob": "2c1e3be611f7b1b7a305f8e4c9d123cccace7b2b"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "E05",
-      "originalRequirement": "公私通知与真实送达",
+      "originalRequirement": "E05 公共与私密通知分离、真实送达与连续性。对原已有配置/通道复用；检查新增信号简报及实际独有缺口的收件范围、脱敏、去重、版本、失败及未知、网关受理与手机送达/已读区分。保留现有用户设置及两路，不添加企业微信。退出：隔离测试、设置读回与原安全回归；真实发送与真机仅在原授权下验收，未授权保持待验，不重复发测试消息。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/server/feishu-delivery-audit.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -484,13 +2267,91 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "实际送达待验",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "在原明确发送授权和既有设备条件具备时验收，先核原设置/去重/未知状态，勿重复发测试消息。",
-      "remaining": "原设置CAS/读回/元数据、隔离和安全回归可继承；23:07只读已确认公私两路配置、绑定及revision元数据存在，未暴露凭据；这不是发布前后或恢复连续性对照。网关受理、手机送达和已读分别未认证，本轮没有新增真实外发测试授权。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "当前两路存在性/revision读取已完成；尚无部署或恢复前后的成对权威配置/guard/来源/身份绑定连续性回执。目录项数和hasOwnerBinding仅是存在标记，不自动证明所有私有卷覆盖或绑定有效。；真实接收端送达/已读与网关受理区分的现场回执仍未取得。只在原既有发送授权下验收，未授权保持待验，不重复发测试消息。",
+      "owner": {
+        "engineering": "原通知维护者",
+        "settingsAndDelivery": "原部署软件/现有通道受授权现场"
+      },
+      "title": "公共与私密通知分离、真实送达与连续性",
+      "implementation": [
+        {
+          "path": "V6_BO/src/server/feishu-settings.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 14058,
+          "sha256": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+          "gitBlob": "2d3bc0727e06eaf6c380bd2f91db1aa77986be7d"
+        },
+        {
+          "path": "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 13660,
+          "sha256": "ab612a1218e9e523af771e0aa8e225862a1a41762bca55e35dda64283f493bd5",
+          "gitBlob": "34bc577e9e25c54b6aa76bd6457dc259f49bf985"
+        },
+        {
+          "path": "V6_BO/src/core/feishu-receipt.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2619,
+          "sha256": "d1a46ca1296428ab264063ae303037f04c975391be845301bd3844c09153d3b1",
+          "gitBlob": "e1cd31b06d6e68dd64b4beff34159950f8b78c2e"
+        },
+        {
+          "path": "V6_BO/src/server/investment-assistant-runtime.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 32205,
+          "sha256": "a9429588460480a30b0431ae4ef390b7f7942c4eace20532f8cac857cd38e49d",
+          "gitBlob": "3b54b078b115183f567c6ec415464601415d9815"
+        },
+        {
+          "path": "V6_BO/src/server/assistant-delivery-readiness.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1855,
+          "sha256": "89d4aa004076c820d37970e21b06e857b933f5bb6564af89a58945a09a448b97",
+          "gitBlob": "e9e566f0299daa46efdc57b1e81480f379da048d"
+        },
+        {
+          "path": "V6_BO/public/nova/push-log-readout.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22404,
+          "sha256": "7a3369535ea8c3a5e2727e1696aaa5792cb8a9e4f37fefd470c498a169e7bb18",
+          "gitBlob": "2c1e3be611f7b1b7a305f8e4c9d123cccace7b2b"
+        },
+        {
+          "path": "V6_BO/tests/feishu-user-settings.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7126,
+          "sha256": "e61a7d7bbf8b8cc4fc97947f7490f33f7b439c37340a3c41016a251d4a7672b6",
+          "gitBlob": "456e10a8a08e37639dcc4a9ebd06ff322bcc0f49"
+        },
+        {
+          "path": "V6_BO/tests/real-world-notification-facts.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6849,
+          "sha256": "380cfc7b860ce1de17534c068faada17eea5f53e66ec4605613bcaaf5f6a4ceb",
+          "gitBlob": "47952a2f4e2aa4d506cab13d05b0f6c0da02b0ea"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/real-world-quality/notifications.md",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ],
+      "nextOriginalAction": "复用已取得的当前revision/存在性快照，和原部署方已有前序元数据、现存通知归档及接收端事实做只读对应；缺少前后配对或授权时逐项保留，不重新发送测试消息。",
+      "notCertified": []
     },
     {
       "originalId": "E06",
-      "originalRequirement": "实际静态包与缓存",
+      "originalRequirement": "E06 最终UI包体与缓存发布。复用原构建、原资源版本及SW，不重复开发发布器。核验#753最终组合实际静态包2MiB硬上限、双端正常载入、旧缓存迁移及发布代次、原设计无额外网络/依赖。退出：真实最终包、准确源码树、体积、浏览器及恢复证据。若超限只优化实际重复资源，不删有效业务。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -498,13 +2359,45 @@
       "prAndMergeStatus": "#753",
       "acceptanceStatus": "已验收继承",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "继承原有效证据，不重开原功能",
-      "remaining": "原验收范围外的真实研究/生产条件继续分别登记",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "本原退出条件已满足，未发现需重开的独有工程缺口。未宣称范围单列，不转为本项新待办。",
+      "owner": "当前原41工作线继承；原141同一要求保持原责任",
+      "title": "最终UI包体与缓存发布",
+      "implementation": [
+        {
+          "path": "V6_BO/scripts/build-fayo-static.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 18376,
+          "sha256": "cae31f98564d2490fd3ea95053c3a253637ae12b32790b81fdf241a6ed119af0",
+          "gitBlob": "88aa89c9fff4854e267252a4047493b7034942dd"
+        },
+        {
+          "path": "V6_BO/public/sw.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7772,
+          "sha256": "4c14e18dd40709288ad11e267b96ed14a0aa5f5aa7ef9ba2a6d870de4eb03ac0",
+          "gitBlob": "f5b4f35f1188deac08c8cd38475f08cd519ad3ef"
+        },
+        {
+          "path": "V6_BO/scripts/repository-auto-update.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10425,
+          "sha256": "09a857ae8f5221b0fd1d3cc031a03574869de9cc973a27619ed4a99e04143111",
+          "gitBlob": "5dc7a72739048fed6526101766ebf4bdd80c5fe6"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ],
+      "nextOriginalAction": "继承已满足的原条件；仅有新的实际反例时按同一原ID处理。",
+      "notCertified": []
     },
     {
       "originalId": "F01",
-      "originalRequirement": "独立在线与恢复入口",
+      "originalRequirement": "F01 独立在线运行与平台能力。核实用户现有生产环境、持久存储、完整运行入口、服务停止后的独立只读控制面及安全恢复能力。不要采购新服务器或新增收费资源。生产运行不能依赖ChatGPT或家中电脑持续开启。原工作器与服务不重造；若已具备对应能力直接继承。退出：独立运行、断线及重启实际回执；缺平台权限记录最小阻塞，不索取明文凭据。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -512,13 +2405,67 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "平台控制面阻塞",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "提供既有平台的独立控制/恢复入口及真实恢复回执，不买新服务器。",
-      "remaining": "当前已连接网关内嵌业务进程，independentRecovery.available=false；本连接未暴露业务停止后仍可用的独立恢复入口，不据此推断整个平台没有其他控制能力。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "最新capability说明 global.__deployMCP 挂在server.js，业务停止时MCP同步不可达；当前连接没有平台实例生命周期或带外start/rollback入口。；尚无不依赖ChatGPT或家中电脑持续开启的独立在线、断线与重启现场回执；不能把已有家用WSL方案充作此新条款完成。",
+      "owner": {
+        "engineering": "原运行维护者",
+        "platform": "现有平台控制面权限方"
+      },
+      "title": "独立在线运行与平台能力",
+      "implementation": [
+        {
+          "path": "V6_BO/deploy/windows-host/host-runtime.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 23573,
+          "sha256": "34843aa0cf7455504008472c468bd29784dc1493487835224cb62f3aa53b1640",
+          "gitBlob": "aaa7036b302c415d0a94c19b47524a82949f8b8f"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/host-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6500,
+          "sha256": "5f5f52463f41ab32ab549944540ab51ee95d37a3eae9c3cb83cbc1499dd6ea1a",
+          "gitBlob": "c3371f3d000727cb2e263f3b99db4d015e18047e"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/safe-updater.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 33274,
+          "sha256": "a2be1e16b9ea8993d9339dfe8f934adbbc402410b05d9bd36253654f4a513d59",
+          "gitBlob": "02e7f8c9ce93a635b52e7090249274d786aed1a1"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e"
+        },
+        {
+          "path": "V6_BO/tests/windows-host-safe-update.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 26275,
+          "sha256": "bf2dbdc3c71726e23060fb7fb38bc33ee848e1c3e39248af81c159b98a4d3428",
+          "gitBlob": "298aef1914465aa5926ef06bd7506ff7eea29702"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "docs/validation/fayo-stage3/KPQR.tsv",
+        "docs/validation/fayo-stage3/runtime-recovery.sh"
+      ],
+      "nextOriginalAction": "由既有平台控制面权限持有方确认现有免费带外拉起/回退入口并给实际回执；先核现有能力，不买资源、不索明文凭据、不新开监听/守护进程。",
+      "notCertified": []
     },
     {
       "originalId": "F02",
-      "originalRequirement": "准确生产身份",
+      "originalRequirement": "F02 生产运行身份与真实故障定位。使用现有受授权只读网关查询实际运行版本、加载源码身份、行情及日志、服务状态。版本串/mtime/200不能证明准确SHA；退出原因不明不猜OOM。V3旧交接最后已知20261205aa、12月4日行情partial/archive-failed及独立恢复入口缺失仅为历史观察，不代表当前线上。退出：当前生产读回、构建树对应、已确认异常/剩余条件；不因观察而修改、重启或外呼供应商。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -526,13 +2473,66 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "准确运行身份待证",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "沿现有只读权限补准确构建/运行对应及具体异常证据，不猜故障原因或主动外呼。",
-      "remaining": "22:29–22:34只读核到20261205aa、源文件hash和单进程；版本/mtime一致不构成准确运行Git SHA；业务health仍访问码锁页，落盘行情partial。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "mtime、版本串与200仅支持工具推断，不证明完整加载字节/Git tree。需与准确完整部署manifest及实际运行模块身份对应，不能把836或dev源码身份转借线上。；实际退出原因/进程绑定日志未取得，不能推测OOM。若原条款只要求已确认异常与剩余，可如实记录unknown；不为制造因果做重启试验。",
+      "owner": {
+        "engineeringIdentity": "总纲根代理/原发布维护者",
+        "productionReadback": "原受授权部署网关"
+      },
+      "title": "生产运行身份与真实故障定位",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/release-provenance.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22116,
+          "sha256": "b36c65cf2a057844c336f69b2af30c37f4c6a7286c49bf5111dde032561fbb0e",
+          "gitBlob": "0f0e212dc426ac76a1ef1cdf528ba6fee8da9de1"
+        },
+        {
+          "path": "V6_BO/src/core/system-readiness.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 39662,
+          "sha256": "f60136340c45cd8fb2a1f33bc9a682bc4d94d2d6cc6e0c379fd45413227d25de",
+          "gitBlob": "922d95847e3cd39e83e035cdf1788b2819b6cf42"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/host-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6500,
+          "sha256": "5f5f52463f41ab32ab549944540ab51ee95d37a3eae9c3cb83cbc1499dd6ea1a",
+          "gitBlob": "c3371f3d000727cb2e263f3b99db4d015e18047e"
+        },
+        {
+          "path": "V6_BO/public/nova/readiness-diagnostics.mjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 8731,
+          "sha256": "fae84736f8680ef2fcccd894f81ee0b597044a8c706cae0113ec23a4587324df",
+          "gitBlob": "adce98e5cde38fe07adff700f48a611444725633"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/production-readonly-summary.json"
+      ],
+      "nextOriginalAction": "先将已有部署manifest/原程序包与本次脱敏逐文件hash离线比对，明确哪些模块可绑定、哪些缺证；仅缺的当前进程日志由原权限方读取。不改业务、不重启、不调用供应商。",
+      "notCertified": []
     },
     {
       "originalId": "F03",
-      "originalRequirement": "完整恢复与私有连续性",
+      "originalRequirement": "F03 私有数据连续性与完整恢复演练。继承原网关、备份/恢复安全目录、既有账户/设置/研究日志与投递归档。只补独立恢复入口、完整候选备份、隔离恢复和回滚的缺口；校验账户、权限、自选、历史、模型、原选股冻结、复盘及两路飞书设置。退出：恢复实际完整性、恢复时间、原最新合法数据不丢、回滚验证；禁止用旧数据覆盖新数据。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -540,27 +2540,169 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "恢复条件待验",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "条件具备后沿原备份做完整隔离恢复/回滚并记时间，保留运行新增数据。",
-      "remaining": "原备份/私有数据保全工程继承，23:07只读核到原配置/账户/学习/投递文件存在；单点元数据不能认证独立恢复、完整候选恢复或最新合法数据不丢。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "仍须绑定当前完整程序/依赖启动清单与实际配置根；在原一致性边界保全最新合法数据，沿既有专用工具在隔离目录恢复并由原消费者回读/计时；程序回退须保留新事件，服务停止后的独立平台恢复入口仍缺证。当前18类覆盖和存在性/revision读取已完成，不重造原工具。",
+      "owner": {
+        "engineering": "原备份/发布维护者",
+        "latestPrivateBackup": "原部署软件及权威私有数据权限方"
+      },
+      "title": "私有数据连续性与完整恢复演练",
+      "implementation": [
+        {
+          "path": "V6_BO/scripts/disaster-recovery.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 12317,
+          "sha256": "62ef3550e1af255b6ba39956a4ea74403dfaf8ddaa132e1449893f3e7433eaaa",
+          "gitBlob": "6fd1fdc0f8bb25398810cddeb7bfe2e674098c56"
+        },
+        {
+          "path": "V6_BO/scripts/secure-backup.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7320,
+          "sha256": "fa610493e7f6c04be9ed268285abc71d0ab1907339b11a1a9081859f63a2eead",
+          "gitBlob": "ae0986282a0c6174f2276ca47b43adea11cef388"
+        },
+        {
+          "path": "V6_BO/src/core/authority-audit-backup.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10681,
+          "sha256": "e078273e6c7ac9f71fb6f6de04eee47a003f11a7b3ef31087ad714d2da47f09f",
+          "gitBlob": "b3e979002f7cb044f3d2b72188ba4e1a82e20e77"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-settings-rollback-rehearsal.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7338,
+          "sha256": "0574d749a889252866fee440e6150d0a000fa4e2467bf6caff619b4b419dafc5",
+          "gitBlob": "3bb18ede79914113462ff0aa05c6c52c5bf3e473"
+        },
+        {
+          "path": "V6_BO/scripts/settings-continuity-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6579,
+          "sha256": "9ccce46b8dfb2ac9abd6012d859d72fe995323f95125cd8677dbe5249afa2eb2",
+          "gitBlob": "71e3103bd34860d0c241b847a844db8abd2ff115"
+        },
+        {
+          "path": "V6_BO/tests/cloud-persistence-restore-rehearsal.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 8535,
+          "sha256": "54d2b7ade4f69dc4c3cde47cbfa7736d23862c7942ff567664479fd83fcc1059",
+          "gitBlob": "538ea51ab00127e52ef9e9dadf2a4e5ad1574781"
+        },
+        {
+          "path": "V6_BO/tests/phase4-backup-restore-byte-integrity.test.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 3425,
+          "sha256": "9a7575cb2e41f07c03b4019755b15eea2c25ac493f5528a45c6b6e3e0f7bfe70",
+          "gitBlob": "9126d3dd4e8f504b154ea7eb4ffee328e30242ab"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "docs/validation/fayo-private-deployment-20261202/README.md"
+      ],
+      "nextOriginalAction": "直接使用已完成18类覆盖表，将原授权metadata中的实际配置根与对应原目录/工具绑定，标明未配置的可选域；随后由原权限方按既有停写/锁定边界保全最新合法数据，在新隔离目录用原工具恢复并由原消费者回读、原计时器计时，最后核验程序回退不覆盖新事件。现有工具不重造，旧冷备不覆盖最新合法数据。",
+      "notCertified": []
     },
     {
       "originalId": "F04",
-      "originalRequirement": "最终准确组合门禁",
+      "originalRequirement": "F04 最终同版CI和跨模块逻辑。仅对最后真实组合源码运行原必需check、类型、原生全量、覆盖、实际浏览器、构建/启动、关键消费者、安全、版本及资源门禁。核对每个关键job和步骤真实运行、无未经解释的skip，审查线程关闭，合并树与测试树一致。不得降低门禁或把父级绿色转借新版本；这是集成验收，不是把已完成专项再开发一次。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-original41-gate-and-delivery-20261207.json",
-      "prAndMergeStatus": "本续作候选待正常合并",
-      "acceptanceStatus": "候选：原退出范围验收",
+      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
+      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "核本候选准确完整门禁、实际步骤、审查和正常同树合并",
-      "remaining": "生产、恢复、自然时序、手机、送达、独立样本外及实际供数不由CI代签；只认证最终PR绑定的准确组合，不借父级绿色，也不预先认证未来版本",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
+      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "owner": {
+        "acceptanceRegistration": "总纲根代理",
+        "independentEvidence": "market_browser_fix/已有CI日志审查"
+      },
+      "title": "最终同版CI和跨模块逻辑",
+      "implementation": [
+        {
+          "path": ".github/workflows/v6-ci.yml",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 25364,
+          "sha256": "4c9cea7df6260a29b9c4e927c27cdf45987679ea9e6f36d3987201ff2e39fc27",
+          "gitBlob": "37f0f51c0c71788a338b7fc19540077a463332b8"
+        },
+        {
+          "path": ".github/workflows/v6-ui-browser.yml",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 14970,
+          "sha256": "96d2ed2481cf36008ec28f87e26c196c87116db3ad33b2c7a72810d7e9f116f8",
+          "gitBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1"
+        },
+        {
+          "path": ".github/workflows/v6-pr-commit-coverage.yml",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1654,
+          "sha256": "0a26497f351b185032d7e72915abed977227131333b2ca18a297026dfc09a1a0",
+          "gitBlob": "443389bbb24ad6b2c834186e3e58f4482ddce736"
+        },
+        {
+          "path": "scripts/ci/browser-suites.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 4020,
+          "sha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+          "gitBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b"
+        },
+        {
+          "path": "V6_BO/scripts/run-full-regression.sh",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2166,
+          "sha256": "f56652fa85a54c8350a8f57a6a635e37cc79191c2f87fa6c5e635d9b96120857",
+          "gitBlob": "7f107e46ea7c38ec2a1e6b45bcde7b160ef2103e"
+        },
+        {
+          "path": "V6_BO/scripts/v6-release-preflight.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5326,
+          "sha256": "6c4cad89a4ec5c0f82a87402663756075ada9c01c49b5a007f473f4772239d3f",
+          "gitBlob": "75cab0e016853ad367a2d5ff5245054e8a64a70e"
+        },
+        {
+          "path": "V6_BO/tests/full-server-isolated-smoke.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 18090,
+          "sha256": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596",
+          "gitBlob": "802fcca22304e7dec734d8e6d31b07f8c426835f"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json"
+      ],
+      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "notCertified": [
+        "生产、恢复、自然时序、手机、送达、独立样本外及实际供数不由CI代签",
+        "只认证最终PR绑定的准确组合，不借父级绿色，也不预先认证未来版本"
+      ]
     },
     {
       "originalId": "F05",
-      "originalRequirement": "自然交易时序闭环",
+      "originalRequirement": "F05 整机交易时序与业务闭环。原行情→研究→四策略→候选/专题池/雷达→独立风险→模拟盘/通知→冻结复盘→研究学习。复用已做联动和原117能力；仅验证最终组合、独有新增消费者及真实缺口。交易日盘前/竞价/盘中/午休/收盘/休市分别留真实回执，真实行情不可用则保持未知。退出：完整实际路径、同证券证据、风险拒绝、资源和故障恢复；不把隔离夹具当市场现场。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -568,13 +2710,92 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "自然现场待证",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "在原生产条件具备后观察完整实际路径、拒绝、资源与恢复；不以合成数据代签。",
-      "remaining": "真实盘前/竞价/盘中/午休/收盘/休市与全部原路径尚无本轮完整同版回执；持久快照各字段日期不同，当日完整性未证，部分数据不可用；未将其定性为已确认错日代码缺陷。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "原要求的盘前/竞价/盘中/午休/收盘/休市最终组合完整真实路径、同证券证据与风险拒绝/资源/恢复现场回执仍未齐。有限archive/synthetic不得变成全市场自然场景。；最新已落盘12月7日，不能继续写成全部停留12月4日；但partial、多路重试、错日涨停池及未知字段仍不能认证同一完整实际链。",
+      "owner": {
+        "engineering": "原业务联动维护者",
+        "marketOnsite": "原部署软件及合法现有数据采集环境"
+      },
+      "title": "整机交易时序与业务闭环",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/market-data-evidence.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 33275,
+          "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+          "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0"
+        },
+        {
+          "path": "V6_BO/src/core/multi-strategy-engine.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 3661,
+          "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+          "gitBlob": "7d4af87bc87fc2e827cd3af158225ccfdc613943"
+        },
+        {
+          "path": "V6_BO/src/core/live-candidate-bridge.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 8145,
+          "sha256": "1eb8e105397867bfd2508d701bc91d8e288e3e361d668a3c0947c403f9358a26",
+          "gitBlob": "a4d3f804ee8b306235f878db5b2a3ac6fa601914"
+        },
+        {
+          "path": "V6_BO/src/server/risk-workbench-runtime.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 34705,
+          "sha256": "c4171fd9a6ee6474e8c44678f2a76a2f5a363b57d80f459dff6b8f3ca56c09dd",
+          "gitBlob": "e0d94bf0762adb15d2279095a0d2700b496aa024"
+        },
+        {
+          "path": "V6_BO/src/core/paper-application-service.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 49141,
+          "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+          "gitBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff"
+        },
+        {
+          "path": "V6_BO/src/core/daily-pick-review.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22543,
+          "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+          "gitBlob": "50a1929f29b633f7db82811358da610a691ff19b"
+        },
+        {
+          "path": "V6_BO/src/core/model-forward-evaluation.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 37836,
+          "sha256": "e943854e88dc8495bc47316a9dcbd57832371f2ffd4304473054c29beb2967fa",
+          "gitBlob": "423800ed58fa701b4a7713cef98fb283855477db"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/real-world-quality/validation/lifecycle-matrix.json",
+        "docs/real-world-quality/performance-recovery.json",
+        "docs/real-world-quality/user-paths.md",
+        "docs/validation/fayo-unified-acceptance-20261202/validation/capability-closure/functional-matrix.tsv"
+      ],
+      "nextOriginalAction": "先从已存原交易阶段/生产只读回执做同证券、原日期、源/风险/冻结ID的缺项对账；只列真正缺的自然阶段与消费者。沿原权限和调度等待合法现场记录，不反复刷新、不另起扫描、不买行情。",
+      "notCertified": []
     },
     {
       "originalId": "F06",
-      "originalRequirement": "成熟周期与长期运行",
+      "originalRequirement": "F06 成熟周期、真实收益研究与现场条件。真实交易日及到期T+1/3/5/10/20按原冻结计划验证；合法历史、样本外、交易成本、真实手机、真实送达、生产恢复和长期运行分别记录。不能用今天周末的旧行情或模拟结果提前签收。没有自然条件时继续可独立开展的工程收口，不重复刷新、不编结果。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -582,13 +2803,76 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "自然周期待验",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "引用D07/E03/E05/F03同一专题证据及原负责人，不重复开发或造第二套测试；按原冻结计划等待真实到期并保留失败样本，继续可独立工程。",
-      "remaining": "T+1/3/5/10/20、独立成本后比较、真机/送达/长期运行等原真实条件仍分别待证。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "需按既有冻结计划对实际到期T+1/3/5/10/20原样本记录结果/缺失/撤回；经过日历日并不证明目标交易日成熟与合法输入齐全。；真实可执行成本后、合法历史和独立样本外效果仍按原协议单列；不能将开发用历史/模拟结果晋级为净收益证明。；真实手机、实际接收端、生产恢复和长期连续运行各自需要原现场证据；与已完成工程分开，不停下可免费开展的文档/算法复核。",
+      "owner": {
+        "research": "原研究/复盘维护者",
+        "naturalAndOnsite": "原合法样本与部署/设备权限方"
+      },
+      "title": "成熟周期、真实收益研究与现场条件",
+      "implementation": [
+        {
+          "path": "V6_BO/src/core/pick-review-horizons.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 1394,
+          "sha256": "8c0a140290865c3cb843d8acc9d4f7c42c16d51e9aff56ba1083c8df0feebfeb",
+          "gitBlob": "ad01ebb07220c641141d0afd45bebf1055a24d49"
+        },
+        {
+          "path": "V6_BO/src/core/daily-pick-review.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22543,
+          "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+          "gitBlob": "50a1929f29b633f7db82811358da610a691ff19b"
+        },
+        {
+          "path": "V6_BO/src/core/pick-review-protocol.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2579,
+          "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+          "gitBlob": "97009c2a50bda3754e830d4087d06310447bda8d"
+        },
+        {
+          "path": "V6_BO/src/core/model-forward-evaluation.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 37836,
+          "sha256": "e943854e88dc8495bc47316a9dcbd57832371f2ffd4304473054c29beb2967fa",
+          "gitBlob": "423800ed58fa701b4a7713cef98fb283855477db"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e"
+        },
+        {
+          "path": "V6_BO/src/core/trading-fees.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7559,
+          "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+          "gitBlob": "c71b94d9afeb06476d1ac03ccc7def512902e624"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/real-world-quality/strategies.md",
+        "docs/validation/fayo-stage3/maturity-readback.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json"
+      ],
+      "nextOriginalAction": "对现有冻结清单做只读到期与缺证排序，优先复用已经合法取得的成熟回执，标清尚未自然到期、缺历史输入和已到期失败；不重复刷新、不提前结算、不新建研究模块。",
+      "notCertified": []
     },
     {
       "originalId": "F07",
-      "originalRequirement": "正式发布及回滚",
+      "originalRequirement": "F07 正式部署与回滚门禁。只有原授权、准确候选、全部必须开发门禁、生产身份、完整备份/恢复、权限、配置连续性、现有网关挂载及回退均具备时，才按现有正式发布流程操作。独立恢复能力未满足时停止危险部署；不绕过网关或强行重启，不泄露凭据。部署后双端版本、真实业务、配置/历史/飞书及重启连续性逐项读回，发现异常按原回滚程序处置。没有授权或条件则保持待部署。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
@@ -596,23 +2880,166 @@
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
       "acceptanceStatus": "依赖原发布门禁",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "所有原门禁和权限具备后沿原签名发布流程，不能绕过网关或强行重启。",
-      "remaining": "原独立恢复/准确身份/完整候选备份/配置连续性未齐；本轮没有部署或重启。",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
+      "remaining": "F01独立恢复能力、F02完整生产程序身份、F03当前完整候选与最新合法私有卷恢复/回退仍未齐。；只有既有正式授权、权限/配置/网关挂载及其他原条件具备，才可用原流程发布并逐项读回；这份盘点没有发布/重启/外发授权或动作。",
+      "owner": {
+        "release": "原正式部署软件及现有平台权限方",
+        "engineeringEvidence": "总纲根代理"
+      },
+      "title": "正式部署与回滚门禁",
+      "implementation": [
+        {
+          "path": "V6_BO/scripts/fayo-private-deploy-preflight.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7899,
+          "sha256": "9d06197e552b01504f23dfc72a0293402eaac6276cfd71c50cb69dfbc05681e0",
+          "gitBlob": "6f9b5469bdd11f7ab202e428c08e6294fb81ba8b"
+        },
+        {
+          "path": "V6_BO/scripts/v6-release-preflight.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 5326,
+          "sha256": "6c4cad89a4ec5c0f82a87402663756075ada9c01c49b5a007f473f4772239d3f",
+          "gitBlob": "75cab0e016853ad367a2d5ff5245054e8a64a70e"
+        },
+        {
+          "path": "V6_BO/src/core/release-provenance.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 22116,
+          "sha256": "b36c65cf2a057844c336f69b2af30c37f4c6a7286c49bf5111dde032561fbb0e",
+          "gitBlob": "0f0e212dc426ac76a1ef1cdf528ba6fee8da9de1"
+        },
+        {
+          "path": "V6_BO/scripts/repository-auto-update.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 10425,
+          "sha256": "09a857ae8f5221b0fd1d3cc031a03574869de9cc973a27619ed4a99e04143111",
+          "gitBlob": "5dc7a72739048fed6526101766ebf4bdd80c5fe6"
+        },
+        {
+          "path": "V6_BO/config/repository-auto-update-owner.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 219,
+          "sha256": "d96b0680b977f3e98ff7472bf6f3e3d89ceb4309b6032e9272ec405a5f2d679c",
+          "gitBlob": "c2e7e5791938741dab2d12e3b50e623d45eeda53"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/safe-updater.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 33274,
+          "sha256": "a2be1e16b9ea8993d9339dfe8f934adbbc402410b05d9bd36253654f4a513d59",
+          "gitBlob": "02e7f8c9ce93a635b52e7090249274d786aed1a1"
+        },
+        {
+          "path": "V6_BO/scripts/settings-continuity-audit.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6579,
+          "sha256": "9ccce46b8dfb2ac9abd6012d859d72fe995323f95125cd8677dbe5249afa2eb2",
+          "gitBlob": "71e3103bd34860d0c241b847a844db8abd2ff115"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-private-deployment-20261202/README.md",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "DEPLOYMENT.md"
+      ],
+      "nextOriginalAction": "先逐条填原发布预检所需回执，只补F01–F03的具体缺项；全部具备后才由原部署流程执行并回读。当前保持原实例、原用户数据与设置，不强行重启或另起发布者。",
+      "notCertified": []
     },
     {
       "originalId": "F08",
-      "originalRequirement": "统一总验收",
+      "originalRequirement": "F08 总验收及交接。只合并真实有效成果，分别统计原141、历史专项与真正独有剩余，记录已继承、已完成、已开发待验、阻塞、研究保留和真实问题修复。每一项有原编号、证据、责任人、准确SHA和下一步。最终同时提供统一组合身份、正式包、未验条件及保留的原状态；不宣称没有证据的100%。",
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-original41-gate-and-delivery-20261207.json",
-      "prAndMergeStatus": "本续作候选待正常合并",
-      "acceptanceStatus": "候选：原退出范围验收",
+      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
+      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "统一三口径、41行长表与正式包交付，绑定最终组合",
-      "remaining": "管理验收不宣称所有141/41或历史子项已完成，不跨分母累加；正式前端包仍依赖后台；没有生产发布、完整私有恢复或现场效果认证",
-      "owner": "原41续作；原141交叉项由原专项负责"
+      "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
+      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "owner": {
+        "masterRegistration": "总纲根代理",
+        "releasePackage": "原构建/交付维护者"
+      },
+      "title": "总验收及交接",
+      "implementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 24588,
+          "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+          "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 12473,
+          "sha256": "93b1dc93693f8d8c4293709ba9eba6d236bd4726749880ef34e5d1689c254c92",
+          "gitBlob": "bba2edf9a128a0fd920ad854529b5ff41218a226"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 6814,
+          "sha256": "802a22698d280967717bcbc438df0900aa027ca85780853bffa8c8390373e3c3",
+          "gitBlob": "323ebd0627a323d70e9cb08702e2c5990f6491ad"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 302716,
+          "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1",
+          "gitBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-release-handoff.cjs",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 7016,
+          "sha256": "fe74a50d1401d093509281f116db2358e93a048baeebdc78f0f516a0d32f6dcb",
+          "gitBlob": "088aea98b89dfe4955f7b7e5c18e89a1fdb597f8"
+        },
+        {
+          "path": "V6_BO/scripts/build-complete-engineering-bundle.py",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 14315,
+          "sha256": "cfda6d4895c7c1b3a27fd3c4509be850eb9435ecc45039963d1bf0f0deb6878f",
+          "gitBlob": "6f32d7627c7eaf4fd98fe1396a8adf24cfc39fd9"
+        },
+        {
+          "path": "scripts/resume-context.js",
+          "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "bytes": 2855,
+          "sha256": "1bbcbf8cbf56ec91dfd2c03570aa07b8566e899d98e7eddf3c9cdd3dc2d626c5",
+          "gitBlob": "e3c10da19e608b9ab5ac3f8c0e228f323f9963a6"
+        }
+      ],
+      "evidencePaths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json"
+      ],
+      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "notCertified": [
+        "管理验收不宣称所有141/41或历史子项已完成，不跨分母累加",
+        "正式前端包仍依赖后台；没有生产发布、完整私有恢复或现场效果认证"
+      ]
     }
-  ]
+  ],
+  "supplementalOriginalSources": "increment-original41-master-20261207.json",
+  "preparedFromCandidate": "59017ad0178091daa6650961b8d513c9ba239bbf"
 }
