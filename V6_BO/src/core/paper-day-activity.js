@@ -50,13 +50,19 @@ function projectPaperDayActivity({day,throughAt,ledgerReadAt,book,items=[]}={}){
    if(!item||item.state==='unknown'||!id(entry?.eventId)||!id(item.planId)||!hex(item.decisionId)||!hex(item.planVersion))continue;
    if(refs.has(entry.eventId))ambiguous.add(entry.eventId);else refs.set(entry.eventId,item);
   }
-  const operations=[],seen=new Set();let excluded=0,scanned=0;
+  // An original reset starts a new account period: fill IDs are unique
+  // within that period, not across all archived periods. A repeated ID
+  // across periods must never establish frozen-plan ownership by itself.
+  const operations=[],eventOwners=new Set();let excluded=0,scanned=0;
   for(const [periodIndex,period] of periods.entries()){
    validateAccount(period.account);
    if(!integer(period.revision)||period.revision<1||!period.orders||typeof period.orders!=='object'||Array.isArray(period.orders))throw Error('period identity');
+   const seen=new Set();
    for(const event of period.account.events){
     if(++scanned>100000||!id(event.eventId)||seen.has(event.eventId))throw Error('event identity or capacity');
     seen.add(event.eventId);
+    if(eventOwners.has(event.eventId))ambiguous.add(event.eventId);
+    eventOwners.add(event.eventId);
     if(isAShareCalendarDate(event.tradeDate)&&event.tradeDate!==day)continue;
     if(event.tradeDate!==day){excluded++;continue;}
     const at=executionTimeOf(event);
@@ -82,7 +88,12 @@ function projectPaperDayActivity({day,throughAt,ledgerReadAt,book,items=[]}={}){
     if(operations.length>1000)throw Error('daily activity limit');
    }
   }
-  operations.sort((a,b)=>a.executedAt-b.executedAt||a.eventId.localeCompare(b.eventId));
+  // A collision discovered in a later period also invalidates earlier
+  // tentative links, including collisions on a different trading date.
+  for(const o of operations)if(ambiguous.has(o.eventId)){
+   o.planId=null;o.planVersion=null;o.decisionId=null;
+  }
+  operations.sort((a,b)=>a.executedAt-b.executedAt||a.eventId.localeCompare(b.eventId)||a.periodIndex-b.periodIndex);
   return seal({mode:MODE,day,throughAt,status:'observed-ledger-slice',reason,operations,counts:totals(operations,excluded),...flags});
  }catch{return unknown(day,throughAt);}
 }

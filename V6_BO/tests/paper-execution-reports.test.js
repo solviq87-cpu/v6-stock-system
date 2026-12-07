@@ -396,3 +396,30 @@ test('L31 original dated paper activity is read from durable reports without rew
  const changed=clone(saved);changed.report.dayActivity.operations[0].feeCents=0;
  assert.equal(readPaperDayActivity(changed,{day:exitDay,now:x.state.now}),null);
 });
+
+test('L31 original account reset retains dated fills with a reused event ID in separate periods',t=>{
+ const x=fixture(t),file=path.join(x.base,'account-epochs.json');let now=stamp(entryDay,'09:30:00');
+ const app=createPaperApplicationService({file,clock:()=>now,calendar});
+ const empty=()=>({initial:100000,cash:100000,realized:0,enabled:true,positions:{},trades:[]});
+ app.adoptLegacy(empty());
+ function buy(day){
+  app.submit({orderId:'l31-reset-order',symbol:'600000',side:'buy',quantity:100,limitPrice:10.2,tradeDate:day});
+  now=stamp(day,'10:00:00');app.fill('l31-reset-order','l31-reset-fill',{symbol:'600000',tradeDate:day,timestamp:now,
+   source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume:100000,price:10,lowerLimit:9,upperLimit:11});
+ }
+ buy(entryDay);
+ now=stamp(exitDay,'09:30:00');app.saveLegacy(empty(),app.read().revision,{action:'reset'});
+ buy(exitDay);const b=app.read(),before=fs.readFileSync(file),ledgerReadAt=stamp(exitDay,'15:15:00');
+ assert.equal(b.archives.length,1);assert.equal(b.archives[0].account.events[0].eventId,b.account.events[0].eventId);
+ const {projectPaperDayActivity}=require('../src/core/paper-day-activity');
+ const item={state:'entered',planId,planVersion:'a'.repeat(64),decisionId:'b'.repeat(64),code:'600000',
+  entry:{eventId:'l31-reset-fill',tradeDate:entryDay,executionAt:stamp(entryDay,'10:00:00'),quantity:100,price:10}};
+ for(const [day,periodIndex] of [[entryDay,0],[exitDay,1]]){
+  const slice=projectPaperDayActivity({day,throughAt:stamp(day,'15:00:00'),ledgerReadAt,book:b,items:[item]});
+  assert.equal(slice.status,'observed-ledger-slice');assert.equal(slice.counts.datedFills,1);
+  assert.equal(slice.operations[0].periodIndex,periodIndex);assert.equal(slice.operations[0].eventId,'l31-reset-fill');
+  assert.equal(slice.operations[0].planId,null);assert.equal(slice.operations[0].planVersion,null);
+  assert.equal(slice.operations[0].decisionId,null);assert.equal(slice.fullAccountCoverage,false);
+ }
+ assert.deepEqual(fs.readFileSync(file),before);
+});
