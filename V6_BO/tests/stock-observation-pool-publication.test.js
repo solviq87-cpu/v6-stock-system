@@ -146,3 +146,53 @@ test('L23 original monitor labels a retained pool day separately from the actual
  assert.equal(result.results[0].result.history.observedAt,capturedAt);assert.equal(result.results[0].publication.tradeDate,publication.tradeDate);
  assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
 });
+
+
+test('L23 independent original scanners publish only their own dated K-line observations',async()=>{
+ const source=fs.readFileSync(require.resolve('../server'),'utf8');
+ for(const [scanner,pool,slot] of [
+  ['scanTrendUniverse','trendScan','trendScan'],['scanSteadyUp','steadyUp','steadyUp'],['scanZtPre','ztPre','ztPre']
+ ]){
+  const start=source.indexOf('async function '+scanner+'('),end=source.indexOf('\n}\n',start)+2;
+  assert.ok(start>=0&&end>start,scanner+' must retain its original function');
+  const body=source.slice(start,end),assign=body.indexOf('S.'+slot+' ='),publication=body.indexOf("publishIndependentScanObservations('"+pool+"',");
+  assert.ok(assign>=0&&publication>assign,scanner+' must publish after the original immutable result');
+  assert.ok(body.indexOf('const scanObservationAuthority=stockPoolObservationAuthority()')>=0,scanner+' must capture original request authority before yielding');
+ }
+ const begin=source.indexOf('function publishIndependentScanObservations('),end=source.indexOf('\n}\n',begin)+2;
+ assert.ok(begin>=0&&end>begin);
+ const sent=[],publish=(...args)=>{sent.push(args);return Promise.resolve();};
+ const helper=require('node:vm').runInNewContext('('+source.slice(begin,end)+')',{queuePublishedStockObservations:publish,console:{error(){}}});
+ const auth=()=>true,rows=[
+  {code:'600000',researchEvidence:{tradeDate:'2026-11-30'}},
+  {code:'600001',researchEvidence:{tradeDate:'2026-11-29'}},
+  {code:'600002',researchEvidence:{}}
+ ];
+ for(const pool of ['ztPre','trendScan','steadyUp'])helper(pool,rows,{day:'2026-11-30'},auth);
+ assert.equal(sent.length,3);
+ for(let i=0;i<sent.length;i++){
+  assert.equal(sent[i][0],['ztPre','trendScan','steadyUp'][i]);
+  assert.equal(sent[i][2],'2026-11-30');assert.equal(sent[i][3],auth);
+  assert.equal(sent[i][1].length,1);assert.equal(sent[i][1][0].code,'600000');
+ }
+ for(const day of ['', '2026-02-30','2026-12-01'])helper('ztPre',rows,{day},auth);
+ assert.equal(sent.length,3,'unknown, impossible and mismatched dates cannot publish');
+ helper('ztPre',rows,{day:'20261130'},auth);
+ assert.equal(sent.length,4,'the original compact source date remains compatible');
+});
+
+test('L23 three independent scan pools reuse original durable single-day research while disabling trade and notify',async t=>{
+ const f=nativePublisher(t);
+ for(const pool of ['ztPre','trendScan','steadyUp'])await f.publish(pool,[{code:'600000'}],'2026-11-30');
+ const day=queue.readStockObservationQueue(f.root);
+ assert.equal(day.counts.total,1);
+ assert.equal(day.pending[0].publication.pool,'ztPre');
+ assert.equal(day.pending[0].publication.tradeDate,'2026-11-30');
+ assert.equal(day.pending[0].trigger,'stock-pool-publication');
+ assert.equal(day.canTrade,false);assert.equal(day.canNotify,false);
+ await f.publish('steadyUp',[{code:'600000'}],'2026-12-01');
+ assert.equal(queue.readStockObservationQueue(f.root).counts.total,2);
+ const demoted=nativePublisher(t),running=demoted.publish('trendScan',[{code:'600001'}],'2026-11-30');
+ demoted.state.config.pushRole='replica';await running;
+ assert.equal(queue.readStockObservationQueue(demoted.root).counts.total,0);
+});
