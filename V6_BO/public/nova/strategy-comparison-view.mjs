@@ -2,6 +2,12 @@ import {h,table,format,dateTime} from './ui.js';
 const labels={fourteen:'十四条原体系',bazi:'八字原体系',gpt:'GPT原体系',python:'Python原体系'};
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const value=x=>finite(x)?String(x):'未知';
+export function executionValue(row,key,percent=false){
+ const e=row?.executionSummary;
+ if(!['paper-estimate','no-buy-fills'].includes(row?.status)||e?.schemaVersion!==1||e.basis!=='recorded-rounded-ordinary-paper-fills-and-close-valuations'||!['paper-receipts-observed','no-ordinary-fills'].includes(e.status)||e.verifiedLive!==false||e.rankingAuthorized!==false||e.canTrade!==false)return '未知';
+ const n=e[key];
+ return finite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER&&(key!=='ordinaryFillCount'||Number.isSafeInteger(n))?String(n)+(percent?'%':''):'未知';
+}
 export function renderStrategyComparison(data){
  const host=h('section',{class:'fy-section fy-panel','aria-label':'原策略同条件回放'},h('header',{class:'fy-section-head'},h('h2',{},'原策略同条件回放')));
  if(data?.schemaVersion!==1||data.mode!=='native-strategy-protocol-comparison'||['canTrade','canTrain','canNotify','verifiedLive','eligibleForPromotion','weightsChanged'].some(k=>data[k]!==false)||data.status==='unavailable'||!Array.isArray(data.systems)||data.systems.length!==4||new Set(data.systems.map(r=>r.id)).size!==4||data.systems.some(r=>!labels[r.id])){
@@ -19,6 +25,14 @@ export function renderStrategyComparison(data){
    {label:'未知',value:r=>value(r.coverage?.unknown)},
    {label:'纸面净值变动',value:r=>r.status==='paper-estimate'&&finite(r.paperReturnPct)?format(r.paperReturnPct)+'%':'未评估或无买入成交'},
    {label:'纸面回撤',value:r=>r.status==='paper-estimate'&&finite(r.paperDrawdownPct)?format(r.paperDrawdownPct)+'%':'未知'}],data.systems),
+  h('details',{class:'fy-details'},h('summary',{},'普通纸面成交与收盘仓位'),
+   table([{label:'体系',value:r=>labels[r.id]},
+    {label:'普通成交笔数',value:r=>executionValue(r,'ordinaryFillCount')},
+    {label:'成交额（元）',value:r=>executionValue(r,'grossRecordedNotionalCny')},
+    {label:'记录费用（元）',value:r=>executionValue(r,'recordedOrdinaryFeesCny')},
+    {label:'成交额/初始资金',value:r=>executionValue(r,'grossNotionalToInitialCashPct',true)},
+    {label:'最高收盘仓位',value:r=>executionValue(r,'maxMarkedInvestedPct',true)}],data.systems),
+   h('p',{class:'fy-note'},'仅普通纸面成交及收盘估值，不含权益结算费用或独立滑点分解；成交额/初始资金不是年化换手率。缺失或未评估显示未知，不代表真实成交或排名。')),
   h('p',{class:'fy-note'},'零交易不表示策略胜出；纸面估算含成本和可能未平仓估值，不等于真实成交、独立收益验证或启用批准。'),
   ...(Array.isArray(data.complementarity?.pairs)&&data.complementarity.pairs.length===6?
    [h('details',{class:'fy-details'},h('summary',{},'策略互补性 · 重复候选与覆盖'),
