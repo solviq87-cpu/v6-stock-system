@@ -1,6 +1,6 @@
 'use strict';
 const {evaluateMarketSectorResilience}=require('./market-sector-resilience');
-const {contextFresh,contextReference}=require('./research-context-evidence');
+const {contextFresh,contextReference,sectorMembershipEvidence}=require('./research-context-evidence');
 // All market/sector context is imported, time-scoped and unverified.
 // This module never alters official stock selection, position alerts or paper orders.
 const dateOk=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&
@@ -21,14 +21,8 @@ function breadthConsistent(m){
  return total>0&&(m.sampleCount==null||m.sampleCount===total)&&
   Math.abs(m.breadthScore-100*m.upN/total)<=0.51;
 }
-function sectorMatches(e,symbol){
- if(!e||adverse(e)||!sameStock(e,symbol,['symbol','stockCode','stockSymbol']))return false;
- const members=['memberCodes','securities'].filter(k=>e[k]!=null);
- // Different aliases must describe the same declared constituent population.
- // Array.from exposes sparse entries; a sparse or disputed list cannot support a stock.
- if(!members.every(k=>Array.isArray(e[k])&&e[k].length<=10000&&Array.from(e[k]).every(x=>typeof x==='string'&&/^\d{6}$/.test(x))&&new Set(e[k]).size===e[k].length&&e[k].includes(symbol)))return false;
- if(members.length>1){const first=new Set(e[members[0]]);if(members.slice(1).some(k=>e[k].length!==first.size||e[k].some(x=>!first.has(x))))return false;}
- return true;
+function sectorMatches(e,symbol,proof){
+ return !!e&&!adverse(e)&&sameStock(e,symbol,['symbol','stockCode','stockSymbol'])&&proof.valid;
 }
 const validObserved=(e,{asOf,date,maxAgeMs=1200000})=>
  e&&typeof e==='object'&&!Array.isArray(e)&&contextFresh(e,{asOf,tradeDate:date,maxAgeMs})&&dateOk(e.tradeDate)&&e.tradeDate===date&&
@@ -52,7 +46,8 @@ function evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars,linkage,as
  const out={...empty,tradeDate:date};
  // Extra imported index/sector percent-change research is strictly optional.
  // Existing breadth/sector score rules and official candidate scoring remain unchanged.
- const sameSector=sectorMatches(sector,empty.symbol);
+ const membershipProof=sectorMembershipEvidence(sector,{symbol:empty.symbol,asOf:now});
+ const sameSector=sectorMatches(sector,empty.symbol,membershipProof);
  if(m?.indices!==undefined||sector?.changePct!==undefined)
   out.resilienceResearch=evaluateMarketSectorResilience({market:breadthConsistent(m)?m:null,sector:sameSector?sector:null,tradeDate:date,asOf:now});
  const marketValid=breadthConsistent(m)&&validObserved(m,{asOf:now,date})&&
@@ -90,6 +85,9 @@ function evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars,linkage,as
  out.marketSource=marketValid?m.source:null;
  out.marketEvidence=contextReference(m,marketValid?'observed-unverified':out.marketStatus);
  out.sectorEvidence=contextReference(sector,sectorValid?'observed-unverified':out.sectorStatus);
+ if(sector){const {members,...membership}=membershipProof;
+  out.sectorMembership={...membership,valid:!!sectorValid,status:sectorValid?membership.status:'invalid'};
+ }
  return out;
 }
 function buildLinkagePools(items=[]){
