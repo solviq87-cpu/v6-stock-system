@@ -1,0 +1,17 @@
+{
+  "completed": false,
+  "scope": "synthetic original publication and HTTP; native 24-group map pagination, not production or physical-device evidence",
+  "artifact": false,
+  "cases": [],
+  "errors": [],
+  "externalRequests": [],
+  "mutationRequests": [],
+  "boundary": {
+    "width": 1366,
+    "role": "edit",
+    "requestedGroup": "合成行业24",
+    "mapTiles": 24,
+    "selectedTiles": 0
+  },
+  "failure": "selected 25th group remains reachable when returning from the complete list to the map\n\n0 !== 1\n"
+}

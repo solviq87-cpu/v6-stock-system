@@ -1,0 +1,43 @@
+✔ legacy automatic fill and new pending/partial/cancel share cash, batches and events (84.200059ms)
+✔ stale legacy state cannot overwrite newly committed order account; reset archives prior book (39.144ms)
+✔ legacy buy respects pending cash reservations and rejects inconsistent projection atomically (22.510994ms)
+✔ failure before publishing the authoritative snapshot never exposes half a legacy fill (23.604474ms)
+✔ metadata updates preserve financial state and share restart state with the new order service (14.350237ms)
+✔ legacy position repair rejects a cost reconstruction that the authoritative lots cannot persist (42.057987ms)
+✔ legacy position repair accepts a matching nonempty projection without changing authoritative cash or lots (21.104818ms)
+✔ unchanged authority revision preserves unflushed stop-loss peak metadata; force reload rolls back (37.491173ms)
+✔ CLI and legacy/new services use the identical authoritative account snapshot (224.842072ms)
+✔ main HTTP process killed after partial fill recovers one authority, cancellation and idempotency (2118.506128ms)
+✔ reconciles cash, realized P&L and FIFO position basis (2.680118ms)
+✔ reports cash mismatch without mutating account (0.557061ms)
+✔ detects phantom or missing shares and cost basis mismatch (0.673931ms)
+✔ rejects missing fee evidence instead of assuming zero (0.456489ms)
+✔ rejects overselling beyond recorded buy lots (0.518785ms)
+✔ does not guess a corrupted trade direction (0.567621ms)
+✔ rejects malformed numeric input (0.622871ms)
+✔ rejects missing or malformed trade timestamps instead of sorting them as epoch zero (0.769632ms)
+✔ rejects duplicate immutable trade identifiers (0.669862ms)
+✔ requires an explicit positions snapshot even when no lots are rebuilt (0.626827ms)
+✔ rejects negative or fractional position quantities in the account snapshot (0.559368ms)
+✔ flags a replay whose reconstructed cash becomes negative (0.558907ms)
+✔ rejects null and blank numeric evidence instead of coercing it to zero (0.415031ms)
+✔ accepts only explicit trade direction labels (0.371861ms)
+✔ rejects blank cash and initial cash values (0.480169ms)
+✔ rejects null, blank, fractional, boolean and string timestamps without coercion (2.513999ms)
+✔ A26/L31 oversold evidence does not credit cash or consume a partial FIFO lot (0.634091ms)
+✔ atomic service commits partial order and ledger together; duplicate fills survive restart (116.86298ms)
+✔ cancel releases pending cash reservation and does not change filled cash (31.748867ms)
+✔ T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles (52.18309ms)
+✔ unknown calendar, stale data and writer lock fail without writing (36.53822ms)
+✔ kernel writer lock rejects another process and releases after abnormal exit (108.700297ms)
+✔ G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill evidence and exact weighted price across legacy reads (1401.809828ms)
+✔ B01/B08 original HTTP reconciliation carries dated public-rule references without private/account writes or rule approval (620.840965ms)
+✔ B07/G01/G02/G03/G04/G08 actual HTTP multiday partial fills conserve fees, FIFO basis, reservations, rights and odd-lot exits (1076.869729ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4523.899038

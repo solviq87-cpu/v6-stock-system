@@ -6,6 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {createHash}=require('node:crypto'),{inflateRawSync}=require('node:zlib');
 const {chromium}=require('playwright');
 const {buildFayoStatic}=require('./build-fayo-static');
+const {MAX_BYTES}=require('./build-workbuddy-static');
 const fixture=require('./fayo-browser-check');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 
@@ -105,7 +106,7 @@ async function run(){
    }finally{await context.close();}
   }
   const report={scope:'actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture',browser:browser.version(),
-   artifactSha256:built.artifactSha256,sizeBytes:built.sizeBytes,hardLimitBytes:2097152,releaseReserveBytes:1024,
+   artifactSha256:built.artifactSha256,sizeBytes:built.sizeBytes,hardLimitBytes:MAX_BYTES,releaseReserveBytes:1024,
    sources:built.sources,sourceScansPreserved:true,widths:results.map(row=>row.width),results,
    inheritedAuthorizationRegressions:'original fayo-browser-check and native API suites retain full offline/revocation cases; no private API fallback introduced',
    actualDevice:false,productionData:false,externalMessages:0,realTrades:0};

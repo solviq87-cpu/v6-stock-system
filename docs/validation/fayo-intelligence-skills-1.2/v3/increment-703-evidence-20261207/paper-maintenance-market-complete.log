@@ -1,0 +1,4 @@
+page.waitForResponse: Timeout 15000ms exceeded while waiting for event "response"
+    at /workspace/scratch/550f29389c34/research-a05-closeout/V6_BO/scripts/fayo-capability-market-browser-check.js:51:21 {
+  name: 'TimeoutError'
+}

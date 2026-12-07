@@ -55,14 +55,20 @@ function rateBpFor({code,st,asOf}){
    return {status:'ok',board,rateBp:stFlag&&asOf<'2026-07-06'?500:1000,regime:asOf<'2026-07-06'?'main-board-10pct-st-5pct':'main-board-2026-10pct-including-risk-warning'};
  }
 }
+// Reuse the existing A-share price-unit check without inferring a market or
+// granting rule/execution approval to a price alone.
+function priceToTickCents(price){
+ if(typeof price!=='number'||!Number.isFinite(price)||price<=0)return null;
+ const cents=price*100,rounded=Math.round(cents);
+ return Number.isSafeInteger(rounded)&&Math.abs(cents-rounded)<=1e-6?rounded:null;
+}
 function exactLimitPrices({code,preClose,st,asOf,noLimit=false}){
  if(typeof preClose!=='number'||!Number.isFinite(preClose)||preClose<=0)return {status:'unknown',reason:'invalid-preclose'};
- const cents=preClose*100;
- if(!Number.isSafeInteger(Math.round(cents))||Math.abs(cents-Math.round(cents))>1e-6)return {status:'unknown',reason:'preclose-not-tick-aligned'};
+ const c=priceToTickCents(preClose);
+ if(c===null)return {status:'unknown',reason:'preclose-not-tick-aligned'};
  const rate=rateBpFor({code,st,asOf});
  if(rate.status!=='ok')return rate;
  if(noLimit===true)return {status:'ok',board:rate.board,regime:rate.regime,noLimit:true,limitUpCents:null,limitDownCents:null,evidenceStatus:'baseline-table-pending-2026-audit'};
- const c=Math.round(cents);
  const minimumChange=minimumChangeApplies({code,asOf});
  const up=roundToTickCents(c,rate.rateBp,'up',{minimumChange}),down=roundToTickCents(c,rate.rateBp,'down',{minimumChange});
  if(!Number.isSafeInteger(up)||!Number.isSafeInteger(down))return {status:'unknown',reason:'price-out-of-range'};
@@ -75,4 +81,4 @@ function exactLimitPrices({code,preClose,st,asOf,noLimit=false}){
 // 边界恰好相等视为触及涨/跌停（整数分比较，无浮点容差）。
 function isLimitUp(priceCents,limitUpCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitUpCents)&&priceCents>=limitUpCents;}
 function isLimitDown(priceCents,limitDownCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitDownCents)&&priceCents<=limitDownCents;}
-module.exports={exactLimitPrices,roundToTickCents,minimumChangeApplies,boardOf,rateBpFor,isLimitUp,isLimitDown};
+module.exports={exactLimitPrices,roundToTickCents,minimumChangeApplies,boardOf,rateBpFor,isLimitUp,isLimitDown,priceToTickCents};

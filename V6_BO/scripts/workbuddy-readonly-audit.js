@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
+const { MAX_BYTES: MAX_HTML_BYTES, MAX_RESPONSE_BYTES } = require('./build-workbuddy-static');
 
 const ORIGIN = 'https://af3c7822e6aafc135.app.workbuddy.host';
 const PATHS = Object.freeze(['/api/site', '/api/health', '/api/records', '/']);
@@ -30,13 +31,13 @@ function privateShareCode(file) {
   } finally { fs.closeSync(fd); }
 }
 
-async function boundedResponse(res) {
+async function boundedResponse(res, limit) {
   const length = res.headers?.get?.('content-length');
-  if (length && /^\d+$/.test(length) && Number(length) > MAX_BYTES)
+  if (length && /^\d+$/.test(length) && Number(length) > limit)
     return { error: 'oversized-response' };
   if (!res.body || !res.body.getReader) {
     const text = await res.text();
-    if (Buffer.byteLength(text) > MAX_BYTES) return { error: 'oversized-response' };
+    if (Buffer.byteLength(text) > limit) return { error: 'oversized-response' };
     return { bytes: Buffer.from(text, 'utf8') };
   }
   const reader = res.body.getReader();
@@ -47,11 +48,11 @@ async function boundedResponse(res) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_BYTES) return { error: 'oversized-response' };
+      if (size > limit) return { error: 'oversized-response' };
       chunks.push(Buffer.from(value));
     }
   } finally {
-    if (size > MAX_BYTES) await reader.cancel().catch(() => {});
+    if (size > limit) await reader.cancel().catch(() => {});
     reader.releaseLock();
   }
   return { bytes: Buffer.concat(chunks) };
@@ -71,7 +72,8 @@ async function audit({ sharecode, request = globalThis.fetch, now = () => new Da
         headers: { accept: endpoint === '/' ? 'text/html' : 'application/json' }
       });
       const result = { endpoint, httpStatus: response.status, validJson: false };
-      const payload = await boundedResponse(response);
+      const payload = await boundedResponse(response,
+        endpoint === '/' ? MAX_HTML_BYTES : endpoint === '/api/site' ? MAX_RESPONSE_BYTES : MAX_BYTES);
       if (payload.error) {
         result.error = payload.error;
       } else {
@@ -85,8 +87,9 @@ async function audit({ sharecode, request = globalThis.fetch, now = () => new Da
             const data = JSON.parse(payload.bytes.toString('utf8'));
             result.validJson = !!data && typeof data === 'object' && !Array.isArray(data) && data.ok === true;
             if (endpoint === '/api/site' && result.validJson && typeof data.site?.html === 'string') {
-              result.siteHtmlSha256 = digest(Buffer.from(data.site.html,'utf8'));
               result.siteHtmlBytes = Buffer.byteLength(data.site.html,'utf8');
+              if (result.siteHtmlBytes > MAX_HTML_BYTES) result.error = 'oversized-site-html';
+              else if (result.siteHtmlBytes > 0) result.siteHtmlSha256 = digest(Buffer.from(data.site.html,'utf8'));
             }
             if (endpoint === '/api/records' && result.validJson) {
               result.recordsArray = Array.isArray(data.records);

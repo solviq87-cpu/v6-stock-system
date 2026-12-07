@@ -4,6 +4,23 @@ const {pathToFileURL}=require('node:url');
 const {readAssistantPreferences,validateAssistantPreferences}=require('../src/core/investment-assistant-preferences');
 const view=import(pathToFileURL(require.resolve('../public/nova/investment-assistant-view.mjs')).href);
 const clone=value=>JSON.parse(JSON.stringify(value));
+test('empty assistant preview distinguishes unknown calendar, unavailable data, disabled reports and verified absence',async()=>{
+  const {assistantEmptyPreview}=await view;
+  const known={session:{calendarKnown:true,openDay:true},preview:{status:'ready',reports:[],schedule:{enabled:true,mode:'trading-day',calendarStatus:'open'}}};
+  const original=clone(known);
+  assert.equal(assistantEmptyPreview(known),'当前没有到时报告');
+  assert.equal(assistantEmptyPreview({...known,session:{calendarKnown:true,openDay:false},preview:{...known.preview,schedule:{enabled:true,mode:'non-trading-research',calendarStatus:'closed'}}}),'当前没有到时报告');
+  assert.equal(assistantEmptyPreview({...known,session:{calendarKnown:false,openDay:null},preview:{...known.preview,schedule:{enabled:true,mode:'unknown',calendarStatus:'unknown'}}}),'交易日历待核验');
+  for(const session of [undefined,{}, {calendarKnown:false,openDay:null},{calendarKnown:true,openDay:false}])
+    assert.equal(assistantEmptyPreview({...known,session}),'交易日历待核验');
+  assert.equal(assistantEmptyPreview({...known,preview:{...known.preview,schedule:{enabled:true,mode:'trading-day',calendarStatus:'closed'}}}),'交易日历待核验');
+  assert.equal(assistantEmptyPreview({...known,preview:{...known.preview,schedule:{enabled:false,mode:'disabled',calendarStatus:'open'}}}),'投资助理报告已关闭');
+  for(const preview of [undefined,{}, {...known.preview,status:'unavailable',reason:'settings-or-calendar-unavailable'},
+    {...known.preview,reports:null},{...known.preview,reports:[null]}, {...known.preview,schedule:{}},
+    {...known.preview,schedule:{...known.preview.schedule,enabled:'true'}}])
+    assert.equal(assistantEmptyPreview({...known,preview}),'消息预览暂不可用');
+  assert.deepEqual(known,original,'the empty-state projection never changes the original report or schedule');
+});
 function configuration(preferences={},revision=4,writable=true){
   return {ok:true,revision,writable,investmentAssistant:readAssistantPreferences(preferences)};
 }

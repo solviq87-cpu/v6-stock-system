@@ -1,0 +1,167 @@
+{
+  "completed": false,
+  "scope": "synthetic original publication and HTTP; native 24-group map pagination, not production or physical-device evidence",
+  "artifact": false,
+  "cases": [],
+  "errors": [],
+  "externalRequests": [],
+  "mutationRequests": [],
+  "boundary": {
+    "width": 1366,
+    "role": "edit",
+    "requestedGroup": "合成行业24",
+    "mapTiles": 24,
+    "selectedTiles": 1
+  },
+  "labelGeometry": {
+    "width": 1366,
+    "role": "edit",
+    "labels": [
+      {
+        "name": "合成行业24",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业25",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业26",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业27",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业28",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业29",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业30",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业31",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业32",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业33",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业34",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业35",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业36",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业37",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业38",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业39",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业40",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业41",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业42",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业43",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业44",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业45",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业46",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业47",
+        "height": 7.75,
+        "lineHeight": 15.6,
+        "inside": true
+      }
+    ]
+  },
+  "failure": "each map group keeps a readable title line within its tile"
+}

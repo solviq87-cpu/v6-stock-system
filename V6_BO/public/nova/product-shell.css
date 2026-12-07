@@ -823,9 +823,10 @@
 .fayo-app.fy-product-shell .fy-main .fy-signal-field .fy-signal-tile{position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px;border-radius:6px;min-width:0;min-height:0;overflow:hidden;background:var(--product-raised);color:var(--product-ink);border:2px solid var(--product-canvas);text-align:left;font:inherit;line-height:1.4}
 .fayo-app.fy-product-shell .fy-main .fy-signal-field .fy-signal-tile[aria-pressed=true]{background:var(--sf-selected);color:var(--sf-accent);border-color:var(--fy-action-border)}
 .fayo-app.fy-product-shell .fy-main .fy-signal-field .fy-signal-tile:focus-visible{z-index:1;outline-offset:-3px}
-.fy-signal-tile>span{font-size:12px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fy-signal-tile>span{flex:none;font-size:12px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fayo-app.fy-product-shell .fy-main .fy-signal-tile>strong{font-size:23px;line-height:1.25;color:inherit;font-variant-numeric:tabular-nums}
-.fayo-app.fy-product-shell .fy-main .fy-signal-tile>small{font-size:10px;color:var(--product-muted)}
+/* The field caption and accessible name carry the unit; keep dense tiles readable. */
+.fayo-app.fy-product-shell .fy-main .fy-signal-tile>small{display:none}
 .fy-signal-groups{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
 .fayo-app.fy-product-shell .fy-main .fy-signal-group{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;min-width:0;padding:8px;border-radius:8px;background:var(--product-paper);color:var(--product-ink);border:1px solid var(--product-line);text-align:left;font:inherit;overflow-wrap:anywhere}
 .fayo-app.fy-product-shell .fy-main .fy-signal-group strong{color:inherit}

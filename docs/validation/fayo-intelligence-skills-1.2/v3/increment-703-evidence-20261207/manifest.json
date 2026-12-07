@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original isolated evidence preserved byte-for-byte, except explicitly lossless JSON-escaped raw logs to retain original whitespace without violating repository diff checks. originalLocalPath records producer context; repositoryPath is the durable counterpart. Not real market/production.",
+  "files": [
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-repair-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-repair-receipt.json",
+      "bytes": 11335,
+      "sha256": "fde6e1170d82cf545b335f0dc30db4e0f16455d6ed2b485fd383f0c19bc39e7d"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-unit-before.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-unit-before.log",
+      "bytes": 1184,
+      "sha256": "0a75e1d8a8ba2089d9f801ae7001056eb1e3c217d742200b94998eb5f7287dda"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-targeted-after.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-targeted-after.log",
+      "bytes": 3392,
+      "sha256": "2cbe3c384743121cd7c0fa979d4af27ce36af974b597a89c78b8e11f51682fc5"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-market-complete.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-market-complete.log",
+      "bytes": 230,
+      "sha256": "f9f63b0d9c53866067cb2356abca9a0602850dd41649c8d5582359b4560c8f68"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser/receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-browser-receipt.json",
+      "bytes": 6176,
+      "sha256": "af2d4231579258fb9f0dbbd380edd7e31ac5ab2e3ec1eaa16d64c9439366db28"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/d01-indicator-failure-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-indicator-failure-receipt.json",
+      "bytes": 6194,
+      "sha256": "e91ac8fbb8d2e853c0f534be1057ec0cf5c6e7f416a7313b633033933e35567d"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/d01-old-failure.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-old-failure.json",
+      "bytes": 2590,
+      "sha256": "06e0bfd9b26e49f709946338e1dd275080bd417466a20ddb297b298a5e0beb9a",
+      "originalBytes": 2360,
+      "originalSha256": "7e6a84adf668961617d95cc073f4fc84096bdce2f9d688c8d625a6adebfdbd26",
+      "archiveEncoding": "json-escaped-utf8"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/d01-fixed-focused.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-fixed-focused.tap",
+      "bytes": 3017,
+      "sha256": "2cf9ccde50edcd15b8cdc7391813dc90650a5e974949b0bee7dd1855c4fb4092"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/d01-consumer-regression.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-consumer-regression.tap",
+      "bytes": 13425,
+      "sha256": "e46bf7c4e66c19ba22cd59341cf6c271cc3c92e7fd2e10d740cf6a5768fd6ce6"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/d01-compatibility.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/d01-compatibility.json",
+      "bytes": 1295,
+      "sha256": "c6bf177d15077e19aeaa4e4ac32f109dbcd1044bba65454ba1504024bb29a3e5"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/remote-753/final-merge-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-753-final-merge-20261207.json",
+      "bytes": 2538,
+      "sha256": "584c24b6e66c65c6d348fd99269cf3c32abd8d87eb65873244935cd87355d2e5"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/audit-a03-a04/b03-source-clarification-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/b03-source-clarification-receipt.json",
+      "bytes": 2446,
+      "sha256": "6abfa50a2d976d4d50f00d56552ba0cf7c6ee7e888c86d44504460919a3d7b74"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/e02-preview-repair-final-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-preview-repair-final-receipt.json",
+      "bytes": 21158,
+      "sha256": "83b6f3b302ea2a749e4ec9937c17dadc614ea6849d803a91ebad2711e467cb39"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar/before-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-empty-before.json",
+      "bytes": 2480,
+      "sha256": "76666715ea781d82bc6d162f64403546afa4893b596a1e0c841d62dbce0f1cf1"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar-before.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-empty-before.log",
+      "bytes": 353,
+      "sha256": "d8ff29621efe82855184f017a1bd247dcd6732f2053fa767e26d256eb73e9666"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/unit-final.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-native-and-sw.log",
+      "bytes": 4720,
+      "sha256": "c55384be3c36cedf5b8e688dd1483301935302c9613110c211c6726cc60ac6ef"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/assistant-browser-with-reason.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-complete-browser-local-failure.log",
+      "bytes": 2295,
+      "sha256": "183819a74ce2b5af38c240675f94ac346bc4c4d334b83adb5c4961fd1119dda1"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/report.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-empty-final.json",
+      "bytes": 6092,
+      "sha256": "a90a2881b384548b78c606ca418818cd5306785a8bc7d319c1a60c9af8ca4cb6"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/static-browser-with-reason/fayo-static-artifact-browser.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-static-browser-final.json",
+      "bytes": 24944,
+      "sha256": "8da0bd2c8d1e5931bb1da2293ea0c7d9f491cb27ab4996dbc877266b01c7ace0"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/audit-a03-a04/e02-preview-peer-review.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/e02-preview-peer-review.json",
+      "bytes": 5770,
+      "sha256": "9002d30c8fe25429d106727611e61ffdf4893bb9c1e0a2387a58952355578d71"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/audit-a03-a04/pr703-historical-smoke-reuse-readback.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/703-historical-smoke-reuse.json",
+      "bytes": 16974,
+      "sha256": "52d4b9f322d58ebe567752a2e00ef1154d3c18d192c71cec38beea095115f7d9"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/703-continuation-final-check.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/combined-static-check.log",
+      "bytes": 3238,
+      "sha256": "5574ac7cc9f4620fa7700755356fce41e2ac4b512ee04e919530048ee232207a"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/703-continuation-final-types.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/combined-types.json",
+      "bytes": 379,
+      "sha256": "9067f1da15eac9e1897cded346b6a6df17475c78d6a6f4025ea9303870c7d793",
+      "originalBytes": 205,
+      "originalSha256": "247fa7cfa72410b4a26567b18f72eed02583a3d88110ae890f9a9602011ae9be",
+      "archiveEncoding": "json-escaped-utf8"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/703-continuation-static.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/combined-static-artifact.json",
+      "bytes": 13760,
+      "sha256": "db26224797bccb6ab393be24e4ebcd73936c9b2958d636001bc047601fa87986"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/c06-old-failure.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/c06-old-failure.json",
+      "bytes": 8880,
+      "sha256": "412d559a15c8c67295a677f248b3390eb217b048e5749fc0267d1f54d53e5aa1",
+      "archiveEncoding": "json-escaped-utf8",
+      "originalBytes": 8008,
+      "originalSha256": "d1703a79818a7b9ebfef59f19573d0ee9817ee4ec29723273a8e1d09fa9a5848"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/550f29389c34/research-next/c06-fixed-final.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/c06-fixed-final.json",
+      "bytes": 13456,
+      "sha256": "a7f35b8a694b178a2303caa24d0a8f35a0e2d90475bfdc5908f2c8049051b48d",
+      "archiveEncoding": "json-escaped-utf8",
+      "originalBytes": 12971,
+      "originalSha256": "a4a68cb6830ce528f55a66d03e0a6864fc08e309ef6342a0d4eede055b3fab43"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-before.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-before.json",
+      "bytes": 362,
+      "sha256": "bca10189feb56be38fd32c7883633ca3eeb8d79d1523f84f2bc1ee344e5bad72"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-resumed-browser.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-resumed-browser.json",
+      "bytes": 7559,
+      "sha256": "c99b31c5e324c9d17a26042ab1a0f1da65a43b49f5c0ffdd9ed53b62c242d0e9"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-resumed-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-history-resumed-receipt.json",
+      "bytes": 3126,
+      "sha256": "1054d5375a564e2c49050b14b93424c30b9f8fae68c71c431e8ee44d395755bc"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-revocation-test-race.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/assistant-revocation-test-race.json",
+      "bytes": 738,
+      "sha256": "e48b9753273724d3e6be1950f1649af86f454d6730d05441ce2984a9e7c7bc8c"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/curl-body-probe.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-curl-probe.json",
+      "bytes": 642,
+      "sha256": "83d1ea06124ba63dcb299882a208444ea205fb2b386fcf732f827532749ff935"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-final-receipt.json",
+      "bytes": 9011,
+      "sha256": "a11f2106fa6c0ea85ca0e27763beabfe59b15f476d5b70f56110abdad4a6296d"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/budget-tests.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-final-tests.json",
+      "bytes": 9246,
+      "sha256": "3e060c49d042a38bee72e1ecae82dad87b617dce3b2e5dd8b3317236721f96d1"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/capacity-independent-review-final.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-independent-final.json",
+      "bytes": 18103,
+      "sha256": "4f6ec359ed5f8e2e202c7e749b0163a1739fe853a50d4fae0fdd2a70db3e3441"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/capacity-independent-review-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-independent-first.json",
+      "bytes": 9808,
+      "sha256": "043487382b02e18576d019a6a794ef9b27b5da0a9619fc54df38ee7bffd6d5db"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/budget-tests-before-body-pipe.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/capacity-initial-curl-failure.json",
+      "bytes": 9532,
+      "sha256": "0b9010ecb2bd2c460474c3d1faa105a96ac3f0e2981418dde2bbe8f06a59413d"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/market-complete-resumed.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/market-complete-resumed.json",
+      "bytes": 14213,
+      "sha256": "9a96b44a74e34038afd726151945be226c2d06181e1b2c4a8e5fb095285e0235"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/market-kline-reproduced-before.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/market-kline-reproduced-before.json",
+      "bytes": 416,
+      "sha256": "c304f8b920ea2928767ef33c36d77916eecb826e3f0b531a6808ea36af5a9d90"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/opportunity-full-resumed.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/opportunity-full-resumed.json",
+      "bytes": 16753,
+      "sha256": "42c8b714e0481002e31a6bf0067fa6734940a2cbbcb89b2f5effbcb29cf72091"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/verification/e02-map/readable/fixture-browser.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/opportunity-readable-final.json",
+      "bytes": 20402,
+      "sha256": "0b76c2d48496850b55c7604b1a56b62bcf011887d5fc9d19fb8ad0ccf00b9677"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-834-receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-834-receipt.json",
+      "bytes": 15521,
+      "sha256": "154b71474db87bf1d61ac165b0984e0e1f46aba820035b069d93588b47986b9f"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-assistant-http.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-assistant-http.json",
+      "bytes": 1655,
+      "sha256": "fcd7c34d5630d0be136362ac47c5d4d9d07aebeb1b084857d4b5334efd6a8c8a"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-assistant-native.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-assistant-native.json",
+      "bytes": 3232,
+      "sha256": "e8d865d5e583cf15ba4ed359dd148830d732bb1171c8d46ec860f0720e09de26"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-backend-focused.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-backend-focused.json",
+      "bytes": 7197,
+      "sha256": "48875be821b12f5119956c7259cd433dd2f970141c82c265341520a53a47594b"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-signal-field-tests.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-signal-field-tests.json",
+      "bytes": 4142,
+      "sha256": "983954e7f1fb296cb0c7e761766324d6e4dbb46c181d78fbaf8a8b3c02221fad"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-browser.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-browser.json",
+      "bytes": 24945,
+      "sha256": "19567e34f83fee22de8f1a1732320eae3044bed8b8c94c797e35a2c10d0613e1"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-build-tests.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-build-tests.json",
+      "bytes": 2378,
+      "sha256": "ca8780a03f0cdb69979efd76ecc970c0113b934cb91d57142cf05a91026b6b51"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-check.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-static-check.json",
+      "bytes": 3372,
+      "sha256": "c19449613f240b4105d5c9b02969ada3d1a05041f4ad648d7224a1546ffea7d9"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-types-check.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-types-check.json",
+      "bytes": 347,
+      "sha256": "922b57ce932dac5cb72ff631fab6e65d1312d35d6ff03a912f13222d89be742c"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-web-tests.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/resumed-web-tests.json",
+      "bytes": 4654,
+      "sha256": "1e5dce5cd78472d026bc481f503e97edabb6de5fd6bd6a275a78d1fff35bce5f"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-groups-before.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-groups-before.json",
+      "bytes": 518,
+      "sha256": "600b0e6195d5294c544c3cf65591e62ec9e7cf23ef89597f8f7122ad0eeb347b"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/fayo-834/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-groups-resumed.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-groups-resumed.json",
+      "bytes": 2874,
+      "sha256": "5e910983a3fcf6fd49ccf59c1dc071d28c1c20ec160a70d5ed843d3ccac6027e"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/verification/e02-map/labels-before/signal-field-groups-browser.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-labels-before.json",
+      "bytes": 3587,
+      "sha256": "918619c71a4b9d7eac6840d4bfdc8a112bbd1258265f17c9fd0ab749e89d3b21"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/verification/e02-map/readable/signal-field-groups-browser.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/signal-field-readable-final.json",
+      "bytes": 6215,
+      "sha256": "53a298745a87360333600ab0d731c823b2d0138f0699b2ab06b619b0605cd369"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact-browser.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-capacity-final-browser.json",
+      "bytes": 24944,
+      "sha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/verification/static-build-tests-final.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-final-build-tests.json",
+      "bytes": 2402,
+      "sha256": "965437865929c1311bcfeec344d4210ec6ef91509c160923c8a4e2b2dd49c407"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/verification/static-check-final.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-final-check.json",
+      "bytes": 3395,
+      "sha256": "4e558abf64f5ef9bb1dedaa2340e5e341d0fe788e67a9dfdb900d12625b9c495"
+    },
+    {
+      "originalLocalPath": "/workspace/scratch/60ab9e82daa8/verification/types-check-final.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-final-types.json",
+      "bytes": 370,
+      "sha256": "29229c5f02053183d5be6e833e36550210cb5389a112dc6d15a7572c679aaa0f"
+    }
+  ]
+}

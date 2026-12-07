@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent read-only review of original 41-E02 empty-preview repair, not complete E02 acceptance",
+  "reviewer": "/root/static_browser_fix",
+  "baseHead": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+  "candidateTree": "85853b65d574794de771d2d57ed8da24bf6087d6",
+  "sourceReceipt": {
+    "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/e02-preview-repair-final-receipt.json",
+    "sha256": "83b6f3b302ea2a749e4ec9937c17dadc614ea6849d803a91ebad2711e467cb39"
+  },
+  "sourceFilesVerified": [
+    {
+      "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+      "candidateBlob": "027767cdae3035f942c0abf5aaead5d74821c295",
+      "sha256": "0dbc14352b5fba5db40ff8036c540896020a2a0fdbf31536378db2bf367d422c"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "candidateBlob": "3d0681948bb8d6be5d3c089cceaac7088e2170fa",
+      "sha256": "9f7c830990e51ebd230e637016f3645e848a1d2d0c140f02c1398f735c4c25e9"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+      "candidateBlob": "08ef8672dfd9c86806da5acbbf0f5504821ee215",
+      "sha256": "141c79f4acd97de5664b7ff1470755bfb31f387daddc50fac8c5f9ac6bca41d7"
+    },
+    {
+      "path": "V6_BO/tests/investment-assistant-ui.test.js",
+      "candidateBlob": "d4143bb46350b752a715345175fc275caccadf94",
+      "sha256": "0862b6922e26c4a4bae894fd2f8fcee7123aa97debe5d81bba7e34052f5cab71"
+    },
+    {
+      "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
+      "candidateBlob": "f680ef9bd2cac9befbbc944a3a20748c5f59e84f",
+      "sha256": "b0e644f7b16d2faaf6ff5ccca246a39a81bb45dfcabce334aa957868f8ae86a2"
+    }
+  ],
+  "codeReview": {
+    "result": "no additional blocking code issue found in this five-file change",
+    "checks": [
+      "Original preview reason priority and complete original risk fallback are preserved.",
+      "Verified empty requires original ready preview, actual empty array, boolean enablement and matching known calendar mode/status.",
+      "Missing, unavailable, malformed or inconsistent contracts do not claim a verified absence of due reports.",
+      "Object.hasOwn remains the same static function; the shared 64-hex regexp has no stateful flags and keeps the original pattern.",
+      "No report body, generation, queue, sender, review, scope or permission contract changed.",
+      "SW retains all original prefixes and only advances original41-closeout2 to closeout3.",
+      "The native HTTP helper preserves original assertions and adds cases to the existing browser batch."
+    ]
+  },
+  "evidenceReadback": {
+    "finalFocusedBrowserCases": 8,
+    "viewports": [
+      1366,
+      390
+    ],
+    "finalFocusedPassed": true,
+    "originalReasonVerbatim": true,
+    "finalActualStandalonePassed": true,
+    "standaloneViewports": [
+      390,
+      1440
+    ],
+    "artifactBytes": 2096090,
+    "artifactSha256": "a65ff6792c7c0aa060bb7f6403e5c15d2f333f3771c74fc0776621329db64d08",
+    "generatedAndExecutedBytesEqual": true,
+    "hardLimit": 2097152,
+    "releaseReserve": 1024,
+    "remainingAfterReserve": 38,
+    "native47": "47/47 executed before final restoration of original reason fallback; pure title helper, tests and SW unchanged. Not a full exact-final-tree rerun.",
+    "fullOriginalAssistantFinalRun": {
+      "exitCode": 1,
+      "status": "failed-original-history-pagination-before-new-empty-state-helper",
+      "source": "V6_BO/scripts/fayo-assistant-browser-check.js:157",
+      "error": "Next-page click 12000ms timeout: visible enabled element became hidden/detached and replacement disabled. Root cause not independently established.",
+      "log": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/assistant-browser-with-reason.log",
+      "report": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/browser-with-reason/report.json",
+      "testsChangedToBypassFailure": false,
+      "nextAction": "Parent runs original complete browser batch at final integrated head; preserve failure and repair any reproducible consumer/test issue without weakening assertions."
+    }
+  },
+  "conclusion": {
+    "codeReviewApprovedForIntegration": true,
+    "entireE02Accepted": false,
+    "finalFullGatePassed": false,
+    "formalCountDelta": 0,
+    "specificRemaining": [
+      "Original final assistant batch line157 pagination timeout is unresolved and must not be erased by the earlier intermediate pass or focused cases.",
+      "Final integrated tree requires its actual original mandatory gates and normal same-tested-tree merge.",
+      "Any changed frontend resource requires a fresh actual build; 38-byte margin cannot be inherited by a different source tree."
+    ]
+  },
+  "sideEffects": {
+    "sourceEdits": 0,
+    "newTestsRun": 0,
+    "externalMessages": 0,
+    "realTrades": 0,
+    "productionWrites": 0
+  },
+  "readbackReports": [
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/report.json",
+      "sha256": "a90a2881b384548b78c606ca418818cd5306785a8bc7d319c1a60c9af8ca4cb6"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/static-browser-with-reason/fayo-static-artifact-browser.json",
+      "sha256": "8da0bd2c8d1e5931bb1da2293ea0c7d9f491cb27ab4996dbc877266b01c7ace0"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/build-with-reason.json",
+      "sha256": "0cf0a24f7993f933566a0719a5a34245dd076ec0e756751285276a3cc2c981bb"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/assistant-browser-with-reason.log",
+      "sha256": "183819a74ce2b5af38c240675f94ac346bc4c4d334b83adb5c4961fd1119dda1"
+    }
+  ]
+}

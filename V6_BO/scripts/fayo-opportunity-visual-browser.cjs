@@ -3,6 +3,7 @@
 // journal. The synthetic names stay visible on every engineering screenshot.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright'),{createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {checkSignalFieldGroups}=require('../tests/helpers/signal-field-groups-browser-check.cjs');
 // Compare the real rendered foreground with the most frequent backdrop pixel
 // inside its visible label. This covers opaque, translucent and gradient cards.
 async function textProbe(locator,name) {
@@ -270,7 +271,8 @@ async function run(){
    assert.equal(await radar.getByRole('button',{name:'读取通知引用的冻结依据',exact:true}).count(),0,'missing historical identity cannot fall back to the latest opportunity');
    results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,radarViewRestored:true,focusIdentityIsolated:true,notificationIdentityExact:true,missingNotificationNeverFallsBack:true,cohortEditorNativeRead:true,cohortSamples:cohortCounts.samples,cohortObserved:cohortCounts.observed,cohortUnknown:cohortCounts.unknown,cohortDailyConserved:true,cohortUnknownNotZero:true,cohortScopeCleared:true,cohortInvalidRangeNoRequest:true,cohortViewerDenied:true,cohortNoHorizontalOverflow:true,errors});await ctx.close();
   }
-  const json=JSON.stringify({scope:'synthetic inputs through native publication; isolated browser engineering evidence',results},null,2)+'\n';
+  const signalFieldGroups=await checkSignalFieldGroups({browser,output:out});
+  const json=JSON.stringify({scope:'synthetic inputs through native publication; isolated browser engineering evidence',results,signalFieldGroups},null,2)+'\n';
   if(out)fs.writeFileSync(path.join(out,'fixture-browser.json'),json);process.stdout.write(json);
  }finally{await browser?.close();await fixture?.close();fs.rmSync(temp,{recursive:true,force:true});}
 }

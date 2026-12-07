@@ -1,0 +1,528 @@
+{
+  "checkedAt": "2026-12-07T11:59:12.977Z",
+  "scope": "Read-only original PR #703 four exact SHA smoke reuse",
+  "baselineDev": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+  "originalHead": "a727762c8a618cd3f8a084b00afd89b303feb075",
+  "gateFiles": [
+    ".github/workflows/v6-per-commit-smoke.yml",
+    ".github/workflows/v6-pr-commit-coverage.yml",
+    "V6_BO/scripts/verify-pr-commit-statuses.js"
+  ],
+  "unchangedRules": {
+    "ordinaryPushMaximum": 32,
+    "directTwoParentPushMaximum": 65,
+    "prMaximum": 64,
+    "smokeSkipExistingStatuses": false,
+    "coverageReusesExactShaOfficialRun": true
+  },
+  "commits": [
+    {
+      "sha": "a7d640b7b87e1fd4d4db9554ab6ec21901e8ff08",
+      "statusCount": 1,
+      "status": {
+        "state": "success",
+        "context": "v6/per-commit-smoke",
+        "creator": "github-actions[bot]",
+        "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47119506702/attempts/1",
+        "created_at": "2026-12-03T14:26:24Z"
+      },
+      "run": {
+        "id": 47119506702,
+        "name": "V6 Per-Commit Smoke",
+        "head_sha": "a7d640b7b87e1fd4d4db9554ab6ec21901e8ff08",
+        "status": "completed",
+        "conclusion": "success",
+        "head_repository": "solviq87-cpu/v6-stock-system"
+      },
+      "attempt": 1,
+      "jobs": {
+        "total_count": 3,
+        "jobs": [
+          {
+            "id": 144299426977,
+            "name": "select",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Obtain the full forward commit range, not a truncated webhook list",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144310098723,
+            "name": "per-sha-a7d640b7b87e1fd4d4db9554ab6ec21901e8ff08",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 4,
+                "name": "Verify exact revision, syntax and isolated safety fixtures",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 7,
+                "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 8,
+                "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 9,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144318615559,
+            "name": "per-commit-evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Attach one truthful status per tested SHA",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "sha": "c9b39f9fc56081395fdd0e96d9f60ac987413f87",
+      "statusCount": 1,
+      "status": {
+        "state": "success",
+        "context": "v6/per-commit-smoke",
+        "creator": "github-actions[bot]",
+        "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47119920157/attempts/1",
+        "created_at": "2026-12-03T14:20:57Z"
+      },
+      "run": {
+        "id": 47119920157,
+        "name": "V6 Per-Commit Smoke",
+        "head_sha": "c9b39f9fc56081395fdd0e96d9f60ac987413f87",
+        "status": "completed",
+        "conclusion": "success",
+        "head_repository": "solviq87-cpu/v6-stock-system"
+      },
+      "attempt": 1,
+      "jobs": {
+        "total_count": 3,
+        "jobs": [
+          {
+            "id": 144300882391,
+            "name": "select",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Obtain the full forward commit range, not a truncated webhook list",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144310065719,
+            "name": "per-sha-c9b39f9fc56081395fdd0e96d9f60ac987413f87",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 4,
+                "name": "Verify exact revision, syntax and isolated safety fixtures",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 7,
+                "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 8,
+                "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 9,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144318523549,
+            "name": "per-commit-evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Attach one truthful status per tested SHA",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "sha": "75cb5ddef6cbed4841424260ebf98e260a0cc44c",
+      "statusCount": 1,
+      "status": {
+        "state": "success",
+        "context": "v6/per-commit-smoke",
+        "creator": "github-actions[bot]",
+        "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47119945642/attempts/1",
+        "created_at": "2026-12-03T14:27:12Z"
+      },
+      "run": {
+        "id": 47119945642,
+        "name": "V6 Per-Commit Smoke",
+        "head_sha": "75cb5ddef6cbed4841424260ebf98e260a0cc44c",
+        "status": "completed",
+        "conclusion": "success",
+        "head_repository": "solviq87-cpu/v6-stock-system"
+      },
+      "attempt": 1,
+      "jobs": {
+        "total_count": 3,
+        "jobs": [
+          {
+            "id": 144300968961,
+            "name": "select",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Obtain the full forward commit range, not a truncated webhook list",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144310403775,
+            "name": "per-sha-75cb5ddef6cbed4841424260ebf98e260a0cc44c",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 4,
+                "name": "Verify exact revision, syntax and isolated safety fixtures",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 7,
+                "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 8,
+                "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 9,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144318614881,
+            "name": "per-commit-evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Attach one truthful status per tested SHA",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "sha": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "statusCount": 1,
+      "status": {
+        "state": "success",
+        "context": "v6/per-commit-smoke",
+        "creator": "github-actions[bot]",
+        "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47123258909/attempts/1",
+        "created_at": "2026-12-03T14:28:30Z"
+      },
+      "run": {
+        "id": 47123258909,
+        "name": "V6 Per-Commit Smoke",
+        "head_sha": "a727762c8a618cd3f8a084b00afd89b303feb075",
+        "status": "completed",
+        "conclusion": "success",
+        "head_repository": "solviq87-cpu/v6-stock-system"
+      },
+      "attempt": 1,
+      "jobs": {
+        "total_count": 3,
+        "jobs": [
+          {
+            "id": 144312621468,
+            "name": "select",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Obtain the full forward commit range, not a truncated webhook list",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144318394670,
+            "name": "per-sha-a727762c8a618cd3f8a084b00afd89b303feb075",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 4,
+                "name": "Verify exact revision, syntax and isolated safety fixtures",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 7,
+                "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 8,
+                "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 9,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144321288345,
+            "name": "per-commit-evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "number": 1,
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 2,
+                "name": "Attach one truthful status per tested SHA",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 3,
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

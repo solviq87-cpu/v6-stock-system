@@ -1,0 +1,40 @@
+{
+  "baseline": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "files": [
+    {
+      "path": "V6_BO/scripts/run-full-regression.sh",
+      "identicalToBaseline": true,
+      "sha256": "f56652fa85a54c8350a8f57a6a635e37cc79191c2f87fa6c5e635d9b96120857"
+    },
+    {
+      "path": "V6_BO/tests/historical-status-unknown.test.js",
+      "identicalToBaseline": true,
+      "sha256": "64730a444d49bd2b4e9cc8f09895cd8cc515ddc37779ccbca6110a938b089c5d"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-experiment.js",
+      "identicalToBaseline": true,
+      "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06"
+    },
+    {
+      "path": "V6_BO/tools/fit-market-models.py",
+      "identicalToBaseline": true,
+      "sha256": "807b386763330206d7ad479a5b78bbbf4d6a0dec156e96f36f9fae36bf1fff22"
+    },
+    {
+      "path": "V6_BO/tools/requirements-models.txt",
+      "identicalToBaseline": true,
+      "sha256": "b7875d52522a3b14aa586ad3636757f622b39a6d5fc032eaaaf48b716d887eac"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "identicalToBaseline": true,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9"
+    },
+    {
+      "path": "V6_WEB/src/vendor/historical-session.js",
+      "identicalToBaseline": true,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9"
+    }
+  ]
+}

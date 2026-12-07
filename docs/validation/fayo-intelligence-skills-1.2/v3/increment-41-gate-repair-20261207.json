@@ -319,5 +319,14 @@
     "realTrades": 0
   },
   "remaining": "Final exact-head CI/normal same-tree merge; original other 29 IDs retain their own engineering, data, natural-period, physical-device, delivery and production requirements.",
-  "rollback": "Revert reviewed integration changes as a coordinated source patch. Retain #830/#831/#832 independent effective work, original history/private data, source receipts and permission gates. No data migration or production write occurred."
+  "rollback": "Revert reviewed integration changes as a coordinated source patch. Retain #830/#831/#832 independent effective work, original history/private data, source receipts and permission gates. No data migration or production write occurred.",
+  "subsequentFinalMergeReceipt": {
+    "file": "increment-753-final-merge-20261207.json",
+    "head": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+    "merge": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+    "tree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "effectiveAtBeijing": "2026-12-07T19:32:58+08:00",
+    "formalOriginal41": 12,
+    "previousFieldsRetainedAsHistoricalSnapshots": true
+  }
 }

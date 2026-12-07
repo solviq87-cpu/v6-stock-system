@@ -1,0 +1,279 @@
+{
+  "completed": true,
+  "scope": "synthetic original publication and HTTP; native 24-group map pagination, not production or physical-device evidence",
+  "artifact": false,
+  "cases": [
+    {
+      "width": 1366,
+      "colorScheme": "light",
+      "role": "edit",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "visibleGroupTitles": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 286.234375,
+        "y": 856.046875,
+        "width": 58.015625,
+        "height": 44
+      },
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "role": "edit",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "visibleGroupTitles": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 36,
+        "y": 774.203125,
+        "width": 58.015625,
+        "height": 48
+      },
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1366,
+      "colorScheme": "dark",
+      "role": "view",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "visibleGroupTitles": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 286.234375,
+        "y": 856.046875,
+        "width": 58.015625,
+        "height": 44
+      },
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "role": "view",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "visibleGroupTitles": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 36,
+        "y": 774.203125,
+        "width": 58.015625,
+        "height": 48
+      },
+      "noHorizontalOverflow": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "mutationRequests": [],
+  "boundary": {
+    "width": 390,
+    "role": "view",
+    "requestedGroup": "合成行业24",
+    "mapTiles": 24,
+    "selectedTiles": 1
+  },
+  "labelGeometry": {
+    "width": 390,
+    "role": "view",
+    "labels": [
+      {
+        "name": "合成行业24",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业25",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业26",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业27",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业28",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业29",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业30",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业31",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业32",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业33",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业34",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业35",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业36",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业37",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业38",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业39",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业40",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业41",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业42",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业43",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业44",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业45",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业46",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      },
+      {
+        "name": "合成行业47",
+        "height": 15.59375,
+        "lineHeight": 15.6,
+        "inside": true
+      }
+    ]
+  }
+}

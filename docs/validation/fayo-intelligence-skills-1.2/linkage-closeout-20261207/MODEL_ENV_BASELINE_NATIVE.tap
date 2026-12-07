@@ -1,0 +1,59 @@
+TAP version 13
+# Subtest: explicit unknown historical flags survive projection and refuse opening execution
+ok 1 - explicit unknown historical flags survive projection and refuse opening execution
+  ---
+  duration_ms: 4.529275
+  type: 'test'
+  ...
+# Subtest: position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+ok 2 - position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+  ---
+  duration_ms: 13.633257
+  type: 'test'
+  ...
+# Subtest: position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+ok 3 - position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+  ---
+  duration_ms: 1.075149
+  type: 'test'
+  ...
+# Subtest: research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+ok 4 - research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+  ---
+  duration_ms: 9.497974
+  type: 'test'
+  ...
+# Subtest: research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+ok 5 - research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+  ---
+  duration_ms: 1.026318
+  type: 'test'
+  ...
+# Subtest: model training excludes explicit unknown signal and price-label states without borrowing current flags
+not ok 6 - model training excludes explicit unknown signal and price-label states without borrowing current flags
+  ---
+  duration_ms: 84.663772
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/evidence-financial/baseline-model-test/V6_BO/tests/historical-status-unknown.test.js:36:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/evidence-financial/baseline-model-test/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/evidence-financial/baseline-model-test/V6_BO/tests/historical-status-unknown.test.js:44:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 352.068456

@@ -1,0 +1,67 @@
+{
+  "scope": "original #834 assistant history pagination continuation; isolated UI only",
+  "localBase": "8f149e5ea3f182edca50be76deaeaabc1f08fdf8",
+  "status": "passed-isolated-ui",
+  "runtime": "Node v24.22.3; existing /tmp/chromium",
+  "files": [
+    {
+      "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+      "sha256": "8c72f2e00d11f2af1f153982bd1d3d669850d585756cf18409f65c11e1c0c0f5"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+      "sha256": "ad97126322098551f977915183bffdf0f80ff7e0587f7c5e0ef2f2c4889dfd6c"
+    }
+  ],
+  "checks": {
+    "nativeUIAndOriginalUX": {
+      "pass": 27,
+      "fail": 0,
+      "skipped": 0,
+      "log": "/workspace/scratch/60ab9e82daa8/assistant-pagination-evidence/native.log"
+    },
+    "originalHistoryAndAssistantHTTP": {
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "log": "/workspace/scratch/60ab9e82daa8/assistant-pagination-evidence/consumer-native.log"
+    },
+    "browser": {
+      "command": "V6_UI_BROWSER=/tmp/chromium FAYO_ASSISTANT_QA_DIR=<output> node V6_BO/scripts/fayo-assistant-browser-check.js",
+      "exitCode": 0,
+      "viewports": [
+        1440,
+        390
+      ],
+      "observations": [
+        "desktop-save-and-mobile-readback",
+        "cross-device-409-keeps-draft-and-explicit-rebase",
+        "defaults-only-change-draft-and-cancel-restores-saved-value",
+        "network-write-failure-keeps-draft-without-automatic-retry",
+        "accepted-write-readback-retry-with-one-post",
+        "settings-entry-and-both-viewports",
+        "priority-setting-desktop-save-mobile-readback-and-default-draft",
+        "saved-enabled-settings-show-real-policy-blockers-at-both-widths",
+        "full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths",
+        "queried-and-in-flight-pages-retain-dom-and-cursor-across-live-overview-refresh",
+        "archive-revision-conflict-retains-rows-and-invalid-cursor-across-overview-refresh",
+        "superseded-history-responses-cannot-replace-new-filter-results",
+        "route-cancellation-and-real-isolated-device-revocation-reject-late-private-history"
+      ],
+      "emptyPreviewCases": 8,
+      "log": "/workspace/scratch/60ab9e82daa8/assistant-pagination-evidence/verified.log",
+      "report": "/workspace/scratch/60ab9e82daa8/assistant-pagination-evidence/verified/report.json",
+      "reportSHA256": "c99b31c5e324c9d17a26042ab1a0f1da65a43b49f5c0ffdd9ed53b62c242d0e9"
+    },
+    "syntaxAndDiffCheck": "passed"
+  },
+  "failuresRetained": {
+    "originalProduct": "/workspace/scratch/60ab9e82daa8/assistant-pagination-evidence/before.log",
+    "testRevocationRace": "/workspace/scratch/60ab9e82daa8/assistant-pagination-evidence/after.log",
+    "note": "The first added revocation scenario attempted to click a refresh button already removed by the original automatic revocation flow. Test now accepts the already-gated page or invokes its still-present original refresh control; product unchanged."
+  },
+  "productionDeployed": false,
+  "committed": false,
+  "pushed": false,
+  "actualDeviceOrGatewayDeliveryVerified": false
+}
