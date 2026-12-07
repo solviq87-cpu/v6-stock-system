@@ -1,0 +1,16 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict');
+const {createNativePatternReceipt}=require('../src/core/native-pattern-receipt');
+const cfg={glueSpread:5,channelR2:.6,volRatio:1.8};
+const facts={m5:10.3,m10:10.2,m20:10.1,m60:9.8,close:10.4,spread:1.98,bull:true,glueBreak:true,slope:.01,r2:.7,channel:true};
+const vol={vr:1.8,hi60:10.5,close:11,matched:true};
+const make=(f=facts,v=vol,c=cfg,rows=[{date:'2026-12-04'}])=>{const r=createNativePatternReceipt(rows,c);r.group3(f);r.volume13(v);return r.finish();};
+const state=(r,id)=>r.patterns.find(p=>p.id==='fourteen/'+id).status;
+test('three native rule 3 branches retain separate original identities',()=>{const r=make({...facts,glueBreak:false,channel:false});a.deepEqual(r.patterns.map(p=>[p.ruleId,p.status]),[[3,'pass'],[3,'fail'],[3,'fail'],[13,'pass']]);});
+test('missing original inputs are unknown, not negative signals',()=>{a.ok(make({},{}).patterns.every(p=>p.status==='unknown'));});
+test('invalid glue threshold does not erase independently valid bull',()=>{const r=make(facts,vol,{...cfg,glueSpread:'5'});a.equal(state(r,'ma-bull'),'pass');a.equal(state(r,'ma-glue-break'),'unknown');});
+test('nonfinite means and price never support a known branch',()=>{const r=make({...facts,m5:Infinity,close:NaN},{...vol,close:0});a.equal(state(r,'ma-bull'),'unknown');a.equal(state(r,'ma-glue-break'),'unknown');a.equal(state(r,'volume-left-peak'),'unknown');a.equal(r.patterns[0].observed.ma5,null);});
+test('known nonpositive slope is a failed channel even if R2 is unavailable',()=>{a.equal(state(make({...facts,slope:0,r2:null,channel:false}),'rising-channel'),'fail');a.equal(state(make({...facts,r2:null}),'rising-channel'),'unknown');});
+test('volume facts retain original exact values and branch result',()=>{const r=make(facts,{...vol,close:10.5,matched:false});a.equal(state(r,'volume-left-peak'),'fail');a.deepEqual(r.patterns[3].observed,{volumeRatio:1.8,priorHigh60:10.5,close:10.5});a.equal(r.patterns[3].threshold.volumeRatioAtLeast,1.8);});
+test('bar input is not live verification or trade permission',()=>{const r=make(facts,vol,cfg,[{date:'2026-02-30'}]);a.equal(r.inputEndDate,null);a.equal(r.barCount,1);a.equal(r.verifiedLive,false);a.equal(r.canTrade,false);a.equal(r.scope,'original-fourteen-bar-input');});
+test('receipts are snapshots and missing original branch flags stay unknown',()=>{const r=createNativePatternReceipt([],cfg);r.group3({...facts,bull:undefined});r.volume13(vol);const first=r.finish();first.patterns[0].observed.ma5=99;r.volume13({...vol,matched:false});a.equal(state(r.finish(),'ma-bull'),'unknown');a.equal(r.finish().patterns[0].observed.ma5,10.3);a.equal(state(r.finish(),'volume-left-peak'),'fail');});
