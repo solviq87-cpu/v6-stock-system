@@ -1,0 +1,64 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const source=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');
+const start=source.indexOf('function computeNdOutcome(');
+const end=source.indexOf('\nfunction nextPlanNewsOptions()',start);
+assert.ok(start>=0&&end>start);
+const core=new Function('A',source.slice(start,end)+'\nreturn computeNdOutcome;')({limitPctOf:()=>10});
+const signal={date:'20261203',open:10,high:10.2,low:9.9,close:10};
+const following={date:'20261204',open:10,high:11,low:9.8,close:10.5};
+const read=(rows,opts)=>core(rows,'20261203','600001','样本',opts);
+const options={expectedPrevDay:'20261202',expectedNextDay:'20261204',isFinal:()=>true};
+
+test('L19 B05 不完整或矛盾 OHLC 不进入次日结果分母',()=>{
+  for(const patch of [{close:null},{open:0},{high:9.6,low:10.1},{close:12},{low:-1},{high:Infinity},{open:true},{close:''}]){
+    const result=read([signal,{...following,...patch}],options);
+    assert.equal(result.pending,true,JSON.stringify(patch));
+    assert.equal(result.closePct,undefined);
+  }
+  const r=read([signal,following],options);
+  assert.equal(r.pending,false);assert.ok(Math.abs(r.closePct-0.05)<1e-9);
+  assert.equal(r.nd_limit,true);assert.equal(r.nd_p3,true);assert.equal(r.closeUp,true);
+});
+test('L19 B02 交易日严格排序且不得把后续可用日冒充下一交易日',()=>{
+  for(const date of ['20261203','20261202','20260230','20261301','20261205']){
+    assert.equal(read([signal,{...following,date}],options).pending,true,date);
+  }
+  assert.equal(read([signal,following],{...options,expectedNextDay:null}).pending,true);
+  assert.equal(read([signal,following],options).date,'20261204');
+  const previous={...signal,date:'20261201',close:9};
+  const r=read([previous,signal,following],options);
+  assert.equal(r.sigPre,null);assert.equal(r.sameDayLimit,null);
+});
+test('B02 B05 显式错股、复权冲突、撤回及模拟记录不构成真实结果',()=>{
+  for(const patch of [{code:'000001'},{symbol:'000001'},{tradeDate:'20261203'},{sourceConflict:true},
+    {simulated:true},{synthetic:true},{retractedAt:1},{status:'withdrawn'},{adjust:'qfq',priceBasis:'unadjusted'}]){
+    assert.equal(read([signal,{...following,...patch}],options).pending,true,JSON.stringify(patch));
+  }
+  assert.equal(read([{...signal,priceBasis:'qfq'},{...following,priceBasis:'unadjusted'}],options).pending,true);
+  assert.equal(read([{...signal,code:'600001'},{...following,symbol:'600001'}],options).pending,false);
+});
+test('L19 B04 未定稿的当日与次日K线不充作收盘证据',()=>{
+  const before=read([signal,following],{...options,isFinal:()=>false});
+  assert.equal(before.pending,true);assert.equal(before.sigClose,undefined);
+  const intraday=read([signal,following],{...options,isFinal:key=>key==='20261203'});
+  assert.equal(intraday.pending,true);assert.equal(intraday.sigClose,10);
+  assert.equal(intraday.closePct,undefined);
+  assert.equal(intraday.signalDay.date,'20261203');
+});
+test('L19 原次日消费者使用实际日历及同一次K线收据的定稿门禁',async()=>{
+  let calls=0,at=Date.parse('2026-12-04T13:00:00+08:00');
+  const metadata=new Map([['600001',{snapshot:{receivedAt:at}}]]);
+  const realCalendar=require('../src/core/a-share-calendar');
+  const fn=new Function('A','klineRows','Date','_klineReadMeta','prevTradeDay','nextTradeDay','require',
+    source.slice(start,end)+'\nreturn auctionNextDayOutcome;')({limitPctOf:()=>10},async()=>{calls++;return [signal,following]},
+    class extends Date{static now(){return at}},metadata,()=> '2026-12-02',()=> '2026-12-04',()=>realCalendar);
+  assert.equal((await fn('600001','样本','20261203')).pending,true);
+  at=Date.parse('2026-12-04T15:11:00+08:00');metadata.get('600001').snapshot.receivedAt=at;
+  const r=await fn('600001','样本','20261203');
+  assert.equal(r.pending,false);assert.equal(calls,2);assert.equal(r.signalDay.close,10);
+  assert.ok(source.includes('const sigDay = outcome.signalDay || null;'));
+});
