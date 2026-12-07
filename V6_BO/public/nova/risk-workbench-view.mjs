@@ -1,4 +1,5 @@
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
+import {riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
 import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
 import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
 const monotonicNow=()=>globalThis.performance.now();
@@ -79,8 +80,8 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
     'data-risk-assessment':risk.assessmentState||'unable-to-assess','data-risk-contract':risk.riskContract?.version||'unknown'},
     h('div',{class:'fy-item-head'},h('strong',{},risk.object?.label||risk.object?.id||'风险事项'),
       h('span',{class:'fy-tag'},currentLabel)),
-    h('div',{class:'fy-risk-statuses'},h('span',{},evidenceStates[risk.evidenceState]||'证据尚未验证'),
-      h('span',{},dataStates[risk.dataState]||'数据缺失'),h('span',{},actionStates[risk.actionState]||'动作无法确认'),
+    h('div',{class:'fy-risk-statuses',role:'group','aria-label':'独立风险证据、数据及动作状态'},h('span',{'data-risk-axis':'evidence'},evidenceStates[risk.evidenceState]||'证据尚未验证'),
+      h('span',{'data-risk-axis':'data'},dataStates[risk.dataState]||'数据缺失'),h('span',{'data-risk-axis':'action'},actionStates[risk.actionState]||'动作无法确认'),
       ['warning','critical'].includes(risk.severity)?h('span',{},'原提醒：'+severity[risk.severity]):null,
       risk.executionStatus!=='not-applicable'?h('span',{},execution[risk.executionStatus]||'执行未知'):null,
       group?.muted?h('span',{},'通知静音 · 站内限制保留'):null),
@@ -187,6 +188,46 @@ export function createRiskSummary(ctx,{title='需要处理的风险',code=null,a
   host.refresh=refresh;host.clear=clear;host.dispose=()=>{connection.dispose();clear();};return host;
 }
 
+function riskCompositionView(report){
+ const r=riskAssetComposition(report);
+ if(!r)return note('资产结构待核验：缺少同账户、同阶段的完整估值或现金对账；不按部分持仓估算占比。');
+ return h('section',{class:'fy-risk-asset-composition','aria-label':'本账户已核验权益结构'},
+  h('h3',{},'本账户权益结构'),h('p',{class:'fy-muted'},'权威现金与完整持仓市值；可用资金另列，冻结资金不是第三份资产。'),
+  r.cashPct===null?note('原权益为零，无有效占比分母。'):h('div',{class:'fy-risk-composition-track','aria-hidden':'true'},h('i',{'data-asset-part':'cash',style:'width:'+r.cashPct.toFixed(4)+'%'}),h('i',{'data-asset-part':'market',style:'width:'+r.marketPct.toFixed(4)+'%'})),
+  h('div',{class:'fy-grid two'},metric('权威现金',yuan(r.cash),r.cashPct===null?'占比不适用':percent(r.cashPct)),metric('已核验持仓市值',yuan(r.marketValue),r.marketPct===null?'占比不适用':percent(r.marketPct))),
+  note('估值持仓 '+r.positions+' 个；不含手工申报或其他账户。'));
+}
+function riskAssessmentView(report){
+ const r=riskAssessmentReadout(report);if(!r)return note('原风险记录分布待核验。');
+ return h('section',{class:'fy-risk-assessment-reading','aria-label':'原未解除记录的评估状态'},
+  h('h3',{},'未解除记录 · 评估状态'),note('仅本账户返回的 '+r.total+' 条未解除记录。此分布不等于全账户风险概率，不受下方分类筛选影响。'),
+  h('div',{class:'fy-grid three'},metric('命中已定义风险',String(r.counts.detected)),metric('未命中已定义风险',String(r.counts.notTriggered)),metric('无法评估',String(r.counts.unable))),
+  note('未命中不代表安全；缺档和历史风险仍按原证据单独核对。'));
+}
+function riskHistoryFigure(r,runs,kind){
+ const points=runs.flat();if(!points.length)return note(kind==='equity'?'缺少可绘制的权益采样。':'缺少可绘制的原观察回撤。');
+ const isDD=kind==='drawdown',values=points.map(p=>p.value);
+ let lo=isDD?0:Math.min(...values),hi=Math.max(...values);
+ const span=hi-lo,ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 320 112');svg.setAttribute('role','img');svg.setAttribute('aria-label',isDD?'原观察回撤分段图':'原账户权益分段图');
+ const position=p=>[5+310*(p.at-r.from)/Math.max(1,r.to-r.from),span?(isDD?6+100*(p.value-lo)/span:106-100*(p.value-lo)/span):56];
+ for(const run of runs){
+  if(run.length===1){const [x,y]=position(run[0]),dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x.toFixed(3));dot.setAttribute('cy',y.toFixed(3));dot.setAttribute('r','2.2');dot.setAttribute('fill','currentColor');svg.append(dot);continue;}
+  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',run.map(p=>position(p).map(v=>v.toFixed(3)).join(',')).join(' '));
+  line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','1.7');line.setAttribute('vector-effect','non-scaling-stroke');svg.append(line);
+ }
+ return h('figure',{class:'fy-risk-history-figure','data-history-kind':kind},
+  h('figcaption',{},isDD?'原观察回撤 · 非连续全账户回撤':'原核验权益 · 人民币元'),
+  h('div',{class:'fy-risk-history-axis'},h('span',{},'范围 '+(isDD?percent(lo):yuan(lo))),h('span',{},isDD?percent(hi):yuan(hi))),svg,
+  h('small',{},dateTime(r.from)+' 至 '+dateTime(r.to)+' · '+points.length+' 个有效观察点 / '+runs.length+' 段；缺档处不连线。'));
+}
+function riskHistoryView(report){
+ const r=riskEquityChartRuns(report);
+ if(!r||!r.samples)return note('原账户历史采样待核验，不以已结算盈亏替代权益或回撤。');
+ return h('section',{class:'fy-risk-history-visual','aria-label':'原账户权益观察分段'},
+  h('h3',{},'权益与回撤观察'),note('原窗口 '+r.samples+' 个采样 · 缺档 '+r.gapCount+' 条'+(r.truncated?' · 有界截取':'')+'；仅展示原始观察范围。'),
+  riskHistoryFigure(r,r.equityRuns,'equity'),riskHistoryFigure(r,r.drawdownRuns,'drawdown'));
+}
 function equityPanel(report){
   const e=report.equity,history=report.equityHistory?.history;
   return section('账户权益与观察回撤',
@@ -196,6 +237,7 @@ function equityPanel(report){
       '有效估值 '+(e?.coverage?.pricedPositions??'未知')+' / '+(e?.coverage?.positions??'未知')+' 个持仓'),
       metric('已结算盈亏',yuan(e?.settledPnl),'原成交及公司行为证据'),metric('持仓浮盈亏',yuan(e?.unrealizedPnl),'缺报价保留未知'),
       metric('已观察最大回撤',percent(history?.observedMaxDrawdownPct),'仅覆盖已记录采样时点')),
+    riskCompositionView(report),riskHistoryView(report),
     h('dl',{class:'fy-detail-grid'},detail('权威现金',yuan(e?.cash)),detail('已观察持仓市值',yuan(e?.observedMarketValue)),
       detail('费用',yuan(e?.fees?.total)),detail('账户修订',report.accountRevision??'未知'),
       detail('权益证据时点',dateTime(e?.observedAt)),
@@ -358,7 +400,7 @@ export function renderRiskWorkbench(ctx){
   let accountId='pool',epoch=0,activeCategory='',lastRead=0,busy=false,controller=null;
   const chooser=h('select',{class:'fy-input','aria-label':'风险账户'},h('option',{value:'pool'},'A·跟单盘'),h('option',{value:'pre'},'B·预选盘'));
   const content=h('div',{class:'fy-stack'},unknown('正在读取原账户风险证据…'));
-  const filters=h('div',{class:'fy-toolbar','aria-label':'风险范围'});
+  const filters=h('div',{class:'fy-toolbar fy-signal-risk-filters',role:'group','aria-label':'风险范围'});
   let report=null,receipt=null,expiryTimer=null;
   const receiptTracker=createRiskReceiptTracker(),mutationGate=createRiskMutationGate();
   function dropReceipt(){clearTimeout(expiryTimer);expiryTimer=null;receipt=null;}
@@ -389,7 +431,8 @@ export function renderRiskWorkbench(ctx){
       if(failure)ctx.notify?.(failure.message,'error');else await load();
     };
     const open=new Set([...content.querySelectorAll('details[open][id]')].map(node=>node.id));
-    const active=report.risks.filter(row=>row.status!=='resolved'&&(!activeCategory||row.category===activeCategory));
+    const unresolved=report.risks.filter(row=>row.status!=='resolved');
+    const active=unresolved.filter(row=>!activeCategory||row.category===activeCategory);
     const urgent=active.filter(row=>['critical','warning'].includes(row.severity)||row.riskLevel>0||row.lastValidRisk?.riskLevel>0);
     const primary=(urgent.length?urgent:active).slice(0,urgent.length?5:2),primaryIds=new Set(primary.map(row=>row.id));
     const secondary=active.filter(row=>!primaryIds.has(row.id));
@@ -398,6 +441,8 @@ export function renderRiskWorkbench(ctx){
     const riskList=section('需要处理的事项',note(report.account.label+' · 来源读取 '+dateTime(report.generatedAt)),
       h('div',{class:'fy-metrics'},metric('需要处理',riskSummaryCount(report.summary.actionable)),metric('证据未知',riskSummaryCount(report.summary.unknown)),
         metric('风险读取时私密通知',report.runtime?.privateChannel==='configured'?'已配置':report.runtime?.privateChannel==='unconfigured'?'未就绪':'配置未知','当前配置见通道状态；无接收证据不称送达')),
+      riskAssessmentView(report),
+      h('p',{class:'fy-signal-collection-receipt'},'筛选：'+(category[activeCategory]||'全部')+' · 原未解除风险记录 '+active.length+' / '+unresolved.length+' 条；下方另保留缺档风险，不表示已解除或安全。'),
       ...primary.map(row=>riskCard(row,report,{ctx,mutate,canAct})),
       secondary.length?h('details',{class:'fy-details',id:'risk-other-evidence'},h('summary',{},'其他风险与证据缺口（'+secondary.length+'）'),
         ...secondary.map(row=>riskCard(row,report,{ctx,mutate,canAct}))):null,
@@ -443,7 +488,11 @@ export function renderRiskWorkbench(ctx){
     catch(error){if(turn===epoch&&!active.signal.aborted&&connection.available()){dropReceipt();report=null;lastRead=0;content.replaceChildren(unknown(error.message));}}
     finally{if(turn===epoch)busy=false;}
   }
-  filters.append(button('全部',()=>{activeCategory='';render();},'quiet'),...Object.entries(category).map(([id,label])=>button(label,()=>{activeCategory=id;render();},'quiet')));
+  const filterControls=new Map([['','全部'],...Object.entries(category)].map(([id,label])=>{
+    const control=button(label,()=>{activeCategory=id;for(const [key,node] of filterControls)node.setAttribute('aria-pressed',String(key===activeCategory));render();},'quiet');
+    control.setAttribute('aria-pressed',String(id===activeCategory));return [id,control];
+  }));
+  filters.append(...filterControls.values());
   chooser.addEventListener('change',()=>{accountId=chooser.value;dropReceipt();report=null;content.replaceChildren(unknown('正在读取所选原账户…'));void load();});
   const channelInfo=h('div',{'aria-live':'polite'});
   watchChannelStatus(ctx,()=>{const v=channelStatusFor(ctx,'private',channelFlag(report?.runtime?.privateChannel));channelInfo.replaceChildren(note('私密推送 · '+v.label+'；'+v.reason));});

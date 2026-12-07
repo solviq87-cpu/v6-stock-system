@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "scope": "original-41 PR753 browser gate repair and latest-dev integration; no new task IDs",
+  "recordedAt": "2026-12-07T11:06:25.972206+00:00",
+  "parents": {
+    "originalPrHead": "7c0b75d0f83d77f4bfabd0d62114e34b6ff29689",
+    "integratedDev": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "integratedDevTree": "a234f731a675c88612e89f1d2de5d3730ffa62cc",
+    "inheritedPRs": [
+      830,
+      831,
+      832
+    ]
+  },
+  "acceptance": {
+    "pr": 753,
+    "formalBefore": 6,
+    "denominator": 41,
+    "conditionalIds": [
+      "C08",
+      "D04",
+      "D06",
+      "E01",
+      "E04",
+      "E06"
+    ],
+    "formalAfterOnlyWhenEffective": 12,
+    "formalNewlyAcceptedByLocalChecks": 0,
+    "effectiveOn": "Final exact-head complete original backend/browser/research36/WorkBuddy/coverage/smoke gates, review clearance and normal same-tree merge. Final head/run/merge proof is recorded on PR753 and its immutable merge commit."
+  },
+  "integration": {
+    "actualConflicts": [
+      "DEPLOYMENT.md",
+      "HANDOFF.md",
+      "V6_BO/public/sw.js",
+      "scripts/ci/browser-suites.json"
+    ],
+    "bothParentDocumentLinesPreserved": true,
+    "currentCheckpointUpdatedAndBothPriorTextsArchived": true,
+    "allOriginalBrowserBatchesRetained": true,
+    "browserBatches": 66,
+    "browserScriptEntries": 71,
+    "cacheGeneration": "radar-readout14-141-knowledge1-original41-closeout2",
+    "automergedResearchRecords": "Both original source invalidation/result presentation and dev knowledge reader are retained; original 41 regressions and final complete CI apply."
+  },
+  "staticBuildRepair": {
+    "scope": "Original #753 static artifact browser failure repair; isolated local execution, not production or physical-device acceptance",
+    "oldHead": "7c0b75d0f83d77f4bfabd0d62114e34b6ff29689",
+    "integratingDev": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "runtime": "Node 24.22.3",
+    "oldJob": 146504183713,
+    "oldWorkflowRun": 47782368191,
+    "rootCause": "The browser job installed V6_BO AST dependencies and an independent Playwright driver but never V6_WEB dependencies. buildFayoStatic resolves only V6_WEB/node_modules/esbuild; original failure occurred at the require catch on line 27, before version comparison.",
+    "change": {
+      "file": ".github/workflows/v6-ui-browser.yml",
+      "command": "npm ci --prefix V6_WEB --ignore-scripts --no-audit --no-fund",
+      "condition": "steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'",
+      "newDependencyVersions": false,
+      "lockedVersion": "0.25.12",
+      "buildLogicChanged": false,
+      "assertionsWeakened": false,
+      "gitBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1",
+      "sha256": "96d2ed2481cf36008ec28f87e26c196c87116db3ad33b2c7a72810d7e9f116f8"
+    },
+    "localPreparation": {
+      "method": "reuse existing node_modules through new-workspace symlink after byte-identical lockfile verification",
+      "webLockSha256": "db2176de1f3f93cfec58804f4046d73e2c22dc89662624f1f9e6f16b74f77012",
+      "esbuild": "0.25.12",
+      "fflate": "0.8.3",
+      "cleanRunnerInstall": "requires final GitHub workflow execution"
+    },
+    "localBeforePreparation": "Actual buildFayoStatic invocation rejected with Pinned esbuild 0.25.12 is required",
+    "initialTests": {
+      "total": 40,
+      "pass": 33,
+      "fail": 7,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "buildTestsPass": 18,
+      "failureReason": "Concurrent integration left conflict markers in scripts/ci/browser-suites.json, causing original gate audit JSON parsing failure; no gate was weakened."
+    },
+    "browser": {
+      "exitCode": 0,
+      "browser": "143.0.7499.0",
+      "widths": [
+        390,
+        1440
+      ],
+      "artifactSha256": "7d478e2bb2f42aa0804766dac3dd3ef47c07935aa9f5c0cd6b06fa5104313ca2",
+      "sizeBytes": 2095767,
+      "hardLimitBytes": 2097152,
+      "releaseReserveBytes": 1024,
+      "remainingAfterReserve": 361,
+      "sourceCount": 123
+    },
+    "files": {
+      "oldJobLog": {
+        "path": "old-job146504183713.log",
+        "sha256": "ba7e12dc139eca859978057f094f31100c107e174178036ba15b664d337afdf1"
+      },
+      "initialDirectedTests": {
+        "path": "build-and-ci-gates.log",
+        "sha256": "22ced1371cb2f63826c09a0f4b95f76b3880352c799abf68546fa2375d1ebda4"
+      },
+      "actualArtifactBrowserLog": {
+        "path": "actual-artifact-browser.log",
+        "sha256": "e1d744ecd155c566444a4f085e3f7df0bc6b027fe609f15cdacda011b5e6a4b8"
+      },
+      "actualArtifactBrowserReport": {
+        "path": "fayo-static-artifact-browser.json",
+        "sha256": "05e71b4c148f44bb153efa5c4060e8f41ffe6ba5de554fe4916441d3c08c5bd2"
+      },
+      "afterMergeGateTests": {
+        "path": "ci-gates-after-merge.log",
+        "sha256": "a03b0384ad963832030d8b1994acce3745705d9c431b8e648723c1e800da5ff7"
+      }
+    },
+    "productionDeployed": false,
+    "externalMessages": 0,
+    "realTrades": 0,
+    "newFees": false,
+    "exactFinalTreeCi": "pending root integration",
+    "afterMergeGateTests": {
+      "total": 22,
+      "pass": 22,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0,
+      "command": "node --test V6_BO/tests/fayo-integration-gates.test.js V6_BO/tests/commit-check-triggers.test.js"
+    }
+  },
+  "researchBrowserRepair": {
+    "scope": "Original #753 research-layers browser harness timing repair; current merged working tree, not final exact-head CI acceptance",
+    "recordedAt": "2026-12-07T11:03:10.239418+00:00",
+    "initialPrHead": "7c0b75d0f83d77f4bfabd0d62114e34b6ff29689",
+    "integratedDev": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "changedFiles": [
+      "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs"
+    ],
+    "productSourceChanged": false,
+    "beforeHelperSha256": "d3cb56041b375ebe033c1a244c51cfc0e6b9e82a78c4ca355b453880a622e651",
+    "afterHelperSha256": "6f57f08680b391193589bb3f8a392b4a3f559712ce6e320ffc76568c7965e78b",
+    "originalAssertCallsRetained": 51,
+    "currentAssertCalls": 52,
+    "timeoutMs": 20000,
+    "diagnosticOldRequestDelayMs": 21000,
+    "oldReproduction": {
+      "expiredAfterOldRequestMs": 19998,
+      "latestRequestAfterOldRequestMs": 21255,
+      "latestRequestAfterWaiterExpiredMs": 1257
+    },
+    "fixedReproduction": {
+      "latestRequestAfterOldRequestMs": [
+        52,
+        78
+      ]
+    },
+    "runtime": {
+      "node": "24.22.3",
+      "playwright": "1.57.0",
+      "chromium": "143.0.7499.0",
+      "newDependencies": false
+    },
+    "runs": [
+      {
+        "name": "baseline",
+        "exitCode": 0,
+        "log": "baseline/run.log",
+        "logSha256": "c7b7e4de480cbf0d74015bd782cd3b39e37f4e6dcebc23f97b5e6c682883d664",
+        "result": "baseline/result.json",
+        "resultSha256": "1cb7a61a6ef53f7d7f7303fabaf66b795e33c1cbdf1a56b5ee68ccfd446d055e",
+        "viewportWidths": [
+          1366,
+          390
+        ],
+        "scope": "native PC/mobile routes and original isolated backend; synthetic source inputs, not physical iPhone or market effect",
+        "originalRecordsUnmodified": true,
+        "realNotificationsSent": 0,
+        "productionDeployed": false
+      },
+      {
+        "name": "delayed-original",
+        "exitCode": 1,
+        "log": "delayed-original/run.log",
+        "logSha256": "24fa07e48f84e4472ef153e40229dc66274cfd1a5dc2055350e6d9267b9973c5"
+      },
+      {
+        "name": "fixed",
+        "exitCode": 0,
+        "log": "fixed/run.log",
+        "logSha256": "c7b7e4de480cbf0d74015bd782cd3b39e37f4e6dcebc23f97b5e6c682883d664",
+        "result": "fixed/result.json",
+        "resultSha256": "1cb7a61a6ef53f7d7f7303fabaf66b795e33c1cbdf1a56b5ee68ccfd446d055e",
+        "viewportWidths": [
+          1366,
+          390
+        ],
+        "scope": "native PC/mobile routes and original isolated backend; synthetic source inputs, not physical iPhone or market effect",
+        "originalRecordsUnmodified": true,
+        "realNotificationsSent": 0,
+        "productionDeployed": false
+      },
+      {
+        "name": "delayed-fixed",
+        "exitCode": 0,
+        "log": "delayed-fixed/run.log",
+        "logSha256": "2433751234fdbe8ca3b536e8a2738e3750fd0aee2de04e9379845903f856bab9",
+        "result": "delayed-fixed/result.json",
+        "resultSha256": "1cb7a61a6ef53f7d7f7303fabaf66b795e33c1cbdf1a56b5ee68ccfd446d055e",
+        "viewportWidths": [
+          1366,
+          390
+        ],
+        "scope": "native PC/mobile routes and original isolated backend; synthetic source inputs, not physical iPhone or market effect",
+        "originalRecordsUnmodified": true,
+        "realNotificationsSent": 0,
+        "productionDeployed": false
+      }
+    ],
+    "limitations": [
+      "The old CI log proves its timeout but does not record the remote request latency; the precise remote delay is not independently reconstructed.",
+      "The ordinary unchanged helper also passed locally. The controlled 21-second actual old-request delay demonstrates the timeout-budget defect and verifies the repair.",
+      "Synthetic source observations, original isolated HTTP/worker/journal and real Chromium; not real market data or physical devices.",
+      "Final exact-head full CI, complete browser batch and merge-tree equality remain parent integration gates."
+    ],
+    "beforeHelperGitBlob": "83bb2f97cf4330896878e8717ff5495a68e15d6a",
+    "afterHelperGitBlob": "e6ead688084a8a559b9e8cc99464132c4d2f6e26",
+    "oldCi": {
+      "runId": 47782368191,
+      "jobId": 146504183713,
+      "log": "/workspace/scratch/550f29389c34/static-browser-fix/old-job146504183713.log",
+      "observedFailure": "page.waitForResponse: Timeout 20000ms exceeded at original helper line 73",
+      "actualRemoteOldRequestLatencyKnown": false
+    },
+    "peerReview": {
+      "agent": "static_browser_fix",
+      "result": "No correctness or gate weakening issue observed; original response bodies, 20s timeout, request and identity assertions, finally gate release and precise route cleanup preserved."
+    }
+  },
+  "localOriginal41Regression": {
+    "command": "node --test --test-concurrency=1 <23 original sourceFiles test paths>",
+    "files": [
+      "V6_BO/tests/decision-evidence.test.js",
+      "V6_BO/tests/fayo-research-input-invalidation.test.js",
+      "V6_BO/tests/fayo-research-observation-render.test.js",
+      "V6_BO/tests/fayo-signal-brief-layout.test.js",
+      "V6_BO/tests/fayo-signal-field-account-visuals.test.js",
+      "V6_BO/tests/fayo-signal-field-arena-execution.test.js",
+      "V6_BO/tests/fayo-signal-field-assets.test.js",
+      "V6_BO/tests/fayo-signal-field-charts.test.js",
+      "V6_BO/tests/fayo-signal-field-decision.test.js",
+      "V6_BO/tests/fayo-signal-field-lab-charts.test.js",
+      "V6_BO/tests/fayo-signal-field-message-reading.test.js",
+      "V6_BO/tests/fayo-signal-field-navigation.test.js",
+      "V6_BO/tests/fayo-signal-field-notices.test.js",
+      "V6_BO/tests/fayo-signal-field-performance.test.js",
+      "V6_BO/tests/fayo-signal-field-research.test.js",
+      "V6_BO/tests/fayo-signal-field-review.test.js",
+      "V6_BO/tests/fayo-signal-field-timeline.test.js",
+      "V6_BO/tests/fayo-signal-field.test.js",
+      "V6_BO/tests/fayo-theme-preference.test.js",
+      "V6_BO/tests/native-experiment-summary.test.js",
+      "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+      "V6_BO/tests/stage4-research-layers-runtime.test.js",
+      "V6_BO/tests/v6-terminal-workbench.test.js"
+    ],
+    "tests": 251,
+    "pass": 251,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "logSha256": "cd61268f001e97b88c7be1b895af9f849d788372a536a7417b6e31418835afa0",
+    "scope": "Actual native isolated existing regression; not real market performance."
+  },
+  "localSyntax": "npm run check passed; 110 native frontend modules and original integration gates",
+  "localTypes": "npm --prefix V6_BO run check:tactics passed with existing locked TypeScript",
+  "changedSourceIdentities": [
+    {
+      "path": ".github/workflows/v6-ui-browser.yml",
+      "gitBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1",
+      "sha256": "96d2ed2481cf36008ec28f87e26c196c87116db3ad33b2c7a72810d7e9f116f8",
+      "bytes": 14970
+    },
+    {
+      "path": "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs",
+      "gitBlob": "e6ead688084a8a559b9e8cc99464132c4d2f6e26",
+      "sha256": "6f57f08680b391193589bb3f8a392b4a3f559712ce6e320ffc76568c7965e78b",
+      "bytes": 17161
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "gitBlob": "b75c8aa808825f9807a6b67674ec88904fb0f951",
+      "sha256": "e6de62ad40fbb856b3ba0f811ec6c24a80ecd1199058ba967dbba43bb2b3827a",
+      "bytes": 7772
+    },
+    {
+      "path": "scripts/ci/browser-suites.json",
+      "gitBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b",
+      "sha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+      "bytes": 4020
+    },
+    {
+      "path": "V6_BO/public/nova/research-records.js",
+      "gitBlob": "bb224e04bd5b94c65f67a72e35162d64d07e2412",
+      "sha256": "a94aae3866c3259cd33f119e67fcffa7bfccf8552b99ea9388c5e7a20bad6687",
+      "bytes": 66315
+    }
+  ],
+  "externalBoundaries": {
+    "newFees": false,
+    "newDependencyVersions": false,
+    "productionDeployed": false,
+    "productionRestarted": false,
+    "realNotifications": 0,
+    "realTrades": 0
+  },
+  "remaining": "Final exact-head CI/normal same-tree merge; original other 29 IDs retain their own engineering, data, natural-period, physical-device, delivery and production requirements.",
+  "rollback": "Revert reviewed integration changes as a coordinated source patch. Retain #830/#831/#832 independent effective work, original history/private data, source receipts and permission gates. No data migration or production write occurred."
+}

@@ -307,6 +307,28 @@ function clippedLines(value,max) {
   return kept.join('\n')+(used+2<=max?'\n…':'');
 }
 
+// Signal Field is a text-only layout, not a sender or card transport.
+function renderSignalBriefText(heading,sections,footer,{maxChars,sourceAt,judgedAt,sourceKnown=false,now}){
+  // These four original sections are also used by source-reference selection.
+  // Keep them byte-for-byte. Decoration is optional, never a reason to truncate evidence.
+  const body='\n\n结论：'+sections.conclusion+'\n\n依据：'+sections.basis+
+    '\n\n条件：'+sections.conditions+'\n\n风险：'+sections.risks+footer;
+  const source=time(sourceAt,now),judged=time(judgedAt,now);
+  const timing=sourceKnown===true&&source!==null&&judged!==null&&source<=judged?
+    '\n原资料时点：'+formatTime(source)+'\n原判断时点：'+formatTime(judged):
+    '\n原始时点：待核验';
+  const identity='\nSIGNAL FIELD / 信号简报';
+  const compact='\n信号简报';
+  const divider='\n──────────';
+  const options=[identity+timing+divider,compact+timing,identity+divider,compact,''];
+  for(const header of options){
+    const text=heading+header+body;
+    if([...text].length<=maxChars)return text;
+  }
+  // Never silently cut a risk or source line. An invalid caller budget fails closed.
+  throw Error('原消息超过长度预算');
+}
+
 function buildAssistantMessage(input, {now=Date.now(),maxChars=MAX_MESSAGE_CHARS}={}) {
   clock(now);
   const event=record(input);
@@ -340,11 +362,9 @@ function buildAssistantMessage(input, {now=Date.now(),maxChars=MAX_MESSAGE_CHARS
   const budget=Math.floor((maxChars-[...heading+footer].length-28)/4);
   const renderedSections={conclusion:clipped(sections.conclusion,budget),basis:clippedLines(sections.basis,budget),
     conditions:clipped(sections.conditions,budget),risks:clipped(sections.risks,budget)};
-  // Preserve all original sections and length budget; separate paragraphs in the message bubble.
-  const text=heading+'\n\n结论：'+renderedSections.conclusion+
-    '\n\n依据：'+renderedSections.basis+'\n\n条件：'+renderedSections.conditions+
-    '\n\n风险：'+renderedSections.risks+footer;
   const judgedAt=time(event.judgedAt,now),sourceAt=time(event.sourceAt,now);
+  // Layout is created before the original content fingerprint and delivery review.
+  const text=renderSignalBriefText(heading,renderedSections,footer,{maxChars,sourceAt,judgedAt,sourceKnown:!!short(event.source),now});
   const result={schemaVersion:1,center:event.center,kind:short(event.kind,80),
     eventId:short(event.eventId,160),judgedAt,source:short(event.source,160),sourceAt,
     evidenceStatus:judgedAt!==null&&sourceAt!==null&&sourceAt<=judgedAt&&short(event.source)&&basis.length?'documented':'unknown',
@@ -355,5 +375,5 @@ function buildAssistantMessage(input, {now=Date.now(),maxChars=MAX_MESSAGE_CHARS
   return result;
 }
 
-module.exports={CENTERS,MAX_STOCKS,MAX_MESSAGE_CHARS,buildAssistantMessage,projectAssistantStock,
+module.exports={CENTERS,MAX_STOCKS,MAX_MESSAGE_CHARS,buildAssistantMessage,renderSignalBriefText,projectAssistantStock,
   assistantCandidateScope,groupAssistantCandidates,classifyAssistantOpportunity,projectAssistantFunds};

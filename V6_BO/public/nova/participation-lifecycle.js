@@ -329,8 +329,9 @@ export function renderParticipationLifecycle(ctx,{scope='all'}={}){
     const currentQuote=()=>observed.quoteStatus==='current'&&Number.isFinite(at(observed.currentQuoteAt))&&
       at(observed.currentQuoteAt)<=Date.now()&&Date.now()-at(observed.currentQuoteAt)<=15000;
     const deadlines=[at(observed.currentQuoteAt)+15001];
-    const card=h('article',{class:'fy-panel fy-stack','data-confirmed-position':position.positionId},
+    const card=h('article',{class:'fy-panel fy-stack fy-signal-confirmed-position','data-confirmed-position':position.positionId,'data-signal-account-scope':'confirmed'},
       h('h3',{},text(position.name)+' '+position.symbol+' · '+(position.quantity>0?'已确认持仓':'已清仓')),
+      h('small',{class:'fy-signal-account-scope'},'用户确认成交 · 非券商认证 · 独立持仓周期'),
       h('p',{class:'fy-note'},readout(()=>closed?'本期已清仓':!currentQuote()?'当前报价或监测待核验，不代表风险解除':list(observed.alerts).length?'原监测有提醒，请先核对风险与限制':'本次原监测未列出提醒，不代表无风险',deadlines)),
       facts([['实际数量',format(position.quantity,0)+' 股'],['可卖数量',number(position.availableToSell)===null?'待核对':format(position.availableToSell,0)+' 股'],
         ['当前成本价',amount(position.costPrice)],['剩余成本',cents(position.costCents)],['已实现盈亏',cents(position.realizedPnlCents)],

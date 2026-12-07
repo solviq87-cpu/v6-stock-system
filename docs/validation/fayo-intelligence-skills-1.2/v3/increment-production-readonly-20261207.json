@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "scope": [
+    "41-F01",
+    "41-F02",
+    "41-F03",
+    "Radar-R24"
+  ],
+  "sampleBeijing": [
+    "2026-12-07T18:51:56.719+08:00",
+    "2026-12-07T18:54:04.758+08:00"
+  ],
+  "operations": "Existing authorized read-only tools and source reads; no production mutation, supplier call, external message or trade.",
+  "runtime": {
+    "appVersion": "20261205aa",
+    "serverJsBytes": 2003061,
+    "serverJsSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+    "exactGitTreeProven": false,
+    "loadedMatchesDiskMethod": "mtime, process start and version cross-check; not complete loaded-module provenance"
+  },
+  "identityGap": {
+    "sourceJsonAppVersion": "20261126ab",
+    "sourceJsonCommit": "bfbd9a84ccdade1392e8a4428cb8fa2f252a1ac8",
+    "sourceJsonPR": 636,
+    "currentSourceManifestMatchesRuntime": false
+  },
+  "independentRecoveryAvailable": false,
+  "independentRecoveryGap": "Current gateway is embedded in server.js; this connection provides no platform lifecycle or out-of-band start/rollback entry.",
+  "logs": {
+    "selectedLogMtimeBeijing": "2026-12-06T02:35:37.063+08:00",
+    "sampleProcessStartedBeijing": "2026-12-07T18:51:53.039+08:00",
+    "boundToCurrentProcess": false,
+    "boundary": "Returned failures retain historical identity; no current exit cause inferred."
+  },
+  "apiProbe": {
+    "getRequests": 16,
+    "http200": 16,
+    "lockedResponses": 14,
+    "fullBusinessAcceptance": false
+  },
+  "archives": {
+    "existingColdTarIntegrityPass": 3,
+    "latestArchiveDay": "2026-12-04",
+    "currentPrivateStateDay": "2026-12-07",
+    "currentCompletePrivateRestoreProven": false
+  },
+  "gatewaySource": {
+    "sha256": "13cb03c7c507555e03e52629e0b92a1a8c8fa9434088aae03f29cf878667c9ba",
+    "trackedInCurrentRepository": false,
+    "restoreDrillTarMembers": [
+      "server.js",
+      "package.json"
+    ],
+    "rollbackTarBranchMembers": [
+      "server.js",
+      "package.json"
+    ],
+    "directoryBackupBranch": "separate traversal; do not generalize two-file limitation to every backup format",
+    "completeProgramTarRollbackProven": false
+  },
+  "quoteBoundary": {
+    "displaySnapshotDay": "20261207",
+    "indexOriginalQuoteMinute": "14:57",
+    "limitPoolDay": "20261204",
+    "reviewPoolDay": "20261204",
+    "someFieldDates": null,
+    "recoveryPhase": "searching",
+    "sentiment": "未判定",
+    "realMarketBatchAcceptance": false
+  },
+  "unchangedAcceptance": {
+    "newFormalIds": [],
+    "radarRegistered": 23,
+    "radarDenominator": 24,
+    "r12Boundary": "Original true full-market batch evidence still needs tracing; 5581 in PR831 is deterministic synthetic input."
+  },
+  "nextRequired": [
+    "Use existing platform independent lifecycle/rollback control and obtain actual evidence.",
+    "Bind accurate program manifest and current-process log identity without overwriting private state.",
+    "Verify complete coordinated program restore and latest authorized private data continuity before any release.",
+    "Use legitimate authorized business session for currently locked endpoints; never bypass access-code gates."
+  ],
+  "rawPrivateEvidence": "Kept outside public repository; full gateway source and private runtime metadata are not included."
+}

@@ -6,6 +6,7 @@ const path=require('node:path');
 const os=require('node:os');
 const vm=require('node:vm');
 const {buildFayoStatic,validateArtifact,SCOPE}=require('./build-fayo-static');
+const {packPublicText}=require('./pack-fayo-public-text');
 const {buildWorkBuddyStatic,parseStaticRelease,MAX_BYTES}=require('./build-workbuddy-static');
 function fixture(){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-artifact-')),frontend=path.join(dir,'nova');fs.mkdirSync(frontend);
@@ -142,12 +143,18 @@ test('the actual native FAYO source passes the unchanged static publisher valida
  try{
   const outputFile=path.join(dir,'fayo.html'),built=await buildFayoStatic({outputFile});
   assert.match(built.html,/<title>绯曜 FAYO/);assert.equal(built.embeddedCatalogCount,53);assert.ok(built.sizeBytes<=MAX_BYTES-1024,'standalone must reserve release metadata space');
+  console.log('FAYO actual standalone bytes: '+built.sizeBytes+' / '+(MAX_BYTES-1024));
   assert.ok(built.sources.every(s=>s.file==='../assets/model-library-catalog.json'||!s.file.includes('..')));
   assert.ok(built.sources.some(s=>s.file==='research.js'));assert.ok(built.sources.some(s=>s.file==='operations.js'));
   for (const resource of ['shortline-sheet.css','shortline/overview.css','shortline/sample-kline.csv']) {
     const expected=fs.readFileSync(path.join(__dirname,'../public/nova',resource)).toString('base64');
     assert.ok(built.sources.some(source=>source.file===resource),resource+' recorded in build manifest');
-    assert.ok(built.html.includes(';base64,'+expected),resource+' is available offline');
+    if(resource==='shortline/sample-kline.csv'){
+      const packed=built.html.match(/const fayoEmbeddedSampleKlineUrl="data:text\/csv;charset=utf-8;base64,"\+unpack\("([A-Za-z0-9+/=]+)"\);/);
+      assert.ok(packed,'sample download is embedded as losslessly packed bytes');
+      assert.equal(require('node:zlib').inflateRawSync(Buffer.from(packed[1],'base64')).toString('utf8'),expected,'decoded original data URL payload must match every source byte');
+      assert.equal(built.sources.find(source=>source.file===resource).sha256,require('node:crypto').createHash('sha256').update(Buffer.from(expected,'base64')).digest('hex'));
+    }else assert.ok(built.html.includes(';base64,'+expected),resource+' is available offline');
     assert.ok(!built.html.includes('/nova/'+resource),resource+' no longer requires a separate request');
   }
   assert.doesNotThrow(()=>validateArtifact(built.html));
@@ -279,4 +286,81 @@ test('standalone insertion preserves literal JavaScript replacement sequences',a
   vm.createContext(sandbox);vm.runInContext(script(built.html),sandbox);
   assert.deepEqual(Array.from(sandbox.literalDollars),literal);
  }finally{f.close();}
+});
+
+test('packed public sample CSV reconstructs the exact original data URL without a network asset request',async()=>{
+ const f=fixture();try{
+  fs.mkdirSync(path.join(f.frontendDir,'shortline'));
+  const csv='date,close,备注\r\n'+Array.from({length:512},(_,i)=>'2026-12-04,'+(100+i)+',样例\r\n').join('');
+  const file=path.join(f.frontendDir,'shortline/sample-kline.csv');
+  fs.writeFileSync(file,csv);
+  fs.appendFileSync(path.join(f.frontendDir,'app.js'),"\nglobalThis.sampleDownload='/nova/shortline/sample-kline.csv';");
+  const built=await buildFayoStatic(f),again=await buildFayoStatic({...f,outputFile:undefined});
+  assert.equal(built.html,again.html);
+  assert.doesNotMatch(built.html,/\/nova\/shortline\/sample-kline\.csv/);
+  const calls=[],sandbox={location:new URL('https://actual-backend.example/review.html'),URL,Request,Response,DOMException,Promise,console,navigator:{},atob,btoa,TextDecoder,TextEncoder,fetch:async(...args)=>{calls.push(args);throw Error('network not allowed');}};
+  vm.createContext(sandbox);vm.runInContext(script(built.html),sandbox);
+  assert.equal(sandbox.sampleDownload,'data:text/csv;charset=utf-8;base64,'+Buffer.from(csv).toString('base64'));
+  assert.equal(calls.length,0);
+  assert.equal(fs.readFileSync(file,'utf8'),csv);
+  assert.equal(built.sources.find(s=>s.file==='shortline/sample-kline.csv')?.sha256,require('node:crypto').createHash('sha256').update(csv).digest('hex'));
+  const previous=fs.readFileSync(f.outputFile,'utf8');
+  fs.writeFileSync(file,csv+"\napi_key='synthetic-not-for-publishing'");
+  await assert.rejects(buildFayoStatic(f),/embedded credential/);
+  assert.equal(fs.readFileSync(f.outputFile,'utf8'),previous);
+ }finally{f.close();}
+});
+
+test('public prose packing preserves original values, syntax boundaries, property keys and directives',()=>{
+ const ts=require('../../V6_WEB/node_modules/typescript'),{inflateRawSync}=require('node:zlib');
+ const prose='研究记录必须保留完整原始数据来源与明确的交易日证据，未知状态不得冒充成功。';
+ const key='这是一个很长的原始公开属性名称不能被改写或删除而影响对象身份';
+ const values=Array.from({length:1200},(_,i)=>prose+' 第'+i+'条');
+ const source='(()=>{"use strict";const values='+JSON.stringify(values)+';const obj={'+JSON.stringify(key)+':'+JSON.stringify(prose)+'};function report(){return'+JSON.stringify(prose)+';}globalThis.out={values,obj,name:report.name,message:report(),text:'+JSON.stringify(prose)+'+"！",other:"/api/research",template:'+String.fromCharCode(96)+prose+String.fromCharCode(96)+'};})();';
+ const result=packPublicText(source,ts);
+ assert.ok(result.packed&&result.count>1000);
+ assert.ok(result.bundle.includes(JSON.stringify(key)));assert.ok(result.bundle.includes('"use strict"'));
+ assert.ok(result.bundle.includes(String.fromCharCode(96)+prose+String.fromCharCode(96)));
+ assert.ok(result.bundle.includes('"/api/research"'));assert.ok(result.bundle.includes('return(__fyT['));
+ const a={},b={__fyT:Object.freeze(JSON.parse(inflateRawSync(Buffer.from(result.packed,'base64')).toString('utf8')))};
+ vm.runInNewContext(source,a);vm.runInNewContext(result.bundle,b);
+ assert.equal(JSON.stringify(a.out),JSON.stringify(b.out));assert.equal(b.out.name,'report');
+ assert.equal(packPublicText('const x="短句";',ts).packed,null);
+ assert.throws(()=>packPublicText('const __fyT=1;',ts),/Reserved/);
+ assert.throws(()=>packPublicText('const a = ;',ts),/cannot be parsed/);
+ assert.ok(Buffer.byteLength(result.bundle)+result.packed.length<Buffer.byteLength(source));
+});
+
+test('large native public text uses the shared offline decoder and leaves native files intact',async()=>{
+ const f=fixture();try{
+  const prose='研究记录必须保留完整原始数据来源与明确的交易日证据，未知状态不得冒充成功。';
+  const messages=Array.from({length:1200},(_,i)=>prose+' 第'+i+'条');
+  const app=path.join(f.frontendDir,'app.js');
+  fs.appendFileSync(app,'\nglobalThis.fayoPublicTextFixture='+JSON.stringify(messages)+';');
+  const source=fs.readFileSync(app,'utf8'),built=await buildFayoStatic(f),again=await buildFayoStatic({...f,outputFile:undefined});
+  assert.equal(built.html,again.html);assert.match(built.html,/const __fyT=Object\.freeze\(JSON\.parse\(unpack\("/);
+  assert.ok(!built.html.includes(messages[500]));
+  const calls=[],sandbox={location:new URL('https://fixture.invalid/'),URL,Request,Response,DOMException,Promise,console,navigator:{},atob,btoa,TextDecoder,TextEncoder,fetch:async(...args)=>{calls.push(args);throw Error('network not allowed');}};
+  vm.createContext(sandbox);vm.runInContext(script(built.html),sandbox);
+  assert.deepEqual(Array.from(sandbox.fayoPublicTextFixture),messages);assert.equal(calls.length,0);
+  assert.equal(fs.readFileSync(app,'utf8'),source);
+  assert.doesNotThrow(()=>buildWorkBuddyStatic({sourceFile:f.outputFile,sha:'b'.repeat(40)}));
+ }finally{f.close();}
+});
+
+test('repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal',()=>{
+ const ts=require('../../V6_WEB/node_modules/typescript'),{inflateRawSync}=require('node:zlib');
+ const repeated='原依据待核验',unique='尚待独立核验',tiny='保留原记录';
+ const source='globalThis.labels='+JSON.stringify(Array(1600).fill(repeated).concat(unique,tiny))+
+  ';globalThis.record={'+JSON.stringify(repeated)+':1};';
+ const packed=packPublicText(source,ts);assert.ok(packed.packed);
+ const dictionary=JSON.parse(inflateRawSync(Buffer.from(packed.packed,'base64')).toString('utf8'));
+ assert.equal(dictionary.filter(value=>value===repeated).length,1);
+ assert.equal(dictionary.includes(unique),false);assert.equal(dictionary.includes(tiny),false);
+ assert.ok(packed.bundle.includes(JSON.stringify(unique)));assert.ok(packed.bundle.includes(JSON.stringify(tiny)));
+ assert.ok(packed.bundle.includes(JSON.stringify(repeated)+':1'),'object keys retain the exact original identity');
+ const before={},after={__fyT:Object.freeze(dictionary)};
+ vm.runInNewContext(source,before);vm.runInNewContext(packed.bundle,after);
+ assert.equal(JSON.stringify(after.labels),JSON.stringify(before.labels));assert.equal(JSON.stringify(after.record),JSON.stringify(before.record));
+ assert.ok(Buffer.byteLength(packed.bundle)+packed.packed.length<Buffer.byteLength(source)-4096);
 });

@@ -1,0 +1,17 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const api=import('../public/nova/strategy-comparison-view.mjs');
+let evidenceCoverage,paperMetric,researchDisplayPhase;
+test("有效覆盖分母与分子",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>evidenceCoverage(3,4).percent===75)(),true);});
+test("合法零覆盖不补值",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>evidenceCoverage(0,4).percent===0)(),true);});
+test("零分母不计算百分比",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>evidenceCoverage(0,0).kind==='empty'&&evidenceCoverage(0,0).percent===null)(),true);});
+test("缺失或超出分母均不绘制",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>[evidenceCoverage(null,4),evidenceCoverage(5,4),evidenceCoverage(1.5,4),evidenceCoverage(-1,4),evidenceCoverage(1,Infinity)].every(r=>r.kind==='unknown'&&r.percent===null))(),true);});
+test("极大合法分母结果仍有限",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>evidenceCoverage(Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER).percent===100)(),true);});
+test("合法零纸面结果保留",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>paperMetric(0,true)===0)(),true);});
+test("未评估不显示伪造结果",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>paperMetric(23,false)===null&&paperMetric(0,false)===null)(),true);});
+test("非数值不显示为收益",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>paperMetric('0',true)===null&&paperMetric(NaN,true)===null&&paperMetric(null,true)===null)(),true);});
+test("历史资料与显式本次回执分开",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>researchDisplayPhase({archive:true}).state==='archive'&&researchDisplayPhase({archive:true,explicit:true}).state==='read')(),true);});
+test("封存标识不因显式读取升格",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>researchDisplayPhase({explicit:true,archiveHash:true}).state==='archive')(),true);});
+test("空记录与归档缺失分开",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>researchDisplayPhase({empty:true}).state==='empty'&&researchDisplayPhase({archive:true,missing:true,empty:true}).state==='missing')(),true);});
+test("普通读取不认证实时或新计算",async()=>{({evidenceCoverage,paperMetric,researchDisplayPhase}=await api);assert.equal((()=>researchDisplayPhase({}).label==='已读取资料 · 以原证据时点为准')(),true);});
+test('unrecognized strategy replay state remains unverified',async()=>{const {strategyReplayStatus}=await api;assert.equal(strategyReplayStatus('constructor'),'原状态待核验');assert.equal(strategyReplayStatus('paper-estimate'),'纸面估算');assert.equal(strategyReplayStatus(null),'原状态待核验');});

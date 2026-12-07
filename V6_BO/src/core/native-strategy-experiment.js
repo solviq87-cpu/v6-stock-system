@@ -10,15 +10,18 @@ const {SYSTEMS}=require('./independent-strategy-attribution');
 const {buildRunAudit}=require('./unified-run-audit');
 const {validateDataset}=require('./historical-validation');
 const REGISTER='native-strategy-experiment-registration-v1',RESULT='native-strategy-experiment-result-v1',FAILED='native-strategy-experiment-failed-v1';
+const PAUSED='native-strategy-experiment-paused-v1',RESUMED='native-strategy-experiment-resumed-v1';
+const EXECUTION_BOUNDARY='before-original-synchronous-replay';
 const flags={...S.FLAGS,historicalOnly:true,rankingAuthorized:false,autoPromotion:false,verifiedLive:false};
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const jsonHash=x=>sha(JSON.stringify(x));
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 function experimentOptions(history,options,validation){
  const e=options.experiment;
- if(!plain(e)||Object.keys(e).some(k=>!['root','experimentId','seed','portfolioConfig'].includes(k))||
+ if(!plain(e)||Object.keys(e).some(k=>!['root','experimentId','seed','portfolioConfig','action'].includes(k))||
   typeof e.root!=='string'||typeof e.experimentId!=='string'||!/^\w[\w-]{0,47}$/.test(e.experimentId)||
-  e.seed!==undefined&&(!Number.isSafeInteger(e.seed)||e.seed<0||e.seed>0xffffffff))throw Error('实验需要私有目录、唯一ID与可选32位种子');
+  e.seed!==undefined&&(!Number.isSafeInteger(e.seed)||e.seed<0||e.seed>0xffffffff)||
+  e.action!==undefined&&!['run','pause','resume'].includes(e.action))throw Error('实验需要私有目录、唯一ID、可选32位种子与有效操作');
  const location=S.privateRoot(e.root),programRoot=path.resolve(__dirname,'../..');
  if(location===programRoot||location===path.dirname(programRoot)||['src','scripts','config','strategies','node_modules'].some(dir=>{
   const protectedDir=path.join(programRoot,dir);return location===protectedDir||location.startsWith(protectedDir+path.sep);
@@ -32,7 +35,7 @@ function experimentOptions(history,options,validation){
  if(requested!==undefined&&!plain(requested))throw Error('实验资金与成本配置无效');
  const portfolioConfig=comparisonConfig({initialCash:1000000,...requested});
  if(portfolioConfig.startDay>=validation.barsPerStock)throw Error('实验起点超过历史覆盖');
- return {...options,now,portfolioConfig,experiment:{root:e.root,experimentId:e.experimentId,seed:e.seed??0}};
+ return {...options,now,portfolioConfig,experiment:{root:e.root,experimentId:e.experimentId,seed:e.seed??0,action:e.action??'run'}};
 }
 function sourceObservation(){
  const root=path.resolve(__dirname,'../..'),modules=[];let bytes=0;
@@ -125,12 +128,34 @@ function registration(events,id){
  if(matches.length>1)throw Error('实验登记身份冲突，禁止复用或自动重放');
  return matches[0];
 }
+// A pause is durable only before the original bounded synchronous replay.
+// Resume consumes that exact receipt once; it cannot restart failed, running
+// or interrupted work or replace a completed account. Readers use this same
+// state validation, so a contradictory pause cannot expose a favorable result.
+function experimentLifecycle(events,reg){
+ const linked=events.filter(e=>e.kind==='diagnostic'&&[RESULT,FAILED,PAUSED,RESUMED].includes(e.data?.type)&&e.data.registrationId===reg.hash);
+ const terminal=linked.filter(e=>[RESULT,FAILED].includes(e.data.type)),pauses=linked.filter(e=>e.data.type===PAUSED),resumes=linked.filter(e=>e.data.type===RESUMED);
+ const out={linked,terminal,pause:pauses[0]??null,resume:resumes[0]??null,error:null};
+ if(!archivePermissionSafe(reg.data)||linked.some(e=>!archivePermissionSafe(e.data)||e.sequence<=reg.sequence||e.recordedAt<reg.recordedAt))out.error='contradictory-research-authority';
+ else if(terminal.length>1)out.error='conflicting-terminal-evidence';
+ else if(pauses.length>1||resumes.length>1||
+  pauses.some(e=>e.data.executionBoundary!==EXECUTION_BOUNDARY)||
+  resumes.some(e=>!out.pause||e.data.executionBoundary!==EXECUTION_BOUNDARY||e.data.pauseId!==out.pause.hash||e.sequence<=out.pause.sequence||e.recordedAt<out.pause.recordedAt)||
+  terminal.some(e=>out.pause&&!out.resume||out.resume&&(e.data.resumeId!==out.resume.hash||e.sequence<=out.resume.sequence||e.recordedAt<out.resume.recordedAt)||!out.resume&&Object.hasOwn(e.data,'resumeId')))out.error='conflicting-lifecycle-evidence';
+ return out;
+}
+function requireLifecycle(events,reg){
+ const state=experimentLifecycle(events,reg);
+ if(state.error==='contradictory-research-authority')throw Error('实验原回执权限或时序冲突，禁止复用');
+ if(state.error==='conflicting-terminal-evidence')throw Error('实验原完成/失败回执冲突，禁止复用或自动重放');
+ if(state.error)throw Error('实验暂停/恢复回执身份或时序冲突，禁止执行或复用');
+ return state;
+}
 function reusableExperiment(events,reg,history){
- const prior=events.filter(e=>e.kind==='diagnostic'&&[RESULT,FAILED].includes(e.data?.type)&&e.data.registrationId===reg.hash);
- if(!archivePermissionSafe(reg.data)||prior.some(e=>!archivePermissionSafe(e.data)||e.sequence<=reg.sequence||e.recordedAt<reg.recordedAt))
-  throw Error('实验原回执权限或时序冲突，禁止复用');
- if(prior.length>1)throw Error('实验原完成/失败回执冲突，禁止复用或自动重放');
+ const {terminal:prior,pause,resume}=requireLifecycle(events,reg);
  if(prior[0]?.data.type===FAILED)throw Error('实验失败记录已保留，禁止自动重试或覆盖；请审查后使用新实验ID');
+ if(!prior.length&&pause&&!resume)return pausedResponse(reg,pause,true);
+ if(!prior.length&&resume)throw Error('实验恢复记录之后无完整结果，需审查中断状态；禁止自动重试');
  if(!prior.length)throw Error('实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果');
  const result=prior[0],report=result.data.report;
  if(!archiveReportReadable(report,reg.data)||report.asOf!==history.asOf)throw Error('实验原报告权限、冻结身份或截至日不一致，禁止复用');
@@ -139,8 +164,11 @@ function reusableExperiment(events,reg,history){
 function response(reg,result,reused){return {schemaVersion:1,mode:'registered-native-strategy-experiment',
  experiment:{id:reg.data.experimentId,registrationId:reg.hash,resultId:result.hash,registeredAt:reg.recordedAt,
   completedAt:result.recordedAt,state:'completed-research-not-certified',reused},report:result.data.report,...flags};}
+function pausedResponse(reg,pause,reused){return {schemaVersion:1,mode:'registered-native-strategy-experiment',
+ experiment:{id:reg.data.experimentId,registrationId:reg.hash,registeredAt:reg.recordedAt,pauseId:pause.hash,
+  pausedAt:pause.recordedAt,resultId:null,completedAt:null,state:'paused-before-replay',executionBoundary:EXECUTION_BOUNDARY,reused},report:null,...flags};}
 function projectDiagnostic(event){
- const d=event?.data;if(![REGISTER,RESULT,FAILED].includes(d?.type))return null;
+ const d=event?.data;if(![REGISTER,RESULT,FAILED,PAUSED,RESUMED].includes(d?.type))return null;
  const fingerprint=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)?x:null;
  const id=typeof d.experimentId==='string'&&/^\w[\w-]{0,47}$/.test(d.experimentId)?d.experimentId:null;
  const capital=d.configuration?.initialCash;
@@ -149,7 +177,7 @@ function projectDiagnostic(event){
  return {id:fingerprint(event.hash),type:d.type,recordedAt:Number.isSafeInteger(event.recordedAt)&&event.recordedAt>0&&event.recordedAt<=8e15?event.recordedAt:null,
   registrationId:fingerprint(d.type===REGISTER?event.hash:d.registrationId),
   experimentId:d.type===REGISTER?id:null,
-  status:d.type===REGISTER?'registered-historical-experiment':d.type===RESULT?'completed-research-not-certified':'failed-research-experiment',
+  status:d.type===REGISTER?'registered-historical-experiment':d.type===RESULT?'completed-research-not-certified':d.type===FAILED?'failed-research-experiment':d.type===PAUSED?'paused-before-replay':'resumed-awaiting-terminal-evidence',
   initialCash:d.type===REGISTER&&typeof capital==='number'&&Number.isFinite(capital)&&capital>0&&capital<=1e15?capital:null,
   programFingerprint:d.type===REGISTER?fingerprint(d.implementation?.fingerprint):null,
   reportReference:d.type===RESULT&&plain(d.report)?fingerprint(event.hash):null,...flags};
@@ -157,12 +185,13 @@ function projectDiagnostic(event){
 function runRegisteredExperiment({history,options},execute){
  // Keep the writer boundary safe for future internal consumers as well as CLI.
  options=experimentOptions(history,options,validateDataset(history));
- const clean=manifest(history,options),id=clean.experimentId,root=S.privateRoot(options.experiment.root,true);
+ const clean=manifest(history,options),id=clean.experimentId,action=options.experiment.action,root=S.privateRoot(options.experiment.root,true);
  // Reuse the existing interprocess lock in a sibling guard; no extra file is
  // placed in the strict workspace journal or any personal account ledger.
  return withAccountLock(root+'.native-experiment-'+id,()=>{
   const events=S.readEvents(root),old=registration(events,id),requestId='arena_register_'+id;
   if(old&&S.digest(old.data)!==S.digest(clean))throw Error('实验ID已冻结，不能更改数据、参数、版本、种子或源码观察');
+  if(!old&&action==='resume')throw Error('实验没有原暂停登记，不能恢复或创建替代实验');
   if(!old&&events.some(e=>e.requestId===requestId))throw Error('实验请求ID已被其他研究占用');
   const reg=old||S.appendEvent(root,'diagnostic',clean,{requestId,beforeCommitLocked:ctx=>{
    const found=registration(ctx.events,id);if(found&&found.requestId!==requestId)throw Error('实验身份并发冲突');
@@ -170,10 +199,28 @@ function runRegisteredExperiment({history,options},execute){
   }});
   // The original journal can return an idempotently reused registration
   // even if the pre-append snapshot did not see it. Never replay that trial.
+  let resume=null;
   if(old||reg.reused){
    const current=old?events:S.readEvents(root),found=registration(current,id);
    if(!found||found.hash!==reg.hash||S.digest(found.data)!==S.digest(clean))throw Error('实验登记身份冲突，禁止复用或自动重放');
-   return reusableExperiment(current,found,history);
+   const state=requireLifecycle(current,found);
+   if(action==='pause'&&(state.terminal.length||state.resume))throw Error('原实验已执行或完成，不能倒退为暂停');
+   if(action!=='resume'||!state.pause||state.resume||state.terminal.length)return reusableExperiment(current,found,history);
+   resume=S.appendEvent(root,'diagnostic',{type:RESUMED,registrationId:reg.hash,pauseId:state.pause.hash,executionBoundary:EXECUTION_BOUNDARY,...flags},
+    {requestId:'arena_resume_'+id,beforeCommitLocked:ctx=>{
+     const latest=requireLifecycle(ctx.events,reg);
+     if(latest.pause?.hash!==state.pause.hash||latest.terminal.length||latest.resume&&!ctx.reused)throw Error('实验暂停状态已变化，禁止重复恢复');
+     return true;
+    }});
+   if(resume.reused)return reusableExperiment(S.readEvents(root),reg,history);
+  }else if(action==='pause'){
+   const pause=S.appendEvent(root,'diagnostic',{type:PAUSED,registrationId:reg.hash,executionBoundary:EXECUTION_BOUNDARY,...flags},
+    {requestId:'arena_pause_'+id,beforeCommitLocked:ctx=>{
+     const state=requireLifecycle(ctx.events,reg);
+     if(state.terminal.length||state.resume||state.pause&&!ctx.reused)throw Error('实验已执行或暂停身份冲突');
+     return true;
+    }});
+   return pausedResponse(reg,pause,Boolean(pause.reused));
   }
   try{
    const executed=execute();if(executed?.then)throw Error('实验须使用原有界同步回放器');
@@ -189,16 +236,16 @@ function runRegisteredExperiment({history,options},execute){
    const report=Object.fromEntries(['mode','datasetFingerprint','asOf','coverage','audit','independentPortfolios','strategyDiagnostics','strategyComparison','gate','warnings'].map(k=>[k,value[k]]));
    report.nativeEvaluatorVersions=versions;
    if(!archiveReportReadable(report,reg.data))throw Error('原归档报告权限或冻结身份不一致');
-   const result=S.appendEvent(root,'diagnostic',{type:RESULT,registrationId:reg.hash,report,...flags},{requestId:'arena_result_'+id});
+   const result=S.appendEvent(root,'diagnostic',{type:RESULT,registrationId:reg.hash,...(resume?{resumeId:resume.hash}:{}),report,...flags},{requestId:'arena_result_'+id});
    return response(reg,result,false);
   }catch(error){
    // Fixed reason avoids copying stack paths, provider URLs or credentials.
    // The original exception still reaches the authorized local caller.
-   try{S.appendEvent(root,'diagnostic',{type:FAILED,registrationId:reg.hash,
+   try{S.appendEvent(root,'diagnostic',{type:FAILED,registrationId:reg.hash,...(resume?{resumeId:resume.hash}:{}),
     reason:'原统一回放或完整结果归档未完成；未删失败、未截断证据、未编造成交',...flags},{requestId:'arena_failed_'+id});}
    catch{if(error&&typeof error==='object')error.experimentFailureArchive='unavailable';}
    throw error;
   }
  });
 }
-module.exports={experimentOptions,runRegisteredExperiment,projectDiagnostic,archivePermissionSafe,archiveReportReadable,REGISTER,RESULT,FAILED};
+module.exports={experimentOptions,runRegisteredExperiment,projectDiagnostic,experimentLifecycle,archivePermissionSafe,archiveReportReadable,REGISTER,RESULT,FAILED,PAUSED,RESUMED};
