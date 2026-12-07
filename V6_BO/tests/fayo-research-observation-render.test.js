@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../public/nova/research.js'),'utf8');
+const coverageSource=fs.readFileSync(path.join(__dirname,'../public/nova/strategy-comparison-view.mjs'),'utf8');
 const original=source.slice(source.indexOf('function renderReport('),source.indexOf('\nfunction workbench('));
 async function render(result){
  const {projectSixPatternReadout}=await import('../public/nova/native-pattern-readout.mjs');
@@ -8,7 +9,15 @@ async function render(result){
  const node=(...values)=>{const out={values,append(...children){this.values.push(...children);}};nodes.push(out);return out;};
  const append=(parent,...children)=>{parent.append(...children.flat(Infinity).filter(x=>x!=null));return parent;};
  const dataTable=(columns,rows)=>{const table={headers:Array.from(columns,([label])=>label),cells:Array.from(rows,row=>Array.from(columns,([,get])=>get(row)))};tables.push(table);return node(table);};
- const c=vm.createContext({Object,Array,Number,Set,projectSixPatternReadout,append,dataTable,labels:{},arr:x=>Array.isArray(x)?x:[],clock:String,val:x=>x??'未知',finite:Number.isFinite,
+ // Execute the actual imported coverage helper with the same isolated DOM factory.
+ const coverage=vm.createContext({h:node});
+ for(const name of ['evidenceCoverage','evidenceCoverageMeter']){
+  const start=coverageSource.indexOf('export function '+name+'(');
+  const end=coverageSource.indexOf('\n}',start)+2;
+  assert.ok(start>=0&&end>start,'coverage helper must be present in native source: '+name);
+  vm.runInContext(coverageSource.slice(start,end).replace(/^export /,''),coverage);
+ }
+ const c=vm.createContext({Object,Array,Number,Set,projectSixPatternReadout,evidenceCoverageMeter:coverage.evidenceCoverageMeter,append,dataTable,labels:{},arr:x=>Array.isArray(x)?x:[],clock:String,val:x=>x??'未知',finite:Number.isFinite,
   n:node,box:(...x)=>{boxes.push(x);events.push({kind:'box',label:x[0]});return node(...x);},facts:node,metrics:x=>{metrics.push(x);events.push({kind:'metrics'});return node(x);},toolbar:node,
   btn:(label,click)=>{buttons.push({label,click});return node(label);},download:(...x)=>downloads.push(x),
   readingLayer:x=>x,professionalDetail:node,evidenceTree:x=>{evidence.push(x);return node(x);},empty:node,
@@ -78,4 +87,8 @@ test('invalid six-pattern receipt renders uncertainty without a stale pattern ta
  const old=await render({result:{stock:{symbol:'600001'},systems:[{label:'原策略',known:0,total:14,status:'unknown'}]}});
  assert.equal(old.tables.length,0);
  assert.ok(!old.boxes.some(x=>String(x[0]).startsWith('六类形态')));
+ const coverageBox=old.boxes.find(x=>x[0]==='原策略');
+ assert.ok(coverageBox,'original strategy report must remain visible');
+ assert.match(JSON.stringify(coverageBox),/0 \/ 14 项有记录/);
+ assert.match(JSON.stringify(coverageBox),/width:0\.000%/);
 });
