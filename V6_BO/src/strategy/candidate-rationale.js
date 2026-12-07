@@ -27,6 +27,9 @@ function candidateReviewPriority(item,rationale,{sourceStatus='unknown',studyBlo
   const ref=list(rationale?.evidenceReferences).find(r=>r?.kind===kind);
   if(!validTime(ref?.observedAt)||!validTime(rationale?.asOf)||ref.observedAt>rationale.asOf)
    missing.push(label+'原始观测时点未提供或无效，不能认证当前事实');
+  if(kind==='sector'&&(ref?.effectiveFrom!=null||ref?.effectiveTo!=null)&&
+    !sectorMembershipWindow(ref,{asOf:rationale?.asOf}).valid)
+   missing.push('板块成分生效区间待核对');
  }
  if(!score(item?.score))missing.push('有效原策略评分不足');
  if(!s.rules?.length)missing.push('无可追溯规则');
@@ -184,7 +187,6 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
     risks.push('已绑定板块历史阶段风险：'+text(item.sectorRotationResearch.phase,90));
   for (const risk of l.risks || []) risks.push(text(risk));
   for (const risk of resilience?.risks || []) risks.push(text(risk));
-  if(membershipRejected)risks.push('板块成分生效区间待核对');
   for (const news of item?.issuerEvidence?.riskClues || []) risks.push('公告风险标题待核对：' + text(news.title, 100));
   if ((item?.issuerEvidence?.conflicts || []).length) risks.push('公告标题存在正负面冲突，需核对原文');
   const price=identityOK&&binding!=='ambiguous'?priceObservation(stock,safe,asOf):null;

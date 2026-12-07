@@ -125,6 +125,15 @@ test('L07 original linkage explanation and screen retain the classification inte
  x.item.rationale=candidateRationale(x.item,{stock:x.stock,asOf:at});
  assert.equal(x.item.rationale.sector.status,'unknown');
  assert.equal(x.item.rationale.reviewPriority.lane,'evidence-review');
+ assert.ok(x.item.rationale.reviewPriority.missing.includes('板块成分生效区间待核对'));
+ assert.ok(!x.item.rationale.reviewPriority.riskReasons.includes('板块成分生效区间待核对'));
+ const bearish={...x.item,patterns:{matched:[{side:'bearish',status:'matched',label:'原独立风险'}]}};
+ const risk=candidateRationale(bearish,{stock:x.stock,asOf:at});
+ assert.equal(risk.reviewPriority.lane,'risk-review');
+ assert.ok(risk.reviewPriority.missing.includes('板块成分生效区间待核对'));
+ assert.ok(risk.reviewPriority.riskReasons.includes('看跌形态：原独立风险'));
+ const veto={...x.item,blockedBySafety:true};
+ assert.equal(candidateRationale(veto,{stock:x.stock,asOf:at}).reviewPriority.lane,'blocked');
  // Even a positive stale rationale cannot make the screen archive complete.
  x.item.rationale.sector.status='imported-unverified';
  const ref=x.item.rationale.evidenceReferences.find(v=>v.kind==='sector');
