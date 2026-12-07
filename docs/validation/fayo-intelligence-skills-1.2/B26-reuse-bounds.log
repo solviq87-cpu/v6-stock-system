@@ -1,0 +1,13 @@
+✔ encrypted backup restores verified data; wrong key and corruption never publish destination (202.026754ms)
+✔ single model is unavailable until explicitly supplied, and only passes the explicit prompt (2.08259ms)
+✔ B26 explicit model reuse freezes the dispatched prompt, isolates adapter identities and expires conservatively (0.820043ms)
+✔ B26 shared model admission and response retention stay bounded without extra dispatches (4.931475ms)
+✔ B26 a changed adapter before dispatch and a reversed reuse clock never return old model text (0.785282ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 301.460175

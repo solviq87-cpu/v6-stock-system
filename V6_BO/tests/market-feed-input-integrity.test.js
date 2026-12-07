@@ -107,3 +107,36 @@ test('strict feed cannot launder explicit synthetic or read-only bar provenance 
   assert.equal(legacy.simulated||legacy.historical,true);
  }
 });
+
+test('A25 original backend and browser utility consumers reject sparse rows and contradictory volume without changing strict units or valid zeros',()=>{
+ const backK=require('../src/strategy/kline-bar-validation');
+ const backFeed=require('../src/strategy/feed-quality');
+ const webK=require('../../V6_WEB/src/vendor/kline-bar-validation');
+ const webFeed=require('../../V6_WEB/src/vendor/feed-quality');
+ const webIndicators=require('../../V6_WEB/src/vendor/historical-indicators');
+ for(const [K,F,I] of [[backK,backFeed,{barsToIndicators}],[webK,webFeed,webIndicators]]){
+  const row={open:10,high:11,low:9,close:10,volume:0};
+  const arrayRow=Object.assign([] ,row);
+  assert.equal(K.completeOHLCV(arrayRow),false);
+  assert.equal(K.completeOHLCV({...row,vol:'0'}),true);
+  const valid=[{...row,vol:'0'},{...row,volume:100,vol:100}];
+  assert.equal(I.barsToIndicators(valid).valid,true);
+  assert.equal(F.validateHistoricalBars(valid).usable,true);
+  assert.equal(F.validateHistoricalBarStructure(valid).usable,true);
+  for(const value of [1,'1',' ',false,{},[]]){
+   const bad=[{...row,vol:value},{...row}];
+   assert.equal(I.barsToIndicators(bad).valid,false);
+   assert.equal(F.validateHistoricalBars(bad).usable,false);
+   assert.equal(F.validateHistoricalBarStructure(bad).usable,false);
+  }
+  const sparse=[{...row},,{...row}];
+  assert.equal(I.barsToIndicators(sparse).valid,false);
+  assert.equal(F.validateHistoricalBars(sparse).usable,false);
+  const inherited=Object.create(Array.prototype);
+  inherited[1]=row;Object.setPrototypeOf(sparse,inherited);
+  assert.equal(I.barsToIndicators(sparse).valid,false);
+  assert.equal(F.validateHistoricalBarStructure(sparse).usable,false);
+  assert.equal(F.validateHistoricalBars([{...row,volume:'0'},row]).usable,false,'strict historical entry does not relax numeric share units');
+  assert.equal(I.barsToIndicators([{...row,volume:null,vol:0},row]).valid,true,'legacy alias remains supported');
+ }
+});

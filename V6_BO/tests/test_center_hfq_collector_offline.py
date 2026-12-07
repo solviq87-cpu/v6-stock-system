@@ -5,6 +5,7 @@ import io
 import json
 import pathlib
 import sys
+import types
 import unittest
 from unittest import mock
 
@@ -105,17 +106,25 @@ class CollectorContract(unittest.TestCase):
             return mock.Mock(error_code="0")
         provider.login.side_effect = login
         out = io.StringIO()
-        with mock.patch.dict(sys.modules, {"baostock": provider}), contextlib.redirect_stdout(out):
+        # This fixture supplies the SDK result contract, not an actual socket.
+        # Its guard dependency records the before-login boundary; the separate
+        # transport suite exercises real localhost sockets and byte budgets.
+        guard = mock.Mock(side_effect=lambda: provider.login.assert_not_called())
+        helper = types.SimpleNamespace(install_baostock_transport=guard)
+        with mock.patch.dict(sys.modules, {"baostock": provider, "baostock_transport": helper}), contextlib.redirect_stdout(out):
             self.assertEqual(module.main(ARGS), 0)
+        guard.assert_called_once()
         result = json.loads(out.getvalue())
         self.assertEqual(result["source"], "baostock")
         self.assertNotIn("diagnostic", out.getvalue())
         provider.logout.assert_called_once()
         provider = sdk()
         provider.query_history_k_data_plus.return_value.error_code = "1001"
-        with mock.patch.dict(sys.modules, {"baostock": provider}):
+        guard.reset_mock()
+        with mock.patch.dict(sys.modules, {"baostock": provider, "baostock_transport": helper}):
             with self.assertRaisesRegex(ValueError, "query failed"):
                 module.main(ARGS)
+        guard.assert_called_once()
         provider.logout.assert_called_once()
 
 
