@@ -63,8 +63,11 @@ function quoteSourceIsLiveObservation(row){
  return !explicitQuoteConflict(row)&&sourceObservationBasis(row);
 }
 function quoteSourceIsOffline(row){
- const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
- return explicitlyOfflineLabel(source)||/simulat|readOnlyBackup/i.test(source)||/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source);
+ const sources=[row?.quoteSource,row?.quoteProvider];
+ // The generic source may describe an independent funds stream. Only a
+ // recognised quote-provider alias, not that funds source, can veto a price.
+ if(providerFamily(row?.source)&&row.source!==row.fundsSource)sources.push(row.source);
+ return sources.some(source=>typeof source==='string'&&(explicitlyOfflineLabel(source)||/simulat|readOnlyBackup/i.test(source)||/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)));
 }
 function sourceObservationBasis(row,options){
  return quoteModesAllowUse(row)&&!negativeQuoteDeclaration(row,options)&&!invalidBooleanFlags(row,observationFlags)&&

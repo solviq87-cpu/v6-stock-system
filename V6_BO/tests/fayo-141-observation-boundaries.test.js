@@ -87,3 +87,23 @@ test('141-10 adjusted vendor source aliases are rejected at every simulated exec
  }
  assert.equal(assertUnadjustedExecutionPriceBasis({source:'baostock-adjustflag-3',priceBasis:'unadjusted'}).canTrade,false);
 });
+
+test('141-02 original quote provider aliases retain offline veto through projection',()=>{
+ for(const patch of [{quoteProvider:'tencent-demo'},{source:'tencent-paper'},{quoteProvider:'tencent-mock'}]){
+  const r={...row,...patch},projected={code:r.code,price:r.price,...quotes.quoteSnapshotFields(r)};
+  for(const x of [r,projected]){assert.equal(quotes.quoteObservationView(x,now).quoteStatus,'unknown');assert.equal(quotes.quoteUseEligibility(x,now).canTrade,false);assert.equal(quotes.quoteUseEligibility(x,now).canNotify,false);}
+  assert.equal(projected.evidenceStatus,'invalidated');assert.equal(projected.quoteAt,r.quoteAt);
+ }
+ const separate={...row,source:'eastmoney',fundsSource:'eastmoney'};
+ assert.equal(quotes.quoteUseEligibility(separate,now).canTrade,true);
+});
+test('141-07 a disappearing file during bounded read is not an empty watch list',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-watch-race-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file=path.join(root,'watch.json'),store=createFastStockWatch(file);store.set('600001',true,'样本');
+ const before=fs.readFileSync(file),lstat=fs.lstatSync;let seen=0;
+ try{
+  fs.lstatSync=function(name,...args){if(name===file&&++seen===2){const e=Error('disappeared during read');e.code='ENOENT';throw e;}return lstat.call(this,name,...args);};
+  assert.throws(()=>store.read(),/disappeared/);
+ }finally{fs.lstatSync=lstat;}
+ assert.deepEqual(fs.readFileSync(file),before);
+});
