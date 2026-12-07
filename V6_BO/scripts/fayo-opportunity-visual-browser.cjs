@@ -95,7 +95,60 @@ async function run(){
     else probes.push(await textProbe(page.locator('.fy-product-nav a[aria-current=page]').first(),'current desktop destination'));
     if(out)await page.locator('.fy-opportunity-radar').first().screenshot({path:path.join(out,'radar-theme-'+fileTag+'.png')});
    }
+   // R22: exercise the actual editor cohort page against the original
+   // local HTTP worker. Synthetic fixture only; no supplier or delivery.
+   const cohortRequests=[];
+   const isCohort=url=>{const u=new URL(url);return u.pathname==='/api/opportunity-radar'&&u.searchParams.get('view')==='strategy-cohort';};
+   page.on('request',req=>{if(isCohort(req.url()))cohortRequests.push({method:req.method(),url:req.url()});});
    await page.getByRole('button',{name:'查看全部盘中记录',exact:true}).click();
+   const cohort=page.locator('[data-radar-receipt-panel] details').filter({has:page.getByText('每日战绩、跨日策略与历史表现观察',{exact:true})}).last();
+   await cohort.locator('summary').click();
+   const cohortSubmit=cohort.locator('button[type="submit"]:enabled');
+   await cohortSubmit.waitFor();
+   const cohortDay='2026-12-02',cohortCode='600000',cohortHeader=/600000 · 2026-12-02 至 2026-12-02 · 截至/;
+   const cohortFrom=cohort.getByLabel('跨日战绩开始日期',{exact:true}),cohortTo=cohort.getByLabel('跨日战绩结束日期',{exact:true}),cohortSymbol=cohort.getByLabel('跨日战绩股票代码',{exact:true});
+   await cohortFrom.fill(cohortDay);await cohortTo.fill(cohortDay);await cohortSymbol.fill(cohortCode);
+   assert.equal(cohortRequests.length,0,'opening and editing the original panel must not read private archives automatically');
+   const cohortReply=page.waitForResponse(r=>isCohort(r.url())&&r.request().method()==='GET');
+   await cohortSubmit.click();
+   const cohortResponse=await cohortReply,cohortBody=await cohortResponse.json();
+   assert.equal(cohortResponse.status(),200);
+   assert.equal(cohortBody.ok,true,JSON.stringify(cohortBody));
+   assert.equal(cohortBody.result.scope,'editor-public-radar-strategy-cohort-v1');
+   assert.equal(cohortBody.result.fromDay,cohortDay);assert.equal(cohortBody.result.day,cohortDay);assert.equal(cohortBody.result.code,cohortCode);
+   assert.equal(cohortBody.result.canTrade,false);assert.equal(cohortBody.result.performanceCertified,false);
+   assert.ok(['available','partial','no-public-records'].includes(cohortBody.result.status),JSON.stringify(cohortBody.result));
+   assert.ok(Array.isArray(cohortBody.result.daily),'original backend must supply daily receipts');
+   await cohort.getByText(cohortHeader).waitFor();
+   await cohort.getByText('每日信号战绩（按原发现日期归集）',{exact:true}).waitFor();
+   await cohort.getByText('历史表现观察排序（同一原供应商、策略版本分列）',{exact:true}).waitFor();
+   assert.equal(cohortRequests.length,1);
+   const readURL=new URL(cohortRequests[0].url);
+   assert.equal(cohortRequests[0].method,'GET');assert.equal(readURL.searchParams.get('fromDay'),cohortDay);assert.equal(readURL.searchParams.get('day'),cohortDay);assert.equal(readURL.searchParams.get('code'),cohortCode);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'cohort panel causes horizontal overflow');
+   if(out)await capture(cohort,'fixture-radar-cohort-'+fileTag+'.png');
+   await cohortSymbol.fill('600001');
+   await cohort.getByText('按日期与可选股票代码查询原跨日战绩；未发起请求。',{exact:true}).waitFor();
+   assert.equal(await cohort.getByText(cohortHeader).count(),0,'changed scope must clear the previous receipt');
+   await cohortTo.fill('2026-12-01');await cohortSubmit.click();
+   await cohort.getByText('请选择不超过31个自然日的有效范围；股票代码须为6位或留空。',{exact:true}).waitFor();
+   assert.equal(cohortRequests.length,1,'invalid reversed date range must not send an HTTP request');
+   await cohort.locator('summary').click();
+   const viewURL='/api/opportunity-radar?view=strategy-cohort&fromDay='+cohortDay+'&day='+cohortDay+'&code='+cohortCode;
+   const viewDenied=await fixture.request(viewURL,'GET',null,fixture.viewerToken);
+   assert.equal(viewDenied.body.ok,false);assert.equal(viewDenied.body.result,undefined);
+   const viewerContext=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block'});
+   try{
+    await viewerContext.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+    await viewerContext.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:fixture.viewerToken,now});
+    const viewerPage=await viewerContext.newPage(),viewerRequests=[];
+    viewerPage.on('request',req=>{if(isCohort(req.url()))viewerRequests.push(req.url());});
+    await viewerPage.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+    const viewerRadar=viewerPage.locator('.fy-opportunity-radar [data-radar-receipt-panel]').last();
+    await viewerRadar.waitFor({state:'visible'});
+    assert.equal(await viewerRadar.getByText('每日战绩、跨日策略与历史表现观察',{exact:true}).isVisible(),false,'viewer must not see editor cohort panel');
+    assert.equal(viewerRequests.length,0,'viewer must not query the private research worker');
+   }finally{await viewerContext.close();}
    const watches=page.locator('details').filter({has:page.getByText('全池条件提醒',{exact:true})}).last();
    await watches.locator('summary').first().click();await watches.getByText(/合成分组价位/).waitFor();
    await watches.getByText(/600000 · 移出股票池/).waitFor();await watches.locator('summary').first().click();
@@ -201,7 +254,7 @@ async function run(){
    await page.goto(origin+(width===390?'/m':'/')+'?'+link+'#/opportunities/intraday');
    await radar.getByText('当前日期与权限下未找到通知所引用的机会。',{exact:true}).waitFor();
    assert.equal(await radar.getByRole('button',{name:'读取通知引用的冻结依据',exact:true}).count(),0,'missing historical identity cannot fall back to the latest opportunity');
-   results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,radarViewRestored:true,focusIdentityIsolated:true,notificationIdentityExact:true,missingNotificationNeverFallsBack:true,errors});await ctx.close();
+   results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,radarViewRestored:true,focusIdentityIsolated:true,notificationIdentityExact:true,missingNotificationNeverFallsBack:true,cohortEditorNativeRead:true,cohortScopeCleared:true,cohortInvalidRangeNoRequest:true,cohortViewerDenied:true,cohortNoHorizontalOverflow:true,errors});await ctx.close();
   }
   const json=JSON.stringify({scope:'synthetic inputs through native publication; isolated browser engineering evidence',results},null,2)+'\n';
   if(out)fs.writeFileSync(path.join(out,'fixture-browser.json'),json);process.stdout.write(json);
