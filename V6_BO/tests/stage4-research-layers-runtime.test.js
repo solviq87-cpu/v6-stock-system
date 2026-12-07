@@ -39,6 +39,25 @@ test('I01 keeps qualitative inference separate from program-checked numeric fiel
  const i=r.researchLayers.inferences[0];assert.equal(i.statement,'仅解释原封存条件');assert.doesNotMatch(i.statement,/80/);assert.equal(i.verified,false);assert.ok(i.assumptions.length>=2);assert.ok(i.basedOn.every(e=>e.knownAt<=x.d.asOf));
  assert.equal(r.grounding.claims[0].value,80);assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
 });
+
+test('D04 native local-model timeout retains original evidence and never produces a consensus or changes the archive',{timeout:20000},async t=>{
+ const x=setup(t),http=require('node:http'),before=S.readEvents(x.root);let calls=0,signal;
+ const server=http.createServer((req,_res)=>{calls++;req.resume();});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{server.closeAllConnections();server.close();});
+ const adapter=W.localAdapter({id:'declared-local-timeout-fixture',fetchImpl:(url,options)=>{
+  assert.equal(url,'http://127.0.0.1:11434/api/generate');signal=options.signal;
+  // Preserve the original adapter's native 12-second AbortSignal and HTTP body;
+  // only direct this declared synthetic protocol endpoint to an ephemeral port.
+  return fetch('http://127.0.0.1:'+server.address().port+'/api/generate',options);
+ }});
+ const result=await W.explain(x.root,x.input,{authorize:()=>true,adapter});
+ assert.equal(calls,1);assert.equal(signal.aborted,true);assert.equal(result.status,'failed');
+ assert.equal(result.answer,undefined);assert.equal(result.citations,undefined);
+ assert.equal(result.researchLayers.facts.length,3);assert.equal(result.researchLayers.computations.length,3);
+ assert.equal(result.researchLayers.inferences[0].statement,null);assert.equal(result.counterEvidence.allRisksRuledOut,false);
+ assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);assert.deepEqual(S.readEvents(x.root),before);
+});
 test('I01/I05 future evidence, explicit unit conflict and inconsistent archived verdict cannot become checked risk directions',t=>{
  const x=setup(t),d=data(71);d.conditions[0].op='constructor';
  d.conditions[1].unit='CNY';d.conditions[2].status='fail';

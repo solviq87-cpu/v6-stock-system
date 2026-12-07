@@ -72,6 +72,8 @@ export function projectExecutionSummary(row,groupBound){
   row.buyFills!==buyFillCount||(row.status==='paper-estimate')!==(buyFillCount>0)||
   s.status!==(ordinaryFillCount?'paper-receipts-observed':'no-ordinary-fills')||
   valuationSessions===0||investedCloseSessions>valuationSessions)return null;
+ // Provider settlements can credit shares without an ordinary buy. Only
+ // ordinary notional/fees, not holdings or exits, follow ordinary fill counts.
  const fields=['grossRecordedNotionalCny','recordedOrdinaryFeesCny','grossNotionalToInitialCashPct','maxMarkedInvestedPct'];
  if(fields.some(k=>s[k]!==null&&!number(s[k]))||
   (s.maxMarkedInvestedPct!==null&&s.maxMarkedInvestedPct>100)||
@@ -85,8 +87,10 @@ export function projectAccountComparisonMetrics(row,groupBound){
  const receipt=projectExecutionSummary(row,groupBound),m=row?.accountMetrics;
  const count=n=>Number.isSafeInteger(n)&&n>=0;
  if(!receipt||!m||![m.closedTrades,m.openPositions,m.blockedOrders].every(count)||
+  !count(receipt.sellFillCount+receipt.settlementExitCount)||
+  m.closedTrades!==receipt.sellFillCount+receipt.settlementExitCount||
   m.openPositions!==row.openPositions||m.blockedOrders!==row.blockedOrders||
-  typeof m.halted!=='boolean'||(row.status==='no-buy-fills'&&(m.closedTrades!==0||m.openPositions!==0)))return null;
+  typeof m.halted!=='boolean')return null;
  const winRatePct=m.closedTrades>0&&finite(m.winRatePct)&&m.winRatePct>=0&&m.winRatePct<=100?m.winRatePct:null;
  if(m.closedTrades===0&&m.winRatePct!==null&&m.winRatePct!==undefined)return null;
  return {closedTrades:m.closedTrades,winRatePct,openPositions:m.openPositions,blockedOrders:m.blockedOrders,halted:m.halted};
@@ -96,7 +100,7 @@ function executionReceiptTable(systems,groupBound){
  const amount=(r,k,suffix='')=>r.receipt?.[k]==null?'未知':String(r.receipt[k])+suffix;
  return h('details',{class:'fy-details','data-fy-professional':'true','data-arena-execution-receipt':'true'},
   h('summary',{},'普通纸面成交、记录费用与收盘仓位'),
-  h('p',{class:'fy-note'},'仅原研究账户回执；缺档、身份不符或未评估为未知。累计成交额/初始资金不是年化换手；不含权益结算费用或独立滑点分解，收盘仓位不代表日内占用。'),
+  h('p',{class:'fy-note'},'仅原研究账户回执；缺档、身份不符或未评估为未知。无普通买入成交仍可能有权益结算形成的持仓或退出。累计成交额/初始资金不是年化换手；不含权益结算费用或独立滑点分解，收盘仓位不代表日内占用。'),
   table([{label:'原体系',value:r=>labels[r.id]},
    {label:'普通成交（买/卖）',value:r=>r.receipt?String(r.receipt.ordinaryFillCount)+'（'+r.receipt.buyFillCount+'/'+r.receipt.sellFillCount+'）':'未知'},
    {label:'权益结算退出',value:r=>amount(r,'settlementExitCount')},

@@ -4,9 +4,9 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 5,
-  "remaining": 36,
-  "delta": 0,
+  "accepted": 12,
+  "remaining": 29,
+  "delta": 7,
   "tasks": [
     {
       "id": "A01",
@@ -109,7 +109,11 @@
     },
     {
       "id": "C08",
-      "status": "pending"
+      "status": "accepted",
+      "lastEvidence": "increment-41-closeout-20261207.json",
+      "acceptancePR": 753,
+      "acceptanceScope": "原策略比较页完整消费原账户指标及普通成交/权益结算回执；合法零、未知、无普通成交、配股无普通买入、跨组或能力声明冲突、冻结历史均按原契约处理；证据不足不排名。",
+      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev"
     },
     {
       "id": "D01",
@@ -125,7 +129,11 @@
     },
     {
       "id": "D04",
-      "status": "pending"
+      "status": "accepted",
+      "lastEvidence": "increment-41-closeout-20261207.json",
+      "acceptancePR": 753,
+      "acceptanceScope": "原四视角会商与研究分层保留事实/计算/推断、证据引用与反证、独立风险否决；撤回、冲突、失败、真实超时、过期、身份与权限不足不形成伪共识。",
+      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev"
     },
     {
       "id": "D05",
@@ -133,7 +141,11 @@
     },
     {
       "id": "D06",
-      "status": "pending"
+      "status": "accepted",
+      "lastEvidence": "increment-41-closeout-20261207.json",
+      "acceptancePR": 753,
+      "acceptanceScope": "原私有实验日志、四独立研究账户、模型与组合证据复用；冻结参数和输入可重现，权重/集中/相关/压力/回撤有原生消费证据；支持同步回放前暂停及同冻结输入显式恢复，正式状态隔离。",
+      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev"
     },
     {
       "id": "D07",
@@ -141,18 +153,36 @@
     },
     {
       "id": "D08",
-      "status": "pending",
+      "status": "accepted",
       "lastEvidence": "d08-typed-citation-20261207.json",
-      "mergedPR": 801,
-      "mergeCommit": "5a18ca54752006a43ff75803ed9b5c3c6390fa8a",
-      "mergedCI": 47675639769,
-      "passed": 14117,
+      "mergedPR": 813,
+      "mergeCommit": "6839a3013db636266af76d921f95242fca7ec933",
+      "mergedCI": 47695633054,
+      "mergedBrowser": 47695633039,
+      "mergedSmoke": 47695633033,
+      "passed": 14153,
       "failed": 0,
-      "remaining": "real cross-module natural-language workflow with evidence and permission remains to be signed; no external model invoked"
+      "skipped": 0,
+      "acceptanceScope": "原D08工程验收：真实原生研究归档身份、权限与来源门禁，完整贡献者指纹、冻结入出场回执、失败样本保留但禁止引用、自然语言回答可重现；本地注入模型适配验证，未调用外部模型、未验证实盘收益。",
+      "previousEvidence": {
+        "id": "D08",
+        "status": "pending",
+        "lastEvidence": "d08-typed-citation-20261207.json",
+        "mergedPR": 801,
+        "mergeCommit": "5a18ca54752006a43ff75803ed9b5c3c6390fa8a",
+        "mergedCI": 47675639769,
+        "passed": 14117,
+        "failed": 0,
+        "remaining": "real cross-module natural-language workflow with evidence and permission remains to be signed; no external model invoked"
+      }
     },
     {
       "id": "E01",
-      "status": "pending"
+      "status": "accepted",
+      "lastEvidence": "increment-41-closeout-20261207.json",
+      "acceptancePR": 753,
+      "acceptanceScope": "继承#753并整合最新dev，核查#725/#702前端独有增量；原治理/权限/归档/账户消费者与信号场主题导航保留，以最终准确头CI和浏览器为合并门禁。",
+      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev"
     },
     {
       "id": "E02",
@@ -164,7 +194,11 @@
     },
     {
       "id": "E04",
-      "status": "pending"
+      "status": "accepted",
+      "lastEvidence": "increment-41-closeout-20261207.json",
+      "acceptancePR": 753,
+      "acceptanceScope": "继承原六中心与原报告文本简报，验证正文先生成后指纹/审核、预览与截断保留原证据、权限与历史身份；原发送器及通道保持，交互卡片是原文可选项。",
+      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev"
     },
     {
       "id": "E05",
@@ -172,7 +206,11 @@
     },
     {
       "id": "E06",
-      "status": "pending"
+      "status": "accepted",
+      "lastEvidence": "increment-41-closeout-20261207.json",
+      "acceptancePR": 753,
+      "acceptanceScope": "真实最终单文件保留2MiB硬上限与1024字节发布预留；原公共文本无损共享，实际Chromium双端、原SW旧缓存迁移与离线授权拒绝通过；无新依赖或外部资源。",
+      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev"
     },
     {
       "id": "F01",
@@ -236,6 +274,49 @@
       "priorCI": 47675591560,
       "sourceEvidence": "increment-a03-atomic-research-authority-20261207.json",
       "state": "native failure wrapper fixed, pending exact CI"
+    },
+    {
+      "id": "original-d08-closeout-20261207",
+      "scope": "D08",
+      "state": "accepted-engineering",
+      "pr": 813,
+      "mergeCommit": "6839a3013db636266af76d921f95242fca7ec933",
+      "nativeEvidence": {
+        "mergedCI": 47695633054,
+        "backendJob": 146228072568,
+        "tests": 14153,
+        "fail": 0,
+        "skip": 0,
+        "browserRun": 47695633039,
+        "smokeRun": 47695633033,
+        "originalTests": [
+          5731,
+          5732,
+          6560,
+          12940,
+          12941,
+          12944,
+          13000
+        ]
+      },
+      "production": "not-performed",
+      "additionalCost": 0
+    },
+    {
+      "id": "original-41-closeout-20261207",
+      "scope": [
+        "C08",
+        "D04",
+        "D06",
+        "E01",
+        "E04",
+        "E06"
+      ],
+      "pr": 753,
+      "previousAccepted": 6,
+      "newAccepted": 6,
+      "sourceEvidence": "increment-41-closeout-20261207.json",
+      "state": "Effective only upon required exact-head checks and same-tree merge; branch-only counts are proposed, not production acceptance."
     }
   ],
   "productionDeployment": "not-performed"

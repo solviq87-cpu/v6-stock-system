@@ -6,7 +6,7 @@ function packPublicText(bundle,ts){
   if(new RegExp('\\b'+binding+'\\b').test(bundle))throw Error('Reserved standalone text binding in native bundle');
   const ast=ts.createSourceFile('standalone.js',bundle,ts.ScriptTarget.ES2020,true,ts.ScriptKind.JS);
   if(ast.parseDiagnostics.length)throw Error('FAYO standalone bundle cannot be parsed for text packing');
-  const values=[],indexes=new Map(),edits=[];
+  const values=[],indexes=new Map(),edits=[],candidates=[];
   function expressionValue(node){
     const p=node.parent;
     return !!p&&((ts.isCallExpression(p)||ts.isNewExpression(p))&&p.arguments?.includes(node)||
@@ -21,15 +21,24 @@ function packPublicText(bundle,ts){
       const value=node.text,start=node.getStart(ast),end=node.end,raw=bundle.slice(start,end);
       // The restricted alphabet excludes ASCII letters, escapes, HTML, URLs and
       // credentials; source and uncompressed bundle are scanned separately.
-      if(Buffer.byteLength(value)>=54&&/^[\p{Script=Han}，。；：！？、（）【】《》“”‘’「」『』…·—0-9%+.,!?():; \u3000-]+$/u.test(value)&&
+      if(Buffer.byteLength(value)>=18&&/^[\p{Script=Han}，。；：！？、（）【】《》“”‘’「」『』…·—0-9%+.,!?():; \u3000-]+$/u.test(value)&&
          /\p{Script=Han}/u.test(value)&&!raw.includes('\\')){
-        let index=indexes.get(value);if(index===undefined){index=values.length;indexes.set(value,index);values.push(value);}
-        edits.push({start,end,replacement:'('+binding+'['+index+'])'});
+        candidates.push({value,start,end});
       }
     }
     ts.forEachChild(node,visit);
   }
   visit(ast);
+  // The same short public labels occur in many native consumers. Reuse one
+  // dictionary entry instead of embedding each copy. Unique very short text
+  // stays inline because its dictionary reference would erase the saving.
+  const occurrences=new Map();
+  for(const {value}of candidates)occurrences.set(value,(occurrences.get(value)||0)+1);
+  for(const {value,start,end}of candidates){
+    if(Buffer.byteLength(value)<24&&occurrences.get(value)<2)continue;
+    let index=indexes.get(value);if(index===undefined){index=values.length;indexes.set(value,index);values.push(value);}
+    edits.push({start,end,replacement:'('+binding+'['+index+'])'});
+  }
   if(!edits.length)return {bundle,packed:null,count:0};
   let offset=0;const parts=[];for(const edit of edits){if(edit.start<offset)throw Error('Overlapping standalone text edits');parts.push(bundle.slice(offset,edit.start),edit.replacement);offset=edit.end;}parts.push(bundle.slice(offset));const transformed=parts.join('');
   const packed=deflateRawSync(Buffer.from(JSON.stringify(values)),{level:9}).toString('base64');

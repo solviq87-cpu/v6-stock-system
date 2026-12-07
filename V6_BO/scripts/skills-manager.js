@@ -162,7 +162,8 @@ function validateInventory(config, routes) {
     if (!c || c.number !== i + 1 || !validId(c.id) || ids.has(c.id) || typeof c.name !== 'string' || !c.name.trim() || !POLICIES.has(c.policy) || !Object.hasOwn(groups, c.group) || !Array.isArray(c.aliases) || !Array.isArray(c.routeIds) || c.routeIds.some(r => !routeIds.has(r))) throw Error('Invalid candidate or route at ' + (i + 1));
     if(Object.keys(c).some(k=>!candidateFields.has(k))||['upstreamVersion','licenseAtPinnedVersion','integritySha256'].some(k=>own(c,k)&&c[k]!==null)||own(c,'upstreamAudit')&&c.upstreamAudit!=='pending'||own(c,'externalServicePolicy')&&!servicePolicies.has(c.externalServicePolicy)||!uniqueList(c.aliases)||!uniqueList(c.routeIds))throw Error('Invalid candidate authorization or duplicate references');
     if(repoUrl(c.upstreamHint)){
-      const canonical=c.upstreamHint.toLowerCase();
+      // GitHub clone URL and browser URL identify the same repository.
+      const canonical=c.upstreamHint.toLowerCase().replace(/\.git$/,'');
       if(repositories.has(canonical))throw Error('Duplicate candidate repository');
       repositories.add(canonical);
     }

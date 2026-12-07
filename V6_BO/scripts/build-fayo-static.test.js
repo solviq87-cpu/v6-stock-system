@@ -347,3 +347,20 @@ test('large native public text uses the shared offline decoder and leaves native
   assert.doesNotThrow(()=>buildWorkBuddyStatic({sourceFile:f.outputFile,sha:'b'.repeat(40)}));
  }finally{f.close();}
 });
+
+test('repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal',()=>{
+ const ts=require('../../V6_WEB/node_modules/typescript'),{inflateRawSync}=require('node:zlib');
+ const repeated='原依据待核验',unique='尚待独立核验',tiny='保留原记录';
+ const source='globalThis.labels='+JSON.stringify(Array(1600).fill(repeated).concat(unique,tiny))+
+  ';globalThis.record={'+JSON.stringify(repeated)+':1};';
+ const packed=packPublicText(source,ts);assert.ok(packed.packed);
+ const dictionary=JSON.parse(inflateRawSync(Buffer.from(packed.packed,'base64')).toString('utf8'));
+ assert.equal(dictionary.filter(value=>value===repeated).length,1);
+ assert.equal(dictionary.includes(unique),false);assert.equal(dictionary.includes(tiny),false);
+ assert.ok(packed.bundle.includes(JSON.stringify(unique)));assert.ok(packed.bundle.includes(JSON.stringify(tiny)));
+ assert.ok(packed.bundle.includes(JSON.stringify(repeated)+':1'),'object keys retain the exact original identity');
+ const before={},after={__fyT:Object.freeze(dictionary)};
+ vm.runInNewContext(source,before);vm.runInNewContext(packed.bundle,after);
+ assert.equal(JSON.stringify(after.labels),JSON.stringify(before.labels));assert.equal(JSON.stringify(after.record),JSON.stringify(before.record));
+ assert.ok(Buffer.byteLength(packed.bundle)+packed.packed.length<Buffer.byteLength(source)-4096);
+});

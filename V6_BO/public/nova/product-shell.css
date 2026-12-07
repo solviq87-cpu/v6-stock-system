@@ -60,6 +60,8 @@
 .fayo-app.fy-product-shell .fy-main .fy-note.error{background:#fbe8ed;border-color:#c990a3;color:#863351}
 .fayo-app.fy-product-shell .fy-main .fy-note.success{background:#e6f2e8;border-color:#9ebba4;color:#376b47}
 .fayo-app.fy-product-shell .fy-main .fy-empty{background:#f4f2ed;border:1px dashed #c6c7bc;border-radius:8px}
+/* Palette switches keep text and its surface synchronized. */
+.fayo-app.fy-product-shell .fy-main .fy-button{transition-property:border-color,transform}
 .fayo-app.fy-product-shell .fy-main .fy-button.secondary,.fayo-app.fy-product-shell .fy-main .fy-button.quiet,.fayo-app.fy-product-shell .fy-main .fy-tabs button:not([aria-pressed=true]):not([aria-current=page]){background:#f2eeea;border:1px solid #d7cdce;color:#664451;box-shadow:none}
 .fayo-app.fy-product-shell .fy-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--product-paper);border-color:#bbb9b2;color:#252628;color-scheme:light}
 .fayo-app.fy-product-shell .fy-main .fy-metric > :is(small,span,label){color:var(--product-muted)}
@@ -861,6 +863,9 @@
 .fayo-app.fy-product-shell .fy-main .fy-pick-review-detail :is(input,select,button){max-width:100%;min-height:44px}
 @media(max-width:900px){.fy-signal-workbench{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-radar-preview .fy-radar-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .fayo-app.fy-product-shell .fy-radar-preview .fy-radar-filters>input{grid-column:1/-1}
+ .fayo-app.fy-product-shell .fy-radar-preview .fy-radar-filters>:is(input,select){width:100%;min-width:0;min-height:44px}
  .fayo-app.fy-product-shell .fy-home-layout .fy-home-indices{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  .fayo-app.fy-product-shell .fy-main .fy-home-indices .fy-overview-index{padding:7px 5px}
  .fayo-app.fy-product-shell .fy-main .fy-signal-field{padding:10px}
@@ -868,6 +873,9 @@
  .fayo-app.fy-product-shell .fy-main .fy-signal-field .fy-signal-tile{padding:5px}
  .fayo-app.fy-product-shell .fy-main .fy-signal-tile>strong{font-size:19px}
  .fayo-app.fy-product-shell .fy-main .fy-pick-review-row{padding:10px}
+}
+@media(max-width:350px){
+ .fayo-app.fy-product-shell .fy-radar-preview .fy-radar-filters{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:820px),(max-width:1024px) and (pointer:coarse){
  .fayo-app.fy-product-shell .fy-workspace-heading{flex-wrap:wrap}

@@ -17,12 +17,14 @@ function nReversal(b){
  const [s,m,p]=b,tail=b.slice(3,6),last=b[6],rise=p.close-s.close,peak=max(b.slice(0,3),'high'),
   trough=min(tail,'close'),advancePct=rise/s.close*100,
   retracement=rise>0?(p.close-trough)/rise:null,volumeRatio=last.volume/mean(tail.map(x=>x.volume));
- const observed={advancePct,retracement,peakHigh:peak,pullbackClose:trough,triggerClose:last.close,volumeRatio};
- if(!Object.values(observed).every(v=>v===null||finite(v)))return null;
- const impulse=s.close<m.close&&m.close<p.close&&advancePct>=6;
- const pullback=retracement!==null&&retracement>=.2&&retracement<=.65&&
-  max(tail,'high')<=peak&&min(tail,'low')>s.low;
- return {pass:impulse&&pullback&&last.close>peak&&last.close>last.open&&volumeRatio>=1.2,observed};
+ const impulseOrdered=s.close<m.close&&m.close<p.close, pullbackWithinRange=max(tail,'high')<=peak&&min(tail,'low')>s.low,
+  triggerBullish=last.close>last.open;
+ const observed={advancePct,retracement,peakHigh:peak,pullbackClose:trough,triggerClose:last.close,volumeRatio,
+  impulseOrdered,pullbackWithinRange,triggerBullish};
+ if(![advancePct,retracement,peak,trough,last.close,volumeRatio].every(v=>v===null||finite(v)))return null;
+ const impulse=impulseOrdered&&advancePct>=6;
+ const pullback=retracement!==null&&retracement>=.2&&retracement<=.65&&pullbackWithinRange;
+ return {pass:impulse&&pullback&&last.close>peak&&triggerBullish&&volumeRatio>=1.2,observed};
 }
 function boxBreak(b){
  const prior=b.slice(0,-1),last=b.at(-1),top=max(prior,'high'),bottom=min(prior,'low'),
@@ -38,7 +40,8 @@ function duckHead(b){
  for(let i=t-3;i>=t-12;i--)if(ma(5,i-1)>ma(10,i-1)&&ma(5,i)<=ma(10,i)){down=i;break;}
  const recross=ma(5,t-1)<=ma(10,t-1)&&m5>m10;
  const observed={ma5:m5,ma10:m10,ma60:m60,priorMa60:priorM60,downCrossDate:down>=0?b[down].date:null,
-  recross,depth:null,pullbackVolumeRatio:null,triggerVolumeRatio:null,aboveLongMean:null};
+  recross,depth:null,pullbackVolumeRatio:null,triggerVolumeRatio:null,aboveLongMean:null,
+  downCrossAgeBars:down>=0?t-down:null,sustained:null,triggerClose:closes[t]};
  if(down<0)return {pass:false,observed};
  const run=b.slice(down-5,down),pullback=b.slice(down,t),
   peak=max(run,'high'),low=min(pullback,'low'),depth=(peak-low)/peak,
@@ -48,7 +51,7 @@ function duckHead(b){
  if(![depth,pullbackVolumeRatio,triggerVolumeRatio,...means.flat()].every(finite))return null;
  const aboveLongMean=means.every(([a,c,d])=>a>d&&c>d);
  const sustained=means.slice(1,-1).every(([a,c])=>a<=c);
- Object.assign(observed,{depth,pullbackVolumeRatio,triggerVolumeRatio,aboveLongMean});
+ Object.assign(observed,{depth,pullbackVolumeRatio,triggerVolumeRatio,aboveLongMean,sustained});
  return {pass:recross&&sustained&&aboveLongMean&&m60>priorM60&&depth>=.02&&depth<=.15&&
   pullbackVolumeRatio<1&&triggerVolumeRatio>=1.2&&closes[t]>m5&&closes[t]>m10,observed};
 }

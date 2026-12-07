@@ -3,6 +3,9 @@
     "scripts/fayo-browser-check.js"
   ],
   [
+    "scripts/fayo-static-artifact-browser-check.cjs"
+  ],
+  [
     "scripts/fayo-safe-area-browser-check.js"
   ],
   [
