@@ -48,10 +48,12 @@ function nodeGetBytes(url, timeout = 10000, headers = {}) {
   if (usesMarketProxy(typeof process === 'object' ? process.env : {})) {
     return curlGet(url, timeout, headers.Referer || headers.referer, true);
   }
-  return marketRequests.run(url, () => new Promise((resolve, reject) => {
+  return marketRequests.run(url, attempt => new Promise((resolve, reject) => {
+    attempt?.start('node-https');
     const req = https.get(url, {
       family: 4, agent: EM_AGENT, headers, timeout
     }, res => {
+      attempt?.response(res.statusCode);
       try { checkMarketResponse(url, res.statusCode, res.headers); }
       catch (e) { res.resume(); req.destroy(); reject(e); return; }
       if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -115,9 +117,12 @@ async function pool(items, worker, limit = 6) {
 //      一个已经 reject 的 Promise → 这只票/这个板块被永久判死，比重复请求严重得多。
 //   ⚠️ 只合并「入参完全相同」的请求：days 不同就是不同的数据，不能混。
 const _inflight = new Map();
+const _inflightObserved={calls:0,reused:0,producers:0};
 function dedup(key, fn) {
+  _inflightObserved.calls++;
   const hit = _inflight.get(key);
-  if (hit) return hit;
+  if (hit) {_inflightObserved.reused++;return hit;}
+  _inflightObserved.producers++;
   // Register before the producer starts, while preserving its original
   // synchronous start. A synchronous throw settles the same registered flight.
   let resolveFlight, rejectFlight;
@@ -1123,7 +1128,7 @@ function backoffStats() {
     emRateTriggers: _emRateTriggers,
     emRateLastAt: _emRateLastAt,
     emRateCooldownLeft: marketRequests.state(EM).cooldownLeftMs,
-    marketRequests: ['https://push2.eastmoney.com', 'https://qt.gtimg.cn', 'https://vip.stock.finance.sina.com.cn', 'https://d.10jqka.com.cn'].map(u => marketRequests.state(u)),
+    marketRequests: ['https://push2.eastmoney.com', 'https://qt.gtimg.cn', 'https://vip.stock.finance.sina.com.cn', 'https://d.10jqka.com.cn'].map(u => ({...marketRequests.state(u),...(typeof marketRequests.measure==='function'?{measurement:marketRequests.measure(u)}:{})})),
     emKlineDown: emKlineDown(),
     emKlineDownLeft: Math.max(0, _emKlineDownUntil - Date.now()),
     klineUnavailableCount: _klineAllFail.n,
@@ -1131,7 +1136,8 @@ function backoffStats() {
     boardBackoffFail: BOARD_BACKOFF.fail,
     boardBackoffLeft: boardBackoffLeft(),
     thsKlineDown: thsKlineDown(),
-    inflight: inflightSize()
+    inflight: inflightSize(),
+    logicalInflight:Object.freeze({scope:'all-em-dedup-consumers-since-start',..._inflightObserved,physicalRequestCount:false})
   };
 }
 
@@ -1453,8 +1459,9 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v6-market-'));
   const headerFile = path.join(dir, 'headers');
   const bodyFile = path.join(dir, 'body');
-  return marketRequests.run(u, async () => {
+  return marketRequests.run(u, async attempt => {
       const transfer = await new Promise(resolve => {
+        attempt?.start('curl');
         execFile('curl', ['--disable', '--silent', '--show-error', '--max-redirs', '0', '--max-time', String(Math.ceil(timeoutMs / 1000)),
           '--max-filesize', '8000000', '--proto', '=https', '--dump-header', headerFile,
           '--output', bodyFile, '--write-out', '%{http_code}',
@@ -1465,12 +1472,14 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
             resolve({ status: code >= 100 && code <= 599 ? code : 0, failed: !!err });
           });
       });
-      let headers = {}, status = transfer.status;
+      attempt?.response(transfer.status);
+      let headers = {}, status = transfer.status,connectHeaderOnly=false;
       try {
         if (fs.statSync(headerFile).size > 65536) throw new Error('market headers too large');
         const text = fs.readFileSync(headerFile, 'utf8');
         // Only the last HTTP block applies (e.g. after a proxy CONNECT response).
         const block = text.trim().split(/\r?\n\r?\n/).filter(b => /^HTTP\//.test(b)).pop() || '';
+        connectHeaderOnly=/^HTTP\/\S+\s+200\s+connection established(?:\r?\n|$)/i.test(block);
         if (!status) status = Number((/^HTTP\/\S+\s+(\d{3})/.exec(block) || [])[1]) || 0;
         for (const line of block.split(/\r?\n/).slice(1)) {
           const at = line.indexOf(':');
@@ -1482,6 +1491,7 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
         checkMarketResponse(u, status, {});
         throw e;
       }
+      if(!connectHeaderOnly)attempt?.response(status);
       checkMarketResponse(u, status, headers);
       if (transfer.failed) throw new Error('market curl transport failed');
       if (status < 200 || status >= 300) throw new Error('market HTTP ' + status);

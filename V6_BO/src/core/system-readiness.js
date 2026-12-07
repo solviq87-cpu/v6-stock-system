@@ -287,11 +287,20 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  const pause=worker?.optionalAdmission;
  const pauseValid=workerOk&&pause&&pause.scope==='process-start-optional-research-admission-only'&&['default','paused','invalid-configuration'].includes(pause.status)&&Array.isArray(pause.pausedKinds)&&Array.from(pause.pausedKinds).every(k=>optionalKinds.includes(k))&&new Set(pause.pausedKinds).size===pause.pausedKinds.length&&pause.riskReservationChanged===false&&pause.existingLeasesCancelled===false&&pause.restartRequiredToChange===true&&(pause.status==='default'?pause.pausedKinds.length===0:pause.status==='invalid-configuration'?pause.pausedKinds.length===optionalKinds.length:pause.pausedKinds.length>0);
  const optionalAdmission={status:pauseValid?pause.status:pause===undefined?'not-observed':'invalid-evidence',pausedKinds:pauseValid?[...pause.pausedKinds]:[],scope:'process-start-optional-research-admission-only',riskReservationChanged:false,restartRequiredToChange:true};
+ const livePause=worker?.runtimeOptionalAdmission;
+ const livePauseValid=workerOk&&livePause?.scope==='live-process-optional-research-admission-only'&&
+  ['default','paused'].includes(livePause.status)&&Array.isArray(livePause.pausedKinds)&&
+  livePause.pausedKinds.every(kind=>optionalKinds.includes(kind))&&new Set(livePause.pausedKinds).size===livePause.pausedKinds.length&&
+  livePause.riskReservationChanged===false&&livePause.existingLeasesCancelled===false&&
+  (livePause.status==='default'?livePause.pausedKinds.length===0:livePause.pausedKinds.length>0);
+ const runtimeOptionalAdmission={status:livePauseValid?livePause.status:livePause===undefined?'not-observed':'invalid-evidence',
+  scope:'live-process-optional-research-admission-only',pausedKinds:livePauseValid?[...livePause.pausedKinds]:[],
+  existingLeasesCancelled:false,riskReservationChanged:false};
  const admissionPressure=adaptiveAdmission.status==='invalid-evidence'?null:
   adaptiveAdmission.backgroundLimit===null?declaredAdmissionPressure:
   {...declaredAdmissionPressure,background:adaptiveAdmission.backgroundState==='slots-available'?'slots-available':'full'};
- components.push(component('worker-budget','共享研究线程声明预算',workerOk&&adaptiveAdmission.status!=='invalid-evidence'&&optionalAdmission.status!=='invalid-evidence'&&optionalAdmission.status!=='invalid-configuration'?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
-  extra:{scope:'declared-worker-v8-old-generation-only',lanes,declaredAdmissionPressure,admissionPressure,adaptiveAdmission,optionalAdmission,
+ components.push(component('worker-budget','共享研究线程声明预算',workerOk&&adaptiveAdmission.status!=='invalid-evidence'&&optionalAdmission.status!=='invalid-evidence'&&optionalAdmission.status!=='invalid-configuration'&&runtimeOptionalAdmission.status!=='invalid-evidence'?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
+  extra:{scope:'declared-worker-v8-old-generation-only',lanes,declaredAdmissionPressure,admissionPressure,adaptiveAdmission,optionalAdmission,runtimeOptionalAdmission,
    admissionPressureBasis:adaptiveAdmission.backgroundLimit===null?'fixed-declared-lanes-or-unverified':'observed-shared-admission-limit',
    processRssCertified:false,productionLoadCertified:false}}));
  // Only allowlisted process-local counts and monotonic durations cross this read boundary.

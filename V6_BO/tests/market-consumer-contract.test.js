@@ -22,7 +22,9 @@ function run(source,names,extra={}){
    assert.ok(['./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
    return serverRequire(name);
   },...extra});
- vm.runInContext(names.map(name=>fn(source,name)).join('\n'),c);return c;
+ // Execute dedup with its actual lexical counter declaration from the same source.
+ const dedupState=names.includes('dedup')?(source.match(/^const _inflightObserved=.*;$/m)?.[0]||''):'';
+ vm.runInContext([dedupState,...names.map(name=>fn(source,name))].join('\n'),c);return c;
 }
 
 test('use eligibility requires the original row, actual reception and explicit use permissions',()=>{

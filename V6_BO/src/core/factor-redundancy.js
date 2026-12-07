@@ -166,4 +166,39 @@ function assessFactorRedundancy(train,ids,reliability){
   suppressedFactorIds:suppressed.map(x=>x.factorId),
   canTrade:false,productionWeightsChanged:false};
 }
-module.exports={assessFactorRedundancy,spearman};
+// The original rank consumer uses fractional membership at a Top-K boundary.
+// Keep that same selection for both its return calculation and overlap audit;
+// correlations and equal scores alone are not observed signal overlap.
+function frozenTopKSelection(values,k){
+ if(!denseFinite(values)||!Number.isSafeInteger(k)||k<1||k>values.length)throw Error('invalid-frozen-top-k');
+ const threshold=[...values].sort((a,b)=>b-a)[k-1],greater=values.filter(v=>v>threshold).length,ties=values.filter(v=>v===threshold).length;
+ return {weights:values.map(v=>v>threshold?1:v===threshold?(k-greater)/ties:0),tiedBoundary:greater+ties>k};
+}
+function assessSignalOverlap({universe,signals}={}){
+ const base={mode:'same-universe-frozen-selection-overlap',status:'unknown',reason:null,universeRows:0,universeFingerprint:null,signals:[],pairs:[],
+  interpretation:'descriptive-selection-overlap; not independent alpha or executed orders',changesOriginalSuppression:false,canTrade:false,productionWeightsChanged:false};
+ const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_.:-]{1,160}$/.test(v);
+ if(!Array.isArray(universe)||universe.length<1||universe.length>500||!Array.isArray(signals)||signals.length<2||signals.length>14||
+    !Array.from(universe).every(r=>r&&validId(r.market)&&validId(r.code))||
+    !Array.from(signals).every(s=>s&&validId(s.id)&&denseFinite(s.weights)&&s.weights.length===universe.length&&s.weights.every(v=>v>=0&&v<=1))||
+    new Set(signals.map(s=>s.id)).size!==signals.length)return {...base,reason:'invalid-or-incomplete-original-selections'};
+ const keys=universe.map(r=>JSON.stringify([r.market,r.code]));
+ if(new Set(keys).size!==keys.length)return {...base,reason:'duplicate-security-in-original-universe'};
+ const canonical=keys.map((key,i)=>({key,i})).sort((a,b)=>a.key.localeCompare(b.key));
+ const digest=value=>require('node:crypto').createHash('sha256').update(JSON.stringify(value)).digest('hex');
+ const frozen=signals.map(s=>({id:s.id,selectedRows:s.weights.filter(v=>v>0).length,selectedSlots:s.weights.reduce((a,b)=>a+b,0),
+  membershipFingerprint:digest(canonical.map(({key,i})=>[key,s.weights[i]])),
+  members:canonical.filter(({i})=>s.weights[i]>0).map(({i})=>({market:universe[i].market,code:universe[i].code,weight:s.weights[i]}))}));
+ const pairs=[];
+ for(let i=0;i<signals.length;i++)for(let j=i+1;j<signals.length;j++){
+  const a=signals[i],b=signals[j];let intersectionRows=0,unionRows=0,intersectionSlots=0,unionSlots=0;
+  for(let k=0;k<keys.length;k++){if(a.weights[k]>0&&b.weights[k]>0)intersectionRows++;if(a.weights[k]>0||b.weights[k]>0)unionRows++;
+   intersectionSlots+=Math.min(a.weights[k],b.weights[k]);unionSlots+=Math.max(a.weights[k],b.weights[k]);}
+  pairs.push({signalA:a.id,signalB:b.id,intersectionRows,unionRows,intersectionSlots,unionSlots,
+   weightedJaccard:unionSlots?intersectionSlots/unionSlots:null,
+   sharedFractionA:frozen[i].selectedSlots?intersectionSlots/frozen[i].selectedSlots:null,
+   sharedFractionB:frozen[j].selectedSlots?intersectionSlots/frozen[j].selectedSlots:null});
+ }
+ return {...base,status:'measured',universeRows:universe.length,universeFingerprint:digest(canonical.map(r=>r.key)),signals:frozen,pairs};
+}
+module.exports={assessFactorRedundancy,spearman,frozenTopKSelection,assessSignalOverlap};

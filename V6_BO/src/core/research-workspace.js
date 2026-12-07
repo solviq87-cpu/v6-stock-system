@@ -88,6 +88,7 @@ function saveScreen(root,result,provenance){
 }
 function saveSettings(root,input,{beforeCommit}={}){
  const {action,requestId,expectedRevision}=input;
+ if(['record-knowledge','withdraw-knowledge'].includes(action))return require('./research-knowledge-index').saveKnowledge(root,input,{beforeCommit});
  if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('设置写入需要预期版本');
  if(action==='preferences')return store.appendEvent(root,'preferences',store.preferenceInput(input.value),{requestId,expectedRevision,beforeCommit});
  if(action==='restore-preferences'){
@@ -182,7 +183,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   scorecard:{...scorecard,observations:outcomes.slice(offset,offset+limit),observationTotal:outcomes.length,attempts:attempts.slice(offset,offset+limit),attemptTotal:attempts.length,
    scope:{groups:'supported-shape-retained-visible-analyses',quarantinedAnalyses:quarantined.length,rowsSymbol:query.symbol??null,rows:'original-attempts-paginated',asOf},offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(numericalEvents,{asOf,...cost}).groups}))},quality:latest&&!latestForCalculation?{status:'unavailable',reason:'所选旧记录结构不完整',sources:[],gaps:[],...store.FLAGS}:analytics.qualityReport(latestForCalculation?.data),
   inputAudit:latest&&!latestForCalculation?{status:'unavailable',reason:'所选旧记录结构不完整',...store.FLAGS}:checks.inputAudit(latestForCalculation?.data),pairedComparison:latest&&!latestForCalculation||compared&&!comparedForCalculation?{status:'unavailable',reason:'旧记录结构不完整，不能比较数值',...store.FLAGS}:checks.pairedComparison(latestForCalculation?.data,comparedForCalculation?.data),drift:checks.driftReport(numericalEvents,asOf),
-  forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),marketLinkage:linkageView,researchOverview,dailyConclusion,dailyResearchNotice,
+  forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),knowledgeIndex:require('./research-knowledge-index').readKnowledgeIndex(root,{asOf,events,symbol:query.symbol}),marketLinkage:linkageView,researchOverview,dailyConclusion,dailyResearchNotice,
   storageReview:storageReview.buildStorageReview(storageReceipt,{symbol:query.symbol,offset,limit},readClasses),
   readCompatibility:{selected:latest?readClasses.get(latest.hash):null,quarantinedAnalysisCount:quarantined.length,originalAnalysisCount:all.length,numericalAnalysisCount:all.length-quarantined.length,
    scope:'all-cutoff-visible-analysis-records; original identities and contents remain in the run catalog and storage review',
@@ -201,7 +202,7 @@ function exportResearch(view){
  return {schemaVersion:1,mode:'research-reproducible-export',...store.FLAGS,asOf:view.asOf,run:view.selectedRun,
   timeline:view.timeline,timelineScope:{offset:view.runs.offset,limit:view.runs.limit,total:view.timelineTotal},marketPosition:view.marketPosition,marketLinkage:view.marketLinkage,researchOverview:view.researchOverview,dailyConclusion:view.dailyConclusion,dailyResearchNotice:view.dailyResearchNotice,scorecard:view.scorecard,quality:view.quality,preferences:view.preferences.value,preferencesConfiguration:{configured:view.preferences.configured??false,researchScope:view.preferences.researchScope??'general-research',riskBudgetConfigured:view.preferences.riskBudgetConfigured??false},
   inputAudit:view.inputAudit,pairedComparison:view.pairedComparison,drift:view.drift,
-  forecastEvaluation:view.forecastEvaluation,researchProblems:view.researchProblems,
+  forecastEvaluation:view.forecastEvaluation,researchProblems:view.researchProblems,knowledgeIndex:view.knowledgeIndex,
   nativeExperiments:view.nativeExperiments,
   omitted:['实际账户持仓、成本、令牌、Webhook和私有文件路径'],scope:'selected-private-research-evidence-only'};
 }

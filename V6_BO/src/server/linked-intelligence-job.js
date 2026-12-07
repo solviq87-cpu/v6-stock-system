@@ -9,13 +9,13 @@ function runLinkedIntelligenceJob(payload,{memoryRoot,action='analyze'}={}){
  active=true;
  return new Promise(resolve=>{
   let worker,timer,done=false;
-  const finish=async result=>{if(done)return;done=true;clearTimeout(timer);await lease.stop();active=false;resolve(result);};
+  const finish=async (result,stopReason)=>{if(done)return;done=true;clearTimeout(timer);await lease.stop(stopReason);active=false;resolve(result);};
   try{
    worker=lease.watch(new Worker(__filename,lease.options({kind:'linked-intelligence',payload,memoryRoot,action})));
    worker.once('message',finish);worker.once('error',()=>finish({ok:false,error:'联动研究未完成'}));
    worker.once('exit',()=>finish({ok:false,error:'联动研究已停止'}));
-   timer=setTimeout(()=>finish({ok:false,error:'联动研究超过时限'}),15000);
-  }catch{finish({ok:false,error:'无法启动联动研究'});}
+   timer=setTimeout(()=>finish({ok:false,error:'联动研究超过时限'},'timeout'),15000);
+  }catch{finish({ok:false,error:'无法启动联动研究'},'start-failed');}
  });
 }
 if(!isMainThread&&workerData?.kind==='linked-intelligence'){

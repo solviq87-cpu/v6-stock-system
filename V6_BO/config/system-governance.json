@@ -174,7 +174,15 @@
       "files": [
         "src/research/shortline-runtime.js",
         "src/server/worker-admission-budget.js",
-        "src/core/runtime-trace.js"
+        "src/core/runtime-trace.js",
+        "src/server/daily-pick-runtime.js",
+        "src/server/research-job.js",
+        "src/server/adaptive-research-job.js",
+        "src/server/research-workspace-job.js",
+        "src/server/public-factor-job.js",
+        "src/server/linked-intelligence-job.js",
+        "src/server/learning-runtime-job.js",
+        "tests/worker-admission-native.test.js"
       ],
       "acceptance": "复用原调度，禁止新增重复常驻任务；任务按需运行；盘中核心任务保障及低优先级延迟",
       "center": "skills"
@@ -243,7 +251,12 @@
       "files": [
         "scripts/skills-manager.js",
         "src/core/system-readiness.js",
-        "src/server/worker-admission-budget.js"
+        "src/server/worker-admission-budget.js",
+        "src/server/optional-research-control.js",
+        "src/server/user-config-store.js",
+        "server.js",
+        "tests/optional-research-control.test.js",
+        "tests/worker-admission-native.test.js"
       ],
       "acceptance": "事务化停用及恢复仍待实现；失效异常或超预算可隔离停用且保留证据",
       "center": "skills"
@@ -280,7 +293,10 @@
         "src/core/factor-redundancy.js",
         "src/core/factor-marginal-contribution.js",
         "scripts/factor-research-agent.js",
-        "src/core/strategy-health-monitor.js"
+        "src/core/strategy-health-monitor.js",
+        "src/core/factor-rank-baselines.js",
+        "src/core/intelligence-research.js",
+        "tests/fayo-b18-signal-overlap.test.js"
       ],
       "acceptance": "相关性及边际贡献；因子相关性、信号重叠与独立贡献实测",
       "center": "research"
@@ -380,7 +396,14 @@
         "src/core/learning-profile-registry.js",
         "config/data-source-registry-2026.json",
         "config/intelligence-skills.json",
-        "src/research/automatic-research.js"
+        "src/research/automatic-research.js",
+        "src/core/research-knowledge-index.js",
+        "src/core/research-problem-intake.js",
+        "src/core/research-workspace.js",
+        "public/nova/research-records.js",
+        "tests/research-knowledge-index.test.js",
+        "tests/research-workspace-http.test.js",
+        "scripts/fayo-research-knowledge-browser-check.js"
       ],
       "acceptance": "版本、有效期、反例与来源索引；本地证据、反例、版本可检索；真实知识库待验证",
       "center": "verification"
@@ -468,7 +491,10 @@
       "group": "trading-day",
       "files": [
         "src/server/worker-admission-budget.js",
-        "src/core/runtime-acceptance.js"
+        "src/core/runtime-acceptance.js",
+        "scripts/benchmark-worker-admission.js",
+        "tests/worker-admission-cpu.test.js",
+        "tests/worker-admission-native.test.js"
       ],
       "acceptance": "原资源准入与实测基线，核心盘中优先；相同负载下核心业务与后台资源观测对照",
       "center": "operations"
@@ -508,7 +534,8 @@
         "src/core/runtime-trace.js",
         "src/core/market-request-governor.js",
         "src/research/market-collection-issue.js",
-        "tests/market-governor-classification-compat.test.js"
+        "tests/market-governor-classification-compat.test.js",
+        "tests/fayo-b34-physical-transport.test.js"
       ],
       "acceptance": "批量、去重、限流，实测次数；按同口径记录请求数、限流及退避结果；已知供应商DNS绝对名别名共用原冷却；旧other来源不明冷却在分类升级时保守保留，并与真实HTTP响应分开，不以清文件或旧格式回滚绕过限制",
       "center": "data"
@@ -533,7 +560,12 @@
       "files": [
         "public/nova/app.js",
         "public/nova/ui.js",
-        "public/nova/market.js"
+        "public/nova/market.js",
+        "public/nova/client.js",
+        "scripts/fayo-browser-check.js",
+        "scripts/fayo-frontend-resources-browser.cjs",
+        "tests/fayo-ux-acceptance-group1.test.mjs",
+        "tests/fayo-polling.test.js"
       ],
       "acceptance": "同负载双端响应与资源；#725；复用#725双端与真实浏览器资源对照",
       "center": "business"
@@ -720,7 +752,11 @@
         "src/core/release-provenance.js",
         "src/core/signal-evidence-chain.js",
         "config/intelligence-skills.json",
-        "config/data-source-registry-2026.json"
+        "config/data-source-registry-2026.json",
+        "server.js",
+        "src/core/signal-rule-manifest.js",
+        "src/core/production-signal-journal.js",
+        "tests/fayo-b48-version-binding.test.js"
       ],
       "acceptance": "代码、策略、数据合同和证据可追溯；源码、配置、模型、数据契约与回执身份关联",
       "center": "operations"

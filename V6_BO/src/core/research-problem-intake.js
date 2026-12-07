@@ -138,6 +138,19 @@ function readResearchProblems(workspace,{asOf=Date.now(),events}={}){
   status:asOf>=e.data.validUntil?'expired-for-new-research':'registered-requires-source-recheck',consumerForecasts:forecasts.filter(f=>f.data?.researchProblem?.problemId===e.hash).length,
   sourceEvidence:e.data.sourceEvidence,evidenceFingerprint:e.data.evidenceFingerprint,requiresSourceRecheck:true,productionApproved:false,...S.FLAGS})),omittedRows:Math.max(0,problems.length-50),...S.FLAGS};
 }
+// The knowledge index consumes the same original mature-outcome gate as intake
+// and forecast binding. An archived hypothesis alone is not a current failure.
+function reviewProblemEvidence(workspace,problemId,{asOf=Date.now(),events}={}){
+ projectionCutoff(asOf);
+ const all=visibleEvents(events||S.readEvents(workspace,{asOf}),asOf),problem=problemEvents(all).find(e=>e.hash===problemId);
+ if(!problem)fail('SOURCE');
+ const d=problem.data,refs=references(d.sourceEvidence.map(r=>({forecastId:r.forecastId,horizon:r.horizon,outcomeRunId:r.outcomeRunId})));
+ const F=require('./model-forward-evaluation'),forecasts=S.readEvents(F.rootFor(workspace),{asOf});let current=false;
+ try{const evaluation=F.evaluateForecasts(forecasts,all,{asOf,limit:100,evidenceIds:refs.map(r=>r.forecastId)});
+  current=S.digest(sourceEvidence(refs,evaluation.rows,asOf))===d.evidenceFingerprint;}catch{}
+ return {problemId,problemKey:d.problemKey,hypothesis:d.hypothesis,objective:d.objective,validUntil:d.validUntil,sourceEvidence:d.sourceEvidence,
+  evidenceFingerprint:d.evidenceFingerprint,status:current?'source-current':'source-changed',...S.FLAGS};
+}
 function reviewProblemConsumers(rows,forecasts,events,asOf){
  projectionCutoff(asOf);
  const problems=problemEvents(visibleEvents(events,asOf)),knownForecasts=visibleEvents(forecasts,asOf),knownRows=rows.filter(r=>time(r.recordedAt)&&r.recordedAt<=asOf),out=[];
@@ -171,4 +184,4 @@ function reviewProblemConsumers(rows,forecasts,events,asOf){
  }
  return {mode:MODE,total:out.length,rows:out.slice(0,50),omittedRows:Math.max(0,out.length-50),...S.FLAGS};
 }
-module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers};
+module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers,reviewProblemEvidence};
