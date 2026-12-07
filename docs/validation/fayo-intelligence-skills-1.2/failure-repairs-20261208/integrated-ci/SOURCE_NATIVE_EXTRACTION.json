@@ -1,0 +1,258 @@
+{
+  "status": "exact-source-ci-evidence-extracted",
+  "ciValidated": true,
+  "actualCheckout": [
+    {
+      "sha": "435dc0d578b59b569d218fa054b915a4c0494827",
+      "commandLine": 126,
+      "shaLine": 127,
+      "timestamp": "2026-12-07T17:54:58.8687927Z"
+    }
+  ],
+  "selectedBlock": {
+    "startLine": 616,
+    "endLine": 90643,
+    "reportedTests": 14909,
+    "counts": {
+      "tests": 14909,
+      "suites": 0,
+      "pass": 14909,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "firstTimestamp": "2026-12-07T17:56:01.0572577Z",
+    "lastTimestamp": "2026-12-07T18:07:18.6790063Z"
+  },
+  "allTapBlocks": [
+    {
+      "startLine": 616,
+      "endLine": 90643,
+      "reportedTests": 14909,
+      "counts": {
+        "tests": 14909,
+        "suites": 0,
+        "pass": 14909,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "firstTimestamp": "2026-12-07T17:56:01.0572577Z",
+      "lastTimestamp": "2026-12-07T18:07:18.6790063Z"
+    },
+    {
+      "startLine": 90659,
+      "endLine": 90794,
+      "reportedTests": 21
+    },
+    {
+      "startLine": 90806,
+      "endLine": 91061,
+      "reportedTests": 41
+    },
+    {
+      "startLine": 91077,
+      "endLine": 91248,
+      "reportedTests": 27
+    },
+    {
+      "startLine": 91567,
+      "endLine": 91691,
+      "reportedTests": 19
+    }
+  ],
+  "transportBomsRemoved": 3,
+  "nativeTimestampsRemoved": 90028,
+  "derivation": "Exact selected TAP bytes after removing only line-leading transport BOMs and GitHub timestamp prefixes; indentation, titles, result numbers and line endings preserved.",
+  "boundary": "The actual native TAP is complete and clean, but this extraction alone has no workflow/job/source binding and grants no task completion or merge approval.",
+  "rawInputs": {
+    "log-response": {
+      "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-job-log.json",
+      "bytes": 6582939,
+      "sha256": "a56ae015d4caf1ddeb7adbae7770922bdd32efd755f070e5c0ac5c905912c880"
+    },
+    "run-response": {
+      "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-run.json",
+      "bytes": 31720,
+      "sha256": "359b5332d85ed75b0c43a14c51f845ef0d59923b3d7758b0bbda3fbec5ad0bdb"
+    },
+    "jobs-response": {
+      "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-jobs.json",
+      "bytes": 80295,
+      "sha256": "eb14b3c634002fb18f8b0efd504f0e775cc7dbdc287a8916310ee278b0c9921c"
+    },
+    "tested-commit-response": {
+      "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-tested-git-commit.json",
+      "bytes": 6309,
+      "sha256": "a9d097679ba0360977fcc395b316dac487c3f9aeb1ed5f96b8c2f134baed33eb"
+    }
+  },
+  "extractor": {
+    "file": "/workspace/scratch/e861de66aa3f/extract-141-github-native-ci.py",
+    "bytes": 15779,
+    "sha256": "016c91ae14812ea089ca4a3182624cc6403f7b91d844c53e144db23cd1019fb8"
+  },
+  "binder": {
+    "file": "/workspace/scratch/e861de66aa3f/bind-141-failure-repair-shared-receipts.py",
+    "bytes": 37763,
+    "sha256": "0583ce07b97250c33c382f347aca0c2d653eaa85b0734dc29b127889c9f8dfab"
+  },
+  "decodedLog": {
+    "bytes": 6372758,
+    "sha256": "427ea0f930eff90a255fa825d980b264be0d960dd342887587d4826b635f10e3"
+  },
+  "nativeTap": {
+    "bytes": 3615282,
+    "sha256": "911d9d2e7eb60f7b0a5d19ebda5b71f92f906fd808351304a71d5df8ebffe774"
+  },
+  "verifiedSourceCI": {
+    "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "sourceTree": "9b6d334a058a33ea350c8108149dee5df03da1b0",
+    "testedCommit": "435dc0d578b59b569d218fa054b915a4c0494827",
+    "testedParents": [
+      "2d2559c07f710c14da09871115c761a93ccf6ce7",
+      "8e341d854ac42e924e10fd1d6df6dcad3c26e794"
+    ],
+    "workflowRunId": 47884220740,
+    "jobId": 146857471235,
+    "workflowBlob": "37f0f51c0c71788a338b7fc19540077a463332b8",
+    "counts": {
+      "tests": 14909,
+      "suites": 0,
+      "pass": 14909,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tapTopology": {
+      "topLevelTests": 14897,
+      "nestedTests": 12,
+      "nestedGroups": 4,
+      "topLevelFileIndexExceptions": [
+        {
+          "topLevelPosition": 286,
+          "number": 30,
+          "title": "tests/ashare-t1-backtest.test.js"
+        },
+        {
+          "topLevelPosition": 1615,
+          "number": 136,
+          "title": "tests/cache-workbench.test.js"
+        },
+        {
+          "topLevelPosition": 1994,
+          "number": 181,
+          "title": "tests/concentrated-security-research.test.js"
+        },
+        {
+          "topLevelPosition": 3077,
+          "number": 308,
+          "title": "tests/extended-factor-fusion.test.js"
+        },
+        {
+          "topLevelPosition": 6327,
+          "number": 630,
+          "title": "tests/feed-scan-backtest.test.js"
+        },
+        {
+          "topLevelPosition": 6695,
+          "number": 672,
+          "title": "tests/historical-refresh-bounds.test.js"
+        },
+        {
+          "topLevelPosition": 6696,
+          "number": 673,
+          "title": "tests/historical-refresh.test.js"
+        },
+        {
+          "topLevelPosition": 6940,
+          "number": 707,
+          "title": "tests/indicators-ladder.test.js"
+        },
+        {
+          "topLevelPosition": 7801,
+          "number": 794,
+          "title": "tests/legacy-view-activity.test.js"
+        },
+        {
+          "topLevelPosition": 9521,
+          "number": 995,
+          "title": "tests/persistent-research-cache.test.js"
+        },
+        {
+          "topLevelPosition": 10200,
+          "number": 1075,
+          "title": "tests/position-ledger-backtest.test.js"
+        },
+        {
+          "topLevelPosition": 11841,
+          "number": 1213,
+          "title": "tests/research-cache-audit.test.js"
+        },
+        {
+          "topLevelPosition": 12076,
+          "number": 1236,
+          "title": "tests/research-integration.test.js"
+        },
+        {
+          "topLevelPosition": 12108,
+          "number": 1242,
+          "title": "tests/research-live-http-isolated.test.js"
+        },
+        {
+          "topLevelPosition": 12130,
+          "number": 1246,
+          "title": "tests/research-playbooks.test.js"
+        },
+        {
+          "topLevelPosition": 12182,
+          "number": 1257,
+          "title": "tests/research-route-authorization.test.js"
+        },
+        {
+          "topLevelPosition": 12408,
+          "number": 1294,
+          "title": "tests/research-workbench.test.js"
+        },
+        {
+          "topLevelPosition": 14055,
+          "number": 1492,
+          "title": "tests/strategy-playbook-integration.test.js"
+        },
+        {
+          "topLevelPosition": 14369,
+          "number": 1546,
+          "title": "tests/view-session-entrypoints.test.js"
+        },
+        {
+          "topLevelPosition": 14370,
+          "number": 1547,
+          "title": "tests/view-session-revocation.test.js"
+        },
+        {
+          "topLevelPosition": 14371,
+          "number": 1548,
+          "title": "tests/view-session-targeted-revoke.test.js"
+        },
+        {
+          "topLevelPosition": 14372,
+          "number": 1549,
+          "title": "tests/view-session-unbound-guard.test.js"
+        },
+        {
+          "topLevelPosition": 14373,
+          "number": 1550,
+          "title": "tests/view-token-ledger-regression.test.js"
+        }
+      ]
+    },
+    "tap": {
+      "file": "/workspace/scratch/e861de66aa3f/839-source-ci/native.tap",
+      "bytes": 3615282,
+      "sha256": "911d9d2e7eb60f7b0a5d19ebda5b71f92f906fd808351304a71d5df8ebffe774"
+    }
+  }
+}

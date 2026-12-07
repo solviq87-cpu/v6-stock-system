@@ -18,8 +18,10 @@ function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,ke
  const {setTimer=setTimeout,clearTimer=clearTimeout,now=Date.now,readCalendar,isPrimary=()=>true,capture=async (intent,{authorize})=>{
   if(typeof authorize!=='function'||!authorize())throw Error('研究观察授权缺失');
   const result=await runStockObservationJob({symbol:intent.symbol,provider:intent.provider||'auto',historyDays:120,includeContext:true,
-    trigger:intent.hypothesisHash?'target-close-revisit':intent.targetDate?'daily-research-observation':'push-attempt-observation',
-    origin:{kind:intent.trigger||'research-revisit',intentId:intent.id||null,pushDecisionAt:intent.decisionAt||null,signalRefs:intent.signalRefs||[],messageHash:intent.messageHash||null}},
+    trigger:intent.hypothesisHash?'target-close-revisit':intent.targetDate?'daily-research-observation':intent.trigger==='stock-pool-publication'?'stock-pool-observation':'push-attempt-observation',
+    origin:{kind:intent.trigger||'research-revisit',intentId:intent.id||null,
+      ...(intent.trigger==='stock-pool-publication'?{publishedAt:intent.decisionAt,publication:intent.publication}:{pushDecisionAt:intent.decisionAt||null}),
+      signalRefs:intent.signalRefs||[],messageHash:intent.messageHash||null}},
    {...jobOptions,jobGroup:'automatic'},{authorize});
   const captured=result?.result,stock=captured?.stock;
   // The default worker lane must return the exact captured security and

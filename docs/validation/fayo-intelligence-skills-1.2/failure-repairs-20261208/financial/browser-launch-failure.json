@@ -1,0 +1,19 @@
+{
+  "complete": false,
+  "originalTasks": [
+    "A12",
+    "A21",
+    "L18"
+  ],
+  "fixtureOnly": true,
+  "originalHttp": true,
+  "originalWorker": true,
+  "nativePage": true,
+  "sourceAuthenticityCertified": false,
+  "productionWrites": 0,
+  "externalRequests": [],
+  "browserWrites": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "viewports": []
+}

@@ -1,0 +1,420 @@
+TAP version 13
+# Subtest: viewer GET recomputes market research without push, learning writes or trading commands
+ok 1 - viewer GET recomputes market research without push, learning writes or trading commands
+  ---
+  duration_ms: 37.448199
+  type: 'test'
+  ...
+# Subtest: different page max counts do not poison 30 second board cache
+ok 2 - different page max counts do not poison 30 second board cache
+  ---
+  duration_ms: 6.505124
+  type: 'test'
+  ...
+# Subtest: only internal scheduled scan may emit existing legacy learning/Feishu event
+ok 3 - only internal scheduled scan may emit existing legacy learning/Feishu event
+  ---
+  duration_ms: 13.628253
+  type: 'test'
+  ...
+# Subtest: Friday recovered auction and Monday stock quotes never mix; internal tick refuses stale send
+ok 4 - Friday recovered auction and Monday stock quotes never mix; internal tick refuses stale send
+  ---
+  duration_ms: 6.84832
+  type: 'test'
+  ...
+# Subtest: an internal scan cannot notify or log recommendations with missing candidate evidence even when auction basis is current
+ok 5 - an internal scan cannot notify or log recommendations with missing candidate evidence even when auction basis is current
+  ---
+  duration_ms: 6.790413
+  type: 'test'
+  ...
+# Subtest: dated cache alone cannot authorize a matched shortlist and missing flows cannot masquerade as zero
+ok 6 - dated cache alone cannot authorize a matched shortlist and missing flows cannot masquerade as zero
+  ---
+  duration_ms: 10.487358
+  type: 'test'
+  ...
+# Subtest: Monday 09:00 with Friday old snapshot cannot be treated as current auction even when quoteBasis is Friday
+ok 7 - Monday 09:00 with Friday old snapshot cannot be treated as current auction even when quoteBasis is Friday
+  ---
+  duration_ms: 2.734162
+  type: 'test'
+  ...
+# Subtest: pure EMA preview leaves global trend map unchanged, internal observation still advances
+ok 8 - pure EMA preview leaves global trend map unchanged, internal observation still advances
+  ---
+  duration_ms: 4.041122
+  type: 'test'
+  ...
+# Subtest: public browser route does not pass hidden internal flag; server scheduler is guarded
+ok 9 - public browser route does not pass hidden internal flag; server scheduler is guarded
+  ---
+  duration_ms: 5.274703
+  type: 'test'
+  ...
+# Subtest: candidate refreshes have one active scan and one shared pending rescan with fresh inputs
+ok 10 - candidate refreshes have one active scan and one shared pending rescan with fresh inputs
+  ---
+  duration_ms: 9.630378
+  type: 'test'
+  ...
+# Subtest: failure, synchronous throw and unusual rejection release the slot without dropping the pending refresh
+ok 11 - failure, synchronous throw and unusual rejection release the slot without dropping the pending refresh
+  ---
+  duration_ms: 2.784905
+  type: 'test'
+  ...
+# Subtest: independent runtime states and unrelated risk work are not blocked by a scan
+ok 12 - independent runtime states and unrelated risk work are not blocked by a scan
+  ---
+  duration_ms: 0.603852
+  type: 'test'
+  ...
+# Subtest: original rebuildPool acquires and traces each serialized run, including failed source retry
+ok 13 - original rebuildPool acquires and traces each serialized run, including failed source retry
+  ---
+  duration_ms: 59.819022
+  type: 'test'
+  ...
+# Subtest: real pool refuses superseded market or parameter inputs and the pending scan reads the new version
+ok 14 - real pool refuses superseded market or parameter inputs and the pending scan reads the new version
+  ---
+  duration_ms: 72.931454
+  type: 'test'
+  ...
+# Subtest: system follow rechecks the original generation after its async rules read
+ok 15 - system follow rechecks the original generation after its async rules read
+  ---
+  duration_ms: 18.840033
+  type: 'test'
+  ...
+# Subtest: real server factory refuses replica startup and retains normal authorized processing
+ok 16 - real server factory refuses replica startup and retains normal authorized processing
+  ---
+  duration_ms: 18.740234
+  type: 'test'
+  ...
+# Subtest: retained native server monitor cannot dispatch a new capture after demotion
+ok 17 - retained native server monitor cannot dispatch a new capture after demotion
+  ---
+  duration_ms: 4.531664
+  type: 'test'
+  ...
+# Subtest: already running native timer pauses captures after demotion and resumes with a fresh primary tick
+ok 18 - already running native timer pauses captures after demotion and resumes with a fresh primary tick
+  ---
+  duration_ms: 21.083558
+  type: 'test'
+  ...
+# Subtest: role ABA never acknowledges the old native capture and a fresh round can retry
+ok 19 - role ABA never acknowledges the old native capture and a fresh round can retry
+  ---
+  duration_ms: 14.006029
+  type: 'test'
+  ...
+# Subtest: replica startup followed by primary promotion starts the existing observer only when a push enqueues work
+ok 20 - replica startup followed by primary promotion starts the existing observer only when a push enqueues work
+  ---
+  duration_ms: 16.715027
+  type: 'test'
+  ...
+# Subtest: normal phase sequence preserves queue, pending-target registration, revisit and daily watch
+ok 21 - normal phase sequence preserves queue, pending-target registration, revisit and daily watch
+  ---
+  duration_ms: 6.16651
+  type: 'test'
+  ...
+# Subtest: demotion while awaiting queue prevents the later original phase
+ok 22 - demotion while awaiting queue prevents the later original phase
+  ---
+  duration_ms: 1.986207
+  type: 'test'
+  ...
+# Subtest: demotion while awaiting followups prevents the later original phase
+ok 23 - demotion while awaiting followups prevents the later original phase
+  ---
+  duration_ms: 2.575047
+  type: 'test'
+  ...
+# Subtest: role change during original pending-target read prevents new revisit registration
+ok 24 - role change during original pending-target read prevents new revisit registration
+  ---
+  duration_ms: 1.768937
+  type: 'test'
+  ...
+# Subtest: invalid, nonboolean or failed role lookup pauses the original monitor without a producer call
+ok 25 - invalid, nonboolean or failed role lookup pauses the original monitor without a producer call
+  ---
+  duration_ms: 2.435626
+  type: 'test'
+  ...
+# Subtest: an editor revoked through HTTP while the real observation worker awaits its supplier cannot commit
+ok 26 - an editor revoked through HTTP while the real observation worker awaits its supplier cannot commit
+  ---
+  duration_ms: 2714.928545
+  type: 'test'
+  ...
+# {"initialHttp":200,"revokedHttp":403,"immutableExistingFiles":9,"subsequentHttp":200,"readbackHttp":200,"transport":"isolated-supplier-bytes"}
+# Subtest: a new adverse raw scope or context is retained even when the market projection is unchanged
+ok 27 - a new adverse raw scope or context is retained even when the market projection is unchanged
+  ---
+  duration_ms: 87.790117
+  type: 'test'
+  ...
+# Subtest: an adverse declaration on one existing bar isolates only that date without adding fake market data
+ok 28 - an adverse declaration on one existing bar isolates only that date without adding fake market data
+  ---
+  duration_ms: 8.388734
+  type: 'test'
+  ...
+# Subtest: known contamination of unchanged observations invalidates a previously available probability label at current as-of only
+ok 29 - known contamination of unchanged observations invalidates a previously available probability label at current as-of only
+  ---
+  duration_ms: 11.344568
+  type: 'test'
+  ...
+# Subtest: private monitor config validates every new research directory independently
+ok 30 - private monitor config validates every new research directory independently
+  ---
+  duration_ms: 16.472918
+  type: 'test'
+  ...
+# Subtest: durable intent survives monitor recreation and a completed capture is never fetched again
+ok 31 - durable intent survives monitor recreation and a completed capture is never fetched again
+  ---
+  duration_ms: 32.520583
+  type: 'test'
+  ...
+# Subtest: monitor coalesces concurrent wakes, and stop waits for its active capture
+ok 32 - monitor coalesces concurrent wakes, and stop waits for its active capture
+  ---
+  duration_ms: 10.257606
+  type: 'test'
+  ...
+# Subtest: production push observer is admitted after gates and observer failure cannot change delivery
+ok 33 - production push observer is admitted after gates and observer failure cannot change delivery
+  ---
+  duration_ms: 100.855132
+  type: 'test'
+  ...
+# Subtest: increment A03: monitor passes its exact authority guard into original follow-up publication
+ok 34 - increment A03: monitor passes its exact authority guard into original follow-up publication
+  ---
+  duration_ms: 3.784952
+  type: 'test'
+  ...
+# Subtest: L23 original no-push strategy-card publication reaches the private observation queue through HTTP
+ok 35 - L23 original no-push strategy-card publication reaches the private observation queue through HTTP
+  ---
+  duration_ms: 1288.860004
+  type: 'test'
+  ...
+# {"originalProducer":"refreshStrategyCards","published":1,"queueBefore":0,"queueAfter":1,"pushInvoked":false,"transport":"isolated-supplier-row","production":false}
+# Subtest: L23 repeated and cross-pool HTTP publications reuse one original-day task without editing user picks
+ok 36 - L23 repeated and cross-pool HTTP publications reuse one original-day task without editing user picks
+  ---
+  duration_ms: 928.114212
+  type: 'test'
+  ...
+# Subtest: L23 viewer cannot publish a pool; disabled, replica and unknown-date publications keep the queue empty
+ok 37 - L23 viewer cannot publish a pool; disabled, replica and unknown-date publications keep the queue empty
+  ---
+  duration_ms: 2680.360928
+  type: 'test'
+  ...
+# Subtest: L23 native publisher yields before private I/O, freezes symbols and deduplicates all four shared pools
+ok 38 - L23 native publisher yields before private I/O, freezes symbols and deduplicates all four shared pools
+  ---
+  duration_ms: 40.230987
+  type: 'test'
+  ...
+# Subtest: L23 native publication loses authority on demotion or role ABA before deferred intake
+ok 39 - L23 native publication loses authority on demotion or role ABA before deferred intake
+  ---
+  duration_ms: 24.068702
+  type: 'test'
+  ...
+# Subtest: L23 durable pool intents reject guessed/future dates and unknown publishers; original push intents stay distinct
+ok 40 - L23 durable pool intents reject guessed/future dates and unknown publishers; original push intents stay distinct
+  ---
+  duration_ms: 7.516193
+  type: 'test'
+  ...
+# Subtest: L23 shared intake coalesces concurrent pools before disk scans and bounds pending work at the original 1000 intents
+ok 41 - L23 shared intake coalesces concurrent pools before disk scans and bounds pending work at the original 1000 intents
+  ---
+  duration_ms: 22.137559
+  type: 'test'
+  ...
+# Subtest: L23 concurrent native publications use one durable intake and a storage capacity failure does not scan every pending row
+ok 42 - L23 concurrent native publications use one durable intake and a storage capacity failure does not scan every pending row
+  ---
+  duration_ms: 79.090937
+  type: 'test'
+  ...
+# Subtest: L23 original monitor labels a retained pool day separately from the actual current capture time
+ok 43 - L23 original monitor labels a retained pool day separately from the actual current capture time
+  ---
+  duration_ms: 25.632286
+  type: 'test'
+  ...
+# Subtest: enqueue is private immutable intake, actual signal identity deduplicates and makes no capture request
+ok 44 - enqueue is private immutable intake, actual signal identity deduplicates and makes no capture request
+  ---
+  duration_ms: 36.959031
+  type: 'test'
+  ...
+# Subtest: signal ref ordering and duplicates do not invent a different push while genuine refs change its hash
+ok 45 - signal ref ordering and duplicates do not invent a different push while genuine refs change its hash
+  ---
+  duration_ms: 26.47134
+  type: 'test'
+  ...
+# Subtest: successful capture records true response observation time, survives restart and never requests again
+ok 46 - successful capture records true response observation time, survives restart and never requests again
+  ---
+  duration_ms: 29.151839
+  type: 'test'
+  ...
+# Subtest: unavailable and thrown captures retry after 60 then 120 seconds, stop at three and redact private errors
+ok 47 - unavailable and thrown captures retry after 60 then 120 seconds, stop at three and redact private errors
+  ---
+  duration_ms: 18.394384
+  type: 'test'
+  ...
+# Subtest: missing probability metadata is a success, invalid capture provenance is a retryable failure
+ok 48 - missing probability metadata is a success, invalid capture provenance is a retryable failure
+  ---
+  duration_ms: 11.022946
+  type: 'test'
+  ...
+# Subtest: process guard is serial per queue and maxJobs bounds requests
+ok 49 - process guard is serial per queue and maxJobs bounds requests
+  ---
+  duration_ms: 15.072635
+  type: 'test'
+  ...
+# Subtest: queuedAt gates processing under a stale clock and failures do not retain a permanent lock
+ok 50 - queuedAt gates processing under a stale clock and failures do not retain a permanent lock
+  ---
+  duration_ms: 8.70366
+  type: 'test'
+  ...
+# Subtest: over-8KiB intents return blocked without archiving or deleting history
+ok 51 - over-8KiB intents return blocked without archiving or deleting history
+  ---
+  duration_ms: 10.740921
+  type: 'test'
+  ...
+# Subtest: invalid intent data and private directory, file, hash or chain corruption fail closed without leaking paths
+ok 52 - invalid intent data and private directory, file, hash or chain corruption fail closed without leaking paths
+  ---
+  duration_ms: 5.347125
+  type: 'test'
+  ...
+# Subtest: symbolic links are rejected for roots, intent files and attempt directories
+ok 53 - symbolic links are rejected for roots, intent files and attempt directories
+  ---
+  duration_ms: 2.757167
+  type: 'test'
+  ...
+# Subtest: attempt files are immutable, corruption is rejected and uncommitted crash files do not lock the queue
+ok 54 - attempt files are immutable, corruption is rejected and uncommitted crash files do not lock the queue
+  ---
+  duration_ms: 3.583797
+  type: 'test'
+  ...
+# Subtest: unpublished temporary bytes count toward quota and oversized committed files are rejected
+ok 55 - unpublished temporary bytes count toward quota and oversized committed files are rejected
+  ---
+  duration_ms: 2.679847
+  type: 'test'
+  ...
+# Subtest: snapshot accepts a strictly named stage disappearing after readdir before lstat
+ok 56 - snapshot accepts a strictly named stage disappearing after readdir before lstat
+  ---
+  duration_ms: 2.581534
+  type: 'test'
+  ...
+# Subtest: snapshot still rejects a committed or illegal entry disappearing before lstat
+ok 57 - snapshot still rejects a committed or illegal entry disappearing before lstat
+  ---
+  duration_ms: 5.65856
+  type: 'test'
+  ...
+# Subtest: snapshot rejects a genuine orphan attempt directory
+ok 58 - snapshot rejects a genuine orphan attempt directory
+  ---
+  duration_ms: 3.142171
+  type: 'test'
+  ...
+# Subtest: snapshot rereads a legally appended parent and published child between directory snapshots
+ok 59 - snapshot rereads a legally appended parent and published child between directory snapshots
+  ---
+  duration_ms: 19.284945
+  type: 'test'
+  ...
+# Subtest: snapshot append refresh cannot hide an actual orphan or remove prior history
+ok 60 - snapshot append refresh cannot hide an actual orphan or remove prior history
+  ---
+  duration_ms: 7.611072
+  type: 'test'
+  ...
+# Subtest: snapshot append refresh is bounded under continuously advancing publishers
+ok 61 - snapshot append refresh is bounded under continuously advancing publishers
+  ---
+  duration_ms: 23.204435
+  type: 'test'
+  ...
+# Subtest: killing an in-flight worker leaves no permanent lock and another process can capture the same intent
+ok 62 - killing an in-flight worker leaves no permanent lock and another process can capture the same intent
+  ---
+  duration_ms: 90.765637
+  type: 'test'
+  ...
+# Subtest: enqueue publication has bounded retries and preserves prior committed history
+ok 63 - enqueue publication has bounded retries and preserves prior committed history
+  ---
+  duration_ms: 3.78247
+  type: 'test'
+  ...
+# Subtest: intent capacity is 1000, duplicates still reuse the archive at capacity
+ok 64 - intent capacity is 1000, duplicates still reuse the archive at capacity
+  ---
+  duration_ms: 52669.120248
+  type: 'test'
+  ...
+# Subtest: cross-process racing capture may execute twice but publishes exactly one attempt and never sends a notification
+ok 65 - cross-process racing capture may execute twice but publishes exactly one attempt and never sends a notification
+  ---
+  duration_ms: 194.978883
+  type: 'test'
+  ...
+# Subtest: future attempts stay invisible until their explicit completion time
+ok 66 - future attempts stay invisible until their explicit completion time
+  ---
+  duration_ms: 3.465136
+  type: 'test'
+  ...
+# Subtest: a second worker completing a selected job before dispatch prevents another supplier call
+ok 67 - a second worker completing a selected job before dispatch prevents another supplier call
+  ---
+  duration_ms: 104.06783
+  type: 'test'
+  ...
+# Subtest: a later batch job cannot run after corruption during the previous asynchronous capture
+ok 68 - a later batch job cannot run after corruption during the previous asynchronous capture
+  ---
+  duration_ms: 7.186988
+  type: 'test'
+  ...
+1..68
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53636.656848

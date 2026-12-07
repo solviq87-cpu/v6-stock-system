@@ -46,7 +46,12 @@ function getRepairNoticeJournal() {
 const SIGNAL_RULE_SOURCE_MANIFEST = require('./src/core/signal-rule-manifest').buildSignalRuleSourceManifest(__dirname);
 const SIGNAL_RULE_SOURCE_HASH = SIGNAL_RULE_SOURCE_MANIFEST.fingerprint;
 // Opt-in durable research observer. Push delivery, ranking and accounts remain independent.
-let _stockObservationMonitor=null,_stockObservationMonitorError=null;
+let _stockObservationMonitor=null,_stockObservationMonitorError=null,_stockPoolObservationIntake=null;
+const _stockPoolPublicationContext=new(require('node:async_hooks').AsyncLocalStorage)();
+function stockPoolObservationAuthority(){
+  const request=_stockPoolPublicationContext.getStore(),fromRequest=typeof inManualPush==='function'&&inManualPush();
+  return ()=>request?typeof request.authorize==='function'&&request.authorize()===true:!fromRequest;
+}
 function stockObservationOptions(){
   return {observationRoot:process.env.V6_STOCK_OBSERVATIONS_DIR||path.join(__dirname,'data','stock-observations'),
     memoryRoot:process.env.V6_STOCK_INTELLIGENCE_DIR||path.join(__dirname,'data','stock-intelligence-memory'),
@@ -110,6 +115,28 @@ function queuePushedStockObservations(text,codes,opts){
   // A process may have booted as a replica with no observer. Resume the same
   // opt-in monitor on a real queued push, never from its read-only status API.
   monitor.start();monitor.wake();
+}
+// Original shared pool publication is independent of notification eligibility.
+// Keep the existing opt-in primary observer and its private immutable queue;
+// this never changes user picks, marks a message delivered, or grants trading.
+async function queuePublishedStockObservations(pool,rows,sourceDate,publicationAuthority){
+  if(!Array.isArray(rows)||!rows.length)return;
+  const callerAuthority=publicationAuthority===undefined?stockPoolObservationAuthority():publicationAuthority;
+  const authority=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+  const authorized=()=>typeof callerAuthority==='function'&&callerAuthority()===true&&
+    authority===require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()&&
+    process.env.V6_AUTO_STOCK_OBSERVATIONS==='1'&&String(S.config?.pushRole||'primary')==='primary'&&!isReplica();
+  if(!authorized())return;
+  const monitor=getStockObservationMonitor();if(!monitor)return;
+  const tradeDate=String(sourceDate||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),decisionAt=Date.now();
+  const symbols=[...new Set(rows.map(row=>row?.code))].filter(symbol=>/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol||''));
+  _stockPoolObservationIntake??=require('./src/core/stock-observation-queue').createStockPoolObservationIntake(
+    process.env.V6_STOCK_OBSERVATION_QUEUE_DIR||path.join(__dirname,'data','stock-observation-queue'),
+    {onError:reason=>console.error('[research-observation] 股票池观察未入队：'+reason)});
+  let awakened=false;
+  const receipt=_stockPoolObservationIntake.enqueue(symbols.map(symbol=>({symbol,decisionAt,trigger:'stock-pool-publication',publication:{pool,tradeDate}})),
+    {authorize:authorized,onAccepted:()=>{if(!awakened&&authorized()){awakened=true;monitor.start();monitor.wake();}}});
+  await receipt.completion;
 }
 // Review this exact candidate row. Nothing here looks up another price by code.
 function reviewRecommendation(row, purpose = 'intraday-recommendation', now = Date.now()) {
@@ -5073,6 +5100,9 @@ function fundHistoryCache(){
 }
 let latestCandidateStages=null;
 async function rebuildPool({follow = false} = {}) {
+  // Preserve the original caller across the single-flight pending scan. A
+  // viewer's public refresh cannot inherit an earlier editor/scheduler scope.
+  const observationAuthority=typeof stockPoolObservationAuthority==='function'?stockPoolObservationAuthority():null;
   // Timed-out startup/manual refreshes can outlive the scheduler's busy flag.
   // Serialize this original publication path; repeated refreshes share one
   // pending rescan, whose inputs are acquired only after the current run ends.
@@ -5589,6 +5619,7 @@ async function rebuildPool({follow = false} = {}) {
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
     if(!scanIsCurrent())return superseded();
   }
+  try{void queuePublishedStockObservations('candidate-pool',picked,tradeKey,observationAuthority).catch(()=>console.error('[research-observation] 精选池观察未接收，原发布保留'));}catch{console.error('[research-observation] 精选池观察未接收，原发布保留');}
   if(typeof opportunityStudy==='function'&&!isReplica()){
     try{opportunityStudy().recordScores(picked,universe);}catch{console.warn('[opportunity-study] 原评分未归档');}
   }
@@ -5875,6 +5906,7 @@ async function rebuildPool({follow = false} = {}) {
   };
   console.log(`[pool] 连阳扫描：真连涨 ${syRaw.length} 只 → 剔银行 ${S.smallyang.bankFiltered} 只 / 小市值与上蹿下跳后剩 ${syKeep.length} 只`);
   S.trendPool = trend;
+  try{void queuePublishedStockObservations('trend-pool',trend,tradeKey,observationAuthority).catch(()=>console.error('[research-observation] 趋势池观察未接收，原发布保留'));}catch{console.error('[research-observation] 趋势池观察未接收，原发布保留');}
   paperCheckAll(paperPrices()); // 池重建后全市场价格兜底巡检止盈止损
   console.log(`[pool] 趋势票池完成 ${trend.length} 只（拦下：市值<50亿 ${trendRej.cap} 只、上蹿下跳 ${trendRej.jumpy} 只；连阳 ${trend.filter(x => x.smallYang).length} 只）`);
   // 市场宽度：全A个股真实涨跌 + 市值分层。放在建池后（此时 S.stocks 刚刷新，数据最新），
@@ -19679,12 +19711,14 @@ function refreshStrategyCards(reason, only) {
   const _asOf = () => (S.ztDay || todayStr());
   if (_only !== 'lianban') try {
     const yi = scanYiEr() || [];
-    if (yi.length) { S.yierList = yi; S.yierAsOf = _asOf(); changed++; }
+    if (yi.length) { S.yierList = yi; S.yierAsOf = _asOf(); changed++;
+      try{void queuePublishedStockObservations('yier',yi,S.ztDay).catch(()=>console.error('[research-observation] 一进二观察未接收，原卡片保留'));}catch{console.error('[research-observation] 一进二观察未接收，原卡片保留');} }
     else if ((S.yierList || []).length) console.log('[一进二] 本轮扫描为空，保留现有卡片 ' + (S.yierList || []).length + ' 只（' + _r + '）');
   } catch (e) { console.error('[一进二] 卡片刷新失败:', e && e.message); }
   if (_only !== 'yier') try {
     const lb = scanLianbanRelay() || [];
-    if (lb.length) { S.lianbanList = lb; S.lianbanAsOf = _asOf(); changed++; }
+    if (lb.length) { S.lianbanList = lb; S.lianbanAsOf = _asOf(); changed++;
+      try{void queuePublishedStockObservations('lianban',lb,S.ztDay).catch(()=>console.error('[research-observation] 连板观察未接收，原卡片保留'));}catch{console.error('[research-observation] 连板观察未接收，原卡片保留');} }
     else if ((S.lianbanList || []).length) console.log('[连板接力] 本轮扫描为空，保留现有卡片 ' + (S.lianbanList || []).length + ' 只（' + _r + '）');
   } catch (e) { console.error('[连板接力] 卡片刷新失败:', e && e.message); }
   if (changed) saveStrategyCards();
@@ -26863,7 +26897,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       if (_taskBusy.has(name)) { _skipped.push(name); return Promise.resolve(); }
       const admission=panelRefreshPolicy.admit(name);
       if(!admission.allowed){_cached.push({module:name,retryAfterMs:admission.retryAfterMs});return Promise.resolve();}
-      return guard(name, fn)();
+      return guard(name,()=>_stockPoolPublicationContext.run({authorize:()=>isEditorReq(req,_rfTok)},fn))();
     };
     if(mod==='stocks')tasks.push(_g('allStocks',()=>refreshAllStocks()));
     // Both aliases share one acquisition; the scheduled trading path is not a panel action.

@@ -1,0 +1,25 @@
+{
+  "sourceSha256": "8bd42e9ff306468d40013031946f8e50b71ef0c24baece9c320408ffc3fcc6f5",
+  "realRoute": "/api/refresh",
+  "method": "POST",
+  "role": "viewer",
+  "requestBody": {
+    "module": "yier"
+  },
+  "response": {
+    "ok": true,
+    "module": "yier",
+    "errors": [],
+    "skipped": [],
+    "cached": [],
+    "note": "",
+    "time": "01:43:38"
+  },
+  "queueBefore": 0,
+  "queueAfter": 0,
+  "attempts": 0,
+  "monitorRunning": false,
+  "independentReviewPassed": true,
+  "externalNetwork": "denied by original fixture",
+  "repositoryFilesModifiedByReview": false
+}

@@ -1,0 +1,42 @@
+{
+  "baseline": "6aee18b4803c073385b45a9a3b4855d314b62d48",
+  "recordedAt": "2026-12-08T01:38:47.761656+08:00",
+  "scope": "A36 original dailyReview valid future-date contract regression only",
+  "counterexample": {
+    "day": "2026-12-09",
+    "now": "2026-12-07T08:00:00Z",
+    "originalStatus": "no-freeze",
+    "beforeError": "每日账务复盘日期无效",
+    "afterStatus": "no-freeze",
+    "accountStatus": "future-date",
+    "accountCounts": null,
+    "activityThrough": null
+  },
+  "commands": {
+    "before": "node --test --test-reporter=tap --test-name-pattern='A36 future-date' tests/daily-trade-review.test.js",
+    "after": "node --test --test-reporter=tap tests/daily-trade-review.test.js tests/daily-pick-review.test.js"
+  },
+  "final": {
+    "tests": 35,
+    "pass": 35,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "rawReaderFutureDateRejected": true,
+  "sourceFiles": {
+    "V6_BO/src/core/daily-trade-review.js": "14c130f710a4cd8ad0988e9afcf9aa5c0b8c8745d73e36b877b848f0e4f4b9d0",
+    "V6_BO/tests/daily-trade-review.test.js": "033790e934403c75eb4b19cfdaaafb38a9ec57d1b4543a7a021f9b24608cc578"
+  },
+  "logs": {
+    "future-date-before.tap": "9368e9ba0944fd620df0eca6818326dc0b682f4e650d9797dbb5ef96dedcbd18",
+    "future-date-fixture-mode.tap": "9294f91c06e3215bac7145180c72db3eb1c9c43473506dab47bf55b7bc5bbc9a",
+    "future-date-final.tap": "b3d7484b041f24b72100699d162b7830d3ac06c876f58207705829b7be6912e6"
+  },
+  "notes": [
+    "The initial new fixture lacked the existing required 0700 mode; only its directory mode was corrected before recording the business regression.",
+    "Earlier A36 receipt and final TAP remain historical evidence of the original commit.",
+    "No full suite or browser rerun in this narrow addendum; root runs exact integrated gates."
+  ]
+}

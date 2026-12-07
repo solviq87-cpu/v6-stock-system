@@ -1,0 +1,17 @@
+[
+  "tests/fayo-l17-financial-linkage.test.js",
+  "tests/fayo-financial-revision-continuation.test.js",
+  "tests/decision-evidence-integration.test.js",
+  "tests/decision-evidence-server-contract.test.js",
+  "tests/decision-financial-cache.test.js",
+  "tests/public-stock-financials.test.js",
+  "tests/financial-disclosure-review.test.js",
+  "tests/financial-forecast-chain.test.js",
+  "tests/function-integration-financial-report.test.js",
+  "tests/fayo-signal-field-decision.test.js",
+  "tests/fayo-ux-acceptance-group1.test.mjs",
+  "tests/intelligent-linkage-financial-watch-execution.test.js",
+  "tests/e1-financial-cache-await.test.js",
+  "tests/e1-financial-raw-binding.test.js",
+  "tests/decision-center-background.test.js"
+]
