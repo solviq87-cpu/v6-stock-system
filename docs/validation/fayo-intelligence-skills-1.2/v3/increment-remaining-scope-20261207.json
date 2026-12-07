@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "原41固定原编号的剩余条件复核；不新增分母、不代签研究/现场",
-  "sourceHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
-  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "sourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
   "formalMainlineAtReview": 18,
   "formalReceipt": "increment-836-final-merge-20261207.json",
   "newCandidateIds": [
@@ -14,7 +14,7 @@
   ],
   "conditionalCountAfterNewCandidate": 23,
   "scopeRows": 18,
-  "original141": "原权威台账只引用；本批无改动",
+  "original141": "#835已合并成果及其台账只继承，按826e3aaf逐字节保持；不在本线开发或重复计数。",
   "rows": [
     {
       "originalId": "B02",
@@ -132,10 +132,10 @@
     {
       "originalId": "D01",
       "title": "指标及算法余项",
-      "reviewStatus": "十三个原候选逐名核对：当前限定源码未见本系统实现，Hilbert已有固定外部源码审阅仅作reference；既有滤波独立数学继承。缺独立增益证据不等于已证明无价值。",
-      "remaining": "既有滤波、Kalman、EMA独立数学24/24及836完整门禁已继承；十族自适应均线、MAMA/FAMA/Hilbert的原研究处置及真实独立同窗贡献尚未完成。不强制将无价值证据的公式装入生产；保留原候选、独立算术、防重绘/预热/缺失与研究不晋级边界。",
-      "nextOriginalAction": "逐原候选冻结公式变体、已有基线和适用理由；只有合法共同样本与原评估条件齐备才比较贡献，不以缺少证据冒称无价值。",
-      "evidence": "increment-d01-filter-math-20261207/receipt.json",
+      "reviewStatus": "旧数学证据已复验；两个具名均线候选已完成离线接线与独立审查，真实独立贡献未建立。",
+      "remaining": "既有滤波/Kalman/EMA、RSRS及分数阶差分数学证据继承；本次DEMA/TEMA完成独立算术、共同成熟窗口、缺口/公司行为/字段级可知时间、原诊断接线和私有读回，仍为research-not-promoted。其余八种均线KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/ZLEMA/T3、MAMA/FAMA/Hilbert的具名研究处置及真实独立同窗贡献仍未完成。本批合成响应、跟踪误差与容量检查不证明金融增益、完整交易日历或PIT认证。",
+      "nextOriginalAction": "沿原D01/S2-A01及S2-A05保留具名候选、公式/种子/预热和已有简单基线，继承本批已验部分；只在已有合法共同样本与原冻结评估条件齐备后比较独立贡献。没有证据时保持研究未知，不重复实现已有公式或自动晋级。",
+      "evidence": "increment-d01-moving-average-20261208/receipt.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "D01",
@@ -148,8 +148,34 @@
       },
       "evidencePaths": [
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/moving-average-current-review.json"
+      ],
+      "previousReview20261207": {
+        "originalId": "D01",
+        "title": "指标及算法余项",
+        "reviewStatus": "十三个原候选逐名核对：当前限定源码未见本系统实现，Hilbert已有固定外部源码审阅仅作reference；既有滤波独立数学继承。缺独立增益证据不等于已证明无价值。",
+        "remaining": "既有滤波、Kalman、EMA独立数学24/24及836完整门禁已继承；十族自适应均线、MAMA/FAMA/Hilbert的原研究处置及真实独立同窗贡献尚未完成。不强制将无价值证据的公式装入生产；保留原候选、独立算术、防重绘/预热/缺失与研究不晋级边界。",
+        "nextOriginalAction": "逐原候选冻结公式变体、已有基线和适用理由；只有合法共同样本与原评估条件齐备才比较贡献，不以缺少证据冒称无价值。",
+        "evidence": "increment-d01-filter-math-20261207/receipt.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "D01",
+          "title": "指标及算法余项",
+          "reviewStatus": "离线研究待证",
+          "remaining": "原带通/Kalman/EMA有限数学验证已补；十族均线/MAMA/Hilbert等原独有范围、完整因果响应与真实样本外贡献仍未整体验收。",
+          "nextOriginalAction": "继承已证公式；只在原独有条件与有效输入明确时补离线验证，不按本批测试数量宣称全部算法完成。",
+          "evidence": "increment-d01-filter-math-20261207/receipt.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json"
+        ]
+      }
     },
     {
       "originalId": "D02",
@@ -502,5 +528,24 @@
         "DEPLOYMENT.md"
       ]
     }
-  ]
+  ],
+  "previousPreparationIdentity": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+    "commit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+    "bytes": 40976,
+    "sha256": "23470b1ad3284ba17fa2236f26ccb34532cf7a125ef5772bebfef0b499966eca"
+  },
+  "registeredAccepted": 23,
+  "registeredRemaining": 18,
+  "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+  "beforeConditionsRemaining": {
+    "count": 23,
+    "additionalPendingIds": [
+      "B01",
+      "B06",
+      "C06",
+      "F04",
+      "F08"
+    ]
+  }
 }

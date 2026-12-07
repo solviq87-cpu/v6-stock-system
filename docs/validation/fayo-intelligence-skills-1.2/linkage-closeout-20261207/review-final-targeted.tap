@@ -1,0 +1,250 @@
+TAP version 13
+# Subtest: L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained
+ok 1 - L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained
+  ---
+  duration_ms: 138.243183
+  type: 'test'
+  ...
+# Subtest: L32 original source corrections invalidate current evaluation without rewriting its archived outcomes or historical cutoff
+ok 2 - L32 original source corrections invalidate current evaluation without rewriting its archived outcomes or historical cutoff
+  ---
+  duration_ms: 171.93696
+  type: 'test'
+  ...
+# Subtest: L32 revoked source and unavailable daily journal retain unknown coverage instead of a successful-only cohort
+ok 3 - L32 revoked source and unavailable daily journal retain unknown coverage instead of a successful-only cohort
+  ---
+  duration_ms: 86.83574
+  type: 'test'
+  ...
+# Subtest: L32 an explicit source withdrawal with no replacement bars cannot leave old positive windows current
+ok 4 - L32 an explicit source withdrawal with no replacement bars cannot leave old positive windows current
+  ---
+  duration_ms: 110.102607
+  type: 'test'
+  ...
+# Subtest: L32 identical names with different original rule versions or protocol phases cannot pool strategy evidence
+ok 5 - L32 identical names with different original rule versions or protocol phases cannot pool strategy evidence
+  ---
+  duration_ms: 55.265201
+  type: 'test'
+  ...
+# Subtest: L32 duplicate frozen evidence is quarantined and incomplete days do not enter complete-day means
+ok 6 - L32 duplicate frozen evidence is quarantined and incomplete days do not enter complete-day means
+  ---
+  duration_ms: 67.402977
+  type: 'test'
+  ...
+# Subtest: L32 within-budget original cohorts above ten thousand references retain a complete stable fingerprint
+ok 7 - L32 within-budget original cohorts above ten thousand references retain a complete stable fingerprint
+  ---
+  duration_ms: 705.86876
+  type: 'test'
+  ...
+# Subtest: L32 real worker and private HTTP expose original evaluation, preserve journals, and reject invalid pagination and viewer access
+ok 8 - L32 real worker and private HTTP expose original evaluation, preserve journals, and reject invalid pagination and viewer access
+  ---
+  duration_ms: 2075.065373
+  type: 'test'
+  ...
+# Subtest: L32 stored displayed gross change cannot contradict the original saved OHLC return
+ok 9 - L32 stored displayed gross change cannot contradict the original saved OHLC return
+  ---
+  duration_ms: 113.720835
+  type: 'test'
+  ...
+# Subtest: L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+ok 10 - L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+  ---
+  duration_ms: 279.968751
+  type: 'test'
+  ...
+# Subtest: L32 cached valid prices remain identical and cannot acquire invented execution returns
+ok 11 - L32 cached valid prices remain identical and cannot acquire invented execution returns
+  ---
+  duration_ms: 51.871392
+  type: 'test'
+  ...
+# Subtest: L33 stored execution views require original source readback instead of a matching decision ID alone
+ok 12 - L33 stored execution views require original source readback instead of a matching decision ID alone
+  ---
+  duration_ms: 41.562261
+  type: 'test'
+  ...
+# Subtest: L33 duplicate execution receipt identities cannot silently select the first positive copy
+ok 13 - L33 duplicate execution receipt identities cannot silently select the first positive copy
+  ---
+  duration_ms: 52.944217
+  type: 'test'
+  ...
+# Subtest: L32 standalone index fallback rejects internally inconsistent prior receipts
+ok 14 - L32 standalone index fallback rejects internally inconsistent prior receipts
+  ---
+  duration_ms: 0.329468
+  type: 'test'
+  ...
+# Subtest: backend frozen counts preserved exactly with no invented return metric
+ok 15 - backend frozen counts preserved exactly with no invented return metric
+  ---
+  duration_ms: 6.24768
+  type: 'test'
+  ...
+# Subtest: known empty is distinct from incomplete coverage and missing archive
+ok 16 - known empty is distinct from incomplete coverage and missing archive
+  ---
+  duration_ms: 0.449176
+  type: 'test'
+  ...
+# Subtest: inconsistent or unrecognized count contracts stay unknown
+ok 17 - inconsistent or unrecognized count contracts stay unknown
+  ---
+  duration_ms: 0.387404
+  type: 'test'
+  ...
+# Subtest: only first T+1 result can classify a frozen row, zero remains observed
+ok 18 - only first T+1 result can classify a frozen row, zero remains observed
+  ---
+  duration_ms: 0.457874
+  type: 'test'
+  ...
+# Subtest: role and status and text filters combine without rewriting original order
+ok 19 - role and status and text filters combine without rewriting original order
+  ---
+  duration_ms: 1.384687
+  type: 'test'
+  ...
+# Subtest: invalid filters fail closed, missing rows do not invent matches
+ok 20 - invalid filters fail closed, missing rows do not invent matches
+  ---
+  duration_ms: 0.540933
+  type: 'test'
+  ...
+# Subtest: 83 original named routes cover all 17 workspaces and 22 pools, and all 117 mappings retain a valid declared context
+ok 21 - 83 original named routes cover all 17 workspaces and 22 pools, and all 117 mappings retain a valid declared context
+  ---
+  duration_ms: 15.327682
+  type: 'test'
+  ...
+# Subtest: original endpoint references retain declared or explicit shared/dynamic paths; migrations are not certified by the audit
+ok 22 - original endpoint references retain declared or explicit shared/dynamic paths; migrations are not certified by the audit
+  ---
+  duration_ms: 172.771051
+  type: 'test'
+  ...
+# Subtest: workspace captions reflect permitted actual leaf without exposing editor-only captions to viewer
+ok 23 - workspace captions reflect permitted actual leaf without exposing editor-only captions to viewer
+  ---
+  duration_ms: 0.707992
+  type: 'test'
+  ...
+# Subtest: ordinary and professional mode switch only passive evidence; never auto-close a marked active form
+ok 24 - ordinary and professional mode switch only passive evidence; never auto-close a marked active form
+  ---
+  duration_ms: 0.871898
+  type: 'test'
+  ...
+# Subtest: in-place marker addition/removal is reconciled without closing ordinary risk details
+ok 25 - in-place marker addition/removal is reconciled without closing ordinary risk details
+  ---
+  duration_ms: 1.36663
+  type: 'test'
+  ...
+# Subtest: manual close survives unrelated insertions and revoked session prevents future switching
+ok 26 - manual close survives unrelated insertions and revoked session prevents future switching
+  ---
+  duration_ms: 0.382841
+  type: 'test'
+  ...
+# Subtest: real report keeps explicit conclusions, supporting evidence, risk and full original evidence; release gate before metrics
+ok 27 - real report keeps explicit conclusions, supporting evidence, risk and full original evidence; release gate before metrics
+  ---
+  duration_ms: 0.481357
+  type: 'test'
+  ...
+# Subtest: risk release controls stay unmarked while read-only history and classification evidence support professional mode
+ok 28 - risk release controls stay unmarked while read-only history and classification evidence support professional mode
+  ---
+  duration_ms: 0.191252
+  type: 'test'
+  ...
+# Subtest: glossary explains original meanings without inventing results
+ok 29 - glossary explains original meanings without inventing results
+  ---
+  duration_ms: 0.282494
+  type: 'test'
+  ...
+# Subtest: shared component styles and mode guidance preserve original reading controls
+ok 30 - shared component styles and mode guidance preserve original reading controls
+  ---
+  duration_ms: 0.324393
+  type: 'test'
+  ...
+# Subtest: L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+ok 31 - L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+  ---
+  duration_ms: 96.006013
+  type: 'test'
+  ...
+# Subtest: L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+ok 32 - L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+  ---
+  duration_ms: 43.739685
+  type: 'test'
+  ...
+# Subtest: L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+ok 33 - L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+  ---
+  duration_ms: 99.278566
+  type: 'test'
+  ...
+# Subtest: L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+ok 34 - L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+  ---
+  duration_ms: 28.542554
+  type: 'test'
+  ...
+# Subtest: L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+ok 35 - L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+  ---
+  duration_ms: 32.803798
+  type: 'test'
+  ...
+# Subtest: L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+ok 36 - L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+  ---
+  duration_ms: 274.513247
+  type: 'test'
+  ...
+# Subtest: L33 code and category filters run before pagination while preserving every original case denominator
+ok 37 - L33 code and category filters run before pagination while preserving every original case denominator
+  ---
+  duration_ms: 79.881176
+  type: 'test'
+  ...
+# Subtest: L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+ok 38 - L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+  ---
+  duration_ms: 1034.929514
+  type: 'test'
+  ...
+# Subtest: L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+ok 39 - L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+  ---
+  duration_ms: 2424.363612
+  type: 'test'
+  ...
+# Subtest: L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+ok 40 - L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+  ---
+  duration_ms: 913.653085
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5495.064998

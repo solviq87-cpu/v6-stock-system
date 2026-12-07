@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "review": "D01 two additional independent mathematical-oracle tests",
+  "reviewer": "/root/review_next_original41",
+  "requestedBy": "/root/recover_prior_scope",
+  "recordedAtUtc": "2026-12-07T15:38:10.199176+00:00",
+  "scope": {
+    "readOnlyWorktree": "/workspace/scratch/8f1e751c040a/d01-followup",
+    "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "baseTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "candidateState": "uncommitted-test-only-candidate",
+    "testExecutionByReviewer": false,
+    "testExecutionEvidenceRead": "Existing directed execution produced by implementing agent; not rerun by this reviewer.",
+    "projectRuntimeExecutedByReviewer": false,
+    "externalNetworkAccess": false,
+    "dependenciesInstalled": false,
+    "repositoryModifiedByReviewer": false,
+    "onlyWrittenArtifact": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/independent-review.json"
+  },
+  "decision": {
+    "acceptedForTheseTwoMathematicalEvidenceAdditions": true,
+    "blockingFindings": [],
+    "requestedDocumentOrTestCorrections": [],
+    "newRuntimeBugClaimed": false,
+    "acceptD01AsWhole": false,
+    "D01Status": "pending",
+    "original41CompletionCountDelta": 0,
+    "approveMergeOrFullCi": false
+  },
+  "integrity": {
+    "changedPaths": [
+      "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "V6_BO/tests/research-stage4-indicators-a2.test.js"
+    ],
+    "changedFiles": 2,
+    "appendedTestDeclarations": 2,
+    "originalTestsRetainedUnmodified": true,
+    "savedPatchEqualsCurrentGitDiffBytes": true,
+    "sourceHashesMatchExecutionReceipt": true,
+    "runtimeAlgorithmsUnchanged": true,
+    "stagedChanges": false,
+    "untrackedRepositoryFiles": false,
+    "testFiles": [
+      {
+        "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "baseGitBlob": "55c188d2b961e0e2a44b28378b36425bb33bd7f3",
+        "baseBytes": 7100,
+        "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+        "candidateBytes": 11430,
+        "candidateSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+        "originalBytesRetainedAsExactPrefix": true,
+        "additionalTestDeclarations": 1
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+        "baseGitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11",
+        "baseBytes": 14239,
+        "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+        "candidateBytes": 17675,
+        "candidateSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+        "originalBytesRetainedAsExactPrefix": true,
+        "additionalTestDeclarations": 1
+      }
+    ],
+    "runtimeFiles": [
+      {
+        "path": "V6_BO/src/core/research-rsrs.js",
+        "gitBlob": "ad4d7260fdcde6755a2411a3a4d0ceed1b5ded26",
+        "bytes": 2898,
+        "sha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+        "unchangedFromBaseCommit": true
+      },
+      {
+        "path": "V6_BO/src/core/research-fracdiff.js",
+        "gitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5",
+        "bytes": 1612,
+        "sha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+        "unchangedFromBaseCommit": true
+      }
+    ]
+  },
+  "mathematicalAssessment": {
+    "RSRS": {
+      "oracleIndependentOfProductionValues": true,
+      "identity": "Dxx=sum_{i<j}(xj-xi)^2, Dxy=sum_{i<j}(xj-xi)(yj-yi), Dyy=sum_{i<j}(yj-yi)^2. Slope=Dxy/Dxx; R2=Dxy^2/(Dxx*Dyy). Each pairwise sum equals n times the corresponding centered sum; the factors cancel.",
+      "populationVarianceIdentity": "For m prior slopes, sum_{i<j}(bj-bi)^2/m^2 equals (1/m)*sum_i(bi-mean)^2. The m^2 denominator is population variance, not sample variance.",
+      "independenceEvidence": [
+        "Expected fits are calculated from input bars through pairwise differences, not from production slopes.",
+        "Historical expected slopes come only from previously calculated independent reference windows.",
+        "Hard-coded low=[1,2,3,4,5], high=[6,9,8,11,11] checks slope=6/5 and R2=4/5 independently of the generic oracle."
+      ],
+      "boundaryEvidence": [
+        "Current reference fit is excluded before historical normalization.",
+        "Constant-low windows have undefined slope and remain unknown.",
+        "Constant-high windows have slope zero and R2 null but remain valid historical fits.",
+        "The valid-history filter precedes last-stdWindow truncation.",
+        "History count, insufficient-history null z-score, exact minStdHistory threshold and capped history are checked on every valid point.",
+        "Three rolling parameter sets use window/stdWindow/minStdHistory of 5/10/5, 11/12/7 and 18/25/10.",
+        "Fixtures stay away from near-zero standard deviation; the test explicitly requires sd>1e-6 instead of treating floating-point noise as signal."
+      ],
+      "discriminatingChecks": "The test compares the independent expected population z-score against alternatives that incorrectly include the current slope or use sample variance; measured differences exceed 1e-6. The actual-vs-expected tolerance is 1e-10 + 1e-10*abs(expected).",
+      "reportedDiagnostic": {
+        "windows": 257,
+        "nonzeroZ": 212,
+        "constantLow": 23,
+        "constantHighIncluded": 8,
+        "historyCapped": 184,
+        "currentExclusionDistinguished": 212,
+        "populationDenominatorDistinguished": 212
+      },
+      "limitation": "These are deterministic offline arithmetic fixtures, not financial out-of-sample performance or RSRS effectiveness evidence."
+    },
+    "FractionalDifferencing": {
+      "oracleIndependentOfProductionValues": true,
+      "halfOrderFormula": "w0=1; for k>=1, wk=-C(2k,k)/(4^k*(2k-1)). The binomial coefficient is evaluated by exact BigInt integer products.",
+      "generalRationalFormula": "For d=p/q, wk=(-1)^k*product_{j=0..k-1}(p-j*q)/(q^k*k!). Each coefficient is recomputed from integer products, without production recurrence or preceding computed coefficient.",
+      "independenceEvidence": [
+        "Production returned weights are compared to independently calculated coefficients and are never used to generate expected convolution.",
+        "Expected convolution is summed chronologically using a separately derived coefficient at lag i-j, contrasting with the production lag-forward summation.",
+        "Asymmetric positive input values distinguish reversed weights and shifted windows."
+      ],
+      "boundaryEvidence": [
+        "The first coefficient with absolute magnitude strictly below positive tau is excluded; equality is retained.",
+        "For d=1/2,tau=1/16, exact expected weights [1,-1/2,-1/8,-1/16] make equality nonambiguous in binary floating point.",
+        "Nearby thresholds 1/16 +/- 1/1024 distinguish strict cutoff without relying on decimal equality.",
+        "Non-half cases 2/5 at tau=1/25 and 3/4 at tau=.03 remain safely away from coefficient equality.",
+        "For each cutoff, input lengths width-1,width,width+1 and 15 verify fixed width, prefix convolution, first mature index width-1 and coverage counts.",
+        "The 64-term oracle bound is well above the measured first excluded coefficients; no case confuses maxTerms with threshold convergence.",
+        "Null, NaN and Infinity inputs remain unknown with no points."
+      ],
+      "tolerance": "Existing numericClose checks finite values and absolute error <= 1e-10 + 1e-11*abs(expected). The exact half-threshold retained vector is additionally checked by deep equality.",
+      "reportedDiagnostic": {
+        "coefficientBasis": "exact binomial products; d=1/2 central-binomial form",
+        "measurements": [
+          {
+            "d": 0.5,
+            "tau": 0.0625,
+            "width": 4,
+            "firstExcluded": -0.0390625
+          },
+          {
+            "d": 0.5,
+            "tau": 0.0634765625,
+            "width": 3,
+            "firstExcluded": -0.0625
+          },
+          {
+            "d": 0.5,
+            "tau": 0.0615234375,
+            "width": 4,
+            "firstExcluded": -0.0390625
+          },
+          {
+            "d": 0.4,
+            "tau": 0.04,
+            "width": 5,
+            "firstExcluded": -0.029952
+          },
+          {
+            "d": 0.75,
+            "tau": 0.03,
+            "width": 4,
+            "firstExcluded": -0.02197265625
+          }
+        ]
+      },
+      "limitation": "These bounded positive-threshold cases verify arithmetic and maturity behavior, not full parameter-space convergence or research parameter selection."
+    }
+  },
+  "existingDirectedExecution": {
+    "receipt": {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/execution.json",
+      "bytes": 2280,
+      "sha256": "81a35761e0e59d5cf4b28c5d00fe23243be78e4935d40a703be46daa58450803"
+    },
+    "patch": {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/d01-independent-math.patch",
+      "bytes": 9111,
+      "sha256": "a199083119d0ffdf59921f42a297c184070d830392a2d7ba28d6ac440e739335"
+    },
+    "rawTap": {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/directed.tap",
+      "bytes": 6365,
+      "sha256": "23a53342a96a90235ce9264831630ba301eaa92da88e22ac567848ea2f6590e0"
+    },
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--test",
+      "--test-reporter=tap",
+      "tests/research-stage4-indicators-a.test.js",
+      "tests/research-stage4-indicators-a2.test.js"
+    ],
+    "cwd": "/workspace/scratch/8f1e751c040a/d01-followup/V6_BO",
+    "runtime": "v24.22.3",
+    "startedAtUTC": "2026-12-07T15:35:43.089365+00:00",
+    "elapsedSeconds": 0.42927289600265794,
+    "endedAtUTC": null,
+    "endTimeNote": "Existing receipt records a start timestamp and elapsed duration, not a separately captured wall-clock end timestamp; no end time is invented here.",
+    "exitCode": 0,
+    "tapSummary": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "topLevelOkRecords": 17,
+    "notAPassClaimForOtherFiles": true
+  },
+  "retainedScope": [
+    "D01 remains pending; acceptance count is unchanged.",
+    "The preexisting broader causal/warmup evidence remains inherited; this review does not re-count or re-certify unrelated tests.",
+    "No algorithm implementation or original test assertion was changed.",
+    "Local Node v24.22.3 directed success is not substituted for the repository canonical CI environment or complete integration gates.",
+    "No change is made to the original141 scope or any runtime/data-provider boundary."
+  ],
+  "reviewMethod": "Read exact git objects and current uncommitted diff; inspect independent formulas and counterexamples; hash source/patch/log/receipt bytes; parse the existing TAP evidence. No test rerun, project import or build."
+}

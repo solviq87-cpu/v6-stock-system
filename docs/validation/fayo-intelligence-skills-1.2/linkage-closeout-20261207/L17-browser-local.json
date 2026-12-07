@@ -1,0 +1,348 @@
+{
+  "complete": true,
+  "originalTask": "L17",
+  "fixtureOnly": true,
+  "originalHttp": true,
+  "originalWorker": true,
+  "nativePage": true,
+  "sourceAuthenticityCertified": false,
+  "productionWrites": 0,
+  "externalRequests": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "viewports": [
+    {
+      "width": 1440,
+      "readings": [
+        {
+          "label": "initial-report",
+          "symbol": "600000",
+          "asOf": 1795140000000,
+          "value": 12,
+          "reportDate": "2026-06-30",
+          "originalReceivedAt": 1795139999999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "12.00 percent",
+            "待证据",
+            "2026-06-30 · 2026/11/20 09:59:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "new-report-zero",
+          "symbol": "600000",
+          "asOf": 1795140060000,
+          "value": 0,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140059999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "0.00 percent",
+            "待证据",
+            "2026-09-30 · 2026/11/20 10:00:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "negative-revision",
+          "symbol": "600000",
+          "asOf": 1795140120000,
+          "value": -2,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140119999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "-2.00 percent",
+            "亏损侵蚀权益",
+            "2026-09-30 · 2026/11/20 10:01:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "current-missing",
+          "symbol": "600000",
+          "asOf": 1795140180000,
+          "value": null,
+          "reportDate": null,
+          "originalReceivedAt": null,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "未知",
+            "待证据",
+            "缺少原始回执"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "withdrawn-current",
+          "symbol": "600000",
+          "asOf": 1795140240000,
+          "value": null,
+          "reportDate": null,
+          "originalReceivedAt": null,
+          "sourceReason": "原财报档案完整性或来源回执校验未通过",
+          "visibleCells": [
+            "净资产收益率",
+            "未知",
+            "待证据",
+            "缺少原始回执"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "historical-original",
+          "symbol": "600000",
+          "asOf": 1795140000000,
+          "value": 12,
+          "reportDate": "2026-06-30",
+          "originalReceivedAt": 1795139999999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "12.00 percent",
+            "待证据",
+            "2026-06-30 · 2026/11/20 09:59:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "historical-zero",
+          "symbol": "600000",
+          "asOf": 1795140060000,
+          "value": 0,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140059999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "0.00 percent",
+            "待证据",
+            "2026-09-30 · 2026/11/20 10:00:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "historical-negative",
+          "symbol": "600000",
+          "asOf": 1795140120000,
+          "value": -2,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140119999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "-2.00 percent",
+            "亏损侵蚀权益",
+            "2026-09-30 · 2026/11/20 10:01:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "other-security",
+          "symbol": "600001",
+          "asOf": 1795140240000,
+          "value": 7,
+          "reportDate": "2026-06-30",
+          "originalReceivedAt": 1795139999999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "7.00 percent",
+            "待证据",
+            "2026-06-30 · 2026/11/20 09:59:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "return-to-withdrawn-security",
+          "symbol": "600000",
+          "asOf": 1795140240000,
+          "value": null,
+          "reportDate": null,
+          "originalReceivedAt": null,
+          "sourceReason": "原财报档案完整性或来源回执校验未通过",
+          "visibleCells": [
+            "净资产收益率",
+            "未知",
+            "待证据",
+            "缺少原始回执"
+          ],
+          "overflow": 0
+        }
+      ],
+      "loadedOriginalViewSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+    },
+    {
+      "width": 390,
+      "readings": [
+        {
+          "label": "initial-report",
+          "symbol": "600000",
+          "asOf": 1795140000000,
+          "value": 12,
+          "reportDate": "2026-06-30",
+          "originalReceivedAt": 1795139999999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "12.00 percent",
+            "待证据",
+            "2026-06-30 · 2026/11/20 09:59:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "new-report-zero",
+          "symbol": "600000",
+          "asOf": 1795140060000,
+          "value": 0,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140059999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "0.00 percent",
+            "待证据",
+            "2026-09-30 · 2026/11/20 10:00:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "negative-revision",
+          "symbol": "600000",
+          "asOf": 1795140120000,
+          "value": -2,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140119999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "-2.00 percent",
+            "亏损侵蚀权益",
+            "2026-09-30 · 2026/11/20 10:01:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "current-missing",
+          "symbol": "600000",
+          "asOf": 1795140180000,
+          "value": null,
+          "reportDate": null,
+          "originalReceivedAt": null,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "未知",
+            "待证据",
+            "缺少原始回执"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "withdrawn-current",
+          "symbol": "600000",
+          "asOf": 1795140240000,
+          "value": null,
+          "reportDate": null,
+          "originalReceivedAt": null,
+          "sourceReason": "原财报档案完整性或来源回执校验未通过",
+          "visibleCells": [
+            "净资产收益率",
+            "未知",
+            "待证据",
+            "缺少原始回执"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "historical-original",
+          "symbol": "600000",
+          "asOf": 1795140000000,
+          "value": 12,
+          "reportDate": "2026-06-30",
+          "originalReceivedAt": 1795139999999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "12.00 percent",
+            "待证据",
+            "2026-06-30 · 2026/11/20 09:59:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "historical-zero",
+          "symbol": "600000",
+          "asOf": 1795140060000,
+          "value": 0,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140059999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "0.00 percent",
+            "待证据",
+            "2026-09-30 · 2026/11/20 10:00:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "historical-negative",
+          "symbol": "600000",
+          "asOf": 1795140120000,
+          "value": -2,
+          "reportDate": "2026-09-30",
+          "originalReceivedAt": 1795140119999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "-2.00 percent",
+            "亏损侵蚀权益",
+            "2026-09-30 · 2026/11/20 10:01:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "other-security",
+          "symbol": "600001",
+          "asOf": 1795140240000,
+          "value": 7,
+          "reportDate": "2026-06-30",
+          "originalReceivedAt": 1795139999999,
+          "sourceReason": null,
+          "visibleCells": [
+            "净资产收益率",
+            "7.00 percent",
+            "待证据",
+            "2026-06-30 · 2026/11/20 09:59:59"
+          ],
+          "overflow": 0
+        },
+        {
+          "label": "return-to-withdrawn-security",
+          "symbol": "600000",
+          "asOf": 1795140240000,
+          "value": null,
+          "reportDate": null,
+          "originalReceivedAt": null,
+          "sourceReason": "原财报档案完整性或来源回执校验未通过",
+          "visibleCells": [
+            "净资产收益率",
+            "未知",
+            "待证据",
+            "缺少原始回执"
+          ],
+          "overflow": 0
+        }
+      ],
+      "loadedOriginalViewSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+    }
+  ],
+  "originalArchiveBytesPreserved": true
+}

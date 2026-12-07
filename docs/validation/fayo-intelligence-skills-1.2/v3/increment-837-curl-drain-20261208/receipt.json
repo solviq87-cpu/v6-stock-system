@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "original41-PR837-real-curl-fixture-drain-20261208",
+  "recordedAtBeijing": "2026-12-08T00:18:04.461079+08:00",
+  "baseCommit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "baseTree": "555e28399f73c4097526a5fd8b55aa1e92d25315",
+  "latestDevChecked": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "worktree": "/workspace/scratch/aee6c3340994/ci-capacity-fix",
+  "originalFailure": {
+    "runUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47860735102",
+    "jobUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47860735102/job/146774380051",
+    "parentFullLogPath": "/workspace/scratch/aee6c3340994/verification/837-da32-verify-failed.log",
+    "fullLogBytes": 6259848,
+    "fullLogSha256": "e122d43d1e9f5fab8de6876737f7764393aae9bddc24331e23335333879afd23",
+    "counts": {
+      "tests": 14825,
+      "pass": 14824,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "excerpt": "original-ci-failure-excerpt.txt",
+    "durationMs": 3683.376529,
+    "error": "request-failed during the real curl large-HTML apply at old test line 457",
+    "limitation": "Original CI error is redacted and contains no stdout queue length. The local lost-byte values are not attributed to that original CI event.",
+    "localCopyIdentityCorrection": {
+      "correctedAtBeijing": "2026-12-08T00:19:58.183400+08:00",
+      "previousLocalCopy": {
+        "bytes": 6259849,
+        "sha256": "0bb02662c19f2757927b84b7c4613fa4b52cec93aea6d7bdef283897fdfe65c5"
+      },
+      "difference": "The prior local copy had exactly one extra terminal LF added during saving. Parent restored the exact retrieved GitHub text. Locally verified previous bytes/hash equal current exact text plus one LF.",
+      "originalFailureExcerptChanged": false,
+      "testOutcomesChanged": false
+    }
+  },
+  "diagnosis": {
+    "classification": "Test-only forwarding process exited with its stdout queue still pending.",
+    "mechanism": "Inner curl close completes the source child streams, not the forwarding process stdout destination. Forced process.exit can cut off queued JSON bytes and the HTTP status suffix, which production transport correctly rejects.",
+    "backpressureEvidence": "reproduce-forwarder-results.json",
+    "backpressureOutcome": {
+      "responseBytes": 12583034,
+      "delayMsPerRead": 4,
+      "oldTrials": 3,
+      "oldPasses": 2,
+      "oldTruncations": 1,
+      "observedMissingBytes": 86138,
+      "sameRunPendingStdoutBytes": 86138,
+      "fixedTrials": 3,
+      "fixedExactPasses": 3,
+      "oneFixedRunPendingAtClose": 122
+    },
+    "deterministicEvidence": "reproduce-corked-drain-results.json",
+    "deterministicOutcome": {
+      "method": "Cork stdout; bounded 24616-byte response is below 65536-byte highWaterMark; schedule uncork after inner close.",
+      "oldActualBytes": 0,
+      "oldExitCode": 0,
+      "fixedActualBytes": 24616,
+      "fixedExitCode": 0,
+      "realCurlHttp500ExitCodeStill22": true
+    }
+  },
+  "change": {
+    "path": "V6_BO/tests/workbuddy-static-publisher.test.js",
+    "description": "Replace only normal close process.exit(code ?? 5) with process.exitCode = code ?? 5, retaining pending stdout drain, plus explanatory comments.",
+    "patchBytes": 1542,
+    "patchSha256": "4afbf37d2528977ea5cc3a6475b64b8cd5dd649af95f291699ef8a426036fabd",
+    "productionSourceChanged": false,
+    "workflowChanged": false,
+    "testDeclarationsAddedOrRemoved": 0,
+    "assertionsRemovedOrRelaxed": false,
+    "timeoutsUnchanged": {
+      "requestMs": 12000,
+      "phaseMs": 45000,
+      "testMs": 30000
+    },
+    "retained": [
+      "Real curl binary requirement and loopback-only forwarding",
+      "Original corruption control at every UTF-8 byte boundary",
+      "Greater-than-2-MiB HTML and expanded JSON",
+      "Credential stdin and redirect protection",
+      "Exact content/release/hash verification",
+      "Encrypted snapshot above former budget",
+      "Fresh publisher rollback with original bytes",
+      "Early HTTP success cannot hide incomplete stdin"
+    ]
+  },
+  "executions": {
+    "originalPublisher": {
+      "execution": "original-publisher-execution.json",
+      "tap": "original-publisher.tap",
+      "counts": {
+        "tests": 36,
+        "pass": 36,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "meaning": "Unmodified normal local run passed; retained alongside the controlled failures."
+    },
+    "firstFixedCapacity": {
+      "execution": "fixed-capacity-execution.json",
+      "tap": "fixed-capacity.tap",
+      "counts": {
+        "tests": 91,
+        "pass": 72,
+        "fail": 19,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "environmentFailureClasses": {
+        "missing_pinned_esbuild": 13,
+        "missing_jsdom": 3,
+        "missing_typescript": 3
+      },
+      "reason": "New isolated worktree did not yet contain existing locked V6_WEB dependencies; fixed real-curl test passed in this run.",
+      "retained": true
+    },
+    "dependencyReuse": {
+      "record": "dependency-reuse.json",
+      "method": "Reused existing installed modules after exact package-lock equality for V6_BO and V6_WEB. No network install or dependency update."
+    },
+    "finalFixedCapacity": {
+      "execution": "fixed-capacity-locked-deps-execution.json",
+      "tap": "fixed-capacity-locked-deps.tap",
+      "counts": {
+        "tests": 91,
+        "pass": 91,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "elapsedSeconds": 27.62841603099514,
+      "largeRealCurlCaseDurationMs": 11491.5325
+    }
+  },
+  "sourceBindings": [
+    {
+      "path": "V6_BO/tests/workbuddy-static-publisher.test.js",
+      "baseBytes": 32894,
+      "baseSha256": "ed24aafc9c7359456f026cd119cbd3cbe510397c659de62d8f0a471ebe36bbf6",
+      "latest835EqualsBase": true,
+      "currentBytes": 33058,
+      "currentSha256": "634ca99dd07b44fa9afb60bd61c0248e0917567e6b97b5f4a83ded848582306c",
+      "changed": true
+    },
+    {
+      "path": "V6_BO/src/core/workbuddy-static-publisher.js",
+      "baseBytes": 22722,
+      "baseSha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2",
+      "latest835EqualsBase": true,
+      "currentBytes": 22722,
+      "currentSha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2",
+      "changed": false
+    }
+  ],
+  "independentReview": {
+    "reviewerTask": "/root/d01_existing_math/d01_scope_map",
+    "readOnly": true,
+    "blockingFindings": [],
+    "testExecutionByReviewer": false,
+    "reviewed": "Single-file minimal diff and six backpressure records; normal/nonzero/null exit propagation, original assertions, production source and limits preserved.",
+    "boundary": "Reviewer did not claim the pending 91-test result; final run recorded separately above."
+  },
+  "scope": {
+    "original41AcceptedDelta": 0,
+    "original141Modified": false,
+    "fullFinalCandidateCIStillRequired": true,
+    "committed": false,
+    "pushed": false,
+    "productionWrites": false,
+    "publicNetworkRequests": false,
+    "notificationsSent": false,
+    "feesAdded": false
+  },
+  "rollback": "Revert this single test-forwarder completion change and its new evidence only; no runtime, configuration, data or schema migration."
+}

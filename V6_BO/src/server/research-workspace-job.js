@@ -89,7 +89,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
   if(['daily-pick-read','daily-pick-freeze','daily-pick-update'].includes(p.action)){
     const api=require('../core/daily-pick-review');
     if(p.action==='daily-pick-read'){
-      const result=p.revision?api.frozenRevision(p):api.dailyReview(p);
+      const result=p.revision?api.frozenRevision(p):p.summaryOnly?api.dailyReview(p):api.readPickReviewResearch(p);
       if(p.summaryOnly){delete result.rows;delete result.diagnostics;}
       return {ok:true,result};
     }

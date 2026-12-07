@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "preparedDate": "2026-12-07",
+  "status": "local-original-static-gates-passed-exact-integrated-ci-pending",
+  "cause": "Original single-file builder exceeded unchanged 2097152-byte hard limit after the L20/L21 and L32/L37 native consumer additions.",
+  "firstFailure": {
+    "bytes": 2099758,
+    "hardLimitBytes": 2097152,
+    "releaseReserveBytes": 1024,
+    "output": "static-capacity-before.json"
+  },
+  "intermediatePreFixMeasurement": {
+    "bytes": 2099775,
+    "note": "Subsequent native UI copy adjustment added 17 bytes while investigating; raw pre-fix original/packed bundles retained in scratch evidence-theme."
+  },
+  "change": {
+    "files": [
+      "V6_BO/scripts/pack-fayo-public-text.js",
+      "V6_BO/scripts/build-fayo-static.test.js"
+    ],
+    "description": "Use the existing frozen dictionary element access directly in approved string expression positions. Preserve parenthesized lexical separation immediately after identifier characters such as return. No new text category, alphabet, codec, source rewriting or scan exception.",
+    "originalReferenceCount": 4633,
+    "measuredSavedBytes": 8726,
+    "unchanged": [
+      "2097152 hard limit",
+      "1024 release metadata reserve",
+      "original source and credential scans",
+      "dictionary values and compressed data",
+      "source hashes",
+      "native frontend bytes and features",
+      "all prior regression assertions"
+    ]
+  },
+  "nativeTests": {
+    "command": "node --test --test-reporter=tap V6_BO/scripts/build-fayo-static.test.js V6_BO/tests/workbuddy-static-site.test.js",
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "output": "static-capacity-tests.tap",
+    "coverage": "All prior standalone builder and publisher artifact identity checks plus real JS execution of compact references at keyword boundaries, concatenation, return, call, new-expression, conditionals, assignment, nullish fallback and unchanged property keys."
+  },
+  "artifact": {
+    "sizeBytes": 2091049,
+    "sha256": "5489e815d9a214ec029636a40ed2a5cfed3b4fd7a0b8914d1d8d5cafdc31f721",
+    "hardLimitBytes": 2097152,
+    "releaseReserveBytes": 1024,
+    "totalHeadroomBytes": 6103,
+    "remainingAfterReserveBytes": 5079,
+    "sourceCount": 123,
+    "sourceHashesIn": "static-capacity-browser.json"
+  },
+  "browser": {
+    "command": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium FAYO_STATIC_QA_DIR=/workspace/scratch/33ed13d7c55d/evidence-theme/static-browser node V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+    "browser": "143.0.7499.0",
+    "output": "static-capacity-browser.json",
+    "widths": [
+      390,
+      1440
+    ],
+    "exactArtifactSha256": "5489e815d9a214ec029636a40ed2a5cfed3b4fd7a0b8914d1d8d5cafdc31f721",
+    "originalIsolatedHttp": true,
+    "checks": [
+      "anonymous API rejection",
+      "wrong-password rejection",
+      "original authentication session consumed",
+      "actual 53-entry catalog restored from the unchanged dictionary",
+      "authenticated risk HTTP",
+      "no horizontal overflow",
+      "zero separate frontend asset requests",
+      "zero external requests",
+      "zero page errors"
+    ]
+  },
+  "sourceHashes": [
+    {
+      "file": "V6_BO/scripts/pack-fayo-public-text.js",
+      "sha256": "328960661dc878fb3764d7e1c531d2220a1217dc95b8812acbfcb5b9de0d271f"
+    },
+    {
+      "file": "V6_BO/scripts/build-fayo-static.test.js",
+      "sha256": "f74c58df1bcc3c2ea295c8384d91bdc337c0792702b33857566e22a93b610851"
+    }
+  ],
+  "evidenceHashes": [
+    {
+      "file": "static-capacity-before.json",
+      "sha256": "7cb31c9170d59599a671bb7065efc6d4378470bfbd27628d77a798b4983d07b3"
+    },
+    {
+      "file": "static-capacity-tests.tap",
+      "sha256": "58c1a7ee62b1c6de7b7f1c5f8f725cd1e069af90c283b08de67200537c9794f7"
+    },
+    {
+      "file": "static-capacity-browser.json",
+      "sha256": "f14d432f4b8518be61f6f6b31511f5d368fec13f305ea1513fb4ca027b1c8a2c"
+    }
+  ],
+  "boundaries": {
+    "productionData": false,
+    "physicalDevices": false,
+    "deployed": false,
+    "published": false,
+    "newExternalCalls": false,
+    "fullRepositoryCIPassedByThisReceipt": false,
+    "finalIntegratedSourceMayChange": true,
+    "original141CountChanged": false
+  },
+  "remaining": "Parent must validate exact final native source including its pending SW/CI registration and normal complete gates. Local capacity covers the measured source hashes; it does not certify later artifact bytes."
+}

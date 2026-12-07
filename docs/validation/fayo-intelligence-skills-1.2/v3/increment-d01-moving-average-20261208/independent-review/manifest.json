@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent read-only DEMA/TEMA review; implementation untouched",
+  "selfHashExcluded": true,
+  "entries": [
+    {
+      "path": "moving-average-current-review.json",
+      "bytes": 4877,
+      "sha256": "dd63676b9cd91f9f979674eb42a74760c2672ab9a0f6ec0d13d46de71a0bb088"
+    },
+    {
+      "path": "moving-average-current-tests.tap",
+      "bytes": 3293,
+      "sha256": "ff1390ca21b3256fa4a2258b48d6b7641ad19df999c30dc3d9c80d07769e7105"
+    },
+    {
+      "path": "moving-average-original-tests.json",
+      "bytes": 355,
+      "sha256": "df99db83901ee4a08350463dd33c576365e08c4b3fe602d32bec30f7968992bc"
+    },
+    {
+      "path": "moving-average-original-tests.tap",
+      "bytes": 2728,
+      "sha256": "99df70fb8398e160565dc1e60daf7575d107788f3578d00d14c78c5b3ad83e36"
+    },
+    {
+      "path": "review-moving-average.js",
+      "bytes": 6021,
+      "sha256": "42be7d5423d8e769daf55ec33c67384fbc4e4f97deaf35eab6beacaa57ae2417"
+    }
+  ]
+}

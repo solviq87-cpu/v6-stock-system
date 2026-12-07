@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 D01 existing RSRS/fracdiff independent arithmetic evidence archive; no whole-item acceptance",
+  "archivedAtBeijing": "2026-12-07T23:43:27.164476+08:00",
+  "archiveRepositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207",
+  "recordedExecutionBaseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+  "recordedExecutionBaseTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+  "entries": [
+    {
+      "path": "receipt.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/receipt.json",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/receipt.json",
+      "bytes": 19528,
+      "sha256": "83d119e12f9d1ded151dd77bdd6435897eaff2a59073a79c8de84cd6ea84f830",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "independent-review.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/independent-review.json",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/independent-review.json",
+      "bytes": 10982,
+      "sha256": "8e1e1a1e98195ce5f5da8b85cc1e92a450ab091e2caf5cdc320ef31b4fc6bf7b",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "directed.tap",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/directed.tap",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/directed.tap",
+      "bytes": 6365,
+      "sha256": "23a53342a96a90235ce9264831630ba301eaa92da88e22ac567848ea2f6590e0",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "execution.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/execution.json",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/execution.json",
+      "bytes": 2280,
+      "sha256": "81a35761e0e59d5cf4b28c5d00fe23243be78e4935d40a703be46daa58450803",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "d01-independent-math.patch",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/d01-independent-math.patch",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/d01-independent-math.patch",
+      "bytes": 9111,
+      "sha256": "a199083119d0ffdf59921f42a297c184070d830392a2d7ba28d6ac440e739335",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "remaining-review.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/remaining-review.json",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-exact-remaining-review.json",
+      "bytes": 57874,
+      "sha256": "2e8d4614e6ea2dc06c15c209e8faf5554c2982f277ff022f50018fd081c0d6c0",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "diff-check.log",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/diff-check.log",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "original-receipt-note.md",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/original-receipt-note.md",
+      "originalPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/README.md",
+      "bytes": 2758,
+      "sha256": "4d6d83addfacfd533e9469c62708cd7f0aeb79ed59b4f21cc2a0d6eb3f140403",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "README.md",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/README.md",
+      "originalPath": null,
+      "bytes": 4091,
+      "sha256": "7d5279194fc0bc2fec02f0e3e92757cbfdd6d2b29dcd93f9233d55ef62c9f1a4",
+      "originalBytesPreserved": null,
+      "newArchiveExplanation": true
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "V6_BO/public/nova/evolution-view.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 38728,
+      "baseSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "baseGitBlob": "19577b74cbef770d51ed6a1d3eba3587643dfc25",
+      "currentBytes": 38728,
+      "currentSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/close-response-replay.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6076,
+      "baseSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+      "baseGitBlob": "b35f5b4ace654264899cd43ac220be247aa0206e",
+      "currentBytes": 6076,
+      "currentSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/close-sequence-research.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6820,
+      "baseSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+      "baseGitBlob": "eeba9ca1bfa5ae1c9dc5a86ad751f1bbbb47bff0",
+      "currentBytes": 6820,
+      "currentSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 77423,
+      "baseSha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "baseGitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c",
+      "currentBytes": 77423,
+      "currentSha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 25689,
+      "baseSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "baseGitBlob": "8472ae2ff689891087c0413ccf8211b0e7136726",
+      "currentBytes": 25689,
+      "currentSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/ohlc-volatility-research.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 8104,
+      "baseSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+      "baseGitBlob": "e2297b3365b257d2a6fff02583e4f43995cd64fb",
+      "currentBytes": 8104,
+      "currentSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 5294,
+      "baseSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "baseGitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551",
+      "currentBytes": 5294,
+      "currentSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-fip.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2493,
+      "baseSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+      "baseGitBlob": "2ccd0d1f211122f09c7b4354a7b4a9aee057db31",
+      "currentBytes": 2493,
+      "currentSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-fracdiff.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 1612,
+      "baseSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "baseGitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5",
+      "currentBytes": 1612,
+      "currentSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-kalman-trend.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2863,
+      "baseSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "baseGitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff",
+      "currentBytes": 2863,
+      "currentSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-momentum-split.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 1767,
+      "baseSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+      "baseGitBlob": "57e6b274014e63d0d5db6334007248db8c6e08ca",
+      "currentBytes": 1767,
+      "currentSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-risk-adjusted-strength.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3847,
+      "baseSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+      "baseGitBlob": "5db951b52633eb1ac349011629e839a82ea9c76c",
+      "currentBytes": 3847,
+      "currentSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-rsrs.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2898,
+      "baseSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "baseGitBlob": "ad4d7260fdcde6755a2411a3a4d0ceed1b5ded26",
+      "currentBytes": 2898,
+      "currentSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 8086,
+      "baseSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "baseGitBlob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0",
+      "currentBytes": 8086,
+      "currentSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-theil-sen.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2328,
+      "baseSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+      "baseGitBlob": "c038c229d31bb38300cf9b0adae5d204e25b68d7",
+      "currentBytes": 2328,
+      "currentSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-trend-scan-labels.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3474,
+      "baseSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "baseGitBlob": "dfaed97902664cdb66a68163e5f89a59de89aa50",
+      "currentBytes": 3474,
+      "currentSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 20896,
+      "baseSha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "baseGitBlob": "69b0e88f5519efedec2223436df45c170a7a7679",
+      "currentBytes": 20896,
+      "currentSha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicator-dictionary.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3924,
+      "baseSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "baseGitBlob": "24d211ff7688076e2d0f888f5ccf014796be9a61",
+      "currentBytes": 3924,
+      "currentSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicators.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6402,
+      "baseSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "baseGitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd",
+      "currentBytes": 6402,
+      "currentSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/close-sequence-research.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6752,
+      "baseSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+      "baseGitBlob": "4dfc9055a256b34323a52e802bfab09cd8b0b138",
+      "currentBytes": 6752,
+      "currentSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/ohlc-volatility-http.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 4726,
+      "baseSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+      "baseGitBlob": "4eda02bf5a41087119bfd862817bb1045261bb10",
+      "currentBytes": 4726,
+      "currentSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/ohlc-volatility-research.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6001,
+      "baseSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+      "baseGitBlob": "4ab892ee658a54a99fad5d5831ba87064da8c04f",
+      "currentBytes": 6001,
+      "currentSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-risk-strength-boundaries.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2483,
+      "baseSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+      "baseGitBlob": "83224874250051df388034b636b4d342350b5f7e",
+      "currentBytes": 2483,
+      "currentSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 5469,
+      "baseSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "baseGitBlob": "6744634e41b4579eff1abc2afa7b8dabbea28760",
+      "currentBytes": 5469,
+      "currentSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-e01-d07.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3569,
+      "baseSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+      "baseGitBlob": "324bdd8a47a7fcca46b0ab7dc2e00f1e824fbed9",
+      "currentBytes": 3569,
+      "currentSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6713,
+      "baseSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "baseGitBlob": "4869079654a3366652974280eacf1fd6475d5812",
+      "currentBytes": 6713,
+      "currentSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 7100,
+      "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+      "baseGitBlob": "55c188d2b961e0e2a44b28378b36425bb33bd7f3",
+      "currentBytes": 11430,
+      "currentSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+      "unchangedFromBase": false,
+      "onlyAuthorizedTestAppend": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 14239,
+      "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "baseGitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11",
+      "currentBytes": 17675,
+      "currentSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+      "unchangedFromBase": false,
+      "onlyAuthorizedTestAppend": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-label-maturity.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 1775,
+      "baseSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+      "baseGitBlob": "41688ae50c1f28023effb124ec3f25e88b7b2634",
+      "currentBytes": 1775,
+      "currentSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/stage2-indicator-contract.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 4672,
+      "baseSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+      "baseGitBlob": "73d880ae518bf017833eb0fb363bbbb1c7b25859",
+      "currentBytes": 4672,
+      "currentSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 10417,
+      "baseSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "baseGitBlob": "c0360faa7034b0a67ed9e487df6581d757f6f800",
+      "currentBytes": 10417,
+      "currentSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 467664,
+      "baseSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+      "baseGitBlob": "75799805c47ccba8d00af8c6f0d31feda63a3bef",
+      "currentBytes": 467664,
+      "currentSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 250191,
+      "baseSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "baseGitBlob": "d2f521bb6db14b9c332dea85c1df3fee6818c9c0",
+      "currentBytes": 250191,
+      "currentSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage2-20261203/sources.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 31001,
+      "baseSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+      "baseGitBlob": "a3493b908dbd0463e5da4ad207a63d74a9f11218",
+      "currentBytes": 31001,
+      "currentSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD-methods.md",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 4460,
+      "baseSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+      "baseGitBlob": "b88da41c8fe824562db85dd661004426975d2874",
+      "currentBytes": 4460,
+      "currentSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD-reference.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 554,
+      "baseSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+      "baseGitBlob": "2bf17e7a68e95a3bf822629c25e6daf6787e4df7",
+      "currentBytes": 554,
+      "currentSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD.tsv",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 11768,
+      "baseSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+      "baseGitBlob": "ba3e6da71827524fa639959a6d41c884c7a1315f",
+      "currentBytes": 11768,
+      "currentSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 7934,
+      "baseSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+      "baseGitBlob": "79eee22330df68141de580c8a7964ad76c9ad4fc",
+      "currentBytes": 7934,
+      "currentSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    }
+  ],
+  "sourceBindingCount": 38,
+  "unchangedSourceFiles": 36,
+  "appendedOriginalTestFiles": 2,
+  "sourceBindingsReadbackAtArchive": "current working files match the hashes recorded in the original remaining-review; no rerun of execution",
+  "countPolicy": {
+    "D01": "pending",
+    "formalAcceptedDelta": 0,
+    "newTaskIds": 0,
+    "newTestCases": 2,
+    "actualDirectedTotal": 17,
+    "originalCasesInDirectedRun": 15,
+    "previous836DirectedTotal": 24,
+    "countsOverlapDoNotAdd": true
+  },
+  "timePolicy": "Original startedAtUTC and elapsedSeconds retained verbatim. No independent end timestamp existed; none reconstructed. archivedAtBeijing is archive creation only.",
+  "pathPolicy": "Original absolute execution/evidence paths remain immutable historical facts. entries maps source artifacts to actual archive paths. sourceBindings are repository-relative paths at the recorded original base/candidate.",
+  "exactCandidateGates": "New integration candidate CI and same-tree merge not certified by this archive; root owns later continuation.",
+  "scopePreservation": {
+    "runtimeAlgorithmChanged": false,
+    "providerAdmissionChanged": false,
+    "newAlgorithmFamiliesCertified": false,
+    "realOutOfSampleGainCertified": false,
+    "allD01MathCertified": false,
+    "wholeD01Accepted": false,
+    "original141Changed": false
+  },
+  "archiveActions": {
+    "newEvidenceDirectoryOnly": true,
+    "originalTwoTestDiffUnchanged": true,
+    "newTestRuns": 0,
+    "commits": 0,
+    "pushes": 0,
+    "prActions": 0,
+    "productionWrites": 0,
+    "providerRequests": 0,
+    "externalMessages": 0,
+    "trades": 0,
+    "newFees": 0
+  }
+}

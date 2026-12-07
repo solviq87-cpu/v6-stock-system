@@ -1,0 +1,20 @@
+{
+  "dependencyReuse": [
+    {
+      "subproject": "V6_WEB",
+      "lockSha256": "db2176de1f3f93cfec58804f4046d73e2c22dc89662624f1f9e6f16b74f77012",
+      "sameLockAsExisting": true,
+      "dependencySource": "/workspace/scratch/c5f00ef3f966/closeout-work/V6_WEB/node_modules",
+      "networkInstall": false
+    },
+    {
+      "subproject": "V6_BO",
+      "lockSha256": "b36f4c8bb602cef97f16df9214c3e6b2e0b9cead95baac884f45aad98d033e6b",
+      "sameLockAsExisting": true,
+      "dependencySource": "/workspace/scratch/c5f00ef3f966/closeout-work/V6_BO/node_modules",
+      "networkInstall": false
+    }
+  ],
+  "esbuildVersion": "0.25.12",
+  "sourceFilesModified": false
+}

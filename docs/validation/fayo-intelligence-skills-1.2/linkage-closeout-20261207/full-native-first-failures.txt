@@ -1,0 +1,752 @@
+# Extracted failures and skips from the original full native run. This is not the complete TAP.
+not ok 6682 - model training excludes explicit unknown signal and price-label states without borrowing current flags
+  ---
+  duration_ms: 90.981938
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/historical-status-unknown.test.js:36:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/historical-status-unknown.test.js:44:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8393 - public factor learning is opt-in and keeps adjusted research bars separate from execution prices
+  ---
+  duration_ms: 168.689133
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-public-features.test.js:12:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-public-features.test.js:13:33)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+not ok 8394 - future adjusted factor inputs cannot alter earlier predictions or dataset fingerprint
+  ---
+  duration_ms: 442.116459
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-public-features.test.js:19:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-public-features.test.js:20:37)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+not ok 8397 - optional monetary liquidity inputs have fixed declared units for tree models
+  ---
+  duration_ms: 550.557331
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-public-features.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-public-features.test.js:42:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8401 - 真实 CLI 加载三类估计器并使用同一留出账本
+  ---
+  duration_ms: 438.301731
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-research.test.js:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-research.test.js:41:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8402 - 延长样本外数据不改变已产生的预测
+  ---
+  duration_ms: 620.352624
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-research.test.js:49:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-research.test.js:51:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8403 - 留出首日价格不会进入训练标签；风险否决不参与排序
+  ---
+  duration_ms: 520.336505
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-research.test.js:62:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-research.test.js:63:31)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8405 - 未来才入池的股票不影响历史模型；缺失历史资格不输出最新候选
+  ---
+  duration_ms: 106.097852
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:29:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:32:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+not ok 8406 - 训练标签的开盘资格必须在开盘已知，不能借用当天稍晚披露
+  ---
+  duration_ms: 102.036879
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:50:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:55:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+not ok 8407 - 研究条件使用信号当时的成交额，缺失值拒绝而不是补量估价
+  ---
+  duration_ms: 142.165079
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:62:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:66:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8408 - 原V6对照也应用相同筛选条件；报告保存有效费用和风险配置
+  ---
+  duration_ms: 45.183466
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:76:1'
+  failureType: 'testCodeFailure'
+  error: '模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    modelExperiment (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/src/strategy/model-experiment.js:153:38)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/model-selection-conditions.test.js:89:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8922 - Python 默认三模型不依赖可选库，显式模型选择保持原预测
+  ---
+  duration_ms: 135.478499
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:32:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    result (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:28:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:33:32)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+not ok 8924 - Python 拒绝不对齐、缺失或非有限数值训练输入
+  ---
+  duration_ms: 47.832873
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /有限数值|列数一致/. Input:
+    
+    '请先运行 python3 -m pip install -r tools/requirements-models.txt\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:58:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8925 - Python 显式请求 lightgbm 缺依赖时失败且不静默降级
+  ---
+  duration_ms: 67.171729
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:63:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /lightgbm 依赖不可用/. Input:
+    
+    '请先运行 python3 -m pip install -r tools/requirements-models.txt\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:66:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 8927 - Python 显式请求 xgboost 缺依赖时失败且不静默降级
+  ---
+  duration_ms: 79.845259
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:63:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /xgboost 依赖不可用/. Input:
+    
+    '请先运行 python3 -m pip install -r tools/requirements-models.txt\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/optional-model-baselines.test.js:66:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10865 - original models CLI and ledger never use late financial knowledge for the China-value benchmark
+  ---
+  duration_ms: 208.855398
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-china-value-availability.test.js:40:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-china-value-availability.test.js:38:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-china-value-availability.test.js:42:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10866 - original models CLI rejects mismatched financial issuers while retaining ordinary price-model training
+  ---
+  duration_ms: 312.317852
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-china-value-availability.test.js:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-china-value-availability.test.js:38:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-china-value-availability.test.js:46:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10938 - real original CLI excludes late knownAt even if availableAt claims an earlier date
+  ---
+  duration_ms: 266.750321
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:21:99'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:23:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+not ok 10939 - real original CLI excludes late recordedAt even if availableAt claims an earlier date
+  ---
+  duration_ms: 321.025944
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:21:99'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:23:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+not ok 10940 - real original CLI excludes late receivedAt even if availableAt claims an earlier date
+  ---
+  duration_ms: 262.064887
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:21:99'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:23:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10941 - real original CLI excludes late observedAt even if availableAt claims an earlier date
+  ---
+  duration_ms: 227.997373
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:21:99'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:23:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10942 - real original CLI excludes late sourceTimestamp even if availableAt claims an earlier date
+  ---
+  duration_ms: 865.411373
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:21:99'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:23:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10943 - real original CLI excludes late quoteAt even if availableAt claims an earlier date
+  ---
+  duration_ms: 313.022542
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:21:99'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:23:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10944 - real original CLI purges a pre-split price label received at the first evaluation boundary
+  ---
+  duration_ms: 480.650948
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:30:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10945 - real original CLI never normalizes invalid civil evidence dates or 24:00 into usable observations
+  ---
+  duration_ms: 214.870262
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:33:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:36:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10946 - explicit valid knownAt remains compatible with the original legacy omitted-clock matrices
+  ---
+  duration_ms: 246.36485
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:19:9)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-clock-cli.test.js:40:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10951 - original model CLI retains incomplete raw bars as unavailable rather than training or latest candidates
+  ---
+  duration_ms: 410.182683
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-identity-cli.test.js:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-identity-cli.test.js:26:81)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10952 - original model CLI preserves matching explicit stock and exchange identities
+  ---
+  duration_ms: 306.645086
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-identity-cli.test.js:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-model-identity-cli.test.js:32:30)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10967 - original models CLI excludes optional adjusted late-history-receipt from the actual training cohort
+  ---
+  duration_ms: 737.914714
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:62:91'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:60:233)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:67:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10968 - original models CLI excludes optional adjusted late-metadata-receipt from the actual training cohort
+  ---
+  duration_ms: 434.531536
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:62:91'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:60:233)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:67:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+not ok 10969 - original models CLI excludes optional adjusted wrong-history-symbol from the actual training cohort
+  ---
+  duration_ms: 504.325507
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:62:91'
+  failureType: 'testCodeFailure'
+  error: |-
+    研究工具执行失败：模型训练失败 请先运行 python3 -m pip install -r tools/requirements-models.txt
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:60:233)
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/quant-public-factor-evidence.test.js:67:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+ok 6206 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP
+ok 8411 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt
+ok 8926 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行
+ok 8928 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行
+ok 8929 - day-grouped ranker requires comparable relevance within a day # SKIP optional LightGBM absent
+# tests 14840
+# suites 0
+# pass 14804
+# fail 31
+# cancelled 0
+# skipped 5
+# todo 0

@@ -1,10 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "原唯一41台账的统一可读视图，不建立第二套权威账本",
-  "sourceHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
-  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
-  "formalAccepted": 18,
-  "formalRemaining": 23,
+  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "sourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
   "formalReceipt": "increment-836-final-merge-20261207.json",
   "inheritedAcceptedIds": [
     "A01",
@@ -35,7 +33,7 @@
   ],
   "conditionalAccepted": 23,
   "conditionalRemaining": 18,
-  "newRuntimeFiles": 0,
+  "newRuntimeFiles": 1,
   "newDataSourcesEnabled": 0,
   "newFees": 0,
   "productionDeployment": false,
@@ -261,11 +259,11 @@
       "implementationOrEvidencePath": "V6_BO/config/data-source-registry-2026.json",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
-      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
-      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
+      "prAndMergeStatus": "#837原分支续接最新dev；最终准确头门禁及正常同树合并待外部记录绑定",
+      "acceptanceStatus": "accepted（仅在effectiveOn全部实际成立后生效）",
       "productionStatus": "本批未部署；现场条件未代签",
       "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
-      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "remaining": "本原退出已具具体有界证据；最终生效条件见effectiveOn。未宣称范围沿原ID保留，不额外扩张本项。",
       "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
       "title": "新候选开源准入补齐",
       "implementation": [
@@ -355,11 +353,12 @@
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-final-independent-review-20261207.json",
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
       ],
-      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "nextOriginalAction": "完成本准确组合原完整门禁、审查、正式文件交付及正常同树合并；生效后继承，不重复开发。",
       "notCertified": [
         "实际数据授权、持续免费、真实上游独立性和各字段可用性未认证",
         "B02/B03/B04/B05/B06的独立实际退出不由B01代签；无新增来源启用"
-      ]
+      ],
+      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
     },
     {
       "originalId": "B02",
@@ -864,11 +863,11 @@
       "implementationOrEvidencePath": "V6_BO/src/core/data-source-readiness-audit.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-b-source-disposition-20261207/field-consumer-disposition.json",
-      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
-      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
+      "prAndMergeStatus": "#837原分支续接最新dev；最终准确头门禁及正常同树合并待外部记录绑定",
+      "acceptanceStatus": "accepted（仅在effectiveOn全部实际成立后生效）",
       "productionStatus": "本批未部署；现场条件未代签",
       "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
-      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "remaining": "本原退出已具具体有界证据；最终生效条件见effectiveOn。未宣称范围沿原ID保留，不额外扩张本项。",
       "owner": "当前原41工作线；数据真实许可/供数由原提供方证据确定",
       "title": "专业投研增强的独有数据覆盖",
       "implementation": [
@@ -973,11 +972,12 @@
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.json",
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-original-scope-independent-review-20261207.json"
       ],
-      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "nextOriginalAction": "完成本准确组合原完整门禁、审查、正式文件交付及正常同树合并；生效后继承，不重复开发。",
       "notCertified": [
         "没有因此启用新适配器或声称新专业数据可用、许可/永久免费/完整历史覆盖已验证",
         "原现有供应商字段消费不代签新候选；缺真实字段继续不可用且不生成确定性结论"
-      ]
+      ],
+      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
     },
     {
       "originalId": "C01",
@@ -1176,11 +1176,11 @@
       "implementationOrEvidencePath": "V6_BO/src/core/research-trading-rule-evidence.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-c06-scope-disposition-20261207/manifest.json",
-      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
-      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
+      "prAndMergeStatus": "#837原分支续接最新dev；最终准确头门禁及正常同树合并待外部记录绑定",
+      "acceptanceStatus": "accepted（仅在effectiveOn全部实际成立后生效）",
       "productionStatus": "本批未部署；现场条件未代签",
       "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
-      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "remaining": "本原退出已具具体有界证据；最终生效条件见effectiveOn。未宣称范围沿原ID保留，不额外扩张本项。",
       "owner": "当前原41工作线；与原141相同要求交叉引用",
       "title": "A股成交规则的独有研究验证",
       "implementation": [
@@ -1213,12 +1213,13 @@
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/manifest.json",
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-original-scope-independent-review-20261207.json"
       ],
-      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "nextOriginalAction": "完成本准确组合原完整门禁、审查、正式文件交付及正常同树合并；生效后继承，不重复开发。",
       "notCertified": [
         "逐证券真实完整历史制度/盘口/可执行成交、实际费用和生产放行未认证",
         "旧夹具/研究收益不是真实行情、盲测或独立样本外收益",
         "原手动180秒合同不冒称全部15秒；临时journal已清理，原JSON仅保存判断和实验身份"
-      ]
+      ],
+      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
     },
     {
       "originalId": "C07",
@@ -1358,12 +1359,12 @@
       "original141CrossReference": "同一功能只引用原141权威台账；本项只计独有退出条件",
       "implementationOrEvidencePath": "V6_BO/src/core/research-causal-cycle.js",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
-      "evidence": "increment-d01-filter-math-20261207/receipt.json",
+      "evidence": "increment-d01-moving-average-20261208/receipt.json",
       "prAndMergeStatus": "已有工程继承；剩余原条件待验",
-      "acceptanceStatus": "离线研究待证",
+      "acceptanceStatus": "pending / research-not-promoted",
       "productionStatus": "本批未部署；现场条件未代签",
-      "uniqueAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
-      "remaining": "既有滤波、Kalman、EMA独立数学24/24及836完整门禁已继承；十族自适应均线、MAMA/FAMA/Hilbert的原研究处置及真实独立同窗贡献尚未完成。不强制将无价值证据的公式装入生产；保留原候选、独立算术、防重绘/预热/缺失与研究不晋级边界。",
+      "uniqueAction": "复用暂停前RSRS/fracdiff独立测试，并接入DEMA/TEMA离线研究与完整样本摘要读回；D01不加分。",
+      "remaining": "既有滤波/Kalman/EMA、RSRS及分数阶差分数学证据继承；本次DEMA/TEMA完成独立算术、共同成熟窗口、缺口/公司行为/字段级可知时间、原诊断接线和私有读回，仍为research-not-promoted。其余八种均线KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/ZLEMA/T3、MAMA/FAMA/Hilbert的具名研究处置及真实独立同窗贡献仍未完成。本批合成响应、跟踪误差与容量检查不证明金融增益、完整交易日历或PIT认证。",
       "owner": "当前原41工作线；与原141相同要求交叉引用",
       "title": "独立指标与新算法余项",
       "implementation": [
@@ -1402,10 +1403,47 @@
       ],
       "evidencePaths": [
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json"
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/moving-average-current-review.json"
       ],
-      "nextOriginalAction": "逐原候选冻结公式变体、已有基线和适用理由；只有合法共同样本与原评估条件齐备才比较贡献，不以缺少证据冒称无价值。",
-      "notCertified": []
+      "nextOriginalAction": "沿原D01/S2-A01及S2-A05保留具名候选、公式/种子/预热和已有简单基线，继承本批已验部分；只在已有合法共同样本与原冻结评估条件齐备后比较独立贡献。没有证据时保持研究未知，不重复实现已有公式或自动晋级。",
+      "notCertified": [],
+      "previousRemaining20261207": "既有滤波、Kalman、EMA独立数学24/24及836完整门禁已继承；十族自适应均线、MAMA/FAMA/Hilbert的原研究处置及真实独立同窗贡献尚未完成。不强制将无价值证据的公式装入生产；保留原候选、独立算术、防重绘/预热/缺失与研究不晋级边界。",
+      "continuationImplementation20261208": [
+        {
+          "path": "V6_BO/src/core/research-moving-average-comparison.js",
+          "bytes": 11274,
+          "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85",
+          "gitBlob": "e2e8e9df538dd8750ce974647150b0d111156454"
+        },
+        {
+          "path": "V6_BO/src/core/evolution-research-statistics.js",
+          "bytes": 78252,
+          "sha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e",
+          "gitBlob": "ecace6ea7886b5a3406d58e5eb9f8e0a627e2b5d"
+        },
+        {
+          "path": "V6_BO/tests/research-stage2-moving-averages.test.js",
+          "bytes": 18260,
+          "sha256": "30e4cd9401b9d8f215ec52827bd722ca198ac8f17c25c468551497bdf93c0750",
+          "gitBlob": "d3cd773d538348657f34e9a78daf8bd9f9022edb"
+        },
+        {
+          "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+          "bytes": 11430,
+          "sha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+          "gitBlob": "85278e3f5903b02fbcf2df63269cbe365339cff2"
+        },
+        {
+          "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+          "bytes": 17675,
+          "sha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+          "gitBlob": "c574ae2c4bb75f456a6583c22e29848f9ce61ae5"
+        }
+      ]
     },
     {
       "originalId": "D02",
@@ -2622,11 +2660,11 @@
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-original41-gate-and-delivery-20261207.json",
-      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
-      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
+      "prAndMergeStatus": "#837原分支续接最新dev；最终准确头门禁及正常同树合并待外部记录绑定",
+      "acceptanceStatus": "accepted（仅在effectiveOn全部实际成立后生效）",
       "productionStatus": "本批未部署；现场条件未代签",
       "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
-      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "remaining": "本原退出已具具体有界证据；最终生效条件见effectiveOn。未宣称范围沿原ID保留，不额外扩张本项。",
       "owner": {
         "acceptanceRegistration": "总纲根代理",
         "independentEvidence": "market_browser_fix/已有CI日志审查"
@@ -2694,11 +2732,12 @@
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json"
       ],
-      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "nextOriginalAction": "完成本准确组合原完整门禁、审查、正式文件交付及正常同树合并；生效后继承，不重复开发。",
       "notCertified": [
         "生产、恢复、自然时序、手机、送达、独立样本外及实际供数不由CI代签",
         "只认证最终PR绑定的准确组合，不借父级绿色，也不预先认证未来版本"
-      ]
+      ],
+      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
     },
     {
       "originalId": "F05",
@@ -2961,11 +3000,11 @@
       "implementationOrEvidencePath": "DEPLOYMENT.md",
       "implementationBaseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
       "evidence": "increment-original41-gate-and-delivery-20261207.json",
-      "prAndMergeStatus": "准确新组合待原完整门禁和正常同树合并",
-      "acceptanceStatus": "候选：原退出已具证据，尚未生效",
+      "prAndMergeStatus": "#837原分支续接最新dev；最终准确头门禁及正常同树合并待外部记录绑定",
+      "acceptanceStatus": "accepted（仅在effectiveOn全部实际成立后生效）",
       "productionStatus": "本批未部署；现场条件未代签",
       "uniqueAction": "继承837该原编号的候选处置并整合本轮独有证据，只计一次。",
-      "remaining": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。",
+      "remaining": "本原退出已具具体有界证据；最终生效条件见effectiveOn。未宣称范围沿原ID保留，不额外扩张本项。",
       "owner": {
         "masterRegistration": "总纲根代理",
         "releasePackage": "原构建/交付维护者"
@@ -3033,13 +3072,35 @@
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
         "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json"
       ],
-      "nextOriginalAction": "按本最终组合完成原必需门禁和正常同树合并，依据已发生事实登记；不重开发本原专项。",
+      "nextOriginalAction": "完成本准确组合原完整门禁、审查、正式文件交付及正常同树合并；生效后继承，不重复开发。",
       "notCertified": [
         "管理验收不宣称所有141/41或历史子项已完成，不跨分母累加",
         "正式前端包仍依赖后台；没有生产发布、完整私有恢复或现场效果认证"
-      ]
+      ],
+      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
     }
   ],
   "supplementalOriginalSources": "increment-original41-master-20261207.json",
-  "preparedFromCandidate": "59017ad0178091daa6650961b8d513c9ba239bbf"
+  "preparedFromCandidate": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "previousPreparationIdentity": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+    "commit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+    "bytes": 188192,
+    "sha256": "83c4422fae691d247ff68c41924ee27c5e7f90f2e10c9e2d2e76d6562a2e487c"
+  },
+  "formalAtPreparation": {
+    "accepted": 18,
+    "remaining": 23,
+    "dev": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+    "tree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+    "lastOriginal41Acceptance": "increment-836-final-merge-20261207.json"
+  },
+  "registeredAccepted": 23,
+  "registeredRemaining": 18,
+  "registrationMode": "conditional-post-merge-state-following-original-836-precedent",
+  "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+  "historicalImplementationIdentityNote": "每行implementation字段中的b093来源身份保留其当时准确含义；本批源码另以continuation20261208绑定，禁止将历史hash冒称当前hash。",
+  "changedRuntimeFiles": [
+    "V6_BO/src/core/evolution-research-statistics.js"
+  ]
 }

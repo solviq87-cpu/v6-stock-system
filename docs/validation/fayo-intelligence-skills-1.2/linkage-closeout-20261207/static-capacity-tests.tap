@@ -1,0 +1,161 @@
+TAP version 13
+# Subtest: native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+ok 1 - native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+  ---
+  duration_ms: 282.800229
+  type: 'test'
+  ...
+# Subtest: embedded catalog avoids a network asset while actual API requests remain real and unchanged
+ok 2 - embedded catalog avoids a network asset while actual API requests remain real and unchanged
+  ---
+  duration_ms: 28.904428
+  type: 'test'
+  ...
+# Subtest: legacy and out-of-tree module imports cannot enter the new product artifact
+ok 3 - legacy and out-of-tree module imports cannot enter the new product artifact
+  ---
+  duration_ms: 6.683561
+  type: 'test'
+  ...
+# Subtest: external CSS resources, active logo markup and ambiguous source assets fail before output
+ok 4 - external CSS resources, active logo markup and ambiguous source assets fail before output
+  ---
+  duration_ms: 22.89525
+  type: 'test'
+  ...
+# Subtest: embedded credential literals and private catalog fields are rejected without replacing prior output
+ok 5 - embedded credential literals and private catalog fields are rejected without replacing prior output
+  ---
+  duration_ms: 20.944965
+  type: 'test'
+  ...
+# Subtest: source files and hard links to canonical bytes cannot be used as output targets
+ok 6 - source files and hard links to canonical bytes cannot be used as output targets
+  ---
+  duration_ms: 25.348891
+  type: 'test'
+  ...
+# Subtest: standalone review reserves publisher attestation space before replacing output
+ok 7 - standalone review reserves publisher attestation space before replacing output
+  ---
+  duration_ms: 341.38918
+  type: 'test'
+  ...
+# FAYO actual standalone bytes: 2091049 / 2096128
+# Subtest: the actual native FAYO source passes the unchanged static publisher validation
+ok 8 - the actual native FAYO source passes the unchanged static publisher validation
+  ---
+  duration_ms: 3020.846338
+  type: 'test'
+  ...
+# Subtest: actual standalone app executes after its root markup and reaches the native login gate
+ok 9 - actual standalone app executes after its root markup and reaches the native login gate
+  ---
+  duration_ms: 2987.791674
+  type: 'test'
+  ...
+# Subtest: actual standalone models page renders the embedded catalog when network assets are denied
+ok 10 - actual standalone models page renders the embedded catalog when network assets are denied
+  ---
+  duration_ms: 2343.60022
+  type: 'test'
+  ...
+# Subtest: approved product styles retain cascade order, source hashes and publisher asset guards
+ok 11 - approved product styles retain cascade order, source hashes and publisher asset guards
+  ---
+  duration_ms: 142.085759
+  type: 'test'
+  ...
+# Subtest: literal replacement metacharacters in generated script and CSS survive HTML insertion
+ok 12 - literal replacement metacharacters in generated script and CSS survive HTML insertion
+  ---
+  duration_ms: 9.144734
+  type: 'test'
+  ...
+# Subtest: artifact-only identifier compaction preserves public properties, function and class names
+ok 13 - artifact-only identifier compaction preserves public properties, function and class names
+  ---
+  duration_ms: 13.466518
+  type: 'test'
+  ...
+# Subtest: standalone insertion preserves literal JavaScript replacement sequences
+ok 14 - standalone insertion preserves literal JavaScript replacement sequences
+  ---
+  duration_ms: 10.687395
+  type: 'test'
+  ...
+# Subtest: packed public sample CSV reconstructs the exact original data URL without a network asset request
+ok 15 - packed public sample CSV reconstructs the exact original data URL without a network asset request
+  ---
+  duration_ms: 88.57166
+  type: 'test'
+  ...
+# Subtest: public prose packing preserves original values, syntax boundaries, property keys and directives
+ok 16 - public prose packing preserves original values, syntax boundaries, property keys and directives
+  ---
+  duration_ms: 13.571269
+  type: 'test'
+  ...
+# Subtest: large native public text uses the shared offline decoder and leaves native files intact
+ok 17 - large native public text uses the shared offline decoder and leaves native files intact
+  ---
+  duration_ms: 134.116394
+  type: 'test'
+  ...
+# Subtest: repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal
+ok 18 - repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal
+  ---
+  duration_ms: 9.27396
+  type: 'test'
+  ...
+# Subtest: assigned and fallback public prose preserves setters, short circuit results and property identities
+ok 19 - assigned and fallback public prose preserves setters, short circuit results and property identities
+  ---
+  duration_ms: 54.028389
+  type: 'test'
+  ...
+# Subtest: compact dictionary references preserve token boundaries, expression precedence and constructed argument values
+ok 20 - compact dictionary references preserve token boundaries, expression precedence and constructed argument values
+  ---
+  duration_ms: 22.256904
+  type: 'test'
+  ...
+# Subtest: canonical source bytes and all visual/script markup survive deterministic builds
+ok 21 - canonical source bytes and all visual/script markup survive deterministic builds
+  ---
+  duration_ms: 24.576017
+  type: 'test'
+  ...
+# Subtest: imported current site keeps inline V6Core and query-derived records access
+ok 22 - imported current site keeps inline V6Core and query-derived records access
+  ---
+  duration_ms: 277.113305
+  type: 'test'
+  ...
+# Subtest: invalid commit IDs and source overwrite attempts fail before changing source
+ok 23 - invalid commit IDs and source overwrite attempts fail before changing source
+  ---
+  duration_ms: 1.59205
+  type: 'test'
+  ...
+# Subtest: tampered, duplicated, incomplete and conflicting release markers are rejected
+ok 24 - tampered, duplicated, incomplete and conflicting release markers are rejected
+  ---
+  duration_ms: 1.523781
+  type: 'test'
+  ...
+# Subtest: malformed, oversized, external dependency and embedded credential HTML fail closed
+ok 25 - malformed, oversized, external dependency and embedded credential HTML fail closed
+  ---
+  duration_ms: 53.919856
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9856.335161

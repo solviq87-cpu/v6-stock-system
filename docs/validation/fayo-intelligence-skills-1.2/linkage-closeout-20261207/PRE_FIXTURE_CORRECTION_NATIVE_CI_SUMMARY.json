@@ -1,0 +1,118 @@
+{
+  "sourceHead": "6ddad60304743d2e7d4232616c6b32c144cb9448",
+  "sourceTree": "556b9d86bf4174a746b49a5610158e90f739ba6d",
+  "workflowRunId": 47836407182,
+  "workflowHeadSha": "6ddad60304743d2e7d4232616c6b32c144cb9448",
+  "workflowStatus": "completed",
+  "workflowConclusion": "success",
+  "workflowUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47836407182",
+  "jobId": 146689012253,
+  "actualTestStep": {
+    "name": "Verify source and run tests",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 20,
+    "started_at": "2026-12-07T14:00:18Z",
+    "completed_at": "2026-12-07T14:09:56Z"
+  },
+  "testedMergeCommit": "c167d97b908cdca614d8f67e52ef27ae2a189411",
+  "testedTree": "556b9d86bf4174a746b49a5610158e90f739ba6d",
+  "testedMergeParents": [
+    "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "6ddad60304743d2e7d4232616c6b32c144cb9448"
+  ],
+  "jobs": [
+    {
+      "id": 146688396578,
+      "name": "verify-web",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689011970,
+      "name": "cloud-records-cas-client",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012024,
+      "name": "cloud-records-backup-preflight",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012145,
+      "name": "cloud-records-ledger-anchor-audit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012149,
+      "name": "cloud-records-real-login",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012156,
+      "name": "a-share-session-data-quality",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012200,
+      "name": "cloud-records-cas",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012209,
+      "name": "cloud-ledger-failclosed",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012214,
+      "name": "cloud-records-http-auth",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012253,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012268,
+      "name": "workbuddy-readonly-audit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146689012309,
+      "name": "multi-source-data-lineage",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "counts": {
+    "tests": 14857,
+    "suites": 0,
+    "pass": 14857,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "tap": {
+    "file": "linkage-integrated-ci.tap",
+    "bytes": 3596978,
+    "sha256": "e8db139780c8fb57988f67cbd4c3da6e750a5f0b6142f30457592a3f7a03ec21",
+    "derivation": "Exact largest native TAP block from saved decoded job log, removing only per-line GitHub timestamps and optional line-leading BOM transport markers."
+  },
+  "log": {
+    "file": "linkage-integrated-ci.log",
+    "bytes": 6344774,
+    "sha256": "34db1d2391d9513f78a7d84e3ba6a4ac1393e38d52e705383456d80568d1d1a3"
+  }
+}

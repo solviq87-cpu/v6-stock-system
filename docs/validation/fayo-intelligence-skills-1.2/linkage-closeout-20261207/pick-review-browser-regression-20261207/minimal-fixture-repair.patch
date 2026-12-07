@@ -1,0 +1,33 @@
+diff --git a/V6_BO/scripts/fayo-pick-review-browser.cjs b/V6_BO/scripts/fayo-pick-review-browser.cjs
+index 3a463221..6bf65e1b 100644
+--- a/V6_BO/scripts/fayo-pick-review-browser.cjs
++++ b/V6_BO/scripts/fayo-pick-review-browser.cjs
+@@ -21,8 +21,16 @@ async function run(){
+     plan:{decisionId:id,buyLow:9.8,buyHigh:10,target:11,stop:9},resonanceStrategies:[{id:'ranked',label:'精选'}]}]},{now:at,authorize});
+   appendEvent(workspaceRoot,'analysis',{symbol:'600000',asOf:now-2000,provider:'tencent',priceBasis:'unadjusted',
+    observationHash:'8'.repeat(64),bars:[{date:target,open:10,high:11.5,low:8.9,close:9.6,volume:2000,corporateAction:false,corporateActionKnownAt:now-3000,knownAt:now-2500}]},{requestId:'isolated_daily_bar',now:now-1000});
+-  const result=dailyReview({root,workspaceRoot,day,now,authorize,save:true});
++  // Save against the same original private source roots that this server's
++  // dailyPickOptions supplies on HTTP reads. A readable empty journal is not
++  // an unavailable source, even though neither can certify a manual fill.
++  const result=dailyReview({root,workspaceRoot,day,now,authorize,save:true,
++   manualRoot:path.join(server.tmp,'data','manual-decision-loop'),
++   executionRoot:path.join(server.tmp,'data','shortline-research','execution-reports')});
+   const endpoint=await server.request('/api/decision-center/pick-review?day='+day);assert.equal(endpoint.body.result.reviewHash,result.reviewHash);
++  assert.equal(result.rows[0].execution.settledReturn.status,'unknown');
++  assert.equal(result.rows[0].execution.settledReturn.reason,'no-matching-plan');
++  assert.equal(endpoint.body.result.rows[0].execution.settledReturn.reason,result.rows[0].execution.settledReturn.reason);
+   // A different later cohort must never replace the original Friday list.
+   const laterAt=Date.parse(target+'T10:00:00+08:00'),laterId='9'.repeat(64);
+   freezeBoard(root,{authority:'fayo-decision-center',schemaVersion:1,day:target,calculatedAt:laterAt,ruleVersion:'isolated-later-fixture',
+@@ -45,8 +53,8 @@ async function run(){
+    await section.getByText('逐股依据和后续走势',{exact:true}).click();
+    await section.getByRole('heading',{name:/600000.*首次入选/}).waitFor();
+    assert.match(await section.innerText(),/原始量价观察/);assert.match(await section.innerText(),/先后未知/);
+-   await section.getByRole('searchbox').fill('无此策略');await section.getByText('当前筛选没有匹配记录').waitFor();
+-   await section.getByRole('searchbox').fill('精选');await section.getByRole('heading',{name:/600000/}).waitFor();
++   await section.getByRole('searchbox',{name:'按股票或策略筛选',exact:true}).fill('无此策略');await section.getByText('当前筛选没有匹配记录').waitFor();
++   await section.getByRole('searchbox',{name:'按股票或策略筛选',exact:true}).fill('精选');await section.getByRole('heading',{name:/600000.*首次入选/}).waitFor();
+    await section.evaluate(el=>el.scrollIntoView({block:'start'}));await section.screenshot({path:path.join(out,'逐股复盘-'+width+'.png')});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    let release;

@@ -1,0 +1,842 @@
+{
+  "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+  "browser": "143.0.7499.0",
+  "artifactSha256": "5489e815d9a214ec029636a40ed2a5cfed3b4fd7a0b8914d1d8d5cafdc31f721",
+  "sizeBytes": 2091049,
+  "hardLimitBytes": 2097152,
+  "releaseReserveBytes": 1024,
+  "sources": [
+    {
+      "file": "../assets/model-library-catalog.json",
+      "sha256": "4309ef827a4946fd59f98c87de8c3ab70faac65ab1b63c0c57eb6bffdbe5f32e"
+    },
+    {
+      "file": "account-readout.mjs",
+      "sha256": "dd9ebae2ee4c5c1f071d5a944215a6b66256a3e791cec6276f73e01e5d8fd737"
+    },
+    {
+      "file": "advanced-risk-view.js",
+      "sha256": "a2a7773253b1284afa0647291e34fba3713dcad7612e0dc5966d02710d028747"
+    },
+    {
+      "file": "app.js",
+      "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+    },
+    {
+      "file": "automatic-research.js",
+      "sha256": "5bd5d3b376dacd209f49e58e90c1d3fd91e74a2f98aaac8161a2f5c6bd78bd9d"
+    },
+    {
+      "file": "capital-policy-workspaces.mjs",
+      "sha256": "88e52a4749a3f0df99396557e2e850db7c7834791ffd81ea487dfbe1f2239351"
+    },
+    {
+      "file": "client.js",
+      "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215"
+    },
+    {
+      "file": "close-review.js",
+      "sha256": "aeacc5a999c9363975ca907f78f096484264679dea2f8e169084f876cc0c97bf"
+    },
+    {
+      "file": "command-selection.mjs",
+      "sha256": "e1276fa53d09e0cfc27b26be99f01a4d1df1ef92082a89c725056750cb532180"
+    },
+    {
+      "file": "dabanke-view.js",
+      "sha256": "bb6c840216d636a7b2b30c66a3f7dc3a8da26aa90d8dd1c3a53a60f3fe8720ae"
+    },
+    {
+      "file": "daily-pick-review.mjs",
+      "sha256": "e1b42d521534eed9352f421feb177e6516ea09b9f5115f5e8936ceb21fe5b8d9"
+    },
+    {
+      "file": "decision-brief.css",
+      "sha256": "6938519977444091ed1db01d48bc391156cb1951041ec13b7e500e569d0c4441"
+    },
+    {
+      "file": "decision-brief.mjs",
+      "sha256": "2a9f1b897cc5c09281a6d43acda9b837af3fee7ff035194a364e9c8f4c38e1f7"
+    },
+    {
+      "file": "decision-mini-kline.mjs",
+      "sha256": "818c2e0ef7ba9770ab18ddc1aae3a15ce9ee3e7854d478ace3f7e09b95d4de2a"
+    },
+    {
+      "file": "decision-model.mjs",
+      "sha256": "ea0fcc1e2940942c22d1705061ebb0d03a0d28dfd7eec73cd49d2c4680bb358d"
+    },
+    {
+      "file": "decision-sector-context.mjs",
+      "sha256": "9af478571f3a595861039bfede94325be30849379611769c84ce6a3714037b33"
+    },
+    {
+      "file": "decision-view.mjs",
+      "sha256": "f265733c4eee49a7d810874b0bf71de39effd37d703f72e78706b980bb3db17c"
+    },
+    {
+      "file": "deep-research.js",
+      "sha256": "5a912bad398edabb02bce9962c13d2fe476da2f53c7f9400ee2f3839fa74f825"
+    },
+    {
+      "file": "discovery-map.mjs",
+      "sha256": "636137bc766a0b85fc268efea1643472c9f108ba87bb810d0bb53746c4c5765f"
+    },
+    {
+      "file": "event-research.mjs",
+      "sha256": "3133f55b18ef6aca58f8ffb50d5cc4fbf4757db681b75024c1dc9dd038b4b4c0"
+    },
+    {
+      "file": "evidence-workbench.mjs",
+      "sha256": "761dfc5fc86469b3ac8b4c35ae75a63c913b8555687c588a5f7e14bb1020af86"
+    },
+    {
+      "file": "evolution-view.js",
+      "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+    },
+    {
+      "file": "execution-evidence.mjs",
+      "sha256": "042bbf800aa5d86c41c77eee950e9ee316b475394f30fa0e9a4ced12c90becc9"
+    },
+    {
+      "file": "fayo.css",
+      "sha256": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8"
+    },
+    {
+      "file": "holding-period-view.mjs",
+      "sha256": "f4556721711c0c28ece017ac08eb6bfdf60cac331fccd413437d5439c4708cff"
+    },
+    {
+      "file": "home-layout.js",
+      "sha256": "aa54e3ed387ea1636b7a0a7888eb05c84b16cb614c906a36cb9e80cfbd7ff7ed"
+    },
+    {
+      "file": "home-pick-readout.mjs",
+      "sha256": "66a8ef7969cdde159e20a66438e2e0b848ab3da806106405ce0c8846e75454fb"
+    },
+    {
+      "file": "home-session.mjs",
+      "sha256": "355baa65f49d7a4b47d958e18b8822ac3232962b225ab71d7c2a1fb221f3707b"
+    },
+    {
+      "file": "index-continuity-view.mjs",
+      "sha256": "322b22624e7b77db64b26b722fa89576a95e495c92bb20cace7e52b0ac0ee9a6"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c0b1ef1afbcfca6426b1dc9145be3e661ab04cdb36ea4698c2d6209d372b9384"
+    },
+    {
+      "file": "intelligence-view.mjs",
+      "sha256": "a60c084781ea25c1942bfd54ecb59017c1be755e31c1efd589ce21dcab660bed"
+    },
+    {
+      "file": "investment-assistant-view.mjs",
+      "sha256": "b961791bc55ab5a1fc708694fe78052c7a2d0ef65051ad1e279cc5ab80eac20f"
+    },
+    {
+      "file": "kline-factor-engine.js",
+      "sha256": "91d45e9c8ae0a6f3254a52c7f51fbb10ee909e5ad1dc111301716740d166d51f"
+    },
+    {
+      "file": "kline-learning-view.js",
+      "sha256": "2d0a3dc42be19f271fcee462b33d4393834047ebd8f13c44954f43eb5080ce00"
+    },
+    {
+      "file": "kline-synced-history.js",
+      "sha256": "5b4fb02ceeb54f70c07548be8a4d25a151468f366cdec8394c96cd8da8e780c4"
+    },
+    {
+      "file": "manual-loop.js",
+      "sha256": "f5ec3b18d8e9a18bb082c6a5cabbee12b62f929962c9f218c5c9150b9d1aa287"
+    },
+    {
+      "file": "mark.svg",
+      "sha256": "94ca055f45822f6fe796ac701a7fc041034a012d3117fabbeff84f0c4a49f4cb"
+    },
+    {
+      "file": "market-evidence.js",
+      "sha256": "5458858299798218acf248e240bd54c35cfcb662f8bc823db0f61defe5f0d747"
+    },
+    {
+      "file": "market-expansion-view.mjs",
+      "sha256": "fd23a23333c646d1f7bc646e03a93181cb1fe3b126a6d9877fddb52ad87120b3"
+    },
+    {
+      "file": "market.js",
+      "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a"
+    },
+    {
+      "file": "mobile-viewport.mjs",
+      "sha256": "f28227b6399eb14fedf3c3766edda7af9714a508351c9e28458cf5ce7cdb7b46"
+    },
+    {
+      "file": "native-experiment-summary.mjs",
+      "sha256": "ccdcc3c88dad9dffc4a40b4357746d9f5919c810895878c6d9649123c95701d3"
+    },
+    {
+      "file": "native-pattern-readout.mjs",
+      "sha256": "8d374e112e5a25445a5fbabf3357f4510d2b5a1fc8009bba7600a86214fa340e"
+    },
+    {
+      "file": "operations.js",
+      "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+    },
+    {
+      "file": "opportunity-map.mjs",
+      "sha256": "81da13953e1ac5a4a495da58853490cda0c602cefc51c5fa4874857494108fe1"
+    },
+    {
+      "file": "opportunity-observation-window.mjs",
+      "sha256": "37a7801552ea93de0ff2828d0ccfd92721c24def99f110b8e537df09afb8d16b"
+    },
+    {
+      "file": "opportunity-patterns.mjs",
+      "sha256": "b390857e80c16e74f5bc1c14026d2e36e983cd136ef30ed23f4d2141132fac9c"
+    },
+    {
+      "file": "opportunity-radar.js",
+      "sha256": "a441c6ec7419f6e1365cb29312107e13349f5ef0c368db2096c0a421b3ef43ed"
+    },
+    {
+      "file": "opportunity-stock.mjs",
+      "sha256": "b5a58fe625b4ca313af85efddc40cedc1caba444d53e6982f5d3bfcfc8edfe9a"
+    },
+    {
+      "file": "opportunity-watch.mjs",
+      "sha256": "1af5c7ddcd113a867c4d3274d6479adaca5eae1cae5619f44ee2beea7dde0768"
+    },
+    {
+      "file": "participation-lifecycle.js",
+      "sha256": "3c04bd2c3ff9a0a8f83e3f9ad3098ea9c3bbfe507b44e14400312984b321d451"
+    },
+    {
+      "file": "product-shell.css",
+      "sha256": "73c1fe611548c6104783d8cb267434e1cfe20d1ca084f86990e2a0e41da4768e"
+    },
+    {
+      "file": "product-workspaces.mjs",
+      "sha256": "0ad040ad80ea1b10c68bc53541ae56934ea09e6b03eddd03bb427ceb6fa3d5df"
+    },
+    {
+      "file": "push-log-readout.mjs",
+      "sha256": "7a3369535ea8c3a5e2727e1696aaa5792cb8a9e4f37fefd470c498a169e7bb18"
+    },
+    {
+      "file": "radar-cohort-view.mjs",
+      "sha256": "a0e1a83ec2c0d435765db6618b3d1ca8eb114a99904d782ee86eac06fdd37e7f"
+    },
+    {
+      "file": "radar-receipt-view.mjs",
+      "sha256": "c031d5bfe484e646c91603eff89b63f710e260f09e4a8aa6e4c9d1dcd2e3a5bf"
+    },
+    {
+      "file": "readiness-diagnostics.mjs",
+      "sha256": "fae84736f8680ef2fcccd894f81ee0b597044a8c706cae0113ec23a4587324df"
+    },
+    {
+      "file": "relative-charts.mjs",
+      "sha256": "eb3f9aa2b63f4366942a50d31581c8000ca550d18c6b006e241cffcc97a445a3"
+    },
+    {
+      "file": "research-card-archive.mjs",
+      "sha256": "fc58eaba7b9d9085d9e5c68c013e8190596d5536e1b9f1d34b714a36d362d24e"
+    },
+    {
+      "file": "research-extensions.js",
+      "sha256": "e843b7ed318a101855e58f405833cb641225e7febe183994ad508b68d406f29c"
+    },
+    {
+      "file": "research-records.js",
+      "sha256": "a94aae3866c3259cd33f119e67fcffa7bfccf8552b99ea9388c5e7a20bad6687"
+    },
+    {
+      "file": "research-review.mjs",
+      "sha256": "45d4c8779498e4f1764a016461d19f51809206988796a63c1b0a70721feadf2e"
+    },
+    {
+      "file": "research.js",
+      "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d"
+    },
+    {
+      "file": "review-pool.js",
+      "sha256": "fc760709b103557442adc36a3ce788b48f5081cba2828e5e7fe7799ed33bb5ed"
+    },
+    {
+      "file": "risk-workbench-read-scope.mjs",
+      "sha256": "472c992769994dc434004a3894f2bcbc02848764fc6644404055aa53be8a4194"
+    },
+    {
+      "file": "risk-workbench-view.mjs",
+      "sha256": "d10f0a259d37477ae5e3d443a6d52f3046fa7361d0fe93e86d5024429db5b206"
+    },
+    {
+      "file": "shortline-host.mjs",
+      "sha256": "09f714d6fa8a1fc38ed9111d4405315d3cc3fabf39b2f4cbb251addc046b3065"
+    },
+    {
+      "file": "shortline-sheet.css",
+      "sha256": "597c6ba67e40cba3effede0cd48d98f82f66cdbf670eef010dfa912c1e9f8ff5"
+    },
+    {
+      "file": "shortline/backtest-analytics.mjs",
+      "sha256": "75452eb7f24871889ed9ba9235e2bbb6c9f0b344c69a06f44085dec67ab90d92"
+    },
+    {
+      "file": "shortline/backtest.mjs",
+      "sha256": "728301d529116cf2449be2abb7aed2f4824cd4ac6c51e23e9547926e955da515"
+    },
+    {
+      "file": "shortline/book-session.mjs",
+      "sha256": "c44d48a4555810623d42dca2f1a518924988023767f7d6aaec50ab72712aae85"
+    },
+    {
+      "file": "shortline/context.mjs",
+      "sha256": "9b10504ee61b16eafe3ff1b1793fb36470d39895be4e1e2cef05207920e9922b"
+    },
+    {
+      "file": "shortline/factor-dictionary.mjs",
+      "sha256": "9eced6f53aedbd87eb504ef2d5bd967cf9925d335ee95cefb2ecaaca1888ac89"
+    },
+    {
+      "file": "shortline/factor-performance.mjs",
+      "sha256": "a1046469e58223029ba46673b2ee3329dfb5dccb43534586fb9144acc5c1a2c2"
+    },
+    {
+      "file": "shortline/home-performance.mjs",
+      "sha256": "86afd4aa073dffbf0088e7f6947518d92bc7f09d3a92f638a27e3d06688c0040"
+    },
+    {
+      "file": "shortline/icons.mjs",
+      "sha256": "4b942bc05f6f7dcc3eb81f489a7ca1f4f6d806525215dfdf9090ce0a09279b99"
+    },
+    {
+      "file": "shortline/import-wizard.mjs",
+      "sha256": "28dbc35650bb3a2246ccbabbfd728e142ddd968203991c04217d471236bb08ce"
+    },
+    {
+      "file": "shortline/index-evidence.mjs",
+      "sha256": "956b69d09e6582846c91a7cac0d6217cb4ad338a5b78917eaa0a183ad45c7134"
+    },
+    {
+      "file": "shortline/journal-data.mjs",
+      "sha256": "8f881c0046a64806362b5bfae7ca6f743117b9082aea11964cd55d12d74211d7"
+    },
+    {
+      "file": "shortline/journal.mjs",
+      "sha256": "7c6018ceeefaed432550e48694574a9161f9028f9de14da873f0c58a5b4a8771"
+    },
+    {
+      "file": "shortline/learning.mjs",
+      "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238"
+    },
+    {
+      "file": "shortline/market.mjs",
+      "sha256": "0195767d7e8ce7ed33c5d376f4c49c3eee0923c086713700b57675f71cb32d30"
+    },
+    {
+      "file": "shortline/model-context.mjs",
+      "sha256": "8ec31e4461cce4f2c72b4d001496970135542eec8a54c54f44086995e0528397"
+    },
+    {
+      "file": "shortline/numeric-factors.js",
+      "sha256": "4f60d5aa77291e9d9d532a139d230afc179b95a72bae9e03b07dc612d8fadb4a"
+    },
+    {
+      "file": "shortline/numeric-factors.mjs",
+      "sha256": "3b2171ddc6d550b636e4e3e38d5630a8dc85e239c87ad8f0ee88629a8edcb455"
+    },
+    {
+      "file": "shortline/overview.css",
+      "sha256": "78a51fe6db0ed440f960206676285cef899b6cfb53634bfe1a7dd3fec288c045"
+    },
+    {
+      "file": "shortline/overview.mjs",
+      "sha256": "35d1412b93bf996c234d595955a2fc70e4fbdbd465b4cdfd9c4f555a9fa0b18f"
+    },
+    {
+      "file": "shortline/pattern-evidence.mjs",
+      "sha256": "3d037f05cf213e10cb0c335ae5e28d961769447e3c115a0f3fcf2bc434d64182"
+    },
+    {
+      "file": "shortline/preflight.mjs",
+      "sha256": "069649ddede181c26f92d94b43f6807a1c2636238de8e048d879c95089e6cddd"
+    },
+    {
+      "file": "shortline/pressure.js",
+      "sha256": "df330861140f649ef1873cf4c98a7402072ea628a63bba6f9a103347271df53e"
+    },
+    {
+      "file": "shortline/pressure.mjs",
+      "sha256": "be90b5794d02fa8f22925006528929f1503552505363b9e2fce06df1ec9c6710"
+    },
+    {
+      "file": "shortline/quote-links.mjs",
+      "sha256": "208df2aa5e3850bf32f0907a0f757852c0114ab0d6806d4d7aad5b8bdf3e4514"
+    },
+    {
+      "file": "shortline/recognize.mjs",
+      "sha256": "61d6f5fe57a8cfab66b2fd53e657a96a44f76b38ca36980f074394a4575735c0"
+    },
+    {
+      "file": "shortline/review.mjs",
+      "sha256": "89d41d1868bf93781caa3638956b96a4554abead1c44421862fc1247443105c2"
+    },
+    {
+      "file": "shortline/sample-kline.csv",
+      "sha256": "f8659346175e60334fdbb8bc53a6a3b48fb4321678d5ccbdf7b5469057b9613a"
+    },
+    {
+      "file": "shortline/sample-quality.js",
+      "sha256": "834408f11541df3c3ae8b8d4ef5ad5561de40bffe96d336142db03237241a0b9"
+    },
+    {
+      "file": "shortline/sample-quality.mjs",
+      "sha256": "efa0d5e2f4ebee7b6d48d63fb00d412c23be7842e7d367ec303ca10cfaeed7d1"
+    },
+    {
+      "file": "shortline/settings.mjs",
+      "sha256": "c5de81aea97c5d8ddbb2b7a91f3d311c459652d306ddf0474c82df8a5b4491fa"
+    },
+    {
+      "file": "shortline/signal-window.mjs",
+      "sha256": "96256f9dfd8a3d7629238ae1cb6d68f2252edf542f31c563d021c631b8f90d12"
+    },
+    {
+      "file": "shortline/stock-risk-evidence.mjs",
+      "sha256": "237cabb6bd93321c1d62707a449096999f41eb3210c0cd278448f35b7c769606"
+    },
+    {
+      "file": "shortline/structure-core.js",
+      "sha256": "e6a51d89e7832b20994e4aa32fbe4504cad7bfa21e58cbb87a6a3b3a674cb4a6"
+    },
+    {
+      "file": "shortline/structure-events.mjs",
+      "sha256": "a25d662bbda7cef6612076ca37ab1301aff865bf2d9c42807650f16843c365c5"
+    },
+    {
+      "file": "shortline/structure.mjs",
+      "sha256": "b0ad2facac6b83a71d8aed0fe322b0ed8239a748ed40075dc6b167561496c41a"
+    },
+    {
+      "file": "shortline/ths-board-directory.mjs",
+      "sha256": "733b71c2ad6d10cd2787be010ed087e9432aaec580d6b45368f2f106205084a0"
+    },
+    {
+      "file": "shortline/web-notices.mjs",
+      "sha256": "4a580184afa48e0617eb63cdb0c03c26b91f292d2251e74b47af480fbbdcbf78"
+    },
+    {
+      "file": "stock-roles.js",
+      "sha256": "9a49b7c78ae63d79bca4882859cd2d0b4fe0bb4d5c2fc6351c324c84694d5d12"
+    },
+    {
+      "file": "stock-timeline.js",
+      "sha256": "7180353733defed75861d015ef32a554ddac3365e3ec7efc8ddce5074f862e3f"
+    },
+    {
+      "file": "strategy-comparison-view.mjs",
+      "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38"
+    },
+    {
+      "file": "system-picks.mjs",
+      "sha256": "88b0cf1e90ce9a1fcf8bd8e1680f8be85a1ac0f2eabf77e94211819b3d80ea8f"
+    },
+    {
+      "file": "tactics-view.js",
+      "sha256": "00ad147c6758929fc15bea58ea842dd023facf398b9308df290a638f89cc86d2"
+    },
+    {
+      "file": "tactics.js",
+      "sha256": "f78517861e02342d6722791b31b703c13a4eba9b9baee57ec06ec8107b009138"
+    },
+    {
+      "file": "terminal-workbench.js",
+      "sha256": "b9ffac88bcbbc2874d4715a4c90d06f52b4c034f645148ea23f21be042e21726"
+    },
+    {
+      "file": "treemap-binary.mjs",
+      "sha256": "16aa680f39365bea3eb077517392f0e9b7a4bc043dac52ab6cc951cfb21848f9"
+    },
+    {
+      "file": "turnover-crowding-view.mjs",
+      "sha256": "1915805ebdefa9302cc7d3ede85ad6b0f44f3ad40d5f674df392d3f583187334"
+    },
+    {
+      "file": "ui.js",
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5"
+    },
+    {
+      "file": "vendor/lightweight-charts/fancy-canvas.LICENSE",
+      "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+    },
+    {
+      "file": "vendor/lightweight-charts/LICENSE",
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+    },
+    {
+      "file": "vendor/lightweight-charts/lightweight-charts.standalone.production.mjs",
+      "sha256": "680b84e43263c5f6a2f48757f20d9410070d13f74033de0feb32cacd3b37bd36"
+    },
+    {
+      "file": "vendor/lightweight-charts/NOTICE",
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+    },
+    {
+      "file": "vendor/ruptures/LICENSE",
+      "sha256": "f29c48be39fff974e2d631b2317c194409531cc86e16e05f3968ead0456bc920"
+    },
+    {
+      "file": "vendor/tslearn/LICENSE",
+      "sha256": "c9c8a8ea6c789f502ad9a264e60448d31486f95f09512493cf1ced34a7f71871"
+    },
+    {
+      "file": "workbook-view.js",
+      "sha256": "b7de9e90571d67c6fa394bf9d3ecc5d39f4f8b552f3514cc2c3750e64730bb6c"
+    },
+    {
+      "file": "workbook.js",
+      "sha256": "c32f74eaa2ebf1b9e8d810719bf74f0444bce4ffd958ec0256cfdfdbf2d9d84c"
+    }
+  ],
+  "sourceScansPreserved": true,
+  "widths": [
+    390,
+    1440
+  ],
+  "results": [
+    {
+      "width": 390,
+      "layout": [
+        {
+          "label": "anonymous",
+          "viewport": 390,
+          "document": 390,
+          "body": 390,
+          "main": null
+        },
+        {
+          "label": "authenticated-home",
+          "viewport": 390,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        },
+        {
+          "label": "embedded-model-catalog",
+          "viewport": 390,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        },
+        {
+          "label": "authenticated-risk",
+          "viewport": 390,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        }
+      ],
+      "catalogEntries": 53,
+      "restoredLabel": "模型与方法资料库",
+      "anonymousApiDenied": true,
+      "wrongPasswordDenied": true,
+      "issuedTokenConsumed": true,
+      "authenticatedRiskHttp": true,
+      "apiRequests": [
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/status",
+          "method": "GET",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/unlock",
+          "method": "POST",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/unlock",
+          "method": "POST",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/status",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/state",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/decision-center",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/research/evolution",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/decision-center/account-summary",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/settings/feishu",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/research/shortline",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/stream",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/settings/feishu",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/holdings",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/state",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/settings/feishu",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/holdings",
+          "method": "GET",
+          "authenticated": true
+        }
+      ],
+      "external": [],
+      "assetRequests": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "layout": [
+        {
+          "label": "anonymous",
+          "viewport": 1440,
+          "document": 1440,
+          "body": 1440,
+          "main": null
+        },
+        {
+          "label": "authenticated-home",
+          "viewport": 1440,
+          "document": 1440,
+          "body": 1440,
+          "main": 1222
+        },
+        {
+          "label": "embedded-model-catalog",
+          "viewport": 1440,
+          "document": 1440,
+          "body": 1440,
+          "main": 1222
+        },
+        {
+          "label": "authenticated-risk",
+          "viewport": 1440,
+          "document": 1440,
+          "body": 1440,
+          "main": 1222
+        }
+      ],
+      "catalogEntries": 53,
+      "restoredLabel": "模型与方法资料库",
+      "anonymousApiDenied": true,
+      "wrongPasswordDenied": true,
+      "issuedTokenConsumed": true,
+      "authenticatedRiskHttp": true,
+      "apiRequests": [
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/status",
+          "method": "GET",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/unlock",
+          "method": "POST",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/unlock",
+          "method": "POST",
+          "authenticated": false
+        },
+        {
+          "path": "/api/lock/status",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/state",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/decision-center",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/research/evolution",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/decision-center/account-summary",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/settings/feishu",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/stream",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/research/shortline",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/decision-center",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/state",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/config",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/settings/feishu",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/risk-workbench",
+          "method": "GET",
+          "authenticated": true
+        },
+        {
+          "path": "/api/holdings",
+          "method": "GET",
+          "authenticated": true
+        }
+      ],
+      "external": [],
+      "assetRequests": [],
+      "errors": []
+    }
+  ],
+  "inheritedAuthorizationRegressions": "original fayo-browser-check and native API suites retain full offline/revocation cases; no private API fallback introduced",
+  "actualDevice": false,
+  "productionData": false,
+  "externalMessages": 0,
+  "realTrades": 0
+}

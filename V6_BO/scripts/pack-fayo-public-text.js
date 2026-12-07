@@ -40,7 +40,11 @@ function packPublicText(bundle,ts){
   for(const {value,start,end}of candidates){
     if(Buffer.byteLength(value)<24&&occurrences.get(value)<2)continue;
     let index=indexes.get(value);if(index===undefined){index=values.length;indexes.set(value,index);values.push(value);}
-    edits.push({start,end,replacement:'('+binding+'['+index+'])'});
+    // Element access binds at least as tightly as the replaced literal in
+    // these expression positions. Preserve a separator after tokens such as
+    // `return`, but omit redundant grouping everywhere else in the artifact.
+    const reference=binding+'['+index+']';
+    edits.push({start,end,replacement:/[\w$]/.test(bundle[start-1]||'')?'('+reference+')':reference});
   }
   if(!edits.length)return {bundle,packed:null,count:0};
   let offset=0;const parts=[];for(const edit of edits){if(edit.start<offset)throw Error('Overlapping standalone text edits');parts.push(bundle.slice(offset,edit.start),edit.replacement);offset=edit.end;}parts.push(bundle.slice(offset));const transformed=parts.join('');

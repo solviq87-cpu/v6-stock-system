@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+ok 1 - L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+  ---
+  duration_ms: 86.055491
+  type: 'test'
+  ...
+# Subtest: L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+ok 2 - L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+  ---
+  duration_ms: 67.315124
+  type: 'test'
+  ...
+# Subtest: L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+ok 3 - L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+  ---
+  duration_ms: 220.044976
+  type: 'test'
+  ...
+# Subtest: L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+ok 4 - L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+  ---
+  duration_ms: 76.471047
+  type: 'test'
+  ...
+# Subtest: L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+ok 5 - L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+  ---
+  duration_ms: 39.59847
+  type: 'test'
+  ...
+# Subtest: L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+ok 6 - L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+  ---
+  duration_ms: 351.432565
+  type: 'test'
+  ...
+# Subtest: L33 code and category filters run before pagination while preserving every original case denominator
+ok 7 - L33 code and category filters run before pagination while preserving every original case denominator
+  ---
+  duration_ms: 59.146337
+  type: 'test'
+  ...
+# Subtest: L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+ok 8 - L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+  ---
+  duration_ms: 796.754364
+  type: 'test'
+  ...
+# Subtest: L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+ok 9 - L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+  ---
+  duration_ms: 1074.984705
+  type: 'test'
+  ...
+# Subtest: L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+ok 10 - L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+  ---
+  duration_ms: 847.013216
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3901.021463

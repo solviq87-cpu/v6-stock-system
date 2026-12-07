@@ -1,0 +1,27 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "scripts/build-fayo-static.test.js",
+    "tests/workbuddy-static-site.test.js",
+    "tests/workbuddy-static-publisher.test.js",
+    "tests/workbuddy-readonly-audit.test.js",
+    "tests/repository-auto-update-cli.test.js",
+    "scripts/fayo-release-handoff.test.cjs"
+  ],
+  "cwd": "/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO",
+  "startedAtUTC": "2026-12-07T16:15:01.938279+00:00",
+  "endedAtUTC": "2026-12-07T16:15:29.566693+00:00",
+  "elapsedSeconds": 27.62841603099514,
+  "exitCode": 0,
+  "counts": {
+    "tests": 91,
+    "pass": 91,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

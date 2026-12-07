@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "originalTask": "L17",
+  "date": "2026-12-07",
+  "status": "integrated-local-browser-pass; combined-source CI pending",
+  "formalClosure": false,
+  "testedWorkingTree": {
+    "head": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+    "pendingMergeHead": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "sourceFiles": [
+      {
+        "path": "V6_BO/server.js",
+        "sha256": "b1d3e32e9289656c9b20d21823f227738bd19bb5ff999d9a4cbcbccfd17431da"
+      },
+      {
+        "path": "V6_BO/src/core/evolution-market-evidence.js",
+        "sha256": "4c9ee96cc7f75993672a1f01b924ef75600ecf3712ac587c2bc593e7cb248860"
+      },
+      {
+        "path": "V6_BO/src/core/intelligence-evolution.js",
+        "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61"
+      },
+      {
+        "path": "V6_BO/src/core/decision-evidence.js",
+        "sha256": "e6281cd1219803574dae30f1648f580e51d0e30fe867c88b4fb3635c5cea7586"
+      },
+      {
+        "path": "V6_BO/src/server/research-workspace-job.js",
+        "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307"
+      },
+      {
+        "path": "V6_BO/public/nova/evolution-view.js",
+        "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+      },
+      {
+        "path": "V6_BO/public/nova/product-shell.css",
+        "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50"
+      },
+      {
+        "path": "V6_BO/src/core/a-share-price-limit.js",
+        "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc"
+      },
+      {
+        "path": "V6_BO/src/core/paper-application-service.js",
+        "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80"
+      },
+      {
+        "path": "V6_BO/src/core/paper-fill-evidence.js",
+        "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2"
+      },
+      {
+        "path": "V6_BO/scripts/fayo-l17-financial-browser-check.cjs",
+        "sha256": "c4741ea163a5171c338da1ef66ff2c95ddfe45422ea02bc30f7f4e82475cf163"
+      },
+      {
+        "path": "V6_BO/tests/helpers/financial-linkage-fixture.js",
+        "sha256": "fa6ae522bec0a3ac8e6f8f32551a178a314b6205e7ea28ee111e8f4a8dcf1a0d"
+      },
+      {
+        "path": "V6_BO/tests/helpers/v6-studio-fixture.js",
+        "sha256": "42b6536cd8fb123a6f2e87f8fdbef050bb22ed16eb3b3eec9d3e7fd6ed0d1720"
+      }
+    ]
+  },
+  "incomingDevByteChecks": [
+    {
+      "path": "V6_BO/public/nova/product-shell.css",
+      "matchesIncomingDevBytes": true,
+      "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "matchesIncomingDevBytes": true,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc"
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "matchesIncomingDevBytes": true,
+      "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80"
+    },
+    {
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "matchesIncomingDevBytes": true,
+      "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2"
+    }
+  ],
+  "financialCoreAndBrowserScriptUnchangedFromOriginalSource": true,
+  "command": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium V6_UI_QA_DIR=<new-private-artifact-dir> node scripts/fayo-l17-financial-browser-check.cjs",
+  "exitCode": 0,
+  "browser": {
+    "file": "integrated-L17-browser-20261207.json",
+    "bytes": 9980,
+    "sha256": "b5fa973eb0b1eb8b31e6e7362ebe1f0570b8ee9dcb8db0d1471aab4c6a5eeae5",
+    "viewports": [
+      1440,
+      390
+    ],
+    "scenariosPerViewport": 10,
+    "readbacks": 20,
+    "originalNova": true,
+    "originalHttp": true,
+    "originalWorker": true,
+    "maxHorizontalPageOverflowPx": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "externalRequests": 0,
+    "originalArchiveBytesPreserved": true
+  },
+  "log": {
+    "path": "/workspace/scratch/33ed13d7c55d/evidence-financial/integrated-L17-browser.log",
+    "bytes": 9980,
+    "sha256": "b5fa973eb0b1eb8b31e6e7362ebe1f0570b8ee9dcb8db0d1471aab4c6a5eeae5"
+  },
+  "screenshots": {
+    "directory": "/workspace/scratch/33ed13d7c55d/evidence-financial/integrated-browser-20261207",
+    "mobileNegativeRevisionInspected": true
+  },
+  "limits": [
+    "隔离 fixture 通过原档案、原 HTTP、原 worker 和原 nova DOM；不认证真实市场供数或公告正文真实性。",
+    "工作树处于 9d3deaea 与 e02b5a0a 的待提交合并状态；完整组合准确源码仍以之后的新 CI 证明。",
+    "13个相关源文件的哈希为本地源观察，不冒充整个合并 tree 的 Git 身份。"
+  ],
+  "previousEvidencePreserved": true,
+  "businessChangesMadeForThisRerun": false,
+  "sourceTableCountChanged": false
+}

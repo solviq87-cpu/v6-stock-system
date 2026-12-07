@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "preparedDate": "2026-12-07",
+  "originalIds": [
+    "L32",
+    "L33"
+  ],
+  "status": "actual-browser-regression-passed-on-resolved-834-merge-worktree",
+  "formalClosure": false,
+  "formalAcceptance": false,
+  "formalBaseline": 73,
+  "sourceBinding": {
+    "headAtStart": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+    "headTreeAtStart": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+    "mergeParent": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "headAtFinish": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+    "testedState": "resolved-uncommitted-merge-worktree",
+    "warning": "HEAD 9d3deaea 的提交树不是本次组合树；本回执由逐文件 SHA-256 和原浏览器实际返回 JS 字节绑定。后续组合提交需由根再核对同一源码身份。",
+    "all25FilesUnchangedDuringRun": true,
+    "all12PreviousReceiptSourceFilesUnchanged": true
+  },
+  "execution": {
+    "script": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+    "scriptModified": false,
+    "command": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium node V6_BO/scripts/fayo-review-linkage-browser.cjs docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834",
+    "runs": 1,
+    "exitCode": 0,
+    "outputDirectory": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834",
+    "stderrEmpty": true,
+    "allExistingAssertionsRetained": true
+  },
+  "browserResult": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-linkage-browser.json",
+    "sha256": "7c2065c53aab547c158907a58903da0d4a0084d98af8924355fb305b3bc54f85",
+    "passed": true,
+    "views": [
+      {
+        "width": 1440,
+        "route": "/#/assets/daily-review",
+        "originalPrivateReads": 14,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "route": "/m#/assets/daily-review",
+        "originalPrivateReads": 14,
+        "overflow": false
+      }
+    ],
+    "originalCaseCounts": {
+      "total": 65,
+      "loss": 1,
+      "missing": 61,
+      "nonexecution": 1,
+      "modelCounterexample": 2,
+      "pending": 0
+    },
+    "withdrawnCaseCounts": {
+      "total": 68,
+      "loss": 0,
+      "missing": 65,
+      "nonexecution": 1,
+      "modelCounterexample": 2,
+      "pending": 0
+    },
+    "strategyBefore": [
+      3,
+      2,
+      1
+    ],
+    "strategyAfter": [
+      3,
+      0,
+      3
+    ],
+    "strategyGroupDisplay": {
+      "shown": 5,
+      "total": 5,
+      "omitted": 0,
+      "originalSourceBasisVisible": true,
+      "expandedCountVerified": true,
+      "truncatedGroupNoticeExercised": false
+    },
+    "actualWireAssetSHA256": {
+      "/nova/app.js": [
+        {
+          "width": 1440,
+          "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+        },
+        {
+          "width": 390,
+          "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+        }
+      ],
+      "/nova/daily-pick-review.mjs": [
+        {
+          "width": 1440,
+          "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566"
+        },
+        {
+          "width": 390,
+          "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566"
+        }
+      ],
+      "/nova/operations.js": [
+        {
+          "width": 1440,
+          "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+        },
+        {
+          "width": 390,
+          "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+        }
+      ]
+    },
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "browserWrites": 0,
+    "viewerPrivateReads": 0,
+    "assertedBehaviors": [
+      "allFourCaseKindsVisible",
+      "originalReferencesVerified",
+      "paginationPreservesDenominators",
+      "filtersBeforePagination",
+      "lateDayResponseIgnored",
+      "sourceWithdrawalRechecked",
+      "withdrawnKnowledgeAuditable",
+      "historicalReviewSelectorVerified",
+      "futureReplayRejected",
+      "originalJournalPrefixesPreserved"
+    ]
+  },
+  "sourceFiles": [
+    {
+      "path": "V6_BO/public/nova/app.js",
+      "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d",
+      "headBlob": "95cf01d7939e397f6003937b17eb0c08aa52b833",
+      "indexBlob": "95cf01d7939e397f6003937b17eb0c08aa52b833",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566",
+      "headBlob": "247c37a241ffd6533adc682a2db0a58b67f5f2df",
+      "indexBlob": "247c37a241ffd6533adc682a2db0a58b67f5f2df",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "a916854c147bda1e0b8d3f9554348cef63839d578f94bb7a750edc7974aeedb5",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/public/nova/operations.js",
+      "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec",
+      "headBlob": "30a6249afe8d977cba61b6513d182793ecc00067",
+      "indexBlob": "30a6249afe8d977cba61b6513d182793ecc00067",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/public/nova/product-shell.css",
+      "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+      "headBlob": "b2ed9aa2f3210c03833bdbeba0e27cc126556a8c",
+      "indexBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "sha256": "d0486b48e0ad853c16d48daf06bd69a7f4aef54586ef084a01fba6b35a67777d",
+      "headBlob": "f08a22accce113ee6eb4f3060e0b8165abcbe703",
+      "indexBlob": "1d44968960ad979f48b4df3bfe1878479db9d816",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "4c14e18dd40709288ad11e267b96ed14a0aa5f5aa7ef9ba2a6d870de4eb03ac0",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+      "sha256": "afb6dc11d85555b9692897fd5fea7d3c28c1051782ca6dbcffb26c9f40b7058e",
+      "headBlob": "16fbec275d04389db88e49d4426569d470f55ee6",
+      "indexBlob": "16fbec275d04389db88e49d4426569d470f55ee6",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": null,
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "b1d3e32e9289656c9b20d21823f227738bd19bb5ff999d9a4cbcbccfd17431da",
+      "headBlob": "3594bd0aed6b5a3eeabab2c54b99ffae1c6bd905",
+      "indexBlob": "3594bd0aed6b5a3eeabab2c54b99ffae1c6bd905",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "ed429e6a7a63fc69e692415a807c4d8edd9b950f101a95f95d3203abdf2acc95",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "headBlob": "bdd68ddbc023a9c0f94c69c9eafab83cc92c228f",
+      "indexBlob": "078c97faf0fe0e3750044b91c4d66a863496b66c",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+      "headBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618",
+      "indexBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-evidence.js",
+      "sha256": "79620d5104d93d098a7d891de527d3bf3a95ff7888b337bd18d5771e760694b7",
+      "headBlob": "7f41437e0697ae4dec16ed01d3b1b190a569db6b",
+      "indexBlob": "7f41437e0697ae4dec16ed01d3b1b190a569db6b",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "79620d5104d93d098a7d891de527d3bf3a95ff7888b337bd18d5771e760694b7",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/learning-outcome-integrity.js",
+      "sha256": "b8273d93393d92a07523e482b233886ce3245dda23c0c23879540de397b4e045",
+      "headBlob": "ca6b8453dc3dc8a80349a35574b3319082301da9",
+      "indexBlob": "ca6b8453dc3dc8a80349a35574b3319082301da9",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "b8273d93393d92a07523e482b233886ce3245dda23c0c23879540de397b4e045",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/observation-execution-projection.js",
+      "sha256": "05e9da376b74ee8cfb71dcbe6117d9508d07f5894e3d9416c85bcf4552339d31",
+      "headBlob": "b4a7f7be80f14dbf5f206a20b0a89a04f2106b52",
+      "indexBlob": "b4a7f7be80f14dbf5f206a20b0a89a04f2106b52",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "e765814bc0e70ef26863edb7501202d0ad541bba99aec91a368d437cb274ebf2",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+      "headBlob": "c0412815143d0c9aa87b4ea7d91758e89bcc2c7c",
+      "indexBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+      "headBlob": "6b7450a97943a5bc4f2897dfbb312167821e69e9",
+      "indexBlob": "18fde4561d173ea536891ef5e75ac690324f65bb",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/pick-execution-evidence.js",
+      "sha256": "1337c217067f97e2256b8743a5af044cac082cb18075726af02c82d623974bfa",
+      "headBlob": "be4f2fe418a66dadd6b120c56644951221b02c98",
+      "indexBlob": "be4f2fe418a66dadd6b120c56644951221b02c98",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "7217eb9a3417ce85f99e37de890634012a07b105323f1b05e17877050398dd98",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+      "headBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d",
+      "indexBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "77c3b9f578ca2145abe2ef4251f01dc16417188158f47eade66a466ac5f4aa24",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-protocol.js",
+      "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+      "headBlob": "97009c2a50bda3754e830d4087d06310447bda8d",
+      "indexBlob": "97009c2a50bda3754e830d4087d06310447bda8d",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "sha256": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb",
+      "headBlob": "68fbdcaa5bbb9425d8a09a09a0eda4f418571f8f",
+      "indexBlob": "68fbdcaa5bbb9425d8a09a09a0eda4f418571f8f",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "headBlob": "d436634befa85b3f258bf9a814d40b496d92f0f5",
+      "indexBlob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "sha256": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc",
+      "headBlob": "b4594f27ee53ed9ef11d89b5ad724eb4dabf6944",
+      "indexBlob": "b4594f27ee53ed9ef11d89b5ad724eb4dabf6944",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "509193eb608ec3a53993926eab51590f8decc9624ba8636fb6faebfe2c610378",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+      "headBlob": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671",
+      "indexBlob": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+      "sha256": "c4500f8a7726580a6962a9e7d7680eaaf3fc6518e6ecfe386b155b3f91a83651",
+      "headBlob": "f785991faf881b846770aec1090411eb6abd1ed1",
+      "indexBlob": "f785991faf881b846770aec1090411eb6abd1ed1",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": null,
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/tests/helpers/review-case-fixture.js",
+      "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41",
+      "headBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d",
+      "indexBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": null,
+      "sameAsMergeParent": false
+    },
+    {
+      "path": "V6_BO/tests/helpers/v6-studio-fixture.js",
+      "sha256": "42b6536cd8fb123a6f2e87f8fdbef050bb22ed16eb3b3eec9d3e7fd6ed0d1720",
+      "headBlob": "f6b590f0f1d7ad6130b855a841e1422a9b97e16b",
+      "indexBlob": "f6b590f0f1d7ad6130b855a841e1422a9b97e16b",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": null,
+      "mergeParentSHA256": "42b6536cd8fb123a6f2e87f8fdbef050bb22ed16eb3b3eec9d3e7fd6ed0d1720",
+      "sameAsMergeParent": true
+    },
+    {
+      "path": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+      "sha256": "bac0908eb9e363e1af51c514408e7f46e25b57d22e802383457ac431133b2c0e",
+      "headBlob": "cc9e981398830f487b6a2fea99aeac99a5fd5350",
+      "indexBlob": "cc9e981398830f487b6a2fea99aeac99a5fd5350",
+      "unchangedDuringRun": true,
+      "sameAsPreviousLocalReceipt": true,
+      "mergeParentSHA256": null,
+      "sameAsMergeParent": false
+    }
+  ],
+  "styleBinding": {
+    "path": "V6_BO/public/nova/product-shell.css",
+    "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+    "sameAsMergeParent": true,
+    "sourceFileUnchangedDuringRun": true,
+    "wireSHA256CollectedByOriginalScript": false,
+    "scope": "原脚本使用当前原页面完成全部双尺寸断言；CSS 记录磁盘源码及 #834 合并父身份，原脚本只为列出的 JS 采集网络字节哈希。"
+  },
+  "previousEvidence": {
+    "all9FilesUnchanged": true,
+    "hashes": {
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-browser.json": "7c2065c53aab547c158907a58903da0d4a0084d98af8924355fb305b3bc54f85",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-local-receipt.json": "a3eb29ed4788a2fe7823f7fd86d32ba99fe30f33cf228c4f8fc3e6e92fbe5f70",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-case-index.tap": "a1784f4eec37ab708e4a3f69a31ffa1531f0ba7767fa1d211f96a830d4b90ff5",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-1440.png": "9a0017a1ddfc47dcd26f800079fe7d20cd362a5bf990e679d264b6ae1c00ecf6",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-390.png": "91651c9e3bbe890487551e45279e75cb4377b3e654933c2899ad8ed3bb861e25",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-1440.png": "1ec2d113beb10db0cb91c8754e0f29cad81710cceb7b211bc212b4c00e8318d6",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-390.png": "6086e55b12bfd0c901a41dfc87395c5e7dc3dc6d6a194ae9b30ce938e7943442",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-1440.png": "a2354133c622081be7a89e0692cc5ac8eabfb76798925fe4abf7d568d601f34b",
+      "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-390.png": "6aace99239d2a3a358e694aaa65037c46eef8f5cad30cbe1d59a7e1643ed901c"
+    }
+  },
+  "newEvidenceHashes": {
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/browser.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/browser.stdout.log": "a12daacac94e4b477b416b6ab42bcd1bd894e11aa420ada72e8efc1387a0da57",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/review-linkage-1440.png": "9a0017a1ddfc47dcd26f800079fe7d20cd362a5bf990e679d264b6ae1c00ecf6",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/review-linkage-390.png": "91651c9e3bbe890487551e45279e75cb4377b3e654933c2899ad8ed3bb861e25",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/review-linkage-browser.json": "7c2065c53aab547c158907a58903da0d4a0084d98af8924355fb305b3bc54f85",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/review-linkage-withdrawn-1440.png": "1ec2d113beb10db0cb91c8754e0f29cad81710cceb7b211bc212b4c00e8318d6",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/review-linkage-withdrawn-390.png": "6086e55b12bfd0c901a41dfc87395c5e7dc3dc6d6a194ae9b30ce938e7943442",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/review-strategy-1440.png": "a549a9125c5f3848a74370b2b2fd403baf1b730d79a9beeeeed8e1c7b3afeff7",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/review-strategy-390.png": "6aace99239d2a3a358e694aaa65037c46eef8f5cad30cbe1d59a7e1643ed901c",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-browser-20261207-834/source-before.json": "e6af529fafeff14b7d0a4aa0228b032e1b30b692f6682f9e30298b3b1cfba55a"
+  },
+  "limits": [
+    "实际本地 Chromium 的 1440/390 浏览器回归；不是物理设备或生产部署/真实市场认证。",
+    "本次只复跑原浏览器脚本，不替代准确组合提交的完整 V6/浏览器 CI。",
+    "保留原 61 条缺证及原自动日历证据，未补造数据。",
+    "本夹具 5/5 策略组，无截断；显示未展开组提示的非零分支未在本次被触发。",
+    "未改业务文件、原浏览器脚本或旧证明；无新增依赖、服务、费用、真实交易或外发。"
+  ]
+}

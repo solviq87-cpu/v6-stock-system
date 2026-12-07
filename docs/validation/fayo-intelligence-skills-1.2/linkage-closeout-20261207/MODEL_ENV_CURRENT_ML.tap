@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: explicit unknown historical flags survive projection and refuse opening execution
+ok 1 - explicit unknown historical flags survive projection and refuse opening execution
+  ---
+  duration_ms: 8.31072
+  type: 'test'
+  ...
+# Subtest: position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+ok 2 - position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+  ---
+  duration_ms: 42.608935
+  type: 'test'
+  ...
+# Subtest: position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+ok 3 - position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+  ---
+  duration_ms: 1.657364
+  type: 'test'
+  ...
+# Subtest: research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+ok 4 - research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state
+  ---
+  duration_ms: 26.016164
+  type: 'test'
+  ...
+# Subtest: research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+ok 5 - research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session
+  ---
+  duration_ms: 0.715243
+  type: 'test'
+  ...
+# Subtest: model training excludes explicit unknown signal and price-label states without borrowing current flags
+ok 6 - model training excludes explicit unknown signal and price-label states without borrowing current flags
+  ---
+  duration_ms: 8799.296398
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9338.098063
