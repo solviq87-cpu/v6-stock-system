@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T20:05:07+08:00",
+  "originalID": "41-E02",
+  "status": "final local focused repair verified; whole assistant rerun failed original pagination step, exact integration gates pending",
+  "baseHead": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+  "baseTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "localCandidateTree": "85853b65d574794de771d2d57ed8da24bf6087d6",
+  "committed": false,
+  "worktree": "/workspace/scratch/550f29389c34/research-e02-closeout",
+  "sourceManifest": [
+    {
+      "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+      "baseBlob": "67d23723316eaf0782b487d3ac33239428ad93af",
+      "candidateBlob": "027767cdae3035f942c0abf5aaead5d74821c295",
+      "sha256": "0dbc14352b5fba5db40ff8036c540896020a2a0fdbf31536378db2bf367d422c"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "baseBlob": "b75c8aa808825f9807a6b67674ec88904fb0f951",
+      "candidateBlob": "3d0681948bb8d6be5d3c089cceaac7088e2170fa",
+      "sha256": "9f7c830990e51ebd230e637016f3645e848a1d2d0c140f02c1398f735c4c25e9"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+      "baseBlob": "7fa71d67153f422d508d441e9f830997ea43cac7",
+      "candidateBlob": "08ef8672dfd9c86806da5acbbf0f5504821ee215",
+      "sha256": "141c79f4acd97de5664b7ff1470755bfb31f387daddc50fac8c5f9ac6bca41d7"
+    },
+    {
+      "path": "V6_BO/tests/investment-assistant-ui.test.js",
+      "baseBlob": "d0658ed9e17bd4cb41b307e2170f03b4ca50486f",
+      "candidateBlob": "d4143bb46350b752a715345175fc275caccadf94",
+      "sha256": "0862b6922e26c4a4bae894fd2f8fcee7123aa97debe5d81bba7e34052f5cab71"
+    },
+    {
+      "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
+      "baseBlob": null,
+      "candidateBlob": "f680ef9bd2cac9befbbc944a3a20748c5f59e84f",
+      "sha256": "b0e644f7b16d2faaf6ff5ccca246a39a81bb45dfcabce334aa957868f8ae86a2"
+    }
+  ],
+  "patch": {
+    "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/e02-preview-repair-final.patch",
+    "bytes": 22852,
+    "sha256": "5a79cd5ce975c1b20a7d2de04091fbe951d749104c7010c1728057d7ef08cf2f"
+  },
+  "change": {
+    "consumer": "original Nova investment assistant actual-message-preview empty branch",
+    "scope": "Only derive the empty title from existing preview/schedule/session identity. Original report bodies, review draft text, report generation, dedupe, permissions, channel selection and sender unchanged.",
+    "states": {
+      "unknown": "交易日历待核验",
+      "unavailable": "消息预览暂不可用",
+      "disabled": "投资助理报告已关闭",
+      "verifiedEmpty": "当前没有到时报告"
+    },
+    "missingOrMalformedContract": "unavailable or unverified, never a verified empty due-report result",
+    "sizeReuse": "Reuse the same original 64-hex ID regexp, Object.hasOwn reference and session read inside this module; original validations and risk prose retained.",
+    "designSkill": "fayo-design plus market-ui, design-system and review-and-validation references",
+    "sw": "Original CACHE_NAME suffix original41-closeout2 -> original41-closeout3, preserving radar-readout14-141-knowledge1 and all earlier prefix. No new version system.",
+    "originalReason": "Original view.preview?.reason || fallback is preserved byte-for-byte. Browser asserts original settings-or-calendar-unavailable text at both widths."
+  },
+  "oldFailure": {
+    "evidence": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar/before-receipt.json",
+    "head": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+    "treeSameAsBase": true,
+    "realOriginalHTTP": {
+      "calendarKnown": false,
+      "openDay": null,
+      "previewScheduleMode": "unknown",
+      "reports": []
+    },
+    "viewports": [
+      1366,
+      390
+    ],
+    "incorrectTitle": "当前没有到时报告",
+    "assertionExit": 1,
+    "assertion": "unknown calendar must not be presented as a verified absence of due reports",
+    "realProduction": false
+  },
+  "verification": {
+    "nativeAndSW": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0,
+      "files": [
+        "investment-assistant-ui.test.js",
+        "fayo-signal-field-message-reading.test.js",
+        "fayo-signal-brief-layout.test.js",
+        "service-worker-upgrade.test.js",
+        "task5-offline-shell.test.js"
+      ],
+      "executionIdentity": "47/47 executed before final restoration of original reason fallback; pure title helper, tests and SW unchanged. Not a full exact-final-tree rerun."
+    },
+    "emptyStates": {
+      "completed": true,
+      "scope": "original isolated HTTP and native Nova; synthetic calendar states, no production or device receipt",
+      "viewports": [
+        1366,
+        390
+      ],
+      "cases": [
+        {
+          "scenario": "unknown-calendar",
+          "width": 1366,
+          "httpStatus": 200,
+          "previewStatus": "ready",
+          "scheduleMode": "unknown",
+          "calendarKnown": false,
+          "title": "交易日历待核验",
+          "originalReason": null,
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n交易日历待核验\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+          "screenshot": "assistant-empty-unknown-calendar-1366.png"
+        },
+        {
+          "scenario": "unknown-calendar",
+          "width": 390,
+          "httpStatus": 200,
+          "previewStatus": "ready",
+          "scheduleMode": "unknown",
+          "calendarKnown": false,
+          "title": "交易日历待核验",
+          "originalReason": null,
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n交易日历待核验\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+          "screenshot": "assistant-empty-unknown-calendar-390.png"
+        },
+        {
+          "scenario": "unavailable-calendar-reader",
+          "width": 1366,
+          "httpStatus": 200,
+          "previewStatus": "unavailable",
+          "scheduleMode": null,
+          "calendarKnown": true,
+          "title": "消息预览暂不可用",
+          "originalReason": "settings-or-calendar-unavailable",
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n消息预览暂不可用\n\nsettings-or-calendar-unavailable",
+          "screenshot": "assistant-empty-unavailable-calendar-reader-1366.png"
+        },
+        {
+          "scenario": "unavailable-calendar-reader",
+          "width": 390,
+          "httpStatus": 200,
+          "previewStatus": "unavailable",
+          "scheduleMode": null,
+          "calendarKnown": true,
+          "title": "消息预览暂不可用",
+          "originalReason": "settings-or-calendar-unavailable",
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n消息预览暂不可用\n\nsettings-or-calendar-unavailable",
+          "screenshot": "assistant-empty-unavailable-calendar-reader-390.png"
+        },
+        {
+          "scenario": "disabled-reports",
+          "width": 1366,
+          "httpStatus": 200,
+          "previewStatus": "ready",
+          "scheduleMode": "disabled",
+          "calendarKnown": true,
+          "title": "投资助理报告已关闭",
+          "originalReason": null,
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n投资助理报告已关闭\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+          "screenshot": "assistant-empty-disabled-reports-1366.png"
+        },
+        {
+          "scenario": "disabled-reports",
+          "width": 390,
+          "httpStatus": 200,
+          "previewStatus": "ready",
+          "scheduleMode": "disabled",
+          "calendarKnown": true,
+          "title": "投资助理报告已关闭",
+          "originalReason": null,
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n投资助理报告已关闭\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+          "screenshot": "assistant-empty-disabled-reports-390.png"
+        },
+        {
+          "scenario": "verified-empty",
+          "width": 1366,
+          "httpStatus": 200,
+          "previewStatus": "ready",
+          "scheduleMode": "trading-day",
+          "calendarKnown": true,
+          "title": "当前没有到时报告",
+          "originalReason": null,
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n当前没有到时报告\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+          "screenshot": "assistant-empty-verified-empty-1366.png"
+        },
+        {
+          "scenario": "verified-empty",
+          "width": 390,
+          "httpStatus": 200,
+          "previewStatus": "ready",
+          "scheduleMode": "trading-day",
+          "calendarKnown": true,
+          "title": "当前没有到时报告",
+          "originalReason": null,
+          "reportRows": 0,
+          "runtimeQueued": 0,
+          "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n当前没有到时报告\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+          "screenshot": "assistant-empty-verified-empty-390.png"
+        }
+      ],
+      "errors": [],
+      "externalRequests": [],
+      "mutationRequests": [],
+      "anonymousAndViewerDenied": true,
+      "exitCode": 0,
+      "report": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/report.json"
+    },
+    "actualStandaloneBrowser": {
+      "exitCode": 0,
+      "report": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/static-browser-with-reason/fayo-static-artifact-browser.json",
+      "widths": [
+        390,
+        1440
+      ],
+      "artifactSha256": "a65ff6792c7c0aa060bb7f6403e5c15d2f333f3771c74fc0776621329db64d08",
+      "sameBytesAsGeneratedFile": true,
+      "sourceCount": 123,
+      "scope": "actual generated standalone in Chromium with original isolated HTTP fixture; no production/device certificate"
+    },
+    "peerReview": {
+      "reviewer": "/root/static_browser_fix",
+      "method": "read-only current 5-file diff plus original schedule/runtime consumers",
+      "result": "No blocking issue found; restored reason priority, original risk text/permissions/sender retained. Final receipt binding supplied separately."
+    },
+    "intermediateAssistantBrowser": {
+      "exitCode": 0,
+      "status": "passed-isolated-ui",
+      "viewports": [
+        1440,
+        390
+      ],
+      "observations": [
+        "desktop-save-and-mobile-readback",
+        "cross-device-409-keeps-draft-and-explicit-rebase",
+        "defaults-only-change-draft-and-cancel-restores-saved-value",
+        "network-write-failure-keeps-draft-without-automatic-retry",
+        "accepted-write-readback-retry-with-one-post",
+        "settings-entry-and-both-viewports",
+        "priority-setting-desktop-save-mobile-readback-and-default-draft",
+        "saved-enabled-settings-show-real-policy-blockers-at-both-widths",
+        "full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths"
+      ],
+      "report": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/browser/report.json",
+      "candidateTree": "1a5d5e00f2f183910ea3d979936a0ffb206607bd",
+      "scope": "Historical intermediate result only; cannot stand in for final-candidate whole-batch pass."
+    },
+    "originalAssistantBrowser": {
+      "exitCode": 1,
+      "status": "failed-original-history-pagination-before-new-empty-state-helper",
+      "source": "V6_BO/scripts/fayo-assistant-browser-check.js:157",
+      "error": "Next-page click 12000ms timeout: visible enabled element became hidden/detached and replacement disabled. Root cause not independently established.",
+      "log": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/assistant-browser-with-reason.log",
+      "report": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/browser-with-reason/report.json",
+      "testsChangedToBypassFailure": false,
+      "nextAction": "Parent runs original complete browser batch at final integrated head; preserve failure and repair any reproducible consumer/test issue without weakening assertions."
+    }
+  },
+  "finalArtifact": {
+    "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/fayo-static-with-reason.html",
+    "bytes": 2096090,
+    "sha256": "a65ff6792c7c0aa060bb7f6403e5c15d2f333f3771c74fc0776621329db64d08",
+    "hardLimitBytes": 2097152,
+    "releaseReserveBytes": 1024,
+    "remainingAfterReserveBytes": 38,
+    "esbuildVersion": "0.25.12",
+    "sourceCount": 123,
+    "catalogEntries": 53,
+    "runtimeCopy": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/static-browser-with-reason/fayo-static-artifact.html"
+  },
+  "boundaries": {
+    "formalAcceptanceDelta": 0,
+    "entireE02Accepted": false,
+    "productionProbed": false,
+    "productionModified": false,
+    "actualDevice": false,
+    "realExternalMessages": 0,
+    "realTrades": 0,
+    "addedFees": 0,
+    "addedProjectDependencies": 0,
+    "commitOrPushPerformed": false,
+    "remaining": [
+      "Parent integrates subsequent repair batch from original #703 actual merged dev and runs exact final head/tree mandatory gates; does not borrow old-tree green results.",
+      "The original full assistant browser rerun failed the pre-existing pagination step; final focused 8-case pass does not erase that failure.",
+      "Read-only original E02 exit-condition gap table follows; E03 physical-device and E05 actual delivery conditions stay separate.",
+      "Any frontend integration requires an actual rebuild: current margin after original 1024-byte reserve is only 38 bytes."
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/unit-final.log",
+      "bytes": 4720,
+      "sha256": "c55384be3c36cedf5b8e688dd1483301935302c9613110c211c6726cc60ac6ef"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/build-first.log",
+      "bytes": 278,
+      "sha256": "29824b5e5783ecbb63685a1fa54533bf7d5d32c9c7bd69ae2ed500db185d06a4"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/build-shared-id-failed.log",
+      "bytes": 278,
+      "sha256": "29824b5e5783ecbb63685a1fa54533bf7d5d32c9c7bd69ae2ed500db185d06a4"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/build-with-reason.json",
+      "bytes": 16986,
+      "sha256": "0cf0a24f7993f933566a0719a5a34245dd076ec0e756751285276a3cc2c981bb"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/assistant-browser-with-reason.log",
+      "bytes": 2295,
+      "sha256": "183819a74ce2b5af38c240675f94ac346bc4c4d334b83adb5c4961fd1119dda1"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/browser-with-reason/report.json",
+      "bytes": 4413,
+      "sha256": "e3fd5bec40b1d3cb7c9ece5c4a1b9190acc2bf4e9270306169ae31058a1d91c6"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/report.json",
+      "bytes": 6092,
+      "sha256": "a90a2881b384548b78c606ca418818cd5306785a8bc7d319c1a60c9af8ca4cb6"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final.log",
+      "bytes": 5195,
+      "sha256": "4f49af8e31993ac4ac0cc0ea8283276f55d1e3db6e578d11117fb6f6da5af7f2"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/static-browser-with-reason/fayo-static-artifact-browser.json",
+      "bytes": 24944,
+      "sha256": "8da0bd2c8d1e5931bb1da2293ea0c7d9f491cb27ab4996dbc877266b01c7ace0"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/static-browser-with-reason.log",
+      "bytes": 459,
+      "sha256": "38e5c4631e382468ff61e989f0ad6449f91131cfdc745c69c8efe7cdee86d4f0"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-disabled-reports-1366.png",
+      "bytes": 30189,
+      "sha256": "ec190caa9b33c9537626eb941c17f99711bf38db58946c194d29e7089e282ca9"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-disabled-reports-390.png",
+      "bytes": 25370,
+      "sha256": "c41db4c580518d10655fb047e510aab23526d8b0bfd8fbd5ff3c2e979a6ca20e"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-unavailable-calendar-reader-1366.png",
+      "bytes": 24367,
+      "sha256": "70ea9a484687a866591bbf9f412000789c952620668474e42bc1770aafbf4daa"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-unavailable-calendar-reader-390.png",
+      "bytes": 19775,
+      "sha256": "aa94b463d21c7929f7694f68fb4f715075222e755a7e1c846e97e802d3af6607"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-unknown-calendar-1366.png",
+      "bytes": 29645,
+      "sha256": "7326ab10bd12b9a229ab150820e635a0eae85e9e26f4bccea5ffa51d9e4e1089"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-unknown-calendar-390.png",
+      "bytes": 24866,
+      "sha256": "5ee0c142a7d972cd2b17fdceac73e6dfa97b0cea0a5c60924e9aee1b15cb9415"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-verified-empty-1366.png",
+      "bytes": 29655,
+      "sha256": "e5bbc5ed7780ffe470ae82968f0f17f360a0861d30ea8ef5f10201f327601bd1"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/empty-states-final/assistant-empty-verified-empty-390.png",
+      "bytes": 24816,
+      "sha256": "c08c9d3cffc0be2267891826ba17c54f19549e8b30d7e99f5601e592a418a399"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar/before-receipt.json",
+      "bytes": 2480,
+      "sha256": "76666715ea781d82bc6d162f64403546afa4893b596a1e0c841d62dbce0f1cf1"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar/consumer-audit.json",
+      "bytes": 3558,
+      "sha256": "adb2723db5f057ca232ef8017cb73b7febec4d9b43ee1814ed566d8e7cf09ee5"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar-before.log",
+      "bytes": 353,
+      "sha256": "d8ff29621efe82855184f017a1bd247dcd6732f2053fa767e26d256eb73e9666"
+    }
+  ],
+  "supersedes": {
+    "patch": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/e02-preview-repair.patch",
+    "receipt": "/workspace/scratch/550f29389c34/research-next/assistant-empty-after/e02-preview-repair-receipt.json",
+    "reason": "Restores the exact original preview.reason priority; prior intermediate patch must not be integrated."
+  }
+}

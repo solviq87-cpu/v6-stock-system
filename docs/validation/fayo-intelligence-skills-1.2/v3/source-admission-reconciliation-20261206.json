@@ -814,7 +814,70 @@
     "notAdmitted": 187,
     "permissionUnknown": 187,
     "feesUnknown": 187,
-    "note": "逐函数原静态登记在既有 astock-source-contracts.json；保留原身份及不准入结论，不再复制187条或将函数当API"
+    "note": "逐函数原静态登记在既有 astock-source-contracts.json；保留原身份及不准入结论，不再复制187条或将函数当API",
+    "branchClarifications": [
+      {
+        "reviewedOn": "2026-12-07",
+        "originalWorkItem": "41-B03",
+        "function": "announcements_backup",
+        "sourceCommit": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+        "sourceFile": "SKILL.md",
+        "sourceSha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
+        "sourceLines": [7688, 7708],
+        "functionSourceSha256": "c24cd01c5e9d77cba5a6804bdda304e763ca9c5eec5c46ad9786da0b57cab787",
+        "functionSourceHashMethod": "UTF-8 ast.get_source_segment of the named function in its original fenced Python block",
+        "staticFieldMeaning": "candidatePublisherGroups只记录现有注册表evidenceUrl的主机重合；routeSelectionAmbiguous=false不认证唯一上游、覆盖完整或数据使用许可。",
+        "originalStaticProjection": {
+          "candidatePublisherGroups": ["szse"],
+          "routeSelectionAmbiguous": false,
+          "mappingScope": "static-host-overlap-only-not-interface-equivalence-or-permission"
+        },
+        "branches": [
+          {
+            "condition": "code.startswith(('0', '3'))",
+            "requestHost": "www.szse.cn",
+            "requestPath": "/api/disc/announcement/annList",
+            "documentHost": "disc.static.szse.cn",
+            "documentedPublisher": "szse",
+            "requestPage": 1,
+            "dateProjection": "publishTime[:10]",
+            "marketScope": "原文称深市；代码仅判断前缀，未独立核验证券身份或完整市场覆盖"
+          },
+          {
+            "condition": "其余输入；不是显式沪市判断",
+            "requestHost": "np-anotice-stock.eastmoney.com",
+            "requestPath": "/api/security/ann",
+            "documentHost": "pdf.dfcfw.com",
+            "documentedPublisher": "eastmoney",
+            "requestPage": 1,
+            "dateProjection": "notice_date[:10]",
+            "marketScope": "原文称沪市，但实现未单独拒绝北交所或非法证券代码；不能据此声称覆盖沪深京"
+          }
+        ],
+        "returnedFields": ["title", "time", "pdf"],
+        "remainingContract": [
+          "两路只取第一页，没有循环分页或完整总数回执；不得把返回数量当完整公告覆盖。",
+          "日期字段截成十位，不能证明原始发布时间、修订时点或FAYO首次可知时间。",
+          "输出未绑定证券、发布者、原始响应与接收时点；原统一消费者准入前仍须核验完整证据身份。",
+          "东财主机未命中本次evidenceUrl域名表，不等于第二分支不存在，也不意味着新增独立投票。"
+        ],
+        "verification": {
+          "fixedSourceHashMatchesOriginal": true,
+          "fullOriginalStaticExtractionIdentical": true,
+          "originalFunctionAstReadOnly": true,
+          "upstreamCodeExecuted": false,
+          "providerRequests": 0,
+          "registryChanged": false,
+          "independentVotesAdded": 0
+        },
+        "productionAdmitted": false,
+        "admission": "not-admitted",
+        "permission": "unknown",
+        "fees": "unknown",
+        "storageRedistribution": "unknown",
+        "upstreamIndependenceVerified": false
+      }
+    ]
   },
   "arenaReference": {
     "disposition": "code-design-reference-only",

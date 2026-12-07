@@ -28,6 +28,8 @@ const rows=value=>Array.isArray(value)?value.filter(item=>item&&typeof item==='o
 const label=value=>typeof value==='string'&&value.trim()?value:'未知';
 const time=value=>typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value);
+const MESSAGE_ID=/^[a-f0-9]{64}$/;
+const own=Object.hasOwn;
 
 // Do not invent defaults when an older backend omits the canonical contract.
 export function assistantPreferencesForUI(value){
@@ -37,7 +39,7 @@ export function assistantPreferencesForUI(value){
     ...Object.keys(ASSISTANT_REPORT_LABELS).map(key=>'schedule.'+key+'.enabled'),
     'schedule.monitor','schedule.nonTradingResearch','schedule.weekendSummary','quietHours.enabled'];
   if(boolPaths.some(path=>typeof get(value,path)!=='boolean')||
-    !Object.hasOwn(MODE_LABELS,value.mode)||!Object.hasOwn(HORIZONS,value.investmentHorizon)||!Object.hasOwn(PRIORITIES,value.minimumPriority)||
+    !own(MODE_LABELS,value.mode)||!own(HORIZONS,value.investmentHorizon)||!own(PRIORITIES,value.minimumPriority)||
     !Array.isArray(value.industries)||value.industries.length>100||
     value.industries.some(item=>typeof item!=='string'||!item.trim()||item.length>80||/[\u0000-\u001f\u007f]/.test(item))||
     new Set(value.industries).size!==value.industries.length||
@@ -99,12 +101,20 @@ export function assistantStageLabel(status){
     'gateway-accepted':'网关已接受（接收未确认）',failed:'发送失败',unknown:'发送结果未知',
     expired:'已失效',revoked:'已撤销',blocked:'被拦截',deduplicated:'已有消息，未重复生成',
     unavailable:'资料或审核不可用'};
-  return typeof status==='string'&&Object.hasOwn(labels,status)?labels[status]:'状态待核验';
+  return typeof status==='string'&&own(labels,status)?labels[status]:'状态待核验';
+}
+export function assistantEmptyPreview(view){
+  const preview=view?.preview,schedule=preview?.schedule,session=view?.session;
+  if(preview?.status!=='ready'||!Array.isArray(preview.reports)||preview.reports.length||typeof schedule?.enabled!=='boolean')return '消息预览暂不可用';
+  if(!schedule.enabled)return '投资助理报告已关闭';
+  const open=schedule.mode==='trading-day'?true:schedule.mode==='non-trading-research'?false:null;
+  return open!==null&&session?.calendarKnown===true&&session.openDay===open&&schedule.calendarStatus===(open?'open':'closed')
+    ?'当前没有到时报告':'交易日历待核验';
 }
 // Local framing only. A readable body never proves approval or device delivery.
 export function assistantBriefLabel(kind){
   const labels={approved:'后台返回正文 · 不代表发送或送达',draft:'独立待审草稿 · 尚未批准发送',center:'原始中心资料 · 不代表发送许可'};
-  return typeof kind==='string'&&Object.hasOwn(labels,kind)?labels[kind]:'正文性质待核验 · 不代表发送许可';
+  return typeof kind==='string'&&own(labels,kind)?labels[kind]:'正文性质待核验 · 不代表发送许可';
 }
 export function assistantReasonLabel(reason){
   const labels={'report-unavailable':'原始资料不足，暂不能生成报告','report-expired':'报告已超过有效时段',
@@ -116,7 +126,7 @@ export function assistantReasonLabel(reason){
     'gateway-rejected':'网关拒绝本次发送','transport-unknown':'发送结果未知，未自动重复发送',
     'dispatch-expired-before-send':'出队前已过期，未继续发送','dispatch-clock-unverified':'发送时钟无法核验',
     'queued':'已写入队列记录','dispatch-persisted':'发送状态已保存','reviewed':'已完成本次审核'};
-  return Object.hasOwn(labels,reason)?labels[reason]:label(reason);
+  return own(labels,reason)?labels[reason]:label(reason);
 }
 export function assistantReadinessSummary(view){
   const state=view?.deliveryReadiness;
@@ -140,15 +150,15 @@ export function assistantReadinessSummary(view){
   const details=[...new Set(codes.map(code=>labels[code]||'另有审核条件待核验'))];
   if(state.legacyDigestSuppressed===true)details.push('已保存的助理设置接管普通摘要；原摘要不会自动恢复发送。');
   if(!details.length)details.push('到时仍按原始资料、订阅范围和当前权限审核；通过后才可进入原发送队列。');
-  return {state:Object.hasOwn(titles,state.state)?state.state:'unknown',
+  return {state:own(titles,state.state)?state.state:'unknown',
     title:titles[state.state]||'摘要发送条件尚未核验',details};
 }
 function originalEventChange(row,policy){
   const scope=policy.deliveryScope,source=policy.sourcePolicy;
-  if(!Object.hasOwn(row,'policy')||!object(scope)||!object(source)||scope.schemaVersion!==1||source.schemaVersion!==1||
-    !Number.isSafeInteger(scope.eventVersion)||scope.eventVersion<1||!Object.hasOwn(EVENT_CHANGE_LABELS,scope.change)||
+  if(!own(row,'policy')||!object(scope)||!object(source)||scope.schemaVersion!==1||source.schemaVersion!==1||
+    !Number.isSafeInteger(scope.eventVersion)||scope.eventVersion<1||!own(EVENT_CHANGE_LABELS,scope.change)||
     source.eventVersion!==scope.eventVersion||source.phase!==scope.change||
-    !/^[a-f0-9]{64}$/.test(row.eventId||'')||!/^[a-f0-9]{64}$/.test(row.messageId||'')||
+    !MESSAGE_ID.test(row.eventId||'')||!MESSAGE_ID.test(row.messageId||'')||
     policy.eventId!==row.eventId||source.eventId!==row.eventId||
     policy.sourceMessageId!==row.messageId||source.messageId!==row.messageId)return {};
   // These scalar fields describe the original record. Do not expose its owner
@@ -156,7 +166,7 @@ function originalEventChange(row,policy){
   return {eventVersion:scope.eventVersion,eventChange:scope.change};
 }
 export function assistantEventChangeLabel(row){
-  return Object.hasOwn(EVENT_CHANGE_LABELS,row?.eventChange)&&Number.isSafeInteger(row.eventVersion)&&row.eventVersion>0
+  return own(EVENT_CHANGE_LABELS,row?.eventChange)&&Number.isSafeInteger(row.eventVersion)&&row.eventVersion>0
     ?EVENT_CHANGE_LABELS[row.eventChange]+' · 版本 '+row.eventVersion:'未记录';
 }
 export function assistantHistoryRows(snapshot){
@@ -166,12 +176,12 @@ export function assistantHistoryRows(snapshot){
     if(seen.has(key))continue;seen.add(key);
     // Durable records keep these fields under policy. Legacy top-level fields
     // apply only when policy is absent, never to repair a missing/invalid value.
-    const policy=Object.hasOwn(row,'policy')?(object(row.policy)?row.policy:{}):row;
+    const policy=own(row,'policy')?(object(row.policy)?row.policy:{}):row;
     const priority=['P0','P1','P2','P3'].includes(policy.priority)?policy.priority:undefined;
     const ruleVersion=typeof policy.ruleVersion==='string'&&policy.ruleVersion.length>0&&
       policy.ruleVersion.length<=180&&!/[^a-zA-Z0-9_.:/-]/.test(policy.ruleVersion)?policy.ruleVersion:undefined;
-    result.push({eventId:typeof row.eventId==='string'&&/^[a-f0-9]{64}$/.test(row.eventId)?row.eventId:null,
-      messageId:typeof row.messageId==='string'&&/^[a-f0-9]{64}$/.test(row.messageId)?row.messageId:null,reportKey:row.reportKey,
+    result.push({eventId:typeof row.eventId==='string'&&MESSAGE_ID.test(row.eventId)?row.eventId:null,
+      messageId:typeof row.messageId==='string'&&MESSAGE_ID.test(row.messageId)?row.messageId:null,reportKey:row.reportKey,
       sequence:row.sequence,at:row.at,status:row.status,reason:typeof row.reason==='string'?row.reason:null,
       priority,ruleVersion,...originalEventChange(row,policy),receiverConfirmed:false});
   }
@@ -346,7 +356,7 @@ export function renderInvestmentAssistant(ctx,ui){
             el('small',{},'消息编号 '+row.reviewDraft.messageId),
             el('small',{},'审核摘要 '+row.reviewDraft.payloadDigest)):
           notice('当前没有获准展示的消息正文。'),
-        row.eventId&&el('small',{},'事件编号 '+row.eventId)))):empty('当前没有到时报告',view.preview?.reason||'仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。')));
+        row.eventId&&el('small',{},'事件编号 '+row.eventId)))):empty(assistantEmptyPreview(view),view.preview?.reason||'仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。')));
     const cards=rows(view.center?.cards);
     wrap.append(panel('六中心资料观察','保留原始时点和缺失项；资料可见不等于形成参与建议或取得发送许可。',
       cards.length?el('div',{class:'fy-assistant-center-grid'},cards.map(card=>el('details',{class:'fy-details'},

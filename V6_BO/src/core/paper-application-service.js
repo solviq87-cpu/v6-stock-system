@@ -414,6 +414,11 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(Math.abs(projected.cash-legacy.cash)>.011)throw Error('自动成交现金与权威账本不符');
   const quantities=x=>JSON.stringify(Object.entries(x.positions).filter(([,p])=>p.shares>0).map(([c,p])=>[c,p.shares]).sort());
   if(quantities(projected)!==quantities(legacy))throw Error('自动成交持仓与权威账本不符，禁止旁路修复');
+  // A repair may restore the compatibility projection, never replace opening
+  // lot costs. Otherwise publish() would discard the claimed repair silently.
+  if(action==='repairPositions')for(const [code,p]of Object.entries(projected.positions)){
+   if(p.shares>0&&cents(legacy.positions[code].basis)!==cents(p.basis))throw Error('修复持仓成本与权威账本不符，禁止旁路修复');
+  }
   s.legacy={...legacy,positions:{...legacy.positions},trades:projected.trades};
   return {snapshot:s,validateBeforeWrite:()=>{const now=clock();for(const quote of newExecutionQuotes)requireCurrentAutomaticQuote(quote,now);if(latestExecutionAt!==null)requireExecutionClock(s,latestExecutionAt,now);}};
  });}

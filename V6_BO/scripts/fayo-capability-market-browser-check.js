@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright');
 const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {checkPaperMaintenance}=require('../tests/helpers/paper-maintenance-browser-check.cjs');
 const report={completed:false,scope:'synthetic past trading session; original native product and HTTP; not a real-data or return validation',cases:[],pageErrors:[],externalRequests:[]};
 async function revealEvidence(target){
  for(let n=0;n<8&&!await target.isVisible();n++){
@@ -132,6 +133,7 @@ async function revealEvidence(target){
    report.cases.push({id:'backtestRead',width,samples:savedResult.总样本,sameRecordedAt:true,nativeReadback:true,persistenceCertified:false});
    await context.close();
   }
+  report.paperMaintenance=await checkPaperMaintenance({browser});
   assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);report.completed=true;
  }finally{await browser?.close();await f?.close();if(process.env.FAYO_CAPABILITY_MARKET_OUTPUT)fs.writeFileSync(process.env.FAYO_CAPABILITY_MARKET_OUTPUT,JSON.stringify(report,null,2)+'\n');}
  console.log(JSON.stringify(report,null,2));

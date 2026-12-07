@@ -4,39 +4,72 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 12,
-  "remaining": 29,
-  "delta": 7,
+  "accepted": 13,
+  "remaining": 28,
+  "delta": 8,
   "tasks": [
     {
       "id": "A01",
       "status": "pending",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "逐条语义与独有验收条件尚未闭环"
+      "lastEvidence": "increment-historical-source-continuation-20261207.json",
+      "remaining": "65节保存候选已可读但model_generated及原聊天真实性未核；原65/136/144独有条款、消费者与原验收条件继续按原ID核对。",
+      "previousEvidence": {
+        "id": "A01",
+        "status": "pending",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "逐条语义与独有验收条件尚未闭环"
+      }
     },
     {
       "id": "A02",
       "status": "pending",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "各条业务接线及样本外等原验收条件，不将存在文件视为通过"
+      "lastEvidence": "increment-historical-source-continuation-20261207.json",
+      "remaining": "固定dev与原702的331路径/23不同后端blob及原消费者已核；原120研究、真实输入/样本外与现场条件仍分别待验，不关闭整条702。",
+      "previousEvidence": {
+        "id": "A02",
+        "status": "pending",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "各条业务接线及样本外等原验收条件，不将存在文件视为通过"
+      }
     },
     {
       "id": "A03",
       "status": "pending",
-      "lastEvidence": "increment-a03-atomic-research-authority-20261207.json",
-      "remaining": "atomic-research authority repair original native test wrapper fixed, exact new CI pending; full deep audit scope not signed"
+      "lastEvidence": "increment-703-repairs-20261207.md",
+      "remaining": "#809原子发布撤权真实门禁与同树合并已继承；本批原维修成本误报拒绝修复等待准确组合门禁。原coverage未全面审阅范围、AUD-P2-004旧会话日志及其余原深审条件尚未签收。",
+      "previousEvidence": {
+        "id": "A03",
+        "status": "pending",
+        "lastEvidence": "increment-a03-atomic-research-authority-20261207.json",
+        "remaining": "atomic-research authority repair original native test wrapper fixed, exact new CI pending; full deep audit scope not signed"
+      }
     },
     {
       "id": "A04",
-      "status": "pending",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "分叉路径语义及独有反例；无批量覆盖"
+      "status": "accepted",
+      "lastEvidence": "increment-a04-absorption-review-20261207.json",
+      "previousEvidence": {
+        "id": "A04",
+        "status": "pending",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "分叉路径语义及独有反例；无批量覆盖"
+      },
+      "acceptancePR": null,
+      "acceptanceScope": "原候选逐提交/blob/语义/消费者和独有反例吸收核对；无遗漏有效成果或重复模块；活跃共享文件责任和正常三方整合有证据。A03全审、A02全部120条、A05现场条件分别保留。",
+      "effectiveOn": "Actual source-repair continuation PR after original703 normal historical merge: exact-head complete original gates/browser/review plus normal expected-head same-tree merge into dev. Original703 zero-source-delta L0 does not activate A04; until then formal12/41.",
+      "originalPR": 703
     },
     {
       "id": "A05",
       "status": "pending",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "设备与完整业务证据"
+      "lastEvidence": "increment-historical-source-continuation-20261207.json",
+      "remaining": "三组18章与10章正文关系已恢复；本批原维修业务反例有局部修复，完整原条款、真实设备、业务及配置/运行连续性仍待。",
+      "previousEvidence": {
+        "id": "A05",
+        "status": "pending",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "设备与完整业务证据"
+      }
     },
     {
       "id": "B01",
@@ -53,8 +86,14 @@
     {
       "id": "B03",
       "status": "pending",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "供应商真实独立性及证券覆盖"
+      "lastEvidence": "source-admission-reconciliation-20261206.json",
+      "remaining": "固定公告函数两分支、单页和日期截断已核；原静态主机重合不是唯一上游认证，供应商真实独立性、完整证券/字段覆盖及许可仍待。",
+      "previousEvidence": {
+        "id": "B03",
+        "status": "pending",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "供应商真实独立性及证券覆盖"
+      }
     },
     {
       "id": "B04",
@@ -117,7 +156,9 @@
     },
     {
       "id": "D01",
-      "status": "pending"
+      "status": "pending",
+      "lastEvidence": "increment-703-evidence-20261207/d01-indicator-failure-receipt.json",
+      "remaining": "原指标总体失效被旧成功前缀覆盖的消费者缺陷已局部修复；新准确组合门禁及原独立样本外贡献、真实原条款仍待。"
     },
     {
       "id": "D02",
@@ -186,7 +227,9 @@
     },
     {
       "id": "E02",
-      "status": "pending"
+      "status": "pending",
+      "lastEvidence": "increment-703-repairs-20261207.json",
+      "remaining": "投资助理日历未知空态已局部修复，保留实际后台原因；新准确组合完整浏览器、原地图25+分组完整可达及当前真实同批页面/数据证据继续核验。"
     },
     {
       "id": "E03",
@@ -273,7 +316,25 @@
       "priorFailedHead": "0597d4e0b3a8095067de0a6d0746cac122d00191",
       "priorCI": 47675591560,
       "sourceEvidence": "increment-a03-atomic-research-authority-20261207.json",
-      "state": "native failure wrapper fixed, pending exact CI"
+      "state": "native failure wrapper fixed, pending exact CI",
+      "subsequentValidReceipt": {
+        "pr": 809,
+        "mergeCommit": "b3e0a08bc848002357e1b558f6cf388298f3ddcb",
+        "tree": "c4d4ead5689480037eff2a2da210449aaa6d82bc",
+        "backendRun": 47678907868,
+        "backendJob": 146175330619,
+        "browserRun": 47678908099,
+        "browserJob": 146175092187,
+        "actualBrowserSteps": [
+          14,
+          15,
+          16
+        ],
+        "coverageRun": 47678907862,
+        "smokeRun": 47678902113,
+        "sourceEvidence": "increment-a04-absorption-review-20261207.json",
+        "wholeA03Accepted": false
+      }
     },
     {
       "id": "original-d08-closeout-20261207",
@@ -316,7 +377,34 @@
       "previousAccepted": 6,
       "newAccepted": 6,
       "sourceEvidence": "increment-41-closeout-20261207.json",
-      "state": "Effective only upon required exact-head checks and same-tree merge; branch-only counts are proposed, not production acceptance."
+      "state": "Effective only upon required exact-head checks and same-tree merge; branch-only counts are proposed, not production acceptance.",
+      "finalReceipt": "increment-753-final-merge-20261207.json",
+      "effectiveMergeCommit": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+      "effectiveMergeTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+      "effectiveAtBeijing": "2026-12-07T19:32:58+08:00"
+    },
+    {
+      "id": "original-703-a04-and-repairs-20261207",
+      "pr": null,
+      "scope": [
+        "A03",
+        "A04",
+        "A05",
+        "B03",
+        "D01",
+        "E02"
+      ],
+      "newlyAcceptedIds": [
+        "A04"
+      ],
+      "previousAccepted": 12,
+      "newAccepted": 1,
+      "proposedAfterAccepted": 13,
+      "proposedRemaining": 28,
+      "sourceEvidence": "increment-a04-absorption-review-20261207.json",
+      "state": "Conditional only: final exact-head complete original gates, actual browser, review clearance, normal expected-head same-tree merge into dev. Until effective, formal dev remains12/41. Other five IDs remain pending.",
+      "finalReceiptLocation": "Actual source-repair continuation PR after original703 normal historical merge, and its immutable merge commit; number is bound when created.",
+      "originalPR": 703
     }
   ],
   "productionDeployment": "not-performed"

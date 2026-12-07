@@ -1,0 +1,1607 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "non141-historical-source-continuation-20261207",
+  "preparedAtBeijing": "2026-12-07T19:51:30.617432+08:00",
+  "kind": "source-provenance-and-consumer-continuation; no acceptance-count mutation",
+  "scope": [
+    "41-A01",
+    "41-A02",
+    "41-A05",
+    "Radar-R12"
+  ],
+  "fixedComparison": {
+    "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "tree": "a234f731a675c88612e89f1d2de5d3730ffa62cc",
+    "notCurrentHeadClaim": true
+  },
+  "prior65": {
+    "owner": "41-A01",
+    "status": "readable-saved-65-chapter-candidate; original-chat-authenticity-unverified",
+    "source": {
+      "libraryFileId": "libfile_fde3_f-e3cc41f661a0819181ecfdacb136de96_b6829653d1688191a88cb201bee2a1eb",
+      "version": "0",
+      "name": "FAYO_第一阶段65节_用户原文.txt",
+      "sourceMetadataBytes": 45252,
+      "readLines": [
+        1,
+        1516
+      ],
+      "readCompleted": true,
+      "readWindows": [
+        [
+          1,
+          350
+        ],
+        [
+          351,
+          750
+        ],
+        [
+          751,
+          1150
+        ],
+        [
+          1151,
+          1516
+        ]
+      ],
+      "originalByteSha256": null,
+      "hashScope": "SHA-256 of UTF-8 text extracted from contiguous Library read windows; original materialized bytes were not obtained.",
+      "extractedTextSha256": "b84fb6e750f28a3a1a8bc482939ff43b557922b403e75008d157b763b2d17066",
+      "extractedTextBytes": 45253,
+      "sourceUrl": "https://chatgpt.com/library?file_id=libfile_fde3_f-e3cc41f661a0819181ecfdacb136de96_b6829653d1688191a88cb201bee2a1eb&account_id=personal",
+      "createdAtUTC": "2026-12-07T10:01:21.678114Z",
+      "createdAtBeijing": "2026-12-07T18:01:21.678114+08:00",
+      "modelGenerated": true,
+      "originationThreadId": null,
+      "authorOrOriginalChatReturned": false,
+      "bodyReconstructionNotice": "No explicit reconstruction/transcription notice found. Generic AI/recovery/user words relate to product tasks, not provenance."
+    },
+    "priorIndex": {
+      "path": "docs/validation/fayo-stage2-20261203/prior65-index.json",
+      "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+      "blob": "4535493a245b5d673d896b5293b7c1f87e6ba7c4"
+    },
+    "crosswalk": {
+      "path": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+      "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+      "blob": "75799805c47ccba8d00af8c6f0d31feda63a3bef"
+    },
+    "historyPR": 698,
+    "historyMerge": "359736aca907a00b62fdfe49c74ccf3a8e84c511",
+    "finding": "65 heading subjects align with the prior index in order. A newly saved model-generated file name and matching headings do not authenticate complete original user instructions.",
+    "personalContextVerification": "Unavailable for this conversation; no original transcript recovered.",
+    "allowedUse": "Compare only against already accepted indices/old commits and explicit existing requirements. Do not independently expand task scope, reconstruct missing text or close provenance conditions.",
+    "chapterIndex": [
+      [
+        "S1-01",
+        1,
+        "一、专项定位",
+        9,
+        23
+      ],
+      [
+        "S1-02",
+        2,
+        "二、唯一开发基线",
+        25,
+        52
+      ],
+      [
+        "S1-03",
+        3,
+        "三、最终目标",
+        54,
+        73
+      ],
+      [
+        "S1-04",
+        4,
+        "四、统一系统业务链路",
+        77,
+        98
+      ],
+      [
+        "S1-05",
+        5,
+        "五、统一权威数据",
+        100,
+        121
+      ],
+      [
+        "S1-06",
+        6,
+        "六、模块依赖与架构治理",
+        123,
+        140
+      ],
+      [
+        "S1-07",
+        7,
+        "七、状态机及任务恢复",
+        142,
+        164
+      ],
+      [
+        "S1-08",
+        8,
+        "八、现有数据源全部有效保留",
+        168,
+        189
+      ],
+      [
+        "S1-09",
+        9,
+        "九、数据质量认证程序",
+        191,
+        212
+      ],
+      [
+        "S1-10",
+        10,
+        "十、多源交叉核验",
+        214,
+        222
+      ],
+      [
+        "S1-11",
+        11,
+        "十一、成熟数据验证工具",
+        224,
+        238
+      ],
+      [
+        "S1-12",
+        12,
+        "十二、优先充分利用绯曜自身资源",
+        242,
+        278
+      ],
+      [
+        "S1-13",
+        13,
+        "十三、国内外优秀选股仓库",
+        280,
+        334
+      ],
+      [
+        "S1-14",
+        14,
+        "十四、潜伏与趋势策略",
+        338,
+        361
+      ],
+      [
+        "S1-15",
+        15,
+        "十五、连板牛股与龙头策略",
+        363,
+        396
+      ],
+      [
+        "S1-16",
+        16,
+        "十六、盘中主动发现策略",
+        398,
+        425
+      ],
+      [
+        "S1-17",
+        17,
+        "十七、基本面及事件驱动",
+        427,
+        435
+      ],
+      [
+        "S1-18",
+        18,
+        "十八、成熟指标算法复用",
+        439,
+        453
+      ],
+      [
+        "S1-19",
+        19,
+        "十九、因子库扩充",
+        455,
+        507
+      ],
+      [
+        "S1-20",
+        20,
+        "二十、轻量机器学习优先",
+        511,
+        537
+      ],
+      [
+        "S1-21",
+        21,
+        "二十一、高级模型研究",
+        539,
+        556
+      ],
+      [
+        "S1-22",
+        22,
+        "二十二、策略衰减与自我进化",
+        558,
+        574
+      ],
+      [
+        "S1-23",
+        23,
+        "二十三、多策略统一决策",
+        578,
+        599
+      ],
+      [
+        "S1-24",
+        24,
+        "二十四、机会生命周期",
+        601,
+        611
+      ],
+      [
+        "S1-25",
+        25,
+        "二十五、系统拒绝判断能力",
+        613,
+        626
+      ],
+      [
+        "S1-26",
+        26,
+        "二十六、首页独立实时机会雷达",
+        630,
+        657
+      ],
+      [
+        "S1-27",
+        27,
+        "二十七、五项强制专业图表",
+        659,
+        682
+      ],
+      [
+        "S1-28",
+        28,
+        "二十八、成熟图表源码复用",
+        684,
+        703
+      ],
+      [
+        "S1-29",
+        29,
+        "二十九、可视化选股条件编辑器",
+        707,
+        724
+      ],
+      [
+        "S1-30",
+        30,
+        "三十、公式安全与逻辑认证",
+        726,
+        742
+      ],
+      [
+        "S1-31",
+        31,
+        "三十一、企业微信彻底排除",
+        746,
+        754
+      ],
+      [
+        "S1-32",
+        32,
+        "三十二、全面研究其他成熟通知渠道",
+        756,
+        793
+      ],
+      [
+        "S1-33",
+        33,
+        "三十三、统一通知管理中心",
+        795,
+        820
+      ],
+      [
+        "S1-34",
+        34,
+        "三十四、主动提醒事件",
+        822,
+        850
+      ],
+      [
+        "S1-35",
+        35,
+        "三十五、提醒时效认证",
+        852,
+        862
+      ],
+      [
+        "S1-36",
+        36,
+        "三十六、共享计算",
+        866,
+        876
+      ],
+      [
+        "S1-37",
+        37,
+        "三十七、分层筛选",
+        878,
+        892
+      ],
+      [
+        "S1-38",
+        38,
+        "三十八、运行资源治理",
+        894,
+        911
+      ],
+      [
+        "S1-39",
+        39,
+        "三十九、统一真实回测条件",
+        915,
+        936
+      ],
+      [
+        "S1-40",
+        40,
+        "四十、多重验证程序",
+        938,
+        958
+      ],
+      [
+        "S1-41",
+        41,
+        "四十一、策略效果评价",
+        960,
+        981
+      ],
+      [
+        "S1-42",
+        42,
+        "四十二、机会漏报研究",
+        985,
+        1000
+      ],
+      [
+        "S1-43",
+        43,
+        "四十三、自动研究与纠错",
+        1002,
+        1008
+      ],
+      [
+        "S1-44",
+        44,
+        "四十四、成熟验证程序",
+        1012,
+        1026
+      ],
+      [
+        "S1-45",
+        45,
+        "四十五、重点故障场景",
+        1028,
+        1055
+      ],
+      [
+        "S1-46",
+        46,
+        "四十六、系统安全认证",
+        1057,
+        1071
+      ],
+      [
+        "S1-47",
+        47,
+        "四十七、统一健康状态",
+        1075,
+        1107
+      ],
+      [
+        "S1-48",
+        48,
+        "四十八、最高优先级要求",
+        1111,
+        1121
+      ],
+      [
+        "S1-49",
+        49,
+        "四十九、移动网页与PWA",
+        1123,
+        1138
+      ],
+      [
+        "S1-50",
+        50,
+        "五十、手机端管理能力",
+        1140,
+        1156
+      ],
+      [
+        "S1-51",
+        51,
+        "五十一、通过GPT部署到本地",
+        1160,
+        1197
+      ],
+      [
+        "S1-52",
+        52,
+        "五十二、兼容原本地部署体系",
+        1199,
+        1213
+      ],
+      [
+        "S1-53",
+        53,
+        "五十三、全面研究部署方式",
+        1217,
+        1271
+      ],
+      [
+        "S1-54",
+        54,
+        "五十四、成熟部署工具",
+        1273,
+        1294
+      ],
+      [
+        "S1-55",
+        55,
+        "五十五、唯一权威后台及主备管理",
+        1296,
+        1306
+      ],
+      [
+        "S1-56",
+        56,
+        "五十六、真实手机独立运行验收",
+        1308,
+        1320
+      ],
+      [
+        "S1-57",
+        57,
+        "五十七、成熟自动化升级逻辑",
+        1324,
+        1340
+      ],
+      [
+        "S1-58",
+        58,
+        "五十八、升级前后保护",
+        1342,
+        1363
+      ],
+      [
+        "S1-59",
+        59,
+        "五十九、备份与灾难恢复",
+        1365,
+        1373
+      ],
+      [
+        "S1-60",
+        60,
+        "六十、现有技术架构保护",
+        1377,
+        1395
+      ],
+      [
+        "S1-61",
+        61,
+        "六十一、直接源码复用标准",
+        1397,
+        1423
+      ],
+      [
+        "S1-62",
+        62,
+        "六十二、执行方式",
+        1427,
+        1439
+      ],
+      [
+        "S1-63",
+        63,
+        "六十三、验收矩阵",
+        1441,
+        1463
+      ],
+      [
+        "S1-64",
+        64,
+        "六十四、全系统最终交付",
+        1465,
+        1494
+      ],
+      [
+        "S1-65",
+        65,
+        "六十五、最终强制原则",
+        1496,
+        1516
+      ]
+    ],
+    "chapterIndexColumns": [
+      "crosswalkId",
+      "prior65IndexId",
+      "candidateHeading",
+      "startLine",
+      "endLine"
+    ]
+  },
+  "threeGroups": {
+    "owner": "41-A05",
+    "source": {
+      "libraryFileId": "libfile_fde3_f-75d1636230948191a343fa023c29b65a_b6829653d1688191a88cb201bee2a1eb",
+      "version": "0",
+      "name": "FAYO_三组原始任务书及补充要求_总管补档.md",
+      "sourceMetadataBytes": 63721,
+      "readLines": [
+        1,
+        1949
+      ],
+      "readCompleted": true,
+      "readWindows": [
+        [
+          1,
+          240
+        ],
+        [
+          241,
+          640
+        ],
+        [
+          641,
+          1040
+        ],
+        [
+          1041,
+          1440
+        ],
+        [
+          1441,
+          1840
+        ],
+        [
+          1841,
+          1949
+        ]
+      ],
+      "originalByteSha256": null,
+      "hashScope": "SHA-256 of UTF-8 text extracted from contiguous Library read windows; original materialized bytes were not obtained.",
+      "extractedTextSha256": "b4a1bbe69693897969ec24231b653bdda76a95c16dd67e23eebe5d3a75d348f9",
+      "extractedTextBytes": 63721,
+      "sourceUrl": "https://chatgpt.com/library?file_id=libfile_fde3_f-75d1636230948191a343fa023c29b65a_b6829653d1688191a88cb201bee2a1eb&account_id=personal",
+      "sourceRole": "User-provided handoff appendix B9; the file describes itself as a transcription/compilation of final task text. This receipt certifies readability and mapping, not every original chat byte."
+    },
+    "indexCounts": {
+      "originalItems": 305,
+      "group1Rows": 72,
+      "group2Rows": 60,
+      "group3Rows": 173,
+      "summaryRows": 40,
+      "capabilities": 117
+    },
+    "countsAreDifferentGranularities": true,
+    "originalItems": {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/original-items.tsv",
+      "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+      "blob": "5a1d73a107e28110a4aaa47bc2f4e66281bff7eb"
+    },
+    "summaryTasks": {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/tasks.tsv",
+      "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+      "blob": "fe997642d08a9046e8a444b735b58632edeac221"
+    },
+    "capabilities": {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/CAPABILITY_CLOSURE.md",
+      "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+      "blob": "fb211290cd96299c485e0a0aadef56a5fd4f9bc2"
+    },
+    "idNamespace": "group2IndexIds are the existing 2026-12-02 second-group 60-row IDs; summary40Ids belong to that same historical 40-row index, not the original141 or the current41.",
+    "group2Chapters": [
+      {
+        "chapter": "一、明确授权重新布局",
+        "lines": [
+          676,
+          688
+        ],
+        "group2IndexIds": [
+          "01-01",
+          "01-06"
+        ],
+        "summary40Ids": [
+          "11",
+          "20",
+          "31",
+          "32"
+        ]
+      },
+      {
+        "chapter": "二、重新建立全系统信息层级",
+        "lines": [
+          690,
+          706
+        ],
+        "group2IndexIds": [
+          "01-02",
+          "01-03"
+        ],
+        "summary40Ids": [
+          "11"
+        ]
+      },
+      {
+        "chapter": "三、首页全面重新布局",
+        "lines": [
+          708,
+          727
+        ],
+        "group2IndexIds": [
+          "03-01",
+          "03-02",
+          "03-03"
+        ],
+        "summary40Ids": [
+          "12"
+        ]
+      },
+      {
+        "chapter": "四、建立普通模式与专业模式",
+        "lines": [
+          729,
+          756
+        ],
+        "group2IndexIds": [
+          "02-03",
+          "02-04",
+          "02-06"
+        ],
+        "summary40Ids": [
+          "13"
+        ]
+      },
+      {
+        "chapter": "五、专业术语通俗化",
+        "lines": [
+          758,
+          778
+        ],
+        "group2IndexIds": [
+          "02-05"
+        ],
+        "summary40Ids": [
+          "14"
+        ]
+      },
+      {
+        "chapter": "六、选股页面重新布局",
+        "lines": [
+          780,
+          801
+        ],
+        "group2IndexIds": [
+          "04-01",
+          "04-02",
+          "04-03",
+          "04-06"
+        ],
+        "summary40Ids": [
+          "16"
+        ]
+      },
+      {
+        "chapter": "七、市场行情页面重新布局",
+        "lines": [
+          803,
+          821
+        ],
+        "group2IndexIds": [
+          "03-04",
+          "03-05",
+          "03-06"
+        ],
+        "summary40Ids": [
+          "15"
+        ]
+      },
+      {
+        "chapter": "八、个股详情页面重新布局",
+        "lines": [
+          823,
+          836
+        ],
+        "group2IndexIds": [
+          "04-02",
+          "04-04",
+          "04-05",
+          "04-06"
+        ],
+        "summary40Ids": [
+          "16"
+        ]
+      },
+      {
+        "chapter": "九、智能推送中心重新布局",
+        "lines": [
+          838,
+          865
+        ],
+        "group2IndexIds": [
+          "05-01",
+          "05-02",
+          "05-03",
+          "05-04",
+          "05-06"
+        ],
+        "summary40Ids": [
+          "17",
+          "07",
+          "09"
+        ]
+      },
+      {
+        "chapter": "十、证据核验中心重新布局",
+        "lines": [
+          867,
+          879
+        ],
+        "group2IndexIds": [
+          "06-01",
+          "06-02",
+          "06-03",
+          "06-04",
+          "06-05",
+          "06-06"
+        ],
+        "summary40Ids": [
+          "18"
+        ]
+      },
+      {
+        "chapter": "十一、资产与风险中心重新布局",
+        "lines": [
+          881,
+          897
+        ],
+        "group2IndexIds": [
+          "07-01",
+          "07-02",
+          "07-03",
+          "07-04",
+          "07-05",
+          "07-06"
+        ],
+        "summary40Ids": [
+          "19"
+        ]
+      },
+      {
+        "chapter": "十二、模型中心与自主学习页面重新布局",
+        "lines": [
+          899,
+          917
+        ],
+        "group2IndexIds": [
+          "08-01",
+          "08-02",
+          "08-03",
+          "08-04",
+          "08-05",
+          "08-06"
+        ],
+        "summary40Ids": [
+          "19"
+        ]
+      },
+      {
+        "chapter": "十三、设置中心及功能导航重新整理",
+        "lines": [
+          919,
+          931
+        ],
+        "group2IndexIds": [
+          "01-04",
+          "01-05"
+        ],
+        "summary40Ids": [
+          "20"
+        ]
+      },
+      {
+        "chapter": "十四、整体视觉重新设计",
+        "lines": [
+          933,
+          945
+        ],
+        "group2IndexIds": [
+          "02-01",
+          "02-02"
+        ],
+        "summary40Ids": [
+          "03",
+          "20"
+        ]
+      },
+      {
+        "chapter": "十五、手机端独立布局设计",
+        "lines": [
+          947,
+          961
+        ],
+        "group2IndexIds": [
+          "09-01",
+          "09-02",
+          "09-03",
+          "09-04",
+          "09-05",
+          "09-06"
+        ],
+        "summary40Ids": [
+          "01",
+          "02",
+          "34"
+        ]
+      },
+      {
+        "chapter": "十六、全系统信息降噪",
+        "lines": [
+          963,
+          973
+        ],
+        "group2IndexIds": [
+          "10-01",
+          "10-02"
+        ],
+        "summary40Ids": [
+          "20"
+        ]
+      },
+      {
+        "chapter": "十七、实际用户体验验收",
+        "lines": [
+          975,
+          999
+        ],
+        "group2IndexIds": [
+          "10-05",
+          "10-06"
+        ],
+        "summary40Ids": [
+          "34"
+        ]
+      },
+      {
+        "chapter": "十八、执行及交付要求",
+        "lines": [
+          1001,
+          1019
+        ],
+        "group2IndexIds": [
+          "01-06",
+          "05-05",
+          "10-03",
+          "10-04"
+        ],
+        "summary40Ids": [
+          "31",
+          "32",
+          "38",
+          "39",
+          "40"
+        ]
+      }
+    ],
+    "supplementChapters": [
+      {
+        "chapter": "一、实现八项自动化能力",
+        "lines": [
+          1800,
+          1811
+        ],
+        "summary40Ids": [
+          "21",
+          "22",
+          "23",
+          "25",
+          "28",
+          "29",
+          "30"
+        ]
+      },
+      {
+        "chapter": "二、消除深层联动隐患",
+        "lines": [
+          1813,
+          1830
+        ],
+        "summary40Ids": [
+          "21",
+          "22",
+          "23",
+          "25",
+          "26",
+          "27",
+          "30",
+          "36"
+        ]
+      },
+      {
+        "chapter": "三、建立统一的系统事实来源",
+        "lines": [
+          1832,
+          1840
+        ],
+        "summary40Ids": [
+          "05",
+          "06",
+          "23",
+          "27"
+        ]
+      },
+      {
+        "chapter": "四、提升系统智能协同能力",
+        "lines": [
+          1842,
+          1848
+        ],
+        "summary40Ids": [
+          "22",
+          "28",
+          "33"
+        ]
+      },
+      {
+        "chapter": "五、实现用户无感更新",
+        "lines": [
+          1850,
+          1867
+        ],
+        "summary40Ids": [
+          "10",
+          "30",
+          "35",
+          "39"
+        ]
+      },
+      {
+        "chapter": "六、建立全系统独立健康诊断",
+        "lines": [
+          1869,
+          1885
+        ],
+        "summary40Ids": [
+          "28"
+        ]
+      },
+      {
+        "chapter": "七、坚持轻量化及高性能原则",
+        "lines": [
+          1887,
+          1901
+        ],
+        "summary40Ids": [
+          "24",
+          "37"
+        ]
+      },
+      {
+        "chapter": "八、三个专项最终组合验收",
+        "lines": [
+          1903,
+          1911
+        ],
+        "summary40Ids": [
+          "31",
+          "32",
+          "38",
+          "40"
+        ]
+      },
+      {
+        "chapter": "九、最终质量要求",
+        "lines": [
+          1913,
+          1931
+        ],
+        "summary40Ids": [
+          "34",
+          "36",
+          "37",
+          "40"
+        ]
+      },
+      {
+        "chapter": "十、开发原则",
+        "lines": [
+          1933,
+          1949
+        ],
+        "summary40Ids": [
+          "31",
+          "38",
+          "39",
+          "40"
+        ]
+      }
+    ],
+    "sourceOnlyResolved": [
+      "18-chapter text readability",
+      "10-chapter quality-supplement source identity"
+    ],
+    "preservedHistoricalRecords": [
+      {
+        "path": "docs/validation/fayo-unified-acceptance-20261202/scope-recovery.md",
+        "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+        "blob": "6536422d4190fdc6d2183997001a609e7bfc8e39"
+      },
+      {
+        "path": "docs/validation/fayo-unified-acceptance-20261202/README.md",
+        "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+        "blob": "23e6d35bc418490cb013015dc846e77f4beb7e73"
+      }
+    ],
+    "continuationPolicy": "Preserve earlier missing-source statements as historical observations; append this later receipt. Mapping all 60 index IDs is source reconciliation, not verification of every chapter condition.",
+    "designBoundary": "Historical low-saturation pink chapter 14 does not override the later approved SIGNAL FIELD graphite/mist-purple and independent light theme.",
+    "engineeringBoundary": "117 capability evidence is inherited within its recorded scope. Physical devices, full real workflows, configuration continuity and production delivery are still separately unaccepted."
+  },
+  "stage4": {
+    "owner": "41-A02",
+    "pr": 702,
+    "head": "64aba76de57131437aa99432a70288ae7039a296",
+    "headBranch": "work/fayo-stage4-resume-20261203",
+    "baseBranch": "dev",
+    "historicalPRBaseSha": "0dfb8d43d96d7e193fb825b50445e425839929bd",
+    "baseShaIsNotFixedComparisonDev": true,
+    "observedState": {
+      "state": "open",
+      "merged": false
+    },
+    "sourceMatrix": {
+      "path": "docs/validation/fayo-stage4-20261203/matrix.json",
+      "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+      "blob": "6ecbcb9a0b6af779f67ab2393f00699e446328f2"
+    },
+    "comparison": {
+      "changedPaths": 331,
+      "sameBlobs": 274,
+      "differentBlobs": 57,
+      "missingPaths": 0,
+      "allOriginalTaskIdsLocated": 120,
+      "uniqueReferencedCodePaths": 138,
+      "differentBackendBlobsRetrievedAndVerified": 23,
+      "otherDifferentPathsNotFullyReviewed": 34
+    },
+    "originalIdRanges": [
+      "第四阶段-A01–A08",
+      "第四阶段-B01–B08",
+      "第四阶段-C01–C08",
+      "第四阶段-D01–D08",
+      "第四阶段-E01–E08",
+      "第四阶段-F01–F08",
+      "第四阶段-G01–G08",
+      "第四阶段-H01–H08",
+      "第四阶段-I01–I08",
+      "第四阶段-J01–J08",
+      "第四阶段-K01–K08",
+      "第四阶段-L01–L08",
+      "第四阶段-M01–M08",
+      "第四阶段-N01–N08",
+      "第四阶段-O01–O08"
+    ],
+    "semanticBoundary": "All 331 PR paths and all 120 task implementation references are locatable at the fixed dev. Key backend differences retain later protections; no unique omitted backend change was confirmed. This is not a complete semantic signoff of 57 differences.",
+    "verifiedDifferentBackendFiles": [
+      {
+        "path": "V6_BO/src/core/evolution-research-statistics.js",
+        "pr702Blob": "3b8ad43ae9dda40210daa6805452983d7aef1044",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c"
+      },
+      {
+        "path": "V6_BO/src/core/fayo-e3-financial-table.js",
+        "pr702Blob": "28ed5dcc26516631b70fe20a06c9c1d9e08295d5",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "1d613b2eee14e4cd87060a1abe6383e5905e6691"
+      },
+      {
+        "path": "V6_BO/src/core/intelligence-evolution.js",
+        "pr702Blob": "2714e1237525eadf22462787c0d5b229e0a4375f",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "8472ae2ff689891087c0413ccf8211b0e7136726"
+      },
+      {
+        "path": "V6_BO/src/core/market-data-center.js",
+        "pr702Blob": "c8d75a31f878b204f6144e51ca0ee44c5d1a50e8",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "0fb0c0602597338d8a2fe1c14f8578cd99444dca"
+      },
+      {
+        "path": "V6_BO/src/core/news-evidence-journal.js",
+        "pr702Blob": "0a01386b64d66000815bc1bc7cf33e9020ae23f9",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4"
+      },
+      {
+        "path": "V6_BO/src/core/paper-account-ledger.js",
+        "pr702Blob": "aec2c6e8b87136d0697b0ae6c43e1321c2500e91",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "bb436fe5183539c988f4e876f6bd260df9dedb09"
+      },
+      {
+        "path": "V6_BO/src/core/paper-application-service.js",
+        "pr702Blob": "d13eba414972fa57ff50af4340029e036ac53276",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "5250664899a2abbba0d08ed85249daf29e18b32f"
+      },
+      {
+        "path": "V6_BO/src/core/pick-execution-evidence.js",
+        "pr702Blob": "f4b6e5cbaa1d5a65aa83c7f2f77189142fa86e32",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "7d82d6e3cdc2a1d33bcce70c00a6af20d69fdca5"
+      },
+      {
+        "path": "V6_BO/src/core/research-content-dedup.js",
+        "pr702Blob": "6b1a58ba89ccea6eacff7378417aa774ee069e21",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "becd4eb63bf149d78195dc1250bf5e3b157354d1"
+      },
+      {
+        "path": "V6_BO/src/core/research-explanation-contract.js",
+        "pr702Blob": "da504c1597041e9c753f12614736f819c784fd07",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "a4ea26655faeb8efe300901111cba6ee7891e5a6"
+      },
+      {
+        "path": "V6_BO/src/core/research-interaction-workbench.js",
+        "pr702Blob": "6f8358bce8825922b799c8fc015f52b02ac0d984",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "d8b88f556d3cdfe885a0085da0ae4250bb52b11c"
+      },
+      {
+        "path": "V6_BO/src/core/research-output-contract.js",
+        "pr702Blob": "0f7736d82a2fc6ea3c93fa80adec953bc88a75eb",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "7510bb47ce0c31df5b9aace6e2ec05f886c5b6d4"
+      },
+      {
+        "path": "V6_BO/src/core/research-risk-adjusted-strength.js",
+        "pr702Blob": "46b7a253949277923e45ea06c1612042158c0622",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "5db951b52633eb1ac349011629e839a82ea9c76c"
+      },
+      {
+        "path": "V6_BO/src/core/research-storage-review.js",
+        "pr702Blob": "bad9d49bb3cbf197cdb101998b9bc04de2ae5dd9",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "4f4430d3e1813d490e7ad74a4672173a25f57fe5"
+      },
+      {
+        "path": "V6_BO/src/core/research-task-contract.js",
+        "pr702Blob": "8d88651de2c584b1f3ae690bac0508a46d134d34",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "2926962d30af84a309afc9e9cf64d6f2ee4eea94"
+      },
+      {
+        "path": "V6_BO/src/core/research-workspace-store.js",
+        "pr702Blob": "fc848872ce34d3eb7fa59d28126da70ace312de1",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+      },
+      {
+        "path": "V6_BO/src/core/research-workspace.js",
+        "pr702Blob": "8ff6a38ee52b5b2f6741b5f16f04c78a782a725f",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "347665304a989a1b2752c86f7ab4ba020a944e9c"
+      },
+      {
+        "path": "V6_BO/src/server/opportunity-study.js",
+        "pr702Blob": "318095fd76454c33a857ade119153385ac966cba",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "91965b87e06d7905ad333d5a3a33060afcaa2c93"
+      },
+      {
+        "path": "V6_BO/src/server/research-workspace-job.js",
+        "pr702Blob": "b9dde13ecaba180dc3e01efaeb96d75231c11b77",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "69b0e88f5519efedec2223436df45c170a7a7679"
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-session.js",
+        "pr702Blob": "f38116d08798f2d08d07b61716e705ea108f1a3c",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "8c50a12bbed1e4d88a0b446f0ddfa6303f0bc58e"
+      },
+      {
+        "path": "V6_BO/src/strategy/model-experiment.js",
+        "pr702Blob": "3aca409dd1ad0d8faca920ee8e0d51d592351247",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "067a0eefcc9fb73ec024dc16fd1f9b434b9f0bfe"
+      },
+      {
+        "path": "V6_BO/src/strategy/position-ledger-backtest.js",
+        "pr702Blob": "9289b8ab503d868c02d156dee86d51b2ff2783c3",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7"
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "pr702Blob": "e074924e2553a95dc80b0155cfb36e93f7f96e5b",
+        "retrievedGitBlobVerified": true,
+        "fixedDevBlob": "e9c197fb8ed3bc192b584c4a5d20792906f3dbe6"
+      }
+    ],
+    "consumerContinuations": [
+      {
+        "originalIds": [
+          "第四阶段-A01–A08",
+          "第四阶段-E01"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "d436634befa85b3f258bf9a814d40b496d92f0f5"
+          },
+          {
+            "path": "V6_BO/src/core/evolution-research-statistics.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c"
+          },
+          {
+            "path": "V6_BO/src/core/intelligence-evolution.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "8472ae2ff689891087c0413ccf8211b0e7136726"
+          },
+          {
+            "path": "V6_BO/src/server/research-workspace-job.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "69b0e88f5519efedec2223436df45c170a7a7679"
+          },
+          {
+            "path": "V6_BO/public/nova/evolution-view.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "19577b74cbef770d51ed6a1d3eba3587643dfc25"
+          }
+        ],
+        "finding": "Original formulas have private diagnostic/worker/journal/HTTP/Nova consumers. The subsequently isolated A03 numerical-failure wrapper fix belongs to a separate new-defect receipt; this historical snapshot does not certify it.",
+        "remainingBoundary": "Independent real-market out-of-sample contribution, same-window baselines/costs and failure samples remain unaccepted."
+      },
+      {
+        "originalIds": [
+          "第四阶段-I01",
+          "第四阶段-I05"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/research-explanation-contract.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "a4ea26655faeb8efe300901111cba6ee7891e5a6"
+          },
+          {
+            "path": "V6_BO/src/core/research-interaction-workbench.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "d8b88f556d3cdfe885a0085da0ae4250bb52b11c"
+          },
+          {
+            "path": "V6_BO/tests/stage4-research-layers-runtime.test.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "f36a9bd1fbbd5272bbe496f91cc80ba101dc8971"
+          },
+          {
+            "path": "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "83bb2f97cf4330896878e8717ff5495a68e15d6a"
+          }
+        ],
+        "finding": "Original buildResearchLayers/buildCounterEvidence are actually consumed; historical matrix offline descriptions are superseded only to this documented extent.",
+        "remainingBoundary": "Bounded facts/calculations/inferences and four counter-evidence directions are not proof that every real-world risk is excluded.",
+        "continuationReceipts": [
+          {
+            "path": "docs/validation/fayo-stage4-20261203/research-layers-close.md",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "c5574daeda272e7a3662a1fd7b625dfdf53d3355"
+          }
+        ]
+      },
+      {
+        "originalIds": [
+          "第四阶段-I03"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/research-task-contract.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "2926962d30af84a309afc9e9cf64d6f2ee4eea94"
+          },
+          {
+            "path": "V6_BO/src/core/research-interaction-workbench.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "d8b88f556d3cdfe885a0085da0ae4250bb52b11c"
+          },
+          {
+            "path": "V6_BO/src/server/research-workspace-job.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "69b0e88f5519efedec2223436df45c170a7a7679"
+          }
+        ],
+        "finding": "The original pure schema atom remains a candidate; existing request allowlists, budgets and permissions already have original consumers.",
+        "remainingBoundary": "Do not create a second task service merely because this helper is not directly imported; unique field coverage still needs original-condition comparison."
+      },
+      {
+        "originalIds": [
+          "第四阶段-L01–L08"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/research-workspace-store.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+          },
+          {
+            "path": "V6_BO/src/core/research-job-metadata.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "439fe2acc9dc26752f1e745ce988dabff2a60a80"
+          },
+          {
+            "path": "V6_BO/src/core/research-storage-review.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "4f4430d3e1813d490e7ad74a4672173a25f57fe5"
+          }
+        ],
+        "finding": "Original immutable hash chain and execution receipts feed stored record/lineage projection; later lineage receipt retains original worker/HTTP/browser evidence.",
+        "remainingBoundary": "Current source inspection is not production build identity or legacy metadata reconstruction.",
+        "continuationReceipts": [
+          {
+            "path": "docs/validation/fayo-stage4-20261203/lineage-ui-close.md",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "3f977a7c285b84c79d4f994b526a75a80ea4330f"
+          }
+        ]
+      },
+      {
+        "originalIds": [
+          "第四阶段-C01–C08",
+          "第四阶段-H01–H08"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/cninfo-document-import.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "db8bc339425d1d65be8861b02696afcf6a7b6e82"
+          },
+          {
+            "path": "V6_BO/src/core/news-evidence-journal.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4"
+          },
+          {
+            "path": "V6_BO/src/core/fayo-e3-financial-table.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "1d613b2eee14e4cd87060a1abe6383e5905e6691"
+          },
+          {
+            "path": "V6_BO/public/nova/research.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "b96b19c75363e3501cf4e82dacb6f97cd6f238b5"
+          }
+        ],
+        "finding": "Original importer/news journal/financial projection and editor-only /api/research/news-evidence remain present; partial financial consumers are preserved.",
+        "remainingBoundary": "Full original reports, comparable periods/units, issuer/relationship identity, revisions and matching catalogues remain separate requirements."
+      },
+      {
+        "originalIds": [
+          "第四阶段-D04–D06",
+          "第四阶段-D08",
+          "第四阶段-E02",
+          "第四阶段-F06–F07"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/research-stage4-crossasset.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "b697f1d44c1d515abc34ddc5764f3839fff28160"
+          },
+          {
+            "path": "V6_BO/src/core/research-stage4-crossasset-cli.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "892d9c79ac67c78f2846c3349681152fd3dbdb84"
+          },
+          {
+            "path": "V6_BO/src/core/evolution-research-statistics.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c"
+          },
+          {
+            "path": "V6_BO/src/core/intelligence-evolution.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "8472ae2ff689891087c0413ccf8211b0e7136726"
+          }
+        ],
+        "finding": "Original authorized evidence import, private journal and research diagnostic consumers are present.",
+        "remainingBoundary": "Same-time ETF NAV/price, A/H issuer/rights/FX, legal historical membership and independent held-out outcomes remain unaccepted; a synthetic EBM comparison is not financial gain."
+      },
+      {
+        "originalIds": [
+          "第四阶段-E04–E06",
+          "第四阶段-E08",
+          "第四阶段-F01–F02",
+          "第四阶段-F04–F05",
+          "第四阶段-F08"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/research-stage4-validation-review.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "98c56a9eccd3f2c4293ed4bb9053a6e127fd8003"
+          },
+          {
+            "path": "V6_BO/src/core/evolution-research-statistics.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c"
+          },
+          {
+            "path": "V6_BO/src/core/intelligence-evolution.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "8472ae2ff689891087c0413ccf8211b0e7136726"
+          }
+        ],
+        "finding": "Original numeric settlements and frozen candidates are reused for missingness/OOD/interaction and common-cohort diagnostics. E06/F01/F02 retain explicit unknown until matching-event, placebo and exchangeability prerequisites exist.",
+        "remainingBoundary": "Pure helper import absence is not a reason to replace existing numeric consumers or invent probabilities, events, assumptions or independent-test certification."
+      },
+      {
+        "originalIds": [
+          "第四阶段-E03",
+          "第四阶段-E07",
+          "第四阶段-F03"
+        ],
+        "consumers": [
+          {
+            "path": "V6_BO/src/core/research-group-learning.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "26305316e097e76dc46ad78556335a77ec970658"
+          },
+          {
+            "path": "V6_BO/src/core/research-interaction-study.js",
+            "commit": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+            "blob": "43fc12e73291ab2a88eee5c0c6c3b7ee7c8720f7"
+          }
+        ],
+        "finding": "Existing offline method implementations and their historical counterexamples are retained.",
+        "remainingBoundary": "Research-only status is allowed by the original boundaries; source mapping must not force production activation."
+      }
+    ],
+    "fullAcceptanceSigned": false,
+    "closePR702": false
+  },
+  "radarR12": {
+    "owner": "Radar-R12",
+    "registeredRadar": "23/24",
+    "registeredUnclosed": "R24",
+    "registrationChanged": false,
+    "pr": 831,
+    "head": "c9df4bfd1bcf791020530b173837951bd4dc53b6",
+    "merge": "083f89c75efcbad3316260e998ba443827715aea",
+    "mergedAtUTC": "2026-12-07T09:25:18Z",
+    "softwareScopeSources": [
+      {
+        "path": "docs/FAYO_INTELLIGENCE_RADAR_1_0.md",
+        "commit": "083f89c75efcbad3316260e998ba443827715aea",
+        "blob": "af63ff99ce562b6890b72fe4a21ce5fe33ddaf23",
+        "lines": [
+          279,
+          292
+        ]
+      },
+      {
+        "path": "docs/validation/fayo-radar-r12-r13-20261207.json",
+        "commit": "083f89c75efcbad3316260e998ba443827715aea",
+        "blob": "1a29373856701baa0f2d7040890c86254edb214a",
+        "lines": [
+          138,
+          157
+        ]
+      }
+    ],
+    "prBodySha256": "b6514901bb53e8a033c8319a9dd5b1554217103887ca6a3476551deb7eeb39fa",
+    "softwareEvidence": {
+      "inputPopulation": 5581,
+      "batchSize": 10,
+      "batches": 559,
+      "firstEvaluated": 5581,
+      "secondReused": 5581,
+      "secondEvaluated": 0,
+      "interruptedEvaluated": 10,
+      "interruptedAbandoned": 5571,
+      "inputs": "deterministic synthetic upstream inputs and clocks; original native software execution"
+    },
+    "consumerPaths": [
+      "V6_BO/src/server/market-snapshot-runtime.js",
+      "V6_BO/src/core/radar-publication-coverage.js",
+      "V6_BO/src/core/radar-rule-execution.js",
+      "V6_BO/src/server/exchange-roster.js",
+      "V6_BO/public/nova/radar-receipt-view.mjs"
+    ],
+    "finding": "Repository documents explicitly explain software-chain acceptance and defer actual production inputs/trading sessions to R24.",
+    "stillMissing": [
+      "The original same-batch actual full-market input execution receipt requested in the user handoff.",
+      "Explicit user confirmation narrowing that original real-input acceptance requirement."
+    ],
+    "boundary": "Keep the 23/24 registration fact and its evidence mismatch together. Do not call 5581 the current market population, rewrite the verified queue, add R25 or independently alter the ledger."
+  },
+  "artifactEvidence": [
+    {
+      "name": "prior65-provenance-assessment.json",
+      "sha256": "a9184a6e5a8e8fa60d80b7db767df35264c000c35c781e5300c48f5b086ef95f",
+      "bytes": 1532
+    },
+    {
+      "name": "prior65-source-read-manifest.json",
+      "sha256": "9087917969952f28b3f43175f5af231d091df7a82968b072c7a1a3755c748631",
+      "bytes": 758
+    },
+    {
+      "name": "prior65-original-to-index-map.json",
+      "sha256": "36cc182d9b6de2695da50eea30ebc46e77d0f75be4b493d50afc9d036e417d05",
+      "bytes": 285600
+    },
+    {
+      "name": "three-groups-source-read-manifest.json",
+      "sha256": "cf1d60d60cb5ea489a7c79a15f7c12f7a1e2dda89a1dd5778d27d94051a510e4",
+      "bytes": 922
+    },
+    {
+      "name": "three-groups-original-chapter-map.json",
+      "sha256": "9a7b6fc6935a8fe473f462d54c76cf6d3f6f9abd3958dc2e1686ea6080f7a7ec",
+      "bytes": 34443
+    },
+    {
+      "name": "stage4-fixed-dev-path-reconciliation.json",
+      "sha256": "4df0e826b443e32b808740a33ac1162b36af51eb316ca6dfc416a3acdd47e89d",
+      "bytes": 195361
+    },
+    {
+      "name": "pr702-dev-blob-comparison.json",
+      "sha256": "4f3631439f44682563dfbf8dee146f2d4cd50683ea00ef770734e3f233fcc25c",
+      "bytes": 76389
+    },
+    {
+      "name": "semantic-review-inventory.json",
+      "sha256": "222cf7c42fe59de6e965c92247c8df594c4feccd0aba9d76faee0dfb658c6f6a",
+      "bytes": 7720
+    },
+    {
+      "name": "historyPr702.json",
+      "sha256": "ae5bb991b26ff7debbfe60cc66813811b9965072a40219cd9e9e1648da3acfa1",
+      "bytes": 16967
+    },
+    {
+      "name": "historyPr831.json",
+      "sha256": "f055a5b1d5322ae428ec80441106d6bec320a85cf620e3be7445229236e0b91a",
+      "bytes": 21909
+    }
+  ],
+  "ledgerChanges": {
+    "A01": 0,
+    "A02": 0,
+    "A05": 0,
+    "RadarR12": 0,
+    "newTaskIds": 0,
+    "original141Modified": false
+  },
+  "executionBoundary": {
+    "newTestsRunForThisReceipt": false,
+    "repositoryFilesModifiedByThisPreparation": false,
+    "productionDataIncluded": false,
+    "productionWrites": false,
+    "externalMessages": false,
+    "newCosts": false
+  }
+}

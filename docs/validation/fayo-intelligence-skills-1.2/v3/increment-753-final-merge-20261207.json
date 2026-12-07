@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "scope": "original41-C08-D04-D06-E01-E04-E06",
+  "pr": 753,
+  "head": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+  "testedMergeRef": "153edb633731529e9f29f93fbfc5df9fd3ddd9c9",
+  "baseBefore": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+  "merged": true,
+  "mergeCommit": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+  "mergedAtUTC": "2026-12-07T11:32:58Z",
+  "mergedAtBeijing": "2026-12-07T19:32:58+08:00",
+  "tree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "sameTestedAndMergedTree": true,
+  "formalBefore": 6,
+  "formalAfter": 12,
+  "denominator": 41,
+  "remaining": 29,
+  "acceptedThisBatch": [
+    "C08",
+    "D04",
+    "D06",
+    "E01",
+    "E04",
+    "E06"
+  ],
+  "native": {
+    "run": 47807609934,
+    "job": 146589930043,
+    "tests": 14757,
+    "pass": 14757,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "reused": false
+  },
+  "browser": {
+    "run": 47807610011,
+    "job": 146589488965,
+    "batches": 66,
+    "scriptEntries": 71,
+    "allExitZero": true,
+    "step15": "success",
+    "step16Research36": "success",
+    "step17WorkBuddy": "success",
+    "reused": false
+  },
+  "coverageRun": 47807609931,
+  "smokeRun": 47807600419,
+  "requiredChecksPassed": 14,
+  "currentCheckRunsPassed": 25,
+  "reviews": [],
+  "unresolvedReviewThreads": [],
+  "artifact": {
+    "bytes": 2095767,
+    "sha256": "7d478e2bb2f42aa0804766dac3dd3ef47c07935aa9f5c0cd6b06fa5104313ca2",
+    "sources": 123,
+    "hardLimitBytes": 2097152,
+    "reserveBytes": 1024,
+    "remainingAfterReserveBytes": 361,
+    "actualRemoteChromium": true,
+    "viewports": [
+      390,
+      1440
+    ]
+  },
+  "remoteEvidence": [
+    {
+      "artifactId": 16054659557,
+      "sha256": "86c31fd8a96d6aeea169b93fc7c67b2eb2a4c05ad1d9d8af349610212b2dfcb8"
+    },
+    {
+      "artifactId": 16055920669,
+      "sha256": "0def55baed2aabd100d444ae2572611fc7a1df475f29d7eada01121a1298c647"
+    }
+  ],
+  "supersededPR827": {
+    "head": "ea3cb792ab3913f2682647403dae5fa9c5382e9b",
+    "closed": true,
+    "merged": false,
+    "countedAgain": false
+  },
+  "production": {
+    "deployed": false,
+    "restarted": false,
+    "messagesSent": 0,
+    "trades": 0,
+    "newPaidResources": 0
+  },
+  "limitations": [
+    "Software CI and isolated browser evidence do not establish live market, physical phone, actual delivery or production acceptance.",
+    "A03/A05 paper maintenance cost false-success newly reproduced after candidate freeze is being repaired separately in original PR703; not claimed fixed in PR753."
+  ]
+}

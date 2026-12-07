@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright');
 const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {checkAssistantPreviewEmptyStates}=require('../tests/helpers/assistant-preview-empty-browser-check.cjs');
 
 // Disposable original backend, original HTTP/config persistence and real Nova
 // controls. The original fixture blocks external traffic; no bot/device receipt
@@ -172,7 +173,8 @@ async function run(){
     observations.push('priority-setting-desktop-save-mobile-readback-and-default-draft');
     observations.push('saved-enabled-settings-show-real-policy-blockers-at-both-widths');
     observations.push('full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths');
-    const result={status:'passed-isolated-ui',viewports:[1440,390],observations,screenshots,
+    const emptyPreview=await checkAssistantPreviewEmptyStates({browser,output});
+    const result={status:'passed-isolated-ui',viewports:[1440,390],observations,screenshots,emptyPreview,
       productionDeployed:false,realGatewayVerified:false,realDeviceReceipt:false,externalMessagesSent:false};
     fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');
     process.stdout.write(JSON.stringify({...result,output})+'\n');

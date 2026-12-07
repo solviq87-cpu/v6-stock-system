@@ -493,3 +493,15 @@ V3当前：#763准确1cff698b三CI及真实DOM9/静态互动、push smoke全部�
 #766准确9b17已以04d36f9a正常合并，后台14022/14022、实际DOM9/静态互动、覆盖/push/审查与即时合并树均有原回执 `readback-identity-receipt-766-merged-ci.json`。#764/#765原历史随之合并。本地页面摘要及独立翻页继续在work/fayo-v3-experiment-ui，最终准确头CI/合并待验。旧“只显示首个有界页”是c1cc历史状态；新增HTTP实验页码、能力标记与asOf冻结、原历史写门禁及busy恢复；47专项/实际HTTP/双宽度浏览器已通过，608文件6064项只作辅助回归，不能冒作最终准确头整树验收。详见native-experiment-pagination-*及HANDOFF.md顶部。
 
 原治理14/28/38仅补路径与必要条件，不改原50ID、141管理范围或32映射；V3有效任务分母/剩余任务数/真实完成率仍未知。生产恢复/安全部署/实际加载版本/真实行情/到期T+n以及未逐项验收的P1/P2链路均留待验，不宣称全部完成。
+
+
+### 2026-12-07 原41-B03：公告候选的具体分支与覆盖边界
+
+重新读取原固定 a-stock-data `0121f1ed` 的 `SKILL.md`，SHA256 仍为 `24a445b9…`；用原静态抽取器与原注册表重建，187条函数记录及完整结果与现存 `astock-source-contracts.json` 完全一致。`candidatePublisherGroups` 本就只表示现有 `evidenceUrl` 主机重合，不能据 `routeSelectionAmbiguous=false` 认证唯一发布者。没有修改抽取器、注册表、源权重或准入状态。
+
+在原 `source-admission-reconciliation-20261206.json` 的 `aStockData.branchClarifications` 补 `announcements_backup` 的准确源码事实：前缀0/3走SZSE，其余输入全部走东财；原文称沪市的后一路没有显式沪/北/非法证券分流。两路只读第一页，原 `publishTime` / `notice_date` 都截成十位日期，输出仅 `title/time/pdf`。这不足以证明全量公告、沪深京完整覆盖、原发布时间或首次可知时间；东财主机未命中当前静态域名表也不等于该分支不存在。该注释继续保留 `host-overlap-only`、`not-admitted`、费用/许可/留存未知，未执行上游源码或供应商请求，不增加原41正式计数。
+
+
+### 2026-12-07 原703实际修复与A04条件性收口
+
+#753的真实同树merge、14,757主原生、66批/71脚本及实际research36/WorkBuddy回执见 [最终合并记录](increment-753-final-merge-20261207.json)，原41正式12/41。原703先正常收回已吸收祖先，随后实际修复批从真实dev续接原账本与指标消费者，详情见 [本批修复](increment-703-repairs-20261207.md)。[A04来源吸收回执](increment-a04-absorption-review-20261207.md) 仅在本批新准确头完整门禁与正常同树合并后新增原A04、到13/41；候选台账数字不能提前当正式进度。[历史来源续接](increment-historical-source-continuation-20261207.md) 保留65候选真实性、三组恢复、702消费者及R12真实输入边界，不另增任务或自动结案。

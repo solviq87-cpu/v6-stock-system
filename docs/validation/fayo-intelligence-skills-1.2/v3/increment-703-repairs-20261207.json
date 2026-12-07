@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 successor of normal PR703 historical merge; three actual source repairs plus A04/source evidence",
+  "originalPR": 703,
+  "carrierPR": null,
+  "baseHead": "2f73af97cae965ccde4d8cd2c6dbf8850981592a",
+  "baseTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "historyMergeReceipt": "increment-703-history-merge-20261207.json",
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "sha256": "648133825a7a40bb2e0256b20d6e4b9b533c49d4e359b4eaccf76c4946827f35",
+      "bytes": 48747,
+      "blob": "8046fb796ef67dfb5e8afa72c69184001461da51"
+    },
+    {
+      "path": "V6_BO/tests/legacy-authority-integration.test.js",
+      "sha256": "fc62a5aaf16378cbc810368430b965cf6a07b42c49bdba488e643fc9f4eb8a02",
+      "bytes": 9373,
+      "blob": "364724241b416369e69012350ebbfe7ac2a4a938"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+      "sha256": "d04d51f585fb497efc893ab89d835d9ff80298a125df7969eeba61f36bae8534",
+      "bytes": 21741,
+      "blob": "29bc576d1b600097188091fdcfe0aace36aa73b3"
+    },
+    {
+      "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
+      "sha256": "2b7e3734fc672c2326626a74cf24891e515fb084d4df183a53bf7e4a96aa0218",
+      "bytes": 14046,
+      "blob": "0bdd41e873542b280d154941245f4d86a2cd7bf9"
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "bytes": 8086,
+      "blob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "sha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "bytes": 6713,
+      "blob": "4869079654a3366652974280eacf1fd6475d5812"
+    },
+    {
+      "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+      "sha256": "0dbc14352b5fba5db40ff8036c540896020a2a0fdbf31536378db2bf367d422c",
+      "bytes": 36944,
+      "blob": "027767cdae3035f942c0abf5aaead5d74821c295"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "sha256": "9f7c830990e51ebd230e637016f3645e848a1d2d0c140f02c1398f735c4c25e9",
+      "bytes": 7772,
+      "blob": "3d0681948bb8d6be5d3c089cceaac7088e2170fa"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+      "sha256": "141c79f4acd97de5664b7ff1470755bfb31f387daddc50fac8c5f9ac6bca41d7",
+      "bytes": 15315,
+      "blob": "08ef8672dfd9c86806da5acbbf0f5504821ee215"
+    },
+    {
+      "path": "V6_BO/tests/investment-assistant-ui.test.js",
+      "sha256": "0862b6922e26c4a4bae894fd2f8fcee7123aa97debe5d81bba7e34052f5cab71",
+      "bytes": 19727,
+      "blob": "d4143bb46350b752a715345175fc275caccadf94"
+    },
+    {
+      "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
+      "sha256": "b0e644f7b16d2faaf6ff5ccca246a39a81bb45dfcabce334aa957868f8ae86a2",
+      "bytes": 6368,
+      "blob": "f680ef9bd2cac9befbbc944a3a20748c5f59e84f"
+    }
+  ],
+  "repairs": [
+    {
+      "id": "AUD-PAPER-MAINTENANCE-BASIS-001",
+      "originalIds": [
+        "41-A03",
+        "41-A05"
+      ],
+      "evidence": "increment-703-evidence-20261207/paper-maintenance-repair-receipt.json",
+      "oldFail": 1,
+      "localFocused": 35,
+      "localOriginalBrowserGroups": 16
+    },
+    {
+      "id": "41-D01-S4-A03-CURRENT-FAILURE-001",
+      "originalIds": [
+        "41-D01",
+        "fourth-stage-A03"
+      ],
+      "evidence": "increment-703-evidence-20261207/d01-indicator-failure-receipt.json",
+      "oldFail": 2,
+      "localFocused": 11,
+      "localConsumers": 51
+    },
+    {
+      "id": "41-E02-ASSISTANT-EMPTY-CALENDAR-001",
+      "originalIds": [
+        "41-E02"
+      ],
+      "evidence": "increment-703-evidence-20261207/e02-preview-repair-final-receipt.json",
+      "oldFailure": "Actual original HTTP unknown calendar shown as verified no due report on1366/390",
+      "localNativeAndSW": 47,
+      "localFinalEmptyStates": 8,
+      "reasonPreserved": true,
+      "designSkill": "fayo-design"
+    }
+  ],
+  "combinedLocalValidation": {
+    "syntax": "npm run check; exit0",
+    "types": "npm --prefix V6_BO run check:tactics; exit0",
+    "staticArtifact": {
+      "bytes": 2096090,
+      "sha256": "a65ff6792c7c0aa060bb7f6403e5c15d2f333f3771c74fc0776621329db64d08",
+      "hardLimit": 2097152,
+      "releaseReserve": 1024,
+      "remainingAfterReserve": 38,
+      "sources": 123,
+      "entries": 53,
+      "rebuiltFromCombinedWorkspace": true
+    },
+    "componentTestsNotSummed": true
+  },
+  "knownLocalFullBrowserFailures": [
+    {
+      "script": "fayo-capability-market-browser-check.js",
+      "at": "original first /api/kline response wait",
+      "newHelperReached": false,
+      "status": "Unresolved locally; exact full candidate browser required."
+    },
+    {
+      "script": "fayo-assistant-browser-check.js",
+      "at": "original archive next-page button line157",
+      "newHelperReached": false,
+      "status": "Final complete batch timed out; old intermediate green not borrowed. Final isolated new helper and actual standalone passed separately."
+    }
+  ],
+  "acceptance": {
+    "formalBefore": 12,
+    "denominator": 41,
+    "conditionalIds": [
+      "A04"
+    ],
+    "afterOnlyOnFullGatesAndNormalSameTreeMerge": 13,
+    "remainingAfter": 28,
+    "currentFormalDelta": 0,
+    "sourceEvidence": "increment-a04-absorption-review-20261207.json",
+    "productionAcceptance": false
+  },
+  "pendingScopes": [
+    "A01",
+    "A02",
+    "A03",
+    "A05",
+    "B03",
+    "D01",
+    "E02"
+  ],
+  "noNewFees": true,
+  "productionWrites": 0,
+  "providerRequests": 0,
+  "messages": 0,
+  "trades": 0,
+  "finalEvidenceLocation": "Actual successor PR: final head/base/tested tree, mandatory L4 steps, artifact identity and normal merge readback. Original703 L0 does not activate any new source repair."
+}

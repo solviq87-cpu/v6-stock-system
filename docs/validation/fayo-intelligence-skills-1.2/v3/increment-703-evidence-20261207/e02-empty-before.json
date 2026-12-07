@@ -1,0 +1,72 @@
+{
+  "scope": "unknown-calendar original isolated HTTP and native page; no real sender or production data",
+  "cases": [
+    {
+      "width": 1366,
+      "httpMode": "unknown",
+      "calendarKnown": false,
+      "reportedRows": 0,
+      "panelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n当前没有到时报告\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+      "falseEmpty": true,
+      "screenshot": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar/unknown-calendar-1366.png"
+    },
+    {
+      "width": 390,
+      "httpMode": "unknown",
+      "calendarKnown": false,
+      "reportedRows": 0,
+      "panelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n当前没有到时报告\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+      "falseEmpty": true,
+      "screenshot": "/workspace/scratch/550f29389c34/research-next/assistant-empty-calendar/unknown-calendar-390.png"
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "browserMutationRequests": [],
+  "originalHTTP": {
+    "status": 200,
+    "session": {
+      "day": "2028-11-30",
+      "minute": 530,
+      "openDay": null,
+      "trading": false,
+      "calendarKnown": false,
+      "calendarStatus": "unknown",
+      "tradeEligible": false
+    },
+    "preview": {
+      "readOnly": true,
+      "requiresDispatchReview": true,
+      "authorityReady": false,
+      "canTrade": false,
+      "status": "ready",
+      "schedule": {
+        "enabled": true,
+        "day": "2028-11-30",
+        "minute": 530,
+        "calendarStatus": "unknown",
+        "mode": "unknown",
+        "intradayWindow": null,
+        "reports": [],
+        "canTrade": false
+      },
+      "reports": []
+    },
+    "runtime": {
+      "pending": false,
+      "inFlight": 0,
+      "queued": 0,
+      "dispatched": 0,
+      "duplicates": 0,
+      "blocked": 0,
+      "lastError": null,
+      "canTrade": false,
+      "receiverConfirmed": false
+    },
+    "channel": {
+      "privateConfigured": false,
+      "gatewayVerified": false,
+      "receiverConfirmed": false
+    }
+  }
+}
