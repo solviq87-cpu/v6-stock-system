@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "scope": "exact-preserved-original-inputs-through-original-normalizer-and-new-descriptive-consumers",
+  "candidateCommit": "0c608b42f51bcca55663c796ee0d35662513002f",
+  "readAtUTC": "2026-12-07T17:59:37.208Z",
+  "readAtBeijing": "2026-12-08 01:59:37",
+  "originalSourceStatus": "observed-unverified",
+  "originalEventCount": 2,
+  "originalEvents": [
+    {
+      "kind": "analysis",
+      "hash": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "recordedAt": 1796043950980
+    },
+    {
+      "kind": "diagnostic",
+      "hash": "316a8364a3f260355d89d1d93dda6e3bd736e74053622d5f5a2d7c2e7c7f96d5",
+      "recordedAt": 1796043951005
+    }
+  ],
+  "originalHashes": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "rawSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+      "rawBytes": 220957
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000002.json.gz",
+      "sha256": "636f0b488d43f449a13fd63be00e73db5155b1c191afe38ee3a0c2a5d14ce174",
+      "rawSha256": "e9a45038b11ecef9ebd21fc85590af9e3c752d2476588c53cffbc16c30977363",
+      "rawBytes": 1375
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "rawSha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "rawBytes": 9018
+    }
+  ],
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/research-adaptive-moving-averages.js",
+      "sha256": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea",
+      "bytes": 14253
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "sha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+      "bytes": 13621
+    },
+    {
+      "path": "V6_BO/src/core/research-moving-average-comparison.js",
+      "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85",
+      "bytes": 11274
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "bytes": 25689
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "bytes": 15996
+    }
+  ],
+  "inputNormalization": {
+    "sourceRows": 120,
+    "duplicates": 0,
+    "lateEnrichmentsOmitted": 0,
+    "workspaceReceiptFloorApplied": 120,
+    "rejected": 0,
+    "quarantinedRows": 0,
+    "conflicts": [],
+    "admittedRows": 120,
+    "testRows": 0,
+    "realRows": 120
+  },
+  "results": [
+    {
+      "symbol": "600000",
+      "source": "tencent",
+      "priceBasis": "unadjusted",
+      "sampleSet": "real",
+      "inputObservations": 120,
+      "inputSha256": "64220b08bf1f5103a159f85e369818d50964dfa241559c45d17036b927757c58",
+      "first": "2026-06-05",
+      "last": "2026-11-30",
+      "adaptive": {
+        "originalTaskId": "S2-A01",
+        "status": "descriptive-only",
+        "reason": null,
+        "formulaVersion": "fayo-s2-a01-hl2-adaptive-v1",
+        "samplePurpose": "source-observation-unverified",
+        "observationCount": 120,
+        "inputFingerprint": "a0efdf894a4a29b9fd2c6e425a2f64b9bb1dfff52d5019f506f1961a9f91533b",
+        "commonMatureObservations": 6,
+        "gaps": {},
+        "methodAvailability": {
+          "sma": {
+            "matureObservations": 101,
+            "currentReason": null
+          },
+          "ema": {
+            "matureObservations": 101,
+            "currentReason": null
+          },
+          "dema": {
+            "matureObservations": 82,
+            "currentReason": null
+          },
+          "tema": {
+            "matureObservations": 63,
+            "currentReason": null
+          },
+          "kama": {
+            "matureObservations": 100,
+            "currentReason": null
+          },
+          "vidya": {
+            "matureObservations": 100,
+            "currentReason": null
+          },
+          "frama": {
+            "matureObservations": 100,
+            "currentReason": null
+          },
+          "mcginley": {
+            "matureObservations": 101,
+            "currentReason": null
+          },
+          "alma": {
+            "matureObservations": 101,
+            "currentReason": null
+          },
+          "hma": {
+            "matureObservations": 98,
+            "currentReason": null
+          },
+          "zlema": {
+            "matureObservations": 92,
+            "currentReason": null
+          },
+          "t3": {
+            "matureObservations": 6,
+            "currentReason": null
+          }
+        },
+        "cycleEstimateObservations": null,
+        "current": {
+          "date": "2026-11-30",
+          "status": "ok",
+          "reason": null,
+          "values": {
+            "sma": 10.40225,
+            "ema": 10.394179962408087,
+            "dema": 10.698273128714652,
+            "tema": 10.699070648269233,
+            "kama": 10.487159721030512,
+            "vidya": 10.001687966789454,
+            "frama": 10.58161056318193,
+            "mcginley": 9.9852028856432,
+            "alma": 10.630102790247214,
+            "hma": 10.75989090909091,
+            "zlema": 10.712782172868323,
+            "t3": 10.373074868653623
+          },
+          "unavailable": {},
+          "cycleStatus": null,
+          "inputAvailableAt": null,
+          "signalAvailableAt": 1796043950980
+        },
+        "independentContribution": "not-established",
+        "canTrade": false,
+        "canTrain": false,
+        "autoPromotion": false,
+        "pointInTimeCertified": false
+      },
+      "mesa": {
+        "originalTaskId": "S2-A05",
+        "status": "descriptive-only",
+        "reason": null,
+        "formulaVersion": "fayo-s2-a05-causal-mesa-v1",
+        "samplePurpose": "source-observation-unverified",
+        "observationCount": 120,
+        "inputFingerprint": "574d344a46dcc62d08964536faa675e4ee290a5e0980663ff6ff6d01e38629db",
+        "commonMatureObservations": 88,
+        "gaps": {},
+        "methodAvailability": null,
+        "cycleEstimateObservations": 88,
+        "current": {
+          "date": "2026-11-30",
+          "status": "ok",
+          "reason": null,
+          "values": {
+            "mama": 10.613208281856837,
+            "fama": 10.221077514693299,
+            "dominantCycle": 20.777149751863117
+          },
+          "unavailable": null,
+          "cycleStatus": "estimator-only",
+          "inputAvailableAt": 1796043950980,
+          "signalAvailableAt": null
+        },
+        "independentContribution": "not-established",
+        "canTrade": false,
+        "canTrain": false,
+        "autoPromotion": false,
+        "pointInTimeCertified": false
+      }
+    }
+  ],
+  "copiedJournalUnchanged": true,
+  "originalArchiveUnchanged": true,
+  "newOriginalRecords": 0,
+  "newMarketRequests": 0,
+  "productionWrites": 0,
+  "qualification": "This verifies actual preserved input admission and descriptive computation. Synthetic private journal producer/readback is tested separately. No real diagnostic is persisted, no original protocol is replaced, and no mature financial outcome is created."
+}

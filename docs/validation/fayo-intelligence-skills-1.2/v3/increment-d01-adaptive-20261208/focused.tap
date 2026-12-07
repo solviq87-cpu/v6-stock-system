@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: S2-A01 KAMA and CMO-VIDYA equal independent finite-product solutions, with each exact first valid bar
+ok 1 - S2-A01 KAMA and CMO-VIDYA equal independent finite-product solutions, with each exact first valid bar
+  ---
+  duration_ms: 85.87598
+  type: 'test'
+  ...
+# Subtest: ALMA Gaussian orientation, HMA FIR kernel and ZLEMA closed convolution have independent arithmetic oracles
+ok 2 - ALMA Gaussian orientation, HMA FIR kernel and ZLEMA closed convolution have independent arithmetic oracles
+  ---
+  duration_ms: 24.204993
+  type: 'test'
+  ...
+# Subtest: T3 composes three independently expanded generalized-DEMA filters rather than using a single EMA
+ok 3 - T3 composes three independently expanded generalized-DEMA filters rather than using a single EMA
+  ---
+  duration_ms: 17.261668
+  type: 'test'
+  ...
+# Subtest: FRAMA uses both actual high/low halves and explicit zero-range handling, with a constant-alpha analytic path
+ok 4 - FRAMA uses both actual high/low halves and explicit zero-range handling, with a constant-alpha analytic path
+  ---
+  duration_ms: 3.366986
+  type: 'test'
+  ...
+# Subtest: McGinley seed and successive values match exact rational arithmetic; denominator failures remain explicitly unavailable
+ok 5 - McGinley seed and successive values match exact rational arithmetic; denominator failures remain explicitly unavailable
+  ---
+  duration_ms: 3.438024
+  type: 'test'
+  ...
+# Subtest: all inherited baselines remain exact; gaps reset every method and appending future observations never repaints
+ok 6 - all inherited baselines remain exact; gaps reset every method and appending future observations never repaints
+  ---
+  duration_ms: 19.597546
+  type: 'test'
+  ...
+# Subtest: all twelve metrics use exactly one common mature intersection and never bridge a reset or a method failure
+ok 7 - all twelve metrics use exactly one common mature intersection and never bridge a reset or a method failure
+  ---
+  duration_ms: 12.909624
+  type: 'test'
+  ...
+# Subtest: HL2 input is genuinely common: close-only data and contradictory high/low are unavailable for every candidate
+ok 8 - HL2 input is genuinely common: close-only data and contradictory high/low are unavailable for every candidate
+  ---
+  duration_ms: 10.777655
+  type: 'test'
+  ...
+# Subtest: query cutoff, each high/low clock and latest contributing availability prevent future or late-field leakage
+ok 9 - query cutoff, each high/low clock and latest contributing availability prevent future or late-field leakage
+  ---
+  duration_ms: 34.067639
+  type: 'test'
+  ...
+# Subtest: suspension, company actions, withdrawal, mixed basis and absent times retain genuine gaps and fresh warmup
+ok 10 - suspension, company actions, withdrawal, mixed basis and absent times retain genuine gaps and fresh warmup
+  ---
+  duration_ms: 23.97033
+  type: 'test'
+  ...
+# Subtest: frozen parameters reject unsupported windows and all arithmetic stays bounded and non-mutating at the original 6000-bar limit
+ok 11 - frozen parameters reject unsupported windows and all arithmetic stays bounded and non-mutating at the original 6000-bar limit
+  ---
+  duration_ms: 1608.748871
+  type: 'test'
+  ...
+# Subtest: the original private diagnostic producer and readback store the new bounded study without changing close or S4 results
+ok 12 - the original private diagnostic producer and readback store the new bounded study without changing close or S4 results
+  ---
+  duration_ms: 1233.997054
+  type: 'test'
+  ...
+# Subtest: S2-A01 DEMA/TEMA match independent closed convolution over constant, step, ramp, noise and jump paths
+ok 13 - S2-A01 DEMA/TEMA match independent closed convolution over constant, step, ramp, noise and jump paths
+  ---
+  duration_ms: 106.684246
+  type: 'test'
+  ...
+# Subtest: analytic step, ramp and alternating-frequency checks expose response versus noise tradeoffs
+ok 14 - analytic step, ramp and alternating-frequency checks expose response versus noise tradeoffs
+  ---
+  duration_ms: 1.03912
+  type: 'test'
+  ...
+# Subtest: each level restarts only after its own contiguous warmup following a missing observation
+ok 15 - each level restarts only after its own contiguous warmup following a missing observation
+  ---
+  duration_ms: 7.499193
+  type: 'test'
+  ...
+# Subtest: period one is exact identity and arithmetic overflow cannot leak a nonfinite or stale current value
+ok 16 - period one is exact identity and arithmetic overflow cannot leak a nonfinite or stale current value
+  ---
+  duration_ms: 4.665401
+  type: 'test'
+  ...
+# Subtest: all methods compare the same mature dates, with gaps excluded from adjacent differences
+ok 17 - all methods compare the same mature dates, with gaps excluded from adjacent differences
+  ---
+  duration_ms: 1.615438
+  type: 'test'
+  ...
+# Subtest: the query cutoff and unavailable clocks prevent future append or late-price leakage
+ok 18 - the query cutoff and unavailable clocks prevent future append or late-price leakage
+  ---
+  duration_ms: 4.068432
+  type: 'test'
+  ...
+# Subtest: per-field clocks retained by the original evidenceBars consumer cannot backdate prices or trading metadata
+ok 19 - per-field clocks retained by the original evidenceBars consumer cannot backdate prices or trading metadata
+  ---
+  duration_ms: 87.440823
+  type: 'test'
+  ...
+# Subtest: suspension, zero volume, incomplete data, unknown clocks and mixed bases reset instead of filling
+ok 20 - suspension, zero volume, incomplete data, unknown clocks and mixed bases reset instead of filling
+  ---
+  duration_ms: 49.334316
+  type: 'test'
+  ...
+# Subtest: original finality, withdrawal, conflict and unusable declarations survive the archive adapter as gaps
+ok 21 - original finality, withdrawal, conflict and unusable declarations survive the archive adapter as gaps
+  ---
+  duration_ms: 59.824765
+  type: 'test'
+  ...
+# Subtest: explicit malformed volume and bar metadata remain unknown without inventing a requirement for omitted fields
+ok 22 - explicit malformed volume and bar metadata remain unknown without inventing a requirement for omitted fields
+  ---
+  duration_ms: 38.617399
+  type: 'test'
+  ...
+# Subtest: the original cash-and-shares object is a reset boundary, with unknown event metadata kept unavailable
+ok 23 - the original cash-and-shares object is a reset boundary, with unknown event metadata kept unavailable
+  ---
+  duration_ms: 9.058452
+  type: 'test'
+  ...
+# Subtest: the original private diagnostic producer and readback retain S2-A01 without replacing S4-A01
+ok 24 - the original private diagnostic producer and readback retain S2-A01 without replacing S4-A01
+  ---
+  duration_ms: 1388.826813
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3323.303266

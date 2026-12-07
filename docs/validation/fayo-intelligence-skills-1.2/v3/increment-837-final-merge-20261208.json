@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "scope": "Observed prior PR837 formal original41 acceptance; inherited evidence only",
+  "recordedIn": "original41 remaining continuation 20261208",
+  "formalCount": {
+    "accepted": 23,
+    "remaining": 18,
+    "denominator": 41,
+    "acceptedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "B01",
+      "B06",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C08",
+      "D04",
+      "D06",
+      "D08",
+      "E01",
+      "E02",
+      "E04",
+      "E06",
+      "F04",
+      "F08"
+    ],
+    "remainingIds": [
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "C07",
+      "D01",
+      "D02",
+      "D03",
+      "D05",
+      "D07",
+      "E03",
+      "E05",
+      "F01",
+      "F02",
+      "F03",
+      "F05",
+      "F06",
+      "F07"
+    ],
+    "rawStatusCounts": {
+      "accepted": 18,
+      "pending": 16,
+      "blocked-required-external-evidence": 2,
+      "accepted-inherited": 5
+    },
+    "interpretation": "accepted 与 accepted-inherited 均是已验收；本轮五项的 effectiveOn 条件由本回执逐项绑定，已实际满足。"
+  },
+  "candidate": {
+    "pr": 837,
+    "head": "d211dcae55bd7b96482ca9d9c557e3a87b50f507",
+    "tree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+    "base": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+    "testedMerge": "7491c2e18b799d4ee6ff4b9fef81523772765996"
+  },
+  "actualMerge": {
+    "sha": "67939da5313f03c91a70044294d6a92fc459a33a",
+    "tree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+    "parents": [
+      "826e3aaf58915040982df5762f65d0d2b45b61f1",
+      "d211dcae55bd7b96482ca9d9c557e3a87b50f507"
+    ],
+    "merged": true,
+    "mergedAtUTC": "2026-12-07T17:07:53Z",
+    "mergedAtBeijing": "2026-12-08 01:07:53"
+  },
+  "conditions": {
+    "exactHeadConfirmed": true,
+    "currentBaseConfirmedBeforeMerge": true,
+    "canonicalChecksSuccess": true,
+    "actualL4BackendStepsSuccess": true,
+    "actualL4BrowserStepsSuccess": true,
+    "independentOriginalScopeReviewCompleted": true,
+    "normalExpectedHeadMergeCompleted": true,
+    "actualMergeTreeEqualsTestedTree": true,
+    "formalFrontendFileActuallyDelivered": true
+  },
+  "validation": {
+    "backend": {
+      "run": 47870083321,
+      "job": 146807549948,
+      "status": "success",
+      "tests": 14878,
+      "passed": 14878,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "jobsPassed": 12,
+      "jobsTotal": 12,
+      "reused": false,
+      "level": "L4",
+      "summary": "14878/14878原生测试，0失败/取消/跳过；12/12作业成功，完整源码构建、独立A股实验室、八点/四黄/14源/11工作流、启动及隔离离线研究步骤实际成功。L4正式验收跳过仅适用于draft预检及L1–L3精准分支。",
+      "rawLogSha256": "fba7c21c61a387cfc912f490d23f16eba5740d2f6861d34c717ad4cbac6fa5b9"
+    },
+    "browser": {
+      "run": 47870083456,
+      "job": 146806891063,
+      "status": "success",
+      "catalogCount": 69,
+      "uniqueCommands": 69,
+      "allExitCodesZero": true,
+      "catalogMatchesActual": true,
+      "actualJobStepsAllSuccessful": true,
+      "reused": false,
+      "level": "L4",
+      "rawLogSha256": "e016fa27c8add720298ebc71e619d1e8270e43f5d7bfea7952f3a37063e9ed80",
+      "summary": "69个唯一原目录命令全部退出0，集合与当前目录一致；九CSS视口、research36、正式静态包交互与回执/收尾均实际成功。"
+    },
+    "coverage": {
+      "run": 47870083315,
+      "status": "success"
+    },
+    "smoke": {
+      "run": 47870068492,
+      "status": "success"
+    },
+    "checks": {
+      "total": 26,
+      "success": 26,
+      "combinedStatus": "success",
+      "reviews": 0,
+      "reviewThreads": 0
+    }
+  },
+  "links": {
+    "pr": "https://github.com/solviq87-cpu/v6-stock-system/pull/837",
+    "merge": "https://github.com/solviq87-cpu/v6-stock-system/commit/67939da5313f03c91a70044294d6a92fc459a33a",
+    "backend": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47870083321",
+    "browser": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47870083456"
+  },
+  "limit": "These actual prior checks apply only to PR837's tested tree. They do not certify any later D01 implementation or new final registration.",
+  "productionDeployment": false,
+  "newFees": 0
+}

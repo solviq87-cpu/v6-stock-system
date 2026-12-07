@@ -1,0 +1,2356 @@
+{
+  "schemaVersion": 2,
+  "protocol": "evolution-diagnostic-implementation-v2",
+  "runtime": {
+    "node": "24.22.3"
+  },
+  "files": [
+    {
+      "path": "analysis.js",
+      "bytes": 128435,
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "dependencies": []
+    },
+    {
+      "path": "bazi.js",
+      "bytes": 26437,
+      "sha256": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c",
+      "dependencies": [
+        "analysis.js"
+      ]
+    },
+    {
+      "path": "config/data-source-catalog.json",
+      "bytes": 2109,
+      "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "dependencies": []
+    },
+    {
+      "path": "config/public-model-comparison-20261114.json",
+      "bytes": 14125,
+      "sha256": "f76871d88d0a8fb9128b9cba3723a60bd645d3a8dabc24120881d2a4f99c9f7d",
+      "dependencies": []
+    },
+    {
+      "path": "config/research-calendar-2026.json",
+      "bytes": 30639,
+      "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+      "dependencies": []
+    },
+    {
+      "path": "myrules.js",
+      "bytes": 19627,
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "dependencies": [
+        "analysis.js",
+        "src/core/native-pattern-receipt.js"
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 1348,
+      "sha256": "b36f4c8bb602cef97f16df9214c3e6b2e0b9cead95baac884f45aad98d033e6b",
+      "dependencies": []
+    },
+    {
+      "path": "package.json",
+      "bytes": 8991,
+      "sha256": "183e9728fb453a0932fbeda1e9b2f0b32c957d25519d6fef014a3815a411595d",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/backtest-analytics.mjs",
+      "bytes": 6822,
+      "sha256": "75452eb7f24871889ed9ba9235e2bbb6c9f0b344c69a06f44085dec67ab90d92",
+      "dependencies": [
+        "public/nova/shortline/sample-quality.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/backtest.mjs",
+      "bytes": 89412,
+      "sha256": "728301d529116cf2449be2abb7aed2f4824cd4ac6c51e23e9547926e955da515",
+      "dependencies": [
+        "public/nova/shortline/backtest-analytics.mjs",
+        "public/nova/shortline/factor-dictionary.mjs",
+        "public/nova/shortline/index-evidence.mjs",
+        "public/nova/shortline/market.mjs",
+        "public/nova/shortline/numeric-factors.mjs",
+        "public/nova/shortline/pattern-evidence.mjs",
+        "public/nova/shortline/pressure.mjs",
+        "public/nova/shortline/recognize.mjs",
+        "public/nova/shortline/sample-quality.mjs",
+        "public/nova/shortline/settings.mjs",
+        "public/nova/shortline/signal-window.mjs",
+        "public/nova/shortline/stock-risk-evidence.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/catalog.json",
+      "bytes": 22420,
+      "sha256": "9bcf2185bc890bde58ad419bdb067313a28e2b84e838a155b246f19ffcfcc567",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/factor-dictionary.mjs",
+      "bytes": 6040,
+      "sha256": "9eced6f53aedbd87eb504ef2d5bd967cf9925d335ee95cefb2ecaaca1888ac89",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/factor-performance.mjs",
+      "bytes": 7265,
+      "sha256": "a1046469e58223029ba46673b2ee3329dfb5dccb43534586fb9144acc5c1a2c2",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/icons.mjs",
+      "bytes": 2749,
+      "sha256": "4b942bc05f6f7dcc3eb81f489a7ca1f4f6d806525215dfdf9090ce0a09279b99",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/index-evidence.mjs",
+      "bytes": 10779,
+      "sha256": "956b69d09e6582846c91a7cac0d6217cb4ad338a5b78917eaa0a183ad45c7134",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/journal-data.mjs",
+      "bytes": 6169,
+      "sha256": "8f881c0046a64806362b5bfae7ca6f743117b9082aea11964cd55d12d74211d7",
+      "dependencies": [
+        "public/nova/shortline/sample-quality.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/journal.mjs",
+      "bytes": 14978,
+      "sha256": "7c6018ceeefaed432550e48694574a9161f9028f9de14da873f0c58a5b4a8771",
+      "dependencies": [
+        "public/nova/shortline/backtest.mjs",
+        "public/nova/shortline/journal-data.mjs",
+        "public/nova/shortline/review.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/learning.mjs",
+      "bytes": 78275,
+      "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238",
+      "dependencies": [
+        "public/nova/shortline/backtest.mjs",
+        "public/nova/shortline/factor-dictionary.mjs",
+        "public/nova/shortline/factor-performance.mjs",
+        "public/nova/shortline/market.mjs",
+        "public/nova/shortline/numeric-factors.mjs",
+        "public/nova/shortline/pressure.mjs",
+        "public/nova/shortline/sample-quality.mjs",
+        "public/nova/shortline/settings.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/market.mjs",
+      "bytes": 43982,
+      "sha256": "0195767d7e8ce7ed33c5d376f4c49c3eee0923c086713700b57675f71cb32d30",
+      "dependencies": [
+        "public/nova/shortline/backtest.mjs",
+        "public/nova/shortline/factor-dictionary.mjs",
+        "public/nova/shortline/learning.mjs",
+        "public/nova/shortline/numeric-factors.mjs",
+        "public/nova/shortline/pressure.mjs",
+        "public/nova/shortline/sample-quality.mjs",
+        "public/nova/shortline/settings.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/model-context.mjs",
+      "bytes": 5146,
+      "sha256": "8ec31e4461cce4f2c72b4d001496970135542eec8a54c54f44086995e0528397",
+      "dependencies": [
+        "public/nova/shortline/factor-dictionary.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/numeric-factors.js",
+      "bytes": 21573,
+      "sha256": "4f60d5aa77291e9d9d532a139d230afc179b95a72bae9e03b07dc612d8fadb4a",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/numeric-factors.mjs",
+      "bytes": 327,
+      "sha256": "3b2171ddc6d550b636e4e3e38d5630a8dc85e239c87ad8f0ee88629a8edcb455",
+      "dependencies": [
+        "public/nova/shortline/numeric-factors.js"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/pattern-evidence.mjs",
+      "bytes": 38060,
+      "sha256": "3d037f05cf213e10cb0c335ae5e28d961769447e3c115a0f3fcf2bc434d64182",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/pressure.js",
+      "bytes": 20256,
+      "sha256": "df330861140f649ef1873cf4c98a7402072ea628a63bba6f9a103347271df53e",
+      "dependencies": [
+        "public/nova/shortline/sample-quality.js"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/pressure.mjs",
+      "bytes": 282,
+      "sha256": "be90b5794d02fa8f22925006528929f1503552505363b9e2fce06df1ec9c6710",
+      "dependencies": [
+        "public/nova/shortline/pressure.js",
+        "public/nova/shortline/sample-quality.js"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/recognize.mjs",
+      "bytes": 14823,
+      "sha256": "61d6f5fe57a8cfab66b2fd53e657a96a44f76b38ca36980f074394a4575735c0",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/review.mjs",
+      "bytes": 43027,
+      "sha256": "89d41d1868bf93781caa3638956b96a4554abead1c44421862fc1247443105c2",
+      "dependencies": [
+        "public/nova/shortline/backtest.mjs",
+        "public/nova/shortline/icons.mjs",
+        "public/nova/shortline/journal-data.mjs",
+        "public/nova/shortline/journal.mjs",
+        "public/nova/shortline/learning.mjs",
+        "public/nova/shortline/market.mjs",
+        "public/nova/shortline/model-context.mjs",
+        "public/nova/shortline/sample-quality.mjs"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/sample-quality.js",
+      "bytes": 12687,
+      "sha256": "834408f11541df3c3ae8b8d4ef5ad5561de40bffe96d336142db03237241a0b9",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/sample-quality.mjs",
+      "bytes": 397,
+      "sha256": "efa0d5e2f4ebee7b6d48d63fb00d412c23be7842e7d367ec303ca10cfaeed7d1",
+      "dependencies": [
+        "public/nova/shortline/sample-quality.js"
+      ]
+    },
+    {
+      "path": "public/nova/shortline/settings.mjs",
+      "bytes": 17343,
+      "sha256": "c5de81aea97c5d8ddbb2b7a91f3d311c459652d306ddf0474c82df8a5b4491fa",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/signal-window.mjs",
+      "bytes": 793,
+      "sha256": "96256f9dfd8a3d7629238ae1cb6d68f2252edf542f31c563d021c631b8f90d12",
+      "dependencies": []
+    },
+    {
+      "path": "public/nova/shortline/stock-risk-evidence.mjs",
+      "bytes": 59960,
+      "sha256": "237cabb6bd93321c1d62707a449096999f41eb3210c0cd278448f35b7c769606",
+      "dependencies": []
+    },
+    {
+      "path": "scripts/authorized-factor-market.js",
+      "bytes": 6471,
+      "sha256": "002c6ba9f9dba8d424524df457e297078d4571c6432e16609d90a4435f8e52d8",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "src/core/factor-authorized-market-bridge.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "scripts/factor-eod-capture.js",
+      "bytes": 6576,
+      "sha256": "10c23d5bfa48f93af04f139468391278af01e55b1ab7f577e3b371e22f1f52eb",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "src/core/factor-evidence-capture.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "scripts/factor-horizon-neutral.js",
+      "bytes": 3525,
+      "sha256": "d0d73bca82dfabfa5c262cd56a4bfa4e18b88a114fd8f8130f088350d17c90ea",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "src/core/factor-industry-multihorizon.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "scripts/factor-maturity-link.js",
+      "bytes": 6632,
+      "sha256": "e733edb3798109141a599beb922c72efbf56c23324b11ea25f7f7e5a4ec7e73a",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "src/core/factor-maturity-manifest.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "scripts/factor-shadow-evolution.js",
+      "bytes": 3512,
+      "sha256": "5a6db86061bd6600debae33298e0898172e95dd2c68d5289671d7124ed197436",
+      "dependencies": [
+        "src/core/factor-shadow-evolution.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "scripts/factor-shadow-worker.js",
+      "bytes": 41899,
+      "sha256": "caaeb71874d8f5d80be68e1228b77353bd817502a0df9d17b2912ffca2698cd4",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "src/core/factor-candidate-prereg.js",
+        "src/core/factor-global-trial-budget.js",
+        "src/core/factor-maturity-manifest.js",
+        "src/core/factor-shadow-candidate-proposer.js",
+        "src/core/factor-shadow-evolution.js",
+        "src/core/factor-shadow-runtime-health.js",
+        "src/core/fayo-final-model-review.js",
+        "src/core/forward-tracking-store.js",
+        "src/core/local-model-learning-proposer.js",
+        "strategies/extended-factor-pack.json"
+      ]
+    },
+    {
+      "path": "scripts/factor-source-preflight.js",
+      "bytes": 2872,
+      "sha256": "3d90d0d5d6f3ef42c2c750682b542bf9659396837ad25e38eab6d5d30e85cff8",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "src/core/factor-authorized-market-bridge.js",
+        "src/core/factor-evidence-capture.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "scripts/sector-rotation-history.js",
+      "bytes": 7650,
+      "sha256": "7e919951b15f83a8fc5c1a579c7370a1be8a405c5aae2ed8f717b9f570135b4a",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/strategy/sector-rotation-history.js"
+      ]
+    },
+    {
+      "path": "src/core/a-share-calendar.js",
+      "bytes": 5416,
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/a-share-price-limit.js",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/account-process-lock.js",
+      "bytes": 2543,
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/account-reconciliation.js",
+      "bytes": 766,
+      "sha256": "31ae861a26b5b9faef15e846b2a8e3c8144a703ce6ac67647ab0d01b2b8dcbc7",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/bounded-evidence-json.js",
+      "bytes": 3544,
+      "sha256": "fc54054ee5034b4c909f448b6c5bd8c0b35f6c8366626a4e302f3b9364d69a30",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/close-response-replay.js",
+      "bytes": 6076,
+      "sha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/close-sequence-research.js",
+      "bytes": 6820,
+      "sha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/close-response-replay.js",
+        "src/core/high-low-spread-review.js",
+        "src/core/research-calendar-source.js",
+        "src/core/return-distribution.js"
+      ]
+    },
+    {
+      "path": "src/core/common-entry-risk.js",
+      "bytes": 5745,
+      "sha256": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+      "dependencies": [
+        "src/core/portfolio-risk-gate.js"
+      ]
+    },
+    {
+      "path": "src/core/corporate-actions.js",
+      "bytes": 2236,
+      "sha256": "18665555895f07518726cfbeb72ca7c5bab547275062690c26881c72907a0c25",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/corporate-settlements.js",
+      "bytes": 9847,
+      "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+      "dependencies": [
+        "src/core/corporate-actions.js",
+        "src/core/paper-account-ledger.js"
+      ]
+    },
+    {
+      "path": "src/core/daily-turnover-sanity.js",
+      "bytes": 1392,
+      "sha256": "1cc58d39ad9dbe1cc1c29942708cd89b9e5e1ef5dc0f599bce6f01c3be1e37f2",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/data-source-lineage.js",
+      "bytes": 7104,
+      "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/derivative-risk-research.js",
+      "bytes": 11420,
+      "sha256": "88f0c5121aa6b3d1e508131dca6c66f7cf7c1eeef5933d862ace9ae169cad1f0",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/eastmoney-current-board-members.js",
+      "bytes": 18142,
+      "sha256": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+      "dependencies": [
+        "src/core/market-snapshot-quote-time.js",
+        "src/core/research-curl-bytes.js"
+      ]
+    },
+    {
+      "path": "src/core/ecb-fx-daily.js",
+      "bytes": 9882,
+      "sha256": "02fe8e06f2ebb7555de16d84d0878dfea194b232730c0b2249279f2872160cbf",
+      "dependencies": [
+        "src/core/market-data-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/eia-spot-daily.js",
+      "bytes": 9274,
+      "sha256": "e2106f1bf42ed9adec67c7b32e736dc2d7bc1806a0a1768cd1f439331186824c",
+      "dependencies": [
+        "src/core/market-data-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/evolution-diagnostic-version.js",
+      "bytes": 8611,
+      "sha256": "3bcd1887996bdfaea4913e6b38bd0f77126abd81a24a171dda76f3f9c2186182",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/evolution-model-causality.js",
+      "bytes": 17648,
+      "sha256": "98549e347c7d2a237a85ffeaa7aec16866806462d6f80b38ddae142bd2481979",
+      "dependencies": [
+        "public/nova/shortline/factor-dictionary.mjs",
+        "public/nova/shortline/learning.mjs",
+        "public/nova/shortline/numeric-factors.js",
+        "src/core/historical-validation.js",
+        "src/core/python-native-bridge.js",
+        "src/core/python-three-round-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/evolution-research-statistics.js",
+      "bytes": 79338,
+      "sha256": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480",
+      "dependencies": [
+        "public/nova/shortline/sample-quality.js",
+        "scripts/factor-shadow-evolution.js",
+        "scripts/factor-shadow-worker.js",
+        "src/core/evolution-model-causality.js",
+        "src/core/factor-global-trial-budget.js",
+        "src/core/factor-maturity-manifest.js",
+        "src/core/factor-research-agent.js",
+        "src/core/fayo-final-model-review.js",
+        "src/core/forward-tracking-store.js",
+        "src/core/historical-execution-price-basis.js",
+        "src/core/historical-universe.js",
+        "src/core/historical-validation.js",
+        "src/core/independent-strategy-attribution.js",
+        "src/core/native-fourteen-evidence.js",
+        "src/core/ohlc-volatility-research.js",
+        "src/core/research-adaptive-moving-averages.js",
+        "src/core/research-causal-cycle.js",
+        "src/core/research-causal-diagnostics.js",
+        "src/core/research-moving-average-comparison.js",
+        "src/core/research-stage4-crossasset.js",
+        "src/core/research-stage4-indicator-evidence.js",
+        "src/core/research-stage4-validation-review.js",
+        "src/core/research-workspace-analytics.js",
+        "src/core/research-workspace-store.js",
+        "src/strategy/feed-quality.js",
+        "src/strategy/historical-indicator-dictionary.js",
+        "src/strategy/historical-session.js",
+        "src/strategy/research-v2-position-ledger-backtest.js",
+        "src/strategy/research-v2-strategy-service.js",
+        "strategies/a-share-strategy-pack.json",
+        "strategies/extended-factor-pack.json"
+      ]
+    },
+    {
+      "path": "src/core/evolution-workflow.js",
+      "bytes": 62365,
+      "sha256": "2d94a521a11a490e395830fdc89509dcd2d2fb480d2825cbd1dc60a56b6c7f5c",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/observed-market-timing.js",
+        "src/core/paper-plan-observer.js",
+        "src/core/research-decision-review.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/execution-risk.js",
+      "bytes": 1685,
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/factor-authorized-market-bridge.js",
+      "bytes": 4169,
+      "sha256": "3c789262bbcc99e8a02b617440ced0f5510c2b729a5ac159b44cc920582d2f57",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/market-data-center.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-candidate-prereg.js",
+      "bytes": 24633,
+      "sha256": "6e082d5864cc1d515b05ac0ddc3be56c7a6cd010d8209ca6c6b50e71c0a676ba",
+      "dependencies": [
+        "strategies/extended-factor-pack.json"
+      ]
+    },
+    {
+      "path": "src/core/factor-chain-readiness.js",
+      "bytes": 5725,
+      "sha256": "0f1663ded4bc965bbd286f056d87894bf08c08debbde3d0fa218cfa8e74890bd",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "scripts/factor-shadow-worker.js",
+        "src/core/factor-maturity-manifest.js",
+        "src/core/factor-shadow-evolution.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-daily-research-cycle.js",
+      "bytes": 10997,
+      "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5",
+      "dependencies": [
+        "scripts/authorized-factor-market.js",
+        "scripts/factor-eod-capture.js",
+        "scripts/factor-horizon-neutral.js",
+        "scripts/factor-maturity-link.js",
+        "scripts/factor-shadow-evolution.js",
+        "scripts/factor-shadow-worker.js",
+        "scripts/factor-source-preflight.js",
+        "src/core/factor-authorized-market-bridge.js",
+        "src/core/factor-chain-readiness.js",
+        "src/core/factor-maturity-manifest.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-evidence-capture.js",
+      "bytes": 6625,
+      "sha256": "34de258e841f23e9349ef7352ce0d4e2807b76743e92572a00799138368fd228",
+      "dependencies": [
+        "src/core/factor-shadow-evolution.js",
+        "src/core/factor-size-style-evidence.js",
+        "src/core/quant-picks-eod-freeze.js",
+        "strategies/extended-factor-pack.json"
+      ]
+    },
+    {
+      "path": "src/core/factor-global-trial-budget.js",
+      "bytes": 12226,
+      "sha256": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/factor-industry-multihorizon.js",
+      "bytes": 16983,
+      "sha256": "a34b17f24b077b43ebcab64d55a38dabdb24c3f618e48fa4c6826c27753f770e",
+      "dependencies": [
+        "src/core/factor-maturity-manifest.js",
+        "src/core/factor-shadow-evolution.js",
+        "src/core/factor-size-style-evidence.js",
+        "src/core/forward-signal-observer.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-learning-reliability.js",
+      "bytes": 17662,
+      "sha256": "25d918e311804be7af5ba1f4d70569d99ae1bd06074cbee3bd2f27f28b1fbb81",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/factor-marginal-contribution.js",
+      "bytes": 11243,
+      "sha256": "8da61db39556a65c0c37049e712ba63fe73e5b76f74d9f3cf5e6613a6cefe8f9",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/factor-maturity-manifest.js",
+      "bytes": 9140,
+      "sha256": "412279c5ae8dd7a168d4d5cffd78622f26cd7650abc37b541b85d36085e0cd2a",
+      "dependencies": [
+        "src/core/factor-shadow-evolution.js",
+        "src/core/forward-signal-observer.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-model-comparison.js",
+      "bytes": 15224,
+      "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14",
+      "dependencies": [
+        "public/nova/shortline/numeric-factors.js",
+        "src/core/fayo-final-model-review.js",
+        "src/core/fayo-model-evidence-audit.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-redundancy.js",
+      "bytes": 12263,
+      "sha256": "ee7b02cd013dd04eee658a19fb44edc15694b3646ee19d010c77572bf13b6c9b",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/factor-research-agent.js",
+      "bytes": 23460,
+      "sha256": "298fef4ff2c940d24d10edb23874ea398137e4c0d62360470d826a2492a404af",
+      "dependencies": [
+        "scripts/factor-shadow-evolution.js",
+        "src/core/factor-candidate-prereg.js",
+        "src/core/factor-daily-research-cycle.js",
+        "src/core/factor-maturity-manifest.js",
+        "src/core/forward-tracking-store.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-shadow-candidate-proposer.js",
+      "bytes": 11171,
+      "sha256": "e08eb736b9292c0965035ba69e8e420b6ba30cc21188a9cfd89dad8bd85ff74e",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/factor-shadow-evolution.js",
+      "bytes": 47290,
+      "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+      "dependencies": [
+        "src/core/factor-candidate-prereg.js",
+        "src/core/factor-learning-reliability.js",
+        "src/core/factor-marginal-contribution.js",
+        "src/core/factor-model-comparison.js",
+        "src/core/factor-redundancy.js",
+        "src/core/factor-size-style-evidence.js",
+        "src/core/forward-rule-audit.js",
+        "src/core/forward-signal-observer.js",
+        "src/core/market-shock-learning-gate.js",
+        "strategies/extended-factor-pack.json"
+      ]
+    },
+    {
+      "path": "src/core/factor-shadow-runtime-health.js",
+      "bytes": 5182,
+      "sha256": "87b6569a02691a23464d218ec85d7ea147ef6cc05ba950e6895be4a4bfe3abc1",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/fayo-final-model-review.js"
+      ]
+    },
+    {
+      "path": "src/core/factor-size-style-evidence.js",
+      "bytes": 7448,
+      "sha256": "3f66f65d980aeeb12fd9c1bcec3865dba1d713a7aa88d6ee295e2829f3623cef",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/fayo-final-model-review.js",
+      "bytes": 13615,
+      "sha256": "8f92a66ab460c5fd8be94241bd5ff7e29fc4364202e7d888c26e23f3820b9bfa",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/fayo-institutional-review.js",
+      "bytes": 8534,
+      "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/fayo-model-evidence-audit.js",
+      "bytes": 12438,
+      "sha256": "1e0b797c8d700ee01e813c4f8a8a53a287e67b7dbb21dfe3b76420d98809b557",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/forward-rule-audit.js",
+      "bytes": 6703,
+      "sha256": "b0dad1f6dadfc0cc1d93e9485b90f3b8648ef31276cacb8e07c7f83a1c848a2f",
+      "dependencies": [
+        "src/core/forward-signal-observer.js"
+      ]
+    },
+    {
+      "path": "src/core/forward-signal-observer.js",
+      "bytes": 7773,
+      "sha256": "bb1d0b8bfebec9b9effd65e9f4093041ec27d3c3d43ffd9d14b03fad54170cc6",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/forward-tracking-store.js",
+      "bytes": 12856,
+      "sha256": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/bounded-evidence-json.js",
+        "src/core/forward-rule-audit.js",
+        "src/core/forward-signal-observer.js",
+        "src/core/process-file-lock.js"
+      ]
+    },
+    {
+      "path": "src/core/high-low-spread-review.js",
+      "bytes": 3239,
+      "sha256": "57516c5e14ad40a14c95eafb5d66c52a1ad06bd12aa871bb97c23aa73869f252",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/historical-execution-price-basis.js",
+      "bytes": 2449,
+      "sha256": "a067f1668a21695d044f722b15b040ceead80a2f9975807cb732574406434d1c",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/historical-universe.js",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "dependencies": [
+        "src/core/historical-execution-price-basis.js",
+        "src/core/trading-fees.js"
+      ]
+    },
+    {
+      "path": "src/core/historical-validation.js",
+      "bytes": 9131,
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+      "dependencies": [
+        "src/core/common-entry-risk.js",
+        "src/core/corporate-actions.js",
+        "src/core/corporate-settlements.js",
+        "src/core/fayo-institutional-review.js",
+        "src/core/historical-execution-price-basis.js",
+        "src/core/historical-universe.js",
+        "src/core/market-evidence-quality.js",
+        "src/core/trading-fees.js",
+        "src/strategy/holdout-backtest.js",
+        "src/strategy/research-v2-position-ledger-backtest.js"
+      ]
+    },
+    {
+      "path": "src/core/independent-strategy-attribution.js",
+      "bytes": 15511,
+      "sha256": "cec245d24c448a5b1a1bb9648d6da00a4e80df819c5c9e014fdfd4df5d0c5bbc",
+      "dependencies": [
+        "src/core/historical-execution-price-basis.js",
+        "src/core/historical-universe.js",
+        "src/core/historical-validation.js",
+        "src/core/observed-market-timing.js",
+        "src/strategy/historical-session.js"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-evolution.js",
+      "bytes": 25689,
+      "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/investment-assistant-preferences.js",
+      "bytes": 16471,
+      "sha256": "011f0883be1e3a696e02e0048f54126c13e18def5b9593942b40045cefeee914",
+      "dependencies": [
+        "src/core/a-share-calendar.js"
+      ]
+    },
+    {
+      "path": "src/core/kline-source-continuity.js",
+      "bytes": 10088,
+      "sha256": "4143d55d4fea70cebb545942d336d18b079aa5f52ea1c0501c357d68e1cc3ba5",
+      "dependencies": [
+        "src/core/a-share-calendar.js"
+      ]
+    },
+    {
+      "path": "src/core/linked-market-intelligence.js",
+      "bytes": 17327,
+      "sha256": "8b65f848c1ca42401b5e303632d9b65581f2d4c5688840390867f7f4a2e30646",
+      "dependencies": [
+        "src/core/stock-intelligence-memory.js",
+        "src/strategy/market-sector-pattern-linkage.js",
+        "src/strategy/pattern-outcome-study.js",
+        "src/strategy/sector-relations.js"
+      ]
+    },
+    {
+      "path": "src/core/local-model-learning-proposer.js",
+      "bytes": 12424,
+      "sha256": "5eb407844a2084bc16f149115f39fd3e3ef196643b352d8fc66f6bde2eca0027",
+      "dependencies": [
+        "public/nova/shortline/catalog.json",
+        "public/nova/shortline/factor-dictionary.mjs",
+        "src/core/factor-candidate-prereg.js",
+        "src/core/factor-shadow-candidate-proposer.js"
+      ]
+    },
+    {
+      "path": "src/core/market-breadth.js",
+      "bytes": 12401,
+      "sha256": "4709b8a7cd217728dc1d2649c975d879996224802c004dbbef2b73dc8144130b",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/market-snapshot-quote-time.js",
+        "src/core/quote-observation-view.js",
+        "src/core/return-distribution.js"
+      ]
+    },
+    {
+      "path": "src/core/market-data-center.js",
+      "bytes": 16702,
+      "sha256": "2deaeac74ad55011aabc4ebaa5e61f7f4af36598e281b8a816adb632dbbd669b",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/account-process-lock.js",
+        "src/core/historical-validation.js",
+        "src/core/market-data-evidence.js",
+        "src/core/market-feed-consensus.js",
+        "src/core/market-request-governor.js",
+        "src/core/paper-session.js",
+        "src/core/research-calendar-source.js",
+        "src/core/research-workspace-store.js",
+        "src/server/settings-paths.js"
+      ]
+    },
+    {
+      "path": "src/core/market-data-evidence.js",
+      "bytes": 33275,
+      "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+      "dependencies": [
+        "src/core/data-source-lineage.js",
+        "src/core/ecb-fx-daily.js",
+        "src/core/eia-spot-daily.js",
+        "src/core/market-data-center.js",
+        "src/core/market-feed-consensus.js",
+        "src/core/research-workspace-store.js",
+        "src/core/sec-companyfacts.js",
+        "src/core/szse-etf-monthly.js",
+        "src/core/treasury-yield-curve.js",
+        "src/core/worldbank-indicators.js"
+      ]
+    },
+    {
+      "path": "src/core/market-evidence-quality.js",
+      "bytes": 3819,
+      "sha256": "1cca78660fc28a6d9e7a99c565619fc66cb07712f105286ab80b815df81cbf73",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/market-feed-consensus.js",
+      "bytes": 14671,
+      "sha256": "8d840f3fe9d43020be6304202db6a3d3d8db15c5dcf050c7ff7b42a340ae161f",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/daily-turnover-sanity.js",
+        "src/core/data-source-lineage.js",
+        "src/core/historical-validation.js",
+        "src/core/market-evidence-quality.js"
+      ]
+    },
+    {
+      "path": "src/core/market-linkage-history.js",
+      "bytes": 20856,
+      "sha256": "4522552cb322064f159175009e8c9aa6b29632e59a8555b52c2a351f0cd6e4d3",
+      "dependencies": [
+        "src/core/market-sector-stock-linkage.js"
+      ]
+    },
+    {
+      "path": "src/core/market-regime.js",
+      "bytes": 3328,
+      "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/market-request-governor.js",
+      "bytes": 26240,
+      "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/market-sector-stock-linkage.js",
+      "bytes": 16717,
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/market-shock-learning-gate.js",
+      "bytes": 6649,
+      "sha256": "3163acb1228954d46cfd0e4a01e39fbf73d6f2c84c3cec7a3bf3362adc5ef856",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/market-snapshot-quote-time.js",
+      "bytes": 6059,
+      "sha256": "29e881a8822c4f358f97c8438d687352d36499d32e1120f04d7e7e57574b45dc",
+      "dependencies": [
+        "src/core/a-share-calendar.js"
+      ]
+    },
+    {
+      "path": "src/core/model-forward-evaluation.js",
+      "bytes": 37836,
+      "sha256": "e943854e88dc8495bc47316a9dcbd57832371f2ffd4304473054c29beb2967fa",
+      "dependencies": [
+        "src/core/factor-model-comparison.js",
+        "src/core/fayo-final-model-review.js",
+        "src/core/fayo-model-evidence-audit.js",
+        "src/core/research-problem-intake.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/multi-strategy-engine.js",
+      "bytes": 3661,
+      "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+      "dependencies": [
+        "src/core/market-regime.js",
+        "src/core/strategy-engine.js",
+        "src/core/strategy-ensemble-research.js"
+      ]
+    },
+    {
+      "path": "src/core/native-fourteen-evidence.js",
+      "bytes": 3535,
+      "sha256": "8dded3f5fed3cc48d54dea7ab37d95eac88e2495d4611b3d97633fbbd0800fd3",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/native-pattern-receipt.js",
+      "bytes": 2580,
+      "sha256": "dca5e68f6c156270ac29362b69fbe47b6ab06ac8bd60257297c2018d9df2feff",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/native-strategy-daily-runner.js",
+      "bytes": 17873,
+      "sha256": "5f4be9557c2d860f92336143fde5c322a9957c8c68be22cf012f90f81374d5b4",
+      "dependencies": [
+        "bazi.js",
+        "myrules.js",
+        "src/core/historical-validation.js",
+        "src/core/multi-strategy-engine.js",
+        "src/core/native-fourteen-evidence.js",
+        "src/core/python-three-round-evidence.js",
+        "src/core/strategy-evidence-replay.js",
+        "strategies/a-share-strategy-pack.json"
+      ]
+    },
+    {
+      "path": "src/core/native-strategy-experiment-view.js",
+      "bytes": 7949,
+      "sha256": "00389ac404f8cf5f2035d03280c4c68cffac46545a9d053b58a502a8dc729d4a",
+      "dependencies": [
+        "src/core/native-strategy-experiment.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/native-strategy-experiment.js",
+      "bytes": 20508,
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "dependencies": [
+        "src/core/account-process-lock.js",
+        "src/core/bounded-evidence-json.js",
+        "src/core/historical-validation.js",
+        "src/core/independent-strategy-attribution.js",
+        "src/core/research-workspace-store.js",
+        "src/core/strategy-portfolio-lab.js",
+        "src/core/unified-run-audit.js"
+      ]
+    },
+    {
+      "path": "src/core/native-technical-pattern-evidence.js",
+      "bytes": 5192,
+      "sha256": "38b949b93335b98edcc1c324a67b35873b1bb25c86e1bfdba3e735eace49d247",
+      "dependencies": [
+        "analysis.js",
+        "src/core/research-pattern-candidates.js"
+      ]
+    },
+    {
+      "path": "src/core/observed-market-regime.js",
+      "bytes": 2410,
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2",
+      "dependencies": [
+        "src/core/market-breadth.js",
+        "src/core/market-regime.js",
+        "src/core/observed-market-timing.js"
+      ]
+    },
+    {
+      "path": "src/core/observed-market-timing.js",
+      "bytes": 5854,
+      "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e",
+      "dependencies": [
+        "src/core/a-share-calendar.js"
+      ]
+    },
+    {
+      "path": "src/core/ohlc-volatility-research.js",
+      "bytes": 8104,
+      "sha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+      "dependencies": [
+        "src/core/close-sequence-research.js",
+        "src/core/high-low-spread-review.js",
+        "src/strategy/feed-quality.js"
+      ]
+    },
+    {
+      "path": "src/core/optional-research-view.js",
+      "bytes": 4527,
+      "sha256": "072aaae0951abc0c740abc77a3e24a3ad54297f2206965f50d4ae1ea1cccc5e4",
+      "dependencies": [
+        "config/data-source-catalog.json",
+        "src/strategy/issuer-event-linkage.js"
+      ]
+    },
+    {
+      "path": "src/core/paper-account-ledger.js",
+      "bytes": 12054,
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "dependencies": [
+        "src/core/paper-fill-evidence.js",
+        "src/core/process-file-lock.js"
+      ]
+    },
+    {
+      "path": "src/core/paper-account-reconciliation.js",
+      "bytes": 12236,
+      "sha256": "bce7601fbe4869278a9e9a1d1de5822525d9226423226e6d4fdde16b9f71ed77",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/paper-decision-plan.js",
+      "bytes": 27809,
+      "sha256": "0737bc0b7c5c151da6f16438062e09ef325dfd72100b2fba5395d842b84863fe",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/paper-fill-evidence.js",
+        "src/core/paper-plan-entry-binding.js",
+        "src/core/paper-plan-observer.js",
+        "src/core/quote-observation-view.js",
+        "src/core/research-opportunity-review.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/paper-fill-evidence.js",
+      "bytes": 7046,
+      "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/a-share-price-limit.js",
+        "src/core/paper-input-provenance.js"
+      ]
+    },
+    {
+      "path": "src/core/paper-input-provenance.js",
+      "bytes": 7902,
+      "sha256": "fcf8c2b761834d86cbfb15b00b9b2af6846571907cb0f2a58d487e4f0ef0484f",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/paper-plan-entry-binding.js",
+      "bytes": 2865,
+      "sha256": "b566afc5830abd3b5de837f8602eab11d4ee42f3fa6eee09c956f0a9225676b5",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/quote-observation-view.js"
+      ]
+    },
+    {
+      "path": "src/core/paper-plan-observer.js",
+      "bytes": 23776,
+      "sha256": "cf20821874d16a63d1b6926d43fea3aceff7e7b56b0d98484b2a2d7145824f17",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/paper-decision-plan.js",
+        "src/core/paper-fill-evidence.js",
+        "src/core/paper-input-provenance.js",
+        "src/core/quote-observation-view.js",
+        "src/core/trading-fees.js"
+      ]
+    },
+    {
+      "path": "src/core/paper-replay.js",
+      "bytes": 12439,
+      "sha256": "64fe35131c6a2b3bb7620a85166217318e91ec31ef3c2840d44b8e89c4d7657f",
+      "dependencies": [
+        "src/core/corporate-actions.js",
+        "src/core/execution-risk.js",
+        "src/core/historical-execution-price-basis.js",
+        "src/core/historical-validation.js",
+        "src/core/paper-account-reconciliation.js",
+        "src/core/performance-statistics.js",
+        "src/core/portfolio-risk-gate.js",
+        "src/strategy/historical-session.js",
+        "src/strategy/universe-scanner.js"
+      ]
+    },
+    {
+      "path": "src/core/paper-session.js",
+      "bytes": 13927,
+      "sha256": "30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b",
+      "dependencies": [
+        "src/core/account-process-lock.js",
+        "src/core/account-reconciliation.js",
+        "src/core/historical-execution-price-basis.js",
+        "src/core/historical-validation.js",
+        "src/core/paper-replay.js",
+        "src/core/trading-fees.js"
+      ]
+    },
+    {
+      "path": "src/core/parallel-market.js",
+      "bytes": 6496,
+      "sha256": "81fc4e08830e2e3e06ad79b5679dbe7766f0c3856fc70bae4d0ead8c4bf3278b",
+      "dependencies": [
+        "src/core/market-data-center.js",
+        "src/core/public-quote-redirect-policy.js"
+      ]
+    },
+    {
+      "path": "src/core/performance-statistics.js",
+      "bytes": 3214,
+      "sha256": "1912ebeb95265f44f6c67bd312126a04d21ba006279f72fac52965d7244a484a",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/portfolio-risk-gate.js",
+      "bytes": 2020,
+      "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/price-event-research-agent.js",
+      "bytes": 16040,
+      "sha256": "215e81854a936b8821a37ae927449cabd7beb493199c026d00a0c7e54d1dfcb7",
+      "dependencies": [
+        "src/core/research-decision-review.js",
+        "src/strategy/a-share-patterns.js",
+        "src/strategy/feed-quality.js",
+        "src/strategy/kline-bar-validation.js"
+      ]
+    },
+    {
+      "path": "src/core/process-file-lock.js",
+      "bytes": 3468,
+      "sha256": "8481786e450c12abdb3d141a86accbc8cc8c0ef4f3719093cc5c7ce3aaae33fa",
+      "dependencies": [
+        "src/core/account-process-lock.js",
+        "src/core/bounded-evidence-json.js"
+      ]
+    },
+    {
+      "path": "src/core/public-market-context.js",
+      "bytes": 13377,
+      "sha256": "f8cca8b1148c0636986446ef3af7c99c33af077c21aadadb58c0663ec5c02c27",
+      "dependencies": [
+        "src/core/derivative-risk-research.js",
+        "src/core/research-curl-bytes.js"
+      ]
+    },
+    {
+      "path": "src/core/public-market.js",
+      "bytes": 9964,
+      "sha256": "6cb6e26537de29501040a0ccebbb494ee61327c4314a4129cd2fab0614c687b1",
+      "dependencies": [
+        "src/core/parallel-market.js",
+        "src/core/public-quote-redirect-policy.js"
+      ]
+    },
+    {
+      "path": "src/core/public-quote-redirect-policy.js",
+      "bytes": 685,
+      "sha256": "d4b9167804900a917409dde01ee1e0d14f7192518175d17af48ed0709f2fd19a",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/public-sector-research.js",
+      "bytes": 21004,
+      "sha256": "0c64919618f31dab9dac9a185d1f7741b01714122a9bc7d0a7a464ed90c90f9e",
+      "dependencies": [
+        "config/research-calendar-2026.json",
+        "src/core/eastmoney-current-board-members.js",
+        "src/core/trading-calendar.js",
+        "src/strategy/sector-relations.js"
+      ]
+    },
+    {
+      "path": "src/core/public-stock-financials.js",
+      "bytes": 16906,
+      "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+      "dependencies": [
+        "src/core/research-curl-bytes.js"
+      ]
+    },
+    {
+      "path": "src/core/public-stock-history.js",
+      "bytes": 17399,
+      "sha256": "d1254f1efa28588e809928d7209a08c6eb5c116c1f1e49cb6c593a2afccb2655",
+      "dependencies": [
+        "src/core/market-request-governor.js"
+      ]
+    },
+    {
+      "path": "src/core/public-stock-status-evidence.js",
+      "bytes": 17558,
+      "sha256": "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+      "dependencies": [
+        "src/core/research-curl-bytes.js"
+      ]
+    },
+    {
+      "path": "src/core/python-native-bridge.js",
+      "bytes": 3910,
+      "sha256": "afd963c3f7ac42219174b9ed1eb681a073ee4a68d83be6edd0a83a88196f1393",
+      "dependencies": [
+        "src/core/historical-validation.js",
+        "src/core/python-three-round-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/python-three-round-evidence.js",
+      "bytes": 1663,
+      "sha256": "ccd7b053be9a502eaba01e90d304a2e349a15d98520e57313c2d48d23207b574",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/quant-picks-eod-freeze.js",
+      "bytes": 5126,
+      "sha256": "6813893af62d66fa3f9c565bec92d378fa5ad685c6c3a3fc996adcf1fe75af0e",
+      "dependencies": [
+        "src/core/forward-signal-observer.js"
+      ]
+    },
+    {
+      "path": "src/core/quote-observation-view.js",
+      "bytes": 20035,
+      "sha256": "2df50906a8b5567763c117e210350a37b82c4d1274e06ca568447b5d21626ec8",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/kline-source-continuity.js"
+      ]
+    },
+    {
+      "path": "src/core/research-adaptive-moving-averages.js",
+      "bytes": 14253,
+      "sha256": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea",
+      "dependencies": [
+        "src/core/research-moving-average-comparison.js",
+        "src/strategy/historical-indicators.js"
+      ]
+    },
+    {
+      "path": "src/core/research-calendar-source.js",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/bounded-evidence-json.js",
+        "src/core/trading-calendar.js",
+        "src/strategy/kline-bar-validation.js"
+      ]
+    },
+    {
+      "path": "src/core/research-causal-cycle.js",
+      "bytes": 13621,
+      "sha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+      "dependencies": [
+        "src/core/research-adaptive-moving-averages.js",
+        "src/core/research-moving-average-comparison.js"
+      ]
+    },
+    {
+      "path": "src/core/research-causal-diagnostics.js",
+      "bytes": 17300,
+      "sha256": "227ebe42d830ea66aecddbae201bb504ab69cb79803c78ec15bca8c050bb52a1",
+      "dependencies": [
+        "src/core/historical-validation.js",
+        "src/core/native-fourteen-evidence.js",
+        "src/core/native-strategy-daily-runner.js",
+        "src/strategy/historical-indicators.js"
+      ]
+    },
+    {
+      "path": "src/core/research-curl-bytes.js",
+      "bytes": 5432,
+      "sha256": "305434d74a36558a7699b09365eff582f367d8621a4286d04f5a41e273b10d46",
+      "dependencies": [
+        "src/core/market-request-governor.js"
+      ]
+    },
+    {
+      "path": "src/core/research-daily-conclusion.js",
+      "bytes": 14999,
+      "sha256": "15c2fe9455a07fe751e178ce15b6b072892dae6a6f7c60417d71dfe776b409d5",
+      "dependencies": [
+        "src/core/research-workspace-decision.js",
+        "src/core/research-workspace-store.js",
+        "src/strategy/research-context-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/research-daily-notice.js",
+      "bytes": 12568,
+      "sha256": "b07849a427dbee94251da4ccc40d949cc1bb4196c599fb6e775e93590dbcc6a9",
+      "dependencies": [
+        "src/core/market-linkage-history.js",
+        "src/core/market-sector-stock-linkage.js",
+        "src/core/observed-market-timing.js",
+        "src/core/research-daily-conclusion.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/research-decision-review.js",
+      "bytes": 23099,
+      "sha256": "8eab8a3f03332c91ed18f1bc749977d2f9995af4039cebf88245ddb0932e135b",
+      "dependencies": [
+        "src/strategy/research-context-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/research-evaluation-protocol.js",
+      "bytes": 4524,
+      "sha256": "791aa9f8d371df3adc4ae508ce5f8d388b6fd764a6ac40a582baa9a8565a1240",
+      "dependencies": [
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/research-evidence-bundle.js",
+      "bytes": 16296,
+      "sha256": "34490c04c1f5fdaf8855cc220d8cc3f0d3e0788dab404160a04209ec7658cbe6",
+      "dependencies": [
+        "src/core/bounded-evidence-json.js",
+        "src/core/corporate-actions.js"
+      ]
+    },
+    {
+      "path": "src/core/research-fip.js",
+      "bytes": 2493,
+      "sha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-fracdiff.js",
+      "bytes": 1612,
+      "sha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-group-learning.js",
+      "bytes": 5991,
+      "sha256": "c70c180c0155ec9df3c8902fae3262f9e65bddcc98242f30cfac9965de34c742",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-interaction-study.js",
+      "bytes": 4145,
+      "sha256": "c9903e7eee123120415fa43d72c37426774e25e946412ef0dba82e17b0d08c46",
+      "dependencies": [
+        "src/core/factor-redundancy.js"
+      ]
+    },
+    {
+      "path": "src/core/research-job-metadata.js",
+      "bytes": 10693,
+      "sha256": "795e70e4b95c3c30d95118053dd6995e6bc3cda8c56ebba7d27cb065ec94a05e",
+      "dependencies": [
+        "src/core/bounded-evidence-json.js",
+        "src/core/runtime-trace.js"
+      ]
+    },
+    {
+      "path": "src/core/research-kalman-trend.js",
+      "bytes": 2863,
+      "sha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-knowledge-index.js",
+      "bytes": 16215,
+      "sha256": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb",
+      "dependencies": [
+        "src/core/model-forward-evaluation.js",
+        "src/core/research-problem-intake.js",
+        "src/core/research-storage-review.js",
+        "src/core/research-workspace-decision.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/research-momentum-split.js",
+      "bytes": 1767,
+      "sha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-moving-average-comparison.js",
+      "bytes": 11274,
+      "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85",
+      "dependencies": [
+        "src/strategy/historical-indicators.js"
+      ]
+    },
+    {
+      "path": "src/core/research-opportunity-review.js",
+      "bytes": 13166,
+      "sha256": "866cbbc3c295c37452d78b71c9ffa9b047f7e9849ac54c468e9c5da50eef8ca0",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-pattern-candidates.js",
+      "bytes": 5497,
+      "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-problem-intake.js",
+      "bytes": 19894,
+      "sha256": "004398852ed358f9597abaf7abf052dde87d6d1764e9beef88290f16adf284ad",
+      "dependencies": [
+        "src/core/model-forward-evaluation.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/research-review-metrics.js",
+      "bytes": 7035,
+      "sha256": "3ed7772c763495c2bd7cd1a0745dba9a734723de62a93ee367850acffa3b01ab",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-risk-adjusted-strength.js",
+      "bytes": 3847,
+      "sha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-rsrs.js",
+      "bytes": 2898,
+      "sha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-stage4-crossasset.js",
+      "bytes": 31317,
+      "sha256": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b",
+      "dependencies": [
+        "public/nova/shortline/sample-quality.js",
+        "src/core/research-evaluation-protocol.js",
+        "src/core/research-workspace-analytics.js",
+        "src/core/research-workspace-store.js",
+        "src/core/szse-etf-monthly.js"
+      ]
+    },
+    {
+      "path": "src/core/research-stage4-indicator-evidence.js",
+      "bytes": 8086,
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "dependencies": [
+        "src/core/research-causal-cycle.js",
+        "src/core/research-fip.js",
+        "src/core/research-fracdiff.js",
+        "src/core/research-kalman-trend.js",
+        "src/core/research-momentum-split.js",
+        "src/core/research-risk-adjusted-strength.js",
+        "src/core/research-rsrs.js",
+        "src/core/research-theil-sen.js",
+        "src/core/research-trend-scan-labels.js"
+      ]
+    },
+    {
+      "path": "src/core/research-stage4-validation-review.js",
+      "bytes": 19219,
+      "sha256": "13f03b1c7ea0ab311144fab1ad22ca951481db152aada3e1049b1479ac628660",
+      "dependencies": [
+        "public/nova/shortline/learning.mjs",
+        "public/nova/shortline/numeric-factors.js",
+        "src/core/evolution-model-causality.js",
+        "src/core/factor-redundancy.js",
+        "src/core/research-group-learning.js",
+        "src/core/research-interaction-study.js",
+        "src/core/research-stats-validity.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/research-stats-validity.js",
+      "bytes": 10062,
+      "sha256": "00d56570d86ec90bb0d22f87a0acdfe67e355026c8844ead6c591c67ea0deea0",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-storage-review.js",
+      "bytes": 11266,
+      "sha256": "6a79e361b02f7aa11e9355b80a233133fba13590599c78203d4ff7f2c000cf9c",
+      "dependencies": [
+        "src/core/research-job-metadata.js"
+      ]
+    },
+    {
+      "path": "src/core/research-theil-sen.js",
+      "bytes": 2328,
+      "sha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-trend-scan-labels.js",
+      "bytes": 3474,
+      "sha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/research-workspace-analytics.js",
+      "bytes": 29078,
+      "sha256": "151df66cc04ca5d1358100d0426f53273fc7b9a59f1cf93e77b83e8499267a1c",
+      "dependencies": [
+        "src/core/quote-observation-view.js",
+        "src/core/research-evaluation-protocol.js",
+        "src/core/research-review-metrics.js",
+        "src/core/research-workspace-decision.js",
+        "src/core/research-workspace-store.js",
+        "src/core/return-distribution.js"
+      ]
+    },
+    {
+      "path": "src/core/research-workspace-decision.js",
+      "bytes": 32231,
+      "sha256": "71ebcbda0ba77388d8acbf73187cfac1715852800e90720d8287def1f36ca608",
+      "dependencies": [
+        "src/core/market-sector-stock-linkage.js",
+        "src/core/multi-strategy-engine.js",
+        "src/core/python-three-round-evidence.js",
+        "src/core/research-decision-review.js",
+        "src/core/research-workspace-store.js",
+        "src/core/screening-research-context.js",
+        "src/strategy/rule-comparison.js",
+        "strategies/a-share-strategy-pack.json"
+      ]
+    },
+    {
+      "path": "src/core/research-workspace-diagnostics.js",
+      "bytes": 4208,
+      "sha256": "33da30c866807cc64c80608774c472d373a3a321cb6fe7e172307072754c5dfc",
+      "dependencies": [
+        "analysis.js",
+        "src/core/fayo-model-evidence-audit.js",
+        "src/core/research-workspace-decision.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "dependencies": [
+        "src/core/account-process-lock.js",
+        "src/core/bounded-evidence-json.js",
+        "src/core/research-job-metadata.js"
+      ]
+    },
+    {
+      "path": "src/core/research-workspace.js",
+      "bytes": 23251,
+      "sha256": "99a2c61e48a10791ef8bba58f7b772b38152f911ce3b4e15f144e5dbcc99088b",
+      "dependencies": [
+        "config/public-model-comparison-20261114.json",
+        "src/core/evolution-workflow.js",
+        "src/core/market-linkage-history.js",
+        "src/core/market-sector-stock-linkage.js",
+        "src/core/model-forward-evaluation.js",
+        "src/core/native-strategy-experiment-view.js",
+        "src/core/native-strategy-experiment.js",
+        "src/core/research-daily-conclusion.js",
+        "src/core/research-daily-notice.js",
+        "src/core/research-knowledge-index.js",
+        "src/core/research-problem-intake.js",
+        "src/core/research-review-metrics.js",
+        "src/core/research-storage-review.js",
+        "src/core/research-workspace-analytics.js",
+        "src/core/research-workspace-decision.js",
+        "src/core/research-workspace-diagnostics.js",
+        "src/core/research-workspace-store.js",
+        "src/core/runtime-trace.js",
+        "src/server/stock-observation-job.js"
+      ]
+    },
+    {
+      "path": "src/core/return-distribution.js",
+      "bytes": 2036,
+      "sha256": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/runtime-trace.js",
+      "bytes": 34881,
+      "sha256": "f1561ed3cecfa39ee48fbde62ad6d7afb0620e8a0b9e092be103dce7850c8ded",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/screening-research-context.js",
+      "bytes": 14228,
+      "sha256": "f0bcd2e36c4d88513330265646ff200b8896285cf84750a57cb8105bea540a2b",
+      "dependencies": [
+        "src/core/observed-market-timing.js",
+        "src/core/research-workspace-store.js",
+        "src/strategy/research-context-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/sec-companyfacts.js",
+      "bytes": 7405,
+      "sha256": "4d88be0366e81f2829338aa69f7931ca045ed0ffe6f1f8ef974db9da1b26a179",
+      "dependencies": [
+        "src/core/market-data-evidence.js"
+      ]
+    },
+    {
+      "path": "src/core/sector-breadth-market-bridge.js",
+      "bytes": 8813,
+      "sha256": "b3ac04d1e2b3e227c5ed214211fa6f24cd4391c6425045d3b3e4b9489244e65e",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/market-snapshot-quote-time.js",
+        "src/strategy/daily-sector-strength.js"
+      ]
+    },
+    {
+      "path": "src/core/sector-member-identity-proof.js",
+      "bytes": 4826,
+      "sha256": "2760a0a0971bd6c1250d8ab0f07a86ebe0140808d21d774cde0607fc6f5bcf39",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/sector-relations-capture-bridge.js",
+      "bytes": 14185,
+      "sha256": "82de7ef6933c5792e484d502c4b2cbcd46e7f6285b8fded46177d5f4d1776bbd",
+      "dependencies": [
+        "scripts/sector-rotation-history.js",
+        "src/core/sector-breadth-market-bridge.js",
+        "src/core/sector-member-identity-proof.js",
+        "src/core/trading-calendar.js"
+      ]
+    },
+    {
+      "path": "src/core/stock-intelligence-memory.js",
+      "bytes": 26648,
+      "sha256": "c3a8d0636f4096dd3189890b76b924f792752717d3b8e817d3a46a4048c8f26b",
+      "dependencies": [
+        "src/core/bounded-evidence-json.js",
+        "src/strategy/a-share-patterns.js",
+        "src/strategy/feed-quality.js"
+      ]
+    },
+    {
+      "path": "src/core/stock-observation-monitor.js",
+      "bytes": 7726,
+      "sha256": "9a675e3bce5ca143add36a93dc0a43236fe39521cbd047169ab111dcc5b2ea62",
+      "dependencies": [
+        "src/core/price-event-research-agent.js",
+        "src/core/stock-observation-queue.js",
+        "src/core/stock-observation-research.js",
+        "src/core/stock-research-followups.js",
+        "src/core/stock-research-watchlist.js",
+        "src/research/shortline-notice-scheduler.js",
+        "src/server/stock-observation-job.js"
+      ]
+    },
+    {
+      "path": "src/core/stock-observation-queue.js",
+      "bytes": 22883,
+      "sha256": "e1457e9ede6fa3e53dfaa777dd9f8e317e18049afe22da5ee2215bc9a8dd4d10",
+      "dependencies": [
+        "src/core/bounded-evidence-json.js"
+      ]
+    },
+    {
+      "path": "src/core/stock-observation-research.js",
+      "bytes": 22058,
+      "sha256": "756175b3c2902e864337b18d030bdff58ad693c564a639b1447cdb4729ba993d",
+      "dependencies": [
+        "src/core/linked-market-intelligence.js",
+        "src/core/price-event-research-agent.js",
+        "src/core/public-market-context.js",
+        "src/core/public-sector-research.js",
+        "src/core/public-stock-financials.js",
+        "src/core/public-stock-history.js",
+        "src/core/public-stock-status-evidence.js",
+        "src/core/research-calendar-source.js",
+        "src/core/research-decision-review.js",
+        "src/core/research-evidence-bundle.js",
+        "src/core/sector-relations-capture-bridge.js",
+        "src/core/stock-intelligence-memory.js",
+        "src/core/stock-observation-store.js",
+        "src/core/stock-research-followups.js",
+        "src/core/stock-research-watchlist.js",
+        "src/strategy/a-share-patterns.js",
+        "src/strategy/pattern-outcome-study.js",
+        "src/strategy/research36-observation.js",
+        "src/strategy/research36.js",
+        "src/strategy/sector-relations.js"
+      ]
+    },
+    {
+      "path": "src/core/stock-observation-store.js",
+      "bytes": 16729,
+      "sha256": "58b0d62527bd417e06710b766211185e062edcaf8447132154046125ec66f60c",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/stock-research-followups.js",
+      "bytes": 16757,
+      "sha256": "e3565e68c786cee8a12ca8b7b2838dfcd7238cce505e76b1ec18c7b9cdf08e0a",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/stock-research-watchlist.js",
+      "bytes": 19340,
+      "sha256": "419cbbdd2a3ec5db8aa433ac7a5c1b38f69d0fd7861408ce894bd86a5923d57f",
+      "dependencies": [
+        "src/core/research-calendar-source.js"
+      ]
+    },
+    {
+      "path": "src/core/strategy-engine.js",
+      "bytes": 4554,
+      "sha256": "ea4fd27d8ac5044088da462a782060328eca7bfc99e229303b7f41acef6243b9",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/strategy-ensemble-research.js",
+      "bytes": 10316,
+      "sha256": "238cbb699c451327616a263440f4faf80ccb2ae6dd86e6ab5af11c7876c8a944",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/observed-market-regime.js",
+        "src/core/observed-market-timing.js",
+        "src/core/strategy-engine.js",
+        "src/strategy/research-context-evidence.js",
+        "src/strategy/strategy-input-provenance.js"
+      ]
+    },
+    {
+      "path": "src/core/strategy-evidence-replay.js",
+      "bytes": 9341,
+      "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+      "dependencies": [
+        "src/core/historical-validation.js",
+        "src/core/independent-strategy-attribution.js",
+        "src/core/observed-market-timing.js"
+      ]
+    },
+    {
+      "path": "src/core/strategy-portfolio-lab.js",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "dependencies": [
+        "src/core/common-entry-risk.js",
+        "src/core/corporate-settlements.js",
+        "src/core/execution-risk.js",
+        "src/core/historical-execution-price-basis.js",
+        "src/core/historical-universe.js",
+        "src/core/historical-validation.js",
+        "src/core/independent-strategy-attribution.js",
+        "src/core/trading-fees.js",
+        "src/strategy/historical-session.js"
+      ]
+    },
+    {
+      "path": "src/core/szse-etf-monthly.js",
+      "bytes": 7850,
+      "sha256": "f804eba506c9b4c2dc4554661510ebddc8b4b91150c5dbf9f5cfb939b0aac494",
+      "dependencies": [
+        "src/core/market-data-evidence.js",
+        "src/core/research-workspace-store.js"
+      ]
+    },
+    {
+      "path": "src/core/trading-calendar.js",
+      "bytes": 1875,
+      "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+      "dependencies": [
+        "src/core/a-share-calendar.js"
+      ]
+    },
+    {
+      "path": "src/core/trading-fees.js",
+      "bytes": 7559,
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/treasury-yield-curve.js",
+      "bytes": 4172,
+      "sha256": "6440aa71e1b7a3aafd8e794e044b24c0f0d3ac1d9e00ca20bb35d697dd473e36",
+      "dependencies": [
+        "src/core/ecb-fx-daily.js",
+        "src/core/market-data-evidence.js",
+        "src/core/public-market.js"
+      ]
+    },
+    {
+      "path": "src/core/unified-run-audit.js",
+      "bytes": 1802,
+      "sha256": "beecf0aff05505d06e24f54478881f0869df98d2fdf577d010350dae10425434",
+      "dependencies": []
+    },
+    {
+      "path": "src/core/worldbank-indicators.js",
+      "bytes": 7218,
+      "sha256": "b4f2fcacf3d5e2c5752e65387797a6d66d63a63ef88ba10ae2722f6b3ea65ca2",
+      "dependencies": [
+        "src/core/market-data-evidence.js"
+      ]
+    },
+    {
+      "path": "src/research/automatic-research.js",
+      "bytes": 23461,
+      "sha256": "e62b76909f2698c6849595cd87dcb5e939f1557dd3e20e7e3d2e2a2315db36e6",
+      "dependencies": [
+        "src/core/linked-market-intelligence.js",
+        "src/core/research-calendar-source.js",
+        "src/core/research-evidence-bundle.js",
+        "src/core/research-workspace-decision.js",
+        "src/core/research-workspace.js",
+        "src/core/stock-observation-store.js",
+        "src/research/public-history-fallback.js",
+        "src/strategy/research36-observation.js"
+      ]
+    },
+    {
+      "path": "src/research/public-history-fallback.js",
+      "bytes": 2594,
+      "sha256": "e53cc31ba4652d0a604042aab36a948052b888bf68b7e0ee8a6f1dc4d4ccfb4d",
+      "dependencies": [
+        "src/core/public-stock-history.js",
+        "src/core/research-curl-bytes.js"
+      ]
+    },
+    {
+      "path": "src/research/shortline-notice-scheduler.js",
+      "bytes": 6539,
+      "sha256": "02791b9a7f9886b01a61362bbfab4ee9e742639c1d7d9bff5f6711f07a1aa561",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/research-workspace-store.js",
+        "src/research/shortline-review-notice-policy.js",
+        "src/research/shortline/web-notices.mjs"
+      ]
+    },
+    {
+      "path": "src/research/shortline-review-notice-policy.js",
+      "bytes": 2297,
+      "sha256": "4e8c0eeeb9f3604369b022f88658fb840a978d79ff451d7a7d911c07fea8d09a",
+      "dependencies": [
+        "src/core/investment-assistant-preferences.js"
+      ]
+    },
+    {
+      "path": "src/research/shortline/bark-notice.mjs",
+      "bytes": 1188,
+      "sha256": "e04974a72683e8118d6cd69f1ae8b6fc9579a3f04d09354b07c150e64a43e1c6",
+      "dependencies": []
+    },
+    {
+      "path": "src/research/shortline/web-notices.mjs",
+      "bytes": 20291,
+      "sha256": "6163658a14a7d47b2dc6768372dcbfa8ad7733c14a780f4f2d51dae74903dfe4",
+      "dependencies": [
+        "public/nova/shortline/learning.mjs",
+        "public/nova/shortline/review.mjs",
+        "public/nova/shortline/settings.mjs",
+        "src/core/account-process-lock.js",
+        "src/core/market-data-center.js",
+        "src/core/research-workspace-store.js",
+        "src/research/shortline-review-notice-policy.js",
+        "src/research/shortline/bark-notice.mjs"
+      ]
+    },
+    {
+      "path": "src/server/settings-paths.js",
+      "bytes": 6025,
+      "sha256": "e5be28a05381c9ca4bdc5cd4ce2963eab5b95c2b1ed5c750c767aa5154d6b46f",
+      "dependencies": []
+    },
+    {
+      "path": "src/server/stock-observation-job.js",
+      "bytes": 6216,
+      "sha256": "6d35af78873b1b0f1bd0e24b287578ef238f6613d1452dee8bd4fae641174586",
+      "dependencies": [
+        "src/core/public-sector-research.js",
+        "src/core/research-workspace.js",
+        "src/core/stock-observation-monitor.js",
+        "src/core/stock-observation-research.js",
+        "src/research/shortline-notice-scheduler.js",
+        "src/server/worker-admission-budget.js",
+        "src/server/worker-commit-permit.js"
+      ]
+    },
+    {
+      "path": "src/server/worker-admission-budget.js",
+      "bytes": 13928,
+      "sha256": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+      "dependencies": []
+    },
+    {
+      "path": "src/server/worker-commit-permit.js",
+      "bytes": 604,
+      "sha256": "7cd13aa08c7cf22f22d4cc1f3d186cd444816d97d985a642f265eefe23423521",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/a-share-patterns.js",
+      "bytes": 11318,
+      "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398",
+      "dependencies": [
+        "src/strategy/feed-quality.js"
+      ]
+    },
+    {
+      "path": "src/strategy/daily-sector-strength.js",
+      "bytes": 8976,
+      "sha256": "dc97f572e46e1c40e472c06f3feb9e19f5d79c59f5dcf001f180dc19f267c9ff",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/early-opportunity-research.js",
+      "bytes": 18779,
+      "sha256": "480802fe3d186a39a2e348ae0919fd3b5ba1b2db109d73d0cdc9da399f852b27",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/observed-market-timing.js",
+        "src/strategy/feed-quality.js",
+        "src/strategy/issuer-event-linkage.js",
+        "src/strategy/research-context-evidence.js"
+      ]
+    },
+    {
+      "path": "src/strategy/extended-factor-engine.js",
+      "bytes": 6972,
+      "sha256": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d",
+      "dependencies": [
+        "strategies/extended-factor-pack.json"
+      ]
+    },
+    {
+      "path": "src/strategy/feed-quality.js",
+      "bytes": 8062,
+      "sha256": "763b3568ab1ded56a570745bb5582a6c4fdb5546a8404261b25ac94bb253a4df",
+      "dependencies": [
+        "src/strategy/historical-indicators.js",
+        "src/strategy/kline-bar-validation.js"
+      ]
+    },
+    {
+      "path": "src/strategy/historical-indicator-dictionary.js",
+      "bytes": 3924,
+      "sha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/historical-indicators.js",
+      "bytes": 6402,
+      "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "dependencies": [
+        "src/strategy/kline-bar-validation.js"
+      ]
+    },
+    {
+      "path": "src/strategy/historical-session.js",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "dependencies": [
+        "src/core/a-share-price-limit.js",
+        "src/core/historical-execution-price-basis.js"
+      ]
+    },
+    {
+      "path": "src/strategy/holdout-backtest.js",
+      "bytes": 808,
+      "sha256": "1b088076c715342ad91c80b638715220acff657824686f6e3f8491615383b218",
+      "dependencies": [
+        "src/strategy/research-v2-position-ledger-backtest.js"
+      ]
+    },
+    {
+      "path": "src/strategy/issuer-event-linkage.js",
+      "bytes": 13340,
+      "sha256": "d87794bafa0a670e4a6ce2c3baeac6a1acfdb5ebfef94ad44804068cc258aae2",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/kline-bar-validation.js",
+      "bytes": 3536,
+      "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/limit-ladder-engine.js",
+      "bytes": 220,
+      "sha256": "ed957cca63c6f96ab60e43d6b874895377ae3819d67ffc2ed474d99fd907eb9f",
+      "dependencies": [
+        "src/strategy/research-v2-limit-ladder-engine.js"
+      ]
+    },
+    {
+      "path": "src/strategy/market-sector-pattern-linkage.js",
+      "bytes": 7851,
+      "sha256": "d7fb14a21c086565b5d6f0a9f7fb844bfea00fbee52c5a034bf4e8af4e7225fe",
+      "dependencies": [
+        "src/strategy/market-sector-resilience.js",
+        "src/strategy/research-context-evidence.js"
+      ]
+    },
+    {
+      "path": "src/strategy/market-sector-resilience.js",
+      "bytes": 5294,
+      "sha256": "6e0dba037e8b0803b809d6b9a12d4030ea32a0f91e6cd605f713657d653b4adb",
+      "dependencies": [
+        "src/core/observed-market-timing.js",
+        "src/strategy/research-context-evidence.js"
+      ]
+    },
+    {
+      "path": "src/strategy/model-features.js",
+      "bytes": 1277,
+      "sha256": "0ae39307b545963521176aac79ba6f4d676d14ab022793ed2159406af4aa372c",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/multihorizon-relative-strength.js",
+      "bytes": 2560,
+      "sha256": "5e7122651b0f3f300fe8ff79d22ad9c661eba8d219c603f6602ac79825456728",
+      "dependencies": [
+        "src/strategy/feed-quality.js",
+        "src/strategy/research-context-evidence.js"
+      ]
+    },
+    {
+      "path": "src/strategy/pattern-outcome-study.js",
+      "bytes": 14037,
+      "sha256": "5ba3a40c6387212eda96f5cc9dfc2852cc0c72c7ffae7cd408365fed46a1a145",
+      "dependencies": [
+        "src/strategy/a-share-patterns.js",
+        "src/strategy/feed-quality.js"
+      ]
+    },
+    {
+      "path": "src/strategy/position-ledger-backtest.js",
+      "bytes": 14307,
+      "sha256": "71a4e83248a1779e0d6d0aceb86624c2e67dab3b4274d0866ee38e35c24cab13",
+      "dependencies": [
+        "src/core/common-entry-risk.js",
+        "src/core/corporate-actions.js",
+        "src/core/corporate-settlements.js",
+        "src/core/execution-risk.js",
+        "src/core/historical-universe.js",
+        "src/core/portfolio-risk-gate.js",
+        "src/core/trading-fees.js",
+        "src/strategy/feed-quality.js",
+        "src/strategy/historical-session.js",
+        "src/strategy/universe-scanner.js"
+      ]
+    },
+    {
+      "path": "src/strategy/quality-volume-reversal-research.js",
+      "bytes": 8298,
+      "sha256": "76d187b9662190ac1f2dda2c754f6f1e8366e4639288bd00ccf8d5609da57297",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/research-context-evidence.js",
+      "bytes": 5593,
+      "sha256": "58df137d695aa30731fae3c516aa6ef8f6a64b496ce4bb35938a64e7e9142936",
+      "dependencies": [
+        "src/core/observed-market-timing.js"
+      ]
+    },
+    {
+      "path": "src/strategy/research-playbook-engine.js",
+      "bytes": 3544,
+      "sha256": "3f93a0eba2fc9ae93487296e33fe78af66e12cf064318b4df7006d58a3c057d9",
+      "dependencies": [
+        "src/strategy/historical-indicators.js",
+        "src/strategy/limit-ladder-engine.js",
+        "strategies/research-playbooks.json"
+      ]
+    },
+    {
+      "path": "src/strategy/research-v2-limit-ladder-engine.js",
+      "bytes": 7584,
+      "sha256": "617e6daf3d7911b66365978c9fe9775711d305fcd46f29cad8019eb47896d589",
+      "dependencies": [
+        "src/core/corporate-actions.js",
+        "src/strategy/historical-indicators.js",
+        "src/strategy/historical-session.js"
+      ]
+    },
+    {
+      "path": "src/strategy/research-v2-position-ledger-backtest.js",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "dependencies": [
+        "src/core/common-entry-risk.js",
+        "src/core/corporate-actions.js",
+        "src/core/corporate-settlements.js",
+        "src/core/execution-risk.js",
+        "src/core/historical-universe.js",
+        "src/core/performance-statistics.js",
+        "src/core/portfolio-risk-gate.js",
+        "src/core/trading-fees.js",
+        "src/strategy/historical-session.js",
+        "src/strategy/research-v2-universe-scanner.js"
+      ]
+    },
+    {
+      "path": "src/strategy/research-v2-research-playbook-engine.js",
+      "bytes": 3962,
+      "sha256": "6fdcf82d682be835ccb816ea024c2d26d7f677dcd5c81acdafead421fc3d6814",
+      "dependencies": [
+        "src/strategy/historical-indicators.js",
+        "src/strategy/research-v2-limit-ladder-engine.js",
+        "strategies/research-playbooks.json"
+      ]
+    },
+    {
+      "path": "src/strategy/research-v2-strategy-service.js",
+      "bytes": 2460,
+      "sha256": "b1a93a703ba56a7d5151f0c36bd7fcc47378fea0994caae1688289908c69d38d",
+      "dependencies": [
+        "src/core/multi-strategy-engine.js",
+        "src/strategy/extended-factor-engine.js",
+        "src/strategy/historical-indicators.js",
+        "src/strategy/research-v2-research-playbook-engine.js",
+        "src/strategy/risk-filter.js",
+        "src/strategy/snapshot-normalizer.js"
+      ]
+    },
+    {
+      "path": "src/strategy/research-v2-universe-scanner.js",
+      "bytes": 6363,
+      "sha256": "e63f6f15397b4adfc0ed76f4e74fecc7294f0e3f167639f36421a9108f896f0b",
+      "dependencies": [
+        "src/core/optional-research-view.js",
+        "src/core/research-decision-review.js",
+        "src/core/strategy-ensemble-research.js",
+        "src/strategy/a-share-patterns.js",
+        "src/strategy/early-opportunity-research.js",
+        "src/strategy/feed-quality.js",
+        "src/strategy/historical-indicators.js",
+        "src/strategy/issuer-event-linkage.js",
+        "src/strategy/market-sector-pattern-linkage.js",
+        "src/strategy/model-features.js",
+        "src/strategy/research-v2-limit-ladder-engine.js",
+        "src/strategy/research-v2-strategy-service.js",
+        "src/strategy/sector-rotation-history.js",
+        "src/strategy/signal-pool-lifecycle.js"
+      ]
+    },
+    {
+      "path": "src/strategy/research36-family-comparison.js",
+      "bytes": 10992,
+      "sha256": "26dc9916e5b1d1b1bef222fe1940c4a62b1c89d7f498251d87be080b44d78ae3",
+      "dependencies": [
+        "src/strategy/quality-volume-reversal-research.js"
+      ]
+    },
+    {
+      "path": "src/strategy/research36-observation.js",
+      "bytes": 9033,
+      "sha256": "7a77ea93da84c2dede52bdf0bf5a9aa27f17285c9836944997fded8bf3906f48",
+      "dependencies": [
+        "src/core/public-stock-financials.js",
+        "src/strategy/research36.js"
+      ]
+    },
+    {
+      "path": "src/strategy/research36.js",
+      "bytes": 29402,
+      "sha256": "0effaec2d9f5908434f2f1d83c528a8f74c81173a64edea57b739fd4fc073731",
+      "dependencies": [
+        "src/core/market-regime.js",
+        "src/strategy/historical-indicators.js",
+        "src/strategy/position-ledger-backtest.js",
+        "src/strategy/research36-family-comparison.js",
+        "strategies/research36.json"
+      ]
+    },
+    {
+      "path": "src/strategy/risk-filter.js",
+      "bytes": 4034,
+      "sha256": "b5a9fdc37efd687beb35ec8f33f127bf552c63335a0f0c359985aa2be80b4f9d",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/rule-comparison.js",
+      "bytes": 8194,
+      "sha256": "c28f1bbebc99813c033ec39101638a51a9e3b8feb372d45766235af64aa3d525",
+      "dependencies": [
+        "bazi.js",
+        "myrules.js",
+        "src/core/native-technical-pattern-evidence.js",
+        "src/core/research-decision-review.js",
+        "src/strategy/strategy-service.js"
+      ]
+    },
+    {
+      "path": "src/strategy/sector-relations.js",
+      "bytes": 21317,
+      "sha256": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/sector-rotation-history.js",
+      "bytes": 21072,
+      "sha256": "a735892345902a355242dd2c43ba622aea712ab0838b990ebdb2481ee02a323f",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/observed-market-timing.js",
+        "src/strategy/research-context-evidence.js",
+        "src/strategy/sector-relations.js"
+      ]
+    },
+    {
+      "path": "src/strategy/signal-pool-lifecycle.js",
+      "bytes": 12405,
+      "sha256": "bfa0003ebdba39ef6317546398fd9d2af6fdbcc46fe5dd7b6f1657862392f717",
+      "dependencies": [
+        "src/strategy/kline-bar-validation.js"
+      ]
+    },
+    {
+      "path": "src/strategy/snapshot-normalizer.js",
+      "bytes": 3167,
+      "sha256": "ed1b688a2bff36e2ca5868ef0522dd41115cfff92a189ffbbf0dff5173cbe83f",
+      "dependencies": [
+        "src/strategy/strategy-input-provenance.js"
+      ]
+    },
+    {
+      "path": "src/strategy/strategy-input-provenance.js",
+      "bytes": 2893,
+      "sha256": "2fec3a17246447865b8783c926c32524fda62e7638bb75e0dc290dcdc6e6c7af",
+      "dependencies": []
+    },
+    {
+      "path": "src/strategy/strategy-service.js",
+      "bytes": 5605,
+      "sha256": "9a2141da7823db635440bbab3da24da29f81feafe9d5ae77ffb83336b2a363cf",
+      "dependencies": [
+        "src/core/multi-strategy-engine.js",
+        "src/strategy/extended-factor-engine.js",
+        "src/strategy/feed-quality.js",
+        "src/strategy/historical-indicators.js",
+        "src/strategy/research-playbook-engine.js",
+        "src/strategy/research36.js",
+        "src/strategy/risk-filter.js",
+        "src/strategy/rule-comparison.js",
+        "src/strategy/snapshot-normalizer.js"
+      ]
+    },
+    {
+      "path": "src/strategy/universe-scanner.js",
+      "bytes": 6204,
+      "sha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+      "dependencies": [
+        "src/core/optional-research-view.js",
+        "src/core/research-decision-review.js",
+        "src/core/strategy-ensemble-research.js",
+        "src/strategy/a-share-patterns.js",
+        "src/strategy/early-opportunity-research.js",
+        "src/strategy/feed-quality.js",
+        "src/strategy/historical-indicators.js",
+        "src/strategy/issuer-event-linkage.js",
+        "src/strategy/limit-ladder-engine.js",
+        "src/strategy/market-sector-pattern-linkage.js",
+        "src/strategy/multihorizon-relative-strength.js",
+        "src/strategy/sector-rotation-history.js",
+        "src/strategy/signal-pool-lifecycle.js",
+        "src/strategy/strategy-service.js"
+      ]
+    },
+    {
+      "path": "strategies/a-share-strategy-pack.json",
+      "bytes": 3603,
+      "sha256": "f9feecd40bfdc21a647fb2252672eb677887ebf928c4be6178860d0b7a4cf534",
+      "dependencies": []
+    },
+    {
+      "path": "strategies/extended-factor-pack.json",
+      "bytes": 2583,
+      "sha256": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+      "dependencies": []
+    },
+    {
+      "path": "strategies/research-playbooks.json",
+      "bytes": 3664,
+      "sha256": "7e86fdcd7dd0c4aadb8bcb0b2ccbebb225d721b370759ddc423ea201d9a1b751",
+      "dependencies": []
+    },
+    {
+      "path": "strategies/research36.json",
+      "bytes": 30474,
+      "sha256": "e7d837f69d9e8a8c2a230cd78ce90fc42796c4567ec5d16925d49ac52963d8b2",
+      "dependencies": []
+    }
+  ],
+  "fingerprint": "1b5a575865d209d7791a8832d6df4db6fa09da6f2ad001776042560761aebc07"
+}
