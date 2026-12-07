@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "issueId": "AUD-P2-004",
+  "scopeExtension": true,
+  "countsAsNewIndependentDefect": false,
+  "originalTask": "41-A03",
+  "baselineSha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "integratedParent": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "createdAtBeijing": "2026-12-07T21:21:42.834886+08:00",
+  "consumer": [
+    "GET /api/research/adaptive-latest",
+    "src/server/adaptive-monitor-view.js:readLatestAdaptiveReport",
+    "src/core/adaptive-research-monitor.js:readBytes"
+  ],
+  "reproduction": {
+    "isolatedFIFOIndexBlockedAdaptiveMs": 1502,
+    "concurrentWorkspaceBlockedMs": 1501,
+    "growingIndexInspectedBytes": 584,
+    "growingIndexActuallyReadBeforeBytes": 500584,
+    "sameSizeMetadataChangePreviouslyAccepted": true,
+    "oldNewRegressionPassed": 0,
+    "oldNewRegressionFailed": 3
+  },
+  "change": "Only original readBytes: O_NONBLOCK before regular-file validation, read at most checked size+1, verify actual count and size/ctime/mtime; preserve all index/report seals, permissions, history and HTTP contracts.",
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/adaptive-research-monitor.js",
+      "sha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+      "bytes": 12174
+    },
+    {
+      "path": "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+      "sha256": "cb70d524fa420459ff1057207f562539b8204bb457c521439a1b49798ff0646b",
+      "bytes": 5923
+    }
+  ],
+  "localValidation": {
+    "baseTests": 83,
+    "basePassed": 83,
+    "baseFailed": 0,
+    "baseSkipped": 0,
+    "independentTests": 5,
+    "independentPassed": 5,
+    "independentNotAddedTo83": true,
+    "integratedValidation": {
+      "base": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+      "passed": 83,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 41847.099988,
+      "staticExitCode": 0,
+      "log": "integrated.json"
+    }
+  },
+  "scopeLimits": [
+    "Existing malformed local archive condition; not proof public HTTP can create FIFO",
+    "Metadata recheck is not an exclusive lock or atomic snapshot guarantee; original hash seals and index consistency remain required",
+    "No production injection, data repair, file removal, deployment or notification",
+    "Original A03 recorded-defect exit is supported by later independent scope review; this continuation still needs exact complete gates and normal same-tree merge. No whole-repository or production audit certification."
+  ],
+  "rollback": "Revert only this reader change and its registration; preserve all old archives and any legitimate data created later. No persistent format/config migration.",
+  "evidence": [
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/adaptive-fifo-receipt.json",
+      "path": "adaptive-fifo-receipt.json",
+      "bytes": 1408,
+      "sha256": "7b84d824dd2b209ee83238e0e88e3be22b819d0341ef69344a06078d11beb47a"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/adaptive-reader-repair-receipt.json",
+      "path": "adaptive-reader-repair-receipt.json",
+      "bytes": 4422,
+      "sha256": "05a937be4cae570617462d935ebb711c4734738cc892e08bc4f982bafc6f4bf6"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/adaptive-reader-independent-review.json",
+      "path": "adaptive-reader-independent-review.json",
+      "bytes": 3121,
+      "sha256": "99a55b42d32a6188ba01c848995668e936d2adf728eb8bb6f69921dba6708b4b"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/adaptive-reader-before.tap",
+      "path": "before.json",
+      "bytes": 3409,
+      "sha256": "f039cc3ac9794bd8b987a4131237e51af1f79d97a40a20e24bf1eb5123510af6"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/adaptive-reader-after.tap",
+      "path": "after.json",
+      "bytes": 20028,
+      "sha256": "6de40dbc4ddfa19f5a41451ae764d90d4cfb22ed0945518c87923eea23a56393"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/adaptive-reader-independent-review.tap",
+      "path": "independent.json",
+      "bytes": 1616,
+      "sha256": "d91a2a5dc853d58349b31fd82567f28bfd190a23b152b7ca1b8a1e04d2a1db36"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/adaptive-integrated.tap",
+      "path": "integrated.json",
+      "bytes": 20037,
+      "sha256": "433178654daaca96c251ef54c50808b453cf6bbad6993f8377aa7ac7732220d6"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/static-integrated.log",
+      "path": "static.json",
+      "bytes": 3395,
+      "sha256": "4e558abf64f5ef9bb1dedaa2340e5e341d0fe788e67a9dfdb900d12625b9c495"
+    },
+    {
+      "source": "/workspace/scratch/60ab9e82daa8/verification/a03-readonly/first-auth-contract-adaptive-fifo-probe.log",
+      "path": "initial-probe-auth-correction.json",
+      "bytes": 1340,
+      "sha256": "84322c61e106c10f6601bf008f43d22149e2307b58b81c37f36ee6981a9799bd"
+    }
+  ],
+  "productionWrites": 0,
+  "externalMessages": 0,
+  "newCosts": 0,
+  "newTaskCount": 0,
+  "scopeLimitsAtOriginalLocalCheckpoint": [
+    "Existing malformed local archive condition; not proof public HTTP can create FIFO",
+    "Metadata recheck is not an exclusive lock or atomic snapshot guarantee; original hash seals and index consistency remain required",
+    "No production injection, data repair, file removal, deployment or notification",
+    "Final exact source CI/normal merge still required; A03 full deep audit remains pending"
+  ],
+  "originalScopeExitReview": "../original-exit-review-20261207/receipt.json"
+}

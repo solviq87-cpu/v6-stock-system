@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Integrate latest already-merged dev #836 without adopting previous CI as acceptance for the new combination",
+  "pr": 835,
+  "previousLinkageHead": "d5422a3a32b2ebcc102108530be95a482f7a28ee",
+  "previousIntegratedDev": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "integratedDev": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "integratedDevTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "original41": {
+    "accepted": 18,
+    "total": 41,
+    "remaining": 23,
+    "independentFromOriginal141": true
+  },
+  "original141": {
+    "formalAccepted": 73,
+    "total": 141,
+    "pendingThisBatch": [
+      "L17",
+      "L20",
+      "L21",
+      "L32",
+      "L33"
+    ],
+    "countAfterAccurateFinalGatesAndNormalSameTreeMerge": 78
+  },
+  "incomingPaths": 75,
+  "incomingNonSharedFiles": [
+    {
+      "path": "V6_BO/src/core/adaptive-research-monitor.js",
+      "gitBlob": "b9c6fd8e264e27a455e16e2a4de8e9e8585c2d38",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+      "gitBlob": "f7357a39ab52ef5464a1fb41dfed352d70258ef5",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "gitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/README.md",
+      "gitBlob": "cfe9593a3287ff74a241d532661f37683be8ff1e",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-fifo-receipt.json",
+      "gitBlob": "1ac8b5de1534fdedef4816ee4cdba582f305a8f1",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-independent-review.json",
+      "gitBlob": "66b2df8086455855498109d83747fb83ec12ef20",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-repair-receipt.json",
+      "gitBlob": "8b01090f95cba451a833c6810edc14ae263fff82",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/after.json",
+      "gitBlob": "abfcc4f66047d33e22c5213639ebf7cbdece3d2a",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/before.json",
+      "gitBlob": "ea44a2064b81a07277079a8799d234354e9af4ee",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/independent.json",
+      "gitBlob": "d1f2860ee93a4b9330160e2196f2d23e205c9705",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/initial-probe-auth-correction.json",
+      "gitBlob": "bd15b3cf1ba99d6d9f1e03c5960a2c6e137ac85a",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/integrated.json",
+      "gitBlob": "2182fe147ff9e145606ae0253127f372ab68f9f7",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+      "gitBlob": "415f53831c31129b3d7aac0b9a5ebd91c09978eb",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/adaptive-reader/static.json",
+      "gitBlob": "3a3fef7a28838571e936b01c91f8d903510fdf85",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/issues.json",
+      "gitBlob": "6c1054302f39b9aa76aac598db2070d0de84707f",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/independent-review-original.json",
+      "gitBlob": "f452285d86cb9c726f77141e3c5cc6ed2d201848",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/manifest.json",
+      "gitBlob": "4358ddee3dedebbe5e6c0f8635917bc825cfdc31",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-before.tap.json",
+      "gitBlob": "27f5784f2fc0c7fb05083e235f5717d1e928c07c",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-receipt.json",
+      "gitBlob": "47754caca28615616c8b075845b1f44b72b9fe31",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json",
+      "gitBlob": "dd4b8fd994df34bd4edb1847629fe5c6f8f76dba",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/README.md",
+      "gitBlob": "9147ec49528bbbd3623887db8513195051d3762b",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/a-share-session-data-quality.log.json",
+      "gitBlob": "7495ff37ce95ba318456e776c5adc3d03ab834ec",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-log-manifest.json",
+      "gitBlob": "427c2f9fbea7e284e109dd924b24d824b2d709d3",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-logs.json",
+      "gitBlob": "2a144045e0346e2f94e3e6d048ffce02b0216681",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser.log.json",
+      "gitBlob": "d992ab9e3af1e54f3f29e792c2f1119134989dfc",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/ci-receipt-final.json",
+      "gitBlob": "f3b027f9c6ae3ce49e0788dbdea2f7731bede5f3",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-ledger-failclosed.log.json",
+      "gitBlob": "72cdfdabae8d28037fb969c7f043c2413fef7b37",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-backup-preflight.log.json",
+      "gitBlob": "0118eec967e112368606bce1a603719070d8921a",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas-client.log.json",
+      "gitBlob": "7abc56afe2fa1111765068177dda3cde9a7ff206",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas.log.json",
+      "gitBlob": "7621bbd0eea2d9b8dcb54e5b54de6e14e1bd2e2a",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-http-auth.log.json",
+      "gitBlob": "3f43ea253626a98a728980a2e7956f0f21674c46",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+      "gitBlob": "d8735d8fe16b9feb9596fde52e96962bab4f11f3",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-real-login.log.json",
+      "gitBlob": "e9652945341cb9394b509ae52199f59f2e8fb283",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/coverage.log.json",
+      "gitBlob": "6f9e4efe2628f6ee30db722a00e47269c0b0eaf9",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/job-log-manifest.json",
+      "gitBlob": "2386f1bc7bfbb625247f043aa97dbebf98f9cddf",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/manifest.json",
+      "gitBlob": "a3369301bf2a4cdb5c838fc92494a78f3b7c453f",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/merge-evidence-final.json",
+      "gitBlob": "4e362e6433dee0e7f921d03615b3eded8a4552f6",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/multi-source-data-lineage.log.json",
+      "gitBlob": "0fdce03a8adbbbae1bdd422dc5e29ce8d4c1f584",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/remote-evidence-final.json",
+      "gitBlob": "7e4446956f6ccf44e1019a53c183749ff5a7a5d1",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-backend.json",
+      "gitBlob": "7f870c32df21a09b3dd4327d2b125859dee59395",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-browser.json",
+      "gitBlob": "292b1933d703ac0b3268ec41665b72c6d8f26d1f",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146662867127.log.json",
+      "gitBlob": "013c759ccdf255ad5f397eb248c0b1d605c69673",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663009934.log.json",
+      "gitBlob": "349bf17b7df046512e63c7481e3647818853a7f5",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010024.log.json",
+      "gitBlob": "57aea39f5328260fee453acd8927cafc345fb16c",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010065.log.json",
+      "gitBlob": "a999c8151691cdf531418fc82eb7697cd725c421",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010089.log.json",
+      "gitBlob": "8341bdda3d981c9c4a8b383db28ec03ce8e62b5b",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010098.log.json",
+      "gitBlob": "bb222c95adaf7cb88cfbaa3fe49bf273cec427ed",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010099.log.json",
+      "gitBlob": "c4a86fd32f42cba114a9e45cfcb81355bc9e20ac",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663450345.log.json",
+      "gitBlob": "e8e1cb8fe0038400125052a572a656ad344ff23a",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-head.log.json",
+      "gitBlob": "5658d3d57d4196dd22951d6b24b5a9eb85710433",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify-web.log.json",
+      "gitBlob": "d1f851fab0a377089ecf9de4c665edf7f9261619",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify.log.json",
+      "gitBlob": "a3e461636d02963323027767e3c65912f0af408e",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/workbuddy-readonly-audit.log.json",
+      "gitBlob": "b34c815968d7917f87e4bf2693fcc7fd75f0b6d4",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+      "gitBlob": "141f5c84d9d8c03f60d43c513c960f95986a0d87",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+      "gitBlob": "eff0c62996d7f988fdb42d4260d5e584f5ee2e81",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-four-evolved-paths.patch",
+      "gitBlob": "0e0e66a6d17967d0140ae7144eee6836e3a60c86",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-independent-review.json",
+      "gitBlob": "6a45805b9691e3a52276fee5f9f1bce6af32d9aa",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-original-taskbook-excerpts.json",
+      "gitBlob": "e56baac5343aba7ac1cc47b6a5102cf5ba7f963f",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+      "gitBlob": "7a6e9e4872dc1127eac2830f5c532ad1ef9b01a9",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/manifest.json",
+      "gitBlob": "272d520fae4aac0aeea82ff337f33aeda637509f",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+      "gitBlob": "5933b9f7c64f1934a4f894708815ae7a2ec60176",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/d01-math-tests.patch",
+      "gitBlob": "b30d8304fa87ed66db23d2dbc5964e1032308d7c",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/diff-check.log.json",
+      "gitBlob": "493b8aba1699175ea9fc019b218db656462ae15f",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/directed.tap.json",
+      "gitBlob": "05379593222462f15e80ee1f424b8512129e9541",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/execution.json",
+      "gitBlob": "5862f12d4a68f543410d5fd444420fc1460dc242",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+      "gitBlob": "357064c4475741cb2b286fd53b5e463ef8d52dd2",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/manifest.json",
+      "gitBlob": "47735da92a976d0d6a3b7ce3d9a00c9fcb456a77",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "gitBlob": "c0360faa7034b0a67ed9e487df6581d757f6f800",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/syntax.log.json",
+      "gitBlob": "fecd7539e2bc0fe5c70d0a824573dcc980e1cd52",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+      "gitBlob": "bba2edf9a128a0fd920ad854529b5ff41218a226",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+      "gitBlob": "323ebd0627a323d70e9cb08702e2c5990f6491ad",
+      "exactIncomingBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json",
+      "gitBlob": "6c1534d605ac7bcb27422b8adbdc6eea131c96c5",
+      "exactIncomingBlobPreserved": true
+    }
+  ],
+  "preservedLinkageAndLedgerFiles": [
+    {
+      "path": "V6_BO/config/intelligence-skills.json",
+      "gitBlob": "bd7563433ef010af7675318efa6cff0d21c4e5d6",
+      "pre836LinkageBlobPreserved": true
+    },
+    {
+      "path": "V6_BO/config/system-governance.json",
+      "gitBlob": "7ab4b609668da48dae6bb5620134e58e285e65d0",
+      "pre836LinkageBlobPreserved": true
+    },
+    {
+      "path": "V6_BO/config/intelligence-center.json",
+      "gitBlob": "b412e156c21606108ba01b2083ff3aee154478ff",
+      "pre836LinkageBlobPreserved": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "gitBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+      "pre836LinkageBlobPreserved": true
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "gitBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71",
+      "pre836LinkageBlobPreserved": true
+    },
+    {
+      "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+      "gitBlob": "93c61790d1b10bfa7fc15654d5b8e67a6c0bca89",
+      "pre836LinkageBlobPreserved": true
+    },
+    {
+      "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+      "gitBlob": "6bf65e1b88c73fd5336cfffa34e40a43f8ee4224",
+      "pre836LinkageBlobPreserved": true
+    }
+  ],
+  "sharedDocuments": {
+    "files": [
+      "HANDOFF.md",
+      "DEPLOYMENT.md"
+    ],
+    "bothFullOrderedHistoriesPreserved": true,
+    "currentCheckpointPairs": 1
+  },
+  "newAccurateSourceCIRequired": true,
+  "newAccurateFinalRegistrationHeadCIRequired": true,
+  "newFullOriginalBrowserRequired": true,
+  "formalAcceptance": false,
+  "formalClosure": false,
+  "productionDeployment": false
+}

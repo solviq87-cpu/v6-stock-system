@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "pr": 834,
+  "sourceHead": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "merge": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "jobLogs": 23,
+  "browserBatchLogs": 66,
+  "rawLogFormat": "per-job gzip+base64 JSON; per-batch UTF-8 JSON. Decode and verify recorded original SHA256.",
+  "geometry": "远端115MB几何包只保留实际artifact URL、digest与到期日，未宣称本仓库保存全部截图。",
+  "files": [
+    {
+      "path": "a-share-session-data-quality.log.json",
+      "bytes": 15242,
+      "sha256": "c0cf3b2157f94a86bf334afded0f86a2acd62e35e6f95fe33a4196c503d6346e"
+    },
+    {
+      "path": "browser-batch-log-manifest.json",
+      "bytes": 21195,
+      "sha256": "272fbc32b4639c12bde56ebbdf8c56507c5ad00361462da7badbeb352eae6ba7"
+    },
+    {
+      "path": "browser-batch-logs.json",
+      "bytes": 241106,
+      "sha256": "322633b31f6ea0db3051a4a3c6a1ba1ef3b7acbcdeab5b7036b97ff98fae32e4"
+    },
+    {
+      "path": "browser.log.json",
+      "bytes": 27245,
+      "sha256": "5f9d7321cde4b20dc29641520de9d9ee35ffb2eb82d31c870b30a672a75b084e"
+    },
+    {
+      "path": "ci-receipt-final.json",
+      "bytes": 9770,
+      "sha256": "d2882b80c95bcaf3333e71b7a8b62bae608546911a7aae051e07e2a29f39d5ba"
+    },
+    {
+      "path": "cloud-ledger-failclosed.log.json",
+      "bytes": 6688,
+      "sha256": "0edb1a0350345fa1bd240cc416bf89cc20d25bd3f4ca1a01c2f9b2bdb6a26095"
+    },
+    {
+      "path": "cloud-records-backup-preflight.log.json",
+      "bytes": 6770,
+      "sha256": "5449a25b93960061ee33f30418eb2adacc013c8e00b682ca6a6f2cc8b68d8072"
+    },
+    {
+      "path": "cloud-records-cas-client.log.json",
+      "bytes": 7690,
+      "sha256": "8ded838676af90b6427ee6b4e4f61ff1fae911084b0d3738e1877c991f451400"
+    },
+    {
+      "path": "cloud-records-cas.log.json",
+      "bytes": 8096,
+      "sha256": "02b318cf36fa8e55b25cb32a794c80e9780b402490cc318059c5c52f9d9fa2a7"
+    },
+    {
+      "path": "cloud-records-http-auth.log.json",
+      "bytes": 7608,
+      "sha256": "fee4c6f4c5969802bcb5e43bbfa95874f53d775cca5c62bd56cb6d612f51091b"
+    },
+    {
+      "path": "cloud-records-ledger-anchor-audit.log.json",
+      "bytes": 6924,
+      "sha256": "fe27c708849d998bdc1d62d8199978f9932ff143be8a53a798e35d6ad4b42a80"
+    },
+    {
+      "path": "cloud-records-real-login.log.json",
+      "bytes": 5934,
+      "sha256": "1c3814c4b77c28eec2e3de477c9f331c77404874048198e69106d7b706c13b9b"
+    },
+    {
+      "path": "coverage.log.json",
+      "bytes": 5572,
+      "sha256": "10f778e7a31ae56daea58ba5205a19a58b7e1e55a78db2ed38f3e2dbdf2a401b"
+    },
+    {
+      "path": "job-log-manifest.json",
+      "bytes": 5751,
+      "sha256": "3ad6262e9a702adfb8e6b172522cfabac33035a8813b113c9150aeacb6dfa710"
+    },
+    {
+      "path": "merge-evidence-final.json",
+      "bytes": 790,
+      "sha256": "05497d656a2aea10a7b157e5340881c4659ceadce580782e97e15b4cd7439c09"
+    },
+    {
+      "path": "multi-source-data-lineage.log.json",
+      "bytes": 26568,
+      "sha256": "8d42d04dc1d803759608eac37aa4ff3bd4500271d64b7c82325ffe15e7e79f8a"
+    },
+    {
+      "path": "remote-evidence-final.json",
+      "bytes": 86279,
+      "sha256": "43971a281e774a47885f25a914066da2cba98648cc7936a03583a19c49010272"
+    },
+    {
+      "path": "report-backend.json",
+      "bytes": 44804,
+      "sha256": "44ff7827bcd844acb0909d2a66a155204e81ce643785aae7559b828a6dc809f4"
+    },
+    {
+      "path": "report-browser.json",
+      "bytes": 56677,
+      "sha256": "9d0a60fb422a7072e71b16549217460a599873319ca570d0a179fef4699278c7"
+    },
+    {
+      "path": "smoke-146662867127.log.json",
+      "bytes": 3229,
+      "sha256": "1468dba002aded869fa35bc634d6f89b2537e232a2ed16f31c289218c4638ac5"
+    },
+    {
+      "path": "smoke-146663009934.log.json",
+      "bytes": 10916,
+      "sha256": "d5e3e0b000aca22b199cd0ffaba8f911417c5cff29a42b175d3ed1a4f5a3452d"
+    },
+    {
+      "path": "smoke-146663010024.log.json",
+      "bytes": 10936,
+      "sha256": "b982d61c5c4b5deaba9ea73eb0644e258b09d7d6ff9cd55c33348508b451d447"
+    },
+    {
+      "path": "smoke-146663010065.log.json",
+      "bytes": 10960,
+      "sha256": "614921c29de4eb22df1db7d7a271c8f8aa58e6db61731024d1e5ece2b993dfc1"
+    },
+    {
+      "path": "smoke-146663010089.log.json",
+      "bytes": 10896,
+      "sha256": "43c284b8bac6b298477c8913d28995b9d33f9c02caa4a29b7c081784a26a8520"
+    },
+    {
+      "path": "smoke-146663010098.log.json",
+      "bytes": 10880,
+      "sha256": "067a660ce8dacd8ce6adaf8276a20fe4624e96245190a652eb01c5d11d643215"
+    },
+    {
+      "path": "smoke-146663010099.log.json",
+      "bytes": 10856,
+      "sha256": "28e54bea953bd840e039bb01a88735843c1ab29aee09708ec379586833632143"
+    },
+    {
+      "path": "smoke-146663450345.log.json",
+      "bytes": 3422,
+      "sha256": "84bc6e47a2f3452a57032c0a93a9eedfe6a540b210321939e75f48150015f32e"
+    },
+    {
+      "path": "smoke-head.log.json",
+      "bytes": 18604,
+      "sha256": "d9f8d7d774d790d83ae9225e86e511f0dcbfffa29c84c2a288806f5f28eca47a"
+    },
+    {
+      "path": "verify-web.log.json",
+      "bytes": 24578,
+      "sha256": "48553ba118970299eee605a542ead63472cfd3f2767df2f46f336e883dadd1f7"
+    },
+    {
+      "path": "verify.log.json",
+      "bytes": 1609620,
+      "sha256": "ac4768a52aa1c6444450512000fe986f0795bbf77a151f52960169fd3a9f5e2e"
+    },
+    {
+      "path": "workbuddy-readonly-audit.log.json",
+      "bytes": 7478,
+      "sha256": "b0516bd0a86f3e2f259a217b9a1d245553a943c8b676d671d241077a961548c2"
+    }
+  ]
+}

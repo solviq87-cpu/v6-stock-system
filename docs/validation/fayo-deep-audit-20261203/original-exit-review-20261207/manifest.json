@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "originalTask": "41-A03",
+  "originalRoots": 10,
+  "newTaskCount": 0,
+  "originalLogRepresentation": "UTF-8 JSON envelope; original raw bytes and SHA256 remain exact",
+  "files": [
+    {
+      "path": "independent-review-original.json",
+      "bytes": 14753,
+      "sha256": "1a3c37a3775af9ae7b3012b6c44aee1dfa9441489e1bbc7a7fa8091efe6d68fc"
+    },
+    {
+      "path": "original-signal-two-cases-before.tap.json",
+      "bytes": 2545,
+      "sha256": "98eda8d60acaf3556227a701a8a1cd50873a38af71bce6c1ebc344c257da5f3f"
+    },
+    {
+      "path": "original-signal-two-cases-receipt.json",
+      "bytes": 3833,
+      "sha256": "c70111d488bc905c31699a6b3ae05bbef0ca67668f93f316808b32f6cd47fc22"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 15277,
+      "sha256": "78e2ef727a4b53880bbd876c11af712227129ee94853dbff22a7fd3e8bf2fc92"
+    }
+  ]
+}
