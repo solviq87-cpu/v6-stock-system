@@ -5,7 +5,7 @@ const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const MAX_INTENTS=1000,MAX_INTENT_BYTES=8192,MAX_ATTEMPT_BYTES=2048,MAX_TOTAL_BYTES=16*1024*1024;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,triggerStatus:'unverified',exactlyOnce:false};
 const active=new Set(),hex=/^[a-f0-9]{64}$/;
-const stockPools=new Set(['candidate-pool','trend-pool','yier','lianban']);
+const stockPools=new Set(['candidate-pool','trend-pool','yier','lianban','trendScan','steadyUp','ztPre']);
 const validTime=n=>Number.isSafeInteger(n)&&n>0;
 function canonical(x,depth=0){
  if(depth>12)throw Error('invalid JSON');
