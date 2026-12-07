@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 A01/A02/A03/A05/E02 exact-candidate normal merge acceptance; original141 unchanged",
+  "pr": 836,
+  "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/836",
+  "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "base": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+  "mergeCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "testedTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "mergeTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "mergeParents": [
+    "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "81657950ae067924427abd87ab6a1745e1e4ec08"
+  ],
+  "mergedAtBeijing": "2026-12-07T22:47:10+08:00",
+  "normalExpectedHeadMerge": true,
+  "treeEqualityVerified": true,
+  "reviewsAndReviewCommentsAtMerge": [],
+  "counts": {
+    "fixedDenominator": 41,
+    "formalBefore": 13,
+    "newlyAcceptedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A05",
+      "E02"
+    ],
+    "formalAfter": 18,
+    "remainingAfter": 23
+  },
+  "gateEvidence": {
+    "independentReview": "increment-836-final-evidence-20261207/final-ci-review.json",
+    "backendReport": "increment-836-final-evidence-20261207/report-backend.json",
+    "browserReport": "increment-836-final-evidence-20261207/report-browser.json",
+    "backendRun": 47841373871,
+    "backendVerifyJob": 146706157655,
+    "backendJobsPassed": 12,
+    "nativeTests": 14825,
+    "nativePass": 14825,
+    "nativeFail": 0,
+    "nativeCancelled": 0,
+    "nativeSkipped": 0,
+    "browserRun": 47841373819,
+    "browserJob": 146705619068,
+    "browserCatalogBatches": 66,
+    "browserDistinctScripts": 69,
+    "research36Widths": [
+      320,
+      390,
+      1440
+    ],
+    "workBuddyPass": 13,
+    "coverageRun": 47841373728,
+    "smokeRun": 47841264580,
+    "exactHeadSmokeJob": 146705355507,
+    "level": "L4",
+    "validationPhase": "acceptance",
+    "reused": false,
+    "excluded": []
+  },
+  "rawEvidenceIdentities": {
+    "backendCompletionArtifact": 16070156650,
+    "browserCompletionArtifact": 16071945660,
+    "browserScopedArtifact": 16071875727,
+    "backendVerifyLogUrl": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146706157655/logs",
+    "backendVerifyUncompressedSha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+    "browserLogUrl": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146705619068/logs",
+    "retention": "Remote artifacts and logs were available and hash-verified at audit; indefinite remote retention is not claimed."
+  },
+  "protectedOriginal141Blob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+  "protectedOriginal141Changed": false,
+  "retainedConditions": "A01/A02/A05 are original management exits, not acceptance of every 345/120/305/117 subcondition. C06 and D01 were not accepted by this merge. Real inputs, OOS, devices, deployment and recovery remain separate.",
+  "production": {
+    "deployed": false,
+    "restarted": false,
+    "messagesSent": 0,
+    "trades": 0,
+    "newCost": 0
+  }
+}

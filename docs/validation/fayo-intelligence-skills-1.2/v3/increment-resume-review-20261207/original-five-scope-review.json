@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUTC": "2026-12-07T14:32:00.701879+00:00",
+  "reviewer": "/root/recover_prior_scope",
+  "mode": "read-only independent original-scope and evidence review; no new tests or repository mutation",
+  "reviewedHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "decision": "no-blocker for original-scope registration; exact final complete gates and normal same-tree merge remain required",
+  "originalTaskbook": {
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "version": 0,
+    "readDirectlyThisReview": true,
+    "authorityLines": {
+      "A01": 128,
+      "A02": 129,
+      "A03": 130,
+      "A05": 132,
+      "E02": 169
+    }
+  },
+  "originalScopeInterpretation": {
+    "A01": "Original ID/basis/remaining/source/consumer traceability, not all345 subrequirements accepted.",
+    "A02": "Original120 continuation, source/consumer inventory and retained conditions, not all120 research or field outcomes accepted.",
+    "A03": "Original6 recorded defects plus4 quant roots and same-root extensions with before/after/consumer evidence; final exact gates and merged-tree proof still required.",
+    "A05": "305 original rows/40 summaries/117 capabilities residual inventory and original entry preservation; physical/production conditions remain.",
+    "E02": "Existing product software wiring and evidence/permission/set consistency; original E03/F02/F05/F07 separately govern physical devices, deployed identity, live session loop and deployment."
+  },
+  "countCheck": {
+    "uniqueOriginalIds": 41,
+    "denominatorUnchanged": 41,
+    "newlyAcceptedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A05",
+      "E02"
+    ],
+    "formalBefore": 13,
+    "conditionalCandidateAfter": 18,
+    "remainingAfter": 23,
+    "acceptedStatusRows": 13,
+    "acceptedInheritedRows": 5,
+    "allFiveEffectiveOnGatesAndMerge": true
+  },
+  "independentInventoryChecks": {
+    "A01": {
+      "uniqueIds": 345,
+      "sourcePaths": 358,
+      "missingPaths": 0,
+      "emptyRemaining": 0
+    },
+    "A02": {
+      "uniqueIds": 120,
+      "originalPaths": 142,
+      "currentPaths": 138,
+      "missingPaths": 0,
+      "missingCurrentConsumers": 0,
+      "missingRemainingNecessaryEvidence": 0
+    },
+    "A05": {
+      "uniqueOriginalIds": 305,
+      "missingTrace": 0,
+      "missingEvidence": 0
+    }
+  },
+  "preservation": {
+    "childMatricesChanged": false,
+    "original141Changed": false,
+    "original141Blob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+    "runtimeChanges": [
+      "V6_BO/src/core/adaptive-research-monitor.js"
+    ],
+    "publicChanges": [],
+    "D01": "pending",
+    "C06": "pending"
+  },
+  "evidenceIntegrity": {
+    "manifestFilesChecked": 9,
+    "manifestMismatches": 0,
+    "historicalSourceHashesChecked": 42,
+    "expectedCurrentDifferences": [
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "V6_BO/tests/research-stage4-indicators-a2.test.js"
+    ],
+    "unexplainedDifferences": 0
+  },
+  "limits": [
+    "Not a new all-repository audit or full-suite execution.",
+    "Historical834 gates belong to834; current836 exact complete gates/merge must be bound by root.",
+    "No acceptance of all345/120/305/117 child outcomes, provider truth, physical devices or production."
+  ],
+  "actions": {
+    "repositoryEdits": 0,
+    "testsRun": 0,
+    "productionRequests": 0,
+    "externalMessages": 0,
+    "fees": 0
+  }
+}

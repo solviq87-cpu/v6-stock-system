@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 resumed read-only scope evidence; no new task IDs, source access or implementation",
+  "sourceHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "entries": [
+    {
+      "path": "original-five-scope-review.json",
+      "bytes": 3567,
+      "sha256": "313b2fa9e0991a50828277de7f71d59749478d01f2e328fcc83821affe1efbf0"
+    },
+    {
+      "path": "research-retained-review.json",
+      "bytes": 13953,
+      "sha256": "f8fca668251e8344fc566682e0ddd502aa3c25aa8356b773f63b308b1af4c254"
+    },
+    {
+      "path": "upstream-source-recheck.json",
+      "bytes": 2221,
+      "sha256": "49fc24b5be47acaf97c040b023a8449a2b2896ff45e885dcc741b0ca45a5e985"
+    },
+    {
+      "path": "candidate-integrity-final.json",
+      "bytes": 38286,
+      "sha256": "70eb47baba5f010d11d8879b921dea6d80cb344696a8f3d48cf590f0ac3ca420"
+    }
+  ],
+  "formalAcceptedDelta": 0,
+  "originalSourceHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "finalReviewScope": "formal18 / conditional23 / remaining18; review records no direct count change; exact candidate mandatory gates and same-tree merge required"
+}

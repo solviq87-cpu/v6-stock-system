@@ -1,0 +1,1057 @@
+{
+  "schemaVersion": 1,
+  "kind": "final-original41-five-candidate-integrity-review",
+  "reviewedAtBeijing": "2026-12-07T23:19:45.513322+08:00",
+  "worktree": "/workspace/scratch/8f1e751c040a/original41-next",
+  "sourceHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "conclusion": {
+    "blockingInconsistency": false,
+    "candidateAcceptable": true,
+    "formalAccepted": 18,
+    "formalRemaining": 23,
+    "candidateNewAcceptedIds": [
+      "B01",
+      "B06",
+      "C06",
+      "F04",
+      "F08"
+    ],
+    "conditionalAccepted": 23,
+    "conditionalRemaining": 18,
+    "formalCountChangedByThisReview": false,
+    "runtimeOrOriginal141Changed": false,
+    "F08DocumentaryGapsResolved": true,
+    "F08ActualFinalIdentityGatesAndDeliveryStillRequired": true
+  },
+  "inputIdentities": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "bytes": 46018,
+      "sha256": "7a02888c74b1c29476a84713eee83cbbe0c3195a91cc64d18dc29b9c4c70344f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+      "bytes": 39102,
+      "sha256": "769774902313808de20cd93507d6fc1376ad7fe71ab53a7fb6ac546d562da494"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+      "bytes": 23264,
+      "sha256": "d2f2b02132edecadc12fab4b8159018d5dfda9c7498f5f6a84fc468999c5b5d4"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+      "bytes": 11284,
+      "sha256": "9461e7257d349f01c1bd5bc5c04373e20b589663a6093ff164b13e6fcdb694eb"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+      "bytes": 6699,
+      "sha256": "00da472fd9d7fef3768f89b53b28880a5d5db51fef5e9441286d5a534aa149f3"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
+      "bytes": 5178,
+      "sha256": "00ad1ce9944844c81ae2b1cb61f46c16eccfbddaf4de86def702ac1f2cdf1d03"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-settings-continuity-readonly-20261207.json",
+      "bytes": 1542,
+      "sha256": "2ad0dc7c1f59b232cc69c0ebcd4e9c27ba8029f8c1eb765d29fcf4a22c988cdf"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "bytes": 3088,
+      "sha256": "82e167f214a7e366e5e8350e22d9360e62a7783ca56bda98149e4811dbdfb507"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f04-f08-original-scope-review-20261207.json",
+      "bytes": 18659,
+      "sha256": "29c85044db448d1f6b2b00fe6d748625beafc2c70f6ec0b5f5359c276779b8b5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/manifest.json",
+      "bytes": 1215,
+      "sha256": "792f3cd7ec29462a1a0a299fecaa7ece6f4c343bd23e08c7aad55f31439b72db"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.json",
+      "bytes": 285357,
+      "sha256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-independent-review.json",
+      "bytes": 47387,
+      "sha256": "b1d16f41dc1a00e4eb52424a72897e1f2ca04e9fe96d3d804169bf0fd975a440"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/manifest.json",
+      "bytes": 2357,
+      "sha256": "73d3285a9f098154333a01d57b0010387f86acaf2ac8116991c968ffd0bdb900"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 435955,
+      "sha256": "087b60af9f0439d0b985261379a0d54e86457f1607e358577a9e69fb9426a95d"
+    },
+    {
+      "path": "DEPLOYMENT.md",
+      "bytes": 302241,
+      "sha256": "9d4d6cab2a312cafc70ee61cc60145ef930296739ac7ca7d9642947fa9cf3ec0"
+    }
+  ],
+  "fixedIdAndCountChecks": {
+    "ledgerUniqueIds": 41,
+    "currentViewUniqueIds": 41,
+    "exactOrderedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "B06",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06",
+      "D07",
+      "D08",
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08"
+    ],
+    "inheritedAcceptedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C08",
+      "D04",
+      "D06",
+      "D08",
+      "E01",
+      "E02",
+      "E04",
+      "E06"
+    ],
+    "newCandidateIds": [
+      "B01",
+      "B06",
+      "C06",
+      "F04",
+      "F08"
+    ],
+    "candidateUniqueActions": {
+      "B01": "继承固定候选完整处置，纠正必须全部数据可用的额外门槛",
+      "B06": "补齐七类83字段的原合同、消费者与不可用说明",
+      "C06": "补齐五类有界研究范围和原实验身份证据",
+      "F04": "核本候选准确完整门禁、实际步骤、审查和正常同树合并",
+      "F08": "统一三口径、41行长表与正式包交付，绑定最终组合"
+    },
+    "candidateStatusLabel": "候选：原退出范围验收",
+    "remainingIds": [
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "C07",
+      "D01",
+      "D02",
+      "D03",
+      "D05",
+      "D07",
+      "E03",
+      "E05",
+      "F01",
+      "F02",
+      "F03",
+      "F05",
+      "F06",
+      "F07"
+    ],
+    "remainingIsExactComplement": true,
+    "allCounterFieldsAgree": true,
+    "deltaFromOriginalLockedFive": 18,
+    "noPrematureCandidateMergeFields": true,
+    "allCandidateEffectiveOnConditional": true
+  },
+  "rowPathChecks": [
+    {
+      "id": "A01",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-original41-continuation-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "A02",
+      "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-original41-continuation-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "A03",
+      "implementationOrEvidencePath": "V6_BO/src/core/adaptive-research-monitor.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-original41-continuation-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "A04",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a04-absorption-review-20261207.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-a04-absorption-review-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "A05",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-original41-continuation-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "B01",
+      "implementationOrEvidencePath": "V6_BO/config/data-source-registry-2026.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "B02",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-ab-source-identity-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "B03",
+      "implementationOrEvidencePath": "V6_BO/src/core/data-source-lineage.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "source-admission-reconciliation-20261206.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "B04",
+      "implementationOrEvidencePath": "V6_BO/src/strategy/historical-session.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-ab-source-identity-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "B05",
+      "implementationOrEvidencePath": "V6_BO/src/core/data-source-lineage.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-ab-source-identity-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "B06",
+      "implementationOrEvidencePath": "V6_BO/src/core/data-source-readiness-audit.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-b-source-disposition-20261207/field-consumer-disposition.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C01",
+      "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment-view.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-acceptance-ledger.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C02",
+      "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-acceptance-ledger.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C03",
+      "implementationOrEvidencePath": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-acceptance-ledger.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C04",
+      "implementationOrEvidencePath": "V6_BO/src/core/native-strategy-experiment.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-acceptance-ledger.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C05",
+      "implementationOrEvidencePath": "V6_BO/src/core/research-workspace-store.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-acceptance-ledger.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C06",
+      "implementationOrEvidencePath": "V6_BO/src/core/research-trading-rule-evidence.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-c06-scope-disposition-20261207/manifest.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C07",
+      "implementationOrEvidencePath": "V6_BO/src/core/research-validation-suite.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "C08",
+      "implementationOrEvidencePath": "V6_BO/public/nova/strategy-comparison-view.mjs",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-closeout-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D01",
+      "implementationOrEvidencePath": "V6_BO/src/core/research-causal-cycle.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-d01-filter-math-20261207/receipt.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D02",
+      "implementationOrEvidencePath": "V6_BO/src/core/public-stock-financials.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D03",
+      "implementationOrEvidencePath": "V6_BO/src/core/evolution-research-statistics.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D04",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-closeout-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D05",
+      "implementationOrEvidencePath": "V6_BO/src/core/strategy-health-monitor.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D06",
+      "implementationOrEvidencePath": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-closeout-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D07",
+      "implementationOrEvidencePath": "V6_BO/src/core/daily-pick-review.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "D08",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/d08-typed-citation-20261207.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "d08-typed-citation-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "E01",
+      "implementationOrEvidencePath": "V6_BO/public/nova/strategy-comparison-view.mjs",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-closeout-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "E02",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-original41-continuation-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "E03",
+      "implementationOrEvidencePath": "V6_BO/public/nova/shortline/market.mjs",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "E04",
+      "implementationOrEvidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-closeout-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "E05",
+      "implementationOrEvidencePath": "V6_BO/src/server/feishu-delivery-audit.js",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "E06",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-41-closeout-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F01",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F02",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F03",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F04",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-original41-gate-and-delivery-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F05",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F06",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F07",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-remaining-scope-20261207.json",
+      "evidenceExists": true
+    },
+    {
+      "id": "F08",
+      "implementationOrEvidencePath": "DEPLOYMENT.md",
+      "baseHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "existsAtBaseHead": true,
+      "evidence": "increment-original41-gate-and-delivery-20261207.json",
+      "evidenceExists": true
+    }
+  ],
+  "markdownChecks": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+      "rowCount": 41,
+      "orderedIdsAndAllMappedFieldsMatchJson": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+      "rowCount": 18,
+      "orderedIdsAndAllMappedFieldsMatchJson": true
+    }
+  ],
+  "remainingScopeChecks": {
+    "rows": 18,
+    "ledgerJsonAndMarkdownRemainingAndActionsMatch": true,
+    "evidenceAndAdditionalEvidencePathsAllExist": true,
+    "allAcceptedByThisReviewFalse": true
+  },
+  "historyAndInheritance": {
+    "originalPendingObjects": [
+      {
+        "id": "B01",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "B02",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "B03",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "B04",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "B05",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "B06",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "C06",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "C07",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "D01",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "D02",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "D03",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "D05",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "D07",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "E03",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "E05",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F01",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F02",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F03",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F04",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F05",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F06",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F07",
+        "fullOriginalPendingObjectPreserved": true
+      },
+      {
+        "id": "F08",
+        "fullOriginalPendingObjectPreserved": true
+      }
+    ],
+    "preservedPendingObjectCount": 23,
+    "lockedInheritedFive": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05"
+    ],
+    "lockedFiveObjectsExactlyEqualBaseline": true,
+    "inheritedChanges": [
+      {
+        "id": "A01",
+        "changedMetadataKeys": [
+          "acceptancePR",
+          "effectiveAtBeijing",
+          "effectiveMergeCommit",
+          "effectiveMergeTree",
+          "effectiveOn",
+          "finalReceipt"
+        ]
+      },
+      {
+        "id": "A02",
+        "changedMetadataKeys": [
+          "acceptancePR",
+          "effectiveAtBeijing",
+          "effectiveMergeCommit",
+          "effectiveMergeTree",
+          "effectiveOn",
+          "finalReceipt"
+        ]
+      },
+      {
+        "id": "A03",
+        "changedMetadataKeys": [
+          "acceptancePR",
+          "effectiveAtBeijing",
+          "effectiveMergeCommit",
+          "effectiveMergeTree",
+          "effectiveOn",
+          "finalReceipt"
+        ]
+      },
+      {
+        "id": "A04",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "A05",
+        "changedMetadataKeys": [
+          "acceptancePR",
+          "effectiveAtBeijing",
+          "effectiveMergeCommit",
+          "effectiveMergeTree",
+          "effectiveOn",
+          "finalReceipt"
+        ]
+      },
+      {
+        "id": "C01",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "C02",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "C03",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "C04",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "C05",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "C08",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "D04",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "D06",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "D08",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "E01",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "E02",
+        "changedMetadataKeys": [
+          "acceptancePR",
+          "effectiveAtBeijing",
+          "effectiveMergeCommit",
+          "effectiveMergeTree",
+          "effectiveOn",
+          "finalReceipt"
+        ]
+      },
+      {
+        "id": "E04",
+        "changedMetadataKeys": []
+      },
+      {
+        "id": "E06",
+        "changedMetadataKeys": []
+      }
+    ],
+    "handoffAndDeployment": [
+      {
+        "path": "DEPLOYMENT.md",
+        "preserved": true,
+        "method": "Entire prior document retained byte-for-byte after the new prefix."
+      },
+      {
+        "path": "HANDOFF.md",
+        "preserved": true,
+        "method": "All bytes outside the replaced current checkpoint and new prefix retained."
+      }
+    ],
+    "oldTwentyCandidateSnapshot": {
+      "path": "/workspace/scratch/8f1e751c040a/original41-candidate-integrity-review.json",
+      "sha256": "6a25f60025f79da2870e531515508151f49046c502578e421a83a1b0262ea0bc",
+      "unchanged": true,
+      "formal": 18,
+      "conditional": 20,
+      "notUsedAsFinal23Acceptance": true
+    }
+  },
+  "protectedOriginal141": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+    "gitBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+    "bytes": 302716,
+    "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1",
+    "unchanged": true,
+    "referenceOnly": true
+  },
+  "scopeEvidenceBindings": {
+    "manifests": [
+      {
+        "directory": "increment-b-source-disposition-20261207",
+        "entriesMatched": 5,
+        "entries": [
+          {
+            "path": "README.md",
+            "sha256": "79220083b08b8a84097e84f9085f43bed4b752fda4ff1ae6ae2a3eb146e5b7df",
+            "bytes": 1172,
+            "matched": true
+          },
+          {
+            "path": "field-consumer-disposition.json",
+            "sha256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d",
+            "bytes": 285357,
+            "matched": true
+          },
+          {
+            "path": "field-consumer-disposition.md",
+            "sha256": "712eb06bfdd41968c9de0075cdacf8431cd7030cc7f500807de7978183bc8c47",
+            "bytes": 5127,
+            "matched": true
+          },
+          {
+            "path": "field-consumer-independent-review.json",
+            "sha256": "b1d16f41dc1a00e4eb52424a72897e1f2ca04e9fe96d3d804169bf0fd975a440",
+            "bytes": 47387,
+            "matched": true
+          },
+          {
+            "path": "independent-exit-review.json",
+            "sha256": "9e135fff997e8d5b737cef69c4f0a524ee2dda56756d2947b061a8b04e3603b4",
+            "bytes": 16678,
+            "matched": true
+          }
+        ]
+      },
+      {
+        "directory": "increment-c06-scope-disposition-20261207",
+        "entriesMatched": 5,
+        "entries": [
+          {
+            "path": "review-c06-scope.json",
+            "sha256": "366ccdd5463f4cd0cc3942a32c1c1c0712c56582bdcc9677e4969cfdd2968379",
+            "bytes": 21224,
+            "matched": true
+          },
+          {
+            "path": "c06-scope-readback.json",
+            "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+            "bytes": 12902,
+            "matched": true
+          },
+          {
+            "path": "c06-scope-readback.cjs",
+            "sha256": "ebf102dbec3fb6a1c0afbc1eadf1c6a1ab46ed11027c50d6a7ab8ca687756d55",
+            "bytes": 6898,
+            "matched": true
+          },
+          {
+            "path": "c06-scope-execution-receipt.json",
+            "sha256": "778d8525e83f272cf9bc1f7898e1f8f49465c4a613648796853217a27d5178ce",
+            "bytes": 10295,
+            "matched": true
+          },
+          {
+            "path": "independent-review.json",
+            "sha256": "71e236de69b1044142fa63ede8697fa47b6c332cbc24ad0215dad9b51ffa3521",
+            "bytes": 5087,
+            "matched": true
+          }
+        ]
+      }
+    ],
+    "B06": {
+      "independentReviewAccepted": true,
+      "reviewedDispositionSha256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d",
+      "independentReviewMatchesExactCurrentDisposition": true,
+      "routeProjectionCorrectionResolved": true,
+      "fieldRows": 83,
+      "uniqueCategoryFieldPairs": 83,
+      "sourceManifestMatched": 29,
+      "sourceManifestTotal": 29,
+      "newAvailableFields": 0,
+      "newAdmittedProviders": 0,
+      "interpretation": "Fixed candidate field/consumer/unavailability disposition only; no new source or field availability claim."
+    },
+    "F04F08OriginalScopeReviewMatchesFinalScratchBytes": true
+  },
+  "gateAndDeliveryChecks": {
+    "threeScopesSeparatelyReported": true,
+    "original141Reference": {
+      "readOnlyReference": "../INTEGRATED_833_ACCEPTANCE_RECEIPT.json",
+      "authority": "../LINKAGE_1_4_MATRIX.md",
+      "snapshotAtBaseCommit": true,
+      "inheritedMerge": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+      "green": 73,
+      "yellow": 68,
+      "red": 0,
+      "denominator": 141,
+      "changedByThisBatch": false,
+      "meaning": "仅引用此基线继承的原141权威登记；未来主线若有原专项新合并，继承其真实最新状态，不在原41重复结案。"
+    },
+    "historicalSpecialtiesNotAddedOrResigned": {
+      "priorThreeStages": {
+        "originalStageSizes": [
+          65,
+          136,
+          144
+        ],
+        "crosswalkUniqueIds": 345,
+        "managementExit": "A01原追溯管理已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; retain original per-ID remaining"
+      },
+      "stageFour": {
+        "originalIds": 120,
+        "managementExit": "A02原独有增量与消费者接续已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; original research/OOS/field conditions retained"
+      },
+      "legacyGroups": {
+        "originalGroupIds": 305,
+        "originalSummaryEntrances": 40,
+        "originalCapabilities": 117,
+        "managementExit": "A05原入口/残留管理已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; original device/communication/configuration conditions retained"
+      },
+      "crossScopeSum": "not-computed; these are overlapping original scopes, not independent additional tasks"
+    },
+    "formalArtifact": {
+      "artifact": {
+        "path": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact.html",
+        "bytes": 2095005,
+        "sha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820"
+      },
+      "originalBrowserReceipt": {
+        "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/static-capacity-final-browser.json",
+        "bytes": 24944,
+        "sha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac"
+      },
+      "sourceManifestPointer": "/sources",
+      "sourceManifestEntries": 123,
+      "currentMatchingSources": 123,
+      "mismatches": [],
+      "artifactBytesAndShaMatch": true,
+      "remainingBytesAfterReserve": 6292579,
+      "newBuildPerformed": false,
+      "frontendRequiresExistingBackend": true,
+      "productionDeploymentCertified": false
+    },
+    "finalCombinationFieldsIntentionallyPending": {
+      "currentCandidateHead": null,
+      "currentCandidateTree": null,
+      "testedMerge": null,
+      "actualMerge": null,
+      "state": "not yet submitted at receipt generation",
+      "bindingLocation": "The continuation PR and immutable normal expected-head merge commit must bind exact candidate head, tested merge/tree, complete current jobs/steps, review clearance and identical actual merge tree. These pending fields do not certify a future run."
+    },
+    "acceptanceConditions": {
+      "F04": "本候选准确原必需门禁和实际步骤、适用skip解释、审查及正常同树合并全部完成后，按该冻结组合验收。后续变更依原门禁重验，不增加同一任务分母。",
+      "F08": "本候选最终交付同时提供三口径真实状态、41行身份/责任/证据/下一步、正式包及准确组合。原研究、外部和现场未验继续保留，不要求全部项目绿色。"
+    },
+    "remainingFiniteConditions": [
+      "完成本候选准确新head的全部原必需门禁/实际steps、适用skip解释及审查；正常合并后测试tree与实际merge tree一致。",
+      "最终结果实际提供既有准确HTML及hash，绑定接受的PR/head/tested tree/merge身份。"
+    ],
+    "notRequiredForF08": "不要求其他研究、真实供数、自然成熟、物理手机、通知或生产项目全部变绿。"
+  },
+  "settingsObservation": {
+    "receipt": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-settings-continuity-readonly-20261207.json",
+    "originalIds": [
+      "E05",
+      "F03"
+    ],
+    "timesBeijing": {
+      "revisionAsOf": "2026-12-07T23:07:21.389000+08:00",
+      "continuityAsOf": "2026-12-07T23:07:18.775000+08:00"
+    },
+    "metadataOnly": true,
+    "originalPrivateValuesNotCopied": true,
+    "actions": {
+      "configurationWrites": 0,
+      "productionWrites": 0,
+      "restarts": 0,
+      "notifications": 0,
+      "trades": 0,
+      "newFees": 0
+    },
+    "formalAcceptedDelta": 0,
+    "E05AndF03RemainPending": true,
+    "scope": "One-point settings/file metadata; not deployment continuity, recovery completeness, notification delivery or read certification.",
+    "footerTimeScopeCorrected": "逐项证据路径及补充索引见同名JSON；运行/行情观察为2026-12-07 22:29–22:34（北京时间）；设置与持久化元数据另有23:07只读观察，各自保持原范围。原始私人日志不进入公开仓库。"
+  },
+  "resolvedFinalFinding": {
+    "id": "REMAINING-FOOTER-OBSERVATION-TIME",
+    "status": "resolved-by-root-and-read-back",
+    "issue": "Old footer limited all observations to22:29–22:34 despite23:07 metadata rows.",
+    "resolution": "Footer now distinguishes runtime/market observations and settings/persistence metadata times."
+  },
+  "changeScope": {
+    "trackedChangedFiles": [
+      "DEPLOYMENT.md",
+      "HANDOFF.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-full.meta.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-batch-log-manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/final-ci-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/report-backend.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/report-browser.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/README.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-independent-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/independent-exit-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/README.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-execution-receipt.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-readback.cjs",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-readback.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/final-docs-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/independent-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/review-c06-scope.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/review-diagnostic-correction.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f04-f08-original-scope-review-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-latest-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/original-five-scope-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/research-retained-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/upstream-source-recheck.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-settings-continuity-readonly-20261207.json"
+    ],
+    "untrackedFiles": [],
+    "allChangesAreOriginal41DocumentsOrCurrentCheckpoints": true,
+    "runtimeConfigurationDependencyWorkflowChanges": [],
+    "original141Writes": false
+  },
+  "operations": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "original141Writes": false,
+    "runtimeInvocations": false,
+    "testsRun": false,
+    "buildsRun": false,
+    "providerRequests": false,
+    "productionOperations": false,
+    "newFees": 0,
+    "onlyScratchFinalReceiptWritten": true
+  }
+}

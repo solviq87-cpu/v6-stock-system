@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "kind": "retrospective-script-capture-no-rerun",
+  "originalTaskId": "41-C06",
+  "recordedAtBeijing": "2026-12-07T22:36:39.616034+08:00",
+  "originalExecution": {
+    "tool": "exec_command",
+    "toolChunkId": "239b03",
+    "workdir": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "node": "v24.22.3",
+    "invocationKind": "node stdin via quoted heredoc",
+    "exactCommand": "node <<'JS'\nconst fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');\nconst {runUnifiedStrategyProject}=require('./V6_BO/src/core/unified-strategy-project');\nconst S=require('./V6_BO/src/core/research-workspace-store');\nconst E=require('./V6_BO/src/core/native-strategy-experiment');\nconst H=require('./V6_BO/src/strategy/historical-session');\nconst {accountRuleExplanation}=require('./V6_BO/src/core/research-trading-rule-evidence');\nconst {readResearchCalendar}=require('./V6_BO/src/core/research-calendar-source');\nconst {orderActionBoundary,afterHoursRule}=require('./V6_BO/src/core/research-order-session-rules');\nconst sha=x=>crypto.createHash('sha256').update(x).digest('hex');\nconst dates=Array.from({length:44},(_,i)=>new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10));\nconst history={source:'fixture',asOf:dates.at(-1),stocks:[{code:'600001',bars:dates.map((date,i)=>({date,open:10+i*.01,close:10+i*.01,high:10.5+i*.01,low:9.5+i*.01,volume:100000}))}]};\nconst dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-c06-scope-'));fs.chmodSync(dir,0o700);\ntry{\n const root=path.join(dir,'research'),options={experiment:{root,experimentId:'scope-audit-only',seed:19}};\n const result=runUnifiedStrategyProject(history,options),events=S.readEvents(root),registration=events.find(e=>e.data.type===E.REGISTER),report=result.report;\n const raw=()=>fs.readdirSync(root).filter(n=>/^\\d{6}\\.json$/.test(n)).map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]);\n const before=raw(),retry=runUnifiedStrategyProject(history,options);assert.deepEqual(raw(),before);assert.equal(retry.experiment.reused,true);\n assert.equal(registration.data.inputFingerprints.history,sha(JSON.stringify(history)));assert.equal(report.datasetFingerprint,registration.data.inputFingerprints.history);\n assert.deepEqual(registration.data.scope.symbols,['600001']);assert.deepEqual(registration.data.scope.dates,dates);\n assert.deepEqual(registration.data.configuration,report.independentPortfolios.config);\n assert.equal(report.strategyComparison.fairComparisonGroup.inputs.datasetFingerprint,report.datasetFingerprint);\n for(const key of ['canTrade','canNotify','rankingAuthorized','autoPromotion','verifiedLive'])assert.equal(result[key],false);\n const corrupt=structuredClone(history);corrupt.stocks[0].bars.at(-1).volume++;let identityRejected=false;try{runUnifiedStrategyProject(corrupt,options);}catch(e){identityRejected=/已冻结/.test(e.message);}assert.equal(identityRejected,true);assert.deepEqual(raw(),before);\n const ruleDates=['2026-12-03','2026-12-04'].map(asOf=>{const r=accountRuleExplanation({asOf,checkedAt:Date.parse(asOf+'T19:00:00+08:00')});return {asOf,statuses:[...new Set(r.evidence.map(e=>e.status))],evidenceCount:r.evidence.length,researchOnly:r.researchOnly,ruleApprovalGranted:r.ruleApprovalGranted,canTrade:r.canTrade,availability:r.availability};});\n const calendarCases=[['visible-SSE','600000','2026-12-03T16:00:00+08:00'],['before-first-observation','600000','2026-11-01T16:00:00+08:00'],['outside-year','600000','2027-01-01T16:00:00+08:00'],['unsupported-BSE','830799','2026-12-03T16:00:00+08:00']].map(([caseId,symbol,asOf])=>{const r=readResearchCalendar({symbol,asOf});return {caseId,status:r.status,reason:r.reason||null,tradeDates:r.tradeDates.length,metadata:{...r.metadata,sourceEvidence:undefined,ruleBasis:undefined,holidayRanges:undefined}};});\n const legacy=H.atLockedLimit({date:'2026-12-03',open:10.001},{close:10.001},{market:'main',code:'600001'},'buy');\n const explicitUnknown=H.atLockedLimit({date:'2026-12-03',open:10,isST:null},{close:10},{market:'main',code:'600001'},'buy');\n const declaredSubcent=H.atLockedLimit({date:'2026-12-03',open:10.001,priceBasis:'unadjusted'},{close:10},{market:'main',code:'600001'},'buy');\n const noLimit=H.atLockedLimit({date:'2026-12-03',open:10,noPriceLimit:true},{close:10},{market:'main',code:'600001'},'buy');\n const sessions={scoped:orderActionBoundary({hhmm:'09:26',action:'submit',market:'sh-main',asOf:'2026-12-03',suspended:false}),missingSecurity:orderActionBoundary({hhmm:'09:35',action:'submit',market:'sh-main',asOf:'2026-12-03'}),outside:orderActionBoundary({hhmm:'09:35',action:'submit',market:'sh-main',asOf:'2026-12-04',suspended:false}),afterHours:afterHoursRule({hhmm:'15:10',market:'sh-main',asOf:'2026-12-03'})};\n assert.equal(legacy.executionCertified,false);assert.equal(explicitUnknown.blocked,true);assert.equal(declaredSubcent.blocked,true);assert.equal(noLimit.blocked,true);\n assert.equal(sessions.scoped.allowed,false);assert.equal(sessions.missingSecurity.status,'unknown');assert.equal(sessions.outside.status,'unknown');assert.equal(sessions.afterHours.status,'unknown');\n const out={type:'bounded-existing-consumer-scope-readback',node:process.version,marketData:'exact existing synthetic native-strategy-experiment.test.js history generator; 2025 natural-date fixture is not a trading-calendar certificate',runtimeSourceModified:false,newRegressionTestFileAdded:false,registration:{classification:registration.data.classification,scope:registration.data.scope,configuration:registration.data.configuration,unifiedRunId:registration.data.unifiedRunId,inputFingerprints:registration.data.inputFingerprints,researchAt:registration.data.researchAt,canTrade:registration.data.canTrade,canNotify:registration.data.canNotify},comparison:{dataset:report.strategyComparison.dataset,source:report.strategyComparison.source,provider:report.strategyComparison.provider,asOf:report.strategyComparison.asOf,datasetFingerprint:report.strategyComparison.datasetFingerprint,protocolFingerprint:report.strategyComparison.protocolFingerprint,protocol:report.strategyComparison.protocol,fairComparisonGroup:report.strategyComparison.fairComparisonGroup,limitations:report.strategyComparison.limitations,canTrade:report.strategyComparison.canTrade,canTrain:report.strategyComparison.canTrain,canNotify:report.strategyComparison.canNotify,verifiedLive:report.strategyComparison.verifiedLive,eligibleForPromotion:report.strategyComparison.eligibleForPromotion,pointInTimeCertified:report.strategyComparison.pointInTimeCertified},idempotentRetryPreservesBytes:JSON.stringify(raw())===JSON.stringify(before),changedInputRejected:identityRejected,ruleDates,calendarCases,historicalCases:{legacy,explicitUnknown,declaredSubcent,noLimit},sessions};\n fs.writeFileSync('/workspace/scratch/8f1e751c040a/c06-scope-readback.json',JSON.stringify(out,null,2)+'\\n');\n console.log(JSON.stringify({status:'passed',written:'/workspace/scratch/8f1e751c040a/c06-scope-readback.json',events:events.length,experimentNotMarketEvidence:true,source:'fixture',inputFingerprint:report.datasetFingerprint,scopeDays:dates.length,sourceFilesObserved:registration.data.implementation.modules.length,rootRemovedAfter:true}));\n}finally{fs.rmSync(dir,{recursive:true,force:true});}\nJS",
+    "exitCode": 0,
+    "reportedToolWallTimeSeconds": 0.708896511,
+    "startedAt": null,
+    "finishedAt": null,
+    "timestampLimit": "The original command did not capture wall-clock start/end. They are unknown; the tool duration must not be converted into invented timestamps.",
+    "temporalEvidence": {
+      "outputFileMtimeObservedNowUTC": "2026-12-07T14:31:28.266089+00:00",
+      "outputFileMtimeObservedNowNs": 1796653888266089514,
+      "mtimeMeaning": "Observed file-write metadata only; not asserted as process start/end. The original output bytes still match their previously recorded hash.",
+      "knownCompletedBeforeReviewRecordedAtBeijing": "2026-12-07T22:33:53.885076+08:00",
+      "reviewTimeMeaning": "The separate review receipt was written after the successful original command. It supplies an upper time bound, not an exact completion time.",
+      "laterClockToolObservedUTC": "2026-12-07 14:34:06 UTC"
+    }
+  },
+  "savedScript": {
+    "path": "/workspace/scratch/8f1e751c040a/c06-scope-readback.cjs",
+    "bytes": 6898,
+    "sha256": "ebf102dbec3fb6a1c0afbc1eadf1c6a1ab46ed11027c50d6a7ab8ca687756d55",
+    "capture": "Literal JS body copied from the original successful node heredoc tool call. No import/path/content changes.",
+    "absoluteOutputPathRetained": "/workspace/scratch/8f1e751c040a/c06-scope-readback.json"
+  },
+  "reproduction": {
+    "workdir": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "command": "node < /workspace/scratch/8f1e751c040a/c06-scope-readback.cjs",
+    "whyStdin": "The original relative require paths resolve from the original working directory because execution was through stdin. Do not run node /absolute/path/c06-scope-readback.cjs directly from this external directory.",
+    "identityRequirement": "Use the exact original head/tree. sourceObservation intentionally binds source corpus identity; another source tree will change the experiment scope fingerprints.",
+    "outputCaution": "The preserved script writes the original absolute output JSON path. Preserve the existing receipt before deliberately reproducing; this capture task did not rerun it.",
+    "effects": "Temporary private journal in os.tmpdir(), removed by finally. No provider/production calls. Fixed existing synthetic history fixture only."
+  },
+  "preservedOutputs": [
+    {
+      "path": "/workspace/scratch/8f1e751c040a/c06-scope-readback.json",
+      "bytes": 12902,
+      "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/review-c06-scope.json",
+      "bytes": 21224,
+      "sha256": "366ccdd5463f4cd0cc3942a32c1c1c0712c56582bdcc9677e4969cfdd2968379",
+      "unchanged": true
+    }
+  ],
+  "rerunPerformed": false,
+  "repositoryWrites": false
+}

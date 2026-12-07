@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 F04准确组合集成与F08统一总纲管理的有界交付；不代签真实数据/研究/现场",
+  "sourceBaseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "sourceBaseTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "originalExitReview": "increment-f04-f08-original-scope-review-20261207.json",
+  "separateProgressScopes": {
+    "original141": {
+      "readOnlyReference": "../INTEGRATED_833_ACCEPTANCE_RECEIPT.json",
+      "authority": "../LINKAGE_1_4_MATRIX.md",
+      "snapshotAtBaseCommit": true,
+      "inheritedMerge": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+      "green": 73,
+      "yellow": 68,
+      "red": 0,
+      "denominator": 141,
+      "changedByThisBatch": false,
+      "meaning": "仅引用此基线继承的原141权威登记；未来主线若有原专项新合并，继承其真实最新状态，不在原41重复结案。"
+    },
+    "historicalSpecialties": {
+      "priorThreeStages": {
+        "originalStageSizes": [
+          65,
+          136,
+          144
+        ],
+        "crosswalkUniqueIds": 345,
+        "managementExit": "A01原追溯管理已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; retain original per-ID remaining"
+      },
+      "stageFour": {
+        "originalIds": 120,
+        "managementExit": "A02原独有增量与消费者接续已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; original research/OOS/field conditions retained"
+      },
+      "legacyGroups": {
+        "originalGroupIds": 305,
+        "originalSummaryEntrances": 40,
+        "originalCapabilities": 117,
+        "managementExit": "A05原入口/残留管理已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; original device/communication/configuration conditions retained"
+      },
+      "crossScopeSum": "not-computed; these are overlapping original scopes, not independent additional tasks"
+    },
+    "original41": {
+      "denominator": 41,
+      "formalAtReview": 18,
+      "formalReceipt": "increment-836-final-merge-20261207.json",
+      "candidateNewIds": [
+        "B01",
+        "B06",
+        "C06",
+        "F04",
+        "F08"
+      ],
+      "conditionalAfterExactGatesAndSameTreeMerge": 23,
+      "conditionalRemaining": 18,
+      "uniqueLedger": "increment-41-acceptance-ledger.json",
+      "fullView": "increment-original41-current-20261207.md",
+      "remaining": "increment-remaining-scope-20261207.md"
+    },
+    "workAndDeployment": {
+      "newRuntimeFiles": 0,
+      "newDataProvidersEnabled": 0,
+      "newProviderRequests": 0,
+      "newFeaturesClaimed": 0,
+      "productionDeployments": 0,
+      "realNotifications": 0,
+      "realTrades": 0,
+      "newFees": 0
+    }
+  },
+  "formalArtifact": {
+    "name": "fayo-static-artifact.html",
+    "localPath": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact.html",
+    "bytes": 2095005,
+    "sha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+    "originalBrowserReceipt": "increment-703-evidence-20261207/static-capacity-final-browser.json",
+    "originalBrowserReceiptSha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac",
+    "sourceRelativeRoot": "V6_BO/public/nova",
+    "declaredSourceFiles": 123,
+    "exactCurrentSourceMatches": 123,
+    "mismatches": [],
+    "htmlBudgetBytes": 8388608,
+    "releaseReserveBytes": 1024,
+    "remainingBytesAfterReserve": 6292579,
+    "actualFixtureBrowserWidths": [
+      390,
+      1440
+    ],
+    "newBuildPerformed": false,
+    "reusedExistingVerifiedArtifact": true,
+    "artifactBytesCommittedInThisDirectory": false,
+    "delivery": "Final result provides this existing exact file with its hash and the accepted PR/merge identity. It is a frontend bundle and still requires the existing backend; no production publication is implied.",
+    "exclusions": [
+      "not V6_WEB/workbuddy/index.html",
+      "not a backend deployment archive",
+      "not a complete private-data backup",
+      "not actual phone or live-market certification"
+    ]
+  },
+  "finalCombination": {
+    "currentCandidateHead": null,
+    "currentCandidateTree": null,
+    "testedMerge": null,
+    "actualMerge": null,
+    "state": "not yet submitted at receipt generation",
+    "bindingLocation": "The continuation PR and immutable normal expected-head merge commit must bind exact candidate head, tested merge/tree, complete current jobs/steps, review clearance and identical actual merge tree. These pending fields do not certify a future run."
+  },
+  "acceptanceConditions": {
+    "F04": "本候选准确原必需门禁和实际步骤、适用skip解释、审查及正常同树合并全部完成后，按该冻结组合验收。后续变更依原门禁重验，不增加同一任务分母。",
+    "F08": "本候选最终交付同时提供三口径真实状态、41行身份/责任/证据/下一步、正式包及准确组合。原研究、外部和现场未验继续保留，不要求全部项目绿色。"
+  },
+  "rollback": "仅撤本批文档登记；不撤原已验功能、不覆盖历史和新增合法私有数据，不改变配置或权限。"
+}

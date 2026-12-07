@@ -1,0 +1,397 @@
+{
+  "type": "bounded-existing-consumer-scope-readback",
+  "node": "v24.22.3",
+  "marketData": "exact existing synthetic native-strategy-experiment.test.js history generator; 2025 natural-date fixture is not a trading-calendar certificate",
+  "runtimeSourceModified": false,
+  "newRegressionTestFileAdded": false,
+  "registration": {
+    "classification": "historical-replay-not-blind-or-prospective-certification",
+    "scope": {
+      "dates": [
+        "2025-01-01",
+        "2025-01-02",
+        "2025-01-03",
+        "2025-01-04",
+        "2025-01-05",
+        "2025-01-06",
+        "2025-01-07",
+        "2025-01-08",
+        "2025-01-09",
+        "2025-01-10",
+        "2025-01-11",
+        "2025-01-12",
+        "2025-01-13",
+        "2025-01-14",
+        "2025-01-15",
+        "2025-01-16",
+        "2025-01-17",
+        "2025-01-18",
+        "2025-01-19",
+        "2025-01-20",
+        "2025-01-21",
+        "2025-01-22",
+        "2025-01-23",
+        "2025-01-24",
+        "2025-01-25",
+        "2025-01-26",
+        "2025-01-27",
+        "2025-01-28",
+        "2025-01-29",
+        "2025-01-30",
+        "2025-01-31",
+        "2025-02-01",
+        "2025-02-02",
+        "2025-02-03",
+        "2025-02-04",
+        "2025-02-05",
+        "2025-02-06",
+        "2025-02-07",
+        "2025-02-08",
+        "2025-02-09",
+        "2025-02-10",
+        "2025-02-11",
+        "2025-02-12",
+        "2025-02-13"
+      ],
+      "symbols": [
+        "600001"
+      ],
+      "systems": [
+        {
+          "id": "fourteen",
+          "programFingerprint": "8baee8e3f3294e0e552e5d7c6e856e21fbc9e8de01427817fd59019696486de4"
+        },
+        {
+          "id": "bazi",
+          "programFingerprint": "8baee8e3f3294e0e552e5d7c6e856e21fbc9e8de01427817fd59019696486de4"
+        },
+        {
+          "id": "gpt",
+          "programFingerprint": "8baee8e3f3294e0e552e5d7c6e856e21fbc9e8de01427817fd59019696486de4"
+        },
+        {
+          "id": "python",
+          "programFingerprint": "8baee8e3f3294e0e552e5d7c6e856e21fbc9e8de01427817fd59019696486de4"
+        }
+      ]
+    },
+    "configuration": {
+      "allocationPct": 0.25,
+      "feeBps": 8,
+      "initialCash": 1000000,
+      "lotSize": 100,
+      "maxDrawdownPct": 20,
+      "maxPositions": 3,
+      "minCommission": 5,
+      "sellTaxBps": 5,
+      "slippageBps": 10,
+      "startDay": 31,
+      "stopLossPct": 0.08
+    },
+    "unifiedRunId": "a575fd316cf9e8e5aec66c3ce82cc6a65d76ddbe30b3f44a5312b8bdd07d1d53",
+    "inputFingerprints": {
+      "history": "0bc5dc5c0d4010d4aceebff8ff2119ab9737814aa0c270a75e3bbf7778c9b9e4",
+      "marketQuality": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "portfolioConfig": "94ca3fb1474b100f1def0745fe701b7a1555a9f09b2a4d5ae2e9223d121918f7",
+      "pythonEvidence": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "pythonExecution": "69a0f599b8080a75c6f48a55c0526c5ede548cceec404a88548a3ea8ef3dfcde",
+      "researchClock": "c6f92c1a5fa16866b3449851b883d51930555934e0eedcd42bd87ac9ef076e8c",
+      "snapshots": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "strategyHealth": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "researchAt": 1739430600000,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "comparison": {
+    "dataset": {
+      "asOf": "2025-02-13",
+      "barsPerStock": 44,
+      "firstDate": "2025-01-01",
+      "historicalCoverage": {
+        "canTrade": false,
+        "complete": false,
+        "missing": [
+          "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+        ],
+        "status": "unknown",
+        "verifiedExternal": false
+      },
+      "lastDate": "2025-02-13",
+      "source": "fixture",
+      "stocks": 1,
+      "verifiedExternal": false
+    },
+    "source": "fixture",
+    "provider": null,
+    "asOf": "2025-02-13",
+    "datasetFingerprint": "0bc5dc5c0d4010d4aceebff8ff2119ab9737814aa0c270a75e3bbf7778c9b9e4",
+    "protocolFingerprint": "c706502bb8dc147c7191185f254f2a0369576746f7af45a4ba553b00e2b33091",
+    "protocol": {
+      "allocationPct": 0.25,
+      "entryStart": "2025-02-01",
+      "exitPolicy": "next-eligible-session-open-after-entry; T+1/limit/suspension constraints retained",
+      "feeBps": 8,
+      "initialCash": 1000000,
+      "lotSize": 100,
+      "maxDrawdownPct": 20,
+      "maxPositions": 3,
+      "minCommission": 5,
+      "sellTaxBps": 5,
+      "signalEnd": "2025-02-12",
+      "signalStart": "2025-01-31",
+      "slippageBps": 10,
+      "startDay": 31,
+      "stopLossPct": 0.08,
+      "valuationThrough": "2025-02-13"
+    },
+    "fairComparisonGroup": {
+      "fingerprint": "fcdc0db05ac08721457a06a2dfa88ac9afc21440f1e610c800ac8ed2e3efc774",
+      "inputs": {
+        "datasetFingerprint": "0bc5dc5c0d4010d4aceebff8ff2119ab9737814aa0c270a75e3bbf7778c9b9e4",
+        "executionModelVersion": "native-paper-prior-liquidity-daily-state-v3",
+        "protocolFingerprint": "c706502bb8dc147c7191185f254f2a0369576746f7af45a4ba553b00e2b33091",
+        "pythonEvidenceFingerprint": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "snapshotsFingerprint": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "productionCertified": false,
+      "rankingAuthorized": false,
+      "schemaVersion": 1,
+      "status": "input-identity-bound-not-certified"
+    },
+    "limitations": [
+      "流动性约束为显式配置的逐委托前日参与率近似，不代表当日盘口成交；closedTrades/胜率按卖出成交片段统计",
+      "只有 pass 信号触发次日开盘纸面委托；unknown/fail 不伪造交易",
+      "独立模拟盘不合并四套策略的评分或资金",
+      "不含盘口排队、真实成交、除权除息到账及交易所完整交易日历",
+      "一字板、T+1、买入整手、最低佣金、停牌、ST和成本为保守近似，不构成真实可成交证明",
+      "当前取得的历史版本不等于逐日当时已知的完整股票池、因子与证券状态",
+      "共同已评估信号不是独立成熟收益样本；没有选出赢家",
+      "无评估或无买入成交时，现金未动不显示为策略零收益胜出"
+    ],
+    "canTrade": false,
+    "canTrain": false,
+    "canNotify": false,
+    "verifiedLive": false,
+    "eligibleForPromotion": false,
+    "pointInTimeCertified": false
+  },
+  "idempotentRetryPreservesBytes": true,
+  "changedInputRejected": true,
+  "ruleDates": [
+    {
+      "asOf": "2026-12-03",
+      "statuses": [
+        "bounded-official-text-inspected"
+      ],
+      "evidenceCount": 11,
+      "researchOnly": true,
+      "ruleApprovalGranted": false,
+      "canTrade": false,
+      "availability": {
+        "priceCage": "input-not-certified",
+        "listingStage": "input-not-certified",
+        "afterHours": "channel-and-state-not-certified"
+      }
+    },
+    {
+      "asOf": "2026-12-04",
+      "statuses": [
+        "outside-reviewed-date-range"
+      ],
+      "evidenceCount": 11,
+      "researchOnly": true,
+      "ruleApprovalGranted": false,
+      "canTrade": false,
+      "availability": {
+        "priceCage": "input-not-certified",
+        "listingStage": "input-not-certified",
+        "afterHours": "channel-and-state-not-certified"
+      }
+    }
+  ],
+  "calendarCases": [
+    {
+      "caseId": "visible-SSE",
+      "status": "available",
+      "reason": null,
+      "tradeDates": 242,
+      "metadata": {
+        "sourceAuthenticated": false,
+        "verifiedExternal": false,
+        "tradeEligible": false,
+        "runtimeEligible": false,
+        "realTime": false,
+        "source": "sse-szse-official-2026-explicit-research-calendar",
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "observedAt": "2026-11-12T20:05:22.551Z",
+        "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+        "supportedExchanges": [
+          "SSE",
+          "SZSE"
+        ],
+        "exchange": "SSE",
+        "observationBasis": "recorded-first-observation",
+        "calendarKind": "explicit-research-sessions",
+        "knowledgeAvailableAt": "2026-11-12T20:05:22.551Z"
+      }
+    },
+    {
+      "caseId": "before-first-observation",
+      "status": "unavailable",
+      "reason": "查询时尚未观察到此日历，不能倒填历史知识",
+      "tradeDates": 0,
+      "metadata": {
+        "sourceAuthenticated": false,
+        "verifiedExternal": false,
+        "tradeEligible": false,
+        "runtimeEligible": false,
+        "realTime": false,
+        "source": "sse-szse-official-2026-explicit-research-calendar",
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "observedAt": "2026-11-12T20:05:22.551Z",
+        "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+        "supportedExchanges": [
+          "SSE",
+          "SZSE"
+        ],
+        "exchange": "SSE",
+        "observationBasis": "recorded-first-observation",
+        "calendarKind": "explicit-research-sessions",
+        "knowledgeAvailableAt": "2026-11-12T20:05:22.551Z"
+      }
+    },
+    {
+      "caseId": "outside-year",
+      "status": "unavailable",
+      "reason": "日期不在交易日历覆盖范围，交易日未知",
+      "tradeDates": 0,
+      "metadata": {
+        "sourceAuthenticated": false,
+        "verifiedExternal": false,
+        "tradeEligible": false,
+        "runtimeEligible": false,
+        "realTime": false,
+        "source": "sse-szse-official-2026-explicit-research-calendar",
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "observedAt": "2026-11-12T20:05:22.551Z",
+        "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+        "supportedExchanges": [
+          "SSE",
+          "SZSE"
+        ],
+        "exchange": "SSE",
+        "observationBasis": "recorded-first-observation",
+        "calendarKind": "explicit-research-sessions",
+        "knowledgeAvailableAt": "2026-11-12T20:05:22.551Z"
+      }
+    },
+    {
+      "caseId": "unsupported-BSE",
+      "status": "unavailable",
+      "reason": "BSE日历未取得完整原站证据，交易所不受支持",
+      "tradeDates": 0,
+      "metadata": {
+        "sourceAuthenticated": false,
+        "verifiedExternal": false,
+        "tradeEligible": false,
+        "runtimeEligible": false,
+        "realTime": false
+      }
+    }
+  ],
+  "historicalCases": {
+    "legacy": {
+      "blocked": false,
+      "boundary": 11,
+      "reason": null,
+      "limitEvidenceStatus": "legacy-undeclared-approximation",
+      "executionCertified": false
+    },
+    "explicitUnknown": {
+      "blocked": true,
+      "reason": "历史交易状态明确未知或无效，拒绝成交"
+    },
+    "declaredSubcent": {
+      "blocked": true,
+      "reason": "未复权开盘价无法按整数分核验"
+    },
+    "noLimit": {
+      "blocked": true,
+      "reason": "该交易日无涨跌幅限制，当前限价撮合模型不适用"
+    }
+  },
+  "sessions": {
+    "scoped": {
+      "status": "ok",
+      "phase": "pre-open-hold",
+      "action": "submit",
+      "allowed": false,
+      "note": null,
+      "regime": "SSE-2026-3.3.1",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "ruleApprovalGranted": false,
+      "evidenceNote": "SSE/SZSE2026 3.3.1影子时间表；缺市场、交易日及停复牌证据时不认证单笔适用性"
+    },
+    "missingSecurity": {
+      "status": "unknown",
+      "reason": "security-suspension-evidence-required",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "ruleApprovalGranted": false
+    },
+    "outside": {
+      "status": "unknown",
+      "reason": "unverified-rule-scope",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "ruleApprovalGranted": false
+    },
+    "afterHours": {
+      "status": "unknown",
+      "reason": "closing-state-or-channel-not-certified",
+      "market": "sh-main",
+      "asOf": "2026-12-03",
+      "hhmm": "15:10",
+      "regime": "SSE-2026-3.7",
+      "schedule": {
+        "submission": [
+          [
+            "09:30",
+            "11:30"
+          ],
+          [
+            "13:00",
+            "15:30"
+          ]
+        ],
+        "matching": [
+          [
+            "15:05",
+            "15:30"
+          ]
+        ],
+        "endExclusive": true,
+        "timePrecision": "minute"
+      },
+      "submissionScheduled": true,
+      "matchingScheduled": true,
+      "priceBasis": "official-close-price",
+      "volumeBasis": "after-hours-fixed-price-only",
+      "ordinaryCloseBackfillAllowed": false,
+      "actualChannelVerified": false,
+      "executionEligible": null,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "ruleApprovalGranted": false
+    }
+  }
+}
