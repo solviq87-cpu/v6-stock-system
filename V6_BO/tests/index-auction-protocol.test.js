@@ -13,7 +13,9 @@ function context(names,extra={},now=friday){
  const c=vm.createContext({Date:Clock,Buffer,TextDecoder,URL,_inflight:new Map(),EMH:'https://push2his.eastmoney.com',
   require:name=>{assert.equal(name,'./src/core/public-market');return require('../src/core/public-market');},...extra});
  const actual=names.includes('fetchIdxRt')?[...names,'dedup','requestQuoteBytes']:names;
- vm.runInContext(actual.map(fn).join('\n'),c);return c;
+ // Keep the production counter declaration with dedup, including historical sources without it.
+ const dedupState=actual.includes('dedup')?(source.match(/^const _inflightObserved=.*;$/m)?.[0]||''):'';
+ vm.runInContext([dedupState,...actual.map(fn)].join('\n'),c);return c;
 }
 function wire(symbol='sh000001',at='20261113100000',price='3000',pct='1'){
  const f=Array(40).fill('0');Object.assign(f,{3:price,30:at,32:pct});return `v_${symbol}="${f.join('~')}";`;

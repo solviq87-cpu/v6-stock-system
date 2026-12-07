@@ -71,7 +71,8 @@ test('foreground recovery explicitly requests full state despite a pending light
 });
 test('the original durable config commit emits only a private revision invalidation after success',async()=>{
  const {runInNewContext}=await import('node:vm');
- const source=readFileSync(new URL('../server.js',import.meta.url),'utf8'),start=source.indexOf('function commitUserConfig('),end=source.indexOf('function researchNoticeConfiguration()',start);
+ // Stop at this top-level function's closing brace, before any adjacent setup.
+ const source=readFileSync(new URL('../server.js',import.meta.url),'utf8'),start=source.indexOf('function commitUserConfig('),end=source.indexOf('\n}\n',start)+2;
  assert.ok(start>=0&&end>start);
  const S={config:{pushRole:'primary'}},events=[],writes=[];let fail=false;
  const commit=runInNewContext(source.slice(start,end)+'\ncommitUserConfig',{S,userConfigStore:{persist(next,revision){writes.push(revision);if(fail)throw Error('disk');return 8;}},configError:()=>Error('denied'),sseSendEdit:(type,data)=>events.push([type,JSON.stringify(data)])});
