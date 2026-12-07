@@ -79,3 +79,46 @@ test('B08/B46 ordinary absence remains recoverable; denied persistence writes no
  fs.writeFileSync(poolFile,JSON.stringify({version:1,pools:[],rejected:['invalid']}));
  r.restart();r.set('missing');assert.equal((await r.read()).sealRate,null);
 });
+
+test('A48 expired pool receipts stay rejected through the real report cache, restart and close-review consumer',async t=>{
+ const {selectedClose}=require('../src/core/close-review-history');
+ const {cloudReport}=await import('../public/nova/close-review.js');
+ for(const location of ['root','quality','feed','row','row-quality','row-feed']){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-after-market-expiry-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const poolFile=path.join(dir,'pools.json'),reportDirectory=path.join(dir,'reports');
+  let now=AT,expired=false,missing=false;
+  const market={fetchZtReason:async()=>new Map(),fetchDTCount:async()=>({qdate:DAY.replaceAll('-',''),tc:0}),fetchIdxRt:async()=>[],get:async()=>null};
+  const make=()=>createCloseReviewReader({market,poolFile,reportDirectory,clock:()=>now,fetchReason:async()=>null,
+   fetchPool:async(day,kind)=>{
+    if(missing)return null;
+    const value=pool(day,kind);
+    if(expired&&day===DAY&&kind==='sealed'){
+     if(location==='root')value.expiredAt=AT;
+     else if(location==='quality'||location==='feed')value[location]={expiredAt:AT};
+     else if(location==='row')value.records[0].expiredAt=AT;
+     else value.records[0][location.slice(4)]={expiredAt:AT};
+    }
+    return value;
+   }});
+  let read=make();assert.equal((await read(DAY,PREV,{seatsReady:false})).sealRate,.5);
+  const original=fs.readFileSync(path.join(reportDirectory,DAY+'.json'));
+  expired=true;now+=300001;
+  const rejected=await read(DAY,PREV,{seatsReady:false});
+  assert.equal(rejected.sealed,null,location);
+  assert.equal(rejected.sealRate,null,location);
+  assert.equal(rejected.promotion,null,location);
+  assert.ok(JSON.parse(fs.readFileSync(poolFile)).rejected.includes('sealed:'+DAY));
+  assert.deepEqual(fs.readFileSync(path.join(reportDirectory,DAY+'.json')),original);
+  missing=true;now+=300001;read=make();
+  const report=await selectedClose({day:DAY,latest:DAY,recent:[DAY,PREV],previousDay:()=>PREV,seatsReady:false,
+   readCore:read,readStudy:{peek:()=>null,refresh:async()=>null}});
+  assert.equal(report.poolRejections.sealed,true);
+  assert.equal(report.sealRate,null);assert.equal(report.promotion,null);assert.equal(read.retained(DAY),null);
+  const view=cloudReport({closeSession:{day:DAY}},report);
+  assert.deepEqual(view.rows,[]);assert.ok(view.stats.some(row=>row[0]==='封板率'&&row[1]==='待核验'));
+  assert.equal(report.poolPair.canTrade,false);
+  missing=false;expired=false;now+=300001;
+  assert.equal((await read(DAY,PREV,{seatsReady:false})).sealRate,.5);
+ }
+});

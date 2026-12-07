@@ -125,11 +125,12 @@ const keepSessions=4;
 const maxStoreBytes=8*1024*1024;
 const poolMatches=(pool,day)=>Boolean(day&&normalizeDay(day)===day&&pool?.tradeDate===day&&Array.isArray(pool.records)&&pool.records.length<=10000);
 const invalidPoolFlags=['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','retracted','withdrawn','revoked','invalidated','superseded','expired'];
+const invalidPoolClocks=['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'];
 const invalidPoolState=/^(?:unknown|partial-evidence|conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|unavailable|simulat(?:ed|ion)|synthetic|mock|fixture)$/i;
 const badPoolDeclaration=row=>!!row&&typeof row==='object'&&(
  invalidPoolFlags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
  ['status','evidenceStatus'].some(k=>typeof row[k]==='string'&&invalidPoolState.test(row[k].trim()))||
- ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null));
+ invalidPoolClocks.some(k=>row[k]!=null));
 const poolBad=row=>!row||typeof row!=='object'||Array.isArray(row)||badPoolDeclaration(row)||badPoolDeclaration(row.quality)||badPoolDeclaration(row.feed);
 // A missing/partial response can fall back to retained evidence. An explicit
 // same-session rejection cannot: this is an invalidation, not mere absence.
@@ -137,7 +138,7 @@ const rejectedPoolState=/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invali
 const rejectedPoolDeclaration=row=>!!row&&typeof row==='object'&&(
  invalidPoolFlags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
  ['status','evidenceStatus'].some(k=>typeof row[k]==='string'&&rejectedPoolState.test(row[k].trim()))||
- ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null));
+ invalidPoolClocks.some(k=>row[k]!=null));
 const rejectedPoolRow=row=>!!row&&(rejectedPoolDeclaration(row)||rejectedPoolDeclaration(row.quality)||rejectedPoolDeclaration(row.feed));
 const explicitlyRejectedPool=(pool,day)=>!!day&&normalizeDay(day)===day&&pool?.tradeDate===day&&(
  rejectedPoolRow(pool)||Array.isArray(pool.records)&&pool.records.length<=10000&&pool.records.some(rejectedPoolRow));

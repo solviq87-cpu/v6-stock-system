@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "originalTaskIds": [
+    "A32",
+    "A48"
+  ],
+  "baseCommit": "9db6c07542025542fa39fae56f2312e6129d66d3",
+  "nodeVersion": "v24.22.3",
+  "scope": "Original local report/after-market research mechanisms; no production, provider availability, natural-day performance, or notification delivery certification.",
+  "changes": [
+    {
+      "id": "A32",
+      "file": "V6_BO/src/core/research-daily-conclusion.js",
+      "problem": "Original archived reference withdrawal clocks or nested quality conflicts removed a priority candidate but screenChanges still reported zero changes.",
+      "repair": "Compare original complete archived evidence references in the existing screenChanges projection. The same original reference remains no-change on repeat; no scoring or notification change."
+    },
+    {
+      "id": "A48",
+      "file": "V6_BO/src/core/close-review-evidence.js",
+      "problem": "An expiredAt declaration at the pool, row, quality or feed layer could remain a complete usable pool and later survive the report cache.",
+      "repair": "Add expiredAt to the shared existing explicit invalidation-clock list used by pool validity and retained-pool rejection."
+    }
+  ],
+  "runs": [
+    {
+      "log": "a32-a48-baseline.log",
+      "sha256": "695c5dc3e9f20dd44cce71116548de10775f5d8782cac5fa3917ebe9955d03e9",
+      "testFiles": 11,
+      "tests": 92,
+      "passed": 92,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "log": "a32-a48-before.log",
+      "sha256": "0c445d1058eb02f1b31bfb2f12b31eb4d81b6e83e8289be2c01bfd577065083e",
+      "testFiles": 2,
+      "tests": 19,
+      "passed": 17,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "log": "a32-a48-after.log",
+      "sha256": "cc0a7a2d62e149ccc25327cf5e75644539e2a3ceb0f47a5b3cc7f967d85e8350",
+      "testFiles": 2,
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "log": "a32-a48-consumers.log",
+      "sha256": "a6bd183af092b700eb521b37cb084c7ff24136bb14f2e8aec701d8874f53a39c",
+      "testFiles": 17,
+      "tests": 129,
+      "passed": 129,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "validation": [
+    "Four edited JavaScript files pass node --check",
+    "Edited-file git diff --check passes",
+    "Original workspace HTTP test starts real isolated server and worker; editor access, private CAS, restart/replay, GET/export no-write and zero egress pass",
+    "Original actual server report and original timer functions are exercised with controlled market and authority fixtures",
+    "New A48 regression uses real private files, persisted negative receipts, reader recreation, selectedClose and actual nova cloudReport",
+    "Original browser scripts contain actual report and six-section close-review assertions; not run by this agent; final exact candidate CI still required"
+  ],
+  "evidence": {
+    "A32": [
+      "Original screening/analysis journals retain versions, first observations, risks, counterevidence, absence and full denominators",
+      "workspaceView and exportResearch consume the same report and original attachment",
+      "Report rejects invalid time/identity, forged directions/counts, missing or changed original source",
+      "New withdrawal projection preserves the original archive and visibly updates summary/export/attachment; unchanged revision remains no-change"
+    ],
+    "A48": [
+      "Original dated same-source sealed/broken pools, previous-session promotion, market and northbound turnover, reason/seat evidence retained separately",
+      "Failed providers and missing data retain same-date valid receipts; mixed dates/batches, explicit conflicts/expiry are unavailable",
+      "Real restart and stored denial prevent old pool/report cache revival; valid same-date refresh can recover",
+      "selectedClose and actual six-section cloudReport consume original dates and missing/rejection reasons",
+      "Original close runner remains in existing timer, skips intraday/replica, deduplicates symbols and bounds retries"
+    ]
+  },
+  "boundaries": [
+    "Controlled market data in tests, not a current real provider response or production source license",
+    "composeDailyResearchReview remains a prepared-content helper; no new send path connected; original notification approvals and delivery remain separate",
+    "No code deployment, external model/provider call, notification, order, account/config change or added dependency/fee"
+  ],
+  "files": [
+    {
+      "path": "V6_BO/src/core/research-daily-conclusion.js",
+      "blobSha": "65f29f3fd4e326a3d8a7200bf0a097dd34f53948"
+    },
+    {
+      "path": "V6_BO/src/core/research-daily-notice.js",
+      "blobSha": "ab8eddcd01a3761a48e18fa848da1fa38bc1d7f8"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "blobSha": "637d916f50c3bfce52f1db66131728aff9e09e1d"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "blobSha": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+    },
+    {
+      "path": "V6_BO/src/core/close-review-evidence.js",
+      "blobSha": "e9ecea0e5ed82031e1ac6a82bff6badb01f29d3d"
+    },
+    {
+      "path": "V6_BO/src/core/close-review-history.js",
+      "blobSha": "74bb772b1b25e1897d4b67dffcf99be037743db7"
+    },
+    {
+      "path": "V6_BO/src/research/shortline-close-runner.js",
+      "blobSha": "fd369ef4601e85f212e48dba63babc5f0d841dfe"
+    },
+    {
+      "path": "V6_BO/public/nova/close-review.js",
+      "blobSha": "87a09953496d511bec63f1cf9f088919b5f381ee"
+    },
+    {
+      "path": "V6_BO/public/nova/research-records.js",
+      "blobSha": "6e7df8a5d59cd85d5cf982fe3723e745656ea2d1"
+    },
+    {
+      "path": "V6_BO/tests/research-daily-notice.test.js",
+      "blobSha": "3f3f9819006129e82ba78a9c2f95da4a3d85793b"
+    },
+    {
+      "path": "V6_BO/tests/research-daily-conclusion.test.js",
+      "blobSha": "fcc484c5979e8fd370af222fb8a76ff6f700afbb"
+    },
+    {
+      "path": "V6_BO/tests/research-daily-priority-boundaries.test.js",
+      "blobSha": "5a8c9fc873faec6dd4ec4a1804f03772014747f5"
+    },
+    {
+      "path": "V6_BO/tests/research-workspace.test.js",
+      "blobSha": "4da0b70e9ecc0bba5c9acab47e793f2ff84a4c6e"
+    },
+    {
+      "path": "V6_BO/tests/research-workspace-http.test.js",
+      "blobSha": "3f97368166894d0a66d66f380bd8ea10ad79f558"
+    },
+    {
+      "path": "V6_BO/tests/close-review-evidence.test.js",
+      "blobSha": "aa84285d3b76608941a3183cee089418b7ef85ea"
+    },
+    {
+      "path": "V6_BO/tests/close-review-history.test.js",
+      "blobSha": "37f8e8a96dd6229d20207cb7fa9e8a8d80d69be8"
+    },
+    {
+      "path": "V6_BO/tests/intelligent-linkage-pool-retraction-fallback.test.js",
+      "blobSha": "89105c073974029feb89c49239f414cb2e4fa931"
+    },
+    {
+      "path": "V6_BO/tests/shortline-runtime.test.js",
+      "blobSha": "29ba7e96d40794e8a6761c5779174a9b785d855a"
+    },
+    {
+      "path": "V6_BO/tests/shortline-auto-identify.test.js",
+      "blobSha": "47a1faee1ad523e5705d656efb69749539a013c2"
+    }
+  ]
+}

@@ -3,9 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const M=require('../scripts/skills-manager'),G=require('../scripts/system-governance');
 const config=require('../config/intelligence-skills.json');
 const {registeredSourceRows}=require('../src/core/data-source-lineage');
-const selected=[19,22,24,25,26,30,34,35,36,41,42,43],rows=registeredSourceRows();
+const selected=[19,22,24,25,26,30,32,34,35,36,38,41,42,43,46,47,48],rows=registeredSourceRows();
 const clone=()=>JSON.parse(JSON.stringify(config)),picked=()=>config.candidates.filter(c=>c.localWorkflowReview);
-test('12 existing local workflows retain exact candidate IDs and independently checked file receipts',()=>{
+test('17 existing local workflows retain exact candidate IDs and independently checked file receipts',()=>{
  const report=M.run(['verify']);assert.equal(report.candidateCount,51);
  assert.deepEqual(picked().map(c=>c.number),selected);
  assert.equal(report.localWorkflowReviewRecordedCount,selected.length);
