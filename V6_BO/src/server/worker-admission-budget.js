@@ -10,7 +10,8 @@ const definitions=Object.freeze({
  'stock-observation':192,'public-factor':192,'linked-intelligence':192,
  'learning-runtime':192,'decision-financial-cache':192,'release-provenance':96,'advanced-account-risk':128
 });
-const names=Object.keys(definitions),HEADER=8,MODE_INDEX=HEADER+names.length*2,PAUSE_INDEX=MODE_INDEX+1,LENGTH=PAUSE_INDEX+1;
+const names=Object.keys(definitions),HEADER=8,MODE_INDEX=HEADER+names.length*2,PAUSE_INDEX=MODE_INDEX+1;
+const LIVE_PAUSE_INDEX=PAUSE_INDEX+1,CHANGE_INDEX=LIVE_PAUSE_INDEX+1,FAULT_INDEX=CHANGE_INDEX+1,LENGTH=FAULT_INDEX+names.length*3;
 // Process-start opt-in for optional research only. Never pause market recovery,
 // financial cache, release inspection or the reserved account-risk worker.
 const optionalKinds=Object.freeze(['research','adaptive-research','research-workspace','public-factor','linked-intelligence','learning-runtime']);
@@ -87,12 +88,52 @@ else if(inherited?.shared instanceof SharedArrayBuffer&&inherited.shared.byteLen
  }
 }
 function count(index){if(state)Atomics.add(state,index,1n);}
+function changed(){if(state){Atomics.add(state,CHANGE_INDEX,1n);Atomics.notify(state,CHANGE_INDEX);}}
+const paused=kind=>state&&((Atomics.load(state,PAUSE_INDEX)|Atomics.load(state,LIVE_PAUSE_INDEX))&bitFor(kind))!==0n;
+function optionalSelection(kinds){
+ if(!Array.isArray(kinds)||kinds.length>optionalKinds.length||new Set(kinds).size!==kinds.length||
+   kinds.some(kind=>!optionalKinds.includes(kind)))throw Error('optional worker selection is invalid');
+ return kinds.reduce((mask,kind)=>mask|bitFor(kind),0n);
+}
+// Only the existing main-process configuration consumer may change live
+// admission. The immutable startup restriction is a separate, stronger gate.
+function setOptionalPausedKinds(kinds){
+ if(!isMainThread||!state)throw Error('optional worker control requires the owning process');
+ Atomics.store(state,LIVE_PAUSE_INDEX,optionalSelection(kinds));changed();
+}
+function optionalActive(kinds){
+ const mask=optionalSelection(kinds);if(!state)return null;
+ let active=0;
+ for(const slot of [2,3,4]){
+  const token=Atomics.load(state,slot);if(token===0n)continue;
+  const metadata=Atomics.load(state,slot+3),index=Number(metadata&255n)-1;
+  // A just-admitted worker may not have published its type yet. Waiting is
+  // conservative; publishing metadata also wakes the original drain request.
+  if(metadata>>8n!==(token&0xffffffffn)||!names[index]||(mask&bitFor(names[index]))!==0n)active++;
+ }
+ return active;
+}
+async function waitOptionalIdle(kinds){
+ if(!isMainThread||!state)throw Error('optional worker control requires the owning process');
+ optionalSelection(kinds);
+ for(;;){
+  const version=Atomics.load(state,CHANGE_INDEX);
+  if(optionalActive(kinds)===0)return;
+  const waiting=Atomics.waitAsync(state,CHANGE_INDEX,version);
+  if(waiting.async)await waiting.value;
+ }
+}
+function fault(kind,reason){
+ if(!optionalKinds.includes(kind)||!state)return;
+ const index=FAULT_INDEX+names.indexOf(kind)*3;
+ count(index+(reason==='timeout'?1:0));Atomics.store(state,index+2,BigInt(Date.now()));
+}
 function tryAcquire(kind){
  const index=names.indexOf(kind);if(index<0||!state)return null;
  // A reclaimed inherited lease cannot open a new child slot.
  const ownerActive=()=>isMainThread||[2,3,4].some(slot=>Atomics.load(state,slot)===inherited.token);
  if(!ownerActive())return null;
- if((Atomics.load(state,PAUSE_INDEX)&bitFor(kind))!==0n){count(HEADER+index*2+1);return null;}
+ if(paused(kind)){count(HEADER+index*2+1);return null;}
  const risk=kind==='advanced-account-risk',lane=risk?lanes.risk:lanes.background;
  if(!risk&&adaptive)Atomics.store(state,MODE_INDEX,adaptive.update().mode==='limited'?MODE_LIMITED:MODE_NORMAL);
  const limited=()=>!risk&&Atomics.load(state,MODE_INDEX)===MODE_LIMITED;
@@ -106,12 +147,12 @@ function tryAcquire(kind){
  }
  // Recheck the shared mode after acquiring a slot. Existing leases are never
  // cancelled. If pressure is observed during admission, discard only our token.
- if(slot!==null&&(!ownerActive()||limited()&&(slot!==2||Atomics.load(state,3)!==0n))){
-  Atomics.compareExchange(state,slot,token,0n);slot=null;
+ if(slot!==null&&(!ownerActive()||paused(kind)||limited()&&(slot!==2||Atomics.load(state,3)!==0n))){
+  Atomics.compareExchange(state,slot,token,0n);slot=null;changed();
  }
  if(slot===null){count(HEADER+index*2+1);return null;}
- Atomics.store(state,slot+3,(id<<8n)|BigInt(index+1));count(HEADER+index*2);
- const root=owner||id;let released=false,worker=null,resolveStopped;
+ Atomics.store(state,slot+3,(id<<8n)|BigInt(index+1));count(HEADER+index*2);changed();
+ const root=owner||id;let released=false,worker=null,resolveStopped,stopping=false,failed=false;
  const stopped=new Promise(resolve=>{resolveStopped=resolve;});
  function release(){
   if(released)return;released=true;
@@ -123,17 +164,21 @@ function tryAcquire(kind){
     if(current!==0n&&current>>32n===root)Atomics.compareExchange(state,candidate,current,0n);
    }
   }else Atomics.compareExchange(state,slot,token,0n);
-  resolveStopped(true);
+  changed();resolveStopped(true);
  }
  return Object.freeze({
   options(payload){if(released)throw Error('worker lease already released');return {workerData:{...payload,[KEY]:{shared:state.buffer,owner:root,token}},
    resourceLimits:{maxOldGenerationSizeMb:definitions[kind]}};},
   watch(value){
    if(released||worker!==null||!value||typeof value.once!=='function'||typeof value.terminate!=='function')throw Error('invalid or reused worker lease');
-   worker=value;worker.once('exit',release);return worker;
+   worker=value;
+   worker.once('error',()=>{if(!stopping&&!failed){failed=true;fault(kind,'worker-failed');}});
+   worker.once('exit',code=>{if(code!==0&&!stopping&&!failed){failed=true;fault(kind,'worker-failed');}release();});return worker;
   },
-  async stop(){
+  async stop(reason){
    if(released)return true;
+   if(!stopping&&['timeout','start-failed'].includes(reason))fault(kind,reason);
+   stopping=true;
    if(!worker){release();return true;}
    try{await worker.terminate();release();return true;}
    catch{return stopped;} // Wait for the actual exit; an uncertain stop keeps its lease.
@@ -159,6 +204,14 @@ function stats(){
  result.optionalAdmission={status:!state?'unavailable':pause&invalidPauseBit?'invalid-configuration':pause?'paused':'default',
   pausedKinds:optionalKinds.filter(kind=>(pause&bitFor(kind))!==0n),scope:'process-start-optional-research-admission-only',
   existingLeasesCancelled:false,riskReservationChanged:false,restartRequiredToChange:true};
+ const livePause=state?Atomics.load(state,LIVE_PAUSE_INDEX):0n;
+ result.runtimeOptionalAdmission={scope:'live-process-optional-research-admission-only',
+  status:!state?'unavailable':livePause?'paused':'default',
+  pausedKinds:optionalKinds.filter(kind=>(livePause&bitFor(kind))!==0n),
+  existingLeasesCancelled:false,riskReservationChanged:false,
+  faults:optionalKinds.map(kind=>{const index=FAULT_INDEX+names.indexOf(kind)*3;return {kind,
+   failures:state?Number(Atomics.load(state,index)):null,timeouts:state?Number(Atomics.load(state,index+1)):null,
+   lastFaultAt:state&&Atomics.load(state,index+2)!==0n?Number(Atomics.load(state,index+2)):null};})};
  const mode=state?Atomics.load(state,MODE_INDEX):0n;
  result.adaptiveAdmission={enabled:mode===MODE_NORMAL||mode===MODE_LIMITED,
   mode:mode===MODE_LIMITED?'limited':mode===MODE_NORMAL?'normal':'disabled-or-unavailable',
@@ -166,4 +219,5 @@ function stats(){
   localObservation:adaptive?adaptive.view():null,riskReservationChanged:false,hostCapacityCertified:false};
  return result;
 }
-module.exports={tryAcquire,stats,createAdaptiveAdmission,sampleHostResources,parseOptionalPause};
+module.exports={tryAcquire,stats,createAdaptiveAdmission,sampleHostResources,parseOptionalPause,
+ optionalKinds,setOptionalPausedKinds,optionalActive,waitOptionalIdle};

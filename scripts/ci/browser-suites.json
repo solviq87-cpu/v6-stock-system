@@ -3,6 +3,9 @@
     "scripts/fayo-browser-check.js"
   ],
   [
+    "scripts/fayo-frontend-resources-browser.cjs"
+  ],
+  [
     "scripts/fayo-safe-area-browser-check.js"
   ],
   [
@@ -69,6 +72,9 @@
   ],
   [
     "scripts/fayo-deep-research-browser-check.js"
+  ],
+  [
+    "scripts/fayo-research-knowledge-browser-check.js"
   ],
   [
     "scripts/fayo-evolution-browser-check.js"

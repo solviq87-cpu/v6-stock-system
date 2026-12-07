@@ -194,4 +194,78 @@ function inspectReleaseProvenanceAsync({appRoot = path.resolve(__dirname, '../..
 }
 if(!isMainThread&&workerData?.job==='inspect-release-provenance')parentPort.postMessage(inspectReleaseProvenance(workerData));
 
-module.exports = {captureRunningRelease,inspectReleaseProvenance, inspectReleaseProvenanceAsync, sourceVersions};
+// Capture only the declared source and contract files at process startup. This
+// is deliberately independent of current git HEAD and of private user config.
+// Business parameters below come from the rules actually frozen in a signal.
+const VERSION_CONTRACT_FILES=Object.freeze(['src/core/quote-observation-view.js','src/core/probability-contract.js','config/data-source-registry-2026.json']);
+const jsonHash=value=>hash(JSON.stringify(value));
+function freezeIdentity(value){if(value&&typeof value==='object'){for(const child of Object.values(value))freezeIdentity(child);Object.freeze(value);}return value;}
+function captureSignalVersionContext({appRoot=path.resolve(__dirname,'../..'),running=null,sourceManifest=null}={}){
+ const validRoot=typeof appRoot==='string'&&path.isAbsolute(appRoot);
+ const declared=sourceManifest?.status==='complete'&&HASH.test(sourceManifest.fingerprint||'')&&Array.isArray(sourceManifest.files)&&sourceManifest.files.length>0&&sourceManifest.files.length<=128&&sourceManifest.files.every(f=>safeRelative(f?.path)&&f.status==='known'&&HASH.test(f.sha256||''))&&
+  jsonHash({schemaVersion:1,status:'complete',files:sourceManifest.files})===sourceManifest.fingerprint&&sourceManifest.files.find(f=>f.path==='server.js')?.sha256===running?.serverSha256;
+ const contracts=VERSION_CONTRACT_FILES.map(name=>{try{if(!validRoot)throw Error('root');return {path:name,status:'captured-file',sha256:hash(regularBytes(path.join(appRoot,name),1024*1024))};}catch{return {path:name,status:'unknown',sha256:null};}});
+ const source={basis:'original-process-start-source-inventory',appVersion:typeof running?.appVersion==='string'?running.appVersion:null,
+  processId:running?.processId===process.pid?process.pid:null,capturedAt:Number.isSafeInteger(running?.capturedAt)?running.capturedAt:null,
+  serverSha256:HASH.test(running?.serverSha256||'')?running.serverSha256:null,
+  sourceSha:running?.status==='captured-installed-source'&&running.processId===process.pid&&SHA.test(running.sourceSha||'')?running.sourceSha:null,
+  declaredSourceFingerprint:declared?sourceManifest.fingerprint:null,
+  declaredFiles:declared?sourceManifest.files.map(f=>({path:f.path,sha256:f.sha256})):[]};
+ const value={schemaVersion:1,scope:'signal-version-context',source,contracts,signatureVerified:false,ciVerified:false,providerEntitlementVerified:false,canTrade:false};
+ return freezeIdentity({...value,fingerprint:jsonHash(value)});
+}
+function businessRuleIdentity(input){
+ // Only already archived business thresholds and producer names. Credentials,
+ // accounts, complete user config objects and mutable model databases are absent.
+ return {strategyVersion:input.strategyVersion,conditions:(input.conditions||[]).map(c=>({id:c.id,threshold:c.threshold,operator:c.operator,source:c.source})),
+  conditionScope:input.conditionCoverage?.scope||'unknown',producers:input.conditionCoverage?.producers||[]};
+}
+function validVersionContext(context){
+ if(!context||context.schemaVersion!==1||context.scope!=='signal-version-context'||!HASH.test(context.fingerprint||'')||
+  context.canTrade!==false||context.signatureVerified!==false||context.ciVerified!==false||context.providerEntitlementVerified!==false||
+  !Array.isArray(context.contracts)||context.contracts.length!==VERSION_CONTRACT_FILES.length||!context.source)return false;
+ const {fingerprint,...payload}=context;
+ const source=context.source;
+ const sourceValid=(source.declaredSourceFingerprint===null&&Array.isArray(source.declaredFiles)&&source.declaredFiles.length===0)||
+  HASH.test(source.declaredSourceFingerprint||'')&&Array.isArray(source.declaredFiles)&&source.declaredFiles.length>0&&source.declaredFiles.length<=128&&
+  source.declaredFiles.every(f=>safeRelative(f?.path)&&HASH.test(f.sha256||''))&&new Set(source.declaredFiles.map(f=>f.path)).size===source.declaredFiles.length&&
+  jsonHash({schemaVersion:1,status:'complete',files:source.declaredFiles.map(f=>({path:f.path,status:'known',sha256:f.sha256}))})===source.declaredSourceFingerprint;
+ return sourceValid&&jsonHash(payload)===fingerprint&&context.contracts.every((c,i)=>c?.path===VERSION_CONTRACT_FILES[i]&&
+   (c.status==='captured-file'&&HASH.test(c.sha256||'')||c.status==='unknown'&&c.sha256===null));
+}
+function bindSignalVersionIdentity({context,input,strategyConfigHash=null,learnedModelIdentity=null}={}){
+ if(!validVersionContext(context)||!input||input.schemaVersion!==2)throw Error('signal-version-context-unavailable');
+ if(!Number.isSafeInteger(context.source.capturedAt)||context.source.capturedAt<=0||context.source.capturedAt>(input.capturedAt||input.triggerAt))throw Error('signal-version-context-clock-unavailable');
+ const declared=context.source.declaredSourceFingerprint;
+ if(declared!==null&&declared!==input.strategyDependencies?.fingerprint)throw Error('signal-source-version-mismatch');
+ const probabilityContract=require('./probability-contract'),eventTarget=probabilityContract.targetFor(input.type,input.model?.target);
+ const expectedModelTarget=eventTarget===input.model?.target?probabilityContract.shapeTarget(eventTarget):null;
+ const knownModel=learnedModelIdentity?.status==='used'&&learnedModelIdentity.source==='learnall-predictML'&&
+  HASH.test(learnedModelIdentity.modelFingerprint||'')&&HASH.test(learnedModelIdentity.inputFingerprint||'')&&
+  jsonHash(input.inputs?.bars)===learnedModelIdentity.inputFingerprint&&
+  learnedModelIdentity.code===input.code&&expectedModelTarget!==null&&learnedModelIdentity.target===expectedModelTarget&&
+  Number.isSafeInteger(learnedModelIdentity.evaluatedAt)&&learnedModelIdentity.evaluatedAt>0&&learnedModelIdentity.evaluatedAt<=(input.capturedAt||input.triggerAt);
+ const learned=knownModel?{source:'learnall-predictML',status:'used',modelFingerprint:learnedModelIdentity.modelFingerprint,
+   inputFingerprint:learnedModelIdentity.inputFingerprint,code:learnedModelIdentity.code,target:learnedModelIdentity.target,evaluatedAt:learnedModelIdentity.evaluatedAt}:
+  {source:'learnall-predictML',status:learnedModelIdentity?.status==='not-used'?'not-used':'unknown',modelFingerprint:null,inputFingerprint:null};
+ const rules=businessRuleIdentity(input),configHash=HASH.test(strategyConfigHash||'')?strategyConfigHash:null;
+ const value={schemaVersion:1,scope:'original-signal-version-binding',
+  signal:{code:input.code,type:input.type,triggerAt:input.triggerAt,strategyVersion:input.strategyVersion},context,
+  configuration:{scope:'frozen-applied-business-rules',rulesFingerprint:jsonHash(rules),ruleCount:rules.conditions.length,
+   strategyConfigHash:configHash,status:rules.conditions.length||configHash?'captured-business-parameters':'unknown'},
+  model:{evaluatorVersion:input.strategyVersion,evaluatorSourceFingerprint:declared,learned,
+   primaryArtifactFingerprint:null,primaryArtifactStatus:'unknown',calibrationCertified:false},
+  dataContract:{scope:'original-quote-and-inputs-with-startup-contract-files',contractFingerprint:jsonHash(context.contracts),
+   originalInputsFingerprint:jsonHash({quote:input.quote,inputs:input.inputs}),providerEntitlementVerified:false},
+  status:'bound-with-explicit-unknowns',signatureVerified:false,ciVerified:false,canTrade:false};
+ return freezeIdentity({...value,fingerprint:jsonHash(value)});
+}
+function validateSignalVersionIdentity(value,input){
+ try{
+  if(!value||Buffer.byteLength(JSON.stringify(value))>64*1024||!HASH.test(value.fingerprint||''))return false;
+  const rebuilt=bindSignalVersionIdentity({context:value.context,input,strategyConfigHash:value.configuration?.strategyConfigHash,learnedModelIdentity:value.model?.learned});
+  return rebuilt.fingerprint===value.fingerprint&&jsonHash(Object.fromEntries(Object.entries(value).filter(([k])=>k!=='fingerprint')))===value.fingerprint;
+ }catch{return false;}
+}
+module.exports = {captureRunningRelease,inspectReleaseProvenance, inspectReleaseProvenanceAsync, sourceVersions,
+ captureSignalVersionContext,bindSignalVersionIdentity,validateSignalVersionIdentity};

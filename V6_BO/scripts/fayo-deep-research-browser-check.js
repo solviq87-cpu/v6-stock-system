@@ -151,6 +151,35 @@ async function checkDerivativeImport(page,current,viewport){
  const exported=JSON.parse(fs.readFileSync(await (await downloaded).path(),'utf8')).research.modules[69].assetTransmission.derivatives;
  assert.deepEqual(exported,p);assert.equal(JSON.stringify(current.account),current.accountBytes);
 }
+async function checkRelationshipImport(page,current,viewport){
+ await page.getByLabel('深度研究主题',{exact:true}).selectOption('relations');
+ const file=page.getByLabel('选择结构化研究证据',{exact:true});
+ if(!await file.isVisible())await page.getByText('导入自有或已授权研究证据',{exact:true}).click();
+ const at=Date.now()-10000,relation=(id,from,to,relationClass='business')=>({id,revision:1,from,to,relation:'公开供货声明',relationClass,bodyScope:'declared-body',validFrom:at,validUntil:Date.now()+86400000,
+  source:'isolated-business-declaration',sourceUrl:'https://example.org/business/'+id,publishedAt:at});
+ const records=[relation('browser-business-one','甲公司','乙公司'),relation('browser-business-two','乙公司','600000'),relation('browser-concept','概念甲','600001','concept')];
+ async function save(rows){
+  const before=Store.readEvents(current.root).length;
+  await file.setInputFiles({name:'isolated-relationship-declaration.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'relations',records:rows}))});
+  await page.getByText(`已读取 ${rows.length} 条，点击保存后才会进入研究档案。`,{exact:true}).waitFor();
+  await page.getByRole('button',{name:'保存研究证据',exact:true}).click();
+  await waitFor(()=>Store.readEvents(current.root).length===before+1,'original worker did not archive relationship revision');
+ }
+ await save(records);
+ const panel=page.locator('[data-relationship-logic="available"]');
+ await panel.locator('[data-relationship-id="browser-business-two"]').waitFor();
+ assert.equal(await panel.locator('[data-relationship-id]').count(),3);
+ assert.match(await panel.innerText(),/甲公司[\s\S]*公开供货声明 → 乙公司/);assert.match(await panel.innerText(),/概念关联/);assert.match(await panel.innerText(),/价格影响方向与因果保持未知/);
+ assert.match(await panel.innerText(),/尚无完整的事件到持仓业务路径/);
+ const before=Store.readEvents(current.root),cutoff=before.at(-1).recordedAt;
+ await save([{...records[1],revision:2,publishedAt:Date.now(),retracted:true}]);
+ await page.waitForFunction(()=>document.querySelectorAll('[data-relationship-id]').length===2);
+ assert.equal(await panel.locator('[data-relationship-id="browser-business-two"]').count(),0);
+ const all=require('../src/core/deep-research-workspace').readDeepEvidence(current.root,{asOf:cutoff}),prior=require('../src/core/deep-research-evidence').buildRelationshipGraph(all.materials,{asOf:cutoff});
+ assert.equal(prior.rows.some(r=>r.id==='browser-business-two'),true);assert.deepEqual(Store.readEvents(current.root).slice(0,before.length),before);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'relationship directions and hashes stay within the viewport');
+ await panel.screenshot({path:path.join(output,'deep-'+viewport.width+'-relationships-isolated.png')});
+}
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;let browser;
@@ -233,6 +262,7 @@ async function run(){
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=1,'no page-level horizontal overflow');
     await page.screenshot({path:path.join(output,'deep-'+viewport.width+'-acceptance-isolated.png'),fullPage:true});
     await checkDerivativeImport(page,current,viewport);
+    await checkRelationshipImport(page,current,viewport);
     await page.getByLabel('深度研究主题',{exact:true}).selectOption('mechanisms');
     await page.getByRole('button',{name:'归档本次市场现象',exact:true}).click();
     await page.getByText(/^版本 \d+$/).first().waitFor();
@@ -254,7 +284,7 @@ async function run(){
     assert.deepEqual(fs.readFileSync(current.backgroundRawFile),current.backgroundRaw);assert.deepEqual(fs.readFileSync(current.backgroundEventFile),current.backgroundEvent);
     assert.equal(Store.readEvents(path.join(current.backgroundRoot,'events')).length,1);
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.views.push({...viewport,importedRecords:3,derivativeSnapshots:2,conditionalDerivativeReports:4,derivativeIdentityVerified:true,originalReportExportVerified:true,frozenComparisons:1,taskRows:78,unknownOriginalTasks:66,
+    report.views.push({...viewport,importedRecords:7,relationDeclarations:3,relationWithdrawals:1,relationshipConsumerVerified:true,derivativeSnapshots:2,conditionalDerivativeReports:4,derivativeIdentityVerified:true,originalReportExportVerified:true,frozenComparisons:1,taskRows:78,unknownOriginalTasks:66,
      observedTradingDays:0,completeObservationDays:0,longTermAccepted:false,revokedReadDenied:true,abortedPrivateStateCleared:true,
      authorityAccountUnchanged:true,overflow,errors});
    }catch(error){

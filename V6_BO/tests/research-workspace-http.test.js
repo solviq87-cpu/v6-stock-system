@@ -61,6 +61,24 @@ const open=fs.openSync;fs.openSync=function(file,flags,...args){if(exists(guard)
   }finally{fs.unlinkSync(slow);}assert.equal((await pending).body.ok,true);
   assert.equal(fs.existsSync(mutations),false);assert.equal(fs.existsSync(egress),false);
   await stop();fs.unlinkSync(guard);
+  // Actual original HTTP settings -> guarded worker -> private diagnostic
+  // chain -> workspace/export. It never needs a second public endpoint/store.
+  port=await boot(root);
+  const beforeKnowledge=require('../src/core/research-workspace-store').readEvents(root),knowledge={action:'record-knowledge',requestId:'http_knowledge_001',expectedRevision:beforeKnowledge.filter(e=>e.kind==='diagnostic').length,value:{sourceId:runId,previousId:null,validUntil:Date.now()+86400000}};
+  assert.equal((await request(port,'/api/research/workspace',viewer,knowledge)).status,403);
+  const knowledgeSaved=await request(port,'/api/research/workspace',editor,knowledge);assert.equal(knowledgeSaved.status,200,JSON.stringify(knowledgeSaved.body));
+  assert.equal((await request(port,'/api/research/workspace',editor,knowledge)).body.reused,true);
+  let kv=(await request(port,'/api/research/workspace',editor)).body.result.knowledgeIndex;
+  assert.equal(kv.current[0].recordId,knowledgeSaved.body.recordId);const knowledgeAt=kv.rows[0].recordedAt;
+  const withdrawal={action:'withdraw-knowledge',requestId:'http_knowledge_withdraw_001',expectedRevision:kv.diagnosticRevision,value:{recordId:knowledgeSaved.body.recordId}};
+  assert.equal((await request(port,'/api/research/workspace',viewer,withdrawal)).status,403);
+  assert.equal((await request(port,'/api/research/workspace',editor,withdrawal)).status,200);
+  await stop();port=await boot(root);fs.writeFileSync(guard,'knowledge current/replay/export only');
+  kv=(await request(port,'/api/research/workspace',editor)).body.result.knowledgeIndex;assert.equal(kv.rows[0].status,'withdrawn');assert.deepEqual(kv.current,[]);
+  assert.deepEqual((await request(port,'/api/research/workspace?export=1',editor)).body.result.knowledgeIndex.current,[]);
+  assert.equal((await request(port,'/api/research/workspace?asOf='+knowledgeAt,editor)).body.result.knowledgeIndex.rows[0].status,'current-research');
+  assert.deepEqual(require('../src/core/research-workspace-store').readEvents(root).slice(0,beforeKnowledge.length),beforeKnowledge);assert.equal(fs.existsSync(mutations),false);assert.equal(fs.existsSync(egress),false);
+  fs.unlinkSync(guard);await stop();
   // Control time only in this disposable worker copy; production has no clock override.
   const forecastRoot=path.join(dir,'forecast-workspace'),clockFile=path.join(dir,'synthetic-clock'),F=require('../src/core/model-forward-evaluation'),S=require('../src/core/research-workspace-store'),D=require('../src/core/research-workspace-decision');
   const {at}=require('./helpers/research-workspace-fixtures'),data=D.buildWorkspaceDecision(fixture()),seed=S.appendEvent(forecastRoot,'analysis',data,{requestId:'http_model_origin_001',now:data.asOf});

@@ -269,6 +269,49 @@ export function renderMacroCurrentContext(study){
   note('预算按原始公开后一个完整观察周期计算，修订或刷新不续期；不是官方下次发布日期，未改变策略、权重或独立风控。'));
 }
 
+export function projectRelationshipLogic(data,{asOf}={}){
+ const stamp=x=>Number.isSafeInteger(x)&&x>0&&x<=asOf,text=x=>typeof x==='string'&&x.trim().length>0&&x.length<=256;
+ const proof=(p,cutoff=asOf)=>p&&text(p.id)&&text(p.source)&&Number.isSafeInteger(p.revision)&&p.revision>0&&
+  [p.publishedAt,p.firstKnownAt,p.recordedAt].every(stamp)&&p.publishedAt<=p.firstKnownAt&&p.firstKnownAt<=p.recordedAt&&p.recordedAt<=cutoff;
+ const valid=Number.isSafeInteger(asOf)&&asOf>0&&data?.task===69&&data.researchOnly===true&&data.canTrade===false&&data.canNotify===false&&Array.isArray(data.rows)&&data.rows.length<=2000;
+ if(!valid)return {status:'unavailable',asOf,rows:[],paths:[],rejected:null,omitted:0};
+ const counts=new Map();for(const r of data.rows){const key=JSON.stringify([r?.evidence?.source,r?.id]);counts.set(key,(counts.get(key)||0)+1);}
+ const rows=data.rows.filter(r=>text(r?.id)&&text(r.from)&&text(r.to)&&r.from!==r.to&&text(r.relation)&&['business','indirect','concept'].includes(r.relationClass)&&
+  stamp(r.validFrom)&&(r.validUntil==null||Number.isSafeInteger(r.validUntil)&&r.validUntil>asOf)&&proof(r.evidence)&&r.id===r.evidence.id&&counts.get(JSON.stringify([r.evidence.source,r.id]))===1);
+ const paths=[],inputPaths=arr(data.directedExposure?.rows).reduce((total,event)=>total+arr(event?.paths).length,0);let rejectedPaths=0,reviewedPaths=0;
+ for(const event of arr(data.directedExposure?.rows).slice(0,100))for(const path of arr(event.paths).slice(0,100)){
+  reviewedPaths++;
+  const nodes=arr(path.nodes),edges=arr(path.edges);
+  if(event.canTrade!==false||event.holdingAtEventCertified!==false||event.relationDirectionBasis!=='declared-from-to-business-links-only'||!stamp(event.eventCutoff)||!proof(event.eventEvidence)||
+   event.eventEvidence.id!==event.eventId||event.eventEvidence.recordedAt!==event.eventCutoff||nodes.length<2||nodes.length>3||new Set(nodes).size!==nodes.length||nodes[0]!==event.entity||nodes.at(-1)!==path.symbol||!/^\d{6}$/.test(path.symbol)||
+   edges.length!==nodes.length-1||!edges.every((edge,i)=>edge.from===nodes[i]&&edge.to===nodes[i+1]&&text(edge.relation)&&proof(edge.evidence,event.eventCutoff)&&edge.evidence.id===edge.id)){rejectedPaths++;continue;}
+  paths.push({eventId:event.eventId,eventEvidence:event.eventEvidence,eventCutoff:event.eventCutoff,nodes,edges,symbol:path.symbol,impactDirection:null,holdingAtEventCertified:false});
+ }
+ return {status:'available',asOf,rows:rows.slice(0,100),paths:paths.slice(0,100),rejected:data.rows.length-rows.length+arr(data.rejected).length+rejectedPaths,
+  omitted:Math.max(0,rows.length-100)+Math.max(0,paths.length-100)+inputPaths-reviewedPaths,originalRelations:data.rows.length,relationTotal:rows.length,pathTotal:paths.length,originalPaths:inputPaths,reviewedPaths};
+}
+export function renderRelationshipLogic(data,options){
+ const p=projectRelationshipLogic(data,options),types={business:'原文声明的业务关系',indirect:'间接关联',concept:'概念关联'};
+ const panel=section('关系方向与证据路径','关系由原档案投影；箭头只表示声明方向。价格影响方向与因果保持未知。');panel.dataset.relationshipLogic=p.status;
+ if(p.status!=='available'){panel.append(empty('关系图证据尚不可用','没有完整的原模块与时点回执。'));return panel;}
+ panel.append(facts([['研究截点',dateTime(p.asOf)],['原关系记录',p.originalRelations],['可展示关系',p.relationTotal],['未纳入或待核记录',p.rejected],['有界展示省略',p.omitted]]));
+ if(!p.rows.length)panel.append(empty('当前没有可用关系路径','到期、撤回、冲突或缺少原来源的关系不能作为当前连线。'));
+ for(const r of p.rows){
+  const line=h('article',{class:'fy-panel','data-relationship-id':r.id},h('h4',{},types[r.relationClass]),
+   h('ol',{'aria-label':'原关系方向'},h('li',{},r.from),h('li',{},r.relation+' → '+r.to)),
+   facts([['原记录',r.id],['有效起点',dateTime(r.validFrom)],['有效截止',r.validUntil==null?'原记录未声明':dateTime(r.validUntil)],['原来源',r.evidence.source],['来源修订',r.evidence.revision],['首次获知',dateTime(r.evidence.firstKnownAt)],['原保存时点',dateTime(r.evidence.recordedAt)]]),
+   h('details',{class:'fy-details'},h('summary',{},'查看关系原始来源'),evidence(r.evidence)));
+  panel.append(line);
+ }
+ const historical=section('原事件路径与当前持仓对照','最多两跳，仅沿原事件时点已知的业务方向；当前持仓不代表事件当时持仓。');
+ if(!p.paths.length)historical.append(empty('尚无完整的事件到持仓业务路径','缺少事件、业务关系或当前持仓证据时保持未知。'));
+ for(const path of p.paths)historical.append(h('article',{class:'fy-panel','data-event-path':path.eventId},h('h4',{},path.eventId+' · '+path.symbol),
+  h('ol',{'aria-label':'原事件业务传导路径'},h('li',{},path.nodes[0]),path.edges.map(edge=>h('li',{},edge.relation+' → '+edge.to))),
+  facts([['原事件截点',dateTime(path.eventCutoff)],['价格影响方向','未知'],['事件当时持仓','未认证']]),
+  h('details',{class:'fy-details'},h('summary',{},'查看每一步的原证据'),evidence({event:path.eventEvidence,edges:path.edges}))));
+ panel.append(historical);return panel;
+}
+
 export function renderDeepResearch(ctx){
  const status=note('读取现有事件、研究档案与原账户证据。'),output=h('div',{class:'fy-stack'});
  const choices=[['events','事件与预期'],['relations','关系与拥挤'],['sessions','盘口与时段'],['portfolio','组合与稳健性'],['review','对照复盘'],['mechanisms','市场现象与研究效果'],['acceptance','版本与运行']];
@@ -281,7 +324,7 @@ export function renderDeepResearch(ctx){
  root.dataset.deepResearch='true';
  function modules(ids){return ids.map(id=>{
   const data=report?.research?.modules?.[id];
-  return id===68?section(titles[id], '',renderMacroCurrentContext(data?.macroStudy),
+  return id===69?section(titles[id],'',renderRelationshipLogic(data,{asOf:report?.research?.asOf}),evidence(data)):id===68?section(titles[id], '',renderMacroCurrentContext(data?.macroStudy),
    h('details',{class:'fy-details'},h('summary',{},'历史宏观、事前预期与原始研究证据'),evidence(data))):section(titles[id], '',evidence(data));
  });}
  function draw(){

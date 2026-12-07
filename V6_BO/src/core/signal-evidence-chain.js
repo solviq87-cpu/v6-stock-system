@@ -121,7 +121,24 @@ function createProductionSignalEvidence(input) {
     conditions,conditionCoverage,...governance,inputs:input.inputs || {},supportingReasons:(input.supportingReasons || []).map(text),opposingReasons:(input.opposingReasons || []).map(text),
     risk:{text:text(input.risk?.text),stopLoss:text(input.risk?.stopLoss),invalidWhen:text(input.risk?.invalidWhen)},
     message:text(input.message),status:missing.length ? 'partial' : 'recorded',missingReasons:missing,canTrade:false});
-  const evidenceFingerprint = sha256(payload);
+  // Legacy archives omit this optional field and retain their original hash.
+  // New receipts bind the actual producer's identity, never the current disk
+  // version or a probability value inferred to be a model identifier.
+  if(input.versionContext!==undefined||input.versionEvidence!==undefined){
+    const versions=require('./release-provenance');
+    try{
+      if(input.versionContext!==undefined)payload.versionEvidence=versions.bindSignalVersionIdentity({context:input.versionContext,input:payload,
+        strategyConfigHash:input.strategyConfigHash,learnedModelIdentity:input.learnedModelIdentity});
+      else if(versions.validateSignalVersionIdentity(input.versionEvidence,payload))payload.versionEvidence=snapshot(input.versionEvidence);
+      else throw Error('invalid version identity');
+    }catch{
+      payload.versionEvidence={schemaVersion:1,status:'unavailable',reason:'ORIGINAL_VERSION_BINDING_INVALID_OR_UNAVAILABLE',canTrade:false};
+      payload.status='partial';if(!payload.missingReasons.includes('INVALID_VERSION_IDENTITY_BINDING'))payload.missingReasons.push('INVALID_VERSION_IDENTITY_BINDING');
+    }
+  }
+  const serialized=JSON.stringify(payload);
+  if(Buffer.byteLength(serialized)>512*1024)throw Error('信号证据超过512KiB或不是JSON');
+  const evidenceFingerprint = crypto.createHash('sha256').update(serialized).digest('hex');
   const evidence=deepFreeze({...payload,signalId:evidenceFingerprint,evidenceFingerprint});
   sealedProductionEvidence.add(evidence);
   return evidence;

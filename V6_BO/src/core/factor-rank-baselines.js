@@ -3,7 +3,7 @@
 // The caller supplies the original training-only orthogonal projection and
 // redundancy decision. No new learner, order, weight update or promotion.
 const {createHash}=require('node:crypto');
-const {spearman}=require('./factor-redundancy');
+const {spearman,frozenTopKSelection,assessSignalOverlap}=require('./factor-redundancy');
 const {assessFactorMarginalContribution}=require('./factor-marginal-contribution');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const time=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
@@ -53,11 +53,22 @@ function compareFrozenRankModels({phases,factorIds,markets,trainingFingerprint,r
   work.factorIcCalls++;const ic=spearman(values,outcomes);if(!topK)return finite(ic)?{ic}:null;
   // A boundary tie shares the remaining Top-K slots instead of arbitrarily
   // choosing whichever equal score happened to have a profitable outcome.
-  work.topKComparisons++;const threshold=[...values].sort((a,b)=>b-a)[TOP_K-1],greater=values.filter(v=>v>threshold).length,ties=values.filter(v=>v===threshold).length,share=(TOP_K-greater)/ties;
-  const topKReturnPct=mean([rows.reduce((n,r,i)=>n+r.returnPct*(values[i]>threshold?1:values[i]===threshold?share:0)/TOP_K,0)]);
-  return finite(topKReturnPct)?{ic:finite(ic)?ic:null,topKReturnPct,universeReturnPct:mean(outcomes),tiedBoundary:greater+ties>TOP_K,rows:rows.length}:null;
+  work.topKComparisons++;const selection=frozenTopKSelection(values,TOP_K);
+  const topKReturnPct=mean([rows.reduce((n,r,i)=>n+r.returnPct*selection.weights[i]/TOP_K,0)]);
+  return finite(topKReturnPct)?{ic:finite(ic)?ic:null,topKReturnPct,universeReturnPct:mean(outcomes),tiedBoundary:selection.tiedBoundary,rows:rows.length,selectionWeights:selection.weights}:null;
  }
- function evaluate(name){const days=[];for(const d of sets[name]){const cells=d.cells.map(c=>({market:c.market,equal:cellMetric(c,equal),linear:cellMetric(c,linear)}));if(cells.some(c=>!c.equal||!c.linear))continue;days.push({day:d.day,targetDate:d.targetDate,cells});}
+ const overlapBudget=ids.length<=12&&names.reduce((n,k)=>n+phases[k].length,0)*(ids.length+2)**2<=1000000;
+ function evaluate(name){const days=[];for(const d of sets[name]){const cells=d.cells.map(c=>{
+   const equalMetric=cellMetric(c,equal),linearMetric=cellMetric(c,linear);
+   let signalOverlap={status:'not-evaluated',reason:'original-overlap-work-budget-or-incomplete-cell',canTrade:false,productionWeightsChanged:false};
+   if(overlapBudget&&equalMetric&&linearMetric)signalOverlap={...assessSignalOverlap({universe:c.rows.map(r=>({market:r.market,code:r.code})),signals:[
+    {id:'model:equal',weights:equalMetric.selectionWeights},{id:'model:linear',weights:linearMetric.selectionWeights},
+    ...ids.map(k=>({id:'factor:'+k,weights:frozenTopKSelection(c.rows.map(r=>r.values[k]*orientation[k]),TOP_K).weights}))]}),
+    selectionRule:'original-top-k-with-fractional-boundary-ties',topK:TOP_K,trainingFingerprint:weights.fingerprint};
+   // Membership is recorded once in the overlap receipt, not copied into each metric.
+   if(equalMetric)delete equalMetric.selectionWeights;if(linearMetric)delete linearMetric.selectionWeights;
+   return {market:c.market,equal:equalMetric,linear:linearMetric,signalOverlap};
+  });if(cells.some(c=>!c.equal||!c.linear))continue;days.push({day:d.day,targetDate:d.targetDate,cells});}
   // A constant score vector can make only one model's IC undefined. Keep
   // both IC series paired even when Top-K remains measurable for that day.
   const sharedIC = days.filter(d => d.cells.every(c => finite(c.equal.ic) && finite(c.linear.ic)));

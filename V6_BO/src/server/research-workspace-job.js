@@ -59,7 +59,7 @@ function runWorker(payload,authorize){
   const lease=workerBudget.tryAcquire('research-workspace');
   if(!lease){span.mark('skipped','ALREADY_RUNNING');return resolve(busyResult());}
   const permit=guarded?new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT):null;
-  const finish=async value=>{if(done)return;done=true;clearTimeout(timer);await lease.stop();resolve(observation.receive(span.context,'research.worker-execute',value,span));};
+  const finish=async (value,stopReason)=>{if(done)return;done=true;clearTimeout(timer);await lease.stop(stopReason);resolve(observation.receive(span.context,'research.worker-execute',value,span));};
   const failed=(error,code)=>({ok:false,httpStatus:503,error,...(payload.action==='shortline-public-market'?{code}:{})});
   try{worker=lease.watch(new Worker(__filename,lease.options(observation.payload({...payload,__v6ResearchWorkspaceJob:true,...(permit?{__v6CenterCommitPermit:permit}:{})}))));
    worker.on('message',value=>{
@@ -69,8 +69,8 @@ function runWorker(payload,authorize){
     void finish(value);
    });worker.once('error',()=>finish(failed('研究档案任务未完成，原档案保留','MARKET_ARCHIVE_WORKER_ERROR')));
    worker.once('exit',()=>finish(failed('研究档案任务已停止，原档案保留','MARKET_ARCHIVE_WORKER_EXIT')));
-   timer=setTimeout(()=>finish(failed('研究档案任务超过55秒，原档案保留','MARKET_ARCHIVE_WORKER_TIMEOUT')),55000);
-  }catch{void finish(failed('研究档案任务无法启动','MARKET_ARCHIVE_WORKER_START'));}
+   timer=setTimeout(()=>finish(failed('研究档案任务超过55秒，原档案保留','MARKET_ARCHIVE_WORKER_TIMEOUT'),'timeout'),55000);
+  }catch{void finish(failed('研究档案任务无法启动','MARKET_ARCHIVE_WORKER_START'),'start-failed');}
  }));
 }
 if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{

@@ -2,7 +2,7 @@
 // Fixed source-only dependency inventory; never scan require.cache or runtime data.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const FILES=Object.freeze(['server.js','analysis.js','bazi.js','myrules.js','logic.js','learnall.js','ztpre.js','nextplan.js','kline_lang.js','_shortline.js',
- 'src/strategy/strategy-service.js','src/core/probability-contract.js','src/core/quote-observation-view.js','src/core/signal-evidence-chain.js',
+ 'src/strategy/strategy-service.js','src/core/probability-contract.js','src/core/quote-observation-view.js','src/core/signal-evidence-chain.js','src/core/release-provenance.js',
  'src/server/opportunity-radar.js','src/strategy/opportunity-observations.js','src/core/recommendation-evidence-review.js','src/core/recommendation-board-risk.js','src/core/signal-rule-manifest.js',
  'src/core/news-sentiment.js','src/core/news-signal-evidence.js','src/core/news-evidence-journal.js'].sort());
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');

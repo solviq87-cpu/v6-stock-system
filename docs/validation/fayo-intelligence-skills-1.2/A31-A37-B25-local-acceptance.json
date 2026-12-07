@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 1,
+  "status": "local-engineering-evidence-awaiting-exact-combined-ci",
+  "baseHead": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+  "branch": "work/fayo-141-next-ten-20261207",
+  "repo": "/workspace/scratch/a11d174ce5fe/fayo",
+  "modifiedByAgent": [
+    "V6_BO/src/core/research-knowledge-index.js",
+    "V6_BO/src/core/research-workspace.js",
+    "V6_BO/src/core/research-problem-intake.js",
+    "V6_BO/public/nova/research-records.js",
+    "V6_BO/public/nova/deep-research.js",
+    "V6_BO/tests/research-knowledge-index.test.js",
+    "V6_BO/tests/research-relationship-logic.test.mjs",
+    "V6_BO/tests/research-workspace-http.test.js",
+    "V6_BO/scripts/fayo-research-knowledge-browser-check.js",
+    "V6_BO/scripts/fayo-deep-research-browser-check.js"
+  ],
+  "entryEvidenceOutsideLocalReviewFiles": [
+    {
+      "path": "V6_BO/server.js",
+      "blobSha": "bae731e51d22747ef8055bcfa2644a269c5701bf",
+      "reason": "原受限 referenceFilePath 不收根 server.js；仅保留真实 HTTP 入口旁证，勿放 localWorkflowReview.files。"
+    }
+  ],
+  "items": [
+    {
+      "id": "A31",
+      "originalDefinition": "原 alphaear-logic-visualizer 本地关系工作流；唯一台账 A31 原关系治理、来源时点与 UI 验收。",
+      "localWorkflowReview": {
+        "schemaVersion": 1,
+        "sourceCommit": null,
+        "ciHead": null,
+        "workflowRunId": null,
+        "jobId": null,
+        "scope": "复用原深度研究事件/关系档案、私有 HTTP 工作者和模块69关系投影，在原页面展示原关系方向、业务/间接/概念分类、逐步来源与修订/有效期；事件时点业务路径与当前持仓分开，未知因果/价格影响及缺失持仓不补造；当前撤回连线移除、原事件截点关系保留。完整原消费者界面经双端真实 HTTP/worker 导入与撤回验证。",
+        "remaining": "准确合并候选源码 CI 和原浏览器总门禁待根绑定。仅验原本地工作流，不认证外部 AlphaEar 安装、独立来源真实性、真实持仓或全市场事件覆盖、自然交易日效果与生产部署。",
+        "files": [
+          {
+            "path": "src/core/deep-research-evidence.js",
+            "blobSha": "7f41437e0697ae4dec16ed01d3b1b190a569db6b"
+          },
+          {
+            "path": "src/core/event-path-review.js",
+            "blobSha": "71dbecf9c78e08f7c5f256b73de2354c030316e9"
+          },
+          {
+            "path": "src/core/deep-research-workspace.js",
+            "blobSha": "a80c6a96248546ac21260f98305ec548c4113105"
+          },
+          {
+            "path": "src/server/deep-research-http.js",
+            "blobSha": "2be405a8841d2dfd8bf0f334e47ebc4696b03191"
+          },
+          {
+            "path": "src/server/research-workspace-job.js",
+            "blobSha": "69b0e88f5519efedec2223436df45c170a7a7679"
+          },
+          {
+            "path": "public/nova/deep-research.js",
+            "blobSha": "069ba146d9059fd86a4c0e77dd4a96c7400649f7"
+          },
+          {
+            "path": "tests/deep-research-evidence.test.js",
+            "blobSha": "078616a0ea2c8133b7079fe752a6e5086f7e82f8"
+          },
+          {
+            "path": "tests/deep-research-evidence-integrity.test.js",
+            "blobSha": "903fff384f1179adaee5f4e2ae06900cb6484be1"
+          },
+          {
+            "path": "tests/deep-research-workspace.test.js",
+            "blobSha": "8672600d90b9bd30eb50c5094309c8777844172c"
+          },
+          {
+            "path": "tests/deep-research-http.test.js",
+            "blobSha": "fa07da56608f52bd21f69b140d6194e6ed5be62b"
+          },
+          {
+            "path": "tests/research-relationship-logic.test.mjs",
+            "blobSha": "05f90586c7ea8bcd8575b3f656849f0d9ca7135b"
+          },
+          {
+            "path": "scripts/fayo-deep-research-browser-check.js",
+            "blobSha": "cadcb6b1f64c88175f5042e179f7788c7d02cd6a"
+          }
+        ],
+        "tests": [
+          {
+            "testPath": "tests/research-relationship-logic.test.mjs",
+            "title": "A31 actual relationship producer reaches visible directional projection with evidence for every hop and no inferred causal price"
+          },
+          {
+            "testPath": "tests/research-relationship-logic.test.mjs",
+            "title": "A31 withdrawn current relation is absent while original event cutoff retains its original two-hop proof"
+          },
+          {
+            "testPath": "tests/research-relationship-logic.test.mjs",
+            "title": "A31 sparse account, unknown module, duplicate relation and inconsistent path cannot display a complete propagation claim"
+          },
+          {
+            "testPath": "tests/research-relationship-logic.test.mjs",
+            "title": "A31 bounded path display retains the count of original paths omitted before projection"
+          },
+          {
+            "testPath": "tests/deep-research-evidence.test.js",
+            "title": "F30.3 directed business path follows event-time versions and current holding exposure only"
+          },
+          {
+            "testPath": "tests/deep-research-http.test.js",
+            "title": "real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks"
+          },
+          {
+            "testPath": "tests/deep-research-http.test.js",
+            "title": "real worker rechecks revocation at durable commit and never mutates existing evidence or ledger"
+          },
+          {
+            "testPath": "tests/deep-research-http.test.js",
+            "title": "revoked permission after worker/read completion does not disclose private report or acceptance"
+          }
+        ]
+      },
+      "conditions": {
+        "originalRelationshipConsumer": "原 deep-research HTTP -> worker -> deep-research-evidence 模块69 -> public/nova/deep-research.js",
+        "originalSourceTimeAndDirection": "原有向最多两跳业务路径、原时间版本与来源；保留当前与事件当时持仓边界",
+        "currentWithdrawalAndHistoricalReplay": "原私有导入追加撤回，真实页面当前无被撤回关系；原 readDeepEvidence(asOf) 重放保留",
+        "actualBrowser": "1536/390，0页面溢出、页错和外连"
+      },
+      "commands": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "A37",
+      "originalDefinition": "原 Quant-KB：可追溯结论、失效案例索引及实际消费者；原撤回生命周期。",
+      "localWorkflowReview": {
+        "schemaVersion": 1,
+        "sourceCommit": null,
+        "ciHead": null,
+        "workflowRunId": null,
+        "jobId": null,
+        "scope": "原不可变 analysis 与原已成熟 forecast-problem-intake 作为唯一已接入知识来源；原 diagnostic 链保存可追溯知识版本/明确有效期/撤回事件，原来源门禁与成熟误差门禁复核当前状态。原 workspaceView -> 受控 worker -> 私有 HTTP -> 原研究档案知识页及 exportResearch 全消费：结论、失效案例、版本与来源可检索；当前撤回/过期/来源修订不可用，历史时点保留原结论、证据与版本。",
+        "remaining": "准确合并候选源码 CI 与总浏览器门禁待根绑定。仅为原工作区本地知识机制；外部 Quant-KB 包安装、外部来源真实性/权利、未接入资料类型、全部 AI 消费及长期真实市场知识覆盖仍按原独立任务（包括 L34/L35）核验，不将合成验收档案视为真实市场证明或生产发布。",
+        "files": [
+          {
+            "path": "src/core/research-knowledge-index.js",
+            "blobSha": "59d33b776b98315a6c7ede74ec0340f42248d8b3"
+          },
+          {
+            "path": "src/core/research-workspace.js",
+            "blobSha": "347665304a989a1b2752c86f7ab4ba020a944e9c"
+          },
+          {
+            "path": "src/core/research-workspace-store.js",
+            "blobSha": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+          },
+          {
+            "path": "src/core/research-workspace-decision.js",
+            "blobSha": "65d661dd10b3a795fb2488a37dc56be55e51634c"
+          },
+          {
+            "path": "src/core/research-storage-review.js",
+            "blobSha": "4f4430d3e1813d490e7ad74a4672173a25f57fe5"
+          },
+          {
+            "path": "src/core/research-problem-intake.js",
+            "blobSha": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6"
+          },
+          {
+            "path": "src/core/model-forward-evaluation.js",
+            "blobSha": "423800ed58fa701b4a7713cef98fb283855477db"
+          },
+          {
+            "path": "src/server/research-workspace-job.js",
+            "blobSha": "69b0e88f5519efedec2223436df45c170a7a7679"
+          },
+          {
+            "path": "public/nova/research-records.js",
+            "blobSha": "892d355ebe8592efbadbde18b706a92a4463889b"
+          },
+          {
+            "path": "tests/research-knowledge-index.test.js",
+            "blobSha": "dfa7446bcd44645f4ad87239603dbbea72aa992e"
+          },
+          {
+            "path": "tests/research-workspace-http.test.js",
+            "blobSha": "0e69be3534da40fbf2c2cd64e8f7ce394a487164"
+          },
+          {
+            "path": "tests/fayo-r-research-problem-intake.test.js",
+            "blobSha": "1ba4fa7fe0f32c71d78bae3d1de047fe25234cfe"
+          },
+          {
+            "path": "tests/research-problem-http-authority.test.js",
+            "blobSha": "9c4eb21b6c743c477d32b2e71d0cf4cebbc512e8"
+          },
+          {
+            "path": "scripts/fayo-research-knowledge-browser-check.js",
+            "blobSha": "81f02c486cf05b7a929c44843879c84dcc575188"
+          }
+        ],
+        "tests": [
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge original archive writer feeds workspace and export with source identity, versions, expiry and counterevidence"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge withdrawal removes current consumption, survives process restart and preserves original-cutoff replay"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge source correction invalidates current lookup without rewriting old version; next original source creates version two"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge CAS, request identity and live publish authority cannot bypass the original append-only guard"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge source intake rejects future expiry mistakes, unbound payloads, unsupported records and unknown source identities"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge source revision at the original publish guard cannot publish a stale citation"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge consumer rejects a resealed summary that no longer matches its original immutable source"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge real mature forecast failure source remains searchable after later outcome correction and original as-of replay stays intact"
+          },
+          {
+            "testPath": "tests/research-workspace-http.test.js",
+            "title": "real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge capacity reserves withdrawal of a current version after all 500 registrations while preserving historical replay"
+          }
+        ]
+      },
+      "conditions": {
+        "traceableConclusions": "原 analysis hash/inputHash/revision/asOf 与不可变来源索引；不要求无关预测导入的未来目标合同",
+        "failureCaseIndex": "复用原研究问题的两组不重叠成熟预测误差及原 forecast/outcome 引用；错误类型不冒充交易亏损/策略失效",
+        "withdrawalAndHistoricalRead": "原追加撤回回执、同源后续修订与明确到期均从 current 排除；历史 cutoff/跨进程重启仍读原版本",
+        "actualConsumers": "原 workspaceView/exportResearch/原服务器 HTTP/原 renderRecords；界面索引检索、反例筛选、撤回、导出、历史只读与撤权清屏均已实跑",
+        "capacityWithdrawal": "500个登记版本满额仍允许当前版本的追加撤回；原截点保持，第501个登记仍拒绝，知识事件有界1000且原workspace整体预算不变。"
+      },
+      "commands": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "id": "B25",
+      "originalDefinition": "原 system-governance item25 知识沉淀：“版本、有效期、反例与来源索引；本地证据、反例、版本可检索；真实知识库待验证”。",
+      "localWorkflowReview": {
+        "schemaVersion": 1,
+        "sourceCommit": null,
+        "ciHead": null,
+        "workflowRunId": null,
+        "jobId": null,
+        "scope": "与 A37 共用原私有知识链，独立核验原 B25 写入治理：仅接受原支持分析/成熟研究问题档案；原 settings POST 与 worker 发布检查要求现有编辑授权和主实例，原全 diagnostic 修订 CAS 与请求指纹保留幂等，版本 previousId 与同知识身份绑定，登记时明确有效截止；反例来源有效期不被延长，发布前重验来源；撤回为追加事件并贯穿索引、HTTP、导出与页面，历史保留。",
+        "remaining": "准确合并候选源码 CI 与总浏览器门禁待根绑定。只覆盖既有本地工作区所列两种原档案来源，不认证未接入全部外部知识、数据权属或独立统计有效性；原 L34/L35 的全部 AI 消费、真实长期积累及生产条件仍分别核验。",
+        "files": [
+          {
+            "path": "src/core/research-knowledge-index.js",
+            "blobSha": "59d33b776b98315a6c7ede74ec0340f42248d8b3"
+          },
+          {
+            "path": "src/core/research-workspace.js",
+            "blobSha": "347665304a989a1b2752c86f7ab4ba020a944e9c"
+          },
+          {
+            "path": "src/core/research-workspace-store.js",
+            "blobSha": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+          },
+          {
+            "path": "src/core/research-workspace-decision.js",
+            "blobSha": "65d661dd10b3a795fb2488a37dc56be55e51634c"
+          },
+          {
+            "path": "src/core/research-storage-review.js",
+            "blobSha": "4f4430d3e1813d490e7ad74a4672173a25f57fe5"
+          },
+          {
+            "path": "src/core/research-problem-intake.js",
+            "blobSha": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6"
+          },
+          {
+            "path": "src/core/model-forward-evaluation.js",
+            "blobSha": "423800ed58fa701b4a7713cef98fb283855477db"
+          },
+          {
+            "path": "src/server/research-workspace-job.js",
+            "blobSha": "69b0e88f5519efedec2223436df45c170a7a7679"
+          },
+          {
+            "path": "public/nova/research-records.js",
+            "blobSha": "892d355ebe8592efbadbde18b706a92a4463889b"
+          },
+          {
+            "path": "tests/research-knowledge-index.test.js",
+            "blobSha": "dfa7446bcd44645f4ad87239603dbbea72aa992e"
+          },
+          {
+            "path": "tests/research-workspace-http.test.js",
+            "blobSha": "0e69be3534da40fbf2c2cd64e8f7ce394a487164"
+          },
+          {
+            "path": "tests/fayo-r-research-problem-intake.test.js",
+            "blobSha": "1ba4fa7fe0f32c71d78bae3d1de047fe25234cfe"
+          },
+          {
+            "path": "tests/research-problem-http-authority.test.js",
+            "blobSha": "9c4eb21b6c743c477d32b2e71d0cf4cebbc512e8"
+          },
+          {
+            "path": "scripts/fayo-research-knowledge-browser-check.js",
+            "blobSha": "81f02c486cf05b7a929c44843879c84dcc575188"
+          }
+        ],
+        "tests": [
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge original archive writer feeds workspace and export with source identity, versions, expiry and counterevidence"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge withdrawal removes current consumption, survives process restart and preserves original-cutoff replay"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge source correction invalidates current lookup without rewriting old version; next original source creates version two"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge CAS, request identity and live publish authority cannot bypass the original append-only guard"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge source intake rejects future expiry mistakes, unbound payloads, unsupported records and unknown source identities"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge source revision at the original publish guard cannot publish a stale citation"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge consumer rejects a resealed summary that no longer matches its original immutable source"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge real mature forecast failure source remains searchable after later outcome correction and original as-of replay stays intact"
+          },
+          {
+            "testPath": "tests/research-workspace-http.test.js",
+            "title": "real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress"
+          },
+          {
+            "testPath": "tests/research-knowledge-index.test.js",
+            "title": "knowledge capacity reserves withdrawal of a current version after all 500 registrations while preserving historical replay"
+          }
+        ]
+      },
+      "conditions": {
+        "versions": "每个原知识身份单调版本，前一版本引用/CAS 冲突拒绝，来源修订后新记录形成版本2，旧记录保留",
+        "validity": "登记明确 validFrom/validUntil，成熟反例不得超过原问题有效期；到期不进入 current",
+        "sourceAndCounterexampleSearch": "页面按类型/状态/原来源哈希/知识ID检索；共享原结果来源同时命中结论与反例",
+        "publicationGovernance": "缺失/撤销授权、版本冲突、原源发布前修订和重封存伪摘要拒绝；原 HTTP viewer/replica 与 GET 零写入边界仍在",
+        "capacityWithdrawal": "500个登记版本满额仍允许当前版本的追加撤回；原截点保持，第501个登记仍拒绝，知识事件有界1000且原workspace整体预算不变。"
+      },
+      "commands": [
+        0,
+        1,
+        4
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "command": "node --test tests/research-workspace*.test.js tests/fayo-r-research-problem-intake.test.js tests/research-problem-http-authority.test.js tests/deep-research*.test.js tests/research-knowledge-index.test.js tests/research-relationship-logic.test.mjs tests/fayo-ux-acceptance-group1.test.mjs",
+      "log": "/workspace/scratch/a11d174ce5fe/a31-a37-b25-regression.log",
+      "result": {
+        "tests": 195,
+        "pass": 195,
+        "fail": 0,
+        "durationMs": 19440.798192
+      },
+      "scopeNote": "Related regression before two final knowledge source-integrity cases and the bounded display count case were appended.",
+      "logIdentity": {
+        "bytes": 20674,
+        "sha256": "22f3e0d99d56005bfb6eab6bc3c6f1cf1fb2d22bcacff027b28441d84dc2fdd2"
+      }
+    },
+    {
+      "command": "node --test tests/research-workspace-http.test.js tests/research-knowledge-index.test.js",
+      "log": "/workspace/scratch/a11d174ce5fe/a37-b25-core-http-final.log",
+      "result": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "durationMs": 16448.322076
+      },
+      "logIdentity": {
+        "bytes": 1317,
+        "sha256": "86185f52d8ce8ae1e00386aea56adbfc071f6249af23d851fb82e0ec095e369d"
+      }
+    },
+    {
+      "command": "node --test tests/research-relationship-logic.test.mjs",
+      "log": "/workspace/scratch/a11d174ce5fe/a31-path-final.log",
+      "result": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "durationMs": 337.373097
+      },
+      "logIdentity": {
+        "bytes": 625,
+        "sha256": "a60d017479a0d13c3940e8e33f538769057f6a27dcb2a608033dc713e8b96fed"
+      }
+    },
+    {
+      "command": "NODE_PATH=\"$CODEX_PRIMARY_RUNTIME_NODE_MODULES\" V6_UI_BROWSER=/tmp/chromium FAYO_DEEP_RESEARCH_QA_DIR=/workspace/scratch/a11d174ce5fe/a31-deep-browser node scripts/fayo-deep-research-browser-check.js",
+      "log": "/workspace/scratch/a11d174ce5fe/a31-deep-browser.log",
+      "report": "/workspace/scratch/a11d174ce5fe/a31-deep-browser/deep-research-browser-report.json",
+      "result": {
+        "passed": true,
+        "viewports": [
+          1536,
+          390
+        ],
+        "externalRequests": 0,
+        "pageErrors": 0,
+        "pageOverflow": 0
+      },
+      "scopeNote": "Complete original browser suite including physical HTTP/worker/private import and current relationship withdrawal. Final bounded omitted-path count has separate native receipt; exact combined CI pending.",
+      "logIdentity": {
+        "bytes": 1856,
+        "sha256": "6be9397561ad2cfaf365cf23888e0310af3964dc9a17a0e3141b1890e4061ca2"
+      },
+      "reportIdentity": {
+        "bytes": 1791,
+        "sha256": "13db8c42eb548aa9718ecabc0e510289e8aee0e089e37c5604fe3dada25a1c6c"
+      }
+    },
+    {
+      "command": "NODE_PATH=\"$CODEX_PRIMARY_RUNTIME_NODE_MODULES\" V6_UI_BROWSER=/tmp/chromium FAYO_KNOWLEDGE_QA_DIR=/workspace/scratch/a11d174ce5fe/a37-b25-browser node scripts/fayo-research-knowledge-browser-check.js",
+      "log": "/workspace/scratch/a11d174ce5fe/a37-b25-browser.log",
+      "report": "/workspace/scratch/a11d174ce5fe/a37-b25-browser/knowledge-browser-report.json",
+      "result": {
+        "passed": true,
+        "viewports": [
+          1440,
+          390
+        ],
+        "elapsedMs": 20394,
+        "externalRequests": 0,
+        "pageErrors": 0,
+        "pageOverflow": 0
+      },
+      "scopeNote": "Real native UI, original guarded worker and immutable source/archive functions via isolated local HTTP transport; production HTTP authentication/route is independently exercised by research-workspace-http.test.js.",
+      "logIdentity": {
+        "bytes": 954,
+        "sha256": "30f07cea2328d6fe8b91ba8c15e273656b3be06af13efc25e61deb442057e8cb"
+      },
+      "reportIdentity": {
+        "bytes": 953,
+        "sha256": "306c10c77d3858f478c6a1055ad0b0f1b4d2990b4e02f5b32f47715d08adbf79"
+      }
+    }
+  ],
+  "notes": [
+    "No git commit, remote write, production action, notification, trade, installation, paid service or new scheduler was performed.",
+    "The same chain supports two distinct original items A37 and B25; neither has been counted green by this agent.",
+    "CI IDs and global test numbers are intentionally absent until root binds the exact candidate run.",
+    "Shared worker/server files may be changed by peer tasks; recompute blobs if parent merges or edits them before binding CI."
+  ],
+  "localOnlyPendingExactSourceCi": true,
+  "actualBrowserReports": {
+    "a31-deep-browser/deep-research-browser-report.json": {
+      "fixtureOnly": true,
+      "productionDeployed": false,
+      "longTermAccepted": false,
+      "realObservationDays": 0,
+      "backend": [
+        "deepResearchHttp",
+        "runWorkspaceJob",
+        "deepAccountProjection",
+        "runtimeAcceptance.report",
+        "inspectReleaseProvenanceAsync"
+      ],
+      "views": [
+        {
+          "width": 1536,
+          "height": 1000,
+          "path": "/",
+          "importedRecords": 7,
+          "relationDeclarations": 3,
+          "relationWithdrawals": 1,
+          "relationshipConsumerVerified": true,
+          "derivativeSnapshots": 2,
+          "conditionalDerivativeReports": 4,
+          "derivativeIdentityVerified": true,
+          "originalReportExportVerified": true,
+          "frozenComparisons": 1,
+          "taskRows": 78,
+          "unknownOriginalTasks": 66,
+          "observedTradingDays": 0,
+          "completeObservationDays": 0,
+          "longTermAccepted": false,
+          "revokedReadDenied": true,
+          "abortedPrivateStateCleared": true,
+          "authorityAccountUnchanged": true,
+          "overflow": 0,
+          "errors": []
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "path": "/m",
+          "importedRecords": 7,
+          "relationDeclarations": 3,
+          "relationWithdrawals": 1,
+          "relationshipConsumerVerified": true,
+          "derivativeSnapshots": 2,
+          "conditionalDerivativeReports": 4,
+          "derivativeIdentityVerified": true,
+          "originalReportExportVerified": true,
+          "frozenComparisons": 1,
+          "taskRows": 78,
+          "unknownOriginalTasks": 66,
+          "observedTradingDays": 0,
+          "completeObservationDays": 0,
+          "longTermAccepted": false,
+          "revokedReadDenied": true,
+          "abortedPrivateStateCleared": true,
+          "authorityAccountUnchanged": true,
+          "overflow": 0,
+          "errors": []
+        }
+      ],
+      "viewerPrivateReads": 0,
+      "passed": true,
+      "unexpectedWrites": 0
+    },
+    "a37-b25-browser/knowledge-browser-report.json": {
+      "passed": true,
+      "mode": "isolated-original-page-worker-store",
+      "productionDeployed": false,
+      "realMarketCertified": false,
+      "elapsedMs": 20394,
+      "views": [
+        {
+          "width": 1440,
+          "overflow": 0,
+          "knowledgeWrites": 3,
+          "knowledgeRecords": 2,
+          "counterexampleRecords": 1,
+          "withdrawalExportVerified": true,
+          "historicalCutoffVerified": true,
+          "historicalWritesDisabled": true,
+          "sourceSearchVerified": true,
+          "privateStateCleared": true,
+          "errors": [],
+          "external": []
+        },
+        {
+          "width": 390,
+          "overflow": 0,
+          "knowledgeWrites": 3,
+          "knowledgeRecords": 2,
+          "counterexampleRecords": 1,
+          "withdrawalExportVerified": true,
+          "historicalCutoffVerified": true,
+          "historicalWritesDisabled": true,
+          "sourceSearchVerified": true,
+          "privateStateCleared": true,
+          "errors": [],
+          "external": []
+        }
+      ],
+      "viewerPrivateReads": 0
+    }
+  },
+  "localIterationHistory": [
+    {
+      "file": "a31-a37-b25-core-first.log",
+      "sha256": "c52b4ed327a0d08ed7cbd9c336372fcddae0f892f66468d15b013659ccbe9093",
+      "bytes": 5660,
+      "nativeSummaryIfPresent": {
+        "tests": 6,
+        "suites": 0,
+        "pass": 2,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "retainedHistoricalRun": true
+    },
+    {
+      "file": "a31-a37-b25-http.log",
+      "sha256": "d5c9511628d0f99f39d9e7546b0359da89eb5b83521bc2bcf16f9ccf9443b685",
+      "bytes": 3307,
+      "nativeSummaryIfPresent": {
+        "tests": 10,
+        "suites": 0,
+        "pass": 8,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "retainedHistoricalRun": true
+    },
+    {
+      "file": "a37-b25-browser-debug.log",
+      "sha256": "369ad259f9f82e9fc8570834425ae8129dde7f7b22e4a0fbb6ef857f0e8356b9",
+      "bytes": 2155,
+      "nativeSummaryIfPresent": {},
+      "retainedHistoricalRun": true
+    },
+    {
+      "file": "a37-b25-browser-debug2.log",
+      "sha256": "75240531c2db67e44b4cd070717893c3b6dcf5f6c2b2381f6593df796df7b12b",
+      "bytes": 2238,
+      "nativeSummaryIfPresent": {},
+      "retainedHistoricalRun": true
+    },
+    {
+      "file": "a37-b25-browser-debug3.log",
+      "sha256": "13a1bc6e4b01e7cd498d284f4901ff4bc46a3ff23a0ebe0c092cca2bed3d7fe8",
+      "bytes": 2127,
+      "nativeSummaryIfPresent": {},
+      "retainedHistoricalRun": true
+    }
+  ],
+  "crossReviewCapacityFix": {
+    "issue": "Original 500-event knowledge quota blocked withdrawal of a currently usable version.",
+    "resolution": "At most 500 registrations plus one withdrawal per existing version, at most 1000 knowledge events; original workspace 2000-event/128MiB budget, authority, CAS and lock unchanged.",
+    "testPath": "tests/research-knowledge-index.test.js",
+    "title": "knowledge capacity reserves withdrawal of a current version after all 500 registrations while preserving historical replay",
+    "fixtureScope": "Actual original writer template and fully original-reader-verified historical private chain; 500th registration and exhausted-capacity operations execute real writer/authority/CAS/lock.",
+    "logs": [
+      {
+        "file": "knowledge-capacity-before.tap",
+        "bytes": 1574,
+        "sha256": "fcb759d36532f4a0815ca24563c8afdeb62f66947b313221c175bca23ef8030a",
+        "nativeSummaryIfPresent": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "knowledge-capacity-after.tap",
+        "bytes": 438,
+        "sha256": "5d3fed65bbbe1d67e4aa9f05cc20d855d01818f98daba723c539db71049c0c49",
+        "nativeSummaryIfPresent": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "knowledge-capacity-initial-preparation-interrupted.tap",
+        "bytes": 15,
+        "sha256": "7cb03ab03edf5190a8aa546c78285344395fad3d42d4011cd224f934aef96b3f",
+        "nativeSummaryIfPresent": {}
+      },
+      {
+        "file": "knowledge-capacity-fixture-binding-failure.tap",
+        "bytes": 1366,
+        "sha256": "f67cf9488853cb9dda800fa31348b868f35cbca73cee93a4e5ad739bc259cf34",
+        "nativeSummaryIfPresent": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    ],
+    "currentFiles": [
+      {
+        "path": "V6_BO/src/core/research-knowledge-index.js",
+        "blobSha": "78819c886b44df4121df78920490937eb77d4805"
+      },
+      {
+        "path": "V6_BO/tests/research-knowledge-index.test.js",
+        "blobSha": "864d1b6264453a397438c0b963b4f9acf87e7b0d"
+      }
+    ]
+  }
+}
