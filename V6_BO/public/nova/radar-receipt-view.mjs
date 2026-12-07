@@ -160,6 +160,19 @@ export function publicReadoutClocks(radar,now){
  return out;
 }
 const statuses={'pending-close':'下一交易日待收盘','calendar-unknown':'交易日历未知','archive-incomplete':'原档案不完整','original-anchor-unknown':'首次原价口径待核验','awaiting-root-bound-outcome':'待原根绑定回执','outcome-archive-unavailable':'结果档案不可用','missing-bar':'原日线缺失','awaiting-review':'待复盘','invalid-bar':'原日线异常','conflict':'日线来源冲突','suspended-or-no-volume':'停牌或无成交量','basis-unknown':'复权口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为证据未知','invalid-return':'价格变化不可计算','invalid-outcome':'结果身份待核验','observed-price-change':'已取得原价格变化'};
+function sessionRangeLine(x,a){
+ // A pre-upgrade server can provide a valid close but no OHLC evidence.
+ if(x.ohlc===undefined&&x.sessionRange===undefined)return ' · 开高低及次日区间波动未提供';
+ const b=x.ohlc,m=x.sessionRange;
+ if(!['open','high','low','close'].every(k=>positive(b?.[k]))||b.close!==x.close||
+  b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close)||!m)return null;
+ const o=(b.open/a.price-1)*100,h=(b.high/a.price-1)*100,l=(b.low/a.price-1)*100;
+ const pairs={openChangePct:o,highChangePct:h,lowChangePct:l,favorableExcursionPct:Math.max(0,h),adverseExcursionPct:Math.max(0,-l)};
+ if(!Object.entries(pairs).every(([k,v])=>finite(v)&&finite(m[k])&&Math.abs(v-m[k])<=1e-8))return null;
+ return ' · 原开/高/低/收 '+[b.open,b.high,b.low,b.close].map(v=>format(v)).join('/')+' 元'+
+  ' · 开盘/最高/最低相对首次价 '+[o,h,l].map(v=>percent(v)).join('/')+
+  ' · 次日最大有利/不利幅度 '+format(pairs.favorableExcursionPct,2)+'%/'+format(pairs.adverseExcursionPct,2)+'%（不利为正幅度）';
+}
 export function nextSessionReadout(r,{day:d,code}={}){
  const unknown=['次日复盘结果待核验'];
  if(r?.schemaVersion!==1||r.scope!=='editor-original-radar-next-session'||r.day!==d||r.code!==code||!day(d)||!codeOk(code)||!time(r.asOf)||chinaDay(r.asOf)<d||r.basis!=='first-discovery-to-next-session-close-gross-price-change'||r.canTrade!==false||r.rankingModified!==false||r.returnPct!==null||r.netReturn!==null||r.realizedProfit!==null||!['available','partial','no-public-records'].includes(r.status)||!count(r.rootCount)||!Array.isArray(r.rows)||r.rows.length!==r.rootCount||r.rows.length>2000||!count(r.observedCount))return unknown;
@@ -170,8 +183,9 @@ export function nextSessionReadout(r,{day:d,code}={}){
   if(x.status==='observed-price-change'){
    const a=x.anchor,b=x.binding;
    if(r.status!=='available'||a?.rootSignalId!==x.rootSignalId||a.code!==code||a.day!==d||a.priceBasis!=='unadjusted'||!positive(a.price)||!positive(x.close)||!finite(x.changePct)||Math.abs((x.close/a.price-1)*100-x.changePct)>1e-8||!day(x.targetDay)||!time(x.receivedAt)||x.receivedAt<Date.parse(x.targetDay+'T15:10:00+08:00')||x.receivedAt>r.asOf||b?.rootSignalId!==x.rootSignalId||!['anchorArchiveId','targetBarArchiveHash','observationHash','calendarHash'].every(k=>hash(b[k]))||b.calendarHash!==x.calendarHash)return unknown;
-   line+='首次 '+format(a.price)+' 元 → 收盘 '+format(x.close)+' 元 · '+percent(x.changePct)+' · '+dateTime(x.receivedAt);
-  }else{if(x.changePct!==null||x.close!==null||x.binding!==null)return unknown;line+=statuses[x.status];}
+   const range=sessionRangeLine(x,a);if(range===null)return unknown;
+   line+='首次 '+format(a.price)+' 元 → 收盘 '+format(x.close)+' 元 · '+percent(x.changePct)+' · '+dateTime(x.receivedAt)+range;
+  }else{if(x.changePct!==null||x.close!==null||x.binding!==null||x.ohlc!=null||x.sessionRange!=null)return unknown;line+=statuses[x.status];}
   rows.push(line);
  }
  if(r.rows.filter(x=>x.status==='observed-price-change').length!==r.observedCount)return unknown;
@@ -185,7 +199,7 @@ export function nextSessionReadout(r,{day:d,code}={}){
   }
   if(valid)lines.push('本股本日规则版本描述统计（样本可重叠）',...stats.slice(0,24),...(stats.length>24?['仅展示前24个规则版本']:[]));else lines.push('策略统计回执异常，暂不展示');
  }
- return [...lines,'首次发现价至下一交易日收盘的毛价格变化，不是成交、实际盈亏或策略胜率。'];
+ return [...lines,'首次发现价至下一交易日收盘的毛价格变化，不是成交、实际盈亏或策略胜率。次日最高/最低相对首次价仅为原日线区间观察，不代表日内先后、实际可成交价格或最大回撤。'];
 }
 export function createNextSessionReader(ctx,emit){
  let scope=null,ticket=0,stopped=false;
