@@ -142,7 +142,8 @@ async function queuePublishedStockObservations(pool,rows,sourceDate,publicationA
 // Mixed or unknown-date rows never become verified current observations.
 function publishIndependentScanObservations(pool,rows,basis,callerAuthority){
   const tradeDay=String(basis?.day||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(tradeDay))return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tradeDay)||!Number.isFinite(Date.parse(tradeDay))||
+    new Date(tradeDay).toISOString().slice(0,10)!==tradeDay)return;
   const eligible=Array.isArray(rows)?rows.filter(row=>String(row?.researchEvidence?.tradeDate||'').slice(0,10)===tradeDay):[];
   if(!eligible.length)return;
   try{void queuePublishedStockObservations(pool,eligible,tradeDay,callerAuthority).catch(()=>
