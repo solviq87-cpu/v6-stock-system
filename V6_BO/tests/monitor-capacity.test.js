@@ -223,6 +223,11 @@ test('A27 watch budget refuses malformed, duplicate and over-cap identities whil
  assert.equal(bounded.watchTotal,20);
  assert.equal(bounded.watchRequested,20);
  assert.equal(bounded.codes.length,20);
+ const duplicatePrefix=monitorPlan({},[],[],0,[...Array(20).fill('300001'),'920001']);
+ assert.deepEqual(duplicatePrefix.codes,['300001','920001'],'duplicate entries cannot hide later valid watch IDs');
+ assert.equal(duplicatePrefix.watchTotal,2);
+ const adversarial=monitorPlan({},[],[],0,[...Array(257).fill('invalid'),'920001']);
+ assert.equal(adversarial.watchTotal,0,'untrusted reader scans at most 256 slots');
  const reserved=monitorPlan({pool:{positions:{'600001':{shares:1}}}},[],[],0,['600001','300001']);
  assert.deepEqual(reserved.codes,['600001','300001']);
  assert.deepEqual(reserved.strategyCodes,['600001']);
