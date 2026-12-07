@@ -2,7 +2,10 @@
 // Read the original public radar cohort at one fixed as-of time. No new
 // signal ledger, selection, weighting, prediction, collection or trade.
 const {aShareCalendarDate:dayOf,isAShareCalendarDate:dayOK,MAX_MARKET_INSTANT}=require('./a-share-calendar');
-const MAX_DAYS=31,MAX_CELLS=32,MAX_ROOTS=1024,MAX_GROUPS=512,DAY=86400000;
+// Support real retained multi-day scopes without multiplying the old per-cell
+// I/O ceiling by the larger cell count. Both shared journal budgets are hard.
+const MAX_DAYS=31,MAX_CELLS=512,MAX_ROOTS=1024,MAX_GROUPS=512,DAY=86400000;
+const MAX_JOURNAL_BYTES=32*1024*1024,MAX_JOURNAL_RECORDS=8192;
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<=MAX_MARKET_INSTANT;
 const codeOK=v=>typeof v==='string'&&/^\d{6}$/.test(v);
 const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
@@ -20,7 +23,7 @@ function validScope({fromDay,day,code=null,now}={}){
 function makeBase({fromDay,day,code=null,now}){
  return {schemaVersion:1,scope:'editor-public-radar-strategy-cohort-v1',fromDay,day,code,asOf:now,
   basis:'first-discovery-to-next-session-close-gross-price-change',splitDay:date(epoch(fromDay)+Math.floor((epoch(day)-epoch(fromDay))/DAY/2)*DAY),
-  limits:{calendarDays:MAX_DAYS,securityDayCells:MAX_CELLS,roots:MAX_ROOTS,ruleVersions:MAX_GROUPS},
+  limits:{calendarDays:MAX_DAYS,securityDayCells:MAX_CELLS,roots:MAX_ROOTS,ruleVersions:MAX_GROUPS,journalBytes:MAX_JOURNAL_BYTES,journalRecords:MAX_JOURNAL_RECORDS},
   status:'archive-unavailable',retainedCells:null,readCells:null,unavailableCells:null,scopeComplete:false,counts:null,strategies:[],daily:null,
   assessmentPolicy:policy(),fullMarketCertified:false,historyCompletenessCertified:false,performanceCertified:false,independentEvidenceCount:null,
   probability:null,winRate:null,realizedProfit:null,rankingModified:false,canTrade:false};
@@ -94,7 +97,10 @@ function projectRadarStrategyCohort({fromDay,day,code=null,now,listCells,review}
   daily.get(c.day).retainedCells++;
  }
  for(const c of cells){
-  let r;try{r=review(c.day,c.code);}catch{r=null;}
+  let r;try{r=review(c.day,c.code);}catch(e){
+   if(e?.code==='SIGNAL_SCOPE_BUDGET')return {...base,status:'range-too-broad',retainedCells:cells.length};
+   r=null;
+  }
   if(r?.scope!=='editor-original-radar-next-session'||r.day!==c.day||r.code!==c.code||r.asOf!==now||r.canTrade!==false||
    !['available','no-public-records'].includes(r.status)||!count(r.rootCount)||!Array.isArray(r.rows)||r.rows.length!==r.rootCount||
    r.status==='no-public-records'&&r.rootCount!==0||!count(r.observedCount)){unavailableCells++;daily.get(c.day).unavailableCells++;continue;}
@@ -150,11 +156,14 @@ function readRadarStrategyCohort({root,workspaceRoot,calendarFile,fromDay,day,co
  const {readRadarRevisionRecords,projectRadarNextSession}=require('./radar-next-session-review');
  const {reviewOriginalPriceWindow}=require('./daily-pick-review');
  if(!validScope({fromDay,day,code,now})||now>Date.now()||code!==null&&!symbolExchange(code))throw Error('雷达跨日研究范围无效');
- let rootDir;const calendars=new Map();let attempted=false,events=null;
+ let rootDir;const calendars=new Map(),scopeBudget={remainingBytes:MAX_JOURNAL_BYTES,remainingRecords:MAX_JOURNAL_RECORDS};let attempted=false,events=null;
  function originalEvents(symbol){
-  if(!attempted){attempted=true;events=readEvents(workspaceRoot,{asOf:now});}
-  if(!Array.isArray(events))throw Error('original outcome archive unavailable');
-  return events.filter(e=>e.kind==='analysis'&&e.data?.symbol===symbol);
+  if(!attempted){attempted=true;const rows=readEvents(workspaceRoot,{asOf:now});
+   if(Array.isArray(rows)){events=new Map();for(const e of rows){if(e.kind!=='analysis'||!codeOK(e.data?.symbol))continue;
+    const list=events.get(e.data.symbol)||[];list.push(e);events.set(e.data.symbol,list);}}
+  }
+  if(!events)throw Error('original outcome archive unavailable');
+  return events.get(symbol)||[];
  }
  function listCells(){
   rootDir=privateRoot(root);if(!fs.existsSync(rootDir))throw Error('no archive');
@@ -176,7 +185,7 @@ function readRadarStrategyCohort({root,workspaceRoot,calendarFile,fromDay,day,co
  return projectRadarStrategyCohort({fromDay,day,code,now,listCells,review:(d,c)=>{
   const exchange=symbolExchange(c);if(!exchange)return null;
   if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:c,calendarFile}));
-  return projectRadarNextSession(readRadarRevisionRecords(rootDir,d,c),{day:d,code:c,until:now,calendar:calendars.get(exchange),
+  return projectRadarNextSession(readRadarRevisionRecords(rootDir,d,c,scopeBudget),{day:d,code:c,until:now,calendar:calendars.get(exchange),
    readEvents:()=>originalEvents(c),reviewWindow:reviewOriginalPriceWindow});
  }});
 }

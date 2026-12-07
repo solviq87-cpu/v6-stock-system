@@ -94,7 +94,7 @@ function dailyReadout(r){
  for(const d of rows){
   if(!stats(d)||!date(d.day)||d.day<r.fromDay||d.day>r.day||keys.has(d.day)||
    ![...cellFields,'discardedDuplicateOccurrences','unattributedRoots'].every(k=>count(d[k]))||
-   !d.retainedCells||d.retainedCells>32||d.readCells+d.unavailableCells!==d.retainedCells||
+   !d.retainedCells||d.retainedCells>r.limits.securityDayCells||d.readCells+d.unavailableCells!==d.retainedCells||
    d.unattributedRoots>d.samples||d.observedDays!==(d.observed?1:0)||
    !d.readCells&&(d.samples!==0||d.discardedDuplicateOccurrences!==0))return null;
   keys.add(d.day);
@@ -122,12 +122,15 @@ export function cohortReadout(r,request){
  if(r.status==='range-too-broad'&&r.counts===null&&r.scopeComplete===false&&Array.isArray(r.strategies)&&!r.strategies.length)return [header,'超出原研究容量；请缩小日期范围或指定股票。未返回截断战绩。'];
  if(r.status==='archive-unavailable'&&r.counts===null&&r.scopeComplete===false&&Array.isArray(r.strategies)&&!r.strategies.length)return [header,'原档案不可用；不是零样本。'];
  const c=r.counts,p=r.assessmentPolicy,limits=r.limits;
+ const cellLimit=limits?.securityDayCells;
+ const validLimits=cellLimit===32&&limits.journalBytes===undefined&&limits.journalRecords===undefined||
+  cellLimit===512&&limits.journalBytes===32*1024*1024&&limits.journalRecords===8192;
  if(!['available','partial','no-public-records'].includes(r.status)||!stats(c)||!['ambiguousRoots','unattributedRoots','discardedDuplicateOccurrences'].every(k=>count(c[k]))||
   c.unattributedRoots>c.samples||c.discardedDuplicateOccurrences<c.ambiguousRoots*2||c.samples+c.discardedDuplicateOccurrences>1024||
-  !count(r.retainedCells)||r.retainedCells>32||!count(r.readCells)||!count(r.unavailableCells)||r.readCells+r.unavailableCells!==r.retainedCells||
+  !count(r.retainedCells)||!validLimits||r.retainedCells>cellLimit||!count(r.readCells)||!count(r.unavailableCells)||r.readCells+r.unavailableCells!==r.retainedCells||
   r.scopeComplete!==(r.unavailableCells===0&&c.ambiguousRoots===0)||r.status!==(r.scopeComplete?(c.samples?'available':'no-public-records'):'partial')||
   !Array.isArray(r.strategies)||r.strategies.length>512||r.splitDay!==new Date(epoch(r.fromDay)+Math.floor((epoch(r.day)-epoch(r.fromDay))/DAY/2)*DAY).toISOString().slice(0,10)||
-  limits?.calendarDays!==31||limits.securityDayCells!==32||limits.roots!==1024||limits.ruleVersions!==512||
+  limits?.calendarDays!==31||limits.roots!==1024||limits.ruleVersions!==512||
   p?.scope!=='descriptive-review-heuristic-v1'||p.calibrated!==false||p.minObservedPerWindow!==8||p.minObservedDaysPerWindow!==3||p.minObservedCoverage!==.8)return unknown;
  const complete=r.scopeComplete&&c.unattributedRoots===0,keys=new Set(),lines=[];
  for(const g of r.strategies){
@@ -192,7 +195,7 @@ export function createRadarCohortPanel(ctx){
  const form=h('form',{class:'fy-stack',onSubmit:event=>{event.preventDefault();void reader.load({fromDay:from.value,day:to.value,code:code.value.trim()||null});}},
   h('div',{class:'fy-grid two'},h('label',{},'开始日期',from),h('label',{},'结束日期',to),h('label',{},'股票代码（可选）',code)),submit);
  const host=h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'每日战绩、跨日策略与历史表现观察'),form,
-  h('small',{class:'fy-muted'},'最多31个自然日、32个留存证券日单元。只读原公开归档，不增加采集或交易。'),output);
+  h('small',{class:'fy-muted'},'最多31个自然日；新版最多512个留存证券日单元，日志共享32MiB/8192记录上限。实际容量以服务回执为准；超限不返回截断战绩。只读原公开归档。'),output);
  for(const field of [from,to,code])field.addEventListener('input',reader.invalidate);
  function sync(d,loading=false){
   const allowed=ctx.role==='edit'&&!ctx.signal?.aborted&&!loading&&date(d);
