@@ -122,6 +122,8 @@ def main(argv):
     # No network calls or SDK import during parse/preflight.
     try:
         import baostock as bs
+        from baostock_transport import install_baostock_transport
+        install_baostock_transport()
     except ImportError as exc:
         raise ValueError("请在授权后自行安装BaoStock SDK") from exc
     now = dt.datetime.now(BEIJING)

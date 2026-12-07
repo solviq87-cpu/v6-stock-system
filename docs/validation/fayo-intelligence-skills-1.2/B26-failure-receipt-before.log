@@ -1,0 +1,62 @@
+✔ explicit conflict compatibility preserves only the status after revocation, never the private body (2.389043ms)
+✔ original strategy36/observe private delivery after none (19.305394ms)
+✔ original strategy36/observe private delivery after revoked (3.721849ms)
+✔ original strategy36/observe private delivery after role-restored (3.644395ms)
+✔ original manual-loop private delivery after none (4.287373ms)
+✔ original manual-loop private delivery after revoked (3.631927ms)
+✔ original manual-loop private delivery after role-restored (3.657074ms)
+✔ original live-market private delivery after none (5.498159ms)
+✔ original live-market private delivery after revoked (4.100087ms)
+✔ original live-market private delivery after role-restored (4.185999ms)
+✔ original decision-pipeline private delivery after none (5.286106ms)
+✔ original decision-pipeline private delivery after revoked (3.026564ms)
+✔ original decision-pipeline private delivery after role-restored (3.394657ms)
+✔ original automatic-evidence private delivery after none (4.653865ms)
+✔ original automatic-evidence private delivery after revoked (3.339455ms)
+✔ original automatic-evidence private delivery after role-restored (3.121844ms)
+✖ original automatic-evidence private delivery after failed (4.327513ms)
+✔ original automatic-evidence private delivery after failed-revoked (4.053088ms)
+✔ original learn-status private delivery after none (3.583075ms)
+✔ original learn-status private delivery after revoked (3.119241ms)
+✔ original learn-status private delivery after role-restored (2.930743ms)
+✔ original holdings private delivery after none (3.442597ms)
+✔ original holdings private delivery after revoked (3.446663ms)
+✔ original holdings private delivery after role-restored (5.351623ms)
+✔ original risk-workbench private delivery after none (3.882116ms)
+✔ original risk-workbench private delivery after revoked (2.940086ms)
+✔ original risk-workbench private delivery after role-restored (2.953486ms)
+✔ original risk-workbench/alerts private delivery after none (3.210085ms)
+✔ original risk-workbench/alerts private delivery after revoked (3.371373ms)
+✔ original risk-workbench/alerts private delivery after role-restored (3.245417ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.843626
+
+✖ failing tests:
+
+test at V6_BO/tests/fayo-r-adjacent-private-delivery.test.js:29:179
+✖ original automatic-evidence private delivery after failed (4.327513ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   requests: 1,
+  -   scope: 'private-reuse-fixture'
+  - }
+  
+      at TestContext.<anonymous> (/workspace/fayo-141-b26-models/V6_BO/tests/fayo-r-adjacent-private-delivery.test.js:57:101)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { scope: 'private-reuse-fixture', requests: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

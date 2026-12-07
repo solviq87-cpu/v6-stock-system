@@ -26238,7 +26238,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       }
     });
     return automaticResearch(u.searchParams.get('symbol')).then(result=>reply(200,{ok:true,result,reuse:automaticResearch.reuseStats()}),
-      e=>reply(422,{ok:false,error:String(e.message).slice(0,180)}));
+      e=>reply(422,{ok:false,error:String(e.message).slice(0,180),reuse:automaticResearch.reuseStats()}));
   }
   // Independent four-system rule audit. Never modifies production ranking.
   if (p === '/api/research/rule-comparison') {

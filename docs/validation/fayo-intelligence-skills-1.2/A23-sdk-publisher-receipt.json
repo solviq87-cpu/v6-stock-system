@@ -1,0 +1,24 @@
+{
+  "version": "0.9.4",
+  "name": "baostock",
+  "license": "BSD License",
+  "projectUrls": {
+    "Homepage": "http://www.baostock.com"
+  },
+  "requiresDist": [
+    "pandas>=0.18.0"
+  ],
+  "filename": "baostock-0.9.4-py3-none-any.whl",
+  "sha256": "0bf71c6069ab5890ff3596632f9c3f8f1fbc6bfcac582c2f9d6a5c11ab2cfaf8",
+  "bytes": 52424,
+  "publishedAt": "2026-09-21T09:52:04.263056Z",
+  "scope": "official publisher package provenance; SDK code-license declaration does not certify data redistribution rights",
+  "downloadObservedAt": "2026-12-06T20:51:11.763791+00:00",
+  "subsequentUse": [
+    "hash-verified SDK imported in isolated offline localhost EOF test",
+    "one original guarded private research wrapper invocation returned source-failed, with no usable rows"
+  ],
+  "installedInEnvironment": false,
+  "productionEnabled": false,
+  "licenseDocumentBundledInWheel": false
+}

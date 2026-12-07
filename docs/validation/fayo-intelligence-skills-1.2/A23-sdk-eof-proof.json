@@ -1,0 +1,29 @@
+{
+  "scope": "Actual hash-verified publisher0.9.4 SDK, synthetic localhost TCP EOF only, no install or external market call",
+  "wheelSha256": "0bf71c6069ab5890ff3596632f9c3f8f1fbc6bfcac582c2f9d6a5c11ab2cfaf8",
+  "cases": [
+    {
+      "mode": "original",
+      "timeout": true,
+      "sdkReady": true
+    },
+    {
+      "mode": "guarded",
+      "exit": 0,
+      "timeout": false,
+      "sdkReady": true,
+      "result": {
+        "mode": "guarded",
+        "returnedUnavailable": true,
+        "quotePublished": false
+      }
+    }
+  ],
+  "guardedFinalSourceSha256": "cafa0da513e3a06e521dd3e456e424d91e3745a26e0713ba69a2c1e3cd3b36ab",
+  "guardedFinalRunAt": "2026-12-06T21:18:24.055199+00:00",
+  "guardedFinalResult": {
+    "mode": "guarded",
+    "returnedUnavailable": true,
+    "quotePublished": false
+  }
+}

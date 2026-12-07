@@ -149,3 +149,20 @@ test('历史解释复用原股票池校验，重叠及非法身份不能绕过�
  assert.throws(()=>historicalExplanations(h),/重叠/);
  h.universeHistory.pop();h.universeHistory[0].symbol=600001;assert.throws(()=>historicalExplanations(h),/证券身份/);
 });
+
+test('L29 existing comprehensive historical research entry carries actual scanner per-strategy results and contrary conditions',()=>{
+ const h=universeSample(),result=historicalExplanations(h),r=result.candidates[0].rationale;
+ const pack=require('../strategies/a-share-strategy-pack.json');
+ assert.equal(r.strategyEvaluations.length,pack.strategies.length);
+ assert.equal(new Set(r.strategyEvaluations.map(v=>v.strategyIdentity)).size,pack.strategies.length);
+ assert.ok(r.strategyEvaluations.every(v=>Array.isArray(v.hits)&&Array.isArray(v.counterEvidence)));
+ assert.equal(result.canTrade,false);
+ assert.equal(r.selection.officialCandidate,false);
+ const {scanUniverse}=require('../src/strategy/research-v2-universe-scanner');
+ const {candidateRationale}=require('../src/strategy/candidate-rationale');
+ const at=Date.parse(h.asOf+'T15:00:00+08:00'),s=h.stocks[0];
+ const input={...s,price:s.bars.at(-1).close,close:s.bars.at(-1).close,volume:s.bars.at(-1).volume,feed:{source:'imported',timestamp:at}};
+ const scan=scanUniverse({stocks:[input],now:at,maxAgeMs:0,requireReal:false});
+ assert.equal(scan.items.length,1);
+ assert.equal(candidateRationale(scan.items[0],{stock:input,asOf:at}).strategyEvaluations.length,pack.strategies.length);
+});

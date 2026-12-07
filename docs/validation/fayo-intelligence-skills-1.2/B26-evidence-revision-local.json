@@ -1,0 +1,47 @@
+{
+  "base": "bf751a0bcc84b5791b79b6e95192556573ce386e",
+  "task": "B26",
+  "scope": "original automatic research evidence-directory revision and actual local-computation counters",
+  "files": {
+    "V6_BO/src/research/automatic-research.js": "710e5431e4f55dfb25a1065cf6d11d54a98d5f1d36b0c74225f96789988261e0",
+    "V6_BO/tests/intelligent-linkage-learning-knowledge.test.js": "64e9d8a090c1f1ea9bd3ad8024519e8cc78657c928216f2342b93c059fec34b6"
+  },
+  "before": {
+    "tests": 10,
+    "pass": 8,
+    "newFailures": 2
+  },
+  "focused": {
+    "tests": 18,
+    "pass": 18,
+    "fail": 0,
+    "skipped": 0
+  },
+  "consumers": {
+    "files": 4,
+    "tests": 51,
+    "pass": 51,
+    "fail": 0,
+    "skipped": 0
+  },
+  "static": "npm run check in V6_BO passed",
+  "types": "existing pinned tsc --noEmit passed",
+  "governance": {
+    "tests": 13,
+    "pass": 13
+  },
+  "counters": "decisionComputations/patternComputations count actual local function invocations, including attempts; evidenceReaderCalls counts actual bounded-reader invocations; historyAdapterCalls remains logical history adapter calls, not provider HTTP physical calls",
+  "openOverlap": "PR792 changes same automatic module only to enable/return pattern readout; not merged or overwritten. PR813 and814 have no runtime overlap with this patch. All27 open PR titles checked; no open B26 repair PR found.",
+  "remaining": [
+    "observation/calendar/workspace/close-member content revisions beyond evidence bundle require further effective-input identity verification",
+    "global external-model call telemetry not provided by this process-local cache",
+    "exact new head full CI and reviews pending"
+  ],
+  "formalProgress": {
+    "verified": 39,
+    "total": 141,
+    "newlyClosed": 0
+  },
+  "productionWrite": false,
+  "newFees": 0
+}

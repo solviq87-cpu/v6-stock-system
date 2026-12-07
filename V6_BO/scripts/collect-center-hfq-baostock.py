@@ -89,6 +89,8 @@ def main(argv):
         raise ValueError("source-access-blocked")
     try:
         import baostock as bs
+        from baostock_transport import install_baostock_transport
+        install_baostock_transport()
     except ImportError:
         return 78
     # The SDK logs to stdout. Only the checked JSON envelope may leave this

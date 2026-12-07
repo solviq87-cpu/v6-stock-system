@@ -1,0 +1,48 @@
+{
+  "head": "2108bf56a4c6f2fa88077fdf9b081e5543f1d952",
+  "base": "bf751a0bcc84b5791b79b6e95192556573ce386e",
+  "mergeTree": "c008d0db2418cee058cfff8afb38f5db50f1747e",
+  "headTree": "c008d0db2418cee058cfff8afb38f5db50f1747e",
+  "clean": true,
+  "task": "L29",
+  "originalAcceptance": "按统一证券身份合并研究视图，保留各策略独立信号及反证",
+  "pr": 814,
+  "merge": "fb89c893ca95c7f43cf19bd2817f5b38911648de",
+  "backend": {
+    "run": 47692311194,
+    "job": 146217578141,
+    "tests": 14151,
+    "pass": 14151,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 392926.760954
+  },
+  "browser": {
+    "run": 47692311130,
+    "job": 146217347576,
+    "actualDom9": "success",
+    "actualStaticInteractions": "success"
+  },
+  "coverage": {
+    "run": 47692311193,
+    "conclusion": "success"
+  },
+  "reviews": [],
+  "threads": [],
+  "exactLocalConsumers": {
+    "pass": 31,
+    "fail": 0,
+    "skip": 0
+  },
+  "scope": "original engineering acceptance only; no production deployment or real-market/profit certification",
+  "productionWrite": false,
+  "files": {
+    "V6_BO/src/strategy/candidate-rationale.js": "498823b15aae7f14f8a7776fa756b0dd866b57fe98d994a13121d31389047b85",
+    "V6_BO/public/assets/complete-workbench.js": "0d20e099a88aeccb1a9154391ff5fa59a11061aeab2399ec580a5f637ca5f4a9",
+    "V6_BO/src/core/screening-research-context.js": "f0bcd2e36c4d88513330265646ff200b8896285cf84750a57cb8105bea540a2b",
+    "V6_BO/src/core/research-daily-conclusion.js": "82698b65f0bfddc830a401ce6079ea027643f8e03871ad76e40c84885cafd155",
+    "V6_BO/tests/candidate-rationale.test.js": "96956bcc98f49b109c41f785762a65e10f1166cf8cf053f8e0398fa95c44c10b",
+    "V6_BO/tests/research-explanation-projection.test.js": "ddddef6501509abec577518c90a7629c2525b2aba9358a413bb08abd422d44f3",
+    "V6_BO/tests/research-explanation-ui.test.js": "557a942d35872f5d1d024ab3db7b1e168e64a02d23dc5be8985b4425039464c9"
+  }
+}

@@ -1,0 +1,51 @@
+2026-12-06T20:40:28.9428787Z ok 4813 - B26 model panel accepts validated reused provenance and shows zero new adapter attempts
+2026-12-06T20:40:45.0576774Z ok 5395 - B26 actual authenticated HTTP failure returns only aggregate reuse counts to the editor
+2026-12-06T20:40:48.8859499Z ok 5741 - B26 sealed model evidence shares in-flight and cached requests, but isolates cutoff and archive scope
+2026-12-06T20:40:48.8862033Z ok 5742 - B26 invalid model prose and dispatch failures never retain a successful shared explanation
+2026-12-06T20:40:48.8864529Z ok 5743 - B26 original loopback adapter sends one real localhost HTTP request for a repeated sealed explanation
+2026-12-06T20:41:20.8363532Z ok 6936 - B26 runtime reuse counts joined and cached requests, but isolates different evidence roots
+2026-12-06T20:41:20.8364576Z ok 6937 - B26 failed history adapter flight is counted once and never cached
+2026-12-06T20:41:20.8365890Z ok 6938 - B26 a backwards-clock request cannot join a later evidence flight
+2026-12-06T20:41:20.8367265Z ok 6939 - B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success
+2026-12-06T20:41:20.8368582Z ok 6940 - B26 different evidence revisions never join the same pending research computation
+2026-12-06T20:41:20.8369583Z ok 6941 - B26 invalid evidence in an unused provider does not add a new risk gate
+2026-12-06T20:41:20.8371005Z ok 6942 - B26 changed observed prices cannot reuse a result under an unchanged directory or claimed hash
+2026-12-06T20:41:20.8372385Z ok 6943 - B26 calendar, stored native inputs and close-member revisions each invalidate only the local result reuse
+2026-12-06T20:41:20.8373786Z ok 6944 - B26 a first history retention becoming visible after the fetch clock still reuses one computation
+2026-12-06T20:41:20.8375526Z ok 6945 - B26 a newly unreadable observation is counted as input-validation failure, not a cache hit or extra computation
+2026-12-06T20:41:20.8376621Z ok 6946 - B26 advancing only the request clock keeps the same effective input reusable
+2026-12-06T20:41:20.8377889Z ok 6947 - B26 detaches the input snapshot before asynchronous dispatch without mutating the source
+2026-12-06T20:41:20.8379130Z ok 6948 - B26 fetched-name fallback consumes the same captured close member and counts every read
+2026-12-06T20:41:51.6608073Z ok 7639 - B26 explicit model reuse freezes the dispatched prompt, isolates adapter identities and expires conservatively
+2026-12-06T20:41:51.6611315Z ok 7640 - B26 shared model admission and response retention stay bounded without extra dispatches
+2026-12-06T20:41:51.6614761Z ok 7641 - B26 a changed adapter before dispatch and a reversed reuse clock never return old model text
+2026-12-06T20:45:15.6629479Z # tests 14173
+2026-12-06T20:45:15.6629668Z # pass 14173
+2026-12-06T20:45:15.6629763Z # fail 0
+2026-12-06T20:45:15.6629864Z # cancelled 0
+2026-12-06T20:45:15.6629953Z # skipped 0
+2026-12-06T20:45:15.6630170Z # duration_ms 396488.449214
+2026-12-06T20:45:15.9995186Z # tests 21
+2026-12-06T20:45:15.9995932Z # pass 21
+2026-12-06T20:45:15.9996143Z # fail 0
+2026-12-06T20:45:15.9996364Z # cancelled 0
+2026-12-06T20:45:15.9996592Z # skipped 0
+2026-12-06T20:45:15.9997124Z # duration_ms 150.130612
+2026-12-06T20:45:17.0996773Z # tests 41
+2026-12-06T20:45:17.0997071Z # pass 41
+2026-12-06T20:45:17.0997216Z # fail 0
+2026-12-06T20:45:17.0997362Z # cancelled 0
+2026-12-06T20:45:17.0997525Z # skipped 0
+2026-12-06T20:45:17.0997840Z # duration_ms 1048.691642
+2026-12-06T20:45:17.3622415Z # tests 27
+2026-12-06T20:45:17.3622807Z # pass 27
+2026-12-06T20:45:17.3623011Z # fail 0
+2026-12-06T20:45:17.3623211Z # cancelled 0
+2026-12-06T20:45:17.3623417Z # skipped 0
+2026-12-06T20:45:17.3624026Z # duration_ms 152.6735
+2026-12-06T20:45:33.6998710Z # tests 19
+2026-12-06T20:45:33.6999011Z # pass 19
+2026-12-06T20:45:33.6999162Z # fail 0
+2026-12-06T20:45:33.6999308Z # cancelled 0
+2026-12-06T20:45:33.6999468Z # skipped 0
+2026-12-06T20:45:33.6999772Z # duration_ms 198.10014
