@@ -81,18 +81,30 @@ function sbomSummary(manifest, appRoot) {
 
 function unexpectedExecutables(appRoot,names){
   let visited=0;
+  const executable=/\.(?:js|mjs|cjs|html|css|wasm|node|py|sh|ps1)$/i;
   function walk(dir,prefix){
     if(!fs.existsSync(dir))return false;
+    const directory=fs.lstatSync(dir);
+    if(directory.isSymbolicLink())throw Error('release-symlink');
+    if(!directory.isDirectory())throw Error('release-unsafe-source-directory');
     for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
       if(++visited>30000)throw Error('release-source-scan-limit');
       const relative=prefix+'/'+entry.name,full=path.join(dir,entry.name);
       if(entry.isSymbolicLink())throw Error('release-symlink');
       if(entry.isDirectory()){if(walk(full,relative))return true;}
-      else if(/\.(?:js|mjs|cjs|html|css|wasm|node|py|sh|ps1)$/i.test(relative)&&!names.has(relative))return true;
+      else if(executable.test(relative)&&!names.has(relative))return true;
     }
     return false;
   }
-  return ['src','public','scripts','strategies','tools','third_party'].some(dir=>walk(path.join(appRoot,dir),dir));
+  // Original bundle includes top-level modules and config/ executable
+  // sources. Exclude neither from exact installed-file inventory checks.
+  for(const entry of fs.readdirSync(appRoot,{withFileTypes:true})){
+    if(++visited>30000)throw Error('release-source-scan-limit');
+    if(!executable.test(entry.name))continue;
+    if(entry.isSymbolicLink())throw Error('release-symlink');
+    if(!entry.isFile()||!names.has(entry.name))return true;
+  }
+  return ['src','public','scripts','strategies','tools','third_party','config'].some(dir=>walk(path.join(appRoot,dir),dir));
 }
 
 function captureRunningRelease({appRoot = path.resolve(__dirname, '../..'),appVersion}={}) {

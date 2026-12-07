@@ -97,3 +97,34 @@ test('A40 local report binds strict columns and disclosure evidence without issu
  assert.equal(reviewLocalFinancialReport(scanned).status,'local-layout-review-required');
  assert.equal(reviewLocalFinancialReport({...local,source:{...local.source,sourceUrl:'https://example.test'}}).rows.length,0);
 });
+
+test('A40 local inspection preserves wholly empty pages and exposes mixed-page manual review without claiming OCR',()=>{
+ const {projectLocalPdfInspection}=require('../src/core/cninfo-document-import');
+ const project=(body,options)=>projectLocalPdfInspection(P.decodeLocalPdfOutput(pdf,Buffer.from(body),meta,options));
+ const empty=project('\f\f');
+ assert.equal(empty.status,'text-unavailable');
+ assert.equal(empty.manualReviewRequired,true);
+ assert.deepEqual(empty.ocrOrManualReviewPages,[1,2]);
+ assert.deepEqual(empty.pages.map(p=>[p.pageNumber,p.text,p.textHash]),[[1,'',sha('')],[2,'',sha('')]]);
+ assert.equal(empty.financialReview,undefined);
+ const mixed=project('text\f\f');
+ assert.equal(mixed.status,'text-extracted-review');
+ assert.equal(mixed.manualReviewRequired,true);
+ assert.deepEqual(mixed.manualReviewReasons,['EMPTY_OR_SCANNED_PAGE']);
+ assert.deepEqual(mixed.ocrOrManualReviewPages,[2]);
+ assert.equal(mixed.pages[1].textHash,sha(''));
+ const normal=project('text\f');
+ assert.equal(normal.manualReviewRequired,false);
+ assert.deepEqual(normal.ocrOrManualReviewPages,[]);
+ for(const result of [empty,mixed,normal,project('text\f',{warnings:true})]){
+  assert.equal(result.completeTextExtraction,false);
+  assert.equal(result.sourceAuthenticated,false);
+  assert.equal(result.canTrain,false);
+  assert.equal(result.canTrade,false);
+  assert.equal(result.canNotify,false);
+ }
+ const warned=project('text\f',{warnings:true});
+ assert.equal(warned.manualReviewRequired,true);
+ assert.deepEqual(warned.pages,[]);
+ assert.ok(warned.manualReviewReasons.includes('PARSER_WARNING'));
+});

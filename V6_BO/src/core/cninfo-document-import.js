@@ -182,9 +182,25 @@ function inspectLocalPdf(files,{clock=Date.now}={}){
  const now=clock();
  const parsed=require('./fayo-e3-pdf-pages').parseLocalPdfDocument(pdf,{schemaVersion:1,documentKind:receipt.documentKind,
   permissionScope:receipt.permissionScope,permissionRef:receipt.permissionRef,rawSha256:receipt.pdfSha256,receivedAt:now,knownAt:now,asOf:now});
+ return projectLocalPdfInspection(parsed);
+}
+// Keep empty/scanned page evidence distinct from trusted financial extraction.
+function projectLocalPdfInspection(parsed){
+ const reviewPages=parsed.pages.filter(p=>p.status==='text-empty-or-scanned').map(p=>p.pageNumber);
+ const reviewReasons=[];
+ if(reviewPages.length)reviewReasons.push('EMPTY_OR_SCANNED_PAGE');
+ if(parsed.status!=='text-extracted-review')reviewReasons.push('TEXT_EXTRACTION_NOT_RELIABLE');
+ if(parsed.limited===true)reviewReasons.push('PAGE_LIMIT_REACHED');
+ if(parsed.parserWarnings===true)reviewReasons.push('PARSER_WARNING');
  const result={schemaVersion:1,source:parsed.source,status:parsed.status,parser:parsed.parser??'poppler-pdftotext-layout',
+  manualReviewRequired:reviewReasons.length>0,manualReviewReasons:reviewReasons,ocrOrManualReviewPages:reviewPages,
   limited:parsed.limited,parserWarnings:parsed.parserWarnings,pages:[],archived:false,tableValuesVerified:false,
   completeTextExtraction:false,sourceAuthenticated:false,researchOnly:true,canTrain:false,canTrade:false,canNotify:false};
+ // A wholly empty PDF still has page-boundary evidence. Do not invent OCR text.
+ if(parsed.status==='text-unavailable'&&parsed.limited===false&&parsed.parserWarnings===false){
+  result.pages=parsed.pages.map(p=>({...p}));
+  return result;
+ }
  if(parsed.status!=='text-extracted-review'||parsed.limited!==false||parsed.parserWarnings!==false)return result;
  // Literal text and original page hashes remain paired. Numeric columns are
  // only layout clues, not typed financial statements or verified figures.
@@ -195,4 +211,4 @@ function inspectLocalPdf(files,{clock=Date.now}={}){
  result.financialReview=require('./fayo-e3-financial-table').reviewLocalFinancialReport(parsed);
  return result;
 }
-module.exports = {runDocumentCommand,inspectLocalPdf,extractLocalPageClues};
+module.exports = {runDocumentCommand,inspectLocalPdf,extractLocalPageClues,projectLocalPdfInspection};
