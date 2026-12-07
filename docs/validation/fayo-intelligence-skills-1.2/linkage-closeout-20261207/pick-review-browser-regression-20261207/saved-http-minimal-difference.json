@@ -1,0 +1,14 @@
+{
+  "savedHash": "f8be09e4df4fa782208e9183eeb2be6be42c2f369089ee5ea641c7aa3025e268",
+  "httpHash": null,
+  "sameParameterLocalReadHash": "f8be09e4df4fa782208e9183eeb2be6be42c2f369089ee5ea641c7aa3025e268",
+  "savedAndHTTPRowDifferences": [
+    {
+      "path": "/rows/0/execution/settledReturn/reason",
+      "saved": "manual-source-unavailable",
+      "http": "no-matching-plan"
+    }
+  ],
+  "savedWindowsEqualHTTP": true,
+  "capture": "仅在原失败断言前插入 synthetic JSON 输出；原断言仍执行并失败，未改仓库。"
+}
