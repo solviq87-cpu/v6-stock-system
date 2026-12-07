@@ -1,0 +1,148 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {createStockPoolFixture}=require('./helpers/stock-observation-pool-fixture.cjs');
+
+test('L23 original no-push strategy-card publication reaches the private observation queue through HTTP',{timeout:30000},async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-publication-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const f=await createStockPoolFixture(root);t.after(()=>f.close());
+ const now=Date.now(),tradeDate=new Date(now+28800000).toISOString().slice(0,10);
+ const row={code:'600000',name:'隔离发布观察',price:10.4,quoteSource:'tencent',quoteAt:now-1000,receivedAt:now,
+  researchEvidence:{tradeDate,source:'tencent',receivedAt:now}};
+ const before=await f.request('/api/research/stock-observation-status');assert.equal(before.status,200);assert.equal(before.body.queue.counts.total,0);
+ const publication=await f.request('/__isolated-stock-pool-publication','POST',{tradeDate,rows:[row]});
+ assert.equal(publication.status,200);assert.equal(publication.body.changed,1);assert.equal(publication.body.rows[0].code,row.code);
+ const after=await f.request('/api/research/stock-observation-status');assert.equal(after.status,200);
+ t.diagnostic(JSON.stringify({originalProducer:'refreshStrategyCards',published:publication.body.rows.length,queueBefore:before.body.queue.counts.total,
+  queueAfter:after.body.queue.counts.total,pushInvoked:false,transport:'isolated-supplier-row',production:false}));
+ assert.equal(after.body.queue.counts.total,1,'a published original pool must not depend on attempting a message');
+});
+
+test('L23 repeated and cross-pool HTTP publications reuse one original-day task without editing user picks',{timeout:30000},async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-repeat-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const f=await createStockPoolFixture(root);t.after(()=>f.close());
+ const tradeDate='2026-11-30',rows=[{code:'600000',name:'原日观察',price:10.4}];
+ const watch=await f.request('/api/fast-stock-moves/watch');assert.equal(watch.body.ok,true);
+ const control=async pool=>{
+  const result=await f.request('/__isolated-stock-pool-publication','POST',{tradeDate,rows,pool});
+  assert.equal(result.status,200);assert.equal(result.body.changed,1);assert.equal(result.body.watchUnchanged,true);
+ };
+ await control('yier');await control('yier');await control('lianban');
+ const after=await f.request('/api/research/stock-observation-status');assert.equal(after.body.queue.counts.total,1);
+ const records=fs.readdirSync(path.join(root,'queue','intents')).filter(n=>n.endsWith('.json')).map(n=>JSON.parse(fs.readFileSync(path.join(root,'queue','intents',n))));
+ assert.equal(records.length,1);assert.equal(records[0].intent.trigger,'stock-pool-publication');
+ assert.deepEqual(records[0].intent.publication,{pool:'yier',tradeDate});
+ assert.equal(records[0].canNotify,false);assert.equal(records[0].canTrade,false);assert.equal(records[0].intent.messageHash,undefined);
+ assert.deepEqual((await f.request('/api/fast-stock-moves/watch')).body,watch.body);
+});
+
+test('L23 viewer cannot publish a pool; disabled, replica and unknown-date publications keep the queue empty',{timeout:30000},async t=>{
+ for(const mode of ['disabled','replica','unknown-date']){
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-block-')),f=await createStockPoolFixture(root,{enabled:mode!=='disabled'});
+  try{
+   const input={tradeDate:mode==='unknown-date'?'':'2026-11-30',rows:[{code:'600000'}],...(mode==='replica'?{role:'replica'}:{})};
+   const denied=await f.request('/__isolated-stock-pool-publication','POST',input,f.viewerToken);assert.equal(denied.body.ok,false);assert.match(denied.body.error,/权限|编辑|只读|观看|验证|访问/);
+   const result=await f.request('/__isolated-stock-pool-publication','POST',input);assert.equal(result.status,200);assert.equal(result.body.changed,1);
+   const status=await f.request('/api/research/stock-observation-status');assert.equal(status.status,200);assert.equal(status.body.queue.counts.total,0,mode);
+   assert.equal(result.body.watchUnchanged,true);
+  }finally{await f.close();fs.rmSync(root,{recursive:true,force:true});}
+ }
+});
+
+const queue=require('../src/core/stock-observation-queue');
+function nativePublisher(t){
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-native-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source=fs.readFileSync(require.resolve('../server'),'utf8'),begin=source.indexOf('async function queuePublishedStockObservations('),end=source.indexOf('\n}\n',begin)+2;
+ assert.ok(begin>=0&&end>begin);
+ const state={config:{pushRole:'primary'}},calls={start:0,wake:0},realRequire=require('node:module').createRequire(require.resolve('../server'));
+ const ctx=require('node:vm').createContext({_stockPoolObservationIntake:null,_stockPoolPublicationContext:{getStore:()=>null},inManualPush:()=>false,S:state,process:{env:{V6_AUTO_STOCK_OBSERVATIONS:'1',V6_STOCK_OBSERVATION_QUEUE_DIR:root}},
+  isReplica:()=>false,getStockObservationMonitor:()=>({start:()=>calls.start++,wake:()=>calls.wake++}),
+  require:realRequire,path,__dirname:'/isolated-server',setImmediate,console:{error(){}}});
+ const authBegin=source.indexOf('function stockPoolObservationAuthority('),authEnd=source.indexOf('\n}\n',authBegin)+2;
+ require('node:vm').runInContext(source.slice(authBegin,authEnd)+'\n'+source.slice(begin,end),ctx);
+ return {root,state,calls,publish:(...args)=>ctx.queuePublishedStockObservations(...args)};
+}
+
+test('L23 native publisher yields before private I/O, freezes symbols and deduplicates all four shared pools',async t=>{
+ const f=nativePublisher(t),rows=[{code:'600000'},{code:'600000'},{code:'nonsense'}];
+ const run=f.publish('candidate-pool',rows,'20261130');
+ assert.equal(fs.readdirSync(f.root).length,0,'publication must not wait for durable queue scanning');rows[0].code='600001';
+ await run;
+ for(const pool of ['trend-pool','yier','lianban'])await f.publish(pool,[{code:'600000'}],'2026-11-30');
+ assert.equal(queue.readStockObservationQueue(f.root).counts.total,1);
+ assert.equal(queue.readStockObservationQueue(f.root).pending[0].symbol,'600000');
+ assert.equal(queue.readStockObservationQueue(f.root).pending[0].publication.tradeDate,'2026-11-30');
+ await f.publish('yier',[{code:'600000'}],'2026-12-01');assert.equal(queue.readStockObservationQueue(f.root).counts.total,2);
+ assert.equal(f.calls.start,5);assert.equal(f.calls.wake,5);
+});
+
+test('L23 native publication loses authority on demotion or role ABA before deferred intake',async t=>{
+ for(const mode of ['replica','aba']){
+  const f=nativePublisher(t),run=f.publish('yier',[{code:'600000'}],'2026-11-30');
+  if(mode==='replica')f.state.config.pushRole='replica';
+  else require('../src/research/shortline-notice-scheduler').revokeNoticeAuthority();
+  await run;assert.equal(queue.readStockObservationQueue(f.root).counts.total,0);assert.equal(f.calls.start,0);
+ }
+});
+
+test('L23 durable pool intents reject guessed/future dates and unknown publishers; original push intents stay distinct',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-contract-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const base={symbol:'600000',decisionAt:Date.parse('2026-12-01T10:00:00+08:00'),trigger:'stock-pool-publication',publication:{pool:'yier',tradeDate:'2026-11-30'}};
+ for(const publication of [undefined,{pool:'whatever',tradeDate:'2026-11-30'},{pool:'yier',tradeDate:'2026-02-30'},
+  {pool:'yier',tradeDate:'2026-12-02'},{pool:'yier',tradeDate:'2026-11-30',trusted:true}]){
+  assert.throws(()=>queue.enqueueStockObservation(root,{...base,publication}),/校验/);
+ }
+ const original=queue.enqueueStockObservation(root,base);
+ const later=queue.enqueueStockObservation(root,{...base,decisionAt:base.decisionAt+1000,publication:{pool:'trend-pool',tradeDate:'2026-11-30'}});
+ assert.equal(later.id,original.id);assert.equal(later.reuseBasis,'security-source-day');
+ const old=queue.enqueueStockObservation(root,{symbol:'600000',decisionAt:base.decisionAt,trigger:'push-attempt'});
+ assert.notEqual(old.id,original.id);assert.equal(queue.readStockObservationQueue(root).counts.total,2);
+ delete require.cache[require.resolve('../src/core/stock-observation-queue')];
+ const restarted=require('../src/core/stock-observation-queue');assert.equal(restarted.enqueueStockObservation(root,base).id,original.id);
+ const stored=JSON.parse(fs.readFileSync(path.join(root,'intents','000001.json')));stored.intent.publication.tradeDate='2026-11-29';
+ fs.writeFileSync(path.join(root,'intents','000001.json'),JSON.stringify(stored));assert.throws(()=>restarted.readStockObservationQueue(root),/校验/);
+});
+
+test('L23 shared intake coalesces concurrent pools before disk scans and bounds pending work at the original 1000 intents',async()=>{
+ let writes=0,yields=0,wakes=0;const errors=[];
+ const intake=queue.createStockPoolObservationIntake('/isolated-intake',{enqueue:()=>{writes++;return {queued:true};},
+  yieldControl:async()=>{yields++;},onError:reason=>errors.push(reason)});
+ const intents=Array.from({length:1001},(_,i)=>({symbol:String(600000+i),decisionAt:Date.parse('2026-12-01T10:00:00+08:00'),
+  trigger:'stock-pool-publication',publication:{pool:'candidate-pool',tradeDate:'2026-11-30'}}));
+ const options={authorize:()=>true,onAccepted:()=>wakes++};
+ const first=intake.enqueue(intents,options);
+ const duplicate=intake.enqueue(intents.slice(0,1000).map(x=>({...x,publication:{...x.publication,pool:'trend-pool'}})),options);
+ assert.equal(first.accepted,1000);assert.equal(first.rejected,1);assert.equal(duplicate.reused,1000);
+ assert.deepEqual(intake.status(),{pending:1000,running:true,capacity:1000});assert.equal(writes,0);
+ await Promise.all([first.completion,duplicate.completion]);
+ assert.equal(writes,1000);assert.equal(yields,1000);assert.equal(wakes,1000);assert.deepEqual(errors,['POOL_PENDING_CAPACITY']);
+ assert.deepEqual(intake.status(),{pending:0,running:false,capacity:1000});
+});
+
+test('L23 concurrent native publications use one durable intake and a storage capacity failure does not scan every pending row',async t=>{
+ const f=nativePublisher(t),rows=Array.from({length:20},(_,i)=>({code:String(600000+i)}));
+ await Promise.all(['candidate-pool','trend-pool','yier','lianban'].map(pool=>f.publish(pool,rows,'2026-11-30')));
+ assert.equal(queue.readStockObservationQueue(f.root).counts.total,20);assert.equal(f.calls.start,1);
+ let writes=0;const errors=[];
+ const intake=queue.createStockPoolObservationIntake('/isolated-capacity',{enqueue:()=>{writes++;return {queued:false,reason:'QUEUE_CAPACITY'};},yieldControl:async()=>{},onError:reason=>errors.push(reason)});
+ const batch=intake.enqueue(rows.map(row=>({symbol:row.code,decisionAt:Date.parse('2026-12-01T10:00:00+08:00'),trigger:'stock-pool-publication',publication:{pool:'yier',tradeDate:'2026-11-30'}})),{authorize:()=>true});
+ await batch.completion;assert.equal(writes,1);assert.equal(intake.status().pending,0);assert.deepEqual(errors,['QUEUE_CAPACITY']);
+});
+
+test('L23 original monitor labels a retained pool day separately from the actual current capture time',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-origin-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const decisionAt=Date.now(),publication={pool:'yier',tradeDate:'2026-11-30'};
+ queue.enqueueStockObservation(root,{symbol:'600000',decisionAt,trigger:'stock-pool-publication',publication});
+ const modulePath=require.resolve('../src/core/stock-observation-monitor'),source=fs.readFileSync(modulePath,'utf8'),load=require('node:module').createRequire(modulePath);
+ let seen,capturedAt;const mod={exports:{}};
+ require('node:vm').runInNewContext(source,{module:mod,setTimeout,clearTimeout,require:name=>name==='../server/stock-observation-job'?{
+  runStockObservationJob:async payload=>{seen=payload;capturedAt=Date.now();return {ok:true,result:{status:'captured',
+   stock:{symbol:'600000',provider:'tencent',source:'tencent',priceBasis:'unadjusted'},
+   observation:{revision:1,observationHash:'a'.repeat(64)},history:{provider:'tencent',rawHash:'b'.repeat(64),observedAt:capturedAt}}};}
+ }:load(name)});
+ const monitor=mod.exports.createStockObservationMonitor({queueRoot:root});
+ const result=await monitor.runOnce();assert.equal(result.processed,1);assert.equal(result.results[0].status,'completed');
+ assert.equal(seen.trigger,'stock-pool-observation');assert.equal(seen.origin.kind,'stock-pool-publication');
+ assert.deepEqual(seen.origin.publication,publication);assert.equal(seen.origin.publishedAt,decisionAt);assert.equal(seen.origin.pushDecisionAt,undefined);
+ assert.equal(result.results[0].result.history.observedAt,capturedAt);assert.equal(result.results[0].publication.tradeDate,publication.tradeDate);
+ assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
+});

@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: A12/A21 a withdrawn typed disclosure is unknown and cannot revive the older same disclosure
+ok 1 - A12/A21 a withdrawn typed disclosure is unknown and cannot revive the older same disclosure
+  ---
+  duration_ms: 25.097836
+  type: 'test'
+  ...
+# Subtest: A12 typed metric and valuation withdrawals suppress older values while preserving another metric
+ok 2 - A12 typed metric and valuation withdrawals suppress older values while preserving another metric
+  ---
+  duration_ms: 21.166598
+  type: 'test'
+  ...
+# Subtest: L18 the original verified raw reader feeds complete candidates and council with the same full financial risks
+ok 3 - L18 the original verified raw reader feeds complete candidates and council with the same full financial risks
+  ---
+  duration_ms: 75.896539
+  type: 'test'
+  ...
+# Subtest: L18 original private HTTP worker updates withdrawn financial evidence and retains historical reader facts
+not ok 4 - L18 original private HTTP worker updates withdrawn financial evidence and retains historical reader facts
+  ---
+  duration_ms: 3340.245933
+  type: 'test'
+  location: '/workspace/scratch/e861de66aa3f/financial-repair/V6_BO/tests/fayo-financial-selection-repair.test.js:68:1'
+  failureType: 'testCodeFailure'
+  error: 'Expected "actual" to be strictly unequal to: true'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: true
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/e861de66aa3f/financial-repair/V6_BO/tests/fayo-financial-selection-repair.test.js:92:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4918.313891

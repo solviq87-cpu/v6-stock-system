@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "remaining_audit",
+  "reviewedAtUTC": "2026-12-07T19:17:26Z",
+  "scope": "Independent cross-consumer audit of inherited #839 plus original41 D01/D05; source observations and historical evidence only.",
+  "newBase": "137853ffe4271b8d26057bd736c8474c5c355b94",
+  "newBaseTree": "f96547a440619ab1821fd5ab537a2af4162de227",
+  "decision": "No new integration blocker found in the reviewed scope. D01/D05 exit interpretations and all original41 wording stay unchanged; actual final combined L4, all70 browser commands and normal same-tree merge remain mandatory.",
+  "D01": {
+    "ownThreeSourcesUnchanged": [
+      {
+        "path": "src/core/research-adaptive-moving-averages.js",
+        "previous": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea",
+        "current": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea"
+      },
+      {
+        "path": "src/core/research-causal-cycle.js",
+        "previous": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+        "current": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b"
+      },
+      {
+        "path": "src/core/evolution-research-statistics.js",
+        "previous": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480",
+        "current": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480"
+      }
+    ],
+    "diagnostic": {
+      "beforeFingerprint": "3c89cf0919dbcef7a28330693f5f5ee4248a289068efddf53d0f2d7a12643541",
+      "afterFingerprint": "1b5a575865d209d7791a8832d6df4db6fa09da6f2ad001776042560761aebc07",
+      "beforeFiles": 255,
+      "afterFiles": 255,
+      "beforeBytes": 3279016,
+      "afterBytes": 3282764,
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "path": "src/core/stock-observation-monitor.js",
+          "previous": "93b01334cbc66f0860ba6188e9b15930378f5fb5b5a630fd9b2474d08bb74216",
+          "current": "9a675e3bce5ca143add36a93dc0a43236fe39521cbd047169ab111dcc5b2ea62"
+        },
+        {
+          "path": "src/core/stock-observation-queue.js",
+          "previous": "31be96a04e5166bc72cee1ab238bde9fa6ae4f979fb4d35817328086519aa060",
+          "current": "e1457e9ede6fa3e53dfaa777dd9f8e317e18049afe22da5ee2215bc9a8dd4d10"
+        }
+      ]
+    },
+    "workerSource": {
+      "beforeFingerprint": "3650ea4de59119994d7e24b3f3d47028829ad0df24cf7fa0b4959b22fabcde97",
+      "afterFingerprint": "2a544308dddb530da9b5908677c56507d9f824c3ada22052429b2f1dbae41ddf",
+      "changed": [
+        {
+          "id": "worker",
+          "sha256": "8c6e4209bfc4d22dff5c87bad3a6d7fed1e8a25ad7fcc30cf18a533d59902dea"
+        }
+      ],
+      "sourceObservationOnly": true,
+      "executedJobReceipt": false
+    },
+    "formulaClosureBoundary": "The actual original diagnostic manifest includes255 files before/after. Only inherited stock-observation-monitor/queue bytes change the diagnostic identity. evolution-market-evidence, research-workspace-job and daily-trade-review are outside this formula closure.",
+    "marketConsumerBoundary": "intelligence-evolution still calls buildEvolutionMarketEvidence. Inherited financial invalidation/withdrawal/conflict handling changes that live market/financial report and its composite evidence fingerprint, without rewriting the D01 arithmetic functions.",
+    "workerBoundary": "The only #839 workspace-job branch change disables repeated accountReview on home-account-read. Evolution/deep-import/deep-freeze execution branches and original locks remain; the original3-module execution-source observation still correctly changes because worker bytes change.",
+    "retainedEvidence": "Prior arithmetic, FRAMA before/after failure and original120-bar6/88 descriptive-date evidence remain tied to their original source SHA. They do not become a newly executed combined-source study or new financial outcomes.",
+    "nodeBoundary": "Actual saved diagnostic fingerprints were calculated by the original exports under local Node24.22.3; runtime.node is part of diagnostic identity, so these values do not attest Node22 CI. Worker source observation is not a newly executed research-job receipt."
+  },
+  "D05": {
+    "originalSourceAndTestBindingsMatched": 12,
+    "bindings": [
+      {
+        "path": "V6_BO/src/core/fayo-research-governance.js",
+        "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/src/core/factor-model-comparison.js",
+        "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/src/core/factor-shadow-evolution.js",
+        "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/src/core/strategy-health-monitor.js",
+        "sha256": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/src/core/learning-profile-registry.js",
+        "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/src/research/shortline/store.mjs",
+        "sha256": "49411663ced837e3abdc8b8cd7699336fd5f508df72e918a6470481996bdd8bd",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/tests/fayo-model-governance-integration.test.js",
+        "sha256": "2707a06ee3dd4181536d7578b7470a6f80396560b0c063f7f7e27f9c1b513f76",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/tests/strategy-governance-review.test.js",
+        "sha256": "ffcde6c1789fe0b9f63ff43197b484ecae697869244be838d73377b360680367",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/tests/learning-profile.test.js",
+        "sha256": "bb281791f67b9a093e20038c3f026f7e7a76600d6bc81876d71ec6c3099d78b7",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/tests/fayo-a-learning-registry-history.test.js",
+        "sha256": "f59063e34b285feac02fa6ac8cfccdd9922894a4ab4cc23c7096701f2b86bd6d",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/tests/fayo-a-learning-registry-publication.test.js",
+        "sha256": "835364e4b6b7502b95c8fe710d64976e9569a012e2c03b206bb4d9f228fac967",
+        "matchesOriginalIndependentReview": true
+      },
+      {
+        "path": "V6_BO/tests/factor-model-comparison.test.js",
+        "sha256": "0da61b274dc3a615df7e367f82bec023af70277d4b6a56472eaed2420b3f79da",
+        "matchesOriginalIndependentReview": true
+      }
+    ],
+    "productionTrustedReaderBindings": 0,
+    "missingReaderStatus": "missing-independent-cohort-and-original-risk-review",
+    "actualCandidateApprovalAllowed": false,
+    "scope": "Original conditional lifecycle controls and historical readback only; no real gain or production promotion supplied by #839."
+  },
+  "D07": {
+    "originalRemainingText": "真实完整每日选股/失败/未入选队列及成熟长窗公平对照未齐。原dailyDiagnostics对照仍限T+1，同源长窗汇总归原141-B21/B22/L22责任线。",
+    "wordingChangeNeeded": false,
+    "pickReviewDiagnosticsSha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+    "pickReviewDiagnosticsChangedBy839": false,
+    "newDailyTradeReviewScope": "Read-only accountReview from the original user-confirmed manual journal, with separate activity date and knowledge cutoff, daily positions/fills/fees/FIFO realized PnL. It is broker-unverified and selectedDenominatorChanged=false.",
+    "retainedResearchGap": "Original selected/failed/unselected comparison queues and mature fair long-window cohorts remain missing. dailyDiagnostics still uses windows[0] for baseline/ablation/controls; original1/3/5/10/20 single-security windows and case index are a distinct existing scope.",
+    "paperAccountBoundary": "Historical full paper accounting remains time-unverifiable without dated original ledger evidence; manual PnL cannot replace selected-cohort returns."
+  },
+  "preserve": {
+    "original41ViewSha256": {
+      "increment-41-acceptance-ledger.json": "3cea1502f42f57e3c6b77808b861eae483d7e91ec70500c61db0c81013d8609a",
+      "increment-original41-current-20261207.json": "108bed11ed60a6809b8b3bbfd901250b84897fab915feb90f6ed87c540813c8f",
+      "increment-remaining-scope-20261207.json": "0dc66ff0e19bdc5c7f60c8e8b3ebebc3c540bcdf8311efa07364e9bb0150a4c1"
+    },
+    "original41Denominator": 41,
+    "newFinancialResults": 0,
+    "newAcceptanceCountByThisReview": 0,
+    "original141AuthorityModified": false,
+    "previousStandaloneAuditAndFirstFailureEvidenceUnchanged": true,
+    "newStockPoolIntentRollbackBoundary": "Retain #839 compatibility for any future lawful stock-pool-publication intents; do not delete new records or use this integration to bypass its explicit original enablement/authority controls."
+  },
+  "requiredFinalGates": {
+    "newExactCombinedSource": true,
+    "originalL4": true,
+    "actualBrowserCatalogUniqueCommands": 70,
+    "allOriginalBrowserSteps": true,
+    "independentReview": true,
+    "normalExpectedHeadSameTreeMerge": true,
+    "prior69CommandRunDoesNotCoverNewCombination": true
+  },
+  "existingFullCIConsumersToInspect": [
+    "tests/evolution-workflow-diagnostic-version.test.js",
+    "tests/evolution-market-evidence.test.js / evolution-market-integration.test.js / evolution-market-safety.test.js",
+    "tests/fayo-financial-selection-repair.test.js",
+    "tests/research-stage2-adaptive-averages.test.js / research-stage2-causal-mesa.test.js",
+    "tests/daily-trade-review.test.js / daily-trade-review-http.test.js",
+    "tests/stock-observation-pool-publication.test.js / stock-observation-refresh-authority.test.js",
+    "The six already pinned D05 tests listed in bindings; no additional repeated gate is requested.",
+    "Original full browser catalog, including modified pick/research-knowledge scenarios, repaired deep-research scenario and new financial-selection scenario."
+  ],
+  "evidence": {
+    "readback": "independent-fingerprint-readback.json",
+    "readbackSha256": "435d58132385cd027c7f007c00a71cbbd1e9c9417f3835dccfc6fd01ddd0fd20",
+    "rawManifestsAndWorkerObservations": [
+      {
+        "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-diagnostic-manifest-before-839.json",
+        "bytes": 81878,
+        "sha256": "def9f557766c13eaf233deb8e17197d06e194bfac312685c3416a717ad17fc89"
+      },
+      {
+        "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-diagnostic-manifest-after-839.json",
+        "bytes": 81878,
+        "sha256": "7c931adf2d77c691da11e1d71c922c46bf6fd6ad307a92566bac0fc131e221d6"
+      },
+      {
+        "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-worker-source-before-839.json",
+        "bytes": 521,
+        "sha256": "aeb871bc8a72c8c1b2530804300740ef569cd9b1fc9f76640e4ff94d4b510fb8"
+      },
+      {
+        "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-worker-source-after-839.json",
+        "bytes": 521,
+        "sha256": "d1719ccdcb2380ec9544109e8b80e729f977f15f548b84fbcefe4c94a6eb9fb1"
+      }
+    ]
+  },
+  "actions": {
+    "repositorySourceEdited": false,
+    "ledgerEdited": false,
+    "priorEvidenceOverwritten": false,
+    "productionOperation": false,
+    "newOptionalRegressionRun": false
+  }
+}

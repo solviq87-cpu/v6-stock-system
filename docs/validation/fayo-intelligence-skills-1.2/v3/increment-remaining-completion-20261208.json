@@ -118,5 +118,12 @@
     "evidence": "increment-840-browser-race-20261208/failed-ci-and-repair.json",
     "scope": "original isolated browser test wait ordering only; original production integrity guards preserved",
     "finalRepairedCandidateAcceptance": "pending exact complete original gates and normal same-tree merge"
+  },
+  "latestBaseIntegration": {
+    "evidence": "increment-840-base-integration-20261208/integration.json",
+    "currentBase": "137853ffe4271b8d26057bd736c8474c5c355b94",
+    "previousPreparationAndRepairRetainedAsHistory": true,
+    "currentFullGatesAndOriginalArtifactDelivery": "pending",
+    "formalCount": 23
   }
 }

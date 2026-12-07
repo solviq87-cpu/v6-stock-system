@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: A36 original daily review includes unselected manual holdings and actual operations without a frozen signal
+ok 1 - A36 original daily review includes unselected manual holdings and actual operations without a frozen signal
+  ---
+  duration_ms: 112.998707
+  type: 'test'
+  ...
+# Subtest: dated holdings use execution time while knowledge and later corrections retain separate prefixes
+ok 2 - dated holdings use execution time while knowledge and later corrections retain separate prefixes
+  ---
+  duration_ms: 226.724689
+  type: 'test'
+  ...
+# Subtest: voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations
+ok 3 - voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations
+  ---
+  duration_ms: 146.000676
+  type: 'test'
+  ...
+# Subtest: complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations
+ok 4 - complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations
+  ---
+  duration_ms: 161.91292
+  type: 'test'
+  ...
+# Subtest: company action cash and quantity are inherited from the existing position projection without price guesses
+ok 5 - company action cash and quantity are inherited from the existing position projection without price guesses
+  ---
+  duration_ms: 97.183149
+  type: 'test'
+  ...
+# Subtest: missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent
+ok 6 - missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent
+  ---
+  duration_ms: 177.851025
+  type: 'test'
+  ...
+# Subtest: dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total
+ok 7 - dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total
+  ---
+  duration_ms: 1.963151
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1171.047965

@@ -1,0 +1,115 @@
+{
+  "complete": true,
+  "originalTasks": [
+    "A12",
+    "A21",
+    "L18"
+  ],
+  "fixtureOnly": true,
+  "originalHttp": true,
+  "originalWorker": true,
+  "nativePage": true,
+  "sourceAuthenticityCertified": false,
+  "productionWrites": 0,
+  "externalRequests": [],
+  "browserWrites": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "viewports": [
+    {
+      "width": 1440,
+      "readings": [
+        {
+          "label": "initial-risk",
+          "sourceAsOf": 1795572000000,
+          "evidenceHash": "0a38334c3ee8a13e3a81cc6f6fc7ea9061cbf221580f5e50bdce75a0f2aa867e",
+          "sourceRiskIds": [
+            "debtAssetsPct",
+            "operatingCashToProfit",
+            "goodwillToEquityPct",
+            "operatingCashPerShare",
+            "receivableGrowthPct",
+            "inventoryGrowthPct",
+            "audit",
+            "shareholding",
+            "impairment",
+            "material-risk"
+          ],
+          "sourceMissing": [],
+          "visibleText": "财务风险待复核\n\n高负债需结合行业核验；利润现金支持偏弱；商誉占比较高需核验减值；每股经营现金流为负；应收增速超过营收20个百分点；存货增速超过营收20个百分点；保留意见；原披露股东减持；原披露减值风险；原披露重大风险\n\n报告期 2026-09-30 · 资料取得 2026/11/25 09:59:59\n\n缺失不等于无风险；财报得分不代表风险审批，执行仍需原门禁复核。",
+          "overflow": 0
+        },
+        {
+          "label": "withdrawn-disclosure",
+          "sourceAsOf": 1795572001000,
+          "evidenceHash": "7ca46ee38ab56fc61b5021f9a86ff84e7a6412842e703523de0ce5b3117125be",
+          "sourceRiskIds": [
+            "debtAssetsPct",
+            "operatingCashToProfit",
+            "goodwillToEquityPct",
+            "operatingCashPerShare",
+            "receivableGrowthPct",
+            "inventoryGrowthPct",
+            "shareholding",
+            "impairment",
+            "material-risk"
+          ],
+          "sourceMissing": [
+            "审计意见"
+          ],
+          "visibleText": "财务风险待复核\n\n高负债需结合行业核验；利润现金支持偏弱；商誉占比较高需核验减值；每股经营现金流为负；应收增速超过营收20个百分点；存货增速超过营收20个百分点；原披露股东减持；原披露减值风险；原披露重大风险\n\n待核证据：审计意见\n\n报告期 2026-09-30 · 资料取得 2026/11/25 10:00:00\n\n缺失不等于无风险；财报得分不代表风险审批，执行仍需原门禁复核。",
+          "overflow": 0
+        }
+      ],
+      "loadedOriginalViewSha256": "8fb096f8fe32c8ffb83127433c043ce5a85db4a70da1931d16982505b81cc81d"
+    },
+    {
+      "width": 390,
+      "readings": [
+        {
+          "label": "initial-risk",
+          "sourceAsOf": 1795572000000,
+          "evidenceHash": "0a38334c3ee8a13e3a81cc6f6fc7ea9061cbf221580f5e50bdce75a0f2aa867e",
+          "sourceRiskIds": [
+            "debtAssetsPct",
+            "operatingCashToProfit",
+            "goodwillToEquityPct",
+            "operatingCashPerShare",
+            "receivableGrowthPct",
+            "inventoryGrowthPct",
+            "audit",
+            "shareholding",
+            "impairment",
+            "material-risk"
+          ],
+          "sourceMissing": [],
+          "visibleText": "财务风险待复核\n\n高负债需结合行业核验；利润现金支持偏弱；商誉占比较高需核验减值；每股经营现金流为负；应收增速超过营收20个百分点；存货增速超过营收20个百分点；保留意见；原披露股东减持；原披露减值风险；原披露重大风险\n\n报告期 2026-09-30 · 资料取得 2026/11/25 09:59:59\n\n缺失不等于无风险；财报得分不代表风险审批，执行仍需原门禁复核。",
+          "overflow": 0
+        },
+        {
+          "label": "withdrawn-disclosure",
+          "sourceAsOf": 1795572001000,
+          "evidenceHash": "7ca46ee38ab56fc61b5021f9a86ff84e7a6412842e703523de0ce5b3117125be",
+          "sourceRiskIds": [
+            "debtAssetsPct",
+            "operatingCashToProfit",
+            "goodwillToEquityPct",
+            "operatingCashPerShare",
+            "receivableGrowthPct",
+            "inventoryGrowthPct",
+            "shareholding",
+            "impairment",
+            "material-risk"
+          ],
+          "sourceMissing": [
+            "审计意见"
+          ],
+          "visibleText": "财务风险待复核\n\n高负债需结合行业核验；利润现金支持偏弱；商誉占比较高需核验减值；每股经营现金流为负；应收增速超过营收20个百分点；存货增速超过营收20个百分点；原披露股东减持；原披露减值风险；原披露重大风险\n\n待核证据：审计意见\n\n报告期 2026-09-30 · 资料取得 2026/11/25 10:00:00\n\n缺失不等于无风险；财报得分不代表风险审批，执行仍需原门禁复核。",
+          "overflow": 0
+        }
+      ],
+      "loadedOriginalViewSha256": "8fb096f8fe32c8ffb83127433c043ce5a85db4a70da1931d16982505b81cc81d"
+    }
+  ],
+  "originalArchiveBytesPreserved": true
+}

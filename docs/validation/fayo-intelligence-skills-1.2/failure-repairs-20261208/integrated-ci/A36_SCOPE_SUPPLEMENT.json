@@ -1,0 +1,680 @@
+{
+  "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+  "sourceTree": "9b6d334a058a33ea350c8108149dee5df03da1b0",
+  "taskId": "A36",
+  "reviewType": "localWorkflowReview",
+  "originalPrevious": {
+    "schemaVersion": 1,
+    "sourceCommit": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+    "ciHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+    "workflowRunId": 47851927187,
+    "jobId": 146743379136,
+    "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。",
+    "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。",
+    "files": [
+      {
+        "path": "src/core/daily-pick-review.js",
+        "blobSha": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+      },
+      {
+        "path": "src/core/pick-review-horizons.js",
+        "blobSha": "ad01ebb07220c641141d0afd45bebf1055a24d49"
+      },
+      {
+        "path": "tests/daily-pick-review.test.js",
+        "blobSha": "498f90e7f42fb1212c1aac86474892634d312288"
+      },
+      {
+        "path": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "blobSha": "3b6577190f92463f28752038a94f4ec47b838ac0"
+      }
+    ],
+    "checks": [
+      {
+        "testPath": "tests/daily-pick-review.test.js",
+        "number": 2130,
+        "title": "the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday"
+      },
+      {
+        "testPath": "tests/daily-pick-review.test.js",
+        "number": 2131,
+        "title": "lost sources, verified empty, no freeze and late snapshots stay distinct"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7139,
+        "title": "01 all five fixed original windows include every covered session and same original target"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7140,
+        "title": "02 missing intermediate session remains recoverable missing instead of invented long-window return"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7142,
+        "title": "04 duplicate intermediate session remains an explicit conflict"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7160,
+        "title": "22 duplicated saved fact keys do not select whichever row appeared last"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7164,
+        "title": "26 nonobserved saved status cannot carry a usable attributed return"
+      }
+    ]
+  },
+  "addedFileProofs": [
+    {
+      "path": "src/core/daily-trade-review.js",
+      "blobSha": "0e7f2128e969088fc6f16169dcba5e7979d6b66b",
+      "sha256": "14c130f710a4cd8ad0988e9afcf9aa5c0b8c8745d73e36b877b848f0e4f4b9d0",
+      "bytes": 7685
+    },
+    {
+      "path": "src/core/manual-decision-loop.js",
+      "blobSha": "4ca38e20cfdc6cbff6b8c221f1360d82a31a2e06",
+      "sha256": "27e8b50338a35d29bada8b05a5d5073d8c3b3bf8338a04e7db491c4d2b786848",
+      "bytes": 34354
+    },
+    {
+      "path": "src/server/research-workspace-job.js",
+      "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7",
+      "sha256": "8c6e4209bfc4d22dff5c87bad3a6d7fed1e8a25ad7fcc30cf18a533d59902dea",
+      "bytes": 20972
+    },
+    {
+      "path": "public/nova/daily-pick-review.mjs",
+      "blobSha": "d8fb1d7bcb927ae6e9308be7f332f4779aede54d",
+      "sha256": "273f045e394ebcb08f76c558f304b7f793f18490bec226f24abaa7376dabe356",
+      "bytes": 34022
+    },
+    {
+      "path": "scripts/fayo-pick-review-browser.cjs",
+      "blobSha": "1ecedee50b61fb41b2c72e37a2fa288f3111ce51",
+      "sha256": "58cfdc470a1630ca72f9d1124daefedd32ae26c37c1e303873412cf3910f201b",
+      "bytes": 11075
+    },
+    {
+      "path": "tests/helpers/daily-trade-review-fixture.js",
+      "blobSha": "400946265dd0cadb7cc24ef50b472b481ec55fda",
+      "sha256": "4ecbdfdb2d8af76b4d53187424f4dd63fa792ae787e62d6fb54ab05a50993232",
+      "bytes": 2034
+    },
+    {
+      "path": "tests/daily-trade-review.test.js",
+      "blobSha": "3f4ee2095102a0fa095590418e4ee4cbf905e05c",
+      "sha256": "033790e934403c75eb4b19cfdaaafb38a9ec57d1b4543a7a021f9b24608cc578",
+      "bytes": 13158
+    },
+    {
+      "path": "tests/daily-trade-review-http.test.js",
+      "blobSha": "dc3d876c86bb8c43a60adff44a4cacf58764d0e7",
+      "sha256": "a0e545b5f4ce31f8df4d15ccd571112e15aa45218df4443414aa3e4faa9fab57",
+      "bytes": 2939
+    }
+  ],
+  "addedTestDeclarations": [
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "A36 original daily review includes unselected manual holdings and actual operations without a frozen signal",
+      "sourceLine": 19,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "dated holdings use execution time while knowledge and later corrections retain separate prefixes",
+      "sourceLine": 39,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations",
+      "sourceLine": 59,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations",
+      "sourceLine": 77,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "company action cash and quantity are inherited from the existing position projection without price guesses",
+      "sourceLine": 90,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent",
+      "sourceLine": 100,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "A36 future-date account unknowns preserve the original daily review no-freeze contract",
+      "sourceLine": 129,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "title": "dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total",
+      "sourceLine": 144,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review-http.test.js",
+      "title": "A36 private original review HTTP and worker expose dated unselected holdings without writes or public disclosure",
+      "sourceLine": 6,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "dc3d876c86bb8c43a60adff44a4cacf58764d0e7"
+    }
+  ],
+  "typescriptVersion": "5.9.3",
+  "scopeAppend": "补齐原人工日志当日持仓、实际操作、含费FIFO已实现盈亏及买100卖40余60反例；按操作日期和档案知晓时点隔离后录更正与未来数据，经原私有HTTP/worker和电脑、手机复盘组件消费；人工账务、冻结选股分母与模拟口径保持独立。",
+  "remainingAppend": "原真实供数与自然交易日待验属于现场认证边界，不扩大本地工作流工程结案条件；完整原模拟(paper)历史全账、券商实际成交、同日市值浮盈及生产部署/现场均未认证，缺证据继续保持未知。",
+  "originalFilesRetained": 4,
+  "originalChecksRetained": 7,
+  "addedFiles": 8,
+  "addedChecks": 9,
+  "browserBoundary": "The browser runner and shared PC/mobile component are exact Git source citations, not invented native TAP tests. Actual source-bound browser acceptance and normal final merge remain independent final gates; paper/broker/production certification is not added as a local engineering closure condition.",
+  "binder": {
+    "file": "/workspace/scratch/e861de66aa3f/bind-141-a36-supplement.py",
+    "bytes": 16489,
+    "sha256": "a563b2765c29fa1177d0ef1ca5da09d091944671b56a64f431934fa264cadbc1"
+  },
+  "originalSharedBinder": {
+    "file": "/workspace/scratch/e861de66aa3f/bind-141-failure-repair-shared-receipts.py",
+    "bytes": 37763,
+    "sha256": "0583ce07b97250c33c382f347aca0c2d653eaa85b0734dc29b127889c9f8dfab"
+  },
+  "schemaVersion": 1,
+  "status": "scratch-a36-supplement-only-not-applied",
+  "ciValidated": true,
+  "nativeNumbersBound": true,
+  "verifiedSourceCI": {
+    "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "sourceTree": "9b6d334a058a33ea350c8108149dee5df03da1b0",
+    "testedCommit": "435dc0d578b59b569d218fa054b915a4c0494827",
+    "testedParents": [
+      "2d2559c07f710c14da09871115c761a93ccf6ce7",
+      "8e341d854ac42e924e10fd1d6df6dcad3c26e794"
+    ],
+    "workflowRunId": 47884220740,
+    "jobId": 146857471235,
+    "workflowBlob": "37f0f51c0c71788a338b7fc19540077a463332b8",
+    "counts": {
+      "tests": 14909,
+      "suites": 0,
+      "pass": 14909,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tapTopology": {
+      "topLevelTests": 14897,
+      "nestedTests": 12,
+      "nestedGroups": 4,
+      "topLevelFileIndexExceptions": [
+        {
+          "topLevelPosition": 286,
+          "number": 30,
+          "title": "tests/ashare-t1-backtest.test.js"
+        },
+        {
+          "topLevelPosition": 1615,
+          "number": 136,
+          "title": "tests/cache-workbench.test.js"
+        },
+        {
+          "topLevelPosition": 1994,
+          "number": 181,
+          "title": "tests/concentrated-security-research.test.js"
+        },
+        {
+          "topLevelPosition": 3077,
+          "number": 308,
+          "title": "tests/extended-factor-fusion.test.js"
+        },
+        {
+          "topLevelPosition": 6327,
+          "number": 630,
+          "title": "tests/feed-scan-backtest.test.js"
+        },
+        {
+          "topLevelPosition": 6695,
+          "number": 672,
+          "title": "tests/historical-refresh-bounds.test.js"
+        },
+        {
+          "topLevelPosition": 6696,
+          "number": 673,
+          "title": "tests/historical-refresh.test.js"
+        },
+        {
+          "topLevelPosition": 6940,
+          "number": 707,
+          "title": "tests/indicators-ladder.test.js"
+        },
+        {
+          "topLevelPosition": 7801,
+          "number": 794,
+          "title": "tests/legacy-view-activity.test.js"
+        },
+        {
+          "topLevelPosition": 9521,
+          "number": 995,
+          "title": "tests/persistent-research-cache.test.js"
+        },
+        {
+          "topLevelPosition": 10200,
+          "number": 1075,
+          "title": "tests/position-ledger-backtest.test.js"
+        },
+        {
+          "topLevelPosition": 11841,
+          "number": 1213,
+          "title": "tests/research-cache-audit.test.js"
+        },
+        {
+          "topLevelPosition": 12076,
+          "number": 1236,
+          "title": "tests/research-integration.test.js"
+        },
+        {
+          "topLevelPosition": 12108,
+          "number": 1242,
+          "title": "tests/research-live-http-isolated.test.js"
+        },
+        {
+          "topLevelPosition": 12130,
+          "number": 1246,
+          "title": "tests/research-playbooks.test.js"
+        },
+        {
+          "topLevelPosition": 12182,
+          "number": 1257,
+          "title": "tests/research-route-authorization.test.js"
+        },
+        {
+          "topLevelPosition": 12408,
+          "number": 1294,
+          "title": "tests/research-workbench.test.js"
+        },
+        {
+          "topLevelPosition": 14055,
+          "number": 1492,
+          "title": "tests/strategy-playbook-integration.test.js"
+        },
+        {
+          "topLevelPosition": 14369,
+          "number": 1546,
+          "title": "tests/view-session-entrypoints.test.js"
+        },
+        {
+          "topLevelPosition": 14370,
+          "number": 1547,
+          "title": "tests/view-session-revocation.test.js"
+        },
+        {
+          "topLevelPosition": 14371,
+          "number": 1548,
+          "title": "tests/view-session-targeted-revoke.test.js"
+        },
+        {
+          "topLevelPosition": 14372,
+          "number": 1549,
+          "title": "tests/view-session-unbound-guard.test.js"
+        },
+        {
+          "topLevelPosition": 14373,
+          "number": 1550,
+          "title": "tests/view-token-ledger-regression.test.js"
+        }
+      ]
+    },
+    "tap": {
+      "file": "/workspace/scratch/e861de66aa3f/839-source-ci/native.tap",
+      "bytes": 3615282,
+      "sha256": "911d9d2e7eb60f7b0a5d19ebda5b71f92f906fd808351304a71d5df8ebffe774"
+    }
+  },
+  "sharedReboundPrevious": {
+    "schemaVersion": 1,
+    "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "workflowRunId": 47884220740,
+    "jobId": 146857471235,
+    "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。",
+    "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。",
+    "files": [
+      {
+        "path": "src/core/daily-pick-review.js",
+        "blobSha": "e4f46fb84256f738b847ae04c5f68bb93d5f473c"
+      },
+      {
+        "path": "src/core/pick-review-horizons.js",
+        "blobSha": "ad01ebb07220c641141d0afd45bebf1055a24d49"
+      },
+      {
+        "path": "tests/daily-pick-review.test.js",
+        "blobSha": "498f90e7f42fb1212c1aac86474892634d312288"
+      },
+      {
+        "path": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "blobSha": "3b6577190f92463f28752038a94f4ec47b838ac0"
+      }
+    ],
+    "checks": [
+      {
+        "testPath": "tests/daily-pick-review.test.js",
+        "number": 2130,
+        "title": "the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday"
+      },
+      {
+        "testPath": "tests/daily-pick-review.test.js",
+        "number": 2131,
+        "title": "lost sources, verified empty, no freeze and late snapshots stay distinct"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7153,
+        "title": "01 all five fixed original windows include every covered session and same original target"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7154,
+        "title": "02 missing intermediate session remains recoverable missing instead of invented long-window return"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7156,
+        "title": "04 duplicate intermediate session remains an explicit conflict"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7174,
+        "title": "22 duplicated saved fact keys do not select whichever row appeared last"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7178,
+        "title": "26 nonobserved saved status cannot carry a usable attributed return"
+      }
+    ]
+  },
+  "supplementedCurrent": {
+    "schemaVersion": 1,
+    "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "ciHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "workflowRunId": 47884220740,
+    "jobId": 146857471235,
+    "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。补齐原人工日志当日持仓、实际操作、含费FIFO已实现盈亏及买100卖40余60反例；按操作日期和档案知晓时点隔离后录更正与未来数据，经原私有HTTP/worker和电脑、手机复盘组件消费；人工账务、冻结选股分母与模拟口径保持独立。",
+    "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。原真实供数与自然交易日待验属于现场认证边界，不扩大本地工作流工程结案条件；完整原模拟(paper)历史全账、券商实际成交、同日市值浮盈及生产部署/现场均未认证，缺证据继续保持未知。",
+    "files": [
+      {
+        "path": "src/core/daily-pick-review.js",
+        "blobSha": "e4f46fb84256f738b847ae04c5f68bb93d5f473c"
+      },
+      {
+        "path": "src/core/pick-review-horizons.js",
+        "blobSha": "ad01ebb07220c641141d0afd45bebf1055a24d49"
+      },
+      {
+        "path": "tests/daily-pick-review.test.js",
+        "blobSha": "498f90e7f42fb1212c1aac86474892634d312288"
+      },
+      {
+        "path": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "blobSha": "3b6577190f92463f28752038a94f4ec47b838ac0"
+      },
+      {
+        "path": "src/core/daily-trade-review.js",
+        "blobSha": "0e7f2128e969088fc6f16169dcba5e7979d6b66b"
+      },
+      {
+        "path": "src/core/manual-decision-loop.js",
+        "blobSha": "4ca38e20cfdc6cbff6b8c221f1360d82a31a2e06"
+      },
+      {
+        "path": "src/server/research-workspace-job.js",
+        "blobSha": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
+      },
+      {
+        "path": "public/nova/daily-pick-review.mjs",
+        "blobSha": "d8fb1d7bcb927ae6e9308be7f332f4779aede54d"
+      },
+      {
+        "path": "scripts/fayo-pick-review-browser.cjs",
+        "blobSha": "1ecedee50b61fb41b2c72e37a2fa288f3111ce51"
+      },
+      {
+        "path": "tests/helpers/daily-trade-review-fixture.js",
+        "blobSha": "400946265dd0cadb7cc24ef50b472b481ec55fda"
+      },
+      {
+        "path": "tests/daily-trade-review.test.js",
+        "blobSha": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+      },
+      {
+        "path": "tests/daily-trade-review-http.test.js",
+        "blobSha": "dc3d876c86bb8c43a60adff44a4cacf58764d0e7"
+      }
+    ],
+    "checks": [
+      {
+        "testPath": "tests/daily-pick-review.test.js",
+        "number": 2130,
+        "title": "the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday"
+      },
+      {
+        "testPath": "tests/daily-pick-review.test.js",
+        "number": 2131,
+        "title": "lost sources, verified empty, no freeze and late snapshots stay distinct"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7153,
+        "title": "01 all five fixed original windows include every covered session and same original target"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7154,
+        "title": "02 missing intermediate session remains recoverable missing instead of invented long-window return"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7156,
+        "title": "04 duplicate intermediate session remains an explicit conflict"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7174,
+        "title": "22 duplicated saved fact keys do not select whichever row appeared last"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-daily-window-closeout.test.js",
+        "number": 7178,
+        "title": "26 nonobserved saved status cannot carry a usable attributed return"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2168,
+        "title": "A36 original daily review includes unselected manual holdings and actual operations without a frozen signal"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2169,
+        "title": "dated holdings use execution time while knowledge and later corrections retain separate prefixes"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2170,
+        "title": "voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2171,
+        "title": "complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2172,
+        "title": "company action cash and quantity are inherited from the existing position projection without price guesses"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2173,
+        "title": "missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2174,
+        "title": "A36 future-date account unknowns preserve the original daily review no-freeze contract"
+      },
+      {
+        "testPath": "tests/daily-trade-review.test.js",
+        "number": 2175,
+        "title": "dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total"
+      },
+      {
+        "testPath": "tests/daily-trade-review-http.test.js",
+        "number": 2167,
+        "title": "A36 private original review HTTP and worker expose dated unselected holdings without writes or public disclosure"
+      }
+    ]
+  },
+  "actualNativeAddedChecks": [
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2168,
+      "title": "A36 original daily review includes unselected manual holdings and actual operations without a frozen signal",
+      "sourceLine": 19,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2169,
+      "title": "dated holdings use execution time while knowledge and later corrections retain separate prefixes",
+      "sourceLine": 39,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2170,
+      "title": "voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations",
+      "sourceLine": 59,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2171,
+      "title": "complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations",
+      "sourceLine": 77,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2172,
+      "title": "company action cash and quantity are inherited from the existing position projection without price guesses",
+      "sourceLine": 90,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2173,
+      "title": "missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent",
+      "sourceLine": 100,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2174,
+      "title": "A36 future-date account unknowns preserve the original daily review no-freeze contract",
+      "sourceLine": 129,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review.test.js",
+      "number": 2175,
+      "title": "dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total",
+      "sourceLine": 144,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "testPath": "tests/daily-trade-review-http.test.js",
+      "number": 2167,
+      "title": "A36 private original review HTTP and worker expose dated unselected holdings without writes or public disclosure",
+      "sourceLine": 6,
+      "sourceKind": "unique-node-test-string-definition",
+      "sourceBlob": "dc3d876c86bb8c43a60adff44a4cacf58764d0e7"
+    }
+  ],
+  "pureSharedRefreshIds": [
+    "A03",
+    "A12",
+    "A13",
+    "A14",
+    "A19",
+    "A25",
+    "A26",
+    "A30",
+    "A31",
+    "A32",
+    "A35",
+    "A36",
+    "A37",
+    "A48"
+  ],
+  "summaryInput": {
+    "file": "/workspace/scratch/e861de66aa3f/839-source-ci/ci-summary.json",
+    "bytes": 52600,
+    "sha256": "84885bb85d2805a7a49b22d155e17219e656546f5e070931dffea561025172e8"
+  },
+  "tapInput": {
+    "file": "/workspace/scratch/e861de66aa3f/839-source-ci/native.tap",
+    "bytes": 3615282,
+    "sha256": "911d9d2e7eb60f7b0a5d19ebda5b71f92f906fd808351304a71d5df8ebffe774"
+  },
+  "pureSharedCandidateInput": {
+    "file": "/workspace/scratch/e861de66aa3f/839-shared-binding/intelligence-skills.candidate.json",
+    "bytes": 191573,
+    "sha256": "06e7502e287489f138984f5a0996ad0838bd03167cf578944399b24bcb95a23c"
+  },
+  "pureSharedAuditInput": {
+    "file": "/workspace/scratch/e861de66aa3f/839-shared-binding/shared-reviews.previous-current.json",
+    "bytes": 310998,
+    "sha256": "6d59edb156a653b7be2d2aa8a480b720cc5c127039bfea3aad09a023f2893fd5"
+  },
+  "candidateConfigSha256": "dc2c3c1b9f244ab6a9102f27f39a2a2ca0da995f6ea7859340dfb84b80908a96",
+  "originalFilesAndChecksPreserved": true,
+  "historicalRemainingPreserved": true,
+  "candidateConfigurationCreated": true,
+  "repositoryWritten": false,
+  "taskCompletionClaimed": false,
+  "originalTaskCountChanged": false,
+  "newReviewIdentities": [],
+  "externalCertificationAdded": false,
+  "boundary": "Explicit original A36 local-workflow evidence supplement after pure shared rebinding. Accurate browser acceptance and normal final merge are separate final gates; real-paper history, broker and production certification remain unclaimed, not additional local engineering closure conditions."
+}

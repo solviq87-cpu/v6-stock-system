@@ -34,6 +34,48 @@ export function settledReturnText(result){
  return '人工记录已对账 · 净盈亏 '+format(result.netPnlCny,2)+' 元 · 净收益率 '+format(result.netReturnPct,2)+'% · 买入含费成本 '+
   format(result.costBasisCny,2)+' 元 · 买卖费用 '+format(result.feesCny,2)+' 元 · 券商核验未知';
 }
+function accountReviewReadout(value,{limit,more}){
+ if(!value)return null;
+ const node=h('section',{'data-daily-account-review':true,style:'overflow-wrap:anywhere'},h('h3',{},'当日持仓与操作'));
+ const safe=value.mode==='original-daily-account-review-v1'&&value.researchOnly===true&&value.canTrade===false&&
+  value.canNotify===false&&value.accountWrites===false&&value.brokerVerified===false&&value.selectedDenominatorChanged===false;
+ if(!safe){node.append(h('p',{},'当日账务复盘口径待核验'));return node;}
+ const cents=n=>Number.isSafeInteger(n)?format(n/100,2)+' 元':'未知';
+ const quantity=n=>Number.isSafeInteger(n)&&n>=0?String(n)+' 股':'未知';
+ node.append(h('p',{},value.day+' · 操作截止 '+dateTime(value.period?.through)+' · 档案知晓截止 '+dateTime(value.knowledgeAsOf)),
+  h('p',{},'人工记录来自本人录入的原日志，未获券商核验；独立于冻结选股样本及模拟账户。'));
+ const manual=value.manual,c=manual?.counts;
+ const known=['available','verified-empty'].includes(manual?.status)&&c&&
+  ['openingHoldings','closingHoldings','fills','buyFills','sellFills','recordChanges','feesCents'].every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)&&
+  Number.isSafeInteger(c.realizedPnlCents)&&Array.isArray(manual.positions)&&Array.isArray(manual.operations)&&Array.isArray(manual.recordChanges);
+ if(!known)node.append(h('p',{'data-daily-manual-status':manual?.status||'unknown'},manual?.reason||'原人工成交日志尚不可核对，持仓、操作及盈亏未知'));
+ else{
+  node.append(h('p',{'data-daily-manual-counts':true},'人工持仓期初 '+c.openingHoldings+' 只 · 期末 '+c.closingHoldings+' 只 · 当日成交 '+c.fills+' 条（买 '+c.buyFills+'、卖 '+c.sellFills+'）'),
+   h('p',{},'当日已实现盈亏 '+cents(c.realizedPnlCents)+' · 当日录入成交费用 '+cents(c.feesCents)),
+   h('p',{},'市值与浮动盈亏未知：未取得同日同口径的估值证据。已实现盈亏沿用原日志实际费用与 FIFO 成本分摊。'));
+  for(const p of manual.positions.slice(0,limit))node.append(h('article',{class:'fy-pick-review-row','data-daily-manual-position':p.code},
+   h('h4',{},p.code+' '+(p.name||'')+' · 持仓期 '+p.period),
+   h('p',{},'期初 '+quantity(p.openingQuantity)+' → 期末 '+quantity(p.closingQuantity)+' · '+({holding:'持有',closed:'本持仓期已清仓','partially-settled':'部分卖出'}[p.status]||'状态待核验')),
+   h('p',{},'当日已实现盈亏 '+cents(p.realizedPnlCents)+' · 期末含费成本 '+cents(p.closingCostCents)+' · 当日成交费用 '+cents(p.feesCents)),
+   ...(p.deviations?.length?[h('p',{},'原日志偏离：'+p.deviations.join('；'))]:[])));
+  for(const o of manual.operations.slice(0,limit))node.append(h('p',{'data-daily-manual-operation':o.eventId},
+   o.code+' · '+(o.kind==='fill'?(o.side==='buy'?'买入 ':'卖出 ')+quantity(o.quantity)+' · 价格 '+
+    (Number.isSafeInteger(o.priceUnits)?format(o.priceUnits/10000,4)+' 元':'未知')+' · 费用 '+cents(o.feeCents):'公司行为 · 原记录现金 '+cents(o.cashCents))+
+   ' · 执行 '+dateTime(o.executedAt)+' · 录入 '+dateTime(o.recordedAt)+(o.lateRecorded?' · 所选日期之后补录或更正':'')));
+  const changes=manual.recordChanges.filter(r=>r.type!=='fill');
+  const changesText={freeze:'冻结原计划','freeze-participation':'冻结原参与计划','correct-fill':'更正成交','void-fill':'撤销成交记录',
+   'not-executed':'记录未执行','revise-plan':'修订计划','corporate-action':'登记公司行为',reconcile:'记录人工对账',review:'记录复盘',reopen:'重开复核',propose:'提出研究假设',validate:'记录研究验证'};
+  for(const change of changes.slice(0,limit))node.append(h('p',{'data-daily-record-change':change.eventId},
+   (change.code?change.code+' · ':'')+(changesText[change.type]||'原日志变更')+' · '+dateTime(change.recordedAt)+
+   (change.reason?' · '+change.reason:'')+(change.note?' · '+change.note:'')));
+  if(!manual.positions.length&&!manual.operations.length&&!manual.recordChanges.length)node.append(h('p',{},'原日志可读；所选日期未见持仓、成交或记录变更。'));
+  if(Math.max(manual.positions.length,manual.operations.length,changes.length)>limit)node.append(h('button',{type:'button',class:'fy-button quiet',onClick:more},'显示更多当日账务记录'));
+  node.append(h('small',{},'人工日志修订 '+manual.sourceReceipt?.revision+' · 原凭据 '+(manual.sourceReceipt?.headHash?.slice(0,12)||'已核空日志')));
+ }
+ node.append(h('h4',{},'当日模拟账务'),h('p',{'data-daily-paper-status':value.paper?.status||'unknown'},
+  value.paper?.reason||'缺少可证明所选日期与知晓时点的原模拟账务读回；模拟收益未知。'));
+ return node;
+}
 function observationExecutionReadout(row){
  const detail=h('details',{class:'fy-details','data-observation-execution':true,style:'overflow-wrap:anywhere'},h('summary',{},'原发现与执行证据（分口径）'));
  const r=row.execution?.observationExecution,time=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
@@ -97,7 +139,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   detail.insertBefore(summary,filterBar);
   summary.textContent='展开读取冻结名单与后续走势';node=detail;
  }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
- let data=null,sequence=0,limit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
+ let data=null,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
  caseHistory.addEventListener('change',()=>{reviewAsOf=caseHistory.value;caseOffset=0;void refresh();});
  if(linked){day.value=requested;filter.value=linked.code;summary.textContent='同股冻结名单 · '+linked.code+' · '+requested+'；正在读取原档案。';}
 
@@ -107,6 +149,8 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  const redraw=()=>{
   redrawQueue.cancel();
   body.replaceChildren();
+  const account=accountReviewReadout(data?.accountReview,{limit:accountLimit,more:()=>{accountLimit+=15;redraw();}});
+  if(account)body.append(account);
   if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;
   const evaluation=data.strategyEvaluation;
@@ -243,7 +287,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    }else retry.hidden=false;
   }
  }
- day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;caseOffset=0;reviewAsOf='';summary.textContent='正在读取所选日期';redraw();void refresh();});
+ day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;accountLimit=15;caseOffset=0;reviewAsOf='';summary.textContent='正在读取所选日期';redraw();void refresh();});
  filter.addEventListener('input',()=>{limit=15;redrawQueue.schedule();});
  for(const control of [roleFilter,stateFilter])control.addEventListener('change',()=>{limit=15;redraw();});
  detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();else if(!detail.open)cancelRetry();});

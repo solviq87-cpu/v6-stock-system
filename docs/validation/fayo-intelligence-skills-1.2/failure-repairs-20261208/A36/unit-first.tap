@@ -1,0 +1,65 @@
+TAP version 13
+# Subtest: A36 original daily review includes unselected manual holdings and actual operations without a frozen signal
+ok 1 - A36 original daily review includes unselected manual holdings and actual operations without a frozen signal
+  ---
+  duration_ms: 116.446485
+  type: 'test'
+  ...
+# Subtest: dated holdings use execution time while knowledge and later corrections retain separate prefixes
+ok 2 - dated holdings use execution time while knowledge and later corrections retain separate prefixes
+  ---
+  duration_ms: 159.529488
+  type: 'test'
+  ...
+# Subtest: voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations
+ok 3 - voids, no-operation days and explicit nonexecution are not fabricated fills or selected observations
+  ---
+  duration_ms: 174.742426
+  type: 'test'
+  ...
+# Subtest: complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations
+ok 4 - complete and reopened positions remain separate and FIFO includes real costs and same-day rule deviations
+  ---
+  duration_ms: 175.025179
+  type: 'test'
+  ...
+# Subtest: company action cash and quantity are inherited from the existing position projection without price guesses
+ok 5 - company action cash and quantity are inherited from the existing position projection without price guesses
+  ---
+  duration_ms: 91.735443
+  type: 'test'
+  ...
+# Subtest: missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent
+not ok 6 - missing, corrupt and isolated manual accounts retain explicit unknowns while frozen sample evidence remains independent
+  ---
+  duration_ms: 57.889933
+  type: 'test'
+  location: '/workspace/scratch/e861de66aa3f/manual-review-repair/V6_BO/tests/daily-trade-review.test.js:95:1'
+  failureType: 'testCodeFailure'
+  error: '缺少原日期有效交易时段'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    freezeBoard (/workspace/scratch/e861de66aa3f/manual-review-repair/V6_BO/src/core/daily-pick-review.js:69:99)
+    TestContext.<anonymous> (/workspace/scratch/e861de66aa3f/manual-review-repair/V6_BO/tests/daily-trade-review.test.js:106:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total
+ok 7 - dated manual reader rejects future dates and invalid ranges without creating a source or trusting an injected paper total
+  ---
+  duration_ms: 1.722942
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 967.296432

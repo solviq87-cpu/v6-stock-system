@@ -1,0 +1,4417 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-review-adjudication",
+  "asOfShanghai": "2026-12-08T02:09:53.285328+08:00",
+  "sourceCommit": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+  "sourceTree": "9b6d334a058a33ea350c8108149dee5df03da1b0",
+  "activation": {
+    "pullRequest": 839,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/839",
+    "condition": "All canonical checks on the final current PR head/base succeed, required browser executions actually complete, no unresolved blocking review, and normal merge tree equals the tested tree.",
+    "finalHeadChecksClaimedByThisSourceReceipt": false,
+    "mergeClaimedByThisSourceReceipt": false,
+    "finalHeadAndMergeEvidence": "The immutable normal merge commit and original PR #839 record the final exact head, native/browser runs and tree identity."
+  },
+  "baseline": {
+    "reportPath": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+    "sha256": "89af8a9bb9e4c6677b32c369fb741abfbd7021e6f0b44c5938bd7cc16c4172d8",
+    "historicalRegisteredGreen": 78,
+    "reviewedInheritedAccepted": 76,
+    "reportArchivePr": 838,
+    "reportArchiveMerge": "2d2559c07f710c14da09871115c761a93ccf6ce7"
+  },
+  "summaryAfterActivation": {
+    "reviewed": 141,
+    "denominator": 141,
+    "accepted": 79,
+    "remaining": 62,
+    "familyAccepted": {
+      "A": 37,
+      "B": 24,
+      "L": 18
+    },
+    "currentAssessments": {
+      "accepted-existing": 76,
+      "accepted-restored": 1,
+      "evidence-missing": 28,
+      "external-blocked": 32,
+      "accepted-new": 2,
+      "recheck-required": 1,
+      "implementation-incomplete": 1
+    },
+    "recoveredIds": [
+      "A12"
+    ],
+    "newClosureIds": [
+      "A36",
+      "L18"
+    ],
+    "recheckIds": [
+      "A47"
+    ],
+    "allTasksPassed": false,
+    "allTasksReviewed": true,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "nativeSourceValidation": {
+    "sourceHead": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "sourceTree": "9b6d334a058a33ea350c8108149dee5df03da1b0",
+    "testedMergeCommit": "435dc0d578b59b569d218fa054b915a4c0494827",
+    "testedTree": "9b6d334a058a33ea350c8108149dee5df03da1b0",
+    "testedMergeParents": [
+      "2d2559c07f710c14da09871115c761a93ccf6ce7",
+      "8e341d854ac42e924e10fd1d6df6dcad3c26e794"
+    ],
+    "workflowRunId": 47884220740,
+    "workflowHeadSha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+    "workflowStatus": "completed",
+    "workflowConclusion": "success",
+    "workflowUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+    "workflowRunAttempt": 1,
+    "jobId": 146857471235,
+    "jobs": [
+      {
+        "id": 146856810616,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMVkYeA",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146856810616",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146856810616",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:53:51Z",
+        "started_at": "2026-12-07T17:53:54Z",
+        "completed_at": "2026-12-07T17:54:48Z",
+        "name": "verify-web",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:53:55Z",
+            "completed_at": "2026-12-07T17:53:56Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:53:56Z",
+            "completed_at": "2026-12-07T17:54:03Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:03Z",
+            "completed_at": "2026-12-07T17:54:03Z"
+          },
+          {
+            "name": "Install existing locked AST parser for change analysis",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:54:03Z",
+            "completed_at": "2026-12-07T17:54:05Z"
+          },
+          {
+            "name": "Determine actual diff, causal dependencies and risk",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-07T17:54:05Z",
+            "completed_at": "2026-12-07T17:54:08Z"
+          },
+          {
+            "name": "Preserve immutable plan for backend validation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-07T17:54:08Z",
+            "completed_at": "2026-12-07T17:54:10Z"
+          },
+          {
+            "name": "Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:54:10Z",
+            "completed_at": "2026-12-07T17:54:12Z"
+          },
+          {
+            "name": "Install pinned web build and test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:54:12Z",
+            "completed_at": "2026-12-07T17:54:13Z"
+          },
+          {
+            "name": "Build and verify causal browser research",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:54:13Z",
+            "completed_at": "2026-12-07T17:54:27Z"
+          },
+          {
+            "name": "Audit exact tracked tree and static source references (metadata only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-07T17:54:27Z",
+            "completed_at": "2026-12-07T17:54:42Z"
+          },
+          {
+            "name": "Save exact-commit non-sensitive audit inventory",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-07T17:54:42Z",
+            "completed_at": "2026-12-07T17:54:44Z"
+          },
+          {
+            "name": "Record web CI evidence in workflow summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-07T17:54:44Z",
+            "completed_at": "2026-12-07T17:54:44Z"
+          },
+          {
+            "name": "Post Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-07T17:54:44Z",
+            "completed_at": "2026-12-07T17:54:44Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-07T17:54:44Z",
+            "completed_at": "2026-12-07T17:54:44Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24,
+            "started_at": "2026-12-07T17:54:44Z",
+            "completed_at": "2026-12-07T17:54:45Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25,
+            "started_at": "2026-12-07T17:54:45Z",
+            "completed_at": "2026-12-07T17:54:45Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146856810616",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076321,
+        "runner_name": "GitHub Actions 1000076321",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470787,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMrQw",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470787",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470787",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:52Z",
+        "completed_at": "2026-12-07T17:55:15Z",
+        "name": "cloud-records-backup-preflight",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:53Z",
+            "completed_at": "2026-12-07T17:54:55Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:55Z",
+            "completed_at": "2026-12-07T17:55:06Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:55:06Z",
+            "completed_at": "2026-12-07T17:55:11Z"
+          },
+          {
+            "name": "Test no-write backup validation and source integrity rejection",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:55:11Z",
+            "completed_at": "2026-12-07T17:55:12Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:12Z",
+            "completed_at": "2026-12-07T17:55:12Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:12Z",
+            "completed_at": "2026-12-07T17:55:12Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:12Z",
+            "completed_at": "2026-12-07T17:55:12Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470787",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076339,
+        "runner_name": "GitHub Actions 1000076339",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470851,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMrgw",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470851",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470851",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:02Z",
+        "name": "cloud-ledger-failclosed",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:52Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Missing or unreadable cloud ledger must never be overwritten",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:00Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470851",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076337,
+        "runner_name": "GitHub Actions 1000076337",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470859,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMriw",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470859",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470859",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:11Z",
+        "name": "cloud-records-ledger-anchor-audit",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:54Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:54Z",
+            "completed_at": "2026-12-07T17:55:04Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:55:04Z",
+            "completed_at": "2026-12-07T17:55:07Z"
+          },
+          {
+            "name": "Detect valid-chain rollback and reject nonauthoritative recovery claims",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:55:07Z",
+            "completed_at": "2026-12-07T17:55:08Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:08Z",
+            "completed_at": "2026-12-07T17:55:08Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:08Z",
+            "completed_at": "2026-12-07T17:55:09Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:09Z",
+            "completed_at": "2026-12-07T17:55:09Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470859",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076343,
+        "runner_name": "GitHub Actions 1000076343",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470862,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMrjg",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470862",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470862",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:05Z",
+        "name": "cloud-records-cas-client",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:54Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:54Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:55:00Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Verify browser-compatible CAS client against isolated real HTTP store",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:03Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:03Z",
+            "completed_at": "2026-12-07T17:55:03Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:03Z",
+            "completed_at": "2026-12-07T17:55:03Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:03Z",
+            "completed_at": "2026-12-07T17:55:03Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470862",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076338,
+        "runner_name": "GitHub Actions 1000076338",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470872,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMrmA",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470872",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470872",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:09Z",
+        "name": "cloud-records-http-auth",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:54Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:54Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:06Z"
+          },
+          {
+            "name": "Verify real localhost HTTP boundaries with synthetic tokens only",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:55:06Z",
+            "completed_at": "2026-12-07T17:55:06Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:06Z",
+            "completed_at": "2026-12-07T17:55:06Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:06Z",
+            "completed_at": "2026-12-07T17:55:06Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:06Z",
+            "completed_at": "2026-12-07T17:55:07Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470872",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076336,
+        "runner_name": "GitHub Actions 1000076336",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470945,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMr4Q",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470945",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470945",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:04Z",
+        "name": "workbuddy-readonly-audit",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:51Z",
+            "completed_at": "2026-12-07T17:54:52Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:58Z",
+            "completed_at": "2026-12-07T17:55:01Z"
+          },
+          {
+            "name": "Verify private credentials never escape and only GET requests are allowed",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:55:01Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470945",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076340,
+        "runner_name": "GitHub Actions 1000076340",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470949,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMr5Q",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470949",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470949",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:54:59Z",
+        "name": "a-share-session-data-quality",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:51Z",
+            "completed_at": "2026-12-07T17:54:52Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:56Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:56Z",
+            "completed_at": "2026-12-07T17:54:56Z"
+          },
+          {
+            "name": "Compile research-only calendar and halt evidence gate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:54:56Z",
+            "completed_at": "2026-12-07T17:54:56Z"
+          },
+          {
+            "name": "Audit open sessions, provider-declared halts, shared missing dates and point-in-time boundaries",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-07T17:54:56Z",
+            "completed_at": "2026-12-07T17:54:57Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:54:57Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-07T17:54:58Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-07T17:54:58Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470949",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076341,
+        "runner_name": "GitHub Actions 1000076341",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857470994,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMsEg",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857470994",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857470994",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:02Z",
+        "name": "multi-source-data-lineage",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:51Z",
+            "completed_at": "2026-12-07T17:54:52Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:55Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:55Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          },
+          {
+            "name": "Audit original upstream mapping and authorization status",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:54:58Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          },
+          {
+            "name": "Compile official SEC and ECB read-only adapters",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-07T17:54:58Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Compile offline source readiness audit",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Independent publisher, historical unit and candidate evidence regression",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-07T17:55:00Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-07T17:55:00Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-07T17:55:00Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857470994",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076345,
+        "runner_name": "GitHub Actions 1000076345",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857471012,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMsJA",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857471012",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857471012",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:05Z",
+        "name": "cloud-records-real-login",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:53Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:53Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:58Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Verify full V6 login and private CAS HTTP without real accounts or network",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:03Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:03Z",
+            "completed_at": "2026-12-07T17:55:03Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857471012",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076342,
+        "runner_name": "GitHub Actions 1000076342",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857471129,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMsmQ",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857471129",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857471129",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T17:55:03Z",
+        "name": "cloud-records-cas",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:51Z",
+            "completed_at": "2026-12-07T17:54:53Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:53Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:55:01Z"
+          },
+          {
+            "name": "Check append-only ledger, CAS conflicts, idempotency and child process races",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:55:01Z",
+            "completed_at": "2026-12-07T17:55:01Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:01Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:02Z",
+            "completed_at": "2026-12-07T17:55:02Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857471129",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076344,
+        "runner_name": "GitHub Actions 1000076344",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 146857471235,
+        "run_id": 47884220740,
+        "workflow_name": "V6 CI",
+        "head_branch": "work/fayo-141-selection-review-20261208",
+        "run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47884220740",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVl8yd88AAAAiMWMtAw",
+        "head_sha": "8e341d854ac42e924e10fd1d6df6dcad3c26e794",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146857471235",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47884220740/job/146857471235",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T17:54:48Z",
+        "started_at": "2026-12-07T17:54:51Z",
+        "completed_at": "2026-12-07T18:07:44Z",
+        "name": "verify",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-07T17:54:52Z",
+            "completed_at": "2026-12-07T17:54:53Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-07T17:54:53Z",
+            "completed_at": "2026-12-07T17:54:58Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-07T17:54:58Z",
+            "completed_at": "2026-12-07T17:54:59Z"
+          },
+          {
+            "name": "Read the exact checkout-bound impact plan",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-07T17:54:59Z",
+            "completed_at": "2026-12-07T17:55:00Z"
+          },
+          {
+            "name": "Install existing locked AST parser",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-07T17:55:00Z",
+            "completed_at": "2026-12-07T17:55:01Z"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-07T17:55:01Z",
+            "completed_at": "2026-12-07T17:55:01Z"
+          },
+          {
+            "name": "Compute exact source, environment and configuration evidence key",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-07T17:55:01Z",
+            "completed_at": "2026-12-07T17:55:03Z"
+          },
+          {
+            "name": "Restore evidence index only, never authoritative test state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-07T17:55:03Z",
+            "completed_at": "2026-12-07T17:55:04Z"
+          },
+          {
+            "name": "Independently verify indexed run and job evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-07T17:55:04Z",
+            "completed_at": "2026-12-07T17:55:04Z"
+          },
+          {
+            "name": "Draft batch preflight without repeating complete acceptance",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10,
+            "started_at": "2026-12-07T17:55:04Z",
+            "completed_at": "2026-12-07T17:55:04Z"
+          },
+          {
+            "name": "Run precise impacted module and business tests",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 11,
+            "started_at": "2026-12-07T17:55:04Z",
+            "completed_at": "2026-12-07T17:55:04Z"
+          },
+          {
+            "name": "Validate workflow syntax and Actions context availability",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-07T17:55:04Z",
+            "completed_at": "2026-12-07T17:55:04Z"
+          },
+          {
+            "name": "Audit cloud model dependencies and shipped page resources",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-07T17:55:04Z",
+            "completed_at": "2026-12-07T17:55:24Z"
+          },
+          {
+            "name": "Verify archived source intake guards (offline fixtures only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-07T17:55:24Z",
+            "completed_at": "2026-12-07T17:55:26Z"
+          },
+          {
+            "name": "Cache pinned ML downloads only when this job actually installs them",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-07T17:55:26Z",
+            "completed_at": "2026-12-07T17:55:30Z"
+          },
+          {
+            "name": "Install Python ML test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-07T17:55:30Z",
+            "completed_at": "2026-12-07T17:55:44Z"
+          },
+          {
+            "name": "Verify Windows local-host bundle uses exact Git source and excludes runtime state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-07T17:55:44Z",
+            "completed_at": "2026-12-07T17:55:45Z"
+          },
+          {
+            "name": "Verify complete engineering archive integrity, reproducibility and privacy guards",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-07T17:55:45Z",
+            "completed_at": "2026-12-07T17:55:45Z"
+          },
+          {
+            "name": "Build and verify the full real source tree without deploying",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-07T17:55:45Z",
+            "completed_at": "2026-12-07T17:55:57Z"
+          },
+          {
+            "name": "Verify source and run tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20,
+            "started_at": "2026-12-07T17:55:57Z",
+            "completed_at": "2026-12-07T18:07:18Z"
+          },
+          {
+            "name": "Verify independent A-share strategy lab",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-07T18:07:18Z",
+            "completed_at": "2026-12-07T18:07:19Z"
+          },
+          {
+            "name": "Eight-point integration regression (offline evidence only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-07T18:07:19Z",
+            "completed_at": "2026-12-07T18:07:20Z"
+          },
+          {
+            "name": "Four-yellow remediation regression (network is mocked, never deliver externally)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-07T18:07:20Z",
+            "completed_at": "2026-12-07T18:07:21Z"
+          },
+          {
+            "name": "Audit fourteen market-source registrations (offline only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24,
+            "started_at": "2026-12-07T18:07:21Z",
+            "completed_at": "2026-12-07T18:07:21Z"
+          },
+          {
+            "name": "Eleven-workstream release structure preflight (not production approval)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25,
+            "started_at": "2026-12-07T18:07:21Z",
+            "completed_at": "2026-12-07T18:07:21Z"
+          },
+          {
+            "name": "Isolated full-server HTTP startup smoke",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26,
+            "started_at": "2026-12-07T18:07:21Z",
+            "completed_at": "2026-12-07T18:07:22Z"
+          },
+          {
+            "name": "Normal initialization and offline research with kernel-enforced egress denial",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27,
+            "started_at": "2026-12-07T18:07:22Z",
+            "completed_at": "2026-12-07T18:07:38Z"
+          },
+          {
+            "name": "Record backend CI evidence in workflow summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 28,
+            "started_at": "2026-12-07T18:07:38Z",
+            "completed_at": "2026-12-07T18:07:38Z"
+          },
+          {
+            "name": "Record scoped acceptance, actual outcomes and remaining field verification",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29,
+            "started_at": "2026-12-07T18:07:38Z",
+            "completed_at": "2026-12-07T18:07:39Z"
+          },
+          {
+            "name": "Preserve scoped CI evidence and failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 30,
+            "started_at": "2026-12-07T18:07:39Z",
+            "completed_at": "2026-12-07T18:07:40Z"
+          },
+          {
+            "name": "Preserve small immutable completion input",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 31,
+            "started_at": "2026-12-07T18:07:40Z",
+            "completed_at": "2026-12-07T18:07:41Z"
+          },
+          {
+            "name": "Post Cache pinned ML downloads only when this job actually installs them",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 58,
+            "started_at": "2026-12-07T18:07:41Z",
+            "completed_at": "2026-12-07T18:07:41Z"
+          },
+          {
+            "name": "Post Restore evidence index only, never authoritative test state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 59,
+            "started_at": "2026-12-07T18:07:41Z",
+            "completed_at": "2026-12-07T18:07:41Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 60,
+            "started_at": "2026-12-07T18:07:41Z",
+            "completed_at": "2026-12-07T18:07:42Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 61,
+            "started_at": "2026-12-07T18:07:42Z",
+            "completed_at": "2026-12-07T18:07:42Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 62,
+            "started_at": "2026-12-07T18:07:42Z",
+            "completed_at": "2026-12-07T18:07:42Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 63,
+            "started_at": "2026-12-07T18:07:42Z",
+            "completed_at": "2026-12-07T18:07:42Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-runs/146857471235",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000076346,
+        "runner_name": "GitHub Actions 1000076346",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      }
+    ],
+    "actualTestStep": {
+      "name": "Verify source and run tests",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-07T17:55:57Z",
+      "completed_at": "2026-12-07T18:07:18Z",
+      "jobId": 146857471235
+    },
+    "counts": {
+      "tests": 14909,
+      "suites": 0,
+      "pass": 14909,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tap": {
+      "file": "native.tap",
+      "bytes": 3615282,
+      "sha256": "911d9d2e7eb60f7b0a5d19ebda5b71f92f906fd808351304a71d5df8ebffe774",
+      "derivation": "Exact selected TAP bytes after removing only line-leading transport BOMs and GitHub timestamp prefixes; indentation, titles, result numbers and line endings preserved."
+    },
+    "rawInputs": {
+      "log-response": {
+        "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-job-log.json",
+        "bytes": 6582939,
+        "sha256": "a56ae015d4caf1ddeb7adbae7770922bdd32efd755f070e5c0ac5c905912c880"
+      },
+      "run-response": {
+        "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-run.json",
+        "bytes": 31720,
+        "sha256": "359b5332d85ed75b0c43a14c51f845ef0d59923b3d7758b0bbda3fbec5ad0bdb"
+      },
+      "jobs-response": {
+        "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-jobs.json",
+        "bytes": 80295,
+        "sha256": "eb14b3c634002fb18f8b0efd504f0e775cc7dbdc287a8916310ee278b0c9921c"
+      },
+      "tested-commit-response": {
+        "file": "/workspace/scratch/e861de66aa3f/839-source-ci-inputs/raw-tested-git-commit.json",
+        "bytes": 6309,
+        "sha256": "a9d097679ba0360977fcc395b316dac487c3f9aeb1ed5f96b8c2f134baed33eb"
+      }
+    },
+    "log": {
+      "file": "decoded-job.log",
+      "bytes": 6372758,
+      "sha256": "427ea0f930eff90a255fa825d980b264be0d960dd342887587d4826b635f10e3"
+    }
+  },
+  "sharedReferenceAudit": {
+    "path": "integrated-ci/SHARED_REVIEWS.json",
+    "sha256": "6d59edb156a653b7be2d2aa8a480b720cc5c127039bfea3aad09a023f2893fd5",
+    "refreshed": 14,
+    "newTasks": 0
+  },
+  "a36ScopeSupplement": {
+    "path": "integrated-ci/A36_SCOPE_SUPPLEMENT.json",
+    "sha256": "d82f7bf5718c6e9e998873a3644568c5c3575541291dbe20ee0c4ac679763092"
+  },
+  "groups": [
+    {
+      "group": "A01",
+      "name": "金融量化开源项目",
+      "total": 16,
+      "accepted": 15,
+      "remaining": 1,
+      "ids": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16"
+      ]
+    },
+    {
+      "group": "A02",
+      "name": "专项金融技能",
+      "total": 6,
+      "accepted": 2,
+      "remaining": 4,
+      "ids": [
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22"
+      ]
+    },
+    {
+      "group": "A03",
+      "name": "扩展金融能力",
+      "total": 10,
+      "accepted": 7,
+      "remaining": 3,
+      "ids": [
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32"
+      ]
+    },
+    {
+      "group": "A04",
+      "name": "FAYO Design",
+      "total": 1,
+      "accepted": 1,
+      "remaining": 0,
+      "ids": [
+        "A33"
+      ]
+    },
+    {
+      "group": "A05",
+      "name": "金融工作流及安全",
+      "total": 10,
+      "accepted": 7,
+      "remaining": 3,
+      "ids": [
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A43"
+      ]
+    },
+    {
+      "group": "A06",
+      "name": "交易日及数据技能",
+      "total": 5,
+      "accepted": 2,
+      "remaining": 3,
+      "ids": [
+        "A44",
+        "A45",
+        "A46",
+        "A47",
+        "A48"
+      ]
+    },
+    {
+      "group": "A07",
+      "name": "高级量化研究",
+      "total": 3,
+      "accepted": 3,
+      "remaining": 0,
+      "ids": [
+        "A49",
+        "A50",
+        "A51"
+      ]
+    },
+    {
+      "group": "B01",
+      "name": "数据真实性及一致性",
+      "total": 10,
+      "accepted": 0,
+      "remaining": 10,
+      "ids": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10"
+      ]
+    },
+    {
+      "group": "B02",
+      "name": "技能与策略治理",
+      "total": 10,
+      "accepted": 7,
+      "remaining": 3,
+      "ids": [
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B18",
+        "B19",
+        "B20"
+      ]
+    },
+    {
+      "group": "B03",
+      "name": "自主学习与复盘",
+      "total": 10,
+      "accepted": 6,
+      "remaining": 4,
+      "ids": [
+        "B21",
+        "B22",
+        "B23",
+        "B24",
+        "B25",
+        "B26",
+        "B27",
+        "B28",
+        "B29",
+        "B30"
+      ]
+    },
+    {
+      "group": "B04",
+      "name": "性能与轻量化",
+      "total": 10,
+      "accepted": 7,
+      "remaining": 3,
+      "ids": [
+        "B31",
+        "B32",
+        "B33",
+        "B34",
+        "B35",
+        "B36",
+        "B37",
+        "B38",
+        "B39",
+        "B40"
+      ]
+    },
+    {
+      "group": "B05",
+      "name": "安全运维及发布",
+      "total": 10,
+      "accepted": 4,
+      "remaining": 6,
+      "ids": [
+        "B41",
+        "B42",
+        "B43",
+        "B44",
+        "B45",
+        "B46",
+        "B47",
+        "B48",
+        "B49",
+        "B50"
+      ]
+    },
+    {
+      "group": "C01",
+      "name": "行情与市场联动",
+      "total": 10,
+      "accepted": 4,
+      "remaining": 6,
+      "ids": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L10"
+      ]
+    },
+    {
+      "group": "C02",
+      "name": "资金新闻财务联动",
+      "total": 10,
+      "accepted": 5,
+      "remaining": 5,
+      "ids": [
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20"
+      ]
+    },
+    {
+      "group": "C03",
+      "name": "策略选股模拟盘联动",
+      "total": 10,
+      "accepted": 4,
+      "remaining": 6,
+      "ids": [
+        "L21",
+        "L22",
+        "L23",
+        "L24",
+        "L25",
+        "L26",
+        "L27",
+        "L28",
+        "L29",
+        "L30"
+      ]
+    },
+    {
+      "group": "C04",
+      "name": "复盘学习系统联动",
+      "total": 10,
+      "accepted": 5,
+      "remaining": 5,
+      "ids": [
+        "L31",
+        "L32",
+        "L33",
+        "L34",
+        "L35",
+        "L36",
+        "L37",
+        "L38",
+        "L39",
+        "L40"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "A01",
+      "name": "OpenBB",
+      "group": "A01",
+      "originalTarget": "统一金融数据接口、标准化和供应商管理；借鉴适配架构。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A01"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A02",
+      "name": "daily_stock_analysis",
+      "group": "A01",
+      "originalTarget": "多源行情、每日分析、自动推送；复用故障切换和报告机制。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A02"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A03",
+      "name": "ai-hedge-fund",
+      "group": "A01",
+      "originalTarget": "多智能体、组合研究、风险控制；只作研究。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A03"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A04",
+      "name": "Qlib",
+      "group": "A01",
+      "originalTarget": "多因子研究、机器学习、因子有效性、样本外验证；隔离计算。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A04"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A05",
+      "name": "vnpy",
+      "group": "A01",
+      "originalTarget": "国内量化研究、订单状态、仿真与对账；不接真实下单。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A05"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A06",
+      "name": "FinceptTerminal",
+      "group": "A01",
+      "originalTarget": "专业金融终端、研究工作台及数据可视化；借鉴设计。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A06"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A07",
+      "name": "backtrader",
+      "group": "A01",
+      "originalTarget": "历史回测、策略验证；优先复用已有回测。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A07"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A08",
+      "name": "Lean",
+      "group": "A01",
+      "originalTarget": "事件驱动回测、交易仿真、交易规则；选择性借鉴。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A08"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A09",
+      "name": "Vibe-Trading",
+      "group": "A01",
+      "originalTarget": "金融技能体系、行情路由、因子与研究工具；按需筛选。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A09"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A10",
+      "name": "FinGPT",
+      "group": "A01",
+      "originalTarget": "金融语义理解、新闻情绪研究；按需调用，不常驻大模型。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A10"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A11",
+      "name": "nofx",
+      "group": "A01",
+      "originalTarget": "风控、异常停用与紧急停止机制；禁止接真实自动交易。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A11"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A12",
+      "name": "ai-berkshire",
+      "group": "A01",
+      "originalTarget": "企业基本面、价值研究、估值。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "recheck-required",
+      "currentAssessmentAfterActivation": "accepted-restored",
+      "acceptedAfterActivation": true,
+      "finding": "恢复原本地参考范围；最新可见披露/指标/估值撤回转未知，不复活旧值；历史asOf与原风险反证保留。",
+      "remaining": "外部Agent、真实供数及生产未由本地工程证据认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A12"
+      },
+      "recoveredPreviousAcceptance": true,
+      "newClosure": false
+    },
+    {
+      "id": "A13",
+      "name": "TradingAgents",
+      "group": "A01",
+      "originalTarget": "多空辩论、多角色联合研究、风险审核。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A13"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A14",
+      "name": "FinRobot",
+      "group": "A01",
+      "originalTarget": "自动研报、财报分析、证据管理。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A14"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A15",
+      "name": "go-stock",
+      "group": "A01",
+      "originalTarget": "A股行情、资金流向、热点、智能盯盘、交互体验。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "现有市场页面、A06 终端设计及 A38 盯盘已有后续合并成果和原浏览器证据；缺的是原 A15 条件与这些成果的完整绑定及历史所列现场事实，不应直接判为需要重做界面。",
+      "remaining": "原 A15 完整链路条件对应的独立回执未齐；历史原条件仍列真实供数、盯盘及双端体验待验。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A15"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A16",
+      "name": "MarS",
+      "group": "A01",
+      "originalTarget": "市场模拟、压力测试；仅作为离线研究候选。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A16"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A17",
+      "name": "AKShare",
+      "group": "A02",
+      "originalTarget": "行情、历史K线、财务、基金与宏观数据；优先复用既有依赖，核验上游。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "五条 AKShare 路线已存在，软件 MIT 许可不替代各数据源条件。不得把同东财/新浪/腾讯的包装重复计作独立来源；本轮没有新安装或真实采集。",
+      "remaining": "原五条已登记行情路线之外的真实目标覆盖、逐来源使用权及兼容性没有完整核验。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A17"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A18",
+      "name": "tushare-data",
+      "group": "A02",
+      "originalTarget": "专业行情、财务、资金流与历史数据；默认不接入。仅核实真正免费、无付费积分或扣费风险且已获授权的具体接口；收费、充值、购买积分的部分永久排除于本方案。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "已按原允许方式完成安全停用；不等于 Tushare 数据供给接通。",
+      "remaining": "原登记范围没有新增未结验收条件；停用/本地备用边界保留。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A18"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A19",
+      "name": "china-stock-analysis",
+      "group": "A02",
+      "originalTarget": "财务筛选、行业比较、估值与盈利质量。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "当前原 financialHealth 已有 16 指标、现金质量、三项估值和同期同行业对照；A19 自身登记仍仅五条财务/现金原生标题。A12/L17 的后续原生及 HTTP/worker/双端证据可复用，但不能只凭模块存在或全量 CI 把原适用比较/估值范围及供数条件判通过。",
+      "remaining": "原财务筛选、行业比较、估值与盈利质量的完整证据绑定及实际授权财报供给仍待验；原定义没有要求对所有行业穷尽覆盖。历史登记的“行业全覆盖”用语只作原记录保留，不追加为新验收门槛。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A19"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A20",
+      "name": "astock-data-source",
+      "group": "A02",
+      "originalTarget": "个股查价、行情调度、备用源及缓存。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "统一身份、缓存、限流、降级和原始档案机制已存在；与 A39/A44 共享三条原路线，不能增加重复来源。没有证据说明需另造采集架构。",
+      "remaining": "既有路线的完整真实供数、同截点同口径核验、恢复及逐来源权利证据未齐。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A20"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A21",
+      "name": "minesweeper",
+      "group": "A02",
+      "originalTarget": "财报体检、附注、审计意见与财务风险排查；不依赖付费Tushare权限，优先采用合法免费公开财报及本地规则实现。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "acceptance-failed",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "typed审计意见撤回反例已修；不再将该原反例写成当前未修。",
+      "remaining": "完整附注、审计结论、来源/报告期/披露/字段定位和合法真实财报覆盖仍未补齐，保持未结案。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A21"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A22",
+      "name": "alphaear-news",
+      "group": "A02",
+      "originalTarget": "新闻快讯、公告聚合、事件催化分析。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A22"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A23",
+      "name": "BaoStock",
+      "group": "A03",
+      "originalTarget": "历史行情补充；复用现有采集任务。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "SDK 0.9.4 的 EOF 运输问题已有修复、正常协议字节一致证据和六入口复用。原一次有界真实尝试进程 exitCode=0 仅代表返回，businessStatus=source-failed、rows/calendarRows=null，不能算数据验收，也不等于 SDK 尚未实现。",
+      "remaining": "现有一次真实来源调用明确 source-failed，没有可用行情或日历行；真实供数条件未满足。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A23"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A24",
+      "name": "astock-cache",
+      "group": "A03",
+      "originalTarget": "缓存与请求去重。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A24"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A25",
+      "name": "astock-utils",
+      "group": "A03",
+      "originalTarget": "证券代码、交易日、数据单位标准化。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A25"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A26",
+      "name": "trade-journal",
+      "group": "A03",
+      "originalTarget": "选股、交易日志、结果追踪与复盘。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A26"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A27",
+      "name": "watchlist-monitor",
+      "group": "A03",
+      "originalTarget": "自选股监控。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "原 fast-stock-watch、monitor-capacity 和 tick 已复用持仓优先与私密自选余量，A38 还已有条件接近/成立/撤回和重启证据。L23 股票池自动送观察的另一缺口不能替代对整个 A27 的判定，现有监控不能统称未实现。",
+      "remaining": "完整原 A27 条件到消费者的独立证据尚缺，历史原条件保留生产自然交易日及完整触发待验。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A27"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A28",
+      "name": "alphaear-stock",
+      "group": "A03",
+      "originalTarget": "多市场行情补充。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "已固定公开提交与技能/脚本 blob；现有四条路线中 AKShare 东财和东财同上游，Yahoo 两路线也同上游。上游脚本含数据库写入/自动更新/代理环境修改，本轮未运行，不以根软件许可证明市场数据授权。",
+      "remaining": "原多市场数据权利、时区/币种/延迟及实际目标覆盖未齐。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A28"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A29",
+      "name": "alphaear-sentiment",
+      "group": "A03",
+      "originalTarget": "新闻情绪研究。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A29"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A30",
+      "name": "alphaear-signal-tracker",
+      "group": "A03",
+      "originalTarget": "信号持续跟踪。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A30"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A31",
+      "name": "alphaear-logic-visualizer",
+      "group": "A03",
+      "originalTarget": "题材逻辑与事件传导。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A31"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A32",
+      "name": "alphaear-reporter",
+      "group": "A03",
+      "originalTarget": "自动投研报告。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A32"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A33",
+      "name": "FAYO Design Skill",
+      "group": "A04",
+      "originalTarget": "参考 Apple HIG、Apple Design Skill、专业交互动效与金融界面规范，改善绯曜双端体验。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "已交付本地设计技能与真实开发入口；不声称私有插件已连接。",
+      "remaining": "原登记范围没有新增未结验收条件；停用/本地备用边界保留。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A33"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A34",
+      "name": "Policy-Monitor",
+      "group": "A05",
+      "originalTarget": "监管政策、行业新闻与影响追踪；并入资讯与事件中心，使用合法公开来源。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A34"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A35",
+      "name": "Stock-Analyst",
+      "group": "A05",
+      "originalTarget": "技术面、基本面、资金面综合分析；复用现有分析智能体及结构化规则。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A35"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A36",
+      "name": "Daily-Trade-Review",
+      "group": "A05",
+      "originalTarget": "当日行情、持仓、操作得失及选股结果复盘；并入现有复盘模块，区分真实持仓与模拟账务。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "acceptance-failed",
+      "currentAssessmentAfterActivation": "accepted-new",
+      "acceptedAfterActivation": true,
+      "finding": "原持仓与操作独立接入每日复盘；无冻结选股仍返回原人工账务，操作日与知晓时点分离，费用/FIFO/修订/撤销可核；原选股分母不变。",
+      "remaining": "完整模拟账户历史结算、券商真实性、同日估值及生产现场未认证。原自然日与真实供数边界保留，不新增为本地工程结案条件。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A36"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": true
+    },
+    {
+      "id": "A37",
+      "name": "Quant-KB",
+      "group": "A05",
+      "originalTarget": "本地量化知识库；积累策略原理、指标定义、证据、失效案例与研究结论，不依赖付费向量数据库或模型API。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A37"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A38",
+      "name": "Stock-Watcher",
+      "group": "A05",
+      "originalTarget": "自选股异动、涨跌、突破与风险提醒；与watchlist-monitor去重，复用现有提醒渠道。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A38"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A39",
+      "name": "A-Shares-Data",
+      "group": "A05",
+      "originalTarget": "A股行情、历史K线、基本面、财务及资金数据；纳入统一数据源注册表，不重复建设行情层。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "东财、腾讯、新浪路线已经存在并经身份及权限保护；缺真实目标供给与权利事实，不应称为系统尚无 A 股数据能力。",
+      "remaining": "未核实同名外部来源身份与完整目标供数，三条共享报价不能证明财务/资金/基础数据全部覆盖和使用权。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A39"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A40",
+      "name": "Report-Extractor",
+      "group": "A05",
+      "originalTarget": "财报、研报、公告PDF解析与结构化提取；仅处理有权访问的文件，优先本地免费解析工具，保留页码证据。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "现有本地文件→受限 Poppler→页码和哈希→字段/位置→严格财表/风险语境→私有 HTTP 和原双端组件已实现并有原通过证据。原文同时涵盖财报、研报、公告 PDF，且要求扫描件必要时采用免费本地 OCR、解析不可靠时标待人工核验；这些条件不能因财报夹具已过而省略，也不扩为所有版式自动化。真实授权文件与适用内容覆盖仍未全验，保留外部阻塞及证据缺口。",
+      "remaining": "原有权访问的财报、研报、公告 PDF 的页码/字段证据及适用内容覆盖尚未完整认证；扫描件必要时本地免费 OCR，解析不可靠则明确待人工核验。本轮没有这些原条件的完整实证，不认定所有版式都必须自动解析。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A40"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A41",
+      "name": "Risk-Alert-System",
+      "group": "A05",
+      "originalTarget": "持仓回撤、利空、市场异常与数据风险预警；复用既有风险监控、通知和安全门禁。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A41"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A42",
+      "name": "Backtest-Engine",
+      "group": "A05",
+      "originalTarget": "历史策略验证、收益、回撤及胜率；优先使用现有引擎，补齐缺失的测试机制。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A42"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A43",
+      "name": "Skill-Vetter",
+      "group": "A05",
+      "originalTarget": "第三方技能许可证、安全、权限、数据外发与计费风险审计；必须先于所有新技能安装实施，可在现有系统内自主开发规则。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "已验候选规划门禁对未知条件保持拒绝，代码明确 TRUSTED_APPROVAL_AND_RUNTIME_GATE_NOT_IMPLEMENTED；这不是已经发生越权，也不是把全部候选都要求安装。四条原门禁测试不能替代未取得的全依赖/实际运行审查。",
+      "remaining": "原登记剩余第三方完整依赖链、许可证、数据权利、生产全部调用点及实际沙箱证据未齐。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A43"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A44",
+      "name": "a-stock-data",
+      "group": "A06",
+      "originalTarget": "A股多来源数据工具；图片宣称34个公开数据源，仅作为待核验线索，逐接口审查、去重，不将宣传数量当作接通数量。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "现有三条路线与 A20/A39 共用，固定 README 的来源数量不作为真实接入数量；没有证据需要再建重复适配器。",
+      "remaining": "固定上游所述多来源能力不等于本工程真实接通，逐来源免费使用权与完整原目标供数待验。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A44"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A45",
+      "name": "global-stock-data",
+      "group": "A06",
+      "originalTarget": "港股、美股、指数与外围市场研究；仅接入经证实免费且合法的公开数据，区分延迟、币种、市场时区和交易日。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "现有 Yahoo 行情、SEC 披露、ECB 宏观分别属于不同数据类型，不能合成三个相互印证的报价源。A51 按原要求安全停用结案不等于本项全球行情可用。",
+      "remaining": "原 HK/US 等目标行情的权利、真实覆盖、时区币种时段/延迟条件未齐。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A45"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A46",
+      "name": "cls-morning-briefing",
+      "group": "A06",
+      "originalTarget": "盘前资讯早报；借鉴过去18小时快讯的聚合逻辑，免费且合法的公告、政策、新闻来源优先，不绕过财联社或其他站点访问限制。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A46"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A47",
+      "name": "cue-hotspot-tracker",
+      "group": "A06",
+      "originalTarget": "盘中热点扫描及题材催化研究；仅借鉴工作流，使用绯曜已有免费行情及公开资讯实现，不接入Cue收费或积分服务。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "recheck-required",
+      "currentAssessmentAfterActivation": "recheck-required",
+      "acceptedAfterActivation": false,
+      "finding": "保留历史行情热点、强度、资金和rotationTrail成果；本批没有补充新闻/催化消费者映射。",
+      "remaining": "原新闻事实、消息时间与研究推断的消费者映射仍待复审；历史绿色保留，但不计入当前有效通过。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A47"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A48",
+      "name": "cue-after-market-assistant",
+      "group": "A06",
+      "originalTarget": "收盘后深度复盘与次日情景研究；仅借鉴工作流，使用现有行情、复盘及本地规则实现，不接入Cue收费或积分服务。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A48"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A49",
+      "name": "NautilusTrader",
+      "group": "A07",
+      "originalTarget": "高性能事件驱动回测与交易仿真。优先借鉴事件排序、确定性重放、订单状态、可成交性、滑点及风险控制；复用现有回测和模拟账务，默认不安装完整Rust/Python引擎，不增加服务或算力，不连接真实交易、券商或付费数据。上游源码采用LGPL-3.0，实际复用前还须审查所选版本及依赖许可证。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原登记 scope 与后续已合并源文件一致；逐一核对所引文件 blob 和全部原生标题，并用同整树最终原生及浏览器证据确认继承。原边界保留，不把软件参考项目误说成已经安装外部项目。",
+      "remaining": "原登记的本地工程/参考机制范围已通过；不把声明的真实供数、外部授权、生产或实际接收边界当作已认证。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A49"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A50",
+      "name": "awesome-quant",
+      "group": "A07",
+      "originalTarget": "开源量化金融资源索引，纳入本地Quant-KB，按用途整理因子、回测、风险、数据质量及研究方法的来源链接。仅登记有价值且可免费合法使用的资源；不批量下载目录中所有项目，不自动执行第三方程序，不把资源推荐视为已经验证的策略。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原本地资源索引已交付；不要求安装全部引用项目，不授予来源或运行权限.",
+      "remaining": "原登记范围没有新增未结验收条件；停用/本地备用边界保留。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A50"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "A51",
+      "name": "yfinance",
+      "group": "A07",
+      "originalTarget": "Yahoo Finance金融数据的开源Python工具，作为外围市场（美股、港股、指数及其他适用市场）个人研究候选。默认停用，须单独核实数据使用条款、授权范围、费用及环境连通性；上游说明Yahoo Finance API面向个人使用，不得作为公开或商业行情服务直接接入。仅在合格的免费个人研究范围内按需使用，不作为A股实时行情主源，不再分发受限数据。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原 yfinance/yfinance-hk 保留 Yahoo 同上游身份与 permission-review/candidate，安全停用已完成；非外部数据功能上线。",
+      "remaining": "原登记范围没有新增未结验收条件；停用/本地备用边界保留。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "A51"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B01",
+      "name": "统一数据接口",
+      "group": "B01",
+      "originalTarget": "所有页面、策略、复盘和推送使用同一套标准化数据契约。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "原共享报价视图、来源合同和消费者回归已有；仍无全部运行消费者同证券/口径/原时点的完整对账。路径存在不等于统一消费验收。",
+      "remaining": [
+        "全部原运行消费者同合同、同证券、同口径、同原始时点逐入口真实回执。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B01"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B02",
+      "name": "数据溯源",
+      "group": "B01",
+      "originalTarget": "保留真实上游来源、证券代码、交易日期、原始报价时点、获取时间和口径。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原证券、来源、时点、单位及价格事件冲突拒绝机制已有。脱敏落盘来源样本不能证明全部供应商原始真实性、用途权利和实际接收时间。",
+      "remaining": [
+        "全部适用原始上游响应、报价/接收时点、交易日、单位及合法用途证据。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B02"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B03",
+      "name": "冲突检测",
+      "group": "B01",
+      "originalTarget": "同证券、同日期、同报价时点、同复权及统计范围进行核验；禁止简单平均冲突价格。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原同源包装去重、同口径冲突隔离及不利声明保留已有。尚无真实交易时段同证券同原时点的独立上游交叉回执。",
+      "remaining": [
+        "真实独立上游同证券、同日期、同原始时点和同口径对账及冲突处置。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B03"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B04",
+      "name": "时效门禁",
+      "group": "B01",
+      "originalTarget": "区分实时、延迟、历史、休市冻结、过期和无法核验，禁止旧数据冒充实时。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "15秒及同日门槛、历史/撤回不复活的工程回归保留。现场字段有不同原日，刷新时间和HTTP200不能证明盘中新鲜度。",
+      "remaining": [
+        "真实盘中报价/接收时点，原实际消费者过期/缺失展示与资格拒绝回执。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B04"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B05",
+      "name": "数据隔离",
+      "group": "B01",
+      "originalTarget": "实时行情、历史选股价格、模拟成交、复权价格、测试数据严格分离。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "#833已修正式模拟账户复权估值，当前TAP仍有原HTTP/成交/估值/日报分价回归，不重复开发。独立指数、历史图、申报持仓、风险、回放等全部双端价格表面缺完整对账。",
+      "remaining": [
+        "原全部双端价格表面及正式模拟账户的原价/收盘/历史信号/复权/模拟成交隔离对账。 原任务书明确包含测试数据隔离，须一并保留。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B05"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B06",
+      "name": "完整性检查",
+      "group": "B01",
+      "originalTarget": "识别缺字段、空值、历史断层、单位错误和异常变化；缺失不得填零或伪造。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原质量模块和扫描回执保留缺项/真实扫描数。4602与5576为不同范围，局部池计数不能替代全市场统一分母。",
+      "remaining": [
+        "实际全市场或原声明证券范围的完整分母、缺项、断层、异常单位和重复身份核对。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B06"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B07",
+      "name": "可信度分级",
+      "group": "B01",
+      "originalTarget": "按来源独立性、有效时点、覆盖率和核验结果分级，不使用未经校准的虚假准确率。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原可信度与多源模块区分独立性/覆盖/外部未认证；同上游包装不增加独立票。许可/费用声明仍标未独立验证。",
+      "remaining": [
+        "持续真实来源独立性、合法用途、原始真值/时效及同范围覆盖证据。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B07"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B08",
+      "name": "故障切换",
+      "group": "B01",
+      "originalTarget": "超时、有界重试、指数退避、熔断和合法免费备用源；无可靠来源时明确降级。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "有限重试、冷却、备用源和写失败保旧已有工程证据。旧生产最新仍partial、3次未完整恢复及多来源retrying，未形成现场闭环；不能归因于未上线826源码。",
+      "remaining": [
+        "实际合法备用源恢复成功、原价/日期/缺口核对、限流/熔断及持续采样，绑定运行版本。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B08"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B09",
+      "name": "共享缓存",
+      "group": "B01",
+      "originalTarget": "同口径数据采集一次、按需共享；避免重复请求，同时隔离不同用途和时效要求。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "#833已有真实TLS同进程等价证券集合复用，B34物理运输/冷却证据保留。原跨进程限额及全部实际调用计数未完整验收。",
+      "remaining": [
+        "原跨进程共享/限额及全部同口径消费者物理请求计数；逻辑命中不能冒充物理次数。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B09"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B10",
+      "name": "全端对账",
+      "group": "B01",
+      "originalTarget": "电脑、手机、后台、飞书以及股票池共用同口径快照；核验涨跌家数、涨跌停、成交额、炸板率、连板高度、题材扩散度等指标。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "已有隔离双端同发布版本和原来源投影。生产16API全部200但14为锁页，没有同业务飞书接收回执；版本串相同不是业务对账。",
+      "remaining": [
+        "合法会话下同日/同证券/同范围PC、手机、后台、策略及对应真实飞书接收回执。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B10"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B11",
+      "name": "技能去重",
+      "group": "B02",
+      "originalTarget": "51项候选按业务能力归并，保留成熟实现。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "51唯一候选、7重复项目和原四CLI共享库存读取已有原回归。缺14原复用组全部实际运行消费者单链路对账，不重复实现身份去重。",
+      "remaining": [
+        "14原复用组实际同功能消费者链路、调用入口与重复功能的完整对账。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B11"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B12",
+      "name": "技能隔离",
+      "group": "B02",
+      "originalTarget": "第三方代码在受限环境运行，不直接取得生产写权限及凭据。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "原私密目录、父路径/权限/链接拒绝与只读计划已验；这不是第三方执行的操作系统权限沙箱。未安装也不能当作完整运行隔离通过。",
+      "remaining": [
+        "原审查后第三方实际执行边界的完整权限/沙箱证据，不以私有路径校验替代系统隔离。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B12"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B13",
+      "name": "按需调度",
+      "group": "B02",
+      "originalTarget": "按任务选择必要技能，不允许全部常驻或同时启动。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832原调度及六类可选工作者已在真实隔离全服务验按需准入、延后、释放重试、核心HTTP和风险槽；原确切标题匹配最终同树TAP。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B13"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B14",
+      "name": "方法对比",
+      "group": "B02",
+      "originalTarget": "同类技能采用相同数据、样本及评价口径进行离线比较。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原同样本、同费用、同评价窗比较已登记通过；当前原比较/因子/持有期/跨报告协议回归仍在最终TAP。仅验比较机制，不认证真实盈利或晋级。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B14"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B15",
+      "name": "技能停用",
+      "group": "B02",
+      "originalTarget": "异常、失效、超预算及未授权能力自动隔离；淘汰须核查依赖。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832事务化暂停、排空、恢复、CAS、断链拒绝、重启和原HTTP已有证据，最终标题逐条存在。注册表旧“仍待实现”文字滞后，不能据此重复开发。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B15"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B16",
+      "name": "策略诊断",
+      "group": "B02",
+      "originalTarget": "检测样本覆盖、信号失效、收益分布、回撤及稳定性变化。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原成熟窗口、版本一致、重复排除和风险未知诊断已登记通过；当前四策略健康、留出和治理缓存测试仍有准确回执。不扩为盈利或衰退因果认证。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B16"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B17",
+      "name": "环境适配",
+      "group": "B02",
+      "originalTarget": "研究不同市场环境下的策略表现，不凭短期结果自动调整生产权重。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原市场/证券匹配、留出、行业多期限和样本不足未知机制已有；尚无原市场环境分层的真实独立成熟样本验收。能计算不等于效果成立。",
+      "remaining": [
+        "分市场环境真实时间外/样本外完整样本、窗口、费用和覆盖证据，不自动改权重。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B17"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B18",
+      "name": "策略去重",
+      "group": "B02",
+      "originalTarget": "识别重复因子、同质信号和高度相关策略，保留有效差异。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832原walk-forward消费者已实测同池Top-K、边界并列份额、信号重叠和因果分期，原相关性/边际贡献保留；六条原标题匹配最终同树。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B18"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B19",
+      "name": "选股解释",
+      "group": "B02",
+      "originalTarget": "记录真实输入、入选理由、策略版本、风险及失效条件。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原冻结归档保留决策身份、时点、理由、规则/模型版本、风险，后到证据不改解释。当前原日选/信号链回归存在；不由此结B21全量日报。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B19"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B20",
+      "name": "反向验证",
+      "group": "B02",
+      "originalTarget": "主动寻找反方证据，区分事实、推断及不确定性。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原支持/反证/缺证、拒绝原因和失效条件保留，重复不冒充独立反例、单例不得晋级。当前拒绝审计、推荐证据和原源风险否决回归存在。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B20"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B21",
+      "name": "自动复盘",
+      "group": "B03",
+      "originalTarget": "冻结每日全部入选股票及信号，跟踪第1、3、5、10、20个交易日的真实结果。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "五窗口、未成熟/缺价和#835保存回验/历史读回已有完整工程证据。原B21要求真实全部日选与五期限全量对账，三日合成夹具/案例索引不能替代。",
+      "remaining": [
+        "真实全部日选冻结样本的1/3/5/10/20交易日结果、未到期/缺价/撤回完整分母及全部适用消费者。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B21"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B22",
+      "name": "失败学习",
+      "group": "B03",
+      "originalTarget": "保存失败样本、误判及错失机会，禁止只保留成功案例。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#833真实持久journal、失败/缺证/撤回、重启和拒绝档案已验，八个原标题在当前TAP全部存在。#835案例历史索引保留原分母，不重计本项。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B22"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B23",
+      "name": "概率校准",
+      "group": "B03",
+      "originalTarget": "在充分样本和一致定义下对比预测概率与真实频率；样本不足明确标记。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原冻结概率合同、分箱/Brier/ECE、晚到标签和留出门禁已有。尚无真实独立成熟样本量、实际频率和校准误差完整验收。",
+      "remaining": [
+        "独立成熟预测/结果的完整样本量、真实频率、目标/模型身份及校准误差审计。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B23"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B24",
+      "name": "模型治理",
+      "group": "B03",
+      "originalTarget": "防止未来函数、数据泄漏、幸存者偏差、过拟合及模型漂移，新增策略先离线、再影子验证。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原5日隔离、时间外/样本外、未来信息拒绝、跨版本90日试验预算和衰退/冷却已登记通过；当前原泄漏/预算/可靠性回归仍在准确TAP。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B24"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B25",
+      "name": "知识沉淀",
+      "group": "B03",
+      "originalTarget": "建立可溯源的策略、因子、财务风险、政策及研究知识库，记录适用条件和版本。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832原知识同身份版本、有效期、成熟反例、来源、撤回、CAS、历史及HTTP已有真实临时档案证据，十个标题匹配当前TAP。旧“知识库待验证”不能导致重复实现。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B25"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B26",
+      "name": "AI调用优化",
+      "group": "B03",
+      "originalTarget": "共享证据及有效研究缓存，优先规则计算，按需调用现有零增费AI能力。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#815实现和#817登记均为当前祖先。原完整有效输入/共享在途与缓存/修订隔离/本机适配器实际计数已有回执；进程内和适配器派发不冒充Token、真实模型质量或生产费用审计。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B26"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B27",
+      "name": "AI防幻觉",
+      "group": "B03",
+      "originalTarget": "没有可靠输入时拒绝确定性结论；研报、财务和新闻分析保留原始证据。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#798原正常合并、原生和浏览器已留档。无原引用/撤回/混合引用抑制无据定性文案、事实与推断分离及原HTTP/worker在当前TAP保留，不认证外部模型质量。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B27"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B28",
+      "name": "模块联动",
+      "group": "B03",
+      "originalTarget": "行情、策略、财务排雷、政策新闻、风险、模拟盘、复盘联动，但不越过原有门禁。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "行情/财报/新闻/风险/研究档案和多个消费者已有分链回执；#835五项联动不自动补齐全部原跨业务链。完整七类业务身份/时点对账仍缺，原L31也未结案。",
+      "remaining": [
+        "行情、选股、财报、新闻、风险、模拟账务、复盘全部原生产者/消费者按身份、时点和权限的完整逐链回执。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B28"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B29",
+      "name": "智能预警",
+      "group": "B03",
+      "originalTarget": "数据失效、股票异常、策略风险、账务异常、系统故障分级提醒。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原unknown/info/warning/critical、来源、影响、时点和权限分级已登记通过；当前风险生命周期/监测/调度回归有效。真实送达另属B30。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B29"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B30",
+      "name": "通知治理",
+      "group": "B03",
+      "originalTarget": "飞书去重、冷却、幂等及优先级管理；私密信息不得降级发送到公共通道。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原公私隔离、拒绝不降级、去重/冷却、接受与送达分离已有隔离回归。未执行真实发送，配置revision/绑定存在性不能证明接收。",
+      "remaining": [
+        "原获授权公私两通道实际业务触发、去重/冷却和真实接收回执；不以队列接受代替。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B30"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B31",
+      "name": "CPU优化",
+      "group": "B04",
+      "originalTarget": "盘中优先核心行情、策略和风险任务；重型研究让出资源。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832同输入/输出/源码的真实单核服务和后台负载对照已分别记录CPU、核心HTTP、风险槽、RSS，当前标题存在。原CPU与核心P95未一致改善，不制造生产提速/SLA。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B31"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B32",
+      "name": "内存优化",
+      "group": "B04",
+      "originalTarget": "限制并发、缓存、队列和子进程，防止积压及内存泄漏。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原有界缓存/队列/工作者已有；B31短程RSS采样不等于本项实际长时峰值。旧生产短时增长缺OOM/泄漏因果，不作诊断。",
+      "remaining": [
+        "实际运行环境和原负载的长时RSS/峰值，关联缓存、队列、工作者及资源限额。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B32"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B33",
+      "name": "磁盘治理",
+      "group": "B04",
+      "originalTarget": "建立容量监控、有效归档和安全清理，禁止误删历史、有效备份及生产数据。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "安全分卷、容量拒绝、加密备份和隔离恢复已有，#717仓库归档已结。点占用和150MiB合成回读不能替代保留周期、长时增长及全部真实历史恢复。",
+      "remaining": [
+        "原实际容量/增长/保留周期长时记录及全部合法历史在原恢复流程中的完整对账。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B33"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B34",
+      "name": "网络优化",
+      "group": "B04",
+      "originalTarget": "批量采集、请求合并、限流及退避；按接口权限及真实时效配置刷新频率。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832原批量/去重/1000ms间隔、TLS/curl物理尝试、429持久冷却、403不降级、CONNECT无上游响应都有真实本机运输回执，七原标题匹配当前TAP。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B34"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B35",
+      "name": "启动优化",
+      "group": "B04",
+      "originalTarget": "非核心模块延迟加载，第三方依赖故障不阻止主服务启动。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#828五种可选SDK状态各两次真实正常server初始化，桌面/手机/登录/受权风险读侧和可比时间已验；当前原标题存在。不扩为全部后台完成或生产SLA。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B35"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B36",
+      "name": "前端优化",
+      "group": "B04",
+      "originalTarget": "降低重复渲染、过度动画、无效轮询及页面资源体积，保证手机电脑端可读性和交互。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832双端同档案同动作四次Chromium资源/响应测量已存，80次恢复事件合并及轮询/权限原断言保留。最终69原命令含原资源浏览器，不扩为真机/生产提速。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B36"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B37",
+      "name": "任务优化",
+      "group": "B04",
+      "originalTarget": "合并重复定时任务，设置超时、互斥锁、并发上限、重试上限和中断恢复。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原单飞、重入保护、有界扫描/任务/失败退避已登记通过，原实验ID跨进程幂等亦留证。当前原调度/实验回归存在，不扩为B09全天网络无重复。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B37"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B38",
+      "name": "测试优化",
+      "group": "B04",
+      "originalTarget": "影响分析后执行专项及联动回归，复用未受影响的有效证据；高风险共享模块按需扩大测试。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#721风险分级和准确SHA/环境/配置/独立原作业证据机制已验，当前CI智能验收回归存在。补读GitHub确认merged及原merge SHA；本轮未重跑或宣称提速百分比。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B38"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B39",
+      "name": "仓库治理",
+      "group": "B04",
+      "originalTarget": "禁止整体引入大型开源仓库、模型权重、缓存、历史库及临时调试产物；清理前核对依赖和恢复能力。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "补读GitHub确认#717已合并；固定archive树仍可读，完整632 blob/148342756字节与原验收吻合。验活动检出治理和历史保留，不认证缺卷解密、异地备份或生产磁盘改善。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B39"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B40",
+      "name": "依赖治理",
+      "group": "B04",
+      "originalTarget": "固定可信版本及校验值，检查许可证、漏洞、安装脚本和兼容性；不执行未知远程安装脚本。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "已有固定候选/依赖清单和本地锁，原manager明确库存不等于许可/运行认证。全部实际依赖与传递链的版本、完整性、许可、漏洞及数据/模型权利缺完整逐项证据。",
+      "remaining": [
+        "全部适用依赖/传递链固定版本、哈希、许可证、漏洞审查及数据/模型用途权利对账。 原任务书明确包含安装脚本与兼容性，不能遗漏。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B40"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B41",
+      "name": "权限治理",
+      "group": "B05",
+      "originalTarget": "最小权限、网络访问白名单、隔离执行，禁止第三方技能自动获得部署、通知或真实交易权限。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原受限私密读取、路径隔离、未授权HTTP/worker拒绝及不授予生产写/外发已登记通过。当前隔离恢复安全反例和工作区权限回归保留，不当作B12第三方OS沙箱。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B41"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B42",
+      "name": "凭据保护",
+      "group": "B05",
+      "originalTarget": "Token、私钥、Webhook、访问码及身份绑定等只由现有安全配置管理，不输出明文、不写入仓库或日志。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原凭据可见性审计、白名单trace和受限证据输入已登记通过。当前拒绝/日志不泄露回执和生产保护响应边界保留；本审查未读或外发私密值。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B42"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B43",
+      "name": "零费用门禁",
+      "group": "B05",
+      "originalTarget": "收费接口、积分充值、付费模型、付费订阅、增加服务器配置及费用不明确的服务一律禁用。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "skill-zero-cost-gate明示候选计划边界，source-commercial-evidence明示未独立验证且不授予权限；本轮无新费用不能证明全部运行调用点收费/过期/超额强制拦截。",
+      "remaining": [
+        "全部原运行调用点对收费、未知费用、过期授权、超额请求的强制拦截及原权利证据。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B43"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B44",
+      "name": "健康监控",
+      "group": "B05",
+      "originalTarget": "记录实际业务链路、原始数据时效、任务进度、失败原因及资源状态，不把HTTP 200等同于业务正常。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "50治理/20健康映射与只读报告明确SOURCE_PRESENT_UNVERIFIED，源码数量不是业务健康。生产16API可达但14锁页，20域真实正文/回执未取得。",
+      "remaining": [
+        "原20健康域真实业务回执、缺证/失效状态和运行版本；HTTP200不替代。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B44"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B45",
+      "name": "故障隔离",
+      "group": "B05",
+      "originalTarget": "单个技能、供应商或研究任务异常不得拖垮核心服务；无有效数据的相关输出安全停止。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "原实际Worker异常、诊断写失败、退出后释放及后继任务成功已登记通过；原风险专用槽当前回归存在。保持工程隔离范围，不认证生产长期不重启。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B45"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B46",
+      "name": "自动恢复",
+      "group": "B05",
+      "originalTarget": "有限次数重试、备用源切换、任务恢复及异常隔离；严重故障保留证据并按授权处理。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "warmDetails先持久化再发布、失败保旧/重试/零值/副本不落盘已修且已有原回归。现场仍partial，三级实际恢复和带外恢复未闭环，不重复修改已修顺序。",
+      "remaining": [
+        "原真实三级故障/恢复和严重故障门禁、完整数据恢复及带外入口，绑定实际运行源。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B46"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B47",
+      "name": "发布治理",
+      "group": "B05",
+      "originalTarget": "保持唯一有效正式发布责任主体及签名、审计和验收门禁，不恢复旧发布通道或新增竞争发布任务。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "原owner=retired和旧自动发布关闭已有；原说明明确不等于终止冻结事务或撤权。生产server字节不同于基线，正式签名发布/在途事务清空/准确运行源读回仍缺。",
+      "remaining": [
+        "旧托管journal/锁/定时器永久退役及授权撤销、唯一正式签名发布和在途事务门禁、运行身份。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B47"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B48",
+      "name": "版本治理",
+      "group": "B05",
+      "originalTarget": "代码、依赖、配置、策略、数据契约及验收证据可追踪，记录实际运行SHA及版本。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "#832原learnall、模型缓存/融合/生产信号/journal绑定源码/配置/目标/合同，八个原标题匹配当前TAP。旧归档身份和未知不改，同版本串不当同源码。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B48"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B49",
+      "name": "回滚机制",
+      "group": "B05",
+      "originalTarget": "演练代码和配置回滚；数据结构变更须有兼容及恢复方案，不覆盖运行期间新增有效业务数据。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "设置回滚脚本明确仅配置/access字节，fullAccountSchemaVerified、actualContainerLifecycleVerified、productionVerified均false。加密备份隔离恢复亦有覆盖限制，尚无完整新版业务恢复并保留新增合法数据的现场闭环。",
+      "remaining": [
+        "可信独立版本完整业务隔离恢复/回滚，逐项保留更新期间新增账户/设置/授权/研究/通知，现场完整生命周期回执。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B49"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "B50",
+      "name": "统一验收",
+      "group": "B05",
+      "originalTarget": "每项能力必须有真实证据，明确区分代码完成、离线通过、影子验证、生产启用及生产实测。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "准确合并同树完整原生/浏览器工程门禁已通过且本次不重跑；50源码映射存在。统一验收仍需分项业务、正式运行源、资源和费用实证，不能由全量CI代替。",
+      "remaining": [
+        "原101项分项静态/离线/运行/生产证据与实际业务、正式版本、资源及费用；本表未完条件不删除。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "B50"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L01",
+      "name": "行情→所有卡片",
+      "group": "C01",
+      "originalTarget": "统一发布当前行情，消费者使用相同版本。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "存在统一发布及多个独立历史缓存合同，不能仅由共享首页两端同源推断全卡片同步。未复现新的动态失败；缺的是原全范围验收证据。",
+      "remaining": [
+        "原 L01 的当前行情所有卡片仍缺完整消费者清单及同一代次逐卡对账；L38 的共享 state/mobile 证明不自动等于所有独立池/扫描/缓存都使用同版本。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L01"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L02",
+      "name": "行情→数据核验",
+      "group": "C01",
+      "originalTarget": "异常报价触发必要的独立来源核验。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "核验工具可用与异常自动触发是不同的验收事实；此轮只读未新增反例或修复。",
+      "remaining": [
+        "未找到且现有证据未证明“异常报价事件 → 必要的独立来源核验”自动触发闭环；定时抽样/手动查价不能直接替代该触发要求。",
+        "原实时独立市场核验条件未由当前只读供数证明满足。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L02"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L03",
+      "name": "行情→风控",
+      "group": "C01",
+      "originalTarget": "符合时效的价格变化触发风险监测。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "工程机制已有较完整实跑证据；保留原现场条件，不能因缺现场回执认定还需开发或直接转绿。",
+      "remaining": [
+        "原矩阵保留的真实行情自动触发及独立风险执行器现场回执未取得；现有受控原服务测试不证明自然盘中执行。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L03"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L04",
+      "name": "行情→模拟盘",
+      "group": "C01",
+      "originalTarget": "仅向通过现有成交门禁的流程提供价格证据。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "没有发现本项新的准确基线反例；属于已具备工程证据、原自然日/私密现场事实仍待核。",
+      "remaining": [
+        "原矩阵明确保留的实际模拟账本全部门禁及交易日自然回执未由本次只读生产证据满足；隔离账户不冒充生产私密账本。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L04"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L05",
+      "name": "大盘→策略",
+      "group": "C01",
+      "originalTarget": "提供有效市场环境，研究策略适用条件。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。真实供应商全覆盖、生产上线及独立收益增益仍不是该既有工程绿色的认证内容。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L05"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L06",
+      "name": "大盘→风险",
+      "group": "C01",
+      "originalTarget": "产生系统性风险观察，避免未经验证的因果结论。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。盘中现场与生产部署仍独立未认证。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L06"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L07",
+      "name": "板块→个股",
+      "group": "C01",
+      "originalTarget": "把已核验板块变化关联至有效成分股。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "源码和测试证明能拒绝已声明的矛盾，尚不足证明原“已核验板块变化 → 有效成分股”全链。未以几个代表策略替代原范围。",
+      "remaining": [
+        "原有效成分的来源/生效区间到实际股票消费的完整正向证据未齐；现有 optional sector 字段与声明成员核对不能证明全部原策略已核验成分有效期。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L07"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L08",
+      "name": "个股→板块",
+      "group": "C01",
+      "originalTarget": "研究异动贡献；采用独立聚合事件，避免与07循环。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。保留声明等权代理、全市场成分许可/覆盖及实际贡献未认证边界。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L08"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L09",
+      "name": "题材→龙头",
+      "group": "C01",
+      "originalTarget": "根据可追溯依据识别和跟踪核心候选。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "不能由 sector phase 和单次 observed-leading-return 直接宣布完整核心跟踪验收；缺证不等于必须另建跟踪系统。",
+      "remaining": [
+        "原真实题材成员和核心候选持续跟踪的逐对象档案/消费回执未齐；三/五日板块强弱描述不能直接替代核心候选的长期跟踪证明。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L09"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L10",
+      "name": "龙头→题材",
+      "group": "C01",
+      "originalTarget": "更新题材延续性观察，不重复触发09同轮计算。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。没有认证真实长期效果或因果贡献。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L10"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L11",
+      "name": "资金→板块",
+      "group": "C02",
+      "originalTarget": "使用统一口径研究板块资金变化。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "已有机制较多，当前没有新增动态失败；只读审查未取得能关闭原剩余范围的完整证据包。",
+      "remaining": [
+        "原板块有效范围及实际独立供数到全部板块消费者的完整对照回执仍缺；现有原生局部门禁不替代原全路径验收。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L11"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L12",
+      "name": "资金→个股",
+      "group": "C02",
+      "originalTarget": "补充个股资金异常证据。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "本项工程已有直接消费者及回归，剩余主要是原真实接口证据；不能把未知源时点替换成刷新时间后结案。",
+      "remaining": [
+        "原个股真实资金接口的时点、授权和异常来源回执未齐；当前生产只读快照不能认证供应商资金字段或独立来源。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L12"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L13",
+      "name": "资金→策略",
+      "group": "C02",
+      "originalTarget": "向策略提供明确时点与有效范围的资金证据。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "当前可验证的是共享合同和部分实际消费者，不把函数存在或全量 CI 成功数当作原完整策略范围证据。",
+      "remaining": [
+        "原真实策略条件使用资金证据的全范围、覆盖和独立验证回执仍缺；共享 view 合格不自动证明所有实际策略条件正确消费。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L13"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L14",
+      "name": "新闻→题材",
+      "group": "C02",
+      "originalTarget": "事件去重并识别潜在催化，区分事实与推断。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。标题或同正文多引用不被认证为独立来源或真实因果催化。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L14"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L15",
+      "name": "政策→行业",
+      "group": "C02",
+      "originalTarget": "跟踪政策来源、生效时间和可能影响范围。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。不认证政策因果或全部行业实际效果。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L15"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L16",
+      "name": "公告→风控",
+      "group": "C02",
+      "originalTarget": "识别减持、监管问询、重大风险等可核验事件。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "源码明确使用“公告标题包含风险类词语，正文及影响尚待核实”；不能把线索解释为已核实减持/问询/重大风险事件。",
+      "remaining": [
+        "原可核验公告正文到风险事实的完整证据仍缺；独立风险审批与实际通知也未由后续同 scope 回执关闭。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L16"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L17",
+      "name": "财报→个股",
+      "group": "C02",
+      "originalTarget": "新报告发布或修订后更新受影响的基本面分析。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。L18 财务风险漏消费及原 typed 风险披露反例单独保留，不据 L17 的报告更新验收宣称完整财务排雷已通过。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L17"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L18",
+      "name": "财务排雷→选股",
+      "group": "C02",
+      "originalTarget": "共享财务风险证据；缺失不等于无风险。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "acceptance-failed",
+      "currentAssessmentAfterActivation": "accepted-new",
+      "acceptedAfterActivation": true,
+      "finding": "原财务reader、完整候选、会商、风险因子、条件上下文及双端页面共享同一风险/缺证证据与hash；缺失不等于无风险。",
+      "remaining": "A21完整财报规则/真实合法数据及L26独立风险审批仍按原条款验收；不改变原分数、正式权重、计划或执行权限。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L18"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": true
+    },
+    {
+      "id": "L19",
+      "name": "竞价→盘中追踪",
+      "group": "C02",
+      "originalTarget": "保存竞价时点信号并验证后续表现。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "缺的是原后续消费和运行证明；不能由开盘价核对直接宣布盘中追踪完成，也不能把未来收盘重算当当时信号。",
+      "remaining": [
+        "未取得原“保存竞价时点信号 → 后续盘中跟踪与表现验证”的完整冻结/任务/结果档案链；现有 attachment 仅证明竞价幅度证据。",
+        "原真实 09:25 归档及自然后续盘中表现回执仍缺。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L19"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L20",
+      "name": "涨停池→题材研究",
+      "group": "C02",
+      "originalTarget": "利用同日期、同范围的有效专题数据。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。受控原服务证据没有伪称真实市场供数或生产部署。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L20"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L21",
+      "name": "炸板→风险研究",
+      "group": "C03",
+      "originalTarget": "研究题材退潮风险，不直接认定必然下跌。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。没有推导必然下跌或认证真实自然日风险效果。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L21"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L22",
+      "name": "策略→股票池",
+      "group": "C03",
+      "originalTarget": "归档带版本、依据和时间的信号。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。生产全策略自然日供数和后续收益没有由夹具认证。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L22"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L23",
+      "name": "股票池→观察监控",
+      "group": "C03",
+      "originalTarget": "按明确规则生成去重的观察任务，不擅自改用户自选配置。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "acceptance-failed",
+      "currentAssessmentAfterActivation": "implementation-incomplete",
+      "acceptedAfterActivation": false,
+      "finding": "精选、趋势、一进二、连板四个共享发布点已接原观察队列；去重、容量、来源日与真实viewer/editor权限复验通过。",
+      "remaining": "scanTrendUniverse→S.trendScan、scanSteadyUp→S.steadyUp、scanZtPre→S.ztPre三个独立榜单发布尚未接入；原push只覆盖部分行和时段，不能替代发布联动。自然日实跑单列现场未认证，不新增为工程等待条件。",
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L23"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L24",
+      "name": "选股→AI研究",
+      "group": "C03",
+      "originalTarget": "仅对需要深入分析的候选启动免费且授权的研究任务。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "保留原可用机制及权限边界，未据名称“自动研究”直接结案，也未要求另建 AI 服务。 原书允许无免费模型时沿用既有规则，缺口不是必须新增外部AI。",
+      "remaining": [
+        "尚缺原“仅对需要深入分析的候选”判定到实际免费且授权研究启动的完整触发/筛选回执；手动 GET 或所有推送观察不能直接替代。",
+        "原按需候选到零费用且授权研究的完整运行回执未齐；依原1.4第3.3节，无免费授权模型可采用既有规则/研究并明确AI分析未完成，不强制接通外部AI，也不能冒充调用模型。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L24"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L25",
+      "name": "选股→财务排雷",
+      "group": "C03",
+      "originalTarget": "复用现有财务证据，有新数据才更新。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。复用/更新机制不替代 L18 全财务风险消费。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L25"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L26",
+      "name": "选股→风险审查",
+      "group": "C03",
+      "originalTarget": "核验数据质量、信号条件及风险限制。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "未复现本项新的动态失败；本轮只读不能把抽样候选检查扩大成全原始信号验收。",
+      "remaining": [
+        "原全信号入口从候选到风险审查/独立审批链的逐入口消费证明未齐；风险分公式通过不能替代完整审批/限制证据。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L26"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L27",
+      "name": "选股→模拟盘",
+      "group": "C03",
+      "originalTarget": "只生成候选，按原有模拟流程及权限独立审批/执行。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "只读源码明确 preflight/simulator 不提交订单；不能将离线模拟成功冒充现有受权流程已实际执行。",
+      "remaining": [
+        "原实际选股候选到原模拟审批/成交的完整接线证据仍缺；分别测试离线意图和账户服务不能证明两者实际关联身份/授权完整。",
+        "原生产接线及真实模拟审批/成交现场回执未满足。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L27"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L28",
+      "name": "选股→次日复盘",
+      "group": "C03",
+      "originalTarget": "冻结全部真实入选信号并登记后续交易日任务。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "工程链已较完整，原现场条件仍在。保留全部版本与首次独立样本口径，不把同日版本数当不同独立入选，也不自动改原验收范围。",
+      "remaining": [
+        "原矩阵明确保留的真实生产全部入选、定时任务及自然交易日回执尚未取得；受控 20 日样本不替代真实自然日供数或全部真实入选覆盖。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L28"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L29",
+      "name": "多策略→综合研究",
+      "group": "C03",
+      "originalTarget": "按统一证券身份合并研究视图，保留各策略独立信号及反证。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。没有因为展示综合视图自动改变原策略或授权。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L29"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L30",
+      "name": "模拟盘→风险监控",
+      "group": "C03",
+      "originalTarget": "按私密权限检查持仓、成交、资金及账务异常。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "现有工程证据可以引用，不能为缺私密现场回执重复开发新风险服务或认定原账户已经现场验收。",
+      "remaining": [
+        "原账户真实风险检查及生产私密权限现场回执仍缺；本次生产只读公开诊断不能替代私密账本核验。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L30"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L31",
+      "name": "模拟盘→复盘",
+      "group": "C04",
+      "originalTarget": "区分策略信号、理论收益、成交和真实模拟账务。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "原要求是区分策略信号、理论收益、成交及真实模拟账务；保留原“完整账务核对及真实模拟结算待验”，不把新增净收益公式或新账户系统作为验收要求。",
+      "remaining": [
+        "完整原模拟账务/结算尚未在该日报消费者中核对消费；未取得原计划、账户、逐笔来源身份到日报结算的完整运行证明。",
+        "本轮只读没有执行新的结算反例，不能把该源码定位写成动态验收失败；也不能凭当前 snapshot 补造历史可知时点。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L31"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L32",
+      "name": "复盘→策略评估",
+      "group": "C04",
+      "originalTarget": "基于真实后续结果形成有效性证据，不直接改正式权重。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。当前重核与保存案例原回验时点在页面分别标明，受控数据不冒充真实自然日收益。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L32"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L33",
+      "name": "复盘→失败案例库",
+      "group": "C04",
+      "originalTarget": "保留失败、缺失、未成交及误判样本。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。不因当前策略源失效重写保存的原案例事实；不把 L31 未核完的真实模拟结算补造为已结算案例。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L33"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L34",
+      "name": "复盘→知识库",
+      "group": "C04",
+      "originalTarget": "沉淀可追溯、可撤回、按版本管理的研究证据。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。不宣称知识条目真实投资有效性或自动晋级。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L34"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L35",
+      "name": "知识库→AI分析",
+      "group": "C04",
+      "originalTarget": "按决策时点读取当时可知的有效资料。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。未授权/未配置不外发，源价格不得由知识引用捏造。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L35"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L36",
+      "name": "AI分析→策略研究",
+      "group": "C04",
+      "originalTarget": "输出改进假设，必须离线与影子验证。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "保留原假设与受控实验能力，不新增自动优化，不把“无自动晋级”当作已经完成全部验证。",
+      "remaining": [
+        "原 AI 分析所有入口到改进假设、离线及独立影子验证的完整同范围回执未齐；模型预测误差评估不自动等于策略影子验证。",
+        "原独立样本外/影子结果仍未认证，不能用全量测试数代替其业务证据。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L36"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L37",
+      "name": "风险→飞书",
+      "group": "C04",
+      "originalTarget": "按既有通知权限、通道及去重规则发送。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "external-blocked",
+      "currentAssessmentAfterActivation": "external-blocked",
+      "acceptedAfterActivation": false,
+      "finding": "代码侧通知规则与去重可引用既有证据；保留真实发送条件而非重开发或擅自发消息。",
+      "remaining": [
+        "原真实飞书通道及接收端回执未取得；当前授权没有允许为验收擅自外发，受控 sender 回调不能冒充实际接收。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L37"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L38",
+      "name": "业务结果→手机电脑",
+      "group": "C04",
+      "originalTarget": "投影统一的已提交结果和明确时效。",
+      "baselineRegisteredStatus": "green",
+      "baselineAssessment": "accepted-existing",
+      "currentAssessmentAfterActivation": "accepted-existing",
+      "acceptedAfterActivation": true,
+      "finding": "现有正式登记的原工程范围与证据一致；本轮未重复运行测试。不把浏览器视口仿真称为物理真机或生产部署；L01 所有独立卡片代次核验仍独立。",
+      "remaining": [],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L38"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L39",
+      "name": "数据异常→调度",
+      "group": "C04",
+      "originalTarget": "熔断、合法备用源切换、暂停不满足质量门禁的任务。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "现有工程部分不需重造治理器；原范围未齐不能凭一个默认请求路径代表全部调度，也不能通过旁路规避供应商限制。",
+      "remaining": [
+        "原其余调度消费者及跨进程预算/全部受约束调用清单未有完整验收；原真实免费授权仍未知。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L39"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    },
+    {
+      "id": "L40",
+      "name": "系统负载→技能中心",
+      "group": "C04",
+      "originalTarget": "限制非核心任务并发，保护主服务，保留恢复进度。",
+      "baselineRegisteredStatus": "yellow",
+      "baselineAssessment": "evidence-missing",
+      "currentAssessmentAfterActivation": "evidence-missing",
+      "acceptedAfterActivation": false,
+      "finding": "并发保护与恢复机制已有大量实际原生证据；原全队列/压力验收仍缺，不能因这一缺证继续扩大改造。",
+      "remaining": [
+        "原全部工作队列断点进度与实际生产资源压力的完整范围证据仍缺；若只有 admission/配置重启恢复，不应推断每种业务任务的恢复进度已保全。"
+      ],
+      "baselineEvidenceItem": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "id": "L40"
+      },
+      "recoveredPreviousAcceptance": false,
+      "newClosure": false
+    }
+  ],
+  "preservedHistory": "Original full-acceptance manifest, failed counterexamples, stage receipts and previous scopes remain unchanged."
+}
