@@ -217,11 +217,47 @@ function riskEvidence(row,{day,now=Date.now(),account,accountEvidence}={}){
   inputs:valid?{price:row.price,stop:row.levels.stop,positionPct:budget,accountLossPct:round(lossPct)}:null,
   missing:valid?[]:[reason],ruleVersion:VERSION,...flags};
 }
+// Reuse the full financial-health contract. The four original score inputs
+// remain a separate calculation: neither that score nor a complete cash/price
+// plan is an approval of the issuer's financial risks.
+function financialSelectionEvidence(financials,{code,day,now=Date.now(),financialMissing}={}){
+ const scoped=time(now)&&day===dayOf(now)&&codeOK(code);
+ const usable=scoped&&real(financials)&&financials.symbol===code&&
+  Object.values(financials.datasets||{}).every(real);
+ const health=require('./evolution-market-evidence').buildFinancialHealthEvidence({
+  financials:usable?financials:null,code,asOf:scoped?now:null});
+ if(!usable)health.sourceReason=financialMissing||'缺少同股、同截止且仍有效的原始财报回执';
+ const currentReportDate=health.metrics.find(m=>m.id==='operatingCashToProfit')?.supplierCheck?.reportDate||null;
+ const periodMismatches=health.metrics.filter(m=>m.status==='observed'&&currentReportDate&&m.evidence?.reportDate!==currentReportDate)
+  .map(m=>({id:m.id,label:m.label,reportDate:m.evidence.reportDate,expectedReportDate:currentReportDate}));
+ const missing=[...new Set([...health.missing,...periodMismatches.map(m=>m.label+'与当前财报报告期不一致'),
+  ...(health.sourceReason?[health.sourceReason]:[])])];
+ const conflicts={metrics:health.conflictingFields,disclosures:health.disclosures.conflicts,valuation:health.valuation.conflicts};
+ const riskCount=health.risks.length,requiresReview=riskCount>0||missing.length>0||Object.values(conflicts).some(v=>v.length);
+ const status=riskCount?'risk-review':requiresReview?'evidence-incomplete':'no-rule-risk-observed';
+ const label=riskCount?'财务风险待复核':requiresReview?'财务证据未齐':'已有证据未触发原财务风险规则';
+ const receipts=[...health.metrics.map(m=>m.evidence),...health.disclosures.categories.flatMap(c=>c.items.map(item=>item.evidence)),
+  ...health.valuation.metrics.flatMap(m=>[m.evidence,m.industryComparison.evidence])].filter(Boolean);
+ const times=receipts.map(e=>e.recordedAt).filter(at=>time(at)&&at<=now);
+ const evidenceHash=crypto.createHash('sha256').update(JSON.stringify({code,day,asOf:health.asOf,health})).digest('hex');
+ const review={protocol:'fayo-financial-selection-review-v1',code,day,asOf:health.asOf,evidenceHash,
+  knownAt:times.length?Math.max(...times):null,currentReportDate,periodMismatches,status,label,requiresReview,
+  reason:label+'；'+health.coverage.observed+'/'+health.coverage.total+'项财务指标，'+health.disclosures.coverage.observed+'/4类披露，'+
+   health.valuation.coverage.observed+'/3项估值；'+riskCount+'条原规则风险，'+missing.length+'项待核证据。',
+  risks:health.risks,missing,conflicts,coverage:health.coverage,disclosureCoverage:health.disclosures.coverage,
+  valuationCoverage:health.valuation.coverage,thresholdVersion:health.thresholdVersion,
+  cashQuality:health.metrics.find(m=>m.id==='operatingCashToProfit')?.supplierCheck||null,
+  absenceIsNotNoRisk:true,changesSelectionScore:false,changesOriginalGates:false,
+  requiresOriginalExecutionGate:true,productionWeightsChanged:false,...flags};
+ return {financialHealth:health,financialReview:review};
+}
 function enrichDecisionEvidence(row,{financials,financialMissing,day,now=Date.now(),account,accountEvidence}={}){
  const fundamental=fundamentalEvidence(financials,{code:row.code,day,now});
  if(financialMissing&&!financials)fundamental.reason=financialMissing+'；'+fundamental.reason;
  const liquidity=liquidityEvidence(row,{day,now}),risk=riskEvidence(row,{day,now,account,accountEvidence});
- return {...row,fundamentalEvidence:fundamental,factorScores:{...row.factorScores,fundamental,liquidity,risk}};
+ const financial=financialSelectionEvidence(financials,{code:row.code,day,now,financialMissing});
+ risk.financialReview=financial.financialReview;
+ return {...row,...financial,fundamentalEvidence:fundamental,factorScores:{...row.factorScores,fundamental,liquidity,risk}};
 }
 
 // Verify the values actually consumed by the original financial feature
@@ -294,4 +330,4 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
  }
  return {read,invalidate:code=>cache.delete(code)};
 }
-module.exports={fundamentalEvidence,liquidityEvidence,riskEvidence,enrichDecisionEvidence,createDecisionFinancialReader,usableFundingEvidence,VERSION};
+module.exports={fundamentalEvidence,liquidityEvidence,riskEvidence,financialSelectionEvidence,enrichDecisionEvidence,createDecisionFinancialReader,usableFundingEvidence,VERSION};

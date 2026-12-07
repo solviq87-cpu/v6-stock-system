@@ -55,7 +55,15 @@ const server=http.createServer(async(req,res)=>{
  if(req.method!=='GET'||!/^\/nova\/[\w/.-]+$/.test(url.pathname)||url.pathname.includes('..'))return reply(res,404,{ok:false});
  try{return reply(res,200,fs.readFileSync(path.join(publicRoot,url.pathname)),url.pathname.endsWith('.css')?'text/css':'text/javascript');}catch{return reply(res,404,{ok:false});}
 });
-const localTime=ms=>new Date(ms+28800000).toISOString().slice(0,19);
+// Chromium canonicalizes datetime-local values with an exact :00 second to
+// minute precision. Playwright's fill requires that canonical representation;
+// retain nonzero seconds so the historical cutoff remains second-exact.
+const localTime=ms=>{
+ const wall=new Date(ms+28800000).toISOString().slice(0,19);
+ return wall.endsWith(':00')?wall.slice(0,16):wall;
+};
+assert.equal(localTime(Date.parse('2026-12-07T18:27:00Z')),'2026-12-08T02:27');
+assert.equal(localTime(Date.parse('2026-12-07T18:27:05Z')),'2026-12-08T02:27:05');
 (async()=>{
  const started=Date.now();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
  try{

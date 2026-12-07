@@ -47,6 +47,27 @@ function decisionFrontEvidence(card){
     ['实际取得',r.quote?dateTime(r.quote.receivedAt):'未知'],['策略依据',r.strategyAt?dateTime(r.strategyAt):'未知'],
     ['决策计算',r.calculatedAt?dateTime(r.calculatedAt):'未知']].map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{},value))))));
 }
+export function decisionFinancialReadout(card){
+ const review=card?.financialReview,health=card?.financialHealth;
+ if(review?.protocol!=='fayo-financial-selection-review-v1'||review.code!==card.code||review.day!==card.day||
+  review.asOf!==card.calculatedAt||health?.code!==card.code||health.asOf!==review.asOf||
+  !/^[a-f0-9]{64}$/.test(review.evidenceHash||'')||card.council?.financialReview?.evidenceHash!==review.evidenceHash||
+  card.factorScores?.risk?.financialReview?.evidenceHash!==review.evidenceHash||
+  !Array.isArray(health.metrics)||health.metrics.length!==16||!Array.isArray(review.risks)||!Array.isArray(review.missing)||
+  !Array.isArray(health.disclosures?.categories)||health.disclosures.categories.length!==4||!Array.isArray(health.valuation?.metrics))return null;
+ return {review,health};
+}
+function decisionFinancialEvidence(card){
+ const review=decisionFinancialReadout(card)?.review;
+ return h('section',{'aria-label':'候选财务排雷','data-financial-status':review?.status||'unknown',
+  'data-financial-evidence-hash':review?.evidenceHash||''},
+  h('strong',{},review?.label||'财务证据待核验'),
+  h('p',{'data-financial-risk-summary':card.code},review?.risks.length?review.risks.map(r=>r.reason).join('；'):
+   review?.status==='no-rule-risk-observed'?'已有证据未触发当前财务风险规则。':'财务资料不足，暂不能核对完整风险。'),
+  review?.missing.length?h('p',{'data-financial-missing':card.code},'待核证据：'+review.missing.join('、')):null,
+  review?h('small',{class:'fy-muted'},'报告期 '+(review.currentReportDate||'未知')+' · 资料取得 '+dateTime(review.knownAt)):null,
+  h('p',{class:'fy-muted'},'缺失不等于无风险；财报得分不代表风险审批，执行仍需原门禁复核。'));
+}
 function planEvidence(card){
  const lineage=card.lineage||{},council=card.council||{},quality=card.centerQuality||lineage.quality||{},ranking=card.factorRanking;
  const components=Array.isArray(quality.quality?.components)?quality.quality.components:[];
@@ -176,6 +197,7 @@ export function createDecisionHome(ctx,brief=null){
     h('div',{},h('dt',{},'目标价'),h('dd',{},format(plan.target))),
     h('div',{},h('dt',{},'建议仓位上限'),h('dd',{},format(plan.positionPct,1)+'%'))),
    h('p',{class:'fy-muted fy-decision-risk-readout'},'风险：原计划止损 '+price(plan.stop)+'；目标价不是收益保证，仍受费用、滑点及 T+1 限制。'),
+   decisionFinancialEvidence(card),
    h('div',{class:'fy-decision-tags'},h('b',{'data-resonance':card.resonanceScore},'共振 '+card.resonanceScore+' 策略'),
     ...(card.themes||[]).slice(0,2).map(t=>h('span',{},t))),
    decisionFrontEvidence(card),

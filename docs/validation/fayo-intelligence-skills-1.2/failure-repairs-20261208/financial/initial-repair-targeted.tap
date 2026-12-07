@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: financial bridge evaluates frozen actual report features without changing their receipt clocks
+ok 1 - financial bridge evaluates frozen actual report features without changing their receipt clocks
+  ---
+  duration_ms: 28.48409
+  type: 'test'
+  ...
+# Subtest: missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score
+ok 2 - missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score
+  ---
+  duration_ms: 7.980318
+  type: 'test'
+  ...
+# Subtest: actual zero and negative financial values are assessed as values rather than missing data
+ok 3 - actual zero and negative financial values are assessed as values rather than missing data
+  ---
+  duration_ms: 3.373237
+  type: 'test'
+  ...
+# Subtest: liquidity keeps quote source time and known zero while rejecting missing units or wrong dates
+ok 4 - liquidity keeps quote source time and known zero while rejecting missing units or wrong dates
+  ---
+  duration_ms: 4.904248
+  type: 'test'
+  ...
+# Subtest: risk score traces the original plan and account and disclaims gap and T+1 execution risk
+ok 5 - risk score traces the original plan and account and disclaims gap and T+1 execution risk
+  ---
+  duration_ms: 23.428806
+  type: 'test'
+  ...
+# Subtest: archive reader requires both dataset source references, fails on corruption and bounds cached reads
+ok 6 - archive reader requires both dataset source references, fails on corruption and bounds cached reads
+  ---
+  duration_ms: 4.230883
+  type: 'test'
+  ...
+# Subtest: a later capture without financials cannot hide an archived report; as-of, identity, stale-report and full-chain corruption checks remain
+ok 7 - a later capture without financials cannot hide an archived report; as-of, identity, stale-report and full-chain corruption checks remain
+  ---
+  duration_ms: 46.248087
+  type: 'test'
+  ...
+# Subtest: financial reader verifies both original private raw files and rejects deletion, corruption, links and open permissions after cache expiry
+ok 8 - financial reader verifies both original private raw files and rejects deletion, corruption, links and open permissions after cache expiry
+  ---
+  duration_ms: 32.859454
+  type: 'test'
+  ...
+# Subtest: real receipt bridge reaches all four council views and all nine radar axes through the decision center
+ok 9 - real receipt bridge reaches all four council views and all nine radar axes through the decision center
+  ---
+  duration_ms: 74.364607
+  type: 'test'
+  ...
+# Subtest: D04 a withdrawn, conflicting, failed or timed-out funding role cannot contribute a council vote
+ok 10 - D04 a withdrawn, conflicting, failed or timed-out funding role cannot contribute a council vote
+  ---
+  duration_ms: 56.852171
+  type: 'test'
+  ...
+# Subtest: D04 legal zero funding remains evidence while contrary independent views remain visible
+ok 11 - D04 legal zero funding remains evidence while contrary independent views remain visible
+  ---
+  duration_ms: 6.791379
+  type: 'test'
+  ...
+# Subtest: F19.1 preserves cash-flow same-period values, receipt and raw identity without changing four-rule score
+ok 12 - F19.1 preserves cash-flow same-period values, receipt and raw identity without changing four-rule score
+  ---
+  duration_ms: 2.280455
+  type: 'test'
+  ...
+# Subtest: F19.1 treats zero and negative cash flow as observed values rather than missing or growth ratios
+ok 13 - F19.1 treats zero and negative cash flow as observed values rather than missing or growth ratios
+  ---
+  duration_ms: 0.501704
+  type: 'test'
+  ...
+# Subtest: F19.1 leaves missing, invalid and nonmatching quarters unknown without substituting zeros
+ok 14 - F19.1 leaves missing, invalid and nonmatching quarters unknown without substituting zeros
+  ---
+  duration_ms: 1.063921
+  type: 'test'
+  ...
+# Subtest: F19.1 refuses future receipt, stale or wrong day, synthetic or withdrawn evidence
+ok 15 - F19.1 refuses future receipt, stale or wrong day, synthetic or withdrawn evidence
+  ---
+  duration_ms: 0.681125
+  type: 'test'
+  ...
+# Subtest: F19.3/4 same-period turnover and margin evidence retains units and explicit deterioration without invented industry or valuation
+ok 16 - F19.3/4 same-period turnover and margin evidence retains units and explicit deterioration without invented industry or valuation
+  ---
+  duration_ms: 0.975933
+  type: 'test'
+  ...
+# Subtest: 31 and 33 future benchmark identities and finer cadences cannot change earlier projections
+ok 17 - 31 and 33 future benchmark identities and finer cadences cannot change earlier projections
+  ---
+  duration_ms: 23.747242
+  type: 'test'
+  ...
+# Subtest: 31 and 33 receipt aliases, explicit closing times and price-basis conflicts fail closed
+ok 18 - 31 and 33 receipt aliases, explicit closing times and price-basis conflicts fail closed
+  ---
+  duration_ms: 4.908548
+  type: 'test'
+  ...
+# Subtest: 59 audit disclosures preserve actual revision time, conflicts, missing evidence and test isolation
+ok 19 - 59 audit disclosures preserve actual revision time, conflicts, missing evidence and test isolation
+  ---
+  duration_ms: 5.617464
+  type: 'test'
+  ...
+# Subtest: 59 reuses the existing pressure collector and keeps headline clues distinct from verified facts
+ok 20 - 59 reuses the existing pressure collector and keeps headline clues distinct from verified facts
+  ---
+  duration_ms: 13.024868
+  type: 'test'
+  ...
+# Subtest: 59 valuation comparison requires contemporaneous price, disclosed fundamentals, units and membership
+ok 21 - 59 valuation comparison requires contemporaneous price, disclosed fundamentals, units and membership
+  ---
+  duration_ms: 3.538999
+  type: 'test'
+  ...
+# Subtest: 60 current price must remain in original frozen bounds and cannot be revalidated past risk barriers
+ok 22 - 60 current price must remain in original frozen bounds and cannot be revalidated past risk barriers
+  ---
+  duration_ms: 2.091926
+  type: 'test'
+  ...
+# Subtest: 60 price evidence rejects stale, late, research-only, wrong-stock and pre-plan quotations
+ok 23 - 60 price evidence rejects stale, late, research-only, wrong-stock and pre-plan quotations
+  ---
+  duration_ms: 1.635073
+  type: 'test'
+  ...
+# Subtest: 60 real plan observation remains read-only, version-bound and stops at original 14:57 entry expiry
+ok 24 - 60 real plan observation remains read-only, version-bound and stops at original 14:57 entry expiry
+  ---
+  duration_ms: 6.909349
+  type: 'test'
+  ...
+# Subtest: 59 original official announcement feed supplies research clues without inventing audit results
+ok 25 - 59 original official announcement feed supplies research clues without inventing audit results
+  ---
+  duration_ms: 2.630522
+  type: 'test'
+  ...
+# Subtest: 31 sector comparison names relative weakness, sector-following and opposing strength without probabilities
+ok 26 - 31 sector comparison names relative weakness, sector-following and opposing strength without probabilities
+  ---
+  duration_ms: 1.529966
+  type: 'test'
+  ...
+# Subtest: 60 malformed expiry, absent current rule version and test signals never become research-valid
+ok 27 - 60 malformed expiry, absent current rule version and test signals never become research-valid
+  ---
+  duration_ms: 0.688708
+  type: 'test'
+  ...
+# Subtest: 59 future or invalid parent snapshots cannot backdate typed disclosures and valuations
+ok 28 - 59 future or invalid parent snapshots cannot backdate typed disclosures and valuations
+  ---
+  duration_ms: 4.644919
+  type: 'test'
+  ...
+# Subtest: A12/A21 a withdrawn typed disclosure is unknown and cannot revive the older same disclosure
+ok 29 - A12/A21 a withdrawn typed disclosure is unknown and cannot revive the older same disclosure
+  ---
+  duration_ms: 27.090416
+  type: 'test'
+  ...
+# Subtest: A12 typed metric and valuation withdrawals suppress older values while preserving another metric
+ok 30 - A12 typed metric and valuation withdrawals suppress older values while preserving another metric
+  ---
+  duration_ms: 20.697891
+  type: 'test'
+  ...
+# Subtest: L18 the original verified raw reader feeds complete candidates and council with the same full financial risks
+ok 31 - L18 the original verified raw reader feeds complete candidates and council with the same full financial risks
+  ---
+  duration_ms: 90.110113
+  type: 'test'
+  ...
+# Subtest: same-receipt check preserves source ratio units, real zero and original decision clock
+ok 32 - same-receipt check preserves source ratio units, real zero and original decision clock
+  ---
+  duration_ms: 24.226839
+  type: 'test'
+  ...
+# Subtest: mismatched scale, missing inputs, financial institutions and nonpositive denominators retain distinct reasons
+ok 33 - mismatched scale, missing inputs, financial institutions and nonpositive denominators retain distinct reasons
+  ---
+  duration_ms: 6.672048
+  type: 'test'
+  ...
+# Subtest: a new revision revokes a prior value, as-of replay retains it and a later receipt of the old revision cannot restore it
+ok 34 - a new revision revokes a prior value, as-of replay retains it and a later receipt of the old revision cannot restore it
+  ---
+  duration_ms: 8.633627
+  type: 'test'
+  ...
+# Subtest: compatible historical archives without the corroborating fields remain unknown; generated records cannot satisfy the field
+ok 35 - compatible historical archives without the corroborating fields remain unknown; generated records cannot satisfy the field
+  ---
+  duration_ms: 1.120295
+  type: 'test'
+  ...
+# Subtest: existing research strategy consumes the corroborated fact and retains the independent free cash flow requirement
+ok 36 - existing research strategy consumes the corroborated fact and retains the independent free cash flow requirement
+  ---
+  duration_ms: 12.946877
+  type: 'test'
+  ...
+# Subtest: two internally consistent but different values under one day-precision revision remain conflicting
+ok 37 - two internally consistent but different values under one day-precision revision remain conflicting
+  ---
+  duration_ms: 1.529958
+  type: 'test'
+  ...
+# Subtest: a typed copy from the same F10 source cannot replace withdrawn or missing corroboration
+ok 38 - a typed copy from the same F10 source cannot replace withdrawn or missing corroboration
+  ---
+  duration_ms: 1.962468
+  type: 'test'
+  ...
+# Subtest: same-report operating diagnostics require general industry, explicit fields and as-of revisions
+ok 39 - same-report operating diagnostics require general industry, explicit fields and as-of revisions
+  ---
+  duration_ms: 3.90255
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 509.391272

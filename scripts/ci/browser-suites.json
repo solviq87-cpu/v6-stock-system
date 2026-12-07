@@ -210,5 +210,8 @@
   ],
   [
     "scripts/ui-model-library-context-check.js"
+  ],
+  [
+    "scripts/fayo-financial-selection-browser-check.cjs"
   ]
 ]

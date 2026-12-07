@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: 20 existing local workflows retain exact candidate IDs and independently checked file receipts
+ok 1 - 20 existing local workflows retain exact candidate IDs and independently checked file receipts
+  ---
+  duration_ms: 162.02447
+  type: 'test'
+  ...
+# Subtest: changed shared evidence invalidates each dependent workflow and missing readers fail closed
+ok 2 - changed shared evidence invalidates each dependent workflow and missing readers fail closed
+  ---
+  duration_ms: 47.730207
+  type: 'test'
+  ...
+# Subtest: workflow evidence cannot confer rights, change policies, use unsafe paths or hide remaining gates
+ok 3 - workflow evidence cannot confer rights, change policies, use unsafe paths or hide remaining gates
+  ---
+  duration_ms: 101.035737
+  type: 'test'
+  ...
+# Subtest: original governance consumes the expanded inventory without asserting runtime or production acceptance
+ok 4 - original governance consumes the expanded inventory without asserting runtime or production acceptance
+  ---
+  duration_ms: 32.683059
+  type: 'test'
+  ...
+# Subtest: ten original reference items retain exact source and native receipt identities without execution authority
+ok 5 - ten original reference items retain exact source and native receipt identities without execution authority
+  ---
+  duration_ms: 154.747662
+  type: 'test'
+  ...
+# Subtest: recorded reference receipts require a reader and changed shared files invalidate all dependent views
+ok 6 - recorded reference receipts require a reader and changed shared files invalidate all dependent views
+  ---
+  duration_ms: 58.207293
+  type: 'test'
+  ...
+# Subtest: reference evidence cannot admit private paths, fabricated approval, skipped tests, duplicate identity or malformed references
+ok 7 - reference evidence cannot admit private paths, fabricated approval, skipped tests, duplicate identity or malformed references
+  ---
+  duration_ms: 74.118788
+  type: 'test'
+  ...
+# Subtest: reference blob reader uses real byte identity, bounds reads and refuses unsafe paths or symlinks
+ok 8 - reference blob reader uses real byte identity, bounds reads and refuses unsafe paths or symlinks
+  ---
+  duration_ms: 3.606594
+  type: 'test'
+  ...
+# Subtest: A43 invalid proposal declarations, accessors and proxy traps cannot become reviewed permissions
+ok 9 - A43 invalid proposal declarations, accessors and proxy traps cannot become reviewed permissions
+  ---
+  duration_ms: 2.833353
+  type: 'test'
+  ...
+# Subtest: A40 malformed UTF8 and contradictory raw financial identity do not enter extracted data
+ok 10 - A40 malformed UTF8 and contradictory raw financial identity do not enter extracted data
+  ---
+  duration_ms: 3.211286
+  type: 'test'
+  ...
+# Subtest: A41 both private receipt aliases are considered, receiver status stays unconfirmed
+ok 11 - A41 both private receipt aliases are considered, receiver status stays unconfirmed
+  ---
+  duration_ms: 1.184171
+  type: 'test'
+  ...
+# Subtest: A36 repeated frozen security yields one disputed observation, not two outcomes
+ok 12 - A36 repeated frozen security yields one disputed observation, not two outcomes
+  ---
+  duration_ms: 2.467206
+  type: 'test'
+  ...
+# Subtest: A42 explicit duplicate settled identity is not an independent sample
+ok 13 - A42 explicit duplicate settled identity is not an independent sample
+  ---
+  duration_ms: 0.763427
+  type: 'test'
+  ...
+# Subtest: B18 shared rank vectors preserve tie and inverse relationships, reject sparse cross section
+ok 14 - B18 shared rank vectors preserve tie and inverse relationships, reject sparse cross section
+  ---
+  duration_ms: 8.886122
+  type: 'test'
+  ...
+# Subtest: A34 same-clock policy revisions cannot support a current declaration by arbitrary order
+ok 15 - A34 same-clock policy revisions cannot support a current declaration by arbitrary order
+  ---
+  duration_ms: 2.437181
+  type: 'test'
+  ...
+# Subtest: 51 candidates are counted once and route entitlement is not implied
+ok 16 - 51 candidates are counted once and route entitlement is not implied
+  ---
+  duration_ms: 13.094784
+  type: 'test'
+  ...
+# Subtest: duplicate aliases and missing candidates are rejected
+ok 17 - duplicate aliases and missing candidates are rejected
+  ---
+  duration_ms: 4.519272
+  type: 'test'
+  ...
+# Subtest: fees, auto-enable, unknown routes and unsafe evidence paths are rejected
+ok 18 - fees, auto-enable, unknown routes and unsafe evidence paths are rejected
+  ---
+  duration_ms: 6.392541
+  type: 'test'
+  ...
+# Subtest: mutating modes are rejected; absence remains absence
+ok 19 - mutating modes are rejected; absence remains absence
+  ---
+  duration_ms: 1.991191
+  type: 'test'
+  ...
+# Subtest: fixed documentation and license observations do not imply approved versions or entitlement
+ok 20 - fixed documentation and license observations do not imply approved versions or entitlement
+  ---
+  duration_ms: 5.122233
+  type: 'test'
+  ...
+# Subtest: invalid pins, fabricated license labels, escaping paths and duplicate or unrelated resource links are refused
+ok 21 - invalid pins, fabricated license labels, escaping paths and duplicate or unrelated resource links are refused
+  ---
+  duration_ms: 13.341804
+  type: 'test'
+  ...
+# Subtest: original A17 A23 A28 A39 A44 A45 share registered routes and cannot activate unreviewed external candidates
+ok 22 - original A17 A23 A28 A39 A44 A45 share registered routes and cannot activate unreviewed external candidates
+  ---
+  duration_ms: 265.509776
+  type: 'test'
+  ...
+# Subtest: B11 repository clone suffix and case aliases cannot register a second candidate
+ok 23 - B11 repository clone suffix and case aliases cannot register a second candidate
+  ---
+  duration_ms: 2.304035
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 644.883546

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "originalTaskId": "L23",
+  "asOfShanghai": "2026-12-08T01:45:12.814473+08:00",
+  "sourceBaseline": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "scope": "four original shared stock-pool publishers plus original private observation queue",
+  "publicationSources": [
+    "candidate-pool",
+    "trend-pool",
+    "yier",
+    "lianban"
+  ],
+  "baselineHttp": {
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "skipped": 0,
+    "published": 1,
+    "queueBefore": 0,
+    "queueAfter": 0
+  },
+  "finalRelatedTests": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "finalCommand": "node --test --test-reporter=tap V6_BO/tests/http-bootstrap.test.js V6_BO/tests/paper-coherent-row.test.js V6_BO/tests/candidate-scan-flight.test.js V6_BO/tests/stock-observation-refresh-authority.test.js V6_BO/tests/stock-observation-pool-publication.test.js",
+  "nativeSyntaxChecked": [
+    "V6_BO/server.js",
+    "V6_BO/src/core/stock-observation-queue.js",
+    "V6_BO/src/core/stock-observation-monitor.js"
+  ],
+  "diffWhitespaceChecked": true,
+  "intakeCapacity": 1000,
+  "intakeCapacityScope": "same as existing durable queue; controlled 1001 concurrent inputs and duplicate 1000 enforce one 1000-entry lane; original real-disk 1000-capacity regression retained",
+  "changedFiles": [
+    {
+      "path": "V6_BO/server.js",
+      "bytes": 2013916,
+      "sha256": "ec4500fa5b66e052619d60200c17eba71449d3c5828907f4a72d84f4474a8f38"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-queue.js",
+      "bytes": 22883,
+      "sha256": "e1457e9ede6fa3e53dfaa777dd9f8e317e18049afe22da5ee2215bc9a8dd4d10"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-monitor.js",
+      "bytes": 7726,
+      "sha256": "9a675e3bce5ca143add36a93dc0a43236fe39521cbd047169ab111dcc5b2ea62"
+    },
+    {
+      "path": "V6_BO/tests/stock-observation-pool-publication.test.js",
+      "bytes": 13076,
+      "sha256": "d468a5cd2577b70c13bfc658fd095ed1e864b420e2441d12984725d9e9e3dc87"
+    },
+    {
+      "path": "V6_BO/tests/helpers/stock-observation-pool-fixture.cjs",
+      "bytes": 2618,
+      "sha256": "66b47b1111bab2a32141d51ea698525b3f057ebd77b9b7c51db02ed05533a55f"
+    },
+    {
+      "path": "V6_BO/tests/stock-observation-refresh-authority.test.js",
+      "bytes": 3211,
+      "sha256": "9aadbeb2d2b0a3a348e4f5653c43554d3517bc361b4902e330d56ed7de308a88"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/README.md",
+      "bytes": 7606,
+      "sha256": "14fa833fd918c12d73441e429823ad6b4b40d209244f4da972ac9a066d835d9c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/actual-refresh-authority.tap",
+      "bytes": 3333,
+      "sha256": "81f52ba1e65bf8ab444a34ba46bda7b5c9407d87f1f913a2c7387e5decc0e08b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/authorization-final.tap",
+      "bytes": 12713,
+      "sha256": "e968d8b3ef2cfa4052cd2175f3fdaa946620f435419392d07253088ce1bc89f9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/authorization-order-first-fail.tap.gz",
+      "bytes": 731618,
+      "sha256": "41cf038f9d27d2b2a1cf1eb26d211f6e3aad63cdc7b755843e1c9a4c774adf96"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/baseline-http.log.gz",
+      "bytes": 663,
+      "sha256": "494149e09a62b31bb06587077c2d91dd3d391ccd5c59e31f269d7ec7fedb1ca3"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/http-boundaries-final.tap",
+      "bytes": 1919,
+      "sha256": "6c5048d4196ce329e9e0a4b7e0600a507fdbef2f9490c1b38169d14a9899cb3a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/independent-readonly-refresh-baseline.json",
+      "bytes": 1543,
+      "sha256": "ce79b466643012ee7e3345a98e000efe11bffda08cecac785ecbce16f788663e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/independent-readonly-refresh-fixed.json",
+      "bytes": 571,
+      "sha256": "6edbcca6f249b214052a23b1041b1f822c51b640be915eee1401e1edf0409a85"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/targeted-after-intake.tap",
+      "bytes": 17490,
+      "sha256": "1ec679acd170f6baf243ab60c6fd64f50c18046e60ae63abed993dddfc74f298"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/targeted-final.tap.gz",
+      "bytes": 4316,
+      "sha256": "41be9b83610717165c7edbd567297b55c2523d25e2f2e0056e3511af8ddc4fed"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/targeted-first.log.gz",
+      "bytes": 2061,
+      "sha256": "311f42687e964da41acceb8835c92bdc2e4fa8c279d56a13ecf8eb01670625df"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/viewer-scope-first.tap",
+      "bytes": 4287,
+      "sha256": "e269929842041af0c04f9a3b0b29791078139c77d738aa1cc11d8b5f871cc6b5"
+    }
+  ],
+  "declaredOriginalTaskClosed": false,
+  "newScheduler": false,
+  "viewerReadStartsCapture": false,
+  "selfWatchlistChanged": false,
+  "productionDeployed": false,
+  "sentMessages": false,
+  "realTrades": false,
+  "additionalFees": false,
+  "remaining": [
+    "other original automatic producer coverage",
+    "natural trading-day capture evidence",
+    "exact integrated full CI and original browser gate"
+  ],
+  "rollback": "Keep the compatible queue reader and monitor origin mapping after any future production stock-pool-publication intent has been written; pause via existing opt-in authority before rollback; preserve all original and newly written legal archives.",
+  "previousIntakeStageRelatedTests": {
+    "tests": 68,
+    "pass": 68,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "previousIntakeStageCommand": "node --test --test-reporter=tap V6_BO/tests/stock-observation-pool-publication.test.js V6_BO/tests/stock-observation-queue.test.js V6_BO/tests/stock-observation-monitor.test.js V6_BO/tests/fayo-r-observation-monitor-role.test.js V6_BO/tests/stock-observation-authority-http.test.js V6_BO/tests/stock-observation-classification-revisions.test.js V6_BO/tests/candidate-scan-flight.test.js V6_BO/tests/auction-resonance-read-isolation.test.js",
+  "viewerRefreshAuthorization": {
+    "productRoute": "/api/refresh",
+    "modules": [
+      "yier",
+      "lianban",
+      "all",
+      "pool"
+    ],
+    "roles": [
+      "viewer",
+      "editor"
+    ],
+    "tests": 8,
+    "viewerPrivateIntents": 0,
+    "viewerCaptureAttempts": 0,
+    "viewerMonitorRunning": false,
+    "editorIntentCounts": [
+      1,
+      1,
+      2,
+      1
+    ],
+    "singleFlightCapturesOriginalCaller": true,
+    "permissionRulesChanged": false,
+    "previousSourceBeforeHookOrderAdjustment": "8bd42e9ff306468d40013031946f8e50b71ef0c24baece9c320408ffc3fcc6f5",
+    "finalServerSha256": "ec4500fa5b66e052619d60200c17eba71449d3c5828907f4a72d84f4474a8f38"
+  }
+}

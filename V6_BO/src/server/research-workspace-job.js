@@ -80,7 +80,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     let manual=null,pickReview=null;
     try{const ledger=require('../core/manual-decision-loop').view(p.manualRoot);
       manual={revision:ledger.revision,positions:ledger.positions};}catch{}
-    try{pickReview=require('../core/daily-pick-review').dailyReview(p);
+    try{pickReview=require('../core/daily-pick-review').dailyReview({...p,includeAccountReview:false});
       delete pickReview.rows;delete pickReview.diagnostics;}catch{}
     return {ok:true,result:{manual,pickReview}};
   }

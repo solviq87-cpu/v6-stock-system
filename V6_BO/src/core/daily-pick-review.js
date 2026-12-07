@@ -235,15 +235,19 @@ function frozenRevision({root,day,code,revision,now=Date.now()}){
  return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
   role:row.role,reason:row.reason,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
 }
-function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize}){
+function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false}){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
  day=day||previous;
  if(!day)return {status:'calendar-unknown',day:null,rows:[],counts:null};
+ // A real holding need not have appeared in the frozen selection. Read the
+ // original manual journal separately; never add it to the selected sample,
+ // its outcome hash, or the five-window performance denominator.
+ const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,day,now})}:{};
  const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
   e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
- if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null};
+ if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,...account};
  const first=new Map();
  for(const event of frozen){
   for(const row of [...event.data.selected,...event.data.controls]){
@@ -316,7 +320,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
  const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
  const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth);
- const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false};
+ const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,...account};
  if(save){
   const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
   const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
@@ -343,7 +347,7 @@ function readPickReviewResearch(options={}){
  const bySource=new Map();for(const event of history){const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];group.push(event);bySource.set(key,group);}
  const calendars=new Map();
  for(const day of expectedDays){
-  let review;try{review=day===result.day?result:dailyReview({...options,day,now,save:false});}
+  let review;try{review=day===result.day?result:dailyReview({...options,day,now,save:false,includeAccountReview:false});}
   catch{reviews.push({day,status:'unavailable',rows:[]});continue;}
   // Current research must recheck the original observations; immutable saved
   // receipts still remain available in the normal dated review above.
