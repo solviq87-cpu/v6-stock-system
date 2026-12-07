@@ -9,6 +9,7 @@ const dayOfSession=(s,at)=>{
 };
 const activePhase=s=>s?.openDay===true&&(s.minute>=570&&s.minute<690||s.minute>=780&&s.minute<897);
 const {nextReviewSlot}=require('../core/pick-review-horizons');
+const {validRadarDemand}=require('../core/radar-review-demand');
 const {digest}=require('../core/research-workspace-store');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 const minute=60000,successCooldown=6*60*minute;
@@ -23,7 +24,7 @@ function historyReceipt(reply,due){
 }
 function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()=>[],options,now=Date.now}){
  const attempts=new Map();
- let flight=null,lastKey=null,cursor='',lastSweep=0,prioritySlot=0,lastClock=0;
+ let flight=null,lastKey=null,cursor='',lastSweep=0,prioritySlot=0,lastClock=0,radarCursor=null,preferRadar=false;
  async function sweep(){
    const epoch=noticeAuthorityVersion(),at=now();
    if(!stamp(at)||at<lastClock||!enabled())return;
@@ -48,7 +49,8 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
     if(!result.ok)throw Error('当次选股尚未冻结');
     if(current())lastKey=key;
    }else if(at-lastSweep>=60000){
-    const result=await job({...options(),action:'daily-pick-update',after:cursor,prioritySlot,through:aShareCalendarDate(at),indexSeries:indices(),guardWorkspaceWrite:true},{authorize:current});
+    const config=options();
+    const result=await job({...config,action:'daily-pick-update',after:cursor,prioritySlot,through:aShareCalendarDate(at),indexSeries:indices(),guardWorkspaceWrite:true,...(config.radarRoot?{radarReviewCursor:radarCursor}:{})},{authorize:current});
     if(!result.ok)throw Error('到期观察尚未补齐');
     if(!current())return;
     if(!result.result||typeof result.result!=='object')throw Error('到期观察回执无效');
@@ -56,8 +58,20 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
     if(result.result.backlog)cursor=result.result.day||'';
     prioritySlot=nextReviewSlot(prioritySlot);lastSweep=at;
     for(const [key,attempt] of attempts)if(attempt.expires<=at)attempts.delete(key);
-    const due=result.result.needed?.find(row=>typeof row?.symbol==='string'&&/^[0-9]{6}$/.test(row.symbol)&&['eastmoney','tencent'].includes(row.provider)&&
-     (attempts.get(row.provider+'/'+row.symbol)?.retryAt??0)<=at);
+    const radar=config.radarRoot&&validRadarDemand(result.result.radarReview,{day,now:lastClock})?result.result.radarReview:null;
+    const keyOf=row=>row.provider+'/'+row.symbol;
+    const eligible=row=>typeof row?.symbol==='string'&&/^[0-9]{6}$/.test(row.symbol)&&['eastmoney','tencent'].includes(row.provider)&&
+     (attempts.get(keyOf(row))?.retryAt??0)<=at;
+    const original=Array.isArray(result.result.needed)?result.result.needed.find(eligible):null;
+    const radarDue=radar?.needed.find(eligible);
+    // Stay on a page while any demand is still eligible. Move on only when
+    // its available candidates were handled, cooled down or no longer needed.
+    if(radar&&!radarDue)radarCursor=radar.nextCursor;
+    // Fair sharing of the original single collection slot; the same source/code
+    // uses the same retry state, including when both streams request it.
+    const distinct=original&&radarDue&&keyOf(original)!==keyOf(radarDue);
+    const due=distinct&&preferRadar?radarDue:original||radarDue;
+    if(distinct&&due&&collect)preferRadar=!preferRadar;
     if(due&&collect&&current()){
      const key=due.provider+'/'+due.symbol;
      let status='failed';

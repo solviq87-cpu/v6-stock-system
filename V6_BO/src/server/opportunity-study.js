@@ -10,6 +10,8 @@ const {marketFrame,scoreObservation,qualityOf}=require('../core/opportunity-visu
 const {quoteUseEligibility}=require('../core/quote-observation-view');
 const {validateWatch,applyWatch}=require('../core/opportunity-watch');
 const {aShareCalendarDate:dayOf}=require('../core/a-share-calendar');
+const {readResearchCalendar,symbolExchange}=require('../core/research-calendar-source');
+const {projectPublicLifecycle}=require('../core/radar-public-lifecycle');
 const codeOk=c=>typeof c==='string'&&/^\d{6}$/.test(c);
 const dayOk=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -128,7 +130,7 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
   while(historyCache.size&&(historyCache.size>=160||occupied>maxBytes)){const key=historyCache.keys().next().value;occupied-=historyCache.get(key).bytes;historyCache.delete(key);}
   if(bytes<=maxBytes)historyCache.set(directory,{id,rows,bytes});return rows;
  }
- function readCode(date,code,until,publicOnly){
+ function readCode(date,code,until,publicOnly,calendarCache=new Map()){
   const time=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
   const visible=records(date,code).filter(record=>{const e=record.evidence,s=e.inputs.metrics.opportunityRadar;
    return [record.recordedAt,e.capturedAt,s.observedAt].every(t=>time(t)&&t<=until)&&(!publicOnly||s.publicMarketDiscovery===true);});
@@ -159,7 +161,11 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
    last.price>0&&last.quoteSource&&!last.negativeEvidence?.length;
   const liveQuote=eligible?{price:last.price,quoteAt:last.quoteAt,receivedAt:last.receivedAt,source:last.quoteSource,pct:last.pct}:
    {price:null,quoteAt:null,receivedAt:null,source:null,pct:null};
-  return {code,name:item.name,day:date,sector:item.sector,concepts:item.concepts||[],discoveredAt:firstLiveAt,firstLiveAt,discoveryQuote,liveQuote,events,queues:[],queue:null,scores:load().scores.filter(s=>s.code===code&&dayOf(s.at)===date&&s.at<=until)};
+  const exchange=symbolExchange(code),calendarKey=exchange&&exchange+':'+until;
+  if(calendarKey&&!calendarCache.has(calendarKey))calendarCache.set(calendarKey,readResearchCalendar({asOf:until,symbol:code}));
+  const calendar=calendarKey?calendarCache.get(calendarKey):null;
+  const publicLifecycle=projectPublicLifecycle(visible,{day:date,code,until,calendar});
+  return {code,name:item.name,day:date,sector:item.sector,concepts:item.concepts||[],discoveredAt:firstLiveAt,firstLiveAt,discoveryQuote,liveQuote,events,queues:[],queue:null,scores:load().scores.filter(s=>s.code===code&&dayOf(s.at)===date&&s.at<=until),publicLifecycle};
  }
  function research({day,fromDay,code,until=clock(),step,publicOnly=true,pushes=[]}){
   const now=clock();day ||= dayOf(until);
@@ -176,7 +182,8 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
    for(const [d,c] of selected){const r=readCode(d,c,now,publicOnly);if(r)times.push(...r.events.map(e=>e.at),...r.scores.map(s=>s.at));}
    const next=times.filter(t=>step==='next'?t>until:t<until);if(next.length)until=next.reduce((v,t)=>step==='next'?Math.min(t,v):Math.max(t,v));
   }
-  const rows=selected.map(([d,c])=>readCode(d,c,until,publicOnly)).filter(Boolean);
+  const calendarCache=new Map();
+  const rows=selected.map(([d,c])=>readCode(d,c,until,publicOnly,calendarCache)).filter(Boolean);
   // Only a recorded P03 message referencing an already visible original signal
   // may appear. A channel submission cannot certify receipt at a device.
   if(!publicOnly)for(const row of rows){

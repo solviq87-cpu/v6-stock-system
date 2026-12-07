@@ -19,6 +19,7 @@
 //      取数失败时（东财限流）auctionTicksFor 不缓存 → ⑦⑭ 退化为 unknown，绝不算成"不符合"。
 
 const A = require('./analysis.js');
+const {createNativePatternReceipt}=require('./src/core/native-pattern-receipt');
 
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const positive = v => finite(v) && v > 0;
@@ -88,7 +89,7 @@ function linreg(ys) {
 const R = (ok, val, note) => ({ ok: !!ok, val, note });
 const U = note => ({ ok: false, unknown: true, val: null, note });
 
-function check(o, cfg) {
+function check(o, cfg, receipt) {
   const { stock, rows, sector, auction, profitRatio } = o;
   const out = [];
   const push = (i, name, r) => out.push({ i, name, ...r });
@@ -107,7 +108,7 @@ function check(o, cfg) {
   }
   // ③ 均线多头排列 / 粘合后突破 / 上升通道（三选一即算符合）
   {
-    if(!usableBars(rows,60,'close',positive)){push(3,'均线多头/粘合突破/上升通道',U('缺完整60根有效收盘价'));}
+    if(!usableBars(rows,60,'close',positive)){receipt?.group3();push(3,'均线多头/粘合突破/上升通道',U('缺完整60根有效收盘价'));}
     else {
       const c = +rows[rows.length - 1].close;
       const m5 = maOf(rows, 5), m10 = maOf(rows, 10), m20 = maOf(rows, 20), m60 = maOf(rows, 60);
@@ -117,6 +118,7 @@ function check(o, cfg) {
       const glueBreak = spread != null && spread < cfg.glueSpread && c > mx;
       const lr=linreg(rows.slice(-20).map(r=>r.close));
       const channel = lr.slope != null && lr.slope > 0 && lr.r2 != null && lr.r2 >= cfg.channelR2;
+      receipt?.group3({m5,m10,m20,m60,close:c,spread,bull,glueBreak,slope:lr.slope,r2:lr.r2,channel});
       const ok = bull || glueBreak || channel;
       const why = [bull ? '多头排列' : null, glueBreak ? `粘合突破(均线离散${n1(spread)}%)` : null, channel ? `上升通道(R²${n2(lr.r2)})` : null].filter(Boolean);
       push(3, '均线多头/粘合突破/上升通道', R(ok, ok ? why.join('+') : `离散${n1(spread)}%·R²${n2(lr.r2)}`, ok ? why.join(' + ') : '三者都不满足'));
@@ -229,11 +231,14 @@ function check(o, cfg) {
   {
     if(!Array.isArray(rows)||rows.length<61||!rows.slice(-61,-1).every(r=>positive(r?.high))||
       !positive(rows.at(-1)?.close)||!nonnegative(rows.at(-1)?.volume)||!positive(rows.at(-2)?.volume)){
+      receipt?.volume13();
       push(13,'倍量过左峰',U('需要完整前60日高点及有效两日成交量'));
     }else{
       const last=rows.at(-1),prev=rows.at(-2),vr=last.volume/prev.volume;
       const hi60=Math.max(...rows.slice(-61,-1).map(r=>r.high)),over=last.close>hi60;
-      push(13,'倍量过左峰',finite(vr)?R(vr>=cfg.volRatio&&over,n2(vr),
+      const matched=finite(vr)?vr>=cfg.volRatio&&over:false;
+      receipt?.volume13({vr,hi60,close:last.close,matched});
+      push(13,'倍量过左峰',finite(vr)?R(matched,n2(vr),
         `量比昨日 ${n2(vr)}倍（需≥${cfg.volRatio}） · 突破60日高点 ${over?'是':'否'}`):U('量比无效'));
     }
   }
@@ -273,9 +278,10 @@ const DEFAULTS = {
 };
 
 // 主入口：给一只票打分
-function evaluateOne(o, cfg) {
+function evaluateOne(o, cfg, options) {
   const c = Object.assign({}, DEFAULTS, cfg || {});
-  const items = check(o, c);
+  const receipt=options?.includePatternEvidence===true?createNativePatternReceipt(o.rows,c):null;
+  const items = check(o, c, receipt);
   const hits = items.filter(x => x.ok && !x.unknown);
   const miss = items.filter(x => !x.ok && !x.unknown);
   const unknown = items.filter(x => x.unknown);
@@ -295,6 +301,7 @@ function evaluateOne(o, cfg) {
     hitList: hits.map(x => x.i), missList: miss.map(x => x.i), unknownList: unknown.map(x => x.i),
     excluded: excluded.length ? excluded.map(x => x.note) : [],
     items,
+    ...(receipt?{patternEvidence:receipt.finish()}:{}),
   };
 }
 

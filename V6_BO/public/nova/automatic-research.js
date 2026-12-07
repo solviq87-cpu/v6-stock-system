@@ -21,7 +21,7 @@ export function readAutomatic(ctx,symbol=researchCode(ctx)){
 }
 export function automaticSummary(x){
  return {symbol:x.symbol,name:x.name,tradeDate:x.tradeDate,provider:x.provider,status:x.name+' '+x.symbol+' · '+x.tradeDate,
-  note:'已读取 '+x.stock.bars.length+' 根日线 · '+x.source,observations:x.observations,...(x.publicReview?{publicReview:x.publicReview}:{})};
+  note:'已读取 '+x.stock.bars.length+' 根日线 · '+x.source,observations:x.observations,...(x.patternReadout?{patternReadout:x.patternReadout}:{}),...(x.publicReview?{publicReview:x.publicReview}:{})};
 }
 // The shell already manages market hours, visibility, reconnect and route cancellation.
 export function onResearchRead(ctx,run,invalidate=()=>{}){

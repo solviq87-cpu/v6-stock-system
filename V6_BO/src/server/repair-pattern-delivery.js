@@ -10,6 +10,7 @@ const DOMAIN = 'repair-pattern-delivery-v1';
 const RETRY_COOLDOWN_MS = 5 * 60000;
 const QUEUE_CONFIRMATION_MS = 30000;
 const MAX_ATTEMPTS = 3;
+const RECEIPT_READ_LOCK_ATTEMPTS = 4;
 const eventIdOk = value => typeof value === 'string' && /^repair-event-[a-f0-9]{28}$/.test(value);
 const signalIdOk = value => typeof value === 'string' && /^repair-[a-f0-9]{28}$/.test(value);
 const hashOk = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -123,10 +124,20 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
     store.privateRoot(rootPath);
     return path.join(rootPath, store.digest(eventId));
   };
-  function load(eventId, asOf) {
-    // Read the entire retained chain, then check the clock. Filtering by a
-    // rolled-back asOf before checking could hide a reservation and send twice.
-    return decode(store.readEventsWithGuard(directory(eventId)), eventId, asOf);
+  function load(eventId, asOf, {retryBusy = false} = {}) {
+    // Read the entire retained chain, then check the original cutoff. Only the
+    // receipt writer may retry explicit temporary contention on the same kernel
+    // guard; never retry corruption, identity changes or clock/authority errors.
+    const dir = directory(eventId);
+    for (let attempt = 1; ; attempt++) {
+      let records;
+      try { records = store.readEventsWithGuard(dir); }
+      catch (error) {
+        if (!retryBusy || error?.lockCode !== 'ACCOUNT_BUSY' || attempt >= RECEIPT_READ_LOCK_ATTEMPTS) throw error;
+        continue;
+      }
+      return decode(records, eventId, asOf);
+    }
   }
   function read(eventId, {asOf} = {}) {
     const now = nowOf(asOf);
@@ -191,7 +202,7 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
     // without a second queue, timer, transport retry or unbounded busy loop.
     for (let retry = 0; retry < 12; retry++) {
       const now = retry ? nowOf() : firstAt;
-      const state = load(eventId, now), attempt = state.attempts.find(item => item.deliveryId === reservation.deliveryId);
+      const state = load(eventId, now, {retryBusy: true}), attempt = state.attempts.find(item => item.deliveryId === reservation.deliveryId);
       if (!attempt || attempt.eventFingerprint !== reservation.eventFingerprint ||
           attempt.attempt !== reservation.attempt || attempt.queuedAt !== reservation.queuedAt)
         throw Error('修复通知回执不属于原预留');
@@ -209,10 +220,11 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
             return !!retained && retained.eventFingerprint === attempt.eventFingerprint;
           }
         });
-        return {...read(eventId), recorded: true};
+        const readAt = nowOf();
+        return {...projection(load(eventId, readAt, {retryBusy: true}), readAt), recorded: true};
       } catch (error) {
         if (!/版本冲突|同请求ID内容冲突|^账户正在处理其他请求$/.test(error.message) && error.code !== 'WORKSPACE_AUTHORIZATION') throw error;
-        const at = nowOf(), latest = load(eventId, at);
+        const at = nowOf(), latest = load(eventId, at, {retryBusy: true});
         const retained = latest.attempts.find(item => item.deliveryId === attempt.deliveryId);
         if (retained?.receipts.some(old => old.signature === signature)) return {...projection(latest, at), recorded: false};
         if (isPrimary() !== true) return {...projection(latest, at), recorded: false, reason: 'replica-read-only'};

@@ -33,7 +33,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const sameAuthority=()=>authority===noticeAuthorityVersion();
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
- const readOnly=!payload.input&&['home-account-read','daily-pick-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
+ const readOnly=!payload.input&&['home-account-read','daily-pick-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
  const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['daily-pick-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
@@ -84,6 +84,8 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       delete pickReview.rows;delete pickReview.diagnostics;}catch{}
     return {ok:true,result:{manual,pickReview}};
   }
+  if(p.action==='radar-next-session-read')return {ok:true,result:require('../core/radar-next-session-review').readRadarNextSessionReview(p)};
+  if(p.action==='radar-strategy-cohort-read')return {ok:true,result:require('../core/radar-strategy-cohort').readRadarStrategyCohort(p)};
   if(['daily-pick-read','daily-pick-freeze','daily-pick-update'].includes(p.action)){
     const api=require('../core/daily-pick-review');
     if(p.action==='daily-pick-read'){
@@ -98,11 +100,20 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }
     const dates=require('../core/research-calendar-source').readResearchCalendar({asOf:Date.now(),calendarFile:p.calendarFile}).tradeDates;
     const {day,backlog}=api.dueReviewDay(api.dateList(p.root),dates,p);
-    if(!day)return {ok:true,result:{day:null}};
-    const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
-    const needed=result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
-      row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
-    return {ok:true,result:{day,backlog,hash:result.reviewHash,needed}};
+    let output={day:null};
+    if(day){
+      const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
+      const needed=result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
+        row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
+      output={day,backlog,hash:result.reviewHash,needed};
+    }
+    // Optional bounded read in this same existing authorized worker. A failed
+    // radar archive cannot suppress a valid original daily-pick review.
+    if(p.radarRoot&&authorizedCheckpoint())try{
+      output.radarReview=require('../core/radar-review-demand').readRadarReviewDemand({root:p.radarRoot,workspaceRoot:p.workspaceRoot,
+        calendarFile:p.calendarFile,through:p.through,cursor:p.radarReviewCursor});
+    }catch{output.radarReview={scope:'original-public-radar-review-demand-v1',status:'unavailable',needed:[]};}
+    return {ok:true,result:output};
   }
   if(p.action==='evolution')return require('../core/intelligence-evolution').readEvolutionReport(p);
   if(p.action==='evolution-preferences'){
@@ -243,7 +254,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
 })).then(value=>parentPort.postMessage(value)).catch(()=>parentPort.postMessage({ok:false,httpStatus:503,error:'研究任务未完成，原档案保留'}));}
 // Retry only the immutable input read, never the subsequent user action or a write.
 async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
- if(!['shortline','home-account-read','evolution'].includes(payload.action)||Object.hasOwn(payload,'input'))throw Error('只支持读取原档案');
+ if(!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)||Object.hasOwn(payload,'input'))throw Error('只支持读取原档案');
  const authority=noticeAuthorityVersion(),current=()=>noticeAuthorityVersion()===authority&&active();
  const revoked={ok:false,httpStatus:403,error:'读取期间身份已变化'};
  let reply;
