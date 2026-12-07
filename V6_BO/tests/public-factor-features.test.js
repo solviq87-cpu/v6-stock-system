@@ -166,3 +166,15 @@ test('adjusted factor inputs require the locally known version across native rec
  reject(f=>f.stock.bars[15].retracted=true,'BAR_NOT_AVAILABLE_AT_CUTOFF');
  reject(f=>f.stock.factorMetadata.receivedAt=f.options.asOf+'T15:11:00+08:00','ADJUSTMENT_VINTAGE_UNAVAILABLE');
 });
+
+test('A25 public research factor uses the original volume contract and a dense exchange calendar',()=>{
+ const original=fixture(),expected=run(original);
+ const matching=fixture();matching.stock.bars[4].vol=String(matching.stock.bars[4].volume);
+ assert.deepEqual(run(matching),expected,'equivalent alias must not change evidence hash or formulas');
+ reject(f=>f.stock.bars[4].vol=f.stock.bars[4].volume+1,'INVALID_OHLCV');
+ reject(f=>f.stock.bars[4].vol=' ','INVALID_OHLCV');
+ reject(f=>f.stock.bars[4].vol=false,'INVALID_OHLCV');
+ reject(f=>delete f.options.tradingDates[4],'INVALID_TRADING_CALENDAR');
+ const future=fixture();future.stock.bars[21].vol=-1;
+ assert.deepEqual(run(future),expected,'future values cannot contaminate the causal prefix');
+});

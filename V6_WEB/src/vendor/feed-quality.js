@@ -1,6 +1,6 @@
  'use strict';
 const {barsToIndicators}=require('./historical-indicators');
-const {barOwnersMatch,aShareIdentity}=require('./kline-bar-validation');
+const {barOwnersMatch,aShareIdentity,completeOHLCV}=require('./kline-bar-validation');
 const SOURCES=new Set(['eastmoney','tonghuashun','akshare','simulated','imported']);
 const num=x=>typeof x==='number'&&Number.isFinite(x);
 const scalarNumber=x=>num(x)||(typeof x==='string'&&x.trim()!==''&&Number.isFinite(Number(x)));
@@ -21,7 +21,7 @@ function validateBars(bars,{requireDates=false}={},checkConflicts){
  for(let i=0;i<bars.length;i++){
   const b=bars[i];
   if(checkConflicts&&disputed(b))errors.push(`第${i}根K线来源冲突或冲突声明无效`);
-  if(!b||![b.open,b.high,b.low,b.close].every(num)||[b.open,b.high,b.low,b.close].some(x=>x<=0)||
+  if(!Object.hasOwn(bars,i)||!completeOHLCV(b)||![b.open,b.high,b.low,b.close].every(num)||[b.open,b.high,b.low,b.close].some(x=>x<=0)||
    b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close)||
    !Number.isSafeInteger(b.volume)||b.volume<0||(b.amount!==undefined&&(!num(b.amount)||b.amount<0))){
    errors.push(`第${i}根K线OHLCV无效`);continue;
