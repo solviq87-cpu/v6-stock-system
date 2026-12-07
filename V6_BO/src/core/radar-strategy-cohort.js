@@ -21,7 +21,7 @@ function makeBase({fromDay,day,code=null,now}){
  return {schemaVersion:1,scope:'editor-public-radar-strategy-cohort-v1',fromDay,day,code,asOf:now,
   basis:'first-discovery-to-next-session-close-gross-price-change',splitDay:date(epoch(fromDay)+Math.floor((epoch(day)-epoch(fromDay))/DAY/2)*DAY),
   limits:{calendarDays:MAX_DAYS,securityDayCells:MAX_CELLS,roots:MAX_ROOTS,ruleVersions:MAX_GROUPS},
-  status:'archive-unavailable',retainedCells:null,readCells:null,unavailableCells:null,scopeComplete:false,counts:null,strategies:[],
+  status:'archive-unavailable',retainedCells:null,readCells:null,unavailableCells:null,scopeComplete:false,counts:null,strategies:[],daily:null,
   assessmentPolicy:policy(),fullMarketCertified:false,historyCompletenessCertified:false,performanceCertified:false,independentEvidenceCount:null,
   probability:null,winRate:null,realizedProfit:null,rankingModified:false,canTrade:false};
 }
@@ -88,24 +88,31 @@ function projectRadarStrategyCohort({fromDay,day,code=null,now,listCells,review}
   const key=c.day+'/'+c.code;if(cellKeys.has(key))return base;cellKeys.add(key);
  }
  let readCells=0,unavailableCells=0,allRows=[];
+ const daily=new Map();
+ for(const c of cells){
+  if(!daily.has(c.day))daily.set(c.day,{retainedCells:0,readCells:0,unavailableCells:0,discardedDuplicateOccurrences:0,unattributedRoots:0,stats:newStats()});
+  daily.get(c.day).retainedCells++;
+ }
  for(const c of cells){
   let r;try{r=review(c.day,c.code);}catch{r=null;}
   if(r?.scope!=='editor-original-radar-next-session'||r.day!==c.day||r.code!==c.code||r.asOf!==now||r.canTrade!==false||
    !['available','no-public-records'].includes(r.status)||!count(r.rootCount)||!Array.isArray(r.rows)||r.rows.length!==r.rootCount||
-   r.status==='no-public-records'&&r.rootCount!==0||!count(r.observedCount)){unavailableCells++;continue;}
+   r.status==='no-public-records'&&r.rootCount!==0||!count(r.observedCount)){unavailableCells++;daily.get(c.day).unavailableCells++;continue;}
   if(r.rows.length+allRows.length>MAX_ROOTS)return {...base,status:'range-too-broad',retainedCells:cells.length};
   const rows=r.rows.map(x=>validateRow(x,c.day,c.code,now));
-  if(rows.some(x=>!x)||rows.filter(x=>x.status==='observed-price-change').length!==r.observedCount){unavailableCells++;continue;}
-  readCells++;allRows.push(...rows);
+  if(rows.some(x=>!x)||rows.filter(x=>x.status==='observed-price-change').length!==r.observedCount){unavailableCells++;daily.get(c.day).unavailableCells++;continue;}
+  readCells++;daily.get(c.day).readCells++;allRows.push(...rows);
  }
  const duplicates=new Map();
  for(const r of allRows)duplicates.set(r.id,(duplicates.get(r.id)||0)+1);
  const ambiguousRoots=[...duplicates.values()].filter(n=>n>1).length;
  const roots=allRows.filter(r=>duplicates.get(r.id)===1);
+ for(const row of allRows)if(duplicates.get(row.id)>1)daily.get(row.day).discardedDuplicateOccurrences++;
  const total=newStats(),groups=new Map();let unattributedRoots=0;
  for(const row of roots){
   add(total,row);
-  if(!row.rules.length)unattributedRoots++;
+  const d=daily.get(row.day);add(d.stats,row);
+  if(!row.rules.length){unattributedRoots++;d.unattributedRoots++;}
   for(const rule of row.rules){
    const key=JSON.stringify([rule.id,rule.version]);
    if(!groups.has(key)){
@@ -133,7 +140,8 @@ function projectRadarStrategyCohort({fromDay,day,code=null,now,listCells,review}
  }).sort((a,b)=>a.id.localeCompare(b.id)||a.version.localeCompare(b.version));
  return {...base,status:complete?(roots.length?'available':'no-public-records'):'partial',
   retainedCells:cells.length,readCells,unavailableCells,scopeComplete:complete,
-  counts:{...finish(total),ambiguousRoots,unattributedRoots,discardedDuplicateOccurrences:allRows.length-roots.length},strategies};
+  counts:{...finish(total),ambiguousRoots,unattributedRoots,discardedDuplicateOccurrences:allRows.length-roots.length},strategies,
+  daily:[...daily.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([day,{stats,...cells}])=>({day,...cells,...finish(stats)}))};
 }
 function readRadarStrategyCohort({root,workspaceRoot,calendarFile,fromDay,day,code=null,now=Date.now()}={}){
  const fs=require('node:fs'),path=require('node:path');
