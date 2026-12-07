@@ -90,3 +90,9 @@ test('notification readout keeps unknown and unsafe historical scope distinct',(
  a.ok(join(notificationReceiptLines(r,'edit',now)).includes('历史通道范围不一致'));
  r.notifications[0].scopeWarning='none';a.ok(join(notificationReceiptLines(r,'edit',now)).includes('待核验'));
 });
+
+
+test('next-day OHLC shows four original prices and changes against the discovery price',()=>{const r=result();r.rows[0].ohlc={open:10,high:12,low:9,close:10};const s=join(nextSessionReadout(r,{day:d,code}));for(const token of ['开盘 10.00 元（0.00%）','最高 12.00 元（+20.00%）','最低 9.00 元（-10.00%）','收盘 10.00 元（0.00%）','均相对首次发现价，非成交收益'])a.ok(s.includes(token),token);});
+test('legacy close-only receipt explicitly marks OHLC gap without inventing values',()=>{const s=join(nextSessionReadout(result(),{day:d,code}));a.ok(s.includes('次日开高低未提供（旧回执）'));a.ok(!s.includes('最高 '));});
+test('malformed or mismatching OHLC rejects the entire observed display',()=>{for(const ohlc of [null,{close:10},{open:10,high:9,low:8,close:10},{open:10,high:12,low:11,close:10},{open:10,high:Infinity,low:9,close:10},{open:10,high:12,low:9,close:11}]){const r=result();r.rows[0].ohlc=ohlc;a.deepEqual(nextSessionReadout(r,{day:d,code}),['次日复盘结果待核验']);}});
+test('missing-bar result with stale OHLC is rejected rather than shown',()=>{const r=result();Object.assign(r.rows[0],{status:'missing-bar',changePct:null,close:null,binding:null,ohlc:{open:10,high:12,low:9,close:10}});r.observedCount=0;r.attribution.strategies=[];a.deepEqual(nextSessionReadout(r,{day:d,code}),['次日复盘结果待核验']);});

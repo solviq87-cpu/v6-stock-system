@@ -8,6 +8,7 @@ const text=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160;
 const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const codeOk=v=>typeof v==='string'&&/^\d{6}$/.test(v);
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+const validOHLC=b=>b&&typeof b==='object'&&!Array.isArray(b)&&['open','high','low','close'].every(k=>positive(b[k]))&&b.high>=Math.max(b.open,b.close)&&b.low<=Math.min(b.open,b.close);
 const stateOf=r=>r?.evidence?.inputs?.metrics?.opportunityRadar;
 const same=(a,b)=>a&&b&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>a[k]===b[k]);
 const boundary=day=>Date.parse(day+'T15:10:00+08:00');
@@ -44,19 +45,21 @@ function originalBinding(root,records,day,code){
 const unavailableStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
  'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return']);
 function priceWindow(binding,due,events,until,reviewWindow){
- const blank={status:'awaiting-root-bound-outcome',changePct:null,close:null,binding:null};
+ const blank={status:'awaiting-root-bound-outcome',changePct:null,close:null,ohlc:null,binding:null};
  if(typeof reviewWindow!=='function'||!Array.isArray(events))return {...blank,status:'outcome-archive-unavailable'};
  const a=binding.anchor,target=due.targetDay;let w;
  try{w=reviewWindow({code:a.code,source:a.source,price:a.price,priceBasis:a.priceBasis},[target],1,events,until);}
  catch{return {...blank,status:'outcome-archive-unavailable'};}
  if(!w||w.days!==1||w.target!==target)return {...blank,status:'invalid-outcome'};
  if(w.status!=='observed')return {...blank,status:unavailableStatuses.has(w.status)?w.status:'invalid-outcome'};
- const close=w.ohlc?.close,change=positive(close)?(close/a.price-1)*100:NaN;
+ // Preserve the complete verified original daily bar, not just its close.
+ if(!validOHLC(w.ohlc))return {...blank,status:'invalid-outcome'};
+ const {open,high,low,close}=w.ohlc,change=(close/a.price-1)*100;
  if(!Number.isFinite(change)||typeof w.changePct!=='number'||!Number.isFinite(w.changePct)||Math.abs(change-w.changePct)>1e-8||
   w.source!==a.source||!time(w.receivedAt)||w.receivedAt<boundary(target)||w.receivedAt>until||
   !hash(w.archiveHash)||!hash(w.observationHash)||w.windowEvidenceVersion!=='complete-original-window-v1'||
   !Array.isArray(w.windowEvidenceDates)||w.windowEvidenceDates.length!==1||w.windowEvidenceDates[0]!==target)return {...blank,status:'invalid-outcome'};
- return {status:'observed-price-change',changePct:change,close,receivedAt:w.receivedAt,
+ return {status:'observed-price-change',changePct:change,close,ohlc:{open,high,low,close},receivedAt:w.receivedAt,
   binding:{rootSignalId:a.rootSignalId,anchorArchiveId:binding.archiveId,calendarHash:due.calendarHash,
    targetBarArchiveHash:w.archiveHash,observationHash:w.observationHash}};
 }
@@ -85,7 +88,7 @@ function projectRadarNextSession(records,{day,code,until,calendar,readEvents,rev
  let events,attempted=false;
  const rows=lifecycle.roots.map(root=>{
   const due=root.nextSessionReview,blank={rootSignalId:root.rootSignalId,targetDay:due.targetDay,calendarHash:due.calendarHash,
-   lastArchivedState:root.lastArchivedState,anchor:null,rules:null,status:'archive-incomplete',changePct:null,close:null,binding:null};
+   lastArchivedState:root.lastArchivedState,anchor:null,rules:null,status:'archive-incomplete',changePct:null,close:null,ohlc:null,binding:null};
   if(lifecycle.status!=='available'||!root.complete)return blank;
   const original=originalBinding(root,records,day,code);
   if(!original)return {...blank,status:'original-anchor-unknown'};

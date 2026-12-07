@@ -16,9 +16,9 @@ test('real public journal, explicit first price basis and original verified dail
  a.equal(read(now).rows[0].status,'missing-bar');
  const data={asOf:after-2000,symbol:code,provider:'tencent',observationHash:'f'.repeat(64),priceBasis:'unadjusted',bars:[{date:target,open:10,high:12,low:9,close:11,volume:9000,knownAt:after-3000,corporateAction:false,corporateActionKnownAt:after-4000}]};
  const e=appendEvent(workspaceRoot,'analysis',data,{requestId:'radar_source_1',now});
- const done=read(now);a.equal(done.observedCount,1);a.equal(done.rows[0].binding.targetBarArchiveHash,e.hash);a.ok(Math.abs(done.rows[0].changePct-10)<1e-8);a.equal(done.attribution.strategies[0].observed,1);a.equal(done.netReturn,null);
+ const done=read(now);a.equal(done.observedCount,1);a.deepEqual(done.rows[0].ohlc,{open:10,high:12,low:9,close:11});a.equal(done.rows[0].binding.targetBarArchiveHash,e.hash);a.ok(Math.abs(done.rows[0].changePct-10)<1e-8);a.equal(done.attribution.strategies[0].observed,1);a.equal(done.netReturn,null);
  now+=4000;appendEvent(workspaceRoot,'analysis',{...data,asOf:now-2000,bars:[{...data.bars[0],close:10.5,knownAt:now-3000}]},{requestId:'radar_source_2',now});
- const conflict=read(now);a.equal(conflict.rows[0].status,'conflict');a.equal(conflict.observedCount,0);a.equal(conflict.attribution.strategies[0].averagePriceChangePct,null);
+ const conflict=read(now);a.equal(conflict.rows[0].status,'conflict');a.equal(conflict.observedCount,0);a.equal(conflict.rows[0].ohlc,null);a.equal(conflict.attribution.strategies[0].averagePriceChangePct,null);
 });
 test('original radar next-session read endpoint keeps the private archive outside viewer access',async t=>{
  const {createFixture}=require('./helpers/v6-studio-fixture');const server=await createFixture({count:0});t.after(()=>server.close());

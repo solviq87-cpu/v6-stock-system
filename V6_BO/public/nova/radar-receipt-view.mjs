@@ -160,6 +160,7 @@ export function publicReadoutClocks(radar,now){
  return out;
 }
 const statuses={'pending-close':'下一交易日待收盘','calendar-unknown':'交易日历未知','archive-incomplete':'原档案不完整','original-anchor-unknown':'首次原价口径待核验','awaiting-root-bound-outcome':'待原根绑定回执','outcome-archive-unavailable':'结果档案不可用','missing-bar':'原日线缺失','awaiting-review':'待复盘','invalid-bar':'原日线异常','conflict':'日线来源冲突','suspended-or-no-volume':'停牌或无成交量','basis-unknown':'复权口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为证据未知','invalid-return':'价格变化不可计算','invalid-outcome':'结果身份待核验','observed-price-change':'已取得原价格变化'};
+const validNextOHLC=b=>b&&typeof b==='object'&&!Array.isArray(b)&&['open','high','low','close'].every(k=>positive(b[k]))&&b.high>=Math.max(b.open,b.close)&&b.low<=Math.min(b.open,b.close);
 export function nextSessionReadout(r,{day:d,code}={}){
  const unknown=['次日复盘结果待核验'];
  if(r?.schemaVersion!==1||r.scope!=='editor-original-radar-next-session'||r.day!==d||r.code!==code||!day(d)||!codeOk(code)||!time(r.asOf)||chinaDay(r.asOf)<d||r.basis!=='first-discovery-to-next-session-close-gross-price-change'||r.canTrade!==false||r.rankingModified!==false||r.returnPct!==null||r.netReturn!==null||r.realizedProfit!==null||!['available','partial','no-public-records'].includes(r.status)||!count(r.rootCount)||!Array.isArray(r.rows)||r.rows.length!==r.rootCount||r.rows.length>2000||!count(r.observedCount))return unknown;
@@ -171,7 +172,16 @@ export function nextSessionReadout(r,{day:d,code}={}){
    const a=x.anchor,b=x.binding;
    if(r.status!=='available'||a?.rootSignalId!==x.rootSignalId||a.code!==code||a.day!==d||a.priceBasis!=='unadjusted'||!positive(a.price)||!positive(x.close)||!finite(x.changePct)||Math.abs((x.close/a.price-1)*100-x.changePct)>1e-8||!day(x.targetDay)||!time(x.receivedAt)||x.receivedAt<Date.parse(x.targetDay+'T15:10:00+08:00')||x.receivedAt>r.asOf||b?.rootSignalId!==x.rootSignalId||!['anchorArchiveId','targetBarArchiveHash','observationHash','calendarHash'].every(k=>hash(b[k]))||b.calendarHash!==x.calendarHash)return unknown;
    line+='首次 '+format(a.price)+' 元 → 收盘 '+format(x.close)+' 元 · '+percent(x.changePct)+' · '+dateTime(x.receivedAt);
-  }else{if(x.changePct!==null||x.close!==null||x.binding!==null)return unknown;line+=statuses[x.status];}
+   // Older servers returned a close-only receipt. Never fill its missing OHLC
+   // from a quote, a different source, or a different session.
+   if(x.ohlc===undefined)line+=' · 次日开高低未提供（旧回执）';
+   else {
+    if(!validNextOHLC(x.ohlc)||x.ohlc.close!==x.close)return unknown;
+    const values=[['开盘','open'],['最高','high'],['最低','low'],['收盘','close']].map(([label,k])=>({label,price:x.ohlc[k],change:(x.ohlc[k]/a.price-1)*100}));
+    if(values.some(v=>!finite(v.change)))return unknown;
+    line+=' · 次日 '+values.map(v=>v.label+' '+format(v.price)+' 元（'+percent(v.change)+'）').join(' / ')+'；均相对首次发现价，非成交收益';
+   }
+  }else{if(x.changePct!==null||x.close!==null||x.ohlc!=null||x.binding!==null)return unknown;line+=statuses[x.status];}
   rows.push(line);
  }
  if(r.rows.filter(x=>x.status==='observed-price-change').length!==r.observedCount)return unknown;
