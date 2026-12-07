@@ -50,6 +50,9 @@ function contextReference(e,status){
   ...Object.fromEntries(times.map(key=>[key,declared(e,key)?researchInstant(e[key]):null]))};
  for(const key of [...flags,...invalidationClocks,'evidenceStatus','mode','closed','isClosed','quality','missingReason','missingReasons'])
   if(declared(e,key)||key==='quoteSourceConflict'&&Object.hasOwn(e,key))reference[key]=structuredClone(e[key]);
+ // An explicit invalid bound must not disappear into a legacy absent field.
+ for(const key of ['effectiveFrom','effectiveTo'])if(declared(e,key))
+  reference[key]=researchInstant(e[key])??'invalid';
  return reference;
 }
 // Freshness is measured from the original source clock when supplied.
@@ -78,4 +81,56 @@ function closedResearchBarClock(bar,asOf){
  if(original.some(v=>v===null||v<close))return null;
  return Math.max(...receipts,...original);
 }
-module.exports={contextVisible,contextReference,contextFresh,closedResearchBarClock};
+
+// Membership is a separate point-in-time declaration, not a price observation.
+// Legacy score-only / hash-only context remains explicitly unverified; any
+// supplied member alias, count, hash or interval must agree before supporting
+// a stock. A receipt never certifies the publisher or grants trading rights.
+// Use both the original constituent receipt and any separately bound market
+// frame. A frame is not permission to move the constituent observation clock.
+function sectorMembershipWindow(e,{asOf,observedAt=e?.observedAt}={}){
+ const cutoff=researchInstant(asOf),at=researchInstant(observedAt),receiptAt=researchInstant(e?.observedAt);
+ const sourceAt=declared(e,'sourceTimestamp')?researchInstant(e.sourceTimestamp):receiptAt;
+ if(!e||typeof e!=='object'||Array.isArray(e)||[cutoff,at,receiptAt,sourceAt].some(t=>t===null)||
+    receiptAt>cutoff||at>cutoff||sourceAt>receiptAt||declared(e,'sourceTimestamp')&&sourceAt>at)return {valid:false,reason:'membership-observation-unavailable'};
+ const from=declared(e,'effectiveFrom')?researchInstant(e.effectiveFrom):null;
+ const to=declared(e,'effectiveTo')?researchInstant(e.effectiveTo):null;
+ if(declared(e,'effectiveFrom')&&from===null||declared(e,'effectiveTo')&&to===null||
+    from!==null&&from>Math.min(sourceAt,at)||to!==null&&to<=cutoff||from!==null&&to!==null&&from>=to)
+  return {valid:false,reason:'membership-not-effective-at-observation'};
+ return {valid:true,effectiveFrom:from,effectiveTo:to};
+}
+
+function sectorMembershipEvidence(e,{symbol,asOf,observedAt=e?.observedAt,minMembers=1}={}){
+ const invalid=reason=>({valid:false,status:'invalid',reason,members:null,memberCount:null,memberSetHash:null,effectiveFrom:null,effectiveTo:null,providerVerified:false});
+ const window=sectorMembershipWindow(e,{asOf,observedAt});
+ if(!window.valid)return invalid(window.reason);
+ if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))return invalid('membership-observation-unavailable');
+ const {effectiveFrom:from,effectiveTo:to}=window;
+ const aliases=['members','memberCodes','securities'].filter(k=>declared(e,k));
+ let members=null,memberSetHash=null;
+ if(aliases.length){
+  for(const k of aliases){
+   const a=e[k];if(!Array.isArray(a)||a.length<minMembers||a.length>10000||
+      Array.from(a).some(x=>typeof x!=='string'||!/^\d{6}$/.test(x))||new Set(a).size!==a.length||!a.includes(symbol))
+    return invalid('membership-list-invalid-or-stock-absent');
+  }
+  members=e[aliases[0]];
+  const set=new Set(members);
+  if(aliases.some(k=>e[k].length!==set.size||e[k].some(x=>!set.has(x))))return invalid('membership-alias-conflict');
+  if(declared(e,'memberCount')&&e.memberCount!==members.length)return invalid('membership-count-conflict');
+  // The original sector-breadth bridge seals the sorted raw constituent list.
+  if(declared(e,'memberSetHash')){
+   memberSetHash=require('node:crypto').createHash('sha256').update(JSON.stringify([...members].sort())).digest('hex');
+   if(e.memberSetHash!==memberSetHash)return invalid('membership-hash-conflict');
+  }
+ }else if(declared(e,'memberSetHash')&&(typeof e.memberSetHash!=='string'||!/^[a-f0-9]{64}$/.test(e.memberSetHash)))
+  return invalid('membership-hash-invalid');
+ if(declared(e,'memberCount')&&(!Number.isSafeInteger(e.memberCount)||e.memberCount<1||e.memberCount>10000))
+  return invalid('membership-count-invalid');
+ const status=members?(from!==null&&to!==null?'declared-member-effective-unverified':'declared-member-time-unknown'):'membership-unknown';
+ return {valid:true,status,reason:null,members,memberCount:members?.length??null,memberSetHash,
+  effectiveFrom:from,effectiveTo:to,providerVerified:false};
+}
+
+module.exports={contextVisible,contextReference,contextFresh,closedResearchBarClock,sectorMembershipEvidence,sectorMembershipWindow};

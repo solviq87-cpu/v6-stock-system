@@ -2,7 +2,7 @@
 // Research-only explanation based exclusively on the scanner's own evidence.
 // No causal return attribution, guessed quotes, score mutation or trading action.
 const {summarizeConditions}=require('../core/research-decision-review');
-const {contextFresh,contextReference}=require('./research-context-evidence');
+const {contextFresh,contextReference,sectorMembershipWindow}=require('./research-context-evidence');
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const text = (v, size = 160) => typeof v === 'string' ? v.slice(0, size) : '';
 const unique = values => [...new Set(values.filter(Boolean))];
@@ -27,6 +27,9 @@ function candidateReviewPriority(item,rationale,{sourceStatus='unknown',studyBlo
   const ref=list(rationale?.evidenceReferences).find(r=>r?.kind===kind);
   if(!validTime(ref?.observedAt)||!validTime(rationale?.asOf)||ref.observedAt>rationale.asOf)
    missing.push(label+'原始观测时点未提供或无效，不能认证当前事实');
+  if(kind==='sector'&&(ref?.effectiveFrom!=null||ref?.effectiveTo!=null)&&
+    !sectorMembershipWindow(ref,{asOf:rationale?.asOf}).valid)
+   missing.push('板块成分生效区间待核对');
  }
  if(!score(item?.score))missing.push('有效原策略评分不足');
  if(!s.rules?.length)missing.push('无可追溯规则');
@@ -145,6 +148,15 @@ function priceObservation(stock, quality, asOf) {
 }
 function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = Date.now(),sourceStatus} = {}) {
   const symbol = String(item.symbol || ''), safe = item.quality || {}, l = item.linkageResearch || {};
+  // Keep valid market observations independent when an older projected
+  // sector result is read after its explicit membership interval expired.
+  const membershipRejected=!!l.sectorEvidence&&(l.sectorEvidence.effectiveFrom!=null||l.sectorEvidence.effectiveTo!=null)&&
+    !sectorMembershipWindow(l.sectorEvidence,{asOf}).valid;
+  const resilience=membershipRejected&&l.resilienceResearch?{
+    ...l.resilienceResearch,sectorRegime:'unknown',sectorChangePct:null,relativeToCorePct:null,sectorName:null,sectorSource:null,
+    support:[],risks:[],status:l.resilienceResearch.marketRegime&&l.resilienceResearch.marketRegime!=='unknown'?'market-observed-sector-unverified':'unverified',
+    reason:'sector-membership-interval-invalid'
+  }:l.resilienceResearch;
   const providedRules = matchedRules(item, evaluated),rules=providedRules.slice(0,60);
   const strategyEvaluations=originalStrategyEvaluations(item,evaluated);
   const scannerPassed=item.tradable===true;
@@ -174,7 +186,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   if(item?.sectorRotationResearch?.status==='descriptive-unverified'&&item.sectorRotationResearch.riskReview===true)
     risks.push('已绑定板块历史阶段风险：'+text(item.sectorRotationResearch.phase,90));
   for (const risk of l.risks || []) risks.push(text(risk));
-  for (const risk of l.resilienceResearch?.risks || []) risks.push(text(risk));
+  for (const risk of resilience?.risks || []) risks.push(text(risk));
   for (const news of item?.issuerEvidence?.riskClues || []) risks.push('公告风险标题待核对：' + text(news.title, 100));
   if ((item?.issuerEvidence?.conflicts || []).length) risks.push('公告标题存在正负面冲突，需核对原文');
   const price=identityOK&&binding!=='ambiguous'?priceObservation(stock,safe,asOf):null;
@@ -183,7 +195,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   const marketKnown=l.marketStatus==='observed-unverified'&&score(l.marketBreadth)&&!!text(l.marketSource,120).trim()&&
     boundContext(l.marketEvidence,l.marketSource);
   const sectorKnown=l.sectorStatus==='observed-unverified'&&score(l.sectorStrength)&&!!text(l.sectorSource,120).trim()&&!!text(l.sector,80).trim()&&
-    boundContext(l.sectorEvidence,l.sectorSource);
+    boundContext(l.sectorEvidence,l.sectorSource)&&(!l.sectorEvidence||sectorMembershipWindow(l.sectorEvidence,{asOf}).valid);
   const market = {status: marketKnown ? 'imported-unverified' : 'unknown',
     breadthScore: marketKnown && finite(l.marketBreadth) ? l.marketBreadth : null,
     source: marketKnown ? text(l.marketSource, 120) : null};
@@ -197,7 +209,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
       observations.push('同日市场上涨家数占比较高，与个股上涨同向，不证明因果关系');
     if (sectorKnown && sector.relativeStrength >= 70)
       observations.push('所属板块相对强度较高，与个股上涨同期出现，不等于资金驱动已证实');
-    if (l.resilienceResearch?.sectorRegime === 'countertrend-observed')
+    if (sectorKnown && resilience?.sectorRegime === 'countertrend-observed')
       observations.push('大盘指数普跌时所属板块相对逆势上涨，同期出现不构成上涨因果证明');
     if (rules.some(r => r.family === 'technical-pattern'))
       observations.push('K线出现看涨形态，仅说明走势特征，不构成上涨原因认证');
@@ -227,7 +239,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
       explanation: rules.length ? '命中规则见 rules；研究候选与正式可交易资格分离' : '未找到可追溯的完整规则命中证据'},
     ...(strategyEvaluations!==null?{strategyEvaluations}:{}),
     factors: factorObservations(item), market, sector,
-    marketSectorResilience:l.resilienceResearch||{status:'unverified',marketRegime:'unknown',sectorRegime:'unknown'}, price,
+    marketSectorResilience:resilience||{status:'unverified',marketRegime:'unknown',sectorRegime:'unknown'}, price,
     facts: unique(facts), whyUp, risks: unique(risks).slice(0, 24),
     issuerEvidenceStatus: text(item?.issuerEvidence?.status, 80) || 'unknown',
     limitations: ['研究解释不修改原策略、权重、风险状态或模拟交易指令',
