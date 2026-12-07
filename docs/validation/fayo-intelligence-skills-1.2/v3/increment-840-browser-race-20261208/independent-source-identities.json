@@ -1,0 +1,197 @@
+{
+  "startedAtUTC": "2026-12-07T18:39:38.482Z",
+  "completedAtUTC": "2026-12-07T18:39:38.914Z",
+  "repository": "/workspace/scratch/3fc666621fa1/fayo-next",
+  "baseline": "7674f259c76dbce4bcfded7afa191fdddf56cf36",
+  "repositoryHeadAtExecution": "7674f259c76dbce4bcfded7afa191fdddf56cf36",
+  "node": "v24.22.3",
+  "sourceBefore": [
+    {
+      "path": "V6_BO/scripts/fayo-deep-research-browser-check.js",
+      "bytes": 30705,
+      "sha256": "66e7957fd8c84f7bb1b84c69b8b4695b270fee03fa0a44376fb901cf8ee93bc1",
+      "baselineBytes": 29394,
+      "baselineSha256": "e22c9adc34f3d6de03125c227cbdbb3e66cc9262a5c90ca7971059743724d1e1",
+      "sameAsBaseline": false
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3544,
+      "sha256": "fc54054ee5034b4c909f448b6c5bd8c0b35f6c8366626a4e302f3b9364d69a30",
+      "baselineBytes": 3544,
+      "baselineSha256": "fc54054ee5034b4c909f448b6c5bd8c0b35f6c8366626a4e302f3b9364d69a30",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "baselineBytes": 15996,
+      "baselineSha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/account-process-lock.js",
+      "bytes": 2543,
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "baselineBytes": 2543,
+      "baselineSha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-workspace.js",
+      "bytes": 21964,
+      "sha256": "5c013d4414ad197fad1363af09b2e1bbfe8d55031423cdecaf768843531c4ca1",
+      "baselineBytes": 21964,
+      "baselineSha256": "5c013d4414ad197fad1363af09b2e1bbfe8d55031423cdecaf768843531c4ca1",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/deep-decision-research.js",
+      "bytes": 76971,
+      "sha256": "b71d0a7377fc41c14b327872456152b53dd489a37ff986c1a0b8d01866d80829",
+      "baselineBytes": 76971,
+      "baselineSha256": "b71d0a7377fc41c14b327872456152b53dd489a37ff986c1a0b8d01866d80829",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/server/deep-research-http.js",
+      "bytes": 4194,
+      "sha256": "a966ca0dbd2689404d558ec221de6a7e26aafbd59f85934238817c4f0d218510",
+      "baselineBytes": 4194,
+      "baselineSha256": "a966ca0dbd2689404d558ec221de6a7e26aafbd59f85934238817c4f0d218510",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "bytes": 20940,
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+      "baselineBytes": 20940,
+      "baselineSha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/public/nova/deep-research.js",
+      "bytes": 54154,
+      "sha256": "5a912bad398edabb02bce9962c13d2fe476da2f53c7f9400ee2f3839fa74f825",
+      "baselineBytes": 54154,
+      "baselineSha256": "5a912bad398edabb02bce9962c13d2fe476da2f53c7f9400ee2f3839fa74f825",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "scripts/ci/browser-suites.json",
+      "bytes": 4186,
+      "sha256": "68525ab38d77c54b2b63899232c18d14215d88d15869e7998a0581c529cfb077",
+      "baselineBytes": 4186,
+      "baselineSha256": "68525ab38d77c54b2b63899232c18d14215d88d15869e7998a0581c529cfb077",
+      "sameAsBaseline": true
+    }
+  ],
+  "sourceAfter": [
+    {
+      "path": "V6_BO/scripts/fayo-deep-research-browser-check.js",
+      "bytes": 30705,
+      "sha256": "66e7957fd8c84f7bb1b84c69b8b4695b270fee03fa0a44376fb901cf8ee93bc1",
+      "baselineBytes": 29394,
+      "baselineSha256": "e22c9adc34f3d6de03125c227cbdbb3e66cc9262a5c90ca7971059743724d1e1",
+      "sameAsBaseline": false
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3544,
+      "sha256": "fc54054ee5034b4c909f448b6c5bd8c0b35f6c8366626a4e302f3b9364d69a30",
+      "baselineBytes": 3544,
+      "baselineSha256": "fc54054ee5034b4c909f448b6c5bd8c0b35f6c8366626a4e302f3b9364d69a30",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "baselineBytes": 15996,
+      "baselineSha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/account-process-lock.js",
+      "bytes": 2543,
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "baselineBytes": 2543,
+      "baselineSha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-workspace.js",
+      "bytes": 21964,
+      "sha256": "5c013d4414ad197fad1363af09b2e1bbfe8d55031423cdecaf768843531c4ca1",
+      "baselineBytes": 21964,
+      "baselineSha256": "5c013d4414ad197fad1363af09b2e1bbfe8d55031423cdecaf768843531c4ca1",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/deep-decision-research.js",
+      "bytes": 76971,
+      "sha256": "b71d0a7377fc41c14b327872456152b53dd489a37ff986c1a0b8d01866d80829",
+      "baselineBytes": 76971,
+      "baselineSha256": "b71d0a7377fc41c14b327872456152b53dd489a37ff986c1a0b8d01866d80829",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/server/deep-research-http.js",
+      "bytes": 4194,
+      "sha256": "a966ca0dbd2689404d558ec221de6a7e26aafbd59f85934238817c4f0d218510",
+      "baselineBytes": 4194,
+      "baselineSha256": "a966ca0dbd2689404d558ec221de6a7e26aafbd59f85934238817c4f0d218510",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "bytes": 20940,
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+      "baselineBytes": 20940,
+      "baselineSha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "V6_BO/public/nova/deep-research.js",
+      "bytes": 54154,
+      "sha256": "5a912bad398edabb02bce9962c13d2fe476da2f53c7f9400ee2f3839fa74f825",
+      "baselineBytes": 54154,
+      "baselineSha256": "5a912bad398edabb02bce9962c13d2fe476da2f53c7f9400ee2f3839fa74f825",
+      "sameAsBaseline": true
+    },
+    {
+      "path": "scripts/ci/browser-suites.json",
+      "bytes": 4186,
+      "sha256": "68525ab38d77c54b2b63899232c18d14215d88d15869e7998a0581c529cfb077",
+      "baselineBytes": 4186,
+      "baselineSha256": "68525ab38d77c54b2b63899232c18d14215d88d15869e7998a0581c529cfb077",
+      "sameAsBaseline": true
+    }
+  ],
+  "sourceStableDuringReproduction": true,
+  "productionSourceAndCatalogUnchanged": true,
+  "browserCatalogEntries": 69,
+  "browserCatalogUniqueCommands": 69,
+  "diff": {
+    "file": "independent-browser-repair.diff",
+    "bytes": 5043,
+    "sha256": "9a8e4685643561c162b81eecda084bf3ee34880f8b200fa435aa493873194cf6"
+  },
+  "reproducer": {
+    "file": "independent-stage-cleanup-race.cjs",
+    "sha256": "c92cd5f39e2ceedacc49e896f3e42bd1fd1ce3632e06c05880eeb4ee0de08acc"
+  },
+  "receipts": [
+    {
+      "file": "independent-before.json",
+      "bytes": 1908,
+      "sha256": "f7e875f3ef3fef405bef3e0205502924974146653f2171f3f555d9e007cc4c10"
+    },
+    {
+      "file": "independent-after.json",
+      "bytes": 1137,
+      "sha256": "f27200fbf5a90ceec71093b09eff54c5bdf7e84bd7c7db81b64198da6fc332f4"
+    }
+  ]
+}

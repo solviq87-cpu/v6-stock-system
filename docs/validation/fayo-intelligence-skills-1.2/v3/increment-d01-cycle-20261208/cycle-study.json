@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "original41Id": "D01",
+  "originalResearchId": "S2-A05",
+  "formulaVersion": "fayo-s2-a05-causal-mesa-v1",
+  "sourceSha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+  "purpose": "deterministic-synthetic-cycle-and-delay-study",
+  "frozenParameters": {
+    "fastLimit": 0.5,
+    "slowLimit": 0.05,
+    "sourceWarmup": 33,
+    "zeroStateInitialization": true,
+    "length": 1200,
+    "evaluationBurnIn": 400
+  },
+  "phaseConvention": "Principal fundamental phase delay is modulo one synthetic period, frequency-specific, and not a future-data permission or an actual execution timestamp.",
+  "estimatorLimit": "Raw period is bounded6..50 before causal smoothing. A100-period result near50 is a limitation, not successful100-period identification. Trend-only data has no known cyclic truth.",
+  "inheritedFilter": "Original S4-A05 causalCycleSeries and its fixed initialization-error budget are reused unchanged; no bandpass was renamed as Hilbert.",
+  "noncausalComparison": "No centered/symmetric future-window output is generated or admitted as an online candidate. Prefix mutation tests independently verify the one-sided implementation.",
+  "newMarketRequests": 0,
+  "newDependencies": 0,
+  "fees": 0,
+  "productionWrites": 0,
+  "autoPromotion": false,
+  "results": [
+    {
+      "name": "stationary-10",
+      "knownSyntheticCycle": 10,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "3ee1b1dc78ab11973c2e5666a936ac150da40f035589a3cbc617cd0c38862656",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 10.088848702325482,
+        "minimum": 10.072641294653566,
+        "maximum": 10.102023865989807,
+        "meanAbsoluteError": 0.0888487023254935
+      },
+      "stationaryFundamental": {
+        "mama": {
+          "gainAgainstInputAmplitude5": 0.08805672243853271,
+          "principalPhaseRadians": -0.8279134736878712,
+          "principalPhaseDelayObservations": 1.3176652178980652
+        },
+        "fama": {
+          "gainAgainstInputAmplitude5": 0.010995525849039107,
+          "principalPhaseRadians": -2.5649089466775115,
+          "principalPhaseDelayObservations": 4.082179374443526
+        },
+        "sma20": {
+          "gainAgainstInputAmplitude5": 1.4538783727857843e-16,
+          "principalPhaseRadians": 1.2838000708428605,
+          "principalPhaseDelayObservations": -2.0432312721636667
+        },
+        "ema20": {
+          "gainAgainstInputAmplitude5": 0.15992098606232347,
+          "principalPhaseRadians": -1.103950589385117,
+          "principalPhaseDelayObservations": 1.7569919322985261
+        },
+        "inheritedS4Bandpass20": {
+          "gainAgainstInputAmplitude5": 4.135469077921216,
+          "principalPhaseRadians": -1.1891145521782573,
+          "principalPhaseDelayObservations": 1.8925345888167515
+        }
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "stationary-20",
+      "knownSyntheticCycle": 20,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "5cfa9dbdc94341adf7a950d652b19aa2abbbe3101fb0af2dc7c90f80dad4ac92",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 20.00428424264123,
+        "minimum": 19.977879442824857,
+        "maximum": 20.030492073710768,
+        "meanAbsoluteError": 0.01702628580730595
+      },
+      "stationaryFundamental": {
+        "mama": {
+          "gainAgainstInputAmplitude5": 0.3731554793799268,
+          "principalPhaseRadians": -0.6691598312776461,
+          "principalPhaseDelayObservations": 2.130001897327521
+        },
+        "fama": {
+          "gainAgainstInputAmplitude5": 0.04160796513209876,
+          "principalPhaseRadians": -1.1993108447724057,
+          "principalPhaseDelayObservations": 3.817524984984903
+        },
+        "sma20": {
+          "gainAgainstInputAmplitude5": 6.800948494660614e-16,
+          "principalPhaseRadians": 1.004294997110448,
+          "principalPhaseDelayObservations": -3.196770262251771
+        },
+        "ema20": {
+          "gainAgainstInputAmplitude5": 0.3047955461067429,
+          "principalPhaseRadians": -1.107930483255616,
+          "principalPhaseDelayObservations": 3.5266522602464736
+        },
+        "inheritedS4Bandpass20": {
+          "gainAgainstInputAmplitude5": 10.987350062256022,
+          "principalPhaseRadians": 0.14413340999981017,
+          "principalPhaseDelayObservations": -0.45879089332321216
+        }
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "stationary-40",
+      "knownSyntheticCycle": 40,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "2f9499b21fd5c55b3d005ac70643076da1ab6f0f70c17c2cf270ae0c1e3e6f75",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 40.00246836820235,
+        "minimum": 39.84877934147559,
+        "maximum": 40.139317079274576,
+        "meanAbsoluteError": 0.0935705456539716
+      },
+      "stationaryFundamental": {
+        "mama": {
+          "gainAgainstInputAmplitude5": 0.3690457145601549,
+          "principalPhaseRadians": -1.2179663295598107,
+          "principalPhaseDelayObservations": 7.753814474757452
+        },
+        "fama": {
+          "gainAgainstInputAmplitude5": 0.12428331873199741,
+          "principalPhaseRadians": -2.470279969201399,
+          "principalPhaseDelayObservations": 15.726290716771905
+        },
+        "sma20": {
+          "gainAgainstInputAmplitude5": 0.6372747421591196,
+          "principalPhaseRadians": -1.4922565104551502,
+          "principalPhaseDelayObservations": 9.49999999999999
+        },
+        "ema20": {
+          "gainAgainstInputAmplitude5": 0.5379006532800814,
+          "principalPhaseRadians": -0.9262774233236233,
+          "principalPhaseDelayObservations": 5.896865223855149
+        },
+        "inheritedS4Bandpass20": {
+          "gainAgainstInputAmplitude5": 3.763980841934058,
+          "principalPhaseRadians": 1.2249194026084174,
+          "principalPhaseDelayObservations": -7.798079112572045
+        }
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "stationary-100",
+      "knownSyntheticCycle": 100,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "ee5be6fca27bce12bd21f63cdf84d65fb8789debc703d9aa7a8ac8a1762738e9",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 50,
+        "minimum": 50,
+        "maximum": 50,
+        "meanAbsoluteError": 50
+      },
+      "stationaryFundamental": {
+        "mama": {
+          "gainAgainstInputAmplitude5": 0.9970226255339621,
+          "principalPhaseRadians": -0.2205404980021738,
+          "principalPhaseDelayObservations": 3.5100110408994225
+        },
+        "fama": {
+          "gainAgainstInputAmplitude5": 0.8355224362903877,
+          "principalPhaseRadians": -0.6151522230158971,
+          "principalPhaseDelayObservations": 9.790451704694801
+        },
+        "sma20": {
+          "gainAgainstInputAmplitude5": 0.9356431833284699,
+          "principalPhaseRadians": -0.5969026041820622,
+          "principalPhaseDelayObservations": 9.500000000000023
+        },
+        "ema20": {
+          "gainAgainstInputAmplitude5": 0.8470721161792879,
+          "principalPhaseRadians": -0.5297144353655264,
+          "principalPhaseDelayObservations": 8.430667081555583
+        },
+        "inheritedS4Bandpass20": {
+          "gainAgainstInputAmplitude5": 1.2731325805920854,
+          "principalPhaseRadians": 1.4558724510882999,
+          "principalPhaseDelayObservations": -23.170929710201655
+        }
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "constant",
+      "knownSyntheticCycle": null,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "d377d95e5dc1ced0f17a0284cac83b0ecd1f9a77d045ad8d022227d36dad5cb0",
+      "estimator": {
+        "available": 0,
+        "unavailable": 800,
+        "mean": null,
+        "minimum": null,
+        "maximum": null,
+        "meanAbsoluteError": null
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "trend-only",
+      "knownSyntheticCycle": null,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "3a6eb60da8c7911f0bac069282ab2a2dc53dadddcfd90a6810870fa3a25ff1fb",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 43.585416068308035,
+        "minimum": 39.96408139207462,
+        "maximum": 46.1614438705011,
+        "meanAbsoluteError": null
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "noisy20",
+      "knownSyntheticCycle": 20,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "57a0274919e86ed7341ed28aee204546d7a53f7fbf34609abeada56313886074",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 19.985074057309564,
+        "minimum": 19.613386311633068,
+        "maximum": 20.53781036606761,
+        "meanAbsoluteError": 0.19433106579344123
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "upper-clipped20",
+      "knownSyntheticCycle": 20,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "8613a1807c7359df8cfaca5340178e1362dc33ca61c30ed02a6781ee69dc6a04",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 19.877555461061192,
+        "minimum": 19.08112998373945,
+        "maximum": 20.876796612340605,
+        "meanAbsoluteError": 0.5846175439169937
+      },
+      "clipping": {
+        "ceiling": 102.5,
+        "rule": "min(102.5,100+5*sin(2*pi*t/20))",
+        "scope": "Fixed absolute-price clipping probe only; not an exchange daily-price-limit model or actual limit-up history.",
+        "clippedObservations": 420,
+        "inputRootMeanSquareDistortion": 1.0388090948592288,
+        "outputRootMeanSquareDifferenceFromUnclipped": {
+          "mama": 0.7526821495561179,
+          "fama": 0.6768861687474909,
+          "dominantCycle": 0.6495857961969616
+        },
+        "realLimitUpRegimeValidation": "unknown"
+      },
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    },
+    {
+      "name": "period20-to40",
+      "knownSyntheticCycle": null,
+      "observations": 1200,
+      "evaluationBurnIn": 400,
+      "inputSha256": "2cc596fec1fc5d9ced8cba1608325d4d7193465adc22b29501e0b03f93c5d809",
+      "estimator": {
+        "available": 800,
+        "unavailable": 0,
+        "mean": 39.37854558158691,
+        "minimum": 19.869743963759788,
+        "maximum": 40.221396712728975,
+        "meanAbsoluteError": null
+      },
+      "trackingDelayTo10ConsecutiveWithin10PercentOf40": 29,
+      "inheritedBandpassWarmup": {
+        "required": 166,
+        "alpha": 0.9099299881777371,
+        "initialStateBound": 1,
+        "tolerance": 0.000001,
+        "method": "pole-decay-initial-state-error-bound",
+        "errorUnit": "same-as-input-field",
+        "certificate": "initial-state-assumption-only",
+        "sampleFitted": false,
+        "assumptions": "两项未知初始滤波状态误差各不超过initialStateBound；不是市场稳定性或预测有效性认证。",
+        "status": "ok",
+        "warmupEnd": 166,
+        "total": 1200,
+        "stable": true,
+        "marked": 165
+      },
+      "cycleAccuracyCertified": false,
+      "financialContribution": "not-established"
+    }
+  ]
+}

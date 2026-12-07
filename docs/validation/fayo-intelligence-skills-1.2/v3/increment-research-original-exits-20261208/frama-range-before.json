@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "inspectedRef": "8f648abf2688d92adaaefbd02f0e73b91378902d",
+  "sourcePath": "V6_BO/src/core/research-adaptive-moving-averages.js",
+  "sourceSha256": "1f104f038b30f8d0543abf1d95f2041902334d65efa59ef1d403143d2867485f",
+  "period": 500,
+  "observations": 550,
+  "scale": 5e-324,
+  "independentDimension": 2,
+  "independentAlpha": 0.010050251256281407,
+  "expectedUnscaled": 198.99497487437185,
+  "ordinaryUnscaled": 198.99497487437185,
+  "tinyNormalized": 100,
+  "currentInputNormalized": true,
+  "unavailable": null,
+  "allowedErrorInMinUnits": 1,
+  "corrected": false,
+  "candidateOnly": true,
+  "productionDefectClaimed": false,
+  "mutatedFiles": 0
+}

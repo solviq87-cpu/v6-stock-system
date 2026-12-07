@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "remaining_audit",
+  "reviewedAtUTC": "2026-12-07T18:40:24Z",
+  "scope": "Independent read-only review of the actual browser-test synchronization diff; isolated original-store scheduling reproduction; no production-source or authority-ledger edit.",
+  "baseline": "7674f259c76dbce4bcfded7afa191fdddf56cf36",
+  "reviewedBrowserScript": {
+    "path": "V6_BO/scripts/fayo-deep-research-browser-check.js",
+    "bytes": 30705,
+    "sha256": "66e7957fd8c84f7bb1b84c69b8b4695b270fee03fa0a44376fb901cf8ee93bc1",
+    "baselineBytes": 29394,
+    "baselineSha256": "e22c9adc34f3d6de03125c227cbdbb3e66cc9262a5c90ca7971059743724d1e1",
+    "sameAsBaseline": false
+  },
+  "decision": "pass for this exact test-only diff; final exact candidate original CI and actual browser jobs remain required",
+  "blockingFindings": [],
+  "rootCause": {
+    "producer": "research-workspace-store.appendEvent holds the original workspace guard; fs.linkSync(stage,target) publishes the inode with nlink=2; confirmCommit completes; finally fs.unlinkSync(stage) changes target nlink to1 and ctime before withAccountLock finally closes its descriptor.",
+    "oldConsumer": "The original relationship save helper awaited the click, then polled Store.readEvents directly while the worker could still be cleaning its staged hard link. The alternatives freeze used the same unsafe click-then-disk-poll order.",
+    "failure": "The unchanged bounded reader compares nlink and ctime in its original file identity. The independently forced overlap reproduced exactly bounded-evidence-json.js:26 checkPath and the original store checkedFile stack, without changing any reader rule.",
+    "httpBoundary": "deepResearchHttp awaits runWorkspaceJob. The original worker posts its successful result only after appendEvent returns, including stage cleanup and writer guard release. Waiting for the actual successful completed HTTP response orders the test read after the writer.",
+    "remoteTraceLimit": "Remote CI supplied the matching exception/stack, not a sampled inode identity. The before/after inode metadata in this bundle comes from the explicitly isolated deterministic reproduction."
+  },
+  "diffChecks": [
+    {
+      "condition": "Fresh request synchronization",
+      "result": "pass",
+      "detail": "completedWrite registers waitForResponse before click, requires exact pathname and POST, and retains the original 15000ms response wait budget. It waits response.finished(), requires HTTP200 and body.ok===true. No catch or retry suppresses reader errors."
+    },
+    {
+      "condition": "Relationship strict readback",
+      "result": "pass",
+      "detail": "The helper waits the original saved-message UI acknowledgement before Store.readEvents, then requires exactly one new event, equal verified history prefix and final hash equal to the original HTTP receipt.hash. Both original relationship saves, current retraction and historical cutoff assertions remain."
+    },
+    {
+      "condition": "Frozen alternatives strict readback",
+      "result": "pass",
+      "detail": "The helper awaits the actual alternatives POST. Original frontend GET/status waits and account/alternative assertions remain. The exact two-event count is retained and the second hash must equal frozenReceipt.id; original freezeDecisionAlternatives and resolveFrozenRequest do return event.hash as id."
+    },
+    {
+      "condition": "Production integrity and business boundaries",
+      "result": "pass",
+      "detail": "All nine inspected runtime/catalog files after the browser script match baseline bytes; original bounded file identity, store durability, lock, worker, HTTP, UI and freeze consumers are unchanged. The 69 browser catalog entries remain 69 unique commands with unchanged SHA256."
+    },
+    {
+      "condition": "Syntax",
+      "result": "pass",
+      "detail": "node --check V6_BO/scripts/fayo-deep-research-browser-check.js exited0 on the reviewed bytes."
+    }
+  ],
+  "executedIndependentEvidence": {
+    "command": [
+      "node",
+      "/workspace/scratch/3fc666621fa1/remaining_evidence/browser-repair/independent-stage-cleanup-race.cjs",
+      "/workspace/scratch/3fc666621fa1/fayo-next",
+      "/workspace/scratch/3fc666621fa1/remaining_evidence/browser-repair"
+    ],
+    "exitCode": 0,
+    "forcedOverlapRejected": true,
+    "exactError": "证据文件身份在读取期间变化",
+    "firstStackFrame": "bounded-evidence-json.js:26 checkPath",
+    "nlinkBefore": 2,
+    "nlinkAfter": 1,
+    "sameInodeSizeMtime": true,
+    "ctimeChanged": true,
+    "strictReadAfterOriginalWriterCompletion": 2,
+    "originalPrefixBytesUnchanged": true,
+    "reviewedSourceStableDuringReproduction": true,
+    "scope": "Real original appendEvent/readEvents against an isolated synthetic temporary journal; only scheduling hooks, no source mutation; temporary fixture removed after execution."
+  },
+  "notClaimed": [
+    "This independent review did not execute or pass the complete patched browser scenario.",
+    "Root reported the local browser launcher could not start because the wrapper target and cached Chromium executable are absent; local-browser.log is not a passing browser test.",
+    "Root-reported original bounded/store/durability/deep-http 31/31 is separate evidence, not included in the deterministic reproduction count.",
+    "The prior failed CI remains failed evidence. A new exact PR head needs the full original CI, all actual browser steps and normal same-tree merge before acceptance.",
+    "No original141 business requirement, production bounded-reader policy, task denominator or original gate is altered by this repair."
+  ],
+  "actions": {
+    "repositorySourceEditedByReviewer": false,
+    "productionMutation": false,
+    "newDependencyInstalled": false,
+    "observedStateFileEdited": false,
+    "newOptionalLargeRegressionRun": false
+  },
+  "artifacts": [
+    {
+      "file": "independent-stage-cleanup-race.cjs",
+      "bytes": 8947,
+      "sha256": "c92cd5f39e2ceedacc49e896f3e42bd1fd1ce3632e06c05880eeb4ee0de08acc"
+    },
+    {
+      "file": "independent-before.json",
+      "bytes": 1908,
+      "sha256": "f7e875f3ef3fef405bef3e0205502924974146653f2171f3f555d9e007cc4c10"
+    },
+    {
+      "file": "independent-after.json",
+      "bytes": 1137,
+      "sha256": "f27200fbf5a90ceec71093b09eff54c5bdf7e84bd7c7db81b64198da6fc332f4"
+    },
+    {
+      "file": "independent-source-identities.json",
+      "bytes": 7703,
+      "sha256": "528a19722e81ba98dce8d8553e65cfc5aee6f94e296c5c8f57b2b946cc8d62ba"
+    },
+    {
+      "file": "independent-browser-repair.diff",
+      "bytes": 5043,
+      "sha256": "9a8e4685643561c162b81eecda084bf3ee34880f8b200fa435aa493873194cf6"
+    }
+  ]
+}

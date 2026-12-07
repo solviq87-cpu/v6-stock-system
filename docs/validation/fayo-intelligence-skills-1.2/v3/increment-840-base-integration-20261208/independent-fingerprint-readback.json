@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "remaining_audit",
+  "startedAtUTC": "2026-12-07T19:15:28.758Z",
+  "completedAtUTC": "2026-12-07T19:15:29.272Z",
+  "node": "v24.22.3",
+  "baselineDev": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+  "inheritedDev": "137853ffe4271b8d26057bd736c8474c5c355b94",
+  "inheritedDevTree": "f96547a440619ab1821fd5ab537a2af4162de227",
+  "previousSourceRoot": "/workspace/scratch/3fc666621fa1/d01-next/V6_BO",
+  "previousHead": "0c608b42f51bcca55663c796ee0d35662513002f",
+  "currentSourceRoot": "/workspace/scratch/3fc666621fa1/fayo-next/V6_BO",
+  "currentHead": "a01f1dcbb8405d0a373044e0f38b87ad7fe0a18d",
+  "currentTrackedWorkingTreeClean": false,
+  "currentIndexTree": "c68db577f97c306538b17f863c094fe3cb885b6e",
+  "actualCommand": {
+    "runtime": "node",
+    "cwd": "/workspace/scratch/3fc666621fa1",
+    "method": "Read-only invocation of original exported functions on current files; no copied implementation and no fixture source graph.",
+    "calls": [
+      {
+        "module": "/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/evolution-diagnostic-version.js",
+        "function": "diagnosticImplementationManifest",
+        "arguments": {
+          "root": "/workspace/scratch/3fc666621fa1/d01-next/V6_BO"
+        }
+      },
+      {
+        "module": "/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/evolution-diagnostic-version.js",
+        "function": "diagnosticImplementationManifest",
+        "arguments": {
+          "root": "/workspace/scratch/3fc666621fa1/fayo-next/V6_BO"
+        }
+      },
+      {
+        "module": "/workspace/scratch/3fc666621fa1/d01-next/V6_BO/src/core/research-job-metadata.js",
+        "function": "observeImplementation",
+        "arguments": []
+      },
+      {
+        "module": "/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/research-job-metadata.js",
+        "function": "observeImplementation",
+        "arguments": []
+      }
+    ]
+  },
+  "diagnostic": {
+    "beforeFingerprint": "3c89cf0919dbcef7a28330693f5f5ee4248a289068efddf53d0f2d7a12643541",
+    "afterFingerprint": "1b5a575865d209d7791a8832d6df4db6fa09da6f2ad001776042560761aebc07",
+    "beforeFiles": 255,
+    "afterFiles": 255,
+    "beforeBytes": 3279016,
+    "afterBytes": 3282764,
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "path": "src/core/stock-observation-monitor.js",
+        "previous": "93b01334cbc66f0860ba6188e9b15930378f5fb5b5a630fd9b2474d08bb74216",
+        "current": "9a675e3bce5ca143add36a93dc0a43236fe39521cbd047169ab111dcc5b2ea62"
+      },
+      {
+        "path": "src/core/stock-observation-queue.js",
+        "previous": "31be96a04e5166bc72cee1ab238bde9fa6ae4f979fb4d35817328086519aa060",
+        "current": "e1457e9ede6fa3e53dfaa777dd9f8e317e18049afe22da5ee2215bc9a8dd4d10"
+      }
+    ]
+  },
+  "worker": {
+    "beforeFingerprint": "3650ea4de59119994d7e24b3f3d47028829ad0df24cf7fa0b4959b22fabcde97",
+    "afterFingerprint": "2a544308dddb530da9b5908677c56507d9f824c3ada22052429b2f1dbae41ddf",
+    "changed": [
+      {
+        "id": "worker",
+        "sha256": "8c6e4209bfc4d22dff5c87bad3a6d7fed1e8a25ad7fcc30cf18a533d59902dea"
+      }
+    ],
+    "sourceObservationOnly": true,
+    "executedJobReceipt": false
+  },
+  "d01Bindings": [
+    {
+      "path": "src/core/research-adaptive-moving-averages.js",
+      "previous": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea",
+      "current": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea"
+    },
+    {
+      "path": "src/core/research-causal-cycle.js",
+      "previous": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+      "current": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b"
+    },
+    {
+      "path": "src/core/evolution-research-statistics.js",
+      "previous": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480",
+      "current": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480"
+    }
+  ],
+  "sourceFunctions": [
+    {
+      "path": "/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/evolution-diagnostic-version.js",
+      "bytes": 8611,
+      "sha256": "3bcd1887996bdfaea4913e6b38bd0f77126abd81a24a171dda76f3f9c2186182"
+    },
+    {
+      "path": "/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/research-job-metadata.js",
+      "bytes": 10693,
+      "sha256": "795e70e4b95c3c30d95118053dd6995e6bc3cda8c56ebba7d27cb065ec94a05e"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-diagnostic-manifest-before-839.json",
+      "bytes": 81878,
+      "sha256": "def9f557766c13eaf233deb8e17197d06e194bfac312685c3416a717ad17fc89"
+    },
+    {
+      "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-diagnostic-manifest-after-839.json",
+      "bytes": 81878,
+      "sha256": "7c931adf2d77c691da11e1d71c922c46bf6fd6ad307a92566bac0fc131e221d6"
+    },
+    {
+      "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-worker-source-before-839.json",
+      "bytes": 521,
+      "sha256": "aeb871bc8a72c8c1b2530804300740ef569cd9b1fc9f76640e4ff94d4b510fb8"
+    },
+    {
+      "path": "/workspace/scratch/3fc666621fa1/remaining_evidence/839-crossconsumer-independent/independent-worker-source-after-839.json",
+      "bytes": 521,
+      "sha256": "d1719ccdcb2380ec9544109e8b80e729f977f15f548b84fbcefe4c94a6eb9fb1"
+    }
+  ],
+  "interpretation": [
+    "Actual diagnostic implementation fingerprint changes because inherited stock-observation-monitor/queue bytes are in the original 255-file closure; no closure files are added or removed.",
+    "evolution-market-evidence, research-workspace-job and daily-trade-review are outside this formula closure. The worker source identity separately binds the changed research-workspace-job bytes through its original 3-module observer.",
+    "The diagnostic fingerprint includes process.versions.node. These are actual local Node fingerprints; a different CI Node version must use its own actual result.",
+    "Old immutable diagnostics retain their recorded implementation identity; new current reports must not reuse a mismatching historical identity. Old D01 arithmetic evidence and original 6/88 descriptive readback remain explicitly tied to their original source.",
+    "No worker job, research write, production request, whole regression or browser scenario was executed by this read-only source observation."
+  ],
+  "actions": {
+    "repositoryFilesModified": false,
+    "original41LedgerModified": false,
+    "observedStateModified": false,
+    "productionMutation": false
+  }
+}

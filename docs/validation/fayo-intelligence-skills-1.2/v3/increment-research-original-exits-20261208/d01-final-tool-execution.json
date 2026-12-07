@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "candidateCommit": "0c608b42f51bcca55663c796ee0d35662513002f",
+  "runtimeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "commands": [
+    "node review-frama-range.cjs /workspace/scratch/3fc666621fa1/d01-next 0c608b42f51bcca55663c796ee0d35662513002f > frama-range-after.json",
+    "node --test --test-reporter=tap tests/research-stage2-causal-mesa.test.js > d01-final-mesa-focused.tap",
+    "node read-d01-original-inputs.cjs /workspace/scratch/3fc666621fa1/d01-next 0c608b42f51bcca55663c796ee0d35662513002f > d01-final-original-input-readback.json"
+  ],
+  "results": [
+    {
+      "index": 0,
+      "chunk_id": "611abe",
+      "wall_time_seconds": 0.241548013,
+      "exit_code": 0,
+      "original_token_count": 0,
+      "output": ""
+    },
+    {
+      "index": 1,
+      "chunk_id": "342778",
+      "wall_time_seconds": 2.500756933,
+      "exit_code": 0,
+      "original_token_count": 0,
+      "output": ""
+    },
+    {
+      "index": 2,
+      "chunk_id": "2c1004",
+      "wall_time_seconds": 0.363321221,
+      "exit_code": 0,
+      "original_token_count": 0,
+      "output": ""
+    }
+  ],
+  "readbackMetadataClarification": {"reason":"Readback rerun only to record originalSourceStatus=observed-unverified and per-consumer samplePurpose explicitly; math/cohort counts unchanged.","result":{"chunk_id":"3d9571","wall_time_seconds":0.217596744,"exit_code":0,"original_token_count":0,"output":""}},
+  "bigGroupTestsRepeated": false
+}
