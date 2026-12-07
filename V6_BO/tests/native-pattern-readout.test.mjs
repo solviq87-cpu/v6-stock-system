@@ -37,3 +37,19 @@ test('missing or duplicated native and experimental records cannot reuse a diffe
 test('historical or old archived report without original pattern evidence has no fabricated result',()=>{
  a.equal(projectSixPatternReadout({systems:[{id:'fourteen',verdict:'pass'}]}),null);a.equal(projectSixPatternReadout({systems:{fourteen:{available:true,pass:true}}}),null);
 });
+
+const researchId=['research/n-reversal','research/web-box-break-close','research/old-duck-head'];
+function withResearch(closes,volumes=[]){
+ const r=manual(),bars=closes.map((close,i)=>({date:new Date(Date.parse(day+'T00:00:00Z')-(closes.length-1-i)*86400000).toISOString().slice(0,10),open:close-.02,close,high:close+.05,low:close-.05,volume:volumes[i]??100,pct:0,amount:1000}));
+ r.systems.fourteen.technicalPatternEvidence=patterns.projectNativeTechnicalPatterns({stock:{code:symbol,name:'样本'},rows:bars});return r;
+}
+function nReport(){return withResearch([10,10.5,11,10.8,10.6,10.7,11.2],[100,100,100,100,100,100,120]);}
+function boxReport(){return withResearch([...Array(15).fill(10),11]);}
+function duckReport(){return withResearch(Array.from({length:80},(_,i)=>i<60?10+i*.04:i<69?12.4+(i-60)*.16:i<75?13.68-(i-68)*.22:12.36+(i-74)*.22),Array.from({length:80},(_,i)=>i===79?120:i>=73?60:100));}
+function researchRow(r,id){return r.systems.fourteen.technicalPatternEvidence.researchPatterns.candidates.find(x=>x.id===id);}
+function projected(r,id){return projectSixPatternReadout(r).rows.find(x=>x.id===id);}
+test('three original research definitions preserve a valid match and expose missing predicate facts as unknown',()=>{for(const [make,id,key] of [[nReport,researchId[0],'triggerBullish'],[boxReport,researchId[1],'rangeRatio'],[duckReport,researchId[2],'sustained']]){const r=make();a.equal(projected(r,id).status,'pass');delete researchRow(r,id).observed[key];a.equal(projected(r,id).status,'unknown');}});
+test('N research status cannot contradict actual order, range, bullish trigger or threshold',()=>{for(const change of [x=>x.observed.impulseOrdered=false,x=>x.observed.pullbackWithinRange=false,x=>x.observed.triggerBullish=false,x=>x.observed.volumeRatio=1,x=>x.thresholds.advancePctAtLeast=1]){const r=nReport();change(researchRow(r,researchId[0]));a.equal(projected(r,researchId[0]).status,'unknown');}});
+test('box receipt recomputes the original range and strict breakout without accepting changed thresholds',()=>{for(const change of [x=>x.observed.rangeRatio=.05,x=>x.observed.triggerClose=x.observed.top,x=>x.thresholds.rangeRatioBelow=.2,x=>{x.status='fail';x.eventDate=null;}]){const r=boxReport();change(researchRow(r,researchId[1]));a.equal(projected(r,researchId[1]).status,'unknown');}});
+test('duck status cannot contradict sustained support, original date age, recovery volume or current close',()=>{for(const change of [x=>x.observed.sustained=false,x=>x.observed.downCrossAgeBars=2,x=>x.observed.aboveLongMean=false,x=>x.observed.triggerClose=x.observed.ma5,x=>x.observed.triggerVolumeRatio=1,x=>x.thresholds.ma=[5,10,30]]){const r=duckReport();change(researchRow(r,researchId[2]));a.equal(projected(r,researchId[2]).status,'unknown');}});
+test('genuine original nonmatches remain failed instead of being upgraded or fabricated',()=>{const r=withResearch(Array(80).fill(10));for(const id of researchId)a.equal(projected(r,id).status,'fail');const d=researchRow(r,researchId[2]);d.status='pass';d.eventDate=day;a.equal(projected(r,researchId[2]).status,'unknown');});
