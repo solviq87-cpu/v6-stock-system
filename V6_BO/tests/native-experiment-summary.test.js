@@ -92,3 +92,19 @@ test('page cardinality and explicit hasMore must match original total and offset
  const past=p({...input,total:13,offset:20,rows:[],hasMore:false},asOf);
  assert.equal(past.status,'observed');assert.equal(past.rows.length,0);assert.equal(past.canPage,true);
 });
+
+test('D06 paused, resumed and conflicting lifecycle states display their stored meaning without implying success',async()=>{
+ const {projectNativeExperimentSummary:p}=await load;
+ for(const [status,label] of [['paused-before-replay','已暂停，尚未回放'],['resumed-no-terminal-evidence','已恢复，结果待核验'],['conflicting-lifecycle-evidence','暂停与恢复记录冲突']]){
+  const input=fixture();input.rows[0].status=status;input.orphanLifecycleCount=0;
+  const result=p(input,asOf);assert.equal(result.rows[0].label,label);assert.equal(result.rows[0].resultId,null);assert.equal(result.orphanLifecycleCount,0);
+ }
+});
+test('D06 orphan or invalid lifecycle counts cannot turn into an empty all-clear archive',async()=>{
+ const {projectNativeExperimentSummary:p}=await load,input={...fixture(),total:0,rows:[]};
+ assert.equal(p({...input,orphanLifecycleCount:1},asOf).status,'unresolved');
+ for(const orphanLifecycleCount of [null,'0',-1,undefined]){
+  const result=p({...input,orphanLifecycleCount},asOf);assert.equal(result.status,'unresolved');assert.equal(result.orphanLifecycleCount,null);
+ }
+ assert.equal(p(input,asOf).status,'empty');
+});

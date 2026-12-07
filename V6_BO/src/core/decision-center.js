@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
 const {quoteSnapshotFields}=require('./quote-observation-view');
+const {usableFundingEvidence}=require('./decision-evidence');
 const fs=require('node:fs'),path=require('node:path');
 const AUTHORITY='fayo-decision-center',SCHEMA=1;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -158,13 +159,12 @@ function buildCouncil(row,weather,now){
   {label:'原技术依据',known:Boolean(dated&&why),source:'V6 原策略',sourceAt:row.strategyAt,text:why||'技术依据未提供'}
  ],trend!==null&&why?[]:['技术评分或原判断依据']);
  const fund=row.bazi?.fundsEvidence,originalFund=dated&&finite(row.baziDims?.fund)?row.baziDims.fund:null;
- const fundTime=fund?.sourceTimestamp,usableFund=dated&&fund?.observed===true&&finite(fund.net)&&typeof fund.source==='string'&&fund.source&&
-  validTime(fundTime)&&fundTime<=now&&chinaDay(fundTime)===day;
+ const fundTime=fund?.sourceTimestamp,usableFund=dated&&usableFundingEvidence(fund,{code:row.code,day,now});
  const funding=councilView('funding','资金面',usableFund?originalFund:null,[
   {label:'原资金评分',known:originalFund!==null,source:'V6 八字资金维度',sourceAt:row.strategyAt,text:originalFund!==null?'已有资金维度分 '+originalFund:'原资金评分未提供'},
-  {label:'实际资金数据',known:fund?.observed===true&&finite(fund?.net)&&Boolean(fund.source),source:fund?.source||null,sourceAt:fundTime??null,text:fund?.observed===true&&finite(fund?.net)?'原记录净额 '+fund.net+'；口径 '+(fund.method||'未注明'):'没有可核实资金净额'},
+  {label:'实际资金数据',known:Boolean(usableFund),source:fund?.source||null,sourceAt:fundTime??null,text:fund?.observed===true&&finite(fund?.net)?'原记录净额 '+fund.net+'；口径 '+(fund.method||'未注明'):'没有可核实资金净额'},
   {label:'资金原始时点',known:Boolean(usableFund),source:fund?.source||null,sourceAt:fundTime??null,text:usableFund?'资金源端时点与当日对应':'资金原始时点未核验，不能借价格时间补齐'}
- ],usableFund&&originalFund!==null?[]:['资金评分、日期或原始时点']);
+ ],usableFund&&originalFund!==null?[]:['资金评分、原始时点或来源有效性']);
  const m=weather.metrics,complete=!weather.missing.length;
  const hits=complete?Number(m.breadth>=55)+Number(m.upLimit>0&&(m.downLimit===0||m.upLimit/m.downLimit>=1.5))+Number(m.sealRate>=70):null;
  const sourceTimes=weather.basis.map(x=>({source:x.source,sourceAt:x.knownAt??x.quoteAt??null,scope:x.scope}));

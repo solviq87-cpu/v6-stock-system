@@ -394,6 +394,7 @@ test('homepage dates compact and full sector evidence without dating an undated 
  check(digest,(cards,status)=>{
   assert.match(cards,/速览涨停池节选 · 2026-11-23/);assert.match(cards,/源端板块\s+1 只/);
   assert.match(cards,/已返回标的/);assert.match(cards,/同日资金/);assert.match(cards,/2\.00 亿/);
+  assert.match(cards,/分类未确认 · 同日原始资金记录（不排名）/);assert.doesNotMatch(cards,/当期无同日金额记录/);
   assert.doesNotMatch(cards,/日期未知|95 只/);assert.match(status,/盘面参考交易日 2026-11-23/);assert.doesNotMatch(status,/原始复盘日期/);
  });
  const full={...digest,ztPool:[],ztDay:'20261123',ztBySector:[{sector:'已核分类',count:2,stocks:[{...row,lb:2}]}]};

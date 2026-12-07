@@ -20,6 +20,26 @@ const financialFields=['roePct','roePriorYearPct','earningsGrowthPct','revenueGr
 const MAX_RAW_BYTES=2*1024*1024;
 const rawError=message=>Object.assign(Error(message),{code:'FAYO_FINANCIAL_RAW_INVALID'});
 
+// The original Bazi score is only a calculation. Its funds source must remain
+// usable independently; a high score cannot revive a failed or withdrawn role.
+// Older Bazi receipts omit reception metadata. Keep that original contract,
+// while checking every explicit receipt instead of borrowing the quote clock.
+function usableFundingEvidence(fund,{code,day,now}={}){
+ if(!time(now)||day!==dayOf(now)||!codeOK(code)||!real(fund)||fund.observed!==true||!finite(fund.net)||
+  typeof fund.source!=='string'||!fund.source.trim()||!time(fund.sourceTimestamp)||
+  fund.sourceTimestamp>now||dayOf(fund.sourceTimestamp)!==day)return false;
+ if(['stale','expired','fundsConflict','fundsSourceConflict','fundsSynthetic','fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired']
+  .some(k=>Object.hasOwn(fund,k)&&fund[k]!==false))return false;
+ if(['invalidatedAt','expiredAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt','fundsExpiredAt']
+  .some(k=>fund[k]!=null))return false;
+ if(['status','evidenceStatus','fundsStatus','fundsEvidenceStatus','fundsFreshness'].some(k=>fund[k]!==undefined&&
+  (typeof fund[k]!=='string'||/^(?:failed|failure|error|unavailable|timeout|timed[- ]?out|pending|denied|cancelled|canceled|not-ready|conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|stale|unknown|future|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(fund[k].trim()))))return false;
+ if(fund.ok!==undefined&&fund.ok!==true||fund.missing!=null&&(!Array.isArray(fund.missing)||fund.missing.length)||
+  ['code','symbol'].some(k=>fund[k]!=null&&fund[k]!==code))return false;
+ const receipts=['receivedAt','retrievedAt','fundsRetrievedAt'].filter(k=>Object.hasOwn(fund,k)).map(k=>fund[k]);
+ return receipts.every(at=>time(at)&&at>=fund.sourceTimestamp&&at<=now)&&new Set(receipts).size<=1;
+}
+
 // Read the original stock-observation archive without creating directories,
 // restoring files or following links. The bytes, not merely the bundle's hash
 // reference, must still be present and match the recorded receipt exactly.
@@ -274,4 +294,4 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
  }
  return {read,invalidate:code=>cache.delete(code)};
 }
-module.exports={fundamentalEvidence,liquidityEvidence,riskEvidence,enrichDecisionEvidence,createDecisionFinancialReader,VERSION};
+module.exports={fundamentalEvidence,liquidityEvidence,riskEvidence,enrichDecisionEvidence,createDecisionFinancialReader,usableFundingEvidence,VERSION};

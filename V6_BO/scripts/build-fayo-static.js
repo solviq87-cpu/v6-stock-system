@@ -7,6 +7,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {deflateRawSync}=require('node:zlib');
+const {packPublicText}=require('./pack-fayo-public-text');
 const ROOT=path.resolve(__dirname,'../..');
 const FRONTEND=path.join(ROOT,'V6_BO/public/nova');
 const CATALOG=path.join(ROOT,'V6_BO/public/assets/model-library-catalog.json');
@@ -92,6 +93,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     ['index.html',hash(source)],...cssFiles.map((file,i)=>[file,hash(styles[i])]),['mark.svg',hash(mark)],
     ['../assets/model-library-catalog.json',hash(catalogRaw)]
   ]);
+  let embeddedSampleKlineBase64=null;
   const build=await esbuild.build({
     entryPoints:[path.join(sourceRoot,'app.js')],absWorkingDir:sourceRoot,
     bundle:true,write:false,metafile:true,format:'iife',platform:'browser',target:'es2020',
@@ -109,7 +111,21 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
         contents=contents.replace(/(['"])\/nova\/mark\.svg\1/g,()=>safeJSON(icon));
         // Shadow-tree styles and the CSV download are loaded by JS on a running V6 server.
         // The single-file review artifact carries those same public bytes and source hashes.
-        contents=contents.replace(/\/nova\/(shortline-sheet\.css|shortline\/overview\.css|shortline\/sample-kline\.csv)(?=['"])/g,(_match,file)=>{
+        // The public example CSV is a large static download, not application code.
+        // Reuse the existing lossless decoder; its decoded data URL is byte-for-byte
+        // the old URL. Do not fetch it or change the canonical source.
+        if(/\bfayoEmbeddedSampleKlineUrl\b/.test(contents))throw Error('Reserved standalone asset binding in native source');
+        contents=contents.replace(/(['"])\/nova\/shortline\/sample-kline\.csv\1/g,()=>{
+          const file='shortline/sample-kline.csv',asset=fs.realpathSync(path.join(sourceRoot,file));
+          if(!inside(sourceRoot,asset))throw Error('FAYO static asset escapes the native frontend');
+          const raw=regular(asset);
+          validateSensitiveContent(raw);
+          snapshots.set(file,hash(raw));
+          embeddedSampleKlineBase64=Buffer.from(raw).toString('base64');
+          return 'fayoEmbeddedSampleKlineUrl';
+        });
+        if(contents.includes('/nova/shortline/sample-kline.csv'))throw Error('Unsupported standalone sample CSV reference');
+        contents=contents.replace(/\/nova\/(shortline-sheet\.css|shortline\/overview\.css)(?=['"])/g,(_match,file)=>{
           const asset=fs.realpathSync(path.join(sourceRoot,file));
           if(!inside(sourceRoot,asset))throw Error('FAYO static asset escapes the native frontend');
           const raw=regular(asset),isCss=file.endsWith('.css');
@@ -128,8 +144,16 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     const actual=fs.realpathSync(path.resolve(sourceRoot,input));
     if(!inside(sourceRoot,actual))throw Error('FAYO bundle imported a legacy or external module');
   }
-  const bundle=build.outputFiles[0].text;
-  if(/import\s*\(|navigator\.serviceWorker\.register\(/.test(bundle))throw Error('FAYO artifact contains an unresolved runtime asset');
+  const originalBundle=build.outputFiles[0].text;
+  if(/import\s*\(|navigator\.serviceWorker\.register\(/.test(originalBundle))throw Error('FAYO artifact contains an unresolved runtime asset');
+  // Retain the original source scans and the publisher's credential checks
+  // on the complete executable bundle before moving any public prose.
+  validateSensitiveContent(originalBundle);
+  if(/\b(?:SHARE|SHARE_CODE|SHARECODE)\s*=\s*(['"])[^'"]+\1/i.test(originalBundle))throw Error('FAYO artifact contains a possible embedded credential');
+  const textPack=Buffer.byteLength(originalBundle)>=128*1024?
+    packPublicText(originalBundle,require(path.join(ROOT,'V6_WEB/node_modules/typescript'))):
+    {bundle:originalBundle,packed:null,count:0};
+  const bundle=textPack.bundle;
   const cssSource=css.replace(/url\(\s*(['"]?)\/nova\/mark\.svg\1\s*\)/g,'url("'+icon+'")');
   // Compact only artifact whitespace, with the same pinned tool as the JS
   // bundle. Audit the original text first so discarded comments cannot hide
@@ -142,7 +166,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const packedCatalog=Buffer.byteLength(catalogRaw)>32768;
   const notices=[];
   let decoder='';
-  if(packedTheme||packedCatalog){
+  if(packedTheme||packedCatalog||embeddedSampleKlineBase64!==null||textPack.packed!==null){
     const webRoot=path.join(ROOT,'V6_WEB');
     const codec=await esbuild.build({stdin:{contents:"export {inflateSync,strFromU8} from 'fflate';",resolveDir:webRoot},
       bundle:true,write:false,format:'iife',globalName:'fayoCodec',platform:'browser',target:'es2020',minify:true,legalComments:'inline'});
@@ -151,7 +175,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     notices.push(regular(path.join(webRoot,'node_modules/fflate/LICENSE'),8192));
   }
   const packed=text=>'unpack('+safeJSON(deflateRawSync(Buffer.from(text),{level:9}).toString('base64'))+')';
-  const catalogDeclaration=decoder+(packedTheme?`document.querySelector('style[data-fayo-inline="theme"]').textContent=`+packed(compactStyles.code)+';':'')+
+  const catalogDeclaration=decoder+(textPack.packed===null?'':'const __fyT=Object.freeze(JSON.parse(unpack('+safeJSON(textPack.packed)+')));')+(embeddedSampleKlineBase64===null?'':'const fayoEmbeddedSampleKlineUrl="data:text/csv;charset=utf-8;base64,"+'+packed(embeddedSampleKlineBase64)+';')+(packedTheme?`document.querySelector('style[data-fayo-inline="theme"]').textContent=`+packed(compactStyles.code)+';':'')+
     'const fayoPublicCatalog='+(packedCatalog?'JSON.parse('+packed(JSON.stringify(catalog))+')':safeJSON(catalog))+';';
   const wrapper=`(() => {\n'use strict';\n${catalogDeclaration}\nconst fayoNativeFetch = globalThis.fetch.bind(globalThis);\nconst fetch = (input,options={}) => {\n  const settings=options||{};\n  const address=typeof input==='string'?input:typeof input?.url==='string'?input.url:typeof input?.href==='string'?input.href:String(input);\n  const target=new URL(address,location.href);\n  const method=(settings.method||(typeof input?.method==='string'?input.method:'GET')).toUpperCase();\n  const signal=settings.signal||input?.signal;\n  if(target.origin===location.origin&&target.pathname==='/assets/model-library-catalog.json'&&method==='GET') {\n    if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));\n    return Promise.resolve(new Response(JSON.stringify(fayoPublicCatalog),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}}));\n  }\n  return fayoNativeFetch(input,options);\n};\n${bundle}\n})();`;
   const script=wrapper.replace(/<\/script/gi,'<\\/script');

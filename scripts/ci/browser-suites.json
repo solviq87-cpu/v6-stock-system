@@ -6,6 +6,9 @@
     "scripts/fayo-frontend-resources-browser.cjs"
   ],
   [
+    "scripts/fayo-static-artifact-browser-check.cjs"
+  ],
+  [
     "scripts/fayo-safe-area-browser-check.js"
   ],
   [

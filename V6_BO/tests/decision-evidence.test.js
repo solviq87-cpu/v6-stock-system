@@ -140,17 +140,20 @@ test('financial reader verifies both original private raw files and rejects dele
   assert.deepEqual(fs.readFileSync(file),capture.originals[0].raw,'the reader never repairs or rewrites original receipts');
  }finally{Date.now=originalClock;fs.rmSync(root,{recursive:true,force:true});}
 });
-test('real receipt bridge reaches all four council views and all nine radar axes through the decision center',async()=>{
+function councilInput(){
  const row=quote({score:85,paths:['趋势成立'],pathWhy:{趋势成立:'原均线规则'},canTrade:true,canNotify:true,
   levels:{ma5:9.8,stop:9.5,t1:11},baziDims:{trend:82,fund:78,position:75,support:70},baziWhy:{trend:'均线原条件成立'},
   bazi:{fundsEvidence:{observed:true,net:2e6,source:'eastmoney',sourceTimestamp:now-1000,method:'vendor-order-size-estimate'}}});
- const input={pool:[row],poolDay:day,trading:true,marketClock:{day,trading:true},
+ return {pool:[row],poolDay:day,trading:true,marketClock:{day,trading:true},
   decisionAccountEvidence:accountEvidence,paper:{pool:{...account,enabled:true,positions:[]}},
   decisionFinancials:{byCode:{[code]:financials()}},
   decisionLevels:{[code]:{levels:row.levels,source:'tencent',sourceAt:now-60000,throughDay:day,asOf:now,quoteAt:row.quoteAt,adjustment:'qfq'}},
   marketDistribution:{kind:'market-distribution-intraday',source:'打板客盘中涨跌分布',scope:'沪深京 A 股（含 ST）',day,
    quoteAt:now-10000,knownAt:now-9000,adv:3000,dec:1000,flat:100,observed:4100,total:4100,upLimit:70,downLimit:10},
-  dabanke:{day,knownAt:now-9000,ecology:[{label:'当日封板',success:70,total:90}]}};
+   dabanke:{day,knownAt:now-9000,ecology:[{label:'当日封板',success:70,total:90}]}};
+}
+test('real receipt bridge reaches all four council views and all nine radar axes through the decision center',async()=>{
+ const input=councilInput(),row=input.pool[0];
  const decision=await require('../src/core/decision-center').buildDecisionCenter(input,{now});
  assert.equal(decision.cards.length,1);assert.equal(decision.cards[0].council.assessed,4);assert.equal(decision.cards[0].council.llmInvoked,false);
  const visual=require('../src/core/intelligence-visuals').buildIntelligenceVisuals({candidatePool:[row]},decision,{day,now,code});
@@ -158,6 +161,38 @@ test('real receipt bridge reaches all four council views and all nine radar axes
  assert.match(visual.radar.axes.find(a=>a.id==='risk').formula,/25/);
  const noFinancial=await require('../src/core/decision-center').buildDecisionCenter({...input,decisionFinancials:null},{now});
  assert.equal(noFinancial.cards[0].council.assessed,3);assert.equal(noFinancial.cards[0].council.views[0].score,null);
+});
+
+test('D04 a withdrawn, conflicting, failed or timed-out funding role cannot contribute a council vote',async()=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center');
+ const patches=[{conflict:true},{sourceConflict:'false'},{fundsConflict:true},{fundsSourceConflict:0},
+  {withdrawn:true},{retractedAt:now-1},{synthetic:true},{source:'fixture-only'},{status:'failed'},
+  {status:'timeout'},{status:'pending'},{ok:false},{evidenceStatus:'revoked'},{fundsStatus:'withdrawn'},
+  {expired:true},{stale:true},{expired:null},{stale:'false'},{status:'stale'},{fundsFreshness:'stale'},{fundsStatus:'stale'},
+  {missing:['原始资金来源']},{code:'600001'},{receivedAt:now+1},{receivedAt:now-2000},{receivedAt:null},
+  {receivedAt:now-500,retrievedAt:now-400},{source:'   '}];
+ for(const patch of patches){
+  const input=councilInput();Object.assign(input.pool[0].bazi.fundsEvidence,patch);
+  const before=JSON.stringify(input),result=await buildDecisionCenter(input,{now}),council=result.cards[0].council;
+  const funding=council.views.find(v=>v.id==='funding');
+  assert.equal(funding.score,null,JSON.stringify(patch));assert.equal(funding.vote,'待核验');
+  assert.equal(council.assessed,3);assert.equal(council.support,3);assert.ok(council.missingViews.includes('资金面'));
+  assert.match(council.conclusion,/证据未齐/);assert.equal(council.affectsExistingTradingRules,false);
+  assert.equal(JSON.stringify(input),before,'the role review must not rewrite original input or account state');
+ }
+});
+
+test('D04 legal zero funding remains evidence while contrary independent views remain visible',async()=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center'),input=councilInput();
+ Object.assign(input.pool[0].bazi.fundsEvidence,{net:0,receivedAt:now-500,conflict:false,withdrawn:false,expired:false,stale:false,status:'observed-unverified'});
+ const before=JSON.stringify(input),result=await buildDecisionCenter(input,{now}),council=result.cards[0].council;
+ assert.equal(council.assessed,4);assert.equal(council.views.find(v=>v.id==='funding').score,78);
+ assert.match(council.views.find(v=>v.id==='funding').evidence[1].text,/净额 0/);
+ input.pool[0].baziDims.trend=0;
+ const contrary=(await buildDecisionCenter(input,{now})).cards[0].council;
+ assert.equal(contrary.veto,1);assert.equal(contrary.views.find(v=>v.id==='technical').vote,'回避');
+ assert.equal(contrary.support,3);assert.match(contrary.conclusion,/存在回避意见/);
+ input.pool[0].baziDims.trend=82;assert.equal(JSON.stringify(input),before);
 });
 
  
