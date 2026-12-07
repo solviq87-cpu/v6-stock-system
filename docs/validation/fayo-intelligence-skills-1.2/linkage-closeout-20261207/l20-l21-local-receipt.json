@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "preparedDate": "2026-12-07",
+  "status": "local-original-engineering-acceptance-passed-exact-ci-and-merge-pending",
+  "ids": [
+    "L20",
+    "L21"
+  ],
+  "baseline": {
+    "sha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "original141Completed": 73,
+    "total": 141
+  },
+  "originalAcceptance": [
+    {
+      "id": "L20",
+      "name": "涨停池→题材研究",
+      "originalGoal": "利用同日期、同范围的有效专题数据。",
+      "remainingConcreteConditions": [
+        "实际同日池记录→原因归属→主题 groups/roles→原题材页面，逐条证明成员没有跨日期/跨池范围串入。",
+        "核对东财池与原外部复盘 fallback 的来源、范围及分母；未知分类不能被标题猜测补为已证实题材。",
+        "持久归档重启、上一交易日池撤回、同日源修订后，原 HTTP/页面应一起取消无效晋级或主题支持，保留可读历史。"
+      ],
+      "closeWhen": "原题材研究每个成员/比较均有同日同范围证据，错误和缺失保守降级，实际原入口及准确 CI 通过；不要求证明题材未来盈利。"
+    },
+    {
+      "id": "L21",
+      "name": "炸板→风险研究",
+      "originalGoal": "研究题材退潮风险，不直接认定必然下跌。",
+      "remainingConcreteConditions": [
+        "证明或补齐原 broken/poolPair 证据到原风险研究卡片的消费，保留同主题/成员范围与原批次引用。",
+        "混批、缺 broken 池、同股重叠、撤回/过期时，应取消相应风险结论，不能以旧配对或单边总数补全。",
+        "明确观察事实、比较和推断边界；风险观察不得被转换为必跌判断、自动卖出或真实通知权限。"
+      ],
+      "closeWhen": "原炸板证据确实被原风险研究消费且质量/推断边界保持，准确原生和页面回归通过；不以预测准确率或生产通知作为新增门槛。"
+    }
+  ],
+  "concreteGaps": [
+    "close reader omitted universeScope/board, row scope and archive preservation; malformed or conflicting scope could qualify a complete pool and promotion.",
+    "linked research used weaker context/pair/pool/row rejection, source and scope checks than the original close reader.",
+    "theme consumer borrowed another same-day population classification and shared roles; unknown classification could become a positive theme.",
+    "original risk section had no actual broken/poolPair industry observation; it only described opened-then-sealed stocks and previous high-board failures.",
+    "retained report could reuse an old compatible pair after the persisted broken pool became expired or scope-conflicting."
+  ],
+  "producerConsumerEvidence": [
+    {
+      "ids": [
+        "L20"
+      ],
+      "path": "existing close source dependencies -> createCloseReviewReader -> original pool/report persistence -> /api/close-review-evidence -> cloudReport rows/groups/groupRoles -> original themes section",
+      "proof": "native scope/member tests, real HTTP revision/retention/restart, original / and /m browser routes; exact supplied industry only; independently sourced fallback retains its own members and unknown classification"
+    },
+    {
+      "ids": [
+        "L21"
+      ],
+      "path": "existing same-batch sealed/broken -> poolPair.originalPairReceivedAt -> cloudReport.themeRisk -> original risks section",
+      "proof": "actual broken member is grouped with same-industry sealed members, unclassified member visibly remains unknown; incompatible/missing/overlap/withdrawn/expired input cancels that observation; no inevitable-decline, trade or notification authority"
+    },
+    {
+      "ids": [
+        "L20",
+        "L21"
+      ],
+      "path": "/api/research/linked-intelligence -> existing research worker -> publicContextView -> existing private stock memory",
+      "proof": "native worker receives real HTTP request; same-scope public context yields descriptive 0.5 broken ratio; nested expired broken receipt removes ratio; persist:false denial adds no memory revision"
+    }
+  ],
+  "tests": {
+    "command": "node --test --test-reporter=tap V6_BO/tests/close-review-evidence.test.js V6_BO/tests/close-review-history.test.js V6_BO/tests/factor-agent-http.test.js V6_BO/tests/intelligent-linkage-batch-constituent-pool-candidate.test.js V6_BO/tests/intelligent-linkage-event-review-boundaries.test.js V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js V6_BO/tests/intelligent-linkage-pool-retraction-fallback.test.js V6_BO/tests/intelligent-linkage-theme-http.test.js V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js V6_BO/tests/linked-market-intelligence.test.js V6_BO/tests/phase4-public-funds-integrity.test.js V6_BO/tests/public-market-context.test.js",
+    "files": 12,
+    "tests": 70,
+    "pass": 70,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 4681.052399,
+    "output": "l20-l21-native-final.tap",
+    "node": "24.22.3"
+  },
+  "browser": {
+    "command": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium FAYO_THEME_RISK_QA_DIR=/workspace/scratch/33ed13d7c55d/evidence-theme/browser-final node V6_BO/scripts/fayo-theme-risk-browser.cjs",
+    "playwright": "1.57.0",
+    "output": "l20-l21-browser.json",
+    "widths": [
+      1440,
+      390
+    ],
+    "routes": [
+      "/#/pulse/review",
+      "/m#/pulse/review"
+    ],
+    "nativeRefreshModes": [
+      "revision",
+      "scope-conflict",
+      "overlap",
+      "mixed",
+      "withdrawn",
+      "previous-withdrawn"
+    ],
+    "fullProcessRestart": true,
+    "denialSurvivesRestart": true,
+    "validSourceRecovery": true,
+    "sourceAssetReadbacks": 4,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "horizontalOverflow": false,
+    "physicalDevices": false,
+    "visualReview": [
+      "mobile valid: original risk layout/date/source/scope/unknown-industry readable",
+      "desktop restarted denial: all unknown risk states remain visible"
+    ],
+    "screenshots": [
+      {
+        "file": "theme-risk-restarted-denial-1440.png",
+        "sha256": "933c3e12cc482884fdfceb90edb2479734c21659c06e26ad331a650fbec8a6e9",
+        "location": "scratch evidence-theme/browser-final; not included as market evidence"
+      },
+      {
+        "file": "theme-risk-restarted-denial-390.png",
+        "sha256": "5338a0e94d3389964d4cb105f676b37232f02115d1d264c065c9ccc393db3b9e",
+        "location": "scratch evidence-theme/browser-final; not included as market evidence"
+      },
+      {
+        "file": "theme-risk-valid-1440.png",
+        "sha256": "d5a4b39081e3ad73e1553b5ce5852b105ec3d38791eb47731fb35f54d0fc89f8",
+        "location": "scratch evidence-theme/browser-final; not included as market evidence"
+      },
+      {
+        "file": "theme-risk-valid-390.png",
+        "sha256": "b5c40417a66cd396d8c35d924c2dc9954a07149d1fa7473c60a56dcd9d94b64b",
+        "location": "scratch evidence-theme/browser-final; not included as market evidence"
+      }
+    ]
+  },
+  "failingBeforeFix": [
+    {
+      "output": "l20-l21-before-core.txt",
+      "tests": 6,
+      "pass": 0,
+      "fail": 6
+    },
+    {
+      "output": "l20-l21-before-consumer.tap",
+      "tests": 8,
+      "pass": 6,
+      "fail": 2
+    },
+    {
+      "output": "l20-l21-before-retained.tap",
+      "tests": 10,
+      "pass": 9,
+      "fail": 1
+    }
+  ],
+  "fixtureCorrections": [
+    "Use original persistent device credential after synthetic time passes one-hour edit token lifetime; no authentication bypass.",
+    "Compare original persisted evidence fields and pair receipt time; cache retention metadata may legitimately refresh.",
+    "In outage mode the synthetic reason source also returns missing, avoiding a fresh reason being mistaken for a full-source outage."
+  ],
+  "sourceHashes": [
+    {
+      "file": "V6_BO/src/core/close-review-evidence.js",
+      "sha256": "638e7335da95b4dd3fe6fd9da2a23d41f0845631db863f0df91a110199bbca9a"
+    },
+    {
+      "file": "V6_BO/src/core/linked-market-intelligence.js",
+      "sha256": "8b65f848c1ca42401b5e303632d9b65581f2d4c5688840390867f7f4a2e30646"
+    },
+    {
+      "file": "V6_BO/public/nova/close-review.js",
+      "sha256": "aeacc5a999c9363975ca907f78f096484264679dea2f8e169084f876cc0c97bf"
+    },
+    {
+      "file": "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+      "sha256": "3991db63241d75f3f97f81a4d5e478929ff52deb92d4066f27c52bb7fbbe39c8"
+    },
+    {
+      "file": "V6_BO/tests/intelligent-linkage-theme-http.test.js",
+      "sha256": "446e8d03e76d5589aed4a7110deb8f86f28875dc23e10b0d4f2e183f9cfdfa3d"
+    },
+    {
+      "file": "V6_BO/tests/helpers/theme-close-fixture.js",
+      "sha256": "3f9a76695debb8fd6540a9b550216c05c3e45912407c14491ad3af474c094aca"
+    },
+    {
+      "file": "V6_BO/tests/factor-agent-http.test.js",
+      "sha256": "67ecdb77982520a587bb0e6fc1d8eb006a6dbe5079610ecf8922263cfba6b4eb"
+    },
+    {
+      "file": "V6_BO/scripts/fayo-theme-risk-browser.cjs",
+      "sha256": "d3778d276332b14fc133600f15b4668ae4e9a78459ca5d6d98df4f2352b26877"
+    }
+  ],
+  "evidenceHashes": [
+    {
+      "file": "l20-l21-before-core.txt",
+      "sha256": "f72899206363a9c197d54bbdbb7d493849b6d82e816ebb6be80364d413642407"
+    },
+    {
+      "file": "l20-l21-before-consumer.tap",
+      "sha256": "dad667de3096ae083b15423f031ba318654144fdf2ef838e545cf62778d38ebf"
+    },
+    {
+      "file": "l20-l21-before-retained.tap",
+      "sha256": "ee586ebf21ea14034ea8acaafada49af1ed6efabe3a5a1ad8dd45ed075597751"
+    },
+    {
+      "file": "l20-l21-native-final.tap",
+      "sha256": "17cc909adaa92eefaaf619a1b9a9798fe362cb4da04e5cb37323d506ba34f6d5"
+    },
+    {
+      "file": "l20-l21-browser.json",
+      "sha256": "2f0e24d945a399258ce0b53c4488c4deee71ed144277a7595d6c5f74327e2fc5"
+    }
+  ],
+  "boundaries": {
+    "sourceData": "isolated synthetic source responses on original production code; not actual market feeds or authenticity certification",
+    "productionWrites": false,
+    "newVendorRequests": false,
+    "newExternalServices": false,
+    "messages": false,
+    "fees": false,
+    "canTrade": false,
+    "canNotify": false,
+    "deployment": false,
+    "fullRepositoryCIPassedByThisReceipt": false,
+    "mergedByThisReceipt": false,
+    "original141CountChanged": false,
+    "publicationPredictionOrLiveFeedSuccessClaim": false
+  },
+  "remaining": [
+    "Parent must run exact integrated source and original complete CI, register native browser check, verify source hashes and normal merge before original 141 closeout.",
+    "Source-market authenticity, physical devices, production operation and investment performance are unverified boundaries, not additional original engineering acceptance gates."
+  ]
+}

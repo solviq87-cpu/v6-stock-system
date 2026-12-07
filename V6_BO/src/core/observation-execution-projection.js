@@ -41,7 +41,8 @@ function projectObservationExecution({pick,day:tradeDate,asOf,linked=null,report
     feeCny:null,quoteAt:null,reportHash,source:'original-paper-ledger'};
   }
   if(!result.paperFill)result.nonexecution={kind:'original-checklist-state-only',state:linked.state,
-   reason:text(linked.reason,600)?linked.reason:null,unfillableCertified:false};
+   planId:linked.planId,reportHash:hash(reportHash)?reportHash:null,decisionId:pick.decisionId,symbol:pick.code,
+   recordedAt:result.intent?.updatedAt??null,reason:text(linked.reason,600)?linked.reason:null,unfillableCertified:false};
  }
  if(!Array.isArray(manualPlans)||manualPlans.length!==1){result.missing.push(manualPlans?.length?'manual-plan-identity-ambiguous':'matching-manual-plan');return result;}
  const plan=manualPlans[0];

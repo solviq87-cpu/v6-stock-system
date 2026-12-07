@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "preparedDate": "2026-12-07",
+  "status": "saved-review-and-current-source-semantics-clarified-both-original-browsers-passed",
+  "formalAcceptance": false,
+  "formalClosure": false,
+  "formalBaseline": 73,
+  "sourceIdentity": {
+    "baseHead": "beee29458f43e6aef9926ea627372895748a1de5",
+    "state": "base source plus UI text/record identity presentation and added original-browser assertions; no new commit claimed",
+    "files": [
+      {
+        "path": "V6_BO/public/nova/daily-pick-review.mjs",
+        "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a",
+        "gitBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71"
+      },
+      {
+        "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+        "sha256": "5b587a3442e21e3e945ba8e0ee22c0759c6afe96d61f8525c8c12838decec694",
+        "gitBlob": "e2beed5e2832cf2160290962e5628b4f0cba353f"
+      },
+      {
+        "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+        "sha256": "5664e3524edb633976112dcff8a8cda9c3897bee15f8a059be7185f4179f58e5",
+        "gitBlob": "6bf65e1b88c73fd5336cfffa34e40a43f8ee4224"
+      },
+      {
+        "path": "V6_BO/public/nova/product-shell.css",
+        "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+        "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+      },
+      {
+        "path": "V6_BO/src/core/daily-pick-review.js",
+        "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+        "gitBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+      },
+      {
+        "path": "V6_BO/src/core/pick-review-diagnostics.js",
+        "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+        "gitBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d"
+      },
+      {
+        "path": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+        "sha256": "c4500f8a7726580a6962a9e7d7680eaaf3fc6518e6ecfe386b155b3f91a83651",
+        "gitBlob": "f785991faf881b846770aec1090411eb6abd1ed1"
+      },
+      {
+        "path": "V6_BO/tests/helpers/review-case-fixture.js",
+        "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41",
+        "gitBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d"
+      }
+    ],
+    "allListedSourceBytesStableDuringBothRuns": true,
+    "originalCoreFilesUnchanged": [
+      "V6_BO/src/core/daily-pick-review.js",
+      "V6_BO/src/core/pick-review-diagnostics.js",
+      "V6_BO/src/core/pick-execution-evidence.js",
+      "V6_BO/src/server/research-workspace-job.js"
+    ]
+  },
+  "displayContract": {
+    "defaultHistoryOption": "最新已保存回验记录",
+    "savedReceiptIdentity": "cases.reviewHash must uniquely match reviewHistory.rows.reviewHash; show that record recordedAt and full hash. Null, invalid or unmatched hash has unknown saved time; never use asOf or latest row as a substitute.",
+    "strategyBasis": "按查阅截止时点重核原行情档案。",
+    "caseBasis": "窗口结果和执行案例按所用已保存回验读取；模型反例按查阅截止时点的原知识版本读取。旧回验记录不认证当前价格来源仍有效。",
+    "modelTimes": "结果知晓时点 uses outcomeKnownAt; 知识记录时点 uses knowledgeRecordedAt; 知识有效期 uses validUntil."
+  },
+  "realSourceWithdrawalWithoutNewOutcome": {
+    "savedReviewHash": "26fe936eaab633cb9ef05a9f819ef661d09ea78d6a78c1bd86d4a5c2daddf9d7",
+    "retainedLossCaseId": "7cb5e78a0506c9f869a6f0203eb0f1a87e782604fd1f4533a7438ba8198fb9b2",
+    "savedReceiptRecordedAt": 1796025601200,
+    "originalStatus": "observed",
+    "originalReceiptUsableForResearch": true,
+    "currentStrategy": [
+      3,
+      0,
+      3
+    ],
+    "noNewOutcomes": true,
+    "bothViewportsExplicitlyDistinguishSavedReceipt": true
+  },
+  "newOriginalBrowser": {
+    "script": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+    "exitCode": 0,
+    "reportPath": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-linkage-browser.json",
+    "reportSHA256": "f7faf5fe77c69f2aabc17b75c6d53c922e9c3f9156b7c7ed58d78189d92fa64f",
+    "views": [
+      {
+        "width": 1440,
+        "route": "/#/assets/daily-review",
+        "reads": 18,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "route": "/m#/assets/daily-review",
+        "reads": 18,
+        "overflow": false
+      }
+    ],
+    "sourceCasesBefore": {
+      "total": 65,
+      "loss": 1,
+      "missing": 61,
+      "nonexecution": 1,
+      "modelCounterexample": 2,
+      "pending": 0
+    },
+    "sourceCasesAfterNewOutcome": {
+      "total": 68,
+      "loss": 0,
+      "missing": 65,
+      "nonexecution": 1,
+      "modelCounterexample": 2,
+      "pending": 0
+    },
+    "originalReviewHash": "26fe936eaab633cb9ef05a9f819ef661d09ea78d6a78c1bd86d4a5c2daddf9d7",
+    "currentReviewHash": "ecb6bcd5da7189ae87ce3854f106790475630e736dc917f92f3a9eae3f4067f6",
+    "exactSavedReceiptHashAndTimeVisible": true,
+    "modelOutcomeAndKnowledgeTimeLabelsDistinct": true,
+    "unknownReceiptMetadataDisplay": {
+      "nullHash": true,
+      "unmatchedHash": true,
+      "scope": "display-only-negative-response-over-original-read"
+    },
+    "allOldExplicitAssertionsRetained": true,
+    "oldExplicitAssertionCount": 74,
+    "currentExplicitAssertionCount": 93,
+    "oldTimeoutsRetained": true,
+    "allPriorPaginationFilterRaceWithdrawalHistoryAuthorityChecksPassed": true,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "externalRequests": [],
+    "browserReadWrites": [],
+    "viewerPrivateReads": 0,
+    "actualWireAssetHashes": [
+      {
+        "width": 1440,
+        "path": "/nova/app.js",
+        "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+      },
+      {
+        "width": 1440,
+        "path": "/nova/daily-pick-review.mjs",
+        "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a"
+      },
+      {
+        "width": 1440,
+        "path": "/nova/operations.js",
+        "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+      },
+      {
+        "width": 390,
+        "path": "/nova/app.js",
+        "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d"
+      },
+      {
+        "width": 390,
+        "path": "/nova/daily-pick-review.mjs",
+        "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a"
+      },
+      {
+        "width": 390,
+        "path": "/nova/operations.js",
+        "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec"
+      }
+    ]
+  },
+  "oldOriginalPickBrowser": {
+    "script": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+    "scriptUnchangedSinceBeEeSource": true,
+    "exitCode": 0,
+    "reportPath": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-pick-review-browser.json",
+    "reportSHA256": "5baa127d9ca3f6f2da4b195e6f2b6c132e2ef0377764d3ce48eb0a054b9ee3ac",
+    "reviewHash": "9f1a359ef87d87d90acf36b81fb5937ad6375f2e7cafeb8e40e328b2d4f6d0ba",
+    "views": [
+      {
+        "route": "/",
+        "width": 1440,
+        "summaryClicks": 0,
+        "detailClicks": 1,
+        "outOfOrder": "selected day retained",
+        "failedPrivateRead": "isolated card failure",
+        "external": [],
+        "writes": []
+      },
+      {
+        "route": "/m",
+        "width": 390,
+        "summaryClicks": 0,
+        "detailClicks": 1,
+        "outOfOrder": "selected day retained",
+        "failedPrivateRead": "isolated card failure",
+        "external": [],
+        "writes": []
+      }
+    ],
+    "entireScriptCompleted": true
+  },
+  "independentReview": {
+    "agent": "financial_linkage",
+    "method": "read-only diff and original core consumer audit; did not modify files or rerun browsers",
+    "reviewedUIBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71",
+    "reviewedBrowserBlob": "e2beed5e2832cf2160290962e5628b4f0cba353f",
+    "highOrMediumSubstantiveGapsReported": 0,
+    "scope": [
+      "unique receipt hash/time match",
+      "no invented unknown time",
+      "saved rows vs cutoff source recheck",
+      "model outcome and knowledge recorded times distinct",
+      "original assertions retained",
+      "metadata negatives explicitly display-only"
+    ]
+  },
+  "staticParallelEvidence": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-static-local-receipt.json",
+    "sha256": "e8236f7a752c7eb4baaea869fd4a018f1a4129d0f868f253c849e5e27e189257",
+    "owner": "theme_risk_linkage",
+    "sameFrozenUIBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71"
+  },
+  "oldEvidencePreserved": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-local-receipt.json",
+      "sha256": "a3eb29ed4788a2fe7823f7fd86d32ba99fe30f33cf228c4f8fc3e6e92fbe5f70",
+      "unchanged": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-browser.json",
+      "sha256": "7c2065c53aab547c158907a58903da0d4a0084d98af8924355fb305b3bc54f85",
+      "unchanged": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-linkage-browser.json",
+      "sha256": "7c2065c53aab547c158907a58903da0d4a0084d98af8924355fb305b3bc54f85",
+      "unchanged": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/integrated-review-linkage-source-receipt.json",
+      "sha256": "96460e6aec6a638e0330edc6b3154917b575a189f6ccad7bcab734c9d722debe",
+      "unchanged": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/receipt.json",
+      "sha256": "92b53f8e8e2c691c09c109ab5dc97c7410fcbecef5a0c76848757d94399f51f4",
+      "unchanged": true
+    }
+  ],
+  "limits": [
+    "Local actual Chromium in 1440/390 viewports; no physical-device or production/real-market certification.",
+    "Null/unmatched receipt-hash negatives alter only the displayed actual HTTP read response; they are UI fallback tests, not fabricated original-journal evidence.",
+    "The real source-withdrawal-only scenario appends through the original journal and does not write new outcomes; all ensuing reads preserve original journal bytes.",
+    "beee CI predates this UI clarification and remains historical; accurate new source must pass original complete gates.",
+    "Source and knowledge validity semantics in the core remain unchanged; historical loss cases stay auditable."
+  ],
+  "noCommitByChild": true,
+  "noNewDependenciesServicesFees": true,
+  "evidenceHashes": {
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/browser.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/browser.stdout.log": "2263fd914d1a309e14906fcc685b898e1860a4e7db616b8379070bbd4f464d14",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-linkage-1440.png": "6c1fe027b8e570869830dda3dc8033c307f0fa6b6ba8fda146cc9e57a21c3cb7",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-linkage-390.png": "f7c824ee5375a56464d3bed047f452489b89733a727d07b95bfc0976cb208221",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-linkage-browser.json": "f7faf5fe77c69f2aabc17b75c6d53c922e9c3f9156b7c7ed58d78189d92fa64f",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-linkage-source-withdrawn-only-1440.png": "1a0a9990563fec279192ae4a679df529e51092ad72fa3795d937450c2be7451a",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-linkage-source-withdrawn-only-390.png": "28cff48f1a3fb143a58696c161a4694b1668b98d7d75b56e812dce6c64fd44f7",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-linkage-withdrawn-1440.png": "4f1ff9c4731c5b4241d4f21044cf8953eaeeba35c7468b2ca7afb7f2d0a07354",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-linkage-withdrawn-390.png": "94c011a181c4d77cc2a1386d96f4dc88743a7dc3006ab9e602331abc99f36440",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-strategy-1440.png": "7761fa0bbe23c9078f128753c24da8786adb9d25e020949f35dc22051add162a",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/review-strategy-390.png": "48d1dc55ab770eebdefc64019e412c76b4a954f13b1e290c95aeaf00f3cd3be5",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-review-browser-20261207/source-before.json": "445c335cad24803e7e0d9e354acfabf8e40533afa76562fb4c03c98416e0f45a",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-pick-browser-20261207/browser.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-pick-browser-20261207/browser.stdout.log": "4fed0416e88bd1c2964280efd875b34c39b595e02eb2bbbc6f1a442b2c261c48",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-pick-browser-20261207/逐股复盘-1440.png": "cd27cd41ba9a1584ba8cb1b251e0560cdadc0f43000589499066b8336aab119a",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-pick-browser-20261207/逐股复盘-390.png": "2fa773d1213ba3e89443743fbc3a20a890171e1f5a65a8dc5a4216a257f5b4af",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/clarified-pick-browser-20261207/隔离逐股复盘.json": "5baa127d9ca3f6f2da4b195e6f2b6c132e2ef0377764d3ce48eb0a054b9ee3ac"
+  }
+}

@@ -1,0 +1,304 @@
+TAP version 13
+# Subtest: C06 original HTTP rejects a new STAR buy below 200 shares while retaining 300 and valid partial fills
+ok 1 - C06 original HTTP rejects a new STAR buy below 200 shares while retaining 300 and valid partial fills
+  ---
+  duration_ms: 2022.991593
+  type: 'test'
+  ...
+# Subtest: C06 original HTTP refuses declared unadjusted A-share sub-cent evidence without applying the rule to ETF or legacy research input
+ok 2 - C06 original HTTP refuses declared unadjusted A-share sub-cent evidence without applying the rule to ETF or legacy research input
+  ---
+  duration_ms: 1403.343559
+  type: 'test'
+  ...
+# Subtest: C06 actual pre-fix synthetic snapshots remain byte-preserving readable and idempotent after restart
+ok 3 - C06 actual pre-fix synthetic snapshots remain byte-preserving readable and idempotent after restart
+  ---
+  duration_ms: 40.545524
+  type: 'test'
+  ...
+# Subtest: L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained
+ok 4 - L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained
+  ---
+  duration_ms: 241.976358
+  type: 'test'
+  ...
+# Subtest: L32 original source corrections invalidate current evaluation without rewriting its archived outcomes or historical cutoff
+ok 5 - L32 original source corrections invalidate current evaluation without rewriting its archived outcomes or historical cutoff
+  ---
+  duration_ms: 166.933582
+  type: 'test'
+  ...
+# Subtest: L32 revoked source and unavailable daily journal retain unknown coverage instead of a successful-only cohort
+ok 6 - L32 revoked source and unavailable daily journal retain unknown coverage instead of a successful-only cohort
+  ---
+  duration_ms: 111.231931
+  type: 'test'
+  ...
+# Subtest: L32 an explicit source withdrawal with no replacement bars cannot leave old positive windows current
+ok 7 - L32 an explicit source withdrawal with no replacement bars cannot leave old positive windows current
+  ---
+  duration_ms: 162.547629
+  type: 'test'
+  ...
+# Subtest: L32 identical names with different original rule versions or protocol phases cannot pool strategy evidence
+ok 8 - L32 identical names with different original rule versions or protocol phases cannot pool strategy evidence
+  ---
+  duration_ms: 87.647349
+  type: 'test'
+  ...
+# Subtest: L32 duplicate frozen evidence is quarantined and incomplete days do not enter complete-day means
+ok 9 - L32 duplicate frozen evidence is quarantined and incomplete days do not enter complete-day means
+  ---
+  duration_ms: 58.993717
+  type: 'test'
+  ...
+# Subtest: L32 within-budget original cohorts above ten thousand references retain a complete stable fingerprint
+ok 10 - L32 within-budget original cohorts above ten thousand references retain a complete stable fingerprint
+  ---
+  duration_ms: 573.335789
+  type: 'test'
+  ...
+# Subtest: L32 real worker and private HTTP expose original evaluation, preserve journals, and reject invalid pagination and viewer access
+ok 11 - L32 real worker and private HTTP expose original evaluation, preserve journals, and reject invalid pagination and viewer access
+  ---
+  duration_ms: 1697.139795
+  type: 'test'
+  ...
+# Subtest: L32 stored displayed gross change cannot contradict the original saved OHLC return
+ok 12 - L32 stored displayed gross change cannot contradict the original saved OHLC return
+  ---
+  duration_ms: 127.019863
+  type: 'test'
+  ...
+# Subtest: L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+ok 13 - L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+  ---
+  duration_ms: 391.629769
+  type: 'test'
+  ...
+# Subtest: L32 cached valid prices remain identical and cannot acquire invented execution returns
+ok 14 - L32 cached valid prices remain identical and cannot acquire invented execution returns
+  ---
+  duration_ms: 46.233526
+  type: 'test'
+  ...
+# Subtest: L33 stored execution views require original source readback instead of a matching decision ID alone
+ok 15 - L33 stored execution views require original source readback instead of a matching decision ID alone
+  ---
+  duration_ms: 80.192348
+  type: 'test'
+  ...
+# Subtest: L33 duplicate execution receipt identities cannot silently select the first positive copy
+ok 16 - L33 duplicate execution receipt identities cannot silently select the first positive copy
+  ---
+  duration_ms: 43.001142
+  type: 'test'
+  ...
+# Subtest: L32 standalone index fallback rejects internally inconsistent prior receipts
+ok 17 - L32 standalone index fallback rejects internally inconsistent prior receipts
+  ---
+  duration_ms: 0.435484
+  type: 'test'
+  ...
+# Subtest: L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+ok 18 - L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+  ---
+  duration_ms: 155.842291
+  type: 'test'
+  ...
+# Subtest: L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+ok 19 - L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+  ---
+  duration_ms: 75.864155
+  type: 'test'
+  ...
+# Subtest: L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+ok 20 - L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+  ---
+  duration_ms: 191.904038
+  type: 'test'
+  ...
+# Subtest: L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+ok 21 - L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+  ---
+  duration_ms: 22.928095
+  type: 'test'
+  ...
+# Subtest: L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+ok 22 - L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+  ---
+  duration_ms: 36.203223
+  type: 'test'
+  ...
+# Subtest: L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+ok 23 - L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+  ---
+  duration_ms: 308.591471
+  type: 'test'
+  ...
+# Subtest: L33 code and category filters run before pagination while preserving every original case denominator
+ok 24 - L33 code and category filters run before pagination while preserving every original case denominator
+  ---
+  duration_ms: 61.195353
+  type: 'test'
+  ...
+# Subtest: L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+ok 25 - L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+  ---
+  duration_ms: 708.753844
+  type: 'test'
+  ...
+# Subtest: L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+ok 26 - L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+  ---
+  duration_ms: 652.34099
+  type: 'test'
+  ...
+# Subtest: L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+ok 27 - L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+  ---
+  duration_ms: 723.470544
+  type: 'test'
+  ...
+# Subtest: legacy automatic fill and new pending/partial/cancel share cash, batches and events
+ok 28 - legacy automatic fill and new pending/partial/cancel share cash, batches and events
+  ---
+  duration_ms: 129.600866
+  type: 'test'
+  ...
+# Subtest: stale legacy state cannot overwrite newly committed order account; reset archives prior book
+ok 29 - stale legacy state cannot overwrite newly committed order account; reset archives prior book
+  ---
+  duration_ms: 56.72133
+  type: 'test'
+  ...
+# Subtest: legacy buy respects pending cash reservations and rejects inconsistent projection atomically
+ok 30 - legacy buy respects pending cash reservations and rejects inconsistent projection atomically
+  ---
+  duration_ms: 39.233225
+  type: 'test'
+  ...
+# Subtest: failure before publishing the authoritative snapshot never exposes half a legacy fill
+ok 31 - failure before publishing the authoritative snapshot never exposes half a legacy fill
+  ---
+  duration_ms: 41.815973
+  type: 'test'
+  ...
+# Subtest: metadata updates preserve financial state and share restart state with the new order service
+ok 32 - metadata updates preserve financial state and share restart state with the new order service
+  ---
+  duration_ms: 17.548456
+  type: 'test'
+  ...
+# Subtest: legacy position repair rejects a cost reconstruction that the authoritative lots cannot persist
+ok 33 - legacy position repair rejects a cost reconstruction that the authoritative lots cannot persist
+  ---
+  duration_ms: 56.901663
+  type: 'test'
+  ...
+# Subtest: legacy position repair accepts a matching nonempty projection without changing authoritative cash or lots
+ok 34 - legacy position repair accepts a matching nonempty projection without changing authoritative cash or lots
+  ---
+  duration_ms: 26.653231
+  type: 'test'
+  ...
+# Subtest: unchanged authority revision preserves unflushed stop-loss peak metadata; force reload rolls back
+ok 35 - unchanged authority revision preserves unflushed stop-loss peak metadata; force reload rolls back
+  ---
+  duration_ms: 46.537532
+  type: 'test'
+  ...
+# Subtest: CLI and legacy/new services use the identical authoritative account snapshot
+ok 36 - CLI and legacy/new services use the identical authoritative account snapshot
+  ---
+  duration_ms: 401.58071
+  type: 'test'
+  ...
+# Subtest: manual fill persists original provider, mode and separate quote/receive/execution clocks across restart
+ok 37 - manual fill persists original provider, mode and separate quote/receive/execution clocks across restart
+  ---
+  duration_ms: 73.589201
+  type: 'test'
+  ...
+# Subtest: new fills retain known order references and mode in the unified read-only view
+ok 38 - new fills retain known order references and mode in the unified read-only view
+  ---
+  duration_ms: 31.85478
+  type: 'test'
+  ...
+# Subtest: automatic legacy fills preserve the exact execution time and public quote inputs without certification
+ok 39 - automatic legacy fills preserve the exact execution time and public quote inputs without certification
+  ---
+  duration_ms: 40.521407
+  type: 'test'
+  ...
+# Subtest: a retry never advances execution time or duplicates cash, fees or proof after restart
+ok 40 - a retry never advances execution time or duplicates cash, fees or proof after restart
+  ---
+  duration_ms: 79.772757
+  type: 'test'
+  ...
+# Subtest: old snapshots and old request hashes stay readable and idempotent without invented missing evidence
+ok 41 - old snapshots and old request hashes stay readable and idempotent without invented missing evidence
+  ---
+  duration_ms: 87.669582
+  type: 'test'
+  ...
+# Subtest: provider labels retain original Unicode text while receive time remains unknown when absent
+ok 42 - provider labels retain original Unicode text while receive time remains unknown when absent
+  ---
+  duration_ms: 30.772434
+  type: 'test'
+  ...
+# Subtest: automatic raw-trade replay reuses its original event without duplicating a fee or evidence
+ok 43 - automatic raw-trade replay reuses its original event without duplicating a fee or evidence
+  ---
+  duration_ms: 25.428187
+  type: 'test'
+  ...
+# Subtest: nested evidence and order/account proof mismatch are rejected even when outer hashes are recomputed
+ok 44 - nested evidence and order/account proof mismatch are rejected even when outer hashes are recomputed
+  ---
+  duration_ms: 29.354355
+  type: 'test'
+  ...
+# Subtest: conflicting, future or borrowed source clocks fail atomically instead of generating audit proof
+ok 45 - conflicting, future or borrowed source clocks fail atomically instead of generating audit proof
+  ---
+  duration_ms: 93.555196
+  type: 'test'
+  ...
+# Subtest: old dated legacy rows keep known timestamps and do not acquire fabricated order or quote evidence
+ok 46 - old dated legacy rows keep known timestamps and do not acquire fabricated order or quote evidence
+  ---
+  duration_ms: 0.684501
+  type: 'test'
+  ...
+# Subtest: real paper renderer shows date-only and simulated input instead of epoch or invented opening time
+ok 47 - real paper renderer shows date-only and simulated input instead of epoch or invented opening time
+  ---
+  duration_ms: 57.441301
+  type: 'test'
+  ...
+# Subtest: date-only positions remain T+1 locked without synthesizing a buy timestamp
+ok 48 - date-only positions remain T+1 locked without synthesizing a buy timestamp
+  ---
+  duration_ms: 42.039584
+  type: 'test'
+  ...
+# Subtest: automatic expiry uses an explicit buy date without claiming a known execution clock
+ok 49 - automatic expiry uses an explicit buy date without claiming a known execution clock
+  ---
+  duration_ms: 47.923987
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5010.408011

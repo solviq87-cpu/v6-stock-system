@@ -75,15 +75,26 @@ test('research agent status and public factor computation require editor rights 
   const history={schemaVersion:1,asOf,persist:true,tradeDates:['2025-01-01','2025-01-02','2025-01-03','2025-01-06'],
     stocks:[{symbol:'600001',name:'history-fixture',source:'http-fixture',priceBasis:'unadjusted',observedAt:asOf,
       bars:['2025-01-01','2025-01-02','2025-01-03'].map(date=>({date,open:10,high:11,low:9,close:10,volume:1000}))}]};
+  const pool=symbol=>({source:'eastmoney',tradeDate:'2025-01-03',scopeId:'http-original-pool',totalCount:1,complete:true,partial:false,records:[{symbol}]});
+  history.publicContext={source:'eastmoney',tradeDate:'2025-01-03',retrievedAt:asOf,limitPools:{sealed:pool('600001'),broken:pool('600002')}};
   const linked=await request(port,'/api/research/linked-intelligence',editor,history);
   assert.equal(linked.status,200);assert.equal(linked.body.result.canTrade,false);
   assert.equal(linked.body.result.stocks[0].forecast.direction.probability,null);
   assert.equal(linked.body.result.stocks[0].memory.status,'saved');
+  assert.equal(linked.body.result.marketContext.sentiment.breakRate,.5);
   const memory=await request(port,'/api/research/stock-memory?symbol=600001',editor);
   assert.equal(memory.status,200);assert.equal(memory.body.result.totalRevisions,1);
   assert.equal(memory.body.result.revisions[0].stock.bars.length,3);
   assert.equal(memory.body.result.forwardValidation.direction.evaluated,0);
   assert.ok(!JSON.stringify(memory.body).includes(tmp));
+  // Original HTTP -> actual Worker -> linked research projection. A negative
+  // pool receipt must not be laundered by the authenticated parent batch.
+  history.persist=false;history.publicContext.limitPools.broken.feed={expiredAt:asOf-10};
+  const deniedPool=await request(port,'/api/research/linked-intelligence',editor,history);
+  assert.equal(deniedPool.status,200);assert.equal(deniedPool.body.result.marketContext.sentiment.complete,false);
+  assert.equal(deniedPool.body.result.marketContext.sentiment.breakRate,null);
+  assert.equal(deniedPool.body.result.canTrade,false);assert.equal(deniedPool.body.result.canNotify,false);
+  assert.equal((await request(port,'/api/research/stock-memory?symbol=600001',editor)).body.result.totalRevisions,1);
   assert.equal((await request(port,'/api/research/observe-stock',editor)).status,405);
   assert.equal((await request(port,'/api/research/observe-stock',editor,{symbol:'bad'})).status,422);
   assert.equal((await request(port,'/api/research/stock-observations?symbol=600000&provider=auto',editor)).status,400);

@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "preparedDate": "2026-12-07",
+  "status": "original-consumer-fixture-and-locator-regressions-repaired-full-local-browser-passed",
+  "formalAcceptance": false,
+  "formalClosure": false,
+  "formalBaseline": 73,
+  "oldFailure": {
+    "runId": 47831647147,
+    "jobId": 146671799880,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47831647147/job/146671799880",
+    "status": "completed",
+    "conclusion": "failure",
+    "sourceHead": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+    "actualCheckoutSourceSha": "4e09f25e096f03520750dee2f0fac62c08ae2097",
+    "actualSourceTree": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+    "sourceTreeEquals9dCandidate": true,
+    "failedStep": {
+      "number": 15,
+      "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports"
+    },
+    "skippedFollowingSteps": [
+      16,
+      17
+    ],
+    "exactFailure": {
+      "script": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+      "line": 25,
+      "column": 91,
+      "assertion": "assert.equal(endpoint.body.result.reviewHash,result.reviewHash)",
+      "type": "AssertionError ERR_ASSERTION strictEqual",
+      "actual": null,
+      "expected": "f8be09e4df4fa782208e9183eeb2be6be42c2f369089ee5ea641c7aa3025e268",
+      "suiteExitCode": 1,
+      "suiteDurationMs": 2335,
+      "beforeChromiumLaunch": true,
+      "timeout": false
+    },
+    "batchExecuted": 69,
+    "batchPassed": 68,
+    "batchFailed": [
+      {
+        "args": [
+          "scripts/fayo-pick-review-browser.cjs"
+        ],
+        "exitCode": 1,
+        "durationMs": 2335,
+        "log": "browser-802b78e24308.log"
+      }
+    ],
+    "newThreeScripts": [
+      {
+        "args": [
+          "scripts/fayo-review-linkage-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 18043,
+        "log": "browser-e67f8c76cdd1.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-theme-risk-browser.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 8679,
+        "log": "browser-a5c2eef5c596.log"
+      },
+      {
+        "args": [
+          "scripts/fayo-l17-financial-browser-check.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 24669,
+        "log": "browser-731486ef744e.log"
+      }
+    ],
+    "research36": "skipped after earlier failure; not passed",
+    "static_browser": "skipped after earlier failure; not passed",
+    "officialReport": {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/old-report-browser.json",
+      "sha256": "c6b1bd62339533ae5b9fdeb3cbdf9d6dd8982a9f6c8f9faf8122f314285dbdde",
+      "result": "failure"
+    },
+    "officialArtifact": {
+      "id": 16066562084,
+      "scratchPath": "/workspace/scratch/33ed13d7c55d/ci835-old-browser-failure/ci-browser.zip",
+      "bytes": 55337,
+      "sha256": "ba49ebcff8fa4fd33278f89c8e4fb7c486c122857b385829a7c4ed34ac8bba49",
+      "githubDigestVerified": true
+    }
+  },
+  "causalEvidence": {
+    "currentUnmodifiedScriptReproduced": true,
+    "currentUnmodifiedExitCode": 1,
+    "sourceCommitAtReproduction": "6ddad60304743d2e7d4232616c6b32c144cb9448",
+    "rowDifferences": [
+      {
+        "path": "/rows/0/execution/settledReturn/reason",
+        "saved": "manual-source-unavailable",
+        "http": "no-matching-plan"
+      }
+    ],
+    "windowsUnchanged": true,
+    "sameParameterReadRetainsHash": true,
+    "explanation": "旧脚本保存省略 manualRoot/executionRoot。实际 HTTP dailyPickOptions 提供默认私密目录：可读空 manual journal 与未提供来源是不同未知原因。原成交读回完整性正确拒绝认证不同保存内容，不能移除该校验。"
+  },
+  "minimalRepair": {
+    "filesChanged": [
+      "V6_BO/scripts/fayo-pick-review-browser.cjs"
+    ],
+    "sameSourceFixtureInputs": [
+      "server.tmp/data/manual-decision-loop",
+      "server.tmp/data/shortline-research/execution-reports"
+    ],
+    "addedAssertions": [
+      "saved settledReturn.status === unknown",
+      "saved settledReturn.reason === no-matching-plan",
+      "HTTP and saved settledReturn.reason are identical"
+    ],
+    "locatorRepairs": [
+      {
+        "operation": "two original filter fills",
+        "before": "getByRole('searchbox')",
+        "after": "getByRole('searchbox',{name:'按股票或策略筛选',exact:true})",
+        "reason": "新案例代码搜索框使宽泛定位匹配2项；保留无此策略/精选及对应结果检查。"
+      },
+      {
+        "operation": "original filtered selection reappears",
+        "before": "getByRole('heading',{name:/600000/})",
+        "after": "getByRole('heading',{name:/600000.*首次入选/})",
+        "reason": "新案例 heading 多匹配；使用原首次入选身份，与脚本其他检查一致。"
+      }
+    ],
+    "coreImplementationChanged": false,
+    "allOriginalExplicitAssertionsPreserved": true,
+    "originalExplicitAssertionCount": 14,
+    "currentExplicitAssertionCount": 17,
+    "originalTimeoutsPreserved": true,
+    "gatesChanged": false,
+    "patch": "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/minimal-fixture-repair.patch"
+  },
+  "localFixedBrowser": {
+    "command": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium node V6_BO/scripts/fayo-pick-review-browser.cjs /workspace/scratch/33ed13d7c55d/ci835-old-browser-failure/repaired-original-script",
+    "exitCode": 0,
+    "passed": true,
+    "node": "v24.22.3",
+    "views": [
+      {
+        "route": "/",
+        "width": 1440,
+        "summaryClicks": 0,
+        "detailClicks": 1,
+        "outOfOrder": "selected day retained",
+        "failedPrivateRead": "isolated card failure",
+        "external": [],
+        "writes": []
+      },
+      {
+        "route": "/m",
+        "width": 390,
+        "summaryClicks": 0,
+        "detailClicks": 1,
+        "outOfOrder": "selected day retained",
+        "failedPrivateRead": "isolated card failure",
+        "external": [],
+        "writes": []
+      }
+    ],
+    "freezeHash": "6ca4da1ac0519239c4b5aaaf26586c03904031ccf259020819d0ee714276acdc",
+    "reviewHash": "9f1a359ef87d87d90acf36b81fb5937ad6375f2e7cafeb8e40e328b2d4f6d0ba",
+    "counts": {
+      "selected": 1,
+      "observed": 1,
+      "up": 0,
+      "down": 1,
+      "flat": 0,
+      "unknown": 0,
+      "pending": 0
+    },
+    "settledReturn": {
+      "basis": "manual-reconciled-round-trip",
+      "status": "unknown",
+      "netReturnPct": null,
+      "netPnlCny": null,
+      "costBasisCny": null,
+      "feesCny": null,
+      "brokerVerified": false,
+      "reason": "no-matching-plan"
+    },
+    "entireOriginalScriptCompleted": true,
+    "checkedOriginalFlows": [
+      "homepage original private review",
+      "original stock/strategy nonmatch and matching result",
+      "late selected-day response",
+      "failed private summary isolated from market UI",
+      "no private localStorage keys",
+      "intraday radar original embedded review",
+      "original and later cohort date selection both directions",
+      "freeze/review hashes preserved",
+      "both viewports horizontal overflow rejected",
+      "no external requests",
+      "no browser writes"
+    ],
+    "stderrEmpty": true,
+    "productionDeployed": false,
+    "physicalDevices": false,
+    "realMarketCertified": false
+  },
+  "sourceIdentity": {
+    "baseHead": "6ddad60304743d2e7d4232616c6b32c144cb9448",
+    "state": "base commit plus modified original browser fixture script; no new source commit claimed",
+    "scriptBeforeSHA256": "129b88d77fff1628e683d5734138d618b3bed154f6f4ff8965ce4109899c26d9",
+    "scriptAfterSHA256": "5664e3524edb633976112dcff8a8cda9c3897bee15f8a059be7185f4179f58e5",
+    "scriptAfterGitBlob": "6bf65e1b88c73fd5336cfffa34e40a43f8ee4224",
+    "files": [
+      {
+        "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+        "sha256": "5664e3524edb633976112dcff8a8cda9c3897bee15f8a059be7185f4179f58e5"
+      },
+      {
+        "path": "V6_BO/tests/helpers/v6-studio-fixture.js",
+        "sha256": "42b6536cd8fb123a6f2e87f8fdbef050bb22ed16eb3b3eec9d3e7fd6ed0d1720"
+      },
+      {
+        "path": "V6_BO/src/core/daily-pick-review.js",
+        "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3"
+      },
+      {
+        "path": "V6_BO/src/core/pick-execution-evidence.js",
+        "sha256": "1337c217067f97e2256b8743a5af044cac082cb18075726af02c82d623974bfa"
+      },
+      {
+        "path": "V6_BO/src/server/research-workspace-job.js",
+        "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307"
+      },
+      {
+        "path": "V6_BO/public/nova/daily-pick-review.mjs",
+        "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566"
+      },
+      {
+        "path": "V6_BO/public/nova/product-shell.css",
+        "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50"
+      }
+    ]
+  },
+  "validationBoundary": "本地原完整浏览器通过，不改变旧失败CI结论；当前6dd运行未包含本修复。发布新准确 source 后须重新取得完整CI/browser回执。正式仍73。",
+  "evidenceHashes": {
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/current-before-fix-failure.log": "9461af0d69af961d611559f8494d2d7022fdc69369dd91824fee07d9c7fb2568",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/fixed-browser.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/fixed-browser.stdout.log": "4fed0416e88bd1c2964280efd875b34c39b595e02eb2bbbc6f1a442b2c261c48",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/fixture-aligned-search-ambiguity.log": "25aaf8ff980be1a04964ae35c076433619a8b96a6869f31fe3db0c47a46ff876",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/minimal-fixture-repair.patch": "1b878b06340fe8eb68fc9070b6f20e803cc338f49c5dbaf700dcf1a2a0220513",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/old-browser-source-identity.json": "37e584bbace8879582c1d450434de82f0691d795d2814e81203b218381f24e87",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/old-executions-browser.json": "0a50a5703eb12934cf710684925a97ec7eac021a5533b7f51989b1d8ff4675c0",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/old-job-146671799880.log.gz": "c50bd5ed4be32cdd9037822ee3fbb2341385e713ce1a720d36c6498d5ecb11e2",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/old-job-steps.json": "616e847ee1e4eeb068861108673745f18d45582f006aae86cfe48bad298920df",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/old-report-browser.json": "c6b1bd62339533ae5b9fdeb3cbdf9d6dd8982a9f6c8f9faf8122f314285dbdde",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/pick-review-1440.png": "df0288caa53c80057c00f8bdf09a9687b6d2f90cbd4589b95c21b875193d7f32",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/pick-review-390.png": "d347ef521577a01864438d534e634635595a3d07b98b76203f7f5d3e287587b5",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/pick-review-browser-fixed.json": "5baa127d9ca3f6f2da4b195e6f2b6c132e2ef0377764d3ce48eb0a054b9ee3ac",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/saved-http-minimal-difference.json": "4380373da55e36e60df21d101a7032d357b19188355ed5a06030617e40eb105e",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/pick-review-browser-regression-20261207/search-aligned-heading-ambiguity.log": "2f5550ccf0bd559272ed0f55106b13ebf8102386cc533b99670c4ba0cbc8875f"
+  },
+  "noCommitByChild": true,
+  "noBusinessSourceChange": true,
+  "noNewDependenciesServicesFees": true
+}

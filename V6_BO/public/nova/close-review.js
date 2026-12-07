@@ -1,6 +1,6 @@
 import {deferredOpportunityMap} from './discovery-map.mjs';
 import {dabankePanels,closingLadder} from './dabanke-view.js';
-import {groupRoles,sectorRoles,roleBadge} from './stock-roles.js';
+import {groupRoles,roleBadge} from './stock-roles.js';
 import {h,button,empty,section,format,money,percent,dateTime,direction,safeLink} from './ui.js';
 import {reviewDate,reviewCoverage,summarizeReview,stockCard,closeSessionDay,distributionPanel,publishedReasons} from './market.js';
 import {dailyReviewEvidence,recoveredMetric} from './market-evidence.js';
@@ -59,11 +59,11 @@ export function cloudReport(state,supplement){
   lastSeal:row.lastSealTime,breakCount:row.breakCount,amount:row.amountCny,sector:row.industry,
   turnover:row.turnoverPct,sealAmount:row.sealedFundsCny,floatCap:row.floatCapCny
  })):fallbackRows.length?fallbackRows.map(row=>({
-  code:row.code,name:row.name,level:row.limitUpCount,amount:row.amount,sector:row.sector,firstSeal:row.firstSeal,lastSeal:row.lastSeal,breakCount:row.breakCount
+  code:row.code,name:row.name,level:row.limitUpCount,amount:row.amount,sector:row.sector,role:row.role,firstSeal:row.firstSeal,lastSeal:row.lastSeal,breakCount:row.breakCount
  })):external.rows||[];
  const ladderLogic=new Map((extra?.dabanke?.index?.day===day?extra.dabanke.index.tiers||[]:[]).flatMap(t=>t.members.filter(r=>r.reasonDay===day&&r.reason).map(r=>[r.code,r.reason])));
  const rows=pool.map(row=>{
-  const original=observations.get(row.code),source=sourceRows.get(row.code),provider=providerRows.get(row.code);
+  const original=observations.get(row.code),source=sourceRows.get(row.code),provider=sealed?null:providerRows.get(row.code);
   const acquired=acquiredReasons.get(row.code);
   const existing=ths(original?.reasonSource)&&original.reasonDateStatus==='matched'&&reviewDate(original.reasonTradeDate)===day
    ?original.reasonRaw:ths(source?.reasonSource)&&source.reasonDay===day?source.reason:null;
@@ -74,7 +74,9 @@ export function cloudReport(state,supplement){
    finite(provider?.floatCap)&&provider.floatCap>0?provider.floatCap:null;
   return {...row,name:row.name||original?.name||row.code,
    level:Number.isSafeInteger(row.level)&&row.level>0?row.level:null,
-   tags:[...new Set([original?.sector||row.sector,...arr(source?.sectorTags)].filter(Boolean))],
+   // The selected pool owns its population and classification. Another dated
+   // stock view may provide a reason, but not replace this pool's membership.
+   tags:[row.sector].filter(value=>typeof value==='string'&&value.trim()),
    amount:finite(row.amount)&&row.amount>0?row.amount:null,
    firstSeal:timeLabel(row.firstSeal??provider?.firstSeal),
    lastSeal:timeLabel(row.lastSeal??provider?.lastSeal),
@@ -91,8 +93,8 @@ export function cloudReport(state,supplement){
   groups.get(name).push(row);
  }
  const themes=[...groups].map(([name,items])=>{
-  const local=groupRoles(items,name),shared=sectorRoles(state,day,name);
-  const roleInfo=Object.fromEntries(items.map(row=>[row.code,shared.get(row.code)||local.get(row.code)]).filter(([,info])=>info));
+  const local=groupRoles(items,name);
+  const roleInfo=Object.fromEntries(items.map(row=>[row.code,local.get(row.code)]).filter(([,info])=>info));
   const roles=Object.fromEntries(Object.entries(roleInfo).map(([code,info])=>[code,info.label]));
   return {name,codes:items.map(row=>row.code),roles,roleInfo,classification:items.length===1?'单只封板':items.length+'只封板'};
 
@@ -111,9 +113,26 @@ export function cloudReport(state,supplement){
    Number.isSafeInteger(upCount)?['涨停',count(upCount),sealed?'东方财富专题池口径':'原始复盘覆盖']:null;
  const highest=rows.reduce((height,row)=>Math.max(height,row.level||0),0);
  const riskRows=rows.filter(row=>row.breakCount>0).sort((a,b)=>b.breakCount-a.breakCount);
+ const pair=extra?.poolPair,paired=!!sealed&&!blockBroken&&extra?.broken?.complete===true&&extra.broken.tradeDate===day&&pair?.compatible===true;
+ const riskGroups=new Map();let unclassifiedBroken=0;
+ if(paired)for(const [kind,source] of [['sealed',sealed.records],['broken',extra.broken.records]])for(const row of source){
+  const name=typeof row.industry==='string'?row.industry.trim():'';
+  if(!name){if(kind==='broken')unclassifiedBroken++;continue;}
+  if(!riskGroups.has(name))riskGroups.set(name,{name,sealed:0,broken:0,codes:[]});
+  const group=riskGroups.get(name);group[kind]++;if(kind==='broken')group.codes.push(row.symbol);
+ }
+ const themeRisk={status:paired?'descriptive-only':'unknown',tradeDate:day,
+  originalPairReceivedAt:paired?pair.originalPairReceivedAt:null,
+  source:sealed?.source||null,scope:sealed?.scope||sealed?.universeScope||sealed?.board||null,
+  groups:[...riskGroups.values()].filter(g=>g.broken).sort((a,b)=>b.broken-a.broken||a.name.localeCompare(b.name,'zh-CN')),
+  unclassifiedBroken,canTrade:false,canNotify:false};
+ const riskDescription=paired?(themeRisk.groups.slice(0,5).map(g=>g.name+'：'+g.sealed+'只封板、'+g.broken+'只炸板').join('；')||'没有已分类的炸板样本')+
+  (themeRisk.groups.length>5?'；另有'+(themeRisk.groups.length-5)+'类':'')+(unclassifiedBroken?'；'+unclassifiedBroken+'只炸板行业未取得':'')+'。'+day+' · '+
+  (themeRisk.source==='eastmoney'?'东方财富':themeRisk.source||'来源未声明')+' · '+(themeRisk.scope||'专题池范围未声明')+' · 同批观察；不据此判定退潮或必然下跌。':
+  '未取得同日同范围的有效涨停与炸板配对，题材退潮风险待核验。';
  const top=rows.filter(row=>row.level===highest&&highest>=2).slice(0,4).map(row=>row.code);
  const named=match=>themes.flatMap(group=>Object.entries(group.roles||{}).filter(([,role])=>role===match).map(([code])=>code)).slice(0,4);
- return {day,rows,groups:themes,poolRejections:denied,dabanke:sameStudy,thsBrief:extra?.thsBrief||state.marketRecovery?.thsBrief,broken,failed,promotion,retained:arr(extra?.retained).map(key=>retainedLabels[key]).filter(Boolean),seats:arr(extra?.seats),seatsStatus:extra?.seatsStatus,
+ return {day,rows,groups:themes,themeRisk,poolRejections:denied,dabanke:sameStudy,thsBrief:extra?.thsBrief||state.marketRecovery?.thsBrief,broken,failed,promotion,retained:arr(extra?.retained).map(key=>retainedLabels[key]).filter(Boolean),seats:arr(extra?.seats),seatsStatus:extra?.seatsStatus,
   sources:{market:providerLink,stocks:providerLink,seats:seatLink,ladder:external.sealed?['打板客同日复盘',index.url]:null,themes:extra?.thsBrief?.day===day?['同花顺每日复盘',extra.thsBrief.url]:thsLink,north:northLink,turnover:marketLink},
   coverage:blockSealed||blockBroken||blockPromotion?'原专题证据已拒绝或档案不可用；独立来源保留其单独口径，不补写原专题结论。':sealed?'梯队按东方财富同日涨停池。涨停及炸板统计采用同一供应商口径。':
    raw?'梯队按原始复盘返回的股票。源端总数与分析明细分别保留。':external.rows?'梯队来自打板客同日短线池，按全组封板数量核对。':'正在读取该交易日的公开复盘。',
@@ -139,7 +158,8 @@ export function cloudReport(state,supplement){
   ].filter(item=>item&&item[1]!=='—'),
   risks:[
    ['盘中开板后回封',riskRows.length?'已返回名单中 '+riskRows.length+' 只收盘封住，但盘中有开板记录。':'暂无可核实的回封样本。',riskRows.slice(0,5).map(row=>row.code)],
-   ['昨日高位断板',failed?failed.length+' 只昨日至少二板的股票未完成连续晋级。':'等待上一交易日完整池以核对。',failed?.slice(0,4).map(row=>row[0])||[]]
+   ['昨日高位断板',failed?failed.length+' 只昨日至少二板的股票未完成连续晋级。':'等待上一交易日完整池以核对。',failed?.slice(0,4).map(row=>row[0])||[]],
+   ['题材炸板观察',riskDescription,themeRisk.groups.flatMap(g=>g.codes).slice(0,6)]
   ],
   watch:[
    ['龙头承接','比较高位股开盘后的涨跌、成交与首次分歧时的板块宽度。',top],

@@ -1,0 +1,727 @@
+{
+  "schemaVersion": 3,
+  "status": "readonly-next-batch-preparation-conditional-on-pr835-normal-merge",
+  "preparedDate": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "sourceCandidate": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+  "sourceTree": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+  "formalBaseline": {
+    "completed": 73,
+    "remaining": 68,
+    "total": 141,
+    "greenByCategory": {
+      "A": 37,
+      "B": 24,
+      "L": 12
+    },
+    "gridCellCount": 141,
+    "gridUniqueIds": 141,
+    "matrixPath": "/workspace/scratch/33ed13d7c55d/fayo-141/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+    "matrixSHA256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1",
+    "sourceSection": "2026-12-07 · #833保留新dev #753后的原141最终组合登记 / 原16组141格",
+    "statusChanged": false
+  },
+  "previousPreparation": {
+    "path": "/workspace/scratch/f2e2c37f123b/next-after-integrated-continuation-shortlist.json",
+    "sha256": "7e1fcf4eae1c2748907a3e0d463cb053b04f8cd38746b721b596d40d867a2a3d",
+    "sourceCandidate": "ba19981198bc723a349aaa84a703229dfbb237b0",
+    "carriedOriginalIds": [
+      "L18",
+      "A36"
+    ],
+    "historyFileModified": false
+  },
+  "activationCondition": {
+    "pr": 835,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/835",
+    "candidate": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+    "tree": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+    "excludedCurrentBatchIds": [
+      "L17",
+      "L20",
+      "L21",
+      "L32",
+      "L33"
+    ],
+    "condition": "只有 PR835 本轮 L17/L20/L21/L32/L33 在准确源码与树通过原完整 CI/浏览器门禁、正常合并并按原141完成正式登记后，本条件短名单才生效。此文件未独立确认远端通过、合并或结案。",
+    "reportedRunsAtAssignment": {
+      "v6": 47831647203,
+      "browser": 47831647147,
+      "state": "running-as-reported-by-parent-not-independently-polled"
+    },
+    "conditionalCountsOnly": {
+      "completed": 78,
+      "remaining": 63,
+      "total": 141,
+      "notCurrentFact": true
+    },
+    "formalCountRemains": 73
+  },
+  "taskRestrictions": {
+    "repositoryEdits": false,
+    "implementation": false,
+    "testsExecuted": false,
+    "newPR": false,
+    "remoteMutation": false,
+    "deployment": false,
+    "restart": false,
+    "outboundMessages": false,
+    "newServices": false,
+    "newExternalCalls": false,
+    "newFees": false,
+    "formalStatusChanged": false,
+    "artifactLocation": "scratch outside repository"
+  },
+  "selectionMethod": "从最后正式网格 68 黄项排除本轮五项，核对旧 shortlist 仍未完成的 L18/A36，再选有可定位原消费者缺口的 L31 和独立备选 L23。仅推荐原 scope，不给新项目或任何提前结案。",
+  "remainingIdsAfterConditionalFiveClosures": [
+    "A15",
+    "A17",
+    "A19",
+    "A20",
+    "A21",
+    "A23",
+    "A27",
+    "A28",
+    "A36",
+    "A39",
+    "A40",
+    "A43",
+    "A44",
+    "A45",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B17",
+    "B21",
+    "B23",
+    "B28",
+    "B30",
+    "B32",
+    "B33",
+    "B40",
+    "B43",
+    "B44",
+    "B46",
+    "B47",
+    "B49",
+    "B50",
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "L07",
+    "L09",
+    "L11",
+    "L12",
+    "L13",
+    "L16",
+    "L18",
+    "L19",
+    "L23",
+    "L24",
+    "L26",
+    "L27",
+    "L28",
+    "L30",
+    "L31",
+    "L36",
+    "L37",
+    "L39",
+    "L40"
+  ],
+  "shortlist": [
+    {
+      "id": "L18",
+      "name": "财务排雷→选股",
+      "priority": 1,
+      "recommendation": "primary",
+      "carriedFromPriorShortlist": true,
+      "originalGoal": "共享财务风险证据；缺失不等于无风险。",
+      "originalRemaining": "全财务排雷规则覆盖及真实风险审批待验；不以四项基本面规则代替完整原排雷范围。",
+      "reasonToContinue": "条件复用本轮 L17 原财报修订、撤回与缺项传播，原 rich financialHealth 已存在，主缺口是进入真实选股/会商/风险消费。",
+      "observedGaps": [
+        "decision-evidence.fundamentalEvidence 仍按 ROE 为正、ROE 不低于上年同期、利润同比非负、营收同比非负四规则生成分数。",
+        "decision-center.buildCouncil 的基本面成员只读取 fundamentalEvidence 的 score/missing/inputs，未读取完整 financialHealth 风险合同。",
+        "evolution-market-evidence 原规则已有 16 个财务指标、现金质量、audit/shareholding/impairment/material-risk 四类披露和估值证据。已确认风险、未核实线索、未知和冲突原有区分应原样传递，不能把缺项折成零风险。"
+      ],
+      "remainingConcreteConditions": [
+        "盘点并沿用全部原已实现财务风险与适用性，包括指标、现金质量、四类披露和相关估值证据；不得新增评分模型或将目标减为四规则。",
+        "按同股、同报告期、原可知时点和源版本把风险/缺项连到实际进入选股会商的候选及既有风险审批输出；保留来源、撤回、冲突、修订和缺证原因。",
+        "用完整可进入原会商的候选证明风险事实会影响原允许的风险提示/审批，不改变原选股权重、交易权限或用不完整候选的无卡片结果冒充覆盖。"
+      ],
+      "existingProducersAndConsumers": [
+        {
+          "path": "V6_BO/src/core/evolution-market-evidence.js",
+          "symbols": [
+            "buildFinancialHealthEvidence",
+            "financialDisclosures",
+            "FINANCIAL_FIELDS"
+          ],
+          "role": "原丰富财务证据与风险/未知合同"
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "symbols": [
+            "fundamentalEvidence",
+            "enrichDecisionEvidence"
+          ],
+          "role": "原选股证据封装"
+        },
+        {
+          "path": "V6_BO/src/core/decision-center.js",
+          "symbols": [
+            "buildCouncil"
+          ],
+          "role": "原会商实际消费"
+        },
+        {
+          "path": "V6_BO/src/core/command-selection-view.js",
+          "symbols": [],
+          "role": "原选股展示消费"
+        },
+        {
+          "path": "V6_BO/src/server/decision-financial-cache.js",
+          "symbols": [],
+          "role": "原缓存和来源修订传播"
+        }
+      ],
+      "existingTestPaths": [
+        "V6_BO/tests/decision-evidence.test.js",
+        "V6_BO/tests/intelligent-linkage-financial-watch-execution.test.js",
+        "V6_BO/tests/financial-cash-ratio.test.js",
+        "V6_BO/tests/financial-disclosure-review.test.js",
+        "V6_BO/tests/fayo-financial-revision-continuation.test.js",
+        "V6_BO/tests/fayo-l17-financial-linkage.test.js"
+      ],
+      "reuseFixture": "V6_BO/tests/helpers/financial-linkage-fixture.js",
+      "nextReproducibleValidation": [
+        "由原 financial linkage fixture 和原缓存封存入口创建同股/同报告期原证据，再构造能实际进入 buildCouncil 的原选股候选；先复现四规则为正但高债务/负现金或非标准审计风险在会商缺席。",
+        "逐项覆盖原风险集合的正常/风险/缺失/来源撤回/双版本冲突/迟到修订，检查原 HTTP 与页面的同一证据身份；未来时点和错股证据不能通过。",
+        "核对历史 asOf、重启和原证据字节；无新供应商采集、费用、自动交易或新审批权。"
+      ],
+      "closeWhen": "完整原财务风险/缺失合同被实际选股及原风险消费者使用且准确候选完整门禁通过；未覆盖原适用规则继续黄色。",
+      "notAutomaticallyClosed": [
+        "A21",
+        "L26",
+        "B28"
+      ],
+      "formalStatus": "yellow-not-closed",
+      "formalClosure": false,
+      "sourceCandidate": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "testsRunInThisPreparation": false,
+      "requiresNewFees": false,
+      "requiresNewService": false,
+      "requiresProductionDeploymentForEngineeringWork": false,
+      "preservedPriorRemainingConcreteConditions": [
+        "逐项盘点原已实现财务排雷规则和可用证据，不以 ROE/增长四规则代替全部原风险合同，也不扩展新评分指标。",
+        "同股同报告期、原可知时点的风险与缺项须进入原选股/会商实际输出；不存在数据时保持待核验，不能显示安全或无风险。",
+        "用可进入原选股会商的完整原候选执行正例、风险负例、缺证、撤回、冲突和修订；本轮 L25 的无可执行卡片用例不能替代该证明。"
+      ],
+      "priorConditionsRemoved": []
+    },
+    {
+      "id": "L31",
+      "name": "模拟盘→复盘",
+      "priority": 2,
+      "recommendation": "primary",
+      "carriedFromPriorShortlist": false,
+      "originalGoal": "区分策略信号、理论收益、成交和真实模拟账务。",
+      "originalRemaining": "完整账务核对及真实模拟结算待验。",
+      "reasonToContinue": "本轮重建原时点读回后，仍有可直接定位的固定缺口；原结算 importer 和原逐笔账户核对已存在，可复用真实账本服务，不需新账本或服务。",
+      "observedGaps": [
+        "pick-execution-evidence.executionEvidence 的 paperReturn 固定为 entry-only 或 unknown，netReturnPct 恒 null；完整结算尚未进入每日复盘。",
+        "shortline-paper-import.importSettledPaperTrades 已从 pool/pre 原账户读取成交、订单与账户指纹，按分精度 FIFO 验证成本/费用/realizedPnl，并保留原 entryEventIds、exitEventId、accountId 和 sourceFingerprint。",
+        "research-interaction-workbench.paperBinding/readDiscipline 已验证原结算与冻结计划指纹，但这一读回不是 dailyReview 的模拟净收益消费。人工 settledReturn 不能代替原模拟结算。"
+      ],
+      "remainingConcreteConditions": [
+        "从原模拟账户/订单/成交和原结算 importer 取得可核对的真实模拟结算，精确关联原冻结计划、decisionId、证券、账户、逐笔事件与报告版本；不能仅按同股同日拼接。",
+        "区分未成交、入场未结算、部分卖出、完整结算、真实零、费用和未知；原理论研究收益与模拟净收益/本人实录净收益分别呈现。",
+        "按原时点和原档案版本读回，迟到结算/修订追加而不覆盖旧报告；原权威账本只读，错误身份/损坏或重复事件/未完整对账都保留不可认证。",
+        "完整核对范围含 pool/pre 原账户及各自有效关联边界；无法证明属于原选股的成交可保留账务事实但不可补造选股归因。"
+      ],
+      "existingProducersAndConsumers": [
+        {
+          "path": "V6_BO/src/core/paper-application-service.js",
+          "symbols": [
+            "createPaperApplicationService"
+          ],
+          "role": "原账户与订单服务"
+        },
+        {
+          "path": "V6_BO/src/core/paper-account-ledger.js",
+          "symbols": [
+            "createPaperAccountLedger"
+          ],
+          "role": "原权威逐笔模拟账本"
+        },
+        {
+          "path": "V6_BO/src/core/paper-ledger-reconciliation.js",
+          "symbols": [
+            "reconcilePaperLedger"
+          ],
+          "role": "原订单/账户账务核对"
+        },
+        {
+          "path": "V6_BO/src/research/shortline-paper-import.js",
+          "symbols": [
+            "importSettledPaperTrades",
+            "verifiedFill",
+            "closedSample",
+            "linkDecisionPlan"
+          ],
+          "role": "原真实模拟结算及计划关联"
+        },
+        {
+          "path": "V6_BO/src/core/research-interaction-workbench.js",
+          "symbols": [
+            "paperBinding",
+            "readDiscipline"
+          ],
+          "role": "已有原结算与纪律消费者"
+        },
+        {
+          "path": "V6_BO/src/core/pick-execution-evidence.js",
+          "symbols": [
+            "readExecutionSources",
+            "executionEvidence"
+          ],
+          "role": "待接原日复盘模拟结算"
+        },
+        {
+          "path": "V6_BO/src/core/daily-pick-review.js",
+          "symbols": [
+            "dailyReview"
+          ],
+          "role": "原日报/历史结果消费"
+        }
+      ],
+      "existingTestPaths": [
+        "V6_BO/tests/fayo-research-discipline-boundaries.test.js",
+        "V6_BO/tests/paper-execution-reports.test.js",
+        "V6_BO/tests/paper-ledger-reconciliation.test.js",
+        "V6_BO/tests/paper-account-ledger.test.js",
+        "V6_BO/tests/pick-execution-evidence-consistency.test.js",
+        "V6_BO/tests/daily-pick-review.test.js"
+      ],
+      "nextReproducibleValidation": [
+        "复用 fayo-research-discipline-boundaries 的原 paper importer 夹具，通过真实原账户服务写入隔离模拟买卖与费用，生成原执行报告；完整有净收益样本在现日报仍应复现 entry-only/null。",
+        "执行未成交、部分买/卖、跨日完整闭环、净收益为零、费用、开仓来源未知以及两原账户场景；只从验证后的原 importer 输出消费，不另写收益公式。",
+        "篡改 eventId/accountId/planFingerprint/decisionId/报告哈希、重复或未来成交与迟到结算必须拒绝或标未知；原 HTTP/UI、历史 asOf 与重启读回一致，权威账本逐字节不变。"
+      ],
+      "closeWhen": "完整原账务与真实模拟结算沿原消费者完成核对，身份、时点和收益口径全覆盖并通过准确 CI；本地原服务夹具不冒充生产私密账本现场核验，原要求若仍缺该证据则继续黄色。",
+      "notAutomaticallyClosed": [
+        "A36",
+        "L30",
+        "B28"
+      ],
+      "formalStatus": "yellow-not-closed",
+      "formalClosure": false,
+      "sourceCandidate": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "testsRunInThisPreparation": false,
+      "requiresNewFees": false,
+      "requiresNewService": false,
+      "requiresProductionDeploymentForEngineeringWork": false
+    },
+    {
+      "id": "A36",
+      "name": "Daily-Trade-Review",
+      "priority": 3,
+      "recommendation": "primary-after-or-with-L31",
+      "carriedFromPriorShortlist": true,
+      "originalGoal": "原每日持仓及操作得失复盘；保留五期限完整日窗、冻结与账务身份。",
+      "originalFullScope": "原每日持仓及操作得失复盘，包括所选日实际持仓且不能排除未入选持仓、完整自动日报、所有真实选股的 1/3/5/10/20 交易日窗口、真实当日行情/冻结及账务身份、失败与缺失冲突分母，以及所有原消费入口。",
+      "formalGridStatus": {
+        "color": "🟡",
+        "status": "yellow",
+        "group": "A05 金融工作流及安全",
+        "sourceSection": "2026-12-07 · #833保留新dev #753后的原141最终组合登记 / 原16组141格",
+        "exactRow": "| 组 A05 · 金融工作流及安全 | 🟢 A34　🟢 A35　🟡 A36　🟢 A37　🟢 A38　🟡 A39　🟡 A40　🟢 A41　🟢 A42　🟡 A43 | 6 / 4 / 0 | 10 |"
+      },
+      "registrationEvidenceDistinction": {
+        "localWorkflowReviewIsNotFormalClosure": true,
+        "scope": "每日复盘五期限完整日窗、缺失冲突分母、冻结回执及原账务身份。",
+        "remaining": "真实当日行情、持仓及全部实际选股1/3/5/10/20日结果仍待验。",
+        "sourceCommitAtInspectedHead": "ff3541072f2e689005e7b03ac7645916859232c2",
+        "matrixEarlierRemaining": "自然交易日完整复盘及所有消费者待验",
+        "interpretation": "A36 是否结案以最后正式原141网格为准。刷新 localWorkflowReview 文件/回执只重新绑定既有证据，不代表范围变更，也不能以登记是否刷新推断原颜色。"
+      },
+      "reasonToContinue": "沿用旧 shortlist 的未完原项。可复用本轮原时点读回/历史 UI 和 L31 账务消费，但持仓与完整自动日报仍须独立验证。",
+      "observedGaps": [
+        "dailyReview 仍只遍历 daily-pick-freeze 的 selected/controls 构造行，未入选但所选日期有效的持仓不会进入这组日报。",
+        "assets/daily-review 同页的 renderDailyReview 消费原 state.review 市场收盘报告；仅有人工执行/历史学习导航，不能将这个同名组件视为账户持仓与操作复盘。",
+        "readDiscipline 已合并短线结算、人工计划、不执行回执和原执行日报；confirmed-position-projection 有原持仓投影。它们未成为完整每日持仓/操作日报的同一消费。",
+        "原 daily-pick-runtime 和 daily-pick-update 工作流已存在，但完整未入选持仓/操作范围的自动生成及成熟五窗口更新没有因此得到证明。"
+      ],
+      "remainingConcreteConditions": [
+        "由所选日期可见的原 journal/账户事件重建持仓，含所有未入选持仓、当日新增/退出及操作，不能从当前持仓倒填历史或仅添加已入选行。",
+        "保留全部原实际选股五个成熟期限、未成熟/缺证/冲突/撤回/失败分母；持仓与操作回顾不能重定义或删减原冻结选股样本分母。",
+        "沿原自动日报 runtime/worker 完成生成、到期五窗口更新、迟到证据追加、日期跨越、休市/缺日历、失败重试和重启读回；不能只补手工打开页面的一次读数。",
+        "人工确认、实际模拟结算、研究毛变化、未成交/部分成交/未结算/实际零/未知分别保留原身份、来源和原因。",
+        "原私密 HTTP、原桌面/移动页面及其他真实消费者一致，viewer/撤权不得读取，账本和冻结记录原字节保留。"
+      ],
+      "existingProducersAndConsumers": [
+        {
+          "path": "V6_BO/src/core/daily-pick-review.js",
+          "symbols": [
+            "dailyReview",
+            "readPickReviewResearch",
+            "dueReviewDay"
+          ],
+          "role": "原日选复盘/历史读回"
+        },
+        {
+          "path": "V6_BO/src/core/confirmed-position-projection.js",
+          "symbols": [
+            "projectConfirmedPositions"
+          ],
+          "role": "原本人实录持仓投影"
+        },
+        {
+          "path": "V6_BO/src/core/manual-decision-loop.js",
+          "symbols": [
+            "view"
+          ],
+          "role": "原人工计划与执行 journal"
+        },
+        {
+          "path": "V6_BO/src/core/research-interaction-workbench.js",
+          "symbols": [
+            "readDiscipline",
+            "disciplineRows"
+          ],
+          "role": "原结算、纪律和操作读回"
+        },
+        {
+          "path": "V6_BO/src/server/daily-pick-runtime.js",
+          "symbols": [],
+          "role": "原自动冻结和更新调度"
+        },
+        {
+          "path": "V6_BO/src/server/research-workspace-job.js",
+          "symbols": [
+            "daily-pick-read",
+            "daily-pick-freeze",
+            "daily-pick-update"
+          ],
+          "role": "原实际 worker 路由"
+        },
+        {
+          "path": "V6_BO/public/nova/daily-pick-review.mjs",
+          "symbols": [
+            "createDailyPickReview"
+          ],
+          "role": "原日复盘 UI"
+        },
+        {
+          "path": "V6_BO/public/nova/operations.js",
+          "symbols": [
+            "assets/daily-review"
+          ],
+          "role": "原私密复盘页面入口"
+        },
+        {
+          "path": "V6_BO/public/nova/market.js",
+          "symbols": [
+            "renderDailyReview"
+          ],
+          "role": "另一原市场收盘报告，不能误当持仓日报"
+        },
+        {
+          "path": "V6_BO/public/nova/evidence-workbench.mjs",
+          "symbols": [],
+          "role": "已有原操作纪律页面"
+        }
+      ],
+      "existingTestPaths": [
+        "V6_BO/tests/daily-pick-review.test.js",
+        "V6_BO/tests/intelligent-linkage-daily-window-closeout.test.js",
+        "V6_BO/tests/pick-execution-evidence-consistency.test.js",
+        "V6_BO/tests/fayo-research-discipline-boundaries.test.js",
+        "V6_BO/tests/intelligent-skills-local-workflows.test.js",
+        "V6_BO/tests/decision-center-background.test.js",
+        "V6_BO/tests/paper-execution-reports.test.js"
+      ],
+      "reuseFixture": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+      "nextReproducibleValidation": [
+        "通过原 manual/account 服务建立前日已持有且未入当天 selected/controls 的证券、当日新增/退出和不同原操作；读取原日报复现该持仓缺席。跨日前缀读取验证历史不会混入后来的仓位。",
+        "使用原日历与原存档日期驱动真实 daily-pick-runtime/worker 到收盘及后续五个成熟窗口，覆盖全部原选股/未入选持仓/无冻结但有持仓等完整情况；保留缺日历/缺行情未知，不补造自然数据。",
+        "检查完整自动日报首次生成、迟到证据追加、同日幂等、任务中撤权、重启、日切和回查；现有冻结样本计数与原账本字节保持。",
+        "实际原 private HTTP 与 1440/390 assets/daily-review 展示持仓/操作/五窗口、原引用及历史切换，viewer 拒绝。未取得真实当日数据或全部实际源覆盖时仍保留原 remaining。"
+      ],
+      "closeWhen": "完整原每日持仓及操作得失、全部实际选股五窗口和完整自动日报沿所有真实消费者可复验；本轮 L32/L33 或 localWorkflowReview 刷新均不单独构成结案。",
+      "notAutomaticallyClosed": [
+        "L28",
+        "B21",
+        "L31"
+      ],
+      "formalStatus": "yellow-not-closed",
+      "formalClosure": false,
+      "sourceCandidate": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "testsRunInThisPreparation": false,
+      "requiresNewFees": false,
+      "requiresNewService": false,
+      "requiresProductionDeploymentForEngineeringWork": false,
+      "preservedPriorRemainingConcreteConditions": [
+        "把所选日期有效的原持仓（含未入选持仓）、计划执行和操作纪律接到原日复盘，不能用当前持仓倒填历史。",
+        "保留未成交、部分成交、未结算、实际零与未知原因；人工确认、模拟结算与研究毛变化分口径。",
+        "补原私密 HTTP、原页面、重启、权限及源修订组合；保留账本原字节，不生成真实交易或新采集任务。"
+      ],
+      "priorConditionsRemoved": []
+    },
+    {
+      "id": "L23",
+      "name": "股票池→观察监控",
+      "priority": 4,
+      "recommendation": "alternative-independent-chain",
+      "carriedFromPriorShortlist": false,
+      "originalGoal": "按明确规则生成去重的观察任务，不擅自改用户自选配置。",
+      "originalRemaining": "全部股票池无推送自动触发及自然日回执待验。",
+      "reasonToContinue": "原私密队列、monitor 和 worker 已存在，具体缺口在源股票池发布与入队连接，能复用既有受控运行时；但必须先完整盘点所有原股票池，不适合只补单池即结案。",
+      "observedGaps": [
+        "生产 server.js 的 enqueueStockObservation 唯一调用位于 queuePushedStockObservations；该函数只在推送尝试路径被调用，未推送股票池发布不走原队列。",
+        "stock-observation-queue.cleanIntent 目前仅接受 trigger=push-attempt，真实无推送池事件尚无原接入合同。",
+        "已有候选发布 S.candidatePool、趋势池 S.trendPool、次日 S.nextplan 的 picked/relay 及其他原池入口需要统一盘点；已有 opportunityRadar.observe 不能被当成 stock-observation-queue 的等价生产者。",
+        "原 queue 声明跨进程 at-least-once / exactlyOnce=false，应继续准确呈现；任务去重不等于新宣称全局 exactly-once。"
+      ],
+      "remainingConcreteConditions": [
+        "列清全部原股票池及其发布/变更生命周期，在明确原时点/证券/来源/规则身份上生成可去重观察意图，不借发送消息触发。",
+        "复用现有 opt-in、主实例与授权 guards、私密原队列/monitor/worker；不新增服务/队列，不自动改自选股/偏好，不自行开启配置或外发。",
+        "无推送实际股票池事件重复、跨池、重启和日期变化保持正确去重/刷新；错股/错源/过期/未来/采集失败不可算完成，延迟和撤权保留可追溯回执。",
+        "覆盖原自然日到期与原工作区采集回执；本地受控运行不能冒充生产自然日供数，未取得原要求的回执仍黄色。"
+      ],
+      "existingProducersAndConsumers": [
+        {
+          "path": "V6_BO/server.js",
+          "symbols": [
+            "candidate.publish",
+            "queuePushedStockObservations",
+            "getStockObservationMonitor",
+            "/api/research/stock-observation-status"
+          ],
+          "role": "现有池发布、推送入队与私密状态入口"
+        },
+        {
+          "path": "V6_BO/src/core/stock-observation-queue.js",
+          "symbols": [
+            "cleanIntent",
+            "enqueueStockObservation",
+            "processStockObservationQueue",
+            "readStockObservationQueue"
+          ],
+          "role": "已有原有界私密队列与去重"
+        },
+        {
+          "path": "V6_BO/src/core/stock-observation-monitor.js",
+          "symbols": [
+            "createStockObservationMonitor"
+          ],
+          "role": "已有主实例 opt-in 原 monitor"
+        },
+        {
+          "path": "V6_BO/src/server/stock-observation-job.js",
+          "symbols": [
+            "runStockObservationJob"
+          ],
+          "role": "同股/源/未复权与工作区落盘验收 worker"
+        },
+        {
+          "path": "V6_BO/src/core/stock-observation-research.js",
+          "symbols": [],
+          "role": "已有研究观察与后续读取"
+        }
+      ],
+      "existingTestPaths": [
+        "V6_BO/tests/stock-observation-queue.test.js",
+        "V6_BO/tests/stock-observation-monitor.test.js",
+        "V6_BO/tests/stock-observation-authority-http.test.js",
+        "V6_BO/tests/stock-observation-store.test.js",
+        "V6_BO/tests/stock-observation-research.test.js",
+        "V6_BO/tests/stock-observation-classification-revisions.test.js"
+      ],
+      "reuseFixture": "V6_BO/tests/helpers/stock-observation-authority-wire.cjs",
+      "nextReproducibleValidation": [
+        "让原股票池发布真实候选而不调用推送函数，读取原队列先复现无意图；对盘点出的每类原池各自重现，不以单池结果代替全部。",
+        "接线后在隔离原 queue/monitor 和受控已有供应商 fixture 中连续发布/重复 wake、并发、重启、换日，核验原稳定身份去重及工作区原采集回执。",
+        "通过既有实际 worker/HTTP 验证拒绝错股/指定供应商不符/复权口径/坏档案，主实例或编辑授权中途撤回不提交；原用户自选配置哈希不变。",
+        "完整源池清单、原日到期与所有真实消费者未覆盖则继续黄，不把一次手工队列 capture 当完整自动监控。"
+      ],
+      "closeWhen": "全部原股票池在无推送条件下按原规则进入既有观察链，原到期、去重、授权、档案回执及准确 CI 齐全；仅完成单池或手工 capture 不结案。",
+      "notAutomaticallyClosed": [
+        "B09",
+        "B21",
+        "L28",
+        "L39",
+        "L40"
+      ],
+      "formalStatus": "yellow-not-closed",
+      "formalClosure": false,
+      "sourceCandidate": "9d3deaea2fcd2474b7c3a6d33485a2fa78f345cc",
+      "testsRunInThisPreparation": false,
+      "requiresNewFees": false,
+      "requiresNewService": false,
+      "requiresProductionDeploymentForEngineeringWork": false
+    }
+  ],
+  "suggestedOrder": [
+    "L18：复用本轮 L17 原证据，独立补全财务风险实际消费者。",
+    "L31 然后 A36 或共享一次账务读回：复用原结算但分别验收；A36 不缩成 L31 或 L32/L33。",
+    "L23 作为独立备选，先形成完整原池清单再决定本批是否能完整闭环。"
+  ],
+  "notSelectedFirst": [
+    {
+      "ids": [
+        "B05",
+        "B09",
+        "B11"
+      ],
+      "reason": "旧 shortlist 保留的全持久任务状态/全队列/所有同功能链路仍宽，单链修补不能代表原完整范围。"
+    },
+    {
+      "ids": [
+        "B21",
+        "L28"
+      ],
+      "reason": "全部真实信号冻结及完整成熟任务覆盖未由本轮策略评估和案例索引自动补齐；不能只复用页面而转绿。"
+    },
+    {
+      "ids": [
+        "B28",
+        "B50",
+        "L39",
+        "L40"
+      ],
+      "reason": "全市场/财务/新闻/账务消费者、全局预算或长期资源/全系统范围更广，不宜将窄局部直接当闭环。"
+    },
+    {
+      "ids": [
+        "B30",
+        "L37"
+      ],
+      "reason": "真实接收回执属于另一原范围，本准备任务没有外发授权，不为拿回执发送消息。"
+    },
+    {
+      "ids": [
+        "B12",
+        "B43"
+      ],
+      "reason": "完整第三方执行沙箱/所有收费和预算调用面的原范围尚未被单个现有 gate 证明，不新增收费服务来凑验收。"
+    }
+  ],
+  "sourceIdentity": {
+    "V6_BO/public/nova/daily-pick-review.mjs": {
+      "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566",
+      "gitBlob": "247c37a241ffd6533adc682a2db0a58b67f5f2df"
+    },
+    "V6_BO/public/nova/evidence-workbench.mjs": {
+      "sha256": "761dfc5fc86469b3ac8b4c35ae75a63c913b8555687c588a5f7e14bb1020af86",
+      "gitBlob": "10075a5699b847177d2f0595a2c2dc05b4802bc3"
+    },
+    "V6_BO/public/nova/market.js": {
+      "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a",
+      "gitBlob": "60a3e74fd366dd905be0e5d50327f448d4600900"
+    },
+    "V6_BO/public/nova/operations.js": {
+      "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec",
+      "gitBlob": "30a6249afe8d977cba61b6513d182793ecc00067"
+    },
+    "V6_BO/server.js": {
+      "sha256": "b1d3e32e9289656c9b20d21823f227738bd19bb5ff999d9a4cbcbccfd17431da",
+      "gitBlob": "3594bd0aed6b5a3eeabab2c54b99ffae1c6bd905"
+    },
+    "V6_BO/src/core/command-selection-view.js": {
+      "sha256": "f55f9c4027de22e25361350be716970e98723892599eedfa2dd11062b8699585",
+      "gitBlob": "65e6ef26e85198e5da5d8b3085d2a413a2000fea"
+    },
+    "V6_BO/src/core/confirmed-position-projection.js": {
+      "sha256": "2d1709e25415bcab7c1e8cf152f138fa057e47257c8c462944f213be8a112560",
+      "gitBlob": "f7127ee1ca1dfa00138ced32d6ff1d33c3ecdef2"
+    },
+    "V6_BO/src/core/daily-pick-review.js": {
+      "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+      "gitBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+    },
+    "V6_BO/src/core/decision-center.js": {
+      "sha256": "90972fd92bf4ca3ee1ce0d024e62b465227a37cb67f2c9b91b045500e5e10540",
+      "gitBlob": "25ec0a523637be9b2d7c4755a00f54fc881316a7"
+    },
+    "V6_BO/src/core/decision-evidence.js": {
+      "sha256": "e6281cd1219803574dae30f1648f580e51d0e30fe867c88b4fb3635c5cea7586",
+      "gitBlob": "070d9f10b7bb26469325a7fdfd75d8318abde635"
+    },
+    "V6_BO/src/core/evolution-market-evidence.js": {
+      "sha256": "4c9ee96cc7f75993672a1f01b924ef75600ecf3712ac587c2bc593e7cb248860",
+      "gitBlob": "9d49a11454cc02fa71694d1ccf9904bd0e39e214"
+    },
+    "V6_BO/src/core/manual-decision-loop.js": {
+      "sha256": "1fb7fc7d3534b9e545b68d820233bae85adc24839aaa71cdac9ee1904e27e3a7",
+      "gitBlob": "6df71b30657dc931a032ef7f7cf6561e23edbc2e"
+    },
+    "V6_BO/src/core/paper-account-ledger.js": {
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "gitBlob": "bb436fe5183539c988f4e876f6bd260df9dedb09"
+    },
+    "V6_BO/src/core/paper-application-service.js": {
+      "sha256": "00577790474d043fe531bbeee9c93f7bf7b2f19e1807bf1af268ae07764bdba7",
+      "gitBlob": "c0412815143d0c9aa87b4ea7d91758e89bcc2c7c"
+    },
+    "V6_BO/src/core/paper-ledger-reconciliation.js": {
+      "sha256": "5fd66b9ca67c23010d02be85ccb39b4c38d453b324c684ca28367d925eeebad1",
+      "gitBlob": "66d3967da99e31f2e6e3de0ea8a0850d1170677b"
+    },
+    "V6_BO/src/core/pick-execution-evidence.js": {
+      "sha256": "1337c217067f97e2256b8743a5af044cac082cb18075726af02c82d623974bfa",
+      "gitBlob": "be4f2fe418a66dadd6b120c56644951221b02c98"
+    },
+    "V6_BO/src/core/research-interaction-workbench.js": {
+      "sha256": "f19d3027620c90d50d5aa188a4a12c8e1a5d9004c7be042c566aae5c9b66ca62",
+      "gitBlob": "25d56a7f255fe38c911bce54a199959e76ddf0a8"
+    },
+    "V6_BO/src/core/stock-observation-monitor.js": {
+      "sha256": "93b01334cbc66f0860ba6188e9b15930378f5fb5b5a630fd9b2474d08bb74216",
+      "gitBlob": "c764340d420c1509eee4925a70e0edcb2fb906fa"
+    },
+    "V6_BO/src/core/stock-observation-queue.js": {
+      "sha256": "31be96a04e5166bc72cee1ab238bde9fa6ae4f979fb4d35817328086519aa060",
+      "gitBlob": "3ced46d2ba8f27700f3e0829c28f9fa811762e18"
+    },
+    "V6_BO/src/core/stock-observation-research.js": {
+      "sha256": "756175b3c2902e864337b18d030bdff58ad693c564a639b1447cdb4729ba993d",
+      "gitBlob": "68418e31f364365051ca11cf0d9ebd2a87e06d5b"
+    },
+    "V6_BO/src/research/shortline-paper-import.js": {
+      "sha256": "bc4e630a30bb6e10d37bd618f64f164aecf6444755067fff4d06a339e76d5434",
+      "gitBlob": "019cc99c74038e1eece2d6bbd67f1980af38388a"
+    },
+    "V6_BO/src/server/daily-pick-runtime.js": {
+      "sha256": "26bc9a79ea4b517925d7b9f724f10e0b80df96e5171cc125441fe3dbc832169f",
+      "gitBlob": "fb92f4bb4fd068a3895a3e29399fac44c6bdf4f3"
+    },
+    "V6_BO/src/server/decision-financial-cache.js": {
+      "sha256": "5bb4062527d36f1785af7a7772253af011b604fcf8f2cc696756d8b6a1476728",
+      "gitBlob": "d60814713715833df1a7cd1531d3da0272023538"
+    },
+    "V6_BO/src/server/research-workspace-job.js": {
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+      "gitBlob": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+    },
+    "V6_BO/src/server/stock-observation-job.js": {
+      "sha256": "6d35af78873b1b0f1bd0e24b287578ef238f6613d1452dee8bd4fae641174586",
+      "gitBlob": "b3166d1dadc7840807665b9b474e40eb9c2a5684"
+    }
+  },
+  "evidenceLimits": [
+    "本轮仅静态只读盘点，列出的测试入口未执行。",
+    "原真实消费者和可复现负例据当前准确候选源码；拟议后续验证不是已通过回执。",
+    "保留 A36 完整自动日报、未入选持仓、所有原实际信号五窗口及原数据缺失；不以局部 UI 或 localWorkflowReview 刷新替换正式颜色。",
+    "本地原服务隔离样本证明工程链路，不自动认证生产供数、现场私密账户或自然日数据；原未完证据缺失时继续黄。"
+  ]
+}
