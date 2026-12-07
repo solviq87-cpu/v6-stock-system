@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    "A32",
+    "A38",
+    "A46",
+    "A47",
+    "A48",
+    "B35"
+  ],
+  "baseCommit": "9db6c07542025542fa39fae56f2312e6129d66d3",
+  "node": "v24.22.3",
+  "status": "local-consumers-verified-current-combined-ci-pending",
+  "logs": [
+    {
+      "name": "a32-a48-before.log",
+      "sha256": "0c445d1058eb02f1b31bfb2f12b31eb4d81b6e83e8289be2c01bfd577065083e",
+      "bytes": 4418
+    },
+    {
+      "name": "a32-a48-consumers.log",
+      "sha256": "a6bd183af092b700eb521b37cb084c7ff24136bb14f2e8aec701d8874f53a39c",
+      "bytes": 14065
+    },
+    {
+      "name": "a38-before.tap",
+      "sha256": "36ea3c92434a7ac85fe739bf8b1e8b1a41a8279cb7c55be7671e9530e4d9ee8f",
+      "bytes": 6271
+    },
+    {
+      "name": "a38-after.tap",
+      "sha256": "66aa4e1ada3c88f23d5cd1700317d6101809fa3aa95331f06a7085f50faf936f",
+      "bytes": 13071
+    },
+    {
+      "name": "a46-existing-consumers.log",
+      "sha256": "8dcff2b9221c83b97da17bfaae8eef128d3d33ac81bbbaed947973effa69fc4b",
+      "bytes": 13635
+    },
+    {
+      "name": "a47-http.tap",
+      "sha256": "ca61994c97091b0a8cddb47b3c586ea5f609835eac86894c47edab696fe295db",
+      "bytes": 394
+    },
+    {
+      "name": "a47-baseline.tap",
+      "sha256": "109b3e2abdc496da7e9c48223c355ec43f31df76106d47d5cc9478efa42f15be",
+      "bytes": 6176
+    },
+    {
+      "name": "b35-startup-test.tap",
+      "sha256": "48a7b648e0f3eb997b6fc0b98e01a543d76e43eaef4206fb76c0820bb1f49d43",
+      "bytes": 3271
+    },
+    {
+      "name": "b35-existing-smoke.log",
+      "sha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d",
+      "bytes": 294
+    }
+  ],
+  "newExternalFeesCny": 0,
+  "productionDeployment": false,
+  "realNotificationsSent": false,
+  "liveMarketEvidence": false
+}

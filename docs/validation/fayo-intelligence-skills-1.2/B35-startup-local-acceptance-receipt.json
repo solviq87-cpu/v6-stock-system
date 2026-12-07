@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "taskId": "B35",
+  "baseCommit": "9db6c07542025542fa39fae56f2312e6129d66d3",
+  "originalAcceptance": "可选依赖不阻塞主服务，测启动时间；可选依赖故障不阻断主服务且启动基线可比",
+  "recordedAt": "2026-12-07T07:03:36.480340+00:00",
+  "scope": "原正常初始化和同样临时空数据的本地启动工程核验；未变更运行源码。",
+  "nativeResult": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "startupInstances": 10,
+    "fullOriginalOfflineSmoke": "passed"
+  },
+  "measurements": {
+    "scope": "original-B35-isolated-startup-baseline",
+    "node": "v24.22.3",
+    "samples": [
+      {
+        "round": 1,
+        "mode": "unconfigured",
+        "readyMs": 545.299,
+        "riskReadMs": 2.485,
+        "normalInitialization": true,
+        "optionalOperations": [],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 1,
+        "mode": "available",
+        "readyMs": 435.159,
+        "riskReadMs": 2.349,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load",
+          "sdk-create",
+          "sdk-select"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 1,
+        "mode": "missing",
+        "readyMs": 576.284,
+        "riskReadMs": 4.444,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 1,
+        "mode": "throws",
+        "readyMs": 535.449,
+        "riskReadMs": 4.702,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load",
+          "sdk-create"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 1,
+        "mode": "pending",
+        "readyMs": 534.517,
+        "riskReadMs": 3.056,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load",
+          "sdk-create",
+          "sdk-select"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 2,
+        "mode": "unconfigured",
+        "readyMs": 446.468,
+        "riskReadMs": 2.071,
+        "normalInitialization": true,
+        "optionalOperations": [],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 2,
+        "mode": "available",
+        "readyMs": 453.197,
+        "riskReadMs": 4.329,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load",
+          "sdk-create",
+          "sdk-select"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 2,
+        "mode": "missing",
+        "readyMs": 428.177,
+        "riskReadMs": 2.27,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 2,
+        "mode": "throws",
+        "readyMs": 574.853,
+        "riskReadMs": 2.442,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load",
+          "sdk-create"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      },
+      {
+        "round": 2,
+        "mode": "pending",
+        "readyMs": 424.896,
+        "riskReadMs": 2.329,
+        "normalInitialization": true,
+        "optionalOperations": [
+          "sdk-load",
+          "sdk-create",
+          "sdk-select"
+        ],
+        "desktopAndMobile": true,
+        "anonymousRiskDenied": true,
+        "missingEvidenceRemainedUnknown": true,
+        "kernelEgressDenied": true,
+        "productionCertified": false
+      }
+    ],
+    "limits": "Controlled SDK responses and empty temporary state; no production cold-start or sustained-load certification."
+  },
+  "commands": [
+    "node --check tests/optional-startup-isolation.test.js",
+    "node --test tests/optional-startup-isolation.test.js",
+    "node tests/full-server-isolated-smoke.js --offline-normal-boot"
+  ],
+  "files": [
+    {
+      "path": "V6_BO/server.js",
+      "gitBlob": "d0434b63cbdc126b63558e45416dc4d079927822",
+      "sha256": "f5b1395bd81a5eccad4d8721883910213f102673d8f55bf44c27999fa6710a0b"
+    },
+    {
+      "path": "V6_BO/cloud.js",
+      "gitBlob": "caa4bf87e7fda20267115cd75180e286485eab2a",
+      "sha256": "4d3e36eaf7ea2cb8a410581fc958a71ab2d2605a7d22e0e5e2272e2296a2a1cf"
+    },
+    {
+      "path": "V6_BO/src/server/bootstrap.js",
+      "gitBlob": "46a0b92da8215dac941408ea8961aa289fff9fba",
+      "sha256": "ca26ba0929a5e86d93a41d9d3c08fa6d40774c4f7c71b22c4a63c7ff83673bd2"
+    },
+    {
+      "path": "V6_BO/tests/full-server-isolated-smoke.js",
+      "gitBlob": "802fcca22304e7dec734d8e6d31b07f8c426835f",
+      "sha256": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "gitBlob": "23f58e9cf65152619a8a9809e410e19453ce7f09",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    {
+      "path": "V6_BO/tests/optional-startup-isolation.test.js",
+      "gitBlob": "c8295655526bef1920405089852a8894856c8040",
+      "sha256": "75b0f6e8bc95b409927ba988549c677cea3bac779c2468b225ae546b698c2e28"
+    }
+  ],
+  "isolation": {
+    "applicationCodeUnmodified": true,
+    "normalInitialization": true,
+    "sourcePrivateFilesRead": false,
+    "sourcePrivateFilesWritten": false,
+    "kernelOutboundConnectionsDenied": true,
+    "allRuntimeCopiesRemoved": true,
+    "optionalSdkFixture": "unconfigured / synthetic empty result / actual MODULE_NOT_FOUND / initialization throw / unresolved async response"
+  },
+  "limits": [
+    "受控SDK响应和本机临时空状态，不是当前生产供数、云备份可用性或完整生产冷启动SLA认证。",
+    "未配置SDK保持惰性；configured缺包与初始化异常保持原本地退化；无响应案例只证明原HTTP及鉴权风险读侧在pending期间保持可用，原15秒恢复预算与后台恢复顺序保持。",
+    "未增加调用权限、外部服务、部署、交易、通知或费用。",
+    "B45已在原台账绿色，本轮不重算；B35精确提交CI与正式合并由根后续核验。"
+  ],
+  "formalStatus": "pending-exact-head-ci-and-merge"
+}

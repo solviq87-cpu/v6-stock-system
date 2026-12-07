@@ -68,8 +68,10 @@ function screenChanges(previous,current){
   strategyConfigHash:r.researchContext?.strategyConfigHash??null,signalId:r.researchContext?.signalId??null,risks:r.researchContext?.risks??null,counterEvidence:r.researchContext?.counterEvidence??null,
   waiting:r.researchContext?.conditions?.waiting??null,invalidation:r.researchContext?.conditions?.invalidation??null,
   expiresAt:r.researchContext?.expiresAt??null,validUntil:r.researchContext?.validUntil??null,horizon:r.researchContext?.horizon??null,
-  holdingPeriod:r.researchContext?.holdingPeriod??null,evidenceState:list(r.researchContext?.evidenceReferences).map(x=>({kind:x?.kind??null,source:x?.source??null,status:x?.status??null,
-   retracted:x?.retracted??null,conflict:x?.conflict??null,invalidated:x?.invalidated??null,superseded:x?.superseded??null}))}:null;
+  // The archived reference also carries withdrawal clocks and nested quality
+  // declarations. A change that removes support must remain visible in the
+  // same report's changes section, including when its status string is unchanged.
+  holdingPeriod:r.researchContext?.holdingPeriod??null,evidenceState:list(r.researchContext?.evidenceReferences)}:null;
  const rows=[];
  for(const symbol of unique([...prior.keys(),...next.keys()])){
   const a=prior.get(symbol),b=next.get(symbol);

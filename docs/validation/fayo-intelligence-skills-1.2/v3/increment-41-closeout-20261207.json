@@ -639,5 +639,21 @@
       "bytes": 163
     }
   ],
-  "rollback": "Revert this source increment as a coordinated reviewed patch; keep original research/history files. Decision evidence+consumer and experiment writer+reader+summary travel together. Old readers must retain unknown lifecycle receipts; never delete or fabricate an experiment result."
+  "rollback": "Revert this source increment as a coordinated reviewed patch; keep original research/history files. Decision evidence+consumer and experiment writer+reader+summary travel together. Old readers must retain unknown lifecycle receipts; never delete or fabricate an experiment result.",
+  "synchronization": {
+    "previousCandidate": "8aadbcd2fd8ccf16a0085f87f2c307d895e14c59",
+    "dev": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+    "inheritedPR": 828,
+    "changedPaths": 18,
+    "runtimePaths": [
+      "V6_BO/src/core/close-review-evidence.js",
+      "V6_BO/src/core/research-daily-conclusion.js",
+      "V6_BO/src/core/watch-condition-alert.js"
+    ],
+    "conflicts": [
+      "HANDOFF.md",
+      "DEPLOYMENT.md"
+    ],
+    "resolution": "Both conflicting additions retained. Every original line from each parent remains in original relative order; all latest-dev non-conflicting paths kept verbatim. Public frontend and static artifact identity unchanged."
+  }
 }
