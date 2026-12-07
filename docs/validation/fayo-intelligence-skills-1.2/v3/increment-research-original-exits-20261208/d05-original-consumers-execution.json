@@ -1,0 +1,46 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tests/fayo-model-governance-integration.test.js",
+    "tests/strategy-governance-review.test.js",
+    "tests/learning-profile.test.js",
+    "tests/fayo-a-learning-registry-history.test.js",
+    "tests/fayo-a-learning-registry-publication.test.js",
+    "tests/factor-model-comparison.test.js"
+  ],
+  "cwd": "V6_BO",
+  "start": "2026-12-07T17:21:01.475087+00:00",
+  "seconds": 40.218860255001346,
+  "exitCode": 0,
+  "summary": [
+    "ℹ tests 86",
+    "ℹ suites 0",
+    "ℹ pass 86",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 40080.11922"
+  ],
+  "testFiles": [
+    "fayo-model-governance-integration.test.js",
+    "strategy-governance-review.test.js",
+    "learning-profile.test.js",
+    "fayo-a-learning-registry-history.test.js",
+    "fayo-a-learning-registry-publication.test.js",
+    "factor-model-comparison.test.js"
+  ],
+  "logSha256": "01547e2cf729225678824a0da99552cd072c4c2b3e884cfd1a7eaa9c9cee4672",
+  "scope": "Original Node consumers and real temporary file/store operations with synthetic fixtures; not real trading or a production approval.",
+  "testTotals": {
+    "tests": 86,
+    "suites": 0,
+    "pass": 86,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 40080.11922
+  }
+}

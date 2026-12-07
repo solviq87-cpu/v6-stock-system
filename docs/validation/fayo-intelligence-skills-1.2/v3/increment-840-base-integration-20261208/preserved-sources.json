@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "capturedAtUTC": "2026-12-07T19:15:28.750787+00:00",
+  "newBase": "137853ffe4271b8d26057bd736c8474c5c355b94",
+  "baseTree": "f96547a440619ab1821fd5ab537a2af4162de227",
+  "previousBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+  "newBaseChangedFiles": 89,
+  "exactInheritedNonsharedCount": 87,
+  "exactInheritedNonsharedFiles": [
+    {
+      "path": "V6_BO/config/intelligence-skills.json",
+      "bytes": 195517,
+      "sha256": "dc2c3c1b9f244ab6a9102f27f39a2a2ca0da995f6ea7859340dfb84b80908a96",
+      "gitBlob": "8dbc8b9ea088660153087a868d60ffd6add58958"
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "bytes": 34022,
+      "sha256": "273f045e394ebcb08f76c558f304b7f793f18490bec226f24abaa7376dabe356",
+      "gitBlob": "d8fb1d7bcb927ae6e9308be7f332f4779aede54d"
+    },
+    {
+      "path": "V6_BO/public/nova/decision-view.mjs",
+      "bytes": 24230,
+      "sha256": "8fb096f8fe32c8ffb83127433c043ce5a85db4a70da1931d16982505b81cc81d",
+      "gitBlob": "0d08707e51ef333da08350ad0e8865472cfcc0c2"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "bytes": 7797,
+      "sha256": "77d1033b6f2c5fdbed89fd2e0046496e9be7d8829255579c29628d9bfeec3eba",
+      "gitBlob": "13a4498da6c13d0a6b43d007df83e74cf666dd3d"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-financial-selection-browser-check.cjs",
+      "bytes": 6438,
+      "sha256": "96d9240b0889dd78e528cef0bd9900736c1774364c0c402a091e1c13b209f9e0",
+      "gitBlob": "702e86bb9f76b3a359c4d4206026721134a1f1e1"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+      "bytes": 11075,
+      "sha256": "58cfdc470a1630ca72f9d1124daefedd32ae26c37c1e303873412cf3910f201b",
+      "gitBlob": "1ecedee50b61fb41b2c72e37a2fa288f3111ce51"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-research-knowledge-browser-check.js",
+      "bytes": 13731,
+      "sha256": "de28e36234b873937dcc66758fa664b0772689be105ae69595b4332bec4a9dcd",
+      "gitBlob": "883ce12cf346f19d766215b99b9fea06d909ac14"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "bytes": 2013916,
+      "sha256": "ec4500fa5b66e052619d60200c17eba71449d3c5828907f4a72d84f4474a8f38",
+      "gitBlob": "40c9a357d77f908b6a047b5aba808f928410344b"
+    },
+    {
+      "path": "V6_BO/src/core/command-selection-view.js",
+      "bytes": 8540,
+      "sha256": "8a2c3d369faf6f1760d4e7f55370f1ad5af780f9d0440a39841294d9f0a20781",
+      "gitBlob": "d893eb4311164ccfdcfe1a5f7b05da7c52bad5e3"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "bytes": 28097,
+      "sha256": "4b1a0ea30f58b84c552bd80715e14229764117065828e0687af2c30a3ebb293f",
+      "gitBlob": "e4f46fb84256f738b847ae04c5f68bb93d5f473c"
+    },
+    {
+      "path": "V6_BO/src/core/daily-trade-review.js",
+      "bytes": 7685,
+      "sha256": "14c130f710a4cd8ad0988e9afcf9aa5c0b8c8745d73e36b877b848f0e4f4b9d0",
+      "gitBlob": "0e7f2128e969088fc6f16169dcba5e7979d6b66b"
+    },
+    {
+      "path": "V6_BO/src/core/decision-center.js",
+      "bytes": 22900,
+      "sha256": "105bddcdffd23e25d00c23daa2be12040d7cbc6f136f649a8d8ee9e75224c86d",
+      "gitBlob": "cb3c1d732219f9ff23c9708cb1be31657bc67efb"
+    },
+    {
+      "path": "V6_BO/src/core/decision-evidence.js",
+      "bytes": 28662,
+      "sha256": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+      "gitBlob": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-market-evidence.js",
+      "bytes": 54317,
+      "sha256": "d8aef337cf16c1fc6dbd18b85e3ce5949c3beef5f3d201ff0cdd97aec4645dac",
+      "gitBlob": "2e402246445647e1f52cc208c5ec53b90a451ee7"
+    },
+    {
+      "path": "V6_BO/src/core/manual-decision-loop.js",
+      "bytes": 34354,
+      "sha256": "27e8b50338a35d29bada8b05a5d5073d8c3b3bf8338a04e7db491c4d2b786848",
+      "gitBlob": "4ca38e20cfdc6cbff6b8c221f1360d82a31a2e06"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-monitor.js",
+      "bytes": 7726,
+      "sha256": "9a675e3bce5ca143add36a93dc0a43236fe39521cbd047169ab111dcc5b2ea62",
+      "gitBlob": "38d217e391f0f40d57e390e5a891a65b16ad39f8"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-queue.js",
+      "bytes": 22883,
+      "sha256": "e1457e9ede6fa3e53dfaa777dd9f8e317e18049afe22da5ee2215bc9a8dd4d10",
+      "gitBlob": "dfabf01b2905a8cda5349faba5b781d93623455d"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "bytes": 20972,
+      "sha256": "8c6e4209bfc4d22dff5c87bad3a6d7fed1e8a25ad7fcc30cf18a533d59902dea",
+      "gitBlob": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
+    },
+    {
+      "path": "V6_BO/tests/daily-trade-review-http.test.js",
+      "bytes": 2939,
+      "sha256": "a0e545b5f4ce31f8df4d15ccd571112e15aa45218df4443414aa3e4faa9fab57",
+      "gitBlob": "dc3d876c86bb8c43a60adff44a4cacf58764d0e7"
+    },
+    {
+      "path": "V6_BO/tests/daily-trade-review.test.js",
+      "bytes": 13158,
+      "sha256": "033790e934403c75eb4b19cfdaaafb38a9ec57d1b4543a7a021f9b24608cc578",
+      "gitBlob": "3f4ee2095102a0fa095590418e4ee4cbf905e05c"
+    },
+    {
+      "path": "V6_BO/tests/fayo-financial-selection-repair.test.js",
+      "bytes": 10172,
+      "sha256": "a3fefcd9803726e0815d857ffb1e8f518d3ba27b98507487ec22f5647380ed34",
+      "gitBlob": "20260f0a4cbf80492d5c5c442b593141be000b7c"
+    },
+    {
+      "path": "V6_BO/tests/helpers/daily-trade-review-fixture.js",
+      "bytes": 2034,
+      "sha256": "4ecbdfdb2d8af76b4d53187424f4dd63fa792ae787e62d6fb54ab05a50993232",
+      "gitBlob": "400946265dd0cadb7cc24ef50b472b481ec55fda"
+    },
+    {
+      "path": "V6_BO/tests/helpers/financial-selection-fixture.js",
+      "bytes": 8362,
+      "sha256": "09edaaeaf00e45ffee7168452bdf960e69d45385670c6401ea62d66f940bcf2d",
+      "gitBlob": "a02832fe505efd6bfaca73a81304d48938a895fb"
+    },
+    {
+      "path": "V6_BO/tests/helpers/stock-observation-pool-fixture.cjs",
+      "bytes": 2618,
+      "sha256": "66b47b1111bab2a32141d51ea698525b3f057ebd77b9b7c51db02ed05533a55f",
+      "gitBlob": "e612245e688a16311568b5fd20cae7eeea6554bd"
+    },
+    {
+      "path": "V6_BO/tests/stock-observation-pool-publication.test.js",
+      "bytes": 13076,
+      "sha256": "d468a5cd2577b70c13bfc658fd095ed1e864b420e2441d12984725d9e9e3dc87",
+      "gitBlob": "21335e3f27081f7d085842cd02ff7656f004bba8"
+    },
+    {
+      "path": "V6_BO/tests/stock-observation-refresh-authority.test.js",
+      "bytes": 3211,
+      "sha256": "9aadbeb2d2b0a3a348e4f5653c43554d3517bc361b4902e330d56ed7de308a88",
+      "gitBlob": "5c59b9391efdb48599489a94d29771828b60f686"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "bytes": 315928,
+      "sha256": "81bd27b0f75abe16b846fa1a4c3798ad59c74bc8a26d34b76b92bb9521c853a4",
+      "gitBlob": "adc32cfae1a1270f491022812bf2ad52bbc6cc65"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/README.md",
+      "bytes": 4949,
+      "sha256": "e142350144344927d2937fc3efeea44ffc7dc39246c657738947f60861263a80",
+      "gitBlob": "398fef0d0770deb9473e5def29b55390b6ca0de5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/before.log",
+      "bytes": 1075,
+      "sha256": "24fdd7df0a58f92b4a5f4704d831ec3fb2c8a44160d43eb94758841e151c2a17",
+      "gitBlob": "b716d6091fffa257347e545be5d4a985a0a8fe54"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser.log",
+      "bytes": 820,
+      "sha256": "538275ffd0b901183f280bf765fc5f69d6b00180dc4b4500ac9fa378140be5a4",
+      "gitBlob": "0f8a843dea827252527ef588eef974b492030560"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/manual-no-freeze-1440.png",
+      "bytes": 73810,
+      "sha256": "12de6a4f0221234ac8b450f6e30a324b3e59b0d2bfb3c7878209ba4c34651433",
+      "gitBlob": "ca079efbe8fd4b23f2a4e6e51547e4b19c5210b6"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/manual-no-freeze-390.png",
+      "bytes": 69521,
+      "sha256": "f5b6068a190da7aaa789d896a02bebfa8486653b9daa2fbe7287c5819691b04d",
+      "gitBlob": "416a9a036913f392e7293f6ca31728a0d1b4f69a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/逐股复盘-1440.png",
+      "bytes": 334661,
+      "sha256": "5089b3d2c011c425ffee9412a5f47c508998ff4c03958e17be637160e3856312",
+      "gitBlob": "dd58b1f38923bfcdd6fd4151604477d6ff52bd92"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/逐股复盘-390.png",
+      "bytes": 318177,
+      "sha256": "fe7edf0ea8fad8de78280624e129359e9be902377a5a831c87a2d7220373c39f",
+      "gitBlob": "ed2dfb1f124921dfd9c50cd643739a8b767f1227"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/隔离逐股复盘.json",
+      "bytes": 8926,
+      "sha256": "7b12375e89d770961f2b6fe032a9d070cbdb05318aa7d0f5977d76a6889d4616",
+      "gitBlob": "e91f47f8458b2f914f846ab593916e2fa8d3f671"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/future-date-before.tap",
+      "bytes": 1309,
+      "sha256": "9368e9ba0944fd620df0eca6818326dc0b682f4e650d9797dbb5ef96dedcbd18",
+      "gitBlob": "50af1896c3de526a5bec4f8c57f3a986e345ddb5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/future-date-final.tap",
+      "bytes": 9607,
+      "sha256": "b3d7484b041f24b72100699d162b7830d3ac06c876f58207705829b7be6912e6",
+      "gitBlob": "68d7b0c859fa7427013e05fbc5e726aaa3a69229"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/future-date-fixture-mode.tap",
+      "bytes": 1298,
+      "sha256": "9294f91c06e3215bac7145180c72db3eb1c9c43473506dab47bf55b7bc5bbc9a",
+      "gitBlob": "ccc4ba205ab9244527a19a5a28de2d36bd06169f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/future-date-receipt.json",
+      "bytes": 1824,
+      "sha256": "65ecd16edaf8bba90423c1089a9d31211623d5953404a71dcdb6cf798717ee41",
+      "gitBlob": "bc46430a44d2d5d668f8c655e8c27d8897d536ab"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/http-final.tap",
+      "bytes": 418,
+      "sha256": "7382e91ac14025662dcce3624d8d4977f1b03558d8b9a37e0b2b1917dbc98808",
+      "gitBlob": "fa1daf3a0cd6b322eae9882e481854d6e22e1769"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/receipt.json",
+      "bytes": 10121,
+      "sha256": "9698b62d112a28d3658f2e161d3bf9b296a0470aeaafda352e838869aada9ae0",
+      "gitBlob": "28ea86468c1a56acb9afbb58b7f7ca76b93dee26"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/related-final.tap",
+      "bytes": 41403,
+      "sha256": "3b6383880698de924539aebabfdf685197e6983d87b796e96363c8b69965875f",
+      "gitBlob": "587448ff6e1e73ae5df1a074ab23dadbd62de55c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/related-first.tap",
+      "bytes": 41409,
+      "sha256": "5d9a59b0bc87d569038b83c90eadf1db6ebe723912c5aee850b0d552c816a136",
+      "gitBlob": "269eaad71ec1b177da1a9ae0226b1e0b64cdd019"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/unit-after-calendar.tap",
+      "bytes": 2135,
+      "sha256": "9ec9433ffd53d82b44aa35bd1826204116baaf48ff3c55306145262f700cfe8e",
+      "gitBlob": "7fa9249b6b5bbc54691c927fa80deb37894e2c26"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/unit-first.tap",
+      "bytes": 2973,
+      "sha256": "85725e6543e7f76205753366d39328ee464b0f43d9f95ebe5b440d27a6fbf07e",
+      "gitBlob": "93754d93a958f99db0390c0daeb33147c6855416"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/FINAL_ACCEPTANCE_839.json",
+      "bytes": 201026,
+      "sha256": "a7ad6007a97f6a19942b1a3837ce006a799f9e417ad4a32a07ddde30f6ad1a6a",
+      "gitBlob": "1dfeffba3a8213bef11e456589495f3a6d5638fe"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/FINAL_ACCEPTANCE_839.md",
+      "bytes": 7598,
+      "sha256": "8d6acfa19bb4397d3bf1d9c52e378a9a8e6d833f98ae942f5ea05c916c484339",
+      "gitBlob": "9f1778453a152ed3ae5a317c4e8afac457abc1e3"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/INTEGRATION.md",
+      "bytes": 4764,
+      "sha256": "177afcb2b7341d6cd69d3de7a5efdcbd8522b849b38061c62a1940b962a78c5a",
+      "gitBlob": "c7ecd997d0da104793898945bba3a2fc1c06aace"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/README.md",
+      "bytes": 7606,
+      "sha256": "14fa833fd918c12d73441e429823ad6b4b40d209244f4da972ac9a066d835d9c",
+      "gitBlob": "dca00b22887221ccd6773a6abf3e7cd86bf6fcc1"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/actual-refresh-authority.tap",
+      "bytes": 3333,
+      "sha256": "81f52ba1e65bf8ab444a34ba46bda7b5c9407d87f1f913a2c7387e5decc0e08b",
+      "gitBlob": "17dd3e8a7305a1a185e61a95e5957e9a41f736eb"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/authorization-final.tap",
+      "bytes": 12713,
+      "sha256": "e968d8b3ef2cfa4052cd2175f3fdaa946620f435419392d07253088ce1bc89f9",
+      "gitBlob": "fb9b3ad37be284fd578fac7e680dc5cdf16373a3"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/authorization-order-first-fail.tap.gz",
+      "bytes": 731618,
+      "sha256": "41cf038f9d27d2b2a1cf1eb26d211f6e3aad63cdc7b755843e1c9a4c774adf96",
+      "gitBlob": "ec6cdd3963a93068fa7943719720f7a0d5d6ef7c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/baseline-http.log.gz",
+      "bytes": 663,
+      "sha256": "494149e09a62b31bb06587077c2d91dd3d391ccd5c59e31f269d7ec7fedb1ca3",
+      "gitBlob": "fd5486bb9185377a974faced99fdc5b91927bf7c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/http-boundaries-final.tap",
+      "bytes": 1919,
+      "sha256": "6c5048d4196ce329e9e0a4b7e0600a507fdbef2f9490c1b38169d14a9899cb3a",
+      "gitBlob": "e8b2bbd9e357579b61f13e8fb122864889f9920a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/independent-readonly-refresh-baseline.json",
+      "bytes": 1543,
+      "sha256": "ce79b466643012ee7e3345a98e000efe11bffda08cecac785ecbce16f788663e",
+      "gitBlob": "0af1fe7a235dd7f42182a4545695d22adcb08962"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/independent-readonly-refresh-fixed.json",
+      "bytes": 571,
+      "sha256": "6edbcca6f249b214052a23b1041b1f822c51b640be915eee1401e1edf0409a85",
+      "gitBlob": "8c1e560171e50c834530aee8a9ca5c4d0b907f2c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/receipt.json",
+      "bytes": 7259,
+      "sha256": "b997276e6bc2f561630262ca5006b5aef968a366c6499781cf738237c91c3c9e",
+      "gitBlob": "394ca47a53dfad2c4cf5bedd7a19f21268a64bc2"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/targeted-after-intake.tap",
+      "bytes": 17490,
+      "sha256": "1ec679acd170f6baf243ab60c6fd64f50c18046e60ae63abed993dddfc74f298",
+      "gitBlob": "35f3a2316dc7bb990785cefbd9a601123f271566"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/targeted-final.tap.gz",
+      "bytes": 4316,
+      "sha256": "41be9b83610717165c7edbd567297b55c2523d25e2f2e0056e3511af8ddc4fed",
+      "gitBlob": "8e3217302814298da64cbbf8cac2ad08e9af617f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/targeted-first.log.gz",
+      "bytes": 2061,
+      "sha256": "311f42687e964da41acceb8835c92bdc2e4fa8c279d56a13ecf8eb01670625df",
+      "gitBlob": "82f894e3a5a51f429b3135caec2dddc74d4fa7bd"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L23/viewer-scope-first.tap",
+      "bytes": 4287,
+      "sha256": "e269929842041af0c04f9a3b0b29791078139c77d738aa1cc11d8b5f871cc6b5",
+      "gitBlob": "82fbc9b13927367bccb8cd9e2fbd80deebab4206"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/README.md",
+      "bytes": 5015,
+      "sha256": "c4001cc96a31465394905b81e8d89ab3b4ea3a913e681e0c021da6f6359110fb",
+      "gitBlob": "9703087bb8d7324c8e3577b8e272ecfddde49ffd"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/REPAIR_RECEIPT.json",
+      "bytes": 7231,
+      "sha256": "01b30de4478e162cf351aafb2f6ab1921bd65d7245bdb06dc1dc9c28a15bbaf5",
+      "gitBlob": "b2889a4699a3bed71425a3a87c51fd6b09e691e5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/baseline-counterexamples.tap.gz",
+      "bytes": 6743,
+      "sha256": "e29cc1b2793ed17d521af1fa27f32e7317258ea86d2ca71c629af2fd639dc32d",
+      "gitBlob": "26b5fbe6f2142575fa65518549552cc1aeb61244"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser-launch-failure.json",
+      "bytes": 353,
+      "sha256": "30936fa55b26b60ef93489cb22ac581ec14016cbe747e540d083c33cdca9111a",
+      "gitBlob": "9eb7234900ebf16e56c6ae622635211942a9645c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-1440-initial-risk.png",
+      "bytes": 207164,
+      "sha256": "9b33402971dccbf65e0787b6051ffe8d682de0e75a114e324f7244839c6441b6",
+      "gitBlob": "35da66b417dddcba19e5df957ba1fdcbbe8fe250"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-1440-withdrawn-disclosure.png",
+      "bytes": 206855,
+      "sha256": "4d6f3c8ba5178ae5dca3a6827ca1ece6d3cf44b15dfdf377cf187153c9fc8c23",
+      "gitBlob": "ba5abd45ed8223ed69b850b270707adc447a1aa5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-390-initial-risk.png",
+      "bytes": 95248,
+      "sha256": "16ff0ed58c1fe551b6529e3218ab12c605fa84a5971a5ec2f8ee9f97779f7cfc",
+      "gitBlob": "9506163ac4069f14529409890e8f80d6c9c769ed"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-390-withdrawn-disclosure.png",
+      "bytes": 92024,
+      "sha256": "98e136aa3e2ac65b8e4e3a10e4ff98f134d2696b04f9b78c10e98202de7bd6e0",
+      "gitBlob": "886f6461123aee5f4c594b144747798b214d5ad9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-browser.json",
+      "bytes": 5198,
+      "sha256": "58715c3c22e5cd7b746a13c3c17f0a267b7a9570497d3ec3958118596fdb648f",
+      "gitBlob": "213c8cde7e996e816de58421f982e258524aa34e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/http-first.tap",
+      "bytes": 1905,
+      "sha256": "83384cf2f9d9b70f1293f77234d49d3863658b117dc6c387dcdb494db57db4b0",
+      "gitBlob": "87722185fe6845fbf2669174b7905ffd36006a4a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/http-second.tap",
+      "bytes": 1472,
+      "sha256": "a4a04c12038554a9c685cdd8b6723cfa08604c840421e6e2cd1ad59b3574a673",
+      "gitBlob": "762a5250ae88b00b29f769a74e4410fb724926ee"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/initial-repair-targeted.tap",
+      "bytes": 10694,
+      "sha256": "e564d1ba418bbef4f2f78f0d9f352e50ad9cfc275dea116236114979c0d8d624",
+      "gitBlob": "b22e24dbb3c4a24948813971321b89b877bdba26"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/related-native.tap",
+      "bytes": 41396,
+      "sha256": "773cc2db72e7df43b964cb462ccc69729bb720c5450073e8f01218d7f0fde534",
+      "gitBlob": "ec64ae30301c28decc9904f6326bf66d983e64dd"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/related-test-files.json",
+      "bytes": 733,
+      "sha256": "7161bcf242db72340fd5bfc915787901c1b6a3d34ac8c177c148202fa04ef24d",
+      "gitBlob": "04a33ad6c29cf400bd74a82d83f69ac3a58248a8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/A36_SCOPE_SUPPLEMENT.json",
+      "bytes": 27277,
+      "sha256": "d82f7bf5718c6e9e998873a3644568c5c3575541291dbe20ee0c4ac679763092",
+      "gitBlob": "e85540fbe6d186595b355efcba80a18ee5718e8f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/SHARED_REVIEWS.json",
+      "bytes": 310998,
+      "sha256": "6d59edb156a653b7be2d2aa8a480b720cc5c127039bfea3aad09a023f2893fd5",
+      "gitBlob": "0caa4c1b11f30e22a5148255db38020f80515335"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/SOURCE_NATIVE_EXTRACTION.json",
+      "bytes": 7646,
+      "sha256": "362841253eb4f564a8b585948360077166fd338a35844938a26d29316e2eea15",
+      "gitBlob": "b0f57f9f541f21f17226210774281a75f886e775"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/SOURCE_NATIVE_FULL.tap.gz",
+      "bytes": 703349,
+      "sha256": "1216b1c6adbd5278262e64f165799b48ae168766106cbf037d39b7f5f9d686e0",
+      "gitBlob": "44430edaf8245643fa5a99d66b9ddd82120b149e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/SOURCE_NATIVE_JOB.log.gz",
+      "bytes": 1216839,
+      "sha256": "858ad541f4bbc7a8fe2ff190369aa5b026f2cee28c829679053c07932c1ab851",
+      "gitBlob": "f1a3d5571aa1577f1331694b544ffb8921b8cba9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/SOURCE_NATIVE_SUMMARY.json",
+      "bytes": 52600,
+      "sha256": "84885bb85d2805a7a49b22d155e17219e656546f5e070931dffea561025172e8",
+      "gitBlob": "3240d974858a3ee39e26648034a87d1134a93bf1"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/final-registration-check.tap",
+      "bytes": 5838,
+      "sha256": "8113a24b2bf4572884ade6dc851f73a489e3e53c2fa6e08d499cd3662d22803e",
+      "gitBlob": "4d66ce33466b209034b426d9ff059191e7a794b0"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/jobs-response.json.gz",
+      "bytes": 6730,
+      "sha256": "c9df4be33137331a407e0d4eeceba3b1cc5e000f8f36953328590aa799fa9a21",
+      "gitBlob": "fb352c482c3fe383bf179551b152641b6f17f143"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/log-response.json.gz",
+      "bytes": 1213458,
+      "sha256": "6d36ae3f92395ace34caadc05d35c90f0872c7f55d35f48875140d14ece042b7",
+      "gitBlob": "535fdfcdc4f63e1848fc2da9c06f752a42e3d1ca"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/run-response.json.gz",
+      "bytes": 2451,
+      "sha256": "896ff93e09ab83b49bd5c6146c7ced39f43cdb52b69f1fc6f9ac85f4742031d5",
+      "gitBlob": "4fedaecc6ca76092c808fca3ddbea35532709a95"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/integrated-ci/tested-commit-response.json.gz",
+      "bytes": 1419,
+      "sha256": "dcac657e9655e41fb1b7d58b73a880794738f25c7ca7568e83ff40e3febe56b3",
+      "gitBlob": "f754fc088237d01fb852c407dff86c6f968821a7"
+    },
+    {
+      "path": "scripts/ci/browser-suites.json",
+      "bytes": 4252,
+      "sha256": "98c186ec5c924a2dbc70536d25fc849447dda7e299106d1e475320307303b2a0",
+      "gitBlob": "b8272a55a2d7628a37a6cde14a80db046929f432"
+    }
+  ],
+  "sharedDocs": {
+    "paths": [
+      "HANDOFF.md",
+      "DEPLOYMENT.md"
+    ],
+    "resolution": "Retained our prepend-only checkpoints plus complete incoming text, including its original141 checkpoint replacement; no theirs/ours whole-file discard."
+  },
+  "ownRuntimeAndBrowserRepairUnchanged": [
+    {
+      "path": "V6_BO/src/core/research-adaptive-moving-averages.js",
+      "sha256": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea"
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "sha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "sha256": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-deep-research-browser-check.js",
+      "sha256": "66e7957fd8c84f7bb1b84c69b8b4695b270fee03fa0a44376fb901cf8ee93bc1"
+    }
+  ],
+  "newOriginal41Exits": 0,
+  "currentFormalOriginal41Accepted": 23,
+  "fullIntegratedCI": "pending",
+  "newFees": 0
+}

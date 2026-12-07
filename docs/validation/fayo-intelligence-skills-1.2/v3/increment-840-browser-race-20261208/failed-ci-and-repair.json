@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "scope": "PR840 failed original browser gate and isolated harness write/read ordering repair",
+  "observedAtUTC": "2026-12-07T18:40:44.807028Z",
+  "failedCandidate": {
+    "head": "55944e9c5e4f4745f8b5a9ca2ae49ab0b28e9c9f",
+    "base": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+    "tree": "05cb3ac3d63c68876022816f13cf25ea7e5c4dc0",
+    "testedMerge": "2446ff9b101433be12ad4e9d903926f528986c3e",
+    "testedTree": "05cb3ac3d63c68876022816f13cf25ea7e5c4dc0",
+    "testedParents": [
+      "2d2559c07f710c14da09871115c761a93ccf6ce7",
+      "55944e9c5e4f4745f8b5a9ca2ae49ab0b28e9c9f"
+    ],
+    "localHead": "7674f259c76dbce4bcfded7afa191fdddf56cf36",
+    "localTree": "05cb3ac3d63c68876022816f13cf25ea7e5c4dc0",
+    "prCommits": 1,
+    "changedFiles": 69,
+    "merged": false
+  },
+  "failedBrowser": {
+    "status": "failure",
+    "run": 47887749182,
+    "job": 146869335684,
+    "attempt": 1,
+    "sourceSha": "2446ff9b101433be12ad4e9d903926f528986c3e",
+    "sourceTree": "05cb3ac3d63c68876022816f13cf25ea7e5c4dc0",
+    "baseSha": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+    "phase": "acceptance",
+    "level": "L4",
+    "reused": false,
+    "catalogCount": 69,
+    "executedUniqueCommands": 69,
+    "commandsMatchCatalog": true,
+    "allExitCodesZero": false,
+    "commandsPassed": 68,
+    "failedCommands": [
+      {
+        "args": [
+          "scripts/fayo-deep-research-browser-check.js"
+        ],
+        "exitCode": 1,
+        "durationMs": 10818,
+        "log": "browser-0fd9e6f5686b.log"
+      }
+    ],
+    "stepOutcomes": {
+      "scope": "success",
+      "evidence_key": "success",
+      "reuse": "success",
+      "browser": "success",
+      "browser_batch": "failure",
+      "research36": "skipped",
+      "static_browser": "skipped"
+    },
+    "failure": {
+      "observedAtUTC": "2026-12-07T18:24:04.9875451Z",
+      "message": "证据文件身份在读取期间变化",
+      "entry": "V6_BO/scripts/fayo-deep-research-browser-check.js:166",
+      "stack": [
+        "V6_BO/src/core/bounded-evidence-json.js:26:114 checkPath",
+        "V6_BO/src/core/bounded-evidence-json.js:30:119 readBoundedEvidenceBytes",
+        "V6_BO/src/core/bounded-evidence-json.js:38:19 readBoundedJsonEvidence",
+        "V6_BO/src/core/research-workspace-store.js:46:16 checkedFile",
+        "V6_BO/src/core/research-workspace-store.js:62:42 readVerifiedEventsOnce",
+        "V6_BO/src/core/research-workspace-store.js:96:20 readVerifiedEvents",
+        "V6_BO/src/core/research-workspace-store.js:104:42 readEvents",
+        "V6_BO/scripts/fayo-deep-research-browser-check.js:166:27",
+        "V6_BO/scripts/fayo-deep-research-browser-check.js:82:75 waitFor",
+        "V6_BO/scripts/fayo-deep-research-browser-check.js:166:3 save"
+      ],
+      "suiteDurationMs": 10818,
+      "exitCode": 1,
+      "cancelled": false,
+      "rootCauseConfirmedByThisReview": false,
+      "causalInvestigationOwner": "Parent root and remaining_audit; this reviewer did not modify or rerun anything."
+    },
+    "logs": {
+      "file": "ci840-independent-browser.log.gz",
+      "decodedUtf8Bytes": 86047,
+      "decodedUtf8Sha256": "17299e1f488cdf5528923b56133959d7150fa7ae791889961df000325ec712d6",
+      "gzipBytes": 16901,
+      "gzipSha256": "35bcc75f2969733da8c0f39c15f0e6669a8fe7e0307afeb52d2bb637a0428241",
+      "lineCount": 750,
+      "sourceUrl": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/jobs/146869335684/logs",
+      "runId": 47887749182,
+      "jobId": 146869335684
+    }
+  },
+  "backendAtFailedCandidate": {
+    "run": 47887749459,
+    "jobs": 12,
+    "passedJobs": 12,
+    "nativeTests": 14900,
+    "nativePass": 14900,
+    "fail": 0,
+    "skipped": 0,
+    "doesNotCertifyRepairedCandidate": true
+  },
+  "artifactArchives": [
+    {
+      "id": 16092426547,
+      "name": "ci-browser-2446ff9b101433be12ad4e9d903926f528986c3e",
+      "bytes": 56805,
+      "sha256": "0f04f87ae68f785a65b53edb809aca6d45b8de265b47edccaf7cd6e7b367cbe6",
+      "sourceUrl": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16092426547/zip"
+    },
+    {
+      "id": 16092038962,
+      "name": "ci-result-browser-2446ff9b101433be12ad4e9d903926f528986c3e",
+      "bytes": 4289,
+      "sha256": "49834be7ae78c7c34f247db45be1ef798b30d6c8410ac6512f920e66a61aafda",
+      "sourceUrl": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16092038962/zip"
+    }
+  ],
+  "rootCause": "The isolated browser harness polled strict Store.readEvents immediately after click while the original worker was still publishing a hard link and removing its stage file. That legitimate cleanup changes the event inode nlink and ctime, so the unchanged strict bounded reader correctly rejects an identity change. Original HTTP success is returned only after append cleanup and writer lock completion.",
+  "repair": "Wait for the original exact POST response and finished body, assert HTTP200 and ok=true, then retain strict disk reads. Also verify exactly one appended revision, unchanged historical prefix, and hash matching the HTTP receipt. Apply to relation import and comparison freeze in this same existing browser script.",
+  "catalogAndWorkflowChanged": false,
+  "productionReaderChanged": false,
+  "productionWrites": false,
+  "newFees": 0,
+  "formalOriginal41BeforeFinalGates": 23,
+  "candidateNewIds": [
+    "D01",
+    "D05"
+  ],
+  "repairedCandidateFullExactGates": "pending; all original backend/browser/coverage/smoke and normal same-tree merge still required",
+  "independentCausalReview": "independent-review.json"
+}

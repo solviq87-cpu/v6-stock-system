@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "scope": "read-only-independent-D01-original-clause-review-before-additional-cycle-math",
+  "reviewedAt": "2026-12-07T17:36:49.574368+00:00",
+  "inspectedWorktree": "/workspace/scratch/3fc666621fa1/d01-next",
+  "inspectedBase": "8f648abf2688d92adaaefbd02f0e73b91378902d",
+  "candidateChangesUncommittedAtInspection": true,
+  "notFinalCodeApproval": true,
+  "original41Requirement": "D01 独立指标与新算法余项。以原136/144/120条文与当前模块为依据，检查自适应均线、波动/路径、RSRS、Theil–Sen、因果滤波、分数阶差分、趋势扫描、统计稳健等研究的未完成独有部分。原数学实现已在则继承，不重复编写同公式；指标同口径独立算术、防重绘、缺失、预热及真实样本外贡献分别验证。退出：有增益证据才提出晋级，无证据保留离线或拒绝。",
+  "original136ExactSelections": [
+    {
+      "line": 18,
+      "text": "按“已实现并有效 / 已有但缺接线 / 有缺陷 / 可复用 / 数据或授权不足 / 不适用”六类逐项登记。本书任务为研究和开发范围，非已证明有效的交易建议；每项须有代码位置、接口、页面入口（适用时）、独立证据、成本及回滚办法。所有开源候选先确认准确版本、LICENSE、来源及依赖，兼容后直接复用小模块；不能证明价值的保留为研究候选，不强制安装。不得使用仓库自述收益作为绯曜实证。"
+    },
+    {
+      "line": 26,
+      "text": "A01 自适应均线族 [研究]"
+    },
+    {
+      "line": 27,
+      "text": "核对 KAMA、VIDYA、FRAMA、McGinley Dynamic、ALMA、HMA、DEMA、TEMA、ZLEMA、T3。针对平滑与响应速度、预热长度、噪声、停牌和跳空设计同口径对照；仅保留对现有均线有独立贡献的实现。参考 S01、S02、S03。"
+    },
+    {
+      "line": 38,
+      "text": "A05 自适应周期与噪声过滤 [研究]"
+    },
+    {
+      "line": 39,
+      "text": "研究 MAMA/FAMA、Hilbert变换周期估计、Ehlers滤波器、双向平滑与因果滤波的差别。优先离线检验，实时版本不得用对称未来窗口；计算滞后应写入信号可用时间。"
+    },
+    {
+      "line": 574,
+      "text": "本书17个模块、136项任务及37组参考入口作为统一第二阶段专项。开发负责人须先与前65项任务及原仓库逐项去重，登记实际缺口；所有条目都须给出可核验证据或有理由的处理结论。不能借“已有功能”跳过实际路径核对，不能因待取得数据、真实设备或在线资源而假称已完成。未验证的新策略只作为研究，不强制进入生产。"
+    },
+    {
+      "line": 577,
+      "text": "P0＝关键安全、数据质量、核心业务及发布门禁优先；产品＝正式双端可见、可用，依据实际接线验收；工程＝内部治理和运行优化；研究＝独立比较后决定是否晋级。优先级不等于可删减范围，研究条目允许证据充分的“不适用/无增量价值”结论。"
+    }
+  ],
+  "original144ExactSelections": [
+    {
+      "line": 83,
+      "text": "A08 指标发现时点与响应曲线"
+    },
+    {
+      "line": 84,
+      "text": "对新指标测量首次有效时间、阈值触发延迟、信号持续期、触发后失效比例及相对原指标提前量。选择简单指标作为基线，冻结参数再检验。界面只呈现通过验证且真正改善研究判断的结果，保留候选研究档案。"
+    }
+  ],
+  "original120AuthorityLimit": "此处使用已保存120矩阵的原条目索引，矩阵自称不替代全文；本轮未重取120任务书全文。相关A03/A05限定既有因果局部趋势/周期边界，不能由此推导十均线或MAMA/FAMA已完成。",
+  "interpretation": {
+    "positiveGainRequiredToCompleteEveryCandidate": false,
+    "productionImplementationOfEveryCandidateRequired": false,
+    "realOutOfSampleContributionCertifiedByArithmetic": false,
+    "zeroMatureOutcomesAloneBlocksOfflineDisposition": false,
+    "mandatoryBodyStillApplies": "Named original research comparisons and independently verifiable mathematics/causality/missing/warmup/response axes may not be silently dropped merely because no promotion is proposed. Actual financial contribution is a separate axis that remains unverified without its original data.",
+    "noValueConclusionAllowedNow": false
+  },
+  "candidateScope": {
+    "sameInputMethods": [
+      "sma",
+      "ema",
+      "dema",
+      "tema",
+      "kama",
+      "vidya",
+      "frama",
+      "mcginley",
+      "alma",
+      "hma",
+      "zlema",
+      "t3"
+    ],
+    "input": "one admitted HL2 stream and actual high/low for FRAMA, inherited close-based study retained separately",
+    "implementedAxes": [
+      "named fixed formulas/parameters/seeds/warmups",
+      "independent finite-product/convolution/rational arithmetic oracles in current tests",
+      "common complete 12-method denominator",
+      "prefix invariance and resets on missing/suspension/company action/unavailable knownAt",
+      "first-valid availability",
+      "fixed synthetic step half-amplitude delay and overshoot",
+      "original private diagnostics producer and bounded summary readback"
+    ],
+    "notCertified": [
+      "A-share independent out-of-sample incremental value",
+      "actual timely trading signal triggers",
+      "library numerical equivalence",
+      "formal strategy ranking or promotion"
+    ]
+  },
+  "cycleCandidateStatus": {
+    "names": [
+      "MAMA",
+      "FAMA",
+      "Hilbert period estimator"
+    ],
+    "currentEvidence": "Exact upstream-source identifiers, limited formula and causal-lag interpretation, explicit research-not-promoted reasons. Existing causal bandpass/Kalman/EMA evidence is separate and not renamed Hilbert.",
+    "currentMandatoryOfflineGap": "The new source-review explicitly says the phase/initial-state convention, independent arithmetic and stationary/chirped/noisy/gapped-cycle delay/convergence probes have not been demonstrated. These original A05 source/method checks are feasible offline and cannot be replaced by zero mature market inputs.",
+    "runtimeAdoptionRequiredToCloseGap": false,
+    "minimalOriginalWork": "Pin the exact local experimental conventions, check a bounded independent oracle and prefix/gap/known-time behavior, compare cycle/response delay with original simple causal baselines; retain negative/unknown results without changing production."
+  },
+  "A08ExistingOriginalCoverage": {
+    "source": "V6_BO/src/core/close-response-replay.js#responseReplay",
+    "consumerChain": [
+      "close-sequence-research",
+      "ohlc-volatility-research",
+      "original evolution-view"
+    ],
+    "frozenOriginalRules": [
+      "positiveRun3",
+      "priorHigh20"
+    ],
+    "fields": [
+      "starts",
+      "completeEpisodes",
+      "completedSessionTotal",
+      "ongoingSessions",
+      "firstStart",
+      "availableAtOriginalDecision",
+      "horizons[1/3/5].mature/positive/flat/negative/pending",
+      "sameRun.comparableBaselines/averageLeadSessions"
+    ],
+    "preservedRealReceipt": "docs/validation/fayo-stage3/AD-archive.json",
+    "observed": {
+      "positiveRun3": {
+        "starts": 5,
+        "completeEpisodes": 5,
+        "completedSessionTotal": 13,
+        "h5Mature": 5,
+        "h5Negative": 2,
+        "availableAtOriginalDecision": 0
+      },
+      "priorHigh20": {
+        "starts": 8,
+        "completeEpisodes": 8,
+        "completedSessionTotal": 19,
+        "h5Mature": 8,
+        "h5Negative": 4,
+        "availableAtOriginalDecision": 0
+      }
+    },
+    "meaning": "Retrospective close-direction observations; all source receipts were later than original decision cutoffs. No actual contemporaneous signal-failure rate certified. These two original rules do not become the new 12 moving-average definitions."
+  },
+  "A08NewResponseGap": {
+    "coveredByNewStudy": [
+      "firstValidIndex/firstValidAvailability",
+      "step halfAmplitudeDelayBars",
+      "step maximumOvershootAbove110",
+      "same-input tracking/step/envelope metrics"
+    ],
+    "notYetInNewStudy": [
+      "fixed-probe trigger starts/stops and duration",
+      "fixed-probe post-trigger reversion or failure denominator",
+      "explicit relative lead/delay to original SMA/EMA baseline"
+    ],
+    "minimalOriginalWork": "Extend only the dedicated deterministic response evidence script with a frozen arithmetic probe threshold and eligible common window; report duration/reversion/relative delay for step/pulse/noise and gaps, explicitly not a trading signal or real financial failure probability. Do not rewrite old original close-response rules or actual archive.",
+    "actualSignalFailureStillNeeds": "A same-semantic originally frozen signal definition and independently matured comparable outcomes; missing evidence remains unknown."
+  },
+  "actualInputReadback": {
+    "evidence": "original-archive-readback.json",
+    "events": 2,
+    "attempts": 16,
+    "observedOrModeledOutcomes": 0,
+    "noActualIndependentContribution": true,
+    "notUsedAsExcuseToSkipOfflineMathematics": true
+  },
+  "decisionAtThisSnapshot": {
+    "wholeD01Accepted": false,
+    "reason": "The present 12-method arithmetic continuation is substantial and original bounded offline retention is allowed. However original A05 independent causal-cycle/phase/delay work is explicitly still undone, and new A08 response axes are partial. This is not a requirement to show positive alpha or to implement all candidates in production.",
+    "forwardCondition": "Reassess the exact saved candidate after the coordinated offline A05/A08 additions. Keep actual real contribution uncertified; do not automatically reopen all inherited original mathematics or count every method as a new task."
+  },
+  "coordination": {
+    "implementationOwner": "/root/recover_outline",
+    "scopeMessageDelivered": true,
+    "rootRequestedA05OfflineContinuation": true,
+    "sourceModifiedByThisReview": false,
+    "anyLedgerModified": false,
+    "sourceManifest": [
+      {
+        "path": "V6_BO/src/core/research-adaptive-moving-averages.js",
+        "bytes": 13870,
+        "sha256": "1f104f038b30f8d0543abf1d95f2041902334d65efa59ef1d403143d2867485f"
+      },
+      {
+        "path": "V6_BO/tests/research-stage2-adaptive-averages.test.js",
+        "bytes": 17519,
+        "sha256": "994060c680f99ae5c0f6ba76a5504c1e2ce747603c3117fdc72df2c7630d1758"
+      },
+      {
+        "path": "V6_BO/src/core/evolution-research-statistics.js",
+        "bytes": 78934,
+        "sha256": "d6d317928c39a6992a65de1259b668ffcc6ea710d58f5890e2391810683b2688"
+      },
+      {
+        "path": "V6_BO/src/core/close-response-replay.js",
+        "bytes": 6076,
+        "sha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887"
+      },
+      {
+        "path": "V6_BO/src/core/close-sequence-research.js",
+        "bytes": 6820,
+        "sha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc"
+      },
+      {
+        "path": "V6_BO/src/strategy/research-signal-episodes.js",
+        "bytes": 3082,
+        "sha256": "48a56a00bfababf890c6b58376bdf3ea6013d5ea1ffdfdca5bc9693d18a63975"
+      },
+      {
+        "path": "V6_BO/tests/close-sequence-research.test.js",
+        "bytes": 6752,
+        "sha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8"
+      },
+      {
+        "path": "docs/validation/fayo-stage3/AD.tsv",
+        "bytes": 11768,
+        "sha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2"
+      },
+      {
+        "path": "docs/validation/fayo-stage3/AD-methods.md",
+        "bytes": 4460,
+        "sha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86"
+      },
+      {
+        "path": "docs/validation/fayo-stage3/AD-archive.json",
+        "bytes": 11065,
+        "sha256": "08d1d3ae40986ae4e4307f4cfb718acf4b63b4f6dfc1a2081405a0f2f0c4360d"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/source-review.json",
+        "bytes": 8796,
+        "sha256": "2d4cb35f72723046fb378bbe72016db3528625b6d4985ad1fc1070cbc0fdd31c"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/response-study.json",
+        "bytes": 38964,
+        "sha256": "d9cdf9501b065f09b7063172bd74ac7efe63be4dd7c57168df595ff25665dc24"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/response-study.cjs",
+        "bytes": 3540,
+        "sha256": "fe2869fd7598fc160fce9f9d730a5825986fb3f263a1c04ebfbe8a1f2b6bbc54"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
+        "bytes": 70175,
+        "sha256": "4e766c9e013be86bef4047424fb2b90930ca4f4b8dd8be1fc3e1ac63488203a6"
+      },
+      {
+        "path": "docs/validation/fayo-stage4-20261203/matrix.json",
+        "bytes": 1610896,
+        "sha256": "bbd368fa9446f456e589677feafc6f9e26ecd1157417cc5d2225c1b9d792e753"
+      }
+    ]
+  }
+}

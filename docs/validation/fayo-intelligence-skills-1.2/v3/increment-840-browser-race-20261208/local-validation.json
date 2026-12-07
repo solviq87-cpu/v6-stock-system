@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "localGuardCommand": "node --test --test-concurrency=1 tests/bounded-evidence-json.test.js tests/research-workspace-store.test.js tests/research-workspace-durability.test.js tests/deep-research-http.test.js",
+  "guardExitCode": 0,
+  "guardTests": 31,
+  "guardPass": 31,
+  "guardFail": 0,
+  "guardSkipped": 0,
+  "syntaxCommand": "node --check V6_BO/scripts/fayo-deep-research-browser-check.js",
+  "syntaxExitCode": 0,
+  "localBrowser": {
+    "command": "node scripts/fayo-deep-research-browser-check.js",
+    "exitCode": 1,
+    "testsStarted": false,
+    "reason": "Existing /usr/bin/chromium is only a launcher and /usr/lib/chromium/chromium is absent; existing Playwright expected cache binary is also absent. No browser, package or paid resource installed. Final original CI is required.",
+    "log": "local-browser-unavailable.log"
+  },
+  "fullFinalCI": "pending"
+}

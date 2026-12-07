@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tests/research-stage4-validation-review.test.js",
+    "tests/stage4-validation-wiring-http.test.js",
+    "tests/research-stage4-validation-boundaries.test.js",
+    "tests/research-stage4-stats-f.test.js",
+    "tests/research-stage4-crossasset.test.js",
+    "tests/research-stage4-crossasset-sector.test.js",
+    "tests/financial-disclosure-review.test.js",
+    "tests/financial-forecast-chain.test.js"
+  ],
+  "cwd": "V6_BO",
+  "start": "2026-12-07T17:21:11.191602+00:00",
+  "seconds": 5.755427084004623,
+  "exitCode": 0,
+  "summary": [
+    "ℹ tests 89",
+    "ℹ suites 0",
+    "ℹ pass 89",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 5607.414847"
+  ],
+  "testFiles": [
+    "research-stage4-validation-review.test.js",
+    "stage4-validation-wiring-http.test.js",
+    "research-stage4-validation-boundaries.test.js",
+    "research-stage4-stats-f.test.js",
+    "research-stage4-crossasset.test.js",
+    "research-stage4-crossasset-sector.test.js",
+    "financial-disclosure-review.test.js",
+    "financial-forecast-chain.test.js"
+  ],
+  "logSha256": "48ad04940a8d7cb29d297553f21cf47aa975ecbfe7de3dd72a4bfe859542c9da",
+  "scope": "Original Node source consumers, HTTP and temporary archive boundary fixtures; no new real market observations.",
+  "testTotals": {
+    "tests": 89,
+    "suites": 0,
+    "pass": 89,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 5607.414847
+  }
+}

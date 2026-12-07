@@ -1,0 +1,18 @@
+{
+  "status": "observed-runtime-module-files",
+  "implementationFingerprint": "3650ea4de59119994d7e24b3f3d47028829ad0df24cf7fa0b4959b22fabcde97",
+  "modules": [
+    {
+      "id": "worker",
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307"
+    },
+    {
+      "id": "metadata",
+      "sha256": "795e70e4b95c3c30d95118053dd6995e6bc3cda8c56ebba7d27cb065ec94a05e"
+    },
+    {
+      "id": "store",
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+    }
+  ]
+}

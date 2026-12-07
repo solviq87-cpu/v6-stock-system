@@ -1,0 +1,42 @@
+✔ S2-A01 KAMA and CMO-VIDYA equal independent finite-product solutions, with each exact first valid bar (197.325122ms)
+✔ ALMA Gaussian orientation, HMA FIR kernel and ZLEMA closed convolution have independent arithmetic oracles (39.748188ms)
+✔ T3 composes three independently expanded generalized-DEMA filters rather than using a single EMA (46.262356ms)
+✔ FRAMA uses both actual high/low halves and explicit zero-range handling, with a constant-alpha analytic path (9.131834ms)
+✔ McGinley seed and successive values match exact rational arithmetic; denominator failures remain explicitly unavailable (2.863634ms)
+✔ FRAMA dimension is scale invariant when positive subnormal ranges would vanish after window-length division (96.138278ms)
+✔ all inherited baselines remain exact; gaps reset every method and appending future observations never repaints (53.37887ms)
+✔ all twelve metrics use exactly one common mature intersection and never bridge a reset or a method failure (30.317029ms)
+✔ HL2 input is genuinely common: close-only data and contradictory high/low are unavailable for every candidate (38.613456ms)
+✔ query cutoff, each high/low clock and latest contributing availability prevent future or late-field leakage (176.248667ms)
+✔ suspension, company actions, withdrawal, mixed basis and absent times retain genuine gaps and fresh warmup (65.64717ms)
+✔ frozen parameters reject unsupported windows and all arithmetic stays bounded and non-mutating at the original 6000-bar limit (1552.060921ms)
+✔ the original private diagnostic producer and readback store the new bounded study without changing close or S4 results (1109.863218ms)
+✔ MAMA/FAMA at a fixed alpha match independent finite convolution from their explicit zero initial states (95.03121ms)
+✔ lagged Hilbert stages, complex discriminator smoothing and variable-alpha outputs satisfy independent sum/product identities (74.236192ms)
+✔ stationary known cycles are approximated within stated bounds; a constant input or out-of-range frequency is not a financial cycle certificate (34.310164ms)
+✔ prefixes never repaint, gaps restart all causal states, and arithmetic failure never destroys a prior valid prefix (71.31803ms)
+✔ HL2 availability, field revisions and company-action/suspension gaps use the same original admission and cannot backdate a phase estimate (84.548189ms)
+✔ MAMA/FAMA and SMA/EMA use the same mature dates; bounded summaries preserve the6000-bar denominator (609.331027ms)
+✔ the original private producer and readback preserve S2-A05 separately from S4-A05 and the original close study (1190.720749ms)
+✔ changing only the new adaptive file or the original cycle file invalidates the actual current diagnostic source closure (527.380294ms)
+✔ A08 fixed probe episodes retain complete duration, censored runs and separate mature/reversion denominators (2.046472ms)
+✔ S2-A01 DEMA/TEMA match independent closed convolution over constant, step, ramp, noise and jump paths (150.707274ms)
+✔ analytic step, ramp and alternating-frequency checks expose response versus noise tradeoffs (1.020143ms)
+✔ each level restarts only after its own contiguous warmup following a missing observation (21.884017ms)
+✔ period one is exact identity and arithmetic overflow cannot leak a nonfinite or stale current value (8.505216ms)
+✔ all methods compare the same mature dates, with gaps excluded from adjacent differences (3.819345ms)
+✔ the query cutoff and unavailable clocks prevent future append or late-price leakage (8.051569ms)
+✔ per-field clocks retained by the original evidenceBars consumer cannot backdate prices or trading metadata (170.973846ms)
+✔ suspension, zero volume, incomplete data, unknown clocks and mixed bases reset instead of filling (5.214005ms)
+✔ original finality, withdrawal, conflict and unusable declarations survive the archive adapter as gaps (41.811743ms)
+✔ explicit malformed volume and bar metadata remain unknown without inventing a requirement for omitted fields (51.438261ms)
+✔ the original cash-and-shares object is a reset boundary, with unknown event metadata kept unavailable (12.373765ms)
+✔ the original private diagnostic producer and readback retain S2-A01 without replacing S4-A01 (1521.728481ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3869.644865
