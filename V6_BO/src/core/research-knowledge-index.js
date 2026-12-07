@@ -101,6 +101,27 @@ function saveKnowledge(root,input,{beforeCommit,now=Date.now()}={}){
 function readKnowledgeIndex(root,{asOf=Date.now(),events,symbol}={}){
  cutoff(asOf);if(symbol!==undefined&&!/^\d{6}$/.test(symbol))fail('INPUT');
  const all=visible(events||S.readEvents(root,{asOf}),asOf),index=records(all),withdrawals=new Map(index.rows.filter(e=>e.data.operation==='withdraw').map(e=>[e.data.targetId,e]));
+ const byId=new Map(all.map(e=>[e.hash,e]));let forecasts;
+ // Older knowledge journals did not copy priceBasis into their source summary.
+ // Derive it from the immutable source records at read time, without changing
+ // either their persisted shape or the original source fingerprint.
+ const sourcePriceBasis=src=>{
+  const supported=value=>['unadjusted','qfq','hfq'].includes(value);
+  if(src.type==='conclusion'){
+   const original=byId.get(src.sourceId);
+   return original?.kind==='analysis'&&original.data.symbol===src.summary.symbol&&original.data.provider===src.summary.provider&&supported(original.data.priceBasis)?original.data.priceBasis:null;
+  }
+  if(src.type!=='counterexample'||!src.summary.errors.length)return null;
+  try{forecasts??=new Map(S.readEvents(require('./model-forward-evaluation').rootFor(root),{asOf}).map(e=>[e.hash,e]));}
+  catch{return null;}
+  const bases=src.summary.errors.map(error=>{
+   const forecast=forecasts.get(error.forecastId),origin=byId.get(forecast?.data?.runId),outcome=byId.get(error.outcomeRunId);
+   if(![forecast,origin,outcome].every(e=>e?.kind==='analysis'&&e.data.symbol===error.symbol&&e.data.provider===error.provider&&supported(e.data.priceBasis))||
+    forecast.data.mode!=='frozen-model-forecast'||forecast.data.priceBasis!==origin.data.priceBasis||forecast.data.priceBasis!==outcome.data.priceBasis)return null;
+   return forecast.data.priceBasis;
+  });
+  return bases.every(value=>value!==null&&value===bases[0])?bases[0]:null;
+ };
  const rows=[...index.byId.values()].map(e=>{
   const d=e.data,withdrawal=withdrawals.get(e.hash);let status=index.latest.get(d.knowledgeKey)?.hash===e.hash?'current-research':'superseded';
   // Check the frozen source against the immutable prefix that existed at the
@@ -109,12 +130,35 @@ function readKnowledgeIndex(root,{asOf=Date.now(),events,symbol}={}){
   if(S.digest(frozen)!==d.sourceFingerprint||frozen.validUntil!==null&&d.validUntil>frozen.validUntil)fail('ARCHIVE');
   if(withdrawal)status='withdrawn';else if(asOf>=d.validUntil)status='expired';
   if(status==='current-research'){try{if(S.digest(source(root,all,d.sourceId,asOf))!==d.sourceFingerprint)status='source-unavailable';}catch{status='source-unavailable';}}
+  const priceBasis=sourcePriceBasis(d.source);if(status==='current-research'&&priceBasis===null)status='source-unavailable';
   return {recordId:e.hash,knowledgeKey:d.knowledgeKey,version:d.version,previousId:d.previousId,recordedAt:e.recordedAt,validFrom:e.recordedAt,validUntil:d.validUntil,
    type:d.source.type,status,currentVersion:index.latest.get(d.knowledgeKey)?.hash===e.hash,usableForResearch:status==='current-research',sourceId:d.sourceId,sourceRevision:d.source.sourceRevision,sourceRecordedAt:d.source.sourceRecordedAt,sourceAsOf:d.source.sourceAsOf,
-   sourceFingerprint:d.sourceFingerprint,summary:d.source.summary,references:d.source.references,withdrawal:withdrawal?{id:withdrawal.hash,recordedAt:withdrawal.recordedAt}:null,...flags};
+   sourceFingerprint:d.sourceFingerprint,priceBasis,summary:d.source.summary,references:d.source.references,withdrawal:withdrawal?{id:withdrawal.hash,recordedAt:withdrawal.recordedAt}:null,...flags};
  }).filter(r=>!symbol||r.summary.symbol===symbol||r.summary.symbols?.includes(symbol)).reverse();
  return {schemaVersion:1,mode:MODE,asOf,status:'available',total:rows.length,diagnosticRevision:all.filter(e=>e.kind==='diagnostic').length,rows,
   current:rows.filter(r=>r.usableForResearch).map(r=>({recordId:r.recordId,type:r.type,sourceId:r.sourceId,version:r.version,validUntil:r.validUntil})),
   scope:'original-workspace-analysis-and-matured-forecast-problems',maxRecords:MAX_RECORDS,maxWithdrawals:MAX_WITHDRAWALS,maxEvents:MAX_EVENTS,...flags};
 }
-module.exports={saveKnowledge,readKnowledgeIndex};
+// The existing explanation consumer needs knowledge that was available at the
+// original decision, and still valid at the requested replay cutoff. A later
+// registration cannot backfill an earlier decision; withdrawals never delete
+// the archived version or its historical projection.
+function readKnowledgeForDecision(root,{symbol,provider,priceBasis,decisionAt,asOf=Date.now()}={}){
+ cutoff(asOf);if(!/^\d{6}$/.test(symbol)||!['eastmoney','tencent','sina'].includes(provider)||!['unadjusted','qfq','hfq'].includes(priceBasis)||!time(decisionAt)||decisionAt>asOf)fail('INPUT');
+ const events=S.readEvents(root,{asOf}),historical=readKnowledgeIndex(root,{asOf:decisionAt,events,symbol}),current=readKnowledgeIndex(root,{asOf,events,symbol});
+ const currentById=new Map(current.rows.map(r=>[r.recordId,r]));
+ const matching=r=>r.priceBasis===priceBasis&&(r.type==='conclusion'?r.summary.symbol===symbol&&r.summary.provider===provider:
+  r.type==='counterexample'&&r.summary.errors.length>0&&r.summary.errors.every(e=>e.provider===provider&&e.symbol===symbol));
+ const candidates=historical.rows.filter(r=>r.usableForResearch&&matching(r));
+ const rows=candidates.filter(r=>currentById.get(r.recordId)?.usableForResearch===true).map(r=>({
+  recordId:r.recordId,version:r.version,type:r.type,priceBasis:r.priceBasis,sourceId:r.sourceId,sourceFingerprint:r.sourceFingerprint,
+  knownAt:r.recordedAt,validUntil:r.validUntil,references:r.references,
+  oppositionCount:r.type==='conclusion'?r.summary.opposition.length:null,
+  counterexampleCount:r.type==='counterexample'?r.summary.errors.length:null
+ }));
+ const basis={symbol,provider,priceBasis,decisionAt,asOf,candidates:candidates.map(r=>({recordId:r.recordId,sourceFingerprint:r.sourceFingerprint,status:currentById.get(r.recordId)?.status??'unavailable'})),rows};
+ return {mode:'original-knowledge-decision-context-v1',symbol,provider,priceBasis,decisionAt,asOf,rows,
+  available:rows.length,excludedAfterDecision:current.rows.filter(r=>r.recordedAt>decisionAt&&matching(r)).length,
+  invalidatedSinceDecision:candidates.length-rows.length,fingerprint:S.digest(basis),...flags};
+}
+module.exports={saveKnowledge,readKnowledgeIndex,readKnowledgeForDecision};

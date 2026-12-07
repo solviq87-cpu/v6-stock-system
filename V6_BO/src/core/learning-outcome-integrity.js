@@ -45,8 +45,8 @@ function tradeDay(date){try{return !!getCalendar()?.isOpen(iso(date));}catch{ret
 function nextDay(date){try{const c=getCalendar(),d=iso(date);if(!c||!c.isOpen(d))return null;return c.next(d);}catch{return null;}}
 const badEvidence=x=>!!x&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
  ['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||
- ['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|simulation|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
-const badWithQuality=x=>badEvidence(x)||badEvidence(x?.quality);
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|simulation|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
+const badWithQuality=x=>badEvidence(x)||badEvidence(x?.quality)||badEvidence(x?.feed);
 const hasBadIdentity=(row,signal)=>{const aliases=[row?.code,row?.symbol].filter(x=>x!=null);const expected=signal?.code??signal?.symbol;return new Set(aliases).size>1||expected!=null&&aliases.some(x=>x!==expected);};
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 function barReceiptValid(b,receivedAt){

@@ -41,6 +41,22 @@ const validId = value => typeof value === 'string' && /^[a-z][a-z0-9-]*$/.test(v
 // These are fixed documentation observations, never an approved dependency or data entitlement.
 const gitSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const repoUrl = value => typeof value === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(value) && value.split('/').slice(-2).every(x => x !== '.' && x !== '..');
+// Compare repository roots without interpreting their URL form as permission.
+// Documentation fragments, a trailing slash and clone transports do not make
+// another project. Pinned observations still use the stricter HTTPS rule above.
+function repositoryIdentity(value){
+ if(typeof value!=='string')return null;
+ try{
+  const clone=/^git@github\.com:([^\s?#]+)$/i.exec(value);
+  const url=new URL(clone?'https://github.com/'+clone[1]:value);
+  if(!['https:','http:','ssh:','git:'].includes(url.protocol)||url.hostname.toLowerCase()!=='github.com')return null;
+  const match=/^\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(decodeURIComponent(url.pathname));
+  if(!match)return null;
+  const owner=match[1].toLowerCase(),repo=match[2].toLowerCase().replace(/\.git$/,'');
+  if([owner,repo].some(part=>!part||part==='.'||part==='..'))return null;
+  return owner+'/'+repo;
+ }catch{return null;}
+}
 const rootEvidence = (value, pattern) => exactKeys(value,['path','blobSha']) && typeof value.path === 'string' && pattern.test(value.path) && gitSha(value.blobSha);
 function pinnedObservation(candidate) {
   const o = candidate.publicUpstreamObservation;
@@ -161,9 +177,8 @@ function validateInventory(config, routes) {
   for (const [i, c] of config.candidates.entries()) {
     if (!c || c.number !== i + 1 || !validId(c.id) || ids.has(c.id) || typeof c.name !== 'string' || !c.name.trim() || !POLICIES.has(c.policy) || !Object.hasOwn(groups, c.group) || !Array.isArray(c.aliases) || !Array.isArray(c.routeIds) || c.routeIds.some(r => !routeIds.has(r))) throw Error('Invalid candidate or route at ' + (i + 1));
     if(Object.keys(c).some(k=>!candidateFields.has(k))||['upstreamVersion','licenseAtPinnedVersion','integritySha256'].some(k=>own(c,k)&&c[k]!==null)||own(c,'upstreamAudit')&&c.upstreamAudit!=='pending'||own(c,'externalServicePolicy')&&!servicePolicies.has(c.externalServicePolicy)||!uniqueList(c.aliases)||!uniqueList(c.routeIds))throw Error('Invalid candidate authorization or duplicate references');
-    if(repoUrl(c.upstreamHint)){
-      // GitHub clone URL and browser URL identify the same repository.
-      const canonical=c.upstreamHint.toLowerCase().replace(/\.git$/,'');
+    const canonical=repositoryIdentity(c.upstreamHint);
+    if(canonical){
       if(repositories.has(canonical))throw Error('Duplicate candidate repository');
       repositories.add(canonical);
     }
@@ -187,6 +202,15 @@ function validateInventory(config, routes) {
 function inventoryReport(config, routes, scripts, hasFile, mode = 'plan', readEvidenceBlob) {
   if (!MODES.has(mode)) throw Error('Only read-only status, plan, verify and all preview are implemented');
   const aliases = validateInventory(config, routes);
+  // Candidate/group aliases consume one observation per original path in this
+  // report. A changing or unavailable file cannot become conflicting evidence
+  // merely because another candidate references it later in the same read.
+  const presence=new Map(),blobs=new Map();
+  const present=name=>{if(!presence.has(name))presence.set(name,hasFile(name)===true);return presence.get(name);};
+  const readBlob=typeof readEvidenceBlob==='function'?name=>{
+    if(!blobs.has(name)){try{blobs.set(name,readEvidenceBlob(name));}catch{blobs.set(name,null);}}
+    return blobs.get(name);
+  }:undefined;
   const byRoute = new Map(routes.map(r => [r.id, r]));
   const refs=new Map();
   for(const c of config.candidates)for(const id of c.routeIds){if(!refs.has(id))refs.set(id,[]);refs.get(id).push(c.id);}
@@ -201,15 +225,15 @@ function inventoryReport(config, routes, scripts, hasFile, mode = 'plan', readEv
     independentPublishersVerified:0,authorizationVerifiedCount:0,feeVerifiedCount:0,actualCallsVerified:0,routes:routeReview,externalDispatchAllowed:false};
   const groups = Object.fromEntries(Object.entries(config.groups).map(([id, g]) => [id, {
     scriptDeclarations: g.scripts.map(name => ({ name, present: Object.hasOwn(scripts, name) && typeof scripts[name] === 'string' })),
-    sourceFiles: g.files.map(name => ({ name, present: hasFile(name) === true })),
+    sourceFiles: g.files.map(name => ({ name, present: present(name) })),
     runtimeVerified: false,
   }]));
   const candidates = config.candidates.map(c => ({
     ...c,
     status: c.policy === 'reference' ? 'REFERENCE_ONLY' : c.policy === 'source-pending' ? 'LICENSE_OR_ACCESS_PENDING' : 'REUSE_OR_LOCAL_REVIEW_PENDING',
     sourceRoutes: c.routeIds.map(routeView),
-    localReferenceEvidence: localReferenceReviewView(c,readEvidenceBlob),
-    localWorkflowEvidence: localWorkflowReviewView(c,readEvidenceBlob),
+    localReferenceEvidence: localReferenceReviewView(c,readBlob),
+    localWorkflowEvidence: localWorkflowReviewView(c,readBlob),
     exactRouteReview:{status:c.routeIds.length?'registered-routes-rights-pending':'no-exact-route-declared',
       marketCoverageVerified:false,sourceAvailabilityVerified:false,localWorkflowReviewOnly:c.policy==='local-workflow',
       uniqueRouteCount:c.routeIds.length,sharedRouteCount:c.routeIds.filter(id=>refs.get(id).length>1).length,
@@ -240,11 +264,7 @@ function run(argv = process.argv.slice(2)) {
   const hasFile = name => {
     try { return fs.lstatSync(path.join(root, name)).isFile(); } catch { return false; }
   };
-  const checked=new Map();
-  return inventoryReport(config, registeredSourceRows(), scripts, hasFile, argv[0] ?? 'status', name=>{
-    if(!checked.has(name))checked.set(name,readReferenceBlob(root,name));
-    return checked.get(name);
-  });
+  return inventoryReport(config, registeredSourceRows(), scripts, hasFile, argv[0] ?? 'status', name=>readReferenceBlob(root,name));
 }
 if (require.main === module) {
   try { process.stdout.write(JSON.stringify(run(), null, 2) + '\n'); }

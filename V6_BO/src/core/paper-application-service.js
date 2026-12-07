@@ -430,7 +430,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(Object.values(s.orders).some(x=>!x.state.terminal&&x.state.symbol===String(event.symbol)))throw Error('权益结算前必须撤销该股票未完成委托');
   const reserved=Object.values(s.orders).filter(x=>!x.state.terminal&&x.order.side==='buy').reduce((n,x)=>n+pendingBuyOrderBudget(s,x,event.effectiveDate),0);
   if(s.account.cash+event.cashDelta<reserved)throw Error('权益认购不能使用冻结资金');
-  if(event.cashDelta<0&&defensiveStatus(s).state==='restricted')throw Error('防御状态禁止新增认购支出');
+  if(event.cashDelta<0&&defensiveStatus(s).newExposureAllowed===false)throw Error('防御状态或其审计预算禁止新增认购支出');
   const result=applySettlement(s.account,event,{now:clock()});s.account=result.account;s.account.fingerprint=ledgerHash(s.account);s.corporateEvents=[...(s.corporateEvents||[]),{...result.record,accountRevision:s.revision+1}];s.lastTradeDate=event.effectiveDate;return {snapshot:s};
  });}
  function reconcile(){const s=read(),checkedAt=clock(),tradeDate=require('./a-share-calendar').aShareCalendarDate(checkedAt);return {...reconcileAccountSnapshot(s,{tradeDate}),defensive:defensiveStatus(s),checkedAt,positionReadout:projectPaperPositionReadout(s,{tradeDate,checkedAt}),ruleExplanation:accountRuleExplanation({asOf:tradeDate,checkedAt})};}

@@ -13,6 +13,7 @@ const symbolIdentity=value=>(typeof value==='string'||Number.isSafeInteger(value
 const corporateIdentity=value=>typeof value==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(value);
 const day=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
 const money=value=>Math.round((value+Number.EPSILON)*100)/100;
+const DEFENSIVE_HISTORY_LIMIT=1000;
 
 // Only the stored opening amount is examined. Do not reconstruct capital from
 // later balances or normalize an old ledger. Tiny binary arithmetic residue in
@@ -55,6 +56,11 @@ function reconcileAccountSnapshot(book,{tradeDate=null}={}){
  const openingAmountEvidence=inspectOpeningAmount(book);
  if(corporateAmountEvidence.requiresProtection)restrictions.push(corporateAmountEvidence.contradictions?'CORPORATE_SETTLEMENT_AMOUNT_CONFLICT':'CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED');
  if(openingAmountEvidence.requiresProtection)restrictions.push('OPENING_CASH_PRECISION_CONFLICT');
+ // Old version-1 histories may have spent their last slot on a release. Keep
+ // that historical fact and every original hash, but do not admit new risk
+ // when the next emergency stop cannot be recorded within the original cap.
+ if(Array.isArray(book?.defensiveControl?.events)&&book.defensiveControl.events.length>=DEFENSIVE_HISTORY_LIMIT)
+  restrictions.push('DEFENSIVE_HISTORY_EXHAUSTED');
  const result=()=>({mode:'original-account-reconciliation',status:reasons.length?'mismatch':restrictions.length?'restricted':'consistent',
   accountRevision:book?.revision??null,internallyConsistent:!reasons.length,
   quantityFlowVerified:!!book?.reconciliationOpening&&!reasons.length,completeExternalReconciliation:false,
@@ -152,10 +158,11 @@ function defensiveStatus(book){
  // inherited control must not silently remove an existing restriction.
  if(!Object.hasOwn(book??{},'defensiveControl')){
   if(book!=null&&'defensiveControl' in Object(book))throw Error('防御状态完整性无效：非自有记录');
-  return {state:'open',version:1,reasonCodes:[],changedAt:null,releaseRequiresApproval:true,originalEntryGatesRemain:true};
+  return {state:'open',version:1,reasonCodes:[],changedAt:null,releaseRequiresApproval:true,originalEntryGatesRemain:true,
+   historyCount:0,historyLimit:DEFENSIVE_HISTORY_LIMIT,stopSlotAvailable:true,newExposureAllowed:true};
  }
  const state=book.defensiveControl;
- if(!plain(state)||state.version!==1||!['open','restricted'].includes(state.state)||!Array.isArray(state.events)||!state.events.length||state.events.length>1000)throw Error('防御状态完整性无效');
+ if(!plain(state)||state.version!==1||!['open','restricted'].includes(state.state)||!Array.isArray(state.events)||!state.events.length||state.events.length>DEFENSIVE_HISTORY_LIMIT)throw Error('防御状态完整性无效');
  let previous=null,previousAt=0;
  for(const event of state.events){
   if(!plain(event))throw Error('防御状态审计链无效');
@@ -167,8 +174,10 @@ function defensiveStatus(book){
  }
  const last=state.events.at(-1);
  if(last.state!==state.state)throw Error('防御状态与审计回执不一致');
+ const stopSlotAvailable=state.events.length<DEFENSIVE_HISTORY_LIMIT;
  return {version:1,state:state.state,reasonCodes:last.reasonCodes,reason:last.reason,changedAt:last.at,receipt:last.hash,
-  releaseRequiresApproval:true,originalEntryGatesRemain:true};
+  releaseRequiresApproval:true,originalEntryGatesRemain:true,historyCount:state.events.length,historyLimit:DEFENSIVE_HISTORY_LIMIT,
+  stopSlotAvailable,newExposureAllowed:state.state==='open'&&stopSlotAvailable};
 }
 function appendDefensiveEvent(book,{state,reason,reasonCodes=[],at,actor='original-risk-gate',approved=false}){
  defensiveStatus(book);
@@ -176,7 +185,8 @@ function appendDefensiveEvent(book,{state,reason,reasonCodes=[],at,actor='origin
  const events=book.defensiveControl?.events||[];
  if(state==='open'&&approved!==true)throw Error('解除防御需要明确审批');
  if(events.length&&at<events.at(-1).at)throw Error('防御状态审计时间回拨');
- if(events.length>=1000)throw Error('防御状态审计达到预算，请先按原备份流程归档核对');
+ if(events.length>=DEFENSIVE_HISTORY_LIMIT)throw Error('防御状态审计达到预算，请先按原备份流程归档核对');
+ if(state==='open'&&events.length>=DEFENSIVE_HISTORY_LIMIT-1)throw Error('防御状态审计须为下一次紧急停止保留一个槽位，请先按原备份流程归档核对');
  const payload={state,reason:reason.trim(),reasonCodes,at,actor,approved:approved===true,accountRevision:book.revision,previousHash:events.at(-1)?.hash||null};
  book.defensiveControl={version:1,state,events:[...events,{...payload,hash:hash(payload)}]};
  return book;

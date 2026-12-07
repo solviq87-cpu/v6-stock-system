@@ -131,3 +131,25 @@ test('B22 original auction, next-day and archived label evidence preserve ambigu
  for(const k of [feed(),feed()]){for(const row of [k,...k.rows])for(const key of ['sourceConflict','quoteSourceConflict','conflict'])row[key]=false;assert.equal(I.usableBars(signal,k,now).target,'2026-11-10');}
  const conflicting={...signal,symbol:'600001'};assert.equal(I.usableBars(conflicting,feed(),now),null);assert.equal(I.validNext(conflicting),false);
 });
+
+
+test('B22 timestamp-only withdrawals invalidate original labels and keep all loss, missing and withdrawn records',()=>{
+ const negative={date:'20261109',type:'trend',code:'600000',nd:{date:'20261110',integrity:{version:'calendar-final-ohlcv-v1',targetDate:'2026-11-10'},nextPct:-5,maxGain:1,closeGain:-5,openGap:0,hit:false}};
+ const auction={date:'20261109',type:'auczt',code:'600000',resolved:{date:'20261109',nextPct:-5,maxGain:1,hit:false,limitUp:false}};
+ for(const location of ['signal','label','integrity','quality','feed']){
+  const a=structuredClone(negative),b=structuredClone(auction);
+  for(const s of [a,b]){
+   const label=s.nd||s.resolved;
+   const row=location==='signal'?s:location==='label'?label:location==='integrity'?(label.integrity||= {}):location==='quality'?(label.quality={}):(label.feed={});
+   row.withdrawnAt=now;
+  }
+  const signals=[structuredClone(negative),{date:'20261109',type:'trend',code:'600001'},a,b],before=structuredClone(signals),r=I.status(signals,{});
+  assert.equal(I.validNext(a),false,location);assert.equal(I.validSameDay(b),false,location);
+  assert.equal(r.counts.total,4);assert.equal(r.counts.matured,1);assert.equal(r.counts.pending,1);assert.equal(r.counts.invalid,2);
+  assert.deepEqual(signals,before);assert.equal(r.evidenceReview.autoPromotionApproved,false);
+ }
+ for(const location of ['feed','base','target','quality']){
+  const k=feed(),row=location==='feed'?k:location==='base'?k.rows[0]:location==='target'?k.rows[1]:(k.rows[0].quality={});row.withdrawnAt=now;
+  const before=structuredClone(k);assert.equal(I.usableBars(negative,k,now),null,location);assert.deepEqual(k,before);
+ }
+});

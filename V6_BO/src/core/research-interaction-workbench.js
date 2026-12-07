@@ -246,12 +246,13 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  const dates=Array.from({length:window},(_,i)=>day(asOf-(window-1-i)*86400000));
  const series=dailySeries(own,selected,dates,asOf,board);
  const markers=[],missing=[...series.missing],readFailures=[],holdings=[];let attentionPair=projectMatchedAttention(analysis,null,{selected,asOf});
+ let newsAttention={asOf,symbol,status:'unavailable',ruleSentiment:null};
  let referenceReview=reviewSealedNewsReferences(selected,null,{symbol,asOf,expectedHead:null});
   const add=m=>{if(m&&(day(m.at)>=first&&day(m.at)<=last||day(m.knownAt)>=first&&day(m.knownAt)<=last))markers.push(m);};
  for(const e of own)if(day(e.recordedAt)>=first){
   add(marker('research',e.hash,e.recordedAt,e.recordedAt,e.data.provider,{tradeDate:e.data.tradeDate,systems:list(e.data.systems).map(s=>({id:s.id,version:s.version,verdict:s.verdict})),note:'原封存研究判断，非交易指令'},asOf));
  }
- try{const n=Journal.queryAt(roots.newsRoot,{symbol,asOf,now,limit:200});for(const m of newsMarkers(n.rows,symbol,asOf))add(m);
+ try{const n=Journal.queryAt(roots.newsRoot,{symbol,asOf,now,limit:200});newsAttention=n.attention;for(const m of newsMarkers(n.rows,symbol,asOf))add(m);
   if(n.nextOffset!==null)missing.push('新闻回放仅显示最近200条版本，完整原文档案可分页查询');
   if(selected||attentionPair.status==='news-unavailable'){
    const events=Journal.readJournal(roots.newsRoot,{now});
@@ -330,7 +331,7 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  }
  if(all.length>500)missing.push('标记超出500条，仅显示最近500条；原档案保留');
  return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,
-   ...series,attentionPair,referenceReview,evidenceReviewSummary:((({rows,...summary})=>summary)(reviewRun(selected,{asOf,newsReview:referenceReview}))),markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
+   ...series,attentionPair,newsAttention,referenceReview,evidenceReviewSummary:((({rows,...summary})=>summary)(reviewRun(selected,{asOf,newsReview:referenceReview}))),markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
    scope:'historical-readonly',...flags};
 }
 function ruleSignature(conditions,system){
@@ -656,7 +657,12 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
   ruleWeightsChanged:false,source:'original-private-research-archive'};
  const comparison=(calls=0,details={})=>({elapsedScope:'model-request-and-output-validation',sameFrozenRun:true,sameCutoff:true,modelCalls:calls,modelCallsKind:'explicit-adapter-invocations-not-inference-certification',actualInferenceCertified:false,predictiveGainCertified:false,
   incrementalInformationCertified:false,financialCost:null,costReason:'没有可核验费用或实际模型资源回执',requestBytes:0,responseBytes:0,...details});
- const context={baseline,correctionContext:review.correctionContext,researchLayers:review.researchLayers,counterEvidence:review.counterEvidence,evidenceContext:review.evidenceContext};
+ const readKnowledge=()=>require('./research-knowledge-index').readKnowledgeForDecision(root,{symbol:d.symbol,provider:d.provider,priceBasis:d.priceBasis,decisionAt:d.asOf,asOf:input.asOf});
+ const knowledge=authorize()?readKnowledge():null;
+ const knowledgeView=(value,used=0)=>{const {rows,...metadata}=value;return {...metadata,used,omitted:rows.length-used,
+  scope:'original-index-known-at-decision-and-valid-at-requested-cutoff',externalTruthCertified:false};};
+ const context={baseline,correctionContext:review.correctionContext,researchLayers:review.researchLayers,counterEvidence:review.counterEvidence,evidenceContext:review.evidenceContext,
+  ...(knowledge?{knowledgeContext:knowledgeView(knowledge)}:{})};
  if(!model.status().configured)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'unconfigured',modelCalled:false,model:null,reason:'未配置语言模型，保留原规则解释'};
  // No source article, user free text, account data, instructions or raw
  // provider content is transmitted. The model receives only typed facts and
@@ -712,10 +718,25 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
      displayedCount:g.modeledEvidence.displayedCount,truncated:g.modeledEvidence.truncated}});
   }
  }
+ // Keep the original 60-fact and 16KiB model budgets. Only program-owned
+ // counts cross this boundary; hypotheses, article text and arbitrary source
+ // fields remain inside the original private archive.
+ const knowledgeRows=knowledge?.rows.slice(0,Math.min(8,Math.max(0,60-facts.length)))||[];
+ for(const [i,row] of knowledgeRows.entries()){
+  const id='K'+(i+1);
+  facts.push({id,kind:'original-knowledge',knowledgeType:row.type,oppositionCount:row.oppositionCount,counterexampleCount:row.counterexampleCount,
+   evidenceStatus:'observed',currentValidity:'validated-at-cutoffs',descriptiveOnly:true,individualPrediction:false,originalDecisionChanged:false});
+  citations.push({id,ruleId:row.recordId,rule:'原版本化研究知识（历史反证）',version:String(row.version),evidenceStatus:'observed',missingReason:null,
+   knowledge:{recordId:row.recordId,sourceId:row.sourceId,sourceFingerprint:row.sourceFingerprint,version:row.version,decisionAt:d.asOf},
+   refs:[{id:row.recordId,source:'original-private-knowledge-index',knownAt:row.knownAt,ref:'knowledge:'+row.recordId},
+    ...row.references.map(r=>({id:r.id,source:r.source||r.kind,knownAt:r.receivedAt||row.knownAt,ref:r.kind+':'+r.id}))]});
+ }
+ if(knowledge)context.knowledgeContext=knowledgeView(knowledge,knowledgeRows.length);
  if(!facts.length)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'not-ready',modelCalled:false,model:model.status().model,reason:'没有可供模型解释的封存条件'};
  if(!authorize())return {...base,status:'denied',modelCalled:false,reason:'授权已变化'};
  const prompt=Explanation.explanationPrompt(input.question,facts),started=require('node:perf_hooks').performance.now();
- const citationFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,citations:citations.map(c=>({id:c.id,ruleId:c.ruleId,version:c.version,evidenceStatus:c.evidenceStatus,refs:c.refs,...(c.cohort?{cohort:c.cohort}:{})})),sourceFingerprint:review.evidenceContext.sourceFingerprint});
+ const citationFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,citations:citations.map(c=>({id:c.id,ruleId:c.ruleId,version:c.version,evidenceStatus:c.evidenceStatus,refs:c.refs,...(c.cohort?{cohort:c.cohort}:{})})),sourceFingerprint:review.evidenceContext.sourceFingerprint,
+  knowledgeFingerprint:knowledge?.fingerprint??null});
  const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts,citationFingerprint});let responseBytes=0;
  if(Buffer.byteLength(prompt)>16384)return {...base,...context,status:'not-ready',modelCalled:false,
   comparison:comparison(0,{inputFingerprint,citationFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
@@ -733,6 +754,10 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
    historicalClose:lastClose?{value:lastClose.close,day:lastClose.date,priceBasis:d.priceBasis,citations:[...closeCitations]}:null};
   const checked=Explanation.validateExplanation(x,{facts,citations,authority});
   if(!authorize()){model.discard(modelRequest);return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};}
+  if(knowledgeRows.length){
+   const fresh=readKnowledge();
+   if(fresh.fingerprint!==knowledge.fingerprint){context.knowledgeContext=knowledgeView(fresh);throw Object.assign(Error('知识来源已变化'),{reasonCode:'knowledge-source-changed'});}
+  }
   const accepted={...base,status:'completed',modelCalled:true,model:r.model,answer:checked.answer,grounding:checked,citations:citations.filter(c=>x.citations.includes(c.id))};
   return {...accepted,...context,researchLayers:Explanation.buildResearchLayers({event:selected,review:review.selected,asOf:input.asOf,model:accepted}),comparison:measured(),
    reason:'模型定性文字未独立核实；结构字段仅与原封存程序值核对，原规则解释保留，不能用于执行'};
