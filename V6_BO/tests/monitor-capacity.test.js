@@ -204,3 +204,28 @@ test('failed and capacity-deferred monitor observations preserve the complete ho
   assert.deepEqual([bad.status,bad.expectedSymbols,bad.freshSymbols],['fetch-failed',3,0]);
   const empty=monitor(0);await empty.run();assert.equal(monitorEvidenceForRuntime(empty.c.S.loop.monitor,empty.c.PAPER,now).expectedSymbols,0);
 });
+
+test('A27 watch budget refuses malformed, duplicate and over-cap identities while keeping private quotes out of strategy', () => {
+ const {monitorPlan,MONITOR_CAPACITY}=require('../src/core/monitor-capacity');
+ const plan=monitorPlan({},[{code:'000001'}],[],0,['300001','300001','999999','../x',null,'920001',{}]);
+ assert.deepEqual(plan.codes,['000001','300001','920001']);
+ assert.deepEqual(plan.strategyCodes,['000001']);
+ assert.equal(plan.watchTotal,2);
+ assert.equal(plan.watchRequested,2);
+ assert.ok(plan.codes.length<=MONITOR_CAPACITY);
+ for(const invalid of [null,undefined,{},'300001']){
+  const absent=monitorPlan({},[],[],0,invalid);
+  assert.deepEqual(absent.codes,[]);
+  assert.equal(absent.watchTotal,0);
+ }
+ const many=Array.from({length:22},(_,i)=>'600'+String(i).padStart(3,'0'));
+ const bounded=monitorPlan({},[],[],0,many);
+ assert.equal(bounded.watchTotal,20);
+ assert.equal(bounded.watchRequested,20);
+ assert.equal(bounded.codes.length,20);
+ const reserved=monitorPlan({pool:{positions:{'600001':{shares:1}}}},[],[],0,['600001','300001']);
+ assert.deepEqual(reserved.codes,['600001','300001']);
+ assert.deepEqual(reserved.strategyCodes,['600001']);
+ assert.equal(reserved.watchTotal,2);
+ assert.equal(reserved.watchRequested,2);
+});
