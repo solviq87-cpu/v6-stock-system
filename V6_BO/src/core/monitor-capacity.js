@@ -52,8 +52,14 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batc
   // holding plan has been allocated. Its quotes are for observation only.
   // A27 defense in depth: an injected/legacy reader cannot exhaust quote slots
   // with invalid or repeated codes; the original private watch cap stays 20.
-  const privateWatch = [...new Set((Array.isArray(watch)?watch.slice(0,20):[]).filter(code =>
-    typeof code === 'string' && /^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(code)))];
+  // Filter and de-duplicate before taking the 20 identities. Otherwise
+  // repeated/invalid prefix entries can silently starve later valid watches.
+  const privateWatch = [], seenWatch = new Set();
+  if (Array.isArray(watch)) for (let i=0; i<Math.min(watch.length,256)&&privateWatch.length<20; i++) {
+    const code=watch[i];
+    if(typeof code!=='string'||!/^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(code)||seenWatch.has(code)) continue;
+    seenWatch.add(code); privateWatch.push(code);
+  }
   for (const code of privateWatch) if (requested.size < MONITOR_CAPACITY) requested.add(code);
   // Discoveries are public-market inputs. A watch-only code retains its read-only role.
   const candidatesBySpeed=batchDiscoveryCodes(batch).filter(code=>!requested.has(code));
