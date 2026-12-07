@@ -6,26 +6,29 @@
 const CN=8*3600000;
 const positive=x=>Number.isFinite(x)&&x>0;
 const clock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
-const bad=r=>['sourceConflict','conflict','retracted','withdrawn','mock','simulated','synthetic','fixture'].some(k=>Object.hasOwn(r,k)&&r[k]!==false);
+const bad=r=>['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired','mock','simulated','synthetic','fixture'].some(k=>Object.hasOwn(r,k)&&r[k]!==false)||
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>r[k]!=null)||
+ ['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof r[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulated|simulation|synthetic|mock|fixture|demo|paper|backtest)$/i.test(r[k].trim()));
+const rawBasis=r=>['priceBasis','adjust','adjustment','priceAdjustment'].every(k=>!Object.hasOwn(r,k)||r[k]==='unadjusted'||k==='priceAdjustment'&&r[k]?.mode==='unadjusted');
 const matches=(r,code,day)=>r&&(r.symbol==null||r.symbol===code)&&(r.code==null||r.code===code)&&(r.tradeDate==null||r.tradeDate===day);
 const wall=t=>new Date(t+CN).toISOString().slice(0,16).replace('T',' ');
 
 function attachAuctionObservation(snapshot, ticks, now) {
   if(!snapshot||!clock(now)||typeof snapshot.code!=='string'||!/^\d{6}$/.test(snapshot.code)||typeof snapshot.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(snapshot.day)||!Array.isArray(snapshot.bars)||!Array.isArray(snapshot.evidence)||!snapshot.stock)return false;
   const {code,day}=snapshot,opening=Date.parse(day+'T09:25:00+08:00'),closing=Date.parse(day+'T15:00:00+08:00');
-  if(!clock(opening)||!clock(closing)||now<opening||wall(opening)!==day+' 09:25'||!matches(snapshot.stock,code,day))return false;
+  if(!clock(opening)||!clock(closing)||now<opening||wall(opening)!==day+' 09:25'||!matches(snapshot.stock,code,day)||bad(snapshot.stock)||!rawBasis(snapshot.stock))return false;
   const dailyRows=snapshot.bars.filter(b=>b?.code===code&&b.date===day&&b.role==='stock'&&b.period==='日K');
   const daily=dailyRows.length===1?dailyRows[0]:null;
   const cutoff=snapshot.latestClosed===true?now:Math.min(now,closing);
-  if(!daily||!matches(daily,code,day)||bad(daily)||daily.priceBasis!=='unadjusted'||!positive(daily.open)||
+  if(!daily||!matches(daily,code,day)||bad(daily)||!rawBasis(daily)||daily.priceBasis!=='unadjusted'||!positive(daily.open)||
       !clock(daily.knownAt)||daily.knownAt<opening||daily.knownAt>cutoff||
       ticks?.quoteSource!=='eastmoney-auction'||ticks.tradeDate!==day||
       (ticks.symbol!=null&&ticks.symbol!==code)||(ticks.code!=null&&ticks.code!==code)||
-      bad(ticks)||!positive(ticks.preClose)||!clock(ticks.receivedAt)||ticks.receivedAt>cutoff||
+      bad(ticks)||!rawBasis(ticks)||!positive(ticks.preClose)||!clock(ticks.receivedAt)||ticks.receivedAt>cutoff||
       !Array.isArray(ticks.bars)||!ticks.bars.length||ticks.bars.length>11)return false;
   const minutes=new Set();
   for(const row of ticks.bars){
-    if(!matches(row,code,day)||bad(row)||(row.source!=null&&row.source!==ticks.quoteSource)||!clock(row.quoteAt)||row.quoteAt>ticks.receivedAt||
+    if(!matches(row,code,day)||bad(row)||!rawBasis(row)||(row.source!=null&&row.source!==ticks.quoteSource)||!clock(row.quoteAt)||row.quoteAt>ticks.receivedAt||
         !/^09:(?:1[5-9]|2[0-5])$/.test(row.t)||wall(row.quoteAt)!==day+' '+row.t||
         minutes.has(row.t)||!positive(row.price))return false;
     minutes.add(row.t);

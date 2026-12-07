@@ -50,11 +50,21 @@ function quoteObservationView(row,now=Date.now()){
 // A preferred display alias must not erase an explicit negative mode.
 function quoteModesAllowUse(row){
  return [row?.quoteMode,row?.mode].every(mode=>mode==null||
-  typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode))&&
+  typeof mode==='string'&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode)&&!nonMarketLabel(mode))&&
   ['priceBasis','adjustment','adjust','priceAdjustment'].every(key=>!Object.hasOwn(row||{},key)||row[key]==='unadjusted');
 }
+// Demo/paper/backtest tokens identify non-market prices; match complete tokens,
+ // not incidental substrings of real provider names.
+const nonMarketLabel=value=>typeof value==='string'&&/(?:^|[-_:/\.\s])(?:demo|paper|backtest|simulation|simulated|mock|fixture|test|synthetic|import(?:ed)?)(?:$|[-_:/\.\s])/i.test(value);
+function nonMarketQuoteSource(row){
+ const explicit=[row?.quoteSource,row?.quoteProvider];
+ // Generic source may describe a strategy or funds stream. Only a recognised
+ // price-provider alias may veto the explicit quote through this field.
+ if(providerFamily(row?.source)&&row.source!==row.fundsSource)explicit.push(row.source);
+ return explicit.some(value=>typeof value==='string'&&(/simulat|readOnlyBackup/i.test(value)||nonMarketLabel(value)));
+}
 const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic','retracted','withdrawn','revoked','invalidated','superseded','expired'];
-const negativeQuoteDeclaration=(row,{ignoreConflict=false}={})=>['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row?.[k]==='string'&&!(ignoreConflict&&/^(?:conflict|conflicting)$/i.test(row[k].trim()))&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict|conflicting|simulation|simulated|synthetic|mock|fixture|stale|historical|future|unknown|not-realtime)$/i.test(row[k].trim()))||
+const negativeQuoteDeclaration=(row,{ignoreConflict=false}={})=>['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row?.[k]==='string'&&!(ignoreConflict&&/^(?:conflict|conflicting)$/i.test(row[k].trim()))&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict|conflicting|simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|stale|historical|future|unknown|not-realtime)$/i.test(row[k].trim()))||
  ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt',
   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt'].some(k=>row?.[k]!=null);
 const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended','halt'];
@@ -62,9 +72,8 @@ function quoteSourceIsLiveObservation(row){
  return !explicitQuoteConflict(row)&&sourceObservationBasis(row);
 }
 function sourceObservationBasis(row,options){
- const source=typeof row?.quoteSource==='string'?row.quoteSource:'';
  return quoteModesAllowUse(row)&&!negativeQuoteDeclaration(row,options)&&!invalidBooleanFlags(row,observationFlags)&&
-   !/simulat|readOnlyBackup/i.test(source)&&!/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)&&
+   !nonMarketQuoteSource(row)&&
    !observationFlags.some(flag=>row?.[flag]===true);
 }
 function quoteSourceAllowsUse(row){
@@ -99,13 +108,14 @@ function quoteSnapshotFields(row){
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
  const flags=Object.fromEntries([...observationFlags,'tradable','suspended','halt']
    .filter(flag=>typeof row?.[flag]==='boolean').map(flag=>[flag,row[flag]]));
- const blockedMode=!quoteModesAllowUse(row)||negativeQuoteDeclaration(row);
+ const blockedSource=nonMarketQuoteSource(row);
+ const blockedMode=!quoteModesAllowUse(row)||negativeQuoteDeclaration(row)||blockedSource;
  const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
  return {quoteAt,quoteSource:source||null,receivedAt,
    ...(Object.hasOwn(row||{},'priceBasis')?{priceBasis:['unadjusted','qfq','hfq'].includes(row.priceBasis)?row.priceBasis:'unknown'}:{}),
    ...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
    ...flags,...(explicitQuoteConflict(row)||row?.tradeDate!=null&&typeof row.tradeDate!=='string'?{sourceConflict:true}:{}),
-   ...((negativeQuoteDeclaration(row)||invalidBooleanFlags(row,observationFlags))?{evidenceStatus:'invalidated'}:{}),
+   ...((negativeQuoteDeclaration(row)||blockedSource||invalidBooleanFlags(row,observationFlags))?{evidenceStatus:'invalidated'}:{}),
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),
@@ -156,7 +166,16 @@ function fundsObservationView(row,now=Date.now()){
  else if(tradeDate!==day(now)){freshness='stale';missingReason='different-trade-date';}
  else if(receivedAt===null)missingReason='missing-received-time';
  else freshness='recent-unverified';
+ // Explicit provider withdrawal of current-use status cannot be overridden by
+ // a fresh local clock. Historical reported amounts remain separately visible.
+ const declaredNoncurrent=['fundsEvidenceStatus','fundsStatus','fundsFreshness'].filter(k=>typeof row?.[k]==='string').map(k=>row[k].trim().toLowerCase()).filter(s=>['stale','historical','future','unknown','not-realtime'].includes(s));
+ if(!conflict&&!invalidated&&declaredNoncurrent.length){
+   if(declaredNoncurrent.some(s=>s==='future'||s==='unknown'||s==='not-realtime'))freshness='unknown';
+   else if(freshness==='recent-unverified')freshness='stale';
+   missingReason=missingReason||'declared-noncurrent-funds';
+ }
  const unsupportedSource=invalidBooleanFlags(row,['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])||
+  nonMarketLabel(source)||['fundsMode','fundsEvidenceStatus','fundsStatus','fundsFreshness'].some(k=>nonMarketLabel(row?.[k]))||
   !!source&&/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||
   ['simulated','mock','fixture','synthetic','imported','fundsSynthetic'].some(k=>row?.[k]===true);
  // A historical amount remains displayable; only the separately qualified
@@ -168,7 +187,7 @@ function fundsObservationView(row,now=Date.now()){
  // A recent local retrieval of a cumulative estimate is a distinct use from
  // a recent vendor timestamp. Only the existing bounded funds monitor can opt
  // into this lesser evidence; never label it as source-verified real time.
- const receiptEligible=!conflict&&!invalidated&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
+ const receiptEligible=!conflict&&!invalidated&&!declaredNoncurrent.length&&value!==null&&!!source&&!unsupportedSource&&unit==='CNY'&&
    ['vendor-order-size-estimate','vendor-active-order-estimate'].includes(row?.fundsMethod)&&
    receivedAt!==null&&receivedAt<=now&&now-receivedAt<=15000&&day(receivedAt)===day(now)&&
    (row?.fundsTradeDate==null||row.fundsTradeDate===day(receivedAt))&&

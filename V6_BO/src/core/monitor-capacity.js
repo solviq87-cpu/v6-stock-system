@@ -1,6 +1,7 @@
 'use strict';
 const { quoteUseEligibility } = require('./quote-observation-view');
 const { createHash } = require('node:crypto');
+const { MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const HELD_SCOPE='original-monitor-held-symbols-v1';
 // Keep individual quote times inside the issuing process; the normal monitor
 // status and runtime journal expose counts, never the extra symbol list.
@@ -13,9 +14,10 @@ function heldCodes(accounts) {
 }
 const batchCache=new WeakMap();
 function batchDiscoveryCodes(batch){
-  if(!Array.isArray(batch?.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.now<batch.receivedAt||batch.now-batch.receivedAt>90000)return [];
+  if(!Array.isArray(batch?.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||batch.receivedAt>MAX_MARKET_INSTANT||
+    !Number.isSafeInteger(batch.now)||batch.now<batch.receivedAt||batch.now>MAX_MARKET_INSTANT||batch.now-batch.receivedAt>90000)return [];
   const cached=batchCache.get(batch.rows);
-  if(cached?.at===batch.receivedAt)return cached.codes;
+  if(cached?.at===batch.receivedAt)return [...cached.codes];
   const seen=new Set(),duplicates=new Set();
   for(const row of batch.rows){if(seen.has(row?.code))duplicates.add(row?.code);seen.add(row?.code);}
   const {isJunkName}=require('../../analysis');
@@ -25,7 +27,11 @@ function batchDiscoveryCodes(batch){
     [row.pct,row.speed,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
     row.pct>=2&&row.pct<8&&row.speed>0&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8)
     .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code)).map(row=>row.code);
-  batchCache.set(batch.rows,{at:batch.receivedAt,codes});
+  // Mutable publications may be corrected/withdrawn in place. Cache only
+  // immutable scalar quote rows; never hand the cached array to a consumer.
+  if(Object.isFrozen(batch.rows)&&batch.rows.every(row=>row&&Object.isFrozen(row)&&
+    Object.values(row).every(v=>v===null||typeof v!=='object'&&typeof v!=='function')))
+    batchCache.set(batch.rows,{at:batch.receivedAt,codes:Object.freeze([...codes])});
   return codes;
 }
 function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batch = null) {

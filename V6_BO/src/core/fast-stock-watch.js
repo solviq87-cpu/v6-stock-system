@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {writePrivateSettings} = require('../server/settings-paths');
+const {readBoundedJsonEvidence} = require('./bounded-evidence-json');
 const {isProxy}=require('node:util').types;
 
 const MAX_WATCH = 20;
@@ -18,22 +19,19 @@ function validCondition(value) {
 }
 function createFastStockWatch(file) {
   function read() {
-    let descriptor;
-    try {
-      descriptor = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
-      const stat = fs.fstatSync(descriptor);
-      if (!stat.isFile() || stat.size > 8192 || (stat.mode & 0o077)) throw Error('invalid watch file');
-      const { schemaVersion, items } = JSON.parse(fs.readFileSync(descriptor, 'utf8'));
+    // Missing on initial lookup is an empty watch list; disappearance during
+    // an already-started read is an error, not authority to overwrite it.
+    try { fs.lstatSync(file); }
+    catch (error) { if(error.code==='ENOENT')return []; throw error; }
+    {
+      const {data,stat}=readBoundedJsonEvidence(file,{maxBytes:8192,localOnly:true,rejectPublic:true});
+      if (stat.mode & 0o077n) throw Error('invalid watch file');
+      const { schemaVersion, items } = data;
       if (schemaVersion !== 1 || !Array.isArray(items) || items.length > MAX_WATCH ||
           items.some(item => !isWatchCode(item?.code) || typeof item.name !== 'string' || item.name.length > 50) ||
           items.some(item => item.condition !== undefined && !validCondition(item.condition)) ||
           new Set(items.map(item => item.code)).size !== items.length) throw Error('invalid watch list');
       return items.map(({ code, name, condition }) => ({ code, name, ...(condition ? {condition} : {}) }));
-    } catch (error) {
-      if (error.code === 'ENOENT') return [];
-      throw error;
-    } finally {
-      if (descriptor !== undefined) fs.closeSync(descriptor);
     }
   }
 
