@@ -33,6 +33,24 @@ test('changed executable and injected unmanifested code both invalidate installa
  fs.writeFileSync(path.join(f.app,'src/injected.js'),'module.exports=1;');
  assert.equal(inspect(f).reason,'release-unmanifested-executable');
 });
+test('unmanifested root and config executables invalidate installed source identity',t=>{
+ const f=fixture(t),rootModule=path.join(f.app,'injected.js');
+ fs.writeFileSync(rootModule,'module.exports=1;');
+ assert.equal(inspect(f).reason,'release-unmanifested-executable');
+ fs.unlinkSync(rootModule);
+ const config=path.join(f.app,'config');fs.mkdirSync(config);
+ fs.writeFileSync(path.join(config,'injected.js'),'module.exports=1;');
+ assert.equal(inspect(f).reason,'release-unmanifested-executable');
+ fs.rmSync(config,{recursive:true});
+ assert.equal(inspect(f).status,'verified-local-manifest');
+});
+test('symlinked source directory cannot bypass complete manifest coverage',t=>{
+ const f=fixture(t);
+ fs.symlinkSync(f.root,path.join(f.app,'config'),'dir');
+ const result=inspect(f);
+ assert.equal(result.status,'integrity-failed');
+ assert.equal(result.reason,'release-symlink');
+});
 test('manifest update cannot conceal a front/backend version mismatch',t=>{
  const f=fixture(t);f.files['public/sw.js']="const APP_VER='wrong-version';";
  fs.writeFileSync(path.join(f.app,'public/sw.js'),f.files['public/sw.js']);f.manifest();
