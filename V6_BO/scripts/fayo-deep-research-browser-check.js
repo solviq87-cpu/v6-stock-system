@@ -80,6 +80,19 @@ const server=http.createServer(async(req,res)=>{
  reply(res,200,file.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8',fs.readFileSync(file));
 });
 async function waitFor(check,message){const until=Date.now()+15000;while(!check()){if(Date.now()>until)throw Error(message);await new Promise(resolve=>setTimeout(resolve,25));}}
+async function completedWrite(page,pathname,control){
+ // The worker publishes a hard link before removing its stage file. Reading
+ // before the original HTTP receipt can race that nlink/ctime change; the
+ // strict archive reader must keep rejecting changed evidence identities.
+ const [response]=await Promise.all([
+  page.waitForResponse(r=>new URL(r.url()).pathname===pathname&&r.request().method()==='POST',{timeout:15000}),
+  control.click()
+ ]);
+ assert.equal(await response.finished(),null,'original write response must finish');
+ assert.equal(response.status(),200,'original write handler must confirm success');
+ const receipt=await response.json();assert.equal(receipt.ok,true,'original worker must confirm the write');
+ return receipt.result;
+}
 async function checkEtfMonth(browser, origin) {
  const views=[];
  for(const viewport of [{width:1536,height:1000,path:'/'},{width:390,height:844,path:'/m'}]){
@@ -159,11 +172,15 @@ async function checkRelationshipImport(page,current,viewport){
   source:'isolated-business-declaration',sourceUrl:'https://example.org/business/'+id,publishedAt:at});
  const records=[relation('browser-business-one','甲公司','乙公司'),relation('browser-business-two','乙公司','600000'),relation('browser-concept','概念甲','600001','concept')];
  async function save(rows){
-  const before=Store.readEvents(current.root).length;
+  const before=Store.readEvents(current.root);
   await file.setInputFiles({name:'isolated-relationship-declaration.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'relations',records:rows}))});
   await page.getByText(`已读取 ${rows.length} 条，点击保存后才会进入研究档案。`,{exact:true}).waitFor();
-  await page.getByRole('button',{name:'保存研究证据',exact:true}).click();
-  await waitFor(()=>Store.readEvents(current.root).length===before+1,'original worker did not archive relationship revision');
+  const receipt=await completedWrite(page,'/api/research/deep/evidence',page.getByRole('button',{name:'保存研究证据',exact:true}));
+  await page.getByText('已保存带服务器接收时点的证据版本。',{exact:true}).waitFor();
+  const after=Store.readEvents(current.root);
+  assert.equal(after.length,before.length+1,'original worker must archive exactly one relationship revision');
+  assert.deepEqual(after.slice(0,before.length),before,'relationship import must preserve the verified history');
+  assert.equal(after.at(-1).hash,receipt.hash,'strict readback must match the original HTTP receipt');
  }
  await save(records);
  const panel=page.locator('[data-relationship-logic="available"]');
@@ -225,11 +242,12 @@ async function run(){
     let stored=Store.readEvents(current.root);assert.equal(stored.length,1);assert.equal(stored[0].data.records[0].independentlyVerified,false);
     assert.equal(stored[0].data.records[0].firstKnownAt,stored[0].recordedAt);assert.equal(stored[0].data.records[0].declaredFirstKnownAt,old+1);
     await page.getByLabel('深度研究主题',{exact:true}).selectOption('review');
-    await page.getByRole('button',{name:'封存当前对照方案',exact:true}).click();
-    await waitFor(()=>Store.readEvents(current.root).length===2,'actual worker did not freeze the comparison');
+    const frozenReceipt=await completedWrite(page,'/api/research/deep/alternatives',page.getByRole('button',{name:'封存当前对照方案',exact:true}));
     await page.waitForFunction(()=>deepHarness.calls.some(c=>c.url.endsWith('/alternatives')&&c.status===200));
     await page.waitForFunction(()=>deepHarness.calls.filter(c=>c.method==='GET'&&c.url==='/api/research/deep'&&c.status===200).length>=3);
-    stored=Store.readEvents(current.root);const frozen=stored[1].data;
+    stored=Store.readEvents(current.root);assert.equal(stored.length,2,'actual worker must freeze exactly one comparison');
+    assert.equal(stored[1].hash,frozenReceipt.id,'strict frozen readback must match the original HTTP receipt');
+    const frozen=stored[1].data;
     assert.deepEqual(frozen.alternatives.map(a=>a.id),['hold','cash']);assert.equal(frozen.accountRevision,1);
     assert.equal(frozen.sourceSnapshot.account.cash,100000);assert.equal(frozen.sourceSnapshot.quotes.length,0);
     assert.equal(JSON.stringify(current.account),current.accountBytes,'research freezes never modify the authority account input');

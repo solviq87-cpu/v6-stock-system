@@ -107,5 +107,16 @@
   "newFees": 0,
   "newEnabledDataSources": 0,
   "original141ModifiedByThisBatch": false,
-  "formalFrontend": "No frontend input changed; original artifact identity must be rechecked against this exact candidate."
+  "formalFrontend": "No frontend input changed; original artifact identity must be rechecked against this exact candidate.",
+  "finalGateRepair": {
+    "failedHead": "55944e9c5e4f4745f8b5a9ca2ae49ab0b28e9c9f",
+    "failedTestMerge": "2446ff9b101433be12ad4e9d903926f528986c3e",
+    "failedTree": "05cb3ac3d63c68876022816f13cf25ea7e5c4dc0",
+    "browserRun": 47887749182,
+    "browserPassed": 68,
+    "browserExecuted": 69,
+    "evidence": "increment-840-browser-race-20261208/failed-ci-and-repair.json",
+    "scope": "original isolated browser test wait ordering only; original production integrity guards preserved",
+    "finalRepairedCandidateAcceptance": "pending exact complete original gates and normal same-tree merge"
+  }
 }
