@@ -1,0 +1,59 @@
+{
+  "pr": 835,
+  "mergeSha": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "mergeTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+  "parents": [
+    "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78"
+  ],
+  "sourceHead": "d311e0b43d9a743bef4e432a1e0c9dcd284819ed",
+  "finalHead": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+  "testedMergeCommit": "dae4a115ae970cb0baa473309d4e1a03bad01a0b",
+  "nativeCI": {
+    "run": 47857730071,
+    "job": 146763868480,
+    "tests": 14864,
+    "pass": 14864,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "jobsSuccessful": 12
+  },
+  "browserCI": {
+    "run": 47857730090,
+    "job": 146763166837,
+    "executions": 69,
+    "allSuccessful": true,
+    "originalSteps": 3,
+    "reused": false,
+    "artifactId": 16076934857,
+    "artifactSha256": "e4e34e32d71ab7393e23a3b5187e435d114180a1852fa2c07c33e355f0203c70"
+  },
+  "checksPassed": 17,
+  "reviews": 0,
+  "reviewThreads": 0,
+  "formalOriginal141": {
+    "green": 78,
+    "yellow": 63,
+    "red": 0,
+    "total": 141,
+    "A": 37,
+    "B": 24,
+    "L": 17,
+    "newlyClosed": [
+      "L17",
+      "L20",
+      "L21",
+      "L32",
+      "L33"
+    ]
+  },
+  "original41": 18,
+  "original41Denominator": 41,
+  "productionDeployment": false,
+  "productionRestart": false,
+  "realNotificationsSent": false,
+  "realTradesPlaced": false,
+  "newExternalFees": 0
+}

@@ -1,0 +1,2499 @@
+{
+  "schemaVersion": 1,
+  "checkedAtShanghai": "2026-12-08T01:15:38+08:00",
+  "acceptanceSourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "acceptanceSourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+  "mainlineHeadAtSeal": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "mainlineTreeAtSeal": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+  "independentMergePR": 837,
+  "mergeTitle": "Merge pull request #837: 原41五项验收与统一总纲，18→23/41",
+  "completeChangedFileCount": 413,
+  "original141RegistryAndMatrixUnchanged": {
+    "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md": true,
+    "V6_BO/config/intelligence-skills.json": true,
+    "V6_BO/config/system-governance.json": true
+  },
+  "changedReferencedPaths": [],
+  "completeChanges": [
+    {
+      "path": ".github/workflows/v6-ui-browser.yml",
+      "oldBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1",
+      "newBlob": "3120410a1d2e485336cf90c8dfc1b423847ab3d3",
+      "status": "M"
+    },
+    {
+      "path": "DEPLOYMENT.md",
+      "oldBlob": "6f01f95f7ca242e5c0f8aa9ce6ed4e9ee769661a",
+      "newBlob": "41204dd7d83fd7078ace53f7f082abaddaebfd62",
+      "status": "M"
+    },
+    {
+      "path": "HANDOFF.md",
+      "oldBlob": "373b11c84b1732392af5c7a9b6821b0d7c4ca4cb",
+      "newBlob": "886f3244bf62f4eede7fc87955b2cd147f5bd6e1",
+      "status": "M"
+    },
+    {
+      "path": "README.md",
+      "oldBlob": "30a9eebbb2f12ed5db04d58e6a2654ea74fcff84",
+      "newBlob": "3e09e5f2355bd4a87b8c9c494b390b2450d9c836",
+      "status": "M"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "oldBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c",
+      "newBlob": "ecace6ea7886b5a3406d58e5eb9f8e0a627e2b5d",
+      "status": "M"
+    },
+    {
+      "path": "V6_BO/src/core/research-moving-average-comparison.js",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e2e8e9df538dd8750ce974647150b0d111156454",
+      "status": "A"
+    },
+    {
+      "path": "V6_BO/tests/research-stage2-moving-averages.test.js",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d3cd773d538348657f34e9a78daf8bd9f9022edb",
+      "status": "A"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "oldBlob": "55c188d2b961e0e2a44b28378b36425bb33bd7f3",
+      "newBlob": "85278e3f5903b02fbcf2df63269cbe365339cff2",
+      "status": "M"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "oldBlob": "0ded72ef96d2b66305355099737e19f1588bbf11",
+      "newBlob": "c574ae2c4bb75f456a6583c22e29848f9ce61ae5",
+      "status": "M"
+    },
+    {
+      "path": "V6_BO/tests/workbuddy-static-publisher.test.js",
+      "oldBlob": "416cb35529aa5e21ec450fb6998fa3e9ba781d72",
+      "newBlob": "5635cc1558dc224df4fdc993b1805b221cc71a86",
+      "status": "M"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "oldBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+      "newBlob": "3d2c04e3f7178c2da8d004ee7f5219999ea65efc",
+      "status": "M"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/a-share-session-data-quality.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "62c0c6a468d1b5ea2f49a4ae29da9b91ede76fe9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-completion.zip.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "65738dba49d54cb8efee521cd9281c49bf83f12d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-completion/report-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e98c9ae4faeceb5cea5d1657cebeddaf538848c0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped.zip.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5d076bae650f0ff6549fcc7231806384e04c9f55",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/cache-backend/receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "41a2e56de0d909ce51c19c6d69c01909429bd33e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/identity-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6e431b9f95f050488f6f185359264cfb2ef461c3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/plan.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "04e83cae73ffc71e4eb2d43f22d3e6dc9e59e046",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/report-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e98c9ae4faeceb5cea5d1657cebeddaf538848c0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/reuse-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "378c3b03d0d51857e4f569704ae11281b8d51d27",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/backend-scoped/started.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1fdc33c31022284f96f4f2952646943640b9eac3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-batch-log-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1476e79a6a5fd713bd9224e9e8fc07fe7aa54a08",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-catalog-at-source-tree.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-completion.zip.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d4b7fefe4e4dd3624de0b3e9aa66677c092e3797",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-completion/report-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a3de76e7cc3f60993193fa8ad6766958680a3343",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped.zip.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "515da33e1832e0ef6d2bf2f0d90c74b0ce1deaac",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-033a23439361.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3e72942e99aba2b7d6c518831fdf738b0f349804",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0374559e7e5c.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9fb43e908b1b09b39cc3b034054002508550a85d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-04a47b01a666.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9a8252039a6077aba2bba81a64fe684c97382d8f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-04f39e791340.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8fd8ae86ecfe14b78070ebd9f4a60a988b4083d7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0740f1959a5a.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7fcdfea1c82fcbb35dc6aa16ae74b17ae603cb60",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-07dccec97931.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "62f5d72720f2ed0b7a291f8e009dd2fbece84146",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0a43b3784675.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "96f9449c4df4e2dad41ed0d9d004ae610b2300ac",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0b7919430619.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ff2aac7ff88e3e0057df33c1deb8fba38a9ab99d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0b8427bf0b3a.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "519748ac8cdb475e46ba2ad91ac3432d812d4376",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0e8b1f4aaa54.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ceba3c4e690cdbdfaba3860b6963d6e030a7669c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-0fd9e6f5686b.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5ab7bce645158e3b9c5178f9c6fdc196f6050f8a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-160fa9181db7.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c37bcdda6501018334291abe38e6618ac7b4484b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-17bf5393aeab.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4ca150e42ae2ad4edd4ed254c1354a11c240e5c3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-187b7d131e62.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c041a209ea71a3904ec5e86f20157cebc66102c1",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-1a0a92553b70.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9d263a0ff3277af0347ff326ccf90657e1678f55",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-1a2a9071f56d.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1b3d3b30ad5423f64ef21dbdf85b192d0b1db150",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-1f68dba81aab.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b4b96e16be6507df9b2d35a5ca7e91aa71158d89",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-217fc320f23a.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "42bd56942b3725973d09569ed84e20ef5f2e26c9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-25d9778f17ab.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6ce918520946168ea062e4277a033f9b07b44889",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-2969b27e4cc5.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "fde6dda6a3f0073a7fc36f1bd2b1026f9ab398d3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-33e865a583b2.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "00866417a5ce6749ddbe5d8a95cec215df870497",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-36c4c9e7618f.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a01b1e89955e93aed5f5ceb918c0c136cde7e9b0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-37ab22dbfc13.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "328f672a9807b681308cac539200173dde9efe1d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-3f645b1b4137.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b28ce31463f69560c22180fc70c5e7ec26991e52",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-3f83e679ccbc.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7ea25af52991c72782b790e527dc732d6593a09d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-4019fc874d89.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f4d9f10b54c8ff3f41a7f50133f65770d078aa68",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-425a808720c2.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "15a0bed0745cbe56dd5a5c301fbb46cff4de5afc",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-49834b5e8af8.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5361d69874a47ddf530d2e630942ded7c19f3fda",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-4c7bb25546f1.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7fd118b0a955eef821e572eb381cab602c67dc4d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-5458260c6438.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9e56607ddb04981fd6a89017e7e9207c9f956ed7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-54f3dd788015.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b548a5cca12c8a054df8ac044169c2067654778a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-566dcf4fa628.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7a63c4e98167069b921f6993a7f450b7f5925414",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-6307509e348e.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d3117fb0a39e5807edaa9fe82234ca8d99c46af1",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-63a4350de4f0.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d5d300679280619629264f377d7db18e9b834ad8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-6ca5e994b272.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5bb986b16edb0931acb5ad91dc479ebde812cefe",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-6cacfbec6d9d.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "423de4da84a892c3f76b290a0b442341a1782e32",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-78e142dcfacb.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "25c55f1963482e8935d4b4718f27d87ecd017fe8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-7abe90f68bf8.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "84d969f5566121c5d0aab6479a5d58c5912f33bf",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-7afcf3f704a3.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "78b05af8695acb730443d44abac2e31367ec2642",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-7dfe327963c6.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "83df018141bfc44b69ff272a3d5d54066cad8500",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-802b78e24308.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a5648b3eec9d9a2115e647096b6a661df208a4b0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-8b0f6c7716a6.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d55fdd0cc67c0045721fb2a22e03fd1022fc3517",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-8c7c21c84c23.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f2f431915dc3b012e6f24884435c0d4155161e96",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-97d69bc3a793.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6d90226312fae98042d2afb4f25b3d23a334e4fe",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-9a4f3b9a8925.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "50456a5ca3a1df092d2ca86818351398f42d2907",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-a8bb07ebb57b.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b00cddb19397820e47c121bd5efa41ce7f3c2a8f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-a8ce8bb73983.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8a9f2a739f3b8c44498c48f0b19bec7cecc894f9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-ad7c225c7347.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "700df34e0bb936dac3eafabd8d67466067a2120d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-af7838266f37.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "57f0ec0f01d31bd5e8b4a865aa2c2440eddb0bc4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-b06616bfcbbb.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "127d1556e50684c7b0d46c2168a29aa62bb660d9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-b653767ce797.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d51213d730721924696335871277c7e92b4a5e28",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-b9680b2e3b58.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b50035941485404fe8145b7692e6d0dfd7e0874b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-babb49dfeea5.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ee011f463252b0fb85fa2b9fd31c7afe7263d911",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-bfa217975018.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "265fbee7ad5532859678609c5fd2b06bd432e15e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-c2247e41ddf6.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "409d7060ed2fbee1491b9cf94f3465c850c4bc08",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-c7e64fa2cbd5.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "41c1c064239b1954101e9722983db334fbc13820",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-c89b54271e1e.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4db67901f2a7be124f4ee9a92cd5fda2e01aa372",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-cc387f406c7f.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "77fc0be29831c932390637d3497fc10de480eb19",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-ddebcf284cea.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4f600ad663f880e30b4df6c6278de93b186e7f05",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-e1b39c84cb70.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3781eb6f697062f15d23dfb409456be229f9148d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-edffc2c82678.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "de1d87c41cb01eb894a69c08c53c6b2701a15114",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-f082f0f83b42.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "cb2d1cb8fca9cc41ce352522e88c91ab72afbeaa",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-f87dc5172def.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "707d311aad27df38639683f42c83ccedb87d47cc",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-fac9faf4427a.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8dffd2a113990c4209341a0123fa922d602e8ae7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-fdacd8ba2d93.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6c1b369100ff0afdf1a24341ab56d99edecde46b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/browser-fe039863ad79.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ff72de5d32b81d0579af25ac0f47b6238efa4e98",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/cache-browser/receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1f7f80a3a4befd6974f1833267275880373126c4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/executions-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "fc5d582b4e84610015a1451c5dd03e7def96dcb2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/identity-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c131e65c9a27223244d96cd202ccc27e72594242",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/plan.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "04e83cae73ffc71e4eb2d43f22d3e6dc9e59e046",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/report-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a3de76e7cc3f60993193fa8ad6766958680a3343",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/reuse-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6015a8a31878a98081dfdd7db649e4d6604ab290",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser-scoped/started.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "38a507010e3105682a7b199b4b40d7b5059cbd3c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/browser.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dace8ff555b0db13d79349db5a4b757b973efbe5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/ci-receipt-final.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "163a61783f26fd16735cc5a06484ddc310a056fa",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-ledger-failclosed.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b5db55d3a3514859e627e553e28b79fadda719d8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-backup-preflight.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "80b98d4978a482b29b2598da1aabe45d42bf4303",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-cas-client.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "cb8e6a71b18b1cd589ed2a225cbafac0f4083ff1",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-cas.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5f2c5acc6fc985504cb9299e0352ed0e5a46aedb",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-http-auth.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8aed6a216840a7716160b39d3254c159a556d7db",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "de9124cc9d2adb6e9e8625221bf04ceb9e403ddc",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/cloud-records-real-login.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c407ac55ef234d299534bd0eb7db7f4137ab959c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/coverage.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "53e35011d18b135067d1885a86234d4137eba9aa",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/downloaded-artifacts-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "2a6557ab55f674df7406c630de34a1600fd2052a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/job-log-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "19cfb94b6f82dde95acdb6e37f25c63df70a720f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3e4d516248406cb80d7a117c0b7e163c130cf17f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/merge-evidence-final.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0ec980e3576f35acfa3fec176752bfac5ea39b09",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/multi-source-data-lineage.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a1af4b2f617923828dc83095508d3742ca46d1d5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/remote-evidence-final.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4ec1f3860cd4a289bd2631a0f3c38a7f74002518",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/research36-actual-result.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5ac74f303999c72504b1b70b3f3fb2930b189147",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-146705239801.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e2263e03add6652c59542dbfdbfe73ab79b8d958",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-146705355499.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "72abbb5ee5be82f3d3c0d47eafa36c5fa824b84a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-146705625055.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "73d10bf428f725a25774ebc26417702d45d6be3f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/smoke-head.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "80667c78aef3347a1ede40da8c731e96a753267e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/static-artifact-actual-result.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "614a306a921f6d7ed3ab835a7826f481536a22ea",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/verify-web.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5e5154433095dbd04723b5d7f3f8800b25f2b530",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/verify.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "65aa4bc8ae8a0899ce320331067dd363c5a99c60",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-evidence-20261207/workbuddy-readonly-audit.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "479faf83606f9d60598194b570bbb4c08dfd706a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-extended-merge-receipt-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "edf065eb37a53621307f63fa23f061899a24635e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/backend-full.meta.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ab46b8263f9482bc7c9945706374e9bada8b1507",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/browser-batch-log-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "744ab88b3ae120162179a6581162883126a01efa",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/final-ci-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "54626e6a28454d96516664417d2d5f125d3378f4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "2bdd37adadf94019af0a25bbd037a6d40a79c077",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/report-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e98c9ae4faeceb5cea5d1657cebeddaf538848c0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/report-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a3de76e7cc3f60993193fa8ad6766958680a3343",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4d13295b9240857eb4455fb03dcb225874edb706",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/a-share-session-data-quality.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "17d38f8d3a239b01d62883c133410a11066ad3bb",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-ci-receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dbd898769b2e8649e2de19775f6f3022886b0327",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-completion.zip.base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ba4d096e9616561d803507a4f86296c0fc9a1acb",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-completion/report-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "76ba90d4bf94544965796d29e1b86a5941d16cc0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-downloaded-artifacts-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "027619f066fa33abafb134961f40df65c68ca43d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-evidence-file-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e3ce4e74ed5568f9912b29d847b2568b4439610e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-job-log-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a7815177e0c227ddab4fbe9047eb5d7beb5795da",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-raw-source-lengths.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8fbbf0cc9092d0784b1a05d7a034fe9852533d98",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-remote-metadata.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "578a98d3e6ea9b924a0516582635bc8e241db15b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-scoped.zip.base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0693d910e33391824a0d6cd0728f4d311fe7ddb6",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-scoped/cache-backend/receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "490c64bc782afc1c3319535751ddc25f7b61f1c2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-scoped/identity-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0cc6057b9619db484696825c4bd2d78c273d8ca2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-scoped/plan.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1465a5ea6771f4a0dbc071edbf1a4f839b178860",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-scoped/report-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "76ba90d4bf94544965796d29e1b86a5941d16cc0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-scoped/reuse-backend.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b82e00dc85b88d01793a8308766aae56f5617c7d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-scoped/started.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bc67815e702d5a1de5bb22ffe00b667e75e12a7c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-source-v6-ci.yml",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "37f0f51c0c71788a338b7fc19540077a463332b8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-source-v6-per-commit-smoke.yml",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8da495a0a852e6e07e781c6572ffd1fc4b321e49",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/backend-source-v6-pr-commit-coverage.yml",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "443389bbb24ad6b2c834186e3e58f4482ddce736",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-batch-log-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "05f282f1820753ed91d22e869e62c8de0437d953",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-catalog-at-source-tree.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-ci-receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "13efffb9f2ecb1972c13d9f51232ce9d45adc0f9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-completion.zip.base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "63ca18a7cc6ecadbaa31052389a25e1ae14d27b4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-completion/report-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b635b6119ed7a31bda637c48538160a62297c9e6",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-downloaded-artifacts-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "73a5aebaac5a073a4a47e1f8e50683fcc4c27bee",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-evidence-file-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f6187bcfb4ba462bba1dfe32b9be06b5e1dd5233",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped.zip.base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e8eda2fb4c527a27286aed88adfb64fca1f2c0d0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-033a23439361.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "cfc2e668a2b468b56dcde1e0ac8633ea69eb7296",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-0374559e7e5c.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a29e04013851f1c13d63f9aa06711316a5fb7693",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-04a47b01a666.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e80e7fc0a6d8fe94d45a7e3d7af11fe17db74917",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-04f39e791340.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0c6efb5cb48dce2bf7429a4c14302f04610b4384",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-0740f1959a5a.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "809bfa75616cf0149a89c78f7ad05daf2d0cdeee",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-07dccec97931.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7c06c8de0bdd5615932dbb081081ae04f387f569",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-0a43b3784675.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a9ff3ff21330b91ee76b3382f04a505c9a385356",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-0b7919430619.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "61732390278dae375cf04953df782c3a003ef74b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-0b8427bf0b3a.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "2e5b4e8c387a6ed45ffab965f6a13563670eb150",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-0e8b1f4aaa54.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3330f81b43877b0dd3d783dc4f26569a4ca93b2f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-0fd9e6f5686b.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "00cf17397434267fba05952b5afcd09cbd9ed659",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-160fa9181db7.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c96532cfbb3a4fecd1969939b0a7f58dd9f4c741",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-17bf5393aeab.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "53bbb975d727ad91e15415196b3d4ac80d5d14a5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-187b7d131e62.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "87ab9665dbc4bfa47916a573cf11e148a05d54e4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-1a0a92553b70.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f9d3738122bedf5667c50c8325c0d93411a6fa3e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-1a2a9071f56d.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5528c1e72054b0f1b18b78148f5747e2994e1a03",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-1f68dba81aab.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "09b45acc2341dcd731fe87653cc81bfc2d638416",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-217fc320f23a.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "829ea50b4d53f15610503e022a4063b8278ab3d8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-25d9778f17ab.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f2c9751bdf5a1b9c2af6e4bb6b346ae09d137f3a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-2969b27e4cc5.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f5ebe3d2f9bad184da3d2bca3194a9ed8730656c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-33e865a583b2.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d22d318f46e6dad347aef0a8ef6c7b0e182574a2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-36c4c9e7618f.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "28d51bedc3c579cb4f3dba90def0ff4c334c8c6e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-37ab22dbfc13.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ee247bce0dfdfc2b8bcf1bfc6d3e2cbfe0548a77",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-3f645b1b4137.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bd1eb56da96d46cbeaf009849966291756ca8958",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-3f83e679ccbc.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1ab4aaecc45ec79f233566dfa0ee54dfbcd28aef",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-4019fc874d89.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b279e13e31918c5eb1ab55e8727cd8d16b7ac3ba",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-425a808720c2.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b021aef3b2825263e323fef80869b4a46a4096ef",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-49834b5e8af8.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "075ce10dae91362d1b241f536936db9d5ae26a88",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-4c7bb25546f1.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "927318e59e3e60dec35ddd82b7643ff798a36593",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-5458260c6438.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3b74cd81dbfa420661d6c5ddb38e82c5ee458aa0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-54f3dd788015.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a9cfe824dfc75a534b8c29ef59078fc4cace9a4d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-566dcf4fa628.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6b05a74fd37dd1b6c8a33bf853858fdad380e6c8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-6307509e348e.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9b99365389dcb36ae2aed89d1db3288ea9abc5ab",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-63a4350de4f0.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "00eb2e5802120d36c133f11894072b5789c26c28",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-6ca5e994b272.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0d2c05355467a71df1b6b1c0c075dd1a28dffd22",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-6cacfbec6d9d.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "af136924d515cc8d02ddaf90f92d8db938cb178e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-78e142dcfacb.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "10aec986cbbf09c476f0f580f730fefceb5ea414",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-7abe90f68bf8.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "295ca5b2ab91dbf6ceb1600f4d3ed1806a313557",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-7afcf3f704a3.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b59bb12a0709f6c4304d0380e16e4aeb5de6125d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-7dfe327963c6.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "48c99bfe6d59a45aba117f8a55e5b036de218919",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-802b78e24308.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c492fce3bdade22cb7e88b4993310682b360c08d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-8b0f6c7716a6.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "59b00fda8195b6e8f46f6cae994b24c240a99f24",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-8c7c21c84c23.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1987ad4d8985ee58b51237bda1a5c361e0cfe46c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-97d69bc3a793.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bfa10424e5a88a3f3fd72dffc578662899f5daec",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-9a4f3b9a8925.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "61afd36ab32b4f681f707fe49c0045ad72084603",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-a8bb07ebb57b.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "964bcb9a36334d4d36aec9de8f307c1bfb825b31",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-a8ce8bb73983.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "07d890f8bd06dd8935c1b39004873c805f710917",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-ad7c225c7347.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5493f0a273bc50b8d8fc36e1bde2efe22c157ac9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-af7838266f37.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "255d7c8c41547f38e556be4d5a9043bb563cfe3a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-b06616bfcbbb.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "60db3c1ed823a4a03a948bd7787ad25f1740fef9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-b653767ce797.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "93aadf96f3a315b771e6feae0616841c0af91f45",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-b9680b2e3b58.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6ec8d7353825b15505af16b58e257621b7c1b776",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-babb49dfeea5.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "551c75d7a67822de545412403995459dd9d0f980",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-bfa217975018.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "842134ead617cfee880d04fd7d197f9f443c1256",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-c2247e41ddf6.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "77d6b19428c29dd00dda2472f8d6339dc683d01a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-c7e64fa2cbd5.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a76fbf0d4f5c0c294b5d730de0b76d2b2f41391c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-c89b54271e1e.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "95b6c0266595d6fa6c3c3956625d77fc8b0631c3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-cc387f406c7f.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a93e67a90bfb27c6e07f386cd10d4de3f6c7c841",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-ddebcf284cea.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c7a41c2fb8f89d7e4b4045369c93f6a0961f6c26",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-e1b39c84cb70.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "25e9ba56232fc8b04cd568412197051430396dad",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-edffc2c82678.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "857de5757d7bae56570762ccd8f8e1dbab6fac28",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-f082f0f83b42.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1ebc415526b9f88105da1219fd2218a00c2b6368",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-f87dc5172def.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c9437f0b518c6fd6277ed6c57a27f421a95f6fba",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-fac9faf4427a.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "fa1a601be6cd37bbf211b32c6647d36c2d3d304e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-fdacd8ba2d93.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f422ee32b01bfea208a8e9ea5c63a5540930ea30",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/browser-fe039863ad79.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "2aa8ced554027446ba3fd889aed4a82d2b9fb831",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/executions-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "08a89a0c5a0ff1ac878a8bb90d8ff04a6c85dc37",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/identity-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "47ef6f076b9542fed34da7cbf04592df86bf25dd",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/plan.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1465a5ea6771f4a0dbc071edbf1a4f839b178860",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/report-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b635b6119ed7a31bda637c48538160a62297c9e6",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/reuse-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ee9ab3796f2c665c0af523e68d3980a29f05d416",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-scoped/started.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8482be9ce898a3f2266a2feddccd9812d4329c65",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-static-interaction-result.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b0a911438eed1d309b1607adbdd9d7ca31fae420",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser-workflow-at-head.yml",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/browser.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "42a8b0ee61ad32a3fa19701fbacf0dae6a9382a8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/cloud-ledger-failclosed.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "885987777cdca977edc6e1af0215c40633652d27",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/cloud-records-backup-preflight.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a895d6e3c65e4be322e18a30a52fdd3640bf0f7d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/cloud-records-cas-client.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "38f5b279e7cc96ec154353b9f6651feaa68b639c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/cloud-records-cas.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ba7ea68c6e1621d81e9accf7aa49109e91d9d096",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/cloud-records-http-auth.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "648b680633d15c015be604bd67fdc7528cee89a9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/cloud-records-ledger-anchor-audit.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "85058043c46036f25b36f5843af93a9f1a1bb11f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/cloud-records-real-login.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6b8e1575b3f69e64b1f100fad6f90f16de8ffe08",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/coverage.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "13a3f0e3c0c7079fc0cbede883603a6ff549cb29",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/final-identity-and-jobs.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3f5e1e6d049a9169f570e1a676a802756b0f61ba",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/final-remote-metadata.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "499d319830c0b7e86735c5d9af8b79644d288bae",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/initial-remote-metadata.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ecad74238fd79603c6ac9372924d6dc8277d7eb2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "aae2cf82bbb8d8cfc4a5518ed61e90f66ca1c982",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/multi-source-data-lineage.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b0ca2d5027c2889397a7f507b4d1c9ec0555ab78",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/research36-actual-result.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4f6f45e062bf41f4b12d524fb6877c18aef71ce9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/smoke-base.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "648b88d729f6d7d309d30d629d44251ea2760358",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/smoke-evidence.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a41928ca32e73c2f0cf8551c0dd986c5e3757a0a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/smoke-head.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1b78960db54d1b75fe6cb147edb75654d864e7bf",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/smoke-select.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dec88ca2c3eb80cb7d48699b67f96baaf6debe0f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/static-artifact-actual-result.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0e6437c8af1ab955335799e9fe057dd7b80025fe",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/verify-web.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "928b7439549d47ed83906cc89e9a3f649d9df54b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/verify.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "cd856416944715e7a8d71a9a90021eb049a0ec90",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-cancelled-evidence-20261207/workbuddy-readonly-audit.log.gzip-base64.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bb6a23cd0be08da5889be7bbde3f424a1d2f0a8b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/README.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "96dcd790c2242590f0af2f0f2a95c7c9ef4cdcd4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/dependency-reuse.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4b901d1450560bc4e77bddfcb004f9a0d17d2ce5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/fixed-capacity-execution.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "54c50855be5988513a830f170ff62a53463404b6",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/fixed-capacity-locked-deps-execution.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "612ff64953fc5c3d047a370a8d35b682b3a390e8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/fixed-capacity-locked-deps.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "517fc26d47ad8e3110babadf606f14f465cb3287",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/fixed-capacity.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7d42c0d4d3ed0ad5627586f568e2377e5eeab428",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "54561ccb0ea14b1a127bcb59aa71b2fe99445042",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/original-ci-failure-excerpt.txt",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7abd0d53c983dab32788284b62b05d92fcc91f64",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/original-publisher-execution.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "451191b10de783cbdacc7c2e9c233e90ef7d6824",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/original-publisher.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e8e74b542d3a2602a07ec2c2dd0074229b28f17c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "014f74aabed04b786c59a3e526561e1524d0248a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/reproduce-corked-drain-results.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "55e131436e07440cbc29719f7097aed0ca43c909",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/reproduce-corked-drain.js",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "2a270d9d4b0a7b7a13a875cc7963fa79bf36fea4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/reproduce-forwarder-results.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bc833e97050a70bdef51228db41e1833e429f36f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/reproduce-forwarder.js",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d70127e94e717c5575292d3854deae4d0e6ef814",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/test-forwarder-drain.patch",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "397a503911f123c92c15f5e96c5d415ba8d5e7b2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-original41-current-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ddc5131b6846baf954435b388aec4f5ff668e9ca",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-original41-current-20261207.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "00f42f1b70eeb951659aa165a5fc7f62e97ab91d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-remaining-scope-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "60e42f6402b1aa434a36e13bf26ea1b5df6d226f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-history-remaining-scope-20261207.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bf2b3641b61423a67ce35b1be27466649020c35d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-original-scope-independent-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4f322b42c73661fc23f2f948abb607918fc31ae0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/README.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0dd5196446bd8a65e0c2a448cca6e4d6798f3609",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d02344502d69960b38d571580feb54029f341eb8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-disposition.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3e87cfae9a87a5c95b3c4f94fefeb70a7af12069",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/field-consumer-independent-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3ef6f526f648756ecc53c0d4241749fa650472c5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/independent-exit-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a0d4d9616972424c2c04f57f91ebcbba8255e8ee",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-source-disposition-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8b74c7f2e054ca43d7c6cb73d31c94246cc833f7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-final-independent-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "94302842b9e155a61f28439383a9aa92365053e6",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-original-exit-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d1e1a6231c6196e84e3e2c4c7cff6df6ceca2b2e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7447c22f42bc4c9ca81ad8b54a317d79554a0aca",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-browser-budget-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "eae68aae6fa8957d82de34dbe5aca7d14c7b8cc5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/README.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c783fa5d0c7fd54668491b1774e9f0e5e7fa810e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-execution-receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a38f698702babe38c043e7bd756e6343cfa8f1e1",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-readback.cjs",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1eab92223506fbb5641a42cc183ebd639de8acbb",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-readback.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d5d4d94537cb1eb67914b7dbdf9880a5933b7c41",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/final-docs-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ac4f42496c74c817ba387a22f86a8e676c02391d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/independent-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "89e3b01dfe73795ff1d102848075d693ea98cd01",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f30ac86bcda6949e0c6bdcafc836d61317294689",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/review-c06-scope.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a2ceb96e3f354c4a55c021e56b56af60889cf987",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/review-diagnostic-correction.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "11b8049851b7bb6346e8d7ea2b77d7175cd65ebd",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "89b4ab9ae5245e40ea9c223aea94a756171ee481",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/README.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ce6103440430ff5bc7e53979052ecedf56f3409e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/capacity-receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dab0b07a526f500a00815a09674a2249a3b736a4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/capacity-run.log",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9aacbf55ced647e7860ecfcd0987d3e62706bb18",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/compare-scenarios.cjs",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bed86ae0780bbac11001ef4ecc70d17265622b1e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/comparison-scenarios.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5047f6d1d8be641fa7f25c102c49d5eb7e603b9d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/evidence-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "78209cef91e6d0e5f54338159d692eda7cdd9fa3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review-counterexample.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "73bb512eaf95e1f4069ba96af85c28a841abbc86",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review-cutoff-counterexample.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "517946ba89c5ce96dcbc12ca1b6c0e03521a3229",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review-declaration-counterexample.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9622367242b8609c8787a708c3ff9719787a5813",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review-metadata-counterexample.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "be01fc7a62e1db51b78e514a38681bcd7805e4fb",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "81b7fcb9103514f00b36f1ed910e35a0eeeaa6a9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/moving-average-current-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "55af509a52911af6093071f9f7ee076894f84e85",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/moving-average-current-tests.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f4f539bc92aa3fc521aba5a5702cc126505b8862",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/moving-average-original-tests.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4eba16ad6eff0d2af078641eaf52a060d4c6b15f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/moving-average-original-tests.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "07608f15fa8a36c5e6a719d22658c27081c40cf5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/review-moving-average.js",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "067196d82dfd8f277cf72a07e7e4c35bd1747d2a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "47d9086d08b8fa214ce924bc2b8ab842744667e8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/source-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "09aab463d656cd89ae19c59d8662a9d13ff02b43",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/specialized-regression.log",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d82c4d9e8695ea67d02f9f9e38980e147cad404d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/targeted-regression.log",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "826ea0105e5e267f46d93ca008ed94fa852f3c2c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/verify-capacity.cjs",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "fd9eded0f331690a215fafe6bc7bb98e2e49ac01",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/README.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "47d4c217de3306ca6569050bb8e821af180ac1b0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/d01-independent-math.patch",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ea3da9542ee3c41354a3368305bb16e7022c9751",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/diff-check.log",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/directed.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6cd30aec1a45596d0f98997f443f6d591b6aa343",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/execution.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "05e52d5d82594c4024f2cd511d4ba09ffca3072b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/independent-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "49f465496d4399b6b01e1f2a64000f9f3bae66a0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "67a8ebbf2dd0e36fd7dc006cd9990e79e6ab9bb7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/original-receipt-note.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dcf09f35ed16150ed53bc9b57c0a9a3c519c5894",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "2425a2a6601e1bc85dd7cb8d6d928428a15c0b13",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/remaining-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7eb74f0b34e163324c893ff784cb1fd2757039c7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/README.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b18e933d754e385c93b0c2b46e570b5b7a5708e7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/base-original-two-files.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a593998bf1b37b5cfedd8cece4b3f65679429f14",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/current-consumer-and-causal.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "54f74e12a2bc075ef7ec2708ea8c4065c6935d09",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/current-two-files.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3eec832f878b7af97181f7e3a8439a7872d5543a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/execution.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "ed04b3d575e5178245e47b8c50a1a7fa3af42565",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3dbeb7e266a2be2345e4b113570bbdaac1f44a47",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "28e1ba033d0f861601b1852eeea96305356a721e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/browser-batch-log-manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1476e79a6a5fd713bd9224e9e8fc07fe7aa54a08",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-browser-report.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "948117eeee6d7cb66eccbdec3bb37c3701912b70",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1366.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b0203776a9bd94e7234f3bd5319ffcc6c2af1199",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1920.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c74020f501d3fbcb0b7bce95121c229faa962f9f",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-320.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "67b3edddaa5a04cc263c930a59eb35fbbe5abae9",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-390.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a0c4fef48ee7827f3ed4b4a6c7fc9a676c9ada2c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-402.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "111ec0438cc322ac282c2b3a85808641a6e396a7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-768.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8c26745153990b52d5a84b7556af30420c19a0a3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-1366.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d41459a2c0901d415ffd6ad2af3687571d8980ad",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-390.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5db64b201b69b5d965d3dbd66cab8a58af01f53e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/report-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a3de76e7cc3f60993193fa8ad6766958680a3343",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/run.log",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "baeef81c70ad3ff6d0d91b5ec6ad5a96a65329c2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/safe-area.log",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "341b8c584e1e8a3cc8ae96d309e841ca67fb3732",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/e03-existing-geometry-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0aa62c405cdffcf5d3c2e32c2170bb53d8ccf1be",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "82eaacb59e77136eb06b4a0dda57c81178250a93",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-browser-report.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "fd629324e398fb9a986bfef05350e3fb135fdf46",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-1024.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "722e36e02a57d74e48baad0acd7b3b5957b202cf",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-1536.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4199851076c17206cd6b468c7da467e5f02f2a25",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-assets-360.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5b43de20d4c9e280720656b6a53396d1eea5b664",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-1024.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6eadce6eb4ccde255ab5ec4519667f5071f75ce0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-1536.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "12f34ca195385a48ae83b5be2a8d882e50ee0ba8",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-close-review-360.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "88e52155af845aa4979fa069f96ee69eb1ebba03",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-collector-fixture.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1252b2ea3ded2ade5a47523dc6adfabaaa93c48e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-1024.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1f956f239ccd356229695baef32977f63bd3238c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-1536.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "a15d9fa33ee079bb3045fb87ac26487e419bf75d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-lab-360.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4a720c09793685ab73f9793c1c00427ad1f96d95",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-market-reading-fixture.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8ee43dc9f28c936764d43f49c18780a6da8ff48a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-1024.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "fcfb1df5c8474e697485c13cad92bb6b94c1f344",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-1536.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "03d1620b0c3b9b7481882c9dfb99ca18bf0426e3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-opportunities-360.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d0a5ed12ad5184bf91a37aa6042de801b5709a69",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-1024.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f7f21e1a7e1760a44146bf21be7961cdd81e0388",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-1536.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "adb5bb001b6a8dd58d244d892d59e94d6e0cb539",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-pulse-360.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "4ea481f2fd4ade1c0501891d7e020c62c0980c91",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-1024.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dad5a146d1c7e1d6fa1ec2d6128c2908fac2021e",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-1536.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "321f28cbc5b261eec54f6fd9fbf9d629cd656ba2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-settings-360.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3ac1f932fefde20fdecbfebb5567bb7c1e97cab3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-contrast-shared-surfaces-fixture.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "1d5045fbdeae7be6d945403f8a33e324763c709b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-1024.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9f705075890af8c9d1fa0561417bcca5f66c64d2",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-1536.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "7e2d9d1dcb3070f0bd8c21cbc93276c85db48dad",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/fayo-layout-360.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "98e0ebbaad0618986d1d3324dfd8a90af89f00ef",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/missing-widths/run.log",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "c26aa2047bda8b2dde3b577f83ecd3208fd5ee87",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "99200a7262de9c53d8929f4308226c18e6b41e33",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/source-identity.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "cf4f6684304d1822dd246020cd7450ef144388f6",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "99200a7262de9c53d8929f4308226c18e6b41e33",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-existing-geometry-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0aa62c405cdffcf5d3c2e32c2170bb53d8ccf1be",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3c45dc52ba573a66b4c69487f8d488ccd102026d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f04-f08-original-scope-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "86795fd0a441c97b3ccd7257fbe7bf113ac1e973",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b08bbf5d7b8946ef94d8667d5a8bf4c628608608",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6accfdabe5eceeec287d92e70b5d318322b845bd",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "285775c895128b523e86ea4725507465e4fcc8ef",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "61f53fae7814f1cfe814704a2df04408b33787fd",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-integrated-final-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dbe5feb77433a5f34384ded567bf475486206a58",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-integration-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "bba7520cdf08473667b4909b934a27346b927662",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-local-final-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "8fc11d080d091b14055233ac8e994d44e0f64387",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "0fc7e6533e75f459346978bf6476a54d10f820cc",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "e5ffb30983b0114bcdb0849915f317f7f7b741a5",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-initial-review-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "305c4f887ca63b4825de38a05deb4d341f317a62",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-observation-current-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "29f46b59c5cc434a96885578ef24a5b0226cb84d",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-latest-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "200081d5555edab9383fbf712c316a6a2409932a",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d4dbd0d60bc7343861e09d19b1ca709dabbf3059",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "05d5f8b22d2aca25fe22b45d61f043eb05092b0c",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "99a7635520402536cbb471ab6426728508cd5a26",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "aa901fe0e052beb4dd377f9a6640e9a69b9707cc",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "d05bd6b0d6a445c585fa605a22229482c1c7a598",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/837-da32-backend-failure.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "9dfe5bf84a445cd725284e55ed8fab445b373e22",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/837-da32-backend-failure.log.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "16a0df5f59e3a14db176eac86051eddf916c2102",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/combined-targeted.tap",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "25bdf4899e6f0d01d4198059ca721aebde4a6115",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/continuation-receipt.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "81af4e165860e4ddac9f67562debd496a47f9eae",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/final-integration-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "12e72a2d9db3f324fcd8ec31a86b1dfa650ff976",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/inherited-835-static-browser.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "dbd7a5fc87b6e5891e5690f732e7604849012283",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "945116f8f7cab3c9595004f5f304c691112c20f4",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/candidate-integrity-final.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "2184f1af6e3e4ee5717f11fd7416ccdc6974dfda",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/manifest.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "6436ede2908fe9c127eab04d08f2f4ede50563a0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/original-five-scope-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "b4d3aa974927c0dc661e6bca0b10789007954eb0",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/research-retained-review.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "f32ba9ce424d258fc0153d5da3863932954db3e3",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-review-20261207/upstream-source-recheck.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "3ccce6b0f597d49ca25a750c85f5f8d6d670f53b",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-settings-continuity-readonly-20261207.json",
+      "oldBlob": "0000000000000000000000000000000000000000",
+      "newBlob": "5a9f80d535e65322567ba296be13f632de010bf7",
+      "status": "A"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "oldBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80",
+      "newBlob": "50ea7f43f8d70e5187f4ec2d85b5335dc19b0e1c",
+      "status": "M"
+    }
+  ],
+  "scope": "封存期间原41独立工作线合入#837。本报告全部141结论只对应固定826完整源码树，不把旧全量CI冒称新主线CI；新改动的准确验收属于对应独立记录。报告分支不合并/覆盖该主线。",
+  "newMainlineFullAcceptanceClaimed": false
+}

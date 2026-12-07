@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "artifact": {
+    "id": 16076934857,
+    "node_id": "MDg6QXJ0aWZhY3QxNjA3NjkzNDg1Nw==",
+    "name": "ci-browser-dae4a115ae970cb0baa473309d4e1a03bad01a0b",
+    "size_in_bytes": 62943,
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16076934857",
+    "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16076934857/zip",
+    "expired": false,
+    "digest": "sha256:e4e34e32d71ab7393e23a3b5187e435d114180a1852fa2c07c33e355f0203c70",
+    "created_at": "2026-12-07T16:06:20Z",
+    "updated_at": "2026-12-07T16:06:20Z",
+    "expires_at": "2026-12-21T16:06:19Z",
+    "workflow_run": {
+      "id": 47857730090,
+      "repository_id": 1449079415,
+      "head_repository_id": 1449079415,
+      "head_branch": "work/fayo-141-linkage-closeout-20261207",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78"
+    }
+  },
+  "checks": [
+    {
+      "id": 146763869521,
+      "name": "a-share-session-data-quality",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763869521"
+    },
+    {
+      "id": 146763868625,
+      "name": "workbuddy-readonly-audit",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868625"
+    },
+    {
+      "id": 146763868606,
+      "name": "multi-source-data-lineage",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868606"
+    },
+    {
+      "id": 146763868567,
+      "name": "cloud-records-cas",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868567"
+    },
+    {
+      "id": 146763868557,
+      "name": "cloud-records-ledger-anchor-audit",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868557"
+    },
+    {
+      "id": 146763868503,
+      "name": "cloud-records-backup-preflight",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868503"
+    },
+    {
+      "id": 146763868500,
+      "name": "cloud-ledger-failclosed",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868500"
+    },
+    {
+      "id": 146763868491,
+      "name": "cloud-records-cas-client",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868491"
+    },
+    {
+      "id": 146763868480,
+      "name": "verify",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868480"
+    },
+    {
+      "id": 146763868449,
+      "name": "cloud-records-http-auth",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868449"
+    },
+    {
+      "id": 146763868426,
+      "name": "cloud-records-real-login",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763868426"
+    },
+    {
+      "id": 146763637464,
+      "name": "per-commit-evidence",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857713716/job/146763637464"
+    },
+    {
+      "id": 146763267539,
+      "name": "per-sha-b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857713716/job/146763267539"
+    },
+    {
+      "id": 146763166837,
+      "name": "visual-geometry",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730090/job/146763166837"
+    },
+    {
+      "id": 146763163576,
+      "name": "commit-status-coverage",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730180/job/146763163576"
+    },
+    {
+      "id": 146763163345,
+      "name": "verify-web",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857730071/job/146763163345"
+    },
+    {
+      "id": 146763107287,
+      "name": "select",
+      "head_sha": "b3ccc4a0d4a7a5c0baf0bf8cbd7b4a2431a2ec78",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47857713716/job/146763107287"
+    }
+  ]
+}

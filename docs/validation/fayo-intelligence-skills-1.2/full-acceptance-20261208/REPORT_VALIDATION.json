@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "sourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+  "asOfShanghai": "2026-12-08T01:16:29+08:00",
+  "reviewedUniqueIds": 141,
+  "originalGroups": 16,
+  "allOriginalIdsPresent": true,
+  "formalStatusesMatchExistingMatrix": true,
+  "formalCounts": {
+    "green": 78,
+    "yellow": 63
+  },
+  "reviewCounts": {
+    "accepted-existing": 76,
+    "recheck-required": 2,
+    "evidence-missing": 27,
+    "external-blocked": 32,
+    "acceptance-failed": 4
+  },
+  "sourceAndEvidencePathReferencesChecked": 2240,
+  "fileSha256AssertionsChecked": 2210,
+  "gitBlobAssertionsChecked": 1821,
+  "uniqueFilesHashRead": 562,
+  "exactNativeTitleNumberBindingsRootRechecked": 653,
+  "originalNativeSummary": {
+    "tests": 14864,
+    "pass": 14864,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "newProductTestRuns": 0,
+  "productOrConfigChanges": false,
+  "newClosures": 0,
+  "scope": "交付文件和既有证据一致性校验，不是新产品动态验收",
+  "allChecksPassed": true
+}
