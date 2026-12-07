@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "clientDate": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "baseCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "baseTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+  "scope": "Original41 delivery evidence and Radar R12/R24 field-evidence boundaries; no original141 acceptance changes.",
+  "runtimeSnapshot": {
+    "asOf": "2026-12-07T17:22:53.683Z",
+    "instanceCount": 1,
+    "processStartedAt": "2026-12-07T17:20:45.022Z",
+    "diskVersion": "20261205aa",
+    "diskServerSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+    "pageVersions": {
+      "pc": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      }
+    },
+    "versionCrossCheck": {
+      "disk": "20261205aa",
+      "page": [
+        "20261205aa"
+      ],
+      "consistent": true
+    },
+    "sampledProgramMtimeCount": 10,
+    "toolInferredLoadedMatchesDisk": true,
+    "reviewerAcceptsThatAsExactLoadedSourceProof": false,
+    "meaning": "Process start after the sampled mtimes and matching version strings are observations, not a cryptographic loaded-module or whole-build identity. HTTP 200 for the small access-lock pages is not application acceptance."
+  },
+  "parentParallelObservations": {
+    "source": "Root agent read-only process_snapshot/port_listeners and existing deployment record audit; inherited, not a repeated probe by this reviewer.",
+    "asOf": "2026-12-07T17:28:46Z",
+    "platform": "Linux",
+    "nodeVersion": "v22.13.1",
+    "businessCommand": "node server.js",
+    "listenAddress": "0.0.0.0",
+    "port": 3000,
+    "QD_CLOUD": "1",
+    "laterProcessStartedAt": "2026-12-07T17:26:21Z",
+    "staticFrontendPublisherOwner": "retired",
+    "staticFrontendScopeOnly": true,
+    "oldDaemonFile": {
+      "sha256PrefixReportedByRoot": "4bbb07d3",
+      "platform": "Windows",
+      "port": 8787,
+      "usesCreationflagsAndTasklist": true,
+      "matchesObservedLinuxRuntime": false
+    },
+    "independentRecoveryMeaning": "The observed dedicated gateway has controlled deployment/restart/rollback operations. Independent recovery after the embedded business service stops remains unverified. The old Windows script does not certify a Linux daemon. No claim is made that WorkBuddy only supports static hosting."
+  },
+  "logRead": {
+    "asOf": "2026-12-07T17:22:53.683Z",
+    "lines": 120,
+    "bytes": 51763,
+    "classification": {
+      "startup": 0,
+      "shutdown": 0,
+      "oom": 0,
+      "uncaughtException": 0,
+      "connectionError": 0,
+      "permissionError": 0
+    },
+    "exitReasonIdentified": false
+  },
+  "logMeaning": "A bounded current 120-line log tail produced no classified shutdown/OOM/uncaught/connection/permission entry. This is not a complete lifetime log or a proven exit cause. Process changes are not labelled OOM.",
+  "existingBackups": {
+    "asOf": "2026-12-07T17:20:48.893Z",
+    "allIntegrityOk": true,
+    "backups": [
+      {
+        "bytes": 113542019,
+        "mtime": "2026-12-04T11:41:40.491Z",
+        "sha256": "e97a6f12f0320291097d03b68421bfaef780d81a66881f97eb24ce7fb3a97dd1",
+        "tarIntegrity": true,
+        "fileCount": 15435,
+        "error": null,
+        "file": "v6-fayo-backup-before-20261204aa-20261204-194114.tar.gz"
+      },
+      {
+        "bytes": 127647386,
+        "mtime": "2026-12-04T08:04:30.785Z",
+        "sha256": "46c2788cff95aa077c54e836e2cf7dc1a6dd6bcc328c68d7bbc2374ca4309919",
+        "tarIntegrity": true,
+        "fileCount": 20588,
+        "error": null,
+        "file": "v6-fayo-backup-before-deploygw-20261204-160420.tar.gz"
+      },
+      {
+        "bytes": 18930649,
+        "mtime": "2026-11-22T11:57:25.364Z",
+        "sha256": "659d22a8980f48f09bb84845ac973bf101022a2fa327bb74ee9c0d263cb3e89c",
+        "tarIntegrity": true,
+        "fileCount": 3604,
+        "error": null,
+        "file": "v6-fayo-backup-predeploy-20261122-195723.tar.gz"
+      }
+    ]
+  },
+  "backupMeaning": {
+    "newestExistingArchiveDate": "2026-12-04",
+    "allThreeArchiveIntegrityChecksPassed": true,
+    "currentFullPrivateStateBackupVerified": false,
+    "newCompleteRestorePerformed": false,
+    "priorTwoProgramFileDrillRepeated": false,
+    "priorDrillEvidence": "../existing-backup-isolated-drill.json",
+    "meaning": "Three existing old tar archives are readable and internally valid. Their file counts do not prove coverage of the current 18 restore domains, and their newest date precedes observed current research/close-review state. The prior two-program-file drill is inherited without calling it private-data or whole-service recovery."
+  },
+  "currentPresenceRead": {
+    "asOf": "2026-12-07T17:21:03.406Z",
+    "files": {
+      "config.json": {
+        "exists": true
+      },
+      "access.json": {
+        "exists": true
+      },
+      "paper.json": {
+        "exists": true
+      },
+      "learnall.json": {
+        "exists": true
+      },
+      "pushlog.json": {
+        "exists": true
+      }
+    }
+  },
+  "linkedEvidence": [
+    "program-manifest.json",
+    "gateway-event-summary.json",
+    "journal-receipts.json",
+    "original-scope-review.json"
+  ],
+  "operations": {
+    "productionDeployment": false,
+    "restart": false,
+    "rollback": false,
+    "requestedProductionStateMutation": false,
+    "providerRequests": false,
+    "externalMessages": false,
+    "trades": false,
+    "plaintextCredentialsRead": false,
+    "rawPrivateDataCommitted": false,
+    "readOnlyGatewayAuditAppendExpected": true,
+    "newPaidResources": false,
+    "sharedLedgersChanged": false
+  }
+}

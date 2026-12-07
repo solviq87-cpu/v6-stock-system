@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 1,
+  "originalWorkItems": [
+    "B02",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "scope": "Retained receipt identity and existing consumer readback only; no new feed request or source admission.",
+  "sourceCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "sourceTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+  "fixedUpstreamSource": {
+    "id": "zzshare-client.py",
+    "repository": "zzquant/zzshare",
+    "commit": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+    "path": "zzshare/client.py",
+    "bytes": 43095,
+    "sha256": "72d28c5bc7bc5c0d5d3d30d6cc47088124d4c3ccd95207c4ad590da6137da64a",
+    "gitBlob": "a58bd8364a2ccd4c46be1dc71a46519663ccf171",
+    "sourceUrl": "https://github.com/zzquant/zzshare/blob/a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4/zzshare/client.py",
+    "method": "readonly GitHub fixed-commit source readback; source treated as data; never imported/executed"
+  },
+  "sourceFunctions": [
+    {
+      "function": "_register_shortcuts",
+      "startLine": 429,
+      "endLine": 492,
+      "sourceSegmentSha256": "2a5ba29ed7b2f30f0134eff149c15ad7cef53f1bc6ced2426a124d6cfeeb0576"
+    },
+    {
+      "function": "daily",
+      "startLine": 593,
+      "endLine": 790,
+      "sourceSegmentSha256": "7ec295965da6cdd66aebf9506b2cb78fbb4fea50b44d039a149b4b122d759dc5"
+    },
+    {
+      "function": "stk_mins",
+      "startLine": 792,
+      "endLine": 876,
+      "sourceSegmentSha256": "877461277e0121f2757a79ff053429a764dfd2d6f5f5d8bf877326814cc1c681"
+    },
+    {
+      "function": "rt_k",
+      "startLine": 551,
+      "endLine": 591,
+      "sourceSegmentSha256": "14fe1102d577c21c8a270ddf42cae5dff0fe60488edec9a8c4029dbc45b211e5"
+    },
+    {
+      "function": "stock_basic",
+      "startLine": 958,
+      "endLine": 1066,
+      "sourceSegmentSha256": "709264dda96e6d1757af32e90762fc3b92de63aecb74c48dce0d33a975463bd6"
+    }
+  ],
+  "retainedInputs": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "bytes": 11175,
+      "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "bytes": 40371,
+      "sha256": "c963eb0b6e5827391ae9c2af108e4b6d5056f3edc98e85707632616b7c7926ab"
+    }
+  ],
+  "summary": {
+    "retainedProbeCount": 13,
+    "http200": 12,
+    "http503": 1,
+    "all13ReceiptHashesAndTimesMatchOriginal": true,
+    "liveResponsesRefetched": 0,
+    "newSourceAdmissions": 0,
+    "newIndependentVotes": 0,
+    "formalAcceptanceDelta": 0
+  },
+  "routeClarification": {
+    "interface": "daily",
+    "historicalShortcutDeclaration": "v3/open/kline/d/{code}",
+    "shortcutInstallerSkipsExplicitDaily": true,
+    "actuallyProbedPath": "/v3/market/kline/day/600519.SH",
+    "explicitMethodTemplate": "/v3/market/kline/day/{use_ts_code}",
+    "symbolFreeMethodTemplate": "/v3/market/kline/day",
+    "conclusion": "The retained daily receipt binds to the explicit method single-security route, not the skipped SHORTCUTS declaration or the unprobed all-security branch. Historical declaration is preserved, and no new interface is counted."
+  },
+  "fieldBoundaries": [
+    {
+      "interface": "daily",
+      "fact": "Only one security and one requested date, candle_mode=0, limit=1. Query dates and receipt time are not source quote time or PIT entitlement."
+    },
+    {
+      "interface": "rt_k",
+      "fact": "The explicit base_cols projection contains no original quote timestamp/trade date. The retained old observation reports missing source time. Current token entitlement remains unresolved; old HTTP200 never grants access."
+    },
+    {
+      "interface": "stock_basic",
+      "fact": "Original request restricted to exchange SS/list_status L. Explicit method sets list_date and delist_date to empty strings. Its P branch returns an empty frame without a provider request; neither behavior proves historical membership/status coverage."
+    },
+    {
+      "interface": "uplimit_stocks",
+      "fact": "Original summary recorded 479 topic relation rows and 37 securities. No raw body has been newly obtained to re-count; inherited count remains attributed to the original checkpoint."
+    },
+    {
+      "interface": "ths_boards_coverage",
+      "fact": "Coverage metadata keys do not establish dated member intervals, first-known dates or complete PIT assets."
+    }
+  ],
+  "existingConsumerReadback": {
+    "summary": {
+      "schemaVersion": 1,
+      "routeCount": 122,
+      "claimedUpstreamGroups": 81,
+      "underlyingProvidersVerified": 0,
+      "authorizedLiveFeedsVerified": 0,
+      "autoEnableNewProviders": false,
+      "canTrade": false,
+      "byAccess": {
+        "permission-review": 41,
+        "guarded-research": 2,
+        "registered-only": 50,
+        "credentials-required": 27,
+        "client-required": 2
+      },
+      "byClass": {
+        "a-share-quote": 5,
+        "a-share-daily": 5,
+        "a-share-bars": 9,
+        "a-share-minute": 2,
+        "exchange-research": 1,
+        "cn-disclosure": 4,
+        "cn-regulatory": 1,
+        "cn-calendar": 3,
+        "cn-industry": 1,
+        "cn-index": 1,
+        "cn-multi-asset": 6,
+        "cn-quote-execution": 1,
+        "futures-market": 2,
+        "futures-history": 6,
+        "gold-market": 1,
+        "hk-market": 2,
+        "us-disclosure": 1,
+        "global-quote": 8,
+        "global-daily": 5,
+        "global-fundamentals": 1,
+        "global-datasets": 1,
+        "global-tick": 1,
+        "macro-series": 9,
+        "macro-vintages": 1,
+        "macro-rates": 3,
+        "cn-macro": 1,
+        "cn-monetary": 1,
+        "cn-fx": 1,
+        "cn-fund": 3,
+        "research-framework": 2,
+        "trading-framework": 1,
+        "kr-market": 1,
+        "jp-macro": 2,
+        "jp-statistics": 1,
+        "jp-equities": 1,
+        "jp-calendar": 1,
+        "us-debt-macro": 2,
+        "us-debt-rates": 1,
+        "us-macro": 3,
+        "energy-macro": 1,
+        "futures-position-reports": 1,
+        "us-volatility-index": 1,
+        "us-rates": 1,
+        "fx-reference-daily": 1,
+        "macro-sdmx": 1,
+        "macro-statistics": 4,
+        "global-trade-statistics": 1,
+        "commodities-agriculture": 1,
+        "global-labor": 1,
+        "hk-monetary": 1,
+        "sg-monetary": 1,
+        "au-macro": 1,
+        "uk-macro": 1,
+        "ch-macro": 1,
+        "ca-macro": 1,
+        "market-data-research-candidate": 2
+      }
+    },
+    "candidate": {
+      "id": "zzshare",
+      "known": false,
+      "upstreamGroup": null,
+      "upstreamAmbiguous": true,
+      "dataClass": null,
+      "access": "unreviewed",
+      "adapter": "unregistered",
+      "active": false,
+      "verifiedIndependent": false,
+      "canTrade": false
+    },
+    "strict": {
+      "ok": false,
+      "reason": "UNRESOLVED_UPSTREAM",
+      "group": null,
+      "verifiedIndependent": false,
+      "canTrade": false
+    },
+    "wrappers": [
+      {
+        "ok": true,
+        "group": "tencent",
+        "market": "CN",
+        "dataClass": "a-share-daily",
+        "access": "registered-only",
+        "adapter": "candidate",
+        "verifiedIndependent": false,
+        "canTrade": false
+      },
+      {
+        "ok": true,
+        "group": "tencent",
+        "market": "CN",
+        "dataClass": "a-share-quote",
+        "access": "registered-only",
+        "adapter": "candidate",
+        "verifiedIndependent": false,
+        "canTrade": false
+      }
+    ]
+  },
+  "execution": {
+    "command": "node -e (existing data-source-lineage summary and strict resolver; code recorded in README)",
+    "exitCode": 0,
+    "providerRequests": 0,
+    "persistenceWrites": 0,
+    "productionWrites": 0,
+    "newDependencies": 0,
+    "newFees": 0
+  },
+  "remaining": {
+    "B02": "No candidate has all original free/authorized/incremental prerequisites; retained receipts do not authorize new probe or admission.",
+    "B03": "Exact request identity is now bound. Same-security/date/units/scope source comparison remains missing, and wrapper routes do not become independent votes.",
+    "B04": "Historical raw member/status/disclosure/revision/adjustment evidence remains missing; empty SDK fields and coverage metadata do not replace it.",
+    "B05": "No approved new adapter exists for actual formal-consumer acceptance; existing unified lineage is reused and still rejects the candidate."
+  },
+  "records": [
+    {
+      "interface": "daily",
+      "retainedProbe": {
+        "at": "2026-12-05T17:41:53.145688+00:00",
+        "httpStatus": 200,
+        "responseBytes": 428,
+        "responseSha256": "e28aa10ebdbdde5040c8e3cb45c8b2cc54beb747f8d0170fc9224d5fba7fe22e",
+        "rowsAsOriginallyRecorded": 1,
+        "requestPath": "/v3/market/kline/day/600519.SH",
+        "requestParameters": {
+          "get_type": [
+            "range"
+          ],
+          "start_date": [
+            "20261204"
+          ],
+          "end_date": [
+            "20261204"
+          ],
+          "candle_mode": [
+            "0"
+          ],
+          "limit": [
+            "1"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/open/kline/d/{code}",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "仅单证券单日探测；单位、历史覆盖及权限尚未确认",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "stk_mins",
+      "retainedProbe": {
+        "at": "2026-12-05T17:42:53.145916+00:00",
+        "httpStatus": 200,
+        "responseBytes": 181,
+        "responseSha256": "4e20f8d01bd79ed8ccac6334c9f408f79591422f306773df5320e8b8f1657ee5",
+        "rowsAsOriginallyRecorded": 1,
+        "requestPath": "/v3/market/kline/minute/600519.SH",
+        "requestParameters": {
+          "trade_time": [
+            "2026-12-04 15:00:00"
+          ],
+          "freq": [
+            "1min"
+          ],
+          "count": [
+            "1"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": null,
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "仅单证券单分钟探测；单位、缺口及权限尚未确认",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "rt_k",
+      "retainedProbe": {
+        "at": "2026-12-05T17:43:53.146472+00:00",
+        "httpStatus": 200,
+        "responseBytes": 695,
+        "responseSha256": "cef042a56bf690801efdc520f2841927859c1b576ca8fbf02d88a9b4e605b56f",
+        "rowsAsOriginallyRecorded": 1,
+        "requestPath": "/v3/market/kline/realtime",
+        "requestParameters": {
+          "ts_code": [
+            "600519.SH"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": null,
+      "originalDisposition": "authorization-pending",
+      "originalReason": "原接口需要令牌，未有免费及用途授权证明",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "stock_basic",
+      "retainedProbe": {
+        "at": "2026-12-05T17:44:53.146815+00:00",
+        "httpStatus": 200,
+        "responseBytes": 129365,
+        "responseSha256": "9b0bd04874ed550c567c03236ad7f70a8eb7111edb964aaddf06da2b273dbf80",
+        "rowsAsOriginallyRecorded": 1711,
+        "requestPath": "/v3/open/stocks/list",
+        "requestParameters": {
+          "exchange": [
+            "SS"
+          ],
+          "list_status": [
+            "L"
+          ],
+          "format": [
+            "records"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": null,
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原回执仅上交所上市范围；非完整沪深京历史股票池",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "updown_distribution",
+      "retainedProbe": {
+        "at": "2026-12-05T17:45:53.147038+00:00",
+        "httpStatus": 200,
+        "responseBytes": 637,
+        "responseSha256": "7deb58558fb3fbeaeb68d5e4d41bfb1ce1d6a9b2d00e2b2daccef248f200a683",
+        "rowsAsOriginallyRecorded": null,
+        "requestPath": "/v3/open/sentiment/updown/disctribution",
+        "requestParameters": {
+          "date1": [
+            "2026-12-04"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/open/sentiment/updown/disctribution",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "uplimit_stocks",
+      "retainedProbe": {
+        "at": "2026-12-05T17:46:53.147040+00:00",
+        "httpStatus": 200,
+        "responseBytes": 269674,
+        "responseSha256": "913a3f2ad3b6787fa81c0b756176b2b20330004e1bbe02dc6cd520c07349c028",
+        "rowsAsOriginallyRecorded": 479,
+        "requestPath": "/v3/open/review/uplimit/stocks/2026-12-04",
+        "requestParameters": {},
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/open/review/uplimit/stocks/{date1}",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "479题材关联行对应37证券；不能用行数替代市场涨停家数",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "uplimit_hot",
+      "retainedProbe": {
+        "at": "2026-12-05T17:47:53.148893+00:00",
+        "httpStatus": 503,
+        "responseBytes": 91,
+        "responseSha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+        "rowsAsOriginallyRecorded": null,
+        "requestPath": "/v3/open/review/uplimit/hot",
+        "requestParameters": {
+          "date1": [
+            "2026-12-04"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/open/review/uplimit/hot",
+      "originalDisposition": "not-admitted-failed-probe",
+      "originalReason": "原单次探测失败，保留回执，不重复尝试",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "ORIGINAL_PROVIDER_FAILURE"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "market_sentiment",
+      "retainedProbe": {
+        "at": "2026-12-05T17:48:53.148265+00:00",
+        "httpStatus": 200,
+        "responseBytes": 151,
+        "responseSha256": "c74c587fc8f337062433afbca2c819c790899f12b389835aed7946f24ecb918b",
+        "rowsAsOriginallyRecorded": 1,
+        "requestPath": "/v3/market/sentiment/0/kline",
+        "requestParameters": {
+          "date1": [
+            "2026-12-04"
+          ],
+          "date2": [
+            "2026-12-04"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/market/sentiment/0/kline",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "open_sentiment_data",
+      "retainedProbe": {
+        "at": "2026-12-05T17:49:53.149439+00:00",
+        "httpStatus": 200,
+        "responseBytes": 457,
+        "responseSha256": "af9d566c3841a5572de37e04d18951cfc5183d0d2970bc9240f7b09290d3b64e",
+        "rowsAsOriginallyRecorded": 1,
+        "requestPath": "/v3/sentiment/data",
+        "requestParameters": {
+          "date1": [
+            "2026-12-04"
+          ],
+          "date2": [
+            "2026-12-04"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/sentiment/data",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "plates_rank",
+      "retainedProbe": {
+        "at": "2026-12-05T17:50:53.148932+00:00",
+        "httpStatus": 200,
+        "responseBytes": 1072,
+        "responseSha256": "d680cb5324d38e19796f671293aabbcf66d9850a449e337eb44c2199e1712c83",
+        "rowsAsOriginallyRecorded": 3,
+        "requestPath": "/v3/market/plates/17/rank",
+        "requestParameters": {
+          "date1": [
+            "2026-12-04"
+          ],
+          "limit": [
+            "3"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/market/plates/{plate_type}/rank",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "ths_boards_coverage",
+      "retainedProbe": {
+        "at": "2026-12-05T17:51:53.149831+00:00",
+        "httpStatus": 200,
+        "responseBytes": 399,
+        "responseSha256": "15c15748037ad84308a75d0d4f420c5667e1cd09e2a0f8698e1fa15ed9827632",
+        "rowsAsOriginallyRecorded": null,
+        "requestPath": "/v3/market/ths/coverage",
+        "requestParameters": {},
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/market/ths/coverage",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原覆盖说明不是逐日成分或PIT认证",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "ths_hot_top",
+      "retainedProbe": {
+        "at": "2026-12-05T17:52:53.151122+00:00",
+        "httpStatus": 200,
+        "responseBytes": 688,
+        "responseSha256": "0ce394929dd1176073917e08b52adfabd91b487b913a0a7f72b963ea0b1aae8b",
+        "rowsAsOriginallyRecorded": 3,
+        "requestPath": "/v3/open/sentiment/media/ths2/top",
+        "requestParameters": {
+          "date1": [
+            "2026-12-04"
+          ],
+          "top_n": [
+            "3"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/open/sentiment/media/ths2/top",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    },
+    {
+      "interface": "movement_alerts",
+      "retainedProbe": {
+        "at": "2026-12-05T17:53:53.150885+00:00",
+        "httpStatus": 200,
+        "responseBytes": 50876,
+        "responseSha256": "9b133391143bd5c5337c25e1d8b3ff38ad58cb11fb00164b27a7c40fe2ac05fc",
+        "rowsAsOriginallyRecorded": 35,
+        "requestPath": "/v3/market/movement/alerts",
+        "requestParameters": {
+          "date1": [
+            "2026-12-04"
+          ],
+          "is_real": [
+            "0"
+          ],
+          "limit": [
+            "3"
+          ],
+          "type": [
+            "0"
+          ]
+        },
+        "sourceSha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4"
+      },
+      "historicalDeclaredRoute": "v3/market/movement/alerts",
+      "originalDisposition": "authorization-and-contract-pending",
+      "originalReason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+      "comparisonState": "not-certified",
+      "rejectionReasons": [
+        "SOURCE_ENTITLEMENT_NOT_VERIFIED",
+        "NO_RETAINED_SAME_SCOPE_COMPARATOR"
+      ],
+      "actualQuoteTimeCertified": false,
+      "unitsCertified": false,
+      "independentUpstreamCertified": false,
+      "newAdmission": false
+    }
+  ]
+}

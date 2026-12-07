@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "preparedAtUTC": "2026-12-07T19:17:33.788684+00:00",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pr": 840,
+  "newBase": "137853ffe4271b8d26057bd736c8474c5c355b94",
+  "newBaseTree": "f96547a440619ab1821fd5ab537a2af4162de227",
+  "remoteParentBeforeIntegration": "702ec61a2b16f4ad4c7ced61c277c12a0751701a",
+  "localParentBeforeIntegration": "a01f1dcbb8405d0a373044e0f38b87ad7fe0a18d",
+  "mergeKind": "normal two-parent merge of already-merged dev; final remote tree must exactly equal local committed tree",
+  "original141": "Inherit already-merged PR839 unchanged, including its 79/141 authority; unmerged PR841 not modified or borrowed. Separate denominator from original41.",
+  "original41": {
+    "formalBeforeFinalGates": 23,
+    "candidateNewIds": [
+      "D01",
+      "D05"
+    ],
+    "conditionalAfterAllCurrentOriginalGatesAndNormalSameTreeMerge": 25,
+    "remainingAfterGates": 16,
+    "allOriginalRequirementTextsUnchanged": true,
+    "ledgerAndCurrentAndRemainingJSONUnchanged": true
+  },
+  "previousAttempts": [
+    {
+      "head": "55944e9c5e4f4745f8b5a9ca2ae49ab0b28e9c9f",
+      "result": "failed-browser-68-of-69; downstream research36/static skipped",
+      "preserved": true
+    },
+    {
+      "head": "702ec61a2b16f4ad4c7ced61c277c12a0751701a",
+      "base": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+      "testedMerge": "d7210c7318f1027e1c2078138ac8b02045828d57",
+      "tree": "f365f9e93f3c86be480e0ba6159b5fb0a3faaf78",
+      "status": "tests-pass-base-stale",
+      "backendRun": 47893859285,
+      "nativePass": 14900,
+      "nativeSkipped": 0,
+      "browserRun": 47893859197,
+      "browserPassed": 69,
+      "browserCatalog": 69,
+      "allActualBrowserStepsPassed": 26,
+      "research36": "success",
+      "staticBrowser": "success",
+      "coverage": "2/2 actual PR commits",
+      "checkRuns": "17/17",
+      "canCertifyCurrentBase": false,
+      "reviewFile": "previous-repair-ci-stale-base.json",
+      "reviewSha256": "288d6eb8430ff106dbf9b97bb295a8cb66874495faff548404f7c99a7bdb7423"
+    }
+  ],
+  "currentGateRequirement": {
+    "backend": "entire original L4 acceptance, all original jobs/steps and native counts actually verified on new exact tested merge",
+    "browser": "entire actual current catalog of 70 commands plus research36 and static_browser; no reuse of 69-catalog results",
+    "catalogCount": 70,
+    "coverage": "all actual PR commits, each own narrow smoke evidence; not a replacement for complete CI",
+    "review": "independent source and CI review, current reviews/threads/checks, exact base/head/tested tree and normal same-tree merge",
+    "status": "pending"
+  },
+  "frontend": {
+    "artifactBytes": 2099093,
+    "artifactSha256": "c9eeb9381621acde463a6917711a37e43ef9a28abf32cc73da99ecc20f4f8d01",
+    "sourceManifest": "frontend-rebuild.json",
+    "fullRepositoryPaths": "frontend-input-manifest.json",
+    "sourceInputs": 123,
+    "rootVerifiedAllCurrentIndexAndWorkingTreeInputs": true,
+    "rootVerifiedOriginalBuilderAndContractFiles": 7,
+    "sameExistingFileDeliveryStillRequired": true,
+    "historicalPreviousBytes": 2093463,
+    "historicalPreviousSha256": "b4ad6e53d78c793015213867ea4ce39c5b424efc6a3d59fb47fc0d4b8e01cfc4"
+  },
+  "researchIdentity": {
+    "readback": "independent-fingerprint-readback.json",
+    "scope": "Actual Node24 local read-only source fingerprints; not an executed worker receipt or Node22 CI fingerprint. Original own D01 code unchanged; inherited monitor/queue alters recursive diagnostic identity; inherited worker separately alters source observation."
+  },
+  "D05": "12 original source/test identities unchanged; no trusted production readProspectiveReview binding. Missing required real cohort still rejects approval.",
+  "D07": "Original selected/unselected/failed full daily cohorts and mature long-window fair comparisons remain missing. Inherited accountReview is separate manual-log review and does not change selected denominators or create mature outcomes. Original remaining wording retained.",
+  "actions": {
+    "productionDeployment": false,
+    "restart": false,
+    "rollback": false,
+    "realMessages": false,
+    "trades": false,
+    "newProviders": 0,
+    "newFees": 0
+  },
+  "independentIntegrationReview": "integration-review.json"
+}

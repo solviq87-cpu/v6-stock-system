@@ -1,0 +1,41 @@
+{
+  "node": "v24.22.3",
+  "scope": "Syntax checks for the actual changed JavaScript and evidence scripts; not static type checking.",
+  "records": [
+    {
+      "command": "node --check V6_BO/src/core/research-adaptive-moving-averages.js",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": "node --check V6_BO/src/core/research-causal-cycle.js",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": "node --check V6_BO/src/core/evolution-research-statistics.js",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": "node --check V6_BO/tests/research-stage2-adaptive-averages.test.js",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": "node --check V6_BO/tests/research-stage2-causal-mesa.test.js",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": "node --check docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/response-study.cjs",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": "node --check docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/cycle-study.cjs",
+      "exitCode": 0,
+      "output": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+✔ quality and source audit reject invalid UTF-8 rather than replace evidence bytes (3.975004ms)
+✔ quality and source audit reject same-size mutation during descriptor read (1.451309ms)
+✔ quality and source audit reject file identity replacement during read (1.379018ms)
+✔ source privacy policy stays stricter than quality input and limits remain distinct (4.707674ms)
+✔ audit readers reject ancestor symlinks and never include malformed JSON content in error (0.970033ms)
+✔ exact bytes and parsed data share one verified descriptor receipt (1.185176ms)
+✔ real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks (2457.432659ms)
+✔ real HTTP freezes empty-account hold/cash alternatives, retries original intent and exposes read-only pending replay (1571.077705ms)
+✔ handler and worker freeze actual ledger holdings, exclude unrelated quotes and retry original hold weights (561.601917ms)
+✔ deep adapter rejects replica writes and parameter injection before private source work (2.56687ms)
+✔ real worker rechecks revocation at durable commit and never mutates existing evidence or ledger (304.018812ms)
+✔ revoked permission after worker/read completion does not disclose private report or acceptance (0.765957ms)
+✔ risk-center reuse preserves progressive levels, original evidence time and unknown action lifecycle (20.456527ms)
+✔ configured background archive is read through the original authorized research worker, with no new archive or trade writes (464.768957ms)
+✔ research save rejects a truncated stage before publishing or advancing the original history (21.765692ms)
+✔ a directory sync failure cannot turn into a successful duplicate acknowledgement until sync recovers (17.338294ms)
+✔ published event readback failure reports failure and the same request resumes without another event (13.590362ms)
+✔ cleanup failure does not misreport an already verified immutable research save (15.519651ms)
+✔ an interrupted save remains subject to live authorization before its duplicate can be confirmed (9.520948ms)
+✔ original preferences consumer receives no success on failed save, retains prior value, and can retry (65.482754ms)
+✔ workspace GET never creates storage; invalid or public/symlink paths fail closed (4.703884ms)
+✔ immutable hashed events survive process restart, preserve 0/null, and have private permissions (20.871022ms)
+✔ backward append time is rejected before publishing a corrupt history link (9.329907ms)
+✔ tampered workspace rejects content without repairing history (4.887872ms)
+✔ tampered workspace rejects gap without repairing history (3.78382ms)
+✔ tampered workspace rejects symlink without repairing history (5.885816ms)
+✔ tampered workspace rejects permission without repairing history (4.763902ms)
+✔ tampered workspace rejects unknown-file without repairing history (3.944482ms)
+✔ preferences use compare-and-swap, durable history, idempotency, and append-only restore (50.598905ms)
+✔ presets are versioned independently, restore old contents as a new revision (16.217041ms)
+✔ separate writers cannot both consume the same preferences revision (170.302414ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6470.333706

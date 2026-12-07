@@ -1,0 +1,31 @@
+{
+  "scope": "One deterministic offline capacity observation, not a service SLA or actual-market readback.",
+  "node": "v24.22.3",
+  "inputObservations": 6000,
+  "methods": {
+    "stage2AdaptiveAverages": {
+      "elapsedMilliseconds": 1467.323674,
+      "summaryBytes": 7149,
+      "observationCount": 6000,
+      "sharedMatureObservations": 3006,
+      "adjacentPairs": 3005,
+      "currentIndex": 5999,
+      "status": "descriptive-only",
+      "hasExpandedPoints": false
+    },
+    "stage2CausalCycles": {
+      "elapsedMilliseconds": 135.83219200000008,
+      "summaryBytes": 2812,
+      "observationCount": 6000,
+      "sharedMatureObservations": 5968,
+      "adjacentPairs": 5967,
+      "currentIndex": 5999,
+      "status": "descriptive-only",
+      "hasExpandedPoints": false
+    }
+  },
+  "inputMutated": false,
+  "combinedSummaryBytes": 9961,
+  "originalPrivateEventLimitBytes": 2097152,
+  "privateEventCapUnchanged": true
+}
