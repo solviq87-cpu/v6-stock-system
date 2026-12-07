@@ -97,6 +97,34 @@ test('old close-only result explicitly lacks the full daily bar',()=>{const s=jo
 test('tampered OHLC or range metrics are rejected, not rendered',()=>{for(const mutate of [x=>delete x.ohlc,x=>x.ohlc.close=11,x=>x.ohlc.low=11,x=>x.sessionRange.favorableExcursionPct=100,x=>x.sessionRange.adverseExcursionPct=-10,x=>x.sessionRange.openChangePct=null]){const r=fullSession();mutate(r.rows[0]);a.deepEqual(nextSessionReadout(r,{day:d,code}),['次日复盘结果待核验']);}});
 test('a missing bar cannot carry an observed OHLC or range',()=>{const r=fullSession();Object.assign(r.rows[0],{status:'missing-bar',changePct:null,close:null,binding:null});r.observedCount=0;a.deepEqual(nextSessionReadout(r,{day:d,code}),['次日复盘结果待核验']);});
 
+function priceOnlySession(){
+ const r=result(),x=r.rows[0];x.anchor.source='tencent';
+ x.priceObservation={scope:'original-target-session-ohlc',code,targetDay:target,source:'tencent',priceBasis:'unadjusted',receivedAt:x.receivedAt,
+  ohlc:{open:10,high:12,low:9,close:11},binding:{...x.binding}};
+ Object.assign(x,{status:'corporate-action-unknown',changePct:null,close:null,ohlc:null,sessionRange:null,binding:null});r.observedCount=0;
+ Object.assign(r.attribution.strategies[0],{observed:0,unknown:1,flat:0,averagePriceChangePct:null,positiveRatePct:null});return r;
+}
+test('verified target OHLC remains visible alongside its missing attribution evidence',()=>{
+ for(const status of ['corporate-action-unknown','volume-unknown']){
+  const r=priceOnlySession();r.rows[0].status=status;const s=join(nextSessionReadout(r,{day:d,code}));
+  a.ok(s.includes('原开/高/低/收 10.00/12.00/9.00/11.00 元'));a.ok(s.includes('原供应商 tencent'));
+  a.ok(s.includes(status==='corporate-action-unknown'?'公司行为证据未知':'成交量未知'));
+  a.ok(s.includes('仅展示原日线，不计入价格变化战绩'));a.ok(s.includes('已取得价格变化 0'));a.ok(s.includes('未知 1'));
+  a.ok(!s.includes('0.00%'));a.ok(!s.includes('次日最大有利/不利幅度'));
+ }
+});
+test('price-only receipt identities, original hashes, clocks and unknown performance are checked before display',()=>{
+ for(const mutate of [r=>r.status='partial',r=>r.rows[0].anchor=null,r=>r.rows[0].anchor.priceBasis='qfq',r=>r.rows[0].status='conflict',
+  r=>r.rows[0].status='missing-bar',r=>r.rows[0].changePct=0,r=>r.rows[0].close=11,r=>r.rows[0].binding=r.rows[0].priceObservation.binding,
+  r=>r.rows[0].priceObservation.code='600002',r=>r.rows[0].priceObservation.targetDay=d,r=>r.rows[0].priceObservation.source='eastmoney',
+  r=>r.rows[0].priceObservation.priceBasis='qfq',r=>r.rows[0].priceObservation.receivedAt=end+1,
+  r=>r.rows[0].priceObservation.receivedAt=Date.parse(target+'T15:09:59+08:00'),r=>r.rows[0].priceObservation.binding.rootSignalId='f'.repeat(64),
+  r=>r.rows[0].priceObservation.binding.targetBarArchiveHash=null,r=>r.rows[0].priceObservation.binding.calendarHash='f'.repeat(64),
+  r=>r.rows[0].priceObservation.ohlc.low=11]){
+  const r=priceOnlySession();mutate(r);a.deepEqual(nextSessionReadout(r,{day:d,code}),['次日复盘结果待核验']);
+ }
+});
+
 function confluenceRow(){const r=row(),v=r.publicStrategyReview;v.rules[0].price=10;v.rules.push({...v.rules[0],id:ids[1]});v.archivedRuleCount=2;v.currentAlignedRuleCount=2;v.confluence={scope:'original-public-same-quote-price-v1',status:'multiple-same-quote',ruleCount:2,missingPriceCount:0,source:'tencent',quoteAt:at,price:10,independentEvidenceCount:null,canTrade:false};return r;}
 test('same-price original multi-rule confluence is displayed and expires without new data',()=>{const r=confluenceRow();a.ok(join(strategyReadout(r,d,now)).includes('同股同价共振：2 条原规则'));a.ok(join(strategyReadout(r,d,now+16000)).includes('无时效内原确认'));a.ok(!join(strategyReadout(r,d,now+16000)).includes('2 条原规则'));});
 test('forged price group count or authority cannot become confluence',()=>{for(const mutate of [v=>v.confluence.price=11,v=>v.confluence.ruleCount=3,v=>v.rules[1].price=12,v=>v.confluence.canTrade=true,v=>v.confluence.status='single-rule']){const r=confluenceRow();mutate(r.publicStrategyReview);a.deepEqual(strategyReadout(r,d,now),['公开策略证据待核验']);}});

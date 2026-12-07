@@ -191,6 +191,20 @@ function sessionRangeLine(x,a){
   ' · 开盘/最高/最低相对首次价 '+[o,h,l].map(v=>percent(v)).join('/')+
   ' · 次日最大有利/不利幅度 '+format(pairs.favorableExcursionPct,2)+'%/'+format(pairs.adverseExcursionPct,2)+'%（不利为正幅度）';
 }
+function priceObservationLine(x,r,code,d){
+ const p=x.priceObservation;if(p==null)return '';
+ const a=x.anchor,b=p.binding,ohlc=p.ohlc;
+ if(r.status!=='available'||!['volume-unknown','corporate-action-unknown'].includes(x.status)||
+  a?.rootSignalId!==x.rootSignalId||a.code!==code||a.day!==d||a.priceBasis!=='unadjusted'||!positive(a.price)||
+  p.scope!=='original-target-session-ohlc'||p.code!==code||p.targetDay!==x.targetDay||!day(p.targetDay)||
+  !text(p.source)||p.source!==a.source||p.priceBasis!=='unadjusted'||!time(p.receivedAt)||
+  p.receivedAt<Date.parse(p.targetDay+'T15:10:00+08:00')||p.receivedAt>r.asOf||
+  b?.rootSignalId!==x.rootSignalId||!['anchorArchiveId','targetBarArchiveHash','observationHash','calendarHash'].every(k=>hash(b[k]))||
+  b.calendarHash!==x.calendarHash||!['open','high','low','close'].every(k=>positive(ohlc?.[k]))||
+  ohlc.high<Math.max(ohlc.open,ohlc.close,ohlc.low)||ohlc.low>Math.min(ohlc.open,ohlc.close))return null;
+ return ' · 原开/高/低/收 '+[ohlc.open,ohlc.high,ohlc.low,ohlc.close].map(v=>format(v)).join('/')+' 元'+
+  ' · 原供应商 '+p.source+' · '+dateTime(p.receivedAt)+' · 仅展示原日线，不计入价格变化战绩';
+}
 export function nextSessionReadout(r,{day:d,code}={}){
  const unknown=['次日复盘结果待核验'];
  if(r?.schemaVersion!==1||r.scope!=='editor-original-radar-next-session'||r.day!==d||r.code!==code||!day(d)||!codeOk(code)||!time(r.asOf)||chinaDay(r.asOf)<d||r.basis!=='first-discovery-to-next-session-close-gross-price-change'||r.canTrade!==false||r.rankingModified!==false||r.returnPct!==null||r.netReturn!==null||r.realizedProfit!==null||!['available','partial','no-public-records'].includes(r.status)||!count(r.rootCount)||!Array.isArray(r.rows)||r.rows.length!==r.rootCount||r.rows.length>2000||!count(r.observedCount))return unknown;
@@ -199,11 +213,13 @@ export function nextSessionReadout(r,{day:d,code}={}){
   if(!hash(x?.rootSignalId)||ids.has(x.rootSignalId)||!Object.hasOwn(statuses,x.status)||x.targetDay!==null&&(!day(x.targetDay)||x.targetDay<=d))return unknown;
   ids.add(x.rootSignalId);let line='原根 '+x.rootSignalId.slice(0,12)+' · '+(x.targetDay||'目标日未知')+' · ';
   if(x.status==='observed-price-change'){
+   if(x.priceObservation!=null)return unknown;
    const a=x.anchor,b=x.binding;
    if(r.status!=='available'||a?.rootSignalId!==x.rootSignalId||a.code!==code||a.day!==d||a.priceBasis!=='unadjusted'||!positive(a.price)||!positive(x.close)||!finite(x.changePct)||Math.abs((x.close/a.price-1)*100-x.changePct)>1e-8||!day(x.targetDay)||!time(x.receivedAt)||x.receivedAt<Date.parse(x.targetDay+'T15:10:00+08:00')||x.receivedAt>r.asOf||b?.rootSignalId!==x.rootSignalId||!['anchorArchiveId','targetBarArchiveHash','observationHash','calendarHash'].every(k=>hash(b[k]))||b.calendarHash!==x.calendarHash)return unknown;
    const range=sessionRangeLine(x,a);if(range===null)return unknown;
    line+='首次 '+format(a.price)+' 元 → 收盘 '+format(x.close)+' 元 · '+percent(x.changePct)+' · '+dateTime(x.receivedAt)+range;
-  }else{if(x.changePct!==null||x.close!==null||x.binding!==null||x.ohlc!=null||x.sessionRange!=null)return unknown;line+=statuses[x.status];}
+  }else{if(x.changePct!==null||x.close!==null||x.binding!==null||x.ohlc!=null||x.sessionRange!=null)return unknown;
+   const prices=priceObservationLine(x,r,code,d);if(prices===null)return unknown;line+=statuses[x.status]+prices;}
   rows.push(line);
  }
  if(r.rows.filter(x=>x.status==='observed-price-change').length!==r.observedCount)return unknown;

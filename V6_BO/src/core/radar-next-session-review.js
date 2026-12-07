@@ -46,23 +46,40 @@ const unavailableStatuses=new Set(['calendar-unknown','pending-close','missing-b
 // Retain the very same validated, unadjusted target-session bar. The range
 // extrema are descriptive relative to the frozen discovery price; they do
 // not establish an intraday path, executable fill or portfolio drawdown.
-function originalSessionRange(ohlc,anchorPrice){
- if(!positive(anchorPrice)||!['open','high','low','close'].every(k=>positive(ohlc?.[k]))||
+function originalSessionPrices(ohlc){
+ if(!['open','high','low','close'].every(k=>positive(ohlc?.[k]))||
   ohlc.high<Math.max(ohlc.open,ohlc.close,ohlc.low)||ohlc.low>Math.min(ohlc.open,ohlc.close))return null;
  const {open,high,low,close}=ohlc;
+ return {open,high,low,close};
+}
+function originalSessionRange(ohlc,anchorPrice){
+ const prices=originalSessionPrices(ohlc);if(!prices||!positive(anchorPrice))return null;
+ const {open,high,low}=prices;
  const openChangePct=(open/anchorPrice-1)*100,highChangePct=(high/anchorPrice-1)*100,lowChangePct=(low/anchorPrice-1)*100;
  if(![openChangePct,highChangePct,lowChangePct].every(Number.isFinite))return null;
- return {ohlc:{open,high,low,close},sessionRange:{openChangePct,highChangePct,lowChangePct,
+ return {ohlc:prices,sessionRange:{openChangePct,highChangePct,lowChangePct,
   favorableExcursionPct:Math.max(0,highChangePct),adverseExcursionPct:Math.max(0,-lowChangePct)}};
 }
 function priceWindow(binding,due,events,until,reviewWindow){
- const blank={status:'awaiting-root-bound-outcome',changePct:null,close:null,ohlc:null,sessionRange:null,binding:null};
+ const blank={status:'awaiting-root-bound-outcome',changePct:null,close:null,ohlc:null,sessionRange:null,binding:null,priceObservation:null};
  if(typeof reviewWindow!=='function'||!Array.isArray(events))return {...blank,status:'outcome-archive-unavailable'};
  const a=binding.anchor,target=due.targetDay;let w;
  try{w=reviewWindow({code:a.code,source:a.source,price:a.price,priceBasis:a.priceBasis},[target],1,events,until);}
  catch{return {...blank,status:'outcome-archive-unavailable'};}
  if(!w||w.days!==1||w.target!==target)return {...blank,status:'invalid-outcome'};
- if(w.status!=='observed')return {...blank,status:unavailableStatuses.has(w.status)?w.status:'invalid-outcome'};
+ if(w.status!=='observed'){
+  const result={...blank,status:unavailableStatuses.has(w.status)?w.status:'invalid-outcome'},prices=originalSessionPrices(w.ohlc);
+  // The original window gate already checked this target bar's identity,
+  // clocks and conflicting receipts. Missing attribution evidence must keep
+  // performance unknown without hiding the prices actually in that archive.
+  if(['volume-unknown','corporate-action-unknown'].includes(w.status)&&w.changePct===null&&prices&&
+   w.source===a.source&&time(w.receivedAt)&&w.receivedAt>=boundary(target)&&w.receivedAt<=until&&
+   hash(w.archiveHash)&&hash(w.observationHash))result.priceObservation={
+    scope:'original-target-session-ohlc',code:a.code,targetDay:target,source:w.source,priceBasis:'unadjusted',
+    receivedAt:w.receivedAt,ohlc:prices,binding:{rootSignalId:a.rootSignalId,anchorArchiveId:binding.archiveId,
+     calendarHash:due.calendarHash,targetBarArchiveHash:w.archiveHash,observationHash:w.observationHash}};
+  return result;
+ }
  const range=originalSessionRange(w.ohlc,a.price),close=w.ohlc?.close,change=positive(close)?(close/a.price-1)*100:NaN;
  if(!range||!Number.isFinite(change)||typeof w.changePct!=='number'||!Number.isFinite(w.changePct)||Math.abs(change-w.changePct)>1e-8||
   w.source!==a.source||!time(w.receivedAt)||w.receivedAt<boundary(target)||w.receivedAt>until||
@@ -97,7 +114,7 @@ function projectRadarNextSession(records,{day,code,until,calendar,readEvents,rev
  let events,attempted=false;
  const rows=lifecycle.roots.map(root=>{
   const due=root.nextSessionReview,blank={rootSignalId:root.rootSignalId,targetDay:due.targetDay,calendarHash:due.calendarHash,
-   lastArchivedState:root.lastArchivedState,anchor:null,rules:null,status:'archive-incomplete',changePct:null,close:null,ohlc:null,sessionRange:null,binding:null};
+   lastArchivedState:root.lastArchivedState,anchor:null,rules:null,status:'archive-incomplete',changePct:null,close:null,ohlc:null,sessionRange:null,binding:null,priceObservation:null};
   if(lifecycle.status!=='available'||!root.complete)return blank;
   const original=originalBinding(root,records,day,code);
   if(!original)return {...blank,status:'original-anchor-unknown'};

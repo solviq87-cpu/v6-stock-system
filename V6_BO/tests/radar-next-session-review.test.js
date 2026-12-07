@@ -27,3 +27,22 @@ test('original next-session OHLC and excursions bind to the first discovery pric
 test('one-sided and flat bars preserve signed changes and zero unavailable-side excursion',()=>{for(const [ohlc,change,favorable,adverse] of [[{open:11,high:12,low:11,close:11},10,20,0],[{open:9,high:9,low:8,close:9},-10,0,20],[{open:10,high:10,low:10,close:10},0,0,0]]){const r=run([rec()],{reviewWindow:()=>({...valid,ohlc,changePct:change})}).rows[0];a.equal(r.status,'observed-price-change');a.ok(Math.abs(r.sessionRange.favorableExcursionPct-favorable)<1e-8);a.ok(Math.abs(r.sessionRange.adverseExcursionPct-adverse)<1e-8);}});
 test('missing or impossible original OHLC does not create prices or excursions',()=>{for(const ohlc of [{close:11},{open:12,high:11,low:9,close:11},{open:10,high:12,low:11,close:11},{open:10,high:Infinity,low:9,close:11},{open:10,high:12,low:0,close:11}]){const r=run([rec()],{reviewWindow:()=>({...valid,ohlc})}).rows[0];a.equal(r.status,'invalid-outcome');a.equal(r.close,null);a.equal(r.ohlc,null);a.equal(r.sessionRange,null);}});
 test('pending, corporate-action and missing archives never invent an OHLC range',()=>{for(const v of [run([rec()],{until:at+2000}),run([rec()],{reviewWindow:()=>({...valid,status:'corporate-action-unknown'})}),run([rec()],{reviewWindow:()=>({...valid,status:'missing-bar'})})]){a.equal(v.rows[0].ohlc,null);a.equal(v.rows[0].sessionRange,null);a.equal(v.observedCount,0);}});
+
+test('original target prices remain readable when attribution evidence is unknown without counting performance',()=>{
+ for(const status of ['corporate-action-unknown','volume-unknown']){
+  const r=run([rec()],{reviewWindow:()=>({...valid,status,changePct:null})}),x=r.rows[0],p=x.priceObservation;
+  a.equal(x.status,status);a.equal(r.observedCount,0);a.deepEqual(p.ohlc,valid.ohlc);
+  a.equal(p.scope,'original-target-session-ohlc');a.equal(p.code,code);a.equal(p.targetDay,target);a.equal(p.source,'tencent');a.equal(p.priceBasis,'unadjusted');
+  a.equal(p.receivedAt,valid.receivedAt);a.equal(p.binding.rootSignalId,id);a.equal(p.binding.anchorArchiveId,'b'.repeat(64));
+  a.equal(p.binding.targetBarArchiveHash,valid.archiveHash);a.equal(p.binding.observationHash,valid.observationHash);a.equal(p.binding.calendarHash,calendar.metadata.sha256);
+  for(const key of ['changePct','close','ohlc','sessionRange','binding'])a.equal(x[key],null,key);
+  a.equal(r.attribution.strategies[0].unknown,1);a.equal(r.attribution.strategies[0].observed,0);a.equal(r.attribution.strategies[0].averagePriceChangePct,null);
+ }
+});
+test('unverified prices, source clocks and unsafe window states cannot enter a price-only observation',()=>{
+ for(const patch of [{source:'eastmoney'},{receivedAt:after+1},{receivedAt:Date.parse(target+'T15:09:59+08:00')},{archiveHash:null},{observationHash:null},
+  {ohlc:{...valid.ohlc,low:11}},{changePct:10},{status:'conflict'},{status:'invalid-bar'},{status:'missing-bar'},{status:'pending-close'},{status:'basis-unknown'}]){
+  const r=run([rec()],{reviewWindow:()=>({...valid,status:'corporate-action-unknown',changePct:null,...patch})});
+  a.equal(r.rows[0].priceObservation,null);a.equal(r.observedCount,0);a.equal(r.rows[0].changePct,null);
+ }
+});
