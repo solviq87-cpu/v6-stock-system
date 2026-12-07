@@ -105,3 +105,18 @@ test('research screen exposes distinct market and sector evidence without assert
  assert.match(script,/sectorStatus/);
  assert.match(script,/未经过|未经独立|未经认证|未经独立核实/);
 });
+
+test('L07 actual original scanners retain scores but reject expired and nonmember sector support',()=>{
+ const base=stock();
+ const good={...sector,members:['600001','600002'],memberCodes:['600002','600001'],effectiveFrom:observedAt-1000,effectiveTo:now+1000};
+ for(const scanner of [scanUniverse,scanV2]){
+  const run=fields=>scanner({stocks:[base],now,market:{linkage:{market,sectors:{'600001':{...good,...fields}}}}});
+  const valid=run({}),item=valid.items[0];assert.equal(item.linkageResearch.sectorMembership.status,'declared-member-effective-unverified');
+  assert.deepEqual(valid.linkagePools['市场板块同向观察池'].map(x=>x.symbol),['600001']);
+  for(const patch of [{members:['000001']},{effectiveTo:now},{effectiveFrom:observedAt+1}]){
+   const bad=run(patch);assert.equal(bad.items[0].linkageResearch.sectorStatus,'stale-or-invalid');
+   assert.equal(bad.items[0].score,item.score);assert.equal(bad.items[0].tradable,item.tradable);
+   assert.equal(bad.linkagePools['市场板块同向观察池'].length,0);
+  }
+ }
+});

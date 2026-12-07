@@ -1,5 +1,6 @@
 import {h,button,dateTime,format} from './ui.js';
 import {marketRectangles} from './intelligence-view.mjs';
+import {projectHotspotCatalysts} from './event-research.mjs';
 
 const options={sector:'行业',concepts:'概念',market:'市场',families:'策略类别',status:'机会阶段'};
 const stages={observing:'条件成立',invalidated:'条件失效',waiting:'条件观察',unknown:'待核验',conflict:'证据冲突'};
@@ -61,6 +62,41 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',onDayChange,review=false,
  }
  let preferredSector=typeof saved?.sector==='string'?saved.sector:'';
  const quality=h('div'),ledger=h('div'),riskPairs=h('div');
+
+ const catalystOutput=h('div',{'aria-live':'polite'});
+ let catalystTurn=0;
+ const resetCatalysts=()=>{catalystTurn++;catalystOutput.replaceChildren(note(ctx.role==='edit'?'按当前板块最后一批行情时点手动读取原新闻档案；未发起请求。':'原新闻档案需要编辑权限；当前仅显示行情研究。'));};
+ const catalystRead=button('核对板块消息线索',async()=>{
+  const selected=data,frame=selected?.frames.at(-1),name=sector.value,turn=++catalystTurn;
+  const active=()=>turn===catalystTurn&&selected===data&&sector.value===name&&root.open&&!ctx.signal?.aborted&&ctx.role==='edit';
+  if(!frame||!name||!active()){catalystOutput.replaceChildren(note('缺少当前板块的原行情批次或编辑权限。'));return;}
+  catalystRead.disabled=true;catalystOutput.replaceChildren(note('正在读取原时点新闻档案…'));
+  try{
+   const query=new URLSearchParams({asOf:String(frame.at),limit:'200',offset:'0'});
+   const response=await ctx.api('/api/research/news-evidence?'+query,{signal:ctx.signal});
+   if(!active())return;
+   const result=projectHotspotCatalysts(response?.ok===true?response.result:null,frame,name);
+   if(result.status!=='bounded-clues'){catalystOutput.replaceChildren(note('新闻证据不可用、截点不一致或原档案缺失；催化未知。'));return;}
+   const labels={'timely-clue':'当时已归档的近24小时关联线索','inactive':'已撤回或被替代，不作支持','unknown':'时间或修订证据不足','older':'较早消息，不作本批新催化'};
+   const clock=t=>Number.isSafeInteger(t)?dateTime(t):'未知';
+   catalystOutput.replaceChildren(
+    note('行情观测 '+dateTime(result.asOf)+' · 板块超额 '+(result.marketRelative===null?'未知':format(result.marketRelative,2)+' 个百分点')),
+    note('新闻范围：读取 '+result.inspected+'/'+result.total+' 条修订；匹配 '+result.matching+' 条，最多展示12条。'+(result.partial?'范围不完整，不能据此断言没有其他消息。':'仅代表本地归档，不代表全市场资讯。')),
+    note('消息标题提及板块或关联原批次领涨证券，只是研究线索；消息与行情因果未知。'),
+    ...result.items.map(item=>h('div',{},h('strong',{},item.title||'标题未知'),
+     note(labels[item.status]+' · '+item.source+' · '+(item.titleMatch?'标题提及板块':'')+(item.leaderCodes.length?' · 关联领涨样本 '+item.leaderCodes.join('、'):'')+
+      ' · '+(item.sourceDeclaredSupport?'来源声明完整，未独立核实':'完整原文或有效支持未核实')),
+     item.removedAssociation?note('原修订曾关联此板块，当前版本已移除关联；不作当前催化。原标题：'+item.priorMatch.title):null,
+     note('发布 '+clock(item.publishedAt)+' · 收录 '+clock(item.receivedAt)+' · 归档 '+clock(item.recordedAt)+(item.editionAt===null?'':' · 修订 '+clock(item.editionAt))),
+     item.clues.length?note('文本线索：'+item.clues.join('、')):null,
+     item.url?h('a',{href:item.url,target:'_blank',rel:'noopener noreferrer'},'原始来源'):note('原始链接未知'),
+     h('details',{},h('summary',{},'归档引用'),h('p',{style:'overflow-wrap:anywhere'},item.eventHash),item.priorMatch?h('p',{style:'overflow-wrap:anywhere'},'曾关联的修订 '+item.priorMatch.eventHash):null))),
+    result.items.length?null:note('本次有界档案未匹配到线索；催化仍未知。'));
+  }catch{if(active())catalystOutput.replaceChildren(note('新闻证据读取失败或权限已改变；催化未知。'));}
+  finally{catalystRead.disabled=false;}
+ });
+ resetCatalysts();
+
  const correlations=button('核对候选历史相关性',async()=>{
   const request=ticket,selected=data,check=()=>request===ticket&&selected===data&&root.open&&!ctx.signal?.aborted;
   if(!selected||ctx.role!=='edit')return;
@@ -122,7 +158,7 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',onDayChange,review=false,
    const sectorQuote=dim.value==='sector'?data.frames.at(-1)?.groups.find(s=>s.name===name):null;
    const flow=sectorQuote?.flow;
    if(sectorQuote&&sector.value!==name&&[...sector.options].some(o=>o.value===name)){
-    sector.value=name;rotation.replaceChildren(rotationChart(data.frames,name));
+    sector.value=name;rotation.replaceChildren(rotationChart(data.frames,name));resetCatalysts();
    }
    const latest=Math.min(data.until,data.frames.at(-1)?.at??data.rows.reduce((v,r)=>Math.max(v,r.events.at(-1)?.at||0),0));
    const recent=g.rows.filter(r=>r.firstLiveAt>latest-15*60000&&r.firstLiveAt<=latest).length;
@@ -154,7 +190,7 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',onDayChange,review=false,
   const names=data.frames.at(-1)?.groups.map(g=>g.name)||[],previous=sector.value||preferredSector;
   sector.replaceChildren(...names.map(n=>h('option',{value:n},n)));if(names.includes(previous))sector.value=previous;
   preferredSector=sector.value;
-  rotation.replaceChildren(rotationChart(data.frames,sector.value));
+  rotation.replaceChildren(rotationChart(data.frames,sector.value));resetCatalysts();
   const q=data.quality,clusters=groupOpportunities(data.rows,'sector'),known=clusters.filter(c=>c.name!=='未知');
   quality.replaceChildren(note('当日发现 '+q.discovered+' 只 · 仅研究参考 '+q.referenceOnly+' 只 · 最近归档条件成立 '+q.lastObserving+' · 失效 '+q.invalidated+' · 留存推送记录 '+q.queued+' 只'),
    note('已记录失效原因 · '+(q.invalidReasons.join('、')||'尚无')),
@@ -179,7 +215,7 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',onDayChange,review=false,
   const turn=++ticket;if(!root.open)return;
   const day=date.value||getDay()||'';lastDay=day;revision=ctx.state?.opportunityRadar?.revision;
   const query=new URLSearchParams({view:'research'});if(day)query.set('day',day);if(step)query.set('step',step);if(until!==null)query.set('until',until);
-  busy=true;status.textContent='正在读取归档…';timeline.replaceChildren();ledger.replaceChildren();riskPairs.replaceChildren();map.replaceChildren();members.replaceChildren();rotation.replaceChildren();quality.replaceChildren();data=null;
+  busy=true;status.textContent='正在读取归档…';timeline.replaceChildren();ledger.replaceChildren();riskPairs.replaceChildren();map.replaceChildren();members.replaceChildren();rotation.replaceChildren();quality.replaceChildren();resetCatalysts();data=null;
   try{const r=await ctx.api('/api/opportunity-radar?'+query,{signal:ctx.signal});if(turn!==ticket||ctx.signal?.aborted||!root.open)return;
    if(!r?.ok)throw Error('权限或归档不可用');data=r.result;
    if(step){if(until===data.until)pause();until=data.until;cursor.value=new Date(until+28800000).toISOString().slice(0,19);}
@@ -190,10 +226,10 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',onDayChange,review=false,
  function stepEvent(direction){pause();if(!data)return;until=until??data.until;replay=true;void read(direction);}
  function seek(value){pause();if(!Number.isSafeInteger(value)||value>Date.now()){status.textContent='请选择已经发生的北京时间。';return;}
   until=value;replay=true;cursor.value=new Date(value+28800000).toISOString().slice(0,19);date.value=cursor.value.slice(0,10);void read();}
- root.append(h('div',{class:'fy-radar-controls'},date,dim,tone),status,map,members,h('h3',{},'板块轮动轨迹'),sector,rotation,h('h3',{},'机会时间轴'),h('div',{class:'fy-radar-controls'},cursor,button('定位并暂停',()=>seek(cutoff())),button('上个归档时点',()=>stepEvent('previous')),button('下个归档时点',()=>stepEvent('next')),
+ root.append(h('div',{class:'fy-radar-controls'},date,dim,tone),status,map,members,h('h3',{},'板块轮动轨迹'),sector,rotation,h('h4',{},'板块消息与催化研究'),ctx.role==='edit'?catalystRead:null,catalystOutput,h('h3',{},'机会时间轴'),h('div',{class:'fy-radar-controls'},cursor,button('定位并暂停',()=>seek(cutoff())),button('上个归档时点',()=>stepEvent('previous')),button('下个归档时点',()=>stepEvent('next')),
  button('播放',()=>{if(playing||!data)return;until=until??Date.parse(data.day+'T00:00:00+08:00');date.value=data.day;playing=true;replay=true;void read('next');}),button('暂停',pause),button('返回最新归档',()=>{pause();until=null;replay=false;date.value='';void read();})),timeline,h('details',{class:'fy-details'},h('summary',{},'最近 30 条留存事件'),ledger),h('details',{class:'fy-details'},h('summary',{},'当日机会质量与集中风险'),quality,ctx.role==='edit'?correlations:null,riskPairs,ctx.role==='edit'&&!review?button('打开私密持仓风险中心',()=>ctx.navigate('assets','risk'),'quiet'):null));
- tone.onchange=()=>{remember();paint();};dim.onchange=()=>{remember();paint();};sector.onchange=()=>{preferredSector=sector.value;remember();if(data)rotation.replaceChildren(rotationChart(data.frames,sector.value));};date.onchange=()=>{pause();until=null;replay=!!date.value;remember();void read();};
- root.ontoggle=()=>{if(root.open)void read();else{pause();ticket++;busy=false;data=null;map.replaceChildren();rotation.replaceChildren();members.replaceChildren();timeline.replaceChildren();}};
+ tone.onchange=()=>{remember();paint();};dim.onchange=()=>{remember();paint();};sector.onchange=()=>{preferredSector=sector.value;remember();resetCatalysts();if(data)rotation.replaceChildren(rotationChart(data.frames,sector.value));};date.onchange=()=>{pause();until=null;replay=!!date.value;remember();void read();};
+ root.ontoggle=()=>{if(root.open)void read();else{pause();ticket++;busy=false;data=null;resetCatalysts();map.replaceChildren();rotation.replaceChildren();members.replaceChildren();timeline.replaceChildren();}};
  ctx.onState?.(()=>{const rev=ctx.state?.opportunityRadar?.revision;if(root.open&&!replay&&!busy&&(rev!==revision||lastDay!==(date.value||getDay()||''))){revision=rev;void read();}});
  onDayChange?.(()=>{const selectedDay=getDay()||'';if(selectedDay&&(data?.day===selectedDay||date.value===selectedDay))return;pause();replay=false;until=null;date.value='';remember();if(root.open)void read();});
  if(root.open)void read();
