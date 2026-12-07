@@ -1,0 +1,6 @@
+{
+  "encoding": "utf8",
+  "bytes": 222,
+  "sha256": "2a5ec98c9dc870f601888d57f858a6fad01d5805913966ae2f87ea3fcb9400f1",
+  "text": "AssertionError [ERR_ASSERTION]: live overview refresh retains the explicitly queried archive page\n\nfalse !== true\n\n    at run (/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/scripts/fayo-assistant-browser-check.js:161:14)\n"
+}

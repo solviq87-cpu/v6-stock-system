@@ -54,16 +54,16 @@
         "lastEvidence": "increment-ab-source-identity-20261207.json",
         "remaining": "分叉路径语义及独有反例；无批量覆盖"
       },
-      "acceptancePR": null,
+      "acceptancePR": 834,
       "acceptanceScope": "原候选逐提交/blob/语义/消费者和独有反例吸收核对；无遗漏有效成果或重复模块；活跃共享文件责任和正常三方整合有证据。A03全审、A02全部120条、A05现场条件分别保留。",
-      "effectiveOn": "Actual source-repair continuation PR after original703 normal historical merge: exact-head complete original gates/browser/review plus normal expected-head same-tree merge into dev. Original703 zero-source-delta L0 does not activate A04; until then formal12/41.",
+      "effectiveOn": "PR #834 actual source-repair continuation after original703 normal historical merge: exact-head complete original gates/browser/review plus normal expected-head same-tree merge into dev. Original703 zero-source-delta L0 does not activate A04; until then formal12/41.",
       "originalPR": 703
     },
     {
       "id": "A05",
       "status": "pending",
       "lastEvidence": "increment-historical-source-continuation-20261207.json",
-      "remaining": "三组18章与10章正文关系已恢复；本批原维修业务反例有局部修复，完整原条款、真实设备、业务及配置/运行连续性仍待。",
+      "remaining": "三组18章与10章正文关系已恢复；卡片/冻结名单/次日复盘原657/658已合并继承，不将第二份原需求日期固定12月1日。原维修修复有本机回执；完整条款、真实设备、业务及配置/运行连续性仍待。",
       "previousEvidence": {
         "id": "A05",
         "status": "pending",
@@ -140,7 +140,9 @@
     },
     {
       "id": "C06",
-      "status": "pending"
+      "status": "pending",
+      "lastEvidence": "increment-c06-paper-boundary-20261207.json",
+      "remaining": "原HTTP已复现并局部修复新科创最低量与显式未复权A股分价；原ETF/旧研究/幂等保持。原声明研究范围的历史制度/逐证券条件及本批准确整合门禁仍待核验，原C06允许前日流动性近似。"
     },
     {
       "id": "C07",
@@ -229,7 +231,7 @@
       "id": "E02",
       "status": "pending",
       "lastEvidence": "increment-703-repairs-20261207.json",
-      "remaining": "投资助理日历未知空态已局部修复，保留实际后台原因；新准确组合完整浏览器、原地图25+分组完整可达及当前真实同批页面/数据证据继续核验。"
+      "remaining": "投资助理空态/分页与原地图25+分组已按原消费者修复并完成本机原完整双端浏览器；最终准确组合远端门禁、当前真实同批页面/数据及其余原E02条件仍待，不凭夹具整项结案。"
     },
     {
       "id": "E03",
@@ -385,14 +387,15 @@
     },
     {
       "id": "original-703-a04-and-repairs-20261207",
-      "pr": null,
+      "pr": 834,
       "scope": [
         "A03",
         "A04",
         "A05",
         "B03",
         "D01",
-        "E02"
+        "E02",
+        "C06"
       ],
       "newlyAcceptedIds": [
         "A04"
@@ -402,9 +405,10 @@
       "proposedAfterAccepted": 13,
       "proposedRemaining": 28,
       "sourceEvidence": "increment-a04-absorption-review-20261207.json",
-      "state": "Conditional only: final exact-head complete original gates, actual browser, review clearance, normal expected-head same-tree merge into dev. Until effective, formal dev remains12/41. Other five IDs remain pending.",
-      "finalReceiptLocation": "Actual source-repair continuation PR after original703 normal historical merge, and its immutable merge commit; number is bound when created.",
-      "originalPR": 703
+      "state": "Conditional only: final exact-head complete original gates, actual browser, review clearance, normal expected-head same-tree merge into dev. Until effective, formal dev remains12/41. All other original IDs retain their own remaining conditions.",
+      "finalReceiptLocation": "PR #834 and its immutable merge commit; final complete source-repair gates and tested/merge tree equality.",
+      "originalPR": 703,
+      "resumedEvidence": "increment-703-evidence-20261207/resumed-834-receipt.json"
     }
   ],
   "productionDeployment": "not-performed"

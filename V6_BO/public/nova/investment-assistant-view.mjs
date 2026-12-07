@@ -205,7 +205,7 @@ export function renderInvestmentAssistant(ctx,ui){
       action('账户验证与找回',()=>ctx.navigate('settings','security')),action('设备授权',()=>ctx.navigate('settings','devices')),
       action('全部投递追踪',()=>ctx.navigate('inbox','push')))));
   const channelSummary=el('div',{'aria-live':'polite'});
-  let businessReady=null;
+  let businessReady=null,queriedHistory;
   const paintChannel=()=>{const v=channelStatusFor(ctx,'private',businessReady);channelSummary.replaceChildren(notice('私密推送 · '+v.label),notice(v.reason+'；网关受理不等于设备送达。'));};
   watchChannelStatus(ctx,paintChannel);
   host.append(panel('当前通知通道','独立于助理报告及历史读取。',channelSummary));
@@ -363,6 +363,9 @@ export function renderInvestmentAssistant(ctx,ui){
         el('summary',{},ASSISTANT_CATEGORY_LABELS[card.id]||label(card.title),' · ',card.ready===true?'已有原始资料':'资料待核验'),
         notice(card.mode==='dated-observation'?'历史观察，不能作为当前参与条件':card.mode==='current-observation'?'原时点观察':'状态待核验'),
         typeof card.message?.text==='string'?briefText(card.message.text,'center'):notice('暂无可核验摘要')))):empty('暂无中心资料')));
+    // Keep the user's explicitly queried archive page across live overview reads.
+    // The route/authority lifecycle still owns this private DOM and its requests.
+    if(queriedHistory){wrap.append(queriedHistory);return wrap;}
     let history=assistantHistoryRows(view),historyRequest=0,nextHistoryCursor=null;
     const historyBox=el('div'),historyPageNotice=notice('当前显示近期记录；可按下面的条件查询已保存区间。');
     const historyFilter=select('assistant-history-status',[['','全部阶段'],...['generated','pending-review','approved','queued','sending','gateway-accepted','failed','unknown','expired','revoked','blocked','deduplicated','unavailable'].map(key=>[key,assistantStageLabel(key)])],'');
@@ -382,6 +385,7 @@ export function renderInvestmentAssistant(ctx,ui){
     const historyNextButton=action('下一页',()=>loadHistoryPage(nextHistoryCursor));historyNextButton.disabled=true;
     async function loadHistoryPage(cursor){
       if(cursor===null)return;
+      queriedHistory=historyNextButton.closest('section');
       const requestId=++historyRequest,q=historySearch.value.trim(),status=historyFilter.value;
       if(q&&!/^[a-f0-9]{1,64}$/.test(q)){
         nextHistoryCursor=null;historyNextButton.disabled=true;

@@ -1,0 +1,156 @@
+{
+  "status": "passed-isolated-ui",
+  "viewports": [
+    1440,
+    390
+  ],
+  "observations": [
+    "desktop-save-and-mobile-readback",
+    "cross-device-409-keeps-draft-and-explicit-rebase",
+    "defaults-only-change-draft-and-cancel-restores-saved-value",
+    "network-write-failure-keeps-draft-without-automatic-retry",
+    "accepted-write-readback-retry-with-one-post",
+    "settings-entry-and-both-viewports",
+    "priority-setting-desktop-save-mobile-readback-and-default-draft",
+    "saved-enabled-settings-show-real-policy-blockers-at-both-widths",
+    "full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths",
+    "queried-and-in-flight-pages-retain-dom-and-cursor-across-live-overview-refresh",
+    "archive-revision-conflict-retains-rows-and-invalid-cursor-across-overview-refresh",
+    "superseded-history-responses-cannot-replace-new-filter-results",
+    "route-cancellation-and-real-isolated-device-revocation-reject-late-private-history"
+  ],
+  "screenshots": [
+    "isolated-assistant-1440.png",
+    "isolated-assistant-390.png"
+  ],
+  "emptyPreview": {
+    "completed": true,
+    "scope": "original isolated HTTP and native Nova; synthetic calendar states, no production or device receipt",
+    "viewports": [
+      1366,
+      390
+    ],
+    "cases": [
+      {
+        "scenario": "unknown-calendar",
+        "width": 1366,
+        "httpStatus": 200,
+        "previewStatus": "ready",
+        "scheduleMode": "unknown",
+        "calendarKnown": false,
+        "title": "交易日历待核验",
+        "originalReason": null,
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n交易日历待核验\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+        "screenshot": "assistant-empty-unknown-calendar-1366.png"
+      },
+      {
+        "scenario": "unknown-calendar",
+        "width": 390,
+        "httpStatus": 200,
+        "previewStatus": "ready",
+        "scheduleMode": "unknown",
+        "calendarKnown": false,
+        "title": "交易日历待核验",
+        "originalReason": null,
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n交易日历待核验\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+        "screenshot": "assistant-empty-unknown-calendar-390.png"
+      },
+      {
+        "scenario": "unavailable-calendar-reader",
+        "width": 1366,
+        "httpStatus": 200,
+        "previewStatus": "unavailable",
+        "scheduleMode": null,
+        "calendarKnown": true,
+        "title": "消息预览暂不可用",
+        "originalReason": "settings-or-calendar-unavailable",
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n消息预览暂不可用\n\nsettings-or-calendar-unavailable",
+        "screenshot": "assistant-empty-unavailable-calendar-reader-1366.png"
+      },
+      {
+        "scenario": "unavailable-calendar-reader",
+        "width": 390,
+        "httpStatus": 200,
+        "previewStatus": "unavailable",
+        "scheduleMode": null,
+        "calendarKnown": true,
+        "title": "消息预览暂不可用",
+        "originalReason": "settings-or-calendar-unavailable",
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n消息预览暂不可用\n\nsettings-or-calendar-unavailable",
+        "screenshot": "assistant-empty-unavailable-calendar-reader-390.png"
+      },
+      {
+        "scenario": "disabled-reports",
+        "width": 1366,
+        "httpStatus": 200,
+        "previewStatus": "ready",
+        "scheduleMode": "disabled",
+        "calendarKnown": true,
+        "title": "投资助理报告已关闭",
+        "originalReason": null,
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n投资助理报告已关闭\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+        "screenshot": "assistant-empty-disabled-reports-1366.png"
+      },
+      {
+        "scenario": "disabled-reports",
+        "width": 390,
+        "httpStatus": 200,
+        "previewStatus": "ready",
+        "scheduleMode": "disabled",
+        "calendarKnown": true,
+        "title": "投资助理报告已关闭",
+        "originalReason": null,
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n投资助理报告已关闭\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+        "screenshot": "assistant-empty-disabled-reports-390.png"
+      },
+      {
+        "scenario": "verified-empty",
+        "width": 1366,
+        "httpStatus": 200,
+        "previewStatus": "ready",
+        "scheduleMode": "trading-day",
+        "calendarKnown": true,
+        "title": "当前没有到时报告",
+        "originalReason": null,
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n当前没有到时报告\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+        "screenshot": "assistant-empty-verified-empty-1366.png"
+      },
+      {
+        "scenario": "verified-empty",
+        "width": 390,
+        "httpStatus": 200,
+        "previewStatus": "ready",
+        "scheduleMode": "trading-day",
+        "calendarKnown": true,
+        "title": "当前没有到时报告",
+        "originalReason": null,
+        "reportRows": 0,
+        "runtimeQueued": 0,
+        "nativePanelText": "实际消息预览\n\nSIGNAL FIELD 信号简报 · 现有纯文本通道。已审核正文与独立待审草稿分开显示；待审不代表发送许可，发送前仍会复核。\n\n当前没有到时报告\n\n仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。",
+        "screenshot": "assistant-empty-verified-empty-390.png"
+      }
+    ],
+    "errors": [],
+    "externalRequests": [],
+    "mutationRequests": [],
+    "anonymousAndViewerDenied": true
+  },
+  "productionDeployed": false,
+  "realGatewayVerified": false,
+  "realDeviceReceipt": false,
+  "externalMessagesSent": false
+}

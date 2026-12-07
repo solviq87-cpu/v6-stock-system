@@ -1603,5 +1603,41 @@
     "productionWrites": false,
     "externalMessages": false,
     "newCosts": false
+  },
+  "sourceRecoveryFollowup": {
+    "checkedAtBeijing": "2026-12-07T20:53:25.937094+08:00",
+    "userCorrection": "用户记得12月1日额度重置、此前已有很多任务完成；第二份原文日期不可凭旧交接锁定。",
+    "prior65": "再次连续读完保存稿1–1516行、65节齐全；原消息ID/作者/最初日期仍未返回。原source身份及哈希不改。",
+    "cardsAndReview": {
+      "originalRequestDate": null,
+      "originalRequestDateStatus": "unverified; historical retrieval time is not authenticated originating instruction",
+      "originalFullTextRecovered": false,
+      "engineeringReceipt": "docs/validation/fayo-cards-pick-review-20261201/README.md",
+      "originalIndexedGroups": [
+        "A01–A10",
+        "B01–B12"
+      ],
+      "mergedEngineering": [
+        {
+          "pr": 657,
+          "mergeCommit": "f9f07134f07e155168e00ca79bafc9944ff5640b",
+          "mergedAtUTC": "2026-12-01T11:37:12Z"
+        },
+        {
+          "pr": 658,
+          "mergeCommit": "fdf171efb22c56973580b4d3804eade50cd4ebc3",
+          "mergedAtUTC": "2026-12-01T12:10:30Z"
+        }
+      ],
+      "decision": "继承已有工程及各列证据；原22个索引不能解释为22项全部未做，合并日期不能认证原需求日期。真实资料与生产列按原证据保留。"
+    },
+    "searchScope": "现有134份txt/md/doc/docx/pdf元数据及主题搜索、旧聊天上下文、原PR正文和空评论；未检出第二份完整原文。",
+    "excludedSubstitutes": [
+      "11月30日智能分析01–10执行目录",
+      "12月2日三组18章/10章转录",
+      "后续统一总纲摘录"
+    ],
+    "acceptanceDelta": 0,
+    "changesOriginal141": false
   }
 }

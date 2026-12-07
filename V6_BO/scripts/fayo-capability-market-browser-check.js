@@ -24,7 +24,8 @@ async function revealEvidence(target){
  const indexFields=Array(40).fill('0');indexFields[3]='100';indexFields[4]='99';indexFields[30]='20261201103000';
  em.requestQuoteBytes=async()=>Buffer.from(['sh000001','sz399001','sz399006','sh000688'].map(code=>'v_'+code+'="'+indexFields.join('~')+'";').join(''));
  const pathBars=Array.from({length:601},(_,i)=>({date:new Date(Date.now()-(600-i)*86400000).toISOString().slice(0,10),open:10,high:10.6,low:9.9,close:i===600?10.4:10,volume:i===600?100000:200000,amount:2000000,pct:4,turnover:6}));
- for(const stock of S.stocks)klineSet(stock.code,{rows:pathBars});
+ // This is a freshly received intraday fixture, not an undated saved cache.
+ for(const stock of S.stocks)klineSet(stock.code,{rows:pathBars,receivedAt:Date.now()});
  S.stocksAt=Date.now();
  S.candidatePool=[{code:'600000',name:'隔离测试0',strategy:'十四条选股',price:10.4},{code:'600000',name:'隔离测试0',strategy:'rule14',price:10.4},{code:'600001',name:'隔离测试1',strategy:'GPT五策略',price:10.4}];
  Object.assign(S,{marketBreadthScore:60,indexTrendScore:65,marketVolumeScore:62,sentimentScore:61,volatilityScore:41,marketRiskScore:30});

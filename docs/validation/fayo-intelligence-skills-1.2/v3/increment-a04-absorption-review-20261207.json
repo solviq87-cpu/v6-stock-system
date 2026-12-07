@@ -424,10 +424,10 @@
     "满足条件后才把A04正式计为+1；本草稿本身不改变12/41，也不自动结案A01/A02/A03/A05或任何生产/现场条目。"
   ],
   "finalBinding": {
-    "pr": null,
+    "pr": 834,
     "head": null,
     "tree": null,
-    "base": null,
+    "base": "2f73af97cae965ccde4d8cd2c6dbf8850981592a",
     "requiredChecks": null,
     "merge": null,
     "mergeTree": null,
@@ -459,6 +459,7 @@
     "forcePush": false,
     "original703IsNotFinalRepairCarrier": true,
     "confirmedOriginal703Merge": "2f73af97cae965ccde4d8cd2c6dbf8850981592a",
-    "confirmedOriginal703Tree": "484ac546ef4e9567409b7c967f4f5be2cf686287"
+    "confirmedOriginal703Tree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "actualSuccessorPR": 834
   }
 }

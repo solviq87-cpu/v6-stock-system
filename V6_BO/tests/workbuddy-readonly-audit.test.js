@@ -5,11 +5,55 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { audit, privateShareCode, PATHS, ORIGIN } = require('../scripts/workbuddy-readonly-audit');
+const { MAX_BYTES, MAX_RESPONSE_BYTES } = require('../scripts/build-workbuddy-static');
 
 const SECRET = 'fixture-only-SHARECODE-123456';
 const HTML = '<!DOCTYPE html><html><body>private html body</body></html>';
 const json = data => new Response(JSON.stringify(data), { status: 200,
   headers: { 'content-type': 'application/json' } });
+const ledger = () => json({ ok: true, records: [{ name: 'v6.app.state', content: { revision: 1, cash: 100, positions: [], orders: [] } }] });
+
+test('larger HTML and escaped site JSON share the same exact readback digest', async () => {
+  const html = HTML.replace('private html body', '\u0001'.repeat(4 * 1024 * 1024 + 1));
+  const site = JSON.stringify({ ok: true, site: { html } });
+  assert.ok(Buffer.byteLength(html) > 4 * 1024 * 1024 && Buffer.byteLength(html) < MAX_BYTES);
+  assert.ok(Buffer.byteLength(site) > MAX_BYTES && Buffer.byteLength(site) < MAX_RESPONSE_BYTES);
+  const result = await audit({ sharecode: SECRET, request(url) {
+    const p = new URL(url).pathname;
+    if (p === '/') return new Response(html);
+    if (p === '/api/site') return new Response(site);
+    if (p === '/api/records') return ledger();
+    return json({ ok: true });
+  } });
+  assert.equal(result.ok, true); assert.equal(result.pageIntegrity, 'matching-bytes');
+  assert.equal(result.endpoints[0].siteHtmlBytes, Buffer.byteLength(html));
+  assert.equal(JSON.stringify(result).includes(html), false);
+});
+
+test('site JSON allowance never permits decoded HTML or root over 8 MiB', async () => {
+  const html = HTML + 'x'.repeat(MAX_BYTES);
+  const result = await audit({ sharecode: SECRET, request(url) {
+    const p = new URL(url).pathname;
+    if (p === '/') return new Response(html);
+    if (p === '/api/site') return json({ ok: true, site: { html } });
+    if (p === '/api/records') return ledger();
+    return json({ ok: true });
+  } });
+  assert.equal(result.ok, false); assert.equal(result.pageIntegrity, 'unverified');
+  assert.equal(result.endpoints[0].error, 'oversized-site-html');
+  assert.equal(result.endpoints[0].siteHtmlSha256, undefined);
+  assert.equal(result.endpoints[3].error, 'oversized-response');
+});
+
+test('declared response limits remain 4 MiB for health and records and bounded for site and root', async () => {
+  const limits = [MAX_RESPONSE_BYTES, 4 * 1024 * 1024, 4 * 1024 * 1024, MAX_BYTES];
+  const result = await audit({ sharecode: SECRET, request(url) {
+    const index = PATHS.indexOf(new URL(url).pathname);
+    return { status: 200, headers: new Headers({ 'content-length': String(limits[index] + 1) }),
+      text: () => assert.fail('oversized declared response must not be read') };
+  } });
+  assert.ok(result.endpoints.every(row => row.error === 'oversized-response'));
+});
 
 test('without a sharecode no network or mutation is attempted', async () => {
   let calls = 0;

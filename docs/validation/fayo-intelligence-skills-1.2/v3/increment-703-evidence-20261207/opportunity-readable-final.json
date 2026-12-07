@@ -1,0 +1,912 @@
+{
+  "scope": "synthetic inputs through native publication; isolated browser engineering evidence",
+  "results": [
+    {
+      "width": 1440,
+      "colorScheme": "light",
+      "probes": [
+        {
+          "name": "home radar heading",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            31,
+            32,
+            48
+          ],
+          "fontSize": 20,
+          "contrast": 16.06
+        },
+        {
+          "name": "radar source counts",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            85,
+            90,
+            112
+          ],
+          "fontSize": 12,
+          "contrast": 6.81
+        },
+        {
+          "name": "current desktop destination",
+          "background": [
+            233,
+            227,
+            251
+          ],
+          "foreground": [
+            85,
+            69,
+            165
+          ],
+          "fontSize": 13,
+          "contrast": 6.06
+        },
+        {
+          "name": "heat map control",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            37,
+            38,
+            40
+          ],
+          "fontSize": 14,
+          "contrast": 15.15
+        },
+        {
+          "name": "rotation quadrant label",
+          "background": [
+            244,
+            237,
+            244
+          ],
+          "foreground": [
+            31,
+            32,
+            48
+          ],
+          "fontSize": 12,
+          "contrast": 13.97
+        },
+        {
+          "name": "sector stock member",
+          "background": [
+            242,
+            238,
+            234
+          ],
+          "foreground": [
+            102,
+            68,
+            81
+          ],
+          "fontSize": 12,
+          "contrast": 7.25
+        },
+        {
+          "name": "stock dialog title",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            31,
+            32,
+            48
+          ],
+          "fontSize": 23,
+          "contrast": 16.06
+        },
+        {
+          "name": "score attribution label",
+          "background": [
+            16,
+            17,
+            22
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 14,
+          "contrast": 16.64
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "width": 5,
+        "color": "rgb(16, 16, 16)",
+        "contrast": 16.55
+      },
+      "heatGroups": 4,
+      "frames": 4,
+      "scoreSnapshots": 4,
+      "drilldown": true,
+      "namedGroupTransitions": true,
+      "viewerGroupAccessDenied": true,
+      "candleClick": true,
+      "attributionClick": true,
+      "frozenEvidence": true,
+      "replayIsolation": true,
+      "radarViewRestored": true,
+      "focusIdentityIsolated": true,
+      "notificationIdentityExact": true,
+      "missingNotificationNeverFallsBack": true,
+      "cohortEditorNativeRead": true,
+      "cohortSamples": 1,
+      "cohortObserved": 0,
+      "cohortUnknown": 1,
+      "cohortDailyConserved": true,
+      "cohortUnknownNotZero": true,
+      "cohortScopeCleared": true,
+      "cohortInvalidRangeNoRequest": true,
+      "cohortViewerDenied": true,
+      "cohortNoHorizontalOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "probes": [
+        {
+          "name": "home radar heading",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            31,
+            32,
+            48
+          ],
+          "fontSize": 20,
+          "contrast": 16.06
+        },
+        {
+          "name": "radar source counts",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            85,
+            90,
+            112
+          ],
+          "fontSize": 12,
+          "contrast": 6.81
+        },
+        {
+          "name": "current mobile destination",
+          "background": [
+            233,
+            227,
+            251
+          ],
+          "foreground": [
+            85,
+            69,
+            165
+          ],
+          "fontSize": 11,
+          "contrast": 6.06
+        },
+        {
+          "name": "heat map control",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            37,
+            38,
+            40
+          ],
+          "fontSize": 16,
+          "contrast": 15.15
+        },
+        {
+          "name": "rotation quadrant label",
+          "background": [
+            244,
+            237,
+            244
+          ],
+          "foreground": [
+            31,
+            32,
+            48
+          ],
+          "fontSize": 12,
+          "contrast": 13.97
+        },
+        {
+          "name": "sector stock member",
+          "background": [
+            242,
+            238,
+            234
+          ],
+          "foreground": [
+            102,
+            68,
+            81
+          ],
+          "fontSize": 12,
+          "contrast": 7.25
+        },
+        {
+          "name": "stock dialog title",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            31,
+            32,
+            48
+          ],
+          "fontSize": 19,
+          "contrast": 16.06
+        },
+        {
+          "name": "score attribution label",
+          "background": [
+            16,
+            17,
+            22
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 14,
+          "contrast": 16.64
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "width": 5,
+        "color": "rgb(16, 16, 16)",
+        "contrast": 16.55
+      },
+      "heatGroups": 4,
+      "frames": 4,
+      "scoreSnapshots": 4,
+      "drilldown": true,
+      "namedGroupTransitions": true,
+      "viewerGroupAccessDenied": true,
+      "candleClick": true,
+      "attributionClick": true,
+      "frozenEvidence": true,
+      "replayIsolation": true,
+      "radarViewRestored": true,
+      "focusIdentityIsolated": true,
+      "notificationIdentityExact": true,
+      "missingNotificationNeverFallsBack": true,
+      "cohortEditorNativeRead": true,
+      "cohortSamples": 1,
+      "cohortObserved": 0,
+      "cohortUnknown": 1,
+      "cohortDailyConserved": true,
+      "cohortUnknownNotZero": true,
+      "cohortScopeCleared": true,
+      "cohortInvalidRangeNoRequest": true,
+      "cohortViewerDenied": true,
+      "cohortNoHorizontalOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "colorScheme": "dark",
+      "probes": [
+        {
+          "name": "home radar heading",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 20,
+          "contrast": 15.32
+        },
+        {
+          "name": "radar source counts",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            174,
+            177,
+            191
+          ],
+          "fontSize": 12,
+          "contrast": 8.14
+        },
+        {
+          "name": "current desktop destination",
+          "background": [
+            48,
+            42,
+            73
+          ],
+          "foreground": [
+            194,
+            184,
+            255
+          ],
+          "fontSize": 13,
+          "contrast": 7.47
+        },
+        {
+          "name": "heat map control",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 14,
+          "contrast": 15.32
+        },
+        {
+          "name": "rotation quadrant label",
+          "background": [
+            42,
+            37,
+            51
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 12,
+          "contrast": 13.14
+        },
+        {
+          "name": "sector stock member",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 12,
+          "contrast": 15.32
+        },
+        {
+          "name": "stock dialog title",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 23,
+          "contrast": 15.32
+        },
+        {
+          "name": "score attribution label",
+          "background": [
+            16,
+            17,
+            22
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 14,
+          "contrast": 16.64
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "width": 2,
+        "color": "rgb(255, 206, 135)",
+        "contrast": 10.23
+      },
+      "heatGroups": 4,
+      "frames": 4,
+      "scoreSnapshots": 4,
+      "drilldown": true,
+      "namedGroupTransitions": true,
+      "viewerGroupAccessDenied": true,
+      "candleClick": true,
+      "attributionClick": true,
+      "frozenEvidence": true,
+      "replayIsolation": true,
+      "radarViewRestored": true,
+      "focusIdentityIsolated": true,
+      "notificationIdentityExact": true,
+      "missingNotificationNeverFallsBack": true,
+      "cohortEditorNativeRead": true,
+      "cohortSamples": 1,
+      "cohortObserved": 0,
+      "cohortUnknown": 1,
+      "cohortDailyConserved": true,
+      "cohortUnknownNotZero": true,
+      "cohortScopeCleared": true,
+      "cohortInvalidRangeNoRequest": true,
+      "cohortViewerDenied": true,
+      "cohortNoHorizontalOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "probes": [
+        {
+          "name": "home radar heading",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 20,
+          "contrast": 15.32
+        },
+        {
+          "name": "radar source counts",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            174,
+            177,
+            191
+          ],
+          "fontSize": 12,
+          "contrast": 8.14
+        },
+        {
+          "name": "current mobile destination",
+          "background": [
+            48,
+            42,
+            73
+          ],
+          "foreground": [
+            194,
+            184,
+            255
+          ],
+          "fontSize": 12,
+          "contrast": 7.47
+        },
+        {
+          "name": "heat map control",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 16,
+          "contrast": 15.32
+        },
+        {
+          "name": "rotation quadrant label",
+          "background": [
+            42,
+            37,
+            51
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 12,
+          "contrast": 13.14
+        },
+        {
+          "name": "sector stock member",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 12,
+          "contrast": 15.32
+        },
+        {
+          "name": "stock dialog title",
+          "background": [
+            24,
+            26,
+            34
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 19,
+          "contrast": 15.32
+        },
+        {
+          "name": "score attribution label",
+          "background": [
+            16,
+            17,
+            22
+          ],
+          "foreground": [
+            241,
+            240,
+            246
+          ],
+          "fontSize": 14,
+          "contrast": 16.64
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "width": 2,
+        "color": "rgb(255, 206, 135)",
+        "contrast": 10.23
+      },
+      "heatGroups": 4,
+      "frames": 4,
+      "scoreSnapshots": 4,
+      "drilldown": true,
+      "namedGroupTransitions": true,
+      "viewerGroupAccessDenied": true,
+      "candleClick": true,
+      "attributionClick": true,
+      "frozenEvidence": true,
+      "replayIsolation": true,
+      "radarViewRestored": true,
+      "focusIdentityIsolated": true,
+      "notificationIdentityExact": true,
+      "missingNotificationNeverFallsBack": true,
+      "cohortEditorNativeRead": true,
+      "cohortSamples": 1,
+      "cohortObserved": 0,
+      "cohortUnknown": 1,
+      "cohortDailyConserved": true,
+      "cohortUnknownNotZero": true,
+      "cohortScopeCleared": true,
+      "cohortInvalidRangeNoRequest": true,
+      "cohortViewerDenied": true,
+      "cohortNoHorizontalOverflow": true,
+      "errors": []
+    }
+  ],
+  "signalFieldGroups": {
+    "completed": true,
+    "scope": "synthetic original publication and HTTP; native 24-group map pagination, not production or physical-device evidence",
+    "artifact": false,
+    "cases": [
+      {
+        "width": 1366,
+        "colorScheme": "light",
+        "role": "edit",
+        "nativeHTTPRows": 100,
+        "uniqueGroups": 100,
+        "pageCounts": [
+          24,
+          24,
+          24,
+          24,
+          4
+        ],
+        "completeMapEqualsList": true,
+        "selectedListGroupLocated": true,
+        "visibleGroupTitles": true,
+        "keyboardFocusRetained": true,
+        "sameSourceRefreshRetained": true,
+        "dimensionReset": true,
+        "historicalScopePreserved": true,
+        "pagingTarget": {
+          "x": 286.234375,
+          "y": 856.046875,
+          "width": 58.015625,
+          "height": 44
+        },
+        "noHorizontalOverflow": true
+      },
+      {
+        "width": 390,
+        "colorScheme": "light",
+        "role": "edit",
+        "nativeHTTPRows": 100,
+        "uniqueGroups": 100,
+        "pageCounts": [
+          24,
+          24,
+          24,
+          24,
+          4
+        ],
+        "completeMapEqualsList": true,
+        "selectedListGroupLocated": true,
+        "visibleGroupTitles": true,
+        "keyboardFocusRetained": true,
+        "sameSourceRefreshRetained": true,
+        "dimensionReset": true,
+        "historicalScopePreserved": true,
+        "pagingTarget": {
+          "x": 36,
+          "y": 774.203125,
+          "width": 58.015625,
+          "height": 48
+        },
+        "noHorizontalOverflow": true
+      },
+      {
+        "width": 1366,
+        "colorScheme": "dark",
+        "role": "view",
+        "nativeHTTPRows": 100,
+        "uniqueGroups": 100,
+        "pageCounts": [
+          24,
+          24,
+          24,
+          24,
+          4
+        ],
+        "completeMapEqualsList": true,
+        "selectedListGroupLocated": true,
+        "visibleGroupTitles": true,
+        "keyboardFocusRetained": true,
+        "sameSourceRefreshRetained": true,
+        "dimensionReset": true,
+        "historicalScopePreserved": true,
+        "pagingTarget": {
+          "x": 286.234375,
+          "y": 856.046875,
+          "width": 58.015625,
+          "height": 44
+        },
+        "noHorizontalOverflow": true
+      },
+      {
+        "width": 390,
+        "colorScheme": "dark",
+        "role": "view",
+        "nativeHTTPRows": 100,
+        "uniqueGroups": 100,
+        "pageCounts": [
+          24,
+          24,
+          24,
+          24,
+          4
+        ],
+        "completeMapEqualsList": true,
+        "selectedListGroupLocated": true,
+        "visibleGroupTitles": true,
+        "keyboardFocusRetained": true,
+        "sameSourceRefreshRetained": true,
+        "dimensionReset": true,
+        "historicalScopePreserved": true,
+        "pagingTarget": {
+          "x": 36,
+          "y": 774.203125,
+          "width": 58.015625,
+          "height": 48
+        },
+        "noHorizontalOverflow": true
+      }
+    ],
+    "errors": [],
+    "externalRequests": [],
+    "mutationRequests": [],
+    "boundary": {
+      "width": 390,
+      "role": "view",
+      "requestedGroup": "合成行业24",
+      "mapTiles": 24,
+      "selectedTiles": 1
+    },
+    "labelGeometry": {
+      "width": 390,
+      "role": "view",
+      "labels": [
+        {
+          "name": "合成行业24",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业25",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业26",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业27",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业28",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业29",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业30",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业31",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业32",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业33",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业34",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业35",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业36",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业37",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业38",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业39",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业40",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业41",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业42",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业43",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业44",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业45",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业46",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        },
+        {
+          "name": "合成行业47",
+          "height": 15.59375,
+          "lineHeight": 15.6,
+          "inside": true
+        }
+      ]
+    }
+  }
+}

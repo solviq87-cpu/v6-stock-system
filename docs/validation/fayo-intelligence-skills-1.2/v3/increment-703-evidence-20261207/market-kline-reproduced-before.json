@@ -1,0 +1,18 @@
+{
+  "completed": false,
+  "scope": "synthetic past trading session; original native product and HTTP; not a real-data or return validation",
+  "cases": [
+    {
+      "id": "quant",
+      "width": 1366,
+      "displayedRows": 50,
+      "serverRows": 50,
+      "scopeTotal": 250,
+      "symbol": "600000",
+      "price": 10.4,
+      "canTradeCertified": false
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": []
+}

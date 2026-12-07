@@ -1,77 +1,91 @@
 {
   "schemaVersion": 1,
-  "scope": "Original41 successor of normal PR703 historical merge; three actual source repairs plus A04/source evidence",
+  "scope": "Original41 PR834 continuation after normal PR703 historical merge; actual account, indicator and assistant fixes plus source/A04 evidence",
   "originalPR": 703,
-  "carrierPR": null,
+  "carrierPR": 834,
   "baseHead": "2f73af97cae965ccde4d8cd2c6dbf8850981592a",
   "baseTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
   "historyMergeReceipt": "increment-703-history-merge-20261207.json",
   "sourceManifest": [
     {
-      "path": "V6_BO/src/core/paper-application-service.js",
-      "sha256": "648133825a7a40bb2e0256b20d6e4b9b533c49d4e359b4eaccf76c4946827f35",
-      "bytes": 48747,
-      "blob": "8046fb796ef67dfb5e8afa72c69184001461da51"
-    },
-    {
-      "path": "V6_BO/tests/legacy-authority-integration.test.js",
-      "sha256": "fc62a5aaf16378cbc810368430b965cf6a07b42c49bdba488e643fc9f4eb8a02",
-      "bytes": 9373,
-      "blob": "364724241b416369e69012350ebbfe7ac2a4a938"
-    },
-    {
-      "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
-      "sha256": "d04d51f585fb497efc893ab89d835d9ff80298a125df7969eeba61f36bae8534",
-      "bytes": 21741,
-      "blob": "29bc576d1b600097188091fdcfe0aace36aa73b3"
-    },
-    {
-      "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
-      "sha256": "2b7e3734fc672c2326626a74cf24891e515fb084d4df183a53bf7e4a96aa0218",
-      "bytes": 14046,
-      "blob": "0bdd41e873542b280d154941245f4d86a2cd7bf9"
-    },
-    {
-      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
-      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
-      "bytes": 8086,
-      "blob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0"
-    },
-    {
-      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
-      "sha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
-      "bytes": 6713,
-      "blob": "4869079654a3366652974280eacf1fd6475d5812"
-    },
-    {
       "path": "V6_BO/public/nova/investment-assistant-view.mjs",
       "sha256": "0dbc14352b5fba5db40ff8036c540896020a2a0fdbf31536378db2bf367d422c",
-      "bytes": 36944,
-      "blob": "027767cdae3035f942c0abf5aaead5d74821c295"
+      "bytes": 36944
     },
     {
       "path": "V6_BO/public/sw.js",
       "sha256": "9f7c830990e51ebd230e637016f3645e848a1d2d0c140f02c1398f735c4c25e9",
-      "bytes": 7772,
-      "blob": "3d0681948bb8d6be5d3c089cceaac7088e2170fa"
+      "bytes": 7772
     },
     {
       "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
       "sha256": "141c79f4acd97de5664b7ff1470755bfb31f387daddc50fac8c5f9ac6bca41d7",
-      "bytes": 15315,
-      "blob": "08ef8672dfd9c86806da5acbbf0f5504821ee215"
+      "bytes": 15315
     },
     {
-      "path": "V6_BO/tests/investment-assistant-ui.test.js",
-      "sha256": "0862b6922e26c4a4bae894fd2f8fcee7123aa97debe5d81bba7e34052f5cab71",
-      "bytes": 19727,
-      "blob": "d4143bb46350b752a715345175fc275caccadf94"
+      "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+      "sha256": "d04d51f585fb497efc893ab89d835d9ff80298a125df7969eeba61f36bae8534",
+      "bytes": 21741
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "bytes": 5134
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "sha256": "a929bd57bc2e8e135f1240c1f777d08c51f018194e8f5764472b00e0ca24a20a",
+      "bytes": 49117
+    },
+    {
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+      "bytes": 7046
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "bytes": 8086
+    },
+    {
+      "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+      "sha256": "b7dfeacd4d15d028fd81d4702988d1a91150d49682c91888fd0238fe47c1f877",
+      "bytes": 7711
+    },
+    {
+      "path": "V6_BO/tests/fixtures/c06-legacy-boundary-snapshots.json",
+      "sha256": "17dada9c2b146e2d52405d6dae6fb39c53475f92e72ed38bb630089de61bccb6",
+      "bytes": 17144
     },
     {
       "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
       "sha256": "b0e644f7b16d2faaf6ff5ccca246a39a81bb45dfcabce334aa957868f8ae86a2",
-      "bytes": 6368,
-      "blob": "f680ef9bd2cac9befbbc944a3a20748c5f59e84f"
+      "bytes": 6368
+    },
+    {
+      "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
+      "sha256": "2b7e3734fc672c2326626a74cf24891e515fb084d4df183a53bf7e4a96aa0218",
+      "bytes": 14046
+    },
+    {
+      "path": "V6_BO/tests/investment-assistant-ui.test.js",
+      "sha256": "0862b6922e26c4a4bae894fd2f8fcee7123aa97debe5d81bba7e34052f5cab71",
+      "bytes": 19727
+    },
+    {
+      "path": "V6_BO/tests/legacy-authority-integration.test.js",
+      "sha256": "fc62a5aaf16378cbc810368430b965cf6a07b42c49bdba488e643fc9f4eb8a02",
+      "bytes": 9373
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "sha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "bytes": 6713
+    },
+    {
+      "path": "V6_WEB/src/core/a-share-price-limit.js",
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "bytes": 5134
     }
   ],
   "repairs": [
@@ -108,6 +122,23 @@
       "localFinalEmptyStates": 8,
       "reasonPreserved": true,
       "designSkill": "fayo-design"
+    },
+    {
+      "ids": [
+        "41-C06-PAPER-STAR-MINIMUM-001",
+        "41-C06-PAPER-DECLARED-TICK-001"
+      ],
+      "originalIds": [
+        "41-C06"
+      ],
+      "evidence": "increment-c06-paper-boundary-20261207.json",
+      "oldNewTests": {
+        "pass": 1,
+        "fail": 2
+      },
+      "localFinalTests": 51,
+      "scope": "new manual board minimum and explicit unadjusted A-share cents; original auto sizing, ETF mill prices, old maths and old readback/idempotency preserved",
+      "wholeC06Accepted": false
     }
   ],
   "combinedLocalValidation": {
@@ -130,13 +161,23 @@
       "script": "fayo-capability-market-browser-check.js",
       "at": "original first /api/kline response wait",
       "newHelperReached": false,
-      "status": "Unresolved locally; exact full candidate browser required."
+      "status": "Unresolved locally; exact full candidate browser required.",
+      "resolvedInResumedContinuation": {
+        "status": "passed-local-complete-original-script",
+        "receipt": "market-complete-resumed.json",
+        "oldFailureRetained": true
+      }
     },
     {
       "script": "fayo-assistant-browser-check.js",
       "at": "original archive next-page button line157",
       "newHelperReached": false,
-      "status": "Final complete batch timed out; old intermediate green not borrowed. Final isolated new helper and actual standalone passed separately."
+      "status": "Final complete batch timed out; old intermediate green not borrowed. Final isolated new helper and actual standalone passed separately.",
+      "resolvedInResumedContinuation": {
+        "status": "passed-local-complete-original-script",
+        "receipt": "assistant-history-resumed-browser.json",
+        "oldFailureRetained": true
+      }
     }
   ],
   "acceptance": {
@@ -149,7 +190,8 @@
     "remainingAfter": 28,
     "currentFormalDelta": 0,
     "sourceEvidence": "increment-a04-absorption-review-20261207.json",
-    "productionAcceptance": false
+    "productionAcceptance": false,
+    "pr": 834
   },
   "pendingScopes": [
     "A01",
@@ -158,12 +200,462 @@
     "A05",
     "B03",
     "D01",
-    "E02"
+    "E02",
+    "C06"
   ],
   "noNewFees": true,
   "productionWrites": 0,
   "providerRequests": 0,
   "messages": 0,
   "trades": 0,
-  "finalEvidenceLocation": "Actual successor PR: final head/base/tested tree, mandatory L4 steps, artifact identity and normal merge readback. Original703 L0 does not activate any new source repair."
+  "finalEvidenceLocation": "Actual successor PR: final head/base/tested tree, mandatory L4 steps, artifact identity and normal merge readback. Original703 L0 does not activate any new source repair.",
+  "initialPublishedHead": "4d80871b535b04df0defef101e83f856b17ed360",
+  "initialPublishedTree": "e64d64cf815831ddb4fcadf4ce371eac954acb1a",
+  "initialPublishedState": "draft; exact final source gates pending",
+  "resumedContinuation": {
+    "checkedAtBeijing": "2026-12-07T21:13:51.015271+08:00",
+    "sourceBase": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "localMergeBase": "8f149e5ea3f182edca50be76deaeaabc1f08fdf8",
+    "scope": "原PR834原41剩余修复接续；不新增重复模块或修改原141任务",
+    "sourceManifest": [
+      {
+        "path": "V6_BO/public/nova/discovery-map.mjs",
+        "sha256": "855a1297fecc9c9987b2dc3e6d2ecb49118cd2f5ddc0e30d3a7a2150345b80fe",
+        "bytes": 14967
+      },
+      {
+        "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+        "sha256": "8c72f2e00d11f2af1f153982bd1d3d669850d585756cf18409f65c11e1c0c0f5",
+        "bytes": 37249
+      },
+      {
+        "path": "V6_BO/public/nova/product-shell.css",
+        "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+        "bytes": 153097
+      },
+      {
+        "path": "V6_BO/public/sw.js",
+        "sha256": "4c14e18dd40709288ad11e267b96ed14a0aa5f5aa7ef9ba2a6d870de4eb03ac0",
+        "bytes": 7772
+      },
+      {
+        "path": "V6_BO/scripts/build-fayo-static.test.js",
+        "sha256": "4e78bb6a3797058ae1533db1f80a75e38a483818ecaa12094df708e2785d8c5c",
+        "bytes": 32619
+      },
+      {
+        "path": "V6_BO/scripts/build-workbuddy-static.js",
+        "sha256": "49d019133feb9c6ab61cd8ca02c1340cc7b3261c4944f898a1130ac37d817b7c",
+        "bytes": 8401
+      },
+      {
+        "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+        "sha256": "ad97126322098551f977915183bffdf0f80ff7e0587f7c5e0ef2f2c4889dfd6c",
+        "bytes": 22701
+      },
+      {
+        "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+        "sha256": "484539f6493759c8345894a2e92a1cea4ed9f151717c48c581b36a0867deba1f",
+        "bytes": 21840
+      },
+      {
+        "path": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+        "sha256": "db8983ec5d0cf7ad414e46bcd7f3aee5c708a30d0ffb81fbca2aa9f86c50b5b1",
+        "bytes": 27361
+      },
+      {
+        "path": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+        "sha256": "da531776063cbbfd4aa98b99edc7b6c1e6aa0616a491307045faa1dc47e3f766",
+        "bytes": 9707
+      },
+      {
+        "path": "V6_BO/scripts/repository-auto-update.js",
+        "sha256": "09a857ae8f5221b0fd1d3cc031a03574869de9cc973a27619ed4a99e04143111",
+        "bytes": 10425
+      },
+      {
+        "path": "V6_BO/scripts/workbuddy-readonly-audit.js",
+        "sha256": "4171d3ad7f83e7e77a4bfc8c1398f3d4b77cdace3938ddf6c5a11525dfaf963c",
+        "bytes": 8694
+      },
+      {
+        "path": "V6_BO/src/core/a-share-price-limit.js",
+        "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+        "bytes": 5134
+      },
+      {
+        "path": "V6_BO/src/core/paper-application-service.js",
+        "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+        "bytes": 49141
+      },
+      {
+        "path": "V6_BO/src/core/paper-fill-evidence.js",
+        "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+        "bytes": 7046
+      },
+      {
+        "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+        "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+        "bytes": 8086
+      },
+      {
+        "path": "V6_BO/src/core/workbuddy-static-publisher.js",
+        "sha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2",
+        "bytes": 22722
+      },
+      {
+        "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+        "sha256": "b7dfeacd4d15d028fd81d4702988d1a91150d49682c91888fd0238fe47c1f877",
+        "bytes": 7711
+      },
+      {
+        "path": "V6_BO/tests/fixtures/c06-legacy-boundary-snapshots.json",
+        "sha256": "17dada9c2b146e2d52405d6dae6fb39c53475f92e72ed38bb630089de61bccb6",
+        "bytes": 17144
+      },
+      {
+        "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
+        "sha256": "b0e644f7b16d2faaf6ff5ccca246a39a81bb45dfcabce334aa957868f8ae86a2",
+        "bytes": 6368
+      },
+      {
+        "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
+        "sha256": "2b7e3734fc672c2326626a74cf24891e515fb084d4df183a53bf7e4a96aa0218",
+        "bytes": 14046
+      },
+      {
+        "path": "V6_BO/tests/helpers/signal-field-groups-browser-check.cjs",
+        "sha256": "97e07b6428ea1427d6079ad42c415fd323c60227d45c46960476d8d1f2bfb493",
+        "bytes": 11602
+      },
+      {
+        "path": "V6_BO/tests/investment-assistant-ui.test.js",
+        "sha256": "0862b6922e26c4a4bae894fd2f8fcee7123aa97debe5d81bba7e34052f5cab71",
+        "bytes": 19727
+      },
+      {
+        "path": "V6_BO/tests/legacy-authority-integration.test.js",
+        "sha256": "fc62a5aaf16378cbc810368430b965cf6a07b42c49bdba488e643fc9f4eb8a02",
+        "bytes": 9373
+      },
+      {
+        "path": "V6_BO/tests/repository-auto-update-cli.test.js",
+        "sha256": "c075988fd9469d250adbc851da2b4481e2fb5b96131c1a99562dc026401d7bfc",
+        "bytes": 10170
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+        "sha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+        "bytes": 6713
+      },
+      {
+        "path": "V6_BO/tests/workbuddy-readonly-audit.test.js",
+        "sha256": "6ed2f7f731e81a2cb9d615ecde087422d53b1e038b32c7a7c492d141e3981d5a",
+        "bytes": 11793
+      },
+      {
+        "path": "V6_BO/tests/workbuddy-static-publisher.test.js",
+        "sha256": "ed24aafc9c7359456f026cd119cbd3cbe510397c659de62d8f0a471ebe36bbf6",
+        "bytes": 32894
+      },
+      {
+        "path": "V6_BO/tests/workbuddy-static-site.test.js",
+        "sha256": "ef19c2df8c92bc3c8822e80a55ac7e85e89d863d01946695a84c1e50763c551b",
+        "bytes": 6946
+      },
+      {
+        "path": "V6_WEB/dist/assets/analysis.bundle.js",
+        "sha256": "d507fffd52d752d3f99dfe2f353981b47d199f5f0f168c51a7e2112c96c44350",
+        "bytes": 100027
+      },
+      {
+        "path": "V6_WEB/src/core/a-share-price-limit.js",
+        "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+        "bytes": 5134
+      }
+    ],
+    "repairs": [
+      "复用旧C06新科创最低买入量及明确未复权分价补丁",
+      "显式查询的助理历史DOM/筛选/游标跨概览刷新保留，原撤权和路由失效保持",
+      "原信号场地图24格分页覆盖全部原分组，列表/地图选择一致",
+      "测试注入历史K线补真实测试接收时钟，保留原产品时效拒绝与所有断言",
+      "用户明确授权后本地HTML预算2→8 MiB；JSON/快照/取件各层同步，并修复真实curl配置单行容量障碍",
+      "原地图24格标题被纵向挤压：保留完整标题行，重复单位由原aria-label与本页说明表达"
+    ],
+    "validation": {
+      "backendFocused": {
+        "pass": 63,
+        "fail": 0,
+        "skip": 0,
+        "receipt": "resumed-backend-focused.json"
+      },
+      "web": {
+        "pass": 43,
+        "fail": 0,
+        "skip": 0,
+        "rebuiltTrackedBundle": true,
+        "receipt": "resumed-web-tests.json"
+      },
+      "staticBuild": {
+        "pass": 19,
+        "fail": 0,
+        "skip": 0,
+        "receipt": "static-final-build-tests.json"
+      },
+      "staticAndTypes": {
+        "exitCode": 0,
+        "staticReceipt": "static-final-check.json",
+        "typesReceipt": "static-final-types.json"
+      },
+      "assistantNative": {
+        "uiAndUX": 27,
+        "http": 12,
+        "overlappingCountsNotSummed": true
+      },
+      "assistantFullBrowser": {
+        "exitCode": 0,
+        "viewports": [
+          1440,
+          390
+        ],
+        "emptyStateCases": 8,
+        "receipt": "assistant-history-resumed-browser.json"
+      },
+      "marketFullBrowser": {
+        "exitCode": 0,
+        "viewports": [
+          1366,
+          390
+        ],
+        "originalMarketCases": 40,
+        "maintenanceGroups": 16,
+        "receipt": "market-complete-resumed.json"
+      },
+      "signalFieldNative": {
+        "pass": 42,
+        "fail": 0,
+        "skip": 0,
+        "receipt": "resumed-signal-field-tests.json"
+      },
+      "originalOpportunityFullBrowser": {
+        "exitCode": 0,
+        "viewports": [
+          1440,
+          390
+        ],
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "originalJourneys": 4,
+        "groupBoundaryCases": 4,
+        "groupBoundaryViewports": [
+          1366,
+          390
+        ],
+        "titleReadabilityCases": 4,
+        "receipt": "opportunity-readable-final.json"
+      },
+      "actualStandalone": {
+        "bytes": 2095005,
+        "sha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+        "localHtmlLimitBytes": 8388608,
+        "releaseReserveBytes": 1024,
+        "remainingAfterReserve": 6292579,
+        "widths": [
+          390,
+          1440
+        ],
+        "receipt": "static-capacity-final-browser.json",
+        "providerCapacityVerified": false
+      },
+      "preCapacityStandalone": {
+        "bytes": 2095009,
+        "sha256": "9b2e5cc5b54b2296908f8561318498d3b0a5e303ecd9a8e016df3fcac4efe478",
+        "originalHardLimit": 2097152,
+        "originalReleaseReserve": 1024,
+        "remainingAfterReserve": 1119,
+        "widths": [
+          390,
+          1440
+        ],
+        "receipt": "resumed-static-browser.json"
+      },
+      "preTitleReadabilityOpportunityFullBrowser": {
+        "exitCode": 0,
+        "viewports": [
+          1440,
+          390
+        ],
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "receipt": "opportunity-full-resumed.json"
+      },
+      "capacity": {
+        "passed": 91,
+        "failed": 0,
+        "skipped": 0,
+        "receipt": "capacity-final-receipt.json",
+        "log": "capacity-final-tests.json",
+        "independentReview": "capacity-independent-final.json",
+        "originalConfigLineFailureRetained": "capacity-initial-curl-failure.json",
+        "actualCurlLoopback": true,
+        "platformRequests": 0
+      },
+      "titleReadability": {
+        "beforeTitleHeight": 7.75,
+        "requiredLineHeight": 15.6,
+        "afterMobileTitleHeight": 15.59375,
+        "beforeReceipt": "signal-field-labels-before.json",
+        "afterReceipt": "signal-field-readable-final.json",
+        "rootReviewedActualScreenshots": true,
+        "viewports": [
+          1366,
+          390
+        ]
+      }
+    },
+    "independentReview": {
+      "status": "no-blocking-finding",
+      "scope": "原维修成本、指标失效、C06数量/分价与最新dev共享保护",
+      "limitAlgorithmDifferentialCases": 2052,
+      "acceptedTickPrices": 27028,
+      "ruleCoverageNotCertified": true
+    },
+    "sourceRecovery": "已找到完整65节保存稿；第二份已找到657/658真实工程合并。原聊天真实性/日期不硬猜，已完成工程继承，停止重复追索，不重开原任务。",
+    "acceptance": "A04 only eligible after exact final complete L4 and actual browsers, review clearance and normal same-tree merge. Formal dev remains12/41 until then; after13/41. C06/E02 and other original items retain remaining conditions.",
+    "noNewFees": true,
+    "productionWrites": false,
+    "providerRequests": false,
+    "messages": false,
+    "trades": false,
+    "finalExactCIReceipt": "PR #834 metadata and immutable merge commit bind final source head, tested tree and actual run/job identities; local component checks are not claimed as full CI.",
+    "preCapacitySourceManifest": [
+      {
+        "path": "V6_BO/public/nova/discovery-map.mjs",
+        "sha256": "855a1297fecc9c9987b2dc3e6d2ecb49118cd2f5ddc0e30d3a7a2150345b80fe",
+        "bytes": 14967
+      },
+      {
+        "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+        "sha256": "8c72f2e00d11f2af1f153982bd1d3d669850d585756cf18409f65c11e1c0c0f5",
+        "bytes": 37249
+      },
+      {
+        "path": "V6_BO/public/sw.js",
+        "sha256": "4c14e18dd40709288ad11e267b96ed14a0aa5f5aa7ef9ba2a6d870de4eb03ac0",
+        "bytes": 7772
+      },
+      {
+        "path": "V6_BO/scripts/fayo-assistant-browser-check.js",
+        "sha256": "ad97126322098551f977915183bffdf0f80ff7e0587f7c5e0ef2f2c4889dfd6c",
+        "bytes": 22701
+      },
+      {
+        "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+        "sha256": "484539f6493759c8345894a2e92a1cea4ed9f151717c48c581b36a0867deba1f",
+        "bytes": 21840
+      },
+      {
+        "path": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+        "sha256": "db8983ec5d0cf7ad414e46bcd7f3aee5c708a30d0ffb81fbca2aa9f86c50b5b1",
+        "bytes": 27361
+      },
+      {
+        "path": "V6_BO/src/core/a-share-price-limit.js",
+        "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+        "bytes": 5134
+      },
+      {
+        "path": "V6_BO/src/core/paper-application-service.js",
+        "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+        "bytes": 49141
+      },
+      {
+        "path": "V6_BO/src/core/paper-fill-evidence.js",
+        "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+        "bytes": 7046
+      },
+      {
+        "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+        "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+        "bytes": 8086
+      },
+      {
+        "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+        "sha256": "b7dfeacd4d15d028fd81d4702988d1a91150d49682c91888fd0238fe47c1f877",
+        "bytes": 7711
+      },
+      {
+        "path": "V6_BO/tests/fixtures/c06-legacy-boundary-snapshots.json",
+        "sha256": "17dada9c2b146e2d52405d6dae6fb39c53475f92e72ed38bb630089de61bccb6",
+        "bytes": 17144
+      },
+      {
+        "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
+        "sha256": "b0e644f7b16d2faaf6ff5ccca246a39a81bb45dfcabce334aa957868f8ae86a2",
+        "bytes": 6368
+      },
+      {
+        "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
+        "sha256": "2b7e3734fc672c2326626a74cf24891e515fb084d4df183a53bf7e4a96aa0218",
+        "bytes": 14046
+      },
+      {
+        "path": "V6_BO/tests/helpers/signal-field-groups-browser-check.cjs",
+        "sha256": "686658edf3a5ae13e7205053c9365606d92eb1ba21f4a08f889d0e36d84279ef",
+        "bytes": 11029
+      },
+      {
+        "path": "V6_BO/tests/investment-assistant-ui.test.js",
+        "sha256": "0862b6922e26c4a4bae894fd2f8fcee7123aa97debe5d81bba7e34052f5cab71",
+        "bytes": 19727
+      },
+      {
+        "path": "V6_BO/tests/legacy-authority-integration.test.js",
+        "sha256": "fc62a5aaf16378cbc810368430b965cf6a07b42c49bdba488e643fc9f4eb8a02",
+        "bytes": 9373
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+        "sha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+        "bytes": 6713
+      },
+      {
+        "path": "V6_WEB/dist/assets/analysis.bundle.js",
+        "sha256": "d507fffd52d752d3f99dfe2f353981b47d199f5f0f168c51a7e2112c96c44350",
+        "bytes": 100027
+      },
+      {
+        "path": "V6_WEB/src/core/a-share-price-limit.js",
+        "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+        "bytes": 5134
+      }
+    ],
+    "capacityPolicy": {
+      "authorization": "User explicitly requested relaxing the size limit; bounded local8MiB adopted",
+      "htmlBytes": 8388608,
+      "jsonBytes": 50397184,
+      "snapshotPlainBytes": 50398208,
+      "snapshotEnvelopeBytes": 67197692,
+      "releaseHeadroomBytes": 1024,
+      "healthAndRecordsUnchanged": 4194304,
+      "providerLimit": "unverified",
+      "metadataOnlySnapshotInventory": true,
+      "originalPrivateCredentialsAndExactContentGuards": "preserved"
+    },
+    "scopeReview": {
+      "status": "no-blocking-finding",
+      "reviewer": "production_audit",
+      "original141PrimaryLedgerBlobUnchanged": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+      "trackedFilesDeleted": 0,
+      "historicalEvidenceAndBranchesPreserved": true,
+      "independentAdaptiveReaderPatchNotIncluded": true,
+      "mapTitleAndCountPreserved": true,
+      "hiddenSmallTextOnly": "归档证券",
+      "originalFullMapAssertionsPreserved": true
+    }
+  }
 }
