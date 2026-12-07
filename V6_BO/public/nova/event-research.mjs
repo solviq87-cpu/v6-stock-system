@@ -264,11 +264,18 @@ export function projectHotspotCatalysts(result,frame,sector,now=Date.now()){
   const title=typeof e.title==='string'?e.title.slice(0,1000):'';
   const codes=[...new Set(e.securities.filter(code=>leaders.has(code)))];
   const titleMatch=title.includes(sector);
-  if(!titleMatch&&!codes.length)continue;
+  // A correction may remove every original keyword and security association.
+  // Retain that verified local revision link as inactive evidence, not as a
+  // new catalyst. Never infer the earlier association from an incomplete chain.
+  const prior=p.chainComplete?p.versions.slice(0,-1).findLast(v=>
+    (typeof v.evidence.title==='string'&&v.evidence.title.slice(0,1000).includes(sector))||
+    v.evidence.securities.some(code=>leaders.has(code))):null;
+  if(!titleMatch&&!codes.length&&!prior)continue;
+  const removedAssociation=!!prior&&!titleMatch&&!codes.length;
   const clocks=[e.publishedAt,e.receivedAt,row.recordedAt];
-  const edition=e.kind==='revised'?e.revisedAt:e.firstObservedEditionRevisedAt;
+  const edition=e.kind==='original'?e.firstObservedEditionRevisedAt:e.revisedAt;
   let status='timely-clue';
-  if(row.current!==true||row.associated===false||e.kind==='retracted')status='inactive';
+  if(row.current!==true||row.associated===false||e.kind==='retracted'||removedAssociation)status='inactive';
   else if(!p.chainComplete||!clocks.every(time)||e.publishedAt>e.receivedAt||e.receivedAt>row.recordedAt||
      row.recordedAt>frame.at||(e.kind==='revised'&&!time(edition))||
      (edition!=null&&(!time(edition)||edition<e.publishedAt||edition>e.receivedAt||edition>frame.at)))status='unknown';
@@ -276,9 +283,10 @@ export function projectHotspotCatalysts(result,frame,sector,now=Date.now()){
   let url=null;try{const u=new URL(e.url);if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)url=u.href;}catch{}
   items.push({title,source:e.source,eventHash:row.eventHash,publishedAt:e.publishedAt??null,receivedAt:e.receivedAt,recordedAt:row.recordedAt,
    editionAt:edition??null,status,bodyScope:e.bodyScope,sourceDeclaredSupport:status==='timely-clue'&&row.eligibleForResearchSupport===true,
-   titleMatch,leaderCodes:codes,clues:p.clues.map(c=>c.label),url});
+   titleMatch,leaderCodes:codes,removedAssociation,
+   priorMatch:prior?{eventHash:prior.eventHash,title:prior.evidence.title}:null,clues:p.clues.map(c=>c.label),url});
  }
  return {status:'bounded-clues',asOf:frame.at,sector,marketRelative:Number.isFinite(group.relative)?group.relative:null,
-  inspected:result.rows.length,total:result.total,partial:result.nextOffset!==null||projected.excluded>0,
+  inspected:result.rows.length,total:result.total,partial:result.nextOffset!==null||projected.excluded>0||projected.rows.some(p=>!p.chainComplete),
   matching:items.length,items:items.slice(0,12),...flags};
 }

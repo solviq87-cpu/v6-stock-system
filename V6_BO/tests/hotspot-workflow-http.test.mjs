@@ -70,7 +70,7 @@ test('A47 existing editor news archive supplies only point-in-time hotspot clues
   securities:['600001'],publishedAt:start-2000,receivedAt:start-1000,revisedAt:null};
  const saved=journal.appendBatch(root,[original],{now:start-500}).results[0];
  journal.appendBatch(root,[{...original,sourceRevisionId:'v2',kind:'retracted',supersedes:saved.eventHash,
-  title:'半导体合成消息撤回',receivedAt:start+500,revisedAt:start+500}],{now:start+1000});
+  title:'原消息已撤回',securities:[],receivedAt:start+500,revisedAt:start+500}],{now:start+1000});
  const frame=at=>({at,day,groups:[{name:'半导体',relative:2,leaders:[{code:'600001'}]}]});
  const route=at=>'/api/research/news-evidence?asOf='+at+'&offset=0&limit=200';
  const before=await app.request(route(start-1000));assert.equal(before.body.ok,true);
@@ -82,8 +82,28 @@ test('A47 existing editor news archive supplies only point-in-time hotspot clues
  assert.equal(a.items[0].status,'timely-clue');assert.equal(a.items[0].sourceDeclaredSupport,false);
  assert.equal(a.items[0].eventHash,saved.eventHash);assert.equal(a.cause,'unknown');assert.equal(a.canTrade,false);
  assert.equal(b.items[0].status,'inactive');assert.equal(b.items[0].sourceDeclaredSupport,false);
+ assert.equal(b.items[0].titleMatch,false);assert.deepEqual(b.items[0].leaderCodes,[]);
+ assert.equal(b.items[0].removedAssociation,true);assert.equal(b.items[0].priorMatch.eventHash,saved.eventHash);
+ assert.equal(b.items[0].editionAt,start+500);
  assert.equal(projectHotspotCatalysts(late.body.result,frame(start),'半导体',start+3000).status,'unknown');
  assert.equal(projectHotspotCatalysts(early.body.result,frame(start),'医药',start+3000).status,'unknown');
  const viewer=await app.request(route(start),'GET',null,app.viewerToken);assert.equal(viewer.body.result,undefined);
  assert.deepEqual((await app.request(route(start))).body.result,early.body.result);
+});
+
+
+test('A47 corrected titles and securities cannot revive an earlier catalyst association',()=>{
+ const now=start+3000,hash=n=>String(n).repeat(64),group={name:'半导体',relative:2,leaders:[{code:'600001'}]};
+ const row=(n,extra)=>({sequence:n,eventHash:hash(n),recordedAt:start+n*100,current:true,associated:true,eligibleForResearchSupport:true,
+  evidence:{source:'eastmoney-fast-news',eventId:'corrected-fixture',kind:'original',supersedes:null,title:'半导体合成消息',body:'合成公告',bodyScope:'declared-body',securities:['600001'],publishedAt:start-100,receivedAt:start+n*50,revisedAt:null,...extra}});
+ const original=row(1,{}),revision=row(2,{kind:'revised',supersedes:hash(1),title:'修订后无关联',securities:[],revisedAt:start+80});
+ original.current=false;
+ const receipt=(rows,total=rows.length,nextOffset=null)=>({mode:'news-evidence-readonly',asOf:now,readonly:true,canTrade:false,canNotify:false,offset:0,total,nextOffset,rows});
+ const run=(rows,total,nextOffset)=>projectHotspotCatalysts(receipt(rows,total,nextOffset),{at:now,day,groups:[group]},'半导体',now);
+ const corrected=run([revision,original]);assert.equal(corrected.items.length,1);assert.equal(corrected.items[0].status,'inactive');
+ assert.equal(corrected.items[0].removedAssociation,true);assert.equal(corrected.items[0].priorMatch.eventHash,hash(1));
+ assert.equal(corrected.items[0].sourceDeclaredSupport,false);assert.equal(corrected.items[0].editionAt,start+80);
+ const incomplete=run([revision],2,1);assert.equal(incomplete.partial,true);assert.equal(incomplete.items.length,0);
+ const unrelated=run([{...original,current:true,evidence:{...original.evidence,title:'无关合成',securities:[]}}]);assert.equal(unrelated.items.length,0);
+ assert.equal(run([{...original,current:true}]).items[0].status,'timely-clue');
 });

@@ -86,10 +86,11 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',onDayChange,review=false,
     ...result.items.map(item=>h('div',{},h('strong',{},item.title||'标题未知'),
      note(labels[item.status]+' · '+item.source+' · '+(item.titleMatch?'标题提及板块':'')+(item.leaderCodes.length?' · 关联领涨样本 '+item.leaderCodes.join('、'):'')+
       ' · '+(item.sourceDeclaredSupport?'来源声明完整，未独立核实':'完整原文或有效支持未核实')),
+     item.removedAssociation?note('原修订曾关联此板块，当前版本已移除关联；不作当前催化。原标题：'+item.priorMatch.title):null,
      note('发布 '+clock(item.publishedAt)+' · 收录 '+clock(item.receivedAt)+' · 归档 '+clock(item.recordedAt)+(item.editionAt===null?'':' · 修订 '+clock(item.editionAt))),
      item.clues.length?note('文本线索：'+item.clues.join('、')):null,
      item.url?h('a',{href:item.url,target:'_blank',rel:'noopener noreferrer'},'原始来源'):note('原始链接未知'),
-     h('details',{},h('summary',{},'归档引用'),h('p',{style:'overflow-wrap:anywhere'},item.eventHash)))),
+     h('details',{},h('summary',{},'归档引用'),h('p',{style:'overflow-wrap:anywhere'},item.eventHash),item.priorMatch?h('p',{style:'overflow-wrap:anywhere'},'曾关联的修订 '+item.priorMatch.eventHash):null))),
     result.items.length?null:note('本次有界档案未匹配到线索；催化仍未知。'));
   }catch{if(active())catalystOutput.replaceChildren(note('新闻证据读取失败或权限已改变；催化未知。'));}
   finally{catalystRead.disabled=false;}
