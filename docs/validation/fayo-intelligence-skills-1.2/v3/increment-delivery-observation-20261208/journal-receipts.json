@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "source": "Existing production archives read without collection, recomputation, notifications or trading.",
+  "transfers": {
+    "files": 9,
+    "fullByteLengthAndSha256Verified": true,
+    "privateRawCopiedOnlyOutsideRepository": true
+  },
+  "originalReader": {
+    "path": "V6_BO/src/core/research-workspace-store.js",
+    "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+    "sourceCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+    "sourceTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+    "entry": "readEventReceipt",
+    "scope": "Eight unchanged original journal records in three private local directories. The current original reader verified sequence, previousHash, canonical body/input hashes, revision/request/time/research flags, and local read snapshot consistency.",
+    "sourceFilesystemPermissionsVerified": false,
+    "localCopyPermissions": "0700 directories; 0600 files.",
+    "productionRestoreOrCutoverPerformed": false,
+    "sourceStoppedWriterSnapshotClaimed": false
+  },
+  "journalGroups": [
+    {
+      "relativeSource": "daily-pick-research/2026-12-04",
+      "verification": "verified",
+      "events": 2,
+      "bytes": 6287,
+      "readCost": {
+        "attempts": 1,
+        "completeBufferReads": 2,
+        "completeBufferBytes": 6287
+      },
+      "rows": [
+        {
+          "sequence": 1,
+          "kind": "diagnostic",
+          "type": "daily-pick-freeze",
+          "recordedAt": "2026-12-04T02:06:59.161Z",
+          "day": "2026-12-04",
+          "status": "unavailable",
+          "selectedCount": 0,
+          "controlCount": 0,
+          "factCount": null,
+          "fillCount": null,
+          "scenarioCount": null,
+          "counts": null,
+          "scan": {
+            "blockedBeforeRanking": 0,
+            "enabled": true,
+            "examined": 0,
+            "qualified": 0,
+            "selected": 0,
+            "status": "unconfirmed",
+            "unassessed": 0,
+            "validQuotes": 0
+          },
+          "health": null
+        },
+        {
+          "sequence": 2,
+          "kind": "diagnostic",
+          "type": "daily-pick-outcomes",
+          "recordedAt": "2026-12-04T04:53:06.021Z",
+          "day": "2026-12-04",
+          "status": null,
+          "selectedCount": null,
+          "controlCount": null,
+          "factCount": 0,
+          "fillCount": 0,
+          "scenarioCount": 0,
+          "counts": {
+            "down": 0,
+            "flat": 0,
+            "observed": 0,
+            "pending": 0,
+            "selected": 0,
+            "unknown": 0,
+            "up": 0
+          },
+          "scan": null,
+          "health": {
+            "keys": [
+              "coverage",
+              "day",
+              "down",
+              "observed",
+              "peakLagMs",
+              "selected",
+              "zeroBasis",
+              "zeroObservedSessions"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "relativeSource": "daily-pick-research/2026-12-07",
+      "verification": "verified",
+      "events": 4,
+      "bytes": 14432,
+      "readCost": {
+        "attempts": 1,
+        "completeBufferReads": 4,
+        "completeBufferBytes": 14432
+      },
+      "rows": [
+        {
+          "sequence": 1,
+          "kind": "diagnostic",
+          "type": "daily-pick-freeze",
+          "recordedAt": "2026-12-07T05:09:24.230Z",
+          "day": "2026-12-07",
+          "status": "unavailable",
+          "selectedCount": 0,
+          "controlCount": 0,
+          "factCount": null,
+          "fillCount": null,
+          "scenarioCount": null,
+          "counts": null,
+          "scan": {
+            "blockedBeforeRanking": 0,
+            "enabled": true,
+            "examined": 0,
+            "qualified": 0,
+            "selected": 0,
+            "status": "unconfirmed",
+            "unassessed": 0,
+            "validQuotes": 0
+          },
+          "health": null
+        },
+        {
+          "sequence": 2,
+          "kind": "diagnostic",
+          "type": "daily-pick-freeze",
+          "recordedAt": "2026-12-07T06:26:49.705Z",
+          "day": "2026-12-07",
+          "status": "unavailable",
+          "selectedCount": 0,
+          "controlCount": 0,
+          "factCount": null,
+          "fillCount": null,
+          "scenarioCount": null,
+          "counts": null,
+          "scan": {
+            "blockedBeforeRanking": 0,
+            "enabled": true,
+            "examined": 0,
+            "qualified": 0,
+            "selected": 0,
+            "status": "unconfirmed",
+            "unassessed": 0,
+            "validQuotes": 0
+          },
+          "health": null
+        },
+        {
+          "sequence": 3,
+          "kind": "diagnostic",
+          "type": "daily-pick-freeze",
+          "recordedAt": "2026-12-07T06:56:49.179Z",
+          "day": "2026-12-07",
+          "status": "unavailable",
+          "selectedCount": 0,
+          "controlCount": 0,
+          "factCount": null,
+          "fillCount": null,
+          "scenarioCount": null,
+          "counts": null,
+          "scan": {
+            "blockedBeforeRanking": 0,
+            "enabled": true,
+            "examined": 0,
+            "qualified": 0,
+            "selected": 0,
+            "status": "unconfirmed",
+            "unassessed": 0,
+            "validQuotes": 0
+          },
+          "health": null
+        },
+        {
+          "sequence": 4,
+          "kind": "diagnostic",
+          "type": "daily-pick-outcomes",
+          "recordedAt": "2026-12-07T08:45:48.450Z",
+          "day": "2026-12-07",
+          "status": null,
+          "selectedCount": null,
+          "controlCount": null,
+          "factCount": 0,
+          "fillCount": 0,
+          "scenarioCount": 0,
+          "counts": {
+            "down": 0,
+            "flat": 0,
+            "observed": 0,
+            "pending": 0,
+            "selected": 0,
+            "unknown": 0,
+            "up": 0
+          },
+          "scan": null,
+          "health": {
+            "keys": [
+              "coverage",
+              "day",
+              "down",
+              "observed",
+              "peakLagMs",
+              "selected",
+              "zeroBasis",
+              "zeroObservedSessions"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "relativeSource": "research-workspace",
+      "verification": "verified",
+      "events": 2,
+      "bytes": 216448,
+      "readCost": {
+        "attempts": 1,
+        "completeBufferReads": 2,
+        "completeBufferBytes": 216448
+      },
+      "rows": [
+        {
+          "sequence": 1,
+          "kind": "analysis",
+          "type": null,
+          "recordedAt": "2026-11-24T02:00:39.880Z",
+          "day": null,
+          "status": null,
+          "selectedCount": null,
+          "controlCount": null,
+          "factCount": null,
+          "fillCount": null,
+          "scenarioCount": null,
+          "counts": null,
+          "scan": null,
+          "health": null
+        },
+        {
+          "sequence": 2,
+          "kind": "diagnostic",
+          "type": null,
+          "recordedAt": "2026-11-24T02:00:39.914Z",
+          "day": null,
+          "status": "completed",
+          "selectedCount": null,
+          "controlCount": null,
+          "factCount": null,
+          "fillCount": null,
+          "scenarioCount": null,
+          "counts": null,
+          "scan": null,
+          "health": null
+        }
+      ]
+    }
+  ],
+  "dailyPickFindings": {
+    "observedDays": [
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "freezeEvents": 4,
+    "allFreezeStatusUnavailable": true,
+    "selectedTotal": 0,
+    "outcomeEvents": 2,
+    "observedOutcomeTotal": 0,
+    "factRows": 0,
+    "fillRows": 0,
+    "scenarioRows": 0,
+    "recordedBlockCategories": [
+      "same-day market evidence unavailable",
+      "no source strategy candidates",
+      "one freeze also records a no-position market state"
+    ],
+    "maturedReturnEvidenceInTheseOriginalCohorts": {
+      "T+1": 0,
+      "T+3": 0,
+      "T+5": 0,
+      "T+10": 0,
+      "T+20": 0
+    },
+    "meaning": "These are valid records of no available selections; neither passing time nor an outcomes event with zero observations creates a mature performance cohort. No assertion is made that every possible configured external cohort location was inventoried."
+  },
+  "researchWorkspace": {
+    "events": 2,
+    "recordedOn": "2026-11-24",
+    "analysisEvents": 1,
+    "diagnosticEvents": 1,
+    "internalStageStatus": [
+      {
+        "stage": "校验研究输入",
+        "status": "completed"
+      },
+      {
+        "stage": "行情与上下文采集",
+        "status": "completed"
+      },
+      {
+        "stage": "保存原始行情",
+        "status": "completed"
+      },
+      {
+        "stage": "分析与复访登记",
+        "status": "completed"
+      },
+      {
+        "stage": "封存研究工作区",
+        "status": "completed"
+      }
+    ],
+    "blockerCount": 2,
+    "meaning": "Five recorded internal research steps completed for one historical analysis. This is not evidence for six exchange-day phases, whole-market queue performance, handset delivery or continuous availability."
+  },
+  "closeReviewDirectoryDates": [
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+  ],
+  "closeReviewActuallyRead": {
+    "day": "2026-12-07",
+    "receivedAt": "2026-12-07T17:26:47.031000Z",
+    "source": "东方财富",
+    "reasonCount": 51,
+    "retainedCount": 3,
+    "seatsStatus": "pending",
+    "seatCount": 0,
+    "sealed": {
+      "status": "observed-unverified",
+      "complete": true,
+      "tradeDate": "2026-12-07",
+      "requestedDate": "2026-12-07",
+      "fetchedCount": 51,
+      "totalCount": 51,
+      "partial": false,
+      "invalidCount": 0,
+      "sourceTimestamp": null,
+      "dateMatched": true,
+      "recordCount": 51
+    },
+    "broken": {
+      "status": "observed-unverified",
+      "complete": true,
+      "tradeDate": "2026-12-07",
+      "requestedDate": "2026-12-07",
+      "fetchedCount": 23,
+      "totalCount": 23,
+      "partial": false,
+      "invalidCount": 0,
+      "sourceTimestamp": null,
+      "dateMatched": true,
+      "recordCount": 23
+    }
+  },
+  "closeReviewMeaning": "The 2026-12-07 archive contains same-date complete 51-row sealed and 23-row broken pools, but both source status values remain observed-unverified and sourceTimestamp is null; seats remain pending. Do not reuse the old blanket claim that every archive remains on 2026-12-04/partial, or promote this current archive into a fully verified market path.",
+  "signalEvidenceDirectoryDateCount": 8,
+  "signalEvidenceBoundary": "Date-directory presence only; no per-security records, valid-signal denominator or performance results are inferred from this count.",
+  "privacy": "Only aggregates, dates, statuses and original-reader provenance are published. No securities, user research inputs, private event hashes, prices, holdings, recipients or raw journal contents are published."
+}

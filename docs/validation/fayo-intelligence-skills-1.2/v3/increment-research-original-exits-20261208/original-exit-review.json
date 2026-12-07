@@ -1,0 +1,1165 @@
+{
+  "schemaVersion": 1,
+  "scope": "original41-C07-D02-D03-D05-D07-and-related-F06-current-original-consumer-review",
+  "clientReviewDate": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "implementationHead": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "implementationTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+  "node": "v24.22.3",
+  "originalTaskbook": {
+    "libraryId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "version": 0,
+    "localExactReadSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "sourceRequirementCopiedVerbatim": true
+  },
+  "acceptanceProposal": {
+    "newAcceptedOriginal41Ids": [
+      "D05"
+    ],
+    "remainPending": [
+      "C07",
+      "D02",
+      "D03",
+      "D07",
+      "F06"
+    ],
+    "authority": "proposal-for-integration-owner-independent-review; no main ledger or original141 authority modified",
+    "effectiveOn": "integration owner verifies source identities, exact combined tree required gates and original requirement mapping",
+    "notCertified": [
+      "any actual strategy promotion",
+      "actual independent financial gain",
+      "complete daily T+10/T+20 fair selection outcomes",
+      "production risk reader ready",
+      "production deployment",
+      "physical device or delivery"
+    ]
+  },
+  "D05": {
+    "originalRequirement": "D05 新旧策略竞争及生命周期。沿原四套策略注册、候选研究及发布管理，核查版本、研究/影子/候选/正式状态、对照与退役、晋级失败回退；只补V3真正独有的Champion-Challenger控制和证据，不重复原141策略治理。退出：同窗真实增益、成本及风险合格后才受控审批；历史策略及原版本可以读回，自动优化不得直接生产生效。",
+    "recommendation": "original-conditional-control-exit-satisfied",
+    "interpretation": "同窗真实增益、成本及风险合格后才受控审批 is a necessary approval gate, not an instruction to manufacture a profitable trial or perform a promotion for acceptance. Every original condition is mapped below; actual promotion remains denied without its original input receipts.",
+    "clauseReview": [
+      {
+        "clause": "沿原四套策略注册；核查版本、研究/影子/候选/正式状态",
+        "originalMapping": "V3-M13/M23",
+        "actualConsumer": [
+          "strategy-health-monitor.strategyHealth",
+          "factor-shadow-evolution.evolveShadowFactors",
+          "learning-profile-registry.createRegistry",
+          "shortline/store.shortlineJob"
+        ],
+        "observed": "四策略按原系统身份及版本分别审查。影子权重与研究 active 参数明确不成为正式策略。数值候选须原冻结与五关，正式批准仍由原编辑权限入口持锁完成。",
+        "proof": [
+          "strategy-governance-review.test.js",
+          "factor-shadow-evolution.test.js",
+          "learning-profile.test.js",
+          "fayo-model-governance-integration.test.js"
+        ],
+        "satisfied": true
+      },
+      {
+        "clause": "对照；Champion-Challenger 同条件",
+        "originalMapping": "V3-M24",
+        "actualConsumer": [
+          "factor-model-comparison.compareShadowVersions",
+          "fayo-research-governance.modelComparison",
+          "native-strategy-experiment"
+        ],
+        "observed": "使用原版本、同候选/同信号时点、成本与可比数据口径；数值比较按事前冻结的观察/结算窗口，训练/验证已用样本不得进入独立队列；错数据/成本/版本与重复结算不能比较。",
+        "proof": [
+          "factor-model-comparison.test.js",
+          "fayo-model-governance-integration.test.js",
+          "native-strategy-experiment-lifecycle.test.js"
+        ],
+        "satisfied": true
+      },
+      {
+        "clause": "同窗真实增益、成本及风险合格后才受控审批",
+        "originalMapping": "V3-M24",
+        "actualConsumer": [
+          "fayo-research-governance.prospectiveComparison",
+          "fayo-research-governance.modelComparison",
+          "fayo-research-governance.validNativeReview",
+          "shortline/store.shortlineJob"
+        ],
+        "observed": "原净结算与成本压力仅满足描述性增益；完整原计划分母、独立队列和实际封存之后的可信风险回读缺任何一项均拒绝。原生内部 reader 可提供符合时点/版本/指纹/范围的证据，HTTP payload 的 reader 字符串/approvalEligible 无效；仍需原五关和人工批准。",
+        "proof": [
+          "fayo-model-governance-integration.test.js",
+          "learning-profile.test.js"
+        ],
+        "satisfied": true,
+        "actualMarketGainVerified": false,
+        "actualCandidateApproved": false
+      },
+      {
+        "clause": "预设门禁；独立留出与失败留存",
+        "originalMapping": "V3-M24",
+        "actualConsumer": [
+          "fayo-research-governance.registerModelTrials",
+          "fayo-research-governance.closeModelTrials",
+          "learning-profile-registry.testHoldout"
+        ],
+        "observed": "原候选生成时由 store 登记试验，不采信调用方补填；拒绝重叠和回填旧候选，完整计划中的未成交/未结算保持分母缺口。一次试验封存后不得靠修证/删计划或失败批准重取留出。",
+        "proof": [
+          "fayo-model-governance-integration.test.js",
+          "learning-profile.test.js"
+        ],
+        "satisfied": true
+      },
+      {
+        "clause": "衰减、退役、重新验证",
+        "originalMapping": "V3-M23",
+        "actualConsumer": [
+          "strategy-health-monitor.strategyHealth",
+          "factor-shadow-evolution.evolveShadowFactors",
+          "learning-profile-registry.promote",
+          "learning-profile-registry.rollback"
+        ],
+        "observed": "四体系衰减与回撤生成独立人工复核；影子退化/冷却/恢复只用原时间之后的新证据，恢复期不能充当新候选留出。研究回滚隔离旧候选，后续重新晋级必须新冻结实验，不能复用旧成功留出。",
+        "proof": [
+          "strategy-governance-review.test.js",
+          "factor-shadow-evolution.test.js",
+          "factor-shadow-archive-audit.test.js",
+          "fayo-a-learning-registry-history.test.js"
+        ],
+        "satisfied": true
+      },
+      {
+        "clause": "晋级失败回退",
+        "originalMapping": "V3-M23/M24",
+        "actualConsumer": [
+          "learning-profile-registry.createRegistry",
+          "shortline/store.shortlineJob"
+        ],
+        "observed": "发布失败不改变原 active；revision/CAS/原锁及发布前复核保留原证据。数值批准失败仅持久化一次封存前状态，不应用失败 reducer 的权重或批准。研究显式 rollback 回 baseline，历史事件保留。",
+        "proof": [
+          "learning-profile.test.js",
+          "fayo-a-learning-registry-publication.test.js",
+          "fayo-model-governance-integration.test.js"
+        ],
+        "satisfied": true
+      },
+      {
+        "clause": "历史策略及原版本可以读回",
+        "originalMapping": "V3-M23",
+        "actualConsumer": [
+          "learning-profile-registry.status",
+          "learning-profile-registry.activeProfile",
+          "learning-profile-registry.verify",
+          "research-workspace.workspaceView"
+        ],
+        "observed": "合法旧研究晋级/回滚历史完整回读、重放核验，旧版本重复晋级历史可读而新重用被拒绝。本轮精确真实旧 journal 也保持四体系原版本，原 cutoff 与当前 cutoff 同一 run、同一16尝试，无重写。",
+        "proof": [
+          "fayo-a-learning-registry-history.test.js",
+          "original-archive-readback.json"
+        ],
+        "satisfied": true
+      },
+      {
+        "clause": "自动优化不得直接生产生效",
+        "originalMapping": "V3-M23/M24",
+        "actualConsumer": [
+          "factor-shadow-evolution.evolveShadowFactors",
+          "learning-profile-registry.activeProfile",
+          "strategy-health-monitor.strategyHealth",
+          "shortline/store.shortlineJob"
+        ],
+        "observed": "影子、研究 active、健康复核均保留 canTrade:false / changesProduction:false 或 productionWeightsChanged:false；可信比较资格也不自动授予执行批准。未有本轮生产/账户配置/参数写入。",
+        "proof": [
+          "factor-shadow-evolution.test.js",
+          "strategy-governance-review.test.js",
+          "learning-profile.test.js",
+          "fayo-model-governance-integration.test.js"
+        ],
+        "satisfied": true
+      }
+    ],
+    "actualProductionReader": {
+      "rgScope": "V6_BO/src",
+      "observedProductionBindings": 0,
+      "onlySourceUse": [
+        "src/research/shortline/store.mjs native optional dependency",
+        "src/core/fayo-research-governance.js original verifier"
+      ],
+      "missingReaderStatus": "missing-independent-cohort-and-original-risk-review",
+      "actualCandidateApprovalAllowed": false,
+      "limit": "Trusted reader success is tested only in isolated original-store fixtures. No deployed reader or real risk receipt is claimed."
+    },
+    "original141Boundary": "Existing strategy governance/stop/release controls are inherited and tested, not reimplemented or re-registered. The proposed acceptance covers the original V3-only review and conditional control clauses."
+  },
+  "C07": {
+    "originalRequirement": "C07 公平基准、盲测与样本外。复用既有回测、实验、历史研究和原策略注册，补齐历史股票池、训练截止、验证/测试隔离、封存预测、全样本/失败样本、基准、成本、交易限制和统计区间。确认无未来函数、幸存者偏差的已知风险及模型历史记忆局限；不同市场环境分开。退出：独立样本外证据足够才允许研究排名/晋级；否则保持研究状态和真实不确定性。",
+    "recommendation": "pending-original-experiment-inputs",
+    "currentEvidence": "Original strict chain and current workspace/coverage/protocol consumers read exactly two preserved real events; 16 original attempts have zero observed or modeled outcomes. Four current horizon-5 attempts share one candidate/security and one signal day, not four independent samples. Original benchmark is null and no blindReviewPlans are present.",
+    "satisfied": "Research/unknown gating, preregistered original paper identity and all attempts preserved; no research ranking or promotion capability granted.",
+    "uncoveredOriginalClauses": [
+      "A complete historical eligible pool and security-status coverage for the claimed experiment",
+      "Training cutoff plus isolated validation/test and frozen predictions of an independently evaluated model",
+      "All attempted/failed candidates with original comparable benchmark, costs/execution constraints and uncertainty across declared regimes",
+      "Actual journal preregistration of the independent blind plan; model historical-memory risk cannot be disproved by input hashes"
+    ],
+    "whyNotD05Equivalent": "Its body explicitly asks to supplement experiment inputs and evidence. Verifying the conditional ranking gate does not supply the missing historical pool or independent study. No positive alpha is required; a valid negative/uncertain independent study would qualify."
+  },
+  "D02": {
+    "originalRequirement": "D02 财务质量、市场结构及跨资产研究。继承原财报单位、修订、商誉、可比性、行业结构、跨资产时间和同主体研究的修复；沿原任务检查剩余独有字段、原文可得时点、报告期、单位、主体、跨市场错时、成分及统计样本。退出：合法真实数据和消费者有回执；无覆盖不输出确定性或伪造关联。",
+    "recommendation": "pending-specific-original-source-coverage",
+    "inheritedActualReceipts": [
+      {
+        "path": "docs/function-integration/validation/financial-real-review.json",
+        "scope": "one original CNINFO PDF local inspect-once; 16 bound cells and current-period arithmetic; no independently certified issuer/PIT/comparability",
+        "originalPdfSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
+        "originalBytes": 193430,
+        "originalPages": 12,
+        "rawInputPresentForCurrentReplay": false,
+        "currentRawParserRerun": false
+      },
+      {
+        "path": "docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
+        "scope": "four-page original public PDF parsing succeeded; official catalogue unavailable at that receipt; actual original CLI import false",
+        "originalPdfSha256": "9632e97bf4d7fe5c14ea5df8a21e934361cebd9ca77f41313f53ca39cc9bf533",
+        "originalBytes": 140330,
+        "rawInputPresentForCurrentReplay": false,
+        "currentRawParserRerun": false
+      },
+      {
+        "path": "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+        "scope": "two original SZSE monthly reports via original parser/archive/CLI/journal; limited monthly turnover comparison",
+        "symbol": "159915",
+        "earlierMonth": "2025-03",
+        "laterMonth": "2025-04",
+        "turnoverRatio": 1.2721603759077298,
+        "journalRecordId": "3da6d012420e34ff0a4f13d736a9fea5496d934abfadce131a548dc316ded548",
+        "actualArchivedAt": 1796300099612,
+        "pointInTime2025Certified": false,
+        "rawInputPresentForCurrentReplay": false,
+        "currentOriginalJournalRerun": false
+      }
+    ],
+    "currentFieldAudit": [
+      {
+        "family": "audit / concentration / segment / impairment",
+        "alreadyImplemented": "Exact bounded source statements, declared period/subject/unit, zero versus missing, conflict and location guards; current original tests pass",
+        "stillUncovered": "Complete actual original reports/attachments, auditor/entity/consolidation/revision identity and empirical counterpart samples for claimed fields"
+      },
+      {
+        "family": "forecast corrections and formal realized statements",
+        "alreadyImplemented": "Original numbered references, source-visible prefixes, issuer and accounting interval gates; exact bounded declared values separate from formal cells",
+        "stillUncovered": "Actual same-issuer complete original chain and comparable accounting basis; no inferred forecast midpoint or surprise"
+      },
+      {
+        "family": "sector membership / weights / returns",
+        "alreadyImplemented": "Original fixed basket includes removed members; duplicate/overflow safeguards and original strong consumer are tested",
+        "stillUncovered": "Actual full effective member identities, weights/returns and first-known evidence; current projections omit complete vectors"
+      },
+      {
+        "family": "ETF monthly turnover",
+        "alreadyImplemented": "Existing real limited consumer receipt records one descriptive monthly comparison; copied receipt not counted as fresh acquisition",
+        "stillUncovered": "Same-time original NAV/market price/units/shares when those fields are claimed; turnover is not net fund flow"
+      },
+      {
+        "family": "A/H / macro-industry / common stress",
+        "alreadyImplemented": "Original identity/FX/open-market/calendar/source-clock and preregistered cohort gates exist; current source tests pass",
+        "stillUncovered": "Actual mapped issuer-rights/FX paired quotes, declared industry panel, or complete common-time stress sources and original preregistration"
+      }
+    ],
+    "currentRawAvailability": "The historical /workspace/fayo-resume-evidence/next/{financial,crossasset} paths named by the old receipts do not exist in this environment; repository preserves receipt summaries, not those raw source originals. No new source fetch or reconstructed original journal is claimed.",
+    "whyPending": "The original exit asks for legal real data and consumer receipts. Existing receipts satisfy their narrow stated fields; they do not cover every remaining original field/identity/sample clause. No requirement of positive strategy return is added."
+  },
+  "D03": {
+    "originalRequirement": "D03 模型评价、标签、反证和统计。原成熟标签/因果时点/数值边界已做部分继承；补齐剩余独有的配对基准、分层样本外、重叠标签、时间错位安慰剂、条件排列、概率校准、排序质量、样本权重、极端值和分布外拒绝。退出：固定数据/版本/窗口、独立可复现实验、结果及不确定性；不自动改正式策略参数。",
+    "recommendation": "pending-independent-experiment-inputs",
+    "originalStage4ConsumerDispositions": [
+      {
+        "originalStage4Id": "E04",
+        "integration": "original-consumer-connected",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "original-numeric-model-needs-twelve-eligible-mature-rows",
+        "originalFunction": "public/nova/shortline/numeric-factors.fitNumericModel / numericScore",
+        "contract": "original numeric missing values versus true zero, training labels and source cutoff",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "E05",
+        "integration": "original-consumer-connected",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "original-numeric-input-unavailable",
+        "originalFunction": "research-interaction-study.interactionGainStudy",
+        "contract": "original frozen candidate, original train/test entry boundaries, validation excluded, no final-test selection",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "E06",
+        "integration": "named-candidate-not-adopted",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "no-original-matching-event-probability-producer",
+        "originalFunction": "research-crosswindow-consistency.checkNestedPredictions",
+        "contract": "no-original-matching-event-probability-producer",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "E08",
+        "integration": "original-consumer-connected",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "original-numeric-model-needs-twelve-eligible-mature-rows",
+        "originalFunction": "research-group-learning.fitOutOfDistributionBoundary",
+        "contract": "training-only OOD thresholds and later-input rejection",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "F01",
+        "integration": "named-candidate-not-adopted",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "real-event-window-and-predeclared-cluster-preserving-placebo-not-supplied",
+        "originalFunction": "research-stats-validity.placeboShift",
+        "contract": "real-event-window-and-predeclared-cluster-preserving-placebo-not-supplied",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "F02",
+        "integration": "named-candidate-not-adopted",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "exchangeability-strata-and-preregistered-test-not-supplied",
+        "originalFunction": "research-stats-validity.conditionalPermutation",
+        "contract": "exchangeability-strata-and-preregistered-test-not-supplied",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "F04",
+        "integration": "original-consumer-connected",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "original-common-cohorts-not-supplied",
+        "originalFunction": "research-stats-validity.neweyWest",
+        "contract": "source-checked same-candidate daily-cluster means; exact cost/version/provider/identity",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "F05",
+        "integration": "original-consumer-connected",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "original-common-cohorts-not-supplied",
+        "originalFunction": "research-stats-validity.pairedClusterInterval",
+        "contract": "paired same-day cluster intervals, not independent security counts",
+        "actualIndependentEffectVerified": false
+      },
+      {
+        "originalStage4Id": "F08",
+        "integration": "original-consumer-connected",
+        "currentActualArchiveStatus": "unknown",
+        "currentActualArchiveReason": "original-common-cohorts-not-supplied",
+        "originalFunction": "research-stats-validity.leaveOneOutInfluence",
+        "contract": "same frozen complete paired daily cohort extreme-day influence",
+        "actualIndependentEffectVerified": false
+      }
+    ],
+    "currentActualArchive": "The preserved public journal contains no original shortline numerical archive or matched paired-cohort collection. Current original validation consumer returns explicit unknown for all nine items. It does not promote the one paper protocol to a blind independent model study.",
+    "satisfied": "Six actual consumers, three named prerequisite-based non-adoptions, current numerical/oracle and original integration tests. Unknown and failure denominators remain visible.",
+    "uncoveredOriginalClauses": [
+      "Fixed complete actual model/candidate data, versions and independent windows with source-known cutoff",
+      "Paired baseline and stratified sample-out-of-sample results plus overlap/effective sample and uncertainty",
+      "Real event definition and predeclared cluster-preserving placebo shifts for F01",
+      "Justified exchangeability strata and preregistered conditional test for F02",
+      "Same-semantic original event probability producer for E06; no pseudo-probability from unrelated scores",
+      "Actual calibration/ranking/weight/OOD target evidence, not synthetic numeric success"
+    ],
+    "nonAdoptionMeaning": "E06/F01/F02 are explicitly retained original research candidates lacking necessary inputs; non-adoption is not evidence that the methods are ineffective. No requirement forces installing or wiring a method to unrelated data."
+  },
+  "D07": {
+    "originalRequirement": "D07 真实选股质量及复盘剩余证据。原冻结信号、真实日历、T+1/3/5及补采退避、历史价格隔离已做成果继承；补V3额外T+10/20、成熟日期/来源与策略归因、失败及未入选对照的独有缺口。逐日保留当时完整样本，冻结记录不以后来数据改写；收益、价格变化和可执行结果区分。退出：真实成熟数据和公平比较回执。未到期不补造数据、不算完成；原141同一复盘要求交叉引用。",
+    "recommendation": "pending-real-maturity-and-fair-control-evidence",
+    "actualFrozenPickSelectedListAvailable": false,
+    "actualLongHorizonFairComparisonAvailable": false,
+    "paperArchiveOriginalHorizons": [
+      1,
+      5,
+      20,
+      60
+    ],
+    "paperArchiveIsDailyPickProtocol": false,
+    "maturityReadback": [
+      {
+        "originalPaperHorizon": 1,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-02",
+        "evaluationDueAt": 1796195400000,
+        "dueAtShanghai": "2026-12-02T15:10:00+08:00",
+        "calendarState": "calendar-due-without-admissible-outcome",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      },
+      {
+        "originalPaperHorizon": 5,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-08",
+        "evaluationDueAt": 1796713800000,
+        "dueAtShanghai": "2026-12-08T15:10:00+08:00",
+        "calendarState": "not-yet-due",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      },
+      {
+        "originalPaperHorizon": 20,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-29",
+        "evaluationDueAt": 1798528200000,
+        "dueAtShanghai": "2026-12-29T15:10:00+08:00",
+        "calendarState": "not-yet-due",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      },
+      {
+        "originalPaperHorizon": 60,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": null,
+        "evaluationDueAt": null,
+        "dueAtShanghai": null,
+        "calendarState": "calendar-unknown",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      }
+    ],
+    "engineeringAlreadyPresent": "Original daily-pick windows, review-case index and selected-strategy evaluation read 1/3/5/10/20. Current original tests include real temporary filesystem/scheduler operations with marked synthetic fixtures.",
+    "sharedLongComparisonGap": {
+      "module": "V6_BO/src/core/pick-review-diagnostics.js#dailyDiagnostics",
+      "observed": "baseline/without comparison, failureCounts and controls use windows[0] (T+1).",
+      "relatedModule": "V6_BO/src/core/strategy-health-monitor.js#frozenPickStrategyEvaluation",
+      "relatedObservation": "Iterates 1/3/5/10/20 but only selected rows; it is not long-window fair baseline/without comparison.",
+      "originalProtocol": "V6_BO/src/core/pick-review-protocol.js#registration declares primary T+1 and horizons 1/3/5",
+      "owner": "original141 B21/B22/L22 original frozen-pick responsibility; only cross-referenced here",
+      "changedHere": false
+    },
+    "uncoveredOriginalClauses": [
+      "Actual daily complete selected/failed/nonselected control freeze with strategy/version and original before-result provenance",
+      "Mature original T+10/T+20 prices/source/receipt times and complete interval evidence",
+      "Fair comparable control and execution/cost attribution under the original frozen plan"
+    ],
+    "noBackfill": "No T+10 protocol, later prices or independent benchmark inserted into the older 1/5/20/60 paper journal. Calendar expiry alone is not an admissible observed return."
+  },
+  "F06": {
+    "originalRequirement": "F06 成熟周期、真实收益研究与现场条件。真实交易日及到期T+1/3/5/10/20按原冻结计划验证；合法历史、样本外、交易成本、真实手机、真实送达、生产恢复和长期运行分别记录。不能用今天周末的旧行情或模拟结果提前签收。没有自然条件时继续可独立开展的工程收口，不重复刷新、不编结果。",
+    "recommendation": "pending-nature-and-original-on-site-receipts",
+    "researchReadback": [
+      {
+        "originalPaperHorizon": 1,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-02",
+        "evaluationDueAt": 1796195400000,
+        "dueAtShanghai": "2026-12-02T15:10:00+08:00",
+        "calendarState": "calendar-due-without-admissible-outcome",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      },
+      {
+        "originalPaperHorizon": 5,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-08",
+        "evaluationDueAt": 1796713800000,
+        "dueAtShanghai": "2026-12-08T15:10:00+08:00",
+        "calendarState": "not-yet-due",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      },
+      {
+        "originalPaperHorizon": 20,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-29",
+        "evaluationDueAt": 1798528200000,
+        "dueAtShanghai": "2026-12-29T15:10:00+08:00",
+        "calendarState": "not-yet-due",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      },
+      {
+        "originalPaperHorizon": 60,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": null,
+        "evaluationDueAt": null,
+        "dueAtShanghai": null,
+        "calendarState": "calendar-unknown",
+        "actualOutcomes": 0,
+        "unknown": 4,
+        "eligibleForIndependentComparison": false
+      }
+    ],
+    "currentNewMatureOutcomes": 0,
+    "actualPhoneDeliveryRecoveryLongRunReceiptsProduced": false,
+    "minimumNextInput": "Use only original lawful observations already acquired under the existing frozen plan and its actual maturity; preserve missing/withdrawn/late outcomes. Field-device/delivery/recovery/long-run evidence belongs to its original owner."
+  },
+  "executions": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "tests/fayo-model-governance-integration.test.js",
+        "tests/strategy-governance-review.test.js",
+        "tests/learning-profile.test.js",
+        "tests/fayo-a-learning-registry-history.test.js",
+        "tests/fayo-a-learning-registry-publication.test.js",
+        "tests/factor-model-comparison.test.js"
+      ],
+      "cwd": "V6_BO",
+      "start": "2026-12-07T17:21:01.475087+00:00",
+      "seconds": 40.218860255001346,
+      "exitCode": 0,
+      "summary": [
+        "ℹ tests 86",
+        "ℹ suites 0",
+        "ℹ pass 86",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 40080.11922"
+      ],
+      "testFiles": [
+        "fayo-model-governance-integration.test.js",
+        "strategy-governance-review.test.js",
+        "learning-profile.test.js",
+        "fayo-a-learning-registry-history.test.js",
+        "fayo-a-learning-registry-publication.test.js",
+        "factor-model-comparison.test.js"
+      ],
+      "logSha256": "01547e2cf729225678824a0da99552cd072c4c2b3e884cfd1a7eaa9c9cee4672",
+      "scope": "Original Node consumers and real temporary file/store operations with synthetic fixtures; not real trading or a production approval.",
+      "testTotals": {
+        "tests": 86,
+        "suites": 0,
+        "pass": 86,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 40080.11922
+      }
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "tests/research-stage4-validation-review.test.js",
+        "tests/stage4-validation-wiring-http.test.js",
+        "tests/research-stage4-validation-boundaries.test.js",
+        "tests/research-stage4-stats-f.test.js",
+        "tests/research-stage4-crossasset.test.js",
+        "tests/research-stage4-crossasset-sector.test.js",
+        "tests/financial-disclosure-review.test.js",
+        "tests/financial-forecast-chain.test.js"
+      ],
+      "cwd": "V6_BO",
+      "start": "2026-12-07T17:21:11.191602+00:00",
+      "seconds": 5.755427084004623,
+      "exitCode": 0,
+      "summary": [
+        "ℹ tests 89",
+        "ℹ suites 0",
+        "ℹ pass 89",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 5607.414847"
+      ],
+      "testFiles": [
+        "research-stage4-validation-review.test.js",
+        "stage4-validation-wiring-http.test.js",
+        "research-stage4-validation-boundaries.test.js",
+        "research-stage4-stats-f.test.js",
+        "research-stage4-crossasset.test.js",
+        "research-stage4-crossasset-sector.test.js",
+        "financial-disclosure-review.test.js",
+        "financial-forecast-chain.test.js"
+      ],
+      "logSha256": "48ad04940a8d7cb29d297553f21cf47aa975ecbfe7de3dd72a4bfe859542c9da",
+      "scope": "Original Node source consumers, HTTP and temporary archive boundary fixtures; no new real market observations.",
+      "testTotals": {
+        "tests": 89,
+        "suites": 0,
+        "pass": 89,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 5607.414847
+      }
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "tests/factor-shadow-evolution.test.js",
+        "tests/factor-shadow-archive-audit.test.js",
+        "tests/native-strategy-experiment-lifecycle.test.js",
+        "tests/daily-pick-review.test.js",
+        "tests/pick-review-horizons.test.js"
+      ],
+      "cwd": "V6_BO",
+      "start": "2026-12-07T17:27:06.333737+00:00",
+      "seconds": 6.237714040005812,
+      "exitCode": 0,
+      "summary": [
+        "ℹ tests 103",
+        "ℹ suites 0",
+        "ℹ pass 103",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 6083.775678"
+      ],
+      "testTotals": {
+        "tests": 103,
+        "suites": 0,
+        "pass": 103,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 6083.775678
+      },
+      "testFiles": [
+        "factor-shadow-evolution.test.js",
+        "factor-shadow-archive-audit.test.js",
+        "native-strategy-experiment-lifecycle.test.js",
+        "daily-pick-review.test.js",
+        "pick-review-horizons.test.js"
+      ],
+      "logSha256": "e2c2de1bbccb0ed85a990948ca512b5cd1177f95b2dcc08fb1849fab4a395204",
+      "scope": "Original shadow, registry and frozen-pick consumers with isolated synthetic fixtures. No user experiment rerun or live state mutation; does not prove actual mature market results."
+    }
+  ],
+  "testInterpretation": "Three separate original focused test groups; no total is presented as real market samples, full-system acceptance or production verification. No new product test files or modules added.",
+  "actualArchiveEvidence": {
+    "path": "original-archive-readback.json",
+    "sha256": "f7e4aafb6799735485924641d991473ce94bc45f4f5cff67d247459c3c73112c",
+    "originalEvents": 2,
+    "originalBytes": 222332,
+    "originalAttempts": 16,
+    "matureObservedOrModeledOutcomes": 0,
+    "sourceBytesUnchanged": true,
+    "copiedBytesUnchanged": true,
+    "archiveScope": "docs/validation/fayo-intelligence-quality-20261130/live-intake",
+    "reproduction": "node docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/read-original-archive.cjs"
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/public/nova/evolution-view.js",
+      "bytes": 38728,
+      "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "gitBlob": "19577b74cbef770d51ed6a1d3eba3587643dfc25"
+    },
+    {
+      "path": "V6_BO/public/nova/research.js",
+      "bytes": 86761,
+      "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d",
+      "gitBlob": "d1d2740cb0b74d24c0212a68f511f29072ea3eb5"
+    },
+    {
+      "path": "V6_BO/public/nova/shortline/learning.mjs",
+      "bytes": 78275,
+      "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238",
+      "gitBlob": "b5dd645f02a144e6965aea6bbc6283b075819610"
+    },
+    {
+      "path": "V6_BO/public/nova/strategy-comparison-view.mjs",
+      "bytes": 17233,
+      "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38",
+      "gitBlob": "f39c486ad19a94bdca50d144ddcb942628224d80"
+    },
+    {
+      "path": "V6_BO/src/core/cninfo-document-import.js",
+      "bytes": 14794,
+      "sha256": "d9e8b7c30d8f3108d492149cd777d611a3d221c13bf8235e8dbc96b1ca49147a",
+      "gitBlob": "db8bc339425d1d65be8861b02696afcf6a7b6e82"
+    },
+    {
+      "path": "V6_BO/src/core/conditional-market-research.js",
+      "bytes": 10178,
+      "sha256": "1cbd1a0e24a66b7097074237d87800006844eb1ec0c3fac2753834e9d2f6334e",
+      "gitBlob": "09b1bd30bcb6a81e4c487d9db9cc7a4aab106f5e"
+    },
+    {
+      "path": "V6_BO/src/core/cross-market-lead-review.js",
+      "bytes": 12912,
+      "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54",
+      "gitBlob": "c5b588896cbcd0d2e6f7780d006ae96be2430d5c"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "bytes": 27642,
+      "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+      "gitBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+    },
+    {
+      "path": "V6_BO/src/core/decision-model.mjs",
+      "bytes": 32218,
+      "sha256": "b6e985e4937a00d68e806ad7a06dad6aaa67a5f00fb426d0b8dcc5784d744757",
+      "gitBlob": "ec0dfdf1a3f3c912c011301df67bcc51f72b34ea"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-model-causality.js",
+      "bytes": 17648,
+      "sha256": "98549e347c7d2a237a85ffeaa7aec16866806462d6f80b38ddae142bd2481979",
+      "gitBlob": "b494f184da19575092b0ca8c72e3b1966e05f228"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "bytes": 78252,
+      "sha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e",
+      "gitBlob": "ecace6ea7886b5a3406d58e5eb9f8e0a627e2b5d"
+    },
+    {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "bytes": 10997,
+      "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5",
+      "gitBlob": "749e636e65988861f8085ce3eb1c43ef76215179"
+    },
+    {
+      "path": "V6_BO/src/core/factor-model-comparison.js",
+      "bytes": 15224,
+      "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14",
+      "gitBlob": "f5c1648fc81db29e08d2d0eeb07c9398edd52e1c"
+    },
+    {
+      "path": "V6_BO/src/core/factor-shadow-evolution.js",
+      "bytes": 47290,
+      "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+      "gitBlob": "f2a696a2d4695c46c2adb90c08c82bd5a70c9c70"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-e3-financial-table.js",
+      "bytes": 59477,
+      "sha256": "0c10d85b5208755a1d980db68d3f9b19c93885c76fb891b7c0a0d181ee70db27",
+      "gitBlob": "1d613b2eee14e4cd87060a1abe6383e5905e6691"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-research-governance.js",
+      "bytes": 32924,
+      "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce",
+      "gitBlob": "aecb42eb2a183e1ce301780afc1c7fd46fabdf26"
+    },
+    {
+      "path": "V6_BO/src/core/forward-tracking-store.js",
+      "bytes": 12856,
+      "sha256": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc",
+      "gitBlob": "daed89cd4f07a7cb3ebab76830db2ae21d5ff65e"
+    },
+    {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd"
+    },
+    {
+      "path": "V6_BO/src/core/holding-period-comparison.js",
+      "bytes": 24680,
+      "sha256": "991616197dae2d088f628378d6931ee98c2ab9115380ff2bc15d93a4a2918670",
+      "gitBlob": "22c937e23154b596554c4a18b14d65bcdab6e821"
+    },
+    {
+      "path": "V6_BO/src/core/independent-strategy-attribution.js",
+      "bytes": 15511,
+      "sha256": "cec245d24c448a5b1a1bb9648d6da00a4e80df819c5c9e014fdfd4df5d0c5bbc",
+      "gitBlob": "7c370f4741ce83c5e52ddc0ea2b25e1c7a948d9d"
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "bytes": 25689,
+      "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "gitBlob": "8472ae2ff689891087c0413ccf8211b0e7136726"
+    },
+    {
+      "path": "V6_BO/src/core/learning-profile-registry.js",
+      "bytes": 25709,
+      "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+      "gitBlob": "3bf3d2efe5cdb1cb7644257d6f87cf4423a65483"
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "bytes": 20508,
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+    },
+    {
+      "path": "V6_BO/src/core/news-evidence-journal.js",
+      "bytes": 23294,
+      "sha256": "8f8a9fb1cd6783badd72551d5b396bc68ec5525a8e00f17af2a6560d3b86da70",
+      "gitBlob": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "bytes": 24382,
+      "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+      "gitBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-horizons.js",
+      "bytes": 1394,
+      "sha256": "8c0a140290865c3cb843d8acc9d4f7c42c16d51e9aff56ba1083c8df0feebfeb",
+      "gitBlob": "ad01ebb07220c641141d0afd45bebf1055a24d49"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-protocol.js",
+      "bytes": 2579,
+      "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+      "gitBlob": "97009c2a50bda3754e830d4087d06310447bda8d"
+    },
+    {
+      "path": "V6_BO/src/core/probability-reliability.js",
+      "bytes": 25881,
+      "sha256": "1c0283ce0af238233c95d4ddcd0a5b04680188e82fcfc234268dc02cc6691038",
+      "gitBlob": "94bab237db4b4c5758029f0f45764eaf66d4ede0"
+    },
+    {
+      "path": "V6_BO/src/core/research-calendar-source.js",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679"
+    },
+    {
+      "path": "V6_BO/src/core/research-cohort-coverage.js",
+      "bytes": 2996,
+      "sha256": "8f9f1c8f3cebb7b1b9bb8e04cc2a919000afb168aeb91318ec50ea8d42064a35",
+      "gitBlob": "357871e97e004c6a9b801a16edd5556064bdf0b8"
+    },
+    {
+      "path": "V6_BO/src/core/research-cross-market-clock.js",
+      "bytes": 1697,
+      "sha256": "640a78387415f1f4a539f1c680bbbc0728866fd1bc00c2b6129fb94bfba28321",
+      "gitBlob": "6017304d18f0f0a941c144739b03ce0c26b705e4"
+    },
+    {
+      "path": "V6_BO/src/core/research-crosswindow-consistency.js",
+      "bytes": 4244,
+      "sha256": "7a7e30102caca1ccd34b50a6557d07020459bc561462a52e9cf370aaec56f31f",
+      "gitBlob": "6fe762935e6607d531d8c10973801b56874b05e0"
+    },
+    {
+      "path": "V6_BO/src/core/research-group-learning.js",
+      "bytes": 5991,
+      "sha256": "c70c180c0155ec9df3c8902fae3262f9e65bddcc98242f30cfac9965de34c742",
+      "gitBlob": "26305316e097e76dc46ad78556335a77ec970658"
+    },
+    {
+      "path": "V6_BO/src/core/research-interaction-study.js",
+      "bytes": 4145,
+      "sha256": "c9903e7eee123120415fa43d72c37426774e25e946412ef0dba82e17b0d08c46",
+      "gitBlob": "43fc12e73291ab2a88eee5c0c6c3b7ee7c8720f7"
+    },
+    {
+      "path": "V6_BO/src/core/research-sector-structure.js",
+      "bytes": 6422,
+      "sha256": "f6c0e9c1a8ad5ec3fc53916752dba73524a39a204078dd246a5f31ad487c2746",
+      "gitBlob": "bc62e9e81305873576f75feb9fef5bc90fd5ace5"
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-crossasset.js",
+      "bytes": 31317,
+      "sha256": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b",
+      "gitBlob": "b697f1d44c1d515abc34ddc5764f3839fff28160"
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-validation-review.js",
+      "bytes": 19219,
+      "sha256": "13f03b1c7ea0ab311144fab1ad22ca951481db152aada3e1049b1479ac628660",
+      "gitBlob": "98c56a9eccd3f2c4293ed4bb9053a6e127fd8003"
+    },
+    {
+      "path": "V6_BO/src/core/research-statement-comparability.js",
+      "bytes": 5063,
+      "sha256": "e61cb7ae8b1d48fc1c5c198d290ed3ac87c50b42e9e33db017994605e684bfca",
+      "gitBlob": "0ff9809bf0d2d52ec2828e819cc4914beca62bfa"
+    },
+    {
+      "path": "V6_BO/src/core/research-stats-validity.js",
+      "bytes": 10062,
+      "sha256": "00d56570d86ec90bb0d22f87a0acdfe67e355026c8844ead6c591c67ea0deea0",
+      "gitBlob": "75cefe2553c196cccfb44acc65aeece017bbc501"
+    },
+    {
+      "path": "V6_BO/src/core/research-trend-scan-labels.js",
+      "bytes": 3474,
+      "sha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "gitBlob": "dfaed97902664cdb66a68163e5f89a59de89aa50"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "gitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "bytes": 23251,
+      "sha256": "99a2c61e48a10791ef8bba58f7b772b38152f911ce3b4e15f144e5dbcc99088b",
+      "gitBlob": "347665304a989a1b2752c86f7ab4ba020a944e9c"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-evidence-replay.js",
+      "bytes": 9341,
+      "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+      "gitBlob": "24dafdb7b5befafa64b76fb82ceecdf188201e62"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "bytes": 24635,
+      "sha256": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc",
+      "gitBlob": "b4594f27ee53ed9ef11d89b5ad724eb4dabf6944"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f"
+    },
+    {
+      "path": "V6_BO/src/research/shortline-pressure.js",
+      "bytes": 16319,
+      "sha256": "af9af0bb0c944cc491fbcb2c01b0f7a2aae6b25584443797e1e043be66b42c8c",
+      "gitBlob": "43fd439b380f8561fccd116694a294a2436dd2f1"
+    },
+    {
+      "path": "V6_BO/src/research/shortline/store.mjs",
+      "bytes": 24105,
+      "sha256": "49411663ced837e3abdc8b8cd7699336fd5f508df72e918a6470481996bdd8bd",
+      "gitBlob": "e0832c14b0f4bf6cd5a212c67386a35a513b692f"
+    },
+    {
+      "path": "V6_BO/src/server/daily-pick-runtime.js",
+      "bytes": 6269,
+      "sha256": "26bc9a79ea4b517925d7b9f724f10e0b80df96e5171cc125441fe3dbc832169f",
+      "gitBlob": "fb92f4bb4fd068a3895a3e29399fac44c6bdf4f3"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "bytes": 20940,
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+      "gitBlob": "3a2beeaeaaf858c8703f5e8e37c98bdcf0c08671"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-evidence-clock.js",
+      "bytes": 3366,
+      "sha256": "900ea77d5b8315fe4533de973f54f56847b5bb8ae708c492c244de1d725cc417",
+      "gitBlob": "806ae2d26aee35c7b76b14dfac72947fca281404"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-experiment.js",
+      "bytes": 14755,
+      "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06",
+      "gitBlob": "067a0eefcc9fb73ec024dc16fd1f9b434b9f0bfe"
+    },
+    {
+      "path": "V6_BO/tests/daily-pick-review.test.js",
+      "bytes": 28363,
+      "sha256": "94f1c5af58dabdb48f5095b3b9d310a81375ea831ffc6b2aa149e952f38d5ebc",
+      "gitBlob": "498f90e7f42fb1212c1aac86474892634d312288"
+    },
+    {
+      "path": "V6_BO/tests/factor-model-comparison.test.js",
+      "bytes": 9947,
+      "sha256": "0da61b274dc3a615df7e367f82bec023af70277d4b6a56472eaed2420b3f79da",
+      "gitBlob": "6797a372b893b5c93e03524203d137912402572b"
+    },
+    {
+      "path": "V6_BO/tests/factor-shadow-archive-audit.test.js",
+      "bytes": 10147,
+      "sha256": "62b728f3370ddc7a01bd072c19748b0d950995faed48dd237412c6016453d8ae",
+      "gitBlob": "1246e0bd4bcc1c25bb49278cccfb63272c9dc748"
+    },
+    {
+      "path": "V6_BO/tests/factor-shadow-evolution.test.js",
+      "bytes": 89499,
+      "sha256": "e219cdb6e13e1caa1d6b6b4a15163a15bfe60b7e67b577b0ba264209e0a37ea1",
+      "gitBlob": "1b03fd7ac63fce13ba30fa847a06f3f3898136ac"
+    },
+    {
+      "path": "V6_BO/tests/fayo-a-learning-registry-history.test.js",
+      "bytes": 7893,
+      "sha256": "f59063e34b285feac02fa6ac8cfccdd9922894a4ab4cc23c7096701f2b86bd6d",
+      "gitBlob": "740bb709603fa632afc9b72ac3a547af07855040"
+    },
+    {
+      "path": "V6_BO/tests/fayo-a-learning-registry-publication.test.js",
+      "bytes": 6062,
+      "sha256": "835364e4b6b7502b95c8fe710d64976e9569a012e2c03b206bb4d9f228fac967",
+      "gitBlob": "b80776e305e470f26d3da37eeb041e0ba2c9c1f8"
+    },
+    {
+      "path": "V6_BO/tests/fayo-model-governance-integration.test.js",
+      "bytes": 22027,
+      "sha256": "2707a06ee3dd4181536d7578b7470a6f80396560b0c063f7f7e27f9c1b513f76",
+      "gitBlob": "68d1db9b69a800af390d051b0a5c928c0df4ab30"
+    },
+    {
+      "path": "V6_BO/tests/financial-disclosure-review.test.js",
+      "bytes": 25966,
+      "sha256": "91dfcef332ee95b297b8c3402417dd2ca22d42c81e77addebe2f2103738fdd30",
+      "gitBlob": "f30b2fd66cfb47af4dbe6ba6ab8585d85a7fb206"
+    },
+    {
+      "path": "V6_BO/tests/financial-forecast-chain.test.js",
+      "bytes": 16342,
+      "sha256": "a15398455a2ea1153c1e01b26031985913d150314162523ff170d55edb165129",
+      "gitBlob": "5c2ad61d1c4b671d79f6765373fe6fede8fd7f64"
+    },
+    {
+      "path": "V6_BO/tests/learning-profile.test.js",
+      "bytes": 13613,
+      "sha256": "bb281791f67b9a093e20038c3f026f7e7a76600d6bc81876d71ec6c3099d78b7",
+      "gitBlob": "dad36d269fb9b92625b45dafbf5c5aed800faae7"
+    },
+    {
+      "path": "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+      "bytes": 13603,
+      "sha256": "48f901b54e7c232be3e825f6bc911175434099c06f4951d1bd474237a9c831a9",
+      "gitBlob": "bdc9621c8a70ecd6d70a2a4eade12a7d13bb3584"
+    },
+    {
+      "path": "V6_BO/tests/pick-review-horizons.test.js",
+      "bytes": 1962,
+      "sha256": "a0863b0fce7457056cff6f81f9ba0adec29dd02a08bdc8a0e75db98bbac2e9aa",
+      "gitBlob": "ef208f14223c7d7a704ec283d1d7d0ea16755dbb"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-crossasset-sector.test.js",
+      "bytes": 3841,
+      "sha256": "1166baeab35f19cc917c3a583455a9da7e45a0be26b45d18f574fa024252e623",
+      "gitBlob": "7eb4946dea8c8dfc73829fa2a2fe47304d97c789"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-crossasset.test.js",
+      "bytes": 17540,
+      "sha256": "0082374def959d48b623193de5ecabecef9254222b17b62fbdea06140dba9036",
+      "gitBlob": "076f409437e163d521181645128c7035b2165c8e"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-stats-f.test.js",
+      "bytes": 4260,
+      "sha256": "6ac7428257b4b094961c1a8ce15be66825407aaa3811cc129378f0f12aa8ddb6",
+      "gitBlob": "9131b0374a8198e4070d0ca6ba633390b73f63f3"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-validation-boundaries.test.js",
+      "bytes": 2482,
+      "sha256": "127d1336b8ed8a9079cfa6364e208f14102e5b2a87025c497ef66736af952111",
+      "gitBlob": "79e3c699390e8b52a9a12a5d08ffe3e7939fa801"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-validation-review.test.js",
+      "bytes": 8969,
+      "sha256": "ccf3732ca63bebd6880255b0f94a42cd12ccdfaec803dad8e601cf2ac5f10759",
+      "gitBlob": "4be439f0b444917c1febd8d3878d294ef36b02dc"
+    },
+    {
+      "path": "V6_BO/tests/stage4-validation-wiring-http.test.js",
+      "bytes": 2835,
+      "sha256": "994975f0e7a3df9206381182541f2288f55cf0804b314a67165aaf365dbcf4e8",
+      "gitBlob": "8d1f099a4933d0c758057bdc4e12236abcdda858"
+    },
+    {
+      "path": "V6_BO/tests/strategy-governance-review.test.js",
+      "bytes": 6877,
+      "sha256": "ffcde6c1789fe0b9f63ff43197b484ecae697869244be838d73377b360680367",
+      "gitBlob": "41b1914286480d3711f96b34bd47f26d74d7ff47"
+    },
+    {
+      "path": "docs/function-integration/validation/financial-real-review.json",
+      "bytes": 7667,
+      "sha256": "15e97b1986ba2126d7e61dacb4103879e54e12db46edc406d0fb4b8bd48cb957",
+      "gitBlob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1"
+    },
+    {
+      "path": "docs/function-integration/validation/frozen-forward-recheck.json",
+      "bytes": 11630,
+      "sha256": "8a66957e69a330b0cb8c23b0753a193b047a09bdd5a59b88eb4d82adea89a278",
+      "gitBlob": "36527591c4a8029d504a29f69c9d9100143fb276"
+    },
+    {
+      "path": "docs/real-world-quality/validation/interop-pick-replay.json",
+      "bytes": 3844,
+      "sha256": "5bc764b2c1372553a7994d4a5f1153a6de5a8ab835a794f14ce48e39de0d2772",
+      "gitBlob": "ccb4187c00abc00b255aeb6792d8db180509c4a9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json",
+      "bytes": 785,
+      "sha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+      "gitBlob": "7d810e1a076c4f01a62ca4d3611877d7d02bfa50"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+      "bytes": 10580,
+      "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd",
+      "gitBlob": "2e47fa4e425251b59da9c3d6df151b8c9f7d5852"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+      "bytes": 114603,
+      "sha256": "e7dacecdc84487fc6180a242ce050811a910cbbf6d2c3ea49b7137873263b436",
+      "gitBlob": "05d5f8b22d2aca25fe22b45d61f043eb05092b0c"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+      "bytes": 12147,
+      "sha256": "aae05a02e0a04031bb7a821035e6b3a33496de37c0f329770ca0ebf5c42c7101",
+      "gitBlob": "1b7361c565b3f10f8876951d9c9a146a7250d23e"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+      "bytes": 11184,
+      "sha256": "04128976e14af8d859dad91ef92e8c3350ccfc2c3171a9211ed6621dbdf34fc8",
+      "gitBlob": "32e023bd0d0bd9c6adbd1b3e4d9196f39ad95757"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
+      "bytes": 860,
+      "sha256": "e8f678c7ac1e3a5d05d413dc30991f05c1ea170479c0b08c439d7dd041867a59",
+      "gitBlob": "3b2da4c22627efaae2dde346b9cdb891569a4cd3"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/financial-close.json",
+      "bytes": 36973,
+      "sha256": "fba20253002c04f43d82a372eebe8bac3e56dde3913ab9ac4960f5f6e8d66072",
+      "gitBlob": "3f8c7ab7e4870f1f8f2aa55651d2e531280fceb2"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/financial-typed-close.json",
+      "bytes": 17948,
+      "sha256": "02b5362a20466d8ac3b772c6f9f82354abc9f55337057c3b568b97259650024f",
+      "gitBlob": "6fd629e469828ff548f53f7cedd5ad0167b9da60"
+    }
+  ],
+  "actions": {
+    "productSourceChanged": false,
+    "newProductModules": 0,
+    "mainOriginal41LedgerChanged": false,
+    "original141AuthorityChanged": false,
+    "productionWrites": 0,
+    "externalMessages": 0,
+    "newNetworkRequests": 0,
+    "originalExperimentReruns": 0,
+    "originalArchiveWrites": 0,
+    "deployments": 0,
+    "gitPush": false,
+    "pullRequests": 0,
+    "merge": false
+  },
+  "reviewLimits": [
+    "This is exact current-source domain verification and original archived material readback, not whole-system final-head CI.",
+    "Proposal D05 is limited to its original conditional control exit; it does not sign off any underlying actual gain, natural maturity, live risk adapter or production action.",
+    "No other original41 task is accepted, no denominator expanded, and shared original141 gaps are not relabeled as new task completions."
+  ]
+}

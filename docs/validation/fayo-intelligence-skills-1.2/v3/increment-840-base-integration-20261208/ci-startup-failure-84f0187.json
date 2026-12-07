@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUTC": "2026-12-07 19:33:09 UTC",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pr": 840,
+  "head": "84f01877cc0387ab42772abd4f170293b9b4e0b8",
+  "base": "137853ffe4271b8d26057bd736c8474c5c355b94",
+  "tree": "5df39455eb47d0e747d7f7af5f5909c25e5d5e12",
+  "testedMerge": "4dd4a889753ef84db93822523e6e698d0cae2111",
+  "backend": {
+    "run": 47900303565,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47900303565",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "createdAtUTC": "2026-12-07T19:23:09Z",
+    "updatedAtUTC": "2026-12-07T19:23:09Z",
+    "jobs": [],
+    "artifacts": [],
+    "testsExecuted": false,
+    "sourceAssertionsFailed": null
+  },
+  "browserPageObservation": {
+    "method": "Root read the actual public Actions run annotation in browser after API metadata supplied no reason.",
+    "errorExcerpt": "An unexpected error has occurred and we've been automatically notified.",
+    "requestId": "4059:2DB594:5AD3:9CCA:6B1706CC",
+    "recoveryAdviceParaphrase": "The page describes potentially temporary errors and suggests retrying; if persistent, check the service status or support.",
+    "signInRequiredForThisAnnotation": false
+  },
+  "retry": {
+    "tool": "rerun_failed_workflow_run_jobs",
+    "run": 47900303565,
+    "attemptedOnce": true,
+    "accepted": false,
+    "httpStatus": 403,
+    "message": "This workflow run cannot be retried",
+    "automaticApprovalRejection": false,
+    "retriedAgain": false
+  },
+  "statusPageRead": {
+    "url": "https://www.githubstatus.com/",
+    "observed": "All Systems Operational; Dec7 no incidents reported",
+    "meaning": "No conclusion that a global outage caused this individual run failure."
+  },
+  "otherCurrentHeadRunsAtRead": {
+    "coverage": {
+      "run": 47900161059,
+      "status": "queued",
+      "conclusion": null
+    },
+    "browser": "No run returned for this head",
+    "pushSmoke": "No run returned for this head"
+  },
+  "disposition": {
+    "formalOriginal41Count": 23,
+    "canonicalAcceptanceSucceeded": false,
+    "countsAdvanced": false,
+    "reason": "Complete canonical gates have not executed; startup failure is preserved, not relabeled as a source assertion or a passed test.",
+    "nextAuthorizedAction": "Append this actual failure receipt and handoff to the original PR using a normal documentation commit. Its normal push/synchronize event must independently trigger and pass the unchanged original full gates. This failed run is not retried or overwritten.",
+    "sourceWorkflowCatalogOrPermissionsChanged": false
+  },
+  "newFees": 0,
+  "productionActions": false
+}

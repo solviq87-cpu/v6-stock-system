@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Refresh the existing static frontend artifact for already-merged upstream PR839, for subsequent exact integrated-tree verification and same-artifact delivery by root.",
+  "builtAtUTC": "2026-12-07T19:14:01.906Z",
+  "sourceRoot": "/workspace/scratch/3fc666621fa1/frontend-refresh-839",
+  "sourceSha": "137853ffe4271b8d26057bd736c8474c5c355b94",
+  "sourceTree": "f96547a440619ab1821fd5ab537a2af4162de227",
+  "commands": [
+    {
+      "cwd": "/workspace/scratch/3fc666621fa1/frontend-refresh-839",
+      "command": "node V6_BO/scripts/build-fayo-static.js --output /workspace/scratch/3fc666621fa1/frontend-137853ff-20261208/fayo-static-artifact-137853ff.html",
+      "exitCode": 0,
+      "stdout": "build-metadata.json",
+      "stderr": "build-stderr.txt"
+    },
+    {
+      "cwd": "/workspace/scratch/3fc666621fa1/frontend-refresh-839",
+      "command": "node V6_BO/scripts/fayo-release-handoff.cjs",
+      "exitCode": 0,
+      "stdout": "release-review.json",
+      "stderr": "release-review-stderr.txt"
+    }
+  ],
+  "runtime": {
+    "node": "v24.22.3",
+    "dependencies": {
+      "esbuild": {
+        "actual": "0.25.12",
+        "lock": "0.25.12"
+      },
+      "typescript": {
+        "actual": "5.9.3",
+        "lock": "5.9.3"
+      },
+      "fflate": {
+        "actual": "0.8.3",
+        "lock": "0.8.3"
+      }
+    },
+    "dependencySource": "Reused existing installed V6_WEB/node_modules through a symlink; no install or upgrade."
+  },
+  "artifact": {
+    "path": "/workspace/scratch/3fc666621fa1/frontend-137853ff-20261208/fayo-static-artifact-137853ff.html",
+    "scope": "frontend-only-backend-required",
+    "bytes": 2099093,
+    "sha256": "c9eeb9381621acde463a6917711a37e43ef9a28abf32cc73da99ecc20f4f8d01",
+    "embeddedCatalogEntries": 53
+  },
+  "budget": {
+    "maxBytes": 8388608,
+    "maxMiB": 8,
+    "requiredReleaseHeadroomBytes": 1024,
+    "actualRemainingBytes": 6289515,
+    "remainingAfterRequiredReserve": 6288491,
+    "withinOriginalBudget": true,
+    "platformCapacityCertified": false,
+    "researchEventBudgetChanged": false
+  },
+  "sourceVerification": {
+    "originalReleaseReviewSourceVerified": true,
+    "originalReleaseReviewRebuildSameArtifact": true,
+    "inputManifest": "input-manifest.json",
+    "inputCount": 123,
+    "uniqueInputCount": 123,
+    "allInputHashesMatchCommittedSource": true,
+    "trackedSourceModified": false,
+    "upstreamChangedInputs": [
+      {
+        "file": "daily-pick-review.mjs",
+        "beforeSha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a",
+        "afterSha256": "273f045e394ebcb08f76c558f304b7f793f18490bec226f24abaa7376dabe356"
+      },
+      {
+        "file": "decision-view.mjs",
+        "beforeSha256": "f265733c4eee49a7d810874b0bf71de39effd37d703f72e78706b980bb3db17c",
+        "afterSha256": "8fb096f8fe32c8ffb83127433c043ce5a85db4a70da1931d16982505b81cc81d"
+      }
+    ],
+    "supplementalOriginalBuilderAndContractFiles": [
+      {
+        "path": "V6_BO/public/sw.js",
+        "sha256": "77d1033b6f2c5fdbed89fd2e0046496e9be7d8829255579c29628d9bfeec3eba",
+        "bytes": 7797
+      },
+      {
+        "path": "V6_WEB/package.json",
+        "sha256": "18bf5c92c61ed13fb51593f8162b3e94502b5f034ebf7739fa7f432a28ad2f1a",
+        "bytes": 432
+      },
+      {
+        "path": "V6_WEB/package-lock.json",
+        "sha256": "db2176de1f3f93cfec58804f4046d73e2c22dc89662624f1f9e6f16b74f77012",
+        "bytes": 38925
+      },
+      {
+        "path": "V6_BO/scripts/build-fayo-static.js",
+        "sha256": "cae31f98564d2490fd3ea95053c3a253637ae12b32790b81fdf241a6ed119af0",
+        "bytes": 18376
+      },
+      {
+        "path": "V6_BO/scripts/build-workbuddy-static.js",
+        "sha256": "49d019133feb9c6ab61cd8ca02c1340cc7b3261c4944f898a1130ac37d817b7c",
+        "bytes": 8401
+      },
+      {
+        "path": "V6_BO/scripts/pack-fayo-public-text.js",
+        "bytes": 4068,
+        "sha256": "328960661dc878fb3764d7e1c531d2220a1217dc95b8812acbfcb5b9de0d271f",
+        "gitBlob": "038d11443789186aa303043a9c8c66edc3be38b8"
+      },
+      {
+        "path": "V6_BO/scripts/fayo-release-handoff.cjs",
+        "bytes": 7016,
+        "sha256": "fe74a50d1401d093509281f116db2358e93a048baeebdc78f0f516a0d32f6dcb",
+        "gitBlob": "088aea98b89dfe4955f7b7e5c18e89a1fdb597f8"
+      }
+    ],
+    "serviceWorkerScope": "SW bytes are recorded as release metadata; the original standalone builder disables service-worker registration and does not bundle sw.js. It is not counted among the123 product inputs."
+  },
+  "previousDelivery": {
+    "path": "/workspace/scratch/aee6c3340994/deliverables/fayo-static-artifact.html",
+    "bytes": 2093463,
+    "sha256": "b4ad6e53d78c793015213867ea4ce39c5b424efc6a3d59fb47fc0d4b8e01cfc4",
+    "unchanged": true,
+    "sizeDeltaBytes": 5630,
+    "reasonNotReused": "Upstream PR839 changed actual daily-pick-review.mjs and decision-view.mjs product inputs; previous HTML is retained as prior evidence."
+  },
+  "remaining": {
+    "finalPR840IntegratedTreeMatch": "Root must compare every input hash against the final integrated source tree before reuse/delivery.",
+    "currentCI": "This local artifact receipt is not a final PR840 complete-CI, browser, merge or production receipt."
+  },
+  "actions": {
+    "newInstalls": 0,
+    "newFees": 0,
+    "externalMarketCalls": 0,
+    "productionWrites": 0,
+    "libraryUploads": 0,
+    "oldArtifactOverwritten": false,
+    "original141FilesEdited": false,
+    "rootRepositoryEdited": false
+  },
+  "evidenceFiles": {
+    "build-metadata.json": {
+      "bytes": 13760,
+      "sha256": "a88b7d936180bab653ff6728411b744a1cd76835903175559b255060ecf38e55"
+    },
+    "build-stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "release-review.json": {
+      "bytes": 24646,
+      "sha256": "12d52114c1755f3a91139a6658b550c877cea0b55bbed4d9cf85122b93908b4d"
+    },
+    "release-review-stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "input-manifest.json": {
+      "bytes": 29408,
+      "sha256": "89a244ff1ed603b1234e1d2d8ff787b920c579ded8c1785b985dc915830be1a5"
+    }
+  }
+}

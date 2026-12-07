@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "scope": [
+    "E03",
+    "E05",
+    "F01",
+    "F02",
+    "F03",
+    "F05",
+    "F06",
+    "F07"
+  ],
+  "baseCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "baseTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+  "originalAuthority": {
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "fileId": "file_00000000ff488209838aa2f52891fc3c",
+    "versionId": "0",
+    "sizeBytes": 41702,
+    "totalLines": 235,
+    "boundSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "identityMethod": "Inherited immutable original-taskbook identity; this review reads the eight verbatim originalRequirement entries in the existing original41 ledger at the pinned source tree.",
+    "freshFullTaskbookDownloadClaimed": false,
+    "ledgerPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "ledgerSha256": "35aec3d55c315e81010db9538be83c2ffec7c7e96d05077a329fe46a2a609c4e",
+    "originalExitConditionsRewritten": false
+  },
+  "original41LedgerModified": false,
+  "original141LedgerOrScopeModified": false,
+  "formalAcceptanceCountChangedByReviewer": false,
+  "items": [
+    {
+      "id": "E03",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 169,
+        "text": "E03 双端可读性及交互实测。不是重设计，而是对最终源码实际DOM、320/390等窄屏、原九视口、深浅主题、iOS安全区、焦点、键盘、触控、长股票名、图表、筛选、滚动保持、缺失价格进行必要验收。保持原117能力及5图。退出：实际浏览器证据、性能/可访问性和物理手机验证分别登记；草稿跳过不得冒充通过。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "pending-physical-device-receipt",
+      "completedFacts": "继承当前原九宽及 117 能力/5 图浏览器验收；本轮不作无根据 UI 改动。",
+      "remainingFacts": [
+        "物理手机/iOS 安全区、实际触控/键盘、屏幕可读性需要真实设备回执。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "当前原浏览器报告及其受测源身份；可供操作的物理手机和原任务场景。"
+      ],
+      "boundary": "无需生产重启或独立恢复才能取得设备验收；模拟器截图不能代签物理设备。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/B36-frontend-resource-local-receipt.json"
+      ]
+    },
+    {
+      "id": "E05",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 171,
+        "text": "E05 公共与私密通知分离、真实送达与连续性。对原已有配置/通道复用；检查新增信号简报及实际独有缺口的收件范围、脱敏、去重、版本、失败及未知、网关受理与手机送达/已读区分。保留现有用户设置及两路，不添加企业微信。退出：隔离测试、设置读回与原安全回归；真实发送与真机仅在原授权下验收，未授权保持待验，不重复发测试消息。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "partial-current-readback-complete",
+      "completedFacts": "两次真实元数据观测的 public/private/settings revision 均为 1/1/10；两路和绑定存在。四次历史部署有连续性布尔回执。",
+      "remainingFacts": [
+        "没有与当前部署/恢复事件绑定的成对权威配置/guard/来源/绑定连续性回执。",
+        "没有真实接收端送达/已读回执；gateway accepted 不能代签。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "若复用历史操作：该同一操作的前后权威 metadata 与原收件人回执；若需新发送，必须有原明确发送授权和实际接收设备。"
+      ],
+      "boundary": "不重复发送测试通知，不读取明文 webhook/密钥；未授权真实发送/真机按原文待验。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/real-world-quality/notifications.md",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+      ]
+    },
+    {
+      "id": "F01",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 176,
+        "text": "F01 独立在线运行与平台能力。核实用户现有生产环境、持久存储、完整运行入口、服务停止后的独立只读控制面及安全恢复能力。不要采购新服务器或新增收费资源。生产运行不能依赖ChatGPT或家中电脑持续开启。原工作器与服务不重造；若已具备对应能力直接继承。退出：独立运行、断线及重启实际回执；缺平台权限记录最小阻塞，不索取明文凭据。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "pending-independent-operation-receipt",
+      "completedFacts": "现有专用网关的受控部署/重启/回滚能力已承认；当前 Linux/Node/3000 运行事实沿 root 回执继承。",
+      "remainingFacts": [
+        "业务停止后仍可用的独立只读控制面、安全恢复入口及断线/重启实际回执未认证。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "现有 WorkBuddy/托管环境的独立控制面权限或已有断线/恢复回执；不需要采购新资源或明文凭据。"
+      ],
+      "boundary": "这是独立剩余条件，不用于阻断 E03、E05、F02 的其他可执行验收。旧 Windows/8787 脚本不能代替当前 Linux/3000 的运行回执。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "docs/validation/fayo-stage3/KPQR.tsv",
+        "docs/validation/fayo-stage3/runtime-recovery.sh"
+      ]
+    },
+    {
+      "id": "F02",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 177,
+        "text": "F02 生产运行身份与真实故障定位。使用现有受授权只读网关查询实际运行版本、加载源码身份、行情及日志、服务状态。版本串/mtime/200不能证明准确SHA；退出原因不明不猜OOM。V3旧交接最后已知20261205aa、12月4日行情partial/archive-failed及独立恢复入口缺失仅为历史观察，不代表当前线上。退出：当前生产读回、构建树对应、已确认异常/剩余条件；不因观察而修改、重启或外呼供应商。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "diagnostic-complete-original-item-pending-after-independent-review",
+      "completedFacts": "当前真实版本/进程/17 个程序文件 SHA、旧源与当前 dev 的精确逐文件差异、当日复盘和原冻结受阻、日志及未知退出条件均已给出。",
+      "remainingFacts": [
+        "完整运行程序树与进程实际加载的全部源码未认证；17 个文件的 manifest 只承诺列明的部分。",
+        "两次进程启动变化没有当前审计窗口内的网关 deploy/service 事件；实际退出原因仍未知。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "原发布 manifest/实际加载证据或合法只读完整程序清单，用于绑定唯一完整运行构建；未明退出/重启对应事件证据。"
+      ],
+      "boundary": "原文允许明确异常和剩余条件，并未要求先部署当前 dev 或所有异常消失。根代理已完成独审：本轮诊断工作完成，但原加载身份/构建树对应未齐，整项仍 pending；不认证完整生产身份、不改写原退出条件，也不自动满足 F07。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/production-readonly-summary.json"
+      ]
+    },
+    {
+      "id": "F03",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 178,
+        "text": "F03 私有数据连续性与完整恢复演练。继承原网关、备份/恢复安全目录、既有账户/设置/研究日志与投递归档。只补独立恢复入口、完整候选备份、隔离恢复和回滚的缺口；校验账户、权限、自选、历史、模型、原选股冻结、复盘及两路飞书设置。退出：恢复实际完整性、恢复时间、原最新合法数据不丢、回滚验证；禁止用旧数据覆盖新数据。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "partial-existing-archive-integrity-complete",
+      "completedFacts": "三份现有备份完整性均通过；当前 8 条真实研究日志在隔离副本由原只读校验器完整读取。",
+      "remainingFacts": [
+        "最新现存完整 tar 仍是 12 月 4 日；没有覆盖当前 18 域的完整候选/私有状态备份、全部原消费者隔离恢复和回滚回执。",
+        "本次日志复制读回不是备份恢复、服务切换或最新数据连续性演练。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "当前权威状态路径/外部卷清单、合法一致性快照或原停止写入步骤、当前完整备份和原隔离恢复/回滚回执；必要控制操作由原授权流程执行。"
+      ],
+      "boundary": "不拿旧数据覆盖新数据，不重复已有两程序文件预演，不把 tar 可读或目录个数写成全站恢复。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "docs/validation/fayo-private-deployment-20261202/README.md"
+      ]
+    },
+    {
+      "id": "F05",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 180,
+        "text": "F05 整机交易时序与业务闭环。原行情→研究→四策略→候选/专题池/雷达→独立风险→模拟盘/通知→冻结复盘→研究学习。复用已做联动和原117能力；仅验证最终组合、独有新增消费者及真实缺口。交易日盘前/竞价/盘中/午休/收盘/休市分别留真实回执，真实行情不可用则保持未知。退出：完整实际路径、同证券证据、风险拒绝、资源和故障恢复；不把隔离夹具当市场现场。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "partial-real-archive-paths-verified",
+      "completedFacts": "两个日期原冻结/结果日志与一份当前收盘复盘已真实读取；11 月 24 日原研究内部五步记录 completed。",
+      "remainingFacts": [
+        "六个真实交易阶段、同证券完整原链、风险拒绝、资源及故障恢复仍未齐。",
+        "当前复盘 51/23 行齐全但 observed-unverified/sourceTimestamp=null，不能认证全市场实际链。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "原自然交易阶段已经合法生成的同证券 source/risk/freeze/review 身份回执；缺阶段继续由原调度留档，不新建扫描或外呼。"
+      ],
+      "boundary": "如实保留零候选/空仓/未知，不使用历史模拟替代真实市场场景。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/real-world-quality/validation/lifecycle-matrix.json",
+        "docs/real-world-quality/performance-recovery.json",
+        "docs/real-world-quality/user-paths.md",
+        "docs/validation/fayo-unified-acceptance-20261202/validation/capability-closure/functional-matrix.tsv"
+      ]
+    },
+    {
+      "id": "F06",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 181,
+        "text": "F06 成熟周期、真实收益研究与现场条件。真实交易日及到期T+1/3/5/10/20按原冻结计划验证；合法历史、样本外、交易成本、真实手机、真实送达、生产恢复和长期运行分别记录。不能用今天周末的旧行情或模拟结果提前签收。没有自然条件时继续可独立开展的工程收口，不重复刷新、不编结果。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "pending-valid-matured-cohort-and-onsite-evidence",
+      "completedFacts": "原 4 次冻结均 unavailable/selected=0，两次 outcomes 的观测、事实、成交、场景均为 0；没有从这些原队列取得成熟收益样本。",
+      "remainingFacts": [
+        "这条原冻结链没有 T+1/3/5/10/20 可签收的有效收益队列；合法历史/样本外/成本证据及各自真机、送达、恢复、长期运行还需原回执。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "原实际有效冻结队列和各目标交易日对应的合法已保存结果/缺失/撤回；现有其他配置目录若有队列，须提供其原权威位置和原读回。"
+      ],
+      "boundary": "不能把 elapsed days、空 outcomes 或单次 completed 研究当成熟收益/长期运行。各现场轴单独登记，不因其中一轴未齐停止免费可独立工程。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/real-world-quality/strategies.md",
+        "docs/validation/fayo-stage3/maturity-readback.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json"
+      ]
+    },
+    {
+      "id": "F07",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 182,
+        "text": "F07 正式部署与回滚门禁。只有原授权、准确候选、全部必须开发门禁、生产身份、完整备份/恢复、权限、配置连续性、现有网关挂载及回退均具备时，才按现有正式发布流程操作。独立恢复能力未满足时停止危险部署；不绕过网关或强行重启，不泄露凭据。部署后双端版本、真实业务、配置/历史/飞书及重启连续性逐项读回，发现异常按原回滚程序处置。没有授权或条件则保持待部署。"
+      },
+      "originalStatusBeforeThisReview": "pending",
+      "candidateAssessment": "pending-original-publication-gates",
+      "completedFacts": "本轮只读证据可填原预检的实际身份差异、旧备份与元数据部分；受控发布/重启/回滚能力存在。",
+      "remainingFacts": [
+        "当前准确候选与运行身份、当前完整备份/隔离恢复/回滚及配置连续性等原发布门禁尚不齐，独立安全恢复仍未认证。"
+      ],
+      "minimumNecessaryInputOrPermission": [
+        "沿原正式流程取得缺失门禁回执；当原授权和全部条件具备时由根代理/原发布者执行并逐项读回。"
+      ],
+      "boundary": "不因 CI 通过或网关存在而宣称已部署；也不笼统称整个环境无权限。",
+      "inheritedEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+        "docs/validation/fayo-private-deployment-20261202/README.md",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+        "DEPLOYMENT.md"
+      ]
+    }
+  ],
+  "F02ExitClauseReview": [
+    {
+      "originalClause": "当前生产读回",
+      "evidence": [
+        "observation.json",
+        "journal-receipts.json"
+      ],
+      "finding": "本轮当前只读生产回执已取得，不能沿用旧日期旧行情作为当前事实。"
+    },
+    {
+      "originalClause": "构建树对应",
+      "evidence": [
+        "program-manifest.json",
+        "../production-file-identities.json"
+      ],
+      "finding": "17 个点名磁盘程序文件精确比对；10 个直接匹配 0960c363，0 个匹配当前 67939；server 同旧已还原字节；6 个网关文件不在所比对 Git 树。明确这是部分对应，未认证完整树或全部实际加载模块。"
+    },
+    {
+      "originalClause": "已确认异常/剩余条件",
+      "evidence": [
+        "gateway-event-summary.json",
+        "journal-receipts.json",
+        "observation.json"
+      ],
+      "finding": "明确线上与当前 dev 不同、原冻结无可用候选/无成熟观测、当前复盘仍源未核验/席位待验、进程变化退出原因未知。剩余发布/恢复证据逐项登记。"
+    }
+  ],
+  "F02Recommendation": "审查者曾提出“本轮有限只读诊断结案”候选；仅指已核验事实及明确未知，未宣称完整树/全部加载源码/生产升级/恢复稳定通过。根代理独审后决定原 F02 整项仍 pending，见下一字段。本审查不自行改变任何台账或计数。",
+  "F02RootIndependentDisposition": {
+    "status": "pending",
+    "diagnosticWorkThisRoundSubstantiallyComplete": true,
+    "reason": "原退出包含构建树对应，正文要求加载源码身份。17 文件部分清单尚不能绑定唯一完整运行构建，故有限诊断完成不能直接登记整项 accepted。",
+    "remaining": [
+      "唯一完整运行构建与实际加载身份的对应证据",
+      "未明退出/重启对应事件证据；不猜 OOM"
+    ],
+    "noAddedRequirement": "不要求先解决所有异常或先升级线上才能开展并完成本轮诊断；独立恢复缺口不阻断其他原项。",
+    "furtherProductionEnumerationPerformedAfterDecision": false
+  },
+  "radar": {
+    "original24SoftwareScopeInherited": "23/24; R12 software acceptance is inherited, not reopened or recounted.",
+    "R12": {
+      "softwareEvidence": "docs/validation/fayo-radar-r12-r13-20261207.json",
+      "observedSoftwareScope": "Native Node queue evidence used deterministic upstream fixtures with 5581 inputs; this is valid software evidence in its original scope.",
+      "productionWholeMarketQueueReceiptObtainedThisReview": false,
+      "meaning": "No production whole-market queue claim is inferred from a daily-pick scan counter or one historical research analysis."
+    },
+    "R24": {
+      "status": "pending-real-production-path",
+      "newEvidence": [
+        "journal-receipts.json",
+        "program-manifest.json"
+      ],
+      "remaining": "Current actual data/source status, valid original freeze cohorts and complete actual production path remain unverified in the required scope. Do not substitute the 23 completed software items for production acceptance."
+    }
+  },
+  "independenceRule": "独立恢复缺口单列。每个原项按自己的原退出条件评估；不额外设置“先部署/先消除全部未知才能做其他验收”的门槛。"
+}

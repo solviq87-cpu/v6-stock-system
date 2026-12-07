@@ -1,0 +1,781 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "original41-D01-final-independent-bounded-offline-disposition-20261208",
+  "reviewer": "/root/remaining_audit",
+  "reviewedAtBeijing": "2026-12-08T02:00:51.254146+08:00",
+  "candidateCommit": "0c608b42f51bcca55663c796ee0d35662513002f",
+  "baselineCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "priorAdaptiveCommit": "8f648abf2688d92adaaefbd02f0e73b91378902d",
+  "candidateWorkingTreeCleanAtReview": true,
+  "decision": {
+    "result": "eligible-for-original41-D01-bounded-offline-retention-exit",
+    "blockingFindings": [],
+    "original41D01CandidateAcceptanceRecommended": true,
+    "formalLedgerChanged": false,
+    "fullIntegratedCIGatesStillRequired": true,
+    "original136144120SubtasksAcceptedAsWhole": false,
+    "realIndependentContributionCertified": false,
+    "noValueConclusionClaimed": false,
+    "promotionApproved": false,
+    "reason": "最新原41-D01明确允许无增益证据时保留离线。现已实际补齐先前定位且无需新真实数据的A01八均线、A05具名因果周期及A08固定响应探针工程，独立算术/因果/缺失/预热/来源/原消费者证据齐全到所审边界；继承家族有明确来源和未验证研究处置。故可按D01有界处置退出，不得写成全部历史研究实验完成、已证明无增量价值、实际金融效力或生产晋级。"
+  },
+  "originalAuthority": {
+    "original41ExactClause": "D01 独立指标与新算法余项。以原136/144/120条文与当前模块为依据，检查自适应均线、波动/路径、RSRS、Theil–Sen、因果滤波、分数阶差分、趋势扫描、统计稳健等研究的未完成独有部分。原数学实现已在则继承，不重复编写同公式；指标同口径独立算术、防重绘、缺失、预热及真实样本外贡献分别验证。退出：有增益证据才提出晋级，无证据保留离线或拒绝。",
+    "original136Selections": [
+      {
+        "line": 18,
+        "text": "按“已实现并有效 / 已有但缺接线 / 有缺陷 / 可复用 / 数据或授权不足 / 不适用”六类逐项登记。本书任务为研究和开发范围，非已证明有效的交易建议；每项须有代码位置、接口、页面入口（适用时）、独立证据、成本及回滚办法。所有开源候选先确认准确版本、LICENSE、来源及依赖，兼容后直接复用小模块；不能证明价值的保留为研究候选，不强制安装。不得使用仓库自述收益作为绯曜实证。"
+      },
+      {
+        "line": 26,
+        "text": "A01 自适应均线族 [研究]"
+      },
+      {
+        "line": 27,
+        "text": "核对 KAMA、VIDYA、FRAMA、McGinley Dynamic、ALMA、HMA、DEMA、TEMA、ZLEMA、T3。针对平滑与响应速度、预热长度、噪声、停牌和跳空设计同口径对照；仅保留对现有均线有独立贡献的实现。参考 S01、S02、S03。"
+      },
+      {
+        "line": 38,
+        "text": "A05 自适应周期与噪声过滤 [研究]"
+      },
+      {
+        "line": 39,
+        "text": "研究 MAMA/FAMA、Hilbert变换周期估计、Ehlers滤波器、双向平滑与因果滤波的差别。优先离线检验，实时版本不得用对称未来窗口；计算滞后应写入信号可用时间。"
+      },
+      {
+        "line": 574,
+        "text": "本书17个模块、136项任务及37组参考入口作为统一第二阶段专项。开发负责人须先与前65项任务及原仓库逐项去重，登记实际缺口；所有条目都须给出可核验证据或有理由的处理结论。不能借“已有功能”跳过实际路径核对，不能因待取得数据、真实设备或在线资源而假称已完成。未验证的新策略只作为研究，不强制进入生产。"
+      },
+      {
+        "line": 577,
+        "text": "P0＝关键安全、数据质量、核心业务及发布门禁优先；产品＝正式双端可见、可用，依据实际接线验收；工程＝内部治理和运行优化；研究＝独立比较后决定是否晋级。优先级不等于可删减范围，研究条目允许证据充分的“不适用/无增量价值”结论。"
+      }
+    ],
+    "original144Selections": [
+      {
+        "line": 83,
+        "text": "A08 指标发现时点与响应曲线"
+      },
+      {
+        "line": 84,
+        "text": "对新指标测量首次有效时间、阈值触发延迟、信号持续期、触发后失效比例及相对原指标提前量。选择简单指标作为基线，冻结参数再检验。界面只呈现通过验证且真正改善研究判断的结果，保留候选研究档案。"
+      }
+    ],
+    "original120ExactSavedSelections": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/remaining-review.json#originalAuthority.original120.selected",
+    "original136RiskSelections": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/remaining-review.json#originalAuthority.original136Additional",
+    "authorityLimit": "读取已保存的精确原文选段及原41本地任务书；未声称本轮重新取回原136/144/120全文。before-cycle独审时只有原120矩阵索引；随后已找到上述精确原文选段，旧审查快照不回写。"
+  },
+  "clauseMapping": [
+    {
+      "clause": "检查原136/144/120自适应、波动/路径、RSRS、Theil–Sen、因果、fracdiff、趋势扫描、稳健等未完成独有部分",
+      "evidence": [
+        "d01-inherited-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/source-review.json"
+      ],
+      "finding": "逐家族具名保留现有数学、现有消费者及实际未验证轴，未以S4-A01 RSRS代替S2-A01十均线。"
+    },
+    {
+      "clause": "原数学实现已在则继承，不重复编写同公式",
+      "evidence": "inheritedIdentity below",
+      "finding": "38个此前审查绑定文件逐字节对照；原S4周期函数前5230字节完全保持。原DEMA/TEMA close study保留，新增12法共同HL2研究与MAMA不同字段接原诊断。"
+    },
+    {
+      "clause": "同口径独立算术",
+      "finding": "新MA同一HL2及FRAMA原高低范围；KAMA/VIDYA有限产品、ALMA高斯权重、HMA FIR、ZLEMA闭式EMA、T3展开GD、McGinley精确有理锚、FRAMA常alpha/缩放反例。MAMA/FAMA固定alpha有限卷积与变alpha产品、Hilbert7阶滞后点积与复判别平滑的有限卷积独立检查。",
+      "limits": "特定有界测试与明确本地约定；不是全参数认证或Lean/TA-Lib逐位等价。"
+    },
+    {
+      "clause": "防重绘、缺失、预热",
+      "finding": "前缀未来扰动不变；原源撤回/晚到/公司行为/停牌准入；null断段重置；数值故障隔离直至真实缺口；各MA独立预热、MESA从13观察更新且33掩码。共享成熟交集和censor/pending分母，不填0。"
+    },
+    {
+      "clause": "S2-A05具名周期/双向与因果/可用时点",
+      "finding": "原research-causal-cycle内新增MAMA/FAMA/近似Hilbert，与旧带通分离。前后向/中心窗口明确需要未来端点并拒绝作为当前信号；原诊断完成后Date.now写recordedAt，输入可用时点/相位滞后不混为历史执行时点。",
+      "limits": "33为readiness不是收敛；原范围6..50不能识别100周期；trend-only数值不是周期事实；真实涨停制度效力仍未知。"
+    },
+    {
+      "clause": "S3-A08首次有效/触发延迟/持续/触发后失效/相对基线",
+      "finding": "继承两原规则真实回顾回放；新增固定step/pulse/alternating三类、14输出、每类206同交集；记录左右/缺口删失、完整持续期及1/3/5成熟/待到/不可用，输入复归与输出复归分列、SMA/EMA相对首次越阈。",
+      "limits": "固定数学探针复归比例不能改称真实交易信号失效率；原0当日可用回顾结果不代称新MA信号。"
+    },
+    {
+      "clause": "真实样本外贡献分别验证；有增益才提出晋级，无证据保留离线或拒绝",
+      "finding": "按原真实归档再次读回并记录实际可描述分母；16原研究尝试0成熟金融结果，没有独立共同队列增量。全部新候选明确not-established且canTrain/Trade/autoPromotion=false；按原退出选择有界离线保留。",
+      "limits": "不是把未完成真实研究写成已完成；没有充分证据作无增量价值结论。"
+    }
+  ],
+  "framaCounterexample": {
+    "old": {
+      "schemaVersion": 1,
+      "inspectedRef": "8f648abf2688d92adaaefbd02f0e73b91378902d",
+      "sourcePath": "V6_BO/src/core/research-adaptive-moving-averages.js",
+      "sourceSha256": "1f104f038b30f8d0543abf1d95f2041902334d65efa59ef1d403143d2867485f",
+      "period": 500,
+      "observations": 550,
+      "scale": 5e-324,
+      "independentDimension": 2,
+      "independentAlpha": 0.010050251256281407,
+      "expectedUnscaled": 198.99497487437185,
+      "ordinaryUnscaled": 198.99497487437185,
+      "tinyNormalized": 100,
+      "currentInputNormalized": true,
+      "unavailable": null,
+      "allowedErrorInMinUnits": 1,
+      "corrected": false,
+      "candidateOnly": true,
+      "productionDefectClaimed": false,
+      "mutatedFiles": 0
+    },
+    "corrected": {
+      "schemaVersion": 1,
+      "inspectedRef": "0c608b42f51bcca55663c796ee0d35662513002f",
+      "sourcePath": "V6_BO/src/core/research-adaptive-moving-averages.js",
+      "sourceSha256": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea",
+      "period": 500,
+      "observations": 550,
+      "scale": 5e-324,
+      "independentDimension": 2,
+      "independentAlpha": 0.010050251256281407,
+      "expectedUnscaled": 198.99497487437185,
+      "ordinaryUnscaled": 198.99497487437185,
+      "tinyNormalized": 199,
+      "currentInputNormalized": false,
+      "unavailable": null,
+      "allowedErrorInMinUnits": 1,
+      "corrected": true,
+      "candidateOnly": true,
+      "productionDefectClaimed": false,
+      "mutatedFiles": 0
+    },
+    "beforeExecutionExitCode": 1,
+    "beforeReexecutedInFinalReview": true,
+    "beforeStdoutMatchesPreservedBytes": true,
+    "afterExecutionExitCode": 0,
+    "sameCounterexample": true,
+    "dependencyIdentities": [
+      {
+        "path": "V6_BO/src/core/research-moving-average-comparison.js",
+        "unchangedBeforeAfter": true,
+        "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85"
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-indicators.js",
+        "unchangedBeforeAfter": true,
+        "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7"
+      }
+    ],
+    "finding": "先除窗口长度会把实际正whole-range变0，导致错误alpha1；改用raw ranges构造无量纲比率。正常值198.99497487437185；旧tiny/MIN=100，新199在1MIN量化容差内。新增研究候选缺陷，不冒称线上生产错误。"
+  },
+  "newSourceArithmeticReview": {
+    "independentPrimarySources": "d01-independent-primary-sources.json",
+    "exactCandidateSourceManifest": [
+      {
+        "path": "V6_BO/src/core/evolution-research-statistics.js",
+        "bytes": 79338,
+        "sha256": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480",
+        "gitBlob": "caf89ded8bef9b3b6024aad6e74a3757dc79c584"
+      },
+      {
+        "path": "V6_BO/src/core/research-adaptive-moving-averages.js",
+        "bytes": 14253,
+        "sha256": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea",
+        "gitBlob": "dca5ac4fd84d3933f71686b4653b92862c8deeaa"
+      },
+      {
+        "path": "V6_BO/src/core/research-causal-cycle.js",
+        "bytes": 13621,
+        "sha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+        "gitBlob": "2344e62a3d1d3a1071884b343cbdf1d97aa03d47"
+      },
+      {
+        "path": "V6_BO/tests/research-stage2-adaptive-averages.test.js",
+        "bytes": 18234,
+        "sha256": "c1c12c1212c99157e90d2018261f71ac739f154d11dc2c4bc1678a0cd6edde20",
+        "gitBlob": "475eb173a97a53562edb12364715b584023eacbf"
+      },
+      {
+        "path": "V6_BO/tests/research-stage2-causal-mesa.test.js",
+        "bytes": 13490,
+        "sha256": "8883a95bf6c5c3fae91d2028cfc4d7a88493011e41c842d0da1023c1be20ac1d",
+        "gitBlob": "aca7f21126992be9ff3f7ee9375ed8d41defb378"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/capacity.json",
+        "bytes": 935,
+        "sha256": "15537a51d8c02d2f8c598822a5f411e5010e8cbf26345932ad0a2e25172b4fee",
+        "gitBlob": "b73e7025d8bc4184c065b187be0053e769ee4036"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/consumer-regression.txt",
+        "bytes": 12495,
+        "sha256": "5f225c864ea78799ebb153f2afd63b6c931c8ad69cb87ad5ae9cf0a441b3566b",
+        "gitBlob": "36a15b1e98cc4b25c5c51e7b9546bc8893f3b6a1"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/cycle-study.cjs",
+        "bytes": 5951,
+        "sha256": "caf03fca980e361bf12722089b142e4e9f990e35b4e25e77dce5b4b404587eed",
+        "gitBlob": "3267ca6b8ca432c8a622ad227d1abbd74308401e"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/cycle-study.json",
+        "bytes": 16812,
+        "sha256": "652328f03f3c346a1b50d85496a5dbe081dc34c29fe0cfe597669de24c0f56ff",
+        "gitBlob": "e69f18db169553a6ad352b6406348e7555430313"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/focused.txt",
+        "bytes": 4393,
+        "sha256": "d0f440beb78c986e25c9fe59d8d6b77044effb845b73014f5c5e09aebcab7f3e",
+        "gitBlob": "59e6ab578edc6007a32cbd9fac54db0d20ea5f2a"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/node-checks.txt",
+        "bytes": 1187,
+        "sha256": "8f00ee6ad975dcc96f2bd622ad797ee2abd1f5a1535ab6751d0790e3614eaf5f",
+        "gitBlob": "394a48e350e97a1d4cbf708a66d76a3bcd4f7256"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/response-study.cjs",
+        "bytes": 6330,
+        "sha256": "adea63d7e9dbad2f4c5bd2102ce4392c4a66cc1d550836c90fb970e04cccbef1",
+        "gitBlob": "df5c44d0ad2ca9dd7778239fc79cca8ea9e7fce1"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/response-study.json",
+        "bytes": 283101,
+        "sha256": "a04f803b5189101546e3a482de5805a3a539af792a04ba5abf40ce1f39ba03f2",
+        "gitBlob": "506808906b40477723b4fb79c0f38464d5afcd83"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/source-review.json",
+        "bytes": 12302,
+        "sha256": "5df9f9c5a568025f740d78ccfc5398e20189712611808fea42973e568410ce83",
+        "gitBlob": "114ceef7831378b5493920e8efe26e837cd27bb6"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/static-check.txt",
+        "bytes": 3140,
+        "sha256": "7aa651cc37dfea0753c1f2328e8d258749aa347fbe4be7d779b75534a0eaf404",
+        "gitBlob": "63a6f6ccf984b1a87481e657e29cb95219c096af"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/types-check.txt",
+        "bytes": 204,
+        "sha256": "c4960c23f72a69972a69f5c089efab50c5f3c789bbff5ccc35e7ef4e545b51cd",
+        "gitBlob": "accdc0ddd9ac64d82ac246dd8bdf5c8050012fa2"
+      }
+    ],
+    "KAMA": "本地flat ER0，上游ER1；已明确局部约定，不能把平窗之后递归响应也写成等价。",
+    "VIDYA": "本地rolling CMO，上游依赖为Wilder式递归CMO；保留声明的变体与独立数学，不借上游身份声称等价。",
+    "OtherMA": "ALMA旧到新权重方向、HMA偶数窗/根号舍入、ZLEMA floor lag、T3逐级掩码、McGinley k1及正状态拒绝均检查；除已修FRAMA外未定位另一具体算术错误。",
+    "MESA": "单边WMA/taps/零状态/首13更新与33掩码、atan主相位和zero branch、相对/绝对period clamps、MAMA/FAMA递归与所固定Lean公式一致到声明约定；实际测试采用独立有限卷积/产品而非只重复同一递推。"
+  },
+  "inheritedIdentity": {
+    "receipt": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/review.json",
+    "bindings": [
+      {
+        "path": "V6_BO/public/nova/evolution-view.js",
+        "priorReviewedSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+        "baseSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+        "candidateSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/close-response-replay.js",
+        "priorReviewedSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+        "baseSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+        "candidateSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/close-sequence-research.js",
+        "priorReviewedSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+        "baseSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+        "candidateSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/evolution-research-statistics.js",
+        "priorReviewedSha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+        "baseSha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e",
+        "candidateSha256": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480",
+        "baseMatchesPrior": false,
+        "candidateMatchesPrior": false
+      },
+      {
+        "path": "V6_BO/src/core/intelligence-evolution.js",
+        "priorReviewedSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+        "baseSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+        "candidateSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/ohlc-volatility-research.js",
+        "priorReviewedSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+        "baseSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+        "candidateSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-causal-cycle.js",
+        "priorReviewedSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+        "baseSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+        "candidateSha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": false
+      },
+      {
+        "path": "V6_BO/src/core/research-fip.js",
+        "priorReviewedSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+        "baseSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+        "candidateSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-fracdiff.js",
+        "priorReviewedSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+        "baseSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+        "candidateSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-kalman-trend.js",
+        "priorReviewedSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+        "baseSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+        "candidateSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-momentum-split.js",
+        "priorReviewedSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+        "baseSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+        "candidateSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-risk-adjusted-strength.js",
+        "priorReviewedSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+        "baseSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+        "candidateSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-rsrs.js",
+        "priorReviewedSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+        "baseSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+        "candidateSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+        "priorReviewedSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+        "baseSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+        "candidateSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-theil-sen.js",
+        "priorReviewedSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+        "baseSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+        "candidateSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/core/research-trend-scan-labels.js",
+        "priorReviewedSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+        "baseSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+        "candidateSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/server/research-workspace-job.js",
+        "priorReviewedSha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+        "baseSha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+        "candidateSha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307",
+        "baseMatchesPrior": false,
+        "candidateMatchesPrior": false
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-indicator-dictionary.js",
+        "priorReviewedSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+        "baseSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+        "candidateSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-indicators.js",
+        "priorReviewedSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+        "baseSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+        "candidateSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/close-sequence-research.test.js",
+        "priorReviewedSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+        "baseSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+        "candidateSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/ohlc-volatility-http.test.js",
+        "priorReviewedSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+        "baseSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+        "candidateSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/ohlc-volatility-research.test.js",
+        "priorReviewedSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+        "baseSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+        "candidateSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/research-risk-strength-boundaries.test.js",
+        "priorReviewedSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+        "baseSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+        "candidateSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+        "priorReviewedSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+        "baseSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+        "candidateSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-e01-d07.test.js",
+        "priorReviewedSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+        "baseSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+        "candidateSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+        "priorReviewedSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+        "baseSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+        "candidateSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "priorReviewedSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+        "baseSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+        "candidateSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+        "priorReviewedSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+        "baseSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+        "candidateSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-label-maturity.test.js",
+        "priorReviewedSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+        "baseSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+        "candidateSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "V6_BO/tests/stage2-indicator-contract.test.js",
+        "priorReviewedSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+        "baseSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+        "candidateSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+        "priorReviewedSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+        "baseSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+        "candidateSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+        "priorReviewedSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+        "baseSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+        "candidateSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+        "priorReviewedSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+        "baseSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+        "candidateSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-stage2-20261203/sources.json",
+        "priorReviewedSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+        "baseSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+        "candidateSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-stage3/AD-methods.md",
+        "priorReviewedSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+        "baseSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+        "candidateSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-stage3/AD-reference.json",
+        "priorReviewedSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+        "baseSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+        "candidateSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-stage3/AD.tsv",
+        "priorReviewedSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+        "baseSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+        "candidateSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      },
+      {
+        "path": "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json",
+        "priorReviewedSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+        "baseSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+        "candidateSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+        "baseMatchesPrior": true,
+        "candidateMatchesPrior": true
+      }
+    ],
+    "baselineMatches": 36,
+    "candidateMatches": 35,
+    "differencesExplained": {
+      "V6_BO/src/core/evolution-research-statistics.js": "67939相对先前审查仅旧DEMA/TEMA摘要；本候选另加stage2AdaptiveAverages/stage2CausalCycles原诊断字段，不修改既有统计公式。",
+      "V6_BO/src/core/research-causal-cycle.js": "本候选追加MAMA/Hilbert函数与exports；原5230字节函数前缀完整。",
+      "V6_BO/src/server/research-workspace-job.js": "67939已继承daily-pick-read非summary分支使用原readPickReviewResearch；本D01候选未改。"
+    },
+    "originalS4Prefix": {
+      "bytes": 5230,
+      "sha256": "d84b9921c2f6cab5b2568f2717000a1a5fc1283a1a983dc56912e5c746ef4cb6",
+      "unchanged": true
+    },
+    "familyReview": "d01-inherited-scope-review.json"
+  },
+  "actualOriginalReadback": {
+    "evidence": "d01-final-original-input-readback.json",
+    "originalSourceStatus": "observed-unverified",
+    "originalEventCount": 2,
+    "admittedRealSourceBars": 120,
+    "sourceTruthCertified": false,
+    "sameOriginalInputNotIndependentSamples": true,
+    "adaptiveCommonArithmeticDates": 6,
+    "mesaCommonArithmeticDates": 88,
+    "dates": [
+      "2026-06-05",
+      "2026-11-30"
+    ],
+    "normalizerReceiptFloorApplied": 120,
+    "financialOutcomeEvidence": "original-archive-readback.json",
+    "originalAttempts": 16,
+    "matureFinancialOutcomes": 0,
+    "distinction": "6/88是同一120日旧输入在数学预热后的描述日期数，0是原16尝试缺真实独立成熟金融结果；两者不能混为一个分母。原始/临时解压链字节均未改，新诊断未保存。"
+  },
+  "retainedUnknowns": [
+    "真实A股同池同口径独立样本外贡献、成本压力和已冻结信号效果。",
+    "原136 B07 极端上涨后回落分布：没有原冻结极端阈值/匹配事件分母/成熟分布；具名保留，既有最大日贡献或两规则回放不顶替。",
+    "原fracdiff平稳性、历史信息保留与训练选参/预测增益；固定默认参数不是训练结果。",
+    "真实行情/制度/停牌/公司行为完整性、尾部/市场残差稳定性、同源市场收益、路径与RPS独立增量。",
+    "实际信号失效率、真实周期准确性/涨停制度分层、通用收敛或生产延迟SLA。",
+    "原136/144/120全部条目完整验收，以及原141共享长窗研究；均不由本D01结论签收。"
+  ],
+  "validation": {
+    "independentNewMesaRun": {
+      "command": "node --test --test-reporter=tap tests/research-stage2-causal-mesa.test.js",
+      "runtime": "v24.22.3",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "d01-final-mesa-focused.tap"
+    },
+    "ownerEvidenceReadAndHashVerified": [
+      {
+        "file": "focused.txt",
+        "command": "node --test tests/research-stage2-causal-mesa.test.js tests/research-stage2-adaptive-averages.test.js tests/research-stage2-moving-averages.test.js",
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0
+      },
+      {
+        "file": "consumer-regression.txt",
+        "command": "node --test tests/evolution-statistics.test.js tests/evolution-http.test.js tests/evolution-sources-http.test.js tests/evolution-workflow-diagnostic-version.test.js tests/research-stage4-indicator-evidence.test.js tests/research-stage4-indicator-failure.test.js tests/research-stage4-indicators-a.test.js tests/research-stage4-indicators-a2.test.js tests/stage2-indicator-contract.test.js tests/research-stage4-causal-boundaries.test.js",
+        "tests": 94,
+        "pass": 94,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0
+      }
+    ],
+    "ownerManifestBindingsVerified": 16,
+    "capacityEvidence": {
+      "file": "capacity.json",
+      "actualInputObservations": 6000,
+      "sharedMatureCounts": {
+        "all12Adaptive": 3006,
+        "mamaFamaSmaEma": 5968
+      },
+      "summaryBytes": 9961,
+      "singleRunTimesMilliseconds": {
+        "stage2AdaptiveAverages": 1467.323674,
+        "stage2CausalCycles": 135.83219200000008
+      },
+      "scope": "Synthetic software fixture, one local run, not a service latency SLA or real historical dataset.",
+      "eventCapBytes": 2097152,
+      "inputMutated": false
+    },
+    "nineCycleProbes": {
+      "file": "cycle-study.json",
+      "cases": 9,
+      "observationsPerCase": 1200,
+      "fixedBurnIn": 400,
+      "stationaryMeanAbsoluteErrors": {
+        "stationary-10": 0.0888487023254935,
+        "stationary-20": 0.01702628580730595,
+        "stationary-40": 0.0935705456539716,
+        "stationary-100": 50
+      },
+      "period20To40TrackingDelay": 29,
+      "clippedSyntheticOnly": true,
+      "realLimitUpRegimeValidation": "unknown"
+    },
+    "a08FixedProbes": {
+      "file": "response-study.json",
+      "cases": 3,
+      "outputsPerCase": 14,
+      "commonMatureObservations": [
+        206,
+        206,
+        206
+      ],
+      "axes": [
+        "first available output",
+        "threshold crossing delay",
+        "observed duration with censoring",
+        "1/3/5 input reversion and output reversion with separate denominators",
+        "comparable first crossing lead vs SMA/EMA"
+      ],
+      "registeredFinancialSignals": false,
+      "historicalSignalFailureRate": "unknown"
+    },
+    "overlapPolicy": "本审9项属于owner34项；owner94项也继承旧数学。不得相加冒称新增总测试数。未重跑此前大组回归，最终集成完整门禁仍由root执行。"
+  },
+  "actions": {
+    "sourceFilesChangedByReviewer": 0,
+    "ledgersChanged": 0,
+    "newMarketRequests": 0,
+    "newRealRecords": 0,
+    "productionWrites": 0,
+    "notifications": 0,
+    "trades": 0,
+    "dependenciesInstalled": 0
+  },
+  "artifacts": [
+    {
+      "path": "review-frama-range.cjs",
+      "bytes": 2567,
+      "sha256": "972feef479e50850fdaf6ae63a2a4d1dd69e367efe68144818ff7ca5b5b51bd4"
+    },
+    {
+      "path": "frama-range-before.json",
+      "bytes": 677,
+      "sha256": "d7a92195cc04e108cb83d9671c59cefe1ddaa647be3a2ed0ff07bd8a787a5922"
+    },
+    {
+      "path": "frama-range-after.json",
+      "bytes": 677,
+      "sha256": "22f77e48c78ccef0fce346da6511ecc5a8dbfb430343ebf6dd5cc8f66c117f5e"
+    },
+    {
+      "path": "d01-final-mesa-focused.tap",
+      "bytes": 2879,
+      "sha256": "95318266be5fa4f98efe366bc2d5a4016b57c4534e6521eed179597842083430"
+    },
+    {
+      "path": "read-d01-original-inputs.cjs",
+      "bytes": 5906,
+      "sha256": "4d7a9a608cf9e390c638878d81e73b526a83762bb138cf55f09b00dc4f423e27"
+    },
+    {
+      "path": "d01-final-original-input-readback.json",
+      "bytes": 7439,
+      "sha256": "9e10a579db244d6e944dbd516ce1bf6bff50ca74ef0958f1a0a4ed8c0731a5dd"
+    },
+    {
+      "path": "d01-independent-primary-sources.json",
+      "bytes": 8776,
+      "sha256": "192fb2f3738f214d800eefea073c33316890c52b21e1eab2751ec9e32bd2e1ce"
+    },
+    {
+      "path": "d01-inherited-scope-review.json",
+      "bytes": 12729,
+      "sha256": "8f3cdacf3941fe3c3bc0cb1a76e1d976f00189057e5aad9b71546b0899e63a6d"
+    },
+    {
+      "path": "d01-final-tool-execution.json",
+      "bytes": 1500,
+      "sha256": "6684314be16fdae333ecee0db04862249cd7c70688d73a9f2e7b7094994e9b71"
+    },
+    {
+      "path": "d01-independent-scope-review-before-cycle.json",
+      "bytes": 13167,
+      "sha256": "f6fac1d63930721d3a6defde1b836bdceaa652127292762469f79315be7a03ff"
+    },
+    {
+      "path": "original-archive-readback.json",
+      "bytes": 149573,
+      "sha256": "f7e4aafb6799735485924641d991473ce94bc45f4f5cff67d247459c3c73112c"
+    }
+  ]
+}

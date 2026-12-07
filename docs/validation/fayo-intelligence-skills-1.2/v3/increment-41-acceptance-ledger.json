@@ -4,9 +4,9 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 23,
-  "remaining": 18,
-  "delta": 18,
+  "accepted": 25,
+  "remaining": 16,
+  "delta": 20,
   "tasks": [
     {
       "id": "A01",
@@ -420,7 +420,7 @@
         "B02/B03/B04/B05/B06的独立实际退出不由B01代签；无新增来源启用"
       ],
       "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207",
-      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveOn": "原PR #837实际全部门禁与正常同树合并已生效；见increment-837-final-merge-20261208.json。",
       "candidateBatch": "original41-source-and-c06-scope-20261207",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
@@ -577,13 +577,20 @@
           "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24"
         }
       },
-      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge"
+      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge",
+      "historicalEffectiveOnBeforeRemaining20261208": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveState": "effective: original837 complete exact gates and same-tree normal merge",
+      "acceptancePR": 837,
+      "finalReceipt": "increment-837-final-merge-20261208.json",
+      "effectiveMergeCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+      "effectiveMergeTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+      "effectiveAtBeijing": "2026-12-08 01:07:53"
     },
     {
       "id": "B02",
       "status": "pending",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "只有证明免费、合法且确有增量用途的接口才可做有预算的最小真实字段/时点/样本对照；目前无据确认新增接口准入。",
+      "lastEvidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
+      "remaining": "仍缺同时满足免费、合法授权与独有用途的候选；旧匿名200不证明当前准入，不授权重打失败接口。",
       "previousEvidenceBeforeRemainingReview": {
         "id": "B02",
         "status": "pending",
@@ -591,7 +598,7 @@
         "remaining": "合规真实调用与实际字段"
       },
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "先继承原回执；仅在原候选取得免费合规与独有价值证据后按原预算补最小对照，不要求全68接口成功、不重打失败接口。",
+      "nextOriginalAction": "只在原准入前提真正齐备时沿既有网关补最小必要对照；否则保留未准入。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -713,13 +720,33 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "只有证明免费、合法且确有增量用途的接口才可做有预算的最小真实字段/时点/样本对照；目前无据确认新增接口准入。",
+        "nextOriginalAction": "先继承原回执；仅在原候选取得免费合规与独有价值证据后按原预算补最小对照，不要求全68接口成功、不重打失败接口。"
+      },
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "原13次回执已按响应SHA/状态/时点逐一绑定，12个200及1个503保持；实际daily路径与不执行的旧快捷路由已区分，未发新请求。",
+        "currentRemaining": "仍缺同时满足免费、合法授权与独有用途的候选；旧匿名200不证明当前准入，不授权重打失败接口。",
+        "nextAction": "只在原准入前提真正齐备时沿既有网关补最小必要对照；否则保留未准入。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
       "id": "B03",
       "status": "pending",
-      "lastEvidence": "source-admission-reconciliation-20261206.json",
-      "remaining": "需候选与现有来源同证券/日期/单位/市场范围的真实可比证据，尤其公告页数/原始发布时间/主体和沪深京适用性；不能凭别名或静态主机认证。",
+      "lastEvidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
+      "remaining": "同证券/日期/单位/统计范围的真实源对照及影子证据仍缺；rt_k缺逐票原时点，旧479关系行仅37证券。",
       "previousEvidence": {
         "id": "B03",
         "status": "pending",
@@ -739,7 +766,7 @@
         }
       },
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "复用原回执补具名候选同口径对照或不可比拒绝原因；不要求每个包装源独立，不要求全部沪深京覆盖。",
+      "nextOriginalAction": "复用原回执与消费者，只补原具体字段对照，不把路由或包装数量当独立来源。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -861,13 +888,33 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "lastEvidence": "source-admission-reconciliation-20261206.json",
+        "remaining": "需候选与现有来源同证券/日期/单位/市场范围的真实可比证据，尤其公告页数/原始发布时间/主体和沪深京适用性；不能凭别名或静态主机认证。",
+        "nextOriginalAction": "复用原回执补具名候选同口径对照或不可比拒绝原因；不要求每个包装源独立，不要求全部沪深京覆盖。"
+      },
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "固定SDK源码、13次请求身份与原统一lineage已读回；腾讯两包装保持同源，候选无新增独立票。",
+        "currentRemaining": "同证券/日期/单位/统计范围的真实源对照及影子证据仍缺；rt_k缺逐票原时点，旧479关系行仅37证券。",
+        "nextAction": "复用原回执与消费者，只补原具体字段对照，不把路由或包装数量当独立来源。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
       "id": "B04",
       "status": "blocked-required-external-evidence",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "独有合法历史成分、逐证券制度状态、财务披露修订/复权首次可知时点及完整范围的实际档案仍待核实；不得把已有静态校验当真实历史覆盖。",
+      "lastEvidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
+      "remaining": "当时历史成员、证券状态、公告版本、修订、复权及首次可知证据未齐；当前空字段不能充当历史证明。",
       "previousEvidenceBeforeRemainingReview": {
         "id": "B04",
         "status": "blocked-required-external-evidence",
@@ -875,7 +922,7 @@
         "remaining": "合法历史成分、PIT覆盖及原始可知时点缺口"
       },
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "用原历史库接纳有合法来源和首次可知时间的实际样本；缺历史保持未知。",
+      "nextOriginalAction": "沿原合法历史归档补具体PIT输入，禁止事后字段倒填当时可知。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -1013,13 +1060,33 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "blocked-required-external-evidence",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "独有合法历史成分、逐证券制度状态、财务披露修订/复权首次可知时点及完整范围的实际档案仍待核实；不得把已有静态校验当真实历史覆盖。",
+        "nextOriginalAction": "用原历史库接纳有合法来源和首次可知时间的实际样本；缺历史保持未知。"
+      },
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "原stock_basic仅SS/L请求，空上市/退市日期及P分支本地空表已核清；覆盖元数据与历史事实分开。",
+        "currentRemaining": "当时历史成员、证券状态、公告版本、修订、复权及首次可知证据未齐；当前空字段不能充当历史证明。",
+        "nextAction": "沿原合法历史归档补具体PIT输入，禁止事后字段倒填当时可知。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
       "id": "B05",
       "status": "blocked-required-external-evidence",
-      "lastEvidence": "increment-ab-source-identity-20261207.json",
-      "remaining": "需获准新适配器同股同日同时点、单位/覆盖、缓存/限流/故障恢复及正式消费者的真实回执；准入条件未满足不能硬接。",
+      "lastEvidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
+      "remaining": "没有满足原准入条件的新适配器可进行真实正式消费者验收；目录存在或HTTP200不等于接通。",
       "previousEvidenceBeforeRemainingReview": {
         "id": "B05",
         "status": "blocked-required-external-evidence",
@@ -1027,7 +1094,7 @@
         "remaining": "未准入候选不能接入正式消费者；同证券同口径真实验证"
       },
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "新接口获准后沿原统一快照核正式消费者，不增加旁路请求。",
+      "nextOriginalAction": "准入齐备后复用原适配/失败冷却/来源门禁验证实际消费；此前保持拒绝。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -1157,6 +1224,26 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "blocked-required-external-evidence",
+        "lastEvidence": "increment-ab-source-identity-20261207.json",
+        "remaining": "需获准新适配器同股同日同时点、单位/覆盖、缓存/限流/故障恢复及正式消费者的真实回执；准入条件未满足不能硬接。",
+        "nextOriginalAction": "新接口获准后沿原统一快照核正式消费者，不增加旁路请求。"
+      },
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "原统一来源消费者对zzshare仍UNRESOLVED_UPSTREAM；未启用新适配器、来源或依赖。",
+        "currentRemaining": "没有满足原准入条件的新适配器可进行真实正式消费者验收；目录存在或HTTP200不等于接通。",
+        "nextAction": "准入齐备后复用原适配/失败冷却/来源门禁验证实际消费；此前保持拒绝。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -1192,7 +1279,7 @@
         "原现有供应商字段消费不代签新候选；缺真实字段继续不可用且不生成确定性结论"
       ],
       "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207",
-      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveOn": "原PR #837实际全部门禁与正常同树合并已生效；见increment-837-final-merge-20261208.json。",
       "candidateBatch": "original41-source-and-c06-scope-20261207",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
@@ -1380,7 +1467,14 @@
           "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24"
         }
       },
-      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge"
+      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge",
+      "historicalEffectiveOnBeforeRemaining20261208": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveState": "effective: original837 complete exact gates and same-tree normal merge",
+      "acceptancePR": 837,
+      "finalReceipt": "increment-837-final-merge-20261208.json",
+      "effectiveMergeCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+      "effectiveMergeTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+      "effectiveAtBeijing": "2026-12-08 01:07:53"
     },
     {
       "id": "C01",
@@ -1652,7 +1746,7 @@
         "原手动180秒合同不冒称全部15秒；临时journal已清理，原JSON仅保存判断和实验身份"
       ],
       "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207",
-      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveOn": "原PR #837实际全部门禁与正常同树合并已生效；见increment-837-final-merge-20261208.json。",
       "candidateBatch": "original41-source-and-c06-scope-20261207",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
@@ -1766,7 +1860,14 @@
           "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24"
         }
       },
-      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge"
+      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge",
+      "historicalEffectiveOnBeforeRemaining20261208": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveState": "effective: original837 complete exact gates and same-tree normal merge",
+      "acceptancePR": 837,
+      "finalReceipt": "increment-837-final-merge-20261208.json",
+      "effectiveMergeCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+      "effectiveMergeTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+      "effectiveAtBeijing": "2026-12-08 01:07:53"
     },
     {
       "id": "C07",
@@ -1775,9 +1876,9 @@
         "id": "C07",
         "status": "pending"
       },
-      "remaining": "对所声明的具体实验，绑定当时的完整历史池/证券状态、训练可知截止、隔离验证/测试、封存预测及全尝试/失败分母；不能用当前成分或事后收集时点倒填。；提供同窗、同市场环境、同成本与交易限制的独立测试结果和不确定性；当前已读真实回放 matchedFeasible=0，不支持真实优越性或晋级。；原盲态计划必须由实际 journal 接收早于独立测试区间；模型训练历史记忆/污染风险仍需明确披露，不能据文本时间或哈希自证没有记忆。",
+      "remaining": "当时完整历史池、冻结训练/验证/测试、封存预测、失败分母、匹配基准/成本/区间及跨环境证据未齐。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "沿原实验补确实存在的事前协议和独立成熟数据；继续研究不晋级。",
+      "nextOriginalAction": "沿原实验定义补合格独立输入；不重跑旧样本凑数量，不把正确unknown当独立实验完成。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -1880,6 +1981,27 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "对所声明的具体实验，绑定当时的完整历史池/证券状态、训练可知截止、隔离验证/测试、封存预测及全尝试/失败分母；不能用当前成分或事后收集时点倒填。；提供同窗、同市场环境、同成本与交易限制的独立测试结果和不确定性；当前已读真实回放 matchedFeasible=0，不支持真实优越性或晋级。；原盲态计划必须由实际 journal 接收早于独立测试区间；模型训练历史记忆/污染风险仍需明确披露，不能据文本时间或哈希自证没有记忆。",
+        "nextOriginalAction": "沿原实验补确实存在的事前协议和独立成熟数据；继续研究不晋级。"
+      },
+      "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "原消费者实读2条原事件、16个原尝试，原版本和失败/未知分母不变；无新成熟结果或独立实验。",
+        "currentRemaining": "当时完整历史池、冻结训练/验证/测试、封存预测、失败分母、匹配基准/成本/区间及跨环境证据未齐。",
+        "nextAction": "沿原实验定义补合格独立输入；不重跑旧样本凑数量，不把正确unknown当独立实验完成。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -1935,9 +2057,9 @@
     },
     {
       "id": "D01",
-      "status": "pending",
-      "lastEvidence": "increment-d01-moving-average-20261208/receipt.json",
-      "remaining": "既有滤波/Kalman/EMA、RSRS及分数阶差分数学证据继承；本次DEMA/TEMA完成独立算术、共同成熟窗口、缺口/公司行为/字段级可知时间、原诊断接线和私有读回，仍为research-not-promoted。其余八种均线KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/ZLEMA/T3、MAMA/FAMA/Hilbert的具名研究处置及真实独立同窗贡献仍未完成。本批合成响应、跟踪误差与容量检查不证明金融增益、完整交易日历或PIT认证。",
+      "status": "accepted",
+      "lastEvidence": "increment-research-original-exits-20261208/d01-final-independent-review.json",
+      "remaining": "按原退出保留research-not-promoted；16次原尝试仍0成熟金融结果，真实独立贡献未知。原136/144/120全子项、B07极端上涨后回落分布、真实fracdiff/制度/信号失效率不连带签收；数学和合成响应不认证金融价值、完整日历或PIT。",
       "previousEvidenceBeforeIndependentMath": {
         "id": "D01",
         "status": "pending",
@@ -1957,7 +2079,7 @@
         }
       },
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "沿原D01/S2-A01及S2-A05保留具名候选、公式/种子/预热和已有简单基线，继承本批已验部分；只在已有合法共同样本与原冻结评估条件齐备后比较独立贡献。没有证据时保持研究未知，不重复实现已有公式或自动晋级。",
+      "nextOriginalAction": "保留有界离线研究和原真实输入门禁；仅在原独立数据及冻结评估成立后另核贡献，不自动启用正式策略。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -2018,7 +2140,13 @@
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
       },
       "remainingBefore20261208": "既有滤波、Kalman、EMA独立数学24/24及836完整门禁已继承；十族自适应均线、MAMA/FAMA/Hilbert的原研究处置及真实独立同窗贡献尚未完成。不强制将无价值证据的公式装入生产；保留原候选、独立算术、防重绘/预热/缺失与研究不晋级边界。",
-      "continuation20261208": {
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "lastEvidence": "increment-d01-moving-average-20261208/receipt.json",
+        "remaining": "既有滤波/Kalman/EMA、RSRS及分数阶差分数学证据继承；本次DEMA/TEMA完成独立算术、共同成熟窗口、缺口/公司行为/字段级可知时间、原诊断接线和私有读回，仍为research-not-promoted。其余八种均线KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/ZLEMA/T3、MAMA/FAMA/Hilbert的具名研究处置及真实独立同窗贡献仍未完成。本批合成响应、跟踪误差与容量检查不证明金融增益、完整交易日历或PIT认证。",
+        "nextOriginalAction": "沿原D01/S2-A01及S2-A05保留具名候选、公式/种子/预热和已有简单基线，继承本批已验部分；只在已有合法共同样本与原冻结评估条件齐备后比较独立贡献。没有证据时保持研究未知，不重复实现已有公式或自动晋级。"
+      },
+      "historicalContinuation20261208At837": {
         "newOriginalIds": 0,
         "acceptedByThisWork": false,
         "evidencePaths": [
@@ -2032,7 +2160,38 @@
         "changes": "原RSRS/fracdiff测试补独立oracle；DEMA/TEMA两个具名离线候选接原统计入口与存储读回。",
         "remaining": "既有滤波/Kalman/EMA、RSRS及分数阶差分数学证据继承；本次DEMA/TEMA完成独立算术、共同成熟窗口、缺口/公司行为/字段级可知时间、原诊断接线和私有读回，仍为research-not-promoted。其余八种均线KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/ZLEMA/T3、MAMA/FAMA/Hilbert的具名研究处置及真实独立同窗贡献仍未完成。本批合成响应、跟踪误差与容量检查不证明金融增益、完整交易日历或PIT认证。",
         "nextOriginalAction": "沿原D01/S2-A01及S2-A05保留具名候选、公式/种子/预热和已有简单基线，继承本批已验部分；只在已有合法共同样本与原冻结评估条件齐备后比较独立贡献。没有证据时保持研究未知，不重复实现已有公式或自动晋级。"
-      }
+      },
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "已有波动路径、RSRS、Theil–Sen、因果滤波、分数阶差分、趋势扫描及稳健研究按原证据继承；新增八均线及单边MAMA/FAMA/Hilbert完成独立数学、因果/预热/缺失、信号响应及原消费者验证，FRAMA下溢反例已修复并独审。原120条旧行情有MA共同6日期、MESA共同88日期，仅为描述性数学观察。",
+        "currentRemaining": "按原退出保留research-not-promoted；16次原尝试仍0成熟金融结果，真实独立贡献未知。原136/144/120全子项、B07极端上涨后回落分布、真实fracdiff/制度/信号失效率不连带签收；数学和合成响应不认证金融价值、完整日历或PIT。",
+        "nextAction": "保留有界离线研究和原真实输入门禁；仅在原独立数据及冻结评估成立后另核贡献，不自动启用正式策略。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d01-final-independent-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/receipt.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/receipt.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/receipt.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d01-independent-scope-review-before-cycle.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。",
+        "subreceiptCountMeaning": "子包acceptedDelta0表示作者未改权威台账；本批总线在独审后仅提出原D01有界离线退出，最终准确门禁与正常合并另验。"
+      },
+      "acceptanceKind": "bounded-offline-research-disposition",
+      "acceptanceScope": "已有波动路径、RSRS、Theil–Sen、因果滤波、分数阶差分、趋势扫描及稳健研究按原证据继承；新增八均线及单边MAMA/FAMA/Hilbert完成独立数学、因果/预热/缺失、信号响应及原消费者验证，FRAMA下溢反例已修复并独审。原120条旧行情有MA共同6日期、MESA共同88日期，仅为描述性数学观察。",
+      "retainedSubconditions": [
+        "按原退出保留research-not-promoted",
+        "16次原尝试仍0成熟金融结果，真实独立贡献未知。原136/144/120全子项、B07极端上涨后回落分布、真实fracdiff/制度/信号失效率不连带签收",
+        "数学和合成响应不认证金融价值、完整日历或PIT。"
+      ],
+      "effectiveState": "conditional: new exact complete gates and normal same-tree merge pending",
+      "effectiveOn": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。",
+      "acceptanceBranch": "work/fayo-original41-remaining-20261208"
     },
     {
       "id": "D02",
@@ -2041,9 +2200,9 @@
         "id": "D02",
         "status": "pending"
       },
-      "remaining": "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。；行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。；跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。；独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。",
+      "remaining": "完整报告/附件及主体、期间、审计/重述/单位；历史成分/权重；同估值时点ETF净值/价格/份额；A/H同主体权利/FX和共同压力原输入未齐。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "沿原消费者取得合法同主体/同期间/原可知时点证据；缺覆盖保持未知。",
+      "nextOriginalAction": "按各原用途取得合法真实原输入并沿既有消费者读回；无覆盖保持未知，不由成交额推净申购。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -2190,6 +2349,27 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。；行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。；跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。；独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。",
+        "nextOriginalAction": "沿原消费者取得合法同主体/同期间/原可知时点证据；缺覆盖保持未知。"
+      },
+      "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "原真实财报窄字段及两份ETF月报限定回执继承；当前财报、预告链、跨资产消费者原回归通过，未从摘要重建PDF或journal。",
+        "currentRemaining": "完整报告/附件及主体、期间、审计/重述/单位；历史成分/权重；同估值时点ETF净值/价格/份额；A/H同主体权利/FX和共同压力原输入未齐。",
+        "nextAction": "按各原用途取得合法真实原输入并沿既有消费者读回；无覆盖保持未知，不由成交额推净申购。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -2199,9 +2379,9 @@
         "id": "D03",
         "status": "pending"
       },
-      "remaining": "对实际研究固定数据/版本/窗口、训练可知截点、失败/极端/重叠样本和完整试验历史，给可复现实验与不确定性；已读夹具/数学oracle不替代真实独立结果。；E06 无原同语义事件概率生产者；F01 无事前固定且保留簇结构的真实事件/错位方案；F02 无已论证交换性分层和预登记检验。没有这些前提，保留研究候选，不强接伪概率/伪事件。；概率校准和排序质量依原B23/B24/同窗IC消费者，按真实目标和成熟覆盖验收；条件概率/行业环境OOD不能由数值围栏或单一分数代签。；F06分层覆盖、F07盲态和全部失败试验，与C07共享证据但验收身份不同；不重复计数，原参数及自动晋级权限不变。",
+      "remaining": "固定同口径数据/版本/窗口、事前定义和独立实验输入未齐；概率语义、保留簇结构的错位和可交换分层未建立。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "具备真实事件/协议后运行原helper；不制造概率或事后p值，不改正式参数。",
+      "nextOriginalAction": "保留六消费者与三具名处置，补真实独立输入后复现结果及不确定性，不自动改策略参数。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -2353,6 +2533,27 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "对实际研究固定数据/版本/窗口、训练可知截点、失败/极端/重叠样本和完整试验历史，给可复现实验与不确定性；已读夹具/数学oracle不替代真实独立结果。；E06 无原同语义事件概率生产者；F01 无事前固定且保留簇结构的真实事件/错位方案；F02 无已论证交换性分层和预登记检验。没有这些前提，保留研究候选，不强接伪概率/伪事件。；概率校准和排序质量依原B23/B24/同窗IC消费者，按真实目标和成熟覆盖验收；条件概率/行业环境OOD不能由数值围栏或单一分数代签。；F06分层覆盖、F07盲态和全部失败试验，与C07共享证据但验收身份不同；不重复计数，原参数及自动晋级权限不变。",
+        "nextOriginalAction": "具备真实事件/协议后运行原helper；不制造概率或事后p值，不改正式参数。"
+      },
+      "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "六个原统计消费者确有接线和当前原回归；另外三个候选逐项给出未采用前提。真实档案仍无合格成熟模型队列。",
+        "currentRemaining": "固定同口径数据/版本/窗口、事前定义和独立实验输入未齐；概率语义、保留簇结构的错位和可交换分层未建立。",
+        "nextAction": "保留六消费者与三具名处置，补真实独立输入后复现结果及不确定性，不自动改策略参数。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -2408,14 +2609,14 @@
     },
     {
       "id": "D05",
-      "status": "pending",
+      "status": "accepted",
       "previousEvidenceBeforeRemainingReview": {
         "id": "D05",
         "status": "pending"
       },
-      "remaining": "沿原V3-M23/M24逐条件绑定所比较的四策略/候选版本、既有状态和原审批/回退消费者；先识别确实独有且未覆盖的控制，当前只读未确认这样的运行代码缺陷。；原候选真正晋级须原同窗真实独立成熟队列，完整尝试/未成交/未结算分母、原费用和成本压力及同结果组合风险证据；单看IC或synthetic成功不满足。；原数值候选缺可信readProspectiveReview或完整独立队列时审批继续拒绝；验证实际原风险适配器是否就绪应沿原责任线，不能伪造批准回执。；研究退役/回退后原版本和历史可读已有工程；真实收益资格不足维持候选/研究，不启动自动生产变更。",
+      "remaining": "本原条件控制退出满足，待本准确候选完整原门禁与正常同树合并生效。真实金融增益、真实候选晋级及生产适配器部署未签收。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "保留研究/待审批，按原版本补真实成本风险证据，不另建生命周期。",
+      "nextOriginalAction": "继承原控制和历史；真实晋级仍须同窗净增益、成本、完整独立队列、原风险和人工审批，不重开已完成条件控制。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -2527,7 +2728,38 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
-      }
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "沿原V3-M23/M24逐条件绑定所比较的四策略/候选版本、既有状态和原审批/回退消费者；先识别确实独有且未覆盖的控制，当前只读未确认这样的运行代码缺陷。；原候选真正晋级须原同窗真实独立成熟队列，完整尝试/未成交/未结算分母、原费用和成本压力及同结果组合风险证据；单看IC或synthetic成功不满足。；原数值候选缺可信readProspectiveReview或完整独立队列时审批继续拒绝；验证实际原风险适配器是否就绪应沿原责任线，不能伪造批准回执。；研究退役/回退后原版本和历史可读已有工程；真实收益资格不足维持候选/研究，不启动自动生产变更。",
+        "nextOriginalAction": "保留研究/待审批，按原版本补真实成本风险证据，不另建生命周期。"
+      },
+      "lastEvidence": "increment-research-original-exits-20261208/d05-independent-integration-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "八条原生命周期/条件审批要求已逐句独审；12个源码/测试身份相同，原86/86专项和真实旧四策略版本回读保留。缺可信原风险reader仍拒绝批准。",
+        "currentRemaining": "本原条件控制退出满足，待本准确候选完整原门禁与正常同树合并生效。真实金融增益、真实候选晋级及生产适配器部署未签收。",
+        "nextAction": "继承原控制和历史；真实晋级仍须同窗净增益、成本、完整独立队列、原风险和人工审批，不重开已完成条件控制。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d05-independent-integration-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d05-original-consumers-execution.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
+      },
+      "acceptanceKind": "original-conditional-lifecycle-control",
+      "acceptanceScope": "八条原生命周期/条件审批要求已逐句独审；12个源码/测试身份相同，原86/86专项和真实旧四策略版本回读保留。缺可信原风险reader仍拒绝批准。",
+      "retainedSubconditions": [
+        "本原条件控制退出满足，待本准确候选完整原门禁与正常同树合并生效。真实金融增益、真实候选晋级及生产适配器部署未签收。"
+      ],
+      "effectiveState": "conditional: new exact complete gates and normal same-tree merge pending",
+      "effectiveOn": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。",
+      "acceptanceBranch": "work/fayo-original41-remaining-20261208"
     },
     {
       "id": "D06",
@@ -2595,9 +2827,9 @@
         "id": "D07",
         "status": "pending"
       },
-      "remaining": "对原实际逐日冻结队列逐期限核实应到期日、原始价格/来源/实际取得时间、策略及版本、失败/缺证/撤回/未入选对照覆盖；不足覆盖须保留真实分母，未到期不得补造。；已实现长窗口明细不等同公平长窗口质量报告：当前dailyDiagnostics的对照/失败汇总是T+1。若原V3/B21仍要求T+10/20公平汇总，先核已有其他消费者是否已覆盖，单一责任线补验；本轮不据范围差异认定新产品bug。；现有已读回执多为隔离工程/合成输入，尚无可将D07整项签为真实成熟T+10/20及同窗归因的完整实际队列回执。；V3与原141同一复盘条件只关联；D07保留独有真实验收身份，既有B22失败保留机制不重开。",
+      "remaining": "真实完整每日选股/失败/未入选队列及成熟长窗公平对照未齐。原dailyDiagnostics对照仍限T+1，同源长窗汇总归原141-B21/B22/L22责任线。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "沿原冻结样本与实际交易日逐窗口补证；同一141复盘要求只交叉引用。",
+      "nextOriginalAction": "沿原冻结和协议取得合格对应结果；只交叉引用共享工程，不追改旧协议或倒填T+10。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -2724,6 +2956,27 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "对原实际逐日冻结队列逐期限核实应到期日、原始价格/来源/实际取得时间、策略及版本、失败/缺证/撤回/未入选对照覆盖；不足覆盖须保留真实分母，未到期不得补造。；已实现长窗口明细不等同公平长窗口质量报告：当前dailyDiagnostics的对照/失败汇总是T+1。若原V3/B21仍要求T+10/20公平汇总，先核已有其他消费者是否已覆盖，单一责任线补验；本轮不据范围差异认定新产品bug。；现有已读回执多为隔离工程/合成输入，尚无可将D07整项签为真实成熟T+10/20及同窗归因的完整实际队列回执。；V3与原141同一复盘条件只关联；D07保留独有真实验收身份，既有B22失败保留机制不重开。",
+        "nextOriginalAction": "沿原冻结样本与实际交易日逐窗口补证；同一141复盘要求只交叉引用。"
+      },
+      "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "原1/3/5/10/20个体回验和案例工程继承；两日期4次冻结均unavailable/selected=0、2次结果无观测。另16尝试档案为1/5/20/60纸面协议，不混算。",
+        "currentRemaining": "真实完整每日选股/失败/未入选队列及成熟长窗公平对照未齐。原dailyDiagnostics对照仍限T+1，同源长窗汇总归原141-B21/B22/L22责任线。",
+        "nextAction": "沿原冻结和协议取得合格对应结果；只交叉引用共享工程，不追改旧协议或倒填T+10。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -2944,9 +3197,9 @@
         "id": "E03",
         "status": "pending"
       },
-      "remaining": "物理手机/iOS安全区、真实触控/键盘与屏幕可读性没有现场回执；按原E03单列，不用于推翻E02或F04工程验收。",
+      "remaining": "物理手机/iOS 安全区、实际触控/键盘、屏幕可读性需要真实设备回执。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "继承准确浏览器证据，按原设备范围登记物理手机、实际触控与现场性能，不把视口当真机，不额外要求未约定设备。",
+      "nextOriginalAction": "当前原浏览器报告及其受测源身份；可供操作的物理手机和原任务场景。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -3057,6 +3310,30 @@
           "物理手机尚未验收；浏览器九宽不等同iOS真机。",
           "safe-area原横屏报告仅汇总，六元素对应是推断；新增pulse SVG保守未决profile保留，不宣称全部对比度已通过。"
         ]
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "物理手机/iOS安全区、真实触控/键盘与屏幕可读性没有现场回执；按原E03单列，不用于推翻E02或F04工程验收。",
+        "nextOriginalAction": "继承准确浏览器证据，按原设备范围登记物理手机、实际触控与现场性能，不把视口当真机，不额外要求未约定设备。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "继承当前原九宽及 117 能力/5 图浏览器验收；本轮不作无根据 UI 改动。",
+        "currentRemaining": "物理手机/iOS 安全区、实际触控/键盘、屏幕可读性需要真实设备回执。",
+        "nextAction": "当前原浏览器报告及其受测源身份；可供操作的物理手机和原任务场景。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -3117,9 +3394,9 @@
         "id": "E05",
         "status": "pending"
       },
-      "remaining": "当前两路存在性/revision读取已完成；尚无部署或恢复前后的成对权威配置/guard/来源/身份绑定连续性回执。目录项数和hasOwnerBinding仅是存在标记，不自动证明所有私有卷覆盖或绑定有效。；真实接收端送达/已读与网关受理区分的现场回执仍未取得。只在原既有发送授权下验收，未授权保持待验，不重复发测试消息。",
+      "remaining": "没有与当前部署/恢复事件绑定的成对权威配置/guard/来源/绑定连续性回执。；没有真实接收端送达/已读回执；gateway accepted 不能代签。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "在原明确发送授权和既有设备条件具备时验收，先核原设置/去重/未知状态，勿重复发测试消息。",
+      "nextOriginalAction": "若复用历史操作：该同一操作的前后权威 metadata 与原收件人回执；若需新发送，必须有原明确发送授权和实际接收设备。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -3226,6 +3503,30 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "当前两路存在性/revision读取已完成；尚无部署或恢复前后的成对权威配置/guard/来源/身份绑定连续性回执。目录项数和hasOwnerBinding仅是存在标记，不自动证明所有私有卷覆盖或绑定有效。；真实接收端送达/已读与网关受理区分的现场回执仍未取得。只在原既有发送授权下验收，未授权保持待验，不重复发测试消息。",
+        "nextOriginalAction": "在原明确发送授权和既有设备条件具备时验收，先核原设置/去重/未知状态，勿重复发测试消息。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "两次真实元数据观测的 public/private/settings revision 均为 1/1/10；两路和绑定存在。四次历史部署有连续性布尔回执。",
+        "currentRemaining": "没有与当前部署/恢复事件绑定的成对权威配置/guard/来源/绑定连续性回执。；没有真实接收端送达/已读回执；gateway accepted 不能代签。",
+        "nextAction": "若复用历史操作：该同一操作的前后权威 metadata 与原收件人回执；若需新发送，必须有原明确发送授权和实际接收设备。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -3297,9 +3598,9 @@
         "id": "F01",
         "status": "pending"
       },
-      "remaining": "最新capability说明 global.__deployMCP 挂在server.js，业务停止时MCP同步不可达；当前连接没有平台实例生命周期或带外start/rollback入口。；尚无不依赖ChatGPT或家中电脑持续开启的独立在线、断线与重启现场回执；不能把已有家用WSL方案充作此新条款完成。",
+      "remaining": "业务停止后仍可用的独立只读控制面、安全恢复入口及断线/重启实际回执未认证。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "提供既有平台的独立控制/恢复入口及真实恢复回执，不买新服务器。",
+      "nextOriginalAction": "现有 WorkBuddy/托管环境的独立控制面权限或已有断线/恢复回执；不需要采购新资源或明文凭据。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -3382,6 +3683,30 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "最新capability说明 global.__deployMCP 挂在server.js，业务停止时MCP同步不可达；当前连接没有平台实例生命周期或带外start/rollback入口。；尚无不依赖ChatGPT或家中电脑持续开启的独立在线、断线与重启现场回执；不能把已有家用WSL方案充作此新条款完成。",
+        "nextOriginalAction": "提供既有平台的独立控制/恢复入口及真实恢复回执，不买新服务器。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "现有专用网关的受控部署/重启/回滚能力已承认；当前 Linux/Node/3000 运行事实沿 root 回执继承。",
+        "currentRemaining": "业务停止后仍可用的独立只读控制面、安全恢复入口及断线/重启实际回执未认证。",
+        "nextAction": "现有 WorkBuddy/托管环境的独立控制面权限或已有断线/恢复回执；不需要采购新资源或明文凭据。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -3391,9 +3716,9 @@
         "id": "F02",
         "status": "pending"
       },
-      "remaining": "mtime、版本串与200仅支持工具推断，不证明完整加载字节/Git tree。需与准确完整部署manifest及实际运行模块身份对应，不能把836或dev源码身份转借线上。；实际退出原因/进程绑定日志未取得，不能推测OOM。若原条款只要求已确认异常与剩余，可如实记录unknown；不为制造因果做重启试验。",
+      "remaining": "完整运行程序树与进程实际加载的全部源码未认证；17 个文件的 manifest 只承诺列明的部分。；两次进程启动变化没有当前审计窗口内的网关 deploy/service 事件；实际退出原因仍未知。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "沿现有只读权限补准确构建/运行对应及具体异常证据，不猜故障原因或主动外呼。",
+      "nextOriginalAction": "原发布 manifest/实际加载证据或合法只读完整程序清单，用于绑定唯一完整运行构建；未明退出/重启对应事件证据。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -3474,6 +3799,30 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "mtime、版本串与200仅支持工具推断，不证明完整加载字节/Git tree。需与准确完整部署manifest及实际运行模块身份对应，不能把836或dev源码身份转借线上。；实际退出原因/进程绑定日志未取得，不能推测OOM。若原条款只要求已确认异常与剩余，可如实记录unknown；不为制造因果做重启试验。",
+        "nextOriginalAction": "沿现有只读权限补准确构建/运行对应及具体异常证据，不猜故障原因或主动外呼。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "当前真实版本/进程/17 个程序文件 SHA、旧源与当前 dev 的精确逐文件差异、当日复盘和原冻结受阻、日志及未知退出条件均已给出。",
+        "currentRemaining": "完整运行程序树与进程实际加载的全部源码未认证；17 个文件的 manifest 只承诺列明的部分。；两次进程启动变化没有当前审计窗口内的网关 deploy/service 事件；实际退出原因仍未知。",
+        "nextAction": "原发布 manifest/实际加载证据或合法只读完整程序清单，用于绑定唯一完整运行构建；未明退出/重启对应事件证据。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -3483,9 +3832,9 @@
         "id": "F03",
         "status": "pending"
       },
-      "remaining": "仍须绑定当前完整程序/依赖启动清单与实际配置根；在原一致性边界保全最新合法数据，沿既有专用工具在隔离目录恢复并由原消费者回读/计时；程序回退须保留新事件，服务停止后的独立平台恢复入口仍缺证。当前18类覆盖和存在性/revision读取已完成，不重造原工具。",
+      "remaining": "最新现存完整 tar 仍是 12 月 4 日；没有覆盖当前 18 域的完整候选/私有状态备份、全部原消费者隔离恢复和回滚回执。；本次日志复制读回不是备份恢复、服务切换或最新数据连续性演练。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "条件具备后沿原备份做完整隔离恢复/回滚并记时间，保留运行新增数据。",
+      "nextOriginalAction": "当前权威状态路径/外部卷清单、合法一致性快照或原停止写入步骤、当前完整备份和原隔离恢复/回滚回执；必要控制操作由原授权流程执行。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -3585,6 +3934,30 @@
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。",
         "sourceRemainingConditions": "Original deployment owner binds exact complete candidate/program manifest plus original runtime dependency/start configuration, and an actually retained former-program recovery package. Two-file tar extraction is insufficient for complete program recovery.；From already authorized metadata, bind actual configured roots to the symbolic18-row inventory, including external mounts, forecasts sibling, dot-prefixed holdings histories and both notification persistence/route sources; unused domains receive evidence-backed not-configured disposition.；Original authorized operator captures latest legal state at the existing stopped-writer/consistent boundary. Choose existing per-domain tools within their original limits and an existing complete-tree/directory format for unsupported dot/nested members. No old archive may overwrite newer legal state.；Actual isolated restored copies reopen the original consumers and preserve hashes/revisions, revoked identities, audit heads, freeze/run IDs, model provenance, review dates and both route semantics. Record measured actual restore duration using the already implemented local RPO/RTO consumer; existing synthetic timing is inherited but is not production outage timing.；Original program-only rollback verifies that newer private events/configuration survive. Current service-down independent platform recovery remains unavailable; the local host controller does not prove the production control plane."
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "仍须绑定当前完整程序/依赖启动清单与实际配置根；在原一致性边界保全最新合法数据，沿既有专用工具在隔离目录恢复并由原消费者回读/计时；程序回退须保留新事件，服务停止后的独立平台恢复入口仍缺证。当前18类覆盖和存在性/revision读取已完成，不重造原工具。",
+        "nextOriginalAction": "条件具备后沿原备份做完整隔离恢复/回滚并记时间，保留运行新增数据。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "三份现有备份完整性均通过；当前 8 条真实研究日志在隔离副本由原只读校验器完整读取。",
+        "currentRemaining": "最新现存完整 tar 仍是 12 月 4 日；没有覆盖当前 18 域的完整候选/私有状态备份、全部原消费者隔离恢复和回滚回执。；本次日志复制读回不是备份恢复、服务切换或最新数据连续性演练。",
+        "nextAction": "当前权威状态路径/外部卷清单、合法一致性快照或原停止写入步骤、当前完整备份和原隔离恢复/回滚回执；必要控制操作由原授权流程执行。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -3615,7 +3988,7 @@
         "只认证最终PR绑定的准确组合，不借父级绿色，也不预先认证未来版本"
       ],
       "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207",
-      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveOn": "原PR #837实际全部门禁与正常同树合并已生效；见increment-837-final-merge-20261208.json。",
       "candidateBatch": "original41-source-and-c06-scope-20261207",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
@@ -3773,7 +4146,14 @@
           "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24"
         }
       },
-      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge"
+      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge",
+      "historicalEffectiveOnBeforeRemaining20261208": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveState": "effective: original837 complete exact gates and same-tree normal merge",
+      "acceptancePR": 837,
+      "finalReceipt": "increment-837-final-merge-20261208.json",
+      "effectiveMergeCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+      "effectiveMergeTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+      "effectiveAtBeijing": "2026-12-08 01:07:53"
     },
     {
       "id": "F05",
@@ -3782,9 +4162,9 @@
         "id": "F05",
         "status": "pending"
       },
-      "remaining": "原要求的盘前/竞价/盘中/午休/收盘/休市最终组合完整真实路径、同证券证据与风险拒绝/资源/恢复现场回执仍未齐。有限archive/synthetic不得变成全市场自然场景。；最新已落盘12月7日，不能继续写成全部停留12月4日；但partial、多路重试、错日涨停池及未知字段仍不能认证同一完整实际链。",
+      "remaining": "六个真实交易阶段、同证券完整原链、风险拒绝、资源及故障恢复仍未齐。；当前复盘 51/23 行齐全但 observed-unverified/sourceTimestamp=null，不能认证全市场实际链。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "在原生产条件具备后观察完整实际路径、拒绝、资源与恢复；不以合成数据代签。",
+      "nextOriginalAction": "原自然交易阶段已经合法生成的同证券 source/risk/freeze/review 身份回执；缺阶段继续由原调度留档，不新建扫描或外呼。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -3897,6 +4277,30 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "原要求的盘前/竞价/盘中/午休/收盘/休市最终组合完整真实路径、同证券证据与风险拒绝/资源/恢复现场回执仍未齐。有限archive/synthetic不得变成全市场自然场景。；最新已落盘12月7日，不能继续写成全部停留12月4日；但partial、多路重试、错日涨停池及未知字段仍不能认证同一完整实际链。",
+        "nextOriginalAction": "在原生产条件具备后观察完整实际路径、拒绝、资源与恢复；不以合成数据代签。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "两个日期原冻结/结果日志与一份当前收盘复盘已真实读取；11 月 24 日原研究内部五步记录 completed。",
+        "currentRemaining": "六个真实交易阶段、同证券完整原链、风险拒绝、资源及故障恢复仍未齐。；当前复盘 51/23 行齐全但 observed-unverified/sourceTimestamp=null，不能认证全市场实际链。",
+        "nextAction": "原自然交易阶段已经合法生成的同证券 source/risk/freeze/review 身份回执；缺阶段继续由原调度留档，不新建扫描或外呼。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -3906,9 +4310,9 @@
         "id": "F06",
         "status": "pending"
       },
-      "remaining": "需按既有冻结计划对实际到期T+1/3/5/10/20原样本记录结果/缺失/撤回；经过日历日并不证明目标交易日成熟与合法输入齐全。；真实可执行成本后、合法历史和独立样本外效果仍按原协议单列；不能将开发用历史/模拟结果晋级为净收益证明。；真实手机、实际接收端、生产恢复和长期连续运行各自需要原现场证据；与已完成工程分开，不停下可免费开展的文档/算法复核。",
+      "remaining": "这条原冻结链没有 T+1/3/5/10/20 可签收的有效收益队列；合法历史/样本外/成本证据及各自真机、送达、恢复、长期运行还需原回执。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "引用D07/E03/E05/F03同一专题证据及原负责人，不重复开发或造第二套测试；按原冻结计划等待真实到期并保留失败样本，继续可独立工程。",
+      "nextOriginalAction": "原实际有效冻结队列和各目标交易日对应的合法已保存结果/缺失/撤回；现有其他配置目录若有队列，须提供其原权威位置和原读回。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -4006,6 +4410,30 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "需按既有冻结计划对实际到期T+1/3/5/10/20原样本记录结果/缺失/撤回；经过日历日并不证明目标交易日成熟与合法输入齐全。；真实可执行成本后、合法历史和独立样本外效果仍按原协议单列；不能将开发用历史/模拟结果晋级为净收益证明。；真实手机、实际接收端、生产恢复和长期连续运行各自需要原现场证据；与已完成工程分开，不停下可免费开展的文档/算法复核。",
+        "nextOriginalAction": "引用D07/E03/E05/F03同一专题证据及原负责人，不重复开发或造第二套测试；按原冻结计划等待真实到期并保留失败样本，继续可独立工程。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "原 4 次冻结均 unavailable/selected=0，两次 outcomes 的观测、事实、成交、场景均为 0；没有从这些原队列取得成熟收益样本。；另原16次纸面尝试读回仍0成熟结果，期限和协议按原身份保持。",
+        "currentRemaining": "这条原冻结链没有 T+1/3/5/10/20 可签收的有效收益队列；合法历史/样本外/成本证据及各自真机、送达、恢复、长期运行还需原回执。",
+        "nextAction": "原实际有效冻结队列和各目标交易日对应的合法已保存结果/缺失/撤回；现有其他配置目录若有队列，须提供其原权威位置和原读回。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -4015,9 +4443,9 @@
         "id": "F07",
         "status": "pending"
       },
-      "remaining": "F01独立恢复能力、F02完整生产程序身份、F03当前完整候选与最新合法私有卷恢复/回退仍未齐。；只有既有正式授权、权限/配置/网关挂载及其他原条件具备，才可用原流程发布并逐项读回；这份盘点没有发布/重启/外发授权或动作。",
+      "remaining": "当前准确候选与运行身份、当前完整备份/隔离恢复/回滚及配置连续性等原发布门禁尚不齐，独立安全恢复仍未认证。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "所有原门禁和权限具备后沿原签名发布流程，不能绕过网关或强行重启。",
+      "nextOriginalAction": "沿原正式流程取得缺失门禁回执；当原授权和全部条件具备时由根代理/原发布者执行并逐项读回。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -4118,6 +4546,30 @@
         "thisBatchAction": "补齐当前原ID依据/证据/责任/下一步，不重写已完成工程。",
         "notCertifiedByThisAcceptance": [],
         "independentScopeNote": "其他原条目的独有数据、研究、现场和生产验收沿其原ID保留；上述未宣称范围不自动变成本项新增要求。"
+      },
+      "previousReviewBeforeRemaining20261208": {
+        "status": "pending",
+        "remaining": "F01独立恢复能力、F02完整生产程序身份、F03当前完整候选与最新合法私有卷恢复/回退仍未齐。；只有既有正式授权、权限/配置/网关挂载及其他原条件具备，才可用原流程发布并逐项读回；这份盘点没有发布/重启/外发授权或动作。",
+        "nextOriginalAction": "所有原门禁和权限具备后沿原签名发布流程，不能绕过网关或强行重启。"
+      },
+      "lastEvidence": "increment-delivery-observation-20261208/original-scope-review.json",
+      "currentReview20261208": {
+        "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+        "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+        "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+        "completedFacts": "本轮只读证据可填原预检的实际身份差异、旧备份与元数据部分；受控发布/重启/回滚能力存在。",
+        "currentRemaining": "当前准确候选与运行身份、当前完整备份/隔离恢复/回滚及配置连续性等原发布门禁尚不齐，独立安全恢复仍未认证。",
+        "nextAction": "沿原正式流程取得缺失门禁回执；当原授权和全部条件具备时由根代理/原发布者执行并逐项读回。",
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+        ],
+        "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
+        "newFees": 0,
+        "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
       }
     },
     {
@@ -4148,7 +4600,7 @@
         "正式前端包仍依赖后台；没有生产发布、完整私有恢复或现场效果认证"
       ],
       "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207",
-      "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveOn": "原PR #837实际全部门禁与正常同树合并已生效；见increment-837-final-merge-20261208.json。",
       "candidateBatch": "original41-source-and-c06-scope-20261207",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
@@ -4303,7 +4755,14 @@
           "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24"
         }
       },
-      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge"
+      "registrationState": "conditional-on-final-exact-gates-delivery-and-normal-same-tree-merge",
+      "historicalEffectiveOnBeforeRemaining20261208": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+      "effectiveState": "effective: original837 complete exact gates and same-tree normal merge",
+      "acceptancePR": 837,
+      "finalReceipt": "increment-837-final-merge-20261208.json",
+      "effectiveMergeCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+      "effectiveMergeTree": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+      "effectiveAtBeijing": "2026-12-08 01:07:53"
     }
   ],
   "batches": [
@@ -4537,31 +4996,66 @@
       "D01Accepted": false,
       "runtimeChanged": true,
       "receipt": "increment-resume-20261208/continuation-receipt.json"
+    },
+    {
+      "id": "original41-remaining-completion-20261208",
+      "scope": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "C07",
+        "D01",
+        "D02",
+        "D03",
+        "D05",
+        "D07",
+        "E03",
+        "E05",
+        "F01",
+        "F02",
+        "F03",
+        "F05",
+        "F06",
+        "F07"
+      ],
+      "newlyAcceptedIds": [
+        "D01",
+        "D05"
+      ],
+      "previousAccepted": 23,
+      "newAccepted": 2,
+      "proposedAfterAccepted": 25,
+      "proposedRemaining": 16,
+      "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+      "inheritedDev": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+      "sourceEvidence": "increment-remaining-completion-20261208.json",
+      "state": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。",
+      "newTaskIds": 0,
+      "productionDeployment": false,
+      "newFees": 0
     }
   ],
   "productionDeployment": "not-performed",
   "lastFormalDevCheckpoint": {
-    "accepted": 18,
-    "remaining": 23,
-    "merge": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
-    "receipt": "increment-836-final-merge-20261207.json",
-    "observedDev": "826e3aaf58915040982df5762f65d0d2b45b61f1",
-    "observedDevTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
-    "meaning": "准备本提交时实际主线的原41计数；#835只继承原141成果，未增加原41。"
+    "accepted": 23,
+    "remaining": 18,
+    "merge": "67939da5313f03c91a70044294d6a92fc459a33a",
+    "receipt": "increment-837-final-merge-20261208.json",
+    "observedDev": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+    "observedDevTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+    "meaning": "原837五项已生效；其旧CI不认证本批新源码。"
   },
   "proposedAcceptance": {
     "ids": [
-      "B01",
-      "B06",
-      "C06",
-      "F04",
-      "F08"
+      "D01",
+      "D05"
     ],
-    "afterAccepted": 23,
-    "remaining": 18,
-    "formalCountUntilActualConditions": 18,
-    "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
-    "registration": "五项已登记合并后状态；不可将分支登记提前当作主线完成。"
+    "afterAccepted": 25,
+    "remaining": 16,
+    "formalCountUntilActualConditions": 23,
+    "effectiveOn": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。",
+    "registration": "条件合并后状态；不得提前当正式完成。"
   },
   "consolidation": {
     "source": "increment-original41-current-20261207.md",
@@ -4570,27 +5064,24 @@
     "allRowsHaveOriginalRequirement": true,
     "allRowsHaveSourceEvidenceOwnerAndNextAction": true,
     "fixedDenominator": 41,
-    "formalBeforeThisBatch": 18,
+    "formalBeforeThisBatch": 23,
     "conditionalNewIds": [
-      "B01",
-      "B06",
-      "C06",
-      "F04",
-      "F08"
+      "D01",
+      "D05"
     ],
     "noRuntimeImplementationChanged": false,
     "original141Directive": "完整继承已合并835的原141成果及权威台账，逐字节保持；本线不执行原141任务、不改其登记或重复计数。",
     "upstreamCandidatePreserved": "59017ad0178091daa6650961b8d513c9ba239bbf",
-    "runtimeChangeScope20261208": "仅新增D01离线DEMA/TEMA比较并接入原研究诊断；不改变正式策略、数据准入、调度或权限。",
-    "currentIntegrationBase": "826e3aaf58915040982df5762f65d0d2b45b61f1",
-    "finalEffectiveness": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
+    "runtimeChangeScope20261208": "仅原D01离线均线/单边周期研究与原诊断接线及反例；正式策略、准入、调度、权限和发布版本入口不变。",
+    "currentIntegrationBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+    "finalEffectiveness": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。"
   },
   "priorCandidateLedgerIdentity": {
     "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
-    "commit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
-    "bytes": 304353,
-    "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24"
+    "commit": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+    "bytes": 318511,
+    "sha256": "35aec3d55c315e81010db9538be83c2ffec7c7e96d05077a329fe46a2a609c4e"
   },
   "registrationMode": "conditional-post-merge-state-following-original-836-precedent",
-  "countApplicationRule": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
+  "countApplicationRule": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。"
 }
