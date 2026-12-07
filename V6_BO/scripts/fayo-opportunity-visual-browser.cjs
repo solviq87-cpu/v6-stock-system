@@ -77,6 +77,9 @@ async function run(){
   assert.deepEqual(currentWatch.log.map(e=>[e.code,e.kind]),[['600000','entered'],['600000','removed'],['600001','entered']]);
   const archive=(await fixture.request('/api/opportunity-radar?view=research')).body.result;
   assert.ok(archive.rows.length>=4);assert.ok(archive.frames.length>=3);
+  const news=require('../src/core/news-evidence-journal');
+  const newsAt=archive.frames.at(-1).at;
+  news.appendBatch(path.join(fixture.tmp,'data','news-evidence'),[{schemaVersion:1,source:'eastmoney-fast-news',eventId:'visual-hotspot-fixture',sourceRevisionId:'v1',kind:'original',supersedes:null,url:'https://example.com/fixture',title:names[1]+'·隔离消息',body:'合成公告，仅供隔离浏览器验证。',bodyScope:'provider-summary',securities:[],publishedAt:newsAt-3000,receivedAt:newsAt-2000,revisedAt:null}],{now:newsAt-1000});
   const stock=archive.rows.find(r=>r.code==='600000');assert.ok(stock.scores.length>=2);assert.ok(stock.events[0].evidence?.signalId);
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});
   const measureThemes=process.env.FAYO_QA_THEMES==='1';
@@ -176,6 +179,15 @@ async function run(){
    const heat=panel.getByRole('group',{name:'按机会股票数分区的热力图'});
    const rotation=panel.getByRole('img',{name:'板块相对涨幅和变化轨迹'});
    await panel.getByLabel('轮动板块').selectOption(names[1]);await rotation.locator('circle').first().focus();
+   const catalystReply=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/news-evidence');
+   await panel.getByRole('button',{name:'核对板块消息线索',exact:true}).click();
+   const catalystResponse=await catalystReply;assert.equal(catalystResponse.status(),200);
+   assert.equal(new URL(catalystResponse.url()).searchParams.get('asOf'),String(newsAt));
+   await panel.getByText(names[1]+'·隔离消息',{exact:true}).waitFor();
+   await panel.getByText(/消息与行情因果未知/).waitFor();
+   await panel.getByLabel('轮动板块').selectOption(names[0]);
+   assert.equal(await panel.getByText(names[1]+'·隔离消息',{exact:true}).count(),0);
+   await panel.getByLabel('轮动板块').selectOption(names[1]);
    if(measureThemes){
     probes.push(await textProbe(panel.getByLabel('热力图着色'),'heat map control'));
     probes.push(await textProbe(rotation.locator('text').first(),'rotation quadrant label'));

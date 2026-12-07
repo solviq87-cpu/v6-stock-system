@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta",
+  "date": "2026-12-08",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/FINAL_ACCEPTANCE_839.json",
+  "priorAccepted": 79,
+  "activation": {
+    "merged": true,
+    "pr": 842,
+    "mergeCommit": "ebdbd2f6d2e7f53a5bbb4d8e09be8e9367888bb2",
+    "exactHead": "8fda4295402267520bbbd3d36adefc100aeb013c",
+    "base": "c51a1e11fff5e9a1573ad417ba848e55b782f00e",
+    "testedMergeCommit": "3a7caec2e03f17a3bb01c9154f4d83b3205df9f0",
+    "testedTree": "0219dc33daf3875f480ed59325a8cccfd2a78a2b",
+    "compareHeadToMergeFiles": 0,
+    "prReceiptComment": 7499097152,
+    "mergedOriginalPrs": [
+      842,
+      849,
+      851,
+      852,
+      847,
+      854
+    ],
+    "checks": {
+      "native": {
+        "run": 47931492186,
+        "job": 147021374228,
+        "tests": 14959,
+        "pass": 14959,
+        "fail": 0,
+        "conclusion": "success"
+      },
+      "browser": {
+        "run": 47931492183,
+        "job": 147020809114,
+        "reused": false,
+        "batch": "success",
+        "research36": "success",
+        "staticBrowser": "success",
+        "artifact": 16111357434
+      },
+      "commitCoverage": {
+        "run": 47931492151,
+        "job": 147020809139,
+        "conclusion": "success"
+      },
+      "pushSmoke": {
+        "run": 47931479213,
+        "conclusion": "success"
+      }
+    },
+    "reviewThreads": 0,
+    "reviews": 0
+  },
+  "summary": {
+    "denominator": 141,
+    "accepted": 80,
+    "remaining": 61,
+    "familyAccepted": {
+      "A": 38,
+      "B": 24,
+      "L": 18
+    },
+    "restored": [
+      "A47"
+    ],
+    "newIds": [],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "A47",
+      "accepted": true,
+      "assessment": "accepted-restored",
+      "pr": 842,
+      "finding": "Preserved original hotspot/rotation/restart receipts; existing authorized point-in-time news archive, corrected title/security associations, distinct publication/receipt/revision times, unknowns, and actual browser consumer close the original #839 recheck gap. TAP 6765–6767 and 7393. Not new closure or production proof.",
+      "paths": [
+        "V6_BO/public/nova/event-research.mjs",
+        "V6_BO/public/nova/opportunity-map.mjs",
+        "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+        "V6_BO/tests/hotspot-workflow-http.test.mjs"
+      ],
+      "remaining": "Original production and live authorized source boundaries retained; synthetic test news is never live evidence."
+    },
+    {
+      "id": "A40",
+      "pr": 849,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "PDF empty/mixed-page manual review, TAP3992",
+      "paths": [
+        "V6_BO/src/core/cninfo-document-import.js"
+      ],
+      "remaining": "Real authorized report/research/announcement PDFs and applicable OCR remain."
+    },
+    {
+      "id": "A27",
+      "pr": 851,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Private watch budget identity and quote isolation, TAP8467",
+      "paths": [
+        "V6_BO/src/core/monitor-capacity.js"
+      ],
+      "remaining": "Original complete condition-to-consumer and natural trading day remain."
+    },
+    {
+      "id": "A19",
+      "pr": 852,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Research evidence time and identity binding",
+      "paths": [
+        "V6_BO/src/strategy/research-context-evidence.js"
+      ],
+      "remaining": "Complete legal financial data, industry comparison, valuation and profitability evidence remain."
+    },
+    {
+      "id": "A21",
+      "pr": 852,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Financial source/as-of and audit revision binding",
+      "paths": [
+        "V6_BO/src/core/screening-research-context.js"
+      ],
+      "remaining": "Complete authorized financial notes/audit opinion/disclosure/location coverage remains."
+    },
+    {
+      "id": "L07",
+      "pr": 847,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Member alias, validity and consumer refusal, TAP7154/8301/8311/8312/12135",
+      "paths": [
+        "V6_BO/src/strategy/market-sector-pattern-linkage.js"
+      ],
+      "remaining": "Positive real constituent provenance through all original consumers remains."
+    },
+    {
+      "id": "L09",
+      "pr": 847,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Rotation effective interval, TAP7155/7156",
+      "paths": [
+        "V6_BO/src/strategy/sector-rotation-history.js"
+      ],
+      "remaining": "Original real per-candidate sustained tracking receipt remains."
+    },
+    {
+      "id": "L19",
+      "pr": 854,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Validated auction archive publication",
+      "paths": [
+        "V6_BO/src/research/auction-cutoff.js"
+      ],
+      "remaining": "Real 09:25 freeze to intraday outcomes remains."
+    },
+    {
+      "id": "B02",
+      "pr": 854,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Auction source/time/identity validation",
+      "paths": [
+        "V6_BO/src/research/auction-cutoff.js"
+      ],
+      "remaining": "All original upstream and authorized use provenance remains."
+    },
+    {
+      "id": "B05",
+      "pr": 854,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Auction invalid-input and immutable price archive isolation",
+      "paths": [
+        "V6_BO/src/research/auction-cutoff.js"
+      ],
+      "remaining": "All original price surfaces and test-data isolation reconciliation remains."
+    },
+    {
+      "id": "B33",
+      "pr": 854,
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "finding": "Archive prepublication and safe file boundaries only",
+      "paths": [
+        "V6_BO/src/research/auction-cutoff.js"
+      ],
+      "remaining": "Actual capacity/growth/retention and all legitimate historical recovery remains."
+    }
+  ],
+  "unchanged": "All other IDs and historical scopes in prior ledger preserved. No new authorization, live evidence, deployment, restart, notification or trade. Partial source changes are not task closure."
+}
