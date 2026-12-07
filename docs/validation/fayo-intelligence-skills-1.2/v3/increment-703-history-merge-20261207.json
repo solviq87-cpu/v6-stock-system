@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original PR703 historical integration; zero source-tree delta; no acceptance count change",
+  "originalPR": 703,
+  "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+  "oldBaseRef": "fix/fayo-holdings-path-assert-20261203",
+  "oldBaseSha": "0436ae9656f8ec50b9d11f903a0962bfb730d1b7",
+  "baseBefore": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+  "testedMergeRef": "41372a0666eb0d03b09c4c27f5cc6354e3ca9747",
+  "merge": "2f73af97cae965ccde4d8cd2c6dbf8850981592a",
+  "mergedAtUTC": "2026-12-07T12:07:23Z",
+  "mergedAtBeijing": "2026-12-07T20:07:23+08:00",
+  "tree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "sameBaseTestedAndMergedTree": true,
+  "normalExpectedHeadMerge": true,
+  "forcePush": false,
+  "gateChanges": false,
+  "original41": {
+    "before": 12,
+    "after": 12,
+    "denominator": 41,
+    "remaining": 29,
+    "wholeA03Accepted": false,
+    "a04AcceptedByThisMerge": false
+  },
+  "currentValidation": {
+    "classification": "L0",
+    "changed": [],
+    "validationPhase": "acceptance",
+    "backend": {
+      "run": 47816006621,
+      "verifyWebJob": 146618235330,
+      "verifyJob": 146618481157,
+      "result": "success",
+      "fullNativeStep20": "skipped-by-unchanged-L0-policy",
+      "tenL4AuxiliaryJobs": "skipped-by-unchanged-L0-policy"
+    },
+    "browser": {
+      "run": 47816006633,
+      "job": 146618235275,
+      "result": "success",
+      "steps9Through17": "skipped-by-unchanged-L0-policy; no new browser execution claimed"
+    },
+    "coverage": {
+      "run": 47816000638,
+      "job": 146618214993,
+      "result": "success",
+      "scope": "four original PR-only SHAs; current head/base checked by original verifier"
+    },
+    "reviews": [],
+    "unresolvedReviewThreads": []
+  },
+  "identicalTreeFullEvidence": {
+    "originalPR": 753,
+    "receipt": "increment-753-final-merge-20261207.json",
+    "backendRun": 47807609934,
+    "nativeMain": 14757,
+    "browserRun": 47807610011,
+    "batches": 66,
+    "scripts": 71,
+    "reusedAsSameTreeHistory": true,
+    "notClaimedNewExecution": true
+  },
+  "historicalSmokes": [
+    {
+      "sha": "a7d640b7b87e1fd4d4db9554ab6ec21901e8ff08",
+      "run": 47119506702
+    },
+    {
+      "sha": "c9b39f9fc56081395fdd0e96d9f60ac987413f87",
+      "run": 47119920157
+    },
+    {
+      "sha": "75cb5ddef6cbed4841424260ebf98e260a0cc44c",
+      "run": 47119945642
+    },
+    {
+      "sha": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "run": 47123258909
+    }
+  ],
+  "continuation": "The actual account/indicator/assistant source repairs are carried from this confirmed dev in a successor PR. Their new tree requires full original gates, actual browser, review and normal same-tree merge; this L0 historical merge cannot activate A04.",
+  "production": {
+    "deployed": false,
+    "restarted": false,
+    "messages": 0,
+    "trades": 0,
+    "newFees": 0
+  }
+}

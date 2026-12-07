@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "originalId": "41-C06",
+  "scope": "Two reproduced defects in original research paper-account consumer; no general trading-rule or real-market certification",
+  "generatedAtBeijing": "2026-12-07T20:15:39.992206+08:00",
+  "baseIdentity": {
+    "head": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+    "tree": "484ac546ef4e9567409b7c967f4f5be2cf686287"
+  },
+  "candidateIdentity": {
+    "indexTree": "e769fd94f35130ec6727d315994415b64e6208d3",
+    "commit": null,
+    "pushed": false,
+    "worktree": "/workspace/scratch/550f29389c34/research-c06-closeout",
+    "unstagedDiff": ""
+  },
+  "originalConsumer": "POST /api/research/order-account -> paper-application-service.submit/fill -> original order state, paper account ledger and fill evidence; same API read verifies persisted result",
+  "defects": [
+    {
+      "id": "41-C06-PAPER-STAR-MINIMUM-001",
+      "originalRequirement": "股/手、申报数量和独立模拟账务边界",
+      "before": "Original isolated native HTTP accepted a new 688001 buy order for 100 shares, filled it, debited cash to 98995 and read back the original ledger event. Existing automatic paperLotOf/paperBuyLotSize already specifies 200 for 688/689.",
+      "fix": "Only new manual buy submissions inherit paperBuyLotSize minimum, after original identical-request lookup. The original state-machine 100-share increment is retained, so valid 300-share manual orders and 100-share partial fills of a valid 200-share order remain valid. Automatic 200-share sizing, old reads and old retry identities are unchanged.",
+      "paths": [
+        "V6_BO/src/core/paper-application-service.js",
+        "V6_BO/tests/c06-paper-rule-boundary.test.js"
+      ],
+      "scopeLimit": "Not a rewrite of all exchange quantity/max-order regimes; original conservative automatic lot policy is preserved."
+    },
+    {
+      "id": "41-C06-PAPER-DECLARED-TICK-001",
+      "originalRequirement": "明确A股身份/未复权口径的申报价与最小价格单位",
+      "before": "Original isolated native HTTP accepted declared-unadjusted 600000 price=10.001 or upperLimit=11.001, persisted a new fill, and read it back; a limitPrice=10.001 was also allowed to reach a declared-unadjusted fill. The original qfq denial already works.",
+      "fix": "Reuse the existing boardOf identity and extract the existing exactLimitPrices cent-alignment calculation as priceToTickCents. Only new evidence with a known A-share board and an explicit unadjusted priceBasis/adjustment/adjust/priceAdjustment checks fill price, original quote price, upper/lower bounds and optional manual limitPrice. The existing Web mirror stays byte-identical.",
+      "paths": [
+        "V6_BO/src/core/a-share-price-limit.js",
+        "V6_WEB/src/core/a-share-price-limit.js",
+        "V6_BO/src/core/paper-fill-evidence.js",
+        "V6_BO/src/core/paper-application-service.js"
+      ],
+      "scopeLimit": "ETF/other identity 510300 at 1.001 and undeclared legacy mathematical input remain under their original contracts; stored receipt validation/fingerprints are unchanged. Unknown type does not become certified. No market classification or permission is newly invented."
+    }
+  ],
+  "validation": {
+    "nativeHttpProbe": {
+      "path": "c06-paper-http-probe.json",
+      "sha256": "a785e942be7b82bc38a33caf910637b6e4eda1e119e8add3aed97e06d731000a",
+      "startedAt": "2026-12-07T12:04:56.003Z",
+      "finishedAt": "2026-12-07T12:04:57.426Z",
+      "cases": 10,
+      "externalNetwork": "original v6-studio-fixture deny-external guard",
+      "sourceAndClock": "imported synthetic inputs and fixed 2026-11-16 clock; not real quotes"
+    },
+    "before": {
+      "path": "c06-old-failure.tap",
+      "sha256": "d1703a79818a7b9ebfef59f19573d0ee9817ee4ec29723273a8e1d09fa9a5848",
+      "run": {
+        "startedAt": "2026-12-07T12:10:10.948374+00:00",
+        "finishedAt": "2026-12-07T12:10:14.254687+00:00",
+        "exitCode": 1,
+        "log": "/workspace/scratch/550f29389c34/research-next/c06-old-failure.tap",
+        "sha256": "d1703a79818a7b9ebfef59f19573d0ee9817ee4ec29723273a8e1d09fa9a5848"
+      },
+      "summary": {
+        "tests": 3,
+        "pass": 1,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "after": {
+      "path": "c06-fixed-final.tap",
+      "sha256": "a4a68cb6830ce528f55a66d03e0a6864fc08e309ef6342a0d4eede055b3fab43",
+      "run": {
+        "startedAt": "2026-12-07T12:13:25.863068+00:00",
+        "finishedAt": "2026-12-07T12:13:30.624477+00:00",
+        "exitCode": 0,
+        "files": [
+          "V6_BO/tests/c06-paper-rule-boundary.test.js",
+          "V6_BO/tests/a-share-price-limit-b.test.js",
+          "V6_BO/tests/paper-fill-evidence.test.js",
+          "V6_BO/tests/paper-application-service.test.js",
+          "V6_BO/tests/stage4-paper-account-http.test.js",
+          "V6_BO/tests/phase4-paper-execution-clock.test.js",
+          "V6_BO/tests/phase4-execution-limit-integrity.test.js"
+        ],
+        "log": "/workspace/scratch/550f29389c34/research-next/c06-fixed-final.tap",
+        "sha256": "a4a68cb6830ce528f55a66d03e0a6864fc08e309ef6342a0d4eede055b3fab43"
+      },
+      "summary": {
+        "tests": 51,
+        "pass": 51,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "meaningfulChecks": [
+      "New STAR 100-share order rejects without changing account bytes",
+      "STAR 200 and 300 manual orders; two original 100-share partial fills remain valid",
+      "Four explicit unadjusted declaration aliases reject sub-cent price/upper/lower inputs before authority write",
+      "Corresponding sub-cent manual limit price cannot be sealed as a declared-unadjusted fill",
+      "A-share cent price remains valid; exact retry does not append a second fee or event",
+      "ETF 0.001 price remains valid under original other-identity contract",
+      "Undeclared legacy mathematical input remains uncertified and readable",
+      "Independent process reopens original service file and reads unchanged price/cash data",
+      "Viewer and unauthenticated requests remain denied",
+      "Two complete original pre-fix synthetic snapshots remain readable/idempotent with original files unchanged",
+      "Existing weighted fill prices, multi-day fees/FIFO, original rights/odd-lot exits, clock rollback and T+1 tests pass",
+      "Existing exact limit arithmetic and original BO/Web mirror equality tests pass"
+    ],
+    "countPolicy": "51 tests are a final exact-candidate local run, not added to inherited189, the first focused run, or complete CI. New test file contains3 tests; multiple assertions are not separately counted.",
+    "diffCheck": "git diff --cached --check passed; no unstaged source difference"
+  },
+  "legacyFixture": {
+    "path": "V6_BO/tests/fixtures/c06-legacy-boundary-snapshots.json",
+    "sourceHead": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+    "sourceTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "classification": "Two disposable synthetic snapshots generated by the unchanged original service before patch, full native fingerprints retained; no production/user/account secrets"
+  },
+  "officialSourceConnection": {
+    "priorReadOnlyReview": "c06-complete-exit-review.json",
+    "newFrozenOfficialCopies": "c06-source-review/direct-fetch-receipt.json",
+    "SSE2026RuleSha256": "fc922c433438b2636cb631eab25cca405209712acbb6aaded768c45456ff8888",
+    "relevantClauses": [
+      "SSE-2026 3.3.11 A-share0.01",
+      "SSE-2026 6.7 STAR minimum200",
+      "SZSE-2026 3.3.11 A-share0.01"
+    ],
+    "reviewedThroughChanged": false,
+    "firstObservedAtChanged": false
+  },
+  "preserved": [
+    "Automatic conservative paperBuyLotSize and paperLotOf sizing",
+    "T+1 and available-share/FIFO rules",
+    "Original 15-second automatic quote and final-publication check",
+    "Four-limit-up and original strategy/risk parameter policies",
+    "Manual imported/simulated original freshness contract",
+    "Original stored account/event/request fingerprints and idempotency",
+    "No relaxation of source conflict, adjusted-price or permission guards",
+    "No production/market/notification/trading operation"
+  ],
+  "handoff": {
+    "patch": "/workspace/scratch/550f29389c34/research-next/c06-paper-rule-boundary.patch",
+    "patchSha256": "d31580d8ef54e03cc67b70c345aaea3149e6999afc5519508e0ab2198e222860",
+    "target": "root integrates through original #703 or its next authorized batch, no separate PR opened by child",
+    "formalCountDelta": 0,
+    "C06Status": "pending until original complete scope/source/counterexample and final accurate-tree gates satisfy acceptance",
+    "productionStatus": "unchanged; no production calls by this fix task",
+    "remaining": "Exact combined-head CI/review/normal merge handled by root; full historical/per-security source coverage and declared research model scope remain separately tracked. No new mandatory live-orderbook or real-trading gate is imposed."
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "gitBlob": "078c97faf0fe0e3750044b91c4d66a863496b66c",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc"
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "gitBlob": "61bc58d3738a9028a41c058b134fe54bcb877e98",
+      "bytes": 48717,
+      "sha256": "8c9e5f8b961667d3a66742b84cd5ae5e5d8ca5902d25c940293fd56d74c0289a"
+    },
+    {
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "gitBlob": "18fde4561d173ea536891ef5e75ac690324f65bb",
+      "bytes": 7046,
+      "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2"
+    },
+    {
+      "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+      "gitBlob": "d6b97a38b6755dcc45f698c465048bf6be622abb",
+      "bytes": 7711,
+      "sha256": "b7dfeacd4d15d028fd81d4702988d1a91150d49682c91888fd0238fe47c1f877"
+    },
+    {
+      "path": "V6_BO/tests/fixtures/c06-legacy-boundary-snapshots.json",
+      "gitBlob": "f7358ee04f1f845d219946189ba11479c0a7702e",
+      "bytes": 17144,
+      "sha256": "17dada9c2b146e2d52405d6dae6fb39c53475f92e72ed38bb630089de61bccb6"
+    },
+    {
+      "path": "V6_WEB/src/core/a-share-price-limit.js",
+      "gitBlob": "078c97faf0fe0e3750044b91c4d66a863496b66c",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc"
+    }
+  ]
+}

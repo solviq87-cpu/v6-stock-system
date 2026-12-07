@@ -1,0 +1,23 @@
+{
+  "scope": "local curl transport boundary probes; loopback only",
+  "inlineConfigLine": {
+    "bytes": 13631488,
+    "exitCode": 26,
+    "stdinError": "EPIPE",
+    "stderr": "curl: cannot read config from '-'; option --config: error encountered when reading a file"
+  },
+  "nodeSocketAsDevFd3": {
+    "bytes": 13631488,
+    "exitCode": 26,
+    "stderr": "curl: option --config: error encountered when reading a file"
+  },
+  "stdinTailWithDataBinaryAtDash": {
+    "sentBytes": 13631488,
+    "receivedBytes": 13631488,
+    "exitCode": 0,
+    "stderr": ""
+  },
+  "productionRequests": 0,
+  "externalMessages": 0,
+  "credentialsUsed": "none"
+}

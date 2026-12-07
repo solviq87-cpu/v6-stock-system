@@ -85,12 +85,13 @@ export function createSignalField(ctx,readSnapshot,{visible=()=>true}={}){
  const alive=()=>!ctx.signal?.aborted&&ctx.role===role;
  const dim=h('select',{class:'fy-signal-dimension','aria-label':'信号场分组'},modes.map(([value,label])=>h('option',{value},label)));dim.value=dimension;
  const map=h('div',{class:'fy-signal-map','aria-label':'按已归档证券数量分区'}),list=h('div',{class:'fy-signal-groups','aria-label':'全部分组列表'});
+ const pages=h('nav',{class:'fy-signal-controls','aria-label':'地图分组分页'});
  const status=h('p',{class:'fy-signal-status fy-muted',role:'status'}),caption=h('p',{class:'fy-signal-caption fy-muted'});
  const members=h('div',{class:'fy-signal-members','aria-label':'选中分组的证券'}),inspector=h('div',{class:'fy-signal-inspector','aria-label':'选中证券的原始证据'});
  const toggles=[['map','地图'],['list','列表']].map(([key,label])=>h('button',{type:'button',class:'fy-button quiet','data-field-view':key,'aria-pressed':String(presentation===key),onClick:()=>{if(!alive())return;presentation=key;paint();}},label));
  const host=h('section',{class:'fy-signal-field','data-signal-field':'','aria-label':'信号场 · 归档机会地图'},
   h('header',{class:'fy-signal-heading'},h('div',{},h('small',{class:'fy-signal-kicker'},'SIGNAL FIELD / 01'),h('h3',{},'信号场 · 归档机会')),h('div',{class:'fy-signal-controls'},dim,...toggles)),
-  status,h('div',{class:'fy-signal-workbench'},h('div',{class:'fy-signal-map-column'},map,list,caption,members),inspector));
+  status,h('div',{class:'fy-signal-workbench'},h('div',{class:'fy-signal-map-column'},map,pages,list,caption,members),inspector));
  const remember=()=>{if(alive()&&memory)memory.signalField={dimension,presentation,day:selectedDay,group:selectedGroup,code:selectedCode};};
  function snapshot(){const value=readSnapshot?.();return {data:value?.data,historical:value?.historical===true};}
  function paint(){
@@ -98,20 +99,24 @@ export function createSignalField(ctx,readSnapshot,{visible=()=>true}={}){
   const {data,historical}=snapshot(),field=projectSignalField(data,dimension);
   if(selectedDay!==field.day){selectedDay=field.day;selectedGroup='';selectedCode='';shown=24;}
   const group=field.groups.find(g=>g.name===selectedGroup)||field.groups[0];
+  // Keep the selected group reachable in either view without unbounding map DOM.
+  const offset=Math.floor(Math.max(0,field.groups.indexOf(group))/24)*24;
   if(selectedGroup!==group?.name){selectedGroup=group?.name||'';selectedCode='';shown=24;}
   const row=group?.rows.find(r=>r.code===selectedCode)||group?.rows[0];selectedCode=row?.code||'';
   const onGroup=(name,day)=>{if(!alive()||snapshot().data?.day!==day)return;selectedGroup=name;selectedCode='';shown=24;paint();};
   const onStock=(code,day,name)=>{if(!alive()||snapshot().data?.day!==day||selectedGroup!==name)return;selectedCode=code;paint();};
   for(let i=0;i<toggles.length;i++)toggles[i].setAttribute('aria-pressed',String((i===0?'map':'list')===presentation));
   map.hidden=presentation!=='map'||!field.groups.length;list.hidden=presentation!=='list'||!field.groups.length;
+  pages.hidden=presentation!=='map'||field.groups.length<=24;
   const whyEmpty=field.knownEmpty?'原批次明确零机会':field.status==='scanning'?'原扫描正在处理，数量尚未确认':field.status==='data-unavailable'?'行情不可用，不能当作零机会':'尚无可读归档，不能当作零机会';
   status.textContent=(field.day?'原交易日 '+field.day+(historical?' · 历史归档':' · 本期归档'):'原交易日待核验')+' · '+(field.total?'可读唯一证券 '+field.total+' 只 / '+field.groups.length+' 组':whyEmpty)+(field.rejected?' · '+field.rejected+' 条代码缺失或重复记录未进入地图，请查看原雷达':'');
-  caption.textContent='面积仅表示已归档的股票数量，不代表市值、涨跌概率或因果关系。'+(field.groups.length>24?' 地图展示前 24 组，完整范围见列表。':'')+(compact?' 触屏可使用列表逐组核对。':'');
+  caption.textContent='面积仅比较本页已归档的股票数量，不代表全量占比、市值、涨跌概率或因果关系。'+(compact?' 触屏可使用列表逐组核对。':'');
   const tile=(g,isMap)=>h('button',{type:'button',class:isMap?'fy-signal-tile':'fy-signal-group',id:'fy-sf-'+(isMap?'map-':'list-')+encodeURIComponent(g.name),
    'aria-label':g.name+' · '+g.count+' 只','aria-pressed':String(g.name===selectedGroup),title:g.name+' · '+g.count+' 只',
    style:isMap?'left:'+g.x+'%;top:'+g.y+'%;width:'+g.width+'%;height:'+g.height+'%':null,onClick:()=>onGroup(g.name,field.day)},
    h('span',{},g.name),h('strong',{},String(g.count)),isMap?h('small',{},'归档证券'):null);
-  updateReadout(map,...(presentation==='map'?marketRectangles(field.groups.slice(0,24),{width:100,height:100,weight:'count'}).map(g=>tile(g,true)):[]));
+  updateReadout(map,...(presentation==='map'?marketRectangles(field.groups.slice(offset,offset+24),{width:100,height:100,weight:'count'}).map(g=>tile(g,true)):[]));
+  updateReadout(pages,...[['上一页',offset-24],['下一页',offset+24]].map(([label,index])=>h('button',{type:'button',class:'fy-button quiet',disabled:!field.groups[index],onClick:()=>{if(field.groups[index])onGroup(field.groups[index].name,field.day);}},label)),h('span',{},'分组 '+(offset+1)+'–'+Math.min(offset+24,field.groups.length)+' / '+field.groups.length));
   updateReadout(list,...(presentation==='list'?field.groups.map(g=>tile(g,false)):[]));
   if(!group){updateReadout(members);updateReadout(inspector,h('p',{class:'fy-muted'},whyEmpty+'；等待原始证据。'));remember();return;}
   updateReadout(members,h('h4',{},group.name+' · '+group.count+' 只'),h('div',{class:'fy-signal-member-list'},group.rows.slice(0,shown).map(r=>

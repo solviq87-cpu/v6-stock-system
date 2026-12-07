@@ -1,0 +1,50 @@
+{
+  "originalWorkItem": "41-B03",
+  "mode": "fixed-source branch clarification only; original extractor mapping semantics preserved",
+  "createdAtUTC": "2026-12-07T11:42:06.091557+00:00",
+  "baseHead": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+  "baseTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "worktree": "/workspace/scratch/550f29389c34/data-b03-closeout",
+  "sources": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "beforeBlob": "98f8ec9cd5e9872f18020d69fab5a30970a0bc24",
+      "afterBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80",
+      "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/README.md",
+      "beforeBlob": "f178af6bea82c8eae27d0fd333fcc76f365c63af",
+      "afterBlob": "0fd92c2d918cdc2fcf8b06c3140b56e3d86f7d1e",
+      "sha256": "d892cc13cc66658a62354a7dc2f1d3d10ce167c7c608e8e9abd9977f37eefdbf"
+    }
+  ],
+  "fixedSourceReadback": {
+    "sourceSha256MatchesOriginal": true,
+    "fullStaticExtractionMatchesOriginal": true,
+    "originalFunctionStart": 7688,
+    "originalFunctionEnd": 7708,
+    "functionSourceSha256": "c24cd01c5e9d77cba5a6804bdda304e763ca9c5eec5c46ad9786da0b57cab787",
+    "szseDispatchExact": "code.startswith(('0', '3'))",
+    "eastmoneyDispatch": "remaining control flow after SZSE branch returns; no explicit SH/BJ/code validity guard",
+    "bothFirstPageOnly": true,
+    "bothDatesTruncatedToTenCharacters": true,
+    "originalUnknownAdmissionFieldsUnchanged": true,
+    "sourceCodeExecuted": false,
+    "providerRequests": 0,
+    "createdAtUTC": "2026-12-07T11:40:55.802455+00:00"
+  },
+  "originalReconciliationUnchangedOutsideSingleClarification": true,
+  "codeOrRegistryChanges": false,
+  "newDependencies": 0,
+  "newProviderRequests": 0,
+  "newIndependentVotes": 0,
+  "newFees": 0,
+  "formalAcceptanceDelta": 0,
+  "check": "git diff --check passed; JSON parses; fixed source SHA and entire original extraction equal; only one additive branch clarification",
+  "notRun": "No new native/browser tests needed for read-only source-evidence annotation; full candidate gates owned by root",
+  "patch": "/workspace/scratch/550f29389c34/audit-a03-a04/b03-source-clarification.patch",
+  "patchSha256": "f31758d2764d346a66fb03221a0c3e2f69845f12da49be557ddca06c32345c52",
+  "pushed": false,
+  "committed": false
+}

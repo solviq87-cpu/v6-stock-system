@@ -49,6 +49,20 @@ test('imported current site keeps inline V6Core and query-derived records access
   assert.deepEqual(fs.readFileSync(SOURCE), before);
 });
 
+test('the local 8 MiB budget accepts larger releases and rejects the first excess byte', t => {
+  assert.equal(MAX_BYTES, 8 * 1024 * 1024);
+  const files = fixture(t);
+  const overhead = Buffer.byteLength(buildWorkBuddyStatic({ ...files, sha: SHA }).html) - Buffer.byteLength(SIMPLE);
+  const source = SIMPLE.replace('Keep', 'Keep' + 'x'.repeat(MAX_BYTES - overhead - Buffer.byteLength(SIMPLE)));
+  fs.writeFileSync(files.sourceFile, source);
+  const built = buildWorkBuddyStatic({ ...files, sha: SHA });
+  assert.equal(Buffer.byteLength(built.html), MAX_BYTES);
+  assert.equal(parseStaticRelease(built.html).artifactHash, built.artifactHash);
+  fs.writeFileSync(files.sourceFile, source.replace('Keep', 'Keepx'));
+  assert.throws(() => buildWorkBuddyStatic({ ...files, sha: SHA }), /size is invalid/);
+  assert.equal(fs.readFileSync(files.outputFile, 'utf8'), built.html, 'rejected build preserves prior output');
+});
+
 test('invalid commit IDs and source overwrite attempts fail before changing source', t => {
   const files = fixture(t);
   for (const sha of [undefined, '', 'main', 'a'.repeat(39), 'a'.repeat(41), 'A'.repeat(40), `${SHA}\n`, '<script>']) {

@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: unknown calendar must not be presented as a verified absence of due reports
+
+false !== true
+
+    at /workspace/scratch/550f29389c34/research-next/assistant-empty-calendar-probe.cjs:30:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

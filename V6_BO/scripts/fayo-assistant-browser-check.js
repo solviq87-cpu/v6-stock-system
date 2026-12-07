@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright');
 const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {checkAssistantPreviewEmptyStates}=require('../tests/helpers/assistant-preview-empty-browser-check.cjs');
 
 // Disposable original backend, original HTTP/config persistence and real Nova
 // controls. The original fixture blocks external traffic; no bot/device receipt
@@ -60,6 +61,36 @@ async function run(){
       await item.page.getByText('投资助理设置已保存并读回。',{exact:true}).waitFor();
     }
     async function serverPrefs(){return (await server.request('/api/config')).body.investmentAssistant;}
+    async function refreshOverview(item){
+      const oldForm=await item.form.elementHandle();
+      const refreshed=item.page.waitForResponse(r=>new URL(r.url()).pathname==='/api/investment-assistant'&&r.request().method()==='GET');
+      try{
+        await item.page.getByRole('button',{name:'刷新云端数据',exact:true}).click();await refreshed;
+        await item.page.waitForFunction(node=>!node.isConnected,oldForm);
+      }finally{await oldForm.dispose();}
+    }
+    // Hold an actual isolated archive response so route changes and overview
+    // refreshes happen while its original request identity remains in flight.
+    async function holdHistoryResponse(page){
+      let held=false,release,received,failed,finished;
+      const gate=new Promise(resolve=>{release=resolve;});
+      const ready=new Promise((resolve,reject)=>{received=resolve;failed=reject;});
+      const done=new Promise(resolve=>{finished=resolve;});
+      const pattern='**/api/investment-assistant/history?*';
+      const handler=async route=>{
+        if(held){await route.continue();return;}held=true;
+        try{
+          const response=await route.fetch({timeout:12000});received();await gate;
+          try{await route.fulfill({response});}catch{/* The original route/session may have cancelled the request. */}
+        }catch(error){failed(error);}finally{finished();}
+      };
+      await page.route(pattern,handler);
+      return {ready:async()=>{
+        let timer;
+        try{await Promise.race([ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('archive request was not observed within the original 12 second budget')),12000);})]);}
+        finally{clearTimeout(timer);}
+      },close:async()=>{release();if(held)await done;await page.unroute(pattern,handler);}};
+    }
     // A configuration hint may arrive after POST while its explicit readback
     // is in flight. Hold the real response, not the policy or persistence.
     let postAccepted=false,heldReadback=false;
@@ -153,13 +184,44 @@ async function run(){
       await item.page.getByText('尚无绑定最终摘要的来源、策略及独立风险审核',{exact:true}).waitFor();
       await item.page.getByRole('button',{name:'查询已保存历史',exact:true}).click();
       await item.page.getByText('已保存区间匹配 120 条状态记录；本页 1—100 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
-      await item.page.getByRole('button',{name:'下一页',exact:true}).click();
+      const historyControl=await item.page.getByRole('button',{name:'下一页',exact:true}).elementHandle();
+      await refreshOverview(item);
+      assert.equal(await historyControl.evaluate(node=>node.isConnected&&!node.disabled),true,'live overview refresh retains the explicitly queried archive page');
+      const historyPanel=item.page.getByRole('heading',{name:'助理推送历史',exact:true}).locator('xpath=ancestor::section[1]');
+      const oldRows=await historyPanel.locator('tbody').innerText();
+      const conflict=route=>route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({ok:false,error:'isolated-archive-revision-changed'})});
+      await item.page.route('**/api/investment-assistant/history?*',conflict);
+      try{
+        await item.page.getByRole('button',{name:'下一页',exact:true}).click();
+        await item.page.getByText('历史记录已更新，请重新查询第一页。 原列表保留，未自动重试。',{exact:true}).waitFor();
+      }finally{await item.page.unroute('**/api/investment-assistant/history?*',conflict);}
+      await refreshOverview(item);
+      assert.equal(await historyPanel.locator('tbody').innerText(),oldRows,'archive conflict keeps the previously verified rows');
+      assert.equal(await historyControl.evaluate(node=>node.isConnected&&node.disabled),true,'archive conflict survives refresh without restoring the invalid cursor');
+      await item.page.getByRole('button',{name:'查询已保存历史',exact:true}).click();
+      await item.page.getByText('已保存区间匹配 120 条状态记录；本页 1—100 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
+      const nextPage=await holdHistoryResponse(item.page);
+      try{
+        await item.page.getByRole('button',{name:'下一页',exact:true}).click();await nextPage.ready();
+        await refreshOverview(item);
+        assert.equal(await historyControl.evaluate(node=>node.isConnected&&node.disabled),true,'the same pending archive page survives an overview refresh');
+      }finally{await nextPage.close();}
       await item.page.getByText('已保存区间匹配 120 条状态记录；本页 101—120 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
       assert.equal(await item.page.getByRole('button',{name:'下一页',exact:true}).isDisabled(),true);
+      await historyControl.dispose();
       await item.page.getByLabel('查询消息或事件编号',{exact:true}).fill(archived.all[2].messageId);
       await item.page.getByLabel('查询推送阶段',{exact:true}).selectOption('unknown');
       await item.page.getByRole('button',{name:'查询已保存历史',exact:true}).click();
       await item.page.getByText('已保存区间匹配 1 条状态记录；本页 1—1 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
+      const superseded=await holdHistoryResponse(item.page);
+      try{
+        await item.page.getByRole('button',{name:'查询已保存历史',exact:true}).click();await superseded.ready();
+        await item.page.getByLabel('查询消息或事件编号',{exact:true}).fill('');
+        await item.page.getByLabel('查询推送阶段',{exact:true}).selectOption('');
+        await item.page.getByRole('button',{name:'查询已保存历史',exact:true}).click();
+        await item.page.getByText('已保存区间匹配 120 条状态记录；本页 1—100 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
+      }finally{await superseded.close();}
+      await item.page.getByText('已保存区间匹配 120 条状态记录；本页 1—100 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
       assert.equal(await item.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no page overflow at '+item.width);
       assert.equal(await item.page.evaluate(()=>Object.keys(localStorage).some(key=>/investmentAssistant|assistant.*preferences/i.test(key))),false);
       const file='isolated-assistant-'+item.width+'.png';await item.page.screenshot({path:path.join(output,file),fullPage:true});screenshots.push(file);
@@ -168,11 +230,47 @@ async function run(){
     await desktop.page.evaluate(()=>{location.hash='/settings/preferences';});
     await desktop.page.getByRole('button',{name:'投资助理推送管理',exact:true}).click();
     await desktop.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
+    for(const item of pages){
+      const page=item.page;
+      // A pending private read must not repaint either a different workspace
+      // or a newly opened assistant instance after its route was cancelled.
+      const departing=await holdHistoryResponse(page);
+      try{
+        await page.getByRole('button',{name:'查询已保存历史',exact:true}).click();await departing.ready();
+        await page.evaluate(()=>{location.hash='/settings/preferences';});
+        await page.getByRole('button',{name:'投资助理推送管理',exact:true}).waitFor();
+        assert.equal(await page.locator('[data-investment-assistant]').count(),0);
+        await page.getByRole('button',{name:'投资助理推送管理',exact:true}).click();
+        await item.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
+      }finally{await departing.close();}
+      await page.getByText('当前显示近期记录；可按下面的条件查询已保存区间。',{exact:true}).waitFor();
+      assert.equal(await page.getByRole('button',{name:'下一页',exact:true}).isDisabled(),true);
+      assert.equal(await page.getByLabel('查询消息或事件编号',{exact:true}).inputValue(),'');
+      const revoked=await holdHistoryResponse(page);
+      try{
+        await page.getByRole('button',{name:'查询已保存历史',exact:true}).click();await revoked.ready();
+        const token=await page.evaluate(()=>localStorage.getItem('qd_device'));
+        const result=await server.request('/api/lock/revoke','POST',{id:require('node:crypto').createHash('sha256').update(token).digest('hex')});
+        assert.equal(result.body.ok,true);
+        // The existing automatic snapshot may already have observed revocation
+        // and removed the shell. Otherwise use its original refresh control.
+        await page.evaluate(()=>document.querySelector('button[aria-label="刷新云端数据"]')?.click());
+        await page.locator('.fy-gate input[name=password]').waitFor();
+      }finally{await revoked.close();}
+      assert.equal(await page.locator('[data-investment-assistant]').count(),0);
+      assert.equal(await page.getByRole('button',{name:'下一页',exact:true}).count(),0);
+      assert.deepEqual(item.errors,[],'no runtime error or late private paint after cancellation at '+item.width);
+    }
     observations.push('settings-entry-and-both-viewports');
     observations.push('priority-setting-desktop-save-mobile-readback-and-default-draft');
     observations.push('saved-enabled-settings-show-real-policy-blockers-at-both-widths');
     observations.push('full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths');
-    const result={status:'passed-isolated-ui',viewports:[1440,390],observations,screenshots,
+    observations.push('queried-and-in-flight-pages-retain-dom-and-cursor-across-live-overview-refresh');
+    observations.push('archive-revision-conflict-retains-rows-and-invalid-cursor-across-overview-refresh');
+    observations.push('superseded-history-responses-cannot-replace-new-filter-results');
+    observations.push('route-cancellation-and-real-isolated-device-revocation-reject-late-private-history');
+    const emptyPreview=await checkAssistantPreviewEmptyStates({browser,output});
+    const result={status:'passed-isolated-ui',viewports:[1440,390],observations,screenshots,emptyPreview,
       productionDeployed:false,realGatewayVerified:false,realDeviceReceipt:false,externalMessagesSent:false};
     fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');
     process.stdout.write(JSON.stringify({...result,output})+'\n');

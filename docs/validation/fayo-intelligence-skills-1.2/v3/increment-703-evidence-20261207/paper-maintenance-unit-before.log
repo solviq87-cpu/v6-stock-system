@@ -1,0 +1,28 @@
+✖ legacy position repair rejects a cost reconstruction that the authoritative lots cannot persist (28.513208ms)
+✔ legacy position repair accepts a matching nonempty projection without changing authoritative cash or lots (22.310808ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 287.711447
+
+✖ failing tests:
+
+test at V6_BO/tests/legacy-authority-integration.test.js:32:1
+✖ legacy position repair rejects a cost reconstruction that the authoritative lots cannot persist (28.513208ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/550f29389c34/research-a05-closeout/V6_BO/tests/legacy-authority-integration.test.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /成本与权威账本不符/,
+    operator: 'throws',
+    diff: 'simple'
+  }

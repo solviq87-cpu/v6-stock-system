@@ -1,0 +1,6 @@
+{
+  "encoding": "utf8",
+  "bytes": 205,
+  "sha256": "247fa7cfa72410b4a26567b18f72eed02583a3d88110ae890f9a9602011ae9be",
+  "text": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> stock-dashboard@1.0.0 check:tactics\n> tsc --noEmit\n\n"
+}

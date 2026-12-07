@@ -1,0 +1,125 @@
+{
+  "completed": true,
+  "scope": "synthetic original publication and HTTP; native 24-group map pagination, not production or physical-device evidence",
+  "artifact": false,
+  "cases": [
+    {
+      "width": 1366,
+      "colorScheme": "light",
+      "role": "edit",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 286.234375,
+        "y": 856.046875,
+        "width": 58.015625,
+        "height": 44
+      },
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "role": "edit",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 36,
+        "y": 774.203125,
+        "width": 58.015625,
+        "height": 48
+      },
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1366,
+      "colorScheme": "dark",
+      "role": "view",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 286.234375,
+        "y": 856.046875,
+        "width": 58.015625,
+        "height": 44
+      },
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "role": "view",
+      "nativeHTTPRows": 100,
+      "uniqueGroups": 100,
+      "pageCounts": [
+        24,
+        24,
+        24,
+        24,
+        4
+      ],
+      "completeMapEqualsList": true,
+      "selectedListGroupLocated": true,
+      "keyboardFocusRetained": true,
+      "sameSourceRefreshRetained": true,
+      "dimensionReset": true,
+      "historicalScopePreserved": true,
+      "pagingTarget": {
+        "x": 36,
+        "y": 774.203125,
+        "width": 58.015625,
+        "height": 48
+      },
+      "noHorizontalOverflow": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "mutationRequests": [],
+  "boundary": {
+    "width": 390,
+    "role": "view",
+    "requestedGroup": "合成行业24",
+    "mapTiles": 24,
+    "selectedTiles": 1
+  }
+}

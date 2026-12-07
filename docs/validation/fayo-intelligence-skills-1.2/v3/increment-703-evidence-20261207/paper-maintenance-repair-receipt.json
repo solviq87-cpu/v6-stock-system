@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T19:36:19+08:00",
+  "originalWorkItems": [
+    "41-A03",
+    "41-A05"
+  ],
+  "originalCapabilities": [
+    "paper.repairPositions",
+    "paper.archivePhantomTrades"
+  ],
+  "status": "local minimal repair and focused verification complete; awaiting parent integration and exact final-tree CI",
+  "baseHead": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+  "baseTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "localCandidateTree": "6977b94fcb28a2bdf18afb25551c87024dd79edf",
+  "localCandidateCommitted": false,
+  "worktree": "/workspace/scratch/550f29389c34/research-a05-closeout",
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "baseBlob": "5250664899a2abbba0d08ed85249daf29e18b32f",
+      "candidateBlob": "8046fb796ef67dfb5e8afa72c69184001461da51",
+      "bytes": 48747,
+      "sha256": "648133825a7a40bb2e0256b20d6e4b9b533c49d4e359b4eaccf76c4946827f35"
+    },
+    {
+      "path": "V6_BO/tests/legacy-authority-integration.test.js",
+      "baseBlob": "3ada527d78ffd9a52162cbac1370e91affa5439f",
+      "candidateBlob": "364724241b416369e69012350ebbfe7ac2a4a938",
+      "bytes": 9373,
+      "sha256": "fc62a5aaf16378cbc810368430b965cf6a07b42c49bdba488e643fc9f4eb8a02"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+      "baseBlob": "157cc3b49d55a4dece35ce527da4787d039bbd76",
+      "candidateBlob": "29bc576d1b600097188091fdcfe0aace36aa73b3",
+      "bytes": 21741,
+      "sha256": "d04d51f585fb497efc893ab89d835d9ff80298a125df7969eeba61f36bae8534"
+    },
+    {
+      "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
+      "baseBlob": null,
+      "candidateBlob": "0bdd41e873542b280d154941245f4d86a2cd7bf9",
+      "bytes": 14046,
+      "sha256": "2b7e3734fc672c2326626a74cf24891e515fb084d4df183a53bf7e4a96aa0218"
+    }
+  ],
+  "patch": {
+    "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-repair.patch",
+    "bytes": 21859,
+    "sha256": "6cb1e6cdd77e01c0a6b99a48d66474fd7848569d01db021a740202998af3e29d"
+  },
+  "defect": {
+    "location": "V6_BO/src/core/paper-application-service.js:saveLegacy",
+    "cause": "Only shares/cash were compared. publish projected authoritative lot costs over a claimed legacy cost repair, returning success although the new cost was discarded.",
+    "fix": "For repairPositions only, compare proposed positive-position basis and canonical projected basis using existing integer-cent validation before legacy assignment/publish. No authoritative lot, parameter, trade, source or permission change."
+  },
+  "oldFailure": {
+    "httpEvidence": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-basis-before.json",
+    "httpStatus": 200,
+    "businessReceipt": {
+      "ok": true,
+      "changed": 1,
+      "notes": [
+        "600001: 修正 200股/2000元 -> 200股/2205元"
+      ]
+    },
+    "initialRevision": 1,
+    "publishedRevision": 2,
+    "initialCanonicalCost": 2000,
+    "requestedReconstructedCost": 2205,
+    "persistedCanonicalCost": 2000,
+    "persistedLegacyCost": 2000,
+    "newRegressionBeforeFix": {
+      "exitCode": 1,
+      "tests": 2,
+      "pass": 1,
+      "fail": 1,
+      "failure": "Missing expected exception",
+      "log": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-unit-before.log"
+    }
+  },
+  "focusedVerification": {
+    "unitAndOriginalHTTPRestart": {
+      "exitCode": 0,
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "files": [
+        "legacy-authority-integration.test.js",
+        "paper-application-service.test.js",
+        "paper-account-reconciliation.test.js",
+        "stage4-paper-account-http.test.js",
+        "merged-authority-restart.test.js"
+      ],
+      "log": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-targeted-after.log"
+    },
+    "originalBrowserHelper": {
+      "exitCode": 0,
+      "completed": true,
+      "viewports": [
+        1366,
+        390
+      ],
+      "reportedCases": 16,
+      "scope": "synthetic nonempty opening records; original isolated server, native maintenance and HTTP; canonical files survive full service restarts",
+      "receipt": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser/receipt.json",
+      "fullOriginalServiceRestartsPerViewport": 2,
+      "actualDevice": false,
+      "pageErrors": [],
+      "externalRequests": [],
+      "scenarios": [
+        "anonymous and real approved viewer denied; private rows/controls hidden",
+        "preview and cancel issue zero mutation POST; confirm exactly one",
+        "conflicting costs and quantities rejected with original canonical/compatibility bytes unchanged",
+        "phantom trade archived with original fields and old archive intact; account cash/shares/costs unchanged",
+        "valid nonempty book both maintenance actions changed=0 and all bytes unchanged",
+        "non-authoritative projection basis 900 restored to canonical 1005 through original page/HTTP; no authority lot rewrite",
+        "two full original isolated service restarts retain canonical records over stale compatibility input"
+      ]
+    },
+    "peerReview": {
+      "agent": "/root/static_browser_fix",
+      "result": "No blocking issue found; guard inside original account lock before publication; matching projection and metadata preserved; tests propagate failures."
+    }
+  },
+  "completeMarketBatch": {
+    "exitCode": 1,
+    "completed": false,
+    "completedOriginalCases": [
+      {
+        "id": "quant",
+        "width": 1366,
+        "displayedRows": 50,
+        "serverRows": 50,
+        "scopeTotal": 250,
+        "symbol": "600000",
+        "price": 10.4,
+        "canTradeCertified": false
+      }
+    ],
+    "newMaintenanceHelperReached": false,
+    "failure": "page.waitForResponse timeout 15000ms at original fayo-capability-market-browser-check.js:51 while waiting for initial /api/kline response after quant card click",
+    "scope": "This local complete batch is not claimed green. Parent requested stop further expansion and use final integrated exact-head CI. The new standalone maintenance helper passed separately.",
+    "log": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-market-complete.log"
+  },
+  "inheritedLegacyScriptFailures": [
+    {
+      "script": "V6_BO/_test_paper_archive_phantom.js",
+      "candidateExit": 1,
+      "unmodifiedBaseExit": 1,
+      "pass": 34,
+      "fail": 1,
+      "candidateAndBaselineLogsIdentical": true,
+      "reason": "Old string assertion searches savePaper() while original server uses savePaper(c.action,key).",
+      "registrationSearch": "Not found in scripts/ci, .github or V6_BO/package.json"
+    },
+    {
+      "script": "V6_BO/_test_paper_buy_stale.js",
+      "candidateExit": 1,
+      "unmodifiedBaseExit": 1,
+      "pass": 16,
+      "fail": 3,
+      "candidateAndBaselineLogsIdentical": true,
+      "reason": "Old fixture expects a one-minute tick/five-minute snapshot tradable and an exact obsolete source-string pattern. Existing strict quote/replica gates were preserved.",
+      "registrationSearch": "Not found in scripts/ci, .github or V6_BO/package.json"
+    }
+  ],
+  "boundaries": {
+    "formalAcceptanceDelta": 0,
+    "original117FullyCertified": false,
+    "productionVerified": false,
+    "productionModified": false,
+    "realTrades": 0,
+    "realExternalMessages": 0,
+    "addedDependencies": 0,
+    "addedFees": 0,
+    "pushOrCommitPerformed": false,
+    "remaining": [
+      "Parent integrate along original deep-audit #703 while retaining current dev and concurrent original-authority fixes.",
+      "Run exact final-tree required CI and registered complete browser batch; this patch does not inherit earlier head green.",
+      "Real production accounts, physical phones, external delivery and all original A03/A05 conditions remain independently pending."
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-basis-before.json",
+      "bytes": 27622,
+      "sha256": "05bdc37bd7eda6a39b800f2c89e19383623cd310c6330ad850f7a4082d1d0549"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-unit-before.log",
+      "bytes": 1184,
+      "sha256": "0a75e1d8a8ba2089d9f801ae7001056eb1e3c217d742200b94998eb5f7287dda"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-targeted-after.log",
+      "bytes": 3392,
+      "sha256": "2cbe3c384743121cd7c0fa979d4af27ce36af974b597a89c78b8e11f51682fc5"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser.log",
+      "bytes": 6176,
+      "sha256": "af2d4231579258fb9f0dbbd380edd7e31ac5ab2e3ec1eaa16d64c9439366db28"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser/receipt.json",
+      "bytes": 6176,
+      "sha256": "af2d4231579258fb9f0dbbd380edd7e31ac5ab2e3ec1eaa16d64c9439366db28"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-market-complete.json",
+      "bytes": 416,
+      "sha256": "c304f8b920ea2928767ef33c36d77916eecb826e3f0b531a6808ea36af5a9d90"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-market-complete.log",
+      "bytes": 230,
+      "sha256": "f9f63b0d9c53866067cb2356abca9a0602850dd41649c8d5582359b4560c8f68"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-archive-algorithm.log",
+      "bytes": 1996,
+      "sha256": "bb121f9ea5578b95c0bbdf2feae8f11a29e51a589d16dd13f92773717c506a7e"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-archive-baseline.log",
+      "bytes": 1996,
+      "sha256": "bb121f9ea5578b95c0bbdf2feae8f11a29e51a589d16dd13f92773717c506a7e"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-replica-algorithm.log",
+      "bytes": 1516,
+      "sha256": "dbd0c7a71ad63cd5673092437bf7fc530b28752b167b89c07ec3bda2824e248f"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-replica-baseline.log",
+      "bytes": 1516,
+      "sha256": "dbd0c7a71ad63cd5673092437bf7fc530b28752b167b89c07ec3bda2824e248f"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser/paper-maintenance-1366.png",
+      "bytes": 453912,
+      "sha256": "cf0cf727fac0a60e8d8ff2d891699ddae9db94dd2a69dd862e36eabba820441e"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser/paper-maintenance-390.png",
+      "bytes": 342363,
+      "sha256": "f481e8ce017db81f17df65d062e5b38e667469543d566a3c9265f017239ef3ce"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser/paper-projection-repaired-1366.png",
+      "bytes": 429966,
+      "sha256": "f160a5611a04a640da6a0acb67ecded8ae499cdfc55268b449c4c0a772f89a3d"
+    },
+    {
+      "path": "/workspace/scratch/550f29389c34/research-next/paper-maintenance-browser/paper-projection-repaired-390.png",
+      "bytes": 318895,
+      "sha256": "686c613bc02e2c0a236e42044f404cf3efc78626030ea951075d2364d127a2db"
+    }
+  ]
+}

@@ -38,6 +38,10 @@ function nonfinite(value){
  return Object.values(value).some(nonfinite);
 }
 function current(result,fields){
+ // A failed calculation can retain a valid historical prefix. That prefix
+ // cannot certify the final input date as a successful current indicator.
+ if(result.status==='unknown'&&result.points?.length)return {status:'unknown',reason:result.reason||null,metrics:null,
+  coverage:result.coverage||null,...(result.failedAt?{failedAt:result.failedAt}:{})};
  const p=result.points?.at(-1);
  return {status:p?.status||result.status,reason:p?.reason||result.reason||null,
   metrics:p?Object.fromEntries(fields.map(k=>[k,p[k]??null])):{},coverage:result.coverage||null};

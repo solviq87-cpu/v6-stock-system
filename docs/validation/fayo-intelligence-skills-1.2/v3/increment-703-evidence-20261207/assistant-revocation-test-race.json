@@ -1,0 +1,6 @@
+{
+  "encoding": "utf8",
+  "bytes": 538,
+  "sha256": "7a98c9d1954336abd3975d9e2e13f252bf3967d31dc44251cab10e08559cde86",
+  "text": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '刷新云端数据', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"刷新云端数据\" class=\"fy-button quiet\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n\n    at run (/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/scripts/fayo-assistant-browser-check.js:238:67)\n"
+}

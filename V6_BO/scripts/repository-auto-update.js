@@ -7,7 +7,7 @@ const execute=promisify(execFile);
 const {runRepositoryAutoUpdate}=require('../src/core/repository-auto-update');
 const {createGitHubUpdateSource}=require('../src/core/github-update-source');
 const {createWorkBuddyStaticPublisher,TARGET}=require('../src/core/workbuddy-static-publisher');
-const {buildWorkBuddyStatic}=require('./build-workbuddy-static');
+const {buildWorkBuddyStatic,MAX_BYTES}=require('./build-workbuddy-static');
 const SHA=/^[a-f0-9]{40}$/,HASH=/^[a-f0-9]{64}$/;
 const DEFAULT_SOURCE='V6_WEB/workbuddy/index.html';
 function error(code){const e=new Error(code);e.code=code;return e;}
@@ -61,13 +61,13 @@ async function immutableArtifact(config,sha,{readGit,fetchFile,build=buildWorkBu
  let raw;
  try{
   raw=readGit?await readGit(sha,config.sourcePath):(await execute('git',['-C',config.repositoryRoot||path.resolve(__dirname,'../..'),'show',`${sha}:${config.sourcePath}`],
-   {encoding:'buffer',timeout:15000,maxBuffer:2*1024*1024,windowsHide:true})).stdout;
+   {encoding:'buffer',timeout:15000,maxBuffer:MAX_BYTES,windowsHide:true})).stdout;
  }catch{
   try{raw=fetchFile?await fetchFile(sha,config.sourcePath):(await execute('curl',['--disable','--fail','--silent','--show-error','--proto','=https','--max-redirs','0','--max-time','12',
-   '--max-filesize',String(2*1024*1024),`https://raw.githubusercontent.com/${config.repository}/${sha}/${config.sourcePath}`],
-   {encoding:'buffer',timeout:13000,maxBuffer:2*1024*1024,windowsHide:true})).stdout;}catch{throw error('artifact-unavailable');}
+   '--max-filesize',String(MAX_BYTES),`https://raw.githubusercontent.com/${config.repository}/${sha}/${config.sourcePath}`],
+   {encoding:'buffer',timeout:13000,maxBuffer:MAX_BYTES,windowsHide:true})).stdout;}catch{throw error('artifact-unavailable');}
  }
- if((!Buffer.isBuffer(raw)&&typeof raw!=='string')||!Buffer.byteLength(raw)||Buffer.byteLength(raw)>2*1024*1024)throw error('artifact-unavailable');
+ if((!Buffer.isBuffer(raw)&&typeof raw!=='string')||!Buffer.byteLength(raw)||Buffer.byteLength(raw)>MAX_BYTES)throw error('artifact-unavailable');
  const dir=safePath(path.join(config.stateDir,'artifacts'),{directory:true,create:true}),file=path.join(dir,`${sha}-${crypto.randomBytes(12).toString('hex')}.html`);
  if(fs.readdirSync(dir).length>=64)throw error('artifact-staging-limit');
  const bytes=Buffer.isBuffer(raw)?raw:Buffer.from(raw);let fd;

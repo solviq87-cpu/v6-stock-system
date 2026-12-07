@@ -133,7 +133,7 @@ test('standalone review reserves publisher attestation space before replacing ou
   await assert.rejects(buildFayoStatic(f),/insufficient release metadata headroom/);
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),original.html);
   fs.appendFileSync(path.join(f.frontendDir,'fayo.css'),'/*!'+'x'.repeat(1019)+'*/');
-  await assert.rejects(buildFayoStatic(f),/artifact identity is invalid/,'the original 2 MiB hard limit remains independent of release headroom');
+  await assert.rejects(buildFayoStatic(f),/artifact identity is invalid/,'the local HTML budget remains independent of release headroom');
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),original.html);
  }finally{f.close();}
 });
