@@ -4,9 +4,9 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 5,
-  "remaining": 36,
-  "delta": 0,
+  "accepted": 6,
+  "remaining": 35,
+  "delta": 1,
   "tasks": [
     {
       "id": "A01",
@@ -141,14 +141,28 @@
     },
     {
       "id": "D08",
-      "status": "pending",
+      "status": "accepted",
       "lastEvidence": "d08-typed-citation-20261207.json",
-      "mergedPR": 801,
-      "mergeCommit": "5a18ca54752006a43ff75803ed9b5c3c6390fa8a",
-      "mergedCI": 47675639769,
-      "passed": 14117,
+      "mergedPR": 813,
+      "mergeCommit": "6839a3013db636266af76d921f95242fca7ec933",
+      "mergedCI": 47695633054,
+      "mergedBrowser": 47695633039,
+      "mergedSmoke": 47695633033,
+      "passed": 14153,
       "failed": 0,
-      "remaining": "real cross-module natural-language workflow with evidence and permission remains to be signed; no external model invoked"
+      "skipped": 0,
+      "acceptanceScope": "原D08工程验收：真实原生研究归档身份、权限与来源门禁，完整贡献者指纹、冻结入出场回执、失败样本保留但禁止引用、自然语言回答可重现；本地注入模型适配验证，未调用外部模型、未验证实盘收益。",
+      "previousEvidence": {
+        "id": "D08",
+        "status": "pending",
+        "lastEvidence": "d08-typed-citation-20261207.json",
+        "mergedPR": 801,
+        "mergeCommit": "5a18ca54752006a43ff75803ed9b5c3c6390fa8a",
+        "mergedCI": 47675639769,
+        "passed": 14117,
+        "failed": 0,
+        "remaining": "real cross-module natural-language workflow with evidence and permission remains to be signed; no external model invoked"
+      }
     },
     {
       "id": "E01",
@@ -236,6 +250,33 @@
       "priorCI": 47675591560,
       "sourceEvidence": "increment-a03-atomic-research-authority-20261207.json",
       "state": "native failure wrapper fixed, pending exact CI"
+    },
+    {
+      "id": "original-d08-closeout-20261207",
+      "scope": "D08",
+      "state": "accepted-engineering",
+      "pr": 813,
+      "mergeCommit": "6839a3013db636266af76d921f95242fca7ec933",
+      "nativeEvidence": {
+        "mergedCI": 47695633054,
+        "backendJob": 146228072568,
+        "tests": 14153,
+        "fail": 0,
+        "skip": 0,
+        "browserRun": 47695633039,
+        "smokeRun": 47695633033,
+        "originalTests": [
+          5731,
+          5732,
+          6560,
+          12940,
+          12941,
+          12944,
+          13000
+        ]
+      },
+      "production": "not-performed",
+      "additionalCost": 0
     }
   ],
   "productionDeployment": "not-performed"
