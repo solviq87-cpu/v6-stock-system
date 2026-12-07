@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "status": "passed-exact-ready-complete-gates-and-normal-same-tree-merge",
+  "checkedAtUtc": "2026-12-07T13:46:16.182512+00:00",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pullRequest": 834,
+  "readyAtUtc": "2026-12-07T13:18:51Z",
+  "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "sourceTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "testedPullRequestMerge": {
+    "sha": "9b08b3c928bc753d1b4e87b03ad413da478ce914",
+    "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "parents": [
+      "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+      "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+    ]
+  },
+  "baseAndDevAtFinalCheck": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "prAtFinalCheck": {
+    "state": "open",
+    "draft": false,
+    "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+    "base": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "mergeable": true,
+    "mergeableState": "clean"
+  },
+  "excludedDraftPreflightRuns": [
+    47829085359,
+    47829085503
+  ],
+  "backend": {
+    "runId": 47829205853,
+    "runNumber": 5571,
+    "jobId": 146663836867,
+    "conclusion": "success",
+    "jobsPassed": 12,
+    "jobsTotal": 12,
+    "phase": "acceptance",
+    "level": "L4",
+    "reused": false,
+    "excluded": [],
+    "step20": {
+      "name": "Verify source and run tests",
+      "actualNpmTest": true,
+      "tests": 14818,
+      "pass": 14818,
+      "fail": 0,
+      "skipped": 0
+    },
+    "additionalActualNodeTestGroups": {
+      "independentLab": 21,
+      "eightPoint": 41,
+      "fourYellow": 27,
+      "offlineResearch": 19
+    },
+    "additionalGroupsHaveZeroFailuresAndSkips": true,
+    "steps12Through31": "success",
+    "actualFullServerAndKernelDeniedNormalBoot": "success",
+    "webTests": 43,
+    "staticBuildTests": 19,
+    "trackedTreeAuditTests": 10,
+    "countsNotSummedBecauseScopesOverlap": true,
+    "expectedSkippedSteps": [
+      {
+        "number": 10,
+        "reason": "draft-only preflight; this is ready acceptance"
+      },
+      {
+        "number": 11,
+        "reason": "precise impacted subset is replaced by actual complete L4 sourcecheck/npm test"
+      }
+    ]
+  },
+  "browser": {
+    "runId": 47829205925,
+    "runNumber": 4347,
+    "jobId": 146663335555,
+    "conclusion": "success",
+    "phase": "acceptance",
+    "level": "L4",
+    "reused": false,
+    "excluded": [],
+    "step15": {
+      "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "batchCount": 66,
+      "uniqueScriptPathCount": 69,
+      "catalogExactlyMatched": true,
+      "allExitCodeZero": true,
+      "perBatchLogsSaved": 66,
+      "maxBatchDurationMs": 169228,
+      "nativeFayoMainLog": "8 scenarios across 6 viewport widths passed; the canonical multi-suite step covers its own original viewport catalog"
+    },
+    "step16": {
+      "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+      "executed": true,
+      "widths": [
+        320,
+        390,
+        1440
+      ],
+      "catalogAndResultsPerWidth": 36,
+      "pageErrors": 0,
+      "overflow": false,
+      "offlineCleared": true
+    },
+    "step17": {
+      "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+      "scripts": [
+        "scripts/workbuddy-static-browser-check.js",
+        "scripts/workbuddy-module-browser-check.js",
+        "scripts/workbuddy-news-browser-check.js"
+      ],
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    },
+    "steps15Through22": "success",
+    "skippedSteps": [],
+    "actualStandalone": {
+      "browser": "158.0.8127.88",
+      "artifactSha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+      "sizeBytes": 2095005,
+      "sources": 123,
+      "widths": [
+        390,
+        1440
+      ],
+      "catalogEntries": 53
+    }
+  },
+  "coverage": {
+    "runId": 47829085674,
+    "jobId": 146662913637,
+    "conclusion": "success",
+    "exactPrCommitCount": 3,
+    "independentlyObservedSmokeStatuses": {
+      "4d80871b535b04df0defef101e83f856b17ed360": {
+        "statuses": [
+          {
+            "context": "v6/per-commit-smoke",
+            "state": "success",
+            "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47818066842/attempts/1"
+          }
+        ]
+      },
+      "2e884a7621291db115b6e19d6aa4a49eaf9d27ba": {
+        "statuses": [
+          {
+            "context": "v6/per-commit-smoke",
+            "state": "success",
+            "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829072560/attempts/1"
+          }
+        ]
+      },
+      "fb174fdd5b1b990afcdeacd4848b79fee99edff1": {
+        "statuses": [
+          {
+            "context": "v6/per-commit-smoke",
+            "state": "success",
+            "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829072560/attempts/1"
+          }
+        ]
+      }
+    }
+  },
+  "smoke": {
+    "runId": 47829072560,
+    "headJobId": 146663010129,
+    "conclusion": "success",
+    "allJobs": 9,
+    "headActualTests": 41,
+    "headPass": 41,
+    "headFail": 0,
+    "headSkipped": 0,
+    "notFullAcceptance": true
+  },
+  "logEvidence": {
+    "jobLogCount": 23,
+    "perBatchLogCount": 66,
+    "allJobsAndBatchLogsSaved": true,
+    "jobLogManifest": {
+      "path": "job-log-manifest.json",
+      "bytes": 5751,
+      "sha256": "3ad6262e9a702adfb8e6b172522cfabac33035a8813b113c9150aeacb6dfa710"
+    },
+    "browserBatchLogManifest": {
+      "path": "browser-batch-log-manifest.json",
+      "bytes": 21195,
+      "sha256": "272fbc32b4639c12bde56ebbdf8c56507c5ad00361462da7badbeb352eae6ba7"
+    },
+    "exactRemoteMetadata": {
+      "path": "remote-evidence-final.json",
+      "bytes": 86279,
+      "sha256": "43971a281e774a47885f25a914066da2cba98648cc7936a03583a19c49010272"
+    },
+    "backendCompletionReport": {
+      "path": "report-backend.json",
+      "bytes": 44804,
+      "sha256": "44ff7827bcd844acb0909d2a66a155204e81ce643785aae7559b828a6dc809f4"
+    },
+    "browserCompletionReport": {
+      "path": "report-browser.json",
+      "bytes": 56677,
+      "sha256": "9d0a60fb422a7072e71b16549217460a599873319ca570d0a179fef4699278c7"
+    },
+    "actualMergeEvidence": {
+      "path": "merge-evidence-final.json",
+      "bytes": 790,
+      "sha256": "05497d656a2aea10a7b157e5340881c4659ceadce580782e97e15b4cd7439c09"
+    }
+  },
+  "downloadedArtifacts": [
+    {
+      "runId": 47829205853,
+      "artifactId": 16065655323,
+      "name": "ci-result-backend-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+      "githubDigest": "sha256:c9baea4b32a91c9525c26d8edacec67ba20bd6be4585b71cdacb82617b848293",
+      "downloadDigestVerified": true,
+      "path": "backend-completion.zip",
+      "bytes": 3646,
+      "sha256": "c9baea4b32a91c9525c26d8edacec67ba20bd6be4585b71cdacb82617b848293"
+    },
+    {
+      "runId": 47829205925,
+      "artifactId": 16066221545,
+      "name": "ci-result-browser-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+      "githubDigest": "sha256:8f113c4d7c02d31634933163bb8d170187776535f916e6467efe408745059601",
+      "downloadDigestVerified": true,
+      "path": "browser-completion.zip",
+      "bytes": 5299,
+      "sha256": "8f113c4d7c02d31634933163bb8d170187776535f916e6467efe408745059601"
+    },
+    {
+      "runId": 47829205925,
+      "artifactId": 16065761819,
+      "name": "ci-browser-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+      "githubDigest": "sha256:9e14100ff68bfe5d0201dc6ba1594113a5dfbe639fc854efd74db2a4e6abf512",
+      "downloadDigestVerified": true,
+      "path": "browser-scoped.zip",
+      "bytes": 57000,
+      "sha256": "9e14100ff68bfe5d0201dc6ba1594113a5dfbe639fc854efd74db2a4e6abf512"
+    }
+  ],
+  "geometryArtifact": {
+    "artifactId": 16065573282,
+    "name": "v6-isolated-ui-geometry-4347",
+    "githubDigest": "sha256:5c7be0cd0f77f858d92cd0fce10214149d445ee0a13b9236818aad163d761b5c",
+    "sizeBytes": 115425332,
+    "downloadedByThisReviewer": false,
+    "expiresAt": "2026-12-14T13:41:42Z",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829205925/artifacts/16065573282"
+  },
+  "boundaries": [
+    "All execution evidence is isolated/offline CI, not production deployment, live provider truth, physical device or real gateway delivery certification.",
+    "No CI rerun, workflow change, push, merge, deployment or external message was performed by this reviewer.",
+    "Source head fb174 and the GitHub PR merge checkout 9b08 have exactly the same tree9432.",
+    "Draft preflight runs are retained separately and not counted as complete acceptance."
+  ],
+  "e02ScopeAssessment": {
+    "file": "../e02-independent-scope-review.json",
+    "exactFinalEngineeringGatesNowSatisfied": true,
+    "remainingFormalGate": "parent acceptance/ledger decision; no concrete E02 software wiring gap identified",
+    "normalSameTreeMergeNowSatisfied": true
+  },
+  "actualMerge": {
+    "observedAt": "2026-12-07T13:46:43.523Z",
+    "source": "Independent reviewer GitHub API read after parent confirmed normal merge",
+    "commit": {
+      "sha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+      "parents": [
+        "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+        "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+      ]
+    },
+    "pr": {
+      "number": 834,
+      "state": "closed",
+      "merged": true,
+      "mergedAt": "2026-12-07T13:45:35Z",
+      "mergeCommitSha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+      "base": "79d251bd06261415955e5e64c83b9bdfe28f1a14"
+    },
+    "testedTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "sameTree": true,
+    "mergedByReviewer": false
+  }
+}

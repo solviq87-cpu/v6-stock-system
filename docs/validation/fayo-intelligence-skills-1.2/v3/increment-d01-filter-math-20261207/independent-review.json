@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "mode": "independent mathematical oracle and scope review; read-only",
+  "reviewedAtUTC": "2026-12-07T13:40:30.828253+00:00",
+  "sourceHead": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "testFile": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+  "testSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+  "patchSha256": "f27e3d3e94d1add874b1c413533af93908259e7ae7bd68c52ab4159a007da67d",
+  "originalTestBytesPreserved": true,
+  "addedTests": 4,
+  "runtimeAlgorithmsChanged": false,
+  "decision": "no blocking issue; accept the limited additional numerical-verification evidence without accepting D01 as a whole",
+  "findings": [
+    {
+      "area": "bandpass coefficient oracle",
+      "derivation": "For original allowed parameters, width=2*pi*bandwidth/period lies strictly between 0 and pi/2. Thus sqrt(sec(width)^2-1)=tan(width), and sec(width)-tan(width)=cos(width)/(1+sin(width)). The reference computes this independent identity, not the production helper."
+    },
+    {
+      "area": "bandpass impulse and startup",
+      "derivation": "Denominator poles are a*exp(±i*theta). Its zero-state impulse response is g_n=a^n*sin((n+1)*theta)/sin(theta). Production startup forces the first two driving differences to zero, so convolution over j=2..n is the correct comparison for its explicit original y[0]=y[1]=0 convention. Impulse, step and mixed signals check the full finite prefix at three fixed parameter pairs."
+    },
+    {
+      "area": "frequency response and signs",
+      "derivation": "For sine input, Im(H*exp(i*omega*n))=Re(H)*sin(omega*n)+Im(H)*cos(omega*n). The two orthogonal projections therefore recover real/imaginary transfer coefficients with the signs used. The fixed 800-bar burn-in and 400-bar whole-cycle windows avoid a fitted future window. Principal-phase comparison wraps the difference with atan2(sin,cos).",
+      "boundary": "Negative principal phase delay is permitted for the frequency-specific response; it is neither a lookahead nor group delay, computational latency, or permission to backdate signal availability. Actual period20 gain is about10.987, so no normalized/unit-gain claim is justified."
+    },
+    {
+      "area": "Kalman independent matrix reference",
+      "derivation": "F=[[1,1],[0,1]], H=[[1,0]], Q=diag(qLevel,qSlope), R=obsVar and initial covariance I match the original unit-bar local level/slope model. Initial state adopts first valid observation then performs the original predict/update; leading null stays uninitialized and later null only predicts. Joseph covariance (I-KH)Pminus(I-KH)^T+KRK^T is independent of the original scalar Pminus-KHPminus update. Generic matrix multiplication/transposition dimensions and update ordering are correct; matrix helpers allocate new matrices and do not mutate I."
+    },
+    {
+      "area": "EMA and response delay",
+      "derivation": "With alpha=2/(span+1) and d=1-alpha, the step response after m observations is low+step*(1-d^m). First affected bar has offset0 and m=1, so first threshold crossing at fraction f is ceil(log(1-f)/log(d))-1. Tests independently compare standalone and embedded EMA, plus Kalman first crossing to the matrix oracle, with a common fixed input/window.",
+      "boundary": "First threshold crossing is explicitly distinct from settling time; the tests make no profitability or universal Kalman-vs-EMA superiority claim."
+    }
+  ],
+  "executionEvidence": {
+    "owner": "production_audit",
+    "independentlyReadAndHashVerified": true,
+    "newExecutionByThisReviewer": false,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--test",
+      "--test-reporter=tap",
+      "tests/research-stage4-indicators-a.test.js",
+      "tests/research-stage4-indicators-a2.test.js",
+      "tests/research-stage4-causal-boundaries.test.js"
+    ],
+    "node": "v24.22.3",
+    "exitCode": 0,
+    "tests": 24,
+    "pass": 24,
+    "fail": 0,
+    "skipped": 0,
+    "log": "/workspace/scratch/60ab9e82daa8/verification/d01-math/directed.tap",
+    "logSha256": "f572e247a7d226589e9d75ca4ea85ba19fe8efe39c51d4dc7686da9802e8ca26",
+    "kalmanPoints": 954,
+    "maxLevelError": 1.4210854715202004e-14,
+    "maxSlopeError": 2.998462751962333e-15
+  },
+  "validAcceptanceScope": [
+    "S4-A03 existing scalar local level/slope Kalman and existing EMA arithmetic/quantitative step response",
+    "S4-A05 existing causal bandpass arithmetic/frequency response with explicit startup semantics",
+    "Corresponding existing causal-filter subrange of S2-A05 only"
+  ],
+  "notCertified": [
+    "Ten named S2-A01 adaptive-moving-average families",
+    "MAMA/FAMA or Hilbert implementations/validation not present in this patch",
+    "Every legal parameter/extreme floating-point combination",
+    "Real-market out-of-sample incremental value, trading costs or production strategy promotion",
+    "Full signal-availability pipeline or actual computation-time budget from a phase-delay measurement"
+  ],
+  "sourceHashes": [
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "sha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02"
+    },
+    {
+      "path": "V6_BO/src/core/research-kalman-trend.js",
+      "sha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a"
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "41-D01-existing-filter-independent-math-20261207",
+  "generatedAtUTC": "2026-12-07T13:40:28.065946+00:00",
+  "worktree": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+  "baselineHead": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "baselineTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "candidateHead": null,
+  "candidateState": "one original test file extended in the uncommitted next-batch tree; root owns concurrent A02/E02/A03 docs and A03 runtime patch",
+  "originalIds": [
+    "41-D01",
+    "S2-A05-existing-causal-filter-subscope",
+    "S4-A03",
+    "S4-A05"
+  ],
+  "originalAuthority": {
+    "stage2LibraryId": "libfile_fde3_f-66edaceb6964819186283c944929d315_b6829653d1688191a88cb201bee2a1eb",
+    "stage2Clauses": [
+      "A01: ten named adaptive averages and comparable smoothing/response/warmup/noise/suspension/gaps",
+      "A05: offline cycle/filter study; no symmetric future window for real time; retain computational delay in availability"
+    ],
+    "original41LibraryId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "original41Clause": "D01 separates independent arithmetic, no repaint, missingness, warmup and actual out-of-sample contribution; no gain means research retained or rejected"
+  },
+  "change": {
+    "onlyOwnedTrackedFile": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+    "appendOnly": true,
+    "originalTestBytesPreserved": true,
+    "originalTests": 5,
+    "newTests": 4,
+    "addedBytes": 8771,
+    "runtimeAlgorithmChanged": false,
+    "dependenciesChanged": false,
+    "docsOrLedgerChangedByThisWork": false
+  },
+  "independentOracles": {
+    "bandpassImpulse": "Algebraically independent pole cos(width)/(1+sin(width)); g[n]=pole^n*sin((n+1)*theta)/sin(theta); finite convolution with forcing starting at j=2 respects original y0=y1=0. Three input paths x three parameter sets x 192 points.",
+    "bandpassFrequency": "Direct complex H(z) evaluated independently; sine/cosine projections on a fixed 800-bar burn-in plus 400-bar whole-cycle window for 10/20/40-bar sinusoidal inputs. Gain and wrapped phase compared separately.",
+    "kalman": "General 2x2 F/H/Q/R matrix predictions and Joseph covariance update; 2 parameter sets x 3 fixed 160-bar paths, including prediction-only gaps. 954 observed-or-predicted numeric states compared.",
+    "emaAndDelay": "Closed-form geometric step response, with the first affected input bar offset 0; exact ceil(log(1-f)/log(decay))-1 first-crossing delays for spans 5/20/60 and fractions 0.5/0.95. Kalman crossing independently compared to Joseph reference."
+  },
+  "validation": {
+    "execution": {
+      "runtime": "v24.22.3",
+      "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/research-stage4-indicators-a.test.js",
+        "tests/research-stage4-indicators-a2.test.js",
+        "tests/research-stage4-causal-boundaries.test.js"
+      ],
+      "cwd": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO",
+      "startedAtUTC": "2026-12-07T13:39:01.325729+00:00",
+      "elapsedSeconds": 0.4939291010014131,
+      "exitCode": 0,
+      "syntaxExitCode": 0,
+      "diffCheckExitCode": 0,
+      "logSha256": "f572e247a7d226589e9d75ca4ea85ba19fe8efe39c51d4dc7686da9802e8ca26",
+      "patchSha256": "f27e3d3e94d1add874b1c413533af93908259e7ae7bd68c52ab4159a007da67d"
+    },
+    "tap": "/workspace/scratch/60ab9e82daa8/verification/d01-math/directed.tap",
+    "counts": {
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "syntaxLog": "/workspace/scratch/60ab9e82daa8/verification/d01-math/syntax.log",
+    "diffCheckLog": "/workspace/scratch/60ab9e82daa8/verification/d01-math/diff-check.log",
+    "patch": "/workspace/scratch/60ab9e82daa8/verification/d01-math/d01-math-tests.patch",
+    "oldImplementationComparison": "Both existing filter modules and fracdiff source are byte-identical to frozen fb174; new independent oracles exercise that unchanged implementation. Original tests remain verbatim. No old failing implementation is invented.",
+    "newFailureReproduced": false,
+    "workType": "Independent mathematical evidence added to unchanged existing algorithms; no old failing source or runtime fix is claimed."
+  },
+  "measurements": {
+    "D01_BANDPASS_RESPONSE": {
+      "options": {
+        "period": 20,
+        "bandwidth": 0.3
+      },
+      "burnIn": 800,
+      "sampleCount": 400,
+      "measurements": [
+        {
+          "cycleBars": 10,
+          "gain": 4.135469077921221,
+          "phaseRadians": -1.189114552178257,
+          "principalPhaseDelayBars": 1.8925345888167509
+        },
+        {
+          "cycleBars": 20,
+          "gain": 10.987350062256002,
+          "phaseRadians": 0.14413340999981084,
+          "principalPhaseDelayBars": -0.45879089332321427
+        },
+        {
+          "cycleBars": 40,
+          "gain": 3.7639808419340586,
+          "phaseRadians": 1.2249194026084176,
+          "principalPhaseDelayBars": -7.7980791125720454
+        }
+      ]
+    },
+    "D01_KALMAN_MATRIX": {
+      "compared": 954,
+      "maxLevelError": 1.4210854715202004e-14,
+      "maxSlopeError": 2.998462751962333e-15
+    },
+    "D01_STEP_RESPONSE": {
+      "stepAtBar": 80,
+      "sampleBars": 240,
+      "delayOrigin": "first post-step bar = 0",
+      "meaning": "first threshold crossing, not settling time or a backdated signal",
+      "measurements": [
+        {
+          "emaSpan": 5,
+          "fraction": 0.5,
+          "emaFirstCrossingBars": 1,
+          "kalmanFirstCrossingBars": 3
+        },
+        {
+          "emaSpan": 5,
+          "fraction": 0.95,
+          "emaFirstCrossingBars": 7,
+          "kalmanFirstCrossingBars": 9
+        },
+        {
+          "emaSpan": 20,
+          "fraction": 0.5,
+          "emaFirstCrossingBars": 6,
+          "kalmanFirstCrossingBars": 3
+        },
+        {
+          "emaSpan": 20,
+          "fraction": 0.95,
+          "emaFirstCrossingBars": 29,
+          "kalmanFirstCrossingBars": 9
+        },
+        {
+          "emaSpan": 60,
+          "fraction": 0.5,
+          "emaFirstCrossingBars": 20,
+          "kalmanFirstCrossingBars": 3
+        },
+        {
+          "emaSpan": 60,
+          "fraction": 0.95,
+          "emaFirstCrossingBars": 89,
+          "kalmanFirstCrossingBars": 9
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "bytes": 5294,
+      "sha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "gitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551",
+      "baselineGitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/research-kalman-trend.js",
+      "bytes": 2863,
+      "sha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "gitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff",
+      "baselineGitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "V6_BO/src/core/research-fracdiff.js",
+      "bytes": 1612,
+      "sha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "gitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5",
+      "baselineGitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "bytes": 7100,
+      "sha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+      "gitBlob": "55c188d2b961e0e2a44b28378b36425bb33bd7f3",
+      "baselineGitBlob": "55c188d2b961e0e2a44b28378b36425bb33bd7f3",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "bytes": 14239,
+      "sha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "gitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11",
+      "baselineGitBlob": "628b0f7d00ad399d46d7693b7cc4d28049cc88b1",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+      "bytes": 5469,
+      "sha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "gitBlob": "6744634e41b4579eff1abc2afa7b8dabbea28760",
+      "baselineGitBlob": "6744634e41b4579eff1abc2afa7b8dabbea28760",
+      "unchangedFromBaseline": true
+    }
+  ],
+  "independentReview": {
+    "reviewer": "/root/repo_status",
+    "status": "completed",
+    "decision": "no-blocker",
+    "receipt": "/workspace/scratch/60ab9e82daa8/verification/d01-math/independent-review.json",
+    "sha256": "179b348988d85ba1542daf5a7148ff5194b3e2d806a5a131fe167fed8ee1bc79",
+    "scope": "closed-form pole and phase conventions, original startup, independent Joseph Q/R model and first-crossing delay semantics; no unrelated test rerun",
+    "acknowledgedLimit": "Actual period-20 gain is about 10.987, not unit gain or financial advantage."
+  },
+  "scopeLimits": [
+    "This is an existing-formula arithmetic/response receipt, not all-D01 acceptance.",
+    "No KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/DEMA/TEMA/ZLEMA/T3 or MAMA/FAMA/Hilbert implementation or verification is claimed.",
+    "Signed principal phase delay is frequency-specific and not lookahead, group delay or permission to backdate availability.",
+    "First threshold crossing is not settling time, monotonic recovery or financial superiority.",
+    "Fixed synthetic inputs are not real-market out-of-sample gain, market stability or production maturity.",
+    "The complete next-batch exact-head mandatory gates and actual same-tree merge are not certified by this targeted run."
+  ],
+  "formalStatus": {
+    "D01": "pending",
+    "newTaskIdsCreated": false,
+    "productionDeployed": false
+  },
+  "production": {
+    "providerRequests": 0,
+    "externalMessages": 0,
+    "transactions": 0,
+    "newCosts": 0,
+    "newDependencies": 0,
+    "newRuntimeServices": 0
+  },
+  "rollback": "Revert only the appended test assertions if required; existing algorithms, original assertions and historical evidence remain.",
+  "frozenAtUTC": "2026-12-07T13:41:16.915781+00:00"
+}

@@ -1,0 +1,75 @@
+{
+  "reviewedAt": "2026-12-07T13:31:14.799Z",
+  "reviewer": "market_browser_fix",
+  "mode": "read-only source and retained evidence review; no repository edit or new browser execution",
+  "source": {
+    "remoteHead": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+    "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "originalLibraryFile": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "originalLine": 169
+  },
+  "conclusion": "No concrete unfinished software/wiring item identified within original E02 scope. Eligible for engineering acceptance only after exact final complete L4/browser gates and normal same-tree merge. Current production deployment, physical devices and market onsite truth are not extra E02 prerequisites in the original task definition.",
+  "currentStatus": "conditional; exact ready backend and browser runs still in progress at review time; this review does not close E02",
+  "originalE02": "现有信号场与真实业务的剩余接线。保留地图/列表、归档计数、同股证据、机会雷达、当前价/冻结价、专题池、复盘、K线及分时已完成增量。仅核对未覆盖的工作区、空态、无权状态、历史时点、旧服务及新增V3数据诊断的真实路由。禁止原型合成值进入产品；地图面积不解释为收益或概率。退出：真实数据/证据/权限一致，地图与列表同一集合，所有原路由可达。",
+  "criteria": [
+    {
+      "criterion": "工作区和原路由",
+      "source": [
+        "V6_BO/public/nova/app.js:40 WORKSPACE_ROUTES, 74 ALIASES, 82 LEGACY_ANCHORS",
+        "V6_BO/scripts/fayo-browser-check.js:448-487 native navigation clicks, route/hash/render identity assertions; 1204-1206 desktop/mobile route catalog equality",
+        "V6_BO/tests/fayo-product-contract.test.js:10 actual HTTP all 15 product entry aliases, native resources and existing authentication",
+        "V6_BO/scripts/fayo-session-paths-browser-check.js:2 full-server production shell/API client; 133 diagnostics route"
+      ],
+      "evidence": "Original full-browser tests present; final exact CI execution still awaited."
+    },
+    {
+      "criterion": "空态、缺失与权限一致",
+      "source": [
+        "V6_BO/public/nova/readiness-diagnostics.mjs:21 invalid/missing/version mismatch preserve unknown",
+        "V6_BO/scripts/fayo-operations-browser-check.js:132 missing holdings/paper; 225 private diagnostics hidden from viewer; 229 undated scan not certified zero",
+        "V6_BO/scripts/fayo-browser-check.js:1194 server denial revokes session; 1211-1233 viewer protected routes don't issue private API requests",
+        "V6_BO/scripts/fayo-assistant-browser-check.js original consumer empty/history/late-response checks"
+      ],
+      "evidence": "assistant-history-resumed-receipt.json: UI/UX 27, HTTP 12, full browser exit0 at1440/390,8empty cases; isolated native HTTP and DOM, not provider truth."
+    },
+    {
+      "criterion": "历史时点与旧服务",
+      "source": [
+        "V6_BO/scripts/fayo-browser-check.js:1000 historical label;1010 actual older-page HTTP;1113 authoritative empty cannot revive Friday cards",
+        "V6_BO/scripts/fayo-research-discipline-browser-check.js:180-207 independent experiment offset, frozen asOf/write gate, old service no new page parameters, unavailable vs verified empty"
+      ],
+      "evidence": "native-experiment-pagination-browser.json:1366 and390 passed, missing-old-server-contract, historical-write-gate, old-service-no-new-parameter; retained older evidence subject to final current full CI."
+    },
+    {
+      "criterion": "V3 原诊断路由",
+      "source": [
+        "V6_BO/public/nova/operations.js:1245 projects ctx.state.systemReadiness;1256 V3 mapping;1337 original settings/diagnostics renderer",
+        "V6_BO/public/nova/readiness-diagnostics.mjs:21 validates protocol/readOnly/canTrade/canNotify/writesAccount, clock, version, dependency and gap coherence",
+        "V6_BO/scripts/fayo-operations-browser-check.js:177-226 actual native32row mapping, unknown denominator, private viewer denial, no false production certification"
+      ],
+      "evidence": "mapping-browser-results.json:390/1366,32rows allunverified, unknown denominator, viewerHasMappingfalse,businessCalls0; operations-browser.log 19nativeviews/38narrow layouts passed."
+    },
+    {
+      "criterion": "地图与列表完整同一集合、原证据与权限",
+      "source": [
+        "V6_BO/tests/helpers/signal-field-groups-browser-check.cjs: actual original publication/journal/authenticated HTTP/native homepage; compares all100map groups against exact same HTTP/list sets; source identities unchanged afterUIread; anon denied/viewer private prefs absent",
+        "V6_BO/scripts/fayo-opportunity-visual-browser.cjs: original frozen evidence/replay/private group paths"
+      ],
+      "evidence": "signal-field-groups-resumed.json completedtrue:4editor/viewer,width390/1366,light/dark cases; pages24/24/24/24/4,completeMapEqualsListtrue,selected25th/100th groups reachable,0errors/egress/mutations. opportunity-readable-final.json4original width/theme journeys with frozenEvidence/replayIsolation/private group denial and noerrors."
+    }
+  ],
+  "boundaries": [
+    "Synthetic fixtures exercise actual native product modules, isolated authenticated HTTP, publication and storage. They do not certify provider quote truth/freshness, current deployed page, production credentials, live market operation or physical devices.",
+    "The original E03 expressly records physical-device evidence separately; F02 handles current deployed identity, F05 onsite market/session business loop, F07 formal deployment.",
+    "Interpret '真实数据/证据/权限一致' as product consuming original service evidence and representing unknown honestly, not as proof that every external source has live real-world certification.",
+    "No frozen834 files or acceptance ledgers changed. Existing receipt's C06/E02pending label is not independent evidence of a concrete residual E02 defect.",
+    "Current exact full CI remains an actual gate; older retained receipts are not substituted for it."
+  ],
+  "ciPending": {
+    "main": 47829205853,
+    "browser": 47829205925,
+    "mainVerifyJob": 146663836867,
+    "browserJob": 146663335555
+  },
+  "recommendedAcceptanceWording": "E02 软件接线与工程验收完成（准确最终 L4/原完整浏览器通过并同树正常合并后）；行情真实性、当前生产发布身份、物理设备与现场全链按各自原任务单列待验，不重复加入 E02 分母。"
+}

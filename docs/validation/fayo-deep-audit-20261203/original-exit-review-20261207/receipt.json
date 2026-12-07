@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-12-07T13:56:05.376469+00:00",
+  "scope": "原41-A03：issues.json原6个＋quant-audit.json原4个根因及既有同根扩展；不扩成未审目录全仓深审",
+  "verdict": "无阻断软件缺陷；next准确头完整门禁与同树正常合并后可按原A03定义验收",
+  "originalTaskSource": {
+    "libraryFile": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "line": 130,
+    "exit": "旧失败—新成功—真实消费者—合并树证据，重复根因只修一次"
+  },
+  "originalRootCount": 10,
+  "rows": [
+    {
+      "id": "AUD-P2-001",
+      "title": "持仓草稿测试累计旧路由/写入计数，且30ms窗口漏掉延迟重读",
+      "currentConsumer": "原operations浏览器CI脚本",
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/701-delayed-1000-before.txt",
+        "docs/validation/fayo-deep-audit-20261203/evidence/701-delayed-1000-after.txt"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/holdings-browser-observation.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Original route-scoped GET/outcome witness and controlled1000ms dirty observation remain. This was an evidence defect, not proof of a deployed silent-read bug."
+    },
+    {
+      "id": "AUD-P2-002",
+      "title": "私密风险发送器丢弃非2xx业务体，将矛盾/不确定回执误归为拒绝",
+      "currentConsumer": [
+        "V6_BO/scripts/private-risk-notify.js",
+        "原私密风险monitor"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/private-risk-before.json",
+        "docs/validation/fayo-deep-audit-20261203/evidence/private-risk-before.txt",
+        "docs/validation/fayo-deep-audit-20261203/evidence/private-risk-after.txt"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/private-risk-feishu-delivery.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Original sender reads200–499 JSON into the same receipt classifier; reservation and uncertain-outcome deduplication remain."
+    },
+    {
+      "id": "AUD-P1-001",
+      "title": "现行网关成功流水无法进入原收盘结果复盘",
+      "currentConsumer": [
+        "server sendOutcomesReport→createPushedOutcomeReviewTask",
+        "V6_BO/scripts/pushed-outcome-review.js",
+        "原收盘结果JSON/日报"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/pushed-outcome-before.json",
+        "docs/validation/fayo-deep-audit-20261203/evidence/pushed-outcome-before.txt",
+        "docs/validation/fayo-deep-audit-20261203/evidence/pushed-outcome-after.txt"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/pushed-outcome-review.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Original accepted-label set plus projectPushLogDelivery guard remains in original close-review task and server caller; no device receipt or training claim."
+    },
+    {
+      "id": "AUD-P1-002",
+      "title": "普通备份/恢复输出身份未绑定，故障清理可删并发替换目录且父目录切换可重定向明文",
+      "currentConsumer": [
+        "原disaster-recovery CLI",
+        "原secure-backup格式",
+        "authority-audit-backup通用内层"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/recovery-owner-before.json",
+        "docs/validation/fayo-deep-audit-20261203/evidence/recovery-owner-before.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/recovery-consumer-first-path-failure.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/recovery-consumer-after.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/recovery-consumer-portable-failure.tap.gz"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/disaster-recovery-output-ownership.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Plain/encrypted output keeps retained directory descriptor and inode ownership; cleanup only owns its original object; portable fallback limitation retained."
+    },
+    {
+      "id": "AUD-P2-003",
+      "title": "普通恢复读取期间新增的未列档案成员未被最终核验",
+      "currentConsumer": [
+        "原disaster-recovery restore",
+        "原authority-audit-backup内层恢复"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/restore-members-before.json",
+        "docs/validation/fayo-deep-audit-20261203/evidence/restore-members-before.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/restore-members-after.tap.gz"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/disaster-recovery-output-ownership.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Original restore validates full stage members after byte reads and full published target members after readback, with owned cleanup."
+    },
+    {
+      "id": "AUD-P2-004",
+      "title": "原信号同步读取未在open前防非普通文件阻塞，且读侧未执行原16MiB容量边界",
+      "currentConsumer": [
+        "server.js /api/signals/evidence 原同步HTTP读取",
+        "原机会雷达历史读取",
+        "原append幂等读回"
+      ],
+      "beforeAfterEvidence": [
+        "original-signal-two-cases-receipt.json",
+        "original-signal-two-cases-before.tap.json",
+        "docs/validation/fayo-deep-audit-20261203/news-reader/receipt.json",
+        "docs/validation/fayo-deep-audit-20261203/adaptive-reader/receipt.json"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/production-signal-read-budget.test.js",
+        "V6_BO/tests/news-evidence-read-budget.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Original signal reader retains O_NONBLOCK,regular-file validation,inspected-size+1 read,metadata recheck and16MiB aggregate;news extension retained;adaptive patch locally complete pending next gates."
+    },
+    {
+      "id": "AUD-QUANT-P1-001",
+      "title": "原模型研究仅信较早availableAt而忽略显式晚到知识及接收时点",
+      "currentConsumer": [
+        "V6_BO/tools/research-runner.js models",
+        "原训练矩阵与隔日开盘目标构造",
+        "原tools/fit-market-models.py真实ridge估计器",
+        "原research-v2-position-ledger-backtest比较账本"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-model-clock-before.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-model-clock-after.tap.gz"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/quant-model-clock-cli.test.js",
+        "V6_BO/tests/quant-china-value-availability.test.js",
+        "V6_BO/tests/quant-public-factor-evidence.test.js",
+        "V6_BO/tests/quant-extended-factor-clocks.test.js",
+        "V6_BO/tests/quant-signal-journal-clock-cli.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Latest valid knowledge/receipt/source time policy is now shared through model-evidence-clock and remains consumed by model matrices and original value/factor/extended-factor/six-linkage consumers. Invalid/late clocks stay unavailable."
+    },
+    {
+      "id": "AUD-QUANT-P1-002",
+      "title": "模型训练未复用原K线身份及显式闭合状态门禁",
+      "currentConsumer": [
+        "原research-runner models CLI",
+        "原Python ridge训练矩阵与候选",
+        "原research-v2-universe-scanner对照",
+        "原research-v2-position-ledger-backtest"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-model-identity-before.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-model-identity-after.tap.gz"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/quant-model-identity-cli.test.js",
+        "V6_BO/tests/quant-public-factor-evidence.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "barOwnersMatch applies before all matrices and shared daily clock excludes explicitly non-final evidence; original public-factor identity checks remain."
+    },
+    {
+      "id": "AUD-QUANT-P2-001",
+      "title": "历史完整日K导入仍准入明确未闭合或未来知识载荷",
+      "currentConsumer": [
+        "原createMarketDataCenter.sync",
+        "原market-data-evidence不可变原始回执及复核入口",
+        "原历史JSON向paper monitor交接"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-history-import-before.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-history-import-after.tap.gz"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/quant-history-import-completeness.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Complete historical import applies strict original clocks,close/receipt limits and finality before raw replay or history output;current/incomplete chart path is separate."
+    },
+    {
+      "id": "AUD-QUANT-P1-003",
+      "title": "非布尔行情用途或交易状态被当作允许并在候选投影后丢失限制",
+      "currentConsumer": [
+        "watch-condition-alert.js:watchConditionAlert",
+        "opportunity-watch.js:applyWatch",
+        "account-equity-evidence.js:markOf",
+        "原quoteSnapshotFields到候选报价消费"
+      ],
+      "beforeAfterEvidence": [
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-quote-flags-before.tap.gz",
+        "docs/validation/fayo-deep-audit-20261203/evidence/quant-quote-flags-adjacent.tap.gz"
+      ],
+      "currentExactCiTests": [
+        "V6_BO/tests/quant-quote-use-flag-types.test.js",
+        "V6_BO/tests/quant-funds-use-flag-types.test.js",
+        "V6_BO/tests/quant-assistant-funds-contract.test.js"
+      ],
+      "sourcePreservedIn834Merge": true,
+      "reviewConclusion": "保留；未发现阻断回归",
+      "scopeNote": "Malformed original boolean use/conflict flags remain fail-closed through quote/funds projections and watch/equity/assistant consumers;valid false/omitted legacy and0/negative amounts preserve read-only values."
+    }
+  ],
+  "sharedExactCI": {
+    "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+    "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "merge": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "backendRun": 47829205853,
+    "backendJob": 146663836867,
+    "actualNodeTests": 14818,
+    "fail": 0,
+    "skip": 0,
+    "browserRun": 47829205925,
+    "actualBrowserBatches": 66,
+    "actualScriptPaths": 69,
+    "receipt": "/workspace/scratch/60ab9e82daa8/ci834-fb174-monitor/ci-receipt-final.json",
+    "receiptSHA256": "d2882b80c95bcaf3333e71b7a8b62bae608546911a7aae051e07e2a29f39d5ba"
+  },
+  "additionalOriginalFixes": {
+    "atomicPublication": {
+      "receipt": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json",
+      "currentActualCIAssertionsPassed": 3,
+      "result": "原监控授权代次传入followup/watch，原子发布前复核；已在834完整CI实跑通过"
+    },
+    "maintenance834": {
+      "id": "AUD-PAPER-MAINTENANCE-BASIS-001",
+      "receipt": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/paper-maintenance-repair-receipt.json",
+      "originalMarketCases": 40,
+      "maintenanceCases": 16,
+      "actualCompleteBrowserPassed": true,
+      "actualAuthoritativeCostCasesPassed": 2,
+      "result": "不可持久化成本重建拒绝；合法原权威成本/现金/份额与原历史保留"
+    }
+  },
+  "recoveredOriginalSignalFailure": {
+    "baseline": "0fe133db32c1467186352cc301f74160bee45607",
+    "blob": "986128dca6b0acb7396d281ed1d6036c89a9562c",
+    "receipt": "original-signal-two-cases-receipt.json",
+    "receiptSHA256": "c70111d488bc905c31699a6b3ae05bbef0ca67668f93f316808b32f6cd47fc22",
+    "unchangedExistingTests": 2,
+    "expectedOldFailures": 2,
+    "currentExactCIPassedCases": 4,
+    "qualification": "新的有界旧版本复现，不伪称找回旧会话日志；只运行原前两例，原内核禁网，无当前套件重跑"
+  },
+  "nextAdaptive": {
+    "sameRoot": "AUD-P2-004",
+    "newTaskCount": 0,
+    "sourceManifest": [
+      {
+        "path": "V6_BO/src/core/adaptive-research-monitor.js",
+        "sha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+        "bytes": 12174
+      },
+      {
+        "path": "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+        "sha256": "cb70d524fa420459ff1057207f562539b8204bb457c521439a1b49798ff0646b",
+        "bytes": 5923
+      }
+    ],
+    "oldOriginalHttpAndDescriptorFailures": 3,
+    "localIntegratedPass": 83,
+    "localIntegratedFail": 0,
+    "localIntegratedSkip": 0,
+    "independent5OverlapNotAdded": true,
+    "sourceReview": "仅readBytes的非阻塞open、size+1实际读取与元数据复核；原权限/响应/索引hash/历史/8MiB、16MiB、128MiB边界保留",
+    "remaining": "next准确头完整原门禁和正常同树合并；无另一个软件缺口"
+  },
+  "requiredBeforeFormalAcceptance": [
+    "Preserve the recovered two-case baseline receipt and before TAP alongside next evidence;old unavailable session pointers remain historical rather than fictional recovered logs.",
+    "Next exact head containing adaptive patch must pass parent-required full original L4/backend/browser/coverage/smoke gates,then normal same-tree merge.",
+    "Record A03 by original requirement identity once;same-root news/adaptive and quant extensions do not add task denominator."
+  ],
+  "explicitUnverifiedBlockers": [],
+  "limits": [
+    "全仓其他未审目录是原审计范围说明，不是A03新增退出条件",
+    "隔离数据/本机故障注入不认证生产、实机、供应商真实性；保留原跨平台边界"
+  ],
+  "reviewerRepositoryChanges": 0,
+  "newTestsWritten": 0,
+  "fullSuitesRerun": 0,
+  "externalRequests": 0,
+  "storageRepresentation": {
+    "originalIndependentReview": "independent-review-original.json",
+    "originalIndependentReviewSha256": "1a3c37a3775af9ae7b3012b6c44aee1dfa9441489e1bbc7a7fa8091efe6d68fc",
+    "originalSignalBeforeLog": "original-signal-two-cases-before.tap.json",
+    "originalSignalBeforeRawSha256": "ce7d74f0ce99b948400b6cf80f02df5613e19b4ab2bff0b57d333d783f122772",
+    "reason": "Lossless UTF-8 JSON envelope preserves the raw TAP including its blank-line whitespace; no test or gate change."
+  }
+}

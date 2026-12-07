@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "scope": "原141之外原41统一接续；固定41分母，仅按各原退出条件登记",
+  "candidateBaseHead": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "candidateBaseTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "originalTaskbook": {
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "rule": "按原条款及用户后续指示继承完成成果；没有增加全子项OOS或无限全仓深审作为管理项门槛"
+  },
+  "status": "candidate; neither this record nor historical evidence substitutes for exact current complete gates and normal same-tree dev merge",
+  "proposedNewlyAcceptedIds": [
+    "A01",
+    "A02",
+    "A03",
+    "A05",
+    "E02"
+  ],
+  "criteria": {
+    "A01": {
+      "kind": "historical-traceability-management",
+      "originalExit": "原ID、原依据、唯一剩余条件、源码和消费者均可追溯；已完成项继承证据，不重开。",
+      "finding": "345个唯一原ID、358条实现文件引用及原台账/remaining完整；原705三项具名修复与反例保留，65节保存候选仅作已注明来源的补充。",
+      "evidence": "increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+      "notAcceptedByThisItem": [
+        "345条子项全部工程/数学/样本外或现场验收",
+        "保存候选的原聊天逐句真实性"
+      ]
+    },
+    "A02": {
+      "kind": "stage4-continuation-management",
+      "originalExit": "独有未合并增量和缺消费者清单，候选真实接续，历史未验要求不丢失。",
+      "finding": "原702固定331路径在834基线为267同版/64演进/0缺失；本批仅追加其原数学测试后为266同版/65演进/0缺失；706/707完整来源清单亦0缺失。120个原ID、142原路径、138当前路径、120条消费者与必要剩余条件完整，已有真实worker/journal/HTTP/Nova接续。",
+      "evidence": "increment-a02-e02-evidence-20261207/a02-independent-review.json",
+      "notAcceptedByThisItem": [
+        "第四阶段120个子项全部样本外/历史数据/现场有效性",
+        "关闭原702整条或将其每次提交冒作已merge祖先"
+      ]
+    },
+    "A05": {
+      "kind": "legacy-capability-residual-management",
+      "originalExit": "原入口仍完整，独有剩余条款都有证据或原因；若无缺口则整包继承。",
+      "finding": "三组305唯一原ID、40原汇总入口、117能力及15绑定文件/证据/remaining完整。第二组18章及补充10章已恢复其来源关系，不按旧缺全文或12月1日猜测重开。",
+      "evidence": "increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+      "notAcceptedByThisItem": [
+        "305条或117能力全部现实业务变体",
+        "真机、真实送达、生产配置及运行/升级连续性"
+      ]
+    },
+    "E02": {
+      "kind": "existing-product-engineering",
+      "originalExit": "真实数据/证据/权限一致，地图与列表同一集合，所有原路由可达。",
+      "finding": "原助理空态、历史分页、原地图100分组全页与可见标题已修；原服务生产者/发布档案/认证HTTP/DOM链路及旧服务、历史时点、V3诊断保持；834准确完整L4/66批原浏览器、research36、静态13项及同树正常合并已绑定；本批无UI源码修改，仍须新组合原门禁。",
+      "evidence": "increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+      "notAcceptedByThisItem": [
+        "隔离夹具等于供应商真实行情认证",
+        "当前生产已部署",
+        "物理手机或现场全链已验收"
+      ]
+    },
+    "A03": {
+      "kind": "original-recorded-defect-engineering",
+      "originalExit": "旧失败—新成功—真实消费者—合并树证据，重复根因只修一次。",
+      "finding": "原issues6项与quant4项根因、已登记扩展、原维修及原子发布修复均保留；旧signal FIFO/16MiB两例按精确旧blob补齐失败，当前准确834原HTTP/完整CI通过。next adaptive同根遗漏已修并83/83及独立5/5；本批准确完整门禁和同树合并后生效。",
+      "evidence": "../../fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json",
+      "notAcceptedByThisItem": [
+        "整个仓库所有模块均已深审或不存在其他缺陷",
+        "原始真实生产恢复、物理设备、市场效果或未声明范围全部完成"
+      ]
+    }
+  },
+  "additionalWork": {
+    "A03": {
+      "state": "original recorded-defect exit supported by independent review; exact final complete gates and normal same-tree dev merge pending",
+      "rootIssueId": "AUD-P2-004",
+      "newIndependentDefectCount": 0,
+      "repair": "原adaptive reader非阻塞打开、size+1有界读及读后元数据复核",
+      "evidence": "../../fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+      "localResults": {
+        "oldNewTestsPassed": 0,
+        "oldNewTestsFailed": 3,
+        "integratedPassed": 83,
+        "integratedFailed": 0,
+        "independentPassed": 5,
+        "notAdditive": true
+      },
+      "originalScopeReview": "../../fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json"
+    },
+    "D01": {
+      "state": "pending",
+      "evidence": "increment-d01-filter-math-20261207/receipt.json",
+      "action": "仅原测试追加4个独立数学对照；原运行公式不变",
+      "localTests": 24,
+      "failed": 0,
+      "skipped": 0,
+      "retainedConditions": [
+        "十族自适应均线和MAMA/FAMA/Hilbert原条文",
+        "真实样本外增量价值及成本",
+        "完整可用时点/极端参数条件；有限数学结果不代签整体"
+      ]
+    },
+    "C06": {
+      "state": "pending",
+      "action": "只读复核并收窄具体剩余条件；继承已修原HTTP边界/费用/账务/日历，不新增代码或任务数",
+      "evidence": "increment-c06-current-scope-review-20261207.json",
+      "newRuntimeChanges": 0,
+      "newTestRuns": 0,
+      "newAcceptanceCount": 0
+    }
+  },
+  "capacityUserOverride": {
+    "oldLocalHtmlBytes": 2097152,
+    "newLocalHtmlBytes": 8388608,
+    "userInstruction": "如果那个体积上限影响你写任务，你就把那个体积上限改掉，放大一点或者没有上限。",
+    "implementationPR": 834,
+    "scope": "本地构建/发布/读回/快照消费者；平台真实容量未被宣称改变",
+    "newAcceptedTaskCount": 0
+  },
+  "protectedScope": {
+    "original141Ledger": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+    "original141Blob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+    "original141Changed": false,
+    "originalStageSubtaskStatusesChanged": false,
+    "newTaskIds": 0
+  },
+  "production": {
+    "deployed": false,
+    "restarted": false,
+    "externalMessages": 0,
+    "trades": 0,
+    "newCost": 0
+  },
+  "rollback": "仅撤本批原读取修复/数学测试与登记，保留所有旧档案及运行中新合法数据；没有持久格式或配置迁移，原发布和恢复门禁保持。",
+  "currentSourceManifest": [
+    {
+      "path": "V6_BO/src/core/adaptive-research-monitor.js",
+      "bytes": 12174,
+      "sha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc"
+    },
+    {
+      "path": "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+      "bytes": 5923,
+      "sha256": "cb70d524fa420459ff1057207f562539b8204bb457c521439a1b49798ff0646b"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "bytes": 14239,
+      "sha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0"
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "bytes": 5294,
+      "sha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02"
+    },
+    {
+      "path": "V6_BO/src/core/research-kalman-trend.js",
+      "bytes": 2863,
+      "sha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a"
+    }
+  ],
+  "independentEvidenceManifests": [
+    "increment-a02-e02-evidence-20261207/manifest.json",
+    "increment-d01-filter-math-20261207/manifest.json",
+    "../../fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+    "../../fayo-deep-audit-20261203/original-exit-review-20261207/manifest.json"
+  ],
+  "localChecks": {
+    "adaptive": {
+      "tests": 83,
+      "passed": 83,
+      "failed": 0,
+      "skipped": 0,
+      "independent": 5,
+      "independentNotAdditive": true
+    },
+    "existingFilterMath": {
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "newIndependentTests": 4
+    },
+    "static": {
+      "command": "npm run check",
+      "exitCode": 0,
+      "nativeModules": 110,
+      "gateFailures": 0
+    },
+    "finalFullCI": "not yet run for this uncommitted combination",
+    "types": {
+      "command": "npm run check:tactics",
+      "exitCode": 0
+    }
+  },
+  "a02WorkingTreeRecheck": [
+    {
+      "pr": 702,
+      "paths": 331,
+      "sameBlob": 266,
+      "evolved": 65,
+      "missing": 0,
+      "candidateChangedReferences": [
+        {
+          "path": "DEPLOYMENT.md",
+          "reviewedBaseBlob": "51df550b175345fb843ac68372c6b655afd6306d",
+          "candidateBlob": "ee3e3d103a12a8d62a359f8d2b97ba9ed68679bc"
+        },
+        {
+          "path": "HANDOFF.md",
+          "reviewedBaseBlob": "86d5ae60df027ef28e7d3b6908adbbd790b662d3",
+          "candidateBlob": "bf40a7482c97763fdc09d128609317b12a368553"
+        },
+        {
+          "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+          "reviewedBaseBlob": "628b0f7d00ad399d46d7693b7cc4d28049cc88b1",
+          "candidateBlob": "0ded72ef96d2b66305355099737e19f1588bbf11"
+        },
+        {
+          "path": "docs/validation/fayo-deep-audit-20261203/issues.json",
+          "reviewedBaseBlob": "db73e2a000ed13f9cb8e665c475189f7c82eaac6",
+          "candidateBlob": "6c1054302f39b9aa76aac598db2070d0de84707f"
+        }
+      ]
+    },
+    {
+      "pr": 706,
+      "paths": 204,
+      "sameBlob": 152,
+      "evolved": 52,
+      "missing": 0,
+      "candidateChangedReferences": [
+        {
+          "path": "DEPLOYMENT.md",
+          "reviewedBaseBlob": "51df550b175345fb843ac68372c6b655afd6306d",
+          "candidateBlob": "ee3e3d103a12a8d62a359f8d2b97ba9ed68679bc"
+        },
+        {
+          "path": "HANDOFF.md",
+          "reviewedBaseBlob": "86d5ae60df027ef28e7d3b6908adbbd790b662d3",
+          "candidateBlob": "bf40a7482c97763fdc09d128609317b12a368553"
+        }
+      ]
+    },
+    {
+      "pr": 707,
+      "paths": 332,
+      "sameBlob": 267,
+      "evolved": 65,
+      "missing": 0,
+      "candidateChangedReferences": [
+        {
+          "path": "DEPLOYMENT.md",
+          "reviewedBaseBlob": "51df550b175345fb843ac68372c6b655afd6306d",
+          "candidateBlob": "ee3e3d103a12a8d62a359f8d2b97ba9ed68679bc"
+        },
+        {
+          "path": "HANDOFF.md",
+          "reviewedBaseBlob": "86d5ae60df027ef28e7d3b6908adbbd790b662d3",
+          "candidateBlob": "bf40a7482c97763fdc09d128609317b12a368553"
+        },
+        {
+          "path": "docs/validation/fayo-deep-audit-20261203/issues.json",
+          "reviewedBaseBlob": "db73e2a000ed13f9cb8e665c475189f7c82eaac6",
+          "candidateBlob": "6c1054302f39b9aa76aac598db2070d0de84707f"
+        }
+      ]
+    }
+  ],
+  "a02CandidateDeltaMeaning": "既有代码增量只有已复现的adaptive reader及追加独立数学测试；原文档正常续记。全部原路径仍保留，无替换研究/worker/journal/HTTP消费者，无删除原独有反例。最终准确Git树及门禁按PR回执绑定。",
+  "candidateBaseMerge": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "inherited834FinalReceipt": "increment-834-final-merge-20261207.json",
+  "counts": {
+    "fixedDenominator": 41,
+    "formalBeforeThisContinuation": 13,
+    "candidateNewAcceptedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A05",
+      "E02"
+    ],
+    "candidateAcceptedAfterSameTreeMerge": 18,
+    "candidateRemainingAfterSameTreeMerge": 23,
+    "countsAreOriginalExitConditions": "A01/A02/A05是原接续与残留管理条件；不代签各子工程/研究/现场"
+  },
+  "finalReceiptLocation": "This continuation PR and immutable expected-head normal merge commit bind final source head/tree, actual original complete run/job/counts and merge-tree equality."
+}

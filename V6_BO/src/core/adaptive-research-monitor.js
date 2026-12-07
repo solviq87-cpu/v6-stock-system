@@ -22,10 +22,15 @@ function safePath(value){
  return result;
 }
 function readBytes(file,limit){
- safePath(file);const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
- try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>limit)throw Error('研究文件类型或大小无效');const bytes=Buffer.alloc(limit+1);let count=0,n;
+ safePath(file);const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+ try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>limit)throw Error('研究文件类型或大小无效');
+ // Reject a retained FIFO before it can block HTTP; bound growth by the
+ // inspected size, then reject changed bytes or metadata without repair.
+ const bytes=Buffer.alloc(st.size+1);let count=0,n;
  while(count<bytes.length&&(n=fs.readSync(fd,bytes,count,bytes.length-count,null))>0)count+=n;
- if(count>limit)throw Error('研究文件超过大小上限');return bytes.subarray(0,count);
+ const after=fs.fstatSync(fd);
+ if(count!==st.size||after.size!==st.size||after.ctimeMs!==st.ctimeMs||after.mtimeMs!==st.mtimeMs)throw Error('研究文件读取期间变化');
+ return bytes.subarray(0,count);
  }finally{fs.closeSync(fd);}
 }
 const sealed=payload=>({...payload,fingerprint:hash(payload)});

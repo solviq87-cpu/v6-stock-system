@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "pr": 834,
+  "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "testedCommit": "9b08b3c928bc753d1b4e87b03ad413da478ce914",
+  "mergeCommit": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "parents": [
+    "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+  ],
+  "mergedAt": "2026-12-07T13:45:35Z",
+  "mergedAtBeijing": "2026-12-07T21:45:35+08:00",
+  "rootApiVerified": true,
+  "rootGitFetchVerified": true,
+  "normalMerge": true,
+  "formalAccepted": 13,
+  "denominator": 41,
+  "remaining": 28,
+  "newAcceptedIds": [
+    "A04"
+  ],
+  "backendRun": 47829205853,
+  "backendJob": 146663836867,
+  "tests": 14818,
+  "passed": 14818,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "browserRun": 47829205925,
+  "browserJob": 146663335555,
+  "actualBrowserSteps": [
+    15,
+    16,
+    17
+  ],
+  "originalBrowserBatches": 66,
+  "distinctBrowserScriptPaths": 69,
+  "staticTests": 13,
+  "coverageRun": 47829085674,
+  "smokeRun": 47829072560,
+  "reviewThreads": 0,
+  "reviews": 0,
+  "productionDeployed": false,
+  "independentFinalCIReceipt": "increment-834-final-evidence-20261207/ci-receipt-final.json",
+  "persistedFullEvidenceManifest": "increment-834-final-evidence-20261207/manifest.json"
+}
