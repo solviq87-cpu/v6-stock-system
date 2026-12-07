@@ -1,28 +1,25 @@
 {
   "schemaVersion": 1,
   "scope": "原41固定原编号的剩余条件复核；不新增分母、不代签研究/现场",
-  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
-  "sourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
-  "formalMainlineAtReview": 18,
-  "formalReceipt": "increment-836-final-merge-20261207.json",
+  "sourceHead": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+  "sourceTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+  "formalMainlineAtReview": 23,
+  "formalReceipt": "increment-837-final-merge-20261208.json",
   "newCandidateIds": [
-    "B01",
-    "B06",
-    "C06",
-    "F04",
-    "F08"
+    "D01",
+    "D05"
   ],
-  "conditionalCountAfterNewCandidate": 23,
-  "scopeRows": 18,
-  "original141": "#835已合并成果及其台账只继承，按826e3aaf逐字节保持；不在本线开发或重复计数。",
+  "conditionalCountAfterNewCandidate": 25,
+  "scopeRows": 16,
+  "original141": "继承准确dev已合并成果，本线只交叉引用同源项，不改原141权威台账和计数。",
   "rows": [
     {
       "originalId": "B02",
-      "title": "真实准入请求",
-      "reviewStatus": "原13次一次性匿名探测保留12个HTTP200与1个503；不等同当前合法准入。；rt_k缺原报价时间/交易日、daily仅单证券单日、单位仍待；479题材关系行仅37证券，不能冒充涨停家数。；原探测身份已校验CN/a-share-quote/发布者，失败与冷却仍由原网关保持。",
-      "remaining": "只有证明免费、合法且确有增量用途的接口才可做有预算的最小真实字段/时点/样本对照；目前无据确认新增接口准入。",
-      "nextOriginalAction": "先用原回执锁定确实缺少的字段与许可，不重复13次旧探测；满足准入前置后沿原网关做单次必要验证，失败保留原冷却。",
-      "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+      "title": "候选接口真实准入",
+      "reviewStatus": "原13次回执已按响应SHA/状态/时点逐一绑定，12个200及1个503保持；实际daily路径与不执行的旧快捷路由已区分，未发新请求。",
+      "remaining": "仍缺同时满足免费、合法授权与独有用途的候选；旧匿名200不证明当前准入，不授权重打失败接口。",
+      "nextOriginalAction": "只在原准入前提真正齐备时沿既有网关补最小必要对照；否则保留未准入。",
+      "evidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "B02",
@@ -34,16 +31,37 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "B02",
+        "title": "真实准入请求",
+        "reviewStatus": "原13次一次性匿名探测保留12个HTTP200与1个503；不等同当前合法准入。；rt_k缺原报价时间/交易日、daily仅单证券单日、单位仍待；479题材关系行仅37证券，不能冒充涨停家数。；原探测身份已校验CN/a-share-quote/发布者，失败与冷却仍由原网关保持。",
+        "remaining": "只有证明免费、合法且确有增量用途的接口才可做有预算的最小真实字段/时点/样本对照；目前无据确认新增接口准入。",
+        "nextOriginalAction": "先用原回执锁定确实缺少的字段与许可，不重复13次旧探测；满足准入前置后沿原网关做单次必要验证，失败保留原冷却。",
+        "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "B02",
+          "title": "真实准入请求",
+          "reviewStatus": "既有13次回执继承；当前无合格新调用候选",
+          "remaining": "原13次实际探测和不准入结论保留；新候选与原供应商/消费者的字段、日期、单位对照及必要影子回执尚不完整。当前可新增调用的免费合规候选集合为空。",
+          "nextOriginalAction": "先继承原回执；仅在原候选取得免费合规与独有价值证据后按原预算补最小对照，不要求全68接口成功、不重打失败接口。",
+          "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+        ]
+      }
     },
     {
       "originalId": "B03",
-      "title": "同源与覆盖",
-      "reviewStatus": "原14路身份与122路目录保持；同一上游SDK不增加独立票。；announcements_backup原固定源码两分支已说明：深市前缀到深交所，其余到东财，不是仅唯一深交所；只第一页、日期截十位，没有逐票完整证券/时点身份。；39个静态映射及14歧义仅是host-overlap，不能认证真实独立性或完整覆盖。",
-      "remaining": "需候选与现有来源同证券/日期/单位/市场范围的真实可比证据，尤其公告页数/原始发布时间/主体和沪深京适用性；不能凭别名或静态主机认证。",
-      "nextOriginalAction": "保留已修两分支说明，将证券/市场/字段/日期/单位未证处沿原映射登记；无合法输入时不新增来源、不投票。",
-      "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+      "title": "同源识别与真实覆盖",
+      "reviewStatus": "固定SDK源码、13次请求身份与原统一lineage已读回；腾讯两包装保持同源，候选无新增独立票。",
+      "remaining": "同证券/日期/单位/统计范围的真实源对照及影子证据仍缺；rt_k缺逐票原时点，旧479关系行仅37证券。",
+      "nextOriginalAction": "复用原回执与消费者，只补原具体字段对照，不把路由或包装数量当独立来源。",
+      "evidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "B03",
@@ -55,16 +73,37 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "B03",
+        "title": "同源与覆盖",
+        "reviewStatus": "原14路身份与122路目录保持；同一上游SDK不增加独立票。；announcements_backup原固定源码两分支已说明：深市前缀到深交所，其余到东财，不是仅唯一深交所；只第一页、日期截十位，没有逐票完整证券/时点身份。；39个静态映射及14歧义仅是host-overlap，不能认证真实独立性或完整覆盖。",
+        "remaining": "需候选与现有来源同证券/日期/单位/市场范围的真实可比证据，尤其公告页数/原始发布时间/主体和沪深京适用性；不能凭别名或静态主机认证。",
+        "nextOriginalAction": "保留已修两分支说明，将证券/市场/字段/日期/单位未证处沿原映射登记；无合法输入时不新增来源、不投票。",
+        "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "B03",
+          "title": "同源与覆盖",
+          "reviewStatus": "同源与拒绝工程已证；候选对照待补",
+          "remaining": "静态主机重合、原路由身份拒绝与公告两分支已核；新候选到原消费契约的实际字段/单位/证券范围/日期可比证据尚不完整。",
+          "nextOriginalAction": "复用原回执补具名候选同口径对照或不可比拒绝原因；不要求每个包装源独立，不要求全部沪深京覆盖。",
+          "evidence": "increment-b-source-disposition-20261207/independent-exit-review.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+        ]
+      }
     },
     {
       "originalId": "B04",
-      "title": "历史PIT资产",
-      "reviewStatus": "原历史仓库、成员/上市退市/ST停牌、可知时点与完整导入边界已有实现，旧修复继承。；SDK的历史覆盖说明不是逐日成分PIT证据；当前成员不准回填，缺原时点/制度事实维持unknown。",
-      "remaining": "独有合法历史成分、逐证券制度状态、财务披露修订/复权首次可知时点及完整范围的实际档案仍待核实；不得把已有静态校验当真实历史覆盖。",
-      "nextOriginalAction": "按声明的研究证券/窗口和原始归档定位真正缺的字段；同一原141历史问题仅交叉引用，未取得历史保持研究未知，不重建历史库。",
-      "evidence": "increment-ab-source-identity-20261207.json",
+      "title": "历史成分、PIT及数据回补独有缺口",
+      "reviewStatus": "原stock_basic仅SS/L请求，空上市/退市日期及P分支本地空表已核清；覆盖元数据与历史事实分开。",
+      "remaining": "当时历史成员、证券状态、公告版本、修订、复权及首次可知证据未齐；当前空字段不能充当历史证明。",
+      "nextOriginalAction": "沿原合法历史归档补具体PIT输入，禁止事后字段倒填当时可知。",
+      "evidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "B04",
@@ -76,16 +115,37 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "B04",
+        "title": "历史PIT资产",
+        "reviewStatus": "原历史仓库、成员/上市退市/ST停牌、可知时点与完整导入边界已有实现，旧修复继承。；SDK的历史覆盖说明不是逐日成分PIT证据；当前成员不准回填，缺原时点/制度事实维持unknown。",
+        "remaining": "独有合法历史成分、逐证券制度状态、财务披露修订/复权首次可知时点及完整范围的实际档案仍待核实；不得把已有静态校验当真实历史覆盖。",
+        "nextOriginalAction": "按声明的研究证券/窗口和原始归档定位真正缺的字段；同一原141历史问题仅交叉引用，未取得历史保持研究未知，不重建历史库。",
+        "evidence": "increment-ab-source-identity-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "B04",
+          "title": "历史PIT资产",
+          "reviewStatus": "外部证据阻塞",
+          "remaining": "合法历史成分、上市退市/停牌/ST、修订和复权首次可知证据仍有原覆盖缺口。",
+          "nextOriginalAction": "用原历史库接纳有合法来源和首次可知时间的实际样本；缺历史保持未知。",
+          "evidence": "increment-ab-source-identity-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+        ]
+      }
     },
     {
       "originalId": "B05",
-      "title": "新数据全链",
-      "reviewStatus": "原统一快照、证据/质量和请求预算已存在；122条登记没有自动启用或生产数据授权。；无已批准新候选可据以宣称新正式消费者；现有行情治理实现与反例继承、不另建请求层。",
-      "remaining": "需获准新适配器同股同日同时点、单位/覆盖、缓存/限流/故障恢复及正式消费者的真实回执；准入条件未满足不能硬接。",
-      "nextOriginalAction": "等待可用输入并沿现有快照接唯一消费者，先验同口径与失效；原141同一行情缺陷交原责任线，不改其实现/台账。",
-      "evidence": "increment-ab-source-identity-20261207.json",
+      "title": "新数据接入全链验证",
+      "reviewStatus": "原统一来源消费者对zzshare仍UNRESOLVED_UPSTREAM；未启用新适配器、来源或依赖。",
+      "remaining": "没有满足原准入条件的新适配器可进行真实正式消费者验收；目录存在或HTTP200不等于接通。",
+      "nextOriginalAction": "准入齐备后复用原适配/失败冷却/来源门禁验证实际消费；此前保持拒绝。",
+      "evidence": "increment-b-receipt-identity-20261208/receipt-route-binding.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "B05",
@@ -97,16 +157,37 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "B05",
+        "title": "新数据全链",
+        "reviewStatus": "原统一快照、证据/质量和请求预算已存在；122条登记没有自动启用或生产数据授权。；无已批准新候选可据以宣称新正式消费者；现有行情治理实现与反例继承、不另建请求层。",
+        "remaining": "需获准新适配器同股同日同时点、单位/覆盖、缓存/限流/故障恢复及正式消费者的真实回执；准入条件未满足不能硬接。",
+        "nextOriginalAction": "等待可用输入并沿现有快照接唯一消费者，先验同口径与失效；原141同一行情缺陷交原责任线，不改其实现/台账。",
+        "evidence": "increment-ab-source-identity-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "B05",
+          "title": "新数据全链",
+          "reviewStatus": "依赖准入",
+          "remaining": "没有新获准适配器可用于正式消费者验收；原141统一快照与一致性工程直接交叉引用。",
+          "nextOriginalAction": "新接口获准后沿原统一快照核正式消费者，不增加旁路请求。",
+          "evidence": "increment-ab-source-identity-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json"
+        ]
+      }
     },
     {
       "originalId": "C07",
-      "title": "盲测与样本外",
-      "reviewStatus": "已有工程与隔离机制继承；独立真实样本外、盲态和历史完整性尚未认证，保持研究状态。",
-      "remaining": "对所声明的具体实验，绑定当时的完整历史池/证券状态、训练可知截止、隔离验证/测试、封存预测及全尝试/失败分母；不能用当前成分或事后收集时点倒填。；提供同窗、同市场环境、同成本与交易限制的独立测试结果和不确定性；当前已读真实回放 matchedFeasible=0，不支持真实优越性或晋级。；原盲态计划必须由实际 journal 接收早于独立测试区间；模型训练历史记忆/污染风险仍需明确披露，不能据文本时间或哈希自证没有记忆。",
-      "nextOriginalAction": "先对原已存实验目录逐个提取 protocol/cohort/version/cost/knownAt/失败分母与 F06/F07 状态，形成仅含已有证据的缺口表；只复用已冻结数据，不重新跑或篡改旧实验。",
-      "evidence": "increment-resume-review-20261207/research-retained-review.json",
+      "title": "公平基准、盲测与样本外",
+      "reviewStatus": "原消费者实读2条原事件、16个原尝试，原版本和失败/未知分母不变；无新成熟结果或独立实验。",
+      "remaining": "当时完整历史池、冻结训练/验证/测试、封存预测、失败分母、匹配基准/成本/区间及跨环境证据未齐。",
+      "nextOriginalAction": "沿原实验定义补合格独立输入；不重跑旧样本凑数量，不把正确unknown当独立实验完成。",
+      "evidence": "increment-research-original-exits-20261208/original-exit-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "C07",
@@ -118,72 +199,46 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json",
-        "docs/validation/fayo-stage3/model-real-replay.json",
-        "docs/validation/fayo-stage3/model-protocol.json",
-        "docs/validation/fayo-stage4-20261203/crossasset-close.md",
-        "docs/validation/fayo-stage4-20261203/crossasset-wiring.md",
-        "V6_BO/tests/native-strategy-experiment.test.js",
-        "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ]
-    },
-    {
-      "originalId": "D01",
-      "title": "指标及算法余项",
-      "reviewStatus": "旧数学证据已复验；两个具名均线候选已完成离线接线与独立审查，真实独立贡献未建立。",
-      "remaining": "既有滤波/Kalman/EMA、RSRS及分数阶差分数学证据继承；本次DEMA/TEMA完成独立算术、共同成熟窗口、缺口/公司行为/字段级可知时间、原诊断接线和私有读回，仍为research-not-promoted。其余八种均线KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/ZLEMA/T3、MAMA/FAMA/Hilbert的具名研究处置及真实独立同窗贡献仍未完成。本批合成响应、跟踪误差与容量检查不证明金融增益、完整交易日历或PIT认证。",
-      "nextOriginalAction": "沿原D01/S2-A01及S2-A05保留具名候选、公式/种子/预热和已有简单基线，继承本批已验部分；只在已有合法共同样本与原冻结评估条件齐备后比较独立贡献。没有证据时保持研究未知，不重复实现已有公式或自动晋级。",
-      "evidence": "increment-d01-moving-average-20261208/receipt.json",
-      "acceptedByThisReview": false,
-      "previousReviewAt837": {
-        "originalId": "D01",
-        "title": "指标及算法余项",
-        "reviewStatus": "离线研究待证",
-        "remaining": "原带通/Kalman/EMA有限数学验证已补；十族均线/MAMA/Hilbert等原独有范围、完整因果响应与真实样本外贡献仍未整体验收。",
-        "nextOriginalAction": "继承已证公式；只在原独有条件与有效输入明确时补离线验证，不按本批测试数量宣称全部算法完成。",
-        "evidence": "increment-d01-filter-math-20261207/receipt.json",
-        "acceptedByThisReview": false
-      },
-      "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/receipt.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/review.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/receipt.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/moving-average-current-review.json"
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
       ],
-      "previousReview20261207": {
-        "originalId": "D01",
-        "title": "指标及算法余项",
-        "reviewStatus": "十三个原候选逐名核对：当前限定源码未见本系统实现，Hilbert已有固定外部源码审阅仅作reference；既有滤波独立数学继承。缺独立增益证据不等于已证明无价值。",
-        "remaining": "既有滤波、Kalman、EMA独立数学24/24及836完整门禁已继承；十族自适应均线、MAMA/FAMA/Hilbert的原研究处置及真实独立同窗贡献尚未完成。不强制将无价值证据的公式装入生产；保留原候选、独立算术、防重绘/预热/缺失与研究不晋级边界。",
-        "nextOriginalAction": "逐原候选冻结公式变体、已有基线和适用理由；只有合法共同样本与原评估条件齐备才比较贡献，不以缺少证据冒称无价值。",
-        "evidence": "increment-d01-filter-math-20261207/receipt.json",
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "C07",
+        "title": "盲测与样本外",
+        "reviewStatus": "已有工程与隔离机制继承；独立真实样本外、盲态和历史完整性尚未认证，保持研究状态。",
+        "remaining": "对所声明的具体实验，绑定当时的完整历史池/证券状态、训练可知截止、隔离验证/测试、封存预测及全尝试/失败分母；不能用当前成分或事后收集时点倒填。；提供同窗、同市场环境、同成本与交易限制的独立测试结果和不确定性；当前已读真实回放 matchedFeasible=0，不支持真实优越性或晋级。；原盲态计划必须由实际 journal 接收早于独立测试区间；模型训练历史记忆/污染风险仍需明确披露，不能据文本时间或哈希自证没有记忆。",
+        "nextOriginalAction": "先对原已存实验目录逐个提取 protocol/cohort/version/cost/knownAt/失败分母与 F06/F07 状态，形成仅含已有证据的缺口表；只复用已冻结数据，不重新跑或篡改旧实验。",
+        "evidence": "increment-resume-review-20261207/research-retained-review.json",
         "acceptedByThisReview": false,
         "previousReviewAt837": {
-          "originalId": "D01",
-          "title": "指标及算法余项",
-          "reviewStatus": "离线研究待证",
-          "remaining": "原带通/Kalman/EMA有限数学验证已补；十族均线/MAMA/Hilbert等原独有范围、完整因果响应与真实样本外贡献仍未整体验收。",
-          "nextOriginalAction": "继承已证公式；只在原独有条件与有效输入明确时补离线验证，不按本批测试数量宣称全部算法完成。",
-          "evidence": "increment-d01-filter-math-20261207/receipt.json",
+          "originalId": "C07",
+          "title": "盲测与样本外",
+          "reviewStatus": "研究保留",
+          "remaining": "冻结输入、时间隔离、费用/风险和不晋级门禁已有；独立真实盲测、完整PIT历史池和真实效力未认证。",
+          "nextOriginalAction": "沿原实验补确实存在的事前协议和独立成熟数据；继续研究不晋级。",
+          "evidence": "increment-resume-review-20261207/research-retained-review.json",
           "acceptedByThisReview": false
         },
         "evidencePaths": [
-          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
-          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json"
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json",
+          "docs/validation/fayo-stage3/model-real-replay.json",
+          "docs/validation/fayo-stage3/model-protocol.json",
+          "docs/validation/fayo-stage4-20261203/crossasset-close.md",
+          "docs/validation/fayo-stage4-20261203/crossasset-wiring.md",
+          "V6_BO/tests/native-strategy-experiment.test.js",
+          "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+          "V6_BO/tests/evolution-statistics.test.js"
         ]
       }
     },
     {
       "originalId": "D02",
-      "title": "财务及跨资产",
-      "reviewStatus": "财报原消费者、限定字段、成员算术及跨资产原工作区接线继承；剩余按具体字段/证券/时期分层，不笼统列为全部缺数据。",
-      "remaining": "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。；行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。；跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。；独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。",
-      "nextOriginalAction": "先将当前限定财务字段与旧financial-close逐项对齐，再对现有原文件/原月报/原raw capture仅做来源、期间、身份、单位和knownAt的只读清点；有原材料才沿原入口重放，缺者按字段列unknown。",
-      "evidence": "increment-original41-continuation-20261207.json",
+      "title": "财务质量、市场结构及跨资产研究",
+      "reviewStatus": "原真实财报窄字段及两份ETF月报限定回执继承；当前财报、预告链、跨资产消费者原回归通过，未从摘要重建PDF或journal。",
+      "remaining": "完整报告/附件及主体、期间、审计/重述/单位；历史成分/权重；同估值时点ETF净值/价格/份额；A/H同主体权利/FX和共同压力原输入未齐。",
+      "nextOriginalAction": "按各原用途取得合法真实原输入并沿既有消费者读回；无覆盖保持未知，不由成交额推净申购。",
+      "evidence": "increment-research-original-exits-20261208/original-exit-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "D02",
@@ -195,28 +250,50 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
-        "docs/validation/fayo-stage4-20261203/financial-close.json",
-        "docs/validation/fayo-stage4-20261203/financial-close.md",
-        "docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
-        "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
-        "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
-        "docs/validation/fayo-stage4-20261203/crossasset-close.md",
-        "V6_BO/tests/financial-disclosure-review.test.js",
-        "V6_BO/tests/financial-forecast-chain.test.js",
-        "V6_BO/tests/fayo-a40-local-pdf-inspection.test.js",
-        "V6_BO/tests/research-stage4-sector-d.test.js",
-        "V6_BO/tests/research-stage4-crossasset-sector.test.js",
-        "V6_BO/tests/research-stage4-crossasset.test.js"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "D02",
+        "title": "财务及跨资产",
+        "reviewStatus": "财报原消费者、限定字段、成员算术及跨资产原工作区接线继承；剩余按具体字段/证券/时期分层，不笼统列为全部缺数据。",
+        "remaining": "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。；行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。；跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。；独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。",
+        "nextOriginalAction": "先将当前限定财务字段与旧financial-close逐项对齐，再对现有原文件/原月报/原raw capture仅做来源、期间、身份、单位和knownAt的只读清点；有原材料才沿原入口重放，缺者按字段列unknown。",
+        "evidence": "increment-original41-continuation-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "D02",
+          "title": "财务及跨资产",
+          "reviewStatus": "真实数据待证",
+          "remaining": "原财报/市场结构/同主体/跨时区模块已存在；原独有字段、时点、主体和真实统计覆盖尚无全部回执。",
+          "nextOriginalAction": "沿原消费者取得合法同主体/同期间/原可知时点证据；缺覆盖保持未知。",
+          "evidence": "increment-original41-continuation-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+          "docs/validation/fayo-stage4-20261203/financial-close.json",
+          "docs/validation/fayo-stage4-20261203/financial-close.md",
+          "docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
+          "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+          "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+          "docs/validation/fayo-stage4-20261203/crossasset-close.md",
+          "V6_BO/tests/financial-disclosure-review.test.js",
+          "V6_BO/tests/financial-forecast-chain.test.js",
+          "V6_BO/tests/fayo-a40-local-pdf-inspection.test.js",
+          "V6_BO/tests/research-stage4-sector-d.test.js",
+          "V6_BO/tests/research-stage4-crossasset-sector.test.js",
+          "V6_BO/tests/research-stage4-crossasset.test.js"
+        ]
+      }
     },
     {
       "originalId": "D03",
-      "title": "模型统计反证",
-      "reviewStatus": "原成熟标签、统计数学和实际验证诊断消费者继承；无匹配业务前提的数学工具保留候选，真实研究协议及独立结果继续未认证。",
-      "remaining": "对实际研究固定数据/版本/窗口、训练可知截点、失败/极端/重叠样本和完整试验历史，给可复现实验与不确定性；已读夹具/数学oracle不替代真实独立结果。；E06 无原同语义事件概率生产者；F01 无事前固定且保留簇结构的真实事件/错位方案；F02 无已论证交换性分层和预登记检验。没有这些前提，保留研究候选，不强接伪概率/伪事件。；概率校准和排序质量依原B23/B24/同窗IC消费者，按真实目标和成熟覆盖验收；条件概率/行业环境OOD不能由数值围栏或单一分数代签。；F06分层覆盖、F07盲态和全部失败试验，与C07共享证据但验收身份不同；不重复计数，原参数及自动晋级权限不变。",
-      "nextOriginalAction": "把已有六类实际消费者及数学oracle明确登记；对E06/F01/F02依据现有原producer输出补正式候选/未采用原因。若现有冻结共同队列足够，复用原diagnostic生成描述性HAC/配对/影响回执；否则列其精确缺口。",
-      "evidence": "increment-resume-review-20261207/research-retained-review.json",
+      "title": "模型评价、标签、反证和统计",
+      "reviewStatus": "六个原统计消费者确有接线和当前原回归；另外三个候选逐项给出未采用前提。真实档案仍无合格成熟模型队列。",
+      "remaining": "固定同口径数据/版本/窗口、事前定义和独立实验输入未齐；概率语义、保留簇结构的错位和可交换分层未建立。",
+      "nextOriginalAction": "保留六消费者与三具名处置，补真实独立输入后复现结果及不确定性，不自动改策略参数。",
+      "evidence": "increment-research-original-exits-20261208/original-exit-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "D03",
@@ -228,55 +305,47 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
-        "docs/validation/fayo-stage4-20261203/validation-close.md",
-        "docs/validation/fayo-stage4-20261203/statistical-boundaries.md",
-        "docs/validation/fayo-stage4-20261203/label-maturity.md",
-        "V6_BO/tests/fixtures/stage4-hac-reference.json",
-        "V6_BO/tests/research-stage4-validation-review.test.js",
-        "V6_BO/tests/stage4-validation-wiring-http.test.js",
-        "V6_BO/tests/research-stage4-validation-boundaries.test.js",
-        "V6_BO/tests/research-stage4-stats-f.test.js",
-        "V6_BO/tests/probability-reliability.test.js"
-      ]
-    },
-    {
-      "originalId": "D05",
-      "title": "策略生命周期",
-      "reviewStatus": "原四体系健康、受控研究参数注册和数值候选审批链已存在；V3真正独有控制待逐条件确认，真实同窗增益/成本风险仍未签。",
-      "remaining": "沿原V3-M23/M24逐条件绑定所比较的四策略/候选版本、既有状态和原审批/回退消费者；先识别确实独有且未覆盖的控制，当前只读未确认这样的运行代码缺陷。；原候选真正晋级须原同窗真实独立成熟队列，完整尝试/未成交/未结算分母、原费用和成本压力及同结果组合风险证据；单看IC或synthetic成功不满足。；原数值候选缺可信readProspectiveReview或完整独立队列时审批继续拒绝；验证实际原风险适配器是否就绪应沿原责任线，不能伪造批准回执。；研究退役/回退后原版本和历史可读已有工程；真实收益资格不足维持候选/研究，不启动自动生产变更。",
-      "nextOriginalAction": "先按原V3-M23/M24把当前四体系健康、研究注册器、数值候选五关/前瞻/人工批准逐条件映射，复用原真实store集成回归；只审已有封存候选和原风险回读绑定，不执行promote/rollback。",
-      "evidence": "increment-resume-review-20261207/research-retained-review.json",
-      "acceptedByThisReview": false,
-      "previousReviewAt837": {
-        "originalId": "D05",
-        "title": "策略生命周期",
-        "reviewStatus": "研究与审批待证",
-        "remaining": "原四策略健康、学习五关人工审批、历史读回、撤销与研究回退均有消费者；同窗真实净增益及实际批准尚缺。",
-        "nextOriginalAction": "保留研究/待审批，按原版本补真实成本风险证据，不另建生命周期。",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "D03",
+        "title": "模型统计反证",
+        "reviewStatus": "原成熟标签、统计数学和实际验证诊断消费者继承；无匹配业务前提的数学工具保留候选，真实研究协议及独立结果继续未认证。",
+        "remaining": "对实际研究固定数据/版本/窗口、训练可知截点、失败/极端/重叠样本和完整试验历史，给可复现实验与不确定性；已读夹具/数学oracle不替代真实独立结果。；E06 无原同语义事件概率生产者；F01 无事前固定且保留簇结构的真实事件/错位方案；F02 无已论证交换性分层和预登记检验。没有这些前提，保留研究候选，不强接伪概率/伪事件。；概率校准和排序质量依原B23/B24/同窗IC消费者，按真实目标和成熟覆盖验收；条件概率/行业环境OOD不能由数值围栏或单一分数代签。；F06分层覆盖、F07盲态和全部失败试验，与C07共享证据但验收身份不同；不重复计数，原参数及自动晋级权限不变。",
+        "nextOriginalAction": "把已有六类实际消费者及数学oracle明确登记；对E06/F01/F02依据现有原producer输出补正式候选/未采用原因。若现有冻结共同队列足够，复用原diagnostic生成描述性HAC/配对/影响回执；否则列其精确缺口。",
         "evidence": "increment-resume-review-20261207/research-retained-review.json",
-        "acceptedByThisReview": false
-      },
-      "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
-        "docs/FAYO_RESEARCH_GOVERNANCE_20261126.md",
-        "docs/validation/fayo-a-learning-registry-history-20261127.md",
-        "docs/validation/fayo-a-learning-registry-publication-20261127.md",
-        "V6_BO/tests/fayo-model-governance-integration.test.js",
-        "V6_BO/tests/strategy-governance-review.test.js",
-        "V6_BO/tests/learning-profile.test.js",
-        "V6_BO/tests/fayo-a-learning-registry-history.test.js",
-        "V6_BO/tests/fayo-a-learning-registry-publication.test.js",
-        "V6_BO/tests/factor-model-comparison.test.js"
-      ]
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "D03",
+          "title": "模型统计反证",
+          "reviewStatus": "研究保留",
+          "remaining": "真实诊断消费者已接配对、数值模型及OOD；原事件概率、事前安慰剂设计、条件交换性协议仍缺。",
+          "nextOriginalAction": "具备真实事件/协议后运行原helper；不制造概率或事后p值，不改正式参数。",
+          "evidence": "increment-resume-review-20261207/research-retained-review.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+          "docs/validation/fayo-stage4-20261203/validation-close.md",
+          "docs/validation/fayo-stage4-20261203/statistical-boundaries.md",
+          "docs/validation/fayo-stage4-20261203/label-maturity.md",
+          "V6_BO/tests/fixtures/stage4-hac-reference.json",
+          "V6_BO/tests/research-stage4-validation-review.test.js",
+          "V6_BO/tests/stage4-validation-wiring-http.test.js",
+          "V6_BO/tests/research-stage4-validation-boundaries.test.js",
+          "V6_BO/tests/research-stage4-stats-f.test.js",
+          "V6_BO/tests/probability-reliability.test.js"
+        ]
+      }
     },
     {
       "originalId": "D07",
-      "title": "选股成熟复盘",
-      "reviewStatus": "T+10/20观察与原轮询已实现；成熟真实队列、长窗口公平比较及策略归因按原B21/B22交叉责任继续验收。",
-      "remaining": "对原实际逐日冻结队列逐期限核实应到期日、原始价格/来源/实际取得时间、策略及版本、失败/缺证/撤回/未入选对照覆盖；不足覆盖须保留真实分母，未到期不得补造。；已实现长窗口明细不等同公平长窗口质量报告：当前dailyDiagnostics的对照/失败汇总是T+1。若原V3/B21仍要求T+10/20公平汇总，先核已有其他消费者是否已覆盖，单一责任线补验；本轮不据范围差异认定新产品bug。；现有已读回执多为隔离工程/合成输入，尚无可将D07整项签为真实成熟T+10/20及同窗归因的完整实际队列回执。；V3与原141同一复盘条件只关联；D07保留独有真实验收身份，既有B22失败保留机制不重开。",
-      "nextOriginalAction": "先用原冻结/观察档案只读列出每个signalId/策略版本/期限的expectedTarget、状态、来源与回执、对照覆盖，汇总已有成熟与未到期分母；不采新数据、不重跑信号。",
-      "evidence": "increment-historical-source-continuation-20261207.json",
+      "title": "真实选股质量及复盘剩余证据",
+      "reviewStatus": "原1/3/5/10/20个体回验和案例工程继承；两日期4次冻结均unavailable/selected=0、2次结果无观测。另16尝试档案为1/5/20/60纸面协议，不混算。",
+      "remaining": "真实完整每日选股/失败/未入选队列及成熟长窗公平对照未齐。原dailyDiagnostics对照仍限T+1，同源长窗汇总归原141-B21/B22/L22责任线。",
+      "nextOriginalAction": "沿原冻结和协议取得合格对应结果；只交叉引用共享工程，不追改旧协议或倒填T+10。",
+      "evidence": "increment-research-original-exits-20261208/original-exit-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "D07",
@@ -288,23 +357,45 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
-        "V6_BO/tests/pick-review-horizons.test.js",
-        "V6_BO/tests/daily-pick-review.test.js",
-        "V6_BO/tests/holding-period-comparison.test.js",
-        "V6_BO/tests/independent-strategy-attribution.test.js",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "D07",
+        "title": "选股成熟复盘",
+        "reviewStatus": "T+10/20观察与原轮询已实现；成熟真实队列、长窗口公平比较及策略归因按原B21/B22交叉责任继续验收。",
+        "remaining": "对原实际逐日冻结队列逐期限核实应到期日、原始价格/来源/实际取得时间、策略及版本、失败/缺证/撤回/未入选对照覆盖；不足覆盖须保留真实分母，未到期不得补造。；已实现长窗口明细不等同公平长窗口质量报告：当前dailyDiagnostics的对照/失败汇总是T+1。若原V3/B21仍要求T+10/20公平汇总，先核已有其他消费者是否已覆盖，单一责任线补验；本轮不据范围差异认定新产品bug。；现有已读回执多为隔离工程/合成输入，尚无可将D07整项签为真实成熟T+10/20及同窗归因的完整实际队列回执。；V3与原141同一复盘条件只关联；D07保留独有真实验收身份，既有B22失败保留机制不重开。",
+        "nextOriginalAction": "先用原冻结/观察档案只读列出每个signalId/策略版本/期限的expectedTarget、状态、来源与回执、对照覆盖，汇总已有成熟与未到期分母；不采新数据、不重跑信号。",
+        "evidence": "increment-historical-source-continuation-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "D07",
+          "title": "选股成熟复盘",
+          "reviewStatus": "到期与真实证据待验",
+          "remaining": "原冻结、T+1/3/5及隔离工程继承；尚未取得覆盖V3独有T+10/20、失败/未入选对照及公平归因的完整真实成熟回执。",
+          "nextOriginalAction": "沿原冻结样本与实际交易日逐窗口补证；同一141复盘要求只交叉引用。",
+          "evidence": "increment-historical-source-continuation-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+          "V6_BO/tests/pick-review-horizons.test.js",
+          "V6_BO/tests/daily-pick-review.test.js",
+          "V6_BO/tests/holding-period-comparison.test.js",
+          "V6_BO/tests/independent-strategy-attribution.test.js",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md"
+        ]
+      }
     },
     {
       "originalId": "E03",
-      "title": "双端实际交互",
-      "reviewStatus": "原脚本当前九宽覆盖已由836六宽与同源码本机360/1024/1536三宽实际通过的并集补齐；原117能力及5图、实际Chromium、同负载性能与已有交互/可访问性证据按各自范围继承。五条补测report记录为三条正常宽度记录加readonly/fresh-login两条390记录，不是场景与宽度的笛卡尔积。六个渐变文字第二遍原报告已通过，物理手机仍单列pending。",
-      "remaining": "物理手机/iOS安全区、真实触控/键盘与屏幕可读性没有现场回执；按原E03单列，不用于推翻E02或F04工程验收。",
-      "nextOriginalAction": "直接继承本次已补齐的原九宽和已有渐变文字/性能/可访问性结果；不再补360/1024/1536或重跑UI。物理手机按原授权和既有设备/部署方单列现场记录，不购买设备，不将浏览器模拟当iOS真机。",
-      "evidence": "increment-836-final-merge-20261207.json",
+      "title": "双端可读性及交互实测",
+      "reviewStatus": "继承当前原九宽及 117 能力/5 图浏览器验收；本轮不作无根据 UI 改动。",
+      "remaining": "物理手机/iOS 安全区、实际触控/键盘、屏幕可读性需要真实设备回执。",
+      "nextOriginalAction": "当前原浏览器报告及其受测源身份；可供操作的物理手机和原任务场景。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "additionalEvidence": [
         "increment-836-final-evidence-20261207/report-browser.json",
@@ -324,19 +415,52 @@
         ]
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/B36-frontend-resource-local-receipt.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "E03",
+        "title": "双端实际交互",
+        "reviewStatus": "原脚本当前九宽覆盖已由836六宽与同源码本机360/1024/1536三宽实际通过的并集补齐；原117能力及5图、实际Chromium、同负载性能与已有交互/可访问性证据按各自范围继承。五条补测report记录为三条正常宽度记录加readonly/fresh-login两条390记录，不是场景与宽度的笛卡尔积。六个渐变文字第二遍原报告已通过，物理手机仍单列pending。",
+        "remaining": "物理手机/iOS安全区、真实触控/键盘与屏幕可读性没有现场回执；按原E03单列，不用于推翻E02或F04工程验收。",
+        "nextOriginalAction": "直接继承本次已补齐的原九宽和已有渐变文字/性能/可访问性结果；不再补360/1024/1536或重跑UI。物理手机按原授权和既有设备/部署方单列现场记录，不购买设备，不将浏览器模拟当iOS真机。",
+        "evidence": "increment-836-final-merge-20261207.json",
+        "acceptedByThisReview": false,
+        "additionalEvidence": [
+          "increment-836-final-evidence-20261207/report-browser.json",
+          "increment-production-readonly-latest-20261207.json"
+        ],
+        "previousReviewAt837": {
+          "originalId": "E03",
+          "title": "双端实际交互",
+          "reviewStatus": "浏览器与真机分层",
+          "remaining": "原最终组合浏览器九视口/深浅主题由准确CI验证；物理手机、实际触控和现场性能没有本轮回执。",
+          "nextOriginalAction": "继承准确浏览器证据，按原设备范围登记物理手机、实际触控与现场性能，不把视口当真机，不额外要求未约定设备。",
+          "evidence": "increment-836-final-merge-20261207.json",
+          "acceptedByThisReview": false,
+          "additionalEvidence": [
+            "increment-836-final-evidence-20261207/report-browser.json",
+            "increment-production-readonly-latest-20261207.json"
+          ]
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/B36-frontend-resource-local-receipt.json"
+        ]
+      }
     },
     {
       "originalId": "E05",
-      "title": "公私通知与送达",
-      "reviewStatus": "原两路隔离/去重/受理与接收事实区分已有实现及836实跑。根代理北京时间23:27:36–40已取得当前只读配置存在性、公共/私密revision1/1、userSettingsRevision10及ownerBinding存在标记；当前读取这一步已完成。该点时观察仍不证明部署前后连续性、绑定有效性或真实手机送达/已读。",
-      "remaining": "当前两路存在性/revision读取已完成；尚无部署或恢复前后的成对权威配置/guard/来源/身份绑定连续性回执。目录项数和hasOwnerBinding仅是存在标记，不自动证明所有私有卷覆盖或绑定有效。；真实接收端送达/已读与网关受理区分的现场回执仍未取得。只在原既有发送授权下验收，未授权保持待验，不重复发测试消息。",
-      "nextOriginalAction": "复用已取得的当前revision/存在性快照，和原部署方已有前序元数据、现存通知归档及接收端事实做只读对应；缺少前后配对或授权时逐项保留，不重新发送测试消息。",
-      "evidence": "increment-production-readonly-latest-20261207.json",
+      "title": "公共与私密通知分离、真实送达与连续性",
+      "reviewStatus": "两次真实元数据观测的 public/private/settings revision 均为 1/1/10；两路和绑定存在。四次历史部署有连续性布尔回执。",
+      "remaining": "没有与当前部署/恢复事件绑定的成对权威配置/guard/来源/绑定连续性回执。；没有真实接收端送达/已读回执；gateway accepted 不能代签。",
+      "nextOriginalAction": "若复用历史操作：该同一操作的前后权威 metadata 与原收件人回执；若需新发送，必须有原明确发送授权和实际接收设备。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "additionalEvidence": [
         "increment-703-evidence-20261207/resumed-assistant-native.json",
@@ -358,19 +482,54 @@
         ]
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/real-world-quality/notifications.md",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "E05",
+        "title": "公私通知与送达",
+        "reviewStatus": "原两路隔离/去重/受理与接收事实区分已有实现及836实跑。根代理北京时间23:27:36–40已取得当前只读配置存在性、公共/私密revision1/1、userSettingsRevision10及ownerBinding存在标记；当前读取这一步已完成。该点时观察仍不证明部署前后连续性、绑定有效性或真实手机送达/已读。",
+        "remaining": "当前两路存在性/revision读取已完成；尚无部署或恢复前后的成对权威配置/guard/来源/身份绑定连续性回执。目录项数和hasOwnerBinding仅是存在标记，不自动证明所有私有卷覆盖或绑定有效。；真实接收端送达/已读与网关受理区分的现场回执仍未取得。只在原既有发送授权下验收，未授权保持待验，不重复发测试消息。",
+        "nextOriginalAction": "复用已取得的当前revision/存在性快照，和原部署方已有前序元数据、现存通知归档及接收端事实做只读对应；缺少前后配对或授权时逐项保留，不重新发送测试消息。",
+        "evidence": "increment-production-readonly-latest-20261207.json",
+        "acceptedByThisReview": false,
+        "additionalEvidence": [
+          "increment-703-evidence-20261207/resumed-assistant-native.json",
+          "increment-41-closeout-20261207.json",
+          "increment-settings-continuity-readonly-20261207.json"
+        ],
+        "previousReviewAt837": {
+          "originalId": "E05",
+          "title": "公私通知与送达",
+          "reviewStatus": "实际送达待验",
+          "remaining": "原设置CAS/读回/元数据、隔离和安全回归可继承；23:07只读已确认公私两路配置、绑定及revision元数据存在，未暴露凭据；这不是发布前后或恢复连续性对照。网关受理、手机送达和已读分别未认证，本轮没有新增真实外发测试授权。",
+          "nextOriginalAction": "在原明确发送授权和既有设备条件具备时验收，先核原设置/去重/未知状态，勿重复发测试消息。",
+          "evidence": "increment-production-readonly-latest-20261207.json",
+          "acceptedByThisReview": false,
+          "additionalEvidence": [
+            "increment-703-evidence-20261207/resumed-assistant-native.json",
+            "increment-41-closeout-20261207.json",
+            "increment-settings-continuity-readonly-20261207.json"
+          ]
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/real-world-quality/notifications.md",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json"
+        ]
+      }
     },
     {
       "originalId": "F01",
-      "title": "独立运行",
-      "reviewStatus": "原控制器、进程身份和隔离启动/重启机制已经存在；最新现场证据明确网关与业务同进程，业务停止后没有本连接可用的带外恢复入口。这是具体平台能力缺口，不是要求新购服务器或重造worker。",
-      "remaining": "最新capability说明 global.__deployMCP 挂在server.js，业务停止时MCP同步不可达；当前连接没有平台实例生命周期或带外start/rollback入口。；尚无不依赖ChatGPT或家中电脑持续开启的独立在线、断线与重启现场回执；不能把已有家用WSL方案充作此新条款完成。",
-      "nextOriginalAction": "由既有平台控制面权限持有方确认现有免费带外拉起/回退入口并给实际回执；先核现有能力，不买资源、不索明文凭据、不新开监听/守护进程。",
-      "evidence": "increment-production-readonly-latest-20261207.json",
+      "title": "独立在线运行与平台能力",
+      "reviewStatus": "现有专用网关的受控部署/重启/回滚能力已承认；当前 Linux/Node/3000 运行事实沿 root 回执继承。",
+      "remaining": "业务停止后仍可用的独立只读控制面、安全恢复入口及断线/重启实际回执未认证。",
+      "nextOriginalAction": "现有 WorkBuddy/托管环境的独立控制面权限或已有断线/恢复回执；不需要采购新资源或明文凭据。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "F01",
@@ -382,19 +541,44 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
-        "docs/validation/fayo-stage3/KPQR.tsv",
-        "docs/validation/fayo-stage3/runtime-recovery.sh"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "F01",
+        "title": "独立运行",
+        "reviewStatus": "原控制器、进程身份和隔离启动/重启机制已经存在；最新现场证据明确网关与业务同进程，业务停止后没有本连接可用的带外恢复入口。这是具体平台能力缺口，不是要求新购服务器或重造worker。",
+        "remaining": "最新capability说明 global.__deployMCP 挂在server.js，业务停止时MCP同步不可达；当前连接没有平台实例生命周期或带外start/rollback入口。；尚无不依赖ChatGPT或家中电脑持续开启的独立在线、断线与重启现场回执；不能把已有家用WSL方案充作此新条款完成。",
+        "nextOriginalAction": "由既有平台控制面权限持有方确认现有免费带外拉起/回退入口并给实际回执；先核现有能力，不买资源、不索明文凭据、不新开监听/守护进程。",
+        "evidence": "increment-production-readonly-latest-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "F01",
+          "title": "独立运行",
+          "reviewStatus": "平台控制面阻塞",
+          "remaining": "当前已连接网关内嵌业务进程，independentRecovery.available=false；本连接未暴露业务停止后仍可用的独立恢复入口，不据此推断整个平台没有其他控制能力。",
+          "nextOriginalAction": "提供既有平台的独立控制/恢复入口及真实恢复回执，不买新服务器。",
+          "evidence": "increment-production-readonly-latest-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "docs/validation/fayo-stage3/KPQR.tsv",
+          "docs/validation/fayo-stage3/runtime-recovery.sh"
+        ]
+      }
     },
     {
       "originalId": "F02",
-      "title": "生产身份",
-      "reviewStatus": "根代理已经完成新的受授权只读现状，旧“12月4日全局行情”不再用作当前结论；运行版本/单文件hash仍不能绑定完整Git树或确认重启原因。",
-      "remaining": "mtime、版本串与200仅支持工具推断，不证明完整加载字节/Git tree。需与准确完整部署manifest及实际运行模块身份对应，不能把836或dev源码身份转借线上。；实际退出原因/进程绑定日志未取得，不能推测OOM。若原条款只要求已确认异常与剩余，可如实记录unknown；不为制造因果做重启试验。",
-      "nextOriginalAction": "先将已有部署manifest/原程序包与本次脱敏逐文件hash离线比对，明确哪些模块可绑定、哪些缺证；仅缺的当前进程日志由原权限方读取。不改业务、不重启、不调用供应商。",
-      "evidence": "increment-production-readonly-latest-20261207.json",
+      "title": "生产运行身份与真实故障定位",
+      "reviewStatus": "当前真实版本/进程/17 个程序文件 SHA、旧源与当前 dev 的精确逐文件差异、当日复盘和原冻结受阻、日志及未知退出条件均已给出。",
+      "remaining": "完整运行程序树与进程实际加载的全部源码未认证；17 个文件的 manifest 只承诺列明的部分。；两次进程启动变化没有当前审计窗口内的网关 deploy/service 事件；实际退出原因仍未知。",
+      "nextOriginalAction": "原发布 manifest/实际加载证据或合法只读完整程序清单，用于绑定唯一完整运行构建；未明退出/重启对应事件证据。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "F02",
@@ -406,18 +590,43 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/production-readonly-summary.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "F02",
+        "title": "生产身份",
+        "reviewStatus": "根代理已经完成新的受授权只读现状，旧“12月4日全局行情”不再用作当前结论；运行版本/单文件hash仍不能绑定完整Git树或确认重启原因。",
+        "remaining": "mtime、版本串与200仅支持工具推断，不证明完整加载字节/Git tree。需与准确完整部署manifest及实际运行模块身份对应，不能把836或dev源码身份转借线上。；实际退出原因/进程绑定日志未取得，不能推测OOM。若原条款只要求已确认异常与剩余，可如实记录unknown；不为制造因果做重启试验。",
+        "nextOriginalAction": "先将已有部署manifest/原程序包与本次脱敏逐文件hash离线比对，明确哪些模块可绑定、哪些缺证；仅缺的当前进程日志由原权限方读取。不改业务、不重启、不调用供应商。",
+        "evidence": "increment-production-readonly-latest-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "F02",
+          "title": "生产身份",
+          "reviewStatus": "准确运行身份待证",
+          "remaining": "22:29–22:34只读核到20261205aa、源文件hash和单进程；版本/mtime一致不构成准确运行Git SHA；业务health仍访问码锁页，落盘行情partial。",
+          "nextOriginalAction": "沿现有只读权限补准确构建/运行对应及具体异常证据，不猜故障原因或主动外呼。",
+          "evidence": "increment-production-readonly-latest-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/production-readonly-summary.json"
+        ]
+      }
     },
     {
       "originalId": "F03",
-      "title": "完整恢复",
-      "reviewStatus": "原恢复覆盖清单已完成并绑定18类程序/数据、13种既有工具/回执合同、59个源码hash及11条836实际CI锚点，当前存在性/revision读取也已完成。原15文件四组消费者、账户审计分段、加密本地RPO/RTO、自适应历史及短线大档案工具均继承；剩余是当前实际路径与最新合法成套恢复/回滚回执，不是缺少工具或尚未做覆盖盘点。",
-      "remaining": "仍须绑定当前完整程序/依赖启动清单与实际配置根；在原一致性边界保全最新合法数据，沿既有专用工具在隔离目录恢复并由原消费者回读/计时；程序回退须保留新事件，服务停止后的独立平台恢复入口仍缺证。当前18类覆盖和存在性/revision读取已完成，不重造原工具。",
-      "nextOriginalAction": "直接使用已完成18类覆盖表，将原授权metadata中的实际配置根与对应原目录/工具绑定，标明未配置的可选域；随后由原权限方按既有停写/锁定边界保全最新合法数据，在新隔离目录用原工具恢复并由原消费者回读、原计时器计时，最后核验程序回退不覆盖新事件。现有工具不重造，旧冷备不覆盖最新合法数据。",
-      "evidence": "increment-production-readonly-latest-20261207.json",
+      "title": "私有数据连续性与完整恢复演练",
+      "reviewStatus": "三份现有备份完整性均通过；当前 8 条真实研究日志在隔离副本由原只读校验器完整读取。",
+      "remaining": "最新现存完整 tar 仍是 12 月 4 日；没有覆盖当前 18 域的完整候选/私有状态备份、全部原消费者隔离恢复和回滚回执。；本次日志复制读回不是备份恢复、服务切换或最新数据连续性演练。",
+      "nextOriginalAction": "当前权威状态路径/外部卷清单、合法一致性快照或原停止写入步骤、当前完整备份和原隔离恢复/回滚回执；必要控制操作由原授权流程执行。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "additionalEvidence": [
         "increment-settings-continuity-readonly-20261207.json"
@@ -435,20 +644,51 @@
         ]
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
-        "docs/validation/fayo-private-deployment-20261202/README.md"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "F03",
+        "title": "完整恢复",
+        "reviewStatus": "原恢复覆盖清单已完成并绑定18类程序/数据、13种既有工具/回执合同、59个源码hash及11条836实际CI锚点，当前存在性/revision读取也已完成。原15文件四组消费者、账户审计分段、加密本地RPO/RTO、自适应历史及短线大档案工具均继承；剩余是当前实际路径与最新合法成套恢复/回滚回执，不是缺少工具或尚未做覆盖盘点。",
+        "remaining": "仍须绑定当前完整程序/依赖启动清单与实际配置根；在原一致性边界保全最新合法数据，沿既有专用工具在隔离目录恢复并由原消费者回读/计时；程序回退须保留新事件，服务停止后的独立平台恢复入口仍缺证。当前18类覆盖和存在性/revision读取已完成，不重造原工具。",
+        "nextOriginalAction": "直接使用已完成18类覆盖表，将原授权metadata中的实际配置根与对应原目录/工具绑定，标明未配置的可选域；随后由原权限方按既有停写/锁定边界保全最新合法数据，在新隔离目录用原工具恢复并由原消费者回读、原计时器计时，最后核验程序回退不覆盖新事件。现有工具不重造，旧冷备不覆盖最新合法数据。",
+        "evidence": "increment-production-readonly-latest-20261207.json",
+        "acceptedByThisReview": false,
+        "additionalEvidence": [
+          "increment-settings-continuity-readonly-20261207.json"
+        ],
+        "previousReviewAt837": {
+          "originalId": "F03",
+          "title": "完整恢复",
+          "reviewStatus": "恢复条件待验",
+          "remaining": "原备份/私有数据保全工程继承，23:07只读核到原配置/账户/学习/投递文件存在；单点元数据不能认证独立恢复、完整候选恢复或最新合法数据不丢。",
+          "nextOriginalAction": "条件具备后沿原备份做完整隔离恢复/回滚并记时间，保留运行新增数据。",
+          "evidence": "increment-production-readonly-latest-20261207.json",
+          "acceptedByThisReview": false,
+          "additionalEvidence": [
+            "increment-settings-continuity-readonly-20261207.json"
+          ]
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "docs/validation/fayo-private-deployment-20261202/README.md"
+        ]
+      }
     },
     {
       "originalId": "F05",
-      "title": "整机时序闭环",
-      "reviewStatus": "原联动和117能力的工程链已存在并在当前完整CI/浏览器复验；最新真实落盘已有12月7日，仍有partial/重试与12月4日涨停池，未形成所有阶段同证券完整市场现场闭环。",
-      "remaining": "原要求的盘前/竞价/盘中/午休/收盘/休市最终组合完整真实路径、同证券证据与风险拒绝/资源/恢复现场回执仍未齐。有限archive/synthetic不得变成全市场自然场景。；最新已落盘12月7日，不能继续写成全部停留12月4日；但partial、多路重试、错日涨停池及未知字段仍不能认证同一完整实际链。",
-      "nextOriginalAction": "先从已存原交易阶段/生产只读回执做同证券、原日期、源/风险/冻结ID的缺项对账；只列真正缺的自然阶段与消费者。沿原权限和调度等待合法现场记录，不反复刷新、不另起扫描、不买行情。",
-      "evidence": "increment-production-readonly-latest-20261207.json",
+      "title": "整机交易时序与业务闭环",
+      "reviewStatus": "两个日期原冻结/结果日志与一份当前收盘复盘已真实读取；11 月 24 日原研究内部五步记录 completed。",
+      "remaining": "六个真实交易阶段、同证券完整原链、风险拒绝、资源及故障恢复仍未齐。；当前复盘 51/23 行齐全但 observed-unverified/sourceTimestamp=null，不能认证全市场实际链。",
+      "nextOriginalAction": "原自然交易阶段已经合法生成的同证券 source/risk/freeze/review 身份回执；缺阶段继续由原调度留档，不新建扫描或外呼。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "F05",
@@ -460,20 +700,45 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/real-world-quality/validation/lifecycle-matrix.json",
-        "docs/real-world-quality/performance-recovery.json",
-        "docs/real-world-quality/user-paths.md",
-        "docs/validation/fayo-unified-acceptance-20261202/validation/capability-closure/functional-matrix.tsv"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "F05",
+        "title": "整机时序闭环",
+        "reviewStatus": "原联动和117能力的工程链已存在并在当前完整CI/浏览器复验；最新真实落盘已有12月7日，仍有partial/重试与12月4日涨停池，未形成所有阶段同证券完整市场现场闭环。",
+        "remaining": "原要求的盘前/竞价/盘中/午休/收盘/休市最终组合完整真实路径、同证券证据与风险拒绝/资源/恢复现场回执仍未齐。有限archive/synthetic不得变成全市场自然场景。；最新已落盘12月7日，不能继续写成全部停留12月4日；但partial、多路重试、错日涨停池及未知字段仍不能认证同一完整实际链。",
+        "nextOriginalAction": "先从已存原交易阶段/生产只读回执做同证券、原日期、源/风险/冻结ID的缺项对账；只列真正缺的自然阶段与消费者。沿原权限和调度等待合法现场记录，不反复刷新、不另起扫描、不买行情。",
+        "evidence": "increment-production-readonly-latest-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "F05",
+          "title": "整机时序闭环",
+          "reviewStatus": "自然现场待证",
+          "remaining": "真实盘前/竞价/盘中/午休/收盘/休市与全部原路径尚无本轮完整同版回执；持久快照各字段日期不同，当日完整性未证，部分数据不可用；未将其定性为已确认错日代码缺陷。",
+          "nextOriginalAction": "在原生产条件具备后观察完整实际路径、拒绝、资源与恢复；不以合成数据代签。",
+          "evidence": "increment-production-readonly-latest-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/real-world-quality/validation/lifecycle-matrix.json",
+          "docs/real-world-quality/performance-recovery.json",
+          "docs/real-world-quality/user-paths.md",
+          "docs/validation/fayo-unified-acceptance-20261202/validation/capability-closure/functional-matrix.tsv"
+        ]
+      }
     },
     {
       "originalId": "F06",
-      "title": "成熟与长期运行",
-      "reviewStatus": "T+1/3/5/10/20已经在原调度/复盘消费者中存在；研究、成熟结果、费用、真机/送达/恢复/长期观察分轴保留，不另造期限模块或从时间流逝/模拟补造真实结果。",
-      "remaining": "需按既有冻结计划对实际到期T+1/3/5/10/20原样本记录结果/缺失/撤回；经过日历日并不证明目标交易日成熟与合法输入齐全。；真实可执行成本后、合法历史和独立样本外效果仍按原协议单列；不能将开发用历史/模拟结果晋级为净收益证明。；真实手机、实际接收端、生产恢复和长期连续运行各自需要原现场证据；与已完成工程分开，不停下可免费开展的文档/算法复核。",
-      "nextOriginalAction": "对现有冻结清单做只读到期与缺证排序，优先复用已经合法取得的成熟回执，标清尚未自然到期、缺历史输入和已到期失败；不重复刷新、不提前结算、不新建研究模块。",
-      "evidence": "increment-production-readonly-latest-20261207.json",
+      "title": "成熟周期、真实收益研究与现场条件",
+      "reviewStatus": "原 4 次冻结均 unavailable/selected=0，两次 outcomes 的观测、事实、成交、场景均为 0；没有从这些原队列取得成熟收益样本。；另原16次纸面尝试读回仍0成熟结果，期限和协议按原身份保持。",
+      "remaining": "这条原冻结链没有 T+1/3/5/10/20 可签收的有效收益队列；合法历史/样本外/成本证据及各自真机、送达、恢复、长期运行还需原回执。",
+      "nextOriginalAction": "原实际有效冻结队列和各目标交易日对应的合法已保存结果/缺失/撤回；现有其他配置目录若有队列，须提供其原权威位置和原读回。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "crossReferences": [
         "D07",
@@ -497,20 +762,57 @@
         ]
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/real-world-quality/strategies.md",
-        "docs/validation/fayo-stage3/maturity-readback.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "F06",
+        "title": "成熟与长期运行",
+        "reviewStatus": "T+1/3/5/10/20已经在原调度/复盘消费者中存在；研究、成熟结果、费用、真机/送达/恢复/长期观察分轴保留，不另造期限模块或从时间流逝/模拟补造真实结果。",
+        "remaining": "需按既有冻结计划对实际到期T+1/3/5/10/20原样本记录结果/缺失/撤回；经过日历日并不证明目标交易日成熟与合法输入齐全。；真实可执行成本后、合法历史和独立样本外效果仍按原协议单列；不能将开发用历史/模拟结果晋级为净收益证明。；真实手机、实际接收端、生产恢复和长期连续运行各自需要原现场证据；与已完成工程分开，不停下可免费开展的文档/算法复核。",
+        "nextOriginalAction": "对现有冻结清单做只读到期与缺证排序，优先复用已经合法取得的成熟回执，标清尚未自然到期、缺历史输入和已到期失败；不重复刷新、不提前结算、不新建研究模块。",
+        "evidence": "increment-production-readonly-latest-20261207.json",
+        "acceptedByThisReview": false,
+        "crossReferences": [
+          "D07",
+          "E03",
+          "E05",
+          "F03"
+        ],
+        "previousReviewAt837": {
+          "originalId": "F06",
+          "title": "成熟与长期运行",
+          "reviewStatus": "自然周期待验",
+          "remaining": "T+1/3/5/10/20、独立成本后比较、真机/送达/长期运行等原真实条件仍分别待证。",
+          "nextOriginalAction": "引用D07/E03/E05/F03同一专题证据及原负责人，不重复开发或造第二套测试；按原冻结计划等待真实到期并保留失败样本，继续可独立工程。",
+          "evidence": "increment-production-readonly-latest-20261207.json",
+          "acceptedByThisReview": false,
+          "crossReferences": [
+            "D07",
+            "E03",
+            "E05",
+            "F03"
+          ]
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/real-world-quality/strategies.md",
+          "docs/validation/fayo-stage3/maturity-readback.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json"
+        ]
+      }
     },
     {
       "originalId": "F07",
-      "title": "正式发布回滚",
-      "reviewStatus": "既有发布、身份、配置、加密备份与回退门禁均有工程实现和当前CI，不重造发布器。当前明确缺独立恢复、完整运行树与最新成套恢复条件，因此继续待部署，不能凭836绿色直接发布。",
-      "remaining": "F01独立恢复能力、F02完整生产程序身份、F03当前完整候选与最新合法私有卷恢复/回退仍未齐。；只有既有正式授权、权限/配置/网关挂载及其他原条件具备，才可用原流程发布并逐项读回；这份盘点没有发布/重启/外发授权或动作。",
-      "nextOriginalAction": "先逐条填原发布预检所需回执，只补F01–F03的具体缺项；全部具备后才由原部署流程执行并回读。当前保持原实例、原用户数据与设置，不强行重启或另起发布者。",
-      "evidence": "increment-production-readonly-latest-20261207.json",
+      "title": "正式部署与回滚门禁",
+      "reviewStatus": "本轮只读证据可填原预检的实际身份差异、旧备份与元数据部分；受控发布/重启/回滚能力存在。",
+      "remaining": "当前准确候选与运行身份、当前完整备份/隔离恢复/回滚及配置连续性等原发布门禁尚不齐，独立安全恢复仍未认证。",
+      "nextOriginalAction": "沿原正式流程取得缺失门禁回执；当原授权和全部条件具备时由根代理/原发布者执行并逐项读回。",
+      "evidence": "increment-delivery-observation-20261208/original-scope-review.json",
       "acceptedByThisReview": false,
       "previousReviewAt837": {
         "originalId": "F07",
@@ -522,30 +824,52 @@
         "acceptedByThisReview": false
       },
       "evidencePaths": [
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
-        "docs/validation/fayo-private-deployment-20261202/README.md",
-        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
-        "DEPLOYMENT.md"
-      ]
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/program-manifest.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/journal-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/gateway-event-summary.json"
+      ],
+      "previousReviewBeforeRemaining20261208": {
+        "originalId": "F07",
+        "title": "正式发布回滚",
+        "reviewStatus": "既有发布、身份、配置、加密备份与回退门禁均有工程实现和当前CI，不重造发布器。当前明确缺独立恢复、完整运行树与最新成套恢复条件，因此继续待部署，不能凭836绿色直接发布。",
+        "remaining": "F01独立恢复能力、F02完整生产程序身份、F03当前完整候选与最新合法私有卷恢复/回退仍未齐。；只有既有正式授权、权限/配置/网关挂载及其他原条件具备，才可用原流程发布并逐项读回；这份盘点没有发布/重启/外发授权或动作。",
+        "nextOriginalAction": "先逐条填原发布预检所需回执，只补F01–F03的具体缺项；全部具备后才由原部署流程执行并回读。当前保持原实例、原用户数据与设置，不强行重启或另起发布者。",
+        "evidence": "increment-production-readonly-latest-20261207.json",
+        "acceptedByThisReview": false,
+        "previousReviewAt837": {
+          "originalId": "F07",
+          "title": "正式发布回滚",
+          "reviewStatus": "依赖原发布门禁",
+          "remaining": "原独立恢复/准确身份/完整候选备份/配置连续性未齐；本轮没有部署或重启。",
+          "nextOriginalAction": "所有原门禁和权限具备后沿原签名发布流程，不能绕过网关或强行重启。",
+          "evidence": "increment-production-readonly-latest-20261207.json",
+          "acceptedByThisReview": false
+        },
+        "evidencePaths": [
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+          "docs/validation/fayo-private-deployment-20261202/README.md",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "DEPLOYMENT.md"
+        ]
+      }
     }
   ],
   "previousPreparationIdentity": {
     "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
-    "commit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
-    "bytes": 40976,
-    "sha256": "23470b1ad3284ba17fa2236f26ccb34532cf7a125ef5772bebfef0b499966eca"
+    "commit": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+    "bytes": 44550,
+    "sha256": "08ab7f9a47a8aa6920011019755a1c305a52815fb5d8cdf8dafb29bcf2297d76"
   },
-  "registeredAccepted": 23,
-  "registeredRemaining": 18,
-  "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+  "registeredAccepted": 25,
+  "registeredRemaining": 16,
+  "effectiveOn": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。",
   "beforeConditionsRemaining": {
-    "count": 23,
+    "count": 18,
     "additionalPendingIds": [
-      "B01",
-      "B06",
-      "C06",
-      "F04",
-      "F08"
+      "D01",
+      "D05"
     ]
   }
 }

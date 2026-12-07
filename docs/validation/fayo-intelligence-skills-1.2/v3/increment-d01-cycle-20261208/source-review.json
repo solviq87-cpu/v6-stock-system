@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "original41Id": "D01",
+  "originalResearchIds": [
+    "S2-A01",
+    "S2-A05",
+    "S3-A08"
+  ],
+  "inheritedOriginalResearchIds": [
+    "S4-A05"
+  ],
+  "baseCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "precedingPhaseCommit": "8f648abf2688d92adaaefbd02f0e73b91378902d",
+  "currentStatus": "offline-engineering-verified-research-not-promoted",
+  "historicalEvidence": "../increment-d01-adaptive-20261208/source-review.json and receipt.json describe the first committed phase and remain unchanged. Their then-unfinished S2-A05 arithmetic/cycle-delay and S3-A08 fixed-probe axes are addressed here; real contribution remains unknown.",
+  "method": "Read primary implementations at exact upstream commits; independently compose formulas using existing FAYO admission/baseline/diagnostic paths. No upstream code installed or executed, no new package dependency, and no library-equivalence claim.",
+  "sources": [
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/MesaAdaptiveMovingAverage.cs",
+      "gitBlob": "dd3cee3085456ec6b89886bc97f31d2d275c3d88",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/MesaAdaptiveMovingAverage.cs",
+      "readScope": "full file",
+      "relevantLines": [
+        [
+          74,
+          94
+        ],
+        [
+          110,
+          144
+        ],
+        [
+          150,
+          263
+        ]
+      ]
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/KaufmanEfficiencyRatio.cs",
+      "gitBlob": "f564d59f777f9e4c038e03f331548db4ce7a5f15",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/KaufmanEfficiencyRatio.cs",
+      "readScope": "full file",
+      "relevantLines": [
+        [
+          58,
+          93
+        ]
+      ]
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/ChandeMomentumOscillator.cs",
+      "gitBlob": "3a458732d9f07eae47e1072ada2c3cb9e3cc7c6f",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/ChandeMomentumOscillator.cs",
+      "readScope": "full file",
+      "relevantLines": [
+        [
+          64,
+          106
+        ]
+      ]
+    },
+    {
+      "repository": "TA-Lib/ta-lib",
+      "commit": "6a033b5374bb1a4941abccb46322a36c16072ed6",
+      "path": "src/ta_func/ta_HT_DCPERIOD.c",
+      "gitBlob": "dc8908dd47157739e8ff4db22cd263f9de8a8eba",
+      "url": "https://github.com/TA-Lib/ta-lib/blob/6a033b5374bb1a4941abccb46322a36c16072ed6/src/ta_func/ta_HT_DCPERIOD.c",
+      "readLines": [
+        [
+          70,
+          180
+        ],
+        [
+          210,
+          420
+        ]
+      ],
+      "role": "Primary one-sided Hilbert discriminator reference; not a claim of exact TA-Lib initialization or numerical equivalence."
+    }
+  ],
+  "priorEightMethodSources": "The eight exact Lean source files and their blobs remain in the preceding phase source-review.json.",
+  "dependencyConventions": {
+    "kama": {
+      "source": "Pinned KaufmanEfficiencyRatio.cs",
+      "upstream": "When accumulated absolute change is zero, upstream returns ER=1. Its window/readiness initialization also differs from the local full n-difference start.",
+      "local": "Local flat-window ER=0; n complete differences and previous-price seed are required. Constant-price outputs coincide, but this does not establish state or subsequent-response equivalence.",
+      "disposition": "Keep the documented local variant and its independent arithmetic oracle; no change merely to imitate another library."
+    },
+    "vidya": {
+      "source": "Pinned ChandeMomentumOscillator.cs, used by VariableIndexDynamicAverage.cs",
+      "upstream": "After its initial gains/losses window, the CMO dependency recursively smooths previous gain/loss with the period (Wilder-style), rather than removing the trailing change.",
+      "local": "Explicit rolling-n-difference CMO variant: gains and losses are recomputed on the current n differences. EMA multiplier is 2/(n+1).",
+      "disposition": "The upstream parent formula is a source for adaptive-alpha structure, not evidence that the rolling local candidate equals Lean."
+    },
+    "zlema": "The previously frozen floor((n-1)/2) lag remains distinct from Lean round-to-even; no equivalence claim.",
+    "seeding": "All local warmup, gap, zero-state and positive-value conventions are part of each frozen formula, not library-independent defaults."
+  },
+  "framaRepair": {
+    "scope": "Numerical defect in the newly added offline candidate, not a claim of a pre-existing production defect.",
+    "foundBy": "Independent remaining_audit review of phase1 8f648abf2688d92adaaefbd02f0e73b91378902d.",
+    "counterexample": "period500,550 alternating HL2 100/200, high=HL2+50 and low=HL2-50, with every price multiplied by Number.MIN_VALUE. Dividing raw high-low range by n/2 and n first underflows the whole-window normalized range to zero.",
+    "repair": "Retain the raw ranges r1,r2,r3 and compute D=log2(2*(r1/r3+r2/r3)); the positive whole range keeps ratios representable. Genuine zero-range convention is unchanged.",
+    "independentTest": "The normalized/subnormal scale counterexample now compares output against a normal-scale reference within explicit representable-unit tolerance. No silent alpha=1 fallback from underflow.",
+    "file": "V6_BO/tests/research-stage2-adaptive-averages.test.js"
+  },
+  "causalMesa": {
+    "source": "Pinned Lean MesaAdaptiveMovingAverage.cs; approximate one-sided Hilbert structure cross-read against pinned TA-Lib HT_DCPERIOD.",
+    "formulaVersion": "fayo-s2-a05-causal-mesa-v1",
+    "input": "Same admitted HL2 and metadata as the 12-method S2-A01 comparison; no alternate permissive admission.",
+    "initialization": {
+      "priceBuffer": 13,
+      "firstArithmeticObservation": 13,
+      "outputWarmup": 33,
+      "filterState": "zero",
+      "mamaAndFamaState": "zero",
+      "convergenceCertified": false
+    },
+    "formula": {
+      "smooth": "0.4*p[t]+0.3*p[t-1]+0.2*p[t-2]+0.1*p[t-3]",
+      "quadrature": "h(x)[t]=(0.0962*x[t]+0.5769*x[t-2]-0.5769*x[t-4]-0.0962*x[t-6])*(0.075*period[t-1]+0.54)",
+      "inPhase": "Detrender lag3. Q1=h(detrender); jI=h(I1); jQ=h(Q1).",
+      "complexSmoothing": "I2=0.2*(I1-jQ)+0.8*previousI2; Q2=0.2*(Q1+jI)+0.8*previousQ2. Re and Im are one-step complex products smoothed by 0.2/0.8.",
+      "period": "For a positive atan(Im/Re) angle, raw=360/angle; otherwise0. Clamp relative to previous period by0.67..1.5, then6..50, then smooth by0.2/0.8 and0.33/0.67.",
+      "phase": "Principal atan(Q1/I1) in degrees; zero denominator yields0. deltaPhase=max(1,previousPhase-currentPhase). No unwrapped/atan2 identity is claimed.",
+      "mama": "alpha=max(slowLimit,fastLimit/deltaPhase); MAMA=alpha*HL2+(1-alpha)*previousMAMA.",
+      "fama": "FAMA=0.5*alpha*MAMA+(1-0.5*alpha)*previousFAMA."
+    },
+    "frozenParameters": {
+      "fastLimit": 0.5,
+      "slowLimit": 0.05,
+      "maximumInputObservations": 6000
+    },
+    "validation": "Independent finite convolution for fixed alpha; finite-product weights for variable alpha; seven-tap lag identities and finite convolution for complex smoothing; prefix mutations, gap resets, overflow poisoning, availability/company-action counterexamples; stationary/noisy/changing/clipped mathematical probes.",
+    "limits": [
+      "33 is source readiness, not an independently certified convergence horizon.",
+      "One-sided finite Hilbert approximation is frequency dependent; phase delay is not an execution timestamp.",
+      "Raw6..50 bounds cannot recover a true100-observation cycle.",
+      "A trend-only numerical period is not proof of an actual cycle; constant windows remain unknown.",
+      "Floating-point IEEE-754 arithmetic differs from upstream C# decimal and TA-Lib initialization.",
+      "Any numerical instability stays unknown until a real input gap starts a new segment."
+    ]
+  },
+  "bidirectionalDisposition": {
+    "causal": "Every new output depends only on its current and earlier admitted observations; independent future-prefix mutation checks enforce this.",
+    "centered": "A centered sum over t-m through t+m requires the future t+m receipt. It cannot be available at t. A forward/backward zero-phase filter similarly depends on future data and is not admitted into current signals.",
+    "availability": "Per-point inputAvailableAt is the latest contributing segment input receipt. The original stored diagnostic writes recordedAt after computation using Date.now(); that journal timestamp is actual diagnostic availability. Response/phase lag is measured without moving values or timestamps into the past.",
+    "code": "V6_BO/src/core/intelligence-evolution.js: runStoredEvolutionDiagnostics retains original appendEvent(now:Date.now()) behavior.",
+    "disposition": "No symmetric future-window substitute or online promotion. Existing S4-A05 bandpass is inherited unchanged and keeps its original fixed initialization-error budget."
+  },
+  "a08": {
+    "inherited": {
+      "sources": [
+        "V6_BO/src/core/close-response-replay.js",
+        "V6_BO/src/core/close-sequence-research.js",
+        "docs/validation/fayo-stage3/AD.tsv",
+        "docs/validation/fayo-stage3/AD-methods.md",
+        "docs/validation/fayo-stage3/AD-archive.json"
+      ],
+      "rules": [
+        "positiveRun3",
+        "priorHigh20"
+      ],
+      "scope": "Original retrospective two-rule episodes and1/3/5-observation close-direction outcomes. availableAtOriginalDecision is0 in that saved historical study, so those results do not certify actual contemporaneous signal failure rates."
+    },
+    "newFixedProbes": {
+      "file": "response-study.json",
+      "outputs": 14,
+      "cases": [
+        "step",
+        "pulse",
+        "alternating"
+      ],
+      "sharedMatureObservationsPerCase": 206,
+      "protocol": "Same admitted HL2 and frozen parameters for all outputs; known threshold crossing, observed duration, left/end/gap censoring,1/3/5 mature/pending/unavailable denominators, input/output reversion separated, and comparable first-crossing lead vs SMA/EMA.",
+      "notSignals": "These are named numerical probes only, never production trade rules or backfilled historical signals."
+    },
+    "realFailureRate": "unknown: frozen same-definition real signals and mature independent outcomes were not supplied."
+  },
+  "cycleStudy": {
+    "file": "cycle-study.json",
+    "cases": 9,
+    "inheritedRegimeAxis": "Trend, oscillation and a fixed upper-clipped synthetic probe are separate. Absolute-price clipping is not a real exchange daily-price-limit model or actual limit-up history.",
+    "realRegimeValidation": "unknown"
+  },
+  "consumer": {
+    "path": "Original runStoredEvolutionDiagnostics -> runEvolutionDiagnostics.stage2CausalCycles -> private diagnostic event -> buildEvolutionReport.statistics.diagnostics",
+    "separateIds": "Original S2-A05 remains distinct from unchanged S4-A05; the original close study and S2-A01 adaptive report remain present.",
+    "identity": "Actual recursive diagnostic source closure includes the new helper and modified cycle module. Tests copy the actual closure and alter only each module's bytes; its old fingerprint is refused.",
+    "workerMetadata": "The existing three-module worker transport metadata stays unchanged; it is distinct from recursive algorithm diagnosis identity.",
+    "archive": "Summary/current/hash only. The existing2MiB private event cap and6000-observation research bound are unchanged."
+  },
+  "excludedClaims": [
+    "original41 D01 accepted",
+    "real independent financial contribution",
+    "profitable signal",
+    "real signal failure rate",
+    "live cycle validation",
+    "new workflow authorization",
+    "original141 acceptance",
+    "exact Lean or TA-Lib equivalence"
+  ],
+  "actions": {
+    "marketDataCalls": 0,
+    "newDependencies": 0,
+    "fees": 0,
+    "productionWrites": 0,
+    "notificationSends": 0,
+    "trades": 0,
+    "autoPromotion": false
+  }
+}

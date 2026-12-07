@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 remaining batch independent integration and conditional registration",
+  "preparedAtBeijing": "2026-12-08T02:07:31.922948+08:00",
+  "currentBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+  "baseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+  "localPreparedHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+  "formalBeforeMerge": 23,
+  "conditionalAfterRequiredGates": 25,
+  "denominator": 41,
+  "conditionalNewIds": [
+    "D01",
+    "D05"
+  ],
+  "remainingIds": [
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "C07",
+    "D02",
+    "D03",
+    "D07",
+    "E03",
+    "E05",
+    "F01",
+    "F02",
+    "F03",
+    "F05",
+    "F06",
+    "F07"
+  ],
+  "originalRequirementsUnchanged": 41,
+  "rawStatusCounts": {
+    "accepted": 20,
+    "pending": 14,
+    "blocked-required-external-evidence": 2,
+    "accepted-inherited": 5
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "bytes": 79338,
+      "sha256": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480",
+      "gitBlob": "caf89ded8bef9b3b6024aad6e74a3757dc79c584"
+    },
+    {
+      "path": "V6_BO/src/core/research-adaptive-moving-averages.js",
+      "bytes": 14253,
+      "sha256": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea",
+      "gitBlob": "dca5ac4fd84d3933f71686b4653b92862c8deeaa"
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "bytes": 13621,
+      "sha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b",
+      "gitBlob": "2344e62a3d1d3a1071884b343cbdf1d97aa03d47"
+    },
+    {
+      "path": "V6_BO/tests/research-stage2-adaptive-averages.test.js",
+      "bytes": 18234,
+      "sha256": "c1c12c1212c99157e90d2018261f71ac739f154d11dc2c4bc1678a0cd6edde20",
+      "gitBlob": "475eb173a97a53562edb12364715b584023eacbf"
+    },
+    {
+      "path": "V6_BO/tests/research-stage2-causal-mesa.test.js",
+      "bytes": 13490,
+      "sha256": "8883a95bf6c5c3fae91d2028cfc4d7a88493011e41c842d0da1023c1be20ac1d",
+      "gitBlob": "aca7f21126992be9ff3f7ee9375ed8d41defb378"
+    }
+  ],
+  "sourceUnchangedSinceLocalFullRegression": true,
+  "sourceUnchangedSinceFinalD01Review": true,
+  "inherited838": {
+    "scope": "Existing original141 documents and HANDOFF only; no product or workflow changes",
+    "preservedUnchanged": true,
+    "notCountedInOriginal41": true
+  },
+  "D01": {
+    "primaryEvidence": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d01-final-independent-review.json",
+    "disposition": "bounded offline retention; research-not-promoted",
+    "realDescriptiveDates": {
+      "adaptiveMA": 6,
+      "mesa": 88
+    },
+    "matureFinancialOutcomes": 0,
+    "historical136144120SubitemsFullyAccepted": false,
+    "subreceiptDeltaMeaning": "Subauthors did not change the authority ledger; root conditional registration follows independent review and remains subject to exact final gates."
+  },
+  "D05": {
+    "primaryEvidence": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d05-independent-integration-review.json",
+    "disposition": "original conditional lifecycle control",
+    "realPromotion": false,
+    "productionNativeReaderBound": false
+  },
+  "localFullRegression": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-gates-20261208/local-full-regression.json",
+  "frontend": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-gates-20261208/frontend-rebuild.json",
+  "versionPolicy": {
+    "existingAuthoritativeGate": "server.js / public/sw.js / public/nova/index.html consistency plus separate legacy byte locks",
+    "applicationVersion": "20261205aa",
+    "legacyVersion": "20261115dc",
+    "offlineAlgorithmIdentity": "Git bytes, formulaVersion, actual recursive diagnostic source closure"
+  },
+  "production": {
+    "scope": "previously authorized read-only gateway observations, not a new live probe",
+    "processSnapshotAsOfUTC": "2026-12-07T17:28:46Z",
+    "runtime": "Linux, Node22.13.1, node server.js, root, /workspace/v6-fayo",
+    "listener": "0.0.0.0:3000",
+    "userDeploymentClue": "Workboddy / WorkBuddy",
+    "externalBackendURL": "not-bound-by-current-allowed-metadata; QD_PUBLIC_URL masked by runtime identity tool",
+    "historicalStaticTarget": {
+      "origin": "https://af3c7822e6aafc135.app.workbuddy.host",
+      "owner": "retired",
+      "scope": "static-frontend-only; not proof of current Node backend address"
+    },
+    "fullProgramPublishRecord": "Existing 20261202 private deployment records describe publish.js for a program directory and start command; WorkBuddy is not asserted to be static-only",
+    "independentRecovery": "not certified after business process stops; embedded gateway does not supply that independent entry",
+    "renderWorkspaceAttribution": "not confirmed; not assumed",
+    "readOnlyCapability": true,
+    "controlledDeployRestartRollbackCapability": true,
+    "deployment": false,
+    "restart": false,
+    "rollback": false,
+    "messages": false,
+    "trades": false
+  },
+  "newFees": 0,
+  "newEnabledSources": 0,
+  "effectiveOn": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。",
+  "independentFinalViewsReview": {
+    "reviewer": "remaining_audit",
+    "decision": "pass: all41 original requirements unchanged; onlyD01/D05 conditional candidates; all16 original remaining entries stay pending",
+    "viewSha256": {
+      "increment-41-acceptance-ledger.json": "3cea1502f42f57e3c6b77808b861eae483d7e91ec70500c61db0c81013d8609a",
+      "increment-original41-current-20261207.json": "108bed11ed60a6809b8b3bbfd901250b84897fab915feb90f6ed87c540813c8f",
+      "increment-remaining-scope-20261207.json": "0dc66ff0e19bdc5c7f60c8e8b3ebebc3c540bcdf8311efa07364e9bb0150a4c1"
+    },
+    "D05EvidenceBindingsMatched": 16,
+    "noOriginal141ChangesAgainstCurrentBase": true
+  },
+  "D01PointerCorrection": {
+    "foundBy": "recover_outline narrow final-row review",
+    "priorPrimary": "increment-d01-adaptive-20261208/receipt.json",
+    "currentPrimary": "increment-research-original-exits-20261208/d01-final-independent-review.json",
+    "locations": [
+      "ledger.D01.lastEvidence",
+      "current.D01.evidence",
+      "current markdown D01 evidence"
+    ],
+    "historicalPhaseReceiptsPreserved": true
+  }
+}

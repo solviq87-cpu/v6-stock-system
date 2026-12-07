@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tests/factor-shadow-evolution.test.js",
+    "tests/factor-shadow-archive-audit.test.js",
+    "tests/native-strategy-experiment-lifecycle.test.js",
+    "tests/daily-pick-review.test.js",
+    "tests/pick-review-horizons.test.js"
+  ],
+  "cwd": "V6_BO",
+  "start": "2026-12-07T17:27:06.333737+00:00",
+  "seconds": 6.237714040005812,
+  "exitCode": 0,
+  "summary": [
+    "ℹ tests 103",
+    "ℹ suites 0",
+    "ℹ pass 103",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 6083.775678"
+  ],
+  "testTotals": {
+    "tests": 103,
+    "suites": 0,
+    "pass": 103,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 6083.775678
+  },
+  "testFiles": [
+    "factor-shadow-evolution.test.js",
+    "factor-shadow-archive-audit.test.js",
+    "native-strategy-experiment-lifecycle.test.js",
+    "daily-pick-review.test.js",
+    "pick-review-horizons.test.js"
+  ],
+  "logSha256": "e2c2de1bbccb0ed85a990948ca512b5cd1177f95b2dcc08fb1849fab4a395204",
+  "scope": "Original shadow, registry and frozen-pick consumers with isolated synthetic fixtures. No user experiment rerun or live state mutation; does not prove actual mature market results."
+}

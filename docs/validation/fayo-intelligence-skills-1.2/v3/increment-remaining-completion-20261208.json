@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 remaining continuation; original denominators",
+  "preparedAtBeijing": "2026-12-08T02:05:41.834127+08:00",
+  "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
+  "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
+  "preparedFromLocalHead": "f7da94a8cdbe9f275a4134ea062c7cd32d034cc0",
+  "formalAtPreparation": 23,
+  "candidateNewAcceptedIds": [
+    "D01",
+    "D05"
+  ],
+  "conditionalAccepted": 25,
+  "conditionalRemaining": 16,
+  "effectiveOn": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。",
+  "originalIds": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08"
+  ],
+  "allOriginalRequirementTextsUnchanged": true,
+  "runtimeChanges": [
+    "V6_BO/src/core/evolution-research-statistics.js",
+    "V6_BO/src/core/research-adaptive-moving-averages.js",
+    "V6_BO/src/core/research-causal-cycle.js"
+  ],
+  "newRuntimeFiles": [
+    "V6_BO/src/core/research-adaptive-moving-averages.js"
+  ],
+  "D01FinalIndependentReview": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d01-final-independent-review.json",
+  "D05IndependentReview": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d05-independent-integration-review.json",
+  "evidenceGroups": {
+    "B": [
+      "increment-b-receipt-identity-20261208/receipt-route-binding.json"
+    ],
+    "research": [
+      "increment-research-original-exits-20261208/original-exit-review.json",
+      "increment-research-original-exits-20261208/original-archive-readback.json"
+    ],
+    "delivery": [
+      "increment-delivery-observation-20261208/original-scope-review.json",
+      "increment-delivery-observation-20261208/observation.json",
+      "increment-delivery-observation-20261208/program-manifest.json",
+      "increment-delivery-observation-20261208/journal-receipts.json",
+      "increment-delivery-observation-20261208/gateway-event-summary.json"
+    ],
+    "D05": [
+      "increment-research-original-exits-20261208/d05-independent-integration-review.json",
+      "increment-research-original-exits-20261208/d05-original-consumers-execution.json"
+    ],
+    "D01": [
+      "increment-research-original-exits-20261208/d01-final-independent-review.json",
+      "increment-d01-cycle-20261208/receipt.json",
+      "increment-d01-adaptive-20261208/receipt.json",
+      "increment-d01-cycle-20261208/receipt.json",
+      "increment-d01-moving-average-20261208/receipt.json",
+      "increment-research-original-exits-20261208/d01-independent-scope-review-before-cycle.json"
+    ]
+  },
+  "production": {
+    "readOnlyDiagnosticsPerformed": true,
+    "deployment": false,
+    "restart": false,
+    "rollback": false,
+    "messages": false,
+    "trades": false,
+    "independentRecovery": "not-certified: gateway embedded in business process"
+  },
+  "newFees": 0,
+  "newEnabledDataSources": 0,
+  "original141ModifiedByThisBatch": false,
+  "formalFrontend": "No frontend input changed; original artifact identity must be rechecked against this exact candidate."
+}

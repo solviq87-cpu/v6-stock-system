@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: MAMA/FAMA at a fixed alpha match independent finite convolution from their explicit zero initial states
+ok 1 - MAMA/FAMA at a fixed alpha match independent finite convolution from their explicit zero initial states
+  ---
+  duration_ms: 40.382028
+  type: 'test'
+  ...
+# Subtest: lagged Hilbert stages, complex discriminator smoothing and variable-alpha outputs satisfy independent sum/product identities
+ok 2 - lagged Hilbert stages, complex discriminator smoothing and variable-alpha outputs satisfy independent sum/product identities
+  ---
+  duration_ms: 39.08573
+  type: 'test'
+  ...
+# Subtest: stationary known cycles are approximated within stated bounds; a constant input or out-of-range frequency is not a financial cycle certificate
+ok 3 - stationary known cycles are approximated within stated bounds; a constant input or out-of-range frequency is not a financial cycle certificate
+  ---
+  duration_ms: 10.98419
+  type: 'test'
+  ...
+# Subtest: prefixes never repaint, gaps restart all causal states, and arithmetic failure never destroys a prior valid prefix
+ok 4 - prefixes never repaint, gaps restart all causal states, and arithmetic failure never destroys a prior valid prefix
+  ---
+  duration_ms: 17.569538
+  type: 'test'
+  ...
+# Subtest: HL2 availability, field revisions and company-action/suspension gaps use the same original admission and cannot backdate a phase estimate
+ok 5 - HL2 availability, field revisions and company-action/suspension gaps use the same original admission and cannot backdate a phase estimate
+  ---
+  duration_ms: 33.958745
+  type: 'test'
+  ...
+# Subtest: MAMA/FAMA and SMA/EMA use the same mature dates; bounded summaries preserve the6000-bar denominator
+ok 6 - MAMA/FAMA and SMA/EMA use the same mature dates; bounded summaries preserve the6000-bar denominator
+  ---
+  duration_ms: 303.844386
+  type: 'test'
+  ...
+# Subtest: the original private producer and readback preserve S2-A05 separately from S4-A05 and the original close study
+ok 7 - the original private producer and readback preserve S2-A05 separately from S4-A05 and the original close study
+  ---
+  duration_ms: 1065.041064
+  type: 'test'
+  ...
+# Subtest: changing only the new adaptive file or the original cycle file invalidates the actual current diagnostic source closure
+ok 8 - changing only the new adaptive file or the original cycle file invalidates the actual current diagnostic source closure
+  ---
+  duration_ms: 674.623977
+  type: 'test'
+  ...
+# Subtest: A08 fixed probe episodes retain complete duration, censored runs and separate mature/reversion denominators
+ok 9 - A08 fixed probe episodes retain complete duration, censored runs and separate mature/reversion denominators
+  ---
+  duration_ms: 1.964826
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2409.956482

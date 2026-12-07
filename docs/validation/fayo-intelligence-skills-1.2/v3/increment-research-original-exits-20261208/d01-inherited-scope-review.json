@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "scope": "original41-D01-inherited-scope-only",
+  "baseline": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "noNewFormulaImplementation": true,
+  "noBigRegressionRerun": true,
+  "originalLedgersUnchanged": true,
+  "notWholeOriginal136144120Acceptance": true,
+  "originalAuthority": {
+    "exact120Selections": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/remaining-review.json#originalAuthority.original120.selected",
+    "note": "本轮后续读取找到了原120已保存逐条原文选段；本证据使用该不可变历史选段而非声称重新读取完整任务书。先前 before-cycle 文件关于只看矩阵的限制是当时范围，原文件保留。"
+  },
+  "families": [
+    {
+      "originalIds": [
+        "S2-B02"
+      ],
+      "family": "OHLC波动与跳空",
+      "original": "Parkinson、Garman–Klass、Rogers–Satchell、Yang–Zhang、实现波动及隔夜/日内独立公式；涨跌停、停牌、除权和不足样本标边界；不得冒充逐笔波动。",
+      "implementation": [
+        "V6_BO/src/core/ohlc-volatility-research.js"
+      ],
+      "evidence": [
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
+      ],
+      "inherited": "四估计手算三收益路径、独立成对样本方差、尺度不变、收益平方分解、日线实现路径标签；全前缀、缺失/停牌/除权/错日拒绝。",
+      "notEstablished": "逐笔波动、真实限幅/公司行为偏差、独立预测增量；原明确标记保持。",
+      "knownUnrepairedUniqueEngineering": null
+    },
+    {
+      "originalIds": [
+        "S2-B07"
+      ],
+      "family": "风险与路径质量全部具名范围",
+      "original": "Ulcer、下行半方差、偏度、峰度、ES/CVaR、回撤/恢复、特异波动、极端上涨后回落分布；估计窗、尾部样本、不确定性及重复扣分边界。",
+      "implementation": [
+        "V6_BO/src/core/ohlc-volatility-research.js",
+        "V6_BO/src/core/close-sequence-research.js",
+        "V6_BO/src/core/research-risk-adjusted-strength.js",
+        "V6_BO/src/core/evolution-research-statistics.js"
+      ],
+      "evidence": [
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/close-sequence-research.test.js",
+        "V6_BO/tests/research-risk-strength-boundaries.test.js",
+        "V6_BO/tests/evolution-statistics.test.js"
+      ],
+      "namedCoverage": [
+        {
+          "name": "Ulcer / empirical ES / underwater duration",
+          "scope": "原 OHLC 描述数学；ES 按5%经验质量部分边界权重，尾部等价观察不足5时未知。"
+        },
+        {
+          "name": "下行半方差",
+          "scope": "原 riskAdjustedStrength 的 downsideDeviation 是全窗 min(r,0)^2 均值开根；平方即原估计，样本与分母另列，不另造同公式。"
+        },
+        {
+          "name": "偏度 / 峰度",
+          "scope": "原 deflatedSharpe 使用总体中心矩并输出 skewness/kurtosis；独立 Python NormalDist/统计值对照在原测试。这里只继承数学，不称已有独立价格路径效力研究。"
+        },
+        {
+          "name": "回撤恢复",
+          "scope": "closeSequenceResearch 只在真实观察收盘恢复既有峰值时结段，下降/恢复时长和速度分列，未恢复不回填。"
+        },
+        {
+          "name": "特异 / 市场残差波动",
+          "scope": "原 riskAdjustedStrength 有市场回归残差风险公式和尺度/分母反例；当前原消费者无同期同源市场收益则 residualRisk=null，未排名。"
+        },
+        {
+          "name": "极端上涨后回落分布",
+          "scope": "未发现原冻结极端阈值、独立匹配事件分母及成熟真实分布。保留具名研究未验证；原 positiveRun3/priorHigh20 和最大上涨日贡献不能代称本项已跑。没有拟新增生产公式或用事后阈值改写档案。"
+        }
+      ],
+      "inherited": "上述已在公式及实际消费者直接继承；从未以两项旧回放冒充全部 B07 研究。",
+      "notEstablished": "最后一项真实条件分布及其他尾部/残差独立效力。原 S2-B07 仍为 partial-candidate；本审查不将其整项完成。",
+      "knownUnrepairedUniqueEngineering": null,
+      "retainedNamedResearch": "extreme-rise-then-reversal-distribution-unverified; fixed original event protocol and timely independent outcomes required before any effect claim"
+    },
+    {
+      "originalIds": [
+        "S3-A01",
+        "S3-A02",
+        "S3-A03",
+        "S3-A04",
+        "S3-A05",
+        "S3-A06",
+        "S3-A07",
+        "S3-A08"
+      ],
+      "family": "原价格路径、相关性、熵和响应",
+      "implementation": [
+        "V6_BO/src/core/close-sequence-research.js",
+        "V6_BO/src/core/close-response-replay.js"
+      ],
+      "evidence": [
+        "docs/validation/fayo-stage3/AD-methods.md",
+        "docs/validation/fayo-stage3/AD-reference.json",
+        "docs/validation/fayo-stage3/AD-archive.json",
+        "docs/validation/fayo-stage3/AD.tsv",
+        "V6_BO/tests/close-sequence-research.test.js"
+      ],
+      "inherited": "真实120日归档的 statsmodels/arch 同口径数学对照；Ljung–Box最大误差7.593925488436071e-14，重叠方差比误差1.6653345369377348e-15；零收益断段、相等三元组单列、真实恢复日、日历/停牌/缺口/未来/错股/未收盘拒绝。",
+      "notEstablished": "真实行业/波动/制度匹配增量、稳健显著性、熵预测力、高级特征去重、流动性分层、完整成交额/市场宽度、事前盘中提前量；原单股回顾不是 OOS。",
+      "A08Boundary": "旧 positiveRun3/priorHigh20 的历史持续期/后1/3/5观察方向已在，原时点可用为0；新候选探针由新增 A08 证据单列，互不改名。",
+      "knownUnrepairedUniqueEngineering": null
+    },
+    {
+      "originalIds": [
+        "S4-A01"
+      ],
+      "family": "RSRS",
+      "implementation": [
+        "V6_BO/src/core/research-rsrs.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "evidence": [
+        "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/review.json"
+      ],
+      "inherited": "独立成对 OLS 与总体方差验257窗、212非零标准化；手算 slope6/5、R²4/5。当前拟合排除在历史标准化之外，常量低价拒绝，常量高价零斜率保留，最新有效历史截窗。",
+      "notEstablished": "同股票池简单趋势/突破基线的独立真实增量；近零阈值全参数认证。",
+      "knownUnrepairedUniqueEngineering": null
+    },
+    {
+      "originalIds": [
+        "S4-A02"
+      ],
+      "family": "Theil–Sen",
+      "implementation": [
+        "V6_BO/src/core/research-theil-sen.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "evidence": [
+        "V6_BO/tests/research-stage4-indicators-a.test.js"
+      ],
+      "inherited": "原[1,2,4,8]的成对中位数13/6，OLS同窗、单个异常价格、窗口>200拒绝、重复日期与不足历史；实际消费者4组601根上限且Theil–Sen取最后30。",
+      "notEstablished": "真实异常价格与公司行为资料和独立增量；不宣称全市场适用。",
+      "knownUnrepairedUniqueEngineering": null
+    },
+    {
+      "originalIds": [
+        "S4-A03",
+        "S4-A05-existing-bandpass"
+      ],
+      "family": "原因果 Kalman / EMA / 带通",
+      "implementation": [
+        "V6_BO/src/core/research-kalman-trend.js",
+        "V6_BO/src/core/research-causal-cycle.js"
+      ],
+      "evidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+        "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+        "V6_BO/tests/research-stage4-indicator-failure.test.js"
+      ],
+      "inherited": "Joseph通用矩阵954状态；EMA闭式阶跃首次越阈；带通极点/脉冲卷积及复频响；原启动、前缀防重绘/缺失仅预测/整体失败不冒用前缀及真实原normalizer/journal。",
+      "notEstablished": "真实误报、同口径生产耗时、独立效果；带通period20增益约10.987而非单位增益，主相位提前不是回填权限。",
+      "knownUnrepairedUniqueEngineering": null,
+      "finalCandidateRequirement": "新增MAMA/FAMA/Hilbert不得替换原函数体；最终审查另核原前缀字节保留。"
+    },
+    {
+      "originalIds": [
+        "S4-A04"
+      ],
+      "family": "固定宽度分数阶差分",
+      "implementation": [
+        "V6_BO/src/core/research-fracdiff.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "evidence": [
+        "V6_BO/tests/research-stage4-indicators-a2.test.js",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/review.json"
+      ],
+      "inherited": "非整数广义二项式 BigInt独立产品与半阶中央二项式闭式；五组阈值、严格小于截断、正序卷积、宽度±1首成熟、null/NaN/Infinity拒绝。原消费者只用预设默认 d/tau，canTrain=false。",
+      "notEstablished": "真实平稳性/信息保留/训练选参/预测增益；固定数学默认不冒充训练结果，也不替换复权价或账本。",
+      "knownUnrepairedUniqueEngineering": null
+    },
+    {
+      "originalIds": [
+        "S4-A06",
+        "S4-A07",
+        "S4-A08"
+      ],
+      "family": "分窗动量、FIP、风险调整强度",
+      "implementation": [
+        "V6_BO/src/core/research-momentum-split.js",
+        "V6_BO/src/core/research-fip.js",
+        "V6_BO/src/core/research-risk-adjusted-strength.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "evidence": [
+        "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "V6_BO/tests/research-risk-strength-boundaries.test.js"
+      ],
+      "inherited": "253观察长/近月分列与缺历史拒绝；FIP渐进/跳跃同收益、零日计数；风险近零/平价/残差尺度/溢出边界。原消费者仍保留缺制度限幅日数与缺同期市场输入为null，未排名。",
+      "notEstablished": "真实上市/交易日/逐日制度、同期同源市场输入及RPS/路径去重增量。",
+      "knownUnrepairedUniqueEngineering": null
+    },
+    {
+      "originalIds": [
+        "S4-E01"
+      ],
+      "family": "趋势扫描成熟标签",
+      "implementation": [
+        "V6_BO/src/core/research-trend-scan-labels.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "evidence": [
+        "docs/validation/fayo-stage4-20261203/label-maturity.md",
+        "V6_BO/tests/research-stage4-e01-d07.test.js",
+        "V6_BO/tests/research-stage4-label-maturity.test.js"
+      ],
+      "inherited": "最远搜索窗终点用作labelKnownIndex；短窗获胜仍不提前成熟，未成熟拒绝、之后未来扰动不改已成熟值、对数差防溢出；原消费者mature-label-only/canTrain=false。",
+      "notEstablished": "统计假设与独立预测收益；盲态/模型研究仍关联原C07/D03/F07，不另加任务。",
+      "knownUnrepairedUniqueEngineering": null
+    },
+    {
+      "originalIds": [
+        "D01-statistical-robustness-inherited"
+      ],
+      "family": "原统计稳健消费者",
+      "implementation": [
+        "V6_BO/src/core/evolution-research-statistics.js"
+      ],
+      "evidence": [
+        "V6_BO/tests/evolution-statistics.test.js"
+      ],
+      "inherited": "原DSR的试验历史/独立观测门禁和独立数值，PBO精确稳定/反转反例，blockBootstrap种子/块长度及不足样本，原共同成熟矩阵/重叠样本不复利。",
+      "notEstablished": "没有足够真实完整试验史/独立成熟共同矩阵，不生成过拟合认证或晋级理由。",
+      "knownUnrepairedUniqueEngineering": null
+    }
+  ],
+  "interpretation": {
+    "knownRuntimeMathClaim": "未定位上述继承代码中的新可达数学错误；只对实际已读范围作结论，不宣称全参数或全市场完备。",
+    "retainedResearchClaim": "缺真实原协议/同口径输入/成熟样本的具体研究维持未验证，不能写成已跑、无增量价值或正式产品完成。",
+    "boundedD01Exit": "最终 D01 结论须同时读新增自适应/周期/A08准确源码与独立证据；此文件不单独签整项。"
+  }
+}
