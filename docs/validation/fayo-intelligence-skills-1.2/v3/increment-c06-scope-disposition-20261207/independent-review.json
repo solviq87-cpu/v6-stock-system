@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "originalId": "41-C06",
+  "kind": "independent-second-readonly-scope-review",
+  "reviewedAtBeijing": "2026-12-07T22:40:04.429358+08:00",
+  "baseline": {
+    "root": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "status": ""
+  },
+  "originalTaskbook": {
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "version": 0,
+    "totalLines": 235,
+    "line": 150,
+    "fullDefinition": "A股成交规则的独有研究验证。继承已有T+1、费用、开盘涨跌停门禁、数量守恒、部分成交及前日流动性模型；核对历史交易日及制度版本、股/手、申报价格、停复牌、除权、最小价格单位、卖出可用量、费用和滑点。尚无当日真实盘口时，不把前日流动性近似当实际可成交。退出：制度版本和反例、独立模拟账务及风险边界；不放宽原四连板与实时15秒门禁。"
+  },
+  "candidateReview": {
+    "path": "/workspace/scratch/8f1e751c040a/review-c06-scope.json",
+    "sha256": "366ccdd5463f4cd0cc3942a32c1c1c0712c56582bdcc9677e4969cfdd2968379"
+  },
+  "conclusion": {
+    "scopeBlocker": false,
+    "newRuntimeCodeRequired": false,
+    "engineeringExitSupported": true,
+    "formalCountDeltaByThisReview": 0,
+    "scope": "原C06有界研究工程退出，实际成交/逐证券全历史/独立OOS不认证",
+    "recommendation": "可以进入后续仅docs登记原C06的候选；本审查不修改836、不修改账本或代签最终CI/合并。",
+    "reason": "原C06定义明示研究近似，并以制度版本与反例、独立账务及风险边界为退出。已有工程与来源反例现用原实验登记、比较、账务消费者按确切范围处置；缺事实保持unknown/研究未认证，没有删减明示原退出要求。"
+  },
+  "independentlyChecked": {
+    "originalDefinitionReRead": true,
+    "manifestByteShaAndBlobMatches": {
+      "matched": 30,
+      "total": 30
+    },
+    "sameAs834TestedSource": {
+      "testedCommit": "9b08b3c928bc753d1b4e87b03ad413da478ce914",
+      "matched": 28,
+      "totalClaimedInherited": 28,
+      "method": "逐文件git show testedCommit:path计算SHA，对照30项清单中matches834TestedSource=true的28项，全部一致"
+    },
+    "boundedReadback": {
+      "path": "/workspace/scratch/8f1e751c040a/c06-scope-readback.json",
+      "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+      "matchesCandidate": true,
+      "independentlyRerun": false,
+      "kind": "读已有原runner/journal范围观察，2025自然日期夹具不能证明交易日历/真实证券事实"
+    },
+    "riskEntryAndPublication": "paper-application-service.js:40-58,395,427，原自动报价15秒且最终写入前复核；112-116把复核传给atomicWrite.beforeRename。手动350行180秒保持独立合同，不能总称全部15秒。",
+    "fourBoardGate": "myrules.js:219,275，maxLianBan=4且lb>=4出局；同834源码未改。",
+    "historicalRejection": "historical-session.js:35-98明确状态unknown、declared subcent、no-limit模型不适用及矛盾上下限拒绝；legacy近似保留executionCertified=false。",
+    "versionAndFeeScope": "research-trading-rule-evidence.js固定2026-07-06至2026-12-03及原字节hash/observedAt；超界或首次观察前明确不同状态。trading-fees.js:11-23核版本/生效日并拒绝已声明knownAt晚于开盘；knownAt可省略的旧研究不冒充真实历史费率。",
+    "counterexamplesRead": "c06-paper-rule-boundary.test.js原真实HTTP（隔离fixture）：STAR<200拒绝，合法300与100+100部分成交保留；明确未复权分价及别名拒绝，ETF与legacy数学保留；旧快照重开幂等逐字节不变。"
+  },
+  "remainingFinalGates": [
+    "后续最终准确head原CI和必要浏览器门禁成功，绑定相同测试/合并树并正常合并后才生效",
+    "登记应保留工程/有限官方解释/研究近似/未知范围四层及未认证事实；不得合并为真实可成交、全市场制度或OOS通过"
+  ],
+  "noAdditionalProofNeededForThisEngineeringExit": [
+    "不要求新付费数据、真实订单簿或真实成交",
+    "不要求扩到BSE/所有证券所有历史，未声称范围继续unknown",
+    "不要求把研究suite窗口称独立OOS；C07/D03/D05另保留"
+  ],
+  "whyPriorPendingCanChange": "旧current-scope-review保留的最小剩余是范围处置和准确整合，两个HTTP缺陷已在834修复。新候选对同一原实验ID/dataset/protocol/source/日期及实际journal读回完成有界处置；不是仅更新reviewedThrough或把unknown改成绿色。",
+  "operations": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "original141Writes": false,
+    "productionOperations": false,
+    "providerRequests": false,
+    "upstreamMessages": false,
+    "newCosts": 0
+  }
+}

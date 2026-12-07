@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "originalTaskId": "S2-A01",
+  "original41Id": "D01",
+  "kind": "maximum-original-input-budget-and-actual-store-readback",
+  "maximumEventBytes": 2097152,
+  "source": "isolated deterministic synthetic data; no market or source-admission claim",
+  "scope": "Actual original runEvolutionDiagnostics fallback history path, then actual private appendEvent/readEvents. Full S2 input is retained; the unrelated ledger fixture uses its last three bars and one existing baseline sensitivity scenario to bound this storage check.",
+  "cases": [
+    {
+      "stocks": 20,
+      "barsPerStock": 300,
+      "totalInputBars": 6000,
+      "queryAsOf": 1729929600000,
+      "inputFrom": "2024-01-01",
+      "inputThrough": "2024-10-26",
+      "fullSeriesBytes": 1616123,
+      "summaryBytes": 63125,
+      "originalResultBytes": 301182,
+      "currentResultBytes": 364331,
+      "priorEventBytes": 301648,
+      "eventBytes": 364861,
+      "unchangedEventLimit": 2097152,
+      "allSampleDenominatorsVerified": true,
+      "allSummaryFieldsMatchFullCalculation": true,
+      "commonObservationsPerStock": 243,
+      "actualPrivateReadbackEqual": true,
+      "readbackEventHash": "2abd58b7072c429330d3c4f087e3c7669db1a1d92ab22d0fe42bd063ba5b2216",
+      "note": "Expanded output is omitted, not input rows or common-date denominators. This is a synthetic capacity check, not certification of every unrelated result payload."
+    },
+    {
+      "stocks": 10,
+      "barsPerStock": 600,
+      "totalInputBars": 6000,
+      "queryAsOf": 1755849600000,
+      "inputFrom": "2024-01-01",
+      "inputThrough": "2025-08-22",
+      "fullSeriesBytes": 1566293,
+      "summaryBytes": 31611,
+      "originalResultBytes": 162818,
+      "currentResultBytes": 194453,
+      "priorEventBytes": 163284,
+      "eventBytes": 194983,
+      "unchangedEventLimit": 2097152,
+      "allSampleDenominatorsVerified": true,
+      "allSummaryFieldsMatchFullCalculation": true,
+      "commonObservationsPerStock": 543,
+      "actualPrivateReadbackEqual": true,
+      "readbackEventHash": "d63ee5bc3ada41265deb7d907c7b506bb6f2dbcac6787ebc95a5f5139c79ab39",
+      "note": "Expanded output is omitted, not input rows or common-date denominators. This is a synthetic capacity check, not certification of every unrelated result payload."
+    }
+  ],
+  "sources": [
+    {
+      "path": "V6_BO/src/core/research-moving-average-comparison.js",
+      "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "sha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+    }
+  ]
+}

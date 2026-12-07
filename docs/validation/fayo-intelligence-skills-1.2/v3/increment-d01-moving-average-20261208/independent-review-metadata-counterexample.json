@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "kind": "pre-fix-independent-counterexample",
+  "originalTaskId": "S2-A01",
+  "reviewer": "/root/review_837_candidate/review_ma_math",
+  "sourceSha256": "466de4ee364e779bc11b185442714eb0c7030a7cdb1e6dc9230eb644711a7aed",
+  "cases": [
+    {
+      "field": "volume",
+      "value": null,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    },
+    {
+      "field": "volume",
+      "value": "NaN (numeric nonfinite)",
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    },
+    {
+      "field": "volume",
+      "value": "0",
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    },
+    {
+      "field": "volume",
+      "value": -1,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    },
+    {
+      "field": "volume",
+      "value": {},
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    },
+    {
+      "field": "quality",
+      "value": null,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    },
+    {
+      "field": "feed",
+      "value": "unknown",
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    },
+    {
+      "field": "provenance",
+      "value": [],
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null
+      }
+    }
+  ],
+  "resolution": "Only explicitly supplied malformed volume or bar-level quality/feed/provenance metadata becomes unknown. Missing volume/metadata does not gain a new requirement; no change to event-level provenance."
+}

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/workbuddy-static-publisher.test.js"
+  ],
+  "startedAtUTC": "2026-12-07T16:12:14.366602+00:00",
+  "elapsedSeconds": 11.850952535001852,
+  "exitCode": 0
+}

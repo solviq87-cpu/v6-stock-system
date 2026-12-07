@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-readonly-current-remaining-review",
+  "reviewedAtBeijing": "2026-12-07T22:40:04.429358+08:00",
+  "baseline": {
+    "root": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "status": ""
+  },
+  "originalTaskbook": {
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "version": 0,
+    "totalLines": 235
+  },
+  "overall": {
+    "newRuntimeDefectConfirmed": false,
+    "newCodeRecommended": false,
+    "ledgerChanges": false,
+    "formalCountDelta": 0,
+    "disposition": "现有研究拒绝、诊断和原学习审批链可继承。不能把闭锁本身当成独立样本外效力证明；本审查不将 C07/D03/D05 涂绿，不建立第二套实验或生命周期。",
+    "validationPerformed": "只读原定义、现有生产者/消费者与原测试；本轮没有重跑测试、建立真实研究样本或进行生产操作。"
+  },
+  "items": [
+    {
+      "originalId": "41-C07",
+      "originalLine": 151,
+      "originalDefinition": "公平基准、盲测与样本外。复用既有回测、实验、历史研究和原策略注册，补齐历史股票池、训练截止、验证/测试隔离、封存预测、全样本/失败样本、基准、成本、交易限制和统计区间。确认无未来函数、幸存者偏差的已知风险及模型历史记忆局限；不同市场环境分开。退出：独立样本外证据足够才允许研究排名/晋级；否则保持研究状态和真实不确定性。",
+      "engineeringAlreadyPresent": [
+        "native-strategy-experiment 原注册冻结 dataset/config/日期/证券/源码观察/四策略版本/实验ID；archiveReportReadable拒绝参数、数据、资金及权限错配，原journal保留历史。classification 明确 historical-replay-not-blind-or-prospective-certification，rankingAuthorized/autoPromotion/verifiedLive均false。",
+        "research-validation-suite 把原显式日历、逐时点股票池、权益、费表及风险门禁传入每折原ledgerBacktest；固定输入SHA和配置，保留成本压力与阻断样本。明确 optimizedOnTraining=false，gap只是评估窗口/预热边界，不宣称完成模型训练隔离。",
+        "原unified-strategy-project实际调用native runner、独立portfolio与strategyHealth；gate.eligible固定false，strategyComparison.eligibleForPromotion/pointInTimeCertified/rankingAuthorized=false。真实来源和持续独立样本未验时不晋级。"
+      ],
+      "actualConsumers": [
+        "V6_BO/src/core/native-strategy-experiment.js:70-125,register/run/read lifecycle",
+        "V6_BO/src/core/unified-strategy-project.js:13-33",
+        "V6_BO/src/core/strategy-portfolio-lab.js:379-402"
+      ],
+      "notDoneOrNotProven": [
+        "本次所读回执不包含与原实验身份匹配的独立真实盲测或前瞻封存预测认证；没有据此批准研究名次。",
+        "实际逐时点历史股票池/退市失败样本覆盖、训练截止/模型历史记忆、完整同窗市场环境和独立统计效力不能由固定夹具或研究窗口名字推出。",
+        "evaluateResearchSuite是已有离线评估接口；本次没有发现原任务要求但缺失的在线消费者，因此不能以未接新UI为理由新增功能。"
+      ],
+      "externalDataBlockers": [
+        "合法可审计的真实历史数据/逐时点证券主数据及完整失败样本",
+        "研究开始前已冻结的训练、留出、预测、比较基准和检验协议",
+        "足够独立样本及对应来源/版本/窗口/成本/限制证据"
+      ],
+      "minimumNextStep": "沿原注册/原日志固定一份确实已获准的数据及事前研究协议，再逐项记录已覆盖与未知；在这些证据出现前维持研究不晋级，复用现有拒绝，不写第二套回测或时间隔离。",
+      "acceptanceRecommendation": "pending; 工程拒绝可继承，独立研究效力未认证；本次不建议正式增计。"
+    },
+    {
+      "originalId": "41-D03",
+      "originalLine": 158,
+      "originalDefinition": "模型评价、标签、反证和统计。原成熟标签/因果时点/数值边界已做部分继承；补齐剩余独有的配对基准、分层样本外、重叠标签、时间错位安慰剂、条件排列、概率校准、排序质量、样本权重、极端值和分布外拒绝。退出：固定数据/版本/窗口、独立可复现实验、结果及不确定性；不自动改正式策略参数。",
+      "engineeringAlreadyPresent": [
+        "research-stage4-validation-review通过原evolution-research-statistics真实调用；同asOf、同五日成熟期、同candidate outcome、同成本/版本/来源/证据身份构造配对，任一冲突拒绝整组，按信号日聚类并保留重叠依赖/HAC和不确定性。",
+        "原numeric模型/原numericScore训练定义与缺失/零分开；当前评分输入不重拟合历史，OOD拒绝；原冻结candidate train/test切割及source quarantine复用。",
+        "E06/F01/F02分别明确no-original-matching-event-probability-producer、real-event-window-and-predeclared-cluster-preserving-placebo-not-supplied、exchangeability-strata-and-preregistered-test-not-supplied。这里的编号是原stage4编号，不能错映为当前41同名编号。",
+        "所有结果researchOnly；canTrain/canTrade/canNotify/productionWeightsChanged/autoPromotion/independentEffectVerified=false；配对及interaction均independentTestVerified=false。"
+      ],
+      "actualConsumers": [
+        "V6_BO/src/core/evolution-research-statistics.js:805",
+        "V6_BO/src/core/intelligence-evolution.js:196-208",
+        "V6_BO/src/core/research-stage4-validation-review.js:25-69,71-116,117-172"
+      ],
+      "notDoneOrNotProven": [
+        "匹配同一事件与窗口的原概率生产者尚缺，不能以方向/分数伪造概率校准。",
+        "真实事件窗及事前保簇时间安慰剂协议、交换性分层与条件排列预注册未提供；现有数学helper不等于真实业务独立实验。",
+        "当前诊断/夹具验证未给出固定真实数据和独立留出下的完整效力结论；描述统计不得冒充验证通过。"
+      ],
+      "externalDataBlockers": [
+        "真实匹配事件/成熟标签及概率输出的同一研究身份",
+        "事前事件/时间错位/交换性假设和独立留出协议",
+        "固定可复现数据、模型版本和统计窗口，完整结果与不确定性"
+      ],
+      "minimumNextStep": "归档原stage4数学与现有消费者映射，保留三类明确unknown；只有原概率/事件设计实际具备后，才用原helper跑独立研究，不新增虚构概率卡或事后挑选检验。",
+      "acceptanceRecommendation": "pending; 已接的诊断与拒绝可继承，原退出仍要求独立可复现实验及结果。"
+    },
+    {
+      "originalId": "41-D05",
+      "originalLine": 160,
+      "originalDefinition": "新旧策略竞争及生命周期。沿原四套策略注册、候选研究及发布管理，核查版本、研究/影子/候选/正式状态、对照与退役、晋级失败回退；只补V3真正独有的Champion-Challenger控制和证据，不重复原141策略治理。退出：同窗真实增益、成本及风险合格后才受控审批；历史策略及原版本可以读回，自动优化不得直接生产生效。",
+      "engineeringAlreadyPresent": [
+        "strategyHealth沿四个原system分开核窗口、版本和native holdout/portfolio/hash完整性；最小20成熟交易等证据不足时insufficient-evidence，差表现只提出manual-risk/manual-weakness review，automaticRetirement/changesProduction/canApprove/liveEligible=false。",
+        "原learning-profile-registry冻结输入和plan，training/validation/holdout固定且验证选优不看测试；promote重算验证/holdout并核修订、历史、权限及可选市场门禁。原rollback保留历史并禁止退回候选直接重晋级；activeProfile/applyActiveProfile只供同来源冻结留出后的新研究数据。实际scripts/adaptive-research.js读取并应用，canTrade=false。",
+        "原Nova learningAction五关+人工decision仍是唯一候选审批；基线变更、指纹篡改、测试样本及撤销来源拒绝。learningGovernanceReview从原候选/版本回读历史时点，显示待审批/驳回/批准身份与撤销复核，不授予新审批，不自动rollback/promotion，不修改生产权重。",
+        "原前端学习页实际展示治理结果；原src/research/shortline/engine.mjs调learningAction，自动流程只生成候选，人工审批保存原版本。没有发现需要新建生命周期或重复141的缺失消费者。"
+      ],
+      "actualConsumers": [
+        "V6_BO/src/core/unified-strategy-project.js:24",
+        "V6_BO/src/core/strategy-health-monitor.js:117-182",
+        "V6_BO/src/core/learning-profile-registry.js:147-211",
+        "V6_BO/scripts/adaptive-research.js:8",
+        "V6_BO/public/nova/shortline/learning.mjs:357-394,520-559,644-648",
+        "V6_BO/src/research/shortline/engine.mjs:13,32-34"
+      ],
+      "notDoneOrNotProven": [
+        "本次所查范围没有当前候选同窗真实净增益、独立样本、成本与风险合格的完整证据，不能因此批准新正式策略。",
+        "没有确认V3独有而现有治理尚未覆盖的可达漏洞；不能把原141已实现治理再次开发或计为新产出。"
+      ],
+      "externalDataBlockers": [
+        "与原候选/基线版本完全匹配的同窗真实成熟样本",
+        "预先固定的成本/风险标准和独立净增益结果",
+        "在原入口保存的实际人工审批及必要后续观察"
+      ],
+      "minimumNextStep": "复用原注册/冻结候选/手动审批/历史及回退回执记录具体候选；没有独立增益证据时保持研究或待审批，不改生产参数；只有明确原V3缺口/反例时才提交代码。",
+      "acceptanceRecommendation": "pending; 原工程门禁与历史回读可继承，研究不晋级单列，不因存在审批按钮而认证真实增益。"
+    }
+  ],
+  "originalDispositionRule": {
+    "line116": "研究不晋级/明确不适用：保留研究成果或正式不准入证据；符合原任务允许的范围才结案。",
+    "line205": "交叉引用/不适用/研究不晋级单独标注处置依据，不涂成虚假绿色功能。"
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "bytes": 20508,
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec"
+    },
+    {
+      "path": "V6_BO/src/core/research-validation-suite.js",
+      "bytes": 6039,
+      "sha256": "d1f4bbd7ee830130b19256f1b9cc4b34e412ce059116119e7d3ce5a7d797804c"
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-validation-review.js",
+      "bytes": 19219,
+      "sha256": "13f03b1c7ea0ab311144fab1ad22ca951481db152aada3e1049b1479ac628660"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "bytes": 17290,
+      "sha256": "509193eb608ec3a53993926eab51590f8decc9624ba8636fb6faebfe2c610378"
+    },
+    {
+      "path": "V6_BO/src/core/unified-strategy-project.js",
+      "bytes": 3037,
+      "sha256": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea"
+    },
+    {
+      "path": "V6_BO/src/core/learning-profile-registry.js",
+      "bytes": 25709,
+      "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6"
+    },
+    {
+      "path": "V6_BO/scripts/adaptive-research.js",
+      "bytes": 2335,
+      "sha256": "9e1e54449f042a4d0d22076635cba3f8d55b31684e61194bb96672ac34a2caac"
+    },
+    {
+      "path": "V6_BO/scripts/learning-profile.js",
+      "bytes": 1740,
+      "sha256": "7d9980f456257805072731c16f23413e91e3b74e58b09d3ea0266a4ae44c7836"
+    },
+    {
+      "path": "V6_BO/public/nova/shortline/learning.mjs",
+      "bytes": 78275,
+      "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238"
+    },
+    {
+      "path": "V6_BO/src/research/shortline/engine.mjs",
+      "bytes": 2230,
+      "sha256": "13d9a3771a6f99f334fb06f0e20a1035aeff8cc590e1fd3e9eee80483c13430c"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "bytes": 77423,
+      "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34"
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "bytes": 25689,
+      "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61"
+    },
+    {
+      "path": "V6_BO/tests/research-validation-suite.test.js",
+      "bytes": 7076,
+      "sha256": "9d52957210236b28d02e9a90e2bd2c4e14a55638d3c6053957ae0e091b2268ef"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-validation-review.test.js",
+      "bytes": 8969,
+      "sha256": "ccf3732ca63bebd6880255b0f94a42cd12ccdfaec803dad8e601cf2ac5f10759"
+    },
+    {
+      "path": "V6_BO/tests/strategy-governance-review.test.js",
+      "bytes": 6877,
+      "sha256": "ffcde6c1789fe0b9f63ff43197b484ecae697869244be838d73377b360680367"
+    },
+    {
+      "path": "V6_BO/tests/fayo-learning-governance-review.test.js",
+      "bytes": 4194,
+      "sha256": "c8def38239e6dc8d3fca0074a28d7b58cdac7d92993d1b570f3bfcef3e1bb02f"
+    }
+  ],
+  "operations": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "original141Writes": false,
+    "productionOperations": false,
+    "providerRequests": false,
+    "upstreamMessages": false,
+    "newCosts": 0
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "originalId": "41-C06",
+  "kind": "final-docs-and-original-evidence-readonly-review",
+  "reviewedAtBeijing": "2026-12-07T22:54:47.772766+08:00",
+  "reviewedWorktree": {
+    "root": "/workspace/scratch/8f1e751c040a/original41-next",
+    "head": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "headTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "runtimeSourceChangedByReviewer": false
+  },
+  "reviewedDocuments": [
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/README.md",
+      "bytes": 3850,
+      "sha256": "c25b51ab6937574d47b611ba5bd20be4f828ceae67c9f03da6a82daf04cd3d53"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/manifest.json",
+      "bytes": 1789,
+      "sha256": "551332721ee9ebeea29e1bc84a7e314fb38409ddd8e9eeb6cc930b02e1d3da10"
+    }
+  ],
+  "conclusion": {
+    "engineeringExitSupported": true,
+    "runtimeBlocker": false,
+    "documentationBlocker": false,
+    "newRuntimeCodeRequired": false,
+    "newExecutionRequiredByThisReview": false,
+    "formalCountChangedByThisReview": false,
+    "formalTaskDeltaRecommendedAfterFinalGates": 1,
+    "recommendation": "原C06可按其原定义登记有界研究工程退出。准确候选门禁、同树正常合并和正式账本生效由根执行。本审查不把真实现场、逐证券全历史、实际可成交或独立OOS计作完成。"
+  },
+  "originalDefinition": {
+    "taskbook": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "line": 150,
+    "engineeringExit": "制度版本和反例、独立模拟账务及风险边界；不放宽原四连板与实时15秒门禁。",
+    "allowedApproximation": "尚无当日真实盘口时，不把前日流动性近似当实际可成交。",
+    "dispositionBoundary": "原116/205行允许符合原任务范围的研究不晋级处置，不能仅以保留unknown替代缺失工程。此处工程证据与未认证事实分开登记。"
+  },
+  "exitRequirementMapping": [
+    {
+      "requirement": "制度版本和反例",
+      "evidence": "原官方字节/observedAt/有限日期范围、历史显式未知/无涨跌幅/分价与矛盾边界反例、#834已修复的STAR最低数量与声明分价缺陷；旧回执与测试源码继承。",
+      "scope": "有限条文解释和研究模型合同，不认证逐证券真实制度、实际通道或所有历史时期。"
+    },
+    {
+      "requirement": "独立模拟账务",
+      "evidence": "原native-strategy-experiment、unified-strategy-project、strategy-portfolio-lab及原journal消费者冻结证券/日期、dataset/config/protocol/执行模型/成本身份；原C03-C05已验账务与反例继承。",
+      "scope": "44自然日期固定软件夹具只证明原消费者范围，不证明2025真实交易日历、实际账户收益或2026规则适用该夹具。"
+    },
+    {
+      "requirement": "风险边界与原门禁不放宽",
+      "evidence": "30项原源码/测试/回执身份保持；自动15秒与最终发布复核、四连板门禁未变；原手动180秒合同独立说明。",
+      "scope": "没有增加交易、发送、正式参数或生产许可；真实盘口和前日流动性近似继续区分。"
+    }
+  ],
+  "preservedBoundaries": {
+    "official": "README已区分reviewed date range与observedAt，checkedAt早于observedAt保持source-observed-after-asof；不延长reviewedThrough或倒填知识。",
+    "unknown": "缺少通道或停复牌事实，以及不支持日期/市场范围，仍unknown/unavailable；显式未知、冲突或不适用按原消费者拒绝。",
+    "legacyAndApproximation": "未声明legacy研究数学、前日量近似和ETF 0.001原合同保留；明确未复权A股非整数分的拒绝范围已准确限定。",
+    "actualExecution": "真实证券历史、实际盘口、真实送单/成交、收费真实性、完整北交资料和生产放行均未认证。",
+    "oos": "没有把研究套件或44自然日期夹具计为独立OOS。"
+  },
+  "verification": {
+    "manifestEntriesMatched": 5,
+    "manifestEntriesTotal": 5,
+    "originalScratchByteMatches": 5,
+    "sourceManifestMatched": 30,
+    "sourceManifestTotal": 30,
+    "sourceManifestChecks": [
+      {
+        "path": "V6_BO/src/core/native-strategy-experiment.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/unified-strategy-project.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/unified-run-audit.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/historical-validation.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/strategy/model-experiment.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-session.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/research-trading-rule-evidence.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/research-order-session-rules.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/research-price-cage.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/research-calendar-source.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/config/research-calendar-2026.json",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/paper-application-service.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/paper-fill-evidence.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/paper-account-ledger.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/trading-fees.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/execution-risk.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/a-share-price-limit.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/myrules.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/src/core/corporate-settlements.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/tests/phase4-execution-limit-integrity.test.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/tests/native-strategy-experiment.test.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "V6_BO/tests/stage4-trading-rule-evidence.test.js",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-paper-boundary-20261207.json",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-exit-review-20261207.json",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      },
+      {
+        "path": "docs/validation/fayo-stage4-20261203/account-close.rules.md",
+        "bytesMatch": true,
+        "sha256Match": true,
+        "gitBlobMatch": true
+      }
+    ],
+    "evidenceChecks": [
+      {
+        "relativePath": "review-c06-scope.json",
+        "bytes": 21224,
+        "sha256": "366ccdd5463f4cd0cc3942a32c1c1c0712c56582bdcc9677e4969cfdd2968379",
+        "manifestMatches": true,
+        "originalScratchPath": "/workspace/scratch/8f1e751c040a/review-c06-scope.json",
+        "matchesOriginalScratchBytes": true
+      },
+      {
+        "relativePath": "c06-scope-readback.json",
+        "bytes": 12902,
+        "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+        "manifestMatches": true,
+        "originalScratchPath": "/workspace/scratch/8f1e751c040a/c06-scope-readback.json",
+        "matchesOriginalScratchBytes": true
+      },
+      {
+        "relativePath": "c06-scope-readback.cjs",
+        "bytes": 6898,
+        "sha256": "ebf102dbec3fb6a1c0afbc1eadf1c6a1ab46ed11027c50d6a7ab8ca687756d55",
+        "manifestMatches": true,
+        "originalScratchPath": "/workspace/scratch/8f1e751c040a/c06-scope-readback.cjs",
+        "matchesOriginalScratchBytes": true
+      },
+      {
+        "relativePath": "c06-scope-execution-receipt.json",
+        "bytes": 10295,
+        "sha256": "778d8525e83f272cf9bc1f7898e1f8f49465c4a613648796853217a27d5178ce",
+        "manifestMatches": true,
+        "originalScratchPath": "/workspace/scratch/8f1e751c040a/c06-scope-execution-receipt.json",
+        "matchesOriginalScratchBytes": true
+      },
+      {
+        "relativePath": "independent-review.json",
+        "bytes": 5087,
+        "sha256": "71e236de69b1044142fa63ede8697fa47b6c332cbc24ad0215dad9b51ffa3521",
+        "manifestMatches": true,
+        "originalScratchPath": "/workspace/scratch/8f1e751c040a/review-c06-independent-scope.json",
+        "matchesOriginalScratchBytes": true
+      }
+    ],
+    "sourceHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "currentHeadTreeMatchesOriginalSourceTree": true
+  },
+  "documentationFindings": [
+    {
+      "id": "DOC-C06-PRICE-SCOPE",
+      "status": "resolved-by-root-and-re-read",
+      "issue": "原非分价拒绝表述过宽。",
+      "resolution": "已限定明确未复权A股并保留ETF 0.001/legacy。"
+    },
+    {
+      "id": "DOC-C06-OBSERVATION-CLOCK",
+      "status": "resolved-by-root-and-re-read",
+      "issue": "需避免将规则适用日期当作当时已观察知识。",
+      "resolution": "已明确checkedAt早于原observedAt及冻结日期范围。"
+    },
+    {
+      "id": "DOC-C06-REPRODUCTION",
+      "status": "resolved-by-root-and-re-read",
+      "issue": "原占位stdin命令不能直接执行，硬编码输出环境需明示。",
+      "resolution": "已给准确工作根/head/stdin命令、输出父目录要求及保护原证据/换环境副本说明。"
+    },
+    {
+      "id": "DOC-C06-MISSING-FACTS",
+      "status": "resolved-by-root-and-re-read",
+      "issue": "停复牌本身与缺少停复牌事实应区分。",
+      "resolution": "已明确缺少通道或停复牌事实保留unknown。"
+    },
+    {
+      "id": "REVIEW-C06-ESCAPE-ALARM",
+      "status": "retracted-false-positive",
+      "issue": "审查者误读嵌套工具输出JSON转义。",
+      "resolution": "直接源字节、正则匹配和newline解码验证排除；原5份证据不变，无运行脚本缺陷。",
+      "receipt": {
+        "path": "/workspace/scratch/8f1e751c040a/capture-correction.json",
+        "bytes": 4783,
+        "sha256": "44f0e5af5da877b5b3b581f8fde85806b78a445e746a02d4cb5d3dd5ca32e792"
+      }
+    }
+  ],
+  "reproductionAndEvidenceLimits": {
+    "stdinCommand": "node < /workspace/scratch/8f1e751c040a/c06-scope-readback.cjs",
+    "originalWorkdir": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "absoluteOutputMustBePreserved": "/workspace/scratch/8f1e751c040a/c06-scope-readback.json",
+    "savedScriptConsistentWithReceiptBody": true,
+    "rawOriginalTranscriptIndependentlyRecoveredThisReview": false,
+    "originalStartedAt": null,
+    "originalFinishedAt": null,
+    "timestampTreatment": "原执行未采集绝对起止时刻，继续null；本审查时间不能代替原执行时间。",
+    "journal": "原stdout记2条，原scope review继承计数；JSON保存判断和身份，没有两项journal hash数组；临时journal已清理。",
+    "countPolicy": "旧189/51及有界读回与全门禁有重叠，不加总成新测试成绩或任务数量。"
+  },
+  "remainingRootActions": [
+    "按准确最终候选执行必要原门禁并核同树正常合并；本审查没有代签。",
+    "正式账本仅新增原C06研究工程1项；现场、真实成交与OOS未完成条件继续保留。"
+  ],
+  "operations": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "original141Writes": false,
+    "runtimeInvocations": false,
+    "regressionSuitesRerun": false,
+    "originalScriptRerun": false,
+    "installations": false,
+    "providerRequests": false,
+    "productionOperations": false,
+    "realNotifications": false,
+    "scratchArtifactsWritten": [
+      "capture-correction.json",
+      "review-c06-final-docs.json"
+    ]
+  }
+}

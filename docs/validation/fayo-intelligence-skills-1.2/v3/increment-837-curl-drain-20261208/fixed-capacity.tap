@@ -1,0 +1,883 @@
+TAP version 13
+# Subtest: native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+not ok 1 - native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+  ---
+  duration_ms: 6.414168
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:27:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:29:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: embedded catalog avoids a network asset while actual API requests remain real and unchanged
+not ok 2 - embedded catalog avoids a network asset while actual API requests remain real and unchanged
+  ---
+  duration_ms: 1.902264
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:46:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:48:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: legacy and out-of-tree module imports cannot enter the new product artifact
+not ok 3 - legacy and out-of-tree module imports cannot enter the new product artifact
+  ---
+  duration_ms: 4.703735
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /independent frontend|legacy|external/. Input:
+    
+    'Error: Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:66:24)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:66:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: external CSS resources, active logo markup and ambiguous source assets fail before output
+not ok 4 - external CSS resources, active logo markup and ambiguous source assets fail before output
+  ---
+  duration_ms: 2.250851
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /external CSS asset/. Input:
+    
+    'Error: Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:74:24)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:74:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: embedded credential literals and private catalog fields are rejected without replacing prior output
+not ok 5 - embedded credential literals and private catalog fields are rejected without replacing prior output
+  ---
+  duration_ms: 2.098607
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:88:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The validation function is expected to return "true". Received false
+    
+    Caught error:
+    
+    Error: Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:92:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: source files and hard links to canonical bytes cannot be used as output targets
+not ok 6 - source files and hard links to canonical bytes cannot be used as output targets
+  ---
+  duration_ms: 1.492184
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:117:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /outside the canonical frontend/. Input:
+    
+    'Error: Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:120:24)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:120:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: standalone review reserves publisher attestation space before replacing output
+not ok 7 - standalone review reserves publisher attestation space before replacing output
+  ---
+  duration_ms: 2.450898
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:127:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:129:24)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the actual native FAYO source passes the unchanged static publisher validation
+not ok 8 - the actual native FAYO source passes the unchanged static publisher validation
+  ---
+  duration_ms: 0.649367
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:141:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:144:59)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual standalone app executes after its root markup and reaches the native login gate
+not ok 9 - actual standalone app executes after its root markup and reaches the native login gate
+  ---
+  duration_ms: 0.595594
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:165:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '../../V6_WEB/node_modules/jsdom'
+    Require stack:
+    - /workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:166:31)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+  ...
+# Subtest: actual standalone models page renders the embedded catalog when network assets are denied
+not ok 10 - actual standalone models page renders the embedded catalog when network assets are denied
+  ---
+  duration_ms: 0.531547
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:184:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '../../V6_WEB/node_modules/jsdom'
+    Require stack:
+    - /workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:185:31)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+  ...
+# Subtest: approved product styles retain cascade order, source hashes and publisher asset guards
+not ok 11 - approved product styles retain cascade order, source hashes and publisher asset guards
+  ---
+  duration_ms: 1.209901
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:213:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '../../V6_WEB/node_modules/jsdom'
+    Require stack:
+    - /workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:215:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+  ...
+# Subtest: literal replacement metacharacters in generated script and CSS survive HTML insertion
+not ok 12 - literal replacement metacharacters in generated script and CSS survive HTML insertion
+  ---
+  duration_ms: 1.06873
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:253:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:258:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: artifact-only identifier compaction preserves public properties, function and class names
+not ok 13 - artifact-only identifier compaction preserves public properties, function and class names
+  ---
+  duration_ms: 1.151606
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:266:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:270:58)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: standalone insertion preserves literal JavaScript replacement sequences
+not ok 14 - standalone insertion preserves literal JavaScript replacement sequences
+  ---
+  duration_ms: 1.057122
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:281:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:285:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: packed public sample CSV reconstructs the exact original data URL without a network asset request
+not ok 15 - packed public sample CSV reconstructs the exact original data URL without a network asset request
+  ---
+  duration_ms: 1.735044
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:291:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:298:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: public prose packing preserves original values, syntax boundaries, property keys and directives
+not ok 16 - public prose packing preserves original values, syntax boundaries, property keys and directives
+  ---
+  duration_ms: 0.252652
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:314:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '../../V6_WEB/node_modules/typescript'
+    Require stack:
+    - /workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:315:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+  ...
+# Subtest: large native public text uses the shared offline decoder and leaves native files intact
+not ok 17 - large native public text uses the shared offline decoder and leaves native files intact
+  ---
+  duration_ms: 5.268792
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:334:1'
+  failureType: 'testCodeFailure'
+  error: 'Pinned esbuild 0.25.12 is required; run npm ci --prefix V6_WEB'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    loadEsbuild (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:27:15)
+    buildFayoStatic (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.js:72:17)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:340:56)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal
+not ok 18 - repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal
+  ---
+  duration_ms: 0.240376
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:351:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '../../V6_WEB/node_modules/typescript'
+    Require stack:
+    - /workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:352:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+  ...
+# Subtest: assigned and fallback public prose preserves setters, short circuit results and property identities
+not ok 19 - assigned and fallback public prose preserves setters, short circuit results and property identities
+  ---
+  duration_ms: 0.189097
+  type: 'test'
+  location: '/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:368:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '../../V6_WEB/node_modules/typescript'
+    Require stack:
+    - /workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    TestContext.<anonymous> (/workspace/scratch/aee6c3340994/ci-capacity-fix/V6_BO/scripts/build-fayo-static.test.js:369:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+  ...
+# Subtest: changed bytes with unchanged labels need review, not auto approval
+ok 20 - changed bytes with unchanged labels need review, not auto approval
+  ---
+  duration_ms: 1.964165
+  type: 'test'
+  ...
+# Subtest: lockfile changes and missing or inconsistent manifests stay visible
+ok 21 - lockfile changes and missing or inconsistent manifests stay visible
+  ---
+  duration_ms: 1.651802
+  type: 'test'
+  ...
+# Subtest: reject inconsistent capacity, duplicate source or traversal
+ok 22 - reject inconsistent capacity, duplicate source or traversal
+  ---
+  duration_ms: 0.994979
+  type: 'test'
+  ...
+# Subtest: CLI requires explicit apply and exact bootstrap digest without accepting remote paths or injected flags
+ok 23 - CLI requires explicit apply and exact bootstrap digest without accepting remote paths or injected flags
+  ---
+  duration_ms: 3.883651
+  type: 'test'
+  ...
+# Subtest: configuration fixes repository branch target and required CI while protecting private files
+ok 24 - configuration fixes repository branch target and required CI while protecting private files
+  ---
+  duration_ms: 8.178645
+  type: 'test'
+  ...
+# Subtest: immutable source comes from the selected commit even when the working tree is edited
+ok 25 - immutable source comes from the selected commit even when the working tree is edited
+  ---
+  duration_ms: 285.620161
+  type: 'test'
+  ...
+# Subtest: immutable fallback accepts over 2 MiB and rejects over 8 MiB before staging
+ok 26 - immutable fallback accepts over 2 MiB and rejects over 8 MiB before staging
+  ---
+  duration_ms: 177.666054
+  type: 'test'
+  ...
+# Subtest: missing local objects fetch immutable SHA content and staging is removed after success or failure
+ok 27 - missing local objects fetch immutable SHA content and staging is removed after success or failure
+  ---
+  duration_ms: 2.390492
+  type: 'test'
+  ...
+# Subtest: missing deployment credential detects CI but never creates a provider or writes target state
+ok 28 - missing deployment credential detects CI but never creates a provider or writes target state
+  ---
+  duration_ms: 1.44866
+  type: 'test'
+  ...
+# Subtest: check mode records an available update without publishing and apply mode verifies exact deployed identity
+ok 29 - check mode records an available update without publishing and apply mode verifies exact deployed identity
+  ---
+  duration_ms: 22.329056
+  type: 'test'
+  ...
+# Subtest: bootstrap waits for CI and requires a receipt for the same target and approved commit
+ok 30 - bootstrap waits for CI and requires a receipt for the same target and approved commit
+  ---
+  duration_ms: 1.27109
+  type: 'test'
+  ...
+# Subtest: retired deployment permits manual no-op only, hard-denies publication and preserves legacy credential safeguards
+ok 31 - retired deployment permits manual no-op only, hard-denies publication and preserves legacy credential safeguards
+  ---
+  duration_ms: 0.957201
+  type: 'test'
+  ...
+# Subtest: explicit legacy recovery requires both observed hashes and never needs a GitHub source call
+ok 32 - explicit legacy recovery requires both observed hashes and never needs a GitHub source call
+  ---
+  duration_ms: 1.440428
+  type: 'test'
+  ...
+# Subtest: larger HTML and escaped site JSON share the same exact readback digest
+ok 33 - larger HTML and escaped site JSON share the same exact readback digest
+  ---
+  duration_ms: 715.696727
+  type: 'test'
+  ...
+# Subtest: site JSON allowance never permits decoded HTML or root over 8 MiB
+ok 34 - site JSON allowance never permits decoded HTML or root over 8 MiB
+  ---
+  duration_ms: 109.31954
+  type: 'test'
+  ...
+# Subtest: declared response limits remain 4 MiB for health and records and bounded for site and root
+ok 35 - declared response limits remain 4 MiB for health and records and bounded for site and root
+  ---
+  duration_ms: 1.367302
+  type: 'test'
+  ...
+# Subtest: without a sharecode no network or mutation is attempted
+ok 36 - without a sharecode no network or mutation is attempted
+  ---
+  duration_ms: 0.299346
+  type: 'test'
+  ...
+# Subtest: all four exact same-origin paths are read-only and only hashed metadata is emitted
+ok 37 - all four exact same-origin paths are read-only and only hashed metadata is emitted
+  ---
+  duration_ms: 3.752887
+  type: 'test'
+  ...
+# Subtest: HTML 403 is not misclassified as a working data backend or disclosed
+ok 38 - HTML 403 is not misclassified as a working data backend or disclosed
+  ---
+  duration_ms: 1.093398
+  type: 'test'
+  ...
+# Subtest: malformed JSON 200 is not a successful API test
+ok 39 - malformed JSON 200 is not a successful API test
+  ---
+  duration_ms: 2.020947
+  type: 'test'
+  ...
+# Subtest: unexpected empty data does not prove recovery of any historical account
+ok 40 - unexpected empty data does not prove recovery of any historical account
+  ---
+  duration_ms: 0.84912
+  type: 'test'
+  ...
+# Subtest: transport errors cannot leak private URL/query or credentials
+ok 41 - transport errors cannot leak private URL/query or credentials
+  ---
+  duration_ms: 0.617559
+  type: 'test'
+  ...
+# Subtest: credential file must be absolute, 0600 and non-symlink
+ok 42 - credential file must be absolute, 0600 and non-symlink
+  ---
+  duration_ms: 2.399922
+  type: 'test'
+  ...
+# Subtest: duplicate or corrupt ledger remains unverified even with HTTP 200
+ok 43 - duplicate or corrupt ledger remains unverified even with HTTP 200
+  ---
+  duration_ms: 2.403974
+  type: 'test'
+  ...
+# Subtest: root/site HTML version mismatch is shown without leaking either page
+ok 44 - root/site HTML version mismatch is shown without leaking either page
+  ---
+  duration_ms: 0.770513
+  type: 'test'
+  ...
+# Subtest: missing root page cannot be marked as HTML readback success
+ok 45 - missing root page cannot be marked as HTML readback success
+  ---
+  duration_ms: 0.917191
+  type: 'test'
+  ...
+# Subtest: damaged or structurally incomplete account never passes even if HTML/health agree
+ok 46 - damaged or structurally incomplete account never passes even if HTML/health agree
+  ---
+  duration_ms: 2.99989
+  type: 'test'
+  ...
+# Subtest: 403 and 404 records are distinguished without data exposure
+ok 47 - 403 and 404 records are distinguished without data exposure
+  ---
+  duration_ms: 2.08455
+  type: 'test'
+  ...
+# Subtest: HTML 200 with no site.html proof cannot be a successful readback
+ok 48 - HTML 200 with no site.html proof cannot be a successful readback
+  ---
+  duration_ms: 1.195087
+  type: 'test'
+  ...
+# Subtest: oversized or rejected response is not a positive cloud check
+ok 49 - oversized or rejected response is not a positive cloud check
+  ---
+  duration_ms: 10.656065
+  type: 'test'
+  ...
+# Subtest: inspect and health prove exact marked SHA/root; snapshot excludes private page bytes
+ok 50 - inspect and health prove exact marked SHA/root; snapshot excludes private page bytes
+  ---
+  duration_ms: 13.818367
+  type: 'test'
+  ...
+# Subtest: JSON transport and decoded HTML enforce independent finite budgets
+ok 51 - JSON transport and decoded HTML enforce independent finite budgets
+  ---
+  duration_ms: 254.012679
+  type: 'test'
+  ...
+# Subtest: apply snapshots encrypted prior HTML, verifies published root and returns evidence receipt
+ok 52 - apply snapshots encrypted prior HTML, verifies published root and returns evidence receipt
+  ---
+  duration_ms: 18.12256
+  type: 'test'
+  ...
+# Subtest: no-op verified existing candidate performs no POST
+ok 53 - no-op verified existing candidate performs no POST
+  ---
+  duration_ms: 7.321373
+  type: 'test'
+  ...
+# Subtest: expectation builds trusted bytes; another valid artifact with same SHA is rejected
+ok 54 - expectation builds trusted bytes; another valid artifact with same SHA is rejected
+  ---
+  duration_ms: 7.48432
+  type: 'test'
+  ...
+# Subtest: same-SHA foreign previous artifact and forged target descriptor block writes
+ok 55 - same-SHA foreign previous artifact and forged target descriptor block writes
+  ---
+  duration_ms: 12.72381
+  type: 'test'
+  ...
+# Subtest: rollback never accepts or overwrites a foreign artifact with either recorded SHA
+ok 56 - rollback never accepts or overwrites a foreign artifact with either recorded SHA
+  ---
+  duration_ms: 19.847304
+  type: 'test'
+  ...
+# Subtest: unknown legacy current cannot be assigned an invented SHA
+ok 57 - unknown legacy current cannot be assigned an invented SHA
+  ---
+  duration_ms: 6.054052
+  type: 'test'
+  ...
+# Subtest: legacy bootstrap requires exact explicit hash; backup hides old hardcoded credential
+ok 58 - legacy bootstrap requires exact explicit hash; backup hides old hardcoded credential
+  ---
+  duration_ms: 19.80609
+  type: 'test'
+  ...
+# Subtest: bootstrap partial write failure restores the exact encrypted legacy snapshot once
+ok 59 - bootstrap partial write failure restores the exact encrypted legacy snapshot once
+  ---
+  duration_ms: 8.628825
+  type: 'test'
+  ...
+# Subtest: bootstrap partial failure never overwrites a foreign manual update
+ok 60 - bootstrap partial failure never overwrites a foreign manual update
+  ---
+  duration_ms: 7.767019
+  type: 'test'
+  ...
+# Subtest: explicit legacy recovery survives restart and source outage, including malformed current markers
+ok 61 - explicit legacy recovery survives restart and source outage, including malformed current markers
+  ---
+  duration_ms: 15.246925
+  type: 'test'
+  ...
+# Subtest: legacy recovery requires both full preimages and never overwrites a different actual page
+ok 62 - legacy recovery requires both full preimages and never overwrites a different actual page
+  ---
+  duration_ms: 45.698784
+  type: 'test'
+  ...
+# Subtest: legacy recovery rejects authenticated marked snapshots and forged encrypted backups
+ok 63 - legacy recovery rejects authenticated marked snapshots and forged encrypted backups
+  ---
+  duration_ms: 23.651687
+  type: 'test'
+  ...
+# Subtest: legacy recovery final read rejects a foreign update before restoring
+ok 64 - legacy recovery final read rejects a foreign update before restoring
+  ---
+  duration_ms: 14.256864
+  type: 'test'
+  ...
+# Subtest: rollback after process restart restores only the verified encrypted previous SHA
+ok 65 - rollback after process restart restores only the verified encrypted previous SHA
+  ---
+  duration_ms: 17.124928
+  type: 'test'
+  ...
+# Subtest: restarted rollback uses exact authenticated local snapshot during a complete source outage
+ok 66 - restarted rollback uses exact authenticated local snapshot during a complete source outage
+  ---
+  duration_ms: 25.695237
+  type: 'test'
+  ...
+# Subtest: persisted coordinator transaction recovers and rolls back with source completely offline
+ok 67 - persisted coordinator transaction recovers and rolls back with source completely offline
+  ---
+  duration_ms: 24.273876
+  type: 'test'
+  ...
+# Subtest: artifact cache is bounded and never caches branch or deployed target evidence
+ok 68 - artifact cache is bounded and never caches branch or deployed target evidence
+  ---
+  duration_ms: 4.396653
+  type: 'test'
+  ...
+# Subtest: tampered encrypted snapshot blocks rollback without any POST
+ok 69 - tampered encrypted snapshot blocks rollback without any POST
+  ---
+  duration_ms: 12.132147
+  type: 'test'
+  ...
+# Subtest: wrong decryption credential and missing snapshots block rollback
+ok 70 - wrong decryption credential and missing snapshots block rollback
+  ---
+  duration_ms: 17.992365
+  type: 'test'
+  ...
+# Subtest: oversized encrypted snapshot is rejected before reading or publishing it
+ok 71 - oversized encrypted snapshot is rejected before reading or publishing it
+  ---
+  duration_ms: 13.163231
+  type: 'test'
+  ...
+# Subtest: foreign target changes block both apply and rollback
+ok 72 - foreign target changes block both apply and rollback
+  ---
+  duration_ms: 12.616519
+  type: 'test'
+  ...
+# Subtest: change between snapshot and write is caught by final read check
+ok 73 - change between snapshot and write is caught by final read check
+  ---
+  duration_ms: 7.69191
+  type: 'test'
+  ...
+# Subtest: unhealthy or mismatched root blocks writes and fabricated receipts
+ok 74 - unhealthy or mismatched root blocks writes and fabricated receipts
+  ---
+  duration_ms: 6.195786
+  type: 'test'
+  ...
+# Subtest: failed POST or mismatched readback never returns a publication receipt
+ok 75 - failed POST or mismatched readback never returns a publication receipt
+  ---
+  duration_ms: 15.073447
+  type: 'test'
+  ...
+# Subtest: transport exceptions redact runtime credentials and arbitrary server errors
+ok 76 - transport exceptions redact runtime credentials and arbitrary server errors
+  ---
+  duration_ms: 5.950048
+  type: 'test'
+  ...
+# Subtest: malformed release marker and oversized responses fail closed
+ok 77 - malformed release marker and oversized responses fail closed
+  ---
+  duration_ms: 3.389147
+  type: 'test'
+  ...
+# Subtest: public and symlink ancestor state directories are rejected before requests
+ok 78 - public and symlink ancestor state directories are rejected before requests
+  ---
+  duration_ms: 1.343583
+  type: 'test'
+  ...
+# Subtest: retention rejects invalid backup files and preserves all evidence without a write
+ok 79 - retention rejects invalid backup files and preserves all evidence without a write
+  ---
+  duration_ms: 6.832692
+  type: 'test'
+  ...
+# Subtest: more than 35 publications retain current, rollback predecessor and encrypted legacy within 32 backups
+ok 80 - more than 35 publications retain current, rollback predecessor and encrypted legacy within 32 backups
+  ---
+  duration_ms: 365.148069
+  type: 'test'
+  ...
+# Subtest: retention halts on authenticated backup tampering rather than deleting it
+ok 81 - retention halts on authenticated backup tampering rather than deleting it
+  ---
+  duration_ms: 260.699412
+  type: 'test'
+  ...
+# Subtest: same-process overlapping mutations are rejected before duplicate remote writes
+ok 82 - same-process overlapping mutations are rejected before duplicate remote writes
+  ---
+  duration_ms: 6.971905
+  type: 'test'
+  ...
+# Subtest: default curl transport passes credential URL only through stdin and rejects redirects
+ok 83 - default curl transport passes credential URL only through stdin and rejects redirects
+  ---
+  duration_ms: 141.353139
+  type: 'test'
+  ...
+# Subtest: an early HTTP 200 cannot hide an incomplete publication input pipe
+ok 84 - an early HTTP 200 cannot hide an incomplete publication input pipe
+  ---
+  duration_ms: 762.055402
+  type: 'test'
+  ...
+# Subtest: real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+ok 85 - real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+  ---
+  duration_ms: 9271.714154
+  type: 'test'
+  ...
+# Subtest: canonical source bytes and all visual/script markup survive deterministic builds
+ok 86 - canonical source bytes and all visual/script markup survive deterministic builds
+  ---
+  duration_ms: 10.009117
+  type: 'test'
+  ...
+# Subtest: imported current site keeps inline V6Core and query-derived records access
+ok 87 - imported current site keeps inline V6Core and query-derived records access
+  ---
+  duration_ms: 45.240221
+  type: 'test'
+  ...
+# Subtest: the local 8 MiB budget accepts larger releases and rejects the first excess byte
+ok 88 - the local 8 MiB budget accepts larger releases and rejects the first excess byte
+  ---
+  duration_ms: 490.876757
+  type: 'test'
+  ...
+# Subtest: invalid commit IDs and source overwrite attempts fail before changing source
+ok 89 - invalid commit IDs and source overwrite attempts fail before changing source
+  ---
+  duration_ms: 1.19628
+  type: 'test'
+  ...
+# Subtest: tampered, duplicated, incomplete and conflicting release markers are rejected
+ok 90 - tampered, duplicated, incomplete and conflicting release markers are rejected
+  ---
+  duration_ms: 1.405224
+  type: 'test'
+  ...
+# Subtest: malformed, oversized, external dependency and embedded credential HTML fail closed
+ok 91 - malformed, oversized, external dependency and embedded credential HTML fail closed
+  ---
+  duration_ms: 10.271337
+  type: 'test'
+  ...
+1..91
+# tests 91
+# suites 0
+# pass 72
+# fail 19
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14270.460623

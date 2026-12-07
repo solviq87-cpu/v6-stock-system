@@ -1,0 +1,1175 @@
+{
+  "schemaVersion": 1,
+  "taskId": "E03",
+  "createdAt": "2026-12-07T15:43:38.749795Z",
+  "purpose": "Package completed original browser evidence for the missing three CSS widths and join it to the same-source six-width #836 record. This packaging operation does not run a test or change task acceptance.",
+  "outcome": "original-native-browser-nine-width-evidence-complete-with-explicit-physical-device-and-accessibility-boundaries",
+  "baseline": {
+    "repository": "solviq87-cpu/v6-stock-system",
+    "mergedCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "priorPr": 836,
+    "priorHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "priorActualTestedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "sourceIdentityFile": {
+      "packagePath": "source-identity.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-browser-source-identity.json",
+      "bytes": 120267,
+      "sha256": "b638fb1ec1cb8444ce03ad18edda81aa11b0b91f2c6761a88608caeb392cacf5"
+    },
+    "originalScript": {
+      "path": "V6_BO/scripts/fayo-browser-check.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/scripts/fayo-browser-check.js",
+      "roles": [
+        "existing-geometry-review-source",
+        "static-literal-require-source-closure"
+      ],
+      "bytes": 110157,
+      "sha256": "1a2293c277dd97d15f8170fedc0c8053285e26b97c357368003ae76a113c3a06",
+      "gitBlob": "e7013a56cf810269e0253061ce6532c8bb070be3",
+      "matchesBaselineBytes": true
+    },
+    "trackedRuntimeChangesSinceBaseline": []
+  },
+  "newExecution": {
+    "evidenceAttribution": "rootObservedToolResult",
+    "observedBy": "/root",
+    "command": "env FAYO_UI_WIDTHS=360,1024,1536 FAYO_QA_DIR=/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths V6_UI_BROWSER=/tmp/chromium /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/fayo-browser-check.js > /workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/run.log 2>&1",
+    "cwd": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO",
+    "environmentOverrides": {
+      "FAYO_UI_WIDTHS": "360,1024,1536",
+      "FAYO_QA_DIR": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths",
+      "V6_UI_BROWSER": "/tmp/chromium"
+    },
+    "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "execSessionId": 56767,
+    "terminalResult": {
+      "tool": "write_stdin",
+      "exitCode": 0,
+      "sessionCompleted": true
+    },
+    "originalToolResponseJsonAvailable": false,
+    "attributionLimit": "The exact command and final exit 0 were supplied by the parent agent from its actual exec/write_stdin result. No separate raw terminal-result JSON exists; the preserved run.log contains only the script success message. This receipt is a transcription of that observation, not a fabricated original tool log. Packaging independently verifies report/log bytes and same-baseline source.",
+    "nodeAndChromiumVersionNumbersInNewReport": null,
+    "runtimeVersionLimit": "The new original report does not record version strings. Executable paths come from the parent-observed command; do not substitute the old CI browser version as a measurement of this run.",
+    "recordCount": 5,
+    "normalWidths": [
+      360,
+      1024,
+      1536
+    ],
+    "specialRecords": [
+      {
+        "kind": "readonly",
+        "width": 390
+      },
+      {
+        "kind": "fresh-login",
+        "width": 390
+      }
+    ],
+    "records": [
+      {
+        "reportIndex": 0,
+        "kind": "normal",
+        "width": 360,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 360,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 15,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": 510,
+        "requestEventsDuringNormalBrowsing": 72
+      },
+      {
+        "reportIndex": 1,
+        "kind": "normal",
+        "width": 1024,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 1024,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 0,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": 367,
+        "requestEventsDuringNormalBrowsing": 70
+      },
+      {
+        "reportIndex": 2,
+        "kind": "normal",
+        "width": 1536,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 1536,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 0,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": 1054,
+        "requestEventsDuringNormalBrowsing": 69
+      },
+      {
+        "reportIndex": 3,
+        "kind": "readonly",
+        "width": 390,
+        "checks": [
+          "restricted-features-explained",
+          "no-private-endpoint-attempt",
+          "valid-reader-session-retained",
+          "native-identity-switch",
+          "prior-session-and-views-cleared"
+        ],
+        "documentScrollWidth": null,
+        "duplicateIdCount": null,
+        "legacyShellCount": null,
+        "iframeCount": null,
+        "localOverflowDiagnosticEntries": null,
+        "reviewOverflowEntries": null,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": null,
+        "requestEventsDuringNormalBrowsing": null
+      },
+      {
+        "reportIndex": 4,
+        "kind": "fresh-login",
+        "width": 390,
+        "checks": [
+          "new-gate",
+          "wrong-password-denied",
+          "real-login-form",
+          "token-only-persistence",
+          "password-cleared"
+        ],
+        "documentScrollWidth": null,
+        "duplicateIdCount": null,
+        "legacyShellCount": null,
+        "iframeCount": null,
+        "localOverflowDiagnosticEntries": null,
+        "reviewOverflowEntries": null,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": null,
+        "requestEventsDuringNormalBrowsing": null
+      }
+    ],
+    "geometryFailures": [],
+    "rawReport": {
+      "packagePath": "missing-widths/fayo-browser-report.json",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/fayo-browser-report.json",
+      "bytes": 70579,
+      "sha256": "5236ff0ac9b748b1003db341a7cd98c4406a82e2532b6443ffe950dca72b92d4"
+    },
+    "rawLog": {
+      "packagePath": "missing-widths/run.log",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/run.log",
+      "bytes": 168,
+      "sha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361"
+    },
+    "apiRequestEvents": 236,
+    "resourceRequestEvents": 420,
+    "scope": "real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification",
+    "performanceScope": "isolated navigation wall time to authenticated home; not production latency or a cross-device benchmark"
+  },
+  "inheritedExecution": {
+    "pr": 836,
+    "runId": 47841373819,
+    "jobId": 146705619068,
+    "step": 15,
+    "sourceHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "actualTestedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "batch": {
+      "args": [
+        "scripts/fayo-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 147017,
+      "path": "browser-scoped/browser-4019fc874d89.log",
+      "bytes": 154,
+      "sha256": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08"
+    },
+    "nativeRawReport": {
+      "kind": "prior-ci-original-native-report",
+      "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-browser-report.json",
+      "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-browser-report.json",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-browser-report.json",
+      "packagePath": "ci836-native/fayo-browser-report.json",
+      "bytes": 226094,
+      "sha256": "e66f4b9ec36c030890133a2cf937d928f6bc85394098ad5b717c2d9d6b5c4717",
+      "byteForByteEqual": true,
+      "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+      "archiveEntry": "4019fc874d89/fayo-browser-report.json",
+      "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+    },
+    "completion": {
+      "packagePath": "ci836-native/report-browser.json",
+      "level": "L4",
+      "validationPhase": "acceptance",
+      "result": "success",
+      "reused": false,
+      "excluded": []
+    },
+    "recordCount": 8,
+    "normalWidths": [
+      320,
+      390,
+      402,
+      768,
+      1366,
+      1920
+    ],
+    "records": [
+      {
+        "reportIndex": 0,
+        "kind": "normal",
+        "width": 320,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 320,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 15,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": 765,
+        "requestEventsDuringNormalBrowsing": 73
+      },
+      {
+        "reportIndex": 1,
+        "kind": "normal",
+        "width": 390,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 390,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 15,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": 7,
+        "entryReadyMs": 341,
+        "requestEventsDuringNormalBrowsing": 252
+      },
+      {
+        "reportIndex": 2,
+        "kind": "normal",
+        "width": 402,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 402,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 15,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": 350,
+        "requestEventsDuringNormalBrowsing": 87
+      },
+      {
+        "reportIndex": 3,
+        "kind": "normal",
+        "width": 768,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 768,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 15,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": 349,
+        "requestEventsDuringNormalBrowsing": 70
+      },
+      {
+        "reportIndex": 4,
+        "kind": "normal",
+        "width": 1366,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 1366,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 0,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": 7,
+        "entryReadyMs": 335,
+        "requestEventsDuringNormalBrowsing": 229
+      },
+      {
+        "reportIndex": 5,
+        "kind": "normal",
+        "width": 1920,
+        "checks": [
+          "new-native-shell",
+          "five-workspaces",
+          "workflow-board",
+          "source-date",
+          "three-period-chart",
+          "older-history",
+          "focus-return",
+          "local-filter",
+          "weekend-retention",
+          "accounting-schema",
+          "no-automatic-writes",
+          "revocation-clears",
+          "no-external-egress"
+        ],
+        "documentScrollWidth": 1920,
+        "duplicateIdCount": 0,
+        "legacyShellCount": 0,
+        "iframeCount": 0,
+        "localOverflowDiagnosticEntries": 0,
+        "reviewOverflowEntries": 0,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": 357,
+        "requestEventsDuringNormalBrowsing": 70
+      },
+      {
+        "reportIndex": 6,
+        "kind": "readonly",
+        "width": 390,
+        "checks": [
+          "restricted-features-explained",
+          "no-private-endpoint-attempt",
+          "valid-reader-session-retained",
+          "native-identity-switch",
+          "prior-session-and-views-cleared"
+        ],
+        "documentScrollWidth": null,
+        "duplicateIdCount": null,
+        "legacyShellCount": null,
+        "iframeCount": null,
+        "localOverflowDiagnosticEntries": null,
+        "reviewOverflowEntries": null,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": null,
+        "requestEventsDuringNormalBrowsing": null
+      },
+      {
+        "reportIndex": 7,
+        "kind": "fresh-login",
+        "width": 390,
+        "checks": [
+          "new-gate",
+          "wrong-password-denied",
+          "real-login-form",
+          "token-only-persistence",
+          "password-cleared"
+        ],
+        "documentScrollWidth": null,
+        "duplicateIdCount": null,
+        "legacyShellCount": null,
+        "iframeCount": null,
+        "localOverflowDiagnosticEntries": null,
+        "reviewOverflowEntries": null,
+        "workspaceDetailRecords": null,
+        "entryReadyMs": null,
+        "requestEventsDuringNormalBrowsing": null
+      }
+    ],
+    "geometryFailures": [],
+    "originalArchive": {
+      "id": 16071961141,
+      "name": "v6-isolated-ui-geometry-4352",
+      "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+      "bytes": 115443636,
+      "sha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e",
+      "archiveCopiedIntoThisPackage": false
+    },
+    "selectedPriorContrastReportCount": 8,
+    "selectedPriorContrastReports": [
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-320.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-320.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-320.json",
+        "packagePath": "ci836-native/fayo-contrast-close-review-320.json",
+        "bytes": 6801,
+        "sha256": "448a6e0a8d2730bd8262ae152c51dc0e8ccc434dd3a90f10bb9b8325404f91f1",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-close-review-320.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      },
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-390.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-390.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-390.json",
+        "packagePath": "ci836-native/fayo-contrast-close-review-390.json",
+        "bytes": 6801,
+        "sha256": "4a0574b2f0073b986d2b16fd2e39efcb2b8a6bec583397768375ecd2436df20e",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-close-review-390.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      },
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-402.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-402.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-402.json",
+        "packagePath": "ci836-native/fayo-contrast-close-review-402.json",
+        "bytes": 6801,
+        "sha256": "a6f24f8d087e757cacde6d014199811864d0f659888d0c770b8a7fc01b51b02e",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-close-review-402.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      },
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-768.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-768.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-768.json",
+        "packagePath": "ci836-native/fayo-contrast-close-review-768.json",
+        "bytes": 5445,
+        "sha256": "8e87364ad61dcd8658526255977e28b9b995e489dcdc32b0e83a3f26bd4713be",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-close-review-768.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      },
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-1366.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1366.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1366.json",
+        "packagePath": "ci836-native/fayo-contrast-close-review-1366.json",
+        "bytes": 5447,
+        "sha256": "db0b17a9628ccfe7ece1e9cdf5af9aac90cb62b64b3832e5da31e4943e068419",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-close-review-1366.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      },
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-close-review-1920.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1920.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-close-review-1920.json",
+        "packagePath": "ci836-native/fayo-contrast-close-review-1920.json",
+        "bytes": 5447,
+        "sha256": "b4b6916c18b0a0b1a2e0fc350f6e81fe2e5e8606cf16111bde54895c249357b5",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-close-review-1920.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      },
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-workspace-pulse_review-390.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-390.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-390.json",
+        "packagePath": "ci836-native/fayo-contrast-workspace-pulse_review-390.json",
+        "bytes": 6811,
+        "sha256": "282098d4b6281aaabefb72ad3b7e76831282cf7a3b090d92aa084c07373012b6",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-workspace-pulse_review-390.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      },
+      {
+        "kind": "prior-ci-original-contrast-report",
+        "originalPath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry/fayo-contrast-workspace-pulse_review-1366.json",
+        "destinationPath": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-1366.json",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207/ci836-native/fayo-contrast-workspace-pulse_review-1366.json",
+        "packagePath": "ci836-native/fayo-contrast-workspace-pulse_review-1366.json",
+        "bytes": 5457,
+        "sha256": "43d8f0f8e4107962fb82f62b9ed8a16e2663482fa94172cc00d415f347e5726c",
+        "byteForByteEqual": true,
+        "originalArchivePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/e03-geometry-original.zip",
+        "archiveEntry": "4019fc874d89/fayo-contrast-workspace-pulse_review-1366.json",
+        "archiveSha256": "4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e"
+      }
+    ]
+  },
+  "coverageAccounting": {
+    "priorNormalWidths": [
+      320,
+      390,
+      402,
+      768,
+      1366,
+      1920
+    ],
+    "addedNormalWidths": [
+      360,
+      1024,
+      1536
+    ],
+    "normalWidthUnion": [
+      320,
+      360,
+      390,
+      402,
+      768,
+      1024,
+      1366,
+      1536,
+      1920
+    ],
+    "uniqueNormalCssWidthCount": 9,
+    "newActualReportRecordCount": 5,
+    "priorActualReportRecordCount": 8,
+    "recordsAcrossTwoExecutions": 13,
+    "uniqueKindAndWidthPairsAcrossExecutions": 11,
+    "nonCartesianExplanation": "The new report has exactly three normal records (360, 1024, 1536), one readonly record at 390, and one fresh-login record at 390. It is not five scenarios multiplied by three widths. The prior report has six normal records and the same two special 390 records; it is not eight multiplied by six. Repeated special records do not add normal-width coverage.",
+    "workspaceScope": "The original script records additional workspace-tab details only at 390 and 1366 in the prior run (7 records each). The new normal records intentionally retain workspaces:null under the unchanged script. Nine normal CSS widths do not mean every workspace, route, role or special branch was exercised at every width."
+  },
+  "geometryAndContrast": {
+    "newGeometryFailureCount": 0,
+    "priorGeometryFailureCount": 0,
+    "newNativeRouteContrastReports": 18,
+    "newNativeRouteSolidFailureCount": 0,
+    "newNativeRouteSurfaceFailureProfiles": 0,
+    "rawDiagnosticPreservation": "The 360-wide normal metrics retain 15 offender diagnostic entries for elements whose right edge extends past innerWidth. The original geometry gate checks document scrollWidth, identity/shell/brand constraints, and contrast failures; it does not assert that this diagnostic list is empty. document.scrollWidth is 360 and reviewOverflow is empty. Local scrolling/overflow diagnostics are preserved and are not rewritten as failures or erased.",
+    "newContrastReports": [
+      {
+        "file": "missing-widths/fayo-contrast-assets-1024.json",
+        "role": "native-route",
+        "label": "assets-1024",
+        "checked": 240,
+        "pass": 239,
+        "fail": 0,
+        "unresolved": 1,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 1
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-assets-1536.json",
+        "role": "native-route",
+        "label": "assets-1536",
+        "checked": 240,
+        "pass": 239,
+        "fail": 0,
+        "unresolved": 1,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 1
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-assets-360.json",
+        "role": "native-route",
+        "label": "assets-360",
+        "checked": 216,
+        "pass": 210,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 3
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-close-review-1024.json",
+        "role": "native-route",
+        "label": "close-review-1024",
+        "checked": 246,
+        "pass": 240,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 6
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-close-review-1536.json",
+        "role": "native-route",
+        "label": "close-review-1536",
+        "checked": 246,
+        "pass": 240,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 6
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-close-review-360.json",
+        "role": "native-route",
+        "label": "close-review-360",
+        "checked": 222,
+        "pass": 211,
+        "fail": 0,
+        "unresolved": 11,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 7
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-collector-fixture.json",
+        "role": "collector-negative-control",
+        "label": null,
+        "checked": 5,
+        "pass": 3,
+        "fail": 1,
+        "unresolved": 1,
+        "exempt": 1,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "unresolved": 1
+        },
+        "unresolvedProfiles": [
+          {
+            "node": "p",
+            "kind": "text",
+            "originalReason": "image-or-gradient",
+            "foreground": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "threshold": 4.5,
+            "base": "opaque-gradient",
+            "obstacles": [],
+            "layers": [
+              {
+                "node": "p",
+                "color": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "image": "linear-gradient(rgb(255, 255, 255), rgb(0, 0, 0))",
+                "effects": [],
+                "filteredBackdrop": false
+              }
+            ],
+            "status": "unresolved",
+            "minRatio": 1,
+            "maxRatio": 21,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "file": "missing-widths/fayo-contrast-lab-1024.json",
+        "role": "native-route",
+        "label": "lab-1024",
+        "checked": 63,
+        "pass": 62,
+        "fail": 0,
+        "unresolved": 1,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 1
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-lab-1536.json",
+        "role": "native-route",
+        "label": "lab-1536",
+        "checked": 63,
+        "pass": 62,
+        "fail": 0,
+        "unresolved": 1,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 1
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-lab-360.json",
+        "role": "native-route",
+        "label": "lab-360",
+        "checked": 39,
+        "pass": 33,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 2
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-market-reading-fixture.json",
+        "role": "shared-cascade-fixture",
+        "label": null,
+        "checked": 26,
+        "pass": 26,
+        "fail": 0,
+        "unresolved": 0,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {},
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-opportunities-1024.json",
+        "role": "native-route",
+        "label": "opportunities-1024",
+        "checked": 315,
+        "pass": 315,
+        "fail": 0,
+        "unresolved": 0,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {},
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-opportunities-1536.json",
+        "role": "native-route",
+        "label": "opportunities-1536",
+        "checked": 315,
+        "pass": 315,
+        "fail": 0,
+        "unresolved": 0,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {},
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-opportunities-360.json",
+        "role": "native-route",
+        "label": "opportunities-360",
+        "checked": 291,
+        "pass": 286,
+        "fail": 0,
+        "unresolved": 5,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 2
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-pulse-1024.json",
+        "role": "native-route",
+        "label": "pulse-1024",
+        "checked": 595,
+        "pass": 570,
+        "fail": 0,
+        "unresolved": 25,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 7,
+          "unresolved": 1
+        },
+        "unresolvedProfiles": [
+          {
+            "node": "text",
+            "kind": "svg-text",
+            "originalReason": "svg-paint",
+            "foreground": [
+              85,
+              90,
+              112,
+              1
+            ],
+            "threshold": 4.5,
+            "base": "opaque-solid",
+            "obstacles": [
+              "svg-paint-order"
+            ],
+            "layers": [
+              {
+                "node": "section.fy-section.fy-panel",
+                "color": [
+                  255,
+                  255,
+                  255,
+                  1
+                ],
+                "image": null,
+                "effects": [],
+                "filteredBackdrop": false
+              }
+            ],
+            "status": "unresolved",
+            "minRatio": null,
+            "maxRatio": null,
+            "count": 5
+          }
+        ]
+      },
+      {
+        "file": "missing-widths/fayo-contrast-pulse-1536.json",
+        "role": "native-route",
+        "label": "pulse-1536",
+        "checked": 595,
+        "pass": 570,
+        "fail": 0,
+        "unresolved": 25,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 7,
+          "unresolved": 1
+        },
+        "unresolvedProfiles": [
+          {
+            "node": "text",
+            "kind": "svg-text",
+            "originalReason": "svg-paint",
+            "foreground": [
+              85,
+              90,
+              112,
+              1
+            ],
+            "threshold": 4.5,
+            "base": "opaque-solid",
+            "obstacles": [
+              "svg-paint-order"
+            ],
+            "layers": [
+              {
+                "node": "section.fy-section.fy-panel",
+                "color": [
+                  255,
+                  255,
+                  255,
+                  1
+                ],
+                "image": null,
+                "effects": [],
+                "filteredBackdrop": false
+              }
+            ],
+            "status": "unresolved",
+            "minRatio": null,
+            "maxRatio": null,
+            "count": 5
+          }
+        ]
+      },
+      {
+        "file": "missing-widths/fayo-contrast-pulse-360.json",
+        "role": "native-route",
+        "label": "pulse-360",
+        "checked": 572,
+        "pass": 527,
+        "fail": 0,
+        "unresolved": 45,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 14,
+          "unresolved": 1
+        },
+        "unresolvedProfiles": [
+          {
+            "node": "text",
+            "kind": "svg-text",
+            "originalReason": "svg-paint",
+            "foreground": [
+              85,
+              90,
+              112,
+              1
+            ],
+            "threshold": 4.5,
+            "base": "opaque-solid",
+            "obstacles": [
+              "svg-paint-order"
+            ],
+            "layers": [
+              {
+                "node": "section.fy-section.fy-panel",
+                "color": [
+                  255,
+                  255,
+                  255,
+                  1
+                ],
+                "image": null,
+                "effects": [],
+                "filteredBackdrop": false
+              }
+            ],
+            "status": "unresolved",
+            "minRatio": null,
+            "maxRatio": null,
+            "count": 5
+          }
+        ]
+      },
+      {
+        "file": "missing-widths/fayo-contrast-settings-1024.json",
+        "role": "native-route",
+        "label": "settings-1024",
+        "checked": 58,
+        "pass": 57,
+        "fail": 0,
+        "unresolved": 1,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 1
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-settings-1536.json",
+        "role": "native-route",
+        "label": "settings-1536",
+        "checked": 58,
+        "pass": 57,
+        "fail": 0,
+        "unresolved": 1,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 1
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-settings-360.json",
+        "role": "native-route",
+        "label": "settings-360",
+        "checked": 34,
+        "pass": 28,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {
+          "pass": 2
+        },
+        "unresolvedProfiles": []
+      },
+      {
+        "file": "missing-widths/fayo-contrast-shared-surfaces-fixture.json",
+        "role": "shared-cascade-fixture",
+        "label": null,
+        "checked": 23,
+        "pass": 23,
+        "fail": 0,
+        "unresolved": 0,
+        "exempt": 0,
+        "truncated": false,
+        "surfaceProfileStatusCounts": {},
+        "unresolvedProfiles": []
+      }
+    ],
+    "negativeControl": "fayo-contrast-collector-fixture.json deliberately records fail:1 and unresolved:1. The original script asserts those distinctions to prove the collector catches low contrast and unknown backgrounds. This is not a product route failure; the exact original JSON is preserved.",
+    "retainedSvgBoundary": "Each new pulse-width contrast report retains one unresolved svg-text profile with obstacle svg-paint-order and count:5. These conservative profiles are not covered by the six known HTML-gradient profile conclusion and are not certified as passing. They do not by themselves establish a new product defect.",
+    "existingSixGradientReview": {
+      "packagePath": "e03-existing-geometry-review.json",
+      "reportCount": 8,
+      "selectedGradientProfileCount": 6,
+      "allSelectedProfilesAlreadyPass": true,
+      "minimumRatioAcrossTheSixProfiles": 8.899,
+      "requiredRatio": 4.5,
+      "originalConservativeCountsPreserved": true,
+      "newProductFailuresFoundInThatReview": 0
+    }
+  },
+  "safeAreaBoundary": {
+    "packagePath": "ci836-native/safe-area.log",
+    "batch": {
+      "args": [
+        "scripts/fayo-safe-area-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 1386,
+      "path": "browser-scoped/browser-033a23439361.log",
+      "bytes": 5210,
+      "sha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc"
+    },
+    "originalObservation": {
+      "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-033a23439361.log",
+      "bytes": 5210,
+      "sha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+      "counts": {
+        "checked": 297,
+        "pass": 291,
+        "fail": 0,
+        "unresolved": 6,
+        "exempt": 2
+      },
+      "afterInsetsCleared": true,
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "persistedElementDetails": false,
+      "relationship": "The same-source Native close-review reports identify exactly six gradient text profiles on article.fy-close-reason and already classify each pass in the second-pass bounds. The safe-area script printed only aggregate counts, so exact element-by-element equality with that specific 844×390 snapshot is an inference, not a separately retained direct measurement.",
+      "doesNotCertifyPhysicalIOS": true
+    },
+    "observedControlScope": "Chromium CSS env() emulation tested 9 controls at 390x844 with injected 44/12/8/34 insets and 9 controls at 844x390 with injected 8/44/34/14 insets; minimum44px and hit checks, search touch/focus/Escape all passed under the original script.",
+    "fineGrainedLimit": "After the inset override was cleared, the closing-review snapshot at 844x390 retained only aggregate contrast counts: checked297/pass291/fail0/unresolved6/exempt2. No per-element surface profiles for that exact safe-area snapshot were persisted. The eight same-source native reports establish the known six gradient HTML-text profiles separately; identifying those with this exact snapshot is an inference, not retained direct measurement.",
+    "physicalDeviceVerified": false,
+    "certifiesIOSOrAndroidHardware": false
+  },
+  "screenshots": {
+    "recordedHashes": 65,
+    "newRunPngHashes": 17,
+    "priorNativePngHashes": 48,
+    "copiedPngFiles": 0,
+    "pngPersistedInThisGitPackage": false,
+    "hashManifest": "manifest.json#pngFiles",
+    "limitation": "Only PNG path, byte count and SHA-256 are recorded. No PNG and no full original ZIP is copied into the durable Git evidence package. PNG hashes do not preserve image pixels and cannot replace visual reinspection if the source scratch/CI archive is lost."
+  },
+  "acceptanceBoundaries": {
+    "taskStatusChanged": false,
+    "acceptanceDelta": 0,
+    "physicalPhoneReceipt": "still-unverified",
+    "productionOrLiveMarketCertified": false,
+    "allAccessibilityCertified": false,
+    "allRoutesAtAllNineWidthsCertified": false,
+    "performanceScope": "Only the original isolated navigation wall times recorded by each run. No production-latency or physical-device performance claim.",
+    "noNewTestExecutionByPackager": true,
+    "noRuntimeCodeEdit": true,
+    "noBuilderEdit": true,
+    "noLedgerOrInventoryEdit": true,
+    "noProviderRequest": true,
+    "noProductionOperation": true
+  },
+  "packaging": {
+    "repositoryDirectory": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207",
+    "absoluteDirectory": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-browser-evidence-20261207",
+    "manifest": "manifest.json",
+    "copyMode": "read original bytes, write identical bytes, reread and compare; originals are not reserialized",
+    "pngCopyPolicy": "hash-only; explicitly not persisted",
+    "manifestSelfHash": "Provided separately to the parent; manifest does not embed its own hash."
+  }
+}

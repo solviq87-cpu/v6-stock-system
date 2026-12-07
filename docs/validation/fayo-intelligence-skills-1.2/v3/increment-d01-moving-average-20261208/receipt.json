@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "original-d01-s2-a01-dema-tema-20261208",
+  "createdAt": "2026-12-07T16:30:10.760Z",
+  "clientDate": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "baseHead": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "original41Id": "D01",
+  "originalResearchId": "S2-A01",
+  "scope": "two named moving averages: offline arithmetic and existing research producer/readback only",
+  "disposition": "pending-real-independent-out-of-sample-contribution",
+  "candidateDisposition": "research-not-promoted",
+  "otherEightMovingAveragesImplemented": false,
+  "newDependencies": 0,
+  "liveProviderRequests": 0,
+  "newFees": 0,
+  "productionWeightsChanged": false,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "rankingAuthorized": false,
+  "autoPromotion": false,
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/research-moving-average-comparison.js",
+      "bytes": 11274,
+      "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "bytes": 78252,
+      "sha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e"
+    },
+    {
+      "path": "V6_BO/tests/research-stage2-moving-averages.test.js",
+      "bytes": 18260,
+      "sha256": "30e4cd9401b9d8f215ec52827bd722ca198ac8f17c25c468551497bdf93c0750"
+    }
+  ],
+  "validation": {
+    "targeted": {
+      "command": "node --test tests/research-stage2-moving-averages.test.js tests/evolution-statistics.test.js tests/evolution-workflow-diagnostic-version.test.js tests/research-stage4-indicator-failure.test.js",
+      "cwd": "V6_BO",
+      "tests": 62,
+      "pass": 62,
+      "fail": 0,
+      "skipped": 0,
+      "log": "targeted-regression.log"
+    },
+    "specialized": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "log": "specialized-regression.log"
+    },
+    "static": {
+      "nodeSyntaxCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "independentReview": "independent-review/moving-average-current-review.json",
+    "capacity": "capacity-receipt.json",
+    "syntheticComparison": "comparison-scenarios.json"
+  },
+  "initialAttempts": [
+    {
+      "kind": "first-specialized-test-run",
+      "tests": 8,
+      "pass": 7,
+      "fail": 1,
+      "classification": "test-harness-persisted-record-comparison",
+      "reason": "appendEvent returns transient reused:false which is not a persisted event field; the fixture incorrectly compared that return object to disk.",
+      "resolution": "Freeze the original input through readEvents, then compare the immutable original record before/after. Runtime persistence semantics unchanged.",
+      "evidence": "Original tool output; full raw failing log was not saved and is not reconstructed."
+    },
+    {
+      "kind": "independent-counterexamples",
+      "files": [
+        "independent-review-counterexample.json",
+        "independent-review-cutoff-counterexample.json",
+        "independent-review-declaration-counterexample.json",
+        "independent-review-metadata-counterexample.json"
+      ],
+      "status": "all fixed; original evidence preserved; actual evidenceBars counterexamples and readback rerun"
+    }
+  ],
+  "unchangedScope": [
+    "original141",
+    "unique-original41-ledger",
+    "current/remaining",
+    "workflows",
+    "HANDOFF/DEPLOYMENT",
+    "four strategy implementations and weights",
+    "production/source permission and account state"
+  ],
+  "limitations": [
+    "Synthetic arithmetic and software capacity evidence only; no real source or market performance certification.",
+    "No TA-Lib binary equivalence, unstable-period compatibility or seed-convergence guarantee.",
+    "Missing dates/omitted corporate actions and absent time metadata cannot certify a trading calendar or point-in-time history.",
+    "Remote CI, final exact-head publication and task ledger update belong to the parent integration.",
+    "Capacity checks preserve all S2 input and denominator; unrelated original ledger paths use bounded fixture options."
+  ]
+}

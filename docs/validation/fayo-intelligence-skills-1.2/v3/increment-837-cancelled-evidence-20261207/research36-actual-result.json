@@ -1,0 +1,36 @@
+{
+  "fixtureOnly": true,
+  "realDeviceVerified": false,
+  "observations": [
+    {
+      "width": 320,
+      "catalog": 36,
+      "results": 36,
+      "stockCodeCapture": true,
+      "stockChangeCleared": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "offlineCleared": true
+    },
+    {
+      "width": 390,
+      "catalog": 36,
+      "results": 36,
+      "stockCodeCapture": true,
+      "stockChangeCleared": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "offlineCleared": true
+    },
+    {
+      "width": 1440,
+      "catalog": 36,
+      "results": 36,
+      "stockCodeCapture": true,
+      "stockChangeCleared": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "offlineCleared": true
+    }
+  ]
+}

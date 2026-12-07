@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-07T15:11:58.679Z",
+  "pr": 836,
+  "state": "closed",
+  "merged": true,
+  "mergedAt": "2026-12-07T14:47:10Z",
+  "declaredHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "declaredBase": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "head": {
+    "sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "node_id": "C_kwDOVl8yd9oAKDgxNjU3OTUwYWUwNjc5MjQ0MjdhYmQ4N2FiNmExNzQ1ZTFlNGVjMDg",
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/81657950ae067924427abd87ab6a1745e1e4ec08",
+    "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/81657950ae067924427abd87ab6a1745e1e4ec08",
+    "author": {
+      "name": "solviq87-cpu",
+      "email": "solviq87@gmail.com",
+      "date": "2026-12-07T14:23:11Z"
+    },
+    "committer": {
+      "name": "solviq87-cpu",
+      "email": "solviq87@gmail.com",
+      "date": "2026-12-07T14:23:11Z"
+    },
+    "tree": {
+      "sha": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees/0acd35e5e5bb0d968b869c85b2ff84cb312783bd"
+    },
+    "message": "fix(original41): bound adaptive archive reads and register verified original exits\n\nContinue original branch after normal #834 merge e02b5a0a. Same source tree as reviewed local commit d998c967573a968896fa01c133774c9ccf135e5d.\n\nOriginal AUD-P2-004 reader rejects FIFO before blocking, bounds descriptor growth to inspected size+1 and checks metadata. Original HTTP old3fail/new83pass; independent5 boundaries retained. Append4 independent bandpass/Kalman/EMA math tests; original3files24pass, production formulas unchanged.\n\nRegister original A01/A02/A03/A05/E02 exit criteria conditionally: formal13/41 until this exact head passes complete original gates and normal same-tree merge, then18/41. D01/C06 and underlying real data/field/production conditions remain. Preserve original141 ledger, all history, #834 full CI logs and authorized8MiB local budget. No deployment, restart, external message, trade, new fee or dependency.",
+    "parents": [
+      {
+        "sha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/e02b5a0a4f2f5e57ab84c330a4970630cdf57e18"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "testedMerge": {
+    "sha": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "node_id": "C_kwDOVl8yd9oAKGYyNGQ4MzA1NzVjNTkyZmFhZjIzZmFhOTRiOGZiZGUwMzM4YzM1ZWY",
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "author": {
+      "name": "solviq87-cpu",
+      "email": "solviq87@gmail.com",
+      "date": "2026-12-07T14:23:44Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-12-07T14:23:44Z"
+    },
+    "tree": {
+      "sha": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees/0acd35e5e5bb0d968b869c85b2ff84cb312783bd"
+    },
+    "message": "Merge 81657950ae067924427abd87ab6a1745e1e4ec08 into e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "parents": [
+      {
+        "sha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/e02b5a0a4f2f5e57ab84c330a4970630cdf57e18"
+      },
+      {
+        "sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/81657950ae067924427abd87ab6a1745e1e4ec08",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrFsFwCRC1aQ7uu5UhlAAA2EcQAGiAEqUTPWG9HHZARsOxa/WB\nuklUQvHccL7Qtafymc3LLz/Jxhbb1KOyZU4m5/7wi0V9akBcx1pE3y3D4gsufDo+\nrifa9rQaOP2/75zpM9BRN6jSTFaaxZ4hE+lxwwbT+azvVOHzi0N7TyAQJuyzJBBa\n6KakCQUltyzstuIfZiCJEPyD96woyoYV49k4/iUxHRzX6qhcgFvj1Q/PIXusoAAR\ndtPkCpgu+6eAb9fBj58Befn5ejB1qnwHEYKgrMd5lfXe4U8Ao9rxOesGXe40eH1S\nWQ40d2RDzBuszA1OtM3dZNC+mqG0y/K9Kt5pFFPuG830mXcu3dfDL4eGYaTM8a3a\neX+V/cm/dwFEAsuhUoxtgy6mXUUQPhvzcRG2vGMxL8D89Mc6FgbJy/bYOsCzTrJ1\nklB1AKaEabKy7tuYFqoKoMj+dWxpaDiD3df3RIQhP3SfRBrMirjO3Q1CmtP8r6tn\ngqk1TniepQ3HMNLmI7Iv3MIY+qa/SLagHihJHB3KZ+VcBXNWERzNEBxrjsBRAU4o\nkl+HWz0YSCRHdBIZ8RBMh+ksMxpWvBIx1LcJh1h9O41SwymaQ8rStHfbU439r4Bz\nrmGP2WljoQudT4yxn0RDPIFk0zPG38Md1anwFe4XxRhq9VF5RfBigsrAPwS6kB5f\nLiUTrcIfgopZ5h+mC/2C\n=q2wc\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 0acd35e5e5bb0d968b869c85b2ff84cb312783bd\nparent e02b5a0a4f2f5e57ab84c330a4970630cdf57e18\nparent 81657950ae067924427abd87ab6a1745e1e4ec08\nauthor solviq87-cpu <solviq87@gmail.com> 1796653424 +0800\ncommitter GitHub <noreply@github.com> 1796653424 +0800\n\nMerge 81657950ae067924427abd87ab6a1745e1e4ec08 into e02b5a0a4f2f5e57ab84c330a4970630cdf57e18\n",
+      "verified_at": "2026-12-07T14:23:45Z"
+    }
+  },
+  "actualMerge": {
+    "sha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "node_id": "C_kwDOVl8yd9oAKGIwOTM0ZDJiMDA4Yjg2YWIyYzZjMjJiM2ZiZjk3NTEwYjdjZTcxYTY",
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "author": {
+      "name": "solviq87-cpu",
+      "email": "solviq87@gmail.com",
+      "date": "2026-12-07T14:47:09Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-12-07T14:47:09Z"
+    },
+    "tree": {
+      "sha": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees/0acd35e5e5bb0d968b869c85b2ff84cb312783bd"
+    },
+    "message": "Merge pull request #836: 原41五项验收与研究归档读取修复\n\nAccept original41 A01/A02/A03/A05/E02 only after full canonical exact-candidate gates. Original41 13 -> 18 of 41; retain all original subitem and production limitations.\n\nExact head: 81657950ae067924427abd87ab6a1745e1e4ec08\nBase: e02b5a0a4f2f5e57ab84c330a4970630cdf57e18\nTested merge: f24d830575c592faaf23faa94b8fbde0338c35ef\nTested tree: 0acd35e5e5bb0d968b869c85b2ff84cb312783bd\nBackend run 47841373871: 12/12 jobs, 14825/14825 native tests, fail/cancel/skip 0.\nBrowser run 47841373819: all 66 catalog batches / 69 distinct scripts, research36 at 320/390/1440, WorkBuddy 13/13; L4 acceptance, reused=false, excluded=[].\nCoverage 47841373728 and head smoke 47841264580 successful.\nNo original141 ledger change, no new cost, no production deployment.",
+    "parents": [
+      {
+        "sha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/e02b5a0a4f2f5e57ab84c330a4970630cdf57e18"
+      },
+      {
+        "sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/81657950ae067924427abd87ab6a1745e1e4ec08",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/commit/81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrFsbtCRC1aQ7uu5UhlAAA440QAJoP1erC6hu6icO65YfLJVmb\nw32pTI4OCZxYkeU2CfBlBM+T4NutP+yyeqoNXve579O0yoV+frup4l2BehnCfMx4\nKK/96V/LcGvfJIv8xKlMCNwORZNjmrIo4vgFF17/LxszlsumGIZzaptKbsNvT0qu\n35pWn61CNY6+H09snGgGx+l+xTe1R4s9UBs3Lec0rUfgOtjtiOVTfM5aA2xxloFH\nTS1RF+w2kAtU4/GuKzqPHBH/ilI1B+nqnxJs6KF80Gxz7xoTVQJUBSvV5bHkR/uy\nL8Fc+4I3SSRMI638pMdKUtOuqck5CqBF6WXOTA5Y0X40flWncwDqEHitHdAtgh8O\nSTLDduhmxWOanbB05OIrkUqKZYcBk8ZNrUTZO8WO3MEIFAmqkB0mGx9pMdlWZjB4\nURb7slz08G6YRhLzy0BNNU9VuUiDsgRzwnPv1ZOlgcMFhiuIEZARD2cWfHmkNGGY\nFqM5KKjxDu9pDmAHPMOx+MJwVoRmHA1eDy9twxkgzmSITnaPPhdmBBBQQHN1qY8f\ngg4/ubRGJk46iqYyPRxF+U9VwU6gCVAhXC12jq27MWmxFJDKm5eotkY97XHDSoVg\nylsyRXhiBz5gQOYSIDdW5R8Aeuv/tzk94VKisMntTjU/CeZj6K87H1ryTe7MIQOb\n2PML9zvxW9zntHLmTQYo\n=gXyR\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 0acd35e5e5bb0d968b869c85b2ff84cb312783bd\nparent e02b5a0a4f2f5e57ab84c330a4970630cdf57e18\nparent 81657950ae067924427abd87ab6a1745e1e4ec08\nauthor solviq87-cpu <solviq87@gmail.com> 1796654829 +0800\ncommitter GitHub <noreply@github.com> 1796654829 +0800\n\nMerge pull request #836: 原41五项验收与研究归档读取修复\n\nAccept original41 A01/A02/A03/A05/E02 only after full canonical exact-candidate gates. Original41 13 -> 18 of 41; retain all original subitem and production limitations.\n\nExact head: 81657950ae067924427abd87ab6a1745e1e4ec08\nBase: e02b5a0a4f2f5e57ab84c330a4970630cdf57e18\nTested merge: f24d830575c592faaf23faa94b8fbde0338c35ef\nTested tree: 0acd35e5e5bb0d968b869c85b2ff84cb312783bd\nBackend run 47841373871: 12/12 jobs, 14825/14825 native tests, fail/cancel/skip 0.\nBrowser run 47841373819: all 66 catalog batches / 69 distinct scripts, research36 at 320/390/1440, WorkBuddy 13/13; L4 acceptance, reused=false, excluded=[].\nCoverage 47841373728 and head smoke 47841264580 successful.\nNo original141 ledger change, no new cost, no production deployment.",
+      "verified_at": "2026-12-07T14:47:10Z"
+    }
+  },
+  "devRef": {
+    "ref": "refs/heads/dev",
+    "node_id": "REF_kwDOVl8yd65yZWZzL2hlYWRzL2Rldg",
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs/heads/dev",
+    "object": {
+      "sha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "type": "commit",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits/b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6"
+    }
+  }
+}

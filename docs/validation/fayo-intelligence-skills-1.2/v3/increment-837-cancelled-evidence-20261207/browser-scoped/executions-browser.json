@@ -1,0 +1,535 @@
+[
+  {
+    "args": [
+      "scripts/fayo-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 149264,
+    "log": "browser-4019fc874d89.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-frontend-resources-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 13369,
+    "log": "browser-425a808720c2.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-static-artifact-browser-check.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 7449,
+    "log": "browser-6cacfbec6d9d.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-safe-area-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 1919,
+    "log": "browser-033a23439361.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-chart-ink-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 9994,
+    "log": "browser-e1b39c84cb70.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-authority-linkage-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 40444,
+    "log": "browser-217fc320f23a.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-capability-closure-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 94654,
+    "log": "browser-cc387f406c7f.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-intraday-discovery-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 11850,
+    "log": "browser-b9680b2e3b58.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-opportunity-radar-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 35322,
+    "log": "browser-63a4350de4f0.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-radar-card-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 10711,
+    "log": "browser-04f39e791340.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-capability-market-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 70042,
+    "log": "browser-1a0a92553b70.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-capability-account-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 50856,
+    "log": "browser-9a4f3b9a8925.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-capability-research-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 75913,
+    "log": "browser-c89b54271e1e.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-capability-final-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 33195,
+    "log": "browser-36c4c9e7618f.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-command-evidence-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 12693,
+    "log": "browser-0e8b1f4aaa54.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-replay-boundaries-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 16161,
+    "log": "browser-b653767ce797.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-research-discipline-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 11386,
+    "log": "browser-0b7919430619.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-decision-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 44884,
+    "log": "browser-07dccec97931.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-execution-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 7626,
+    "log": "browser-fe039863ad79.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-risk-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 19422,
+    "log": "browser-0a43b3784675.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-advanced-safety-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 16247,
+    "log": "browser-bfa217975018.log"
+  },
+  {
+    "args": [
+      "--test",
+      "--test-concurrency=1",
+      "scripts/ui-unified-workspace-browser-check.js",
+      "scripts/ui-original-workspace-browser-check.js",
+      "scripts/ui-reference-browser-check.js",
+      "scripts/ui-learning-workbench-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 135369,
+    "log": "browser-8b0f6c7716a6.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-intelligence-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 12786,
+    "log": "browser-f082f0f83b42.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-deep-research-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 15539,
+    "log": "browser-0fd9e6f5686b.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-research-knowledge-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 14540,
+    "log": "browser-54f3dd788015.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-evolution-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 39304,
+    "log": "browser-78e142dcfacb.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-financial-disclosure-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 12546,
+    "log": "browser-ddebcf284cea.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-ai-explanation-browser-check.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 5427,
+    "log": "browser-160fa9181db7.log"
+  },
+  {
+    "args": [
+      "tests/helpers/stage4-research-layers-browser-check.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 19812,
+    "log": "browser-3f645b1b4137.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-operations-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 6770,
+    "log": "browser-25d9778f17ab.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-product-close-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 4686,
+    "log": "browser-5458260c6438.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-authority-cost-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 13836,
+    "log": "browser-ad7c225c7347.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-product-export-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 8199,
+    "log": "browser-4c7bb25546f1.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-records-storage-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 10447,
+    "log": "browser-0740f1959a5a.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-risk-execution-evidence-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 13258,
+    "log": "browser-3f83e679ccbc.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-opportunity-visual-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 36254,
+    "log": "browser-c7e64fa2cbd5.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-pick-review-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 11973,
+    "log": "browser-802b78e24308.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-selection-template-browser.cjs"
+    ],
+    "exitCode": 0,
+    "durationMs": 13871,
+    "log": "browser-c2247e41ddf6.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-settings-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 26215,
+    "log": "browser-7afcf3f704a3.log"
+  },
+  {
+    "args": [
+      "scripts/shortline-notice-history-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 6361,
+    "log": "browser-566dcf4fa628.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-session-paths-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 16585,
+    "log": "browser-2969b27e4cc5.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-assistant-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 29852,
+    "log": "browser-33e865a583b2.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-product-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 11915,
+    "log": "browser-f87dc5172def.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-source-review-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 12157,
+    "log": "browser-af7838266f37.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-manual-loop-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 33949,
+    "log": "browser-b06616bfcbbb.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-kline-learning-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 28436,
+    "log": "browser-a8ce8bb73983.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-close-freeze-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 4706,
+    "log": "browser-1f68dba81aab.log"
+  },
+  {
+    "args": [
+      "scripts/ui-mobile-roles-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 6872,
+    "log": "browser-49834b5e8af8.log"
+  },
+  {
+    "args": [
+      "scripts/ui-cache-upgrade-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 3895,
+    "log": "browser-1a2a9071f56d.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-offline-entry-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 3118,
+    "log": "browser-6307509e348e.log"
+  },
+  {
+    "args": [
+      "scripts/fayo-pending-evidence-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 9740,
+    "log": "browser-17bf5393aeab.log"
+  },
+  {
+    "args": [
+      "scripts/ui-picks-three-k-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 15143,
+    "log": "browser-6ca5e994b272.log"
+  },
+  {
+    "args": [
+      "scripts/ui-stream-recovery-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 4492,
+    "log": "browser-8c7c21c84c23.log"
+  },
+  {
+    "args": [
+      "scripts/ui-stock-list-import-browser-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 8024,
+    "log": "browser-187b7d131e62.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-decision-review-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 5246,
+    "log": "browser-04a47b01a666.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-workspace-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 14956,
+    "log": "browser-fac9faf4427a.log"
+  },
+  {
+    "args": [
+      "scripts/ui-model-forecast-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 7038,
+    "log": "browser-37ab22dbfc13.log"
+  },
+  {
+    "args": [
+      "scripts/ui-model-library-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 12089,
+    "log": "browser-babb49dfeea5.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-summary-cards-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 24286,
+    "log": "browser-fdacd8ba2d93.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-selection-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 46013,
+    "log": "browser-7abe90f68bf8.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-navigation-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 19093,
+    "log": "browser-0b8427bf0b3a.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-tab-race-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 15450,
+    "log": "browser-edffc2c82678.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-recovery-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 24476,
+    "log": "browser-0374559e7e5c.log"
+  },
+  {
+    "args": [
+      "scripts/ui-research-context-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 11605,
+    "log": "browser-7dfe327963c6.log"
+  },
+  {
+    "args": [
+      "scripts/ui-market-linkage-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 10501,
+    "log": "browser-97d69bc3a793.log"
+  },
+  {
+    "args": [
+      "scripts/ui-model-library-context-check.js"
+    ],
+    "exitCode": 0,
+    "durationMs": 8455,
+    "log": "browser-a8bb07ebb57b.log"
+  }
+]

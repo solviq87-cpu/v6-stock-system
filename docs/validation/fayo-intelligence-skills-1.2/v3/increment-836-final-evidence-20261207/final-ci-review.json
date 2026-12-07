@@ -1,0 +1,304 @@
+{
+  "reviewedAtUtc": "2026-12-07 14:45:54 UTC",
+  "pr": 836,
+  "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "base": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+  "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "currentDev": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "mergeable": true,
+  "reviews": [],
+  "reviewComments": [],
+  "runConclusions": {
+    "workflow_runs": [
+      {
+        "id": 47841373728,
+        "name": "V6 PR Commit Coverage",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 1823,
+        "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728/jobs",
+        "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728/logs",
+        "workflow_id": 418480263
+      },
+      {
+        "id": 47841373871,
+        "name": "V6 CI",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 5576,
+        "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871/jobs",
+        "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871/logs",
+        "workflow_id": 410113067
+      },
+      {
+        "id": 47841373819,
+        "name": "V6 UI Browser Geometry",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 4352,
+        "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819/jobs",
+        "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819/logs",
+        "workflow_id": 412010695
+      }
+    ]
+  },
+  "pushSmoke": {
+    "runId": 47841264580,
+    "headJobId": 146705355507,
+    "status": "completed",
+    "conclusion": "success",
+    "tests": 41,
+    "pass": 41,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "backend": {
+    "runId": 47841373871,
+    "jobId": 146706157655,
+    "jobsPassed": 12,
+    "jobsTotal": 12,
+    "step12Through31": "success",
+    "nativeTests": {
+      "tests": 14825,
+      "pass": 14825,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 555298.425467
+    },
+    "nonAdditiveSuites": {
+      "independentLab": 21,
+      "eightPoint": 41,
+      "fourYellow": 27,
+      "offlineResearch": 19,
+      "web": 43,
+      "build": 19,
+      "sourceAudit": 10
+    },
+    "expectedSkippedSteps": [
+      {
+        "name": "Draft batch preflight without repeating complete acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 10
+      },
+      {
+        "name": "Run precise impacted module and business tests",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 11
+      }
+    ],
+    "phase": "acceptance",
+    "level": "L4",
+    "reused": false,
+    "excluded": [],
+    "completionArtifactId": 16070156650
+  },
+  "browser": {
+    "runId": 47841373819,
+    "jobId": 146705619068,
+    "status": "completed",
+    "conclusion": "success",
+    "step15": {
+      "batches": 66,
+      "uniqueScriptPaths": 69,
+      "fullArgumentMultisetExactlyMatchesOriginalCatalog": true,
+      "allExitCodeZero": true,
+      "all66RawLogsPresentAndHashed": true,
+      "completionOrderMayDifferBecauseOriginalRunnerRunsLegacyNodeSuiteInBackground": true
+    },
+    "step16": {
+      "script": "scripts/ui-research36-check.js",
+      "widths": [
+        320,
+        390,
+        1440
+      ],
+      "pageErrors": 0,
+      "overflow": false,
+      "offlineCleared": true
+    },
+    "step17": {
+      "scripts": [
+        "scripts/workbuddy-static-browser-check.js",
+        "scripts/workbuddy-module-browser-check.js",
+        "scripts/workbuddy-news-browser-check.js"
+      ],
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install existing locked AST parser",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Determine impacted real browser consumers and layout scope",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Compute exact browser evidence identity",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Restore browser evidence index",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Verify prior exact browser run and job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Install existing locked static build dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Find pre-installed Chromium/Google Chrome",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Install free Chinese fonts for accurate visual review",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Reject a browser test clock that moves backward",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Check original offline PDF parser runtime for native financial evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "Save temporary fixture screenshots and geometry for reviewers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "State QA boundaries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      },
+      {
+        "name": "Record browser selection, real results and field limitations",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20
+      },
+      {
+        "name": "Preserve browser scoped evidence and per-suite failure logs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      },
+      {
+        "name": "Preserve small immutable completion input",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Post Restore browser evidence index",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 42
+      },
+      {
+        "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 43
+      },
+      {
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 44
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 45
+      }
+    ],
+    "phase": "acceptance",
+    "level": "L4",
+    "reused": false,
+    "excluded": [],
+    "completionArtifactId": 16071945660,
+    "scopedArtifactId": 16071875727
+  },
+  "conclusion": "Exact current head passes all canonical existing CI gates and matches tested merge tree; no blocking review found. Eligible for normal expected-head merge subject to immediate unchanged base/head recheck. This audit did not merge or modify the PR.",
+  "productionAccepted": false,
+  "feesAdded": false
+}

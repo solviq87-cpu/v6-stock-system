@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "kind": "pre-fix-independent-counterexample",
+  "originalTaskId": "S2-A01",
+  "reviewer": "/root/review_837_candidate/review_ma_math",
+  "sourceSha256": "d50f4f18738730f4223e26c89893f8159060d84a5759d3ae9f4a4a8fad8409f7",
+  "sourceFormats": [
+    "V6_BO/src/core/research-stage4-indicator-evidence.js invalid",
+    "V6_BO/src/core/close-sequence-research.js closeSequenceResearch",
+    "V6_BO/src/research/automatic-research.js invalidHistoryDeclaration"
+  ],
+  "cases": [
+    {
+      "field": "closed",
+      "value": false,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null,
+        "consecutiveObservations": 26
+      }
+    },
+    {
+      "field": "isClosed",
+      "value": false,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null,
+        "consecutiveObservations": 26
+      }
+    },
+    {
+      "field": "final",
+      "value": false,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null,
+        "consecutiveObservations": 26
+      }
+    },
+    {
+      "field": "retracted",
+      "value": true,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null,
+        "consecutiveObservations": 26
+      }
+    },
+    {
+      "field": "sourceConflict",
+      "value": true,
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null,
+        "consecutiveObservations": 26
+      }
+    },
+    {
+      "field": "quality",
+      "value": {
+        "usable": false
+      },
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null,
+        "consecutiveObservations": 26
+      }
+    },
+    {
+      "field": "tradingStatus",
+      "value": "停牌",
+      "admittedRows": 50,
+      "observedBefore": {
+        "status": "ok",
+        "issue": null,
+        "consecutiveObservations": 26
+      }
+    }
+  ],
+  "resolution": "Honor the existing explicit finality, withdrawal, conflict and unusable declarations and the native Chinese suspension state inside the new offline adapter. Synthetic paths remain permitted as arithmetic-only fixtures; no real-source admission."
+}

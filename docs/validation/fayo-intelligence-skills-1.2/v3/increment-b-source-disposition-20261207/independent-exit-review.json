@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent read-only original41 B01/B02/B03/B06 exit-definition review; no ledger mutation",
+  "reviewedAtUTC": "2026-12-07 14:54:28 UTC",
+  "head": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "originalTaskbook": {
+    "path": "/workspace/scratch/c5f00ef3f966/audit41/original-41-taskbook.txt",
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "sourceLineById": {
+      "B01": 136,
+      "B02": 137,
+      "B03": 138,
+      "B06": 141
+    }
+  },
+  "independentCounts": {
+    "zzshareInterfaceRows": 68,
+    "zzshareDispositionRows": 68,
+    "missingInterfaceDispositionNames": [],
+    "extraDispositionNames": [],
+    "blankDispositions": 0,
+    "blankReasons": 0,
+    "distinctRoutesDeclared": 64,
+    "dispositionCounts": {
+      "authorization-and-probe-pending": 53,
+      "not-admitted-failed-probe": 1,
+      "authorization-and-contract-pending": 11,
+      "excluded-zero-cost-scope": 2,
+      "authorization-pending": 1
+    },
+    "aliases": {
+      "plate_minute": "trend_minute",
+      "plate_fenshi": "trend_minute"
+    },
+    "documentedButNotCallable": [
+      {
+        "name": "stock_moneyflow",
+        "disposition": "excluded-not-callable",
+        "reason": "原文档/存根无实际可调用实现"
+      },
+      {
+        "name": "market_mf",
+        "disposition": "excluded-not-callable",
+        "reason": "原文档/存根无实际可调用实现"
+      },
+      {
+        "name": "sentiment_market_top_n",
+        "disposition": "excluded-not-callable",
+        "reason": "原文档/存根无实际可调用实现"
+      }
+    ],
+    "originalProbeRows": 13,
+    "originalHttp200": 12,
+    "originalFailedProbeRows": 1,
+    "allOriginalProbesSingleAttempt": true,
+    "astockFunctionRows": 187,
+    "astockUniqueFunctionNames": 186,
+    "astockUnparsedBlocks": [],
+    "astockMissingSourceLocation": 0,
+    "astockAdmissionValues": [
+      "not-admitted"
+    ],
+    "astockPermissionValues": [
+      "unknown"
+    ],
+    "astockFeeValues": [
+      "unknown"
+    ],
+    "astockRetentionValues": [
+      "unknown"
+    ],
+    "astockHostOverlapMappedFunctions": 39,
+    "astockAmbiguousRoutes": 14,
+    "arenaDisposition": "code-design-reference-only",
+    "arenaExcludedDefaults": [
+      "US trading calendar and Yahoo price feed",
+      "fixed 30% cash floor",
+      "USD starting capital and float ledger without A-share precision validation",
+      "live broker adapters",
+      "paid model API or arbitrary CLI command invocation",
+      "licensed news headlines not distributed with reference project"
+    ],
+    "admittedNewCandidates": 0
+  },
+  "findings": {
+    "B01": {
+      "original": "B01 新候选开源准入补齐。沿#743已有68接口登记、V3 source-evidence及上游AST/离线测试。核对zzshare、a-stock-data、risk-aware-trading-agents的未判定接口及独有利用价值；确认真实来源、原始数据许可、免费层、字段、单位、日期、历史范围、分页、覆盖、错误契约及上游独立性。已读/已拒绝的候选不再重复做初始审计。退出：合法可用、有限用途、待授权、拒绝逐项有原因，不把187个静态函数当187个接口。",
+      "decision": "supports-limited-engineering-disposition-exit",
+      "raisedGateFound": true,
+      "raisedGate": "把所有候选真实数据许可、持续免费及字段合同全部确证当作B01完成前提，忽略原文允许待授权、拒绝和有限用途。",
+      "sufficient": [
+        "固定zzshare版本68接口的名称集合与处置集合完全一致，每项均有原因；53待授权/探测、11待授权/合同、1待授权、1失败拒绝、2VIP排除。",
+        "2个别名没有另加接口数量，3项仅文档存根明确排除；13条原有单次回执可追溯，未以HTTP200作为数据准入。",
+        "a-stock-data固定SKILL源码的187函数/186名称原AST完整，无未解析块；逐项来源位置和not-admitted/权限费用留存unknown明确；39主机重合、14歧义仅为静态范围。",
+        "公告备用函数两分支、第一页及日期截断已明确，未把缺映射当分支不存在；Arena仅作代码设计参考，六类默认排除。",
+        "源目录没有自动启用、交易/通知/训练权限扩张；三个候选当前没有获准新增正式数据路径。"
+      ],
+      "noConcreteUncoveredOriginalB01ExitIdentified": true,
+      "retainedConstraints": [
+        "仅关闭三个固定候选已列对象的准入处置工程，不认证实际数据授权、持续免费、上游独立性、所有字段或真实生产可用。",
+        "187是静态函数数，不是187接口；68/64、别名和存根的原口径保持。",
+        "更广V3全范围枚举仍unknown；B02/B03/B04/B05/B06的独立实际退出不得由本登记代签。",
+        "有新授权或字段证据再在原对象内更新；不申请VIP、不新调用、不改变启用状态。"
+      ],
+      "existingStateToCorrect": "blocked-required-external-evidence作为唯一B01工程结案理由过重，应区分已完成逐项处置与仍未获准的数据。"
+    },
+    "B02": {
+      "original": "B02 候选接口真实准入。只对确有增量价值且免费合规的未验证接口，按既有总预算做最小真实请求、字段/时点/样本与已有供应商对照、影子运行。接口失败如实阻塞，尊重冷却，不绕过权限，不反复试探。沿原网关复用，不增加并行请求/第二重试层。退出：实际回执和准入结论；失败接口不参与正式业务。",
+      "decision": "historical-probe-disposition-supported-but-full-original-exit-not-yet-proven",
+      "raisedGateFound": "不能要求68接口全部获得授权或全部实际调用；只有已具独立价值且免费合规的候选才进入调用/影子范围。",
+      "sufficient": [
+        "13条原实际单次请求保留sourceSha、时间、请求参数、状态、响应结构/字节/hash；12条HTTP200与1条503分别有处置。",
+        "503不重试；缺原报价时点、单位不明、单证券/单日/单分钟、479题材行不等于37证券等限制明确，全部productionAdmitted=false。",
+        "现有固定候选没有被证明满足新增免费合规调用条件，所以当前不应重复外呼或强造影子运行。"
+      ],
+      "insufficient": [
+        "现有材料不是新候选完整的同证券/同日/同单位原供应商对照或原网关影子运行回执；13条元数据不能代替实际字段语义及原消费者比较。",
+        "53条authorization-and-probe-pending为未执行状态，虽满足B01处置出口，并非B02已执行实测的证据；不能以B01的覆盖数直接再结案B02。"
+      ],
+      "minimalRemaining": "保留13条已探测终态，明确当前新增调用候选集合为空及原因；若后来出现具备免费合规和独有价值的候选，仅对该候选补原网关最小真实字段/时点对照及必要影子回执。无需等其余所有接口成功，也不重打503。",
+      "positiveAdmissionOrNewCallsRequiredNow": false
+    },
+    "B03": {
+      "original": "B03 同源识别与真实覆盖。对新候选所用上游、股票/指数/ETF/沪深京范围、历史池、分钟/逐笔、公告和财务字段建立可比身份；不把相同腾讯/东财等上游当独立验证。只补现有注册表没有的映射或覆盖证据。退出：新来源与原系统同口径比较，错范围/缺字段/单位混用拒绝。",
+      "decision": "identity-and-rejection-engineering-partially-proven; original-comparable-coverage-exit-not-fully-proven",
+      "raisedGateFound": "要求每个新包装源证明为独立供应商或完整沪深京覆盖，是错误加码；原文允许识别同源并拒绝错范围/缺字段/单位混用。",
+      "sufficient": [
+        "原注册表122路径、原14路径身份保留；同东财/腾讯/新浪等包装源不增加独立票，multi与未登记来源不继承合法性。",
+        "a-stock-data39静态主机重合、14歧义及公告SZSE/东财分支/日期/分页限制有精确固定源码依据；全部not-admitted。",
+        "现有准确836全量原生日志可核三条原用例：同源无6票伪独立，multi及未知不继承合法性，CN/quote/publisher身份错配拒绝。"
+      ],
+      "insufficient": [
+        "host-overlap-only明确不是feed级接口等价或实际数据覆盖；原13条回执并未给出新候选与原系统可比较数据的逐字段/单位/范围对照闭环。",
+        "当前B02/B03身份反例使用原tencent等注册路由的隔离数据，证明原拒绝行为，不能直接宣称zzshare/187函数的真实覆盖已经验证。"
+      ],
+      "minimalRemaining": "优先复用已保存回执与固定源码，补具名候选的证券类型/市场/日期/单位/字段对原消费契约比较及不可比拒绝原因；有实际可准入来源再补必要实际同口径回执。未知上游保持不加票，不要求其变独立，不要求全市场全部覆盖。"
+    },
+    "B06": {
+      "original": "B06 专业投研增强的独有数据覆盖。对V3新增的历史情绪、题材扩散和成员变更、竞价盘口/逐笔、人气、龙虎榜、财务估值、公告/事件等候选字段逐项核验；保留实际证据、估计与事实边界。只引入有独立用途并获准的数据，不强行购买VIP或引入失效数据。退出：经原研究消费者核验的字段、原始证据与不可用说明；真实数据缺失不编造结论。",
+      "decision": "needs-original-consumer-field-disposition-map; does-not-require-all-real-data-to-exist",
+      "raisedGateFound": true,
+      "raisedGate": "把全部专业字段都必须有合法完整真实覆盖及正式消费者回执当作退出，超过原文原研究消费者及不可用说明要求。",
+      "sufficient": [
+        "既有接口登记及9类REVIEWED_NEEDS提供quote/daily/minute/announcement/financial和4类外围市场背景字段合同，未知、无调度/交易/通知/训练权限保留。",
+        "候选历史情绪、龙虎榜、人气、财务PIT等接口都有准入处置；信息缺失不会自动接入。"
+      ],
+      "insufficient": [
+        "当前未找到V3历史情绪、题材扩散/成员变更、竞价/逐笔、人气、龙虎榜等全部具名候选字段到原研究消费者的逐项处置映射。",
+        "68接口数量、187函数静态登记、9类字段模式不能替代原消费者逐字段验证或不可用原因。"
+      ],
+      "minimalRemaining": "沿已有研究消费者列出所需字段、来源/原时点/单位/覆盖、现有证据、是否估计、未知原因与原输出行为；有字段验证实际消费，无字段保留明确不可用说明。无需购买或等待全部数据齐全，不新建数据源框架。"
+    }
+  },
+  "currentCIUsedOnlyForOriginalCodeRejectionCases": {
+    "pr": 836,
+    "merge": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "testedTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "runId": 47841373871,
+    "jobId": 146706157655,
+    "tests": 14825,
+    "pass": 14825,
+    "fail": 0,
+    "skip": 0,
+    "notUsedAsDataAuthorizationOrRealCandidateCoverage": true
+  },
+  "sourceManifest": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "snapshotKind": "committed-base",
+      "commit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+      "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+      "bytes": 24588
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80",
+      "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+      "bytes": 39050
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+      "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993",
+      "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+      "bytes": 289653
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+      "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c",
+      "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+      "bytes": 2823
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+      "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02",
+      "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+      "bytes": 24784
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11",
+      "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+      "bytes": 11175
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+      "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9",
+      "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+      "bytes": 3417
+    },
+    {
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89",
+      "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+      "bytes": 46074
+    },
+    {
+      "path": "V6_BO/src/core/data-source-lineage.js",
+      "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e",
+      "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+      "bytes": 7104
+    },
+    {
+      "path": "V6_BO/src/core/data-source-readiness-audit.js",
+      "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd",
+      "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+      "bytes": 35417
+    },
+    {
+      "path": "V6_BO/tests/data-source-lineage.test.js",
+      "gitBlob": "0a3cbc0386f11bc5239822d0e871083c4df0b774",
+      "sha256": "e41d603dd2c6120229bf1ca39563baa3d217a0d928cea087ed4a38fb4332bc18",
+      "bytes": 8816
+    },
+    {
+      "path": "V6_BO/tests/data-source-lineage-invalid-catalog.test.js",
+      "gitBlob": "9bcf1fb85422918143d1021afcdacc7749d3513d",
+      "sha256": "c394376bec258908def8b3a4dbe14f413f26dc1fed4e5ba69a848844d54f9933",
+      "bytes": 4567
+    },
+    {
+      "path": "V6_BO/tests/data-source-readiness-audit.test.js",
+      "gitBlob": "4a07a4ae90c810e5a86917aad621cea27a6eb9ea",
+      "sha256": "18175f85eba34742f776ded1f314c2863eb6d8d5b2cb450df5a895a08434ae4d",
+      "bytes": 24625
+    }
+  ],
+  "actions": {
+    "providerRequests": 0,
+    "upstreamMessages": 0,
+    "newRuntimeTests": 0,
+    "repositoryFilesModified": 0,
+    "prMutations": 0,
+    "ledgerChanges": 0,
+    "newFees": 0,
+    "reviewReceiptOnly": true
+  },
+  "workingLedgerObservation": {
+    "snapshotKind": "working-snapshot",
+    "observedAtUTC": "2026-12-07 14:54:28 UTC",
+    "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "sha256": "ecca66b16da9f7d3f0914c15c296771293539f6dd371f1ad97b4057922d71743",
+    "bytes": 25987,
+    "baseBlobCertified": false,
+    "gitBlob": null,
+    "note": "Original review recorded these working-tree bytes after the root agent had written the PR #836 formal merge receipt. They were not the committed b093 ledger. The working tree may subsequently change; no historical raw bytes are reconstructed here."
+  },
+  "sourceIdentityCorrection": {
+    "correctedAtBeijing": "2026-12-07T23:01:16.928015+08:00",
+    "reason": "The original ledger row combined working-tree SHA256/byte count with an unrelated Git blob. sourceManifest now describes exact git show b093 bytes; the original working-tree observation is separately labelled and has no BASE blob certification.",
+    "priorMixedManifestRow": {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "gitBlob": "777671203b34b99c60ba28617dbe0d1a5980ee35",
+      "sha256": "ecca66b16da9f7d3f0914c15c296771293539f6dd371f1ad97b4057922d71743",
+      "bytes": 25987
+    },
+    "otherCandidateSourceRowsReverified": 12,
+    "otherCandidateSourceRowsMatchingB093": 12,
+    "candidateSourceFindingsChanged": false,
+    "testsRerun": 0,
+    "externalCalls": 0
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 E05/F03 仅当前设置/连续性元数据的只读观察",
+  "asOf": {
+    "dataContinuity": "2026-12-07T15:27:40.258Z",
+    "feishuRevision": "2026-12-07T15:27:36.592Z"
+  },
+  "tools": [
+    "data_continuity",
+    "feishu_revision_check"
+  ],
+  "files": {
+    "config.json": {
+      "exists": true
+    },
+    "access.json": {
+      "exists": true
+    },
+    "paper.json": {
+      "exists": true
+    },
+    "learnall.json": {
+      "exists": true
+    },
+    "pushlog.json": {
+      "exists": true
+    }
+  },
+  "directories": {
+    "data": {
+      "entryCount": 28,
+      "contentNotRead": true
+    },
+    "durable": {
+      "entryCount": 3,
+      "contentNotRead": true
+    }
+  },
+  "feishu": {
+    "hasConfig": true,
+    "publicRevision": 1,
+    "privateRevision": 1,
+    "userSettingsRevision": 10,
+    "hasPublicWebhook": true,
+    "hasPrivateWebhook": true,
+    "hasOwnerBinding": true
+  },
+  "privacy": {
+    "privateContentRead": false,
+    "privateConfigHashesPublished": false,
+    "webhooksOrCredentialsReturned": false
+  },
+  "meaning": [
+    "只证明本次两路配置标记、revision与所列文件存在性；没有部署前后配对观察，不宣称已证明持续不变。",
+    "不含真实接收者标识、消息内容或接收端送达/已读回执，不触发任何发送。",
+    "data/durable目录项数不证明所有私有卷或文件均已进入备份；恢复覆盖以原明确清单与实际隔离恢复分别验收。"
+  ],
+  "actions": {
+    "productionWrites": 0,
+    "backupsCreated": 0,
+    "restoresPerformed": 0,
+    "restarts": 0,
+    "messages": 0,
+    "providerCalls": 0,
+    "newCosts": 0
+  }
+}

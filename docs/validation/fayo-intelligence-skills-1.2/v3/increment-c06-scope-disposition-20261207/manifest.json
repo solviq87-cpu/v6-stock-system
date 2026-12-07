@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "originalId": "41-C06",
+  "sourceHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "scope": "Existing research-engineering contract and bounded original-consumer readback; not real-market, full historical rules or execution certification",
+  "entries": [
+    {
+      "path": "review-c06-scope.json",
+      "bytes": 21224,
+      "sha256": "366ccdd5463f4cd0cc3942a32c1c1c0712c56582bdcc9677e4969cfdd2968379",
+      "unchangedFromScratchEvidence": true
+    },
+    {
+      "path": "c06-scope-readback.json",
+      "bytes": 12902,
+      "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+      "unchangedFromScratchEvidence": true
+    },
+    {
+      "path": "c06-scope-readback.cjs",
+      "bytes": 6898,
+      "sha256": "ebf102dbec3fb6a1c0afbc1eadf1c6a1ab46ed11027c50d6a7ab8ca687756d55",
+      "unchangedFromScratchEvidence": true
+    },
+    {
+      "path": "c06-scope-execution-receipt.json",
+      "bytes": 10295,
+      "sha256": "778d8525e83f272cf9bc1f7898e1f8f49465c4a613648796853217a27d5178ce",
+      "unchangedFromScratchEvidence": true
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 5087,
+      "sha256": "71e236de69b1044142fa63ede8697fa47b6c332cbc24ad0215dad9b51ffa3521",
+      "unchangedFromScratchEvidence": true
+    }
+  ],
+  "countPolicy": "No new feature or defect count. Directed evidence overlaps historical checks and full CI; do not add numbers.",
+  "finalAcceptance": "Pending root independent review and exact mandatory candidate gates plus normal same-tree merge. Formal ledger not changed by evidence copy.",
+  "independentReview": "No scope blocker; final exact candidate mandatory gates and normal same-tree merge remain required.",
+  "additionalIndependentReviews": [
+    {
+      "path": "final-docs-review.json",
+      "bytes": 14745,
+      "sha256": "f16ac7a403d20c40ef13524debd6a3436861455add69b8b78a16709e0a1a4aa5"
+    },
+    {
+      "path": "review-diagnostic-correction.json",
+      "bytes": 4783,
+      "sha256": "44f0e5af5da877b5b3b581f8fde85806b78a445e746a02d4cb5d3dd5ca32e792"
+    }
+  ],
+  "rootReview": "Original scope and final documentation independently checked; no runtime or evidence-byte defect found. Exact new candidate mandatory gates and normal same-tree merge still required."
+}

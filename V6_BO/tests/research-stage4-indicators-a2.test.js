@@ -227,3 +227,66 @@ test('D01 A03 same-window step delays retain an exact EMA reference without impl
  t.diagnostic('D01_STEP_RESPONSE '+JSON.stringify({stepAtBar:start,sampleBars:values.length,delayOrigin:'first post-step bar = 0',
   meaning:'first threshold crossing, not settling time or a backdated signal',measurements}));
 });
+
+function d01Choose(n,k){
+ let numerator=1n,denominator=1n;
+ for(let j=0;j<k;j++){numerator*=BigInt(n-j);denominator*=BigInt(j+1);}
+ return numerator/denominator;
+}
+function d01FractionalCoefficient(p,q,k){
+ if(k===0)return 1;
+ // For d=1/2, use the central-binomial closed form, not the module recurrence.
+ if(p===1&&q===2)return -Number(d01Choose(2*k,k))/Number((4n**BigInt(k))*BigInt(2*k-1));
+ // General rational d=p/q: (-1)^k binom(p/q,k), as exact integer products.
+ let numerator=k%2?-1n:1n,denominator=1n;
+ for(let j=0;j<k;j++){numerator*=BigInt(p-j*q);denominator*=BigInt(q)*BigInt(j+1);}
+ return Number(numerator)/Number(denominator);
+}
+function d01FractionalWindow(p,q,tau){
+ const weights=[];
+ for(let k=0;k<64;k++){
+  const value=d01FractionalCoefficient(p,q,k);
+  if(Math.abs(value)<tau)return {weights,firstExcluded:value};
+  weights.push(value);
+ }
+ assert.fail('independent coefficient cutoff must occur before this bounded oracle limit');
+}
+test('D01 A04 noninteger fractional weights, strict cutoff and warmup convolution match independent binomial arithmetic',t=>{
+ const values=[101,97,113,89,127,103,149,131,157,139,167,151,179,163,191],measurements=[];
+ for(const {p,q,tau,expectedWidth} of [
+  {p:1,q:2,tau:1/16,expectedWidth:4},
+  {p:1,q:2,tau:1/16+1/1024,expectedWidth:3},
+  {p:1,q:2,tau:1/16-1/1024,expectedWidth:4},
+  {p:2,q:5,tau:1/25,expectedWidth:5},
+  {p:3,q:4,tau:.03,expectedWidth:4}
+ ]){
+  const reference=d01FractionalWindow(p,q,tau),width=reference.weights.length;
+  assert.equal(width,expectedWidth);assert.ok(Math.abs(reference.firstExcluded)<tau);
+  assert.ok(reference.weights.every(weight=>Math.abs(weight)>=tau));
+  const actualWeights=fracDiffWeights(p/q,tau);assert.equal(actualWeights.length,width);
+  actualWeights.forEach((weight,k)=>numericClose(weight,reference.weights[k],`coefficient ${p}/${q}/${k}`));
+  for(const length of [width-1,width,width+1,values.length]){
+   const input=values.slice(0,length),actual=fracDiffSeries(input,{d:p/q,tau});
+   assert.equal(actual.status,'ok');assert.equal(actual.width,width);assert.equal(actual.points.length,length);
+   for(let i=0;i<length;i++){
+    // Sum chronological observations with independently derived lag weights.
+    // An asymmetric input exposes a reversed-weight or shifted-window oracle.
+    let expected=0;
+    for(let j=Math.max(0,i-width+1);j<=i;j++)expected+=input[j]*d01FractionalCoefficient(p,q,i-j);
+    numericClose(actual.points[i].value,expected,`convolution ${p}/${q}/${length}/${i}`);
+    assert.equal(actual.points[i].index,i);assert.equal(actual.points[i].terms,Math.min(i+1,width));
+    assert.equal(actual.points[i].windowComplete,i>=width-1);
+   }
+   assert.deepEqual(actual.coverage,{available:length,warmup:Math.min(length,width-1),complete:Math.max(0,length-width+1)});
+  }
+  measurements.push({d:p/q,tau,width,firstExcluded:reference.firstExcluded});
+ }
+ assert.deepEqual(fracDiffWeights(.5,1/16),[1,-1/2,-1/8,-1/16],
+  'equality at an exactly represented cutoff retains the coefficient');
+ for(const missing of [null,NaN,Infinity]){
+  const input=[...values];input[2]=missing;
+  const result=fracDiffSeries(input,{d:.5,tau:1/16});
+  assert.equal(result.status,'unknown');assert.equal(result.reason,'invalid-values');assert.deepEqual(result.points,[]);
+ }
+ t.diagnostic('D01_FRACDIFF_INDEPENDENT '+JSON.stringify({coefficientBasis:'exact binomial products; d=1/2 central-binomial form',measurements}));
+});

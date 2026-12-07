@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "representation": "gzip+base64-original-utf8-log",
+  "originalPath": "browser-scoped/browser-9a4f3b9a8925.log",
+  "originalBytes": 5957,
+  "originalSha256": "8107f9ceaa3770f5f8541d58c22548e32782246ba603ec157736472f119612f7",
+  "originalEncoding": "UTF-8; original BOM, line endings and all whitespace retained as bytes",
+  "gzip": {
+    "mtime": 0,
+    "filename": "",
+    "compressionLevel": 9,
+    "bytes": 999,
+    "sha256": "254699e833798f32dc337345dcdcca07143149ff1575dfd84e15f2f405f1b093"
+  },
+  "restore": "base64.b64decode(payloadBase64, validate=True), then gzip.decompress; verify originalBytes and originalSha256 before use. Do not decode/re-encode text or trim.",
+  "payloadBase64": "H4sIAAAAAAAC/+VYS28TMRC+91escm5RH1BoOYVQBBKioU17QRwce5IdxWsvtjdtVPW/M/bm4WxSdsMjBJHDKvF4Z8bjb775lIe9JGlxneUSHIjWeeJMAft+0XKdAy20FHM4hoTl+X6iDQ5RMZlIzen5vtfrJkyJBK2WjBwkjHNdKGdfJ0onudGi4A612k8M0H4BY+RAXsjqcICceWMrxOPMgqV4X+hHkjyEJy2jT6qVailQDe0zciPC/mC8Q+FSsh+dnJ7OF42+836O5wvlATrMiLAelh/3a8Jkegx1gSBjqGi/N8xXGXcFk1eUZ5/x0bSiTWJyCcxsEPKwcsBbJlFcZLmbRNcY7P4dB4opDpc5qLYSHaktXBdmTO+1C5fSvbrgxOdtN0l6MKxJOWP3XW273JHh5SLnHIxFu8Bco2AspzRlTcDZLrrqF4f0mRtm4L3BG4JaR2d9VCA6g2G1XgTOa8iZIUS/M9qXTnRKp1fwrQDrqi/81GFSIHj8+CgDNMHn4gzg7/eN1qNLJSereX+K2qqj1QCHhWmSFZtiYNKkwahT/drZq7OzFxEyx2h9M58nJxVgtktOuCV7X8ImybBCoKvJxunysqvtEDqhHRxsEJHPitYI1ejrXEL7+HBdKZ6vQqTCDPMNMwqdViu630aJ5z4q3B0YtKMD+iqAuv0As1ybugqWmwJMFjQ29bcOZv2JA3ujeMrUcDNwlZEqOfaZ42kt73Fd0vfRujIvYAj3uUSOLoDfZOV82QT+S6lZIsXC1uQ22+0vdqVWocsr40i7nmGeBLpgMrR2wxQtOCdr8Yk283UF8blgytF7VzAo7NKILymGoSQSpJau3miEdXJE6fpNb0E65oNFTB76YAzdCglGUEJtZt1ChJpdTon4GrMiYP5C0e8GzKCV9Psazf+jCh/0WCPyofnor+YjnaQmzrg6b3/glbCqR3WJRxRB6iOQ2lIdaXL0yIsikr8gWtOmwWlSreqpzI5AXBPUYe1QmeuCZiDtaFEXcQgK/HBdQUqKglqpPXBg2jxq3UU7kfPLDB2964F0BYHeavOiQS+6DUrRJ+ZdA39fn6do206US8Eh/0CZ++ELphl154VNP+o69bRS/blFgCSLmRAaOmBC5E3kx/o5f3J2uBUdvRRnKzL6qYi7q6LjjLchouN4/7aGjk+yMxJ6ubx/WUHHyWxNQK8C+p/Vz/FRdlM+L/PdTqnnOLVdEc9L2PyvtPOakf8npHMc5nco59jf9oTzMoVtQTfHAXdJNsd57YRqjhP6BdFMz6/h7+icDeHCGG3Cf9LlGtxThdVcwZSWvce97714H+pFFwAA"
+}

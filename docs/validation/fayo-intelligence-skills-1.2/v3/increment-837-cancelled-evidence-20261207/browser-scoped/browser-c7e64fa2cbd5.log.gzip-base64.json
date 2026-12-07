@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "representation": "gzip+base64-original-utf8-log",
+  "originalPath": "browser-scoped/browser-c7e64fa2cbd5.log",
+  "originalBytes": 8663,
+  "originalSha256": "ecda830cf99055711ab0aefce449f76a9669da9ed2a80aadae7f991f355cce2c",
+  "originalEncoding": "UTF-8; original BOM, line endings and all whitespace retained as bytes",
+  "gzip": {
+    "mtime": 0,
+    "filename": "",
+    "compressionLevel": 9,
+    "bytes": 1101,
+    "sha256": "54d17a97cb1f4d5b02ab08b9fdbd52bdbd7d60188dffdae0319fc9682f81b9a4"
+  },
+  "restore": "base64.b64decode(payloadBase64, validate=True), then gzip.decompress; verify originalBytes and originalSha256 before use. Do not decode/re-encode text or trim.",
+  "payloadBase64": "H4sIAAAAAAAC/+1ZzW4bNxC+6ykInRVB2l3JcnNqHTs2kCqBrOTQwgdqd6QlTJEbkitbMXzPIYece+tb9IHSoo/RIfW3u1q5gNEALCAfhBVnOPuR8803pPzQIKSpY5lB8wd8WAqTgmExYSLLjSYmVTKfpURQwxZAsnzCWYzPUrwkTEtODSRkouSdBkVAzJgAUEzMCCxYAiKGZsu+QIHOudH4il/xKyEP7hMNdywxKQ53o6jT2gzGkkt1Hacwd6A4m6WmubWmQM1rRJXZcNF2eKroHMpDuCwF14JmOpWmbEoU4zyRdwJHjcphaxAYJXHhx4oKzexSddVpweAOlPP6MY5B61cgGCRVt5iKhMMZ7tht1USNUWyS2+i19qmSn0CcbzaxYlWQcbq8cvuPEfbMNKHqA2IcgTa4BXvApjLO9RWGNsysw+w7CWnYdJ3sje/5PY1N1XHOtMaUDwv+Q1iAuqCc65/o/uJimUplzhOG4IaOWCOgSb3XNZ1n3OW1W7G8nSDnFg53p2J6L27FKrfVSa8o48szTOlmas0r17NxPb+Akgdg2Yo540DVoShXYkE5S0ZUzGAoR/Axx2TUu35wdDrAIecxlJdSsU9SGMrf4tZOubyreoJSUrkSu3FDj636UgtPj5V2rLRjpf2HlYafN67PaTYTlF8w4Mm2cFYFiOHt9lazX9d68f3YRykvdluCBCeX4/G7l5tWHEQvZvYVZE4zklE7wzq2CLKJZEomeewmSkWydKkxDn+RYFeOodybbYko5NOKblPK9QZaTDXsWvZOSYptO+z3W7vhJ+XElovkzgBIyOL4akl2eSM8Sdi4nU7BnAuGOd1uaNmIS4czmQtThGr/gqj1rG/R9vmmtLRV+n6m2fnHHHfpDdsjmU0ncIgxydbqAL+RcU3JO2XTbMJXqxozs6q8is8tLCeSquTCqsgIDMXjVU0ojUp6LXMVY3VP8aiVHnZN2BxQa6VAwYIa/CmzOmbJ4uruHUarq9/VvqMUjamauTgPhR1s3uNAMOi3gzAKT3rFzW0u0TTo9dudqD+omDak6g3anW6vH5StKTg2YWvZJeixyKHDhduoeNcQudAUjzw+8rjA47C/x9+Tk6gddMJu8Dz+Dr4Df58WYjyk3Nbx156ujvw96vD/RIePND7KsAcy3Cgks3gX2IzcG1B4fF9fREq2eW7cKb3ONkHWIcOXhdXX3tlrWY8XVRdxfaO29j+/fv7r89e/f//y7Y/fgmjnifeFMVvxIyjc4NdM25i6xd8QmpxOgL8GOQfzXIAuRLmoSkm2Pwc8AbucvG6v3TutShpHjl4WPMqMYcjTBMqpLKX+39H0vELT9wrNiVdoBl6hOfUJTdjxCk3XKzSBV2hCr9B4pcWhV1oceqXFoVdaHHqlxaFXWhx5pcWRV1oceaXFkVdaHHmlxZFXWhx5pcXR99fi9dPuX1GPjcfGP+tOVU7XIQAA"
+}

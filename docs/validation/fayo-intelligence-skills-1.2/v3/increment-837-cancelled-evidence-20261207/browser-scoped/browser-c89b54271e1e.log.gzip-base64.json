@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "representation": "gzip+base64-original-utf8-log",
+  "originalPath": "browser-scoped/browser-c89b54271e1e.log",
+  "originalBytes": 5984,
+  "originalSha256": "a2e8d26e3156b3c6312e01c630fa826e273b74c24cb98d1761cbd8445d969027",
+  "originalEncoding": "UTF-8; original BOM, line endings and all whitespace retained as bytes",
+  "gzip": {
+    "mtime": 0,
+    "filename": "",
+    "compressionLevel": 9,
+    "bytes": 1003,
+    "sha256": "c58a8326783f4eb18d526774d12c6692259684b22bf0bfaf4671983dd4c73ac9"
+  },
+  "restore": "base64.b64decode(payloadBase64, validate=True), then gzip.decompress; verify originalBytes and originalSha256 before use. Do not decode/re-encode text or trim.",
+  "payloadBase64": "H4sIAAAAAAAC/91YTW8bNxC9+1csdDZQJy4EtD05goK6rT9qu+khyGGWO5Km4pJbcihZCPLfO9zdyvqKl3FtWagPgkTOLh/fzLx58OejLOspW1YaGYvejxm7gMdx0StboSz0rKMxGdCZAaYZfqetkh8/391dZ3PiSeYXhifIpLLK2RkV6LJ8weh/yozlDDKHEu5DVWmSLWWNQcVkzXGML0L9PbMuG1k3B1dkOAMdIK72aiAKPHoB8lF+ZNnn+lOWKaKVzYqDwzqyXp5TwRPZeXPa7y8X/aLMrY7x/ZP49xCeg4vv7p8sVxSYOwdFvPoItMflRnP9W7Zq+oE85RpX6GqPaZmQFxhfWcdXRi/aqDroy/Ejl7hBKJ7xIsJ7cdXm7sypiYBPhnLLwMF3gGkI+T1gaKBvsGHsBcR3FQMNVHYf7aUsrBskJVQBg7bjEG/0dpv/d7H+0rhvTr2FGXZyj1pi6ybpvftVyH/z8ECJZY5uV17segYiUTmoaSqwG9R1K3TlwjcJk+eCkRYb0Tgy39vI1Q36oHk7UQMIHnRqnmIHXGBp3eLJ1epwJi0UryWPbHHV1sBA9kO5VKVHIFUh16QknvGek6p2NxMleU9mPLxndILj3FSB/Q2WQOYPMzV2brqxaDJTLM4FitY0RqOeLk5lTXJTmxtIN1XqEUBz66a+ApWiLy5spKRhK1k+lmf96Yi7Lm7zv+IkmOE1Ok+ecYeE8PVyRlxbyXFCRxuc+2GcQ93U/1twv9gQ871LxZhY49CLLm7DW+rNmTFW+g5LNImS79kB43hx2h82464LagmsJjWEk61ybS97WbNVWk5pmQcAV7lHN8PEtoHiuaYeSHNw0qDpErd2GkjA9yulc25G6CIvibrWiMh7iLLbhahl/oOkDr3cYXEZtN6q3m2leYyOQlQvxgfTcTiJLI5GpCjyB9G6SdpzyEkTR96NYOm2M3gvhkwR31IZZMbImAaNpgCXDvU3eczzf0xeCSaAHt5X6Cj2T6zimAkv1X5nL6whyce2MLSS9B5yRwqSSt6Rnw7kBBnUHSoYndNDDSdbQ/G4Uv1npriSL55qC9s9LxCc6U562Xipppr8mgywlfJfWzH2EucClYwUaWL5f9VJn/5w8r8w0k+9x0v46FUs+7XRqyfvyUWvEX9gJnoN24F46LRCXbXQb1/cQm8X7Os66DSO9mKgV6G0/vn0pfzz6lmvYp/XABy0e15F+grmeVfD7Mk7f4um7cU6r6Viz8559eyDN87fkrnD8M1r4ncYtnmj8Z/NNcvnp/of0pV039A5WxvFj80atgPvBv+WuuZm5+jL0T+JEbyPYBcAAA=="
+}

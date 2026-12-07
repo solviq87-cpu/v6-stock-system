@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "original41-D01-existing-math-current-base-review-20261208",
+  "reviewerTask": "/root/d01_existing_math",
+  "recordedAtBeijing": "2026-12-08T00:06:56.522522+08:00",
+  "baseCommit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "baseTree": "555e28399f73c4097526a5fd8b55aa1e92d25315",
+  "decision": {
+    "blockingFindings": [],
+    "testCorrectionsRequired": [],
+    "reusePriorTestsWithoutReimplementation": true,
+    "newRuntimeBugClaimed": false,
+    "acceptD01AsWhole": false,
+    "D01Status": "pending",
+    "original41AcceptedDelta": 0,
+    "fullCandidateCIGatesStillRequired": true
+  },
+  "identity": {
+    "priorExecutionBase": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "priorHistoryPreservedByteForByte": true,
+    "sourceBindingsCompared": 38,
+    "bindingsMatchingArchivedCandidate": 38,
+    "unchangedSourceFiles": 36,
+    "testFilesWithAppendOnlyDelta": 2,
+    "originalTestsRetainedUnmodified": true,
+    "runtimeSourceChanges": [],
+    "testChangesEqualPriorUncommittedCandidate": true
+  },
+  "mathematicalReview": {
+    "RSRS": {
+      "originalId": "S4-A01",
+      "independentOracle": "Pairwise Dxx/Dxy/Dyy = n times centered sums. Ratios yield slope and R squared. Pairwise squared prior-slope differences divided by m squared yield population variance.",
+      "manualAnchor": {
+        "low": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "high": [
+          6,
+          9,
+          8,
+          11,
+          11
+        ],
+        "slope": "6/5",
+        "r2": "4/5"
+      },
+      "historyBoundary": "Expected history is independently recomputed from original input, excludes current fit, drops unknown constant-low windows before latest-valid-window truncation; zero-slope constant-high fits remain.",
+      "limitation": "The selected fixtures stay away from the near-zero denominator boundary. These numerical comparisons do not establish financial effectiveness or complete parameter-space behavior."
+    },
+    "fractionalDifference": {
+      "originalId": "S4-A04",
+      "independentOracle": "Each generalized binomial coefficient is computed from exact BigInt integer products; half order uses the central-binomial closed form. Expected convolution uses chronological input with independently derived lag coefficients.",
+      "cutoffAnchor": "d=1/2, tau=1/16 retains exactly [1,-1/2,-1/8,-1/16]. Nearby exact-binary thresholds distinguish strict less-than cutoff.",
+      "maturityBoundary": "Input lengths width-1,width,width+1,15 check warmup, first mature index and counts. Null/NaN/Infinity remain unknown.",
+      "limitation": "Five bounded positive-threshold cases do not establish full parameter-space convergence, train-only parameter selection, stationarity or predictive benefit."
+    }
+  },
+  "currentExecution": {
+    "baseTwoFiles": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "candidateTwoFiles": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "consumerAndCausal": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "runtime": "v24.22.3",
+    "commandsAndFullLogs": "execution.json",
+    "overlapPolicy": "The 15 baseline tests are included within the 17 candidate tests. Historical 17/17 and prior 24-item mathematics/causality evidence are not added to this current total or any acceptance count."
+  },
+  "diagnostics": {
+    "D01_RSRS_INDEPENDENT": {
+      "windows": 257,
+      "nonzeroZ": 212,
+      "constantLow": 23,
+      "constantHighIncluded": 8,
+      "historyCapped": 184,
+      "currentExclusionDistinguished": 212,
+      "populationDenominatorDistinguished": 212
+    },
+    "D01_FRACDIFF_INDEPENDENT": {
+      "coefficientBasis": "exact binomial products; d=1/2 central-binomial form",
+      "measurements": [
+        {
+          "d": 0.5,
+          "tau": 0.0625,
+          "width": 4,
+          "firstExcluded": -0.0390625
+        },
+        {
+          "d": 0.5,
+          "tau": 0.0634765625,
+          "width": 3,
+          "firstExcluded": -0.0625
+        },
+        {
+          "d": 0.5,
+          "tau": 0.0615234375,
+          "width": 4,
+          "firstExcluded": -0.0390625
+        },
+        {
+          "d": 0.4,
+          "tau": 0.04,
+          "width": 5,
+          "firstExcluded": -0.029952
+        },
+        {
+          "d": 0.75,
+          "tau": 0.03,
+          "width": 4,
+          "firstExcluded": -0.02197265625
+        }
+      ]
+    }
+  },
+  "sourceBindings": [
+    {
+      "path": "V6_BO/public/nova/evolution-view.js",
+      "baseBytes": 38728,
+      "baseSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "baseGitBlob": "19577b74cbef770d51ed6a1d3eba3587643dfc25",
+      "candidateBytes": 38728,
+      "candidateSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/close-response-replay.js",
+      "baseBytes": 6076,
+      "baseSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+      "baseGitBlob": "b35f5b4ace654264899cd43ac220be247aa0206e",
+      "candidateBytes": 6076,
+      "candidateSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/close-sequence-research.js",
+      "baseBytes": 6820,
+      "baseSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+      "baseGitBlob": "eeba9ca1bfa5ae1c9dc5a86ad751f1bbbb47bff0",
+      "candidateBytes": 6820,
+      "candidateSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "baseBytes": 77423,
+      "baseSha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "baseGitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c",
+      "candidateBytes": 77423,
+      "candidateSha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "baseBytes": 25689,
+      "baseSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "baseGitBlob": "8472ae2ff689891087c0413ccf8211b0e7136726",
+      "candidateBytes": 25689,
+      "candidateSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/ohlc-volatility-research.js",
+      "baseBytes": 8104,
+      "baseSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+      "baseGitBlob": "e2297b3365b257d2a6fff02583e4f43995cd64fb",
+      "candidateBytes": 8104,
+      "candidateSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "baseBytes": 5294,
+      "baseSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "baseGitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551",
+      "candidateBytes": 5294,
+      "candidateSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-fip.js",
+      "baseBytes": 2493,
+      "baseSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+      "baseGitBlob": "2ccd0d1f211122f09c7b4354a7b4a9aee057db31",
+      "candidateBytes": 2493,
+      "candidateSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-fracdiff.js",
+      "baseBytes": 1612,
+      "baseSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "baseGitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5",
+      "candidateBytes": 1612,
+      "candidateSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-kalman-trend.js",
+      "baseBytes": 2863,
+      "baseSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "baseGitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff",
+      "candidateBytes": 2863,
+      "candidateSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-momentum-split.js",
+      "baseBytes": 1767,
+      "baseSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+      "baseGitBlob": "57e6b274014e63d0d5db6334007248db8c6e08ca",
+      "candidateBytes": 1767,
+      "candidateSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-risk-adjusted-strength.js",
+      "baseBytes": 3847,
+      "baseSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+      "baseGitBlob": "5db951b52633eb1ac349011629e839a82ea9c76c",
+      "candidateBytes": 3847,
+      "candidateSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-rsrs.js",
+      "baseBytes": 2898,
+      "baseSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "baseGitBlob": "ad4d7260fdcde6755a2411a3a4d0ceed1b5ded26",
+      "candidateBytes": 2898,
+      "candidateSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "baseBytes": 8086,
+      "baseSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "baseGitBlob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0",
+      "candidateBytes": 8086,
+      "candidateSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-theil-sen.js",
+      "baseBytes": 2328,
+      "baseSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+      "baseGitBlob": "c038c229d31bb38300cf9b0adae5d204e25b68d7",
+      "candidateBytes": 2328,
+      "candidateSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/core/research-trend-scan-labels.js",
+      "baseBytes": 3474,
+      "baseSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "baseGitBlob": "dfaed97902664cdb66a68163e5f89a59de89aa50",
+      "candidateBytes": 3474,
+      "candidateSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "baseBytes": 20896,
+      "baseSha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "baseGitBlob": "69b0e88f5519efedec2223436df45c170a7a7679",
+      "candidateBytes": 20896,
+      "candidateSha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicator-dictionary.js",
+      "baseBytes": 3924,
+      "baseSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "baseGitBlob": "24d211ff7688076e2d0f888f5ccf014796be9a61",
+      "candidateBytes": 3924,
+      "candidateSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicators.js",
+      "baseBytes": 6402,
+      "baseSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "baseGitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd",
+      "candidateBytes": 6402,
+      "candidateSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/close-sequence-research.test.js",
+      "baseBytes": 6752,
+      "baseSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+      "baseGitBlob": "4dfc9055a256b34323a52e802bfab09cd8b0b138",
+      "candidateBytes": 6752,
+      "candidateSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/ohlc-volatility-http.test.js",
+      "baseBytes": 4726,
+      "baseSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+      "baseGitBlob": "4eda02bf5a41087119bfd862817bb1045261bb10",
+      "candidateBytes": 4726,
+      "candidateSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/ohlc-volatility-research.test.js",
+      "baseBytes": 6001,
+      "baseSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+      "baseGitBlob": "4ab892ee658a54a99fad5d5831ba87064da8c04f",
+      "candidateBytes": 6001,
+      "candidateSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/research-risk-strength-boundaries.test.js",
+      "baseBytes": 2483,
+      "baseSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+      "baseGitBlob": "83224874250051df388034b636b4d342350b5f7e",
+      "candidateBytes": 2483,
+      "candidateSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+      "baseBytes": 5469,
+      "baseSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "baseGitBlob": "6744634e41b4579eff1abc2afa7b8dabbea28760",
+      "candidateBytes": 5469,
+      "candidateSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-e01-d07.test.js",
+      "baseBytes": 3569,
+      "baseSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+      "baseGitBlob": "324bdd8a47a7fcca46b0ab7dc2e00f1e824fbed9",
+      "candidateBytes": 3569,
+      "candidateSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "baseBytes": 6713,
+      "baseSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "baseGitBlob": "4869079654a3366652974280eacf1fd6475d5812",
+      "candidateBytes": 6713,
+      "candidateSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "baseBytes": 7100,
+      "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+      "baseGitBlob": "55c188d2b961e0e2a44b28378b36425bb33bd7f3",
+      "candidateBytes": 11430,
+      "candidateSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "baseBytes": 14239,
+      "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "baseGitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11",
+      "candidateBytes": 17675,
+      "candidateSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-label-maturity.test.js",
+      "baseBytes": 1775,
+      "baseSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+      "baseGitBlob": "41688ae50c1f28023effb124ec3f25e88b7b2634",
+      "candidateBytes": 1775,
+      "candidateSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "V6_BO/tests/stage2-indicator-contract.test.js",
+      "baseBytes": 4672,
+      "baseSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+      "baseGitBlob": "73d880ae518bf017833eb0fb363bbbb1c7b25859",
+      "candidateBytes": 4672,
+      "candidateSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "baseBytes": 10417,
+      "baseSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "baseGitBlob": "c0360faa7034b0a67ed9e487df6581d757f6f800",
+      "candidateBytes": 10417,
+      "candidateSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+      "baseBytes": 467664,
+      "baseSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+      "baseGitBlob": "75799805c47ccba8d00af8c6f0d31feda63a3bef",
+      "candidateBytes": 467664,
+      "candidateSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+      "baseBytes": 250191,
+      "baseSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "baseGitBlob": "d2f521bb6db14b9c332dea85c1df3fee6818c9c0",
+      "candidateBytes": 250191,
+      "candidateSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-stage2-20261203/sources.json",
+      "baseBytes": 31001,
+      "baseSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+      "baseGitBlob": "a3493b908dbd0463e5da4ad207a63d74a9f11218",
+      "candidateBytes": 31001,
+      "candidateSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD-methods.md",
+      "baseBytes": 4460,
+      "baseSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+      "baseGitBlob": "b88da41c8fe824562db85dd661004426975d2874",
+      "candidateBytes": 4460,
+      "candidateSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD-reference.json",
+      "baseBytes": 554,
+      "baseSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+      "baseGitBlob": "2bf17e7a68e95a3bf822629c25e6daf6787e4df7",
+      "candidateBytes": 554,
+      "candidateSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD.tsv",
+      "baseBytes": 11768,
+      "baseSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+      "baseGitBlob": "ba3e6da71827524fa639959a6d41c884c7a1315f",
+      "candidateBytes": 11768,
+      "candidateSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json",
+      "baseBytes": 7934,
+      "baseSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+      "baseGitBlob": "79eee22330df68141de580c8a7964ad76c9ad4fc",
+      "candidateBytes": 7934,
+      "candidateSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+      "matchesArchivedCandidate": true,
+      "unchangedFromCurrentBase": true
+    }
+  ],
+  "scopePreserved": [
+    "Original S2-A01 ten average families and S2-A05 MAMA/FAMA are distinct from S4-A01 RSRS.",
+    "S4-A05 Hilbert-specific work is not discharged by existing bandpass tests.",
+    "Actual consumer wiring, independent real out-of-sample comparisons, stationarity/information retention, regime applicability and train-only choices remain separately unverified.",
+    "Original141, original41 ledger/current views, workflows, HANDOFF and DEPLOYMENT are untouched by this subtask.",
+    "No production deployment, restart, external send, market-provider request, new source enablement or added fee."
+  ],
+  "parentIntegrationRequirements": [
+    "Integrate the two test appends and historical/current evidence together.",
+    "Update affected HANDOFF/DEPLOYMENT and authoritative scope references in the parent change.",
+    "Historical diff-check.log is an actual zero-byte artifact ignored by generic *.log rules; preserve it explicitly if committing the historical manifest.",
+    "Run all canonical gates for the final exact candidate before treating it as merged evidence."
+  ]
+}

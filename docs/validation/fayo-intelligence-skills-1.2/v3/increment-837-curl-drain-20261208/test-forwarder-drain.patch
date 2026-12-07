@@ -1,0 +1,16 @@
+diff --git a/V6_BO/tests/workbuddy-static-publisher.test.js b/V6_BO/tests/workbuddy-static-publisher.test.js
+index 416cb3552..5635cc155 100644
+--- a/V6_BO/tests/workbuddy-static-publisher.test.js
++++ b/V6_BO/tests/workbuddy-static-publisher.test.js
+@@ -443,7 +443,10 @@ const {spawn}=require('node:child_process');let input='';process.stdin.on('data'
+ const line=input.split('\\n').find(s=>s.startsWith('url = '));const url=new URL(JSON.parse(line.slice(6)));
+ if(url.origin!==${JSON.stringify(TARGET)})process.exit(3);
+ input=input.replace(/^url = .+$/m,'url = '+JSON.stringify(${JSON.stringify(localOrigin)}+url.pathname+url.search)).replace('proto = "=https"','proto = "=http"');
+-const p=spawn(${JSON.stringify(curl)},['--disable','--config','-'],{stdio:['pipe','pipe','pipe']});p.stdout.pipe(process.stdout);p.stderr.resume();p.on('error',()=>process.exit(4));p.on('close',code=>process.exit(code??5));p.stdin.end(input);
++const p=spawn(${JSON.stringify(curl)},['--disable','--config','-'],{stdio:['pipe','pipe','pipe']});p.stdout.pipe(process.stdout);p.stderr.resume();p.on('error',()=>process.exit(4));
++// Inner curl close does not flush this forwarder's stdout. Let pending large
++// JSON bytes and the final HTTP status marker drain before the wrapper exits.
++p.on('close',code=>{process.exitCode=code??5;});p.stdin.end(input);
+ });`, { mode: 0o700 });
+   process.env.PATH = `${bin}${path.delimiter}${originalPath}`; t.after(() => { process.env.PATH = originalPath; });
+   const provider = createWorkBuddyStaticPublisher(f.config);

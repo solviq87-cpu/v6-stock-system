@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 B01/B03 bounded source recheck; no provider admission",
+  "upstreamIssue": {
+    "source": "https://github.com/zzquant/zzshare/issues/8",
+    "number": 8,
+    "state": "open",
+    "commentsReported": 0,
+    "commentsFetched": 0,
+    "createdAtUTC": "2026-10-16T11:53:46Z",
+    "updatedAtUTC": "2026-10-16T11:53:46Z",
+    "maintainerReply": false,
+    "newPermissionOrFeeEvidence": false
+  },
+  "fixedSourceHeads": {
+    "zzquant/zzshare": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+    "simonlin1212/a-stock-data": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+    "jackson-cmd/risk-aware-trading-agents": "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1"
+  },
+  "priorEvidencePaths": [
+    "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-open-issue-snapshot.json"
+  ],
+  "conclusion": "No new upstream reply or applicable data-source, licence, ongoing-free-use evidence in zzshare#8. Preserve prior rejected/pending-authorisation dispositions. B01 remains externally blocked; B03 remains pending actual source independence/coverage/permission evidence. No new accepted task.",
+  "preservedDispositions": {
+    "zzshare": {
+      "interfaces": 68,
+      "distinctRoutes": 64,
+      "authorizationAndProbePending": 53,
+      "failedProbeNotAdmitted": 1,
+      "authorizationAndContractPending": 11,
+      "excludedZeroCostScope": 2,
+      "authorizationPending": 1,
+      "productionAdmitted": 0
+    },
+    "aStockData": {
+      "staticFunctions": 187,
+      "uniqueNames": 186,
+      "sourceMappedFunctions": 39,
+      "ambiguousRoutes": 14,
+      "productionAdmitted": 0,
+      "permission": "unknown",
+      "fees": "unknown"
+    },
+    "arena": "code-design-reference-only; existing exclusions retained"
+  },
+  "actions": {
+    "publicGitHubGetCalls": 2,
+    "upstreamMessagesSent": 0,
+    "providerRequests": 0,
+    "codeExecutedFromUpstream": 0,
+    "newAuditsOfOtherFixedCandidates": 0,
+    "repositoryMutations": 0,
+    "newFees": 0
+  },
+  "checkedAtUTC": "2026-12-07T14:32:45.487114+00:00"
+}

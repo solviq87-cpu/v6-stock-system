@@ -1,0 +1,57 @@
+[
+  {
+    "label": "backend-completion",
+    "id": 16074772782,
+    "bytes": 1790,
+    "sha256": "e98ab1a7d9a1b8f73292494813574c6bd52e7a39b592c02c1c346b7f6a99cf87",
+    "remoteDigestVerified": true,
+    "members": 1,
+    "files": [
+      {
+        "path": "report-backend.json",
+        "bytes": 17300,
+        "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+      }
+    ]
+  },
+  {
+    "label": "backend-scoped",
+    "id": 16073938690,
+    "bytes": 5341,
+    "sha256": "84a526178859ed6103084a4ebc655d187b8b0a83e212f7677f65373619fcaa46",
+    "remoteDigestVerified": true,
+    "members": 6,
+    "files": [
+      {
+        "path": "cache-backend/receipt.json",
+        "bytes": 1470,
+        "sha256": "ec6a0619f45fbd79538ab5f8d804221e530b48af041b252928a81c31a06b9a4e"
+      },
+      {
+        "path": "plan.json",
+        "bytes": 16397,
+        "sha256": "1390aa02244f93e0116aac462f0d091cae780b8cfcadc58704217d8f16b3a89f"
+      },
+      {
+        "path": "identity-backend.json",
+        "bytes": 1170,
+        "sha256": "0f027a975b6e1b95f3730d916f944299838f2b64ad47a296085540a8b0e101d8"
+      },
+      {
+        "path": "report-backend.json",
+        "bytes": 17300,
+        "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+      },
+      {
+        "path": "reuse-backend.json",
+        "bytes": 99,
+        "sha256": "df540b84fd7fec53ea9995850b2dad641970963b27cc492269334bf7101a314d"
+      },
+      {
+        "path": "started.json",
+        "bytes": 26,
+        "sha256": "28e414c1f656c41660202134c5bfa03dc135093afe1e1fe2069fdc0f781bae2d"
+      }
+    ]
+  }
+]

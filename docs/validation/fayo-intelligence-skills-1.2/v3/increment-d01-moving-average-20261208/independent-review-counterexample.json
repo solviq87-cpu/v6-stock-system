@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/review_837_candidate/review_ma_math",
+  "kind": "pre-fix-independent-counterexample",
+  "sourceSha256": "fa53374d80d9a3e60a6651c7601755ddcd93050ceb6499676e8758ac110ab1e0",
+  "originalTaskId": "S2-A01",
+  "case": "original cash-and-shares corporateAction object",
+  "inputAction": {
+    "type": "cash-and-shares",
+    "source": "isolated-fixture",
+    "netCashPerShare": 0,
+    "shareMultiplier": 2,
+    "referenceClose": 50,
+    "publishedAt": "2026-09-25T16:00:00+08:00",
+    "cashDate": "2026-09-26",
+    "sharesAvailableDate": "2026-09-26"
+  },
+  "observedBefore": {
+    "actionDay": {
+      "date": "2026-09-26",
+      "knownAt": 1790406060000,
+      "close": 50,
+      "issue": null,
+      "index": 25,
+      "consecutiveObservations": 26,
+      "status": "ok",
+      "values": {
+        "sma": 90,
+        "ema": 83.33333333333334,
+        "dema": 72.22222222222223,
+        "tema": 64.81481481481481
+      },
+      "unavailable": {}
+    },
+    "nextDayConsecutive": 27,
+    "gaps": {}
+  },
+  "expected": "The declared action is a discontinuity: close=null; action day unknown; next day contiguous count 1. No synthetic adjustment or total-return inference.",
+  "resolution": "Change explicit company-action/adjustment metadata to a reset boundary and add the original object-format regression; parent ledger untouched."
+}

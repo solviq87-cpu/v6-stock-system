@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "scope": "original41-A01-A02-A03-A05-E02 final original836 acceptance",
+  "pr": 836,
+  "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+  "base": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "mergeCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "mergedAtUTC": "2026-12-07T14:47:10Z",
+  "mergedAtBeijing": "2026-12-07T22:47:10+08:00",
+  "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "sameTestedAndMergedTree": true,
+  "previousFormal": 13,
+  "formalAfter": 18,
+  "remaining": 23,
+  "denominator": 41,
+  "acceptedIds": [
+    "A01",
+    "A02",
+    "A03",
+    "A05",
+    "E02"
+  ],
+  "independentReceipt": "increment-836-final-evidence-20261207/ci-receipt-final.json",
+  "independentReceiptSha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+  "evidenceManifest": "increment-836-final-evidence-20261207/manifest.json",
+  "backend": {
+    "runId": 47841373871,
+    "verifyJobId": 146706157655,
+    "actualFullNpmTestStep": 20,
+    "fullNpmTest": {
+      "tests": 14825,
+      "pass": 14825,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 555298.425467
+    },
+    "subsequentActualSuites": {
+      "independentAShareLab": {
+        "tests": 21,
+        "pass": 21,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 170.751999
+      },
+      "eightPoint": {
+        "tests": 41,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1216.196411
+      },
+      "yellowFour": {
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 163.180757
+      },
+      "offlineNormalBoot": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 241.24101
+      }
+    },
+    "actualSourceBuildStep": 19,
+    "actualFullServerSmokeStep": 26,
+    "actualOfflineNormalBootStep": 27,
+    "webJobId": 146705619419,
+    "webBuildAndTreeAuditTap": [
+      {
+        "tests": 43,
+        "pass": 43,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 4252.32581
+      },
+      {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 5056.800524
+      },
+      {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 416.537279
+      }
+    ],
+    "conditionalSkippedWorkflowSteps": [
+      10,
+      11
+    ],
+    "conditionalSkipReason": "Draft-only preflight and precise-subset path do not run during this L4 full acceptance. Actual npm test has no skips.",
+    "fullJobLog": {
+      "path": "verify.log",
+      "bytes": 6331010,
+      "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49"
+    }
+  },
+  "browser": {
+    "runId": 47841373819,
+    "jobId": 146705619068,
+    "batchStep": 15,
+    "catalogBatches": 66,
+    "executedBatches": 66,
+    "uniqueNonOptionScriptPaths": 69,
+    "catalogArgsMultisetEqual": true,
+    "allExitCodeZero": true,
+    "all66LogsNonempty": true,
+    "catalogSourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "catalogSha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+    "batchManifest": {
+      "path": "browser-batch-log-manifest.json",
+      "bytes": 23752,
+      "sha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7"
+    },
+    "actualBrowser": "Google Chrome 158.0.8127.88",
+    "research36Step": 16,
+    "research36": {
+      "fixtureOnly": true,
+      "realDeviceVerified": false,
+      "observations": [
+        {
+          "width": 320,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        },
+        {
+          "width": 390,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        },
+        {
+          "width": 1440,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        }
+      ]
+    },
+    "workbuddyStaticStep": 17,
+    "workbuddyActualTap": [
+      {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 27674.833865
+      }
+    ],
+    "actualSingleFile": {
+      "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+      "browser": "158.0.8127.88",
+      "artifactSha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+      "sizeBytes": 2095005,
+      "sources": 123,
+      "widths": [
+        390,
+        1440
+      ],
+      "restoredLabel": "模型与方法资料库",
+      "catalogEntries": 53,
+      "reportFile": "/home/runner/work/_temp/v6-ui-report/6cacfbec6d9d/fayo-static-artifact-browser.json"
+    },
+    "singleFileBatchLog": {
+      "path": "browser-scoped/browser-6cacfbec6d9d.log",
+      "bytes": 415,
+      "sha256": "4b38a2812a447d1e9642f8c808b00f688c3ebf51be3ec7ca87c9233270c1402e"
+    },
+    "singleFileProvenance": "This run regenerated and opened the actual single file; bytes/hash match #834 as an observed equality, not reused validation.",
+    "fullJobLog": {
+      "path": "browser.log",
+      "bytes": 97333,
+      "sha256": "f969292b72a9ab7c58f400ab112535a2cacb3a40cff563eb14697e06fa37acae"
+    }
+  },
+  "coverageAndSmoke": {
+    "coverageRun": 47841373728,
+    "coverageJob": 146705618610,
+    "originalPushRun": 47841264580,
+    "headSmokeJob": 146705355507,
+    "headSmokeTap": [
+      {
+        "tests": 41,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 318.302195
+      }
+    ],
+    "postMergeMutableStatus": "Mutable v6/per-commit-smoke status now points to successful post-merge dev-push run 47846039502; original ready-PR coverage 47841373728 and original head smoke 47841264580 remain separately identified by their successful jobs/logs before merge.",
+    "postMergeSmokeRun": 47846039502,
+    "postMergeSmokeConclusion": "success",
+    "postMergeSmokeNotSubstitutedForOriginalReadyPRGates": true
+  },
+  "reviewSubmissions": [],
+  "unresolvedThreads": [],
+  "reviewsObservedByRoot": "Live GitHub read after merge on 2026-12-07; [] reviews and [] review_threads.",
+  "production": {
+    "deployed": false,
+    "restarted": false,
+    "messagesSent": 0,
+    "realTrades": 0,
+    "newCosts": 0
+  },
+  "limits": [
+    "live-market",
+    "physical-phone",
+    "actual-delivery",
+    "independent-host"
+  ]
+}

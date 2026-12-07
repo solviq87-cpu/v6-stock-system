@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: S4-A05-001 appending valid future observations never changes previous cycle values or availability
+ok 1 - S4-A05-001 appending valid future observations never changes previous cycle values or availability
+  ---
+  duration_ms: 18.373147
+  type: 'test'
+  ...
+# Subtest: S4-A05-001 a short sample cannot certify its last point by comparing the full input with itself
+ok 2 - S4-A05-001 a short sample cannot certify its last point by comparing the full input with itself
+  ---
+  duration_ms: 0.735262
+  type: 'test'
+  ...
+# Subtest: S4-A05-001 initialization memory budget is fixed by parameters, not financial performance or later volatility
+ok 3 - S4-A05-001 initialization memory budget is fixed by parameters, not financial performance or later volatility
+  ---
+  duration_ms: 16.84415
+  type: 'test'
+  ...
+# Subtest: S4-A03-001 a missing-observation prefix exists before the first future observed price
+ok 4 - S4-A03-001 a missing-observation prefix exists before the first future observed price
+  ---
+  duration_ms: 1.121532
+  type: 'test'
+  ...
+# Subtest: A03 all valid prefixes retain complete point values, suspension flags and EMA baseline
+ok 5 - A03 all valid prefixes retain complete point values, suspension flags and EMA baseline
+  ---
+  duration_ms: 17.482951
+  type: 'test'
+  ...
+# Subtest: A03/A05 reject impossible dates instead of accepting lexically ordered date strings
+ok 6 - A03/A05 reject impossible dates instead of accepting lexically ordered date strings
+  ---
+  duration_ms: 0.337621
+  type: 'test'
+  ...
+# Subtest: A03/A05 price fields reject nonpositive or nonfinite observations
+ok 7 - A03/A05 price fields reject nonpositive or nonfinite observations
+  ---
+  duration_ms: 0.785529
+  type: 'test'
+  ...
+# Subtest: A03/A05 numerical overflow and invalid tolerance never produce ready NaNs
+ok 8 - A03/A05 numerical overflow and invalid tolerance never produce ready NaNs
+  ---
+  duration_ms: 0.73086
+  type: 'test'
+  ...
+# Subtest: A05 the declared initialization-error envelope bounds independent homogeneous recurrences
+ok 9 - A05 the declared initialization-error envelope bounds independent homogeneous recurrences
+  ---
+  duration_ms: 17.362518
+  type: 'test'
+  ...
+# Subtest: original nine formulas share receipted bars and expose research numbers with independent units and raw risk denominators
+ok 10 - original nine formulas share receipted bars and expose research numbers with independent units and raw risk denominators
+  ---
+  duration_ms: 56.607
+  type: 'test'
+  ...
+# Subtest: bad civil dates, duplicate order, incomplete and late bars invalidate their entire formula scope without leaking a score
+ok 11 - bad civil dates, duplicate order, incomplete and late bars invalidate their entire formula scope without leaking a score
+  ---
+  duration_ms: 10.076013
+  type: 'test'
+  ...
+# Subtest: same cutoff prefix is invariant; changed price or receipt invalidates original input identity, scope and budget remain independent
+ok 12 - same cutoff prefix is invariant; changed price or receipt invalidates original input identity, scope and budget remain independent
+  ---
+  duration_ms: 65.713235
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 324.155372

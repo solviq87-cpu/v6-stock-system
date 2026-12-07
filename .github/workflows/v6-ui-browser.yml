@@ -27,7 +27,11 @@ jobs:
     # research36, then the final retained static interaction suite. No assertion
     # failed. Keep every command, viewport and per-interaction deadline; allow
     # a bounded 25-minute total budget for this complete serial acceptance job.
-    timeout-minutes: 25
+    # PR837 completed all 66 batches and the following suites near 25 minutes,
+    # but the job/report concluded cancelled. The cause is not explicit in logs.
+    # Retain every command/assertion/interaction deadline; allow report/upload
+    # and cache finalization within a bounded 35-minute total budget.
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: V6_BO

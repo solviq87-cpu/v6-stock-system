@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "original41Id": "D01",
+  "originalResearchId": "S2-A01",
+  "upstreamOriginalSourceId": "S02",
+  "reviewedAt": "2026-12-07T16:16:07.173Z",
+  "method": "Read the original fixed TA-Lib source through the GitHub connector; no upstream code executed, installed or copied into runtime.",
+  "sources": [
+    {
+      "repository": "TA-Lib/ta-lib",
+      "commit": "6a033b5374bb1a4941abccb46322a36c16072ed6",
+      "path": "src/ta_func/ta_DEMA.c",
+      "url": "https://github.com/TA-Lib/ta-lib/blob/6a033b5374bb1a4941abccb46322a36c16072ed6/src/ta_func/ta_DEMA.c",
+      "bytes": 27422,
+      "sha256": "66c3aa91c546f292a00dba4f1217c79d3c312641352081747c19e29d95fbdd55",
+      "formulaLines": [
+        132,
+        501
+      ],
+      "firstBarSeedBranchLines": [
+        61,
+        203,
+        338,
+        551
+      ],
+      "lookbackLines": [
+        149,
+        311,
+        518
+      ]
+    },
+    {
+      "repository": "TA-Lib/ta-lib",
+      "commit": "6a033b5374bb1a4941abccb46322a36c16072ed6",
+      "path": "src/ta_func/ta_TEMA.c",
+      "url": "https://github.com/TA-Lib/ta-lib/blob/6a033b5374bb1a4941abccb46322a36c16072ed6/src/ta_func/ta_TEMA.c",
+      "bytes": 31094,
+      "sha256": "fb97f27c764646287ec75af4b37c6f9efdf7503e701763ba1bd73809db97f132",
+      "formulaLines": [
+        139,
+        560
+      ],
+      "firstBarSeedBranchLines": [
+        65,
+        205,
+        255,
+        369,
+        407,
+        610,
+        660
+      ],
+      "lookbackLines": [
+        154,
+        343,
+        575
+      ]
+    },
+    {
+      "repository": "TA-Lib/ta-lib",
+      "commit": "6a033b5374bb1a4941abccb46322a36c16072ed6",
+      "path": "src/ta_func/ta_EMA.c",
+      "url": "https://github.com/TA-Lib/ta-lib/blob/6a033b5374bb1a4941abccb46322a36c16072ed6/src/ta_func/ta_EMA.c",
+      "bytes": 21263,
+      "sha256": "23a5de9ae7585133199e789635b40df7e36915a28c2778097e0aa95332adc1dd",
+      "formulaLines": [],
+      "firstBarSeedBranchLines": [
+        60,
+        172,
+        266,
+        432
+      ],
+      "lookbackLines": []
+    }
+  ],
+  "findings": {
+    "dema": "2*EMA1-EMA2; two serial EMA levels, not merely EMA-of-EMA",
+    "tema": "3*EMA1-3*EMA2+EMA3; three serial EMA levels, not merely third-level EMA",
+    "pinnedDefault": "Each stage uses its first period observations for the default SMA seed; the pinned source also has an explicit first-bar variant and inherited EMA unstable-period controls.",
+    "implementedVariant": "Reuse FAYO historical-indicators.ema first-observation recurrence on each contiguous level. Mask each level until its period observations before seeding the next. Period 1 is exact identity. No extra unstable-period parameter.",
+    "minimumContiguousObservations": {
+      "sma": "period",
+      "ema": "period",
+      "dema": "2*period-1",
+      "tema": "3*period-2"
+    },
+    "nonEquivalence": "TA-Lib was not installed or executed. Different seed defaults, unstable-period settings, floating-point order and missing-data handling prevent any library-equivalence claim.",
+    "missing": "Any declared missing/unavailable/suspended/incomplete/mixed-basis row resets all stages. Omitted exchange dates are not synthesized or certified.",
+    "researchBoundary": "Only arithmetic and descriptive common-window comparison. No independent real sample contribution, profit, ranking or promotion is certified."
+  },
+  "unrelatedAlgorithmsAdded": 0,
+  "newDependencies": 0,
+  "newFees": 0,
+  "newProviderRequests": 0,
+  "license": {
+    "declaration": "BSD-3-Clause",
+    "authority": "Original pinned S02 in docs/validation/fayo-stage2-20261203/sources.json",
+    "licensePath": "LICENSE",
+    "originalLicenseSha256": "a33e883898aa6ed78e7192bbd2d7f49659709691cff01f0ce7fc984db8a688dc",
+    "scope": "Inherited recorded license review; no TA-Lib runtime installed or copied."
+  }
+}
