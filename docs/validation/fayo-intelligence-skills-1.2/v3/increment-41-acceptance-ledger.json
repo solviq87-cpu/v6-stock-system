@@ -4,45 +4,90 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 13,
-  "remaining": 28,
-  "delta": 8,
+  "accepted": 18,
+  "remaining": 23,
+  "delta": 13,
   "tasks": [
     {
       "id": "A01",
-      "status": "pending",
-      "lastEvidence": "increment-historical-source-continuation-20261207.json",
-      "remaining": "65节保存候选已可读但model_generated及原聊天真实性未核；原65/136/144独有条款、消费者与原验收条件继续按原ID核对。",
-      "previousEvidence": {
+      "status": "accepted",
+      "lastEvidence": "increment-original41-continuation-20261207.json",
+      "previousEvidenceBeforeScopeReconciliation": {
         "id": "A01",
         "status": "pending",
-        "lastEvidence": "increment-ab-source-identity-20261207.json",
-        "remaining": "逐条语义与独有验收条件尚未闭环"
-      }
+        "lastEvidence": "increment-historical-source-continuation-20261207.json",
+        "remaining": "65节保存候选已可读但model_generated及原聊天真实性未核；原65/136/144独有条款、消费者与原验收条件继续按原ID核对。",
+        "previousEvidence": {
+          "id": "A01",
+          "status": "pending",
+          "lastEvidence": "increment-ab-source-identity-20261207.json",
+          "remaining": "逐条语义与独有验收条件尚未闭环"
+        }
+      },
+      "acceptanceScope": "345个唯一原ID、358条实现文件引用及原台账/remaining完整；原705三项具名修复与反例保留，65节保存候选仅作已注明来源的补充。",
+      "acceptanceKind": "historical-traceability-management",
+      "retainedSubconditions": [
+        "345条子项全部工程/数学/样本外或现场验收",
+        "保存候选的原聊天逐句真实性"
+      ],
+      "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a.",
+      "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207"
     },
     {
       "id": "A02",
-      "status": "pending",
-      "lastEvidence": "increment-historical-source-continuation-20261207.json",
-      "remaining": "固定dev与原702的331路径/23不同后端blob及原消费者已核；原120研究、真实输入/样本外与现场条件仍分别待验，不关闭整条702。",
-      "previousEvidence": {
+      "status": "accepted",
+      "lastEvidence": "increment-original41-continuation-20261207.json",
+      "previousEvidenceBeforeScopeReconciliation": {
         "id": "A02",
         "status": "pending",
-        "lastEvidence": "increment-ab-source-identity-20261207.json",
-        "remaining": "各条业务接线及样本外等原验收条件，不将存在文件视为通过"
-      }
+        "lastEvidence": "increment-historical-source-continuation-20261207.json",
+        "remaining": "固定dev与原702的331路径/23不同后端blob及原消费者已核；原120研究、真实输入/样本外与现场条件仍分别待验，不关闭整条702。",
+        "previousEvidence": {
+          "id": "A02",
+          "status": "pending",
+          "lastEvidence": "increment-ab-source-identity-20261207.json",
+          "remaining": "各条业务接线及样本外等原验收条件，不将存在文件视为通过"
+        }
+      },
+      "acceptanceScope": "原702固定331路径在834基线为267同版/64演进/0缺失；本批仅追加其原数学测试后为266同版/65演进/0缺失；706/707完整来源清单亦0缺失。120个原ID、142原路径、138当前路径、120条消费者与必要剩余条件完整，已有真实worker/journal/HTTP/Nova接续。",
+      "acceptanceKind": "stage4-continuation-management",
+      "retainedSubconditions": [
+        "第四阶段120个子项全部样本外/历史数据/现场有效性",
+        "关闭原702整条或将其每次提交冒作已merge祖先"
+      ],
+      "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a.",
+      "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207"
     },
     {
       "id": "A03",
-      "status": "pending",
-      "lastEvidence": "increment-703-repairs-20261207.md",
-      "remaining": "#809原子发布撤权真实门禁与同树合并已继承；本批原维修成本误报拒绝修复等待准确组合门禁。原coverage未全面审阅范围、AUD-P2-004旧会话日志及其余原深审条件尚未签收。",
-      "previousEvidence": {
+      "status": "accepted",
+      "lastEvidence": "increment-original41-continuation-20261207.json",
+      "previousEvidenceBeforeOriginalExitReview": {
         "id": "A03",
         "status": "pending",
-        "lastEvidence": "increment-a03-atomic-research-authority-20261207.json",
-        "remaining": "atomic-research authority repair original native test wrapper fixed, exact new CI pending; full deep audit scope not signed"
-      }
+        "lastEvidence": "../../fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+        "remaining": "原signal/news读取修复及原维修成本修复继承；同根因adaptive HTTP归档读取已实际修复并完成整合83/83与独立5/5，待准确提交完整门禁及正常合并。原全仓coverage未审范围及其余原深审条件仍待；旧会话日志缺口保留历史，不据此重开已完成的原修复。",
+        "previousEvidence": {
+          "id": "A03",
+          "status": "pending",
+          "lastEvidence": "increment-a03-atomic-research-authority-20261207.json",
+          "remaining": "atomic-research authority repair original native test wrapper fixed, exact new CI pending; full deep audit scope not signed"
+        },
+        "previousEvidenceBeforeAdaptiveReader": {
+          "id": "A03",
+          "status": "pending",
+          "lastEvidence": "increment-703-repairs-20261207.md",
+          "remaining": "#809原子发布撤权真实门禁与同树合并已继承；本批原维修成本误报拒绝修复等待准确组合门禁。原coverage未全面审阅范围、AUD-P2-004旧会话日志及其余原深审条件尚未签收。"
+        }
+      },
+      "acceptanceScope": "原issues6项与quant4项根因、已登记扩展、原维修及原子发布修复均保留；旧signal FIFO/16MiB两例按精确旧blob补齐失败，当前准确834原HTTP/完整CI通过。next adaptive同根遗漏已修并83/83及独立5/5；本批准确完整门禁和同树合并后生效。",
+      "acceptanceKind": "original-recorded-defect-engineering",
+      "retainedSubconditions": [
+        "整个仓库所有模块均已深审或不存在其他缺陷",
+        "原始真实生产恢复、物理设备、市场效果或未声明范围全部完成"
+      ],
+      "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a.",
+      "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207"
     },
     {
       "id": "A04",
@@ -57,19 +102,36 @@
       "acceptancePR": 834,
       "acceptanceScope": "原候选逐提交/blob/语义/消费者和独有反例吸收核对；无遗漏有效成果或重复模块；活跃共享文件责任和正常三方整合有证据。A03全审、A02全部120条、A05现场条件分别保留。",
       "effectiveOn": "PR #834 actual source-repair continuation after original703 normal historical merge: exact-head complete original gates/browser/review plus normal expected-head same-tree merge into dev. Original703 zero-source-delta L0 does not activate A04; until then formal12/41.",
-      "originalPR": 703
+      "originalPR": 703,
+      "finalReceipt": "increment-834-final-merge-20261207.json",
+      "effectiveMergeCommit": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "effectiveMergeTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+      "effectiveAtBeijing": "2026-12-07T21:45:35+08:00"
     },
     {
       "id": "A05",
-      "status": "pending",
-      "lastEvidence": "increment-historical-source-continuation-20261207.json",
-      "remaining": "三组18章与10章正文关系已恢复；卡片/冻结名单/次日复盘原657/658已合并继承，不将第二份原需求日期固定12月1日。原维修修复有本机回执；完整条款、真实设备、业务及配置/运行连续性仍待。",
-      "previousEvidence": {
+      "status": "accepted",
+      "lastEvidence": "increment-original41-continuation-20261207.json",
+      "previousEvidenceBeforeScopeReconciliation": {
         "id": "A05",
         "status": "pending",
-        "lastEvidence": "increment-ab-source-identity-20261207.json",
-        "remaining": "设备与完整业务证据"
-      }
+        "lastEvidence": "increment-historical-source-continuation-20261207.json",
+        "remaining": "三组18章与10章正文关系已恢复；卡片/冻结名单/次日复盘原657/658已合并继承，不将第二份原需求日期固定12月1日。原维修修复有本机回执；完整条款、真实设备、业务及配置/运行连续性仍待。",
+        "previousEvidence": {
+          "id": "A05",
+          "status": "pending",
+          "lastEvidence": "increment-ab-source-identity-20261207.json",
+          "remaining": "设备与完整业务证据"
+        }
+      },
+      "acceptanceScope": "三组305唯一原ID、40原汇总入口、117能力及15绑定文件/证据/remaining完整。第二组18章及补充10章已恢复其来源关系，不按旧缺全文或12月1日猜测重开。",
+      "acceptanceKind": "legacy-capability-residual-management",
+      "retainedSubconditions": [
+        "305条或117能力全部现实业务变体",
+        "真机、真实送达、生产配置及运行/升级连续性"
+      ],
+      "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a.",
+      "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207"
     },
     {
       "id": "B01",
@@ -141,8 +203,14 @@
     {
       "id": "C06",
       "status": "pending",
-      "lastEvidence": "increment-c06-paper-boundary-20261207.json",
-      "remaining": "原HTTP已复现并局部修复新科创最低量与显式未复权A股分价；原ETF/旧研究/幂等保持。原声明研究范围的历史制度/逐证券条件及本批准确整合门禁仍待核验，原C06允许前日流动性近似。"
+      "lastEvidence": "increment-c06-current-scope-review-20261207.json",
+      "remaining": "原 HTTP 科创最低量及显式未复权分价缺陷已修并有 51/51 原回执；原费用/滑点与实验绑定、独立账务及沪深 2026 显式日历继承。剩余为原声明研究证券/日期的制度及逐证券事实范围准确处置：已有认证证据按范围引用，legacy 保守近似/缺事实维持研究未认证或 unknown；不增加当日盘口、实盘、全三所全历史门槛。随后绑定准确整合门禁；C06 仍 pending。",
+      "previousEvidenceBeforeCurrentScopeReview": {
+        "id": "C06",
+        "status": "pending",
+        "lastEvidence": "increment-c06-paper-boundary-20261207.json",
+        "remaining": "原HTTP已复现并局部修复新科创最低量与显式未复权A股分价；原ETF/旧研究/幂等保持。原声明研究范围的历史制度/逐证券条件及本批准确整合门禁仍待核验，原C06允许前日流动性近似。"
+      }
     },
     {
       "id": "C07",
@@ -159,8 +227,14 @@
     {
       "id": "D01",
       "status": "pending",
-      "lastEvidence": "increment-703-evidence-20261207/d01-indicator-failure-receipt.json",
-      "remaining": "原指标总体失效被旧成功前缀覆盖的消费者缺陷已局部修复；新准确组合门禁及原独立样本外贡献、真实原条款仍待。"
+      "lastEvidence": "increment-d01-filter-math-20261207/receipt.json",
+      "remaining": "834原指标当前整体失败遮盖缺陷已准确完整CI并正常合并；既有带通闭式卷积/频响与Kalman独立矩阵/EMA闭式延迟新补验24/24，运行公式未改。本批准确完整门禁另验；十族均线及MAMA/FAMA/Hilbert原要求、完整原条款和真实独立样本外贡献仍待，整项不结案。",
+      "previousEvidenceBeforeIndependentMath": {
+        "id": "D01",
+        "status": "pending",
+        "lastEvidence": "increment-703-evidence-20261207/d01-indicator-failure-receipt.json",
+        "remaining": "原指标总体失效被旧成功前缀覆盖的消费者缺陷已局部修复；新准确组合门禁及原独立样本外贡献、真实原条款仍待。"
+      }
     },
     {
       "id": "D02",
@@ -229,9 +303,23 @@
     },
     {
       "id": "E02",
-      "status": "pending",
-      "lastEvidence": "increment-703-repairs-20261207.json",
-      "remaining": "投资助理空态/分页与原地图25+分组已按原消费者修复并完成本机原完整双端浏览器；最终准确组合远端门禁、当前真实同批页面/数据及其余原E02条件仍待，不凭夹具整项结案。"
+      "status": "accepted",
+      "lastEvidence": "increment-original41-continuation-20261207.json",
+      "previousEvidenceBeforeScopeReconciliation": {
+        "id": "E02",
+        "status": "pending",
+        "lastEvidence": "increment-703-repairs-20261207.json",
+        "remaining": "投资助理空态/分页与原地图25+分组已按原消费者修复并完成本机原完整双端浏览器；最终准确组合远端门禁、当前真实同批页面/数据及其余原E02条件仍待，不凭夹具整项结案。"
+      },
+      "acceptanceScope": "原助理空态、历史分页、原地图100分组全页与可见标题已修；原服务生产者/发布档案/认证HTTP/DOM链路及旧服务、历史时点、V3诊断保持；834准确完整L4/66批原浏览器、research36、静态13项及同树正常合并已绑定；本批无UI源码修改，仍须新组合原门禁。",
+      "acceptanceKind": "existing-product-engineering",
+      "retainedSubconditions": [
+        "隔离夹具等于供应商真实行情认证",
+        "当前生产已部署",
+        "物理手机或现场全链已验收"
+      ],
+      "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a.",
+      "acceptanceBranch": "fix/fayo-audit-consumer-closeout-20261207"
     },
     {
       "id": "E03",
@@ -254,8 +342,11 @@
       "status": "accepted",
       "lastEvidence": "increment-41-closeout-20261207.json",
       "acceptancePR": 753,
-      "acceptanceScope": "真实最终单文件保留2MiB硬上限与1024字节发布预留；原公共文本无损共享，实际Chromium双端、原SW旧缓存迁移与离线授权拒绝通过；无新依赖或外部资源。",
-      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev"
+      "acceptanceScope": "原753静态包/缓存验收继承。按用户后续明确授权，834本地HTML上限由2MiB放宽为8MiB并保留1024字节预留；读取/快照/取件预算与真实curl同步，91项容量、原完整准确CI/双端及同树正常合并通过。实际平台容量不冒称已改变。",
+      "effectiveOn": "PR #753 exact-head gates passed and same-tree merge into dev",
+      "historicalCapacityAcceptance": "真实最终单文件保留2MiB硬上限与1024字节发布预留；原公共文本无损共享，实际Chromium双端、原SW旧缓存迁移与离线授权拒绝通过；无新依赖或外部资源。",
+      "capacityAmendmentEvidence": "increment-834-final-merge-20261207.json",
+      "capacityAmendmentNewTaskCount": 0
     },
     {
       "id": "F01",
@@ -405,11 +496,47 @@
       "proposedAfterAccepted": 13,
       "proposedRemaining": 28,
       "sourceEvidence": "increment-a04-absorption-review-20261207.json",
-      "state": "Conditional only: final exact-head complete original gates, actual browser, review clearance, normal expected-head same-tree merge into dev. Until effective, formal dev remains12/41. All other original IDs retain their own remaining conditions.",
+      "state": "effective: exact full ready gates and normal same-tree merge independently verified",
       "finalReceiptLocation": "PR #834 and its immutable merge commit; final complete source-repair gates and tested/merge tree equality.",
       "originalPR": 703,
-      "resumedEvidence": "increment-703-evidence-20261207/resumed-834-receipt.json"
+      "resumedEvidence": "increment-703-evidence-20261207/resumed-834-receipt.json",
+      "finalReceipt": "increment-834-final-merge-20261207.json",
+      "effectiveMergeCommit": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "effectiveMergeTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+      "effectiveAtBeijing": "2026-12-07T21:45:35+08:00"
+    },
+    {
+      "id": "original41-continuation-20261207",
+      "scope": [
+        "A01",
+        "A02",
+        "A03",
+        "A05",
+        "E02",
+        "D01"
+      ],
+      "newlyAcceptedIds": [
+        "A01",
+        "A02",
+        "A03",
+        "A05",
+        "E02"
+      ],
+      "previousAccepted": 13,
+      "newAccepted": 5,
+      "proposedAfterAccepted": 18,
+      "proposedRemaining": 23,
+      "sourceEvidence": "increment-original41-continuation-20261207.json",
+      "state": "Conditional candidate: new exact-head full original gates and normal same-tree dev merge are still required. Formal dev13/41 until then.",
+      "originalBranch": "fix/fayo-audit-consumer-closeout-20261207",
+      "previousEffectiveMerge": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18"
     }
   ],
-  "productionDeployment": "not-performed"
+  "productionDeployment": "not-performed",
+  "lastFormalDevCheckpoint": {
+    "accepted": 13,
+    "remaining": 28,
+    "merge": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "receipt": "increment-834-final-merge-20261207.json"
+  }
 }

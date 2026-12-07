@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUTC": "2026-12-07T13:38:34.372256+00:00",
+  "mode": "read-only original-exit-condition second review; inherits existing source-bound execution evidence and independently checks present records/files",
+  "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "repositoryChanged": false,
+  "testsRunThisReview": 0,
+  "productionRequests": 0,
+  "newFees": 0,
+  "original41Source": {
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "version": 0,
+    "readComplete": true,
+    "A01Line": 128,
+    "A01": "A01 前三阶段剩余条款收口（原65/136/144）。沿345行prior-task-crosswalk、原矩阵及#705证据检查remaining字段。优先查找未被合并或仅有研究测试的独有条款；已完成的因果指标、队列、授权、冻结和通知历史修复不重复实施。退出：原ID、原依据、唯一剩余条件、源码和消费者均可追溯；已完成项继承证据，不重开。",
+    "A05Line": 132,
+    "A05": "A05 三组305条、117能力及早期专项的残留缺口。只查未验的真实设备、运行/通信、配置兼容、原业务入口和历史条款遗漏。原117能力、原40汇总及原有UI功能不是重新开发项；使用原original-items.tsv、tasks.tsv及原能力表。退出：原入口仍完整，独有剩余条款都有证据或原因；若无缺口则整包继承。"
+  },
+  "A01": {
+    "decision": "Existing evidence supports original traceability/continuation management exit. No newly established code blocker for this management requirement. This does not certify 345 subrequirements or claim current-head runtime gates passed.",
+    "rows": 345,
+    "uniqueOriginalIds": 345,
+    "stageCounts": {
+      "S1": 65,
+      "S2": 136,
+      "S3": 144
+    },
+    "missingOriginalLedgers": [],
+    "emptyRemaining": [],
+    "checkedFiles": 358,
+    "missingCheckedFiles": [],
+    "stage3MissingProducerOrConsumer": [],
+    "existingRemainingCategories": [
+      {
+        "id": "R1",
+        "scope": "原策略、四态证据、完整扫描分母与失败样本",
+        "originalIDs": [
+          "S1-12",
+          "S1-16",
+          "S1-25",
+          "S1-39",
+          "S1-42",
+          "S2-D08",
+          "S2-G06",
+          "S2-I03",
+          "S3-G01",
+          "S3-I03",
+          "S3-M01",
+          "S3-N01",
+          "S3-Q06"
+        ],
+        "producerAndConsumers": [
+          "ashare-strategy-lab/public/rules.mjs",
+          "V6_BO/src/core/native-strategy-daily-runner.js",
+          "V6_BO/src/core/daily-pick-review.js",
+          "V6_BO/public/nova/daily-pick-review.mjs"
+        ],
+        "remainingEvidence": "condition-audit示例1.1仍需冻结情绪周期和当日题材身份。原N01记录共同可执行证券日为0；I03缺逐股完整扫描记录，尚不能给全市场漏报率或把人工条件计为自动命中。",
+        "responsibility": "#705控制档案维护；原条件和机会雷达负责人；#704组合联测。",
+        "nextEntry": "冻结实际自然交易日的扫描分母、证券/来源/原时点及风险对照，再在原雷达的昨日复盘核对入选和未入选。"
+      },
+      {
+        "id": "R2",
+        "scope": "量价特征、因果时点、排序及独立样本外评价",
+        "originalIDs": [
+          "S1-18",
+          "S1-19",
+          "S1-20",
+          "S1-21",
+          "S1-22",
+          "S1-39",
+          "S1-40",
+          "S1-41",
+          "S2-A08",
+          "S2-E01",
+          "S2-E08",
+          "S2-F01",
+          "S2-F06",
+          "S2-F08",
+          "S2-L07",
+          "S3-A08",
+          "S3-E01",
+          "S3-E02",
+          "S3-E03",
+          "S3-E04",
+          "S3-E06",
+          "S3-E07",
+          "S3-E08",
+          "S3-N07",
+          "S3-N08",
+          "S3-P04"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/src/core/evolution-research-statistics.js",
+          "V6_BO/src/core/research-stage4-indicator-evidence.js",
+          "V6_BO/src/core/probability-reliability.js",
+          "V6_BO/src/strategy/model-experiment.js",
+          "V6_BO/public/nova/evolution-view.js"
+        ],
+        "remainingEvidence": "事后取得的银行日线缺逐信号首次可用时间。未见足量、冻结参数、含失效/退市/停牌并带完整交易成本的独立持出窗；板位、时段、制度及数据质量分组也缺足够独立样本。高级模型和漂移效果继续离线。",
+        "responsibility": "#702研究/模型及原影子审批；#705模型时点；#704汇总。",
+        "nextEntry": "原研究进化工作台读取冻结诊断；研究者事前注册样本、预算和完整证券日分割，隔离重叠标签，在独立窗比较原四策略与简单基线。"
+      },
+      {
+        "id": "R3",
+        "scope": "实际成交、盘口与连板可成交性",
+        "originalIDs": [
+          "S1-15",
+          "S1-39",
+          "S2-B02",
+          "S2-D02",
+          "S2-D06",
+          "S2-O01",
+          "S2-O02",
+          "S2-O03",
+          "S2-O08",
+          "S3-B01",
+          "S3-B02",
+          "S3-B03",
+          "S3-B04",
+          "S3-B05",
+          "S3-B06",
+          "S3-B08",
+          "S3-P02"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/src/core/microstructure-evidence-review.js",
+          "V6_BO/src/core/microstructure-cost-review.js",
+          "V6_BO/src/strategy/research-v2-position-ledger-backtest.js"
+        ],
+        "remainingEvidence": "缺合法连续逐笔/盘口队列、撮合顺序、跨来源会话连续性和实际成交/拒单费用；日K与封单金额不能确定排队位置或可成交收益。",
+        "responsibility": "原行情、盘口及账户负责人；#702制度研究；需合法数据方。",
+        "nextEntry": "同证券同制度的匿名逐笔样本→原盘口证据研究→按成交/无法成交分母分别核对，不改正式风控。"
+      },
+      {
+        "id": "R4",
+        "scope": "财报、公告、同业与修订的当时可知口径",
+        "originalIDs": [
+          "S1-17",
+          "S1-19",
+          "S2-C02",
+          "S2-C03",
+          "S2-C04",
+          "S2-G01",
+          "S2-G03",
+          "S3-C01",
+          "S3-C02",
+          "S3-C03",
+          "S3-C04",
+          "S3-C05",
+          "S3-C06",
+          "S3-C07",
+          "S3-C08",
+          "S3-M06"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/src/core/fayo-e3-financial-table.js",
+          "V6_BO/src/core/evolution-market-evidence.js",
+          "V6_BO/src/research/shortline-pressure.js"
+        ],
+        "remainingEvidence": "缺完整披露版本与更正、减值和业绩承诺原文、股本/同业历史成员及退市覆盖、真实执行进度。不能由披露存在推出经营改善、审计结论或因果超额收益。",
+        "responsibility": "#702财报/公告域和原证据采购者；#703只复核相关缺陷；#704整机。",
+        "nextEntry": "操作员通过既有cninfo-document-import导入原PDF，按证券及首可知时间调用 /api/research/news-evidence，在 /#/lab/evidence 或 /m#/lab/evidence 对照页码和版本。"
+      },
+      {
+        "id": "R5",
+        "scope": "来源独立性、股票身份、跨市场和板块覆盖",
+        "originalIDs": [
+          "S1-05",
+          "S1-08",
+          "S1-09",
+          "S1-10",
+          "S1-14",
+          "S1-16",
+          "S2-D05",
+          "S2-G01",
+          "S2-G03",
+          "S2-G05",
+          "S2-G06",
+          "S3-D06",
+          "S3-D07",
+          "S3-F02",
+          "S3-F04",
+          "S3-F05",
+          "S3-F07",
+          "S3-M02",
+          "S3-M03",
+          "S3-M05"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/src/core/data-source-lineage.js",
+          "V6_BO/src/strategy/sector-rotation-history.js",
+          "V6_BO/src/core/quote-observation-view.js",
+          "V6_BO/src/core/evolution-research-statistics.js"
+        ],
+        "remainingEvidence": "缺合法完整在市/退市成员、概念有效日期、各字段来源独立性、自然盘中覆盖与迟到恢复分布；历史一次双源同价无法证明整日全部字段。",
+        "responsibility": "#702跨资产及原数据中心；#704市场运行；授权的数据方。",
+        "nextEntry": "按当日原证券与市场截面进入既有quote与sector档案，检查源血缘和最早/最晚时差；在热力图、轮动及详情复核原记录。"
+      },
+      {
+        "id": "R6",
+        "scope": "通知去重、授权、设备送达和更正",
+        "originalIDs": [
+          "S1-32",
+          "S1-33",
+          "S1-34",
+          "S1-35",
+          "S1-56",
+          "S2-J01",
+          "S2-J02",
+          "S2-J03",
+          "S2-J05",
+          "S2-J06",
+          "S3-F08",
+          "S3-J01",
+          "S3-J02",
+          "S3-J03",
+          "S3-J05",
+          "S3-J06",
+          "S3-J08",
+          "S3-O05",
+          "S3-O08"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "V6_BO/src/core/pushed-outcome-review.js",
+          "V6_BO/src/research/shortline/web-notices.mjs",
+          "V6_BO/public/nova/shortline/web-notices.mjs"
+        ],
+        "remainingEvidence": "缺指定收件人的真实双飞书成功/失败/更正、iOS锁屏实际收到、恢复后游标和已读；站内浏览器读回与网关成功不能证明物理设备。",
+        "responsibility": "#703私密渠道及收盘复盘，#705短线通知；真实外发/设备由用户授权后执行。",
+        "nextEntry": "在原消息队列及已授权无敏感通知上绑定同一事件和device回执，/m#/lab/shortline-settings、飞书客户端和消息中心核对。"
+      },
+      {
+        "id": "R7",
+        "scope": "跨模块持久回执、故障、长负载及资源",
+        "originalIDs": [
+          "S1-04",
+          "S1-36",
+          "S1-38",
+          "S1-45",
+          "S1-47",
+          "S2-H02",
+          "S2-H05",
+          "S2-H06",
+          "S2-H07",
+          "S2-L03",
+          "S2-L04",
+          "S2-Q06",
+          "S3-F08",
+          "S3-H05",
+          "S3-H07",
+          "S3-H08",
+          "S3-L05",
+          "S3-L07",
+          "S3-L08",
+          "S3-P06",
+          "S3-P08",
+          "S3-R05"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/src/core/production-signal-journal.js",
+          "V6_BO/src/core/signal-evidence-chain.js",
+          "V6_BO/src/core/system-readiness.js",
+          "V6_BO/src/server/opportunity-radar.js",
+          "V6_BO/public/nova/readiness-diagnostics.mjs"
+        ],
+        "remainingEvidence": "L08仍缺所有必要消费者的逐事件持久ACK。自然全市场高峰、稳定CPU/RSS/HTTP延迟改善、长时间公平性和独立失联告警缺现场数据；4fb9性能不可嫁接到d624。",
+        "responsibility": "#705性能、原事件及维护负责人；#704整机/同SHA同负载实验；现场后端运行人。",
+        "nextEntry": "同一版本/输入/硬件比较原始事实→归档→双权限HTTP，记录确认回执、超时/重试、队列及全时段CPU/RSS；原维护中心对账实际影响。"
+      },
+      {
+        "id": "R8",
+        "scope": "设备可用性、双端业务和常开后台",
+        "originalIDs": [
+          "S1-48",
+          "S1-49",
+          "S1-50",
+          "S1-52",
+          "S1-53",
+          "S1-55",
+          "S1-56",
+          "S2-J07",
+          "S2-N01",
+          "S2-N03",
+          "S2-N05",
+          "S2-N07",
+          "S2-N08",
+          "S2-P02",
+          "S3-I08",
+          "S3-J06",
+          "S3-J07",
+          "S3-J08",
+          "S3-K01",
+          "S3-K02",
+          "S3-O07",
+          "S3-O08",
+          "S3-Q07"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/public/sw.js",
+          "V6_BO/public/nova/client.js",
+          "V6_BO/deploy/windows-host/host-runtime.js",
+          "V6_BO/public/nova/opportunity-radar.js"
+        ],
+        "remainingEvidence": "缺物理手机、真实系统浏览器/锁屏/换网、个人电脑关闭后的日常访问和独立故障域监测。临时运行容器及静态页面不能满足常开后台。",
+        "responsibility": "#702原生产品；#704部署；独立已授权节点与实际手机持有人。",
+        "nextEntry": "真实手机 /m 的相同机会→详情/撤权/离线恢复；电脑关机后使用独立后端访问，由另一个故障域验证离线心跳。"
+      },
+      {
+        "id": "R9",
+        "scope": "备份介质、版本切换、升级失败及生产恢复",
+        "originalIDs": [
+          "S1-53",
+          "S1-54",
+          "S1-57",
+          "S1-58",
+          "S1-59",
+          "S1-60",
+          "S2-K08",
+          "S2-M06",
+          "S2-M08",
+          "S2-N04",
+          "S2-Q01",
+          "S2-Q02",
+          "S2-Q03",
+          "S2-Q04",
+          "S3-H06",
+          "S3-K04",
+          "S3-K05",
+          "S3-K06",
+          "S3-K07",
+          "S3-P07",
+          "S3-R03"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/scripts/disaster-recovery.js",
+          "V6_BO/scripts/secure-backup.js",
+          "V6_BO/deploy/windows-host/host-runtime.js",
+          "V6_BO/scripts/build-fayo-static.js"
+        ],
+        "remainingEvidence": "缺独立可靠介质下的停写快照、权限/历史/通知和配置跨节点恢复、现场Windows/WSL升级负载与生产用户卷读回、真实单主切换。不能据脚本或Actions绿色证明生产运行。",
+        "responsibility": "#703备份审计；#704发布/运维；用户授权节点管理员。",
+        "nextEntry": "原升级器和恢复入口对独立介质演练，在原授权生产读取边界复核新旧数据及回滚后的最新合法记录；保持现有发布审批。"
+      },
+      {
+        "id": "R10",
+        "scope": "源码许可、数据授权与适用市场",
+        "originalIDs": [
+          "S1-01",
+          "S1-08",
+          "S1-13",
+          "S1-18",
+          "S1-28",
+          "S1-32",
+          "S1-61",
+          "S2-A07",
+          "S2-G05",
+          "S2-M05",
+          "S3-B03",
+          "S3-B06",
+          "S3-F07",
+          "S3-K03"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/src/core/factor-shadow-evolution.js",
+          "V6_BO/scripts/build-fayo-static.js"
+        ],
+        "remainingEvidence": "S1-61列出无明确根许可证/具有额外义务的候选；每个拟采用的源码与数据许可、NOTICE/署名、依赖与资源要按实际使用路径证实。不能因为引用文档或仓库公开就用于正式服务。",
+        "responsibility": "原开源复用与数据治理负责人；#704发布清单复核。",
+        "nextEntry": "对拟新增代码逐一核对原提交LICENSE/NOTICE及具体文件，对供应商区分接口授权、原始字段使用和归档权；仅在对应业务消费者回归通过后进入发布。"
+      },
+      {
+        "id": "R11",
+        "scope": "冻结版本、整机验收、来源身份及现场与研究签收",
+        "originalIDs": [
+          "S1-02",
+          "S1-07",
+          "S1-62",
+          "S1-63",
+          "S1-64",
+          "S1-65",
+          "S2-K05",
+          "S2-Q06",
+          "S2-Q07",
+          "S2-Q08",
+          "S3-Q01",
+          "S3-Q02",
+          "S3-Q03",
+          "S3-Q04",
+          "S3-Q05",
+          "S3-Q06",
+          "S3-Q07",
+          "S3-Q08",
+          "S3-R01",
+          "S3-R02",
+          "S3-R03",
+          "S3-R04",
+          "S3-R05",
+          "S3-R06",
+          "S3-R07",
+          "S3-R08"
+        ],
+        "producerAndConsumers": [
+          "V6_BO/scripts/build-complete-engineering-bundle.py",
+          "V6_BO/scripts/build-windows-host-bundle.py"
+        ],
+        "remainingEvidence": "本次是静态审阅，未独立执行整机。最终全量/恢复/性能/图/构建须各自以d624证据为准，不能沿用4fb9已失败的全量或其性能。现场和样本外另证。S1原任务全文仍缺，与65行公开索引的差异不能宣称逐句覆盖。",
+        "responsibility": "#704整机验收及PR所有人；#705记录补充；现场方保有生产验收权。",
+        "nextEntry": "独立FINAL、final-d624…/composition-identity.json、commands.tsv、最终日志和产物SHA交叉核对；另列PR真实merge状态及部署状态。"
+      }
+    ],
+    "sourceRecoveryInterpretation": "The saved 65-section candidate is not used to invent requirements. Existing 65-row accepted index, #698, crosswalk, original matrices and later receipts remain usable. model_generated metadata or unavailable original chat is not itself a new management exit gate, under the user instruction to inherit already found and done work.",
+    "original705ConcreteGaps": [
+      {
+        "id": "private-notice-attempt-history",
+        "originalIds": [
+          "S1-33",
+          "S1-35",
+          "S2-J06",
+          "S3-J03",
+          "S3-O05"
+        ],
+        "decision": "Inherited original fix and counterexamples remain in current original path; do not reopen from stale gap wording."
+      },
+      {
+        "id": "daily-pick-busy-history-dispatch",
+        "originalIds": [
+          "S2-F05",
+          "S2-I06",
+          "S3-E06",
+          "S3-M02",
+          "S3-P03"
+        ],
+        "decision": "Inherited original fix and counterexamples remain in current original path; do not reopen from stale gap wording."
+      },
+      {
+        "id": "frozen-control-evidence-change",
+        "originalIds": [
+          "S2-F05",
+          "S2-I06",
+          "S3-I03",
+          "S3-I04",
+          "S3-E07",
+          "S3-P03"
+        ],
+        "decision": "Inherited original fix and counterexamples remain in current original path; do not reopen from stale gap wording."
+      }
+    ]
+  },
+  "A05": {
+    "decision": "Existing 305/40/117 mapping and source-bound capability execution support original residual-inventory exit. Current candidate original-entry preservation must be read together with its real full browser/CI results; this review does not certify those pending gates or every full business variant.",
+    "originalRows": 305,
+    "uniqueOriginalIds": 305,
+    "groupCounts": {
+      "1": 72,
+      "2": 60,
+      "3": 173
+    },
+    "originalRowsMissingTraceOrEvidence": [],
+    "summaryRows": 40,
+    "missingEntryPaths": [],
+    "emptySummaryRemaining": [],
+    "capabilityRows": 117,
+    "uniqueCapabilityIds": 117,
+    "capabilityMissingTraceOrEvidence": [],
+    "bindingFiles": 15,
+    "missingBindingFiles": [],
+    "recoveredSourceChapters": {
+      "group2": 18,
+      "supplement": 10,
+      "sourceOnlyResolved": [
+        "18-chapter text readability",
+        "10-chapter quality-supplement source identity"
+      ]
+    },
+    "staleRemainingCorrection": "Original tasks.tsv #31 says group2 18 chapters/60 rows and supplementary original text missing. Later source-continuation receipt has recovered the relationship; do not duplicate this as a current blocker.",
+    "stillExplicitlyUnaccepted": [
+      "Physical devices and operating-system keyboard/safe-area/network/background behavior",
+      "Real two-device configuration/permission updates and production upgrade/rollback continuity",
+      "Real public/private notification receipt, mature market outcomes, independent always-on environment and production recovery",
+      "Full business variants not exercised in the explicit historical native/API/adapter scenarios"
+    ]
+  },
+  "executableWorkAndLimits": [
+    {
+      "scope": "Current D01 existing causal-filter math",
+      "action": "Already assigned to production_audit: independent closed-form bandpass and independent matrix Kalman/closed-form EMA quantitative comparison in existing tests.",
+      "doesNotDo": "Does not require rebuilding ten moving-average families or imply OOS benefit."
+    },
+    {
+      "scope": "Current A03 adaptive archive reader",
+      "action": "Existing FIFO/read-growth counterexample and repair already under review; inherit once current batch gates pass.",
+      "doesNotDo": "Do not reopen original 705 fixes or original archive features."
+    },
+    {
+      "scope": "Current #834 original UI/consumer preservation",
+      "action": "Parent is completing actual exact-head CI; use that result for shared candidate instead of rerunning unrelated historical suites.",
+      "doesNotDo": "Do not claim current final gates from d624 or earlier 117 native receipts."
+    },
+    {
+      "scope": "Historical S3-L08 persisted consumer acknowledgements",
+      "action": "Old ledger identifies a specific ACK coverage boundary. Need current ownership/source evidence before any implementation; no new failure established by this quick review.",
+      "doesNotDo": "Do not turn old unverified sentence into a current defect or duplicate original141 linkage work."
+    }
+  ],
+  "acceptanceCounting": "These two management exits do not increase 65/136/144/305/117 feature acceptance or sign physical/OOS/production work. Final registration belongs to parent; no authoritative ledger changed.",
+  "sources": [
+    {
+      "path": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+      "sha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec"
+    },
+    {
+      "path": "docs/validation/fayo-prior-gaps-20261203/remaining-scope/scope.json",
+      "sha256": "afc854630ac96ba1c4195354ad40e0dff7dba01984cb552306795337f494515f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.json",
+      "sha256": "a463ff4ba6ebb0a9cca60151deac9e7b5e1bc4c8fa01fef4a8e79140ed943598"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "sha256": "57befabb02eb32c08338ee054277342bb8dccd0f44b02401029a526e35ae5481"
+    },
+    {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/original-items.tsv",
+      "sha256": "11d23ff531c65b76067497677866160d70a7765de1b67dc94402f1f52e88bad9"
+    },
+    {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/tasks.tsv",
+      "sha256": "f8545c6b4d645bdb5f2fcea2cad3c027fb85bf3ff1eea728965f33040f0b4f66"
+    },
+    {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/validation/api-capabilities.tsv",
+      "sha256": "52727f3e64367b78504ca5bb30f383efb04b076f88353968ae16d4e6477eb1f6"
+    },
+    {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/CAPABILITY_CLOSURE.md",
+      "sha256": "4cbbc688ce6dd8c54b20e62f6eab90afc857e76049ce0d0776d7719e9c7ebf9c"
+    },
+    {
+      "path": "docs/validation/fayo-unified-acceptance-20261202/validation/capability-final-paths/manifest.json",
+      "sha256": "ebd18bc401c6cdf5ec167b8d44305352d3569cf555379e8d7d72ea89e554e442"
+    },
+    {
+      "path": "docs/validation/fayo-prior-gaps-20261203/final-d624/acceptance.json",
+      "sha256": "ae06eb8085cb4c4753611d656e11af8b4c7fcda041ffa2bced13855d61ba60ce"
+    },
+    {
+      "path": "V6_BO/src/research/shortline/web-notices.mjs",
+      "sha256": "6163658a14a7d47b2dc6768372dcbfa8ad7733c14a780f4f2d51dae74903dfe4"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe"
+    },
+    {
+      "path": "V6_BO/src/server/daily-pick-runtime.js",
+      "sha256": "26bc9a79ea4b517925d7b9f724f10e0b80df96e5171cc125441fe3dbc832169f"
+    },
+    {
+      "path": "V6_BO/tests/daily-pick-review.test.js",
+      "sha256": "94f1c5af58dabdb48f5095b3b9d310a81375ea831ffc6b2aa149e952f38d5ebc"
+    },
+    {
+      "path": "V6_BO/tests/shortline-web-notices.test.js",
+      "sha256": "ffb9aa56a90ecaf27e207a8f71b52681c5c7c2f6a4de2cdf946bd4bbf578d1af"
+    }
+  ]
+}

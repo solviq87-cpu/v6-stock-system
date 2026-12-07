@@ -1,0 +1,24 @@
+{
+  "observedAt": "2026-12-07T13:46:43.523Z",
+  "source": "Independent reviewer GitHub API read after parent confirmed normal merge",
+  "commit": {
+    "sha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "parents": [
+      "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+      "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+    ]
+  },
+  "pr": {
+    "number": 834,
+    "state": "closed",
+    "merged": true,
+    "mergedAt": "2026-12-07T13:45:35Z",
+    "mergeCommitSha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+    "base": "79d251bd06261415955e5e64c83b9bdfe28f1a14"
+  },
+  "testedTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "sameTree": true,
+  "mergedByReviewer": false
+}

@@ -1,0 +1,58 @@
+{
+  "scope": "41-A03 original AUD-P2-004 same-root bounded-reader audit; no production experiment",
+  "node": "v24.22.3",
+  "sources": {
+    "V6_BO/src/core/adaptive-research-monitor.js": "12c9d38f9d2da7e6a52a6f521c0ddbb0f3d982ce0d16090364352e34fc31b255",
+    "V6_BO/src/server/adaptive-monitor-view.js": "3679d79532fcdf6d66a834c792793775727602cc2b4207bbaaa00271a73c2116"
+  },
+  "requests": [],
+  "externalMessages": 0,
+  "realTrades": 0,
+  "repositoryWrites": 0,
+  "baseline": {
+    "status": 422,
+    "ok": false,
+    "state": "invalid",
+    "cacheControl": "no-store",
+    "elapsedMs": 20
+  },
+  "backendBefore": {
+    "status": 200,
+    "ok": true,
+    "cacheControl": "no-store",
+    "elapsedMs": 253
+  },
+  "anonymous": {
+    "status": 200,
+    "locked": true,
+    "cacheControl": "no-store",
+    "elapsedMs": 6
+  },
+  "viewer": {
+    "status": 200,
+    "ok": false,
+    "locked": true,
+    "readOnly": true,
+    "cacheControl": "no-store",
+    "elapsedMs": 3
+  },
+  "adaptiveDuringFifo": {
+    "error": "PROBE_TIMEOUT",
+    "elapsedMs": 1502
+  },
+  "backendDuringFifo": {
+    "error": "PROBE_TIMEOUT",
+    "elapsedMs": 1501
+  },
+  "originalConsumerBlocked": true,
+  "backendEventLoopBlocked": true,
+  "backendAfterRelease": {
+    "status": 200,
+    "ok": true,
+    "cacheControl": "no-store",
+    "elapsedMs": 631
+  },
+  "fifoStillPresent": true,
+  "sourceBytesUnchanged": true,
+  "completed": true
+}

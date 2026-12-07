@@ -1,0 +1,99 @@
+{
+  "scope": "41-A03 / original AUD-P2-004 same-root extension to existing adaptive-latest consumer; no new task denominator",
+  "severity": "P2, matching original local abnormal archive blocking condition",
+  "base": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "worktree": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+  "node": "v24.22.3",
+  "originalConsumer": [
+    "GET /api/research/adaptive-latest",
+    "V6_BO/src/server/adaptive-monitor-view.js:readLatestAdaptiveReport",
+    "V6_BO/src/core/adaptive-research-monitor.js:readBytes"
+  ],
+  "files": [
+    {
+      "path": "V6_BO/src/core/adaptive-research-monitor.js",
+      "sha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+      "gitBlob": "b9c6fd8e264e27a455e16e2a4de8e9e8585c2d38"
+    },
+    {
+      "path": "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+      "sha256": "cb70d524fa420459ff1057207f562539b8204bb457c521439a1b49798ff0646b",
+      "gitBlob": "f7357a39ab52ef5464a1fb41dfed352d70258ef5"
+    }
+  ],
+  "baselineSourceBlob": "e24993908b37e4fdaa874e4f3ba3f08f520316dc",
+  "before": {
+    "log": "adaptive-reader-before.tap",
+    "counts": {
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "evidence": [
+      "original authenticated HTTP request reached 5s fixture timeout; separate bounded original-consumer probe records simultaneous 1502ms adaptive and 1501ms workspace timeouts",
+      "actual descriptor read 500584 bytes after inspected size584",
+      "same-size post-stat metadata/content change returned ok:true instead of rejecting the unstable read"
+    ]
+  },
+  "change": "Only original readBytes: nonblocking nofollow open, preserved ordinary-file/per-file size guards, descriptor reads limited to inspected size+1, size/ctime/mtime recheck. No index/report protocol, history, auth or response contract changes.",
+  "after": {
+    "log": "adaptive-reader-after.tap",
+    "counts": {
+      "tests": 83,
+      "pass": 83,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "command": "node --test --test-reporter=tap --test-concurrency=2 V6_BO/tests/adaptive-monitor-read-budget.test.js V6_BO/tests/adaptive-monitor.test.js V6_BO/tests/adaptive-monitor-view.test.js V6_BO/tests/fayo-a-adaptive-publication.test.js V6_BO/tests/adaptive-monitor-archive.test.js",
+    "verified": [
+      "actual HTTP FIFO index and referenced report reject with422 invalid and no-store",
+      "anonymous/view permissions keep original locked response",
+      "concurrent original workspace reads remain available",
+      "normal report fingerprint restored after isolated fault",
+      "growth actual nonempty descriptor byte count bounded by inspected size+1",
+      "same-size post-stat metadata change rejected without read-side repair",
+      "original symlinks/history/recovery/publication invariants retained",
+      "original exact128MiB aggregate and16MiB file boundaries retained"
+    ]
+  },
+  "syntaxChecks": {
+    "source": "passed",
+    "test": "passed"
+  },
+  "gitDiffCheck": "passed",
+  "artifacts": [
+    {
+      "path": "adaptive-fifo-receipt.json",
+      "sha256": "7b84d824dd2b209ee83238e0e88e3be22b819d0341ef69344a06078d11beb47a"
+    },
+    {
+      "path": "adaptive-reader-before.tap",
+      "sha256": "1b61638cdcf1b69d4b927082a0925137d79ef84c66d524c848df7d9d30e87d63"
+    },
+    {
+      "path": "adaptive-reader-after.tap",
+      "sha256": "95e54066d28fdaa7fc7ad9f862d2451b0baf19cab374149ab5ef9724ed83da88"
+    },
+    {
+      "path": "adaptive-reader.patch",
+      "sha256": "4de8211f6a00a9ac288bd6ab5449fb644d3e7d6a8e6fa91b1aabeaf9baab4a24"
+    }
+  ],
+  "repositoryStatus": [
+    "M V6_BO/src/core/adaptive-research-monitor.js",
+    "?? V6_BO/tests/adaptive-monitor-read-budget.test.js"
+  ],
+  "limitations": [
+    "Only isolated synthetic archives/local HTTP; no production fault injection",
+    "No assertion that public HTTP can create FIFO",
+    "Node24.22.3 local run; exact integration/minimum-runtime CI remains for parent",
+    "834 shared worktree unchanged by this repair; no commits/push/PR/deployment/external messages/real trades"
+  ],
+  "initialProbeCorrection": "first-auth-contract-* preserves the initial scratch probe failure caused by expecting non200 on original locked200 responses; it is excluded from product defect counts",
+  "productionWrites": 0,
+  "externalMessages": 0,
+  "newTaskCount": 0
+}
