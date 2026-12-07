@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "task": "A25",
+  "originalRequirement": "证券代码、交易日、数据单位标准化",
+  "oldReview": {
+    "schemaVersion": 1,
+    "sourceCommit": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+    "ciHead": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+    "workflowRunId": 47559561495,
+    "jobId": 145797670086,
+    "scope": "证券身份、交易所、交易日、收盘时间、价格口径、单位及真实零值校验。",
+    "remaining": "真实跨市场证券范围、全部供应商单位及生产消费者同口径仍待验。",
+    "files": [
+      {
+        "path": "src/strategy/kline-bar-validation.js",
+        "blobSha": "a5b0678f190480136c9097dbce449e8a8b0f26e9"
+      },
+      {
+        "path": "src/strategy/feed-quality.js",
+        "blobSha": "3fb32d4d5f770782c06d00dee1394fcf7332df77"
+      },
+      {
+        "path": "src/core/trading-calendar.js",
+        "blobSha": "840e6f3061ffed3ca80e4e38dab46b92c450dcf5"
+      },
+      {
+        "path": "src/core/a-share-calendar.js",
+        "blobSha": "b38cfc0c389861411bf139f7e43680bb26007533"
+      },
+      {
+        "path": "src/strategy/signal-outcome-journal.js",
+        "blobSha": "c732eeaa267dcc902c6ba1fec35974a5042b75f6"
+      },
+      {
+        "path": "src/core/decision-evidence.js",
+        "blobSha": "1b66799885906a9944a25ae39372bdf95cf7302d"
+      },
+      {
+        "path": "src/core/close-review-evidence.js",
+        "blobSha": "400ac9545a0d567494f4e8a3634d739969ecbf9f"
+      },
+      {
+        "path": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "blobSha": "7b512cd75635dc1dbbcef6e06b7f309043d745ed"
+      },
+      {
+        "path": "tests/close-review-evidence.test.js",
+        "blobSha": "aa84285d3b76608941a3183cee089418b7ef85ea"
+      },
+      {
+        "path": "tests/decision-evidence.test.js",
+        "blobSha": "d292f1e31d4a8bb01bb1aa934bb92314fca0fbac"
+      },
+      {
+        "path": "tests/feed-scan-backtest.test.js",
+        "blobSha": "598aba6ea4fcb503deab92b9418e914ff4c042e0"
+      }
+    ],
+    "checks": [
+      {
+        "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "number": 6933,
+        "title": "18 every declared stock, feed and historical bar exchange must agree"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "number": 6934,
+        "title": "19 mixed historical price basis cannot be sealed as one raw price"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "number": 6935,
+        "title": "20 explicit incomplete final bar or invalid original clock never freezes"
+      },
+      {
+        "testPath": "tests/close-review-evidence.test.js",
+        "number": 1711,
+        "title": "recent sessions come from the exchange calendar, disk enumeration ignores future and nonregular files"
+      },
+      {
+        "testPath": "tests/decision-evidence.test.js",
+        "number": 2314,
+        "title": "liquidity keeps quote source time and known zero while rejecting missing units or wrong dates"
+      },
+      {
+        "testPath": "tests/feed-scan-backtest.test.js",
+        "number": 591,
+        "title": "tests/feed-scan-backtest.test.js"
+      }
+    ]
+  },
+  "review": {
+    "schemaVersion": 1,
+    "sourceCommit": "fc799dc19b5159c4d6110ca46d634e07cceb5af1",
+    "ciHead": "678ea8f9811249b6c75b5a1ac5888a4d78750743",
+    "workflowRunId": 47738689833,
+    "jobId": 146364834871,
+    "scope": "证券身份、交易所、交易日、收盘时间、价格口径、单位及真实零值校验。 原25号标准化工程机制；实际登记年度日历、原历史观察值重放、后台/Web与原公开因子入口共同验证。",
+    "remaining": "真实跨市场证券范围、全部供应商单位及生产消费者同口径仍待验。 原生产数据与对账条件继续保留，未认证全部供应商真实供给或外部许可。",
+    "files": [
+      {
+        "path": "src/strategy/kline-bar-validation.js",
+        "blobSha": "e7fc292c62874a7bb388b9699e252326ec70eda5"
+      },
+      {
+        "path": "src/strategy/feed-quality.js",
+        "blobSha": "652f37be3fc35a0936df51b92ac75c18e43ea6d3"
+      },
+      {
+        "path": "src/strategy/historical-indicators.js",
+        "blobSha": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd"
+      },
+      {
+        "path": "src/strategy/public-factor-features.js",
+        "blobSha": "91b042fa629210cb823cd503b9797fcf20ba14fd"
+      },
+      {
+        "path": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "blobSha": "7b512cd75635dc1dbbcef6e06b7f309043d745ed"
+      },
+      {
+        "path": "tests/close-review-evidence.test.js",
+        "blobSha": "aa84285d3b76608941a3183cee089418b7ef85ea"
+      },
+      {
+        "path": "tests/decision-evidence.test.js",
+        "blobSha": "d292f1e31d4a8bb01bb1aa934bb92314fca0fbac"
+      },
+      {
+        "path": "tests/a-share-session-coverage.test.js",
+        "blobSha": "98653ea2cb3796bd102c486b1a865ba2e08d8ed4"
+      },
+      {
+        "path": "tests/fayo-d-fund-calendar-combined.test.js",
+        "blobSha": "b35d0e5dd90d5b10a87c93326d19f15365b76ee6"
+      },
+      {
+        "path": "tests/baostock-historical-normalizer.test.js",
+        "blobSha": "0619775f6d6204e94943d14f9df55efe5cc3e230"
+      },
+      {
+        "path": "tests/public-quote-real-sample-20261110.test.js",
+        "blobSha": "d8756d10e5a9ef10cc6f1d08ea411ac56e8e07eb"
+      },
+      {
+        "path": "tests/fayo-d-daily-history-integrity.test.js",
+        "blobSha": "5eb68a92e5e60d678304fd84aa1e9ecb372945f7"
+      },
+      {
+        "path": "tests/public-stock-history.test.js",
+        "blobSha": "4fa9f63970293f9e2f190df67625106094c00583"
+      },
+      {
+        "path": "tests/market-feed-input-integrity.test.js",
+        "blobSha": "06deb07c31f2f52ffb1b36779f462ea2d80f756e"
+      },
+      {
+        "path": "tests/public-factor-features.test.js",
+        "blobSha": "d9ce5c04b8e7e25cba2ef93ffc842c6d8de47579"
+      },
+      {
+        "path": "src/core/trading-calendar.js",
+        "blobSha": "840e6f3061ffed3ca80e4e38dab46b92c450dcf5"
+      },
+      {
+        "path": "src/core/a-share-calendar.js",
+        "blobSha": "b38cfc0c389861411bf139f7e43680bb26007533"
+      },
+      {
+        "path": "src/strategy/signal-outcome-journal.js",
+        "blobSha": "c732eeaa267dcc902c6ba1fec35974a5042b75f6"
+      },
+      {
+        "path": "src/core/close-review-evidence.js",
+        "blobSha": "7c5cb05931202731e7bb07abce3409bec4339b34"
+      },
+      {
+        "path": "src/core/decision-evidence.js",
+        "blobSha": "1b66799885906a9944a25ae39372bdf95cf7302d"
+      },
+      {
+        "path": "tests/feed-scan-backtest.test.js",
+        "blobSha": "598aba6ea4fcb503deab92b9418e914ff4c042e0"
+      }
+    ],
+    "checks": [
+      {
+        "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "number": 7039,
+        "title": "18 every declared stock, feed and historical bar exchange must agree"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "number": 7040,
+        "title": "19 mixed historical price basis cannot be sealed as one raw price"
+      },
+      {
+        "testPath": "tests/intelligent-linkage-signal-identity-closeout.test.js",
+        "number": 7041,
+        "title": "20 explicit incomplete final bar or invalid original clock never freezes"
+      },
+      {
+        "testPath": "tests/close-review-evidence.test.js",
+        "number": 1721,
+        "title": "recent sessions come from the exchange calendar, disk enumeration ignores future and nonregular files"
+      },
+      {
+        "testPath": "tests/decision-evidence.test.js",
+        "number": 2330,
+        "title": "liquidity keeps quote source time and known zero while rejecting missing units or wrong dates"
+      },
+      {
+        "testPath": "tests/feed-scan-backtest.test.js",
+        "number": 595,
+        "title": "tests/feed-scan-backtest.test.js"
+      },
+      {
+        "testPath": "tests/a-share-session-coverage.test.js",
+        "number": 21,
+        "title": "real recorded 2026 Shanghai/Shenzhen calendar retains 242 explicit sessions"
+      },
+      {
+        "testPath": "tests/fayo-d-fund-calendar-combined.test.js",
+        "number": 4256,
+        "title": "default checked-in calendar and real funds cache agree on the ten actual sessions"
+      },
+      {
+        "testPath": "tests/fayo-d-fund-calendar-combined.test.js",
+        "number": 4259,
+        "title": "BSE without bundled exchange evidence remains unknown even for a full sample"
+      },
+      {
+        "testPath": "tests/baostock-historical-normalizer.test.js",
+        "number": 1035,
+        "title": "official documented BaoStock volume shares and CNY turnover normalize without invention"
+      },
+      {
+        "testPath": "tests/baostock-historical-normalizer.test.js",
+        "number": 1041,
+        "title": "BaoStock standalone normalizer refuses 100x incorrect turnover even with plausible OHLC"
+      },
+      {
+        "testPath": "tests/public-quote-real-sample-20261110.test.js",
+        "number": 10086,
+        "title": "Eastmoney fltt=2 f43/f60 are already quoted in CNY, no implicit 100x adjustment"
+      },
+      {
+        "testPath": "tests/public-quote-real-sample-20261110.test.js",
+        "number": 10087,
+        "title": "Tencent share-volume, price and vendor-original timestamp are independently parsed"
+      },
+      {
+        "testPath": "tests/public-quote-real-sample-20261110.test.js",
+        "number": 10088,
+        "title": "actual 6-second vendor time gap is not silently collapsed to a single timestamp"
+      },
+      {
+        "testPath": "tests/public-quote-real-sample-20261110.test.js",
+        "number": 10089,
+        "title": "wrong f43 unit is isolated as an outlier, not auto divided by 100"
+      },
+      {
+        "testPath": "tests/fayo-d-daily-history-integrity.test.js",
+        "number": 4145,
+        "title": "fractional lots convert exactly to integer shares, not binary float or rounded sub-shares"
+      },
+      {
+        "testPath": "tests/public-stock-history.test.js",
+        "number": 10125,
+        "title": "EM uses fixed unadjusted daily parameters, real CNY amount, lots to shares and response-time knowledge"
+      },
+      {
+        "testPath": "tests/market-feed-input-integrity.test.js",
+        "number": 7871,
+        "title": "A25 original backend and browser utility consumers reject sparse rows and contradictory volume without changing strict units or valid zeros"
+      },
+      {
+        "testPath": "tests/public-factor-features.test.js",
+        "number": 10024,
+        "title": "A25 public research factor uses the original volume contract and a dense exchange calendar"
+      }
+    ]
+  },
+  "mergedSource": "fc799dc19b5159c4d6110ca46d634e07cceb5af1",
+  "exactTestHead": "678ea8f9811249b6c75b5a1ac5888a4d78750743",
+  "gitCompareChangedFiles": 0,
+  "ci": {
+    "runId": 47738689833,
+    "jobId": 146364834871,
+    "tests": 14181,
+    "pass": 14181,
+    "fail": 0,
+    "skipped": 0,
+    "webPass": 67,
+    "browser": 47738689783,
+    "coverage": 47738689814,
+    "smoke": 47738684606
+  },
+  "boundary": "本地标准化工程机制；2026-11-10历史公开观察值重放不是新联网，受控供应商输入非实际供数；生产及全量市场/授权未验",
+  "remaining": "真实跨市场证券范围、全部供应商单位及生产消费者同口径仍待验。",
+  "productionVerified": false,
+  "externalApproved": false,
+  "newFeesCny": 0
+}
