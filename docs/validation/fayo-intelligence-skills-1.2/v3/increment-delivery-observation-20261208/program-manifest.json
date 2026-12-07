@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "scope": "17 named on-disk program files only; this is not a complete production-tree or loaded-module manifest.",
+  "sourceCommitCompared": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "sourceTreeCompared": "4911c5df4a9a19ed54de55c6e0bebfd3cec98460",
+  "oldTrackedSourceCompared": "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+  "observationTimes": {
+    "source": "2026-12-07T17:20:55.003Z",
+    "individual": [
+      {
+        "path": "em.js",
+        "asOf": "2026-12-07T17:26:56.350Z"
+      },
+      {
+        "path": "public/sw.js",
+        "asOf": "2026-12-07T17:26:59.795Z"
+      },
+      {
+        "path": "src/core/market-breadth.js",
+        "asOf": "2026-12-07T17:27:12.633Z"
+      },
+      {
+        "path": "src/core/dashboard-view.js",
+        "asOf": "2026-12-07T17:27:07.440Z"
+      },
+      {
+        "path": "src/core/quote-observation-view.js",
+        "asOf": "2026-12-07T17:27:05.949Z"
+      },
+      {
+        "path": "public/nova/app.js",
+        "asOf": "2026-12-07T17:27:03.317Z"
+      },
+      {
+        "path": "public/nova/market.js",
+        "asOf": "2026-12-07T17:27:08.791Z"
+      },
+      {
+        "path": "deploy-gateway/ops-readonly.js",
+        "asOf": "2026-12-07T17:26:58.094Z"
+      },
+      {
+        "path": "src/core/market-request-governor.js",
+        "asOf": "2026-12-07T17:27:10.939Z"
+      },
+      {
+        "path": "src/research/market-recovery.js",
+        "asOf": "2026-12-07T17:30:33.079Z"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "server.js",
+      "liveSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+      "bytes": 2003061,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "b1d3e32e9289656c9b20d21823f227738bd19bb5ff999d9a4cbcbccfd17431da",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "51f8c78bf1ace2cc5c65fe614a1378d9d7cd86397a99810958c871e80bb25492",
+          "matchesLive": false
+        }
+      }
+    },
+    {
+      "path": "package.json",
+      "liveSha256": "c9d9174c723b413bd99f578b0368cabc16752ab18c8ffde8e52f40604febb2f8",
+      "bytes": 8378,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "183e9728fb453a0932fbeda1e9b2f0b32c957d25519d6fef014a3815a411595d",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "c9d9174c723b413bd99f578b0368cabc16752ab18c8ffde8e52f40604febb2f8",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "deploy-gateway/mcp.js",
+      "liveSha256": "13cb03c7c507555e03e52629e0b92a1a8c8fa9434088aae03f29cf878667c9ba",
+      "bytes": 54247,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        }
+      }
+    },
+    {
+      "path": "deploy-gateway/gateway.js",
+      "liveSha256": "84abd10453a1ace86e3dd1aa06a06674d279b08644743d3c61b3b27d57201033",
+      "bytes": 13415,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        }
+      }
+    },
+    {
+      "path": "deploy-gateway/policy.js",
+      "liveSha256": "3169860c0744c25e1415ab57bbd2236850c532526185e0f23720498c42cec2e6",
+      "bytes": 4532,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        }
+      }
+    },
+    {
+      "path": "deploy-gateway/gate.js",
+      "liveSha256": "eba3696b33196e4f9bbe3888c9b94458d4b03efe1eaa9e0fb260d61da3b5bb84",
+      "bytes": 9550,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        }
+      }
+    },
+    {
+      "path": "deploy-gateway/audit.js",
+      "liveSha256": "10bdc990ab9717622b41a1f731df6aad4eb4ac869d22eaacadbe1de4af833b39",
+      "bytes": 2439,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        }
+      }
+    },
+    {
+      "path": "em.js",
+      "liveSha256": "f62a86ac25634d3508ddb7c1c48bebce818b159c0aea436d1f0c549d34d97f53",
+      "bytes": 128239,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "b870999d437d8f379c9723d6fea69efa48bbfc35790f14dc64c2d619358004e7",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "f62a86ac25634d3508ddb7c1c48bebce818b159c0aea436d1f0c549d34d97f53",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "public/sw.js",
+      "liveSha256": "00742c76be6a88cac6be8b0345e08987b7cf21c5f11adfa60ea090eeb908cde6",
+      "bytes": 7624,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "d0486b48e0ad853c16d48daf06bd69a7f4aef54586ef084a01fba6b35a67777d",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "00742c76be6a88cac6be8b0345e08987b7cf21c5f11adfa60ea090eeb908cde6",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "src/core/market-breadth.js",
+      "liveSha256": "e875647e70439a8816317f1493427a5046c8876f154f43993540c9e598aa3913",
+      "bytes": 11417,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "4709b8a7cd217728dc1d2649c975d879996224802c004dbbef2b73dc8144130b",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "e875647e70439a8816317f1493427a5046c8876f154f43993540c9e598aa3913",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "src/core/dashboard-view.js",
+      "liveSha256": "bce5b9dbd739c9d3aafe86944088facacb56d6e2fa7be2fb31bc5f8cda53b8c8",
+      "bytes": 22361,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "ac6b199a0232408c4d79e0a260ec2032effe68ec92c3e9c6f4ee3302d4c99fc1",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "bce5b9dbd739c9d3aafe86944088facacb56d6e2fa7be2fb31bc5f8cda53b8c8",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "src/core/quote-observation-view.js",
+      "liveSha256": "1589f3b0dd01b03ba45fd9c1f7c1a1fa1cbc2ca9b062f32cb23d8ba82aadd710",
+      "bytes": 16408,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "2df50906a8b5567763c117e210350a37b82c4d1274e06ca568447b5d21626ec8",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "1589f3b0dd01b03ba45fd9c1f7c1a1fa1cbc2ca9b062f32cb23d8ba82aadd710",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "public/nova/app.js",
+      "liveSha256": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb",
+      "bytes": 62637,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "public/nova/market.js",
+      "liveSha256": "328fbf3e03180bb60ee8f3d2ed028bacd54813907f4689b72aab6d3e7519f055",
+      "bytes": 176816,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "328fbf3e03180bb60ee8f3d2ed028bacd54813907f4689b72aab6d3e7519f055",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "deploy-gateway/ops-readonly.js",
+      "liveSha256": "c2bc86b1b915ecba6e59cb135786c8f2342bdf8eb7a99f2d224a5c3a3502e1be",
+      "bytes": 31440,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": false,
+          "sha256": null,
+          "matchesLive": false
+        }
+      }
+    },
+    {
+      "path": "src/core/market-request-governor.js",
+      "liveSha256": "7417aac1a2536053626f6aa2d17f262f786119f5e64e5f68dd1df5b8ae8cae9b",
+      "bytes": 17716,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "7417aac1a2536053626f6aa2d17f262f786119f5e64e5f68dd1df5b8ae8cae9b",
+          "matchesLive": true
+        }
+      }
+    },
+    {
+      "path": "src/research/market-recovery.js",
+      "liveSha256": "f8b473733be6a99d5f270baf753a5d74d36bbba38b7957a612834db8e4ab16b4",
+      "bytes": 22375,
+      "gitVersions": {
+        "67939da5313f03c91a70044294d6a92fc459a33a": {
+          "exists": true,
+          "sha256": "c0653bfe8b9325e96fd3237f5e888ec543c35c56eab8aad5ef85599f5b4ee93b",
+          "matchesLive": false
+        },
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2": {
+          "exists": true,
+          "sha256": "f8b473733be6a99d5f270baf753a5d74d36bbba38b7957a612834db8e4ab16b4",
+          "matchesLive": true
+        }
+      }
+    }
+  ],
+  "counts": {
+    "sampledFiles": 17,
+    "directMatchesCurrentSource": 0,
+    "directMatchesOldSource": 10,
+    "gatewayFilesOutsideComparedTrackedTrees": 6
+  },
+  "serverReconstruction": {
+    "evidence": "../production-file-identities.json",
+    "currentDiskSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+    "sameAsPriorReconstructedDiskBytes": true,
+    "trackedBaseCommit": "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+    "trackedServerSha256": "51f8c78bf1ace2cc5c65fe614a1378d9d7cd86397a99810958c871e80bb25492",
+    "existingExcludedGatewayMountBytes": 4261,
+    "existingExcludedGatewayMountLines": [
+      23048,
+      23122
+    ],
+    "existingRemainingBytesExactlyMatched": true,
+    "meaning": "Current disk digest equals the previously reconstructed server. The private mount block is neither copied nor published. This does not make the current server equal to the current dev source tree."
+  },
+  "loadedModuleIdentityVerified": false,
+  "completeTreeIdentityVerified": false,
+  "pathCorrection": "The first probe used src/core/market-recovery.js and returned absent; the actual existing module is src/research/market-recovery.js, whose digest is recorded. No missing-module failure is inferred from the incorrect first path."
+}

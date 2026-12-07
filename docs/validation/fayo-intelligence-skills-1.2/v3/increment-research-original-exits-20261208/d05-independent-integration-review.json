@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 D05 independent integration review, conditional-control exit only",
+  "reviewedAtBeijing": "2026-12-08T01:43:33.050279+08:00",
+  "reviewer": "root-independent-original-clause-and-consumer-review",
+  "sourceBase": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "localIntegrationHeadAtReview": "6168fa6209b54c82f4bde3478a1db8b9d0dd4ed5",
+  "originalRequirement": {
+    "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "line": 160,
+    "text": "D05 新旧策略竞争及生命周期。沿原四套策略注册、候选研究及发布管理，核查版本、研究/影子/候选/正式状态、对照与退役、晋级失败回退；只补V3真正独有的Champion-Challenger控制和证据，不重复原141策略治理。退出：同窗真实增益、成本及风险合格后才受控审批；历史策略及原版本可以读回，自动优化不得直接生产生效。"
+  },
+  "independentDecision": "acceptance-candidate-subject-to-exact-combined-tree-gates-and-normal-merge",
+  "reason": "原退出的“合格后才受控审批”约束批准的必要条件。现有原消费者在同窗、完整原分母、成本及可信原风险回读不足时拒绝批准，并保留版本、审批失败前状态与原历史。此退出不要求制造一次成功生产晋级。",
+  "originalClausesReviewed": [
+    {
+      "clause": "沿原四套策略注册；核查版本、研究/影子/候选/正式状态",
+      "originalMapping": "V3-M13/M23",
+      "actualConsumer": [
+        "strategy-health-monitor.strategyHealth",
+        "factor-shadow-evolution.evolveShadowFactors",
+        "learning-profile-registry.createRegistry",
+        "shortline/store.shortlineJob"
+      ],
+      "satisfied": true
+    },
+    {
+      "clause": "对照；Champion-Challenger 同条件",
+      "originalMapping": "V3-M24",
+      "actualConsumer": [
+        "factor-model-comparison.compareShadowVersions",
+        "fayo-research-governance.modelComparison",
+        "native-strategy-experiment"
+      ],
+      "satisfied": true
+    },
+    {
+      "clause": "同窗真实增益、成本及风险合格后才受控审批",
+      "originalMapping": "V3-M24",
+      "actualConsumer": [
+        "fayo-research-governance.prospectiveComparison",
+        "fayo-research-governance.modelComparison",
+        "fayo-research-governance.validNativeReview",
+        "shortline/store.shortlineJob"
+      ],
+      "satisfied": true
+    },
+    {
+      "clause": "预设门禁；独立留出与失败留存",
+      "originalMapping": "V3-M24",
+      "actualConsumer": [
+        "fayo-research-governance.registerModelTrials",
+        "fayo-research-governance.closeModelTrials",
+        "learning-profile-registry.testHoldout"
+      ],
+      "satisfied": true
+    },
+    {
+      "clause": "衰减、退役、重新验证",
+      "originalMapping": "V3-M23",
+      "actualConsumer": [
+        "strategy-health-monitor.strategyHealth",
+        "factor-shadow-evolution.evolveShadowFactors",
+        "learning-profile-registry.promote",
+        "learning-profile-registry.rollback"
+      ],
+      "satisfied": true
+    },
+    {
+      "clause": "晋级失败回退",
+      "originalMapping": "V3-M23/M24",
+      "actualConsumer": [
+        "learning-profile-registry.createRegistry",
+        "shortline/store.shortlineJob"
+      ],
+      "satisfied": true
+    },
+    {
+      "clause": "历史策略及原版本可以读回",
+      "originalMapping": "V3-M23",
+      "actualConsumer": [
+        "learning-profile-registry.status",
+        "learning-profile-registry.activeProfile",
+        "learning-profile-registry.verify",
+        "research-workspace.workspaceView"
+      ],
+      "satisfied": true
+    },
+    {
+      "clause": "自动优化不得直接生产生效",
+      "originalMapping": "V3-M23/M24",
+      "actualConsumer": [
+        "factor-shadow-evolution.evolveShadowFactors",
+        "learning-profile-registry.activeProfile",
+        "strategy-health-monitor.strategyHealth",
+        "shortline/store.shortlineJob"
+      ],
+      "satisfied": true
+    }
+  ],
+  "directCodeChecks": [
+    {
+      "path": "V6_BO/src/core/fayo-research-governance.js",
+      "functions": [
+        "registerModelTrials",
+        "closeModelTrials",
+        "prospectiveComparison",
+        "modelComparison",
+        "validNativeReview"
+      ],
+      "finding": "完整原计划队列、封存后时点、候选/当前指纹、成本及原风险门禁逐项核对；无可信内部reader或读回改变原证据则拒绝。"
+    },
+    {
+      "path": "V6_BO/src/research/shortline/store.mjs",
+      "function": "shortlineJob",
+      "finding": "原权限/revision/锁保留；readProspectiveReview为内部参数；批准前持锁关闭原试验；失败只保留关闭前的权重/批准快照，不应用失败reducer修改。"
+    }
+  ],
+  "identityVerification": {
+    "selectedUnchangedOriginalCodeAndTestFiles": 12,
+    "allMatchOriginalEvidence": true
+  },
+  "executedEvidence": {
+    "command": [
+      "node",
+      "--test",
+      "tests/fayo-model-governance-integration.test.js",
+      "tests/strategy-governance-review.test.js",
+      "tests/learning-profile.test.js",
+      "tests/fayo-a-learning-registry-history.test.js",
+      "tests/fayo-a-learning-registry-publication.test.js",
+      "tests/factor-model-comparison.test.js"
+    ],
+    "cwd": "V6_BO",
+    "start": "2026-12-07T17:21:01.475087+00:00",
+    "seconds": 40.218860255001346,
+    "exitCode": 0,
+    "summary": [
+      "ℹ tests 86",
+      "ℹ suites 0",
+      "ℹ pass 86",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 40080.11922"
+    ],
+    "testFiles": [
+      "fayo-model-governance-integration.test.js",
+      "strategy-governance-review.test.js",
+      "learning-profile.test.js",
+      "fayo-a-learning-registry-history.test.js",
+      "fayo-a-learning-registry-publication.test.js",
+      "factor-model-comparison.test.js"
+    ],
+    "logSha256": "01547e2cf729225678824a0da99552cd072c4c2b3e884cfd1a7eaa9c9cee4672",
+    "scope": "Original Node consumers and real temporary file/store operations with synthetic fixtures; not real trading or a production approval.",
+    "testTotals": {
+      "tests": 86,
+      "suites": 0,
+      "pass": 86,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 40080.11922
+    }
+  },
+  "actualHistoryReadback": {
+    "evidence": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json",
+    "originalEvents": 2,
+    "originalAttempts": 16,
+    "matureObservedOrModelledOutcomes": 0,
+    "originalStrategyVersionsPreserved": true,
+    "rewrittenOrNewExperiments": 0
+  },
+  "actualProductionReader": {
+    "rgScope": "V6_BO/src",
+    "observedProductionBindings": 0,
+    "onlySourceUse": [
+      "src/research/shortline/store.mjs native optional dependency",
+      "src/core/fayo-research-governance.js original verifier"
+    ],
+    "missingReaderStatus": "missing-independent-cohort-and-original-risk-review",
+    "actualCandidateApprovalAllowed": false,
+    "limit": "Trusted reader success is tested only in isolated original-store fixtures. No deployed reader or real risk receipt is claimed."
+  },
+  "notCertified": [
+    "真实同窗金融增益或真实候选晋级",
+    "已部署的可信风险回读适配器",
+    "正式生产参数变化、发布或现场恢复",
+    "其他原项所要求的真实长期样本和设备验收"
+  ],
+  "counting": {
+    "formalBeforeMerge": 23,
+    "denominator": 41,
+    "proposedDeltaFromD05": 1,
+    "newTaskIds": 0,
+    "appliedNow": false,
+    "effectiveOnlyAfter": "new exact-head full mandatory CI including original actual browser steps, independent review and normal expected-head same-tree merge into dev"
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/fayo-research-governance.js",
+      "bytes": 32924,
+      "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce",
+      "gitBlob": "aecb42eb2a183e1ce301780afc1c7fd46fabdf26"
+    },
+    {
+      "path": "V6_BO/src/core/factor-model-comparison.js",
+      "bytes": 15224,
+      "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14",
+      "gitBlob": "f5c1648fc81db29e08d2d0eeb07c9398edd52e1c"
+    },
+    {
+      "path": "V6_BO/src/core/factor-shadow-evolution.js",
+      "bytes": 47290,
+      "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+      "gitBlob": "f2a696a2d4695c46c2adb90c08c82bd5a70c9c70"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "bytes": 24635,
+      "sha256": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc",
+      "gitBlob": "b4594f27ee53ed9ef11d89b5ad724eb4dabf6944"
+    },
+    {
+      "path": "V6_BO/src/core/learning-profile-registry.js",
+      "bytes": 25709,
+      "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+      "gitBlob": "3bf3d2efe5cdb1cb7644257d6f87cf4423a65483"
+    },
+    {
+      "path": "V6_BO/src/research/shortline/store.mjs",
+      "bytes": 24105,
+      "sha256": "49411663ced837e3abdc8b8cd7699336fd5f508df72e918a6470481996bdd8bd",
+      "gitBlob": "e0832c14b0f4bf6cd5a212c67386a35a513b692f"
+    },
+    {
+      "path": "V6_BO/tests/fayo-model-governance-integration.test.js",
+      "bytes": 22027,
+      "sha256": "2707a06ee3dd4181536d7578b7470a6f80396560b0c063f7f7e27f9c1b513f76",
+      "gitBlob": "68d1db9b69a800af390d051b0a5c928c0df4ab30"
+    },
+    {
+      "path": "V6_BO/tests/strategy-governance-review.test.js",
+      "bytes": 6877,
+      "sha256": "ffcde6c1789fe0b9f63ff43197b484ecae697869244be838d73377b360680367",
+      "gitBlob": "41b1914286480d3711f96b34bd47f26d74d7ff47"
+    },
+    {
+      "path": "V6_BO/tests/learning-profile.test.js",
+      "bytes": 13613,
+      "sha256": "bb281791f67b9a093e20038c3f026f7e7a76600d6bc81876d71ec6c3099d78b7",
+      "gitBlob": "dad36d269fb9b92625b45dafbf5c5aed800faae7"
+    },
+    {
+      "path": "V6_BO/tests/fayo-a-learning-registry-history.test.js",
+      "bytes": 7893,
+      "sha256": "f59063e34b285feac02fa6ac8cfccdd9922894a4ab4cc23c7096701f2b86bd6d",
+      "gitBlob": "740bb709603fa632afc9b72ac3a547af07855040"
+    },
+    {
+      "path": "V6_BO/tests/fayo-a-learning-registry-publication.test.js",
+      "bytes": 6062,
+      "sha256": "835364e4b6b7502b95c8fe710d64976e9569a012e2c03b206bb4d9f228fac967",
+      "gitBlob": "b80776e305e470f26d3da37eeb041e0ba2c9c1f8"
+    },
+    {
+      "path": "V6_BO/tests/factor-model-comparison.test.js",
+      "bytes": 9947,
+      "sha256": "0da61b274dc3a615df7e367f82bec023af70277d4b6a56472eaed2420b3f79da",
+      "gitBlob": "6797a372b893b5c93e03524203d137912402572b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+      "bytes": 54918,
+      "sha256": "c81b2e463769ae59ade2e9bd920552683601ef90ae2159da8c0b25903ac8db5e",
+      "gitBlob": "7c305a899f7aa49eae3008c913c8ec2a49ea89df"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d05-original-consumers-execution.json",
+      "bytes": 1339,
+      "sha256": "24de17eef2f38a676be0d5cb771bf66b741da3072ed5fdea7006a5d5e805e07f",
+      "gitBlob": "ce2bf32af6e56744ea123389a475380cd8751811"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/d05-original-consumers.tap",
+      "bytes": 8918,
+      "sha256": "01547e2cf729225678824a0da99552cd072c4c2b3e884cfd1a7eaa9c9cee4672",
+      "gitBlob": "72f628c552e9521412d70960edaf012db8e76611"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-archive-readback.json",
+      "bytes": 149573,
+      "sha256": "f7e4aafb6799735485924641d991473ce94bc45f4f5cff67d247459c3c73112c",
+      "gitBlob": "2911373de9962d42ccb209f960b5b73ee8fcfbb3"
+    }
+  ],
+  "actions": {
+    "runtimeCodeChangedByThisReview": false,
+    "productionMutation": false,
+    "notifications": false,
+    "trades": false,
+    "newFees": 0,
+    "original141Changed": false
+  }
+}

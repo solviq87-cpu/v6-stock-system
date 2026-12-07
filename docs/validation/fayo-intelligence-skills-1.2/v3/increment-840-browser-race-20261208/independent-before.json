@@ -1,0 +1,30 @@
+{
+  "phase": "strict read overlaps the original writer stage cleanup",
+  "expectedReproduction": "failure",
+  "observedFailure": true,
+  "initialTargetIdentity": {
+    "dev": "39",
+    "ino": "2890119",
+    "nlink": "2",
+    "size": "491",
+    "mtimeNs": "1796668778821507918",
+    "ctimeNs": "1796668778825507714"
+  },
+  "error": "证据文件身份在读取期间变化",
+  "stack": [
+    "Error: 证据文件身份在读取期间变化",
+    "    at checkPath (/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/bounded-evidence-json.js:26:114)",
+    "    at readBoundedEvidenceBytes (/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/bounded-evidence-json.js:30:119)",
+    "    at readBoundedJsonEvidence (/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/bounded-evidence-json.js:38:19)",
+    "    at checkedFile (/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/research-workspace-store.js:46:16)",
+    "    at readVerifiedEventsOnce (/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/research-workspace-store.js:62:42)",
+    "    at readVerifiedEvents (/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/research-workspace-store.js:96:20)",
+    "    at Object.readEvents (/workspace/scratch/3fc666621fa1/fayo-next/V6_BO/src/core/research-workspace-store.js:104:42)",
+    "    at run (/workspace/scratch/3fc666621fa1/remaining_evidence/browser-repair/independent-stage-cleanup-race.cjs:100:17)",
+    "    at Object.<anonymous> (/workspace/scratch/3fc666621fa1/remaining_evidence/browser-repair/independent-stage-cleanup-race.cjs:159:1)",
+    "    at Module._compile (node:internal/modules/cjs/loader:1929:14)"
+  ],
+  "schedulingOnly": true,
+  "sourceReaderModified": false,
+  "meaning": "Actual original appendEvent and readEvents in an isolated temporary journal, with a deterministic scheduling barrier. This is not an observed inode trace from remote CI."
+}

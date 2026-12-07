@@ -1,0 +1,11 @@
+Error: 证据文件身份在读取期间变化
+    at checkPath (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/bounded-evidence-json.js:26:114)
+    at readBoundedEvidenceBytes (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/bounded-evidence-json.js:30:119)
+    at readBoundedJsonEvidence (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/bounded-evidence-json.js:38:19)
+    at checkedFile (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/research-workspace-store.js:46:16)
+    at readVerifiedEventsOnce (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/research-workspace-store.js:62:42)
+    at readVerifiedEvents (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/research-workspace-store.js:96:20)
+    at Object.readEvents (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/research-workspace-store.js:104:42)
+    at /home/runner/work/v6-stock-system/v6-stock-system/V6_BO/scripts/fayo-deep-research-browser-check.js:166:27
+    at waitFor (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/scripts/fayo-deep-research-browser-check.js:82:75)
+    at async save (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/scripts/fayo-deep-research-browser-check.js:166:3)
