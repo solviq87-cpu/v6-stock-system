@@ -1,3 +1,5 @@
+2026-12-08 · PR840平台启动错误接续：准确整合头84f0187的原后端run47900303565在作业创建前startup_failure，实际jobs/artifacts均0；公开任务页给出GitHub内部unexpected error及请求编号。现有失败作业重试入口一次返回403“This workflow run cannot be retried”，该失败完整保留，未改写为代码失败或通过。将此实际回执正常追加原PR，由新提交的原push/synchronize事件重新核完整L4、70浏览器及后续阶段和全部真实提交smoke/coverage。源码、工作流、目录、权限、原23/41生效条件及零费用要求保持。原84自身没有smoke时仍须取得原准确SHA实际回执，不能只验下一头；详见同目录ci-startup-failure-84f0187.json。
+
 2026-12-08 · PR840接续最新主线：已正常并入已合并#839的dev 137853ff，双方交接全文保留，原141权威与计数独立继承。修复头702ec61在旧base2d的完整后端14900/14900、69/69浏览器及其余原门禁实际全部通过；因主线变动，该结果已封存为tests-pass-base-stale，不能签新组合。新组合必须重验全部原L4、当前70浏览器目录及research36/static、逐提交覆盖、独审和正常同树合并，正式仍23/41；仅D01/D05条件满足后25/41、余16。新前端实际重建2,099,093字节、SHA256 c9eeb9381621acde463a6917711a37e43ef9a28abf32cc73da99ecc20f4f8d01，123/123实际输入与新组合一致，须续交同一原文件。原研究计算、真实成熟结果0、D05缺可信reader拒批及16项具体未验范围保持。源闭包/worker新身份与完整证据见 docs/validation/fayo-intelligence-skills-1.2/v3/increment-840-base-integration-20261208/。无生产部署、重启、实发、交易或新增费用。
 
 > 下方旧批次记录按其当时源码和时间保留，不代替本次最新组合的实际门禁。
