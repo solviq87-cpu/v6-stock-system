@@ -1,0 +1,36 @@
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {runUnifiedStrategyProject}=require('./V6_BO/src/core/unified-strategy-project');
+const S=require('./V6_BO/src/core/research-workspace-store');
+const E=require('./V6_BO/src/core/native-strategy-experiment');
+const H=require('./V6_BO/src/strategy/historical-session');
+const {accountRuleExplanation}=require('./V6_BO/src/core/research-trading-rule-evidence');
+const {readResearchCalendar}=require('./V6_BO/src/core/research-calendar-source');
+const {orderActionBoundary,afterHoursRule}=require('./V6_BO/src/core/research-order-session-rules');
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const dates=Array.from({length:44},(_,i)=>new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10));
+const history={source:'fixture',asOf:dates.at(-1),stocks:[{code:'600001',bars:dates.map((date,i)=>({date,open:10+i*.01,close:10+i*.01,high:10.5+i*.01,low:9.5+i*.01,volume:100000}))}]};
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-c06-scope-'));fs.chmodSync(dir,0o700);
+try{
+ const root=path.join(dir,'research'),options={experiment:{root,experimentId:'scope-audit-only',seed:19}};
+ const result=runUnifiedStrategyProject(history,options),events=S.readEvents(root),registration=events.find(e=>e.data.type===E.REGISTER),report=result.report;
+ const raw=()=>fs.readdirSync(root).filter(n=>/^\d{6}\.json$/.test(n)).map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]);
+ const before=raw(),retry=runUnifiedStrategyProject(history,options);assert.deepEqual(raw(),before);assert.equal(retry.experiment.reused,true);
+ assert.equal(registration.data.inputFingerprints.history,sha(JSON.stringify(history)));assert.equal(report.datasetFingerprint,registration.data.inputFingerprints.history);
+ assert.deepEqual(registration.data.scope.symbols,['600001']);assert.deepEqual(registration.data.scope.dates,dates);
+ assert.deepEqual(registration.data.configuration,report.independentPortfolios.config);
+ assert.equal(report.strategyComparison.fairComparisonGroup.inputs.datasetFingerprint,report.datasetFingerprint);
+ for(const key of ['canTrade','canNotify','rankingAuthorized','autoPromotion','verifiedLive'])assert.equal(result[key],false);
+ const corrupt=structuredClone(history);corrupt.stocks[0].bars.at(-1).volume++;let identityRejected=false;try{runUnifiedStrategyProject(corrupt,options);}catch(e){identityRejected=/已冻结/.test(e.message);}assert.equal(identityRejected,true);assert.deepEqual(raw(),before);
+ const ruleDates=['2026-12-03','2026-12-04'].map(asOf=>{const r=accountRuleExplanation({asOf,checkedAt:Date.parse(asOf+'T19:00:00+08:00')});return {asOf,statuses:[...new Set(r.evidence.map(e=>e.status))],evidenceCount:r.evidence.length,researchOnly:r.researchOnly,ruleApprovalGranted:r.ruleApprovalGranted,canTrade:r.canTrade,availability:r.availability};});
+ const calendarCases=[['visible-SSE','600000','2026-12-03T16:00:00+08:00'],['before-first-observation','600000','2026-11-01T16:00:00+08:00'],['outside-year','600000','2027-01-01T16:00:00+08:00'],['unsupported-BSE','830799','2026-12-03T16:00:00+08:00']].map(([caseId,symbol,asOf])=>{const r=readResearchCalendar({symbol,asOf});return {caseId,status:r.status,reason:r.reason||null,tradeDates:r.tradeDates.length,metadata:{...r.metadata,sourceEvidence:undefined,ruleBasis:undefined,holidayRanges:undefined}};});
+ const legacy=H.atLockedLimit({date:'2026-12-03',open:10.001},{close:10.001},{market:'main',code:'600001'},'buy');
+ const explicitUnknown=H.atLockedLimit({date:'2026-12-03',open:10,isST:null},{close:10},{market:'main',code:'600001'},'buy');
+ const declaredSubcent=H.atLockedLimit({date:'2026-12-03',open:10.001,priceBasis:'unadjusted'},{close:10},{market:'main',code:'600001'},'buy');
+ const noLimit=H.atLockedLimit({date:'2026-12-03',open:10,noPriceLimit:true},{close:10},{market:'main',code:'600001'},'buy');
+ const sessions={scoped:orderActionBoundary({hhmm:'09:26',action:'submit',market:'sh-main',asOf:'2026-12-03',suspended:false}),missingSecurity:orderActionBoundary({hhmm:'09:35',action:'submit',market:'sh-main',asOf:'2026-12-03'}),outside:orderActionBoundary({hhmm:'09:35',action:'submit',market:'sh-main',asOf:'2026-12-04',suspended:false}),afterHours:afterHoursRule({hhmm:'15:10',market:'sh-main',asOf:'2026-12-03'})};
+ assert.equal(legacy.executionCertified,false);assert.equal(explicitUnknown.blocked,true);assert.equal(declaredSubcent.blocked,true);assert.equal(noLimit.blocked,true);
+ assert.equal(sessions.scoped.allowed,false);assert.equal(sessions.missingSecurity.status,'unknown');assert.equal(sessions.outside.status,'unknown');assert.equal(sessions.afterHours.status,'unknown');
+ const out={type:'bounded-existing-consumer-scope-readback',node:process.version,marketData:'exact existing synthetic native-strategy-experiment.test.js history generator; 2025 natural-date fixture is not a trading-calendar certificate',runtimeSourceModified:false,newRegressionTestFileAdded:false,registration:{classification:registration.data.classification,scope:registration.data.scope,configuration:registration.data.configuration,unifiedRunId:registration.data.unifiedRunId,inputFingerprints:registration.data.inputFingerprints,researchAt:registration.data.researchAt,canTrade:registration.data.canTrade,canNotify:registration.data.canNotify},comparison:{dataset:report.strategyComparison.dataset,source:report.strategyComparison.source,provider:report.strategyComparison.provider,asOf:report.strategyComparison.asOf,datasetFingerprint:report.strategyComparison.datasetFingerprint,protocolFingerprint:report.strategyComparison.protocolFingerprint,protocol:report.strategyComparison.protocol,fairComparisonGroup:report.strategyComparison.fairComparisonGroup,limitations:report.strategyComparison.limitations,canTrade:report.strategyComparison.canTrade,canTrain:report.strategyComparison.canTrain,canNotify:report.strategyComparison.canNotify,verifiedLive:report.strategyComparison.verifiedLive,eligibleForPromotion:report.strategyComparison.eligibleForPromotion,pointInTimeCertified:report.strategyComparison.pointInTimeCertified},idempotentRetryPreservesBytes:JSON.stringify(raw())===JSON.stringify(before),changedInputRejected:identityRejected,ruleDates,calendarCases,historicalCases:{legacy,explicitUnknown,declaredSubcent,noLimit},sessions};
+ fs.writeFileSync('/workspace/scratch/8f1e751c040a/c06-scope-readback.json',JSON.stringify(out,null,2)+'\n');
+ console.log(JSON.stringify({status:'passed',written:'/workspace/scratch/8f1e751c040a/c06-scope-readback.json',events:events.length,experimentNotMarketEvidence:true,source:'fixture',inputFingerprint:report.datasetFingerprint,scopeDays:dates.length,sourceFilesObserved:registration.data.implementation.modules.length,rootRemovedAfter:true}));
+}finally{fs.rmSync(dir,{recursive:true,force:true});}

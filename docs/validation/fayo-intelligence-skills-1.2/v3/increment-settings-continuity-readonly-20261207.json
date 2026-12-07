@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 E05/F03 read-only settings and persistence metadata observation",
+  "originalIds": [
+    "E05",
+    "F03"
+  ],
+  "observations": {
+    "revisionAsOf": "2026-12-07T15:07:21.389Z",
+    "continuityAsOf": "2026-12-07T15:07:18.775Z",
+    "configPresent": true,
+    "publicChannelConfigured": true,
+    "privateChannelConfigured": true,
+    "ownerBindingPresent": true,
+    "publicRevisionPresent": true,
+    "privateRevisionPresent": true,
+    "userSettingsRevisionPresent": true,
+    "originalFilePresence": {
+      "config.json": true,
+      "access.json": true,
+      "paper.json": true,
+      "learnall.json": true,
+      "pushlog.json": true
+    },
+    "dataDirectoryEntryCount": 28,
+    "durableDirectoryEntryCount": 3
+  },
+  "retainedLimitations": [
+    "Read-only metadata at one observation point; not a before/after deployment or restore comparison.",
+    "Configured public/private channels and owner metadata do not certify actual transport acceptance, phone delivery/read state or recipients for a new message.",
+    "File existence and redacted metadata do not certify account reconciliation, complete latest-data recovery or continued operation after process stop.",
+    "Private file hashes, contents, webhook URLs, recipients and raw revision values are not copied into this public repository."
+  ],
+  "actions": {
+    "configurationWrites": 0,
+    "productionWrites": 0,
+    "restarts": 0,
+    "notifications": 0,
+    "trades": 0,
+    "newFees": 0
+  },
+  "formalAcceptedDelta": 0
+}

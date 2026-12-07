@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-07T15:51:15.969491Z",
+  "pr": 837,
+  "purpose": "Read-only final browser CI inspection of the existing remote PR; no rerun, mutation, merge or production action.",
+  "outcome": "required-browser-job-cancelled-despite-successful-actual-test-steps",
+  "fullRequiredBrowserGatePassed": false,
+  "mergeAuthorizedByThisReceipt": false,
+  "identity": {
+    "repository": "solviq87-cpu/v6-stock-system",
+    "headSha": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "sourceTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "baseSha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "devShaAtObservation": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "actualTestedMerge": "878f1d534e1556ba6dc6814db187907de2795622",
+    "testedMergeParents": [
+      "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "59017ad0178091daa6650961b8d513c9ba239bbf"
+    ],
+    "headAndTestedMergeSameTree": true,
+    "prState": "open",
+    "draft": false,
+    "merged": false,
+    "headOrBaseDriftObserved": false
+  },
+  "run": {
+    "id": 47853031742,
+    "number": 4355,
+    "attempt": 1,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47853031742",
+    "headSha": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-07T15:21:21Z",
+    "updatedAt": "2026-12-07T15:46:38Z"
+  },
+  "job": {
+    "id": 146746470388,
+    "name": "visual-geometry",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "startedAt": "2026-12-07T15:21:25Z",
+    "completedAt": "2026-12-07T15:46:37Z",
+    "elapsedSeconds": 1512.0,
+    "actualRelevantSteps": [
+      {
+        "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-07T15:22:17Z",
+        "completed_at": "2026-12-07T15:45:37Z"
+      },
+      {
+        "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-07T15:45:37Z",
+        "completed_at": "2026-12-07T15:45:42Z"
+      },
+      {
+        "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-07T15:45:42Z",
+        "completed_at": "2026-12-07T15:46:23Z"
+      },
+      {
+        "name": "Save temporary fixture screenshots and geometry for reviewers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-07T15:46:23Z",
+        "completed_at": "2026-12-07T15:46:30Z"
+      },
+      {
+        "name": "State QA boundaries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-07T15:46:30Z",
+        "completed_at": "2026-12-07T15:46:30Z"
+      },
+      {
+        "name": "Record browser selection, real results and field limitations",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-07T15:46:30Z",
+        "completed_at": "2026-12-07T15:46:31Z"
+      },
+      {
+        "name": "Preserve browser scoped evidence and per-suite failure logs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-07T15:46:31Z",
+        "completed_at": "2026-12-07T15:46:32Z"
+      },
+      {
+        "name": "Preserve small immutable completion input",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-07T15:46:32Z",
+        "completed_at": "2026-12-07T15:46:34Z"
+      }
+    ],
+    "postSteps": [
+      {
+        "name": "Post Restore browser evidence index",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 42,
+        "started_at": "2026-12-07T15:46:34Z",
+        "completed_at": "2026-12-07T15:46:34Z"
+      },
+      {
+        "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 43,
+        "started_at": "2026-12-07T15:46:34Z",
+        "completed_at": "2026-12-07T15:46:34Z"
+      },
+      {
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 44,
+        "started_at": "2026-12-07T15:46:34Z",
+        "completed_at": "2026-12-07T15:46:34Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 45,
+        "started_at": "2026-12-07T15:46:34Z",
+        "completed_at": "2026-12-07T15:46:34Z"
+      }
+    ]
+  },
+  "completion": {
+    "file": {
+      "path": "browser-completion/report-browser.json",
+      "bytes": 29182,
+      "sha256": "1176c9b8a596fdd6292b6f2272a35b36e9be215dffda63819dea0f6b7168eb5a"
+    },
+    "sameBytesInScopedArtifact": true,
+    "level": "L4",
+    "validationPhase": "acceptance",
+    "sourceSha": "878f1d534e1556ba6dc6814db187907de2795622",
+    "sourceTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "baseSha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "result": "cancelled",
+    "reused": false,
+    "excluded": [],
+    "suiteReady": false,
+    "mergeAllowed": false,
+    "stepOutcomes": {
+      "scope": "success",
+      "evidence_key": "success",
+      "reuse": "success",
+      "browser": "success",
+      "browser_batch": "success",
+      "research36": "success",
+      "static_browser": "success"
+    },
+    "phaseElapsedMs": 1486555
+  },
+  "actualTests": {
+    "browserBatch": {
+      "step": 15,
+      "batches": 66,
+      "uniqueScriptPaths": 69,
+      "expectedCatalogMultisetEqual": true,
+      "allExitCodes": 0,
+      "all66LogsNonempty": true,
+      "manifest": {
+        "path": "browser-batch-log-manifest.json",
+        "bytes": 24120,
+        "sha256": "d2c3181fcb5c66dfef058915a3836bb80eab7507dc71eccf536cf7013e425ddf"
+      },
+      "catalog": {
+        "path": "browser-catalog-at-source-tree.json",
+        "bytes": 4020,
+        "sha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f"
+      },
+      "catalogGitBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b",
+      "totalRecordedBatchDurationMs": 1528686
+    },
+    "research36": {
+      "step": 16,
+      "observations": [
+        {
+          "width": 320,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        },
+        {
+          "width": 390,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        },
+        {
+          "width": 1440,
+          "catalog": 36,
+          "results": 36,
+          "stockCodeCapture": true,
+          "stockChangeCleared": true,
+          "overflow": false,
+          "pageErrors": 0,
+          "offlineCleared": true
+        }
+      ],
+      "fixtureOnly": true,
+      "realDeviceVerified": false,
+      "extractedResult": {
+        "path": "research36-actual-result.json",
+        "bytes": 736,
+        "sha256": "37d448ffd4036a7909dd9efe890b724061d2d2d05b9114cb6b607af275c94e1b"
+      }
+    },
+    "staticInteraction": {
+      "step": 17,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "rawCounts": {
+        "tests": 13,
+        "suites": 0,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 40631.449861
+      },
+      "extractedResult": {
+        "path": "browser-static-interaction-result.json",
+        "bytes": 466,
+        "sha256": "d122e69db748c5ab443d83f802543f947fb5dd0c479a9585156d29b0f2dcffca"
+      }
+    },
+    "actualGeneratedSingleFile": {
+      "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+      "browser": "158.0.8127.88",
+      "artifactSha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+      "sizeBytes": 2095005,
+      "sources": 123,
+      "widths": [
+        390,
+        1440
+      ],
+      "restoredLabel": "模型与方法资料库",
+      "catalogEntries": 53,
+      "reportFile": "/home/runner/work/_temp/v6-ui-report/6cacfbec6d9d/fayo-static-artifact-browser.json",
+      "evidence": {
+        "path": "browser-scoped/browser-6cacfbec6d9d.log",
+        "bytes": 415,
+        "sha256": "4b38a2812a447d1e9642f8c808b00f688c3ebf51be3ec7ca87c9233270c1402e"
+      },
+      "relationTo836": "This #837 run generated and exercised its own artifact. Its bytes/hash equal the previously observed #836 output; this is observed output equality, not inherited test execution."
+    }
+  },
+  "cancellationAssessment": {
+    "confirmed": "GitHub run and job conclude cancelled; the actual completion report records result:cancelled and suiteReady:false. The original job log invokes report browser with cancelled.",
+    "originalWorkflowTimeoutMinutes": 25,
+    "workflow": {
+      "path": "browser-workflow-at-head.yml",
+      "bytes": 14970,
+      "sha256": "96d2ed2481cf36008ec28f87e26c196c87116db3ad33b2c7a72810d7e9f116f8"
+    },
+    "workflowGitBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1",
+    "timelineEvidence": {
+      "jobStartedAt": "2026-12-07T15:21:25Z",
+      "lastStaticTestsSummaryAt": "2026-12-07T15:46:23.6647632Z",
+      "reportCancelledInvocationAt": "2026-12-07T15:46:30.7282802Z",
+      "jobCompletedAt": "2026-12-07T15:46:37Z",
+      "jobElapsedSeconds": 1512.0
+    },
+    "causeConfirmed": false,
+    "inference": "The job lasted 25m12s; static tests finished about two seconds before its 25-minute total budget. The cancelled report was emitted during evidence/cleanup. The timing is consistent with reaching that budget, but the retained log and available metadata do not explicitly identify timeout versus an external cancellation. The cause remains an inference.",
+    "specificProductAssertionFailureFound": false,
+    "independentBudgetReview": "No evidence found that the existing 25-minute total job budget is required to preserve a test assertion. A separately authorized increase of only the job budget can provide evidence/cleanup headroom while retaining all suites, widths, assertions and per-interaction deadlines. This does not establish the original cancellation cause and does not certify the next candidate.",
+    "requiredNextCondition": "The final authorized candidate still requires its actual browser job to finish successfully; successful inner steps cannot replace the cancelled required check."
+  },
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "image": "20261129.29.1",
+    "release": "7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "day": "2026-12-07",
+    "chinaDay": "2026-12-07",
+    "timezone": "system",
+    "python": "Python 3.12.3",
+    "bwrap": "unavailable",
+    "poppler": "unavailable",
+    "browser": "Google Chrome 158.0.8127.88",
+    "osRelease": "87458b3b1f1ca0e5c693ade771de7007c3783bdc692fa6b39eb6414bf2af2763"
+  },
+  "originalJobLog": {
+    "path": "browser.log",
+    "bytes": 80167,
+    "sha256": "2b88e4777ee325e5cf71f9f4e2d3559db7e87fbb85cdad6de599aaa92fa95803"
+  },
+  "downloadedArtifacts": [
+    {
+      "artifactId": 16077626952,
+      "artifactName": "ci-browser-878f1d534e1556ba6dc6814db187907de2795622",
+      "downloaded": true,
+      "path": "browser-scoped.zip",
+      "bytes": 52239,
+      "sha256": "dba4cb6f7c4248c108cd7d2757c2184d98a4dce94e4b76f6601ec7ec9bb4b01c",
+      "githubDigest": "sha256:dba4cb6f7c4248c108cd7d2757c2184d98a4dce94e4b76f6601ec7ec9bb4b01c",
+      "extractedFiles": 72,
+      "allExtractedBytesEqualZip": true
+    },
+    {
+      "artifactId": 16076162557,
+      "artifactName": "ci-result-browser-878f1d534e1556ba6dc6814db187907de2795622",
+      "downloaded": true,
+      "path": "browser-completion.zip",
+      "bytes": 3491,
+      "sha256": "7a6bec41088c1825488b9da55bb9cdd37a60b62e23eb30268fa663fcef21c938",
+      "githubDigest": "sha256:7a6bec41088c1825488b9da55bb9cdd37a60b62e23eb30268fa663fcef21c938",
+      "extractedFiles": 1,
+      "allExtractedBytesEqualZip": true
+    }
+  ],
+  "notDownloaded": {
+    "id": 16075614678,
+    "name": "v6-isolated-ui-geometry-4355",
+    "bytes": 115162791,
+    "digest": "sha256:b895f00c705f9111446b22768511b27914613b8c5e8df82e059a22a504f71173",
+    "reason": "Only small browser evidence was requested; no large geometry/screenshot archive was downloaded."
+  },
+  "evidenceFiles": {
+    "remoteIdentityAndFullJobs": {
+      "path": "final-identity-and-jobs.json",
+      "bytes": 58473,
+      "sha256": "1a1f555456e93b39ac92b915628e967e116e6efc712e5abc93e46f3f6d5ba459"
+    },
+    "fileManifest": "browser-evidence-file-manifest.json"
+  },
+  "otherGates": "Backend, coverage and original head-smoke state appear in initial metadata. Detailed backend verification is delegated separately and not certified by this browser receipt.",
+  "boundaries": {
+    "noCIRerun": true,
+    "noCodeOrWorkflowEdit": true,
+    "noBranchOrPrWrite": true,
+    "noMerge": true,
+    "noExternalMessage": true,
+    "noProductionOperation": true,
+    "noLargeGeometryDownload": true,
+    "noPhysicalDeviceOrLiveMarketCertification": true
+  }
+}

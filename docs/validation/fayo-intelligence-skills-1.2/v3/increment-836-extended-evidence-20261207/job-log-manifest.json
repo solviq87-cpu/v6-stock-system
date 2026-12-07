@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "jobs": [
+    {
+      "runId": 47841373871,
+      "jobId": 146705619419,
+      "jobName": "verify-web",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "verify-web.log",
+      "bytes": 88617,
+      "sha256": "ed0c5813c3a1f1364912f4e14ab426c1e6223f2c4499c64d4fd0ddad7e7880bc",
+      "tapSummaries": [
+        {
+          "tests": 43,
+          "pass": 43,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 4252.32581
+        },
+        {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 5056.800524
+        },
+        {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 416.537279
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157241,
+      "jobName": "cloud-records-cas-client",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "cloud-records-cas-client.log",
+      "bytes": 21216,
+      "sha256": "499af61ee259a70e7f0fd30915a8c7f94f39fd36bdeabd3cb3639c1770b708de",
+      "tapSummaries": [
+        {
+          "tests": 17,
+          "pass": 17,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 313.393265
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157300,
+      "jobName": "cloud-records-http-auth",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "cloud-records-http-auth.log",
+      "bytes": 20906,
+      "sha256": "7b1d88d7d228398fd97dbc912a4248f03142125f831ef910582e0e4251b5e966",
+      "tapSummaries": [
+        {
+          "tests": 16,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 202.72618
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157376,
+      "jobName": "cloud-records-backup-preflight",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "cloud-records-backup-preflight.log",
+      "bytes": 18008,
+      "sha256": "13b045ca1ea46156c0d5d6b119eef3dcb1a17afcc63c4ac1bef6d2b6b7554ffd",
+      "tapSummaries": [
+        {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 188.956557
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157474,
+      "jobName": "multi-source-data-lineage",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "multi-source-data-lineage.log",
+      "bytes": 87655,
+      "sha256": "7b4ca9b0edb7890aed2df44f48dd710af8660f1a3553ffbe46535cd3a84803de",
+      "tapSummaries": [
+        {
+          "tests": 163,
+          "pass": 163,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1158.928171
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157538,
+      "jobName": "cloud-records-real-login",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "cloud-records-real-login.log",
+      "bytes": 15095,
+      "sha256": "f9d25d61c87a7ad9fb40112656b0145cec86cedb70170e74541d5c661b6a09f5",
+      "tapSummaries": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 2486.876915
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157550,
+      "jobName": "cloud-records-cas",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "cloud-records-cas.log",
+      "bytes": 22813,
+      "sha256": "60250d09febcd244bf81b27edf76ffd01308a57c914ae4cbcd2d11ea0cb59cb3",
+      "tapSummaries": [
+        {
+          "tests": 21,
+          "pass": 21,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 319.564368
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157587,
+      "jobName": "workbuddy-readonly-audit",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "workbuddy-readonly-audit.log",
+      "bytes": 20674,
+      "sha256": "94059a3c3ca251a9c443443bae5c9115fec257d8a6837ef44da4c7c75a0704ca",
+      "tapSummaries": [
+        {
+          "tests": 17,
+          "pass": 17,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 476.801165
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157655,
+      "jobName": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "verify.log",
+      "bytes": 6331010,
+      "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+      "tapSummaries": [
+        {
+          "tests": 14825,
+          "pass": 14825,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 555298.425467
+        },
+        {
+          "tests": 21,
+          "pass": 21,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 170.751999
+        },
+        {
+          "tests": 41,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1216.196411
+        },
+        {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 163.180757
+        },
+        {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 241.24101
+        }
+      ],
+      "skippedWorkflowSteps": [
+        {
+          "number": 10,
+          "name": "Draft batch preflight without repeating complete acceptance"
+        },
+        {
+          "number": 11,
+          "name": "Run precise impacted module and business tests"
+        }
+      ]
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157734,
+      "jobName": "cloud-ledger-failclosed",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "cloud-ledger-failclosed.log",
+      "bytes": 17885,
+      "sha256": "7a105b20b2ab14a676f3edde85d3448aa8c9ba8e5c06950db8f884775894c8f8",
+      "tapSummaries": [
+        {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 67.733673
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157758,
+      "jobName": "a-share-session-data-quality",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "a-share-session-data-quality.log",
+      "bytes": 47372,
+      "sha256": "3fd2a65a335327716a65e00295d0fb96e301651d9556b788e3b91eae7d425035",
+      "tapSummaries": [
+        {
+          "tests": 76,
+          "pass": 76,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1327.002658
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373871,
+      "jobId": 146706157767,
+      "jobName": "cloud-records-ledger-anchor-audit",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "cloud-records-ledger-anchor-audit.log",
+      "bytes": 18380,
+      "sha256": "09075069ccb8894c15341a9fad2e14a544e19dab520634cc162d6ce04f9710e8",
+      "tapSummaries": [
+        {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 246.480104
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373819,
+      "jobId": 146705619068,
+      "jobName": "visual-geometry",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "browser.log",
+      "bytes": 97333,
+      "sha256": "f969292b72a9ab7c58f400ab112535a2cacb3a40cff563eb14697e06fa37acae",
+      "tapSummaries": [
+        {
+          "tests": 13,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 27674.833865
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841373728,
+      "jobId": 146705618610,
+      "jobName": "commit-status-coverage",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "coverage.log",
+      "bytes": 13610,
+      "sha256": "28aff6fed86313f043f85e1d445a0ccbc3ba3f755e1b47151f12e0d0f16dc3a9",
+      "tapSummaries": [],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841264580,
+      "jobId": 146705239801,
+      "jobName": "select",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "smoke-146705239801.log",
+      "bytes": 4797,
+      "sha256": "79dd81ae3b95ac1dc19aaeec908b1df333174c6249cf01ba93a17fcd793c2cb2",
+      "tapSummaries": [],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841264580,
+      "jobId": 146705355499,
+      "jobName": "per-sha-e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "smoke-146705355499.log",
+      "bytes": 31113,
+      "sha256": "7237896ae27aeb54795419cd7b332813b6163561dc727aba9105a95c139e4e52",
+      "tapSummaries": [
+        {
+          "tests": 41,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 282.076022
+        }
+      ],
+      "skippedWorkflowSteps": [
+        {
+          "number": 4,
+          "name": "Install locked AST parser for the pushed head only"
+        },
+        {
+          "number": 5,
+          "name": "Record pushed-head risk and consumers without repeating full PR validation"
+        },
+        {
+          "number": 7,
+          "name": "Record actually executed push smoke and deferred acceptance"
+        },
+        {
+          "number": 8,
+          "name": "Preserve pushed-head impact report"
+        }
+      ]
+    },
+    {
+      "runId": 47841264580,
+      "jobId": 146705355507,
+      "jobName": "per-sha-81657950ae067924427abd87ab6a1745e1e4ec08",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "smoke-head.log",
+      "bytes": 66468,
+      "sha256": "854f21f64c8922c2df39edcecae4e40bbc314b4857658a3f564bbd6231ecd2fc",
+      "tapSummaries": [
+        {
+          "tests": 41,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 318.302195
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47841264580,
+      "jobId": 146705625055,
+      "jobName": "per-commit-evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "path": "smoke-146705625055.log",
+      "bytes": 4679,
+      "sha256": "d537c68d9650d31f4eb41f7723252320779a9f60a41ebf4bb38f1d20ef793d27",
+      "tapSummaries": [],
+      "skippedWorkflowSteps": []
+    }
+  ]
+}

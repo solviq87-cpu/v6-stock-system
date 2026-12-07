@@ -1,0 +1,104 @@
+[
+  {
+    "label": "verify",
+    "chars": 6255445,
+    "bytes": 6330318,
+    "lines": 91374
+  },
+  {
+    "label": "verify-web",
+    "chars": 72539,
+    "bytes": 72727,
+    "lines": 765
+  },
+  {
+    "label": "a-share-session-data-quality",
+    "chars": 47389,
+    "bytes": 47391,
+    "lines": 649
+  },
+  {
+    "label": "workbuddy-readonly-audit",
+    "chars": 20670,
+    "bytes": 20672,
+    "lines": 280
+  },
+  {
+    "label": "cloud-records-cas-client",
+    "chars": 21210,
+    "bytes": 21212,
+    "lines": 281
+  },
+  {
+    "label": "cloud-records-ledger-anchor-audit",
+    "chars": 18382,
+    "bytes": 18384,
+    "lines": 239
+  },
+  {
+    "label": "cloud-records-backup-preflight",
+    "chars": 18008,
+    "bytes": 18010,
+    "lines": 233
+  },
+  {
+    "label": "cloud-records-real-login",
+    "chars": 15092,
+    "bytes": 15094,
+    "lines": 190
+  },
+  {
+    "label": "cloud-records-http-auth",
+    "chars": 20910,
+    "bytes": 20912,
+    "lines": 275
+  },
+  {
+    "label": "cloud-records-cas",
+    "chars": 22806,
+    "bytes": 22808,
+    "lines": 305
+  },
+  {
+    "label": "multi-source-data-lineage",
+    "chars": 85965,
+    "bytes": 87655,
+    "lines": 1264
+  },
+  {
+    "label": "cloud-ledger-failclosed",
+    "chars": 17884,
+    "bytes": 17886,
+    "lines": 232
+  },
+  {
+    "label": "coverage",
+    "chars": 13608,
+    "bytes": 13610,
+    "lines": 169
+  },
+  {
+    "label": "smoke-select",
+    "chars": 4751,
+    "bytes": 4797,
+    "lines": 74
+  },
+  {
+    "label": "smoke-base",
+    "chars": 29798,
+    "bytes": 31100,
+    "lines": 437
+  },
+  {
+    "label": "smoke-head",
+    "chars": 49246,
+    "bytes": 50548,
+    "lines": 485
+  },
+  {
+    "label": "smoke-evidence",
+    "chars": 4631,
+    "bytes": 4681,
+    "lines": 72
+  }
+]

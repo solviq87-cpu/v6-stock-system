@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/research-stage2-moving-averages.test.js"
+  ],
+  "startedAtUTC": "2026-12-07T16:21:24.270892+00:00",
+  "endedAtUTC": "2026-12-07T16:21:25.880357+00:00",
+  "elapsedSeconds": 1.6094653140025912,
+  "exitCode": 0
+}

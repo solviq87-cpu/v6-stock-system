@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "entries": [
+    {
+      "path": "backend-full.meta.json",
+      "bytes": 291,
+      "sha256": "49ee3d6950f98eb64eae489935406f890d04913e8540758e1d003584b81ab93e"
+    },
+    {
+      "path": "browser-batch-log-manifest.json",
+      "bytes": 17554,
+      "sha256": "a2ee79f887bc09b483afe8e8d9a73741087da7dee4060aba8c9816e3bb83eb48"
+    },
+    {
+      "path": "final-ci-review.json",
+      "bytes": 8919,
+      "sha256": "0bbddf2097e9669f4d17560e944c45879aeac2916405cec43f9370bc14902d5b"
+    },
+    {
+      "path": "report-backend.json",
+      "bytes": 33999,
+      "sha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c"
+    },
+    {
+      "path": "report-browser.json",
+      "bytes": 45861,
+      "sha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4"
+    }
+  ],
+  "rawLogs": "Full original logs and artifacts were downloaded and inspected; this directory preserves the complete completion reports, independent review and raw batch digests. It does not claim to contain every raw log or browser screenshot. Remote run/artifact identities are in the final merge receipt."
+}

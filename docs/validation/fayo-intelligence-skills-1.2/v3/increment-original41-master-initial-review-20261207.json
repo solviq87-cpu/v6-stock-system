@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "original41-master-readonly-structure-and-scope-20261207",
+  "reviewer": "/root/production_audit",
+  "observedAtUTC": "2026-12-07T15:30:17.859123+00:00",
+  "reviewStage": "first structural/semantic review before B01 purpose and E03 extra-width updates; not final exact-candidate CI approval",
+  "source": {
+    "worktree": "/workspace/scratch/60ab9e82daa8/original41-summary",
+    "baseCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "baseTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "sourceCodeTouchedByReviewer": false
+  },
+  "decision": {
+    "status": "needs-document-correction",
+    "openFindings": 2,
+    "formalAccepted": 18,
+    "conditionalNewIds": [
+      "F04",
+      "F08"
+    ],
+    "proposedAccepted": 20,
+    "canClaim20FormalNow": false
+  },
+  "checks": {
+    "original41Identity": {
+      "count": 41,
+      "unique": 41,
+      "orderedIds": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08"
+      ],
+      "matchesOriginalIds": true,
+      "originalTextLineTitleAndHashErrors": [],
+      "originalSourcePath": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt",
+      "originalSourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab"
+    },
+    "markdownView": {
+      "rows": 41,
+      "uniqueIds": 41,
+      "orderedIdsMatchLedger": true,
+      "columnCounts": [
+        10
+      ]
+    },
+    "sourceManifest": {
+      "count": 162,
+      "uniquePaths": 162,
+      "verifiedAgainstActualGitBase": true,
+      "verification": "git show base:path bytes/sha256 + git rev-parse base:path blob, sourceCommit/tree checked independently",
+      "errors": [],
+      "rowImplementationExactManifestErrors": []
+    },
+    "rowsComplete": {
+      "requiredSourceConsumerEvidenceOwnerRemainingNextFieldsChecked": true,
+      "missingFieldsOrEvidencePaths": [],
+      "formerBarePendingCount": 15,
+      "formerBarePendingIds": [
+        "C07",
+        "D02",
+        "D03",
+        "D05",
+        "D07",
+        "E03",
+        "E05",
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08"
+      ],
+      "formerBareRowsNowExpanded": true
+    },
+    "originalState": {
+      "baseFormalAcceptedIds": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C08",
+        "D04",
+        "D06",
+        "D08",
+        "E01",
+        "E02",
+        "E04",
+        "E06"
+      ],
+      "baseCount": 18,
+      "currentRawAcceptedIds": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C08",
+        "D04",
+        "D06",
+        "D08",
+        "E01",
+        "E02",
+        "E04",
+        "E06",
+        "F04",
+        "F08"
+      ],
+      "statusChanges": [
+        {
+          "id": "B01",
+          "before": "blocked-required-external-evidence",
+          "after": "pending"
+        },
+        {
+          "id": "F04",
+          "before": "pending",
+          "after": "accepted"
+        },
+        {
+          "id": "F08",
+          "before": "pending",
+          "after": "accepted"
+        }
+      ],
+      "B01ReviewDeferred": true,
+      "otherInheritedFormalRowsNotReopened": true
+    },
+    "original141": {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "actualBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+      "declaredBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+      "unchanged": true,
+      "noTaskExecutedOrRecountedByReviewer": true
+    },
+    "history": {
+      "oldCurrentCheckpointVerbatimRetained": true,
+      "oldCheckpointSha256": "ee5e74d158594006cb4b03ce8335b16a32e7ad8336a3516ae65e1e495ccb0887",
+      "currentCheckpointCount": 1,
+      "currentExplicitFormal18": true,
+      "currentExplicitConditional20": true,
+      "oldOtherDocumentsRemainExactSuffix": {
+        "README.md": true,
+        "DEPLOYMENT.md": true
+      },
+      "trackedDeletions": []
+    },
+    "supplementHashes": [
+      {
+        "path": "increment-remaining-data-20261207.json",
+        "shaMatch": true,
+        "sizeMatch": true
+      },
+      {
+        "path": "increment-remaining-research-20261207.json",
+        "shaMatch": true,
+        "sizeMatch": true
+      },
+      {
+        "path": "increment-remaining-runtime-20261207.json",
+        "shaMatch": true,
+        "sizeMatch": true
+      },
+      {
+        "path": "increment-d01-current-scope-index-20261207.json",
+        "shaMatch": true,
+        "sizeMatch": true
+      },
+      {
+        "path": "increment-e03-existing-geometry-review-20261207.json",
+        "shaMatch": true,
+        "sizeMatch": true
+      },
+      {
+        "path": "increment-production-observation-current-20261207.json",
+        "shaMatch": true,
+        "sizeMatch": true
+      }
+    ],
+    "inherited836Identity": {
+      "receipt": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "formalAfter": 18,
+      "remaining": 23,
+      "actualTrees": {
+        "head": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "testedMerge": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "mergeCommit": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd"
+      },
+      "allMatchDeclared": true,
+      "independentReceiptShaMatches": true,
+      "liveGitHubOrCIRerunByReviewer": false
+    },
+    "newCandidateConditions": {
+      "masterAndMarkdownStateOwnExactGatesRequired": true,
+      "packageDeliveryStatus": "pending-final-head-build-and-delivery",
+      "actualNewCandidatePackageOrFinalGatesNotCertifiedByThisReview": true
+    }
+  },
+  "findings": [
+    {
+      "id": "MASTER-REVIEW-01",
+      "severity": "blocking-final-freeze",
+      "status": "open",
+      "kind": "authoritative-state-ambiguity",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "selectors": [
+        "accepted",
+        "remaining",
+        "delta",
+        "tasks[id=F04].status",
+        "tasks[id=F08].status"
+      ],
+      "observed": {
+        "accepted": 20,
+        "remaining": 21,
+        "delta": 15,
+        "candidateStatuses": {
+          "F04": "accepted",
+          "F08": "accepted"
+        },
+        "formalCheckpoint": 18
+      },
+      "reason": "唯一台账的机器可读accepted计数及行status已将本批候选计入，与原当前正式18及effectiveOn未满足相冲突。长表/文字限定正确，但不能消除直接读取唯一台账的提前计绿。",
+      "minimalCorrection": "当前accepted=18、remaining=23、delta=13，F04/F08保持pending或明确候选状态；拟议20和条件放独立candidate/proposed字段。本批准确门禁/审查/正常同树合并/源码包提供后再按真实回执生效。无需改运行代码或新增门槛。"
+    },
+    {
+      "id": "MASTER-REVIEW-02",
+      "severity": "blocking-document-semantics",
+      "status": "open",
+      "kind": "unclaimed-scope-rendered-as-work-remaining",
+      "paths": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.md"
+      ],
+      "affected": [
+        {
+          "id": "A01",
+          "currentRemaining": "345条子项全部工程/数学/样本外或现场验收；保存候选的原聊天逐句真实性",
+          "retainedSubconditions": [
+            "345条子项全部工程/数学/样本外或现场验收",
+            "保存候选的原聊天逐句真实性"
+          ]
+        },
+        {
+          "id": "A02",
+          "currentRemaining": "第四阶段120个子项全部样本外/历史数据/现场有效性；关闭原702整条或将其每次提交冒作已merge祖先",
+          "retainedSubconditions": [
+            "第四阶段120个子项全部样本外/历史数据/现场有效性",
+            "关闭原702整条或将其每次提交冒作已merge祖先"
+          ]
+        },
+        {
+          "id": "A03",
+          "currentRemaining": "整个仓库所有模块均已深审或不存在其他缺陷；原始真实生产恢复、物理设备、市场效果或未声明范围全部完成",
+          "retainedSubconditions": [
+            "整个仓库所有模块均已深审或不存在其他缺陷",
+            "原始真实生产恢复、物理设备、市场效果或未声明范围全部完成"
+          ]
+        },
+        {
+          "id": "A05",
+          "currentRemaining": "305条或117能力全部现实业务变体；真机、真实送达、生产配置及运行/升级连续性",
+          "retainedSubconditions": [
+            "305条或117能力全部现实业务变体",
+            "真机、真实送达、生产配置及运行/升级连续性"
+          ]
+        },
+        {
+          "id": "E02",
+          "currentRemaining": "隔离夹具等于供应商真实行情认证；当前生产已部署；物理手机或现场全链已验收",
+          "retainedSubconditions": [
+            "隔离夹具等于供应商真实行情认证",
+            "当前生产已部署",
+            "物理手机或现场全链已验收"
+          ]
+        }
+      ],
+      "reason": "原retainedSubconditions是未宣称范围，不是本原ID的新增待办或退出门槛。当前直接置入currentRemaining和“剩余缺口/阻塞”，A03读作要证明全仓无任何缺陷、E02读作隔离夹具等于供应商认证，均容易造成误开任务或误读事实。",
+      "minimalCorrection": "明确“本行原退出已满足，无新增范围内待办”；将这些原文保留为notClaimed/retainedBoundary单列或加清晰前缀。不得把120/345全部样本外、全仓无缺陷、生产/真机等追加到已完成管理/工程项门槛。"
+    }
+  ],
+  "deferredUpdates": [
+    {
+      "id": "B01",
+      "scope": "原用途处置与独有退出条件正在由market补；当前pending不当作正式签收，不在本轮先签候选。"
+    },
+    {
+      "id": "E03",
+      "scope": "360/1024/1536三宽原脚本仍执行中；本轮只核已有范围声明，不将未完成本机结果写通过。收到新回执后只复核对应增量、hash和仍待物理现场的边界。"
+    }
+  ],
+  "limits": [
+    "本轮仅只读结构、原文、哈希、范围和已保存回执身份核对，不是新测试或生产验收。",
+    "162来源验证固定b093/tree0acd，不能代替待发候选准确完整门禁。",
+    "原研究/真实供数/自然成熟/真机/送达/独立恢复/正式部署条件仍按原ID保存。",
+    "输入文件仍处于编写中；回执绑定下列实际读到的字节，后续修改需对应增量复核。"
+  ],
+  "actions": {
+    "repositoryEdits": false,
+    "runtimeEdits": false,
+    "testsRun": false,
+    "productionCalls": false,
+    "externalMessages": false,
+    "providerCalls": false,
+    "newCosts": 0,
+    "onlyWrittenArtifact": "/workspace/scratch/60ab9e82daa8/verification/original41-master-review.json"
+  },
+  "reviewedInputManifest": {
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "bytes": 261666,
+      "sha256": "56a437ba9e7716dd9751fba02ab83873dc3ce70dc64e6e934abd6ca50e408f3e"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.json",
+      "bytes": 64672,
+      "sha256": "cd0bb19b45c51eb3691431a6d160cb5c35672bd45606da60278a05d3f61d8b1e"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-master-20261207.md",
+      "bytes": 61587,
+      "sha256": "fb42f40080897fd9f0545f1968175691b9eccc0d5f757c264641199155751a38"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "bytes": 302716,
+      "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1"
+    },
+    "HANDOFF.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/HANDOFF.md",
+      "bytes": 437166,
+      "sha256": "807edef5f1c312244a411adc08afb34fcd6f3e42b3bdeacf59daf499578196a3"
+    },
+    "README.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/README.md",
+      "bytes": 12561,
+      "sha256": "789e3afb10208f97b2587d00711d54d2fc75cf2fd84edab5044196637e678020"
+    },
+    "DEPLOYMENT.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/DEPLOYMENT.md",
+      "bytes": 302327,
+      "sha256": "43b3698ce36abb55684dd8ed30dd9c14361b80a303bd17adcde6e7d56f329ab4"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-data-20261207.json",
+      "bytes": 30826,
+      "sha256": "97fcebd7ae80a13b57970e1e4dd546970727bc995955deae47b072b3d501a844"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-research-20261207.json",
+      "bytes": 114362,
+      "sha256": "cc9a2d72efff025be319dcbcbbf5e299d06855c58405ebea7835a2e5394e3b5f"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-runtime-20261207.json",
+      "bytes": 137851,
+      "sha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-current-scope-index-20261207.json",
+      "bytes": 70175,
+      "sha256": "4e766c9e013be86bef4047424fb2b90930ca4f4b8dd8be1fc3e1ac63488203a6"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-existing-geometry-review-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-existing-geometry-review-20261207.json",
+      "bytes": 25719,
+      "sha256": "dd151d663d8edc7cec306c1706c0e925c2e7572f4989aa4a53a4e5908abad215"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-observation-current-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-observation-current-20261207.json",
+      "bytes": 9462,
+      "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "bytes": 7227,
+      "sha256": "9fc2d0c344740b7ac9eb6d3b5b98fcb3e6f79eda95acb0fa636c2571848a461a"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/ci-receipt-final.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/ci-receipt-final.json",
+      "bytes": 17686,
+      "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2"
+    }
+  },
+  "followupAcceptedScopeReview": {
+    "scope": "all 18 baseline formal IDs; current acceptanceScope/remaining/currentReview finding/next only; historical previousEvidence not rewritten",
+    "reviewedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C08",
+      "D04",
+      "D06",
+      "D08",
+      "E01",
+      "E02",
+      "E04",
+      "E06"
+    ],
+    "knownScopeSeparationFixIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A05",
+      "E02"
+    ],
+    "other13RowsIntroduceNoNewUnclaimedScopeGate": true,
+    "additionalEngineeringOrTestGatesRequired": false,
+    "additionalNonblockingWordingNotes": [
+      {
+        "id": "A04",
+        "field": "acceptanceScope/currentReview20261207.finding",
+        "currentPhrase": "A03全审、A02全部120条、A05现场条件分别保留",
+        "suggestion": "明确原A03只签原已登记缺陷范围，其余为独立未宣称边界；不要把“全审”读成全仓无缺陷新门槛。"
+      },
+      {
+        "ids": [
+          "A01",
+          "A02",
+          "A03",
+          "A05",
+          "E02"
+        ],
+        "fields": [
+          "effectiveOn",
+          "A03/E02 current finding"
+        ],
+        "currentPhrase": "旧#836生效前条件及formal13、本批门禁后生效",
+        "suggestion": "保留旧原文为历史条件，并在当前字段说明该条件已由#836准确门禁和正常同树合并满足；新批门禁仍作用于新组合，不重开原项。"
+      }
+    ],
+    "parentAcknowledgedPrimaryFindings": true,
+    "parentPlannedCorrections": "正式18/23/delta13；F04/F08移为pending+candidateAcceptance，20只作proposed；五行未宣称范围与remaining分离。尚未由此回执认证修改后的字节。",
+    "F04ScopeNote": "父代理指出F04可按已合并836准确源码组合证据作历史正式登记；本复核不强加以后所有批次先完成才允许历史F04登记。若采用该方式，须明确签收树/证据与当前新候选门禁独立，依据实际更新另复核。"
+  },
+  "revisionHistory": [
+    {
+      "previousReceiptSha256": "be172ae27eee5207364a466dd8e9a2b8537a7477e79933174a85b2cf829d2ff1",
+      "change": "added requested accepted-row semantic followup; original checks/findings/input bindings retained"
+    }
+  ]
+}

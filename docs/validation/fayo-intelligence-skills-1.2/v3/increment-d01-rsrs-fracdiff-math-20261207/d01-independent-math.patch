@@ -1,0 +1,147 @@
+diff --git a/V6_BO/tests/research-stage4-indicators-a.test.js b/V6_BO/tests/research-stage4-indicators-a.test.js
+index 55c188d2b..85278e3f5 100644
+--- a/V6_BO/tests/research-stage4-indicators-a.test.js
++++ b/V6_BO/tests/research-stage4-indicators-a.test.js
+@@ -103,3 +103,71 @@ test('A08 分母近零不产生无限分；平价格显式 flat-price；分母
+  const withMarket=riskAdjustedStrength(barsFromReturns(Array.from({length:61},(_,i)=>0.002+0.001*Math.sin(i))),{marketReturns:Array.from({length:60},(_,i)=>0.001*Math.sin(i))});
+  assert.equal(withMarket.status,'ok');assert.ok(withMarket.residualRisk>0);
+ });
++
++// Pairwise differences are an independent OLS/covariance identity. The oracle
++// never reads the production slopes when building historical standardization.
++function d01PairwiseRegression(rows){
++ let xx=0,xy=0,yy=0;
++ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
++  const x=rows[j].low-rows[i].low,y=rows[j].high-rows[i].high;
++  xx+=x*x;xy+=x*y;yy+=y*y;
++ }
++ return xx===0?null:{slope:xy/xx,r2:yy===0?null:xy*xy/(xx*yy)};
++}
++function d01PopulationMoments(values){
++ const count=values.length,mean=values.reduce((sum,value)=>sum+value,0)/count;
++ let pairwise=0;
++ for(let i=0;i<count;i++)for(let j=i+1;j<count;j++)pairwise+=(values[j]-values[i])**2;
++ // sum_{i<j}(x_i-x_j)^2 / m^2 is POPULATION variance, not /m/(m-1).
++ return {mean,sd:Math.sqrt(pairwise/(count*count))};
++}
++function d01ArithmeticNear(actual,expected,label){
++ assert.ok(Number.isFinite(actual)&&Number.isFinite(expected)&&
++  Math.abs(actual-expected)<=1e-10+1e-10*Math.abs(expected),`${label}: ${actual} != ${expected}`);
++}
++test('D01 A01 nondegenerate RSRS slope, fit and prior-only population z-score match independent pairwise arithmetic',t=>{
++ const simple=[6,9,8,11,11].map((high,i)=>({day:dates[i],low:i+1,high}));
++ const manual=rsrsSeries(simple,{window:5,stdWindow:10,minStdHistory:5}).points[0];
++ d01ArithmeticNear(manual.slope,6/5,'hand slope');d01ArithmeticNear(manual.r2,4/5,'hand R squared');
++ const input=Array.from({length:96},(_,i)=>{
++  const low=i>=25&&i<43?25:20+i*.04+[0,.2,-.1,.15,-.05][i%5];
++  const high=i>=60&&i<71?40:low+1+i*.01+[.1,.4,.05,.35,.2,.07][i%6]+(i===12?12:0);
++  return {day:dates[i],low,high};
++ });
++ const measured={windows:0,nonzeroZ:0,constantLow:0,constantHighIncluded:0,
++  historyCapped:0,currentExclusionDistinguished:0,populationDenominatorDistinguished:0};
++ for(const params of [{window:5,stdWindow:10,minStdHistory:5},{window:11,stdWindow:12,minStdHistory:7},{window:18,stdWindow:25,minStdHistory:10}]){
++  const references=Array.from({length:input.length-params.window+1},(_,i)=>d01PairwiseRegression(input.slice(i,i+params.window)));
++  const actual=rsrsSeries(input,params);assert.equal(actual.status,'ok');assert.equal(actual.points.length,references.length);
++  for(let i=0;i<references.length;i++){
++   const fit=references[i],point=actual.points[i];measured.windows++;
++   if(fit===null){
++    measured.constantLow++;assert.equal(point.status,'unknown');assert.equal(point.reason,'constant-low-series');
++    assert.equal(point.slope,null);assert.equal(point.r2,null);assert.equal(point.zscore,null);continue;
++   }
++   assert.equal(point.status,'ok');d01ArithmeticNear(point.slope,fit.slope,'rolling slope');
++   if(fit.r2===null){measured.constantHighIncluded++;assert.equal(point.r2,null);}
++   else d01ArithmeticNear(point.r2,fit.r2,'rolling R squared');
++   // A constant-high fit has slope 0 and remains a valid historical fit.
++   // Unknown constant-low windows are omitted BEFORE taking the latest m fits.
++   const earlier=references.slice(0,i).filter(value=>value!==null).map(value=>value.slope);
++   const history=earlier.slice(-params.stdWindow);assert.equal(point.zscoreHistory,history.length);
++   if(earlier.length>params.stdWindow)measured.historyCapped++;
++   if(history.length<params.minStdHistory){assert.equal(point.zscore,null);continue;}
++   const {mean,sd}=d01PopulationMoments(history);
++   assert.ok(sd>1e-6,'these fixtures deliberately stay away from the near-zero denominator contract');
++   const expected=(fit.slope-mean)/sd;d01ArithmeticNear(point.zscore,expected,'prior population z-score');
++   if(Math.abs(expected)>1e-6){
++    measured.nonzeroZ++;
++    const sampleZ=expected*Math.sqrt((history.length-1)/history.length);
++    if(Math.abs(expected-sampleZ)>1e-6)measured.populationDenominatorDistinguished++;
++   }
++   const includingCurrent=[...earlier,fit.slope].slice(-params.stdWindow),wrong=d01PopulationMoments(includingCurrent);
++   if(wrong.sd>1e-6&&Math.abs(expected-(fit.slope-wrong.mean)/wrong.sd)>1e-6)measured.currentExclusionDistinguished++;
++  }
++ }
++ assert.ok(measured.nonzeroZ>30);assert.ok(measured.constantLow>0);assert.ok(measured.constantHighIncluded>0);
++ assert.ok(measured.historyCapped>0);assert.ok(measured.currentExclusionDistinguished>0);
++ assert.ok(measured.populationDenominatorDistinguished>0);
++ t.diagnostic('D01_RSRS_INDEPENDENT '+JSON.stringify(measured));
++});
+diff --git a/V6_BO/tests/research-stage4-indicators-a2.test.js b/V6_BO/tests/research-stage4-indicators-a2.test.js
+index 0ded72ef9..c574ae2c4 100644
+--- a/V6_BO/tests/research-stage4-indicators-a2.test.js
++++ b/V6_BO/tests/research-stage4-indicators-a2.test.js
+@@ -227,3 +227,66 @@ test('D01 A03 same-window step delays retain an exact EMA reference without impl
+  t.diagnostic('D01_STEP_RESPONSE '+JSON.stringify({stepAtBar:start,sampleBars:values.length,delayOrigin:'first post-step bar = 0',
+   meaning:'first threshold crossing, not settling time or a backdated signal',measurements}));
+ });
++
++function d01Choose(n,k){
++ let numerator=1n,denominator=1n;
++ for(let j=0;j<k;j++){numerator*=BigInt(n-j);denominator*=BigInt(j+1);}
++ return numerator/denominator;
++}
++function d01FractionalCoefficient(p,q,k){
++ if(k===0)return 1;
++ // For d=1/2, use the central-binomial closed form, not the module recurrence.
++ if(p===1&&q===2)return -Number(d01Choose(2*k,k))/Number((4n**BigInt(k))*BigInt(2*k-1));
++ // General rational d=p/q: (-1)^k binom(p/q,k), as exact integer products.
++ let numerator=k%2?-1n:1n,denominator=1n;
++ for(let j=0;j<k;j++){numerator*=BigInt(p-j*q);denominator*=BigInt(q)*BigInt(j+1);}
++ return Number(numerator)/Number(denominator);
++}
++function d01FractionalWindow(p,q,tau){
++ const weights=[];
++ for(let k=0;k<64;k++){
++  const value=d01FractionalCoefficient(p,q,k);
++  if(Math.abs(value)<tau)return {weights,firstExcluded:value};
++  weights.push(value);
++ }
++ assert.fail('independent coefficient cutoff must occur before this bounded oracle limit');
++}
++test('D01 A04 noninteger fractional weights, strict cutoff and warmup convolution match independent binomial arithmetic',t=>{
++ const values=[101,97,113,89,127,103,149,131,157,139,167,151,179,163,191],measurements=[];
++ for(const {p,q,tau,expectedWidth} of [
++  {p:1,q:2,tau:1/16,expectedWidth:4},
++  {p:1,q:2,tau:1/16+1/1024,expectedWidth:3},
++  {p:1,q:2,tau:1/16-1/1024,expectedWidth:4},
++  {p:2,q:5,tau:1/25,expectedWidth:5},
++  {p:3,q:4,tau:.03,expectedWidth:4}
++ ]){
++  const reference=d01FractionalWindow(p,q,tau),width=reference.weights.length;
++  assert.equal(width,expectedWidth);assert.ok(Math.abs(reference.firstExcluded)<tau);
++  assert.ok(reference.weights.every(weight=>Math.abs(weight)>=tau));
++  const actualWeights=fracDiffWeights(p/q,tau);assert.equal(actualWeights.length,width);
++  actualWeights.forEach((weight,k)=>numericClose(weight,reference.weights[k],`coefficient ${p}/${q}/${k}`));
++  for(const length of [width-1,width,width+1,values.length]){
++   const input=values.slice(0,length),actual=fracDiffSeries(input,{d:p/q,tau});
++   assert.equal(actual.status,'ok');assert.equal(actual.width,width);assert.equal(actual.points.length,length);
++   for(let i=0;i<length;i++){
++    // Sum chronological observations with independently derived lag weights.
++    // An asymmetric input exposes a reversed-weight or shifted-window oracle.
++    let expected=0;
++    for(let j=Math.max(0,i-width+1);j<=i;j++)expected+=input[j]*d01FractionalCoefficient(p,q,i-j);
++    numericClose(actual.points[i].value,expected,`convolution ${p}/${q}/${length}/${i}`);
++    assert.equal(actual.points[i].index,i);assert.equal(actual.points[i].terms,Math.min(i+1,width));
++    assert.equal(actual.points[i].windowComplete,i>=width-1);
++   }
++   assert.deepEqual(actual.coverage,{available:length,warmup:Math.min(length,width-1),complete:Math.max(0,length-width+1)});
++  }
++  measurements.push({d:p/q,tau,width,firstExcluded:reference.firstExcluded});
++ }
++ assert.deepEqual(fracDiffWeights(.5,1/16),[1,-1/2,-1/8,-1/16],
++  'equality at an exactly represented cutoff retains the coefficient');
++ for(const missing of [null,NaN,Infinity]){
++  const input=[...values];input[2]=missing;
++  const result=fracDiffSeries(input,{d:.5,tau:1/16});
++  assert.equal(result.status,'unknown');assert.equal(result.reason,'invalid-values');assert.deepEqual(result.points,[]);
++ }
++ t.diagnostic('D01_FRACDIFF_INDEPENDENT '+JSON.stringify({coefficientBasis:'exact binomial products; d=1/2 central-binomial form',measurements}));
++});

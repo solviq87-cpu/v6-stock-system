@@ -1,0 +1,884 @@
+{
+  "schemaVersion": 1,
+  "level": "L4",
+  "clockSensitive": false,
+  "changed": [
+    "DEPLOYMENT.md",
+    "HANDOFF.md",
+    "V6_BO/src/core/adaptive-research-monitor.js",
+    "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+    "V6_BO/tests/research-stage4-indicators-a2.test.js",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/README.md",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-fifo-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-independent-review.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-repair-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/after.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/before.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/independent.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/initial-probe-auth-correction.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/integrated.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/static.json",
+    "docs/validation/fayo-deep-audit-20261203/issues.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/independent-review-original.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/manifest.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-before.tap.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/README.md",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/a-share-session-data-quality.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-log-manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-logs.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/ci-receipt-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-ledger-failclosed.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-backup-preflight.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas-client.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-http-auth.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-real-login.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/coverage.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/job-log-manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/merge-evidence-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/multi-source-data-lineage.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/remote-evidence-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-backend.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146662867127.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663009934.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010024.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010065.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010089.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010098.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010099.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663450345.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-head.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify-web.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/workbuddy-readonly-audit.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-four-evolved-paths.patch",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-original-taskbook-excerpts.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/d01-math-tests.patch",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/diff-check.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/directed.tap.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/execution.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/syntax.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json"
+  ],
+  "effective": [
+    "V6_BO/src/core/adaptive-research-monitor.js",
+    "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+    "V6_BO/tests/research-stage4-indicators-a2.test.js",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-fifo-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-independent-review.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-repair-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/after.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/before.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/independent.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/initial-probe-auth-correction.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/integrated.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/static.json",
+    "docs/validation/fayo-deep-audit-20261203/issues.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/independent-review-original.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/manifest.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-before.tap.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/a-share-session-data-quality.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-log-manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-logs.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/ci-receipt-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-ledger-failclosed.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-backup-preflight.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas-client.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-http-auth.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-real-login.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/coverage.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/job-log-manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/merge-evidence-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/multi-source-data-lineage.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/remote-evidence-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-backend.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146662867127.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663009934.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010024.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010065.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010089.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010098.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010099.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663450345.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-head.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify-web.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/workbuddy-readonly-audit.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-four-evolved-paths.patch",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-original-taskbook-excerpts.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/d01-math-tests.patch",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/diff-check.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/directed.tap.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/execution.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/syntax.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json"
+  ],
+  "affected": [
+    "V6_BO/src/core/adaptive-research-monitor.js",
+    "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+    "V6_BO/tests/research-stage4-indicators-a2.test.js",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-fifo-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-independent-review.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-repair-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/after.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/before.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/independent.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/initial-probe-auth-correction.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/integrated.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/adaptive-reader/static.json",
+    "docs/validation/fayo-deep-audit-20261203/issues.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/independent-review-original.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/manifest.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-before.tap.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-receipt.json",
+    "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/a-share-session-data-quality.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-log-manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-logs.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/ci-receipt-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-ledger-failclosed.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-backup-preflight.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas-client.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-http-auth.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-real-login.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/coverage.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/job-log-manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/merge-evidence-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/multi-source-data-lineage.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/remote-evidence-final.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-backend.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146662867127.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663009934.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010024.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010065.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010089.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010098.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010099.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663450345.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-head.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify-web.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/workbuddy-readonly-audit.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-four-evolved-paths.patch",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-original-taskbook-excerpts.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/d01-math-tests.patch",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/diff-check.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/directed.tap.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/execution.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/manifest.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/syntax.log.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json"
+  ],
+  "pages": [],
+  "tests": [
+    "*"
+  ],
+  "browsers": [
+    "*"
+  ],
+  "reasons": [
+    "protected-or-CI-contract:docs/validation/fayo-deep-audit-20261203/adaptive-reader/initial-probe-auth-correction.json",
+    "protected-or-CI-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "protected-or-CI-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-ledger-failclosed.log.json",
+    "protected-or-CI-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-backup-preflight.log.json",
+    "protected-or-CI-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-http-auth.log.json",
+    "protected-or-CI-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/adaptive-research-monitor.js",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-logs.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-backend.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-browser.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-four-evolved-paths.patch",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-independent-review.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+    "test-assertion-change:V6_BO/tests/adaptive-monitor-read-budget.test.js",
+    "test-assertion-change:V6_BO/tests/research-stage4-indicators-a2.test.js",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-fifo-receipt.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-independent-review.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-repair-receipt.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/after.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/before.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/independent.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/integrated.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/adaptive-reader/static.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/issues.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/independent-review-original.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/manifest.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-before.tap.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-receipt.json",
+    "unclassified-change:docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/a-share-session-data-quality.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-log-manifest.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/ci-receipt-final.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas-client.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-real-login.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/coverage.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/job-log-manifest.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/manifest.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/merge-evidence-final.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/multi-source-data-lineage.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/remote-evidence-final.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146662867127.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663009934.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010024.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010065.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010089.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010098.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010099.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663450345.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-head.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify-web.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/workbuddy-readonly-audit.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-original-taskbook-excerpts.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/manifest.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/d01-math-tests.patch",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/diff-check.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/directed.tap.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/execution.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/manifest.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/syntax.log.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json"
+  ],
+  "layoutViewports": 9,
+  "unexecutedReason": null,
+  "productionAcceptance": [
+    "live-market",
+    "physical-phone",
+    "actual-delivery",
+    "independent-host"
+  ],
+  "deployAllowed": false,
+  "baseSha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "sourceSha": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "policyHash": "a7fab9202144ba1c55d5836bae4e2919d3683d9207f07695d600e8dcb5c4254d",
+  "dependencyLockHash": "2a6c8e634b322741e47c451bbec84fca768a3aada943dca0f49be39ff256f833",
+  "productionDelta": [
+    {
+      "path": "V6_BO/src/core/adaptive-research-monitor.js",
+      "deleted": false,
+      "sha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc"
+    }
+  ],
+  "testConfigHash": "7d79a95c7bbdcdebe593b395aa2bac047950d55b3fe15b3986223df467d2e167",
+  "validationPhase": "acceptance",
+  "suite": "browser",
+  "result": "success",
+  "reused": false,
+  "executions": [
+    {
+      "args": [
+        "scripts/fayo-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 147017,
+      "log": "browser-4019fc874d89.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-frontend-resources-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 12296,
+      "log": "browser-425a808720c2.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-static-artifact-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 5300,
+      "log": "browser-6cacfbec6d9d.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-safe-area-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 1386,
+      "log": "browser-033a23439361.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-chart-ink-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9061,
+      "log": "browser-e1b39c84cb70.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-authority-linkage-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 37893,
+      "log": "browser-217fc320f23a.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-closure-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 71485,
+      "log": "browser-cc387f406c7f.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-intraday-discovery-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10266,
+      "log": "browser-b9680b2e3b58.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-opportunity-radar-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 27879,
+      "log": "browser-63a4350de4f0.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-radar-card-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9754,
+      "log": "browser-04f39e791340.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-market-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 62501,
+      "log": "browser-1a0a92553b70.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-account-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 45506,
+      "log": "browser-9a4f3b9a8925.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-research-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 70131,
+      "log": "browser-c89b54271e1e.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-final-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 29973,
+      "log": "browser-36c4c9e7618f.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-command-evidence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 7718,
+      "log": "browser-0e8b1f4aaa54.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-replay-boundaries-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 11906,
+      "log": "browser-b653767ce797.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-research-discipline-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6946,
+      "log": "browser-0b7919430619.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-decision-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 39381,
+      "log": "browser-07dccec97931.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-execution-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4386,
+      "log": "browser-fe039863ad79.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-risk-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 13668,
+      "log": "browser-0a43b3784675.log"
+    },
+    {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "scripts/ui-unified-workspace-browser-check.js",
+        "scripts/ui-original-workspace-browser-check.js",
+        "scripts/ui-reference-browser-check.js",
+        "scripts/ui-learning-workbench-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 85966,
+      "log": "browser-8b0f6c7716a6.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-advanced-safety-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 15996,
+      "log": "browser-bfa217975018.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-intelligence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 7289,
+      "log": "browser-f082f0f83b42.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-deep-research-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 11527,
+      "log": "browser-0fd9e6f5686b.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-research-knowledge-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9913,
+      "log": "browser-54f3dd788015.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-evolution-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 25475,
+      "log": "browser-78e142dcfacb.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-financial-disclosure-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9576,
+      "log": "browser-ddebcf284cea.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-ai-explanation-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 4251,
+      "log": "browser-160fa9181db7.log"
+    },
+    {
+      "args": [
+        "tests/helpers/stage4-research-layers-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 11567,
+      "log": "browser-3f645b1b4137.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-operations-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 5193,
+      "log": "browser-25d9778f17ab.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-close-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 3491,
+      "log": "browser-5458260c6438.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-authority-cost-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 9275,
+      "log": "browser-ad7c225c7347.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-export-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 4769,
+      "log": "browser-4c7bb25546f1.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-records-storage-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 5660,
+      "log": "browser-0740f1959a5a.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-risk-execution-evidence-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 9663,
+      "log": "browser-3f83e679ccbc.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-opportunity-visual-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 28700,
+      "log": "browser-c7e64fa2cbd5.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-pick-review-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 9141,
+      "log": "browser-802b78e24308.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-selection-template-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 9228,
+      "log": "browser-c2247e41ddf6.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-settings-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 23668,
+      "log": "browser-7afcf3f704a3.log"
+    },
+    {
+      "args": [
+        "scripts/shortline-notice-history-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 3857,
+      "log": "browser-566dcf4fa628.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-session-paths-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14320,
+      "log": "browser-2969b27e4cc5.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-assistant-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 22490,
+      "log": "browser-33e865a583b2.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 8833,
+      "log": "browser-f87dc5172def.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-source-review-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14612,
+      "log": "browser-af7838266f37.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-manual-loop-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 28210,
+      "log": "browser-b06616bfcbbb.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-kline-learning-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 23057,
+      "log": "browser-a8ce8bb73983.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-close-freeze-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 3463,
+      "log": "browser-1f68dba81aab.log"
+    },
+    {
+      "args": [
+        "scripts/ui-mobile-roles-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4875,
+      "log": "browser-49834b5e8af8.log"
+    },
+    {
+      "args": [
+        "scripts/ui-cache-upgrade-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 3572,
+      "log": "browser-1a2a9071f56d.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-offline-entry-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 2455,
+      "log": "browser-6307509e348e.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-pending-evidence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 7670,
+      "log": "browser-17bf5393aeab.log"
+    },
+    {
+      "args": [
+        "scripts/ui-picks-three-k-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 15592,
+      "log": "browser-6ca5e994b272.log"
+    },
+    {
+      "args": [
+        "scripts/ui-stream-recovery-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4068,
+      "log": "browser-8c7c21c84c23.log"
+    },
+    {
+      "args": [
+        "scripts/ui-stock-list-import-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6404,
+      "log": "browser-187b7d131e62.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-decision-review-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 3761,
+      "log": "browser-04a47b01a666.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-workspace-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10762,
+      "log": "browser-fac9faf4427a.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-forecast-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 5015,
+      "log": "browser-37ab22dbfc13.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-library-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 8324,
+      "log": "browser-babb49dfeea5.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-summary-cards-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 15402,
+      "log": "browser-fdacd8ba2d93.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-selection-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 27663,
+      "log": "browser-7abe90f68bf8.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-navigation-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10998,
+      "log": "browser-0b8427bf0b3a.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-tab-race-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9898,
+      "log": "browser-edffc2c82678.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-recovery-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 17976,
+      "log": "browser-0374559e7e5c.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-context-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 7868,
+      "log": "browser-7dfe327963c6.log"
+    },
+    {
+      "args": [
+        "scripts/ui-market-linkage-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6849,
+      "log": "browser-97d69bc3a793.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-library-context-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 5745,
+      "log": "browser-a8bb07ebb57b.log"
+    }
+  ],
+  "phaseElapsedMs": 1193902,
+  "suiteReady": true,
+  "mergeAllowed": false,
+  "mergeCondition": "Requires all canonical required checks, current base and this suite to succeed; a suite alone cannot authorize merge.",
+  "stepOutcomes": {
+    "scope": "success",
+    "evidence_key": "success",
+    "reuse": "success",
+    "browser": "success",
+    "browser_batch": "success",
+    "research36": "success",
+    "static_browser": "success"
+  },
+  "excluded": [],
+  "exclusionReason": null,
+  "computeSavedMs": null,
+  "computeSavingsReason": "Requires paired same-resource job timing; no invented percentage.",
+  "evidenceScope": "isolated/offline-CI; not real market or production acceptance"
+}

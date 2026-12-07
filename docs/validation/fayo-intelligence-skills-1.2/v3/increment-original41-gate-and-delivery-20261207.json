@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 F04准确组合集成与F08统一总纲管理的有界交付；不代签真实数据/研究/现场",
+  "sourceBaseCommit": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "sourceBaseTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+  "originalExitReview": "increment-f04-f08-original-scope-review-20261207.json",
+  "separateProgressScopes": {
+    "original141": {
+      "readOnlyReference": "../linkage-closeout-20261207/LINKAGE_835_ACCEPTANCE_RECEIPT.json",
+      "authority": "../LINKAGE_1_4_MATRIX.md",
+      "snapshotAtBaseCommit": true,
+      "inheritedMerge": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+      "green": 78,
+      "yellow": 63,
+      "red": 0,
+      "denominator": 141,
+      "changedByThisBatch": false,
+      "meaning": "只读继承原141工作线已正常合并835的权威结果；本总纲线不执行、不改其原台账、不重复计数。",
+      "previousBaseReference": {
+        "readOnlyReference": "../INTEGRATED_833_ACCEPTANCE_RECEIPT.json",
+        "authority": "../LINKAGE_1_4_MATRIX.md",
+        "snapshotAtBaseCommit": true,
+        "inheritedMerge": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+        "green": 73,
+        "yellow": 68,
+        "red": 0,
+        "denominator": 141,
+        "changedByThisBatch": false,
+        "meaning": "仅引用此基线继承的原141权威登记；未来主线若有原专项新合并，继承其真实最新状态，不在原41重复结案。"
+      }
+    },
+    "historicalSpecialties": {
+      "priorThreeStages": {
+        "originalStageSizes": [
+          65,
+          136,
+          144
+        ],
+        "crosswalkUniqueIds": 345,
+        "managementExit": "A01原追溯管理已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; retain original per-ID remaining"
+      },
+      "stageFour": {
+        "originalIds": 120,
+        "managementExit": "A02原独有增量与消费者接续已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; original research/OOS/field conditions retained"
+      },
+      "legacyGroups": {
+        "originalGroupIds": 305,
+        "originalSummaryEntrances": 40,
+        "originalCapabilities": 117,
+        "managementExit": "A05原入口/残留管理已在836生效",
+        "subitemCompleteAcceptance": "not-reasserted; original device/communication/configuration conditions retained"
+      },
+      "crossScopeSum": "not-computed; these are overlapping original scopes, not independent additional tasks"
+    },
+    "original41": {
+      "denominator": 41,
+      "formalAtReview": 18,
+      "formalReceipt": "increment-836-final-merge-20261207.json",
+      "candidateNewIds": [
+        "B01",
+        "B06",
+        "C06",
+        "F04",
+        "F08"
+      ],
+      "conditionalAfterExactGatesAndSameTreeMerge": 23,
+      "conditionalRemaining": 18,
+      "uniqueLedger": "increment-41-acceptance-ledger.json",
+      "fullView": "increment-original41-current-20261207.md",
+      "remaining": "increment-remaining-scope-20261207.md"
+    },
+    "workAndDeployment": {
+      "newRuntimeFiles": 1,
+      "newDataProvidersEnabled": 0,
+      "newProviderRequests": 0,
+      "newFeaturesClaimed": 0,
+      "productionDeployments": 0,
+      "realNotifications": 0,
+      "realTrades": 0,
+      "newFees": 0,
+      "offlineResearchImplementation": "DEMA/TEMA; D01 remains pending; no promoted trading feature"
+    }
+  },
+  "formalArtifact": {
+    "name": "fayo-static-artifact.html",
+    "localPath": "/workspace/scratch/aee6c3340994/deliverables/fayo-static-artifact.html",
+    "bytes": 2093463,
+    "sha256": "b4ad6e53d78c793015213867ea4ce39c5b424efc6a3d59fb47fc0d4b8e01cfc4",
+    "originalBrowserReceipt": "increment-resume-20261208/inherited-835-static-browser.json",
+    "originalBrowserReceiptSha256": "e5e04c2babd1ce1a9f6a30ea0513ef1c305ea8ae3de5bed0710f34a2fbe5ee2c",
+    "sourceRelativeRoot": "V6_BO/public/nova",
+    "declaredSourceFiles": 123,
+    "exactCurrentSourceMatches": 123,
+    "mismatches": [],
+    "htmlBudgetBytes": 8388608,
+    "releaseReserveBytes": 1024,
+    "remainingBytesAfterReserve": 6294121,
+    "actualFixtureBrowserWidths": [
+      390,
+      1440
+    ],
+    "newBuildPerformed": false,
+    "reusedExistingVerifiedArtifact": true,
+    "artifactBytesCommittedInThisDirectory": false,
+    "delivery": "The exact frontend file was provided in this continuation, revised to the inherited835 version; final candidate gates and merge are still required. It depends on the existing backend and was not published to production.",
+    "exclusions": [
+      "not V6_WEB/workbuddy/index.html",
+      "not a backend deployment archive",
+      "not a complete private-data backup",
+      "not actual phone or live-market certification"
+    ],
+    "sourceCommit": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+    "sourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546"
+  },
+  "finalCombination": {
+    "currentCandidateHead": null,
+    "currentCandidateTree": null,
+    "testedMerge": null,
+    "actualMerge": null,
+    "state": "同一PR837续接；准备时未提交最终准确头，不预证未来门禁",
+    "bindingLocation": "The continuation PR and immutable normal expected-head merge commit must bind exact candidate head, tested merge/tree, complete current jobs/steps, review clearance and identical actual merge tree. These pending fields do not certify a future run."
+  },
+  "acceptanceConditions": {
+    "F04": "本候选准确原必需门禁和实际步骤、适用skip解释、审查及正常同树合并全部完成后，按该冻结组合验收。后续变更依原门禁重验，不增加同一任务分母。",
+    "F08": "本候选最终交付同时提供三口径真实状态、41行身份/责任/证据/下一步、正式包及准确组合。原研究、外部和现场未验继续保留，不要求全部项目绿色。",
+    "shared": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。"
+  },
+  "rollback": "按原PR回退本批D01新增模块、原统计接线、测试修复及登记；保留继承835与既有全部工程、历史和运行新增合法数据。无数据格式迁移、配置或权限变更。",
+  "priorFormalArtifactBefore835Integration": {
+    "name": "fayo-static-artifact.html",
+    "localPath": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact.html",
+    "bytes": 2095005,
+    "sha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+    "originalBrowserReceipt": "increment-703-evidence-20261207/static-capacity-final-browser.json",
+    "originalBrowserReceiptSha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac",
+    "sourceRelativeRoot": "V6_BO/public/nova",
+    "declaredSourceFiles": 123,
+    "exactCurrentSourceMatches": 123,
+    "mismatches": [],
+    "htmlBudgetBytes": 8388608,
+    "releaseReserveBytes": 1024,
+    "remainingBytesAfterReserve": 6292579,
+    "actualFixtureBrowserWidths": [
+      390,
+      1440
+    ],
+    "newBuildPerformed": false,
+    "reusedExistingVerifiedArtifact": true,
+    "artifactBytesCommittedInThisDirectory": false,
+    "delivery": "Final result provides this existing exact file with its hash and the accepted PR/merge identity. It is a frontend bundle and still requires the existing backend; no production publication is implied.",
+    "exclusions": [
+      "not V6_WEB/workbuddy/index.html",
+      "not a backend deployment archive",
+      "not a complete private-data backup",
+      "not actual phone or live-market certification"
+    ]
+  },
+  "integration20261208": {
+    "currentDev": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+    "currentDevTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+    "inheritedOriginal141Only": true,
+    "original141Authority": "../linkage-closeout-20261207/LINKAGE_835_ACCEPTANCE_RECEIPT.json",
+    "note": "Prior base and source receipts above remain historical; updated exact combined gates/merge must be bound by PR837 and its immutable merge commit."
+  },
+  "previousBaseBefore835Integration": {
+    "commit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd"
+  },
+  "currentMandatoryBrowserCatalog": {
+    "path": "scripts/ci/browser-suites.json",
+    "entries": 69,
+    "sha256": "68525ab38d77c54b2b63899232c18d14215d88d15869e7998a0581c529cfb077",
+    "note": "完整继承835的69项目录；不得借用旧66项目录或旧源码的成功签本组合。"
+  },
+  "prior837Result": {
+    "head": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+    "backendRun": 47860735102,
+    "native": {
+      "tests": 14825,
+      "pass": 14824,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "browserRun": 47860735365,
+    "browserConclusion": "success",
+    "doesNotCertifyThisCombination": true,
+    "failureReceipt": "increment-resume-20261208/837-da32-backend-failure.json",
+    "causalRepair": "increment-837-curl-drain-20261208/receipt.json"
+  }
+}

@@ -1,0 +1,1245 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "original41-d01-current-scope-index-20261207",
+  "scope": "bounded-read-only-named-algorithm-and-original-research-disposition-index",
+  "clientDate": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "sourceIdentity": {
+    "repositoryRoot": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "workingTreeStatus": "",
+    "priorKnownFrozenTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd"
+  },
+  "originalAuthority": {
+    "original41": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt",
+      "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+      "line": 156,
+      "text": "D01 独立指标与新算法余项。以原136/144/120条文与当前模块为依据，检查自适应均线、波动/路径、RSRS、Theil–Sen、因果滤波、分数阶差分、趋势扫描、统计稳健等研究的未完成独有部分。原数学实现已在则继承，不重复编写同公式；指标同口径独立算术、防重绘、缺失、预热及真实样本外贡献分别验证。退出：有增益证据才提出晋级，无证据保留离线或拒绝。"
+    },
+    "excerpts": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/a02-second-review/taskbook-excerpts.json",
+      "sha256": "79222485f6f5a00774dfe11495049f13166819f352a2aa2b576ef3edbb3fd6f1",
+      "scope": "此前从已知Library原文件完整读取并保存的准确选段；本轮复用，未重找聊天/日期。"
+    },
+    "original136": {
+      "library_file_id": "libfile_fde3_f-66edaceb6964819186283c944929d315_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_00000000eef48209814266d61b5b6a2e",
+      "version_id": "0",
+      "name": "FAYO_第二阶段全系统深度进化_136项完整任务书.txt",
+      "total_lines": 591,
+      "has_more": false,
+      "selectedLines": [
+        {
+          "line": 18,
+          "text": "按“已实现并有效 / 已有但缺接线 / 有缺陷 / 可复用 / 数据或授权不足 / 不适用”六类逐项登记。本书任务为研究和开发范围，非已证明有效的交易建议；每项须有代码位置、接口、页面入口（适用时）、独立证据、成本及回滚办法。所有开源候选先确认准确版本、LICENSE、来源及依赖，兼容后直接复用小模块；不能证明价值的保留为研究候选，不强制安装。不得使用仓库自述收益作为绯曜实证。"
+        },
+        {
+          "line": 26,
+          "text": "A01 自适应均线族 [研究]"
+        },
+        {
+          "line": 27,
+          "text": "核对 KAMA、VIDYA、FRAMA、McGinley Dynamic、ALMA、HMA、DEMA、TEMA、ZLEMA、T3。针对平滑与响应速度、预热长度、噪声、停牌和跳空设计同口径对照；仅保留对现有均线有独立贡献的实现。参考 S01、S02、S03。"
+        },
+        {
+          "line": 38,
+          "text": "A05 自适应周期与噪声过滤 [研究]"
+        },
+        {
+          "line": 39,
+          "text": "研究 MAMA/FAMA、Hilbert变换周期估计、Ehlers滤波器、双向平滑与因果滤波的差别。优先离线检验，实时版本不得用对称未来窗口；计算滞后应写入信号可用时间。"
+        },
+        {
+          "line": 574,
+          "text": "本书17个模块、136项任务及37组参考入口作为统一第二阶段专项。开发负责人须先与前65项任务及原仓库逐项去重，登记实际缺口；所有条目都须给出可核验证据或有理由的处理结论。不能借“已有功能”跳过实际路径核对，不能因待取得数据、真实设备或在线资源而假称已完成。未验证的新策略只作为研究，不强制进入生产。"
+        },
+        {
+          "line": 577,
+          "text": "P0＝关键安全、数据质量、核心业务及发布门禁优先；产品＝正式双端可见、可用，依据实际接线验收；工程＝内部治理和运行优化；研究＝独立比较后决定是否晋级。优先级不等于可删减范围，研究条目允许证据充分的“不适用/无增量价值”结论。"
+        }
+      ]
+    },
+    "original144": {
+      "library_file_id": "libfile_fde3_f-8391b7e571848191b11c6a5ce862d576_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_00000000b9f08209aaba4a118c702bf5",
+      "version_id": "0",
+      "name": "FAYO_第三阶段_144项深度优化与全功能联动任务书.txt",
+      "total_lines": 590,
+      "has_more": false,
+      "selectedLines": [
+        {
+          "line": 83,
+          "text": "A08 指标发现时点与响应曲线"
+        },
+        {
+          "line": 84,
+          "text": "对新指标测量首次有效时间、阈值触发延迟、信号持续期、触发后失效比例及相对原指标提前量。选择简单指标作为基线，冻结参数再检验。界面只呈现通过验证且真正改善研究判断的结果，保留候选研究档案。"
+        }
+      ]
+    },
+    "original120": {
+      "path": "docs/validation/fayo-stage4-20261203/matrix.json",
+      "sha256": "bbd368fa9446f456e589677feafc6f9e26ecd1157417cc5d2225c1b9d792e753",
+      "relevantRows": {
+        "A03": {
+          "originalRequirement": {
+            "title": "因果局部趋势滤波",
+            "acceptanceBoundary": "仅在线过滤，禁用全样本平滑回填；与EMA比较滞后、误报及耗时。",
+            "authority": "2026-12-03用户双任务完整续接任务书第四章；此处是索引，不替代全文"
+          },
+          "implementationPaths": [
+            "V6_BO/src/core/research-kalman-trend.js",
+            "V6_BO/src/core/research-stage4-indicator-evidence.js",
+            "V6_BO/src/core/intelligence-evolution.js",
+            "V6_BO/src/server/research-workspace-job.js",
+            "V6_BO/public/nova/evolution-view.js",
+            "V6_BO/src/core/evolution-research-statistics.js"
+          ],
+          "testPaths": [
+            "V6_BO/tests/research-stage4-indicators-a2.test.js",
+            "V6_BO/scripts/fayo-evolution-browser-check.js"
+          ],
+          "evidence": [
+            {
+              "kind": "saved-git-file",
+              "path": "V6_BO/src/core/research-kalman-trend.js",
+              "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+            },
+            {
+              "kind": "saved-git-file",
+              "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+              "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+            },
+            {
+              "kind": "cross-agent-causal-fix",
+              "originalCommit": "dedb3fa44b0adc3eedaff545457d8bb292085bb7",
+              "inheritedCommit": "84a411096457cfc7167d9521266ef9fd7f1194f6",
+              "failure": "8 new counterexamples failed on original source",
+              "result": "20/20 on both supported Node paths; numeric oracle matches original normal samples"
+            },
+            "docs/validation/fayo-stage4-20261203/indicator-wiring.md",
+            "docs/validation/fayo-stage4-20261203/label-maturity.md",
+            "docs/validation/fayo-stage4-20261203/validation/causal-before-boundaries.tap.gz"
+          ]
+        },
+        "A05": {
+          "originalRequirement": {
+            "title": "周期特征的因果边界",
+            "acceptanceBoundary": "单边滤波与预热在趋势/震荡/限幅场景核验；不得用未来频谱生信号。",
+            "authority": "2026-12-03用户双任务完整续接任务书第四章；此处是索引，不替代全文"
+          },
+          "implementationPaths": [
+            "V6_BO/src/core/research-causal-cycle.js",
+            "V6_BO/src/core/research-stage4-indicator-evidence.js",
+            "V6_BO/src/core/intelligence-evolution.js",
+            "V6_BO/src/server/research-workspace-job.js",
+            "V6_BO/public/nova/evolution-view.js",
+            "V6_BO/src/core/evolution-research-statistics.js"
+          ],
+          "testPaths": [
+            "V6_BO/tests/research-stage4-indicators-a2.test.js",
+            "V6_BO/scripts/fayo-evolution-browser-check.js"
+          ],
+          "evidence": [
+            {
+              "kind": "saved-git-file",
+              "path": "V6_BO/src/core/research-causal-cycle.js",
+              "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+            },
+            {
+              "kind": "saved-git-file",
+              "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+              "sha": "bff09ce9b4ca76085ace7404528dcf601ad20194"
+            },
+            {
+              "kind": "cross-agent-causal-fix",
+              "originalCommit": "dedb3fa44b0adc3eedaff545457d8bb292085bb7",
+              "inheritedCommit": "84a411096457cfc7167d9521266ef9fd7f1194f6",
+              "failure": "8 new counterexamples failed on original source",
+              "result": "20/20 on both supported Node paths; numeric oracle matches original normal samples"
+            },
+            "docs/validation/fayo-stage4-20261203/indicator-wiring.md",
+            "docs/validation/fayo-stage4-20261203/label-maturity.md",
+            "docs/validation/fayo-stage4-20261203/validation/causal-before-boundaries.tap.gz"
+          ]
+        }
+      },
+      "authorityLimit": "此处使用已保存120矩阵的原条目索引，矩阵自称不替代全文；本轮未重取120任务书全文。相关A03/A05限定既有因果局部趋势/周期边界，不能由此推导十均线或MAMA/FAMA已完成。"
+    },
+    "interpretation": "136/A01及A05为研究条款，不是无条件全部公式生产化命令；144/A08补充首次有效、响应延迟与冻结基线要求。无证据保留研究与有证据无价值拒绝必须区分。"
+  },
+  "searchReceipt": {
+    "method": "rg first, then read-only named hits cross-check across current tracked code; no algorithm executed",
+    "roots": [
+      "V6_BO/src/",
+      "V6_BO/public/",
+      "V6_BO/tools/",
+      "V6_BO/scripts/",
+      "V6_BO/tests/",
+      "V6_BO/config/"
+    ],
+    "extensions": [
+      ".cjs",
+      ".js",
+      ".json",
+      ".mjs",
+      ".py",
+      ".ts",
+      ".tsx"
+    ],
+    "trackedFilesScanned": 2742,
+    "orderedScannedPathListSha256": "d546e11d15cbe65b2bc491bc70a17c89b73b23f1943d4ff2af12069b423aa5b6",
+    "exactNames": [
+      "KAMA",
+      "VIDYA",
+      "FRAMA",
+      "McGinley",
+      "ALMA",
+      "HMA",
+      "DEMA",
+      "TEMA",
+      "ZLEMA",
+      "T3",
+      "MAMA",
+      "FAMA",
+      "Hilbert"
+    ],
+    "exactNameHitCounts": {
+      "KAMA": 0,
+      "VIDYA": 0,
+      "FRAMA": 0,
+      "McGinley": 0,
+      "ALMA": 0,
+      "HMA": 0,
+      "DEMA": 0,
+      "TEMA": 0,
+      "ZLEMA": 0,
+      "T3": 8,
+      "MAMA": 0,
+      "FAMA": 0,
+      "Hilbert": 0
+    },
+    "broadAliasQuery": "kama|vidya|frama|mcginley|zlema|hilbert|kaufman|tillson|arnaud|lag.?ema|double.?ema|triple.?ema|Hull.?Moving|fractal.?adaptive|adaptive.?moving|mama|fama",
+    "broadAliasResult": "源码范围无目标算法有效命中；全库宽松子串命中data-library-summary等已人工剔除，非算法证据。",
+    "manualFiles": [
+      "V6_BO/src/strategy/historical-indicators.js",
+      "V6_BO/src/strategy/historical-indicator-dictionary.js",
+      "V6_BO/src/core/research-causal-diagnostics.js",
+      "V6_BO/src/core/research-stage4-indicator-evidence.js"
+    ],
+    "limit": "名称与导出/原消费者结合核对，不能证明任意匿名代码的数学非等价，也不扫描node_modules、历史压缩包或私有生产数据。"
+  },
+  "algorithms": [
+    {
+      "name": "KAMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "VIDYA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "FRAMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "McGinley",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "ALMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "HMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "DEMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "TEMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "ZLEMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "T3",
+      "original41Id": "D01",
+      "originalResearchId": "136/A01",
+      "originalLine": 27,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [
+        {
+          "path": "V6_BO/tests/fayo-a-candidate-gate-integrity.test.js",
+          "line": 32,
+          "excerpt": "// T3: negative and unknown evidence cannot be mistaken for positive."
+        },
+        {
+          "path": "V6_BO/tests/fayo-a-candidate-gate-integrity.test.js",
+          "line": 33,
+          "excerpt": "test('T3 original blocked and defensive candidate states override high scores',()=>{"
+        },
+        {
+          "path": "V6_BO/tests/fayo-a-candidate-gate-integrity.test.js",
+          "line": 36,
+          "excerpt": "test('T3 explicitly incomplete selection evidence remains unknown',()=>notReady(run({candidates:[candidate({selectionEvidenceStatus:'incomplete'})]})));"
+        },
+        {
+          "path": "V6_BO/tests/fayo-a-candidate-gate-integrity.test.js",
+          "line": 37,
+          "excerpt": "test('T3 malformed risk flags and scores cannot certify evidence readiness',()=>{"
+        },
+        {
+          "path": "V6_BO/tests/fayo-a-factor-evidence-integrity.test.js",
+          "line": 27,
+          "excerpt": "test('T3 malformed and out-of-range IC cannot certify a factor for suppression',()=>{"
+        },
+        {
+          "path": "V6_BO/tests/fayo-a-factor-evidence-integrity.test.js",
+          "line": 30,
+          "excerpt": "test('T3 inherited reliability evidence cannot approve shadow suppression',()=>{"
+        },
+        {
+          "path": "V6_BO/tests/fayo-a-notification-receipt-integrity.test.js",
+          "line": 24,
+          "excerpt": "// T3: an explicitly accepted response body conflicts with HTTP rejection."
+        },
+        {
+          "path": "V6_BO/tests/phase4-daily-experience-integrity.test.js",
+          "line": 70,
+          "excerpt": " const rows=[t(),t({id:'t2',code:'600002',pnl:-2}),t({id:'t3',code:'600003',pnl:0})];"
+        }
+      ],
+      "hitAssessment": "仅测试案例编号/夹具ID T3，不是 Tillson T3 算法。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A01]",
+          "scope": "十族整体未有同窗平滑/响应/独立贡献证据；不是逐名算术或否定结论。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/sources.json",
+          "selector": "S01/S02/S03",
+          "scope": "固定候选版本/许可证记录；S01/S02实际读取的是RSI和EMA，不能继承为本算法已核。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "MAMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A05",
+      "originalLine": 39,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A05]",
+          "scope": "原研究未签收。未找到MAMA/FAMA独立公式审阅或同窗数值比较。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S02"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "FAMA",
+      "original41Id": "D01",
+      "originalResearchId": "136/A05",
+      "originalLine": 39,
+      "implementationClassification": "not-found-in-current-runtime-not-an-incomplete-runtime-fix",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A05]",
+          "scope": "原研究未签收。未找到MAMA/FAMA独立公式审阅或同窗数值比较。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S02"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    },
+    {
+      "name": "Hilbert",
+      "original41Id": "D01",
+      "originalResearchId": "136/A05",
+      "originalLine": 39,
+      "implementationClassification": "external-fixed-source-reviewed-reference-only-no-local-runtime",
+      "implementationFound": false,
+      "currentRuntimeConsumerFound": false,
+      "searchScope": "current tracked V6_BO src/public/tools/scripts/tests/config; exact-name scan plus broad alias scan and original calculator/registry/manual consumer inspection",
+      "exactNameHitsInCode": [],
+      "hitAssessment": "本轮限定代码范围无目标名称命中；不主张覆盖任何未识别的匿名等价公式或仓库外私有研究。",
+      "currentResearchEvidence": [
+        {
+          "path": "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json",
+          "selector": "sources[reference=R05-C/R05-Python]",
+          "scope": "已保留HT_DCPERIOD固定源码、许可证、SHA与预热/单边递归的源审阅；无原库执行，无本系统等价实现或收益证明。"
+        },
+        {
+          "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+          "selector": "tasks[id=A05]",
+          "scope": "未接正式信号/研究未签收；旧状态不覆盖后来已验单边带通子范围。"
+        }
+      ],
+      "declaredReferenceGroup": [
+        "S02"
+      ],
+      "referenceCoverageLimit": "这些是原任务的参考组；没有逐名核实上游全部函数，也没有把上游存在等同本系统实现。",
+      "independentComparisonFound": false,
+      "retainedDisposition": "pending-research-candidate-not-promoted",
+      "rejectedAsNoValue": false,
+      "minimumDispositionEvidence": [
+        "用原ID+本算法名、固定公式/版本/参数/种子/预热及原简单基线明确候选范围。",
+        "若当前只有源码引用或缺同窗证据，写明尚未验证/不采用到正式评分，不得写已经验证无价值。",
+        "若要结束为不适用，给具体原消费者、输入合同或许可/资源不适配证据；若结束为无增量价值，给冻结同窗、独立算术与响应/噪声/缺失/停牌/跳空的原对照结果及适用边界。",
+        "任何金融增益或晋级主张另需独立成熟样本、成本与风险证据；数学正确或合成响应不能代替。"
+      ],
+      "mandatoryRuntimeImplementationNow": false,
+      "reason": "原136将此列为研究，要求核对并比较后只保留有独立贡献的实现；原136第18/574/577与原41 D01允许有依据的研究保留/不采用，不要求无条件新增所有生产公式。"
+    }
+  ],
+  "alreadyAvailableDoNotRebuild": [
+    {
+      "scope": "原SMA/EMA及既有指标合同",
+      "paths": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_BO/src/strategy/historical-indicator-dictionary.js",
+        "V6_BO/src/core/research-causal-diagnostics.js"
+      ],
+      "finding": "historical-indicators导出ema/sma/barsToIndicators；字典登记原SMA5/10/20、MACD、RSI、KDJ、量比、突破；未把EMA/MACD及增量诊断重命名成十族算法。",
+      "notClaimed": "不等价于KAMA等十族，也不代表十族独立贡献已核。"
+    },
+    {
+      "scope": "原S4因果带通/Kalman/EMA独立数学补验",
+      "evidencePath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "independentReviewPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+      "inheritedCounts": {
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inheritedLogSha256": "f572e247a7d226589e9d75ca4ea85ba19fe8efe39c51d4dc7686da9802e8ca26",
+      "inheritedIndependentReview": {
+        "reviewer": "/root/repo_status",
+        "status": "completed",
+        "decision": "no-blocker",
+        "receipt": "/workspace/scratch/60ab9e82daa8/verification/d01-math/independent-review.json",
+        "sha256": "179b348988d85ba1542daf5a7148ff5194b3e2d806a5a131fe167fed8ee1bc79",
+        "scope": "closed-form pole and phase conventions, original startup, independent Joseph Q/R model and first-crossing delay semantics; no unrelated test rerun",
+        "acknowledgedLimit": "Actual period-20 gain is about 10.987, not unit gain or financial advantage."
+      },
+      "testFile": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "sourcePaths": [
+        "V6_BO/src/core/research-causal-cycle.js",
+        "V6_BO/src/core/research-kalman-trend.js"
+      ],
+      "scopeLimit": "继承已完成闭式卷积/幅相、Joseph矩阵和EMA阶跃延迟证据；本轮没有重审数学、运行测试、修改公式或追加真实样本外结论。该证据不覆盖Hilbert/MAMA/FAMA及十族。"
+    },
+    {
+      "scope": "原RSRS/Theil-Sen/fracdiff/趋势扫描等",
+      "reference": "原120矩阵与既有D01回执继承",
+      "reviewedAgain": false,
+      "reimplemented": false,
+      "note": "本轮按任务边界未再审算法或测试，不从本索引改写其既有状态。"
+    }
+  ],
+  "retainedSourceResearch": {
+    "stage2PinnedCandidates": [
+      {
+        "id": "S01",
+        "repository": "xgboosted/pandas-ta-classic",
+        "checkedAt": "2026-12-02T21:03:02.836969+00:00",
+        "installed": false,
+        "productionEnabled": false,
+        "reviewScope": "metadata-only; source arithmetic/dependency review pending",
+        "defaultBranch": "main",
+        "licenseDeclared": "MIT",
+        "archived": false,
+        "source": "https://github.com/xgboosted/pandas-ta-classic",
+        "sha": "91d4c3bdeeba948d0701aedc2a5008f76ea2fabe",
+        "status": "pinned-research-candidate",
+        "licenseFile": "LICENSE",
+        "licenseSha256": "c24a2595fb468d1c68384a6df162a6c01ff53baf7411d750c45cc5276b8a3701",
+        "inspectedFiles": [
+          {
+            "path": "pandas_ta_classic/momentum/rsi.py",
+            "sha256": "4c58126a80f7ab0d80287bb4c303af1846fb709bd05b8d3ed9d26a965751fe5a",
+            "review": "downloaded for formula inspection, no code copied"
+          },
+          {
+            "path": "pandas_ta_classic/overlap/ema.py",
+            "sha256": "a5283ab0afdc0e4a4ff9c32a7da2537850daa749e418dc2fb2b9a097d623d71c",
+            "review": "downloaded for formula inspection, no code copied"
+          }
+        ],
+        "dependencyReview": "not completed; no candidate package installed or copied",
+        "disposition": "research-candidate-only; no value/effectiveness certification",
+        "formulaFindings": "RSI uses RMA (or optional TA-Lib), unlike FAYO rolling sums; EMA defaults require separate seed alignment."
+      },
+      {
+        "id": "S02",
+        "repository": "TA-Lib/ta-lib",
+        "checkedAt": "2026-12-02T21:03:02.838000+00:00",
+        "installed": false,
+        "productionEnabled": false,
+        "reviewScope": "metadata-only; source arithmetic/dependency review pending",
+        "defaultBranch": "main",
+        "licenseDeclared": "BSD-3-Clause",
+        "archived": false,
+        "source": "https://github.com/TA-Lib/ta-lib",
+        "sha": "6a033b5374bb1a4941abccb46322a36c16072ed6",
+        "status": "pinned-research-candidate",
+        "licenseFile": "LICENSE",
+        "licenseSha256": "a33e883898aa6ed78e7192bbd2d7f49659709691cff01f0ce7fc984db8a688dc",
+        "inspectedFiles": [
+          {
+            "path": "src/ta_func/ta_RSI.c",
+            "sha256": "2a0df504f338b7bd6913a8a72d14060efb5e90faa475ee5efed33ebce08758bf",
+            "review": "downloaded for formula inspection, no code copied"
+          },
+          {
+            "path": "src/ta_func/ta_EMA.c",
+            "sha256": "23a5de9ae7585133199e789635b40df7e36915a28c2778097e0aa95332adc1dd",
+            "review": "downloaded for formula inspection, no code copied"
+          }
+        ],
+        "dependencyReview": "not completed; no candidate package installed or copied",
+        "disposition": "research-candidate-only; no value/effectiveness certification",
+        "formulaFindings": "EMA compatibility/seed branches and lookback differ; same name does not certify equality. Source inspected, library not executed."
+      },
+      {
+        "id": "S03",
+        "repository": "TulipCharts/tulipindicators",
+        "checkedAt": "2026-12-02T21:03:02.838562+00:00",
+        "installed": false,
+        "productionEnabled": false,
+        "reviewScope": "metadata-only; source arithmetic/dependency review pending",
+        "defaultBranch": "master",
+        "licenseDeclared": "LGPL-3.0",
+        "archived": false,
+        "source": "https://github.com/TulipCharts/tulipindicators",
+        "sha": "be18abb13e075ba866898dcc7cb52399603302a6",
+        "status": "pinned-research-candidate",
+        "licenseFile": "LICENSE",
+        "licenseSha256": "97628afebc60f026f5c2b25d7491c46a5c4ee61f693e7cfa07fbd2c03605979b",
+        "dependencyReview": "not completed; no candidate package installed or copied",
+        "disposition": "license-obligations-review-required; no code copied"
+      }
+    ],
+    "stage4HilbertSourceReview": [
+      {
+        "reference": "R05-C",
+        "repository": "https://github.com/TA-Lib/ta-lib",
+        "version": "v0.8.3",
+        "sourceSha": "62021c1d14ef5499505af5547384cab509adf3fc",
+        "license": "BSD-3-Clause",
+        "sourceFiles": [
+          {
+            "name": "talib-c-license",
+            "url": "https://raw.githubusercontent.com/TA-Lib/ta-lib/62021c1d14ef5499505af5547384cab509adf3fc/LICENSE",
+            "bytes": 1483,
+            "sha256": "a33e883898aa6ed78e7192bbd2d7f49659709691cff01f0ce7fc984db8a688dc",
+            "preview": "Copyright (c) 1999-2026, Mario Fortier\n\nRedistribution and use in source and binary forms, with or without\nmodification,"
+          },
+          {
+            "name": "talib-c-cycle",
+            "url": "https://raw.githubusercontent.com/TA-Lib/ta-lib/62021c1d14ef5499505af5547384cab509adf3fc/src/ta_func/ta_HT_DCPERIOD.c",
+            "bytes": 58575,
+            "sha256": "90d56b4971c04819ccf15ee787428ddba2368a5090e3c3a920ea403c24035d08",
+            "preview": ""
+          }
+        ],
+        "methodNotes": [
+          "HT_DCPERIOD is one-sided recursive Hilbert-transform processing with internal price smoothing and unstable period; not a centered offline spectrum.",
+          "At this exact commit the lookback function is 32 + TA_GLOBALS_UNSTABLE(TA_FUNC_UNST_HT_DCPERIOD,Ht_dcperiod,(80 + 50 * 4),(80 + 50 * 8)); a universal 32-row warmup claim is not valid.",
+          "Review configured unstable-period implementation and compare actual seed/window/formula before claiming numerical equivalence."
+        ],
+        "adoption": "reference only; no native package added; no blanket claim FAYO simple local filter equals HT indicator",
+        "financialEffectVerified": false
+      },
+      {
+        "reference": "R05-Python",
+        "repository": "https://github.com/TA-Lib/ta-lib-python",
+        "version": "v0.8.3",
+        "sourceSha": "46cfa3e76bb8bba8cc3d8e34b2509682407439fa",
+        "license": "BSD-2-Clause",
+        "sourceFiles": [
+          {
+            "name": "talib-python-license",
+            "url": "https://raw.githubusercontent.com/TA-Lib/ta-lib-python/46cfa3e76bb8bba8cc3d8e34b2509682407439fa/LICENSE",
+            "bytes": 1269,
+            "sha256": "78dbb65a3526ca5cf3c9eb8a0648d6293651ca40f6d414a626b45ef2406ae5d0",
+            "preview": "# BSD 2-Clause License\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted p"
+          },
+          {
+            "name": "talib-python-cycle-doc",
+            "url": "https://raw.githubusercontent.com/TA-Lib/ta-lib-python/46cfa3e76bb8bba8cc3d8e34b2509682407439fa/docs/func_groups/cycle_indicators.md",
+            "bytes": 1417,
+            "sha256": "6a226ffc30c36ab1e36ef160bff26fffeb910bd6bc89fce6cad2c277bb03cb92",
+            "preview": ""
+          }
+        ],
+        "methodNotes": [
+          "Cycle-group documentation explicitly marks HT_DCPERIOD/HT_DCPHASE/HT_PHASOR/HT_SINE unstable; wrapper license differs from C library license."
+        ],
+        "adoption": "documentation/source review only; no Python/native package added"
+      }
+    ],
+    "sourceClaimsAreInheritedNotNewFetches": true,
+    "localCandidatePackageManifestObservation": "当前package.json依赖为空，V6_BO/package.json仅devDependency typescript5.9.3；没有目标库的直接声明。该观察不证明环境中不存在传递/全局安装，也不把安装等同消费。",
+    "sourceReviewLimit": "S01/S02的已有数学读取是EMA/RSI，不是十族；HT_DCPERIOD来源记录也不是MAMA/FAMA实现证明。"
+  },
+  "dispositionClasses": {
+    "inheritable": {
+      "items": [
+        "原SMA/EMA合同和原消费者",
+        "已通过的单边带通/Kalman/EMA数学子范围",
+        "固定候选版本/许可证记录",
+        "HT_DCPERIOD固定源码研究资料"
+      ],
+      "action": "只继承，不重复开发或重跑。"
+    },
+    "notImplementedResearchCandidates": {
+      "items": [
+        "KAMA",
+        "VIDYA",
+        "FRAMA",
+        "McGinley",
+        "ALMA",
+        "HMA",
+        "DEMA",
+        "TEMA",
+        "ZLEMA",
+        "T3",
+        "MAMA",
+        "FAMA",
+        "Hilbert"
+      ],
+      "status": "尚未在本系统实现并独立验证；其中Hilbert仅有外部固定源码研究。",
+      "allowedDisposition": "保留研究候选、暂不采用可准确登记；只有证据足够才作无增量价值/不适用终局处置。",
+      "currentEvidenceSufficientToDeclareNoValue": false
+    },
+    "confirmedImmediateRuntimeEngineeringGap": {
+      "count": 0,
+      "items": [],
+      "reason": "没有找到承诺已接这些算法却实际丢失的运行路径，原条款也不强制所有候选生产化。不能把未实现研究自动转成运行缺陷。"
+    },
+    "immediatelyPossibleEvidenceWork": [
+      {
+        "originalId": "136/A01",
+        "kind": "original-research-disposition-gap",
+        "action": "在原研究记录中逐名冻结候选变体/参数/种子/预热、目标原消费者及SMA/EMA基线；明确已有/未核/暂不采用原因。",
+        "requiresNewData": false,
+        "requiresNewDependency": false,
+        "requiresProduction": false,
+        "thisIndexCoverage": "本索引已完成名称、现状和原条款绑定；未假填公式核对/数值结果。"
+      },
+      {
+        "originalId": "136/A05",
+        "kind": "original-research-disposition-gap",
+        "action": "将已验因果带通子范围与HT_DCPERIOD参考资料、MAMA/FAMA未验分列；引用固定源码审阅后，明确现有滤波器不等价Hilbert估计。",
+        "requiresNewData": false,
+        "requiresNewDependency": false,
+        "requiresProduction": false,
+        "thisIndexCoverage": "已分列；本轮未新增周期算法。"
+      },
+      {
+        "originalId": "136/A01,A05 + 144/A08",
+        "kind": "optional-next-original-offline-comparison-if-needed-for-terminal-decision",
+        "action": "若要从暂不采用推进到无价值结论，应先按原参考固定确切公式/变体，再用原冻结输入和简单基线做同窗独立算术、平滑/响应、预热、噪声、缺失/停牌/跳空对照；没有实现或可复用精确参考时先补候选审阅，不能冒称现成免费测试已具备。",
+        "requiresNewMarketDataForMath": false,
+        "requiresNewFormulaWorkPotentially": true,
+        "currentTaskAuthorizedImplementation": false,
+        "notAMandatoryNewProductionFeature": true
+      }
+    ]
+  },
+  "minimumEvidenceForDisposition": {
+    "retainResearchNow": [
+      "原任务ID及明确候选名/范围",
+      "当前实现/消费者及实际来源审阅路径",
+      "已验子范围与未验部分",
+      "缺独立贡献证据故不晋级的具体原因，保留未来核验条件"
+    ],
+    "rejectAsNotApplicable": [
+      "明确原消费者与输入/时点合同",
+      "具体不适配、重复已有功能或资源/许可条件的证据",
+      "限制适用范围和可恢复原候选记录；不把未审许可证说成永久违法"
+    ],
+    "rejectAsNoIncrementalValue": [
+      "固定准确公式/版本/参数/种子/预热",
+      "同窗简单基线和事前比较指标",
+      "独立算术/因果/响应与缺失、噪声、停牌、跳空边界回执",
+      "对结果、负例和不确定性的真实记录；若结论涉及金融价值，还需相应独立样本与成本风险范围"
+    ],
+    "notEnough": [
+      "只列算法名字",
+      "只检索不到源码",
+      "只有单边带通或Kalman测试通过",
+      "只有上游LICENSE/README/自述收益",
+      "只以尚无数据直接宣布无价值或全项完成"
+    ]
+  },
+  "ledgerProposal": {
+    "id": "D01",
+    "status": "pending",
+    "remaining": "原SMA/EMA、S4因果带通/Kalman等既有实现与数学证据继承。原136 A01十均线未见现行实现或逐名同窗比较，A05 MAMA/FAMA未验，Hilbert仅有固定HT_DCPERIOD源码参考；按原研究条款逐名保留候选/暂不采用并记录依据，不能写成已证明无价值，也不强制全部新增生产公式。需终局无增量/不适用结论时补对应原比较或不适配证据；真实增益主张另受独立样本与成本风险条件约束。",
+    "lastEvidence": "/workspace/scratch/60ab9e82daa8/verification/d01-current-scope-index.json",
+    "acceptedCountDelta": 0,
+    "original141Changed": false
+  },
+  "observedLedgerEntry": {
+    "id": "D01",
+    "status": "pending",
+    "lastEvidence": "increment-d01-filter-math-20261207/receipt.json",
+    "remaining": "834原指标当前整体失败遮盖缺陷已准确完整CI并正常合并；既有带通闭式卷积/频响与Kalman独立矩阵/EMA闭式延迟新补验24/24，运行公式未改。本批准确完整门禁另验；十族均线及MAMA/FAMA/Hilbert原要求、完整原条款和真实独立样本外贡献仍待，整项不结案。",
+    "previousEvidenceBeforeIndependentMath": {
+      "id": "D01",
+      "status": "pending",
+      "lastEvidence": "increment-703-evidence-20261207/d01-indicator-failure-receipt.json",
+      "remaining": "原指标总体失效被旧成功前缀覆盖的消费者缺陷已局部修复；新准确组合门禁及原独立样本外贡献、真实原条款仍待。"
+    }
+  },
+  "actions": {
+    "repositoryWrites": false,
+    "runtimeCodeChanges": false,
+    "testChanges": false,
+    "testRuns": false,
+    "algorithmExecution": false,
+    "externalLiteratureOrNetworkFetches": false,
+    "dataRequests": false,
+    "dependenciesAdded": false,
+    "productionAccess": false,
+    "externalFees": 0,
+    "commitsPushesPRs": false,
+    "onlyWrittenArtifact": "/workspace/scratch/60ab9e82daa8/verification/d01-current-scope-index.json"
+  },
+  "sourceManifest": {
+    "V6_BO/package.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/package.json",
+      "sha256": "183e9728fb453a0932fbeda1e9b2f0b32c957d25519d6fef014a3815a411595d",
+      "bytes": 8991,
+      "gitBlob": "3fdb049d80a9cedc9e74da483e0ce310ddbe3400"
+    },
+    "V6_BO/src/core/research-causal-cycle.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-causal-cycle.js",
+      "sha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "bytes": 5294,
+      "gitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551"
+    },
+    "V6_BO/src/core/research-causal-diagnostics.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-causal-diagnostics.js",
+      "sha256": "227ebe42d830ea66aecddbae201bb504ab69cb79803c78ec15bca8c050bb52a1",
+      "bytes": 17300,
+      "gitBlob": "5de2c69155b99faa2e52e36ae97c8d7ae543d750"
+    },
+    "V6_BO/src/core/research-kalman-trend.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-kalman-trend.js",
+      "sha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "bytes": 2863,
+      "gitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff"
+    },
+    "V6_BO/src/core/research-stage4-indicator-evidence.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "bytes": 8086,
+      "gitBlob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0"
+    },
+    "V6_BO/src/strategy/historical-indicator-dictionary.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/strategy/historical-indicator-dictionary.js",
+      "sha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "bytes": 3924,
+      "gitBlob": "24d211ff7688076e2d0f888f5ccf014796be9a61"
+    },
+    "V6_BO/src/strategy/historical-indicators.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/strategy/historical-indicators.js",
+      "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "bytes": 6402,
+      "gitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd"
+    },
+    "V6_BO/tests/research-stage4-indicators-a2.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "sha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "bytes": 14239,
+      "gitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11"
+    },
+    "V6_BO/tests/stage2-indicator-contract.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/stage2-indicator-contract.test.js",
+      "sha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+      "bytes": 4672,
+      "gitBlob": "73d880ae518bf017833eb0fb363bbbb1c7b25859"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+      "bytes": 24588,
+      "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+      "sha256": "179b348988d85ba1542daf5a7148ff5194b3e2d806a5a131fe167fed8ee1bc79",
+      "bytes": 5352,
+      "gitBlob": "357064c4475741cb2b286fd53b5e463ef8d52dd2"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "sha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "bytes": 10417,
+      "gitBlob": "c0360faa7034b0a67ed9e487df6581d757f6f800"
+    },
+    "docs/validation/fayo-stage2-20261203/SOURCES.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage2-20261203/SOURCES.md",
+      "sha256": "919c62e8fbc2eee950793e16d0d71b9adddf400c792269cb5cba7de0659f6424",
+      "bytes": 9641,
+      "gitBlob": "619683755192b69e48c5bfdc2d181d739acc459a"
+    },
+    "docs/validation/fayo-stage2-20261203/matrix.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage2-20261203/matrix.json",
+      "sha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "bytes": 250191,
+      "gitBlob": "d2f521bb6db14b9c332dea85c1df3fee6818c9c0"
+    },
+    "docs/validation/fayo-stage2-20261203/sources.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage2-20261203/sources.json",
+      "sha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+      "bytes": 31001,
+      "gitBlob": "a3493b908dbd0463e5da4ad207a63d74a9f11218"
+    },
+    "docs/validation/fayo-stage4-20261203/README.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/README.md",
+      "sha256": "409e391075cc50e2159def6213c2bad706cfc768fff6a99a8328d39ad7e03dce",
+      "bytes": 5089,
+      "gitBlob": "0224e3c35ebaf72da23240dd24beccf117bbc022"
+    },
+    "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.sources.json",
+      "sha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+      "bytes": 7934,
+      "gitBlob": "79eee22330df68141de580c8a7964ad76c9ad4fc"
+    },
+    "docs/validation/fayo-stage4-20261203/indicator-wiring.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/indicator-wiring.md",
+      "sha256": "7d51aed145e71e146bbda5281bcf16a88e5932a3a2fbdba522c9eb249f64e352",
+      "bytes": 1648,
+      "gitBlob": "d1067801b59cc06a52837df7961af9cd91e31784"
+    },
+    "docs/validation/fayo-stage4-20261203/matrix.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/matrix.json",
+      "sha256": "bbd368fa9446f456e589677feafc6f9e26ecd1157417cc5d2225c1b9d792e753",
+      "bytes": 1610896,
+      "gitBlob": "6ecbcb9a0b6af779f67ab2393f00699e446328f2"
+    },
+    "package.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/package.json",
+      "sha256": "e1fc97cd5a8dd49961bc2a1d57725a06472d0dd002fc2c754109523653a406da",
+      "bytes": 4032,
+      "gitBlob": "b4396a0bfab5fac6484b81f83f552c8d667836a5"
+    }
+  },
+  "summary": {
+    "namedCandidates": 13,
+    "localNamedImplementationsLocated": 0,
+    "externalFixedHilbertSourceReviewLocated": true,
+    "inheritedMathNotRepeated": true,
+    "newTestsRun": 0,
+    "confirmedImmediateRuntimeDefects": 0,
+    "newAccepted": 0,
+    "status": "pending"
+  }
+}

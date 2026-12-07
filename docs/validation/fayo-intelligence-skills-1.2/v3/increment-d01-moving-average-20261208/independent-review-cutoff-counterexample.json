@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "kind": "pre-fix-independent-counterexample",
+  "originalTaskId": "S2-A01",
+  "reviewer": "/root/review_837_candidate/review_ma_math",
+  "sourceSha256": "9852098adf9041c76dc46ea8f174810f70ade008dd03461a13c2b25b8bfbad00",
+  "sourceFormat": "V6_BO/src/research/automatic-research.js causalHistory per-field clocks; actual intelligence-evolution.evidenceBars preserves them.",
+  "cases": [
+    {
+      "field": "priceKnownAt",
+      "suppliedTime": 1796371200001,
+      "asOf": 1796371200000,
+      "admittedRows": 50,
+      "observedBefore": {
+        "date": "2026-09-26",
+        "knownAt": 1790406060000,
+        "close": 1000,
+        "issue": null,
+        "index": 25,
+        "consecutiveObservations": 26,
+        "status": "ok",
+        "values": {
+          "sma": 280,
+          "ema": 400,
+          "dema": 600,
+          "tema": 733.3333333333334
+        },
+        "unavailable": {}
+      },
+      "expectedIssue": "not-known-by-cutoff"
+    },
+    {
+      "field": "statusKnownAt",
+      "suppliedTime": 1796371200001,
+      "asOf": 1796371200000,
+      "admittedRows": 50,
+      "observedBefore": {
+        "date": "2026-09-26",
+        "knownAt": 1790406060000,
+        "close": 1000,
+        "issue": null,
+        "index": 25,
+        "consecutiveObservations": 26,
+        "status": "ok",
+        "values": {
+          "sma": 280,
+          "ema": 400,
+          "dema": 600,
+          "tema": 733.3333333333334
+        },
+        "unavailable": {}
+      },
+      "expectedIssue": "not-known-by-cutoff"
+    },
+    {
+      "field": "corporateActionKnownAt",
+      "suppliedTime": 1796371200001,
+      "asOf": 1796371200000,
+      "admittedRows": 50,
+      "observedBefore": {
+        "date": "2026-09-26",
+        "knownAt": 1790406060000,
+        "close": 1000,
+        "issue": null,
+        "index": 25,
+        "consecutiveObservations": 26,
+        "status": "ok",
+        "values": {
+          "sma": 280,
+          "ema": 400,
+          "dema": 600,
+          "tema": 733.3333333333334
+        },
+        "unavailable": {}
+      },
+      "expectedIssue": "not-known-by-cutoff"
+    }
+  ],
+  "resolution": "Include the three actually consumed per-field availability timestamps in the existing max/validity gate. Do not change the original extractor."
+}

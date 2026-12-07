@@ -1,0 +1,24 @@
+[
+  {
+    "artifactId": 16077626952,
+    "artifactName": "ci-browser-878f1d534e1556ba6dc6814db187907de2795622",
+    "downloaded": true,
+    "path": "browser-scoped.zip",
+    "bytes": 52239,
+    "sha256": "dba4cb6f7c4248c108cd7d2757c2184d98a4dce94e4b76f6601ec7ec9bb4b01c",
+    "githubDigest": "sha256:dba4cb6f7c4248c108cd7d2757c2184d98a4dce94e4b76f6601ec7ec9bb4b01c",
+    "extractedFiles": 72,
+    "allExtractedBytesEqualZip": true
+  },
+  {
+    "artifactId": 16076162557,
+    "artifactName": "ci-result-browser-878f1d534e1556ba6dc6814db187907de2795622",
+    "downloaded": true,
+    "path": "browser-completion.zip",
+    "bytes": 3491,
+    "sha256": "7a6bec41088c1825488b9da55bb9cdd37a60b62e23eb30268fa663fcef21c938",
+    "githubDigest": "sha256:7a6bec41088c1825488b9da55bb9cdd37a60b62e23eb30268fa663fcef21c938",
+    "extractedFiles": 1,
+    "allExtractedBytesEqualZip": true
+  }
+]

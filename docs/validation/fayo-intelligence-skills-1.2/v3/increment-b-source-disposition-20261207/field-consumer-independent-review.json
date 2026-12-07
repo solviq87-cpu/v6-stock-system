@@ -1,0 +1,1527 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/audit_836_ci",
+  "reviewedAtBeijing": "2026-12-07T23:09:34.700078+08:00",
+  "originalId": "41-B06",
+  "kind": "independent-read-only-original-engineering-scope-review",
+  "acceptedForOriginalEngineeringScope": true,
+  "acceptedScope": "仅固定三候选下原B06七类专业数据需求的现有字段/原研究消费者/不可用与排除处置。此范围可以按原退出定义接受；不是可用字段、实际数据接入、历史PIT、正式调用或生产认证。",
+  "reason": "原B06明确允许不可用说明。候选将七类需求归到真实存在的原消费者或明确无绑定的需求，完整继承68名称/187静态函数的未准入处置，并对83字段保留全部新数据认证为false；没有要求全部接口授权成功，也没有用旧源或合同投影代认证。未发现该有限工程范围的实质未处置项。",
+  "originalDefinition": {
+    "path": "/workspace/scratch/c5f00ef3f966/audit41/original-41-taskbook.txt",
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "line": 141,
+    "exactLine": "B06 专业投研增强的独有数据覆盖。对V3新增的历史情绪、题材扩散和成员变更、竞价盘口/逐笔、人气、龙虎榜、财务估值、公告/事件等候选字段逐项核验；保留实际证据、估计与事实边界。只引入有独立用途并获准的数据，不强行购买VIP或引入失效数据。退出：经原研究消费者核验的字段、原始证据与不可用说明；真实数据缺失不编造结论。"
+  },
+  "sourceIdentity": {
+    "commit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "verification": "Local git show of each exact committed path; compared bytes, SHA256, Git blob and current working bytes. No remote requests.",
+    "commitAndTreeVerified": true
+  },
+  "candidateFiles": [
+    {
+      "path": "/workspace/scratch/8f1e751c040a/b06-field-consumer-disposition.json",
+      "bytes": 285357,
+      "sha256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/b06-field-consumer-disposition.md",
+      "bytes": 5127,
+      "sha256": "712eb06bfdd41968c9de0075cdacf8431cd7030cc7f500807de7978183bc8c47"
+    }
+  ],
+  "inventoryVerification": {
+    "namedProfessionalCategories": 7,
+    "supportCrossReferenceCategories": 1,
+    "fieldRows": 83,
+    "fieldRowsByCategory": {
+      "sentiment": 12,
+      "theme_members": 9,
+      "auction_ticks": 10,
+      "popularity": 6,
+      "lhb": 10,
+      "financial": 23,
+      "announcement_event": 10,
+      "support_only": 3
+    },
+    "existingSourceFieldOrContractKeys": 60,
+    "candidateDeclaredOrSemanticRequirements": 23,
+    "duplicateCategoryFieldPairs": [],
+    "all83NewUseStatuses": "unavailable-not-admitted",
+    "all83NewProviderConnections": false,
+    "all83ActualCandidateUnitKnownTimeCoveragePermissionFactReplacementClaims": false,
+    "zzshare": {
+      "callableNames": 68,
+      "distinctRoutesRetainedFromOriginalAudit": 64,
+      "missingNames": [],
+      "extraNames": [],
+      "dispositionOrReasonMismatches": [],
+      "emptyReasons": 0,
+      "aliases": {
+        "plate_minute": "trend_minute",
+        "plate_fenshi": "trend_minute"
+      },
+      "aliasesMatchOriginal": true,
+      "documentedNotCallable": [
+        {
+          "name": "stock_moneyflow",
+          "disposition": "excluded-not-callable",
+          "reason": "原文档/存根无实际可调用实现"
+        },
+        {
+          "name": "market_mf",
+          "disposition": "excluded-not-callable",
+          "reason": "原文档/存根无实际可调用实现"
+        },
+        {
+          "name": "sentiment_market_top_n",
+          "disposition": "excluded-not-callable",
+          "reason": "原文档/存根无实际可调用实现"
+        }
+      ],
+      "stubsMatchOriginal": true,
+      "historicalProbeMetadataRows": 13,
+      "probeMetadataAtStatusSHA256Match": 13,
+      "historicalHTTP200": 12,
+      "historicalHTTP503": 1,
+      "emptyDescriptionToNullNormalizations": [
+        "stk_mins",
+        "stock_basic"
+      ],
+      "newProbeRequests": 0
+    },
+    "astock": {
+      "staticFunctionRows": 187,
+      "uniqueNames": 186,
+      "nameAndLineIntervalIdentitiesMatched": 187,
+      "missingRows": [],
+      "extraRows": [],
+      "allAdmission": "not-admitted",
+      "allPermissionFeesStorage": "unknown",
+      "fieldSchemaVerified": false,
+      "newConsumerConnected": false,
+      "rowsByClassification": {
+        "support-helper-or-outside-B06": 96,
+        "support_only": 10,
+        "auction_ticks": 5,
+        "announcement_event": 24,
+        "financial": 14,
+        "theme_members": 8,
+        "lhb": 6,
+        "sentiment": 6,
+        "cross_reference_D02": 16,
+        "popularity": 2
+      },
+      "functionsAreNotInterfaces": true
+    },
+    "arena": "Inherited code-design-reference-only and six excluded defaults; no field/data provider claim."
+  },
+  "routeIdentityCorrectionVerified": {
+    "newVersionSHA256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d",
+    "previousVersionSHA256": "d2c6c1c4b8be0111249345ffeaff656b285c236ce8449a0de365e7d49fa065f8",
+    "rowsChecked": 68,
+    "existingImplementationLineRows": 8,
+    "existingImplementationRouteSets": 4,
+    "historicalActualProbeRoutesURLsAndQueries": 13,
+    "mismatches": [],
+    "dailyDocumentImplementationAndActualProbeDistinct": true,
+    "rt_kStk_minsStock_basicExistingImplementationPreserved": true,
+    "previousMissingProjectionConcernResolved": true
+  },
+  "categoryFindings": [
+    {
+      "category": "sentiment",
+      "sufficient": true,
+      "evidence": [
+        "V6_BO/public/nova/shortline/market.mjs:10-17,26-47,50-108",
+        "V6_BO/src/core/intelligence-research.js:871-894"
+      ],
+      "finding": "六项原收盘观测及五个辅助数值字段存在。缺失保持null/未判定；date、availableAt/knownAt与cutoff可追踪。合成情绪/风格K线明确为模型尺度需求，不能替代原事实，VIP排除。"
+    },
+    {
+      "category": "theme_members",
+      "sufficient": true,
+      "evidence": [
+        "V6_BO/src/core/market-sector-stock-linkage.js:17-51,99-117",
+        "V6_BO/src/core/eastmoney-current-board-members.js:185-229",
+        "V6_BO/src/core/research-sector-structure.js:41-80"
+      ],
+      "finding": "成员集合、生效/可知时间、同窗return/turnover/activation在原代码中有合同。当前东财成员明确非历史回填；2005-01-01占位不能认作真实调入。未知历史/来源认证仍在输出中保留。"
+    },
+    {
+      "category": "auction_ticks",
+      "sufficient": true,
+      "evidence": [
+        "V6_BO/src/research/shortline-auction-observation.js:3-5,13-51",
+        "V6_BO/src/research/shortline-v6-data.js:464-471",
+        "V6_BO/src/core/e2-market-evidence-coverage.js:10-25,71-77"
+      ],
+      "finding": "原消费者核09:25价格、昨收和同日未复权开盘，附原quoteAt/receivedAt/knownAt；明确没有逐笔主动买卖、竞价成交额/量比供给。新逐笔/盘口字段保持需求而非可用字段。"
+    },
+    {
+      "category": "popularity",
+      "sufficient": true,
+      "evidence": [
+        "V6_BO/src/core/data-source-readiness-audit.js:49-90,119-127",
+        "V6_BO/src/core/intelligence-research.js:871-894",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json:ths_hot_list[4945,4962],em_hot_rank[4964,4992]"
+      ],
+      "finding": "候选明确没有已核对的原人气消费绑定，6项为声明/语义需求。未把通用研究模板或旧schema说成新榜单接线；许可、排名窗口/分母和首次可知未认证时不可用。"
+    },
+    {
+      "category": "lhb",
+      "sufficient": true,
+      "evidence": [
+        "V6_BO/src/core/lhb-evidence.js:20-80,82-115",
+        "V6_BO/em.js:770-785",
+        "V6_BO/src/core/close-review-evidence.js:30-35,365-382"
+      ],
+      "finding": "原证券/日期、席位、金额及分页契约存在。净额矛盾拒绝，缺乏可解释身份保留歧义，接收时间不代providerPublishedAt。旧东财消费者不证明任何新SDK/zzshare源可用。"
+    },
+    {
+      "category": "financial",
+      "sufficient": true,
+      "evidence": [
+        "V6_BO/src/core/public-stock-financials.js:15-45,64-94,121-150,154-201",
+        "V6_BO/src/core/decision-evidence.js:88-169",
+        "V6_BO/src/core/data-source-readiness-audit.js:67-72"
+      ],
+      "finding": "原报告期/披露日/修订日/币种、percent/ratio/每股单位、同报告期锚定和rawHash原收到时点可核。PE/PEG/一致预期/筹码等仍为未认证需求或估计；无新字段继承旧行情路由授权。"
+    },
+    {
+      "category": "announcement_event",
+      "sufficient": true,
+      "evidence": [
+        "V6_BO/src/core/data-source-readiness-audit.js:63-65",
+        "V6_BO/src/core/research-announcement-chain.js:5-50",
+        "V6_BO/src/core/decision-evidence.js:125-129",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json:aStockData.branchClarifications"
+      ],
+      "finding": "公告目录键是原合同需求，公告链要求主体及发布/可知时点；新备用源仅title/time/pdf、截日/单页/证券和原响应绑定不足明确不可用。AI归纳不成为原始事实。"
+    }
+  ],
+  "contractProjectionBoundary": {
+    "reviewedNeedSchemas": 9,
+    "e2CapabilityDemands": 31,
+    "actualFieldCoverage": null,
+    "runtimeUsageVerifiedByThisReview": false,
+    "newProviderFieldCapabilityVerified": false,
+    "readOnlySourceReviewIsNotRuntimeAcceptance": true
+  },
+  "sourceManifestVerification": {
+    "expected": 29,
+    "verified": 29,
+    "uniquePaths": 29,
+    "mismatches": [],
+    "sourceManifest": [
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+        "bytes": 24784,
+        "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+        "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+        "bytes": 11175,
+        "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+        "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+        "bytes": 3417,
+        "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+        "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+        "bytes": 2823,
+        "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+        "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+        "bytes": 39050,
+        "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+        "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+        "bytes": 289653,
+        "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+        "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/config/data-source-registry-2026.json",
+        "bytes": 46074,
+        "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+        "gitBlob": "237acfbea047e877c93cae4bb9367e91e9758a89",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/config/data-source-catalog.json",
+        "bytes": 2109,
+        "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+        "gitBlob": "33817eaee4ef039127b9624bbbc9ac9d3e74802d",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/data-source-readiness-audit.js",
+        "bytes": 35417,
+        "sha256": "0984a8abf62ae7927fe106dfa12f3582ccded2742265bce9de333024782ac7e0",
+        "gitBlob": "ee6b355912ee321831e14302a42fab62cd7bb0fd",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/data-source-lineage.js",
+        "bytes": 7104,
+        "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+        "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/e2-market-evidence-coverage.js",
+        "bytes": 8929,
+        "sha256": "8468d35ceb48d1420f569f1cab9b2a619d0e1219165fd4b39a44f3d07777ba92",
+        "gitBlob": "5b3ea1665a0f9378af02fd911c8ad0fb56fb59d0",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/evidence-contract.js",
+        "bytes": 17138,
+        "sha256": "d96c7a382b54ab2e4d497b5180a44853728476e6be5daf5f689301cd4d4262c7",
+        "gitBlob": "820e7cf6f47ccf965c1eca15f79a236f86ea1178",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/public/nova/shortline/market.mjs",
+        "bytes": 43982,
+        "sha256": "0195767d7e8ce7ed33c5d376f4c49c3eee0923c086713700b57675f71cb32d30",
+        "gitBlob": "6ab15309819053a15cda17b468094f30c353ae47",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/intelligence-research.js",
+        "bytes": 91742,
+        "sha256": "6a252445def39ee3fb038871f1c106e41b188c1490924a138bb8546a430b4151",
+        "gitBlob": "23e630c92b30a4dc3205ccd509f586f6207838e1",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+        "bytes": 16717,
+        "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+        "gitBlob": "4f80025d938e602e3af222188e37e2321b8a8e27",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/eastmoney-current-board-members.js",
+        "bytes": 18142,
+        "sha256": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+        "gitBlob": "090649f40bcf59a76aaecaec96f1d0ee4b35cb97",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/research-sector-structure.js",
+        "bytes": 6422,
+        "sha256": "f6c0e9c1a8ad5ec3fc53916752dba73524a39a204078dd246a5f31ad487c2746",
+        "gitBlob": "bc62e9e81305873576f75feb9fef5bc90fd5ace5",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/research/shortline-auction-observation.js",
+        "bytes": 3778,
+        "sha256": "9cf9a4df211fdeadeef92423e14b505c85f7e325d590dfd9e5363b2e14ce1bcc",
+        "gitBlob": "322cdf71d9512012ebe7d801c2183fe22d10f492",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/research/shortline-v6-data.js",
+        "bytes": 46897,
+        "sha256": "51bae0abeb810e4db2a740874c582cd8f0eb814062e5fda5613b99f9060569e6",
+        "gitBlob": "4eff78b703b09d200ee7219e235e91619539fe2d",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/lhb-evidence.js",
+        "bytes": 7610,
+        "sha256": "94f6181791c781182877ac1722228be43e81d5e1b9858e0bd27c2febb0da6209",
+        "gitBlob": "c108a6db46efa2af7eee7909bcdf0e6eb65c8f8e",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/em.js",
+        "bytes": 130550,
+        "sha256": "b870999d437d8f379c9723d6fea69efa48bbfc35790f14dc64c2d619358004e7",
+        "gitBlob": "8d795df6757e50c524ba780aea8c9631ead0d377",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/close-review-evidence.js",
+        "bytes": 23400,
+        "sha256": "61924ca5b792487043f730de3c00f5cec75533f413241f0fec84d8077e79d46d",
+        "gitBlob": "e9ecea0e5ed82031e1ac6a82bff6badb01f29d3d",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/public-stock-financials.js",
+        "bytes": 16906,
+        "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+        "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/decision-evidence.js",
+        "bytes": 25283,
+        "sha256": "e6281cd1219803574dae30f1648f580e51d0e30fe867c88b4fb3635c5cea7586",
+        "gitBlob": "070d9f10b7bb26469325a7fdfd75d8318abde635",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/src/core/research-announcement-chain.js",
+        "bytes": 5747,
+        "sha256": "a00d2a974b59821ab4794439b7f397d06d8ff4a405c775edaf5a80844907ed5f",
+        "gitBlob": "615f9d8a065dd8c623d4a62cd909e75a0446972e",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/scripts/audit-data-source-readiness.js",
+        "bytes": 2931,
+        "sha256": "0145b0a34f7804aeab5209abcd15197daafdc72c5ae9096039b37ece1aaf6316",
+        "gitBlob": "c8fd6ed456a3ed0218cf10f7a04e9328c301f3e6",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/tests/shortline-market-engine.test.js",
+        "bytes": 6832,
+        "sha256": "080bbcd8041c813d692220f0d690e0857bb5b8402f0ea1aa7ed475ec9c609384",
+        "gitBlob": "bd50d5972f089bb0f54e48d6b3f2031fbb7c08b6",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/tests/shortline-auction-observation.test.js",
+        "bytes": 3865,
+        "sha256": "43a5789636c7cbb4fe05a62148b19c47939f46a04f02f45dde6fde9a7f4ab29b",
+        "gitBlob": "db04f790e6b892d86e3a81fd71944fb004f04064",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      },
+      {
+        "path": "V6_BO/tests/data-source-lineage.test.js",
+        "bytes": 8816,
+        "sha256": "e41d603dd2c6120229bf1ca39563baa3d217a0d928cea087ed4a38fb4332bc18",
+        "gitBlob": "0a3cbc0386f11bc5239822d0e871083c4df0b774",
+        "matchesCandidateManifest": true,
+        "workingBytesMatchExactBase": true
+      }
+    ]
+  },
+  "existingFieldSourceAnchors": [
+    {
+      "category": "sentiment",
+      "field": "upLimit",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 11
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 114
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "downLimit",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 11
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 114
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "breakRate",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 12
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 93
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "height",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 12
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 114
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "leader",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 13
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 93
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "diffusion",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 13
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 93
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "adv",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 16
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 189
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 401
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "dec",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 16
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 189
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 401
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "amount",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 17
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 401
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 430
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "premium",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "category": "sentiment",
+      "field": "indexChange",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 17
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 189
+        },
+        {
+          "path": "V6_BO/public/nova/shortline/market.mjs",
+          "line": 214
+        }
+      ]
+    },
+    {
+      "category": "theme_members",
+      "field": "members",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 32
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 40
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "category": "theme_members",
+      "field": "membersKnownAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 32
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "category": "theme_members",
+      "field": "membersEffectiveAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 32
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "category": "theme_members",
+      "field": "return",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "category": "theme_members",
+      "field": "turnover",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 37
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 51
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "category": "theme_members",
+      "field": "activation",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 37
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 38
+        },
+        {
+          "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "category": "auction_ticks",
+      "field": "auctionGap",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 39
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 40
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 46
+        }
+      ]
+    },
+    {
+      "category": "auction_ticks",
+      "field": "auctionPrice",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "category": "auction_ticks",
+      "field": "dailyOpen",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "category": "auction_ticks",
+      "field": "quoteAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 28
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 29
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "category": "auction_ticks",
+      "field": "receivedAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 24
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 28
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "category": "auction_ticks",
+      "field": "knownAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 21
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 37
+        },
+        {
+          "path": "V6_BO/src/research/shortline-auction-observation.js",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "code",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 37
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 39
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "dept",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 23
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 24
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "deptId",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 23
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 24
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "buy",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 25
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 26
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "sell",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 25
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 26
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "net",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 28
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 29
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "prob3",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 33
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 37
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "day",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 20
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 21
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "receivedAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 57
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 72
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 78
+        }
+      ]
+    },
+    {
+      "category": "lhb",
+      "field": "providerPublishedAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 80
+        },
+        {
+          "path": "V6_BO/src/core/lhb-evidence.js",
+          "line": 115
+        },
+        {
+          "path": "V6_BO/em.js",
+          "line": 784
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "roePct",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 131
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 19
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "debtAssetsPct",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 131
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "grossMarginPct",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 111
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "netMarginPct",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 181
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 111
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "basicEps",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 124
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 201
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "operatingCashPerShare",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 124
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 95
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "receivableDays",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 124
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 198
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "inventoryDays",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 124
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 198
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "currentRatio",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 124
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "quickRatio",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 124
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 132
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "operatingCashToProfit",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 124
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 140
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "earningsGrowthPct",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 146
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 19
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 144
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "revenueGrowthPct",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 146
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 19
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 144
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "reportDate",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 19
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 21
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "publicationDate",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 19
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 21
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "updatedDate",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 19
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 21
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "currency",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 20
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 77
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 89
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "availableAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 126
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 93
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "category": "financial",
+      "field": "recordedAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "line": 126
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 94
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 109
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "id",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 39
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 64
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 109
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "codes",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 64
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 245
+        },
+        {
+          "path": "V6_BO/src/core/decision-evidence.js",
+          "line": 247
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "publishedAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 64
+        },
+        {
+          "path": "V6_BO/src/core/research-announcement-chain.js",
+          "line": 11
+        },
+        {
+          "path": "V6_BO/src/core/research-announcement-chain.js",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "title",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "url",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "firstObservedAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 64
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 427
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "knownAt",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "line": 64
+        },
+        {
+          "path": "V6_BO/src/core/research-announcement-chain.js",
+          "line": 11
+        },
+        {
+          "path": "V6_BO/src/core/research-announcement-chain.js",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "category": "announcement_event",
+      "field": "subject",
+      "sourceAnchors": [
+        {
+          "path": "V6_BO/src/core/research-announcement-chain.js",
+          "line": 11
+        },
+        {
+          "path": "V6_BO/src/core/research-announcement-chain.js",
+          "line": 17
+        },
+        {
+          "path": "V6_BO/src/core/research-announcement-chain.js",
+          "line": 26
+        }
+      ]
+    }
+  ],
+  "concreteBlockingOmissions": [],
+  "nonBlockingObservations": [
+    {
+      "id": "83-is-demand-projection",
+      "observation": "83行为七类专业需求投影并含3支持行，不穷尽全部消费者对象键、SDK响应列或站内需求。财务原代码还有PriorYear字段，成员数学还有百分比字段，均不能由此83行声称全域字段认证。",
+      "impact": "本验收仅原B06固定候选的不可用/排除处置；不增加任务分母，也不声称83个可用字段。"
+    },
+    {
+      "id": "source-unit-context",
+      "observation": "theme_members.return的fraction对应market-sector-stock-linkage的return；research-sector-structure的returnPct/收益百分数及eastmoney-current-board-members的changePct为另一原合同。",
+      "impact": "consumerReferences是去向引用，不能理解为所有引用文件共用同一单位；当前未接入新值，不发生单位转换或认证。"
+    },
+    {
+      "id": "contract-keys-not-live-field-use",
+      "observation": "60个原字段标签包含原代码中的字段和readiness合同键；例如公告codes/title/url/firstObservedAt不是由本审查证明的新源运行时读值。13历史probe记录是原metadata/hash，不是本轮重新取得的完整响应体。",
+      "impact": "不得宣称60个新字段已消费或13个接口已准入。所有实际候选覆盖/时间/单位/许可标志保持false。"
+    },
+    {
+      "id": "old-upstream-receipt-scope",
+      "observation": "inheritance.upstreamNoReplyReceipt存在；其中旧B01 remains externally blocked文字只作为当时无新上游授权证据的历史观察，不能覆盖原任务允许待授权/拒绝的工程退出定义。",
+      "impact": "B06不借该旧结论抬高或降低门槛；B01工程判断以已纠正的独立原任务review为准。"
+    }
+  ],
+  "acceptanceConstraints": [
+    "新可用字段=0，新准入来源=0；未授权/无合同/未知时点及范围的候选继续不可用，VIP及无实现存根继续排除。",
+    "已存在原东财/腾讯等合同可继续原范围，不能由新包装获得额外独立票、授权或字段认证。",
+    "不得用9类schema、31条E2需求、68名称、187静态函数、83处置行代替真实字段/接口成功数量。",
+    "本独立意见不替代B02实际准入、B03同口径对照、B04历史PIT、B05正式调用或生产验收。",
+    "未来确有合法免费且增量字段时，仍需原始响应/合同/可知时点与原消费者对照，再沿既有统一网关受控接入。",
+    "正式台账计数由根代理对最终候选及要求的原门禁、正常同树合并另作决定；此回执不直接修改或结案。"
+  ],
+  "priorReviewLedgerIdentityCorrection": {
+    "path": "/workspace/scratch/8f1e751c040a/review-b-original-exits-20261207.json",
+    "bytes": 16678,
+    "sha256": "9e135fff997e8d5b737cef69c4f0a524ee2dda56756d2947b061a8b04e3603b4",
+    "correctedBaseLedger": {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "snapshotKind": "committed-base",
+      "commit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+      "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+      "bytes": 24588
+    },
+    "oldWorkingObservation": {
+      "snapshotKind": "working-snapshot",
+      "observedAtUTC": "2026-12-07 14:54:28 UTC",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "sha256": "ecca66b16da9f7d3f0914c15c296771293539f6dd371f1ad97b4057922d71743",
+      "bytes": 25987,
+      "baseBlobCertified": false,
+      "gitBlob": null,
+      "note": "Original review recorded these working-tree bytes after the root agent had written the PR #836 formal merge receipt. They were not the committed b093 ledger. The working tree may subsequently change; no historical raw bytes are reconstructed here."
+    },
+    "otherSourceRowsMatchedB093": 12,
+    "candidateSourceConclusionsChanged": false
+  },
+  "actions": {
+    "repositoryWrites": 0,
+    "ledgerWrites": 0,
+    "original141Writes": 0,
+    "providerRequests": 0,
+    "externalRequests": 0,
+    "upstreamCodeExecution": 0,
+    "testsRun": 0,
+    "serviceStarts": 0,
+    "productionOperations": 0,
+    "upstreamMessages": 0,
+    "newCosts": 0,
+    "auditReceiptWrites": [
+      "review-b-original-exits-20261207.json",
+      "b06-final-independent-review.json"
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "originalWorkItem": "41-B01",
+  "mode": "independent read-only review of original exit before supplemental use-disposition work",
+  "reviewedAtUTC": "2026-12-07T15:21:43.820455+00:00",
+  "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "originalTaskbook": {
+    "path": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt",
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "line": 136,
+    "requirement": "B01 新候选开源准入补齐。沿#743已有68接口登记、V3 source-evidence及上游AST/离线测试。核对zzshare、a-stock-data、risk-aware-trading-agents的未判定接口及独有利用价值；确认真实来源、原始数据许可、免费层、字段、单位、日期、历史范围、分页、覆盖、错误契约及上游独立性。已读/已拒绝的候选不再重复做初始审计。退出：合法可用、有限用途、待授权、拒绝逐项有原因，不把187个静态函数当187个接口。"
+  },
+  "verdict": "pending-original-use-and-contract-disposition",
+  "formalAcceptanceDelta": 0,
+  "reason": "原退出允许有理由地待授权或拒绝，故不要求先完成B02真实请求；但不能只凭68行reason非空及187条自动unknown，代替B01明确要求的独有利用价值与用途/字段契约范围核对。现有固定源已有可离线澄清的具体用途差异。",
+  "inheritedCompleted": [
+    {
+      "scope": "zzshare身份与不准入处置",
+      "fact": "68原接口名称与68处置精确相等，均有原因且productionAdmitted=false；2别名及3文档不可调用名另列；VIP、失败原探测与权限未知均保留。"
+    },
+    {
+      "scope": "a-stock-data静态身份",
+      "fact": "187个(name,line)唯一位置，186名称；全部not-admitted，permission/fees/storageRedistribution unknown。157有说明、30无说明；30个无说明全部是下划线helper，104个非下划线定义均有说明，不能新增30个接口缺口。"
+    },
+    {
+      "scope": "已读离线契约与分支澄清",
+      "fact": "继承原官方成分/权重/估值、日历、融资融券、北交所快照、复权及逐笔离线证据；announcements_backup两分支/第一页/日期截断已明确，不重复审计或请求。"
+    },
+    {
+      "scope": "risk-aware",
+      "fact": "code-design-reference-only及美股日历、30%现金、USD浮点、券商、付费模型、未分发许可新闻的明确排除已可继承；不要求把代码参考转成数据供应商。"
+    }
+  ],
+  "specificResidual": [
+    {
+      "subject": "a-stock-data::baidu_kline_with_ma@1806",
+      "observed": "原AST仅承载上游“自带ma5/ma10/ma20是独有能力”的说明、调用/URL及统一未准入。FAYO既有research-pattern-candidates已算MA5/10，command-selection-view已算MA20。",
+      "missingB01Decision": "上游声称的便利不等于FAYO新增独立数据价值；尚缺重复/仅参考/何种有限比较用途的具体处置，以及复权/样本窗口/时间/缺失/错误范围未证的记录。",
+      "doesNotRequire": "不需要B02新请求、取得数据许可或重写均线。"
+    },
+    {
+      "subject": "a-stock-data::tdx_daily_package@1494 与 etf_shares@3628",
+      "observed": "已有说明分别声称盘后沪深北全证券包、ETF万份且沪市按日/深市仅当前快照；AST主机重合与unknown状态本身不认证全量历史。",
+      "missingB01Decision": "需将原用途与限界落到处置：包仅是该日候选快照而非已证完整历史；ETF沪深分支分开、禁止当前快照回填；其FAYO独有用途未证可明确保留未确认，不必强行引入。",
+      "doesNotRequire": "不要求此阶段证明真实历史覆盖、授权或生产消费者。"
+    },
+    {
+      "subject": "zzshare::market_style / sentiment_trend / sentiment_trend_range",
+      "observed": "原说明明确为模型计算/量化情绪，而原处置只是53行共用的“无独立真实回执及数据授权”。",
+      "missingB01Decision": "补充其为供应商派生信号候选、不能当原始市场事实/独立共识票的用途边界；公式、单位、时点、历史修订与原始输入未证应有具体原因。",
+      "doesNotRequire": "不是判定其当前造假或要求新实测；维持原未准入即可。"
+    }
+  ],
+  "countingClarification": {
+    "originalDistinctRoutesMetadata": 64,
+    "nonemptyScalarRouteStrings": 63,
+    "missingScalarRouteNames": [
+      "rt_k",
+      "stk_mins",
+      "stock_basic"
+    ],
+    "allDeclaredRouteStringsIncludingExplicitMethods": 68,
+    "explanation": "64恰等于包含缺失值的标量route集合大小；原表daily另记2个实现路由、3个显式方法各记1个routes路由。68只是现存表路由字符串并集，声明/兼容映射/实际方法需区分，不是独立接口或上游数，原68身份不变。"
+  },
+  "minimalAuthorizedContinuation": "用原固定源码/AST/既有消费者补唯一用途判定，允许按功能族共享契约边界，每个原身份唯一映射；helper不计接口。只写补充回执，不新建权威注册表、不改代码/准入状态。",
+  "boundaries": {
+    "runtimeDefectEstablished": false,
+    "reviewIsSoftwareAdmissionEnablement": false,
+    "B02LiveAdmissionRequiredForThisDispositionReview": false,
+    "providerRequests": 0,
+    "installedDependencies": 0,
+    "newSourcesRegistered": 0,
+    "fees": 0,
+    "productionWrites": 0,
+    "ledgerChanged": false,
+    "original141Changed": false,
+    "followupFile": "verification/b01-use-disposition-review.json"
+  },
+  "evidence": {
+    "inventory": {
+      "path": "/workspace/scratch/60ab9e82daa8/remaining-data-inventory.json",
+      "sha256": "97fcebd7ae80a13b57970e1e4dd546970727bc995955deae47b072b3d501a844"
+    },
+    "all10InventorySourceHashesAndBlobsMatchExactTree": true,
+    "originalTables": [
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+        "bytes": 39050,
+        "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+        "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+        "bytes": 289653,
+        "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+        "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+        "bytes": 24784,
+        "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+        "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+        "bytes": 3417,
+        "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+        "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+      }
+    ],
+    "fixedSourceReadback": [
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/verification/b01-fixed-source/astock-SKILL.md",
+        "bytes": 453344,
+        "sha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
+        "expected": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
+        "matches": true
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/verification/b01-fixed-source/zzshare-core.py",
+        "bytes": 12834,
+        "sha256": "94d43e3b591562153af72a4cf989a150d48906ca988415697cc88f0101264076",
+        "expected": "94d43e3b591562153af72a4cf989a150d48906ca988415697cc88f0101264076",
+        "matches": true
+      },
+      {
+        "path": "/workspace/scratch/60ab9e82daa8/verification/b01-fixed-source/zzshare-README.md",
+        "bytes": 38634,
+        "sha256": "d4702e0214b1d6cb33d7abc43f79facca8381ee9a2d0f97640f281e1fff2419c",
+        "expected": "d4702e0214b1d6cb33d7abc43f79facca8381ee9a2d0f97640f281e1fff2419c",
+        "matches": true
+      }
+    ]
+  }
+}

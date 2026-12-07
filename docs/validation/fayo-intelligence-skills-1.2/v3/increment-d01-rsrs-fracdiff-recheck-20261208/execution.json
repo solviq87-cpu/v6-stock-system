@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "scope": "D01 existing RSRS and fractional differencing arithmetic evidence continuation only",
+  "baseCommit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "baseTree": "555e28399f73c4097526a5fd8b55aa1e92d25315",
+  "runtime": "v24.22.3",
+  "currentEvidenceDirectory": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208",
+  "tests": [
+    {
+      "label": "base-original-two-files",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/research-stage4-indicators-a.test.js",
+        "tests/research-stage4-indicators-a2.test.js"
+      ],
+      "cwd": "/workspace/scratch/aee6c3340994/d01-evidence/V6_BO",
+      "runtime": "v24.22.3",
+      "startedAtUTC": "2026-12-07T16:05:23.404901+00:00",
+      "endedAtUTC": "2026-12-07T16:05:23.852243+00:00",
+      "elapsedSeconds": 0.4471920960058924,
+      "exitCode": 0,
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "base-original-two-files.tap",
+      "logBytes": 5153,
+      "logSha256": "f2b442957e62a6cc786eb3187c57938bfa6620c3a364a18963531d5f8ac2ce6a",
+      "testFiles": [
+        "tests/research-stage4-indicators-a.test.js",
+        "tests/research-stage4-indicators-a2.test.js"
+      ]
+    },
+    {
+      "label": "current-two-files",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/research-stage4-indicators-a.test.js",
+        "tests/research-stage4-indicators-a2.test.js"
+      ],
+      "cwd": "/workspace/scratch/aee6c3340994/d01-evidence/V6_BO",
+      "runtime": "v24.22.3",
+      "startedAtUTC": "2026-12-07T16:05:23.857835+00:00",
+      "endedAtUTC": "2026-12-07T16:05:24.231340+00:00",
+      "elapsedSeconds": 0.37349625199567527,
+      "exitCode": 0,
+      "counts": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "current-two-files.tap",
+      "logBytes": 6363,
+      "logSha256": "1b662ddb9dd6cd6639217a99c69ed4c3499f9acf2c1bd2b2957feb7a10db4672",
+      "testFiles": [
+        "tests/research-stage4-indicators-a.test.js",
+        "tests/research-stage4-indicators-a2.test.js"
+      ]
+    },
+    {
+      "label": "current-consumer-and-causal",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/research-stage4-indicator-evidence.test.js",
+        "tests/research-stage4-causal-boundaries.test.js"
+      ],
+      "cwd": "/workspace/scratch/aee6c3340994/d01-evidence/V6_BO",
+      "runtime": "v24.22.3",
+      "startedAtUTC": "2026-12-07T16:05:24.232051+00:00",
+      "endedAtUTC": "2026-12-07T16:05:24.640641+00:00",
+      "elapsedSeconds": 0.408583146003366,
+      "exitCode": 0,
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "current-consumer-and-causal.tap",
+      "logBytes": 3285,
+      "logSha256": "b208b862a953919854d30d1b41ba8fbc951cb528717df707728f92f5e6558d4d",
+      "testFiles": [
+        "tests/research-stage4-indicator-evidence.test.js",
+        "tests/research-stage4-causal-boundaries.test.js"
+      ]
+    }
+  ],
+  "testFileManifest": [
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "baseBytes": 7100,
+      "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+      "candidateBytes": 11430,
+      "candidateSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+      "originalBytesRetainedAsExactPrefix": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "baseBytes": 14239,
+      "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "candidateBytes": 17675,
+      "candidateSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+      "originalBytesRetainedAsExactPrefix": true
+    }
+  ],
+  "priorEvidence": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207",
+    "allBytesPreserved": true,
+    "manifestBytes": 25350,
+    "manifestSha256": "030fd47bae3e5b185bcb7a93d079950df207ebf5aba45a219ee23b14ad24271c",
+    "entries": [
+      {
+        "path": "receipt.json",
+        "bytes": 19528,
+        "sha256": "83d119e12f9d1ded151dd77bdd6435897eaff2a59073a79c8de84cd6ea84f830"
+      },
+      {
+        "path": "independent-review.json",
+        "bytes": 10982,
+        "sha256": "8e1e1a1e98195ce5f5da8b85cc1e92a450ab091e2caf5cdc320ef31b4fc6bf7b"
+      },
+      {
+        "path": "directed.tap",
+        "bytes": 6365,
+        "sha256": "23a53342a96a90235ce9264831630ba301eaa92da88e22ac567848ea2f6590e0"
+      },
+      {
+        "path": "execution.json",
+        "bytes": 2280,
+        "sha256": "81a35761e0e59d5cf4b28c5d00fe23243be78e4935d40a703be46daa58450803"
+      },
+      {
+        "path": "d01-independent-math.patch",
+        "bytes": 9111,
+        "sha256": "a199083119d0ffdf59921f42a297c184070d830392a2d7ba28d6ac440e739335"
+      },
+      {
+        "path": "remaining-review.json",
+        "bytes": 57874,
+        "sha256": "2e8d4614e6ea2dc06c15c209e8faf5554c2982f277ff022f50018fd081c0d6c0"
+      },
+      {
+        "path": "diff-check.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "original-receipt-note.md",
+        "bytes": 2758,
+        "sha256": "4d6d83addfacfd533e9469c62708cd7f0aeb79ed59b4f21cc2a0d6eb3f140403"
+      },
+      {
+        "path": "README.md",
+        "bytes": 4091,
+        "sha256": "7d5279194fc0bc2fec02f0e3e92757cbfdd6d2b29dcd93f9233d55ef62c9f1a4"
+      }
+    ]
+  },
+  "diffCheck": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exitCode": 0,
+    "stdoutBytes": 0,
+    "stderrBytes": 0
+  },
+  "runtimeCodeModified": false,
+  "newBugClaimed": false,
+  "original41AcceptedDelta": 0,
+  "original141Modified": false,
+  "D01Status": "pending",
+  "fullCIExecuted": false,
+  "committed": false,
+  "pushed": false,
+  "externalNetworkCalls": false
+}

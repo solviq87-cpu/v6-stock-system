@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 continuation evidence; exact final commit and gates bound externally by PR837",
+  "preparedFrom": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "inheritedDev": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "files": [
+    {
+      "path": "837-da32-backend-failure.json",
+      "bytes": 858,
+      "sha256": "c7f7f55857a55e31934730315a405025d7e7213abed8f29527277d7b3efee378"
+    },
+    {
+      "path": "837-da32-backend-failure.log.json",
+      "bytes": 1572539,
+      "sha256": "6e7b78b88da409b5a21b86c2885da2b10a82437b7618fe2112263a1ad3ea409b"
+    },
+    {
+      "path": "combined-targeted.tap",
+      "bytes": 14326,
+      "sha256": "b095a4c74d50d37624a7047796078aefa21faf635b6d3b4cfdf2d053d117aa8d"
+    },
+    {
+      "path": "continuation-receipt.json",
+      "bytes": 7215,
+      "sha256": "a1a2dced27b20fd86efe59bf07735a89cec6591b412d97f890eac6c16aa8ab27"
+    },
+    {
+      "path": "final-integration-review.json",
+      "bytes": 12249,
+      "sha256": "e070b797949056a95054a30cf9631e2ec5c558f138610d6b8b7673895f52292c"
+    },
+    {
+      "path": "inherited-835-static-browser.json",
+      "bytes": 25303,
+      "sha256": "e5e04c2babd1ce1a9f6a30ea0513ef1c305ea8ae3de5bed0710f34a2fbe5ee2c"
+    }
+  ]
+}

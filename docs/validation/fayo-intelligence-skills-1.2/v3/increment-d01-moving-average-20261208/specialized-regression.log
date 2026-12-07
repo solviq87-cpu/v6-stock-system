@@ -1,0 +1,20 @@
+✔ S2-A01 DEMA/TEMA match independent closed convolution over constant, step, ramp, noise and jump paths (111.182101ms)
+✔ analytic step, ramp and alternating-frequency checks expose response versus noise tradeoffs (2.406565ms)
+✔ each level restarts only after its own contiguous warmup following a missing observation (10.077904ms)
+✔ period one is exact identity and arithmetic overflow cannot leak a nonfinite or stale current value (5.823139ms)
+✔ all methods compare the same mature dates, with gaps excluded from adjacent differences (2.487984ms)
+✔ the query cutoff and unavailable clocks prevent future append or late-price leakage (3.801003ms)
+✔ per-field clocks retained by the original evidenceBars consumer cannot backdate prices or trading metadata (85.84067ms)
+✔ suspension, zero volume, incomplete data, unknown clocks and mixed bases reset instead of filling (13.654562ms)
+✔ original finality, withdrawal, conflict and unusable declarations survive the archive adapter as gaps (24.74241ms)
+✔ explicit malformed volume and bar metadata remain unknown without inventing a requirement for omitted fields (37.267662ms)
+✔ the original cash-and-shares object is a reset boundary, with unknown event metadata kept unavailable (8.518425ms)
+✔ the original private diagnostic producer and readback retain S2-A01 without replacing S4-A01 (1249.278891ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1769.534807

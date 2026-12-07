@@ -1,0 +1,60 @@
+{
+  "source": "deterministic loopback stream-drain experiment; cork holds the complete bounded response, close schedules its release",
+  "node": "v24.22.3",
+  "results": [
+    {
+      "mode": "old",
+      "scenario": "real curl successful body held until close-scheduled uncork",
+      "expectedBytes": 24616,
+      "actualBytes": 0,
+      "missingBytes": 24616,
+      "exact": false,
+      "terminalStatus": false,
+      "expectedSha256": "58c7f7239c9637a006e12850fc36e8d3c573e50d2f12876b0586081ca8f4e528",
+      "actualSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 24616,
+        "highWaterMark": 65536,
+        "code": 0
+      }
+    },
+    {
+      "mode": "fixed",
+      "scenario": "real curl successful body held until close-scheduled uncork",
+      "expectedBytes": 24616,
+      "actualBytes": 24616,
+      "missingBytes": 0,
+      "exact": true,
+      "terminalStatus": true,
+      "expectedSha256": "58c7f7239c9637a006e12850fc36e8d3c573e50d2f12876b0586081ca8f4e528",
+      "actualSha256": "58c7f7239c9637a006e12850fc36e8d3c573e50d2f12876b0586081ca8f4e528",
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 24616,
+        "highWaterMark": 65536,
+        "code": 0
+      }
+    },
+    {
+      "mode": "fixed",
+      "scenario": "real curl HTTP failure must retain exit 22",
+      "expectedBytes": 19,
+      "actualBytes": 19,
+      "missingBytes": 0,
+      "exact": true,
+      "terminalStatus": true,
+      "expectedSha256": "a503fae1c0b8af722b510057e5cca99c5ed6b192810f78b002d6936425fae6e2",
+      "actualSha256": "a503fae1c0b8af722b510057e5cca99c5ed6b192810f78b002d6936425fae6e2",
+      "code": 22,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 19,
+        "highWaterMark": 65536,
+        "code": 22
+      }
+    }
+  ]
+}

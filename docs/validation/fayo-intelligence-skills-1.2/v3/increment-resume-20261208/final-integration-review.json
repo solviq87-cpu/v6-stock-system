@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/d01_existing_math",
+  "reviewedAt": "2026-12-07T16:37:46.789771+00:00",
+  "workspace": "/workspace/scratch/aee6c3340994/fayo-master",
+  "scope": "Read-only bounded review of local final integration; no full suite, remote query, push, merge or production action.",
+  "localHeadAtReview": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "inheritedDev": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "effectiveState": "LOCAL_REVIEW_ONLY; final exact-head mandatory cloud jobs/steps, cleared review, actual frontend delivery and normal expected-head same-tree merge remain required; this review does not activate the five registrations.",
+  "checks": {
+    "unique41Ids": true,
+    "allCurrentViewIdsMatch": true,
+    "registered23IncludesAcceptedInherited": true,
+    "remaining18ExactComplement": true,
+    "conditionalFiveExact": true,
+    "formal18EqualsRegisteredMinusConditional": true,
+    "sharedEffectiveOnEverywhere": true,
+    "D01PendingNotCounted": true,
+    "D01RemainingSynchronized": true,
+    "futureGateFieldsExplicitlyUncertified": true,
+    "allCurrentSourceBindingsMatch": true,
+    "allManifestBindingsMatch": true,
+    "originalLogExactHash": true,
+    "historicalEvidenceUnchanged": true,
+    "original836PrecedentConfirmed": true,
+    "original141AndFrontendBytesPreserved": true,
+    "frontendArtifactAnd123SourcesVerified": true
+  },
+  "countDetail": {
+    "registeredStatusCounts": {
+      "accepted": 18,
+      "pending": 16,
+      "blocked-required-external-evidence": 2,
+      "accepted-inherited": 5
+    },
+    "acceptedInheritedIds": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05"
+    ],
+    "conditionalIds": [
+      "B01",
+      "B06",
+      "C06",
+      "F04",
+      "F08"
+    ],
+    "formalBeforeConditions": 18,
+    "registeredAfterConditions": 23,
+    "remainingBeforeConditions": 23,
+    "remainingAfterConditions": 18,
+    "D01": "pending, zero accepted delta"
+  },
+  "precedent": {
+    "candidateHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "registeredAccepted": 18,
+    "formalBeforeConditions": 13,
+    "conditionalRows": [
+      {
+        "id": "A01",
+        "status": "accepted",
+        "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a."
+      },
+      {
+        "id": "A02",
+        "status": "accepted",
+        "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a."
+      },
+      {
+        "id": "A03",
+        "status": "accepted",
+        "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a."
+      },
+      {
+        "id": "A05",
+        "status": "accepted",
+        "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a."
+      },
+      {
+        "id": "E02",
+        "status": "accepted",
+        "effectiveOn": "Only after this continuation final exact-head full mandatory gates, cleared review and normal expected-head same-tree merge into dev. Before then formal13/41 at #834 merge e02b5a0a."
+      }
+    ],
+    "conclusion": "The present registration is consistent with the original conditional post-merge mechanism; the future merge is not represented as already executed."
+  },
+  "documentReview": {
+    "HANDOFF": "Single current checkpoint states preparation formal18, conditional23, D01 pending and no production actions. Older checkpoints labeled historical.",
+    "DEPLOYMENT": "Current first paragraph and header state exact-head gates/delivery/same-tree merge as prerequisites; older paragraphs explicitly historical.",
+    "README": "Current header states preparation formal18, conditional23 and D01 pending; older content explicitly historical.",
+    "materialPresentTenseFalseClaimFound": false
+  },
+  "sourceAndEvidenceChecks": {
+    "manifests": [
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/evidence-manifest.json",
+        "entryCount": 20,
+        "mismatches": [],
+        "bytes": 4146,
+        "sha256": "f516db1b9fe1fd63e3e65d82f9300b1d893a8fd121163689f082d7ce820f9de4"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-moving-average-20261208/independent-review/manifest.json",
+        "entryCount": 5,
+        "mismatches": [],
+        "bytes": 982,
+        "sha256": "6ee8b41c49cec3305323473cae0638e9547469e953025ec565576c02fdbcee3c"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-837-curl-drain-20261208/manifest.json",
+        "entryCount": 15,
+        "mismatches": [],
+        "bytes": 2566,
+        "sha256": "c555a98dd41da363925694a94956026fb7b3e410252521ffe2541a107bc1bf12"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208/manifest.json",
+        "entryCount": 16,
+        "mismatches": [],
+        "bytes": 3674,
+        "sha256": "0c7ed711cca2098fccb36013edb0a1130b8b4d16f1047cc876ddd2755ae4e786",
+        "currentEntries": 6,
+        "historicalEntries": 10
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207/manifest.json",
+        "entryCount": 9,
+        "mismatches": [],
+        "bytes": 25350,
+        "sha256": "030fd47bae3e5b185bcb7a93d079950df207ebf5aba45a219ee23b14ad24271c"
+      }
+    ],
+    "currentSourceBindings": [
+      {
+        "path": "V6_BO/src/core/research-moving-average-comparison.js",
+        "bytes": 11274,
+        "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85",
+        "matchesFrozen": true
+      },
+      {
+        "path": "V6_BO/src/core/evolution-research-statistics.js",
+        "bytes": 78252,
+        "sha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e",
+        "matchesFrozen": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage2-moving-averages.test.js",
+        "bytes": 18260,
+        "sha256": "30e4cd9401b9d8f215ec52827bd722ca198ac8f17c25c468551497bdf93c0750",
+        "matchesFrozen": true
+      },
+      {
+        "path": "V6_BO/tests/workbuddy-static-publisher.test.js",
+        "bytes": 33058,
+        "sha256": "634ca99dd07b44fa9afb60bd61c0248e0917567e6b97b5f4a83ded848582306c",
+        "matchesFrozen": true
+      },
+      {
+        "path": "V6_BO/src/core/workbuddy-static-publisher.js",
+        "bytes": 22722,
+        "sha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2",
+        "matchesFrozen": true
+      }
+    ],
+    "originalLog": {
+      "bytes": 6259848,
+      "sha256": "e122d43d1e9f5fab8de6876737f7764393aae9bddc24331e23335333879afd23",
+      "matchesFrozen": true
+    },
+    "oldEvidenceUnchanged": [
+      {
+        "path": "increment-d01-rsrs-fracdiff-math-20261207",
+        "comparedWith": "/workspace/scratch/aee6c3340994/d01-evidence/docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-math-20261207",
+        "files": 10,
+        "differences": []
+      },
+      {
+        "path": "increment-d01-rsrs-fracdiff-recheck-20261208",
+        "comparedWith": "/workspace/scratch/aee6c3340994/d01-evidence/docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-rsrs-fracdiff-recheck-20261208",
+        "files": 7,
+        "differences": []
+      }
+    ],
+    "historicalIdentities": [
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+        "commit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+        "bytes": 304353,
+        "sha256": "9a5480faf3aea18bce65fe1b6122427e94d611846243a12db68cbed116707e24",
+        "matchesDeclared": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+        "commit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+        "bytes": 188192,
+        "sha256": "83c4422fae691d247ff68c41924ee27c5e7f90f2e10c9e2d2e76d6562a2e487c",
+        "matchesDeclared": true
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+        "commit": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+        "bytes": 40976,
+        "sha256": "23470b1ad3284ba17fa2236f26ccb34532cf7a125ef5772bebfef0b499966eca",
+        "matchesDeclared": true
+      }
+    ]
+  },
+  "reviewedDocumentIdentities": [
+    {
+      "path": "HANDOFF.md",
+      "bytes": 445905,
+      "sha256": "9b1b1d1f3245684823f39b3533beb82cbdbff486996c8ee8ad52be21c0971ce2"
+    },
+    {
+      "path": "DEPLOYMENT.md",
+      "bytes": 310049,
+      "sha256": "83f2cdd99bd4fe0fe2c22172b4825fdb1d90d0cb3f6e25e6ba9f0ac837834311"
+    },
+    {
+      "path": "README.md",
+      "bytes": 12296,
+      "sha256": "995b3e89cece83f3ef266eb7da383e7a36f499c1445652aaea4e8a5a5807f59b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "bytes": 318511,
+      "sha256": "35aec3d55c315e81010db9538be83c2ffec7c7e96d05077a329fe46a2a609c4e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+      "bytes": 194350,
+      "sha256": "296e579a794bd81deadfeda2ba9b97835e99754e0892ed0727ca762ce8001f85"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+      "bytes": 38655,
+      "sha256": "932e9f9d51bd292f7ffddde78bd648b0d751dbf5f8a348ec28a09c911e571bd7"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+      "bytes": 44550,
+      "sha256": "08ab7f9a47a8aa6920011019755a1c305a52815fb5d8cdf8dafb29bcf2297d76"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.md",
+      "bytes": 14386,
+      "sha256": "2b098b58afca57e358d7587649693b9c8c37e258afd8429c9fc6038d8d3986c5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-gate-and-delivery-20261207.json",
+      "bytes": 9288,
+      "sha256": "e4d3f9517b9d50850a390a24a77160fec696b97b9084cf83db909be450e80575"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-resume-20261208/continuation-receipt.json",
+      "bytes": 7215,
+      "sha256": "a1a2dced27b20fd86efe59bf07735a89cec6591b412d97f890eac6c16aa8ab27"
+    }
+  ],
+  "blockingFindings": [],
+  "necessaryCorrections": [],
+  "limits": [
+    "Local files and local Git objects only; current remote PR/jobs/review/merge state not re-queried.",
+    "No new mathematical or full-suite execution in this review; existing evidence bindings checked.",
+    "Actual user-facing frontend delivery is a parent-owned condition; file presence/hash does not independently attest message delivery.",
+    "Historical source SHA values were verified at their recorded commits or against preserved historical evidence; not rewritten to current source."
+  ],
+  "delegatedByteReview": {
+    "path": "/workspace/scratch/aee6c3340994/verification/final-integration-byte-review.json",
+    "bytes": 271168,
+    "sha256": "374c2d1c962243206df434afc15aca2b8013a50e17459296677f708d19bacf5d",
+    "reviewer": "/root/d01_existing_math/d01_scope_map",
+    "decision": "no-blocker",
+    "issues": [],
+    "summary": {
+      "original141FilesIdenticalTo826e": 233,
+      "frontendFilesIdenticalTo826e": 272,
+      "manifestSourceFilesMatched": 123,
+      "referencePathsValid": 13,
+      "artifactBytes": 2093463,
+      "artifactSha256": "b4ad6e53d78c793015213867ea4ce39c5b424efc6a3d59fb47fc0d4b8e01cfc4"
+    },
+    "historicalBrowserCopyNote": "copied receipt adds one trailing newline; original raw bytes and original hash remain in inherited835 documents"
+  }
+}

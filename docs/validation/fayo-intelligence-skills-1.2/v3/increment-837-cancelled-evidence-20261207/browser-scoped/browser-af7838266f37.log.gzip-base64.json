@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "representation": "gzip+base64-original-utf8-log",
+  "originalPath": "browser-scoped/browser-af7838266f37.log",
+  "originalBytes": 1017,
+  "originalSha256": "2fdd10ec4c1c6c72cc238c0a1d9bdc0591c85bef1ddb3ec449a8c7c16602a98a",
+  "originalEncoding": "UTF-8; original BOM, line endings and all whitespace retained as bytes",
+  "gzip": {
+    "mtime": 0,
+    "filename": "",
+    "compressionLevel": 9,
+    "bytes": 286,
+    "sha256": "5256cf370ecc394ed02dd3e4e4eb7db3ec5ba5fac6fe58bc54ccc0c95b1d5424"
+  },
+  "restore": "base64.b64decode(payloadBase64, validate=True), then gzip.decompress; verify originalBytes and originalSha256 before use. Do not decode/re-encode text or trim.",
+  "payloadBase64": "H4sIAAAAAAAC/+2QMU/DMBSEd37Gmz2UUgTNCkViqtSwoQ6Wc0mfcO1gPyeFqv8dpyWtGGFm9LvT+e7bk69ryw5USEhQVPNOUsDS2Y/x1DH61geJVLzuqedKNlTcTCeKkuP3hNKnYFCKN2/ZMr9T1OoGJX/m0OmtogCrBdVomN0rcujjs2Cbn1NFFUdhZ6Tkxmm76ODkJIhvGouVNjlpT84L12y0sHdlatuAGFGNLY13ESYJd1ihztoGcdS22iVtH6yP551DpUeINhtUL8dvzmZfJYsnb7+jD4riceGyQ6it76mYnBb8OOiWV8g04tB9cmKwCMGHAdv6oC7k5v/k/kbuejb7R/cbdOuBFnYtTEZxMWbl6gtSpsM4+QMAAA=="
+}

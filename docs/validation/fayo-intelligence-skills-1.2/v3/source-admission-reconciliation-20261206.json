@@ -30,7 +30,7 @@
   ],
   "zzshare": {
     "interfaces": 68,
-    "distinctRoutes": 64,
+    "distinctRoutes": 68,
     "originalProbes": 13,
     "originalHttp200": 12,
     "counts": {
@@ -804,7 +804,19 @@
         "disposition": "excluded-not-callable",
         "reason": "原文档/存根无实际可调用实现"
       }
-    ]
+    ],
+    "historicalDistinctRoutes": {
+      "value": 64,
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceSha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+      "method": "len({item.get('route') for item in originalInterfaces})",
+      "includesMissingValue": true,
+      "preservedAsHistoricalCount": true
+    },
+    "distinctRoutesMeaning": "union of nonempty declared scalar route and explicit routes strings, including declarations overridden by explicit methods; not certified live routes, interface count, or independent publishers",
+    "nonemptyScalarRoutes": 63,
+    "explicitMethodRouteStrings": 5,
+    "routeCountReview": "increment-b01-use-disposition-review-20261207.json#routeCountClarification"
   },
   "aStockData": {
     "staticFunctions": 187,
@@ -823,12 +835,17 @@
         "sourceCommit": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
         "sourceFile": "SKILL.md",
         "sourceSha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
-        "sourceLines": [7688, 7708],
+        "sourceLines": [
+          7688,
+          7708
+        ],
         "functionSourceSha256": "c24cd01c5e9d77cba5a6804bdda304e763ca9c5eec5c46ad9786da0b57cab787",
         "functionSourceHashMethod": "UTF-8 ast.get_source_segment of the named function in its original fenced Python block",
         "staticFieldMeaning": "candidatePublisherGroups只记录现有注册表evidenceUrl的主机重合；routeSelectionAmbiguous=false不认证唯一上游、覆盖完整或数据使用许可。",
         "originalStaticProjection": {
-          "candidatePublisherGroups": ["szse"],
+          "candidatePublisherGroups": [
+            "szse"
+          ],
           "routeSelectionAmbiguous": false,
           "mappingScope": "static-host-overlap-only-not-interface-equivalence-or-permission"
         },
@@ -854,7 +871,11 @@
             "marketScope": "原文称沪市，但实现未单独拒绝北交所或非法证券代码；不能据此声称覆盖沪深京"
           }
         ],
-        "returnedFields": ["title", "time", "pdf"],
+        "returnedFields": [
+          "title",
+          "time",
+          "pdf"
+        ],
         "remainingContract": [
           "两路只取第一页，没有循环分页或完整总数回执；不得把返回数量当完整公告覆盖。",
           "日期字段截成十位，不能证明原始发布时间、修订时点或FAYO首次可知时间。",
@@ -911,5 +932,14 @@
   ],
   "productionWrites": [],
   "newProviderRequests": 0,
-  "newFees": 0
+  "newFees": 0,
+  "currentDispositionSupplement": {
+    "workItem": "B01",
+    "evidence": "increment-b01-use-disposition-review-20261207.json",
+    "originalInterfaceIdsUnchanged": true,
+    "originalFunctionPositionsUnchanged": true,
+    "runtimeAdmissionChanged": false,
+    "historicalReasonsPreserved": true,
+    "note": "45用途族补充68原接口和187函数位置的具体用途/契约/理由；不以SDK代码许可替代数据许可，不新增真实请求。"
+  }
 }

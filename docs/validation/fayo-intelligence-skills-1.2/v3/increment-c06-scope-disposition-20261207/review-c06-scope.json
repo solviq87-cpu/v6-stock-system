@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "originalId": "41-C06",
+  "kind": "independent-readonly-scope-disposition-review",
+  "reviewedAtBeijing": "2026-12-07T22:33:53.885076+08:00",
+  "baseline": {
+    "root": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "worktreeStatus": "",
+    "runtimeFilesUnchangedFrom834TestedSource": true
+  },
+  "originalDefinition": {
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "totalLines": 235,
+    "reReadThisTurn": true,
+    "readRanges": [
+      [
+        108,
+        157
+      ],
+      [
+        195,
+        209
+      ]
+    ],
+    "C06Line": 150,
+    "exitText": "制度版本和反例、独立模拟账务及风险边界；不放宽原四连板与实时15秒门禁。",
+    "allowedApproximation": "尚无当日真实盘口时，不把前日流动性近似当实际可成交。",
+    "dispositionLines": {
+      "116": "研究不晋级/明确不适用：保留研究成果或正式不准入证据；符合原任务允许的范围才结案。",
+      "205": "交叉引用/不适用/研究不晋级单独标注处置依据，不涂成虚假绿色功能。"
+    }
+  },
+  "reviewConclusion": {
+    "newRuntimeDefectConfirmed": false,
+    "newRuntimeCodeRequired": false,
+    "canClaimAllSecuritiesAllDatesOrRealExecutability": false,
+    "engineeringExitReadyForRootReview": true,
+    "statusRecommendation": "原C06工程退出候选可按其研究范围独立签收；准确最终组合原门禁和正常同树合并由根确认。不是逐证券制度、真实行情或真实成交认证。",
+    "reason": "已存在制度版本/反例、原账务与风险门禁；剩余的范围处置现在绑定原实验登记与原比较消费者，四类边界互不混淆。没有真实准入声明被新增；未证来源维持researchOnly/unknown，不能升级为可成交。该结论是基于已验工程及范围一致性，不是仅凭保留研究状态把缺失真实条件涂绿。",
+    "ledgerEdited": false,
+    "formalCountDeltaByThisReview": 0,
+    "rootGatesRemaining": [
+      "复核本独立范围处置是否与当前原C06退出定义一致",
+      "绑定最终准确head全原CI、必要浏览器及同树正常合并",
+      "保留本回执明确列出的未认证事实边界并在用户进度表中说明工程口径"
+    ]
+  },
+  "scopeDispositions": [
+    {
+      "class": "original-engineering-contract",
+      "status": "inherited-tested-and-readback-confirmed",
+      "scope": "原四策略离线实验及原手动/自动模拟账户合同；不是逐证券实际制度资格",
+      "identityBinding": {
+        "registration": "native-strategy-experiment.manifest：scope.symbols/dates、configuration、seed、unifiedRunId、inputFingerprints及源码观察",
+        "comparison": "strategy-portfolio-lab.describeStrategyComparison：datasetFingerprint、signalsFingerprint、protocolFingerprint=digest({config,dates,symbols})、fairComparisonGroup.inputs与executionModelVersion",
+        "readback": "archiveReportReadable核原dataset、runId、audit指纹、config及权限；不接受改名重封实验",
+        "costs": "原configuration固定feeBps/slippageBps/sellTaxBps/minCommission；实际成交feeEvidence记版本/effectiveFrom/commissionScope。历史费用表knownAt晚于该日开盘拒绝；默认费率仅研究假设。"
+      },
+      "certificationFlags": [
+        "historical-replay-not-blind-or-prospective-certification",
+        "rankingAuthorized=false",
+        "eligibleForPromotion=false",
+        "pointInTimeCertified=false",
+        "canTrade=false",
+        "canTrain=false",
+        "canNotify=false",
+        "verifiedLive=false"
+      ],
+      "actualReadback": "c06-scope-readback.json 的原44日固定夹具、两条原journal记录、同一ID重试逐文件hash不变；修改输入拒绝。不是私有真实实验样本。"
+    },
+    {
+      "class": "bounded-official-rule-reference",
+      "status": "bounded-shadow-reference-only",
+      "markets": [
+        "SSE",
+        "SZSE"
+      ],
+      "reviewedRuleDateRange": [
+        "2026-07-06",
+        "2026-12-03"
+      ],
+      "knowledgeBoundary": "冻结条文observedAt为2026-12-03T10:47:37.894Z/10:47:38.879Z/10:48:14.162Z；更早asOf只能source-observed-after-asof，范围外outside-reviewed-date-range。",
+      "scope": "11条原ruleExplanation，只在原reconcile读回；submit/fill/cancel不以它作为许可。说明的是指定官方文本，不是每只证券状态。",
+      "originalSources": "旧回执已有上交所规则/暂缓附件与深交所规则原字节hash；本轮不重新网络抓取，不延reviewedThrough、不改firstObservedAt。",
+      "notCertified": [
+        "后续通知穷尽",
+        "北交直接全文及实际启用范围",
+        "实际证券上市/停复牌/风险警示/盘后通道",
+        "真实申报或价格笼子盘口"
+      ]
+    },
+    {
+      "class": "bounded-calendar-and-facts",
+      "status": "declared-scope-research-unverified",
+      "scope": "原2026显式逐日日历仅SSE/SZSE，firstObservedAt=2026-11-12T20:05:22.551912Z；365日/242开市日来源记录继承。",
+      "consumer": "readResearchCalendar返回原tradeDates和来源；首次观察前、年度外、不支持BSE返回unavailable。",
+      "flags": [
+        "sourceAuthenticated=false",
+        "verifiedExternal=false",
+        "tradeEligible=false",
+        "runtimeEligible=false",
+        "realTime=false"
+      ],
+      "specificSecurityFacts": "本轮没有读取用户真实逐证券历史，也没有创建证券事实认证。已有显式数据只作为调用者研究输入；缺事实不能用官方通用条文或代码前缀补成真实证券许可。"
+    },
+    {
+      "class": "legacy-or-conservative-research",
+      "status": "research-not-certified",
+      "scope": "旧档省略状态/价格口径、默认板块限幅、100股及科创200股保守自动步长、前日量参与率/未声明费率与滑点",
+      "consumer": "historical-session.HISTORICAL_STATUS_POLICY显式写legacy-omission-unverified；小数分旧数学保留limitEvidenceStatus=legacy-undeclared-approximation与executionCertified=false。原portfolio每笔fill.executionCertified=false且limitations说明前日量、T+1、ST/费用等保守近似。",
+      "sameSyntheticScopeReadback": {
+        "source": "fixture",
+        "provider": null,
+        "symbols": [
+          "600001"
+        ],
+        "firstDate": "2025-01-01",
+        "lastDate": "2025-02-13",
+        "dateCount": 44,
+        "datasetFingerprint": "0bc5dc5c0d4010d4aceebff8ff2119ab9737814aa0c270a75e3bbf7778c9b9e4",
+        "protocolFingerprint": "c706502bb8dc147c7191185f254f2a0369576746f7af45a4ba553b00e2b33091"
+      },
+      "limitation": "2025自然日期固定软件夹具不等于2025交易日历认证，不被沪深2026条文认证；原系统只给研究结果。"
+    },
+    {
+      "class": "explicit-unknown-conflict-or-unsupported",
+      "status": "blocked-or-unknown",
+      "cases": [
+        "历史isST/suspended/tradable显式null或非布尔：blocked",
+        "明确未复权A股非整数分：blocked",
+        "noPriceLimit/ipoNoLimit=true：当前限价模型不适用，blocked",
+        "缺涨跌停制度/参考价、矛盾上下限：blocked",
+        "影子阶段缺停复牌或超日期/市场范围：unknown",
+        "盘后缺收盘停牌/实际通道：unknown",
+        "首次观察前/年度外/BSE原默认日历：unavailable"
+      ],
+      "consumer": "原historical-session→position-ledger/portfolio；原session/afterHours及calendar；没有补零、改日期或放宽旧策略门禁。"
+    }
+  ],
+  "inheritedDefectDisposition": [
+    {
+      "id": "41-C06-PAPER-STAR-MINIMUM-001",
+      "status": "already-fixed-in-834; do-not-reopen",
+      "facts": "原新手动688001/100股被拒；合法300股、200股分两笔100仍保留；旧请求幂等先于新校验，旧snapshot字节保持。",
+      "evidence": "increment-c06-paper-boundary-20261207.json 与 c06-paper-rule-boundary.test.js"
+    },
+    {
+      "id": "41-C06-PAPER-DECLARED-TICK-001",
+      "status": "already-fixed-in-834; do-not-reopen",
+      "facts": "原新明确未复权A股的成交/边界/保护价各别名安全整数分校验；ETF 0.001与旧未声明数学不被误伤；旧档read保持。",
+      "evidence": "同上、paper-fill-evidence.createFillEvidence、a-share-price-limit.priceToTickCents"
+    }
+  ],
+  "originalExitEvidence": [
+    {
+      "requirement": "制度版本和反例",
+      "evidence": [
+        "account-close.rules.md 原8文件33/33及官方字节绑定",
+        "increment-c06-exit-review-20261207.json 原16文件189/189",
+        "increment-c06-paper-boundary-20261207.json 原7文件51/51以及两个旧反例",
+        "本轮有界原函数范围读回"
+      ],
+      "limit": "旧专项测试数有重叠，不相加；其scope按各准确旧源码回执，834最终组合CI另有绑定"
+    },
+    {
+      "requirement": "独立模拟账务",
+      "evidence": [
+        "C03–C05已验原账本/实验身份直接继承",
+        "原账户HTTP数量/分价与重启幂等",
+        "native-strategy-experiment原资金与数据指纹验证",
+        "本轮同ID幂等与改输入拒绝"
+      ],
+      "limit": "非真实账户/真实证券成交认证"
+    },
+    {
+      "requirement": "原风险门禁",
+      "evidence": [
+        "paper-application-service原自动quote检查15000 ms及最终发布校验未改",
+        "myrules.js maxLianBan=4及rule11排除条件未改",
+        "原historical-session开盘限幅/T+1/单位规则未改",
+        "原手动imported/simulated180000 ms合同单列未改"
+      ],
+      "limit": "不能把不同已存在合同均称15秒；本轮没有任何权限、参数或生产操作"
+    }
+  ],
+  "boundedReadback": {
+    "path": "/workspace/scratch/8f1e751c040a/c06-scope-readback.json",
+    "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+    "exitCode": 0,
+    "node": "v24.22.3",
+    "kind": "原生产者/消费者的临时软件范围观察",
+    "originalExperimentJournalRecords": 2,
+    "sourceCorpusFilesObserved": 673,
+    "syntheticNotMarketEvidence": true,
+    "newRegressionFileAdded": false,
+    "noClaimOfNewProductDefect": true,
+    "temporaryDirectoryRemoved": true
+  },
+  "otherCandidateDirections": [
+    {
+      "id": "41-C07",
+      "next": "按原model-experiment/研究suite/三版本比较的source、dataset/hash、trainCutoff、purgedSignalSessions=2、holdout登记逐项整理复用；不重新实现时间隔离。",
+      "paths": [
+        "V6_BO/src/strategy/model-experiment.js",
+        "V6_BO/src/core/research-validation-suite.js",
+        "V6_BO/src/core/factor-model-comparison.js",
+        "V6_BO/src/core/factor-candidate-prereg.js"
+      ],
+      "remaining": "真实盲测/样本外身份未知，原研究保持不晋级；目前未确认新的可达缺陷"
+    },
+    {
+      "id": "41-D03",
+      "next": "原9项validation消费者已经接同scope同成本共同样本与原numeric模型，F01/F02/E06明确没有真实事前设计/匹配概率生产者；先归档原23/36项数学与当前消费者，不创建虚构p值或概率卡。",
+      "paths": [
+        "V6_BO/src/core/research-stage4-validation-review.js",
+        "V6_BO/src/core/research-stats-validity.js",
+        "docs/validation/fayo-stage4-20261203/validation-close.md"
+      ],
+      "remaining": "真正业务事件/交换性/独立留出协议须实际证据；当前没有新缺陷确认"
+    },
+    {
+      "id": "41-D05",
+      "next": "复用factor-shadow-evolution与learningGovernanceReview，登记待审批/拒绝/源码撤销/冷却恢复和旧版本读取的原反例；核原V3独有退出/退役需求，避免做第二套策略生命周期。",
+      "paths": [
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/factor-model-comparison.js",
+        "V6_BO/public/nova/shortline/learning.mjs",
+        "V6_BO/tests/fayo-learning-governance-review.test.js"
+      ],
+      "remaining": "真实独立净增益和正式放行继续未知；原研究审批不能代为生产批准"
+    }
+  ],
+  "operations": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "original141Writes": false,
+    "installations": false,
+    "providerNetworkRequests": false,
+    "productionOperations": false,
+    "realNotifications": false,
+    "realTrades": false,
+    "fees": 0
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "bytes": 20508,
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/unified-strategy-project.js",
+      "bytes": 3037,
+      "sha256": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512",
+      "gitBlob": "70762f7cd6dada13a3f46dd559495ab64ea7156a",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/unified-run-audit.js",
+      "bytes": 1802,
+      "sha256": "beecf0aff05505d06e24f54478881f0869df98d2fdf577d010350dae10425434",
+      "gitBlob": "c3a5fc0c6b99517f069ec253a222aa4e18ef971c",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/historical-validation.js",
+      "bytes": 9131,
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+      "gitBlob": "cbe7c23ffc0b13fc3b7253ee4f275733f65fd629",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/strategy/model-experiment.js",
+      "bytes": 14755,
+      "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06",
+      "gitBlob": "067a0eefcc9fb73ec024dc16fd1f9b434b9f0bfe",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "gitBlob": "e9c197fb8ed3bc192b584c4a5d20792906f3dbe6",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "gitBlob": "8c50a12bbed1e4d88a0b446f0ddfa6303f0bc58e",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/research-trading-rule-evidence.js",
+      "bytes": 4630,
+      "sha256": "5da8ac7bfc2dfa956835bfc7685d102fe3ac3d40f57b65c542f85d4aafdee0fb",
+      "gitBlob": "7cbb50dd536d909f05ab365e776526515269abc8",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/research-order-session-rules.js",
+      "bytes": 6967,
+      "sha256": "6c5cfd78ea50560bcc167e556b84cc3db87119b93c233994c29988565a90de00",
+      "gitBlob": "52d10f662fbe5f55cd4c10c765c515af122ab68b",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/research-price-cage.js",
+      "bytes": 5231,
+      "sha256": "0c5585f186299aa5434c1ee3923aa2ed9fb81275e10c09cf1653ff721e3ca5ea",
+      "gitBlob": "0bb990eab062d48ec4168c23ee92199655e77a84",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/research-calendar-source.js",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/config/research-calendar-2026.json",
+      "bytes": 30639,
+      "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+      "gitBlob": "3488d66ab4835ca0c02aa5c2c4d35d9fc2afda2b",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "bytes": 49141,
+      "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+      "gitBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "bytes": 7046,
+      "sha256": "0d55b89999bd98b566f22b51e43a2a46e355854d1d5de63a0391dfd8003e8bf2",
+      "gitBlob": "18fde4561d173ea536891ef5e75ac690324f65bb",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/paper-account-ledger.js",
+      "bytes": 12054,
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "gitBlob": "bb436fe5183539c988f4e876f6bd260df9dedb09",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/trading-fees.js",
+      "bytes": 7559,
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+      "gitBlob": "c71b94d9afeb06476d1ac03ccc7def512902e624",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/execution-risk.js",
+      "bytes": 1685,
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+      "gitBlob": "a7027f8ae0d1c0b1481dc8e5cfae0c3bcb22aed2",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "gitBlob": "078c97faf0fe0e3750044b91c4d66a863496b66c",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/myrules.js",
+      "bytes": 19627,
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "gitBlob": "a38e642b0e46eb4046c3cb98712bf9153d98eb1c",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/src/core/corporate-settlements.js",
+      "bytes": 9847,
+      "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+      "gitBlob": "3b1992173780d6d260fac94f5705a7aa4987f07e",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/tests/c06-paper-rule-boundary.test.js",
+      "bytes": 7711,
+      "sha256": "b7dfeacd4d15d028fd81d4702988d1a91150d49682c91888fd0238fe47c1f877",
+      "gitBlob": "d6b97a38b6755dcc45f698c465048bf6be622abb",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/tests/phase4-execution-limit-integrity.test.js",
+      "bytes": 12983,
+      "sha256": "64a34d9aa02bd1b50edaba42f4631913528eab9020bd4bc3e21d38297fb76b52",
+      "gitBlob": "1456a4298e4fa9e5cd52316ab288abfcc43d5318",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/tests/native-strategy-experiment.test.js",
+      "bytes": 28529,
+      "sha256": "4260ddc127efa65694cd6c457a7090eb293e857c2d7d35e6fec90393cb07d92f",
+      "gitBlob": "0e4c7b66bb2f963ba00e0029bb5130fe252dfe56",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "V6_BO/tests/stage4-trading-rule-evidence.test.js",
+      "bytes": 3427,
+      "sha256": "2b48bce6160d984c96184ace0ad030e35402c5e909b6e087cc9cec71a99f78cf",
+      "gitBlob": "a363096b11699cc238128b4e28a3eb30c33d7d04",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+      "bytes": 29642,
+      "sha256": "7181a5dce18c8ac83a91bf6abaf6b8b82527e59b56a15d9df23242bb77a80bac",
+      "gitBlob": "5933b9f7c64f1934a4f894708815ae7a2ec60176",
+      "matches834TestedSource": null
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-paper-boundary-20261207.json",
+      "bytes": 10488,
+      "sha256": "6e71297acf494c9930c77f8f63a9945b650451aca3819e63eed079c571f05ff0",
+      "gitBlob": "accecf5013f98d6d5e86cb6a0c76e6f3d101dc10",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-exit-review-20261207.json",
+      "bytes": 26487,
+      "sha256": "22e43d360739894a7fb53226718d54be4314918979fca8944a882b8cae378e8d",
+      "gitBlob": "2c4e35f5b3d0ab81fb82f634b943637a86fa875e",
+      "matches834TestedSource": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+      "bytes": 1312,
+      "sha256": "adf4e6bff90e41225513b0195a423e91e44d2c1928e0444d6fe3aa638b50729f",
+      "gitBlob": "141f5c84d9d8c03f60d43c513c960f95986a0d87",
+      "matches834TestedSource": null
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/account-close.rules.md",
+      "bytes": 7325,
+      "sha256": "777522b17ac68eb64a426d85f0868fb0a5a6ced98462b80a9a4e390224a00d8c",
+      "gitBlob": "00948be872f55202e1a5bb02d1c705db514582fa",
+      "matches834TestedSource": true
+    }
+  ]
+}

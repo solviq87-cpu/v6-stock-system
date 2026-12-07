@@ -1,0 +1,120 @@
+{
+  "source": "controlled loopback transport reproduction; no public request",
+  "node": "v24.22.3",
+  "results": [
+    {
+      "mode": "old",
+      "index": 1,
+      "delayMsPerRead": 4,
+      "expectedBytes": 12583034,
+      "actualBytes": 12583034,
+      "missingBytes": 0,
+      "exact": true,
+      "terminalStatus": true,
+      "expectedSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "actualSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "elapsedMs": 1774,
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 0,
+        "code": 0
+      }
+    },
+    {
+      "mode": "old",
+      "index": 2,
+      "delayMsPerRead": 4,
+      "expectedBytes": 12583034,
+      "actualBytes": 12583034,
+      "missingBytes": 0,
+      "exact": true,
+      "terminalStatus": true,
+      "expectedSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "actualSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "elapsedMs": 1947,
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 0,
+        "code": 0
+      }
+    },
+    {
+      "mode": "old",
+      "index": 3,
+      "delayMsPerRead": 4,
+      "expectedBytes": 12583034,
+      "actualBytes": 12496896,
+      "missingBytes": 86138,
+      "exact": false,
+      "terminalStatus": false,
+      "expectedSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "actualSha256": "9947132b32701a10924ea2c2c9aeae000b8d3b5c6259e0c3f0687f3ea2a8007b",
+      "elapsedMs": 1459,
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 86138,
+        "code": 0
+      }
+    },
+    {
+      "mode": "fixed",
+      "index": 1,
+      "delayMsPerRead": 4,
+      "expectedBytes": 12583034,
+      "actualBytes": 12583034,
+      "missingBytes": 0,
+      "exact": true,
+      "terminalStatus": true,
+      "expectedSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "actualSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "elapsedMs": 1091,
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 0,
+        "code": 0
+      }
+    },
+    {
+      "mode": "fixed",
+      "index": 2,
+      "delayMsPerRead": 4,
+      "expectedBytes": 12583034,
+      "actualBytes": 12583034,
+      "missingBytes": 0,
+      "exact": true,
+      "terminalStatus": true,
+      "expectedSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "actualSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "elapsedMs": 1254,
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 0,
+        "code": 0
+      }
+    },
+    {
+      "mode": "fixed",
+      "index": 3,
+      "delayMsPerRead": 4,
+      "expectedBytes": 12583034,
+      "actualBytes": 12583034,
+      "missingBytes": 0,
+      "exact": true,
+      "terminalStatus": true,
+      "expectedSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "actualSha256": "5463e85b0912998babf081ac735b4347eb82e5459e77129e22c150dc811f55fd",
+      "elapsedMs": 1310,
+      "code": 0,
+      "signal": null,
+      "forwarderDetail": {
+        "pendingStdout": 122,
+        "code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,557 @@
+TAP version 13
+# Subtest: native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+ok 1 - native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+  ---
+  duration_ms: 117.462695
+  type: 'test'
+  ...
+# Subtest: embedded catalog avoids a network asset while actual API requests remain real and unchanged
+ok 2 - embedded catalog avoids a network asset while actual API requests remain real and unchanged
+  ---
+  duration_ms: 21.339857
+  type: 'test'
+  ...
+# Subtest: legacy and out-of-tree module imports cannot enter the new product artifact
+ok 3 - legacy and out-of-tree module imports cannot enter the new product artifact
+  ---
+  duration_ms: 8.248768
+  type: 'test'
+  ...
+# Subtest: external CSS resources, active logo markup and ambiguous source assets fail before output
+ok 4 - external CSS resources, active logo markup and ambiguous source assets fail before output
+  ---
+  duration_ms: 20.417794
+  type: 'test'
+  ...
+# Subtest: embedded credential literals and private catalog fields are rejected without replacing prior output
+ok 5 - embedded credential literals and private catalog fields are rejected without replacing prior output
+  ---
+  duration_ms: 19.346386
+  type: 'test'
+  ...
+# Subtest: source files and hard links to canonical bytes cannot be used as output targets
+ok 6 - source files and hard links to canonical bytes cannot be used as output targets
+  ---
+  duration_ms: 21.853205
+  type: 'test'
+  ...
+# Subtest: standalone review reserves publisher attestation space before replacing output
+ok 7 - standalone review reserves publisher attestation space before replacing output
+  ---
+  duration_ms: 1859.289037
+  type: 'test'
+  ...
+# FAYO actual standalone bytes: 2095005 / 8387584
+# Subtest: the actual native FAYO source passes the unchanged static publisher validation
+ok 8 - the actual native FAYO source passes the unchanged static publisher validation
+  ---
+  duration_ms: 2986.639853
+  type: 'test'
+  ...
+# Subtest: actual standalone app executes after its root markup and reaches the native login gate
+ok 9 - actual standalone app executes after its root markup and reaches the native login gate
+  ---
+  duration_ms: 3037.948209
+  type: 'test'
+  ...
+# Subtest: actual standalone models page renders the embedded catalog when network assets are denied
+ok 10 - actual standalone models page renders the embedded catalog when network assets are denied
+  ---
+  duration_ms: 2538.72675
+  type: 'test'
+  ...
+# Subtest: approved product styles retain cascade order, source hashes and publisher asset guards
+ok 11 - approved product styles retain cascade order, source hashes and publisher asset guards
+  ---
+  duration_ms: 195.476324
+  type: 'test'
+  ...
+# Subtest: literal replacement metacharacters in generated script and CSS survive HTML insertion
+ok 12 - literal replacement metacharacters in generated script and CSS survive HTML insertion
+  ---
+  duration_ms: 17.227722
+  type: 'test'
+  ...
+# Subtest: artifact-only identifier compaction preserves public properties, function and class names
+ok 13 - artifact-only identifier compaction preserves public properties, function and class names
+  ---
+  duration_ms: 19.89412
+  type: 'test'
+  ...
+# Subtest: standalone insertion preserves literal JavaScript replacement sequences
+ok 14 - standalone insertion preserves literal JavaScript replacement sequences
+  ---
+  duration_ms: 14.584597
+  type: 'test'
+  ...
+# Subtest: packed public sample CSV reconstructs the exact original data URL without a network asset request
+ok 15 - packed public sample CSV reconstructs the exact original data URL without a network asset request
+  ---
+  duration_ms: 127.636082
+  type: 'test'
+  ...
+# Subtest: public prose packing preserves original values, syntax boundaries, property keys and directives
+ok 16 - public prose packing preserves original values, syntax boundaries, property keys and directives
+  ---
+  duration_ms: 16.833996
+  type: 'test'
+  ...
+# Subtest: large native public text uses the shared offline decoder and leaves native files intact
+ok 17 - large native public text uses the shared offline decoder and leaves native files intact
+  ---
+  duration_ms: 115.372438
+  type: 'test'
+  ...
+# Subtest: repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal
+ok 18 - repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal
+  ---
+  duration_ms: 11.765691
+  type: 'test'
+  ...
+# Subtest: assigned and fallback public prose preserves setters, short circuit results and property identities
+ok 19 - assigned and fallback public prose preserves setters, short circuit results and property identities
+  ---
+  duration_ms: 57.563931
+  type: 'test'
+  ...
+# Subtest: changed bytes with unchanged labels need review, not auto approval
+ok 20 - changed bytes with unchanged labels need review, not auto approval
+  ---
+  duration_ms: 1.54769
+  type: 'test'
+  ...
+# Subtest: lockfile changes and missing or inconsistent manifests stay visible
+ok 21 - lockfile changes and missing or inconsistent manifests stay visible
+  ---
+  duration_ms: 2.290949
+  type: 'test'
+  ...
+# Subtest: reject inconsistent capacity, duplicate source or traversal
+ok 22 - reject inconsistent capacity, duplicate source or traversal
+  ---
+  duration_ms: 1.323487
+  type: 'test'
+  ...
+# Subtest: CLI requires explicit apply and exact bootstrap digest without accepting remote paths or injected flags
+ok 23 - CLI requires explicit apply and exact bootstrap digest without accepting remote paths or injected flags
+  ---
+  duration_ms: 1.81892
+  type: 'test'
+  ...
+# Subtest: configuration fixes repository branch target and required CI while protecting private files
+ok 24 - configuration fixes repository branch target and required CI while protecting private files
+  ---
+  duration_ms: 3.010836
+  type: 'test'
+  ...
+# Subtest: immutable source comes from the selected commit even when the working tree is edited
+ok 25 - immutable source comes from the selected commit even when the working tree is edited
+  ---
+  duration_ms: 141.736442
+  type: 'test'
+  ...
+# Subtest: immutable fallback accepts over 2 MiB and rejects over 8 MiB before staging
+ok 26 - immutable fallback accepts over 2 MiB and rejects over 8 MiB before staging
+  ---
+  duration_ms: 63.707406
+  type: 'test'
+  ...
+# Subtest: missing local objects fetch immutable SHA content and staging is removed after success or failure
+ok 27 - missing local objects fetch immutable SHA content and staging is removed after success or failure
+  ---
+  duration_ms: 6.992993
+  type: 'test'
+  ...
+# Subtest: missing deployment credential detects CI but never creates a provider or writes target state
+ok 28 - missing deployment credential detects CI but never creates a provider or writes target state
+  ---
+  duration_ms: 1.296386
+  type: 'test'
+  ...
+# Subtest: check mode records an available update without publishing and apply mode verifies exact deployed identity
+ok 29 - check mode records an available update without publishing and apply mode verifies exact deployed identity
+  ---
+  duration_ms: 19.584838
+  type: 'test'
+  ...
+# Subtest: bootstrap waits for CI and requires a receipt for the same target and approved commit
+ok 30 - bootstrap waits for CI and requires a receipt for the same target and approved commit
+  ---
+  duration_ms: 2.563532
+  type: 'test'
+  ...
+# Subtest: retired deployment permits manual no-op only, hard-denies publication and preserves legacy credential safeguards
+ok 31 - retired deployment permits manual no-op only, hard-denies publication and preserves legacy credential safeguards
+  ---
+  duration_ms: 0.926527
+  type: 'test'
+  ...
+# Subtest: explicit legacy recovery requires both observed hashes and never needs a GitHub source call
+ok 32 - explicit legacy recovery requires both observed hashes and never needs a GitHub source call
+  ---
+  duration_ms: 1.694797
+  type: 'test'
+  ...
+# Subtest: larger HTML and escaped site JSON share the same exact readback digest
+ok 33 - larger HTML and escaped site JSON share the same exact readback digest
+  ---
+  duration_ms: 471.461175
+  type: 'test'
+  ...
+# Subtest: site JSON allowance never permits decoded HTML or root over 8 MiB
+ok 34 - site JSON allowance never permits decoded HTML or root over 8 MiB
+  ---
+  duration_ms: 105.270556
+  type: 'test'
+  ...
+# Subtest: declared response limits remain 4 MiB for health and records and bounded for site and root
+ok 35 - declared response limits remain 4 MiB for health and records and bounded for site and root
+  ---
+  duration_ms: 1.209247
+  type: 'test'
+  ...
+# Subtest: without a sharecode no network or mutation is attempted
+ok 36 - without a sharecode no network or mutation is attempted
+  ---
+  duration_ms: 0.226847
+  type: 'test'
+  ...
+# Subtest: all four exact same-origin paths are read-only and only hashed metadata is emitted
+ok 37 - all four exact same-origin paths are read-only and only hashed metadata is emitted
+  ---
+  duration_ms: 4.56866
+  type: 'test'
+  ...
+# Subtest: HTML 403 is not misclassified as a working data backend or disclosed
+ok 38 - HTML 403 is not misclassified as a working data backend or disclosed
+  ---
+  duration_ms: 3.749661
+  type: 'test'
+  ...
+# Subtest: malformed JSON 200 is not a successful API test
+ok 39 - malformed JSON 200 is not a successful API test
+  ---
+  duration_ms: 1.027221
+  type: 'test'
+  ...
+# Subtest: unexpected empty data does not prove recovery of any historical account
+ok 40 - unexpected empty data does not prove recovery of any historical account
+  ---
+  duration_ms: 1.557412
+  type: 'test'
+  ...
+# Subtest: transport errors cannot leak private URL/query or credentials
+ok 41 - transport errors cannot leak private URL/query or credentials
+  ---
+  duration_ms: 0.464674
+  type: 'test'
+  ...
+# Subtest: credential file must be absolute, 0600 and non-symlink
+ok 42 - credential file must be absolute, 0600 and non-symlink
+  ---
+  duration_ms: 2.460462
+  type: 'test'
+  ...
+# Subtest: duplicate or corrupt ledger remains unverified even with HTTP 200
+ok 43 - duplicate or corrupt ledger remains unverified even with HTTP 200
+  ---
+  duration_ms: 1.879761
+  type: 'test'
+  ...
+# Subtest: root/site HTML version mismatch is shown without leaking either page
+ok 44 - root/site HTML version mismatch is shown without leaking either page
+  ---
+  duration_ms: 0.993908
+  type: 'test'
+  ...
+# Subtest: missing root page cannot be marked as HTML readback success
+ok 45 - missing root page cannot be marked as HTML readback success
+  ---
+  duration_ms: 0.774122
+  type: 'test'
+  ...
+# Subtest: damaged or structurally incomplete account never passes even if HTML/health agree
+ok 46 - damaged or structurally incomplete account never passes even if HTML/health agree
+  ---
+  duration_ms: 2.030779
+  type: 'test'
+  ...
+# Subtest: 403 and 404 records are distinguished without data exposure
+ok 47 - 403 and 404 records are distinguished without data exposure
+  ---
+  duration_ms: 1.474264
+  type: 'test'
+  ...
+# Subtest: HTML 200 with no site.html proof cannot be a successful readback
+ok 48 - HTML 200 with no site.html proof cannot be a successful readback
+  ---
+  duration_ms: 0.525332
+  type: 'test'
+  ...
+# Subtest: oversized or rejected response is not a positive cloud check
+ok 49 - oversized or rejected response is not a positive cloud check
+  ---
+  duration_ms: 12.099089
+  type: 'test'
+  ...
+# Subtest: inspect and health prove exact marked SHA/root; snapshot excludes private page bytes
+ok 50 - inspect and health prove exact marked SHA/root; snapshot excludes private page bytes
+  ---
+  duration_ms: 11.561023
+  type: 'test'
+  ...
+# Subtest: JSON transport and decoded HTML enforce independent finite budgets
+ok 51 - JSON transport and decoded HTML enforce independent finite budgets
+  ---
+  duration_ms: 147.75416
+  type: 'test'
+  ...
+# Subtest: apply snapshots encrypted prior HTML, verifies published root and returns evidence receipt
+ok 52 - apply snapshots encrypted prior HTML, verifies published root and returns evidence receipt
+  ---
+  duration_ms: 19.051919
+  type: 'test'
+  ...
+# Subtest: no-op verified existing candidate performs no POST
+ok 53 - no-op verified existing candidate performs no POST
+  ---
+  duration_ms: 9.821949
+  type: 'test'
+  ...
+# Subtest: expectation builds trusted bytes; another valid artifact with same SHA is rejected
+ok 54 - expectation builds trusted bytes; another valid artifact with same SHA is rejected
+  ---
+  duration_ms: 7.823743
+  type: 'test'
+  ...
+# Subtest: same-SHA foreign previous artifact and forged target descriptor block writes
+ok 55 - same-SHA foreign previous artifact and forged target descriptor block writes
+  ---
+  duration_ms: 14.983131
+  type: 'test'
+  ...
+# Subtest: rollback never accepts or overwrites a foreign artifact with either recorded SHA
+ok 56 - rollback never accepts or overwrites a foreign artifact with either recorded SHA
+  ---
+  duration_ms: 19.797262
+  type: 'test'
+  ...
+# Subtest: unknown legacy current cannot be assigned an invented SHA
+ok 57 - unknown legacy current cannot be assigned an invented SHA
+  ---
+  duration_ms: 5.455856
+  type: 'test'
+  ...
+# Subtest: legacy bootstrap requires exact explicit hash; backup hides old hardcoded credential
+ok 58 - legacy bootstrap requires exact explicit hash; backup hides old hardcoded credential
+  ---
+  duration_ms: 17.266393
+  type: 'test'
+  ...
+# Subtest: bootstrap partial write failure restores the exact encrypted legacy snapshot once
+ok 59 - bootstrap partial write failure restores the exact encrypted legacy snapshot once
+  ---
+  duration_ms: 7.663279
+  type: 'test'
+  ...
+# Subtest: bootstrap partial failure never overwrites a foreign manual update
+ok 60 - bootstrap partial failure never overwrites a foreign manual update
+  ---
+  duration_ms: 6.885505
+  type: 'test'
+  ...
+# Subtest: explicit legacy recovery survives restart and source outage, including malformed current markers
+ok 61 - explicit legacy recovery survives restart and source outage, including malformed current markers
+  ---
+  duration_ms: 16.929714
+  type: 'test'
+  ...
+# Subtest: legacy recovery requires both full preimages and never overwrites a different actual page
+ok 62 - legacy recovery requires both full preimages and never overwrites a different actual page
+  ---
+  duration_ms: 20.80406
+  type: 'test'
+  ...
+# Subtest: legacy recovery rejects authenticated marked snapshots and forged encrypted backups
+ok 63 - legacy recovery rejects authenticated marked snapshots and forged encrypted backups
+  ---
+  duration_ms: 18.774423
+  type: 'test'
+  ...
+# Subtest: legacy recovery final read rejects a foreign update before restoring
+ok 64 - legacy recovery final read rejects a foreign update before restoring
+  ---
+  duration_ms: 12.177123
+  type: 'test'
+  ...
+# Subtest: rollback after process restart restores only the verified encrypted previous SHA
+ok 65 - rollback after process restart restores only the verified encrypted previous SHA
+  ---
+  duration_ms: 12.690639
+  type: 'test'
+  ...
+# Subtest: restarted rollback uses exact authenticated local snapshot during a complete source outage
+ok 66 - restarted rollback uses exact authenticated local snapshot during a complete source outage
+  ---
+  duration_ms: 40.010233
+  type: 'test'
+  ...
+# Subtest: persisted coordinator transaction recovers and rolls back with source completely offline
+ok 67 - persisted coordinator transaction recovers and rolls back with source completely offline
+  ---
+  duration_ms: 49.569143
+  type: 'test'
+  ...
+# Subtest: artifact cache is bounded and never caches branch or deployed target evidence
+ok 68 - artifact cache is bounded and never caches branch or deployed target evidence
+  ---
+  duration_ms: 7.847148
+  type: 'test'
+  ...
+# Subtest: tampered encrypted snapshot blocks rollback without any POST
+ok 69 - tampered encrypted snapshot blocks rollback without any POST
+  ---
+  duration_ms: 11.853806
+  type: 'test'
+  ...
+# Subtest: wrong decryption credential and missing snapshots block rollback
+ok 70 - wrong decryption credential and missing snapshots block rollback
+  ---
+  duration_ms: 64.815493
+  type: 'test'
+  ...
+# Subtest: oversized encrypted snapshot is rejected before reading or publishing it
+ok 71 - oversized encrypted snapshot is rejected before reading or publishing it
+  ---
+  duration_ms: 19.49761
+  type: 'test'
+  ...
+# Subtest: foreign target changes block both apply and rollback
+ok 72 - foreign target changes block both apply and rollback
+  ---
+  duration_ms: 30.366933
+  type: 'test'
+  ...
+# Subtest: change between snapshot and write is caught by final read check
+ok 73 - change between snapshot and write is caught by final read check
+  ---
+  duration_ms: 10.94248
+  type: 'test'
+  ...
+# Subtest: unhealthy or mismatched root blocks writes and fabricated receipts
+ok 74 - unhealthy or mismatched root blocks writes and fabricated receipts
+  ---
+  duration_ms: 6.775579
+  type: 'test'
+  ...
+# Subtest: failed POST or mismatched readback never returns a publication receipt
+ok 75 - failed POST or mismatched readback never returns a publication receipt
+  ---
+  duration_ms: 17.513685
+  type: 'test'
+  ...
+# Subtest: transport exceptions redact runtime credentials and arbitrary server errors
+ok 76 - transport exceptions redact runtime credentials and arbitrary server errors
+  ---
+  duration_ms: 7.529359
+  type: 'test'
+  ...
+# Subtest: malformed release marker and oversized responses fail closed
+ok 77 - malformed release marker and oversized responses fail closed
+  ---
+  duration_ms: 5.428583
+  type: 'test'
+  ...
+# Subtest: public and symlink ancestor state directories are rejected before requests
+ok 78 - public and symlink ancestor state directories are rejected before requests
+  ---
+  duration_ms: 1.364014
+  type: 'test'
+  ...
+# Subtest: retention rejects invalid backup files and preserves all evidence without a write
+ok 79 - retention rejects invalid backup files and preserves all evidence without a write
+  ---
+  duration_ms: 10.10493
+  type: 'test'
+  ...
+# Subtest: more than 35 publications retain current, rollback predecessor and encrypted legacy within 32 backups
+ok 80 - more than 35 publications retain current, rollback predecessor and encrypted legacy within 32 backups
+  ---
+  duration_ms: 360.509729
+  type: 'test'
+  ...
+# Subtest: retention halts on authenticated backup tampering rather than deleting it
+ok 81 - retention halts on authenticated backup tampering rather than deleting it
+  ---
+  duration_ms: 292.637044
+  type: 'test'
+  ...
+# Subtest: same-process overlapping mutations are rejected before duplicate remote writes
+ok 82 - same-process overlapping mutations are rejected before duplicate remote writes
+  ---
+  duration_ms: 9.281554
+  type: 'test'
+  ...
+# Subtest: default curl transport passes credential URL only through stdin and rejects redirects
+ok 83 - default curl transport passes credential URL only through stdin and rejects redirects
+  ---
+  duration_ms: 95.1559
+  type: 'test'
+  ...
+# Subtest: an early HTTP 200 cannot hide an incomplete publication input pipe
+ok 84 - an early HTTP 200 cannot hide an incomplete publication input pipe
+  ---
+  duration_ms: 980.262159
+  type: 'test'
+  ...
+# Subtest: real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+ok 85 - real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+  ---
+  duration_ms: 11491.5325
+  type: 'test'
+  ...
+# Subtest: canonical source bytes and all visual/script markup survive deterministic builds
+ok 86 - canonical source bytes and all visual/script markup survive deterministic builds
+  ---
+  duration_ms: 7.204539
+  type: 'test'
+  ...
+# Subtest: imported current site keeps inline V6Core and query-derived records access
+ok 87 - imported current site keeps inline V6Core and query-derived records access
+  ---
+  duration_ms: 48.018588
+  type: 'test'
+  ...
+# Subtest: the local 8 MiB budget accepts larger releases and rejects the first excess byte
+ok 88 - the local 8 MiB budget accepts larger releases and rejects the first excess byte
+  ---
+  duration_ms: 549.693461
+  type: 'test'
+  ...
+# Subtest: invalid commit IDs and source overwrite attempts fail before changing source
+ok 89 - invalid commit IDs and source overwrite attempts fail before changing source
+  ---
+  duration_ms: 1.417268
+  type: 'test'
+  ...
+# Subtest: tampered, duplicated, incomplete and conflicting release markers are rejected
+ok 90 - tampered, duplicated, incomplete and conflicting release markers are rejected
+  ---
+  duration_ms: 1.582967
+  type: 'test'
+  ...
+# Subtest: malformed, oversized, external dependency and embedded credential HTML fail closed
+ok 91 - malformed, oversized, external dependency and embedded credential HTML fail closed
+  ---
+  duration_ms: 10.870501
+  type: 'test'
+  ...
+1..91
+# tests 91
+# suites 0
+# pass 91
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27474.504081

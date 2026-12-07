@@ -1,0 +1,17 @@
+2026-12-07T16:08:14.2869321Z # Subtest: real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+2026-12-07T16:08:14.2869867Z not ok 14750 - real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+2026-12-07T16:08:14.2870205Z   ---
+2026-12-07T16:08:14.2870358Z   duration_ms: 3683.376529
+2026-12-07T16:08:14.2870536Z   type: 'test'
+2026-12-07T16:08:14.2870937Z   location: '/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/workbuddy-static-publisher.test.js:392:1'
+2026-12-07T16:08:14.2871342Z   failureType: 'testCodeFailure'
+2026-12-07T16:08:14.2871558Z   error: 'request-failed'
+2026-12-07T16:08:14.2871743Z   code: 'request-failed'
+2026-12-07T16:08:14.2871926Z   stack: |-
+2026-12-07T16:08:14.2872283Z     fault (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/workbuddy-static-publisher.js:20:34)
+2026-12-07T16:08:14.2872856Z     mutate (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/src/core/workbuddy-static-publisher.js:246:7)
+2026-12-07T16:08:14.2873347Z     process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-07T16:08:14.2873914Z     async TestContext.<anonymous> (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/workbuddy-static-publisher.test.js:457:20)
+2026-12-07T16:08:14.2874428Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-12-07T16:08:14.2874796Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-12-07T16:08:14.2875072Z   ...

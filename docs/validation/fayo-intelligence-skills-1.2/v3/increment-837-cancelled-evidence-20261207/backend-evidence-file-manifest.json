@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "scope": "Only backend/coverage/original head-push evidence collected by repo_status; browser files maintained independently. Final receipt excluded to avoid a circular hash.",
+  "head": "59017ad0178091daa6650961b8d513c9ba239bbf",
+  "tree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+  "files": [
+    {
+      "path": "verify-web.log",
+      "bytes": 72727,
+      "sha256": "975bfe8998b04d0c0884680dd5c5ba2a229135f02778afdee49ffd6661117e05"
+    },
+    {
+      "path": "a-share-session-data-quality.log",
+      "bytes": 47391,
+      "sha256": "f80f27c8de956cd48cd90f225a5a8035eab468111f454b61991701fb11bca4a9"
+    },
+    {
+      "path": "workbuddy-readonly-audit.log",
+      "bytes": 20672,
+      "sha256": "b84c178e316fcb52ef67617d548e70309722d4b76fcd7dcfd2589b8e3c28497d"
+    },
+    {
+      "path": "cloud-records-cas-client.log",
+      "bytes": 21212,
+      "sha256": "6bfddd82a0ae233f5cae8abe273992163595fa2aabcda8f47ba3288b43130535"
+    },
+    {
+      "path": "cloud-records-ledger-anchor-audit.log",
+      "bytes": 18384,
+      "sha256": "1ae801630feef4c07d89f66559304866717cdb5396e9f475da023dc756c9ef6e"
+    },
+    {
+      "path": "cloud-records-backup-preflight.log",
+      "bytes": 18010,
+      "sha256": "e4ce6b7d15d6b844d40b027ba0c2c151861acb0adcfeb1b66278f12d4ed28b3a"
+    },
+    {
+      "path": "cloud-records-real-login.log",
+      "bytes": 15094,
+      "sha256": "59fc6f7cf07e601239c6d0f87f822100de427bd142eb2320038a7667a0520e71"
+    },
+    {
+      "path": "verify.log",
+      "bytes": 6330318,
+      "sha256": "50a8c848709bee5d93bba870fdde4115c6efacc15f0f9fc58a6dc703def29e7c"
+    },
+    {
+      "path": "cloud-records-http-auth.log",
+      "bytes": 20912,
+      "sha256": "74aac6d3c538fc975eb151e2d6523fa7204f5a16fb8ef39cf636d699e2396c85"
+    },
+    {
+      "path": "cloud-records-cas.log",
+      "bytes": 22808,
+      "sha256": "0c7c8e362fb5b7731bef716b42e73bcb289c34d15b559ab7d79ab3b94812f47c"
+    },
+    {
+      "path": "multi-source-data-lineage.log",
+      "bytes": 87655,
+      "sha256": "6ac54326e32611e929f4c17ede58c8e74333ff666d0f48967e70815f50c0f311"
+    },
+    {
+      "path": "cloud-ledger-failclosed.log",
+      "bytes": 17886,
+      "sha256": "11e8d9b41701d5abade269b9f18997adda142dc2900303d8949b5fc7c4cea310"
+    },
+    {
+      "path": "coverage.log",
+      "bytes": 13610,
+      "sha256": "565ccd2c6111b73cf4b043acee74d7cdc6aceb7cc48f0add7cf1702ff45caad0"
+    },
+    {
+      "path": "smoke-select.log",
+      "bytes": 4797,
+      "sha256": "bfdf8dc43e9390d0fabd36c9382fc61bee010714e0f1869a15732c3d5307b59d"
+    },
+    {
+      "path": "smoke-base.log",
+      "bytes": 31100,
+      "sha256": "d1c65c5aeabd6fd94484ad23a4b371c89b5d99a59d8d465c5c5cc008184e394d"
+    },
+    {
+      "path": "smoke-head.log",
+      "bytes": 50548,
+      "sha256": "b56a5501088d7f3291cb9bdba9413b13b931801ad46162028abe72541ced564a"
+    },
+    {
+      "path": "smoke-evidence.log",
+      "bytes": 4681,
+      "sha256": "daaccfa3d4a77be07be236938186d32419dafc1f027a1e65ae73e44b85c71ca1"
+    },
+    {
+      "path": "backend-raw-source-lengths.json",
+      "bytes": 1736,
+      "sha256": "7dbe2a503fb0d4e248d6ca1eb33576843a64f03f3c1d1147a33ddbbf91071380"
+    },
+    {
+      "path": "backend-remote-metadata.json",
+      "bytes": 217079,
+      "sha256": "afe1679d488127574ad7acd4d220fe6bd2c87d30a3fa2183a13e43301e4ba30a"
+    },
+    {
+      "path": "backend-job-log-manifest.json",
+      "bytes": 17481,
+      "sha256": "92c95e57804df0ba765b2ab90cc6d95b00eb86ec84f0696feec373d64b6ab80c"
+    },
+    {
+      "path": "backend-downloaded-artifacts-manifest.json",
+      "bytes": 1617,
+      "sha256": "fb1a419ed2eb855bdefff214b3bf4f37569e8dc2f8dfbd3f84cb28aa4846c8c8"
+    },
+    {
+      "path": "backend-source-v6-ci.yml",
+      "bytes": 25364,
+      "sha256": "4c9cea7df6260a29b9c4e927c27cdf45987679ea9e6f36d3987201ff2e39fc27"
+    },
+    {
+      "path": "backend-source-v6-per-commit-smoke.yml",
+      "bytes": 7627,
+      "sha256": "8f521821e2b2bbfa20ceebfc99054225a83a0ae37e5db8477633ee8ba2439ddd"
+    },
+    {
+      "path": "backend-source-v6-pr-commit-coverage.yml",
+      "bytes": 1654,
+      "sha256": "0a26497f351b185032d7e72915abed977227131333b2ca18a297026dfc09a1a0"
+    },
+    {
+      "path": "backend-completion.zip",
+      "bytes": 1790,
+      "sha256": "e98ab1a7d9a1b8f73292494813574c6bd52e7a39b592c02c1c346b7f6a99cf87"
+    },
+    {
+      "path": "backend-scoped.zip",
+      "bytes": 5341,
+      "sha256": "84a526178859ed6103084a4ebc655d187b8b0a83e212f7677f65373619fcaa46"
+    },
+    {
+      "path": "backend-completion/report-backend.json",
+      "bytes": 17300,
+      "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+    },
+    {
+      "path": "backend-scoped/cache-backend/receipt.json",
+      "bytes": 1470,
+      "sha256": "ec6a0619f45fbd79538ab5f8d804221e530b48af041b252928a81c31a06b9a4e"
+    },
+    {
+      "path": "backend-scoped/identity-backend.json",
+      "bytes": 1170,
+      "sha256": "0f027a975b6e1b95f3730d916f944299838f2b64ad47a296085540a8b0e101d8"
+    },
+    {
+      "path": "backend-scoped/plan.json",
+      "bytes": 16397,
+      "sha256": "1390aa02244f93e0116aac462f0d091cae780b8cfcadc58704217d8f16b3a89f"
+    },
+    {
+      "path": "backend-scoped/report-backend.json",
+      "bytes": 17300,
+      "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+    },
+    {
+      "path": "backend-scoped/reuse-backend.json",
+      "bytes": 99,
+      "sha256": "df540b84fd7fec53ea9995850b2dad641970963b27cc492269334bf7101a314d"
+    },
+    {
+      "path": "backend-scoped/started.json",
+      "bytes": 26,
+      "sha256": "28e414c1f656c41660202134c5bfa03dc135093afe1e1fe2069fdc0f781bae2d"
+    }
+  ]
+}

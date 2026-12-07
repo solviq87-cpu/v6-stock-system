@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "clientDate": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "scope": "原41总纲原PR837接续，不执行原141专项",
+  "preparedFromHead": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "inheritedDev": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "inheritedDevTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+  "formalAtPreparation": 18,
+  "conditionalIds": [
+    "B01",
+    "B06",
+    "C06",
+    "F04",
+    "F08"
+  ],
+  "registeredAfterConditions": 23,
+  "remainingAfterConditions": 18,
+  "newOriginalTaskIds": 0,
+  "effectiveOn": "本登记仅在原PR #837最终准确头的原必需门禁、实际完整步骤、独立审查及正常expected-head同树合并均完成，且F08对应正式前端文件已实际提供后生效；生效前主线仍18/41、余23。合并后仅这五项生效为23/41、余18。准确head、测试merge/tree、实际jobs/steps与实际merge/tree在PR正文及不可变正常merge提交中绑定。",
+  "ledgerPrecedent": {
+    "pr": 836,
+    "candidateHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "meaning": "原候选提交先登记合并后状态，以effectiveOn限定完整准确头门禁及正常合并后才生效。"
+  },
+  "original141": {
+    "inheritedOnly": true,
+    "ledgerChangedRelativeToCurrentDev": false,
+    "authority": "../LINKAGE_1_4_MATRIX.md",
+    "inheritedMerge": "826e3aaf58915040982df5762f65d0d2b45b61f1"
+  },
+  "curlRepair": {
+    "receipt": "increment-837-curl-drain-20261208/receipt.json",
+    "cause": "测试临时转发子进程使用process.exit提前退出可能丢失尚未排空stdout；改exitCode保持原退出码并等待排空。",
+    "actualCiLostByteCountKnown": false,
+    "productionSourceChanged": false,
+    "businessDeadlinesChanged": false,
+    "capacityRegression": {
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "skip": 0
+    },
+    "oldFailureAndSetupFailuresRetained": true
+  },
+  "D01": {
+    "accepted": false,
+    "newCount": 0,
+    "receipt": "increment-d01-moving-average-20261208/receipt.json",
+    "reusedIndependentMath": "increment-d01-rsrs-fracdiff-recheck-20261208/review.json",
+    "targetedRegression": {
+      "tests": 62,
+      "pass": 62,
+      "fail": 0,
+      "skip": 0
+    },
+    "specializedSubset": {
+      "tests": 12,
+      "pass": 12
+    },
+    "testCountsNotAddedAcrossOverlappingRuns": true,
+    "capacity": [
+      {
+        "input": "20x300",
+        "allS2Bars": 6000,
+        "eventBytes": 364861,
+        "commonPerSecurity": 243
+      },
+      {
+        "input": "10x600",
+        "allS2Bars": 6000,
+        "eventBytes": 194983,
+        "commonPerSecurity": 543
+      }
+    ],
+    "originalPrivateEventBudget": 2097152,
+    "eventBudgetChanged": false,
+    "summaryIncludesAllInput": true,
+    "independentContribution": "not-established",
+    "remaining": "既有滤波/Kalman/EMA、RSRS及分数阶差分数学证据继承；本次DEMA/TEMA完成独立算术、共同成熟窗口、缺口/公司行为/字段级可知时间、原诊断接线和私有读回，仍为research-not-promoted。其余八种均线KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/ZLEMA/T3、MAMA/FAMA/Hilbert的具名研究处置及真实独立同窗贡献仍未完成。本批合成响应、跟踪误差与容量检查不证明金融增益、完整交易日历或PIT认证。",
+    "nextOriginalAction": "沿原D01/S2-A01及S2-A05保留具名候选、公式/种子/预热和已有简单基线，继承本批已验部分；只在已有合法共同样本与原冻结评估条件齐备后比较独立贡献。没有证据时保持研究未知，不重复实现已有公式或自动晋级。"
+  },
+  "frontend": {
+    "name": "fayo-static-artifact.html",
+    "localPath": "/workspace/scratch/aee6c3340994/deliverables/fayo-static-artifact.html",
+    "bytes": 2093463,
+    "sha256": "b4ad6e53d78c793015213867ea4ce39c5b424efc6a3d59fb47fc0d4b8e01cfc4",
+    "originalBrowserReceipt": "increment-resume-20261208/inherited-835-static-browser.json",
+    "originalBrowserReceiptSha256": "e5e04c2babd1ce1a9f6a30ea0513ef1c305ea8ae3de5bed0710f34a2fbe5ee2c",
+    "sourceRelativeRoot": "V6_BO/public/nova",
+    "declaredSourceFiles": 123,
+    "exactCurrentSourceMatches": 123,
+    "mismatches": [],
+    "htmlBudgetBytes": 8388608,
+    "releaseReserveBytes": 1024,
+    "remainingBytesAfterReserve": 6294121,
+    "actualFixtureBrowserWidths": [
+      390,
+      1440
+    ],
+    "newBuildPerformed": false,
+    "reusedExistingVerifiedArtifact": true,
+    "artifactBytesCommittedInThisDirectory": false,
+    "delivery": "The exact frontend file was provided in this continuation, revised to the inherited835 version; final candidate gates and merge are still required. It depends on the existing backend and was not published to production.",
+    "exclusions": [
+      "not V6_WEB/workbuddy/index.html",
+      "not a backend deployment archive",
+      "not a complete private-data backup",
+      "not actual phone or live-market certification"
+    ],
+    "sourceCommit": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+    "sourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546"
+  },
+  "sourceRecovery": {
+    "stageOne65": {
+      "name": "FAYO_第一阶段65节_用户原文.txt",
+      "libraryFileId": "libfile_fde3_f-e3cc41f661a0819181ecfdacb136de96_b6829653d1688191a88cb201bee2a1eb",
+      "bytes": 45252,
+      "lines": 1516,
+      "continuousSections": 65,
+      "meaning": "已定位完整保存稿；不以文件名认证原始聊天逐字真实性，不新增65任务。",
+      "originalOwner": "A01"
+    },
+    "otherFullSiteOriginal": {
+      "found": false,
+      "date": "unconfirmed",
+      "knownScopeContinuesUnder": [
+        "D07",
+        "E02",
+        "F05",
+        "F06"
+      ],
+      "inventedOriginalRows": 0
+    }
+  },
+  "inheritedOriginalScopes": {
+    "radar": "原R01-R24独立；#831软件23/24，R24生产条件仍待，不能跨分母相加。",
+    "historicalStageSizes": [
+      65,
+      136,
+      144
+    ],
+    "stageFour": 120,
+    "legacyGroups": {
+      "originalIds": 305,
+      "summaryEntrances": 40,
+      "capabilities": 117
+    },
+    "originalScopeCountsAreNotAdditionalAcceptedTasks": true
+  },
+  "operations": {
+    "productionDeployments": 0,
+    "restarts": 0,
+    "realNotifications": 0,
+    "realTrades": 0,
+    "newProvidersEnabled": 0,
+    "newProviderRequests": 0,
+    "newFees": 0
+  },
+  "finalExactHeadReceiptLocation": "原PR837正文及不可变正常merge提交：绑定head/tested merge/tree/jobs/steps/actual merge同树，不自引未来commit。",
+  "combinedLocalVerification": {
+    "command": "node --test tests/research-stage2-moving-averages.test.js tests/evolution-statistics.test.js tests/evolution-workflow-diagnostic-version.test.js tests/research-stage4-indicator-failure.test.js tests/research-stage4-indicators-a.test.js tests/research-stage4-indicators-a2.test.js tests/workbuddy-static-publisher.test.js",
+    "workingDirectory": "V6_BO",
+    "tests": 115,
+    "pass": 115,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "report": "combined-targeted.tap",
+    "reportSha256": "b095a4c74d50d37624a7047796078aefa21faf635b6d3b4cfdf2d053d117aa8d",
+    "doesNotReplaceFinalCI": true
+  }
+}

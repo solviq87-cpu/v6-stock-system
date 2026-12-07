@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: S2-A01 DEMA/TEMA match independent closed convolution over constant, step, ramp, noise and jump paths
+ok 1 - S2-A01 DEMA/TEMA match independent closed convolution over constant, step, ramp, noise and jump paths
+  ---
+  duration_ms: 69.209139
+  type: 'test'
+  ...
+# Subtest: analytic step, ramp and alternating-frequency checks expose response versus noise tradeoffs
+ok 2 - analytic step, ramp and alternating-frequency checks expose response versus noise tradeoffs
+  ---
+  duration_ms: 1.99607
+  type: 'test'
+  ...
+# Subtest: each level restarts only after its own contiguous warmup following a missing observation
+ok 3 - each level restarts only after its own contiguous warmup following a missing observation
+  ---
+  duration_ms: 10.046246
+  type: 'test'
+  ...
+# Subtest: period one is exact identity and arithmetic overflow cannot leak a nonfinite or stale current value
+ok 4 - period one is exact identity and arithmetic overflow cannot leak a nonfinite or stale current value
+  ---
+  duration_ms: 6.006508
+  type: 'test'
+  ...
+# Subtest: all methods compare the same mature dates, with gaps excluded from adjacent differences
+ok 5 - all methods compare the same mature dates, with gaps excluded from adjacent differences
+  ---
+  duration_ms: 2.333622
+  type: 'test'
+  ...
+# Subtest: the query cutoff and unavailable clocks prevent future append or late-price leakage
+ok 6 - the query cutoff and unavailable clocks prevent future append or late-price leakage
+  ---
+  duration_ms: 5.649023
+  type: 'test'
+  ...
+# Subtest: per-field clocks retained by the original evidenceBars consumer cannot backdate prices or trading metadata
+ok 7 - per-field clocks retained by the original evidenceBars consumer cannot backdate prices or trading metadata
+  ---
+  duration_ms: 90.381621
+  type: 'test'
+  ...
+# Subtest: suspension, zero volume, incomplete data, unknown clocks and mixed bases reset instead of filling
+ok 8 - suspension, zero volume, incomplete data, unknown clocks and mixed bases reset instead of filling
+  ---
+  duration_ms: 4.617798
+  type: 'test'
+  ...
+# Subtest: original finality, withdrawal, conflict and unusable declarations survive the archive adapter as gaps
+ok 9 - original finality, withdrawal, conflict and unusable declarations survive the archive adapter as gaps
+  ---
+  duration_ms: 17.330015
+  type: 'test'
+  ...
+# Subtest: explicit malformed volume and bar metadata remain unknown without inventing a requirement for omitted fields
+ok 10 - explicit malformed volume and bar metadata remain unknown without inventing a requirement for omitted fields
+  ---
+  duration_ms: 35.222974
+  type: 'test'
+  ...
+# Subtest: the original cash-and-shares object is a reset boundary, with unknown event metadata kept unavailable
+ok 11 - the original cash-and-shares object is a reset boundary, with unknown event metadata kept unavailable
+  ---
+  duration_ms: 29.570016
+  type: 'test'
+  ...
+# Subtest: the original private diagnostic producer and readback retain S2-A01 without replacing S4-A01
+ok 12 - the original private diagnostic producer and readback retain S2-A01 without replacing S4-A01
+  ---
+  duration_ms: 968.057943
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1530.455071

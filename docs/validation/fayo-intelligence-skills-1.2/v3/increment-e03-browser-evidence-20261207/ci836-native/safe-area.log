@@ -1,0 +1,257 @@
+{
+  "browser": "158.0.8127.88",
+  "portrait": {
+    "width": 390,
+    "height": 844,
+    "insets": {
+      "top": 44,
+      "left": 12,
+      "right": 8,
+      "bottom": 34
+    },
+    "controls": [
+      {
+        "label": "搜索股票与功能",
+        "x": 222,
+        "y": 72.5,
+        "top": 50.5,
+        "left": 200,
+        "right": 244,
+        "bottom": 94.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "刷新云端数据",
+        "x": 268,
+        "y": 72.5,
+        "top": 50.5,
+        "left": 246,
+        "right": 290,
+        "bottom": 94.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "资讯与通知",
+        "x": 314,
+        "y": 72.5,
+        "top": 50.5,
+        "left": 292,
+        "right": 336,
+        "bottom": 94.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "账户与授权",
+        "x": 360,
+        "y": 72.5,
+        "top": 50.5,
+        "left": 338,
+        "right": 382,
+        "bottom": 94.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "首页",
+        "x": 48.1953125,
+        "y": 782,
+        "top": 758,
+        "left": 12,
+        "right": 84.390625,
+        "bottom": 806,
+        "width": 72.390625,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "行情",
+        "x": 122.59375,
+        "y": 782,
+        "top": 758,
+        "left": 86.390625,
+        "right": 158.796875,
+        "bottom": 806,
+        "width": 72.40625,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "选股",
+        "x": 196.9921875,
+        "y": 782,
+        "top": 758,
+        "left": 160.796875,
+        "right": 233.1875,
+        "bottom": 806,
+        "width": 72.390625,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "资产",
+        "x": 271.390625,
+        "y": 782,
+        "top": 758,
+        "left": 235.1875,
+        "right": 307.59375,
+        "bottom": 806,
+        "width": 72.40625,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "全部",
+        "x": 345.796875,
+        "y": 782,
+        "top": 758,
+        "left": 309.59375,
+        "right": 382,
+        "bottom": 806,
+        "width": 72.40625,
+        "height": 48,
+        "hit": true
+      }
+    ],
+    "tappedSearch": true
+  },
+  "landscape": {
+    "width": 844,
+    "height": 390,
+    "insets": {
+      "top": 8,
+      "left": 44,
+      "right": 34,
+      "bottom": 14
+    },
+    "controls": [
+      {
+        "label": "搜索股票与功能",
+        "x": 650,
+        "y": 36.5,
+        "top": 14.5,
+        "left": 628,
+        "right": 672,
+        "bottom": 58.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "刷新云端数据",
+        "x": 696,
+        "y": 36.5,
+        "top": 14.5,
+        "left": 674,
+        "right": 718,
+        "bottom": 58.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "资讯与通知",
+        "x": 742,
+        "y": 36.5,
+        "top": 14.5,
+        "left": 720,
+        "right": 764,
+        "bottom": 58.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "账户与授权",
+        "x": 788,
+        "y": 36.5,
+        "top": 14.5,
+        "left": 766,
+        "right": 810,
+        "bottom": 58.5,
+        "width": 44,
+        "height": 44,
+        "hit": true
+      },
+      {
+        "label": "首页",
+        "x": 119.796875,
+        "y": 348,
+        "top": 324,
+        "left": 44,
+        "right": 195.59375,
+        "bottom": 372,
+        "width": 151.59375,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "行情",
+        "x": 273.390625,
+        "y": 348,
+        "top": 324,
+        "left": 197.59375,
+        "right": 349.1875,
+        "bottom": 372,
+        "width": 151.59375,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "选股",
+        "x": 426.9921875,
+        "y": 348,
+        "top": 324,
+        "left": 351.1875,
+        "right": 502.796875,
+        "bottom": 372,
+        "width": 151.609375,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "资产",
+        "x": 580.59375,
+        "y": 348,
+        "top": 324,
+        "left": 504.796875,
+        "right": 656.390625,
+        "bottom": 372,
+        "width": 151.59375,
+        "height": 48,
+        "hit": true
+      },
+      {
+        "label": "全部",
+        "x": 734.1953125,
+        "y": 348,
+        "top": 324,
+        "left": 658.390625,
+        "right": 810,
+        "bottom": 372,
+        "width": 151.609375,
+        "height": 48,
+        "hit": true
+      }
+    ],
+    "tappedSearch": true
+  },
+  "closingReview": {
+    "colors": {
+      "foreground": "rgb(140, 30, 47)",
+      "background": "rgb(242, 238, 234)"
+    },
+    "checked": 297,
+    "pass": 291,
+    "fail": 0,
+    "unresolved": 6,
+    "exempt": 2
+  },
+  "scope": "Chromium emulation; local fixture HTTP; physical device unverified"
+}

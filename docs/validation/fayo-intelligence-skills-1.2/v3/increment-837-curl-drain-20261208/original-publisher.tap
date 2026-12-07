@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: inspect and health prove exact marked SHA/root; snapshot excludes private page bytes
+ok 1 - inspect and health prove exact marked SHA/root; snapshot excludes private page bytes
+  ---
+  duration_ms: 14.108904
+  type: 'test'
+  ...
+# Subtest: JSON transport and decoded HTML enforce independent finite budgets
+ok 2 - JSON transport and decoded HTML enforce independent finite budgets
+  ---
+  duration_ms: 890.697447
+  type: 'test'
+  ...
+# Subtest: apply snapshots encrypted prior HTML, verifies published root and returns evidence receipt
+ok 3 - apply snapshots encrypted prior HTML, verifies published root and returns evidence receipt
+  ---
+  duration_ms: 29.643176
+  type: 'test'
+  ...
+# Subtest: no-op verified existing candidate performs no POST
+ok 4 - no-op verified existing candidate performs no POST
+  ---
+  duration_ms: 13.449158
+  type: 'test'
+  ...
+# Subtest: expectation builds trusted bytes; another valid artifact with same SHA is rejected
+ok 5 - expectation builds trusted bytes; another valid artifact with same SHA is rejected
+  ---
+  duration_ms: 12.192624
+  type: 'test'
+  ...
+# Subtest: same-SHA foreign previous artifact and forged target descriptor block writes
+ok 6 - same-SHA foreign previous artifact and forged target descriptor block writes
+  ---
+  duration_ms: 20.144861
+  type: 'test'
+  ...
+# Subtest: rollback never accepts or overwrites a foreign artifact with either recorded SHA
+ok 7 - rollback never accepts or overwrites a foreign artifact with either recorded SHA
+  ---
+  duration_ms: 32.423669
+  type: 'test'
+  ...
+# Subtest: unknown legacy current cannot be assigned an invented SHA
+ok 8 - unknown legacy current cannot be assigned an invented SHA
+  ---
+  duration_ms: 13.337197
+  type: 'test'
+  ...
+# Subtest: legacy bootstrap requires exact explicit hash; backup hides old hardcoded credential
+ok 9 - legacy bootstrap requires exact explicit hash; backup hides old hardcoded credential
+  ---
+  duration_ms: 45.135545
+  type: 'test'
+  ...
+# Subtest: bootstrap partial write failure restores the exact encrypted legacy snapshot once
+ok 10 - bootstrap partial write failure restores the exact encrypted legacy snapshot once
+  ---
+  duration_ms: 16.482271
+  type: 'test'
+  ...
+# Subtest: bootstrap partial failure never overwrites a foreign manual update
+ok 11 - bootstrap partial failure never overwrites a foreign manual update
+  ---
+  duration_ms: 12.564802
+  type: 'test'
+  ...
+# Subtest: explicit legacy recovery survives restart and source outage, including malformed current markers
+ok 12 - explicit legacy recovery survives restart and source outage, including malformed current markers
+  ---
+  duration_ms: 14.882272
+  type: 'test'
+  ...
+# Subtest: legacy recovery requires both full preimages and never overwrites a different actual page
+ok 13 - legacy recovery requires both full preimages and never overwrites a different actual page
+  ---
+  duration_ms: 29.700085
+  type: 'test'
+  ...
+# Subtest: legacy recovery rejects authenticated marked snapshots and forged encrypted backups
+ok 14 - legacy recovery rejects authenticated marked snapshots and forged encrypted backups
+  ---
+  duration_ms: 19.064202
+  type: 'test'
+  ...
+# Subtest: legacy recovery final read rejects a foreign update before restoring
+ok 15 - legacy recovery final read rejects a foreign update before restoring
+  ---
+  duration_ms: 12.880754
+  type: 'test'
+  ...
+# Subtest: rollback after process restart restores only the verified encrypted previous SHA
+ok 16 - rollback after process restart restores only the verified encrypted previous SHA
+  ---
+  duration_ms: 15.972357
+  type: 'test'
+  ...
+# Subtest: restarted rollback uses exact authenticated local snapshot during a complete source outage
+ok 17 - restarted rollback uses exact authenticated local snapshot during a complete source outage
+  ---
+  duration_ms: 19.581852
+  type: 'test'
+  ...
+# Subtest: persisted coordinator transaction recovers and rolls back with source completely offline
+ok 18 - persisted coordinator transaction recovers and rolls back with source completely offline
+  ---
+  duration_ms: 26.597566
+  type: 'test'
+  ...
+# Subtest: artifact cache is bounded and never caches branch or deployed target evidence
+ok 19 - artifact cache is bounded and never caches branch or deployed target evidence
+  ---
+  duration_ms: 4.548501
+  type: 'test'
+  ...
+# Subtest: tampered encrypted snapshot blocks rollback without any POST
+ok 20 - tampered encrypted snapshot blocks rollback without any POST
+  ---
+  duration_ms: 11.702893
+  type: 'test'
+  ...
+# Subtest: wrong decryption credential and missing snapshots block rollback
+ok 21 - wrong decryption credential and missing snapshots block rollback
+  ---
+  duration_ms: 15.764644
+  type: 'test'
+  ...
+# Subtest: oversized encrypted snapshot is rejected before reading or publishing it
+ok 22 - oversized encrypted snapshot is rejected before reading or publishing it
+  ---
+  duration_ms: 11.928511
+  type: 'test'
+  ...
+# Subtest: foreign target changes block both apply and rollback
+ok 23 - foreign target changes block both apply and rollback
+  ---
+  duration_ms: 13.946382
+  type: 'test'
+  ...
+# Subtest: change between snapshot and write is caught by final read check
+ok 24 - change between snapshot and write is caught by final read check
+  ---
+  duration_ms: 9.618192
+  type: 'test'
+  ...
+# Subtest: unhealthy or mismatched root blocks writes and fabricated receipts
+ok 25 - unhealthy or mismatched root blocks writes and fabricated receipts
+  ---
+  duration_ms: 8.300082
+  type: 'test'
+  ...
+# Subtest: failed POST or mismatched readback never returns a publication receipt
+ok 26 - failed POST or mismatched readback never returns a publication receipt
+  ---
+  duration_ms: 30.263216
+  type: 'test'
+  ...
+# Subtest: transport exceptions redact runtime credentials and arbitrary server errors
+ok 27 - transport exceptions redact runtime credentials and arbitrary server errors
+  ---
+  duration_ms: 8.985373
+  type: 'test'
+  ...
+# Subtest: malformed release marker and oversized responses fail closed
+ok 28 - malformed release marker and oversized responses fail closed
+  ---
+  duration_ms: 11.896415
+  type: 'test'
+  ...
+# Subtest: public and symlink ancestor state directories are rejected before requests
+ok 29 - public and symlink ancestor state directories are rejected before requests
+  ---
+  duration_ms: 1.753784
+  type: 'test'
+  ...
+# Subtest: retention rejects invalid backup files and preserves all evidence without a write
+ok 30 - retention rejects invalid backup files and preserves all evidence without a write
+  ---
+  duration_ms: 13.590053
+  type: 'test'
+  ...
+# Subtest: more than 35 publications retain current, rollback predecessor and encrypted legacy within 32 backups
+ok 31 - more than 35 publications retain current, rollback predecessor and encrypted legacy within 32 backups
+  ---
+  duration_ms: 531.272261
+  type: 'test'
+  ...
+# Subtest: retention halts on authenticated backup tampering rather than deleting it
+ok 32 - retention halts on authenticated backup tampering rather than deleting it
+  ---
+  duration_ms: 344.318977
+  type: 'test'
+  ...
+# Subtest: same-process overlapping mutations are rejected before duplicate remote writes
+ok 33 - same-process overlapping mutations are rejected before duplicate remote writes
+  ---
+  duration_ms: 11.311117
+  type: 'test'
+  ...
+# Subtest: default curl transport passes credential URL only through stdin and rejects redirects
+ok 34 - default curl transport passes credential URL only through stdin and rejects redirects
+  ---
+  duration_ms: 234.657522
+  type: 'test'
+  ...
+# Subtest: an early HTTP 200 cannot hide an incomplete publication input pipe
+ok 35 - an early HTTP 200 cannot hide an incomplete publication input pipe
+  ---
+  duration_ms: 915.464427
+  type: 'test'
+  ...
+# Subtest: real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+ok 36 - real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding
+  ---
+  duration_ms: 8062.18732
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11685.429458

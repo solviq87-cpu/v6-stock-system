@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+  "baseTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+  "worktree": "/workspace/scratch/8f1e751c040a/d01-followup",
+  "candidateState": "uncommitted-test-only-candidate",
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "runtime": "v24.22.3",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/research-stage4-indicators-a.test.js",
+    "tests/research-stage4-indicators-a2.test.js"
+  ],
+  "cwd": "/workspace/scratch/8f1e751c040a/d01-followup/V6_BO",
+  "startedAtUTC": "2026-12-07T15:35:43.089365+00:00",
+  "elapsedSeconds": 0.42927289600265794,
+  "exitCode": 0,
+  "logPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/directed.tap",
+  "logSha256": "23a53342a96a90235ce9264831630ba301eaa92da88e22ac567848ea2f6590e0",
+  "logBytes": 6365,
+  "diffCheck": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "cwd": "/workspace/scratch/8f1e751c040a/d01-followup",
+    "exitCode": 0,
+    "logPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/diff-check.log"
+  },
+  "patchPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/d01-independent-math.patch",
+  "patchSha256": "a199083119d0ffdf59921f42a297c184070d830392a2d7ba28d6ac440e739335",
+  "sourceFiles": [
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "baseBytes": 7100,
+      "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+      "bytes": 11430,
+      "sha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+      "originalBytesRetainedAsExactPrefix": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "baseBytes": 14239,
+      "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "bytes": 17675,
+      "sha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+      "originalBytesRetainedAsExactPrefix": true
+    }
+  ],
+  "runtimeAlgorithmChanged": false,
+  "newImplementationFailureClaimed": false,
+  "committed": false,
+  "pushed": false,
+  "fullCIExecutedByThisCheck": false
+}

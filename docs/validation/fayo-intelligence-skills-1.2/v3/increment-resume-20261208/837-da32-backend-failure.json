@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "head": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "base": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "testedMerge": "b8dbf90627169658eb7602979d8bf072bc6db6c7",
+  "tree": "555e28399f73c4097526a5fd8b55aa1e92d25315",
+  "runId": 47860735102,
+  "jobId": 146774380051,
+  "conclusion": "failure",
+  "native": {
+    "tests": 14825,
+    "pass": 14824,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "failedTest": "real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding",
+  "failureCode": "request-failed",
+  "downstreamOriginalBusinessSteps": "skipped after native failure; not certified",
+  "rawLog": "837-da32-backend-failure.log.json",
+  "rawLogSha256": "e122d43d1e9f5fab8de6876737f7764393aae9bddc24331e23335333879afd23",
+  "oldResultReusedForAcceptance": false
+}

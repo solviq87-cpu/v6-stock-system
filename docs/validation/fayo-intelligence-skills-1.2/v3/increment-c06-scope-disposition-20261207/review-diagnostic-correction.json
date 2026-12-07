@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "originalId": "41-C06",
+  "kind": "reviewer-interpretation-correction-no-rerun",
+  "recordedAtBeijing": "2026-12-07T22:54:47.772766+08:00",
+  "conclusion": "The preliminary claim of double-escaped regex and newline in the saved script was a reviewer misreading of nested tool-output JSON escaping. Direct source-byte and JavaScript regex checks disprove that claim. No original capture defect is established.",
+  "retractedClaim": "Saved regex cannot match six-digit journal filenames and saved newline would append literal backslash-n.",
+  "confirmedFacts": {
+    "script": {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-scope-disposition-20261207/c06-scope-readback.cjs",
+      "bytes": 6898,
+      "sha256": "ebf102dbec3fb6a1c0afbc1eadf1c6a1ab46ed11027c50d6a7ab8ca687756d55"
+    },
+    "regexPatternHex": "5e5c647b367d5c2e6a736f6e24",
+    "regexPatternCodepoints": [
+      94,
+      92,
+      100,
+      123,
+      54,
+      125,
+      92,
+      46,
+      106,
+      115,
+      111,
+      110,
+      36
+    ],
+    "javascriptRegexMatches": {
+      "000001.json": true,
+      "000002.json": true
+    },
+    "regexSemanticsToolChunk": "8d10ef",
+    "directByteToolChunk": "bd98c8",
+    "newlineSourceHex": "5c6e",
+    "newlineDecodedValueHex": "0a",
+    "existingOutputFinalTwoBytesHex": "7d0a",
+    "outputJsonValid": true,
+    "savedScriptEqualsReceiptHeredocBodyWithFinalNewline": true
+  },
+  "diagnosticCorrection": "The first semantic diagnostic included a hard-coded suffix value that reflected the mistaken hypothesis. It was not a value evaluated from the saved script. Direct source hex 5c6e decodes to 0a, matching the preserved output.",
+  "provenanceLimit": "This review compared the existing saved script and retrospective receipt, not an independently recovered raw original tool transcript. It does not create a new claim that the original tool command has been independently re-captured.",
+  "journalEvidenceLimit": {
+    "originalExecutionToolChunk": "239b03",
+    "originalStdoutReportedEventCount": 2,
+    "scopeReviewRecordedEventCount": 2,
+    "preservedOutputHasIdempotencyBoolean": true,
+    "preservedOutputHasChangedInputRejectionBoolean": true,
+    "preservedOutputIncludesJournalHashArray": false,
+    "temporaryJournalAlreadyRemoved": true,
+    "rawSnapshotMechanism": "Saved script computes SHA256 for six-digit JSON files; research-workspace-store validates that exact sequential naming and runRegisteredExperiment writes registration and result before the snapshot. Registration was read successfully before raw().",
+    "limitation": "The two original temporary journal files and their individual hash array are not available for a fresh read. Do not describe the output JSON as retaining that array."
+  },
+  "unchangedOriginalEvidence": [
+    {
+      "relativePath": "review-c06-scope.json",
+      "bytes": 21224,
+      "sha256": "366ccdd5463f4cd0cc3942a32c1c1c0712c56582bdcc9677e4969cfdd2968379",
+      "manifestMatches": true,
+      "originalScratchPath": "/workspace/scratch/8f1e751c040a/review-c06-scope.json",
+      "matchesOriginalScratchBytes": true
+    },
+    {
+      "relativePath": "c06-scope-readback.json",
+      "bytes": 12902,
+      "sha256": "2510087a02fa1b881429a2a1b5699292877ad394bd0032c7127d30d407496865",
+      "manifestMatches": true,
+      "originalScratchPath": "/workspace/scratch/8f1e751c040a/c06-scope-readback.json",
+      "matchesOriginalScratchBytes": true
+    },
+    {
+      "relativePath": "c06-scope-readback.cjs",
+      "bytes": 6898,
+      "sha256": "ebf102dbec3fb6a1c0afbc1eadf1c6a1ab46ed11027c50d6a7ab8ca687756d55",
+      "manifestMatches": true,
+      "originalScratchPath": "/workspace/scratch/8f1e751c040a/c06-scope-readback.cjs",
+      "matchesOriginalScratchBytes": true
+    },
+    {
+      "relativePath": "c06-scope-execution-receipt.json",
+      "bytes": 10295,
+      "sha256": "778d8525e83f272cf9bc1f7898e1f8f49465c4a613648796853217a27d5178ce",
+      "manifestMatches": true,
+      "originalScratchPath": "/workspace/scratch/8f1e751c040a/c06-scope-execution-receipt.json",
+      "matchesOriginalScratchBytes": true
+    },
+    {
+      "relativePath": "independent-review.json",
+      "bytes": 5087,
+      "sha256": "71e236de69b1044142fa63ede8697fa47b6c332cbc24ad0215dad9b51ffa3521",
+      "manifestMatches": true,
+      "originalScratchPath": "/workspace/scratch/8f1e751c040a/review-c06-independent-scope.json",
+      "matchesOriginalScratchBytes": true
+    }
+  ],
+  "operations": {
+    "originalScriptRerun": false,
+    "correctedScriptCreated": false,
+    "regressionSuitesRerun": false,
+    "repositoryWrites": false,
+    "originalEvidenceRewritten": false,
+    "newFeatureOrDefectCount": 0
+  }
+}

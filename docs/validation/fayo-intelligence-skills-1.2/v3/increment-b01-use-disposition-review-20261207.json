@@ -1,0 +1,4716 @@
+{
+  "schemaVersion": 1,
+  "originalWorkItem": "41-B01",
+  "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "createdAtUTC": "2026-12-07T15:33:31.361365+00:00",
+  "scope": "补充原用途/契约处置回执；只引用原两类身份和原准入表，不是第二权威注册表、真实数据准入或新增接口清单",
+  "authority": {
+    "registry": "V6_BO/config/data-source-registry-2026.json",
+    "admissionReconciliation": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+    "staticFunctionEvidence": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+    "originalInterfaces": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+    "newRuntimeAuthority": false
+  },
+  "originalExit": "合法可用、有限用途、待授权、拒绝逐项有原因；不把187静态函数当187接口。B01还要求核对独有用途和字段等契约范围。",
+  "summary": {
+    "originalZzshareIdentities": 68,
+    "zzshareDecisionRows": 68,
+    "staticFunctionPositions": 187,
+    "uniqueFunctionNames": 186,
+    "nonUnderscoreDefinitions": 104,
+    "internalUnderscoreDefinitions": 83,
+    "missingDescriptions": 30,
+    "missingDescriptionPublicDefinitions": 0,
+    "astockDecisionRows": 187,
+    "identityCoverageExact": true,
+    "eachIdentityOneDecision": true,
+    "sourceSegmentPositionsMatchAllOriginalAstRecords": true,
+    "families": 45,
+    "zzshareDispositions": {
+      "待授权且契约未证": 63,
+      "拒绝当前可用性（保留原失败）": 1,
+      "拒绝（原VIP范围）": 2,
+      "仅参考候选（数据仍待授权）": 2
+    },
+    "astockRoles": {
+      "internal-support": 83,
+      "transport-support": 4,
+      "code-utility": 12,
+      "public-candidate-function": 88
+    },
+    "astockDispositions": {
+      "仅代码参考/随原调用者处置": 83,
+      "仅代码参考": 10,
+      "重复/仅代码参考": 7,
+      "待授权且契约未证": 79,
+      "有限研究候选（仍未准入）": 6,
+      "仅代码参考（输入转换，不新增来源）": 1,
+      "拒绝当前可用性（保留原失败）": 1
+    },
+    "noDataSourceAdmitted": true
+  },
+  "assessment": {
+    "offlineDispositionCompleted": true,
+    "recommendation": "可按原B01处置层提交独立复核；许可/实发/真实覆盖/消费者准入未因此完成。仍未证的价值明确列为待定候选，不触发下一阶段请求。",
+    "formalAcceptanceDelta": 0,
+    "ledgerChanged": false,
+    "reason": "每个原接口/静态函数位置已绑定唯一用途族、理由、固定源和既有接收契约；重复、支持代码、有限候选、待授权未证和原拒绝分别记录。未知合同不假装已确认。",
+    "stillRequiresIndependentReview": true,
+    "doesNotCertify": [
+      "原始数据许可或持续免费",
+      "实际接口成功/实时性",
+      "历史PIT/完整覆盖",
+      "生产正式消费者",
+      "独立上游认证",
+      "统计/估值/筹码模型有效性"
+    ]
+  },
+  "interpretation": {
+    "prospectiveCandidate": "有限研究候选只说明未来可能用途；所有数据仍未准入，无调用/存储/训练/通知/交易授权。",
+    "sourceFacts": "declaredContractText是准确固定源docstring，包含上游自报实测及历史日期；这里只确认源码这样声明，不转为FAYO独立实测。",
+    "astBounds": "只解析AST和静态调用/URL/直接raise；动态分支、传递错误、来源独立性未据静态分析认证。",
+    "consumerRefs": "既有FAYO消费者/需求契约用于辨认重复与用途，不宣称新候选已接线。",
+    "helpers": "下划线和非下划线支持/纯计算定义都不是自动接口数；_macro_get两个位置保留不同身份，父调用链接不解除原歧义。",
+    "noValueEvidence": "缺独有价值证据保持未确认并暂停引入，不用安装/购买/请求来证明任务完成。"
+  },
+  "commonUnresolvedContracts": {
+    "publisher": "URL/主机重合只是线索，SDK不是独立数据发布者；同腾讯/东财/新浪不增加共识票。",
+    "rawDataPermission": "原MIT/Apache-2.0只覆盖代码许可证据；原始数据调用/留存/转发/训练/用途许可未知。",
+    "freeTier": "匿名/零key/HTTP200不是持续免费；未登记实际0费用不得称免费；VIP保持排除。",
+    "fieldsAndUnits": "族内说明与逐函数原声明保留；未说明列/币种/复权/分母/缩放保持unknown，不猜测补齐。",
+    "dates": "请求日、统计期、源发布时间、修订、首次可知、接收时间分开；不得用抓取时间倒填。",
+    "rangePaginationCoverage": "声明范围/单页/示例日期/条数不证明全量；市场/退市/交易状态/历史缺失保持未知。",
+    "errors": "原离线反例范围继承；禁止把空、0、未发布、权限错、限流和解析错合并，也不增加第二重试层。"
+  },
+  "families": {
+    "a_transport": {
+      "title": "连接与通用请求支持",
+      "disposition": "仅代码参考",
+      "incrementalUseDecision": "已有FAYO请求治理、限流和源身份；只参考连接释放/错误区分，禁止复制探活、并行回退或第二重试层。",
+      "contract": {
+        "fields": "连接/session/原始响应包装，不是独立业务字段源",
+        "units": "不适用；不能在传输层臆造单位",
+        "datesAndKnowledgeTime": "客户端耗时不等于报价或发布时点",
+        "historyPaginationCoverage": "连接探测和通用查询不证明任何证券/日期覆盖",
+        "errorsAndEmpty": "保留调用失败、认证、429/5xx和空响应区分；上游自身节流不是FAYO共享预算"
+      },
+      "existingConsumerRefs": [
+        "governor",
+        "lineage"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_code": {
+      "title": "代码和日历日期格式工具",
+      "disposition": "重复/仅代码参考",
+      "incrementalUseDecision": "与既有证券身份/中国日期工具重叠，保留边界参考，不增加来源或接口。",
+      "contract": {
+        "fields": "代码、市场标记或中国日期；不是证券存在、交易日开放或数据授权",
+        "units": "不适用",
+        "datesAndKnowledgeTime": "当前中国日期不证明开市；历史证券归属不能仅按当前前缀推断",
+        "historyPaginationCoverage": "上游聚宽不猜北交所后缀；可接受语法集合不等于市场完整覆盖",
+        "errorsAndEmpty": "格式拒绝只是代码行为，未执行上游；不改FAYO既有合法输入规则"
+      },
+      "existingConsumerRefs": [
+        "basic",
+        "calendar",
+        "lineage"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_quote": {
+      "title": "报价与K线候选",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "腾讯与既有腾讯上游重叠；北交所当前快照只作潜在范围补缺，均不增加独立票、不替换原快照。",
+      "contract": {
+        "fields": "OHLC、成交量额、原时间及证券；静态列/列表不证明实时报价",
+        "units": "腾讯K线分科创股/其他手、当日分钟整手及后续回填；不能统一乘100",
+        "datesAndKnowledgeTime": "必须保留原报价/交易日期、复权、最后可知时点；BSE禁止当前快照回填",
+        "historyPaginationCoverage": "腾讯分钟/日线窗口和北交所限制见逐函数固定说明；分页/停牌/缺失未实证",
+        "errorsAndEmpty": "源空表/错误/无交易与窗口结束须区分；原离线BSE反例仅继承其范围"
+      },
+      "existingConsumerRefs": [
+        "quote",
+        "history",
+        "evidence",
+        "basic"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_baidu": {
+      "title": "带均线的百度K线",
+      "disposition": "重复/仅代码参考",
+      "incrementalUseDecision": "自带MA5/10/20是上游便利描述；FAYO已有MA5/10/20计算，未证独有数据价值。拒绝以“独有均线”为由新增来源，仅保留格式/对照研究线索。",
+      "contract": {
+        "fields": "返回keys和分号分割rows，未构成FAYO typed OHLC/MA契约",
+        "units": "价格、量额、复权与MA分母/缺失窗口未确认",
+        "datesAndKnowledgeTime": "start_time/ktype参数不证明发布时间、时区、历史修订",
+        "historyPaginationCoverage": "只声明请求格式；日期范围、市场/ETF/北交所和分页完整性未证",
+        "errorsAndEmpty": "函数未显式核HTTP/business状态，get缺省可产空keys/rows；不能将非异常当有效数据"
+      },
+      "existingConsumerRefs": [
+        "pattern",
+        "ma20",
+        "history"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_daily_package": {
+      "title": "通达信单日盘后包",
+      "disposition": "有限研究候选（仍未准入）",
+      "incrementalUseDecision": "批量单日盘后归档有潜在取样效率价值，保留有限研究候选；不是已证全市场/全历史，也不是新独立报价票。",
+      "contract": {
+        "fields": "date/market/code/name/prev_close/OHLC/volume/amount；150字节cod、512字节md1仅固定格式事实",
+        "units": "上游说明个股股/元；特殊指数volume保留原值，禁止一概当股",
+        "datesAndKnowledgeTime": "日期为请求包日，不是发布或首次可知时间；不可据下载时刻倒填历史",
+        "historyPaginationCoverage": "上游仅举2022/2023日期，2021样例404；2022-05-06前无BJ文件，阈值不等于逐票完整性",
+        "errorsAndEmpty": "404抛ValueError；缺成员/坏ZIP/重复/非有限/低于阈值抛RuntimeError。未独立验证远端现状"
+      },
+      "existingConsumerRefs": [
+        "history",
+        "universe",
+        "evidence"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_ticks": {
+      "title": "腾讯逐笔明细",
+      "disposition": "有限研究候选（仍未准入）",
+      "incrementalUseDecision": "原微观结构研究可有粒度补缺；同腾讯上游不独立，逐笔方向不证明主力身份、L2深度或可成交。",
+      "contract": {
+        "fields": "date/code/time/本批seq/price/change/volume/amount及missing_seq；不是交易所全市场订单簿",
+        "units": "固定说明volume手、amount元；交易数量、报价量和买卖方向不可混用",
+        "datesAndKnowledgeTime": "只最近交易日，快照/逐笔日期需一致；午休、收盘及盘后定价分段",
+        "historyPaginationCoverage": "沪深个股/ETF，拒绝BJ/指数；盘后缺序列有标记，不能宣称全部时段无缺笔",
+        "errorsAndEmpty": "继承原100条离线组内TickTests；错日/接头/金额不符拒绝不等于真实完整性"
+      },
+      "existingConsumerRefs": [
+        "microstructure",
+        "history",
+        "lineage"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_adjust": {
+      "title": "复权序列与纯计算转换",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "沿原历史/执行价格口径复用。sina源与既有上游重复；apply_adjust只是输入变换，不是新数据源。",
+      "contract": {
+        "fields": "个股date/factor，基金另split/dividend；原价与调整结果分开",
+        "units": "基金s/u与乘法因子不同；qfq/hfq方向和四位舍入不可混用",
+        "datesAndKnowledgeTime": "事件日期不等于原公告/修订首次可知时间",
+        "historyPaginationCoverage": "不回写原始历史，不能以当前因子生成过去当时未知信息",
+        "errorsAndEmpty": "继承SinaAdjustTests；合法基金/个股兼容和坏值反例不认证数据授权/PIT"
+      },
+      "existingConsumerRefs": [
+        "history",
+        "pricebasis"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_reports": {
+      "title": "研报目录和一致预期",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "可作原证据阅读/估计对照线索；评级、EPS预测不是事实盈利或独立价格票。PDF自动下载不获准。",
+      "contract": {
+        "fields": "标题/机构/报告日期/链接或机构EPS均值范围；新浪目录无评级目标价",
+        "units": "EPS币种/每股口径、预测年度/机构计数仍须版本绑定",
+        "datesAndKnowledgeTime": "报告日期、实际发布/修订/接收时点分开；当期预测不能回填旧回测",
+        "historyPaginationCoverage": "东财目录与新浪页数/假空页、近两年默认窗口不能作全历史证明",
+        "errorsAndEmpty": "真无覆盖、参数错、限流假空页和下载None不能合并为“零条有效证据”"
+      },
+      "existingConsumerRefs": [
+        "financial",
+        "news",
+        "text"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_semantic": {
+      "title": "自然语言查询包装",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "未证相对现有选股/研究消费者的独有字段价值，保留待定；不导入任意外部查询或凭据依赖。",
+      "contract": {
+        "fields": "搜索/动态结构化字段随查询变化，不能视为固定字段契约",
+        "units": "动态返回每列单位未知，不从列名猜测",
+        "datesAndKnowledgeTime": "查询日期不等于源数据观察/发布时间",
+        "historyPaginationCoverage": "覆盖、分页、免费额度/鉴权及确定性未证",
+        "errorsAndEmpty": "上游抛RuntimeError不提供完整业务错误、空值和额度契约"
+      },
+      "existingConsumerRefs": [
+        "intel",
+        "financial"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_article_util": {
+      "title": "文章去重纯函数",
+      "disposition": "仅代码参考",
+      "incrementalUseDecision": "只参考同uid取最高score的代码做法；现有原始文章/更正链不可被它覆盖。",
+      "contract": {
+        "fields": "段落uid/score，未验证score的模型含义",
+        "units": "score不是可比市场单位",
+        "datesAndKnowledgeTime": "不能丢原发表/修订/首次接收时间",
+        "historyPaginationCoverage": "重复合并不证明来源独立或新闻完整",
+        "errorsAndEmpty": "缺uid/score/冲突和版本行为没有转为FAYO契约"
+      },
+      "existingConsumerRefs": [
+        "news"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_limit": {
+      "title": "涨跌停池、原因及派生情绪",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "与原涨停原因/市场观察重叠；题材/封板质量可作待证研究候选，派生情绪不能作交易所原始统计。",
+      "contract": {
+        "fields": "证券集合、原因、封板时刻/次数/连板及派生晋级率；行数不等于唯一股票数",
+        "units": "金额元/百分数/次数分开，来源缩放未实证",
+        "datesAndKnowledgeTime": "查询日期不认证原因日期；昨日池今日表现必须双日期绑定",
+        "historyPaginationCoverage": "池筛选口径、ST/新股/BJ/停牌适用范围和历史修订未证",
+        "errorsAndEmpty": "空池、无数据、接口错与公式不可计算分开；不把缺字段填0"
+      },
+      "existingConsumerRefs": [
+        "limit",
+        "intel",
+        "breadth"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_flow": {
+      "title": "资金流和北向流向",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "保留供应商估计/分档流向研究候选；不能当真实账户现金、机构身份、订单簿或独立成交证据。",
+      "contract": {
+        "fields": "主力/大小单分档、累计流向或板块排名；供应商分类方法仍未知",
+        "units": "hsgt亿元；分钟/日级资金流元；不得跨列合计或将净额当总额",
+        "datesAndKnowledgeTime": "日内累计/分钟/最近120日必须各自绑定源时点与交易日",
+        "historyPaginationCoverage": "沪深通、单股、板块覆盖和节假日/暂停发布不同；不推全部市场",
+        "errorsAndEmpty": "限流、空序列、无交易和零净流区分；不引入自行估算成交额"
+      },
+      "existingConsumerRefs": [
+        "microstructure",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_sector": {
+      "title": "概念、行业及历史归属",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "有行业版本/历史归属补缺用途；东财当前概念不能替代历史成分，申万as_of查询不自行证明历史可知性。",
+      "contract": {
+        "fields": "板块代码/名称、成员、调整记录、排名；不同分类体系不并成同一板块",
+        "units": "行业涨跌幅百分数与FAYO部分联动契约的fraction必须显式转换",
+        "datesAndKnowledgeTime": "成员生效日/公告日/首次可知时间分开；禁止当前成员回填",
+        "historyPaginationCoverage": "分类版本、停用板块、退市成员、初始锚点和完整分页未实证",
+        "errorsAndEmpty": "未知归属/无记录不补0或默认行业；不得把同主机当独立来源"
+      },
+      "existingConsumerRefs": [
+        "sector",
+        "membership",
+        "universe"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_lhb": {
+      "title": "龙虎榜与席位披露",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "沿原LHB披露消费者复用；官方备用候选可比较原始披露，但包装器不是新增独立上游。",
+      "contract": {
+        "fields": "榜单理由、席位买卖、机构标签与证券/日期；标签不证明最终资金所有者",
+        "units": "金额、比例、席位排行需按原始字段合同；不从显示量级推单位",
+        "datesAndKnowledgeTime": "交易日/披露日/接收时间及更正版本分开",
+        "historyPaginationCoverage": "当日披露集合与同股多上榜理由去重；沪深范围不自动含BJ",
+        "errorsAndEmpty": "页数/重复/缺证券/错日拒绝；未验证原备用源全部分支"
+      },
+      "existingConsumerRefs": [
+        "lhb",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_corporate": {
+      "title": "公司事件、股本和证券条款",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "原财务/生命周期研究可有字段补缺；计划、预告、统计与已执行事实分开，不授权交易或现金账务变动。",
+      "contract": {
+        "fields": "解禁、交易、户数、分红、业绩、调研、增减持、回购、质押、IPO/转债条款各用原字段",
+        "units": "每股元/股/万股/元/万元/亿元/%不统一推断；逐函数固定说明是声明而非原供数认证",
+        "datesAndKnowledgeTime": "报告期、公告日、发生日、生效日和修订/首次可知时间各自保留",
+        "historyPaginationCoverage": "最新limit列表不是全量历史；未来计划不当成已发生；转债最新行情不回填未上市期",
+        "errorsAndEmpty": "None含未定价/未实施，0有业务含义；未知进度码不得猜译；空列表不证明无事件"
+      },
+      "existingConsumerRefs": [
+        "corporate",
+        "financial",
+        "history"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_margin": {
+      "title": "融资融券日级明细",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "有原资金研究用途但不是机构净买卖；官方备源只能补同市场同日同单位对照。",
+      "contract": {
+        "fields": "融资余额/买入、融券余额/数量等分列；证券和交易所必须绑定",
+        "units": "金额/证券数量不可混用；继承原官方单位离线检查范围",
+        "datesAndKnowledgeTime": "交易日与公布/首次接收时间分开",
+        "historyPaginationCoverage": "官方一次一个交易所；完整源筛无代码才允许空，不声称沪深京全部覆盖",
+        "errorsAndEmpty": "未发布抛错、真空结果与截断页分开；官方离线通过不等于当期可用"
+      },
+      "existingConsumerRefs": [
+        "microstructure",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_chip": {
+      "title": "筹码分布估算纯函数",
+      "disposition": "仅代码参考",
+      "incrementalUseDecision": "仅模型设计参考；价格/换手衰减估算不等于真实持仓分布或账户成本，不作为新原始数据源。",
+      "contract": {
+        "fields": "输入date/high/low/close/turn，输出profit_ratio/avg_cost/分位成本是模型估计",
+        "units": "turn为百分数；衰减/grid_size/初始分布影响结果",
+        "datesAndKnowledgeTime": "原源码按date升序，不能倒序计算或将窗口末日期变成可知起点",
+        "historyPaginationCoverage": "首日分布假设不能推窗口前完整持仓历史",
+        "errorsAndEmpty": "缺列/空有效行/异常价格分布报错不代表模型实证有效"
+      },
+      "existingConsumerRefs": [
+        "pattern",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_etf": {
+      "title": "ETF份额快照",
+      "disposition": "有限研究候选（仍未准入）",
+      "incrementalUseDecision": "份额规模变化有有限研究价值；沪市历史日档与深市当前快照分开，不能替代ETF真实申赎流或现金流。",
+      "contract": {
+        "fields": "份额、证券、日期；SSE etf_type与SZSE fund_category语义不同不得并列混用",
+        "units": "两所声明万份，不是股或元",
+        "datesAndKnowledgeTime": "SZSE T日晚预估/T+1确认必须分状态；接收日期不代原日期",
+        "historyPaginationCoverage": "SH声明可历史查询；SZ只最新日且请求日不符应拒绝，不能历史回填",
+        "errorsAndEmpty": "重复代码/不符日期/缺页/异常总数拒绝；源声明历史例不认证连续覆盖"
+      },
+      "existingConsumerRefs": [
+        "intel",
+        "history"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_news": {
+      "title": "快讯与政策新闻",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "沿原新闻证据链保留标题/出处/发布时间研究候选；转载与SDK不增独立票，公开可读不等于存储/再分发权。",
+      "contract": {
+        "fields": "标题/摘要/正文/链接和供应商重要性；新闻事实与摘要/模型解释分开",
+        "units": "重要性score不同源不可直接归一为同一置信度",
+        "datesAndKnowledgeTime": "中国时间、原发布时间、修订/首次接收时点分开",
+        "historyPaginationCoverage": "滚动窗口/游标/当日条目不等于完整新闻历史；CCTV with_content约15次请求不得照搬默认",
+        "errorsAndEmpty": "假空页/限流/缺正文/页尾要区分；不自动下载全文或建立第二采集调度"
+      },
+      "existingConsumerRefs": [
+        "news",
+        "text"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_fundamentals": {
+      "title": "财报、估值和证券状态",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "与原F10/BaoStock/证券身份消费者重叠；可比字段仍需原记录，当前ST名单不作历史制度事实。",
+      "contract": {
+        "fields": "财报项目、报告期、PE/PB/PS/PCF、上市退市/ST/停牌字段各保持原始出处",
+        "units": "财报原始字符串单位、总股本/流通股、价格与比例不能混猜",
+        "datesAndKnowledgeTime": "报告期不等于公告时点；当前/延迟ST快照与日级历史不同",
+        "historyPaginationCoverage": "ST备用BaoStock仅沪深无价格，push2delay约15分钟延迟声明需保留；不能补成BJ全覆盖",
+        "errorsAndEmpty": "未知/空白/撤回不填0；同源包装不独立；来源更正需保留原档"
+      },
+      "existingConsumerRefs": [
+        "financial",
+        "basic",
+        "universe",
+        "evidence"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_disclosure": {
+      "title": "公告链接与公司问答",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "原证据阅读与生命周期研究可用作线索；问答不是法定财报/已发生事实，当前只保留待证候选。",
+      "contract": {
+        "fields": "标题、链接、日期、问答/回复状态；证券/发布者/原文/接收证据必须另绑定",
+        "units": "文本不推导未给出的金额/股数；抽取数值必须有原文位置",
+        "datesAndKnowledgeTime": "日期截断不能证明原发布时间/修订/首次可知时间；未回复为None",
+        "historyPaginationCoverage": "announcements_backup两路第一页；深市前缀0/3，其余走东财不是显式沪/BJ核验；上证问答近期窗口非全历史",
+        "errorsAndEmpty": "空页/页面变更/无回复分开；原B03双分支澄清保留，不新增独立票"
+      },
+      "existingConsumerRefs": [
+        "news",
+        "corporate",
+        "text"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_anomaly": {
+      "title": "监管监控与盘中异动",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "仅原风险观察的待证输入；供应商监控名单、涨幅推导距离与监管机关正式认定分开。",
+      "contract": {
+        "fields": "代码、监控窗口、事件类型/次数/价格及链接",
+        "units": "阈值、百分数、次数不可与交易制度官方阈值混同",
+        "datesAndKnowledgeTime": "生效起止、事件时刻与公告可知时间分开",
+        "historyPaginationCoverage": "当前活动窗口/日内分页不作全历史监管记录",
+        "errorsAndEmpty": "不可用/无事件/过期要分开；不得用于替代法定证券状态"
+      },
+      "existingConsumerRefs": [
+        "corporate",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_options": {
+      "title": "期权合同与模型量",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "仅跨资产风险研究候选，新增期权交易/经纪商不在范围；未证当前A股消费者所需增量时保持待定。",
+      "contract": {
+        "fields": "合约/到期/报价/持仓/希腊字母/波动率；ETF期权与期货期权分开",
+        "units": "合约乘数、手/张、百分数/小数IV及官方SIGMA×100不能混用",
+        "datesAndKnowledgeTime": "报价、日结算、到期与交易时段分开",
+        "historyPaginationCoverage": "上市前/无交易日/缺合约不能填成零价；不宣称全品种历史覆盖",
+        "errorsAndEmpty": "Greeks是模型输出；源缺报价/参数错误与合法零持仓区分"
+      },
+      "existingConsumerRefs": [
+        "crossmarket",
+        "microstructure"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_popularity": {
+      "title": "人气排行与热门标签",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "有限注意力/题材研究候选；排名热度不是资金净流、真实用户总数或行业成员事实。",
+      "contract": {
+        "fields": "rank/heat/rank_chg/concepts/hit与源口径绑定",
+        "units": "人气分与排名各平台不可直接相加/横比",
+        "datesAndKnowledgeTime": "hour/day窗口、原采样时点与刷新时点分开",
+        "historyPaginationCoverage": "Top-N与命中标签不是完整证券/全市场历史覆盖",
+        "errorsAndEmpty": "无榜/缺rank/窗口重置不默认0；供应商算法未证"
+      },
+      "existingConsumerRefs": [
+        "intel",
+        "sector"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_macro": {
+      "title": "宏观和利率",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "可为原跨市场背景研究补宏观时点，不直接产生买卖权或预测因果结论。",
+      "contract": {
+        "fields": "公布值/预期/前值、月度统计、PMI、利率与曲线期限分别保留",
+        "units": "社融亿元；利率/收益率%；不同统计口径不可合并",
+        "datesAndKnowledgeTime": "统计期间、公布时刻、前值修订与首次接收分开，尤其宏观日历预期非事实",
+        "historyPaginationCoverage": "中债360日切片/起点、回购窗口、宏观92日上限和空周规则仅源声明，历史完整性未实证",
+        "errorsAndEmpty": "无公布/无条目/筛空/页面格式错区分；importance=0不是缺失"
+      },
+      "existingConsumerRefs": [
+        "crossmarket",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_index": {
+      "title": "官方指数当前文件",
+      "disposition": "有限研究候选（仍未准入）",
+      "incrementalUseDecision": "原成分/估值研究可参考最近公布文件；拒绝把当前成分替代任意过去日期成分。",
+      "contract": {
+        "fields": "指数/证券/源文件日期/weight_percent或PE/股息率；官方估值无PB",
+        "units": "权重百分数；两种PE股本分母不能混用",
+        "datesAndKnowledgeTime": "source-file date不是抓取日或历史首次可知时间",
+        "historyPaginationCoverage": "csi/cnindex分支与文件粒度需保留；“download-history”URL不自动证明全量PIT",
+        "errorsAndEmpty": "继承原OfficialDataTests错指数/混日期/异常权重边界，仍不认证远端授权和覆盖"
+      },
+      "existingConsumerRefs": [
+        "universe",
+        "financial"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_calendar": {
+      "title": "深交所单月日历",
+      "disposition": "拒绝当前可用性（保留原失败）",
+      "incrementalUseDecision": "原日历契约需要完整月份，但现存唯一真实请求503且一次预算已耗尽；当前候选保持阻塞。",
+      "contract": {
+        "fields": "自然月每一天及原交易标记，未发布不得由工作日推断",
+        "units": "日期/开休市标记，不是价格单位",
+        "datesAndKnowledgeTime": "月份公布和原接收时点分开",
+        "historyPaginationCoverage": "一月完整性规则不认证所有年份/交易所日历；原503无可用内容",
+        "errorsAndEmpty": "缺日/重复/未知标记拒绝；禁止重试、删预算标记或自然日填补"
+      },
+      "existingConsumerRefs": [
+        "calendar",
+        "governor"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_crossasset": {
+      "title": "期货、A50与贵金属",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "仅原跨市场背景/共同冲击研究候选；不能扩大到期货经纪商或将A50 CFD等同A股资金实流。",
+      "contract": {
+        "fields": "合约/连续合约、OHLC/结算/成交/持仓/排名、品种和实际来源",
+        "units": "期货交易所金额万元、合约乘数/量需逐品种；黄金元/克、白银元/千克",
+        "datesAndKnowledgeTime": "夜盘/日盘、交易日/自然日/日结算和原报价时刻分开",
+        "historyPaginationCoverage": "官方五所与新浪六所/大商所、连续合约换月、2016-12等声明范围不认证全历史",
+        "errorsAndEmpty": "0价格变None、无交易日、缺上市品种、OHLC异常日期需保留；结算价不能以收盘价替代"
+      },
+      "existingConsumerRefs": [
+        "crossmarket",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_valuation_calc": {
+      "title": "估值公式和组合示例",
+      "disposition": "仅代码参考",
+      "incrementalUseDecision": "仅公式/代码参考；一致预期和未来CAGR属估计，不能重复建立估值引擎或当已实现收益。full_valuation的直接抓取不采纳。",
+      "contract": {
+        "fields": "price/EPS/CAGR/PE/PEG等派生量；不能把未来EPS当已披露盈利",
+        "units": "CAGR百分数/小数、币种和每股口径需一致",
+        "datesAndKnowledgeTime": "价格与未来年度预测的可知时点必须绑定",
+        "historyPaginationCoverage": "无EPS或负盈利不得用任意默认值推完整估值结论",
+        "errorsAndEmpty": "公式可计算不证明经济正确、历史有效或样本外表现"
+      },
+      "existingConsumerRefs": [
+        "financial",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_ladder": {
+      "title": "梯队与市场分布",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "保留统计口径比较候选；与原市场宽度研究重叠，不以汇总计数直接替代原唯一证券集合。",
+      "contract": {
+        "fields": "区间梯队/涨跌家数/市值分布及窗口参数；原始构成证券和计算式未证",
+        "units": "次数/家数/价格区间/市值单位分列",
+        "datesAndKnowledgeTime": "单日/区间末日与真实统计发布时刻分开",
+        "historyPaginationCoverage": "Top/梯队/涨跌停适用证券、ST、新股、BJ及窗口边界未证",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "breadth",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_limit": {
+      "title": "涨停热点与原因",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "原原因证据消费者可有补充视角，但供应商归因不是已证明原因；uplimit_hot原503保持阻塞。",
+      "contract": {
+        "fields": "股票、原因、热点和日期；479题材关联行只对应37证券的旧事实必须保留",
+        "units": "关联行数不等于证券数；涨停定义/比例未证",
+        "datesAndKnowledgeTime": "查询日不代原因发布日期/首次可知时间",
+        "historyPaginationCoverage": "历史原因/热点Top列表不证明全市场完整覆盖",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "limit",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_sector_members": {
+      "title": "板块分类和成员",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "原板块/成员研究候选；分类、人气顺序、原因与成员事实分开；不以同花顺/开盘啦包装增加独立票。",
+      "contract": {
+        "fields": "行业级别/概念/题材ID、成员及调入调出；原初始time_in=2005-01-01只是约定锚点",
+        "units": "人气名次与收益/权重不同",
+        "datesAndKnowledgeTime": "date/history参数和锚点不能证明公告及历史首次可知时间",
+        "historyPaginationCoverage": "快照覆盖说明不是逐日PIT；退市/旧分类/缺失版本未证",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "membership",
+        "sector",
+        "universe"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_sector_series": {
+      "title": "板块序列和区间排名",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "与原板块联动/轮动重叠；合成题材指数仅供应商模型候选，指数方法未知时不参与事实共识。",
+      "contract": {
+        "fields": "板块OHLC/热度/净额/强度/新进标记与n_days/n_type/prev_days",
+        "units": "收益百分数、强度分、金额和指数点位不能混合",
+        "datesAndKnowledgeTime": "区间截止与原成分版本/发布时点绑定",
+        "historyPaginationCoverage": "Top-N及is_new不等于成分完整；合成历史是否重算未证",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "sector",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_sentiment": {
+      "title": "供应商派生情绪",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "只保留模型比较/解释的候选用途；不是原始市场事实、独立验证票或可直接执行的择时建议。",
+      "contract": {
+        "fields": "综合情绪/热度/风格/多空/分时指标；输入、算法、参数和版本未知",
+        "units": "分数/刻度/百分数未证，不统一当收益",
+        "datesAndKnowledgeTime": "统计窗、行情输入时间、发布/修订与历史重算未证",
+        "historyPaginationCoverage": "单日/多日声明不证明连续历史或当时可知；缺原始输入保持未知",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "intel",
+        "breadth"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_popularity": {
+      "title": "同花顺热榜和热度趋势",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "注意力研究候选；同花顺同源包装不新增上游，热度不等于资金。",
+      "contract": {
+        "fields": "排名/热度趋势及Top-N",
+        "units": "供应商刻度未知，不与别源相加",
+        "datesAndKnowledgeTime": "实时排名刷新时刻与原采样窗未证",
+        "historyPaginationCoverage": "Top-N截断和历史缺口未证",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_prices": {
+      "title": "日线、分钟和实时快照",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "与原市场/历史能力重叠；保留受限研究候选，未有原报价时点和单位证据不得进正式行情。",
+      "contract": {
+        "fields": "OHLC/vol/amount/quote；rt_k默认列没有原报价时点；daily声明快捷路由与显式实现路由分开",
+        "units": "原daily/minute/rt量额仍未证；DataFrame估算/缺失处理不作为原始数据",
+        "datesAndKnowledgeTime": "交易日、分钟时刻、报价时间、最终/复权和接收时点分开，禁止receipt time代quote time",
+        "historyPaginationCoverage": "原单证券单日/单分钟回执不是完整历史；offset/limit/原始成员范围未实证",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "quote",
+        "history",
+        "evidence"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_calendar": {
+      "title": "交易日历候选",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "与原交易日历需求重叠；没有日历权限/发布覆盖证据时保持未准入。",
+      "contract": {
+        "fields": "开休市日期及范围，不能从接口名称推法定市场适用性",
+        "units": "日期/标记",
+        "datesAndKnowledgeTime": "原发布/修订日历版本及首次可知时点未证",
+        "historyPaginationCoverage": "沪深京、历史年度、特殊休市与完整自然月未知",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "calendar"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_basic": {
+      "title": "证券基础信息",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "沿原证券身份/生命周期需求；当前列表可作候选，不能替代历史存活池和ST/停牌事实。",
+      "contract": {
+        "fields": "stock_basic实现将industry/list_date/delist_date等置空；列存在不表示原字段有值",
+        "units": "股本/估值等扩展字段单位未证",
+        "datesAndKnowledgeTime": "列表状态与上市退市生效/首次可知时点分开",
+        "historyPaginationCoverage": "原回执只SSE上市范围；完整沪深京/退市/旧名/历史列表未证",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "basic",
+        "universe"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_lhb": {
+      "title": "龙虎榜历史与席位",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "有披露研究对照用途；游资/席位标签不证明最终资金持有人，也不增加独立上游。",
+      "contract": {
+        "fields": "上榜理由/席位/买卖/历史轨迹",
+        "units": "金额/比例/榜次待原字段确认",
+        "datesAndKnowledgeTime": "交易、披露、更正和接收时间分开",
+        "historyPaginationCoverage": "同股多理由、席位改名/历史范围/分页未证",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "lhb",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_regulatory": {
+      "title": "监管距离与名单",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "仅风险解释候选；触发距离是估计，不是监管机关确认或可交易状态。",
+      "contract": {
+        "fields": "证券/监管规则/触发距离/名单",
+        "units": "规则阈值、涨幅复利/简单累加和单位未证",
+        "datesAndKnowledgeTime": "规则版本、生效窗口、公告时点未证",
+        "historyPaginationCoverage": "市场、板块、ST、新股适用范围未知",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "corporate",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_ai": {
+      "title": "AI报告",
+      "disposition": "仅参考候选（数据仍待授权）",
+      "incrementalUseDecision": "仅可溯源的阅读参考候选；生成式报告不作为原始数据或独立证据，缺原始引用不得驱动事实结论。",
+      "contract": {
+        "fields": "报告目录、正文、原引用/模型版本待证",
+        "units": "叙述中数值单位不得猜测",
+        "datesAndKnowledgeTime": "生成时间与引用证据原时点分开",
+        "historyPaginationCoverage": "覆盖、分页、引用完整性和更正版本未知",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "text",
+        "news"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_topic_tables": {
+      "title": "题材库动态表",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "潜在题材研究价值尚未确认，明确留作待定而非新增接口收益；不因可返回任意表就接入。",
+      "contract": {
+        "fields": "动态表结构、行定义、关联证券和证据出处未证",
+        "units": "逐列未知，不从标题推断",
+        "datesAndKnowledgeTime": "成员生效/原发布/修改/首次可知时间未证",
+        "historyPaginationCoverage": "目录及关联列表不是完整成员历史；分页和多表同义去重未知",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "sector",
+        "intel"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_financial": {
+      "title": "估值、财报及PIT查询",
+      "disposition": "待授权且契约未证",
+      "incrementalUseDecision": "与原财务/历史研究重叠；PIT路由名不证明无未来信息，保留待授权且字段契约未证。",
+      "contract": {
+        "fields": "报告期、证券、三表项目/指标、原披露及修订版本；income/balance/cashflow不能互代",
+        "units": "币种、元/万元、每股/总量、比例/百分数与会计分母未证",
+        "datesAndKnowledgeTime": "季度/报表期不等于披露时点；trade_date查询不认证当时可得",
+        "historyPaginationCoverage": "range/stock/latest声明与降序不足以证明完整历史、退市/修订或分页",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "financial",
+        "history",
+        "universe"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "z_vip": {
+      "title": "收费/VIP排除",
+      "disposition": "拒绝（原VIP范围）",
+      "incrementalUseDecision": "原零新增费用范围已拒绝；不购买、不尝试越权、不把匿名可读当权限。",
+      "contract": {
+        "fields": "不审核为可用字段，不引入信号/锚点服务",
+        "units": "不适用准入",
+        "datesAndKnowledgeTime": "不适用准入",
+        "historyPaginationCoverage": "原VIP/管理员要求保留",
+        "errorsAndEmpty": "继承固定core的参数/认证/429/HTTP/业务码/坏JSON/缺data错误及原离线反例；各端点空表、缺列、分页结束和限流仍未实证，不能使用SDK成功状态认证数据。"
+      },
+      "existingConsumerRefs": [
+        "lineage"
+      ],
+      "consumerConnection": "既有需求/接收契约对应；没有接入、调用或批准本候选"
+    },
+    "a_support": {
+      "title": "内部辅助函数及静态绑定",
+      "disposition": "仅代码参考/随原调用者处置",
+      "incrementalUseDecision": "辅助解析/格式/网络函数不单独作为数据接口注册；按原reachableFunctionNames链接公共调用族，歧义绑定保持未知。",
+      "contract": {
+        "fields": "仅其输入/输出及源码片段；业务数据契约沿引用族",
+        "units": "无独立数据单位，解析转换不等于核验源单位",
+        "datesAndKnowledgeTime": "日期解析不授予历史可知性",
+        "historyPaginationCoverage": "辅助函数不声明独立市场/历史覆盖",
+        "errorsAndEmpty": "源码直接raise类型不是完整错误契约；被调用函数、动态调用和网络异常未在此执行"
+      },
+      "existingConsumerRefs": [
+        "governor",
+        "lineage"
+      ],
+      "consumerConnection": "只作支持代码参考；没有导入或替换FAYO支持层"
+    }
+  },
+  "zzshare": [
+    {
+      "id": "zzshare:pct_tier",
+      "originalIndex": 0,
+      "reconciliationIndex": 0,
+      "family": "z_ladder",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 14,
+          "endLine": 19,
+          "sha256": "b59b2f7e2bdb7d39008e2af91ec227363f17c047b2ee723432770f0e653c594d"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:pct_tier_ladder",
+      "originalIndex": 1,
+      "reconciliationIndex": 1,
+      "family": "z_ladder",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 20,
+          "endLine": 26,
+          "sha256": "8af6515a54f032941aeac7a1dd9c9122a50aeba1cee289be1c8c3909c1318523"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:uplimit_hot",
+      "originalIndex": 2,
+      "reconciliationIndex": 2,
+      "family": "z_limit",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 28,
+          "endLine": 33,
+          "sha256": "0f07d3c225a5b520662f8f08c5e1b4b2c4a1f493b7dfd418a3f3102468890e69"
+        }
+      ],
+      "reasonOverride": "保留原单次HTTP503，拒绝当前可用性；不请求、不重试、不删冷却记录。",
+      "dispositionOverride": "拒绝当前可用性（保留原失败）"
+    },
+    {
+      "id": "zzshare:uplimit_stocks",
+      "originalIndex": 3,
+      "reconciliationIndex": 3,
+      "family": "z_limit",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 34,
+          "endLine": 39,
+          "sha256": "445e3979ca339ee21bed12a6fbd82bb9948b0a211b3042f650b200353d636a57"
+        }
+      ],
+      "reasonOverride": "原479题材关联行/37唯一证券；统计须按证券与日期去重，不能直接将行数写为市场涨停数。"
+    },
+    {
+      "id": "zzshare:market_plate_stocks",
+      "originalIndex": 4,
+      "reconciliationIndex": 4,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 41,
+          "endLine": 46,
+          "sha256": "e6b0af670e9df045c00e02aa5352d6bda5b3dca43a1b06a45d64cf2cb16b9cf7"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:market_plate_popular_reason",
+      "originalIndex": 5,
+      "reconciliationIndex": 5,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 47,
+          "endLine": 52,
+          "sha256": "31f7ede566a67bd82af1a19393c805070a64ea882c1ad96e7f316763dcac30d0"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:market_sentiment",
+      "originalIndex": 6,
+      "reconciliationIndex": 6,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 53,
+          "endLine": 58,
+          "sha256": "a8f5f93e492e6df39bcc86f42e967e24bbc7171768be1cad576b4adfa536de2a"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:market_hot_sentiment",
+      "originalIndex": 7,
+      "reconciliationIndex": 7,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 59,
+          "endLine": 64,
+          "sha256": "cbcaac0bf5aee3db5db8b5afba9c455873e59cea662fe54abcd4ecc4f6887a04"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:market_style",
+      "originalIndex": 8,
+      "reconciliationIndex": 8,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 65,
+          "endLine": 70,
+          "sha256": "4650f6e546ec8dc0914f95698f49221eef4a9f0683da77faa6685be6d70bcfad"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:open_sentiment_data",
+      "originalIndex": 9,
+      "reconciliationIndex": 9,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 71,
+          "endLine": 76,
+          "sha256": "a01ec7976dc41515c4a44dafea42e12d920de67a222152598ef52837d3ad6f97"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:sentiment_timing",
+      "originalIndex": 10,
+      "reconciliationIndex": 10,
+      "family": "z_vip",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 77,
+          "endLine": 82,
+          "sha256": "54ce0478b66fd52ed430fb8106f2f2701a7b3da233998dfb74c99344947bb76f"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:daily",
+      "originalIndex": 11,
+      "reconciliationIndex": 11,
+      "family": "z_prices",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 84,
+          "endLine": 89,
+          "sha256": "2167221a9d6f7d9d2bc85c50e70ff7d3e254f59046bf3669acf0faceac9e245c"
+        },
+        {
+          "kind": "explicit-method",
+          "line": 593,
+          "endLine": 790,
+          "sha256": "7ec295965da6cdd66aebf9506b2cb78fbb4fea50b44d039a149b4b122d759dc5"
+        }
+      ],
+      "reasonOverride": "SHORTCUTS旧声明v3/open/kline/d/{code}被显式daily跳过；当前方法声明两个v3/market/kline/day路由。candle_mode分复权，缺change/pct可由价格推算；保留原字段与派生字段边界，单日探测不证明历史。"
+    },
+    {
+      "id": "zzshare:plate_kline",
+      "originalIndex": 12,
+      "reconciliationIndex": 12,
+      "family": "z_sector_series",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 90,
+          "endLine": 95,
+          "sha256": "dcf4ad9cb0d2c69c455d8b1f75a581e1bf8b58c48f0160e436cc59379556e524"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:trade_days",
+      "originalIndex": 13,
+      "reconciliationIndex": 13,
+      "family": "z_calendar",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 97,
+          "endLine": 102,
+          "sha256": "116e77a629a34da7ce6b9c0cef2828ec39e4414a851699e89e3ee42ba84d6b13"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:ths_hot_top",
+      "originalIndex": 14,
+      "reconciliationIndex": 14,
+      "family": "z_popularity",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 104,
+          "endLine": 109,
+          "sha256": "37a4da62aa905fd7d30811fa5e1bed5636c937c6071b7da5f8fa6cd5ce323e50"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:stock_ths_hot",
+      "originalIndex": 15,
+      "reconciliationIndex": 15,
+      "family": "z_popularity",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 110,
+          "endLine": 115,
+          "sha256": "15b8c6c40d78871fe242d3e1d0f0521e85a002ef3d7128892cc5c27343092e5f"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:sentiment_market_hot_day",
+      "originalIndex": 16,
+      "reconciliationIndex": 16,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 116,
+          "endLine": 121,
+          "sha256": "296750fb7a0f132c75515878093fd119250a1d0f8eed24cf72dba78e40f4fdac"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:sentiment_trend",
+      "originalIndex": 17,
+      "reconciliationIndex": 17,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 122,
+          "endLine": 127,
+          "sha256": "da90e57f8479743c9872f75dbb494003bacd6c458ab5edb3c8f391963800a69d"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:sentiment_trend_range",
+      "originalIndex": 18,
+      "reconciliationIndex": 18,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 128,
+          "endLine": 133,
+          "sha256": "618070259d033a5c5b4db8b9f7f0a917756276a4bb238faa3299fd8adf430dc1"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:review_uplimit_reason",
+      "originalIndex": 19,
+      "reconciliationIndex": 19,
+      "family": "z_limit",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 134,
+          "endLine": 139,
+          "sha256": "540ae2edf3f9c29e896802654bae7eb7c6d7019eb9d3361d5d8ee94208c305b8"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:review_uplimit_hot_step",
+      "originalIndex": 20,
+      "reconciliationIndex": 20,
+      "family": "z_ladder",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 140,
+          "endLine": 145,
+          "sha256": "ee7cf141d0c7f5415fa60698567abdcf34cd14d79f1da3c25af2104a07e65085"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:review_uplimit_hot_open",
+      "originalIndex": 21,
+      "reconciliationIndex": 21,
+      "family": "z_ladder",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 146,
+          "endLine": 151,
+          "sha256": "ee7cf141d0c7f5415fa60698567abdcf34cd14d79f1da3c25af2104a07e65085"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:stock_uplimit_reason",
+      "originalIndex": 22,
+      "reconciliationIndex": 22,
+      "family": "z_limit",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 152,
+          "endLine": 157,
+          "sha256": "e5325fabf87d7a6648512aad9ee6cbf8a53b29a7605c6ab1272f2b679bd33b38"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:stock_uplimit_reason_history",
+      "originalIndex": 23,
+      "reconciliationIndex": 23,
+      "family": "z_limit",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 158,
+          "endLine": 159,
+          "sha256": "e4950c6853e2738a4c87d6414a0c1ae2a6ec87656431271a379ff436a05c4b5d"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:review_uplimit_reason_open",
+      "originalIndex": 24,
+      "reconciliationIndex": 24,
+      "family": "z_limit",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 160,
+          "endLine": 165,
+          "sha256": "96a22d29fdc7f1866eb78556839c6cf09ebe22de75fbdaea448d1f46c6b71e06"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:stock_info",
+      "originalIndex": 25,
+      "reconciliationIndex": 25,
+      "family": "z_basic",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 166,
+          "endLine": 171,
+          "sha256": "83b95d51467cc28caee753f4bfbb7d49fc16793396d4dc3ec79dec4b16d6303a"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:lhb_list",
+      "originalIndex": 26,
+      "reconciliationIndex": 26,
+      "family": "z_lhb",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 173,
+          "endLine": 178,
+          "sha256": "a74867e8635f9a99d09c1170f4c5f137ee7bb430b0113f6eb3f2c2485409693c"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:lhb_detail",
+      "originalIndex": 27,
+      "reconciliationIndex": 27,
+      "family": "z_lhb",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 179,
+          "endLine": 184,
+          "sha256": "116ac7165f2d2c0555bdd21fe3403695dcbec27987e2a808d7824a55f55a90b8"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:lhb_stock_history",
+      "originalIndex": 28,
+      "reconciliationIndex": 28,
+      "family": "z_lhb",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 185,
+          "endLine": 190,
+          "sha256": "7c37affe4e2aa0a74a4bf3c7de23226b476e14be6b7b5b01e6c7530a27286506"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:lhb_trader_history",
+      "originalIndex": 29,
+      "reconciliationIndex": 29,
+      "family": "z_lhb",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 191,
+          "endLine": 196,
+          "sha256": "bfce5b967044f9a73a21f47268dca2a3e670cbbc24fde037f2bec4ca8c4c5879"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:ths_boards",
+      "originalIndex": 30,
+      "reconciliationIndex": 30,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 198,
+          "endLine": 201,
+          "sha256": "3d8f9edcf1416ac770bb2ffac074454df41dcb820b39228a271771fa25680226"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:ths_board_members",
+      "originalIndex": 31,
+      "reconciliationIndex": 31,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 202,
+          "endLine": 205,
+          "sha256": "7104a053495a5033a96bd7c3df3c7bfa2427993827f84b48efdc524e61dfd1cb"
+        }
+      ],
+      "reasonOverride": "history=true与初始time_in=2005-01-01只是SDK约定；锚点不是实际纳入日，不能历史回填。"
+    },
+    {
+      "id": "zzshare:ths_stock_boards",
+      "originalIndex": 32,
+      "reconciliationIndex": 32,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 206,
+          "endLine": 209,
+          "sha256": "735a2d5ef8329cda2728d5ba6044c0077cb7f05b05c22be19c35f1a61607a0fc"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:ths_boards_coverage",
+      "originalIndex": 33,
+      "reconciliationIndex": 33,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 210,
+          "endLine": 212,
+          "sha256": "0c50079b339d0727c770fb29ecf9a1918013192b64aa13f85df60eafa0436f70"
+        }
+      ],
+      "reasonOverride": "覆盖元数据可作待核范围说明，不替代逐日成员/原发布时间/缺失回执。"
+    },
+    {
+      "id": "zzshare:plates_list",
+      "originalIndex": 34,
+      "reconciliationIndex": 34,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 213,
+          "endLine": 218,
+          "sha256": "1cbc835cb54816189d553e466eb3c731a60bf18b7e3998d8e4389c9aad0e218a"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:plates_rank",
+      "originalIndex": 35,
+      "reconciliationIndex": 35,
+      "family": "z_sector_series",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 219,
+          "endLine": 224,
+          "sha256": "9c81df136bfb10f795d9ca2ed0ff68b39d6afda130b5239fd668681adaa7de66"
+        },
+        {
+          "kind": "explicit-method",
+          "line": 906,
+          "endLine": 918,
+          "sha256": "24cbcccd17de957ba508bb060d067ebca82b5d7921a5860695b799b264390c7f"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:plates_trend",
+      "originalIndex": 36,
+      "reconciliationIndex": 36,
+      "family": "z_sector_series",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 225,
+          "endLine": 230,
+          "sha256": "d5ad8749d048ba1212fb8b5b89f704f31a9ff72d392f585264f625d27e2d12b7"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:trend_minute",
+      "originalIndex": 37,
+      "reconciliationIndex": 37,
+      "family": "z_prices",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 231,
+          "endLine": 236,
+          "sha256": "e5c41d10e5554828aab3d7aa613ae83cc56a88de91df3163ebd400663ad6a2da"
+        },
+        {
+          "kind": "explicit-method",
+          "line": 878,
+          "endLine": 901,
+          "sha256": "9ea646d8c1fe8c9d68654a364ab02be72ea229506a4ab1319933296628917688"
+        }
+      ],
+      "reasonOverride": "date分支与当日分支共用原函数；as_df默认false，转换视图不认证量额/缺失。两别名仍指向同一身份。"
+    },
+    {
+      "id": "zzshare:trend_minute_date",
+      "originalIndex": 38,
+      "reconciliationIndex": 38,
+      "family": "z_prices",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 237,
+          "endLine": 242,
+          "sha256": "4863344b6eba143ae9551ee2d7d2402bff8211fb4306322800ea90a1ae9692f0"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:plates_rank_days",
+      "originalIndex": 39,
+      "reconciliationIndex": 39,
+      "family": "z_sector_series",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 243,
+          "endLine": 248,
+          "sha256": "d02eff8bc44255f8be2c70836263b3060e5df9bdd0d168b05a2c7f8687edf11c"
+        },
+        {
+          "kind": "explicit-method",
+          "line": 920,
+          "endLine": 936,
+          "sha256": "39fa2a52b81f9cb4178ba553236c4a424339c7ba115586999f540b26aee5b186"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:plates_rank_days_new",
+      "originalIndex": 40,
+      "reconciliationIndex": 40,
+      "family": "z_sector_series",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 249,
+          "endLine": 254,
+          "sha256": "a979c0160b613ae34607036a1773c09e3b9a8740db6f80f23e45f5d1002d5b77"
+        },
+        {
+          "kind": "explicit-method",
+          "line": 938,
+          "endLine": 956,
+          "sha256": "a50887d7cc8b2f876d107fdb43c7f03423c4391979ec390c474e29e85ebf10c9"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:plates_stocks",
+      "originalIndex": 41,
+      "reconciliationIndex": 41,
+      "family": "z_sector_members",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 255,
+          "endLine": 260,
+          "sha256": "69b09a82efb6a33faa8dcefce721194ad7509ead397e700f6d11abaf7af00e8e"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:updown_distribution",
+      "originalIndex": 42,
+      "reconciliationIndex": 42,
+      "family": "z_ladder",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 262,
+          "endLine": 267,
+          "sha256": "d80784235adfee75a546c0675fe26bd1023d0a699654482b1799c3e8f17c8075"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:uplimit_trend",
+      "originalIndex": 43,
+      "reconciliationIndex": 43,
+      "family": "z_ladder",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 268,
+          "endLine": 273,
+          "sha256": "3ec2c0fe67c098e1ce9833fbd3aedb3d26e9b6fd5345e829830bb3935552f4c8"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:sentiment_hot_day",
+      "originalIndex": 44,
+      "reconciliationIndex": 44,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 274,
+          "endLine": 279,
+          "sha256": "5f48127f1b396bbe010c50eb99c6643af2699bb77110dba3b2c1a82af184f4b1"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:sentiment_bull_data",
+      "originalIndex": 45,
+      "reconciliationIndex": 45,
+      "family": "z_sentiment",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 280,
+          "endLine": 285,
+          "sha256": "a0ac7a59974c345518345f88bb97eb6f82381e36ac3f59e246208cbd4037f571"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:uplimit_market_value",
+      "originalIndex": 46,
+      "reconciliationIndex": 46,
+      "family": "z_ladder",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 300,
+          "endLine": 305,
+          "sha256": "c8dbc65ad81df521cc3b8927eff71fef3fac34265dd26b167a92b40b99c9f5b1"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:movement_alerts",
+      "originalIndex": 47,
+      "reconciliationIndex": 47,
+      "family": "z_regulatory",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 314,
+          "endLine": 319,
+          "sha256": "f489141037e88c528a84a62319cd55bfa96a4f91c4d5594cfc810b4c3f24462c"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:zdjk_get",
+      "originalIndex": 48,
+      "reconciliationIndex": 48,
+      "family": "z_regulatory",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 321,
+          "endLine": 326,
+          "sha256": "27bd414cdc1639282d7e00f6b5e7bf499189e56ee70cf0fa3c91831dfc220094"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:ai_report_list",
+      "originalIndex": 49,
+      "reconciliationIndex": 49,
+      "family": "z_ai",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 328,
+          "endLine": 333,
+          "sha256": "7136b4ee7c25368e0d5c870292d0c3e104ab080378550c7ecdc9ae3751ad3916"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:ai_report_detail",
+      "originalIndex": 50,
+      "reconciliationIndex": 50,
+      "family": "z_ai",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 334,
+          "endLine": 339,
+          "sha256": "07821dc27ed7fc7fae30cd158b2042c9d73eab595b9ebc1620125ce458c8c5ec"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:topic_table_list",
+      "originalIndex": 51,
+      "reconciliationIndex": 51,
+      "family": "z_topic_tables",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 341,
+          "endLine": 346,
+          "sha256": "b9c40da5193ca09d31054df96ce8d51abc7a410a0d0e4a019db4d3d70b7dfee2"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:topic_table_detail",
+      "originalIndex": 52,
+      "reconciliationIndex": 52,
+      "family": "z_topic_tables",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 347,
+          "endLine": 352,
+          "sha256": "bff3c7481dcba024404cca1762705ad5ed943fdb94b1b450b19279296d1ec175"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:topic_table_stocks",
+      "originalIndex": 53,
+      "reconciliationIndex": 53,
+      "family": "z_topic_tables",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 353,
+          "endLine": 358,
+          "sha256": "f75910863e648a86eb23a7d57b0fad1b53243b28c3fcdbe8891a6df72d09e3fb"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:topic_anchor_ranking",
+      "originalIndex": 54,
+      "reconciliationIndex": 54,
+      "family": "z_vip",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 359,
+          "endLine": 364,
+          "sha256": "8b7350e80517505229b64bed1e406d3b9976e6f8615e4b5805cf78bb2dca7a35"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:topic_kline",
+      "originalIndex": 55,
+      "reconciliationIndex": 55,
+      "family": "z_sector_series",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 365,
+          "endLine": 370,
+          "sha256": "8e482a12b8bf00e09359300ca752134b986d72715c0950ecee4d6f4d54fc6d78"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_valuation",
+      "originalIndex": 56,
+      "reconciliationIndex": 56,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 372,
+          "endLine": 377,
+          "sha256": "7f9b0bfe89671f41f2e024ef4be72ceed47fc011d700f43d5de739bca277049c"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_indicator",
+      "originalIndex": 57,
+      "reconciliationIndex": 57,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 378,
+          "endLine": 383,
+          "sha256": "9c670cf326b86bd1b1308c3ec679108e18f2241e191b40211026cea811a3d2ec"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_income",
+      "originalIndex": 58,
+      "reconciliationIndex": 58,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 384,
+          "endLine": 389,
+          "sha256": "2fc7b4939de8a3ee2b4085869dd46d50520cb468154565524c4879a1d062ce13"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_balance",
+      "originalIndex": 59,
+      "reconciliationIndex": 59,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 390,
+          "endLine": 395,
+          "sha256": "8bd47249e9b303e281fcab71aa5616da6b9a9d234808b9c340f89687f8688392"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_cash_flow",
+      "originalIndex": 60,
+      "reconciliationIndex": 60,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 396,
+          "endLine": 401,
+          "sha256": "e6da16b7b664db93632d836e9c310ce8fae893f66fcc1c2385ce08f7e48838e4"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_pit",
+      "originalIndex": 61,
+      "reconciliationIndex": 61,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 403,
+          "endLine": 408,
+          "sha256": "66b9b9c7facc900c5716cb7c6eb9cc6d69813ef775d5b491c312bcf674d732df"
+        }
+      ],
+      "reasonOverride": "路由的trade_date和“PIT”命名不是逐版本披露时点证明；未知修订/首次可知须保持阻塞。"
+    },
+    {
+      "id": "zzshare:finance_range",
+      "originalIndex": 62,
+      "reconciliationIndex": 62,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 409,
+          "endLine": 414,
+          "sha256": "f67554d400c4c48c66672deb0913cd5c9e5e49cb43c182f1aec2ee56e8b4e5a0"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_stock",
+      "originalIndex": 63,
+      "reconciliationIndex": 63,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 415,
+          "endLine": 420,
+          "sha256": "fdc5d8d063f7fbf8bc1055586fbfa33ad23e4dd69af461d117ae7d9cee0ee1c9"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:finance_latest",
+      "originalIndex": 64,
+      "reconciliationIndex": 64,
+      "family": "z_financial",
+      "sourceSegments": [
+        {
+          "kind": "SHORTCUTS-declaration",
+          "line": 421,
+          "endLine": 426,
+          "sha256": "ee981278b4455c2b9fb473fddfc4f3f50538971cf1ed66db033b22e0d31cb95d"
+        }
+      ]
+    },
+    {
+      "id": "zzshare:rt_k",
+      "originalIndex": 65,
+      "reconciliationIndex": 65,
+      "family": "z_prices",
+      "sourceSegments": [
+        {
+          "kind": "explicit-method",
+          "line": 551,
+          "endLine": 591,
+          "sha256": "14fe1102d577c21c8a270ddf42cae5dff0fe60488edec9a8c4029dbc45b211e5"
+        }
+      ],
+      "reasonOverride": "原实测缺交易日/原报价时点；client默认base_cols也未补原时点。令牌/免费/用途授权未证；禁止receipt time代quote time或拿可空DataFrame认证实时。"
+    },
+    {
+      "id": "zzshare:stk_mins",
+      "originalIndex": 66,
+      "reconciliationIndex": 66,
+      "family": "z_prices",
+      "sourceSegments": [
+        {
+          "kind": "explicit-method",
+          "line": 792,
+          "endLine": 876,
+          "sha256": "877461277e0121f2757a79ff053429a764dfd2d6f5f5d8bf877326814cc1c681"
+        }
+      ],
+      "reasonOverride": "client保留trade_time但数值errors=coerce可变NaN；原单证券单分钟和列存在不证明单位、缺口或覆盖。空表/错误/无交易不得混同。"
+    },
+    {
+      "id": "zzshare:stock_basic",
+      "originalIndex": 67,
+      "reconciliationIndex": 67,
+      "family": "z_basic",
+      "sourceSegments": [
+        {
+          "kind": "explicit-method",
+          "line": 958,
+          "endLine": 1066,
+          "sha256": "709264dda96e6d1757af32e90762fc3b92de63aecb74c48dce0d33a975463bd6"
+        }
+      ],
+      "reasonOverride": "client将industry/list_date/delist_date/is_hs等设空；不能作为历史上市退市或沪深港通资格事实。原单次SSE范围不证明完整股票池。"
+    }
+  ],
+  "aStockData": [
+    {
+      "id": "astock:_probe@491",
+      "originalIndex": 0,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        491,
+        497
+      ],
+      "functionSha256": "d09b376462d34a08ccd18eba020a0a9ada08b620b2fd59130d8a20b4e06cb187",
+      "parentFamilyRefs": [
+        "a_transport"
+      ]
+    },
+    {
+      "id": "astock:_validate@499",
+      "originalIndex": 1,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        499,
+        526
+      ],
+      "functionSha256": "d9382effb378447bde7b979c9c49e93310acfeb047ef8fa039e6ab1b674b3440",
+      "parentFamilyRefs": [
+        "a_transport"
+      ]
+    },
+    {
+      "id": "astock:tdx_client@528",
+      "originalIndex": 2,
+      "role": "transport-support",
+      "family": "a_transport",
+      "sourceLines": [
+        528,
+        562
+      ],
+      "functionSha256": "c7d16a40e94a4c7f2f4f18d4fc3a5f6d9c0f6d19686924d1541fef5f3dbbd668"
+    },
+    {
+      "id": "astock:get_prefix@580",
+      "originalIndex": 3,
+      "role": "code-utility",
+      "family": "a_code",
+      "sourceLines": [
+        580,
+        597
+      ],
+      "functionSha256": "55784acb6f3b241738243c35057061385aee8ad6f79c765acf05ac5cd4de0225"
+    },
+    {
+      "id": "astock:_natural_market@656",
+      "originalIndex": 4,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        656,
+        663
+      ],
+      "functionSha256": "682f41d78b3186339a3b1412a03eddff5f5e0a1cb4f1cc0ee0c70fbfcdd8d761",
+      "parentFamilyRefs": [
+        "a_adjust",
+        "a_code",
+        "a_corporate",
+        "a_disclosure",
+        "a_flow",
+        "a_quote",
+        "a_reports",
+        "a_ticks",
+        "a_valuation_calc"
+      ]
+    },
+    {
+      "id": "astock:norm_ticker@665",
+      "originalIndex": 5,
+      "role": "code-utility",
+      "family": "a_code",
+      "sourceLines": [
+        665,
+        707
+      ],
+      "functionSha256": "ba7fbcde28a15d5e2f5a17ba31d57b1855ff31f042c1c361370daa35b2743493"
+    },
+    {
+      "id": "astock:em_market_code@724",
+      "originalIndex": 6,
+      "role": "code-utility",
+      "family": "a_code",
+      "sourceLines": [
+        724,
+        732
+      ],
+      "functionSha256": "c70306f4bc53c586928ad0f7c94a3ab0705c76ad9a45ae5254a64bccb65736c9"
+    },
+    {
+      "id": "astock:em_secid@735",
+      "originalIndex": 7,
+      "role": "code-utility",
+      "family": "a_code",
+      "sourceLines": [
+        735,
+        737
+      ],
+      "functionSha256": "e7e44dcc81b176c097cedc05d63763db85fda5a51d371d9549722828d49a03c5"
+    },
+    {
+      "id": "astock:to_joinquant@740",
+      "originalIndex": 8,
+      "role": "code-utility",
+      "family": "a_code",
+      "sourceLines": [
+        740,
+        751
+      ],
+      "functionSha256": "e6757325df1cff01e9346b95ece244e03442a451497128ae2075ea9827c6945f"
+    },
+    {
+      "id": "astock:em_get@790",
+      "originalIndex": 9,
+      "role": "transport-support",
+      "family": "a_transport",
+      "sourceLines": [
+        790,
+        800
+      ],
+      "functionSha256": "b30294bb7c0a46eac999f0c7e7f1677cf676ae7c63430c5d3499ebc790cc6264"
+    },
+    {
+      "id": "astock:eastmoney_datacenter@802",
+      "originalIndex": 10,
+      "role": "transport-support",
+      "family": "a_transport",
+      "sourceLines": [
+        802,
+        816
+      ],
+      "functionSha256": "6fa4c52efbc9318fe2e4c47cfe6513e670de6409c6575ade4e6be253cf7bfb7b"
+    },
+    {
+      "id": "astock:_v39_http@856",
+      "originalIndex": 11,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        856,
+        870
+      ],
+      "functionSha256": "1a6d69c9a3d36ed979eaaae8bec2c4dbb27d48e1e805c96122280ae1ab55ff11",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_daily_package",
+        "a_disclosure",
+        "a_etf",
+        "a_macro",
+        "a_news",
+        "a_options",
+        "a_quote",
+        "a_reports",
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_v39_json@873",
+      "originalIndex": 12,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        873,
+        879
+      ],
+      "functionSha256": "e58b26af25b3c18669add118954ae987214bf746cd6c2b02607182418bc56fa5",
+      "parentFamilyRefs": [
+        "a_corporate",
+        "a_crossasset",
+        "a_disclosure",
+        "a_etf",
+        "a_fundamentals",
+        "a_macro",
+        "a_news",
+        "a_options",
+        "a_quote",
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_v39_date@882",
+      "originalIndex": 13,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        882,
+        890
+      ],
+      "functionSha256": "2b33f8b381d3d6c7d7daf8df20ee32731967d53cd3109f7eb799948c87c8827f",
+      "parentFamilyRefs": [
+        "a_corporate",
+        "a_crossasset",
+        "a_daily_package",
+        "a_etf",
+        "a_macro",
+        "a_news",
+        "a_options",
+        "a_quote",
+        "a_reports",
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_v39_src_date@893",
+      "originalIndex": 14,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        893,
+        898
+      ],
+      "functionSha256": "a828ead8e76e8659dd6269f869f9ffcceda05e1ab005beff524bfcbb04ddb998",
+      "parentFamilyRefs": [
+        "a_corporate",
+        "a_crossasset",
+        "a_etf",
+        "a_macro",
+        "a_quote",
+        "a_reports",
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_v39_num@901",
+      "originalIndex": 15,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        901,
+        920
+      ],
+      "functionSha256": "605d300c6c4556a00af99661b5fe089c2a08d20f5dc8186fb906c1181c5371ab",
+      "parentFamilyRefs": [
+        "a_corporate",
+        "a_crossasset",
+        "a_etf",
+        "a_fundamentals",
+        "a_macro",
+        "a_options",
+        "a_quote",
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_v39_rows@923",
+      "originalIndex": 16,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        923,
+        930
+      ],
+      "functionSha256": "2183b7827d31614c26a9c7ca837ada38763678248fedbc213f7399e825a3b278",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_fundamentals",
+        "a_news",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_v39_labels@933",
+      "originalIndex": 17,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        933,
+        940
+      ],
+      "functionSha256": "4fd7352ea6c4666b3d17e282c12b01450e1cf255b49cf65c5eb54b010cfd46e7",
+      "parentFamilyRefs": [
+        "a_news"
+      ]
+    },
+    {
+      "id": "astock:_v39_req_num@943",
+      "originalIndex": 18,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        943,
+        948
+      ],
+      "functionSha256": "7c0c5de396b5a4651e7d9918ad6d82f07fb07259fcf7bd8a9e096f59ace33b33",
+      "parentFamilyRefs": [
+        "a_etf",
+        "a_macro",
+        "a_options",
+        "a_quote",
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_v39_contract@951",
+      "originalIndex": 19,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        951,
+        961
+      ],
+      "functionSha256": "9f59591050e85f91a1d8315626649aa513d6a60628bb121b276454a6133324e8"
+    },
+    {
+      "id": "astock:_v39_count@964",
+      "originalIndex": 20,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        964,
+        970
+      ],
+      "functionSha256": "a373581fe5d729ad812ea6b6afdf44982f48d431f32eb964122ee41a35e770f4",
+      "parentFamilyRefs": [
+        "a_etf",
+        "a_fundamentals"
+      ]
+    },
+    {
+      "id": "astock:_v39_frame@973",
+      "originalIndex": 21,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        973,
+        980
+      ],
+      "functionSha256": "6fd1f52ac9d3d3ac3b98593ffb08d1ab99b7d53976921e7d025135769a30be70",
+      "parentFamilyRefs": [
+        "a_corporate",
+        "a_crossasset",
+        "a_daily_package",
+        "a_disclosure",
+        "a_etf",
+        "a_fundamentals",
+        "a_macro",
+        "a_news",
+        "a_options",
+        "a_quote",
+        "a_reports",
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_em_datacenter_strict@983",
+      "originalIndex": 22,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        983,
+        1053
+      ],
+      "functionSha256": "d8d45159af3dff665c99cbfb3d57cb16ce926a09e3553147c4cb309b2a13e4ba",
+      "parentFamilyRefs": [
+        "a_corporate",
+        "a_macro"
+      ]
+    },
+    {
+      "id": "astock:_em_day@1056",
+      "originalIndex": 23,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1056,
+        1059
+      ],
+      "functionSha256": "1b9e0ba22ff651d2861809f4c55fcafe3c87882008f74bfc772b6103b225d69d",
+      "parentFamilyRefs": [
+        "a_corporate"
+      ]
+    },
+    {
+      "id": "astock:tencent_quote@1078",
+      "originalIndex": 24,
+      "role": "public-candidate-function",
+      "family": "a_quote",
+      "sourceLines": [
+        1078,
+        1153
+      ],
+      "functionSha256": "8a93e9fca7deb80a25a1a9c54d97e1a173b0039d4d43ed89aad86fd48e612c9f"
+    },
+    {
+      "id": "astock:_tencent_kline_call@1246",
+      "originalIndex": 25,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1246,
+        1270
+      ],
+      "functionSha256": "290e55747d5e3c285836ec0ad4a7aaf2957f5e06510e7775fa564dd4c4eb01f4",
+      "parentFamilyRefs": [
+        "a_quote"
+      ]
+    },
+    {
+      "id": "astock:tencent_kline@1274",
+      "originalIndex": 26,
+      "role": "public-candidate-function",
+      "family": "a_quote",
+      "sourceLines": [
+        1274,
+        1395
+      ],
+      "functionSha256": "01e1c55e3b427653f6d0dcf15200ce588d2c74c40482557ce0b7faab335c8b69"
+    },
+    {
+      "id": "astock:_tdx_parse_package@1430",
+      "originalIndex": 27,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1430,
+        1490
+      ],
+      "functionSha256": "13c242686e2d8ce4d8fa7c9299df04ebde09622790c0b039f5e444d25f39f8d1",
+      "parentFamilyRefs": [
+        "a_daily_package"
+      ]
+    },
+    {
+      "id": "astock:tdx_daily_package@1494",
+      "originalIndex": 28,
+      "role": "public-candidate-function",
+      "family": "a_daily_package",
+      "sourceLines": [
+        1494,
+        1517
+      ],
+      "functionSha256": "66e758a9b2475cde6617920b57c3efee7f0d01d4551d1a4ff5f43e289cb0a3fa"
+    },
+    {
+      "id": "astock:_tencent_qt_snapshot@1574",
+      "originalIndex": 29,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1574,
+        1592
+      ],
+      "functionSha256": "dbd9f55267a761e6c3b74fed7afb30dcce5a4b61c8c86b749b0e71ccf87d68f3",
+      "parentFamilyRefs": [
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_tencent_tick_batch@1595",
+      "originalIndex": 30,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1595,
+        1626
+      ],
+      "functionSha256": "5966130fb9ca3ab65610481febfb6654d2db26785fb034b6b460f51e0446dbbd",
+      "parentFamilyRefs": [
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_tick_key@1629",
+      "originalIndex": 31,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1629,
+        1630
+      ],
+      "functionSha256": "3099342f86fc7d5ccb8a16a77181b5d496e2e533ca844a8ff8e6913686ff44b5",
+      "parentFamilyRefs": [
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_tick_boundary@1633",
+      "originalIndex": 32,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1633,
+        1635
+      ],
+      "functionSha256": "f39dafb9774280a67f36aa8f67926a07ff3abd47f9b6c4a0f538b9d78d76e6a0",
+      "parentFamilyRefs": [
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_tick_anchor_end@1638",
+      "originalIndex": 33,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1638,
+        1641
+      ],
+      "functionSha256": "c0a72e1766d3a005eff1153d354b5c7786ee430ab92dcef2540aa14aa9d36861",
+      "parentFamilyRefs": [
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_tick_junction@1644",
+      "originalIndex": 34,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1644,
+        1662
+      ],
+      "functionSha256": "fbdc23d8beaacca6c694cbf193ec949024db52e62b8607059e88016a48b4296c",
+      "parentFamilyRefs": [
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:_tencent_tick_day@1665",
+      "originalIndex": 35,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        1665,
+        1716
+      ],
+      "functionSha256": "5a9b3e4c1c0ce66dde985dfc2c511c8f6bcb4434f689c98990636d099390f0bc",
+      "parentFamilyRefs": [
+        "a_ticks"
+      ]
+    },
+    {
+      "id": "astock:tencent_ticks@1720",
+      "originalIndex": 36,
+      "role": "public-candidate-function",
+      "family": "a_ticks",
+      "sourceLines": [
+        1720,
+        1787
+      ],
+      "functionSha256": "5ce97a5dd3a1185c65a23c3fcbf880dc7375c8c1200febdc84c6603efa991e96"
+    },
+    {
+      "id": "astock:baidu_kline_with_ma@1806",
+      "originalIndex": 37,
+      "role": "public-candidate-function",
+      "family": "a_baidu",
+      "sourceLines": [
+        1806,
+        1827
+      ],
+      "functionSha256": "0d497698c3e02ebbce03c306c093dc5c321d74a769c119918d2529c073cfec32"
+    },
+    {
+      "id": "astock:sina_adjust_factor@1851",
+      "originalIndex": 38,
+      "role": "public-candidate-function",
+      "family": "a_adjust",
+      "sourceLines": [
+        1851,
+        1891
+      ],
+      "functionSha256": "72a492b69102618a88028b5c037b1fdcb3ffcacc6f082d3c575526529e71656a"
+    },
+    {
+      "id": "astock:apply_adjust@1894",
+      "originalIndex": 39,
+      "role": "code-utility",
+      "family": "a_adjust",
+      "sourceLines": [
+        1894,
+        1992
+      ],
+      "functionSha256": "af9250d68da5b479c13d2ca688a0c0b51128446aaeaa3811bab2366fdbc21b86",
+      "dispositionOverride": "仅代码参考（输入转换，不新增来源）"
+    },
+    {
+      "id": "astock:eastmoney_reports@2103",
+      "originalIndex": 40,
+      "role": "public-candidate-function",
+      "family": "a_reports",
+      "sourceLines": [
+        2103,
+        2138
+      ],
+      "functionSha256": "ec0e03be8904ed35535e3c2e33319957c89ecd017aa3b33b32357454b6daed32"
+    },
+    {
+      "id": "astock:download_pdf@2140",
+      "originalIndex": 41,
+      "role": "public-candidate-function",
+      "family": "a_reports",
+      "sourceLines": [
+        2140,
+        2158
+      ],
+      "functionSha256": "670fd77a4b605988711f7d036beed911bb67b3fa2dd40ad040bea7ea337c199e"
+    },
+    {
+      "id": "astock:eastmoney_industry_reports@2189",
+      "originalIndex": 42,
+      "role": "public-candidate-function",
+      "family": "a_reports",
+      "sourceLines": [
+        2189,
+        2214
+      ],
+      "functionSha256": "adb4dc26c11f4cf6ea936d41b16fac82499bf72e490cb7b88504552007e7a3e2"
+    },
+    {
+      "id": "astock:ths_eps_forecast@2249",
+      "originalIndex": 43,
+      "role": "public-candidate-function",
+      "family": "a_reports",
+      "sourceLines": [
+        2249,
+        2272
+      ],
+      "functionSha256": "d4863f52367e09d5d70112208aae5043ddecd49bdf6a9de3ddc9b404fdc7e5f6"
+    },
+    {
+      "id": "astock:_claw_headers@2293",
+      "originalIndex": 44,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        2293,
+        2302
+      ],
+      "functionSha256": "98a5829589fe0c90790d7d8b3880e3c856d90ef3c47383a1448521b961645b17",
+      "parentFamilyRefs": [
+        "a_semantic"
+      ]
+    },
+    {
+      "id": "astock:iwencai_search@2304",
+      "originalIndex": 45,
+      "role": "public-candidate-function",
+      "family": "a_semantic",
+      "sourceLines": [
+        2304,
+        2330
+      ],
+      "functionSha256": "7335cfee050c7280f6c981f476725af9c5392614a6769243fe9be3ac9f716749"
+    },
+    {
+      "id": "astock:iwencai_query@2332",
+      "originalIndex": 46,
+      "role": "public-candidate-function",
+      "family": "a_semantic",
+      "sourceLines": [
+        2332,
+        2358
+      ],
+      "functionSha256": "ff3e993d1ce369f39f62ea03a6f3f5b8456c8f5f8fc23b8c41c0a387a11d308c"
+    },
+    {
+      "id": "astock:dedup_articles@2360",
+      "originalIndex": 47,
+      "role": "code-utility",
+      "family": "a_article_util",
+      "sourceLines": [
+        2360,
+        2368
+      ],
+      "functionSha256": "1b8f0a054f108affabd1bfde68ecd41630a94041b8e4b0fcba7c01a8f7afb364"
+    },
+    {
+      "id": "astock:_sina_report_page@2408",
+      "originalIndex": 48,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        2408,
+        2421
+      ],
+      "functionSha256": "b59011b5ef5706037de50b081d52d8b71843ad47b98845311547100eb391aa9b",
+      "parentFamilyRefs": [
+        "a_reports"
+      ]
+    },
+    {
+      "id": "astock:_sina_text@2424",
+      "originalIndex": 49,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        2424,
+        2425
+      ],
+      "functionSha256": "916317c614838e5eb4a0cb57c2db55315a77c56f138fa2c5df9506991bda66ae",
+      "parentFamilyRefs": [
+        "a_reports"
+      ]
+    },
+    {
+      "id": "astock:sina_research_reports@2429",
+      "originalIndex": 50,
+      "role": "public-candidate-function",
+      "family": "a_reports",
+      "sourceLines": [
+        2429,
+        2463
+      ],
+      "functionSha256": "233516a11fe7617d4f885efa159fe9ed78a4798cbd79c681baa80ef4952703c8"
+    },
+    {
+      "id": "astock:ths_hot_reason@2484",
+      "originalIndex": 51,
+      "role": "public-candidate-function",
+      "family": "a_limit",
+      "sourceLines": [
+        2484,
+        2525
+      ],
+      "functionSha256": "32dd389bcd18cf393ee39941855e04280d980e4ec631e6f0385155f13e515bfc"
+    },
+    {
+      "id": "astock:hsgt_realtime@2572",
+      "originalIndex": 52,
+      "role": "public-candidate-function",
+      "family": "a_flow",
+      "sourceLines": [
+        2572,
+        2590
+      ],
+      "functionSha256": "cd60aca00039fb56ba5eb82279cd9e370a797aec7e2c7094ceac69f05d432380"
+    },
+    {
+      "id": "astock:_northbound_cache_path@2594",
+      "originalIndex": 53,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        2594,
+        2598
+      ],
+      "functionSha256": "927a3a72a362eaf59e9a2092fa65a8ceb671a202e9d5425a5499c87c5792da16"
+    },
+    {
+      "id": "astock:_save_northbound_snapshot@2600",
+      "originalIndex": 54,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        2600,
+        2613
+      ],
+      "functionSha256": "967ea477d4cf1f3239422f8528e8543db68c5eef39627060b3371cde65770834"
+    },
+    {
+      "id": "astock:_load_northbound_history@2615",
+      "originalIndex": 55,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        2615,
+        2621
+      ],
+      "functionSha256": "eb21b6ef30d56eb18377727d900f2dc9c8321c7a2d2d49f4639fc2c355749d78"
+    },
+    {
+      "id": "astock:eastmoney_concept_blocks@2645",
+      "originalIndex": 56,
+      "role": "public-candidate-function",
+      "family": "a_sector",
+      "sourceLines": [
+        2645,
+        2681
+      ],
+      "functionSha256": "6d5e283f74105e4f8236cb066b825607a5d49b2beb3820d284ccf696d7670028"
+    },
+    {
+      "id": "astock:eastmoney_fund_flow_minute@2701",
+      "originalIndex": 57,
+      "role": "public-candidate-function",
+      "family": "a_flow",
+      "sourceLines": [
+        2701,
+        2746
+      ],
+      "functionSha256": "1cefe5aa641e8638abb98bf302fdb7136b9cd31050f4e04ed6465b92b9b0a0e2"
+    },
+    {
+      "id": "astock:dragon_tiger_board@2769",
+      "originalIndex": 58,
+      "role": "public-candidate-function",
+      "family": "a_lhb",
+      "sourceLines": [
+        2769,
+        2846
+      ],
+      "functionSha256": "9fb0699614cdc9cf4da1cd75075de486a048d0121b61a19929c1851cc0b7481f"
+    },
+    {
+      "id": "astock:lockup_expiry@2866",
+      "originalIndex": 59,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        2866,
+        2907
+      ],
+      "functionSha256": "7a1be1715b1ded0cab863ce8255457b5dd65ab32b6f5a206f9fa408be0063721"
+    },
+    {
+      "id": "astock:industry_comparison@2933",
+      "originalIndex": 60,
+      "role": "public-candidate-function",
+      "family": "a_sector",
+      "sourceLines": [
+        2933,
+        2969
+      ],
+      "functionSha256": "0ff3f42606970286d63607b058df762989c138c88068d1c8bc837bd5845522f8"
+    },
+    {
+      "id": "astock:board_fund_flow@2998",
+      "originalIndex": 61,
+      "role": "public-candidate-function",
+      "family": "a_flow",
+      "sourceLines": [
+        2998,
+        3073
+      ],
+      "functionSha256": "0cb54af396dfb98589dfcc0dcf9b6d772d85417855b71c157079ab43ada462e7"
+    },
+    {
+      "id": "astock:daily_dragon_tiger@3095",
+      "originalIndex": 62,
+      "role": "public-candidate-function",
+      "family": "a_lhb",
+      "sourceLines": [
+        3095,
+        3133
+      ],
+      "functionSha256": "919800e53e1addf96f144221ecba421aa18913c496103229ee71a21a66950860"
+    },
+    {
+      "id": "astock:margin_trading@3184",
+      "originalIndex": 63,
+      "role": "public-candidate-function",
+      "family": "a_margin",
+      "sourceLines": [
+        3184,
+        3207
+      ],
+      "functionSha256": "0199378ae7025932a0098f8dc009f0c90eec50db66f100ed05b2eb08bc03267c"
+    },
+    {
+      "id": "astock:block_trade@3218",
+      "originalIndex": 64,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        3218,
+        3244
+      ],
+      "functionSha256": "0d37d090cacfce72a2c1e826ba2c7da2e33d5d8ed2ab435111d10eea6a03a361"
+    },
+    {
+      "id": "astock:holder_num_change@3255",
+      "originalIndex": 65,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        3255,
+        3275
+      ],
+      "functionSha256": "d345007e24b0af8deee8cc4fa2053f1eec31bf70db950c2ed705a5db2ea33a8e"
+    },
+    {
+      "id": "astock:dividend_history@3287",
+      "originalIndex": 66,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        3287,
+        3307
+      ],
+      "functionSha256": "070face9e406e6fcf63dc8c9d21645bbfbbde0532ba6d0251a9425125248c190"
+    },
+    {
+      "id": "astock:stock_fund_flow_120d@3320",
+      "originalIndex": 67,
+      "role": "public-candidate-function",
+      "family": "a_flow",
+      "sourceLines": [
+        3320,
+        3359
+      ],
+      "functionSha256": "3108013dfc78a29dbf5d89fd2134a8a43a60d88768d2f761b40905c9e1062c8f"
+    },
+    {
+      "id": "astock:_triangular_weights@3390",
+      "originalIndex": 68,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        3390,
+        3416
+      ],
+      "functionSha256": "72cf12b65cc2a8d715b9afc8a938929ce3a65cb76e9dc5e0c23fc62f929cd6b5",
+      "parentFamilyRefs": [
+        "a_chip"
+      ]
+    },
+    {
+      "id": "astock:chip_distribution@3419",
+      "originalIndex": 69,
+      "role": "code-utility",
+      "family": "a_chip",
+      "sourceLines": [
+        3419,
+        3482
+      ],
+      "functionSha256": "9368fef7196edbe6115bfe3a154c5747cefd1c901f438201451ca2a1cbc285ca"
+    },
+    {
+      "id": "astock:_etf_shares_sse@3544",
+      "originalIndex": 70,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        3544,
+        3573
+      ],
+      "functionSha256": "522cba46826f72ef69dedf8392e22b95d993e02a6b6122f61be4ccc59a0b25a2",
+      "parentFamilyRefs": [
+        "a_etf"
+      ]
+    },
+    {
+      "id": "astock:_etf_shares_szse@3576",
+      "originalIndex": 71,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        3576,
+        3624
+      ],
+      "functionSha256": "b27a3ec5322c91a1a3a27c97e61f380894ce121700053bead5185e5e2eea7d74",
+      "parentFamilyRefs": [
+        "a_etf"
+      ]
+    },
+    {
+      "id": "astock:etf_shares@3628",
+      "originalIndex": 72,
+      "role": "public-candidate-function",
+      "family": "a_etf",
+      "sourceLines": [
+        3628,
+        3647
+      ],
+      "functionSha256": "3dbe1aaf8a6563c06f37a8d3854a625820be44c8ece5c1721bfcb956bb1322ca"
+    },
+    {
+      "id": "astock:eastmoney_stock_news@3667",
+      "originalIndex": 73,
+      "role": "public-candidate-function",
+      "family": "a_news",
+      "sourceLines": [
+        3667,
+        3705
+      ],
+      "functionSha256": "a50aebe1437d10457fd7b8f20fe418ad924981889fa666b6d8016541c0b23c15"
+    },
+    {
+      "id": "astock:cls_telegraph@3728",
+      "originalIndex": 74,
+      "role": "public-candidate-function",
+      "family": "a_news",
+      "sourceLines": [
+        3728,
+        3752
+      ],
+      "functionSha256": "ade37b9aa88402a93f6cf8c762ccf81f31a4f49c397f5df58c3bdfa40203ba58"
+    },
+    {
+      "id": "astock:eastmoney_global_news@3767",
+      "originalIndex": 75,
+      "role": "public-candidate-function",
+      "family": "a_news",
+      "sourceLines": [
+        3767,
+        3790
+      ],
+      "functionSha256": "bf222eeceed818c23fcfa2a2f0be2fd61c023344570bd135b12c4ff3d8e836b9"
+    },
+    {
+      "id": "astock:wallstreetcn_lives@3814",
+      "originalIndex": 76,
+      "role": "public-candidate-function",
+      "family": "a_news",
+      "sourceLines": [
+        3814,
+        3852
+      ],
+      "functionSha256": "9a0bea1764451cd94da200e159e788a0b4a7877609631ac0636be85a8c0f2e43"
+    },
+    {
+      "id": "astock:_cctv_body@3871",
+      "originalIndex": 77,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        3871,
+        3882
+      ],
+      "functionSha256": "c7dafbe925417470702dfb967a7c78505ef1aee7105b079a917a8e118516c8c3",
+      "parentFamilyRefs": [
+        "a_news"
+      ]
+    },
+    {
+      "id": "astock:cctv_news@3886",
+      "originalIndex": 78,
+      "role": "public-candidate-function",
+      "family": "a_news",
+      "sourceLines": [
+        3886,
+        3921
+      ],
+      "functionSha256": "5722abc4c6d1b935da9c274145444bdb72082cfb5c1cd6d4ccc499ab5a115a52"
+    },
+    {
+      "id": "astock:eastmoney_stock_info@3979",
+      "originalIndex": 79,
+      "role": "public-candidate-function",
+      "family": "a_fundamentals",
+      "sourceLines": [
+        3979,
+        4004
+      ],
+      "functionSha256": "df43557a1c85980f2547713bac99b3392c92c8d9f65fd1ee5fd3209958e0cde1"
+    },
+    {
+      "id": "astock:sina_financial_report@4016",
+      "originalIndex": 80,
+      "role": "public-candidate-function",
+      "family": "a_fundamentals",
+      "sourceLines": [
+        4016,
+        4057
+      ],
+      "functionSha256": "2f92dcccdcd8148dc1c4e131458eb2d9139f8ff0c97dc1263f5cd64df507119e"
+    },
+    {
+      "id": "astock:bs_session@4091",
+      "originalIndex": 81,
+      "role": "transport-support",
+      "family": "a_transport",
+      "sourceLines": [
+        4091,
+        4099
+      ],
+      "functionSha256": "3e8edd8714c0177aba6ce9c11a90844c9def99a1702c1b5bde07f947b351f1f1"
+    },
+    {
+      "id": "astock:_rs_to_df@4102",
+      "originalIndex": 82,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4102,
+        4109
+      ],
+      "functionSha256": "15e2f9c999bc1fa664b9d196715d640d269fc32e45ef771aba8723a6070e4963",
+      "parentFamilyRefs": [
+        "a_fundamentals"
+      ]
+    },
+    {
+      "id": "astock:_bs_code@4112",
+      "originalIndex": 83,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4112,
+        4122
+      ],
+      "functionSha256": "11fee908d04da9e924d13e2bab56159deb39d3f04afce3cbfaac53ee40a24186",
+      "parentFamilyRefs": [
+        "a_fundamentals"
+      ]
+    },
+    {
+      "id": "astock:baostock_valuation_history@4125",
+      "originalIndex": 84,
+      "role": "public-candidate-function",
+      "family": "a_fundamentals",
+      "sourceLines": [
+        4125,
+        4137
+      ],
+      "functionSha256": "ca434ba032ea27f19c1ae48e69fde351fde9acd846a7de7519f0c6194542f672"
+    },
+    {
+      "id": "astock:baostock_stock_basic@4171",
+      "originalIndex": 85,
+      "role": "public-candidate-function",
+      "family": "a_fundamentals",
+      "sourceLines": [
+        4171,
+        4176
+      ],
+      "functionSha256": "981a857c549fd94fac05e1b7f68ae7af8ae2973ccf1fc78124184ef071f93d64"
+    },
+    {
+      "id": "astock:sw_industry_history@4210",
+      "originalIndex": 86,
+      "role": "public-candidate-function",
+      "family": "a_sector",
+      "sourceLines": [
+        4210,
+        4236
+      ],
+      "functionSha256": "bfa4ed641106aa5680d2e3a2b37de78d3caa468e19e68e4ccb000dee0ac39747"
+    },
+    {
+      "id": "astock:sw_industry_as_of@4239",
+      "originalIndex": 87,
+      "role": "public-candidate-function",
+      "family": "a_sector",
+      "sourceLines": [
+        4239,
+        4249
+      ],
+      "functionSha256": "e2968d5aef596cb4ac38bdc490758a224ffcfea955a9d9eb35fe00381537a2af"
+    },
+    {
+      "id": "astock:_em_clist_all@4283",
+      "originalIndex": 88,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4283,
+        4317
+      ],
+      "functionSha256": "8fd05eb5cc1bb9e9713bb423029932b53a12be5534506c91793630a181d36057",
+      "parentFamilyRefs": [
+        "a_fundamentals"
+      ]
+    },
+    {
+      "id": "astock:st_stock_list@4321",
+      "originalIndex": 89,
+      "role": "public-candidate-function",
+      "family": "a_fundamentals",
+      "sourceLines": [
+        4321,
+        4361
+      ],
+      "functionSha256": "50632a6a6db342f827cc7fadb5240ace0d460ae8df02ad2df9d5684a84c3651c"
+    },
+    {
+      "id": "astock:_st_list_baostock@4364",
+      "originalIndex": 90,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4364,
+        4380
+      ],
+      "functionSha256": "a0086c863a25f7acf350c41c5325e8905a1687d7c9e36dc15abd93f7cc486cf9",
+      "parentFamilyRefs": [
+        "a_fundamentals"
+      ]
+    },
+    {
+      "id": "astock:_cninfo_ts_to_date@4399",
+      "originalIndex": 91,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4399,
+        4403
+      ],
+      "functionSha256": "2c3b1ce4c2afe1f23cdfa35990ca92433a77a4dd713c4768afcb15ae1e316f28",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:_cninfo_orgid@4408",
+      "originalIndex": 92,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4408,
+        4426
+      ],
+      "functionSha256": "de07d1fc965564803c8592bde8951ef0c1f7cddb8009cf7a755770649c6de4cd",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:cninfo_announcements@4428",
+      "originalIndex": 93,
+      "role": "public-candidate-function",
+      "family": "a_disclosure",
+      "sourceLines": [
+        4428,
+        4468
+      ],
+      "functionSha256": "8e9ae02bb0c2713b3e35fa11a0fe52b2115b65b270189521f5a56db3790fe7ec"
+    },
+    {
+      "id": "astock:_fmt_zt_time@4498",
+      "originalIndex": 94,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4498,
+        4501
+      ],
+      "functionSha256": "a08b2cc9334da4a55f7d7382d27c54b9ae24d3f77c71d044b8e3f25ec4ed16c6",
+      "parentFamilyRefs": [
+        "a_limit"
+      ]
+    },
+    {
+      "id": "astock:_em_zt_api@4503",
+      "originalIndex": 95,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4503,
+        4516
+      ],
+      "functionSha256": "410de6e72ef374ee781e581ca4d0b36a766315392b9b4b6821af2448af90fe78",
+      "parentFamilyRefs": [
+        "a_limit"
+      ]
+    },
+    {
+      "id": "astock:em_zt_pool@4518",
+      "originalIndex": 96,
+      "role": "public-candidate-function",
+      "family": "a_limit",
+      "sourceLines": [
+        4518,
+        4531
+      ],
+      "functionSha256": "b00e18edfc04657b8b14ad67ec2c4aa3624ec58a3a9ac508fd1cee4e895682ee"
+    },
+    {
+      "id": "astock:em_zb_pool@4533",
+      "originalIndex": 97,
+      "role": "public-candidate-function",
+      "family": "a_limit",
+      "sourceLines": [
+        4533,
+        4544
+      ],
+      "functionSha256": "d3088d33c9c4e2b791cbedf06603fce207283f8f6ca9a7a13a625fdc361c38d7"
+    },
+    {
+      "id": "astock:em_dt_pool@4546",
+      "originalIndex": 98,
+      "role": "public-candidate-function",
+      "family": "a_limit",
+      "sourceLines": [
+        4546,
+        4556
+      ],
+      "functionSha256": "3ecd2e1e3854a72a1d08415597911c7e2c4f67012ea29c7cec0a7819a6d6f5ad"
+    },
+    {
+      "id": "astock:em_yzt_pool@4558",
+      "originalIndex": 99,
+      "role": "public-candidate-function",
+      "family": "a_limit",
+      "sourceLines": [
+        4558,
+        4569
+      ],
+      "functionSha256": "f96ca7ded3a17cdc30dbac8258ce2d2d81a1a4e341c699f806311a768c27b980"
+    },
+    {
+      "id": "astock:ths_limit_up_pool@4585",
+      "originalIndex": 100,
+      "role": "public-candidate-function",
+      "family": "a_limit",
+      "sourceLines": [
+        4585,
+        4610
+      ],
+      "functionSha256": "23d7a07b1df518a07dfb8cf13fddf21054144996965ddc33a1d3d0d776f8872a"
+    },
+    {
+      "id": "astock:limit_up_sentiment@4622",
+      "originalIndex": 101,
+      "role": "public-candidate-function",
+      "family": "a_limit",
+      "sourceLines": [
+        4622,
+        4632
+      ],
+      "functionSha256": "6669645702d72cca8e0c1834a9001a004c779fa5798d581974740b6114fe40ac"
+    },
+    {
+      "id": "astock:cn_today@4655",
+      "originalIndex": 102,
+      "role": "code-utility",
+      "family": "a_code",
+      "sourceLines": [
+        4655,
+        4657
+      ],
+      "functionSha256": "ca17d1a10fd031a3f328f63052bd4ff85ed0b74f6ca5030a1d1b4f3e498988db"
+    },
+    {
+      "id": "astock:em_stock_monitor@4666",
+      "originalIndex": 103,
+      "role": "public-candidate-function",
+      "family": "a_anomaly",
+      "sourceLines": [
+        4666,
+        4688
+      ],
+      "functionSha256": "707a842b1b9cc8a0d7ca4630fd33f1bf638a31fb32f44f4e8852e6ecec8937f4"
+    },
+    {
+      "id": "astock:_anomaly_market@4730",
+      "originalIndex": 104,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4730,
+        4739
+      ],
+      "functionSha256": "9617dd0862155eecf2a5711fcb908ed5ddb5e9a7f0265ed4a4ee643de1f8eda4",
+      "parentFamilyRefs": [
+        "a_anomaly"
+      ]
+    },
+    {
+      "id": "astock:_anomaly_get@4741",
+      "originalIndex": 105,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4741,
+        4749
+      ],
+      "functionSha256": "a9ee4c2e017e09a849f50a02aa53a6cfdb9338469e4fd46efe5812bb6f3c069a",
+      "parentFamilyRefs": [
+        "a_anomaly"
+      ]
+    },
+    {
+      "id": "astock:em_price_anomaly@4751",
+      "originalIndex": 106,
+      "role": "public-candidate-function",
+      "family": "a_anomaly",
+      "sourceLines": [
+        4751,
+        4769
+      ],
+      "functionSha256": "4e28339f95fce44a4d648848b0ae09d61355d0b9e148f1ebaf7c1544fb0a9a9d"
+    },
+    {
+      "id": "astock:em_price_anomaly_count@4771",
+      "originalIndex": 107,
+      "role": "public-candidate-function",
+      "family": "a_anomaly",
+      "sourceLines": [
+        4771,
+        4785
+      ],
+      "functionSha256": "c7f1b297ffea4ede936141a841f742ab4bb63ad69c7d6402d1cd8372abe9828d"
+    },
+    {
+      "id": "astock:_opt_f@4822",
+      "originalIndex": 108,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4822,
+        4824
+      ],
+      "functionSha256": "931a89b4efa1b5110b34148455ecb2dee67296672039cc8ecbd98ac1a2927183",
+      "parentFamilyRefs": [
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_sina_opt_list@4826",
+      "originalIndex": 109,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        4826,
+        4831
+      ],
+      "functionSha256": "5d78a1b0ae1512b282410c7f1f3c9b6714024fb95d5e010d2cd4db6346d43e88",
+      "parentFamilyRefs": [
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:sina_option_codes@4833",
+      "originalIndex": 110,
+      "role": "public-candidate-function",
+      "family": "a_options",
+      "sourceLines": [
+        4833,
+        4853
+      ],
+      "functionSha256": "93a6df612c9fb45d51935fd333691f55053a8922ae2c9056b31e8c945d77e90c"
+    },
+    {
+      "id": "astock:sina_option_tquote@4855",
+      "originalIndex": 111,
+      "role": "public-candidate-function",
+      "family": "a_options",
+      "sourceLines": [
+        4855,
+        4866
+      ],
+      "functionSha256": "91430748052012b0205be52b9b2645828cd32ed4e03647e71b709bd78144a832"
+    },
+    {
+      "id": "astock:sina_option_greeks@4868",
+      "originalIndex": 112,
+      "role": "public-candidate-function",
+      "family": "a_options",
+      "sourceLines": [
+        4868,
+        4878
+      ],
+      "functionSha256": "2c8c0810aff72e7a497863e2a4cec1d18bdc6a3d07289ac64c6c8b5bb74494b3"
+    },
+    {
+      "id": "astock:cninfo_irm@4903",
+      "originalIndex": 113,
+      "role": "public-candidate-function",
+      "family": "a_disclosure",
+      "sourceLines": [
+        4903,
+        4930
+      ],
+      "functionSha256": "ffdd8d25fe33d752737931c56c5056f22f370b39df9dbcfc79826e4484056107"
+    },
+    {
+      "id": "astock:ths_hot_list@4945",
+      "originalIndex": 114,
+      "role": "public-candidate-function",
+      "family": "a_popularity",
+      "sourceLines": [
+        4945,
+        4962
+      ],
+      "functionSha256": "980f5c758e879537eb9a1b96eae8c3672d966b82836a1076e97c9f90ecd7f473"
+    },
+    {
+      "id": "astock:em_hot_rank@4964",
+      "originalIndex": 115,
+      "role": "public-candidate-function",
+      "family": "a_popularity",
+      "sourceLines": [
+        4964,
+        4992
+      ],
+      "functionSha256": "34170e025aefbb2a1c05e6c75fc5149e9eef3c2048b4f23e101c137ac3c33ad2"
+    },
+    {
+      "id": "astock:em_hot_concept@4994",
+      "originalIndex": 116,
+      "role": "public-candidate-function",
+      "family": "a_popularity",
+      "sourceLines": [
+        4994,
+        5007
+      ],
+      "functionSha256": "7376a6a29b8bb02a28cab3347b033328ced8a26e51973dec16259e115afc192d"
+    },
+    {
+      "id": "astock:_sse_company_page@5043",
+      "originalIndex": 117,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5043,
+        5061
+      ],
+      "functionSha256": "cbbe28a4b0148d0fc841978293ebac8da13eb6d0747ec3b204afbc92c5502d92",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:_sse_company_uid@5064",
+      "originalIndex": 118,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5064,
+        5084
+      ],
+      "functionSha256": "01fdc3e18899e6e82246a47485bc79aa84349736967c52fa2adf904b412768f1",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:_sse_text@5087",
+      "originalIndex": 119,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5087,
+        5088
+      ],
+      "functionSha256": "19a64416d48807ddcaf81df7d54bedefc84b8c3b369ef32d43505da8ce70fa96",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:_sse_time@5102",
+      "originalIndex": 120,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5102,
+        5153
+      ],
+      "functionSha256": "d7755d77d4540bbfde1b279ee8c53af05f8988d538e4c7579353e8b04e7d9f8b",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:_sse_required_time@5156",
+      "originalIndex": 121,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5156,
+        5161
+      ],
+      "functionSha256": "82cf76b794edf7815e76a746e0387fcf7e5e00923db4f6f5a14db783ed7745ab",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:_sse_parse_feed@5164",
+      "originalIndex": 122,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5164,
+        5195
+      ],
+      "functionSha256": "6f43507b1de77a44e513ae6051d8795c910e916fc6e0236f8ff8cd949b12436a",
+      "parentFamilyRefs": [
+        "a_disclosure"
+      ]
+    },
+    {
+      "id": "astock:sse_e_interaction@5202",
+      "originalIndex": 123,
+      "role": "public-candidate-function",
+      "family": "a_disclosure",
+      "sourceLines": [
+        5202,
+        5237
+      ],
+      "functionSha256": "28583887dd2ee02b77e6f5a73f8f474fe2e467f29873c8ce2e77abf6397475fe"
+    },
+    {
+      "id": "astock:_macro_get@5277",
+      "originalIndex": 124,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5277,
+        5281
+      ],
+      "functionSha256": "d0edb9aa16b6216312e70442f4d1a9c6a08bce5cd187d4fcfd0b01e9a974231e",
+      "parentFamilyRefs": [
+        "a_macro"
+      ]
+    },
+    {
+      "id": "astock:_abs_pbc@5284",
+      "originalIndex": 125,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5284,
+        5285
+      ],
+      "functionSha256": "489725d3f7cdb92646a6f3e37f80356447d68e885b820cd743f1cde3241d29d0",
+      "parentFamilyRefs": [
+        "a_macro"
+      ]
+    },
+    {
+      "id": "astock:pboc_social_financing@5288",
+      "originalIndex": 126,
+      "role": "public-candidate-function",
+      "family": "a_macro",
+      "sourceLines": [
+        5288,
+        5357
+      ],
+      "functionSha256": "30c151bd3cfdec505533a448a2b304b66377d8ef6aab10454ba71d671a8f1540"
+    },
+    {
+      "id": "astock:_macro_get@5390",
+      "originalIndex": 127,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5390,
+        5396
+      ],
+      "functionSha256": "85d4393011e72a2b528ce08a41c9018a5d8cb35f99ed3e72bfd439f876670a78",
+      "parentFamilyRefs": [
+        "a_macro"
+      ]
+    },
+    {
+      "id": "astock:nbs_pmi@5399",
+      "originalIndex": 128,
+      "role": "public-candidate-function",
+      "family": "a_macro",
+      "sourceLines": [
+        5399,
+        5467
+      ],
+      "functionSha256": "d9016e5d41358d49f5006ddcd6e2ec8359147ee48d69d0d42dc6379d321b32c2"
+    },
+    {
+      "id": "astock:chinabond_yield_curve@5504",
+      "originalIndex": 129,
+      "role": "public-candidate-function",
+      "family": "a_macro",
+      "sourceLines": [
+        5504,
+        5570
+      ],
+      "functionSha256": "edd012493c7277b2e39deca46fb757fbe86573d502369662051b3a70442cb3e2"
+    },
+    {
+      "id": "astock:repo_fixing_rates@5585",
+      "originalIndex": 130,
+      "role": "public-candidate-function",
+      "family": "a_macro",
+      "sourceLines": [
+        5585,
+        5616
+      ],
+      "functionSha256": "db747f39612461ce60e1fd8ffbb55364539e2eb0c89a4bacaaa6c534f86c80b6"
+    },
+    {
+      "id": "astock:lpr_history@5628",
+      "originalIndex": 131,
+      "role": "public-candidate-function",
+      "family": "a_macro",
+      "sourceLines": [
+        5628,
+        5640
+      ],
+      "functionSha256": "8287a1f2efbc3d901ccf73bff9d8726e9fffab775d9b958fcadb2825eb8bfec2"
+    },
+    {
+      "id": "astock:_blank_none@5658",
+      "originalIndex": 132,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5658,
+        5660
+      ],
+      "functionSha256": "792604a459bf2710170484807965827c88f888c31643629abd26756e7b41f216",
+      "parentFamilyRefs": [
+        "a_macro"
+      ]
+    },
+    {
+      "id": "astock:macro_calendar@5664",
+      "originalIndex": 133,
+      "role": "public-candidate-function",
+      "family": "a_macro",
+      "sourceLines": [
+        5664,
+        5737
+      ],
+      "functionSha256": "57cdb321d1814b4312835c839f4115d0cc07b8c80d4e0d066b18cc6a0216051f"
+    },
+    {
+      "id": "astock:_official_code@5782",
+      "originalIndex": 134,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5782,
+        5786
+      ],
+      "functionSha256": "81f42ddfafd3a4085f901a59042c2a494cc04e6343423eb91ba3b003b577a518",
+      "parentFamilyRefs": [
+        "a_index",
+        "a_margin",
+        "a_quote"
+      ]
+    },
+    {
+      "id": "astock:_official_date@5789",
+      "originalIndex": 135,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5789,
+        5792
+      ],
+      "functionSha256": "ce5452189044af41a4cfe83a54c78df6165fb397b4012c3f2352a9f96fd24719",
+      "parentFamilyRefs": [
+        "a_calendar",
+        "a_index",
+        "a_margin",
+        "a_quote"
+      ]
+    },
+    {
+      "id": "astock:_official_number@5795",
+      "originalIndex": 136,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5795,
+        5803
+      ],
+      "functionSha256": "6bc8af4cf95d1f61f6a6bf70f0bb8727eeb77554887b30546f866bc518b6e3e6",
+      "parentFamilyRefs": [
+        "a_index",
+        "a_margin",
+        "a_quote"
+      ]
+    },
+    {
+      "id": "astock:_official_get@5806",
+      "originalIndex": 137,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5806,
+        5813
+      ],
+      "functionSha256": "ee15c616a932676951061ea0532b7e3cc6862621c0657b645d5d9188ca080db3",
+      "parentFamilyRefs": [
+        "a_calendar",
+        "a_index",
+        "a_margin"
+      ]
+    },
+    {
+      "id": "astock:_official_excel@5816",
+      "originalIndex": 138,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5816,
+        5823
+      ],
+      "functionSha256": "9718d0735000b3ac30eb1eee5132892d9f52f4023dc2d908ac827467b10fef3e",
+      "parentFamilyRefs": [
+        "a_index",
+        "a_margin"
+      ]
+    },
+    {
+      "id": "astock:_official_columns@5826",
+      "originalIndex": 139,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5826,
+        5829
+      ],
+      "functionSha256": "5a535aa3e6a1bd3feebd11e0f64a8f462eb26fa85d364d98b3d948682e51982f",
+      "parentFamilyRefs": [
+        "a_index",
+        "a_margin"
+      ]
+    },
+    {
+      "id": "astock:_official_frame@5832",
+      "originalIndex": 140,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5832,
+        5839
+      ],
+      "functionSha256": "07404f8774c30ed9425c27fbc90136004d32c6f1db1c94606ef5baf7e114fae4",
+      "parentFamilyRefs": [
+        "a_calendar",
+        "a_index",
+        "a_margin",
+        "a_quote"
+      ]
+    },
+    {
+      "id": "astock:_official_index_members@5842",
+      "originalIndex": 141,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        5842,
+        5895
+      ],
+      "functionSha256": "d30446c1b663f935921eeb83da109d12981119c93707b9c00a3e44e19d5070ae",
+      "parentFamilyRefs": [
+        "a_index"
+      ]
+    },
+    {
+      "id": "astock:index_constituents@5898",
+      "originalIndex": 142,
+      "role": "public-candidate-function",
+      "family": "a_index",
+      "sourceLines": [
+        5898,
+        5900
+      ],
+      "functionSha256": "715c162f80801c814f1604c2c2301907cae63c7f612553e40dbcca4c479226f3"
+    },
+    {
+      "id": "astock:index_weights@5903",
+      "originalIndex": 143,
+      "role": "public-candidate-function",
+      "family": "a_index",
+      "sourceLines": [
+        5903,
+        5905
+      ],
+      "functionSha256": "767ab34f5ebe1b9c2102b9278823a10a82bf81156279a7f3e67959850fcf4d0f"
+    },
+    {
+      "id": "astock:index_valuation@5908",
+      "originalIndex": 144,
+      "role": "public-candidate-function",
+      "family": "a_index",
+      "sourceLines": [
+        5908,
+        5926
+      ],
+      "functionSha256": "0e4aacd7e5c1b6cd4029b0ece0c52130051e77750d16d53ecc149624e14f823c"
+    },
+    {
+      "id": "astock:trading_calendar@5929",
+      "originalIndex": 145,
+      "role": "public-candidate-function",
+      "family": "a_calendar",
+      "sourceLines": [
+        5929,
+        5948
+      ],
+      "functionSha256": "91f1c607867546e4fff9f97e8da4301ad6aebe624395d8a2497d48b36710aa94"
+    },
+    {
+      "id": "astock:_fut_price@6032",
+      "originalIndex": 146,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6032,
+        6035
+      ],
+      "functionSha256": "3f72b7ca0014dff8b5656a6175f4a361312d547fe1022cfc87eff07ba880f18a",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_fut_product@6038",
+      "originalIndex": 147,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6038,
+        6043
+      ],
+      "functionSha256": "9d2d5f565c554a73f611ea3768b7657a8e2a2c227fbe0ca744506ddfce5561eb",
+      "parentFamilyRefs": [
+        "a_crossasset"
+      ]
+    },
+    {
+      "id": "astock:_fut_exchange@6046",
+      "originalIndex": 148,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6046,
+        6052
+      ],
+      "functionSha256": "747a6310b4be106fb0017121413c1693733216d716cc3f1cc089a9ea33fbae76",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_shfe_json@6055",
+      "originalIndex": 149,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6055,
+        6086
+      ],
+      "functionSha256": "e66ffa4c53dce1562947b3d8506934f70192c70f55166b1b5ae81bde57b17eca",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_czce_text@6089",
+      "originalIndex": 150,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6089,
+        6102
+      ],
+      "functionSha256": "34b6904bbf0e9634971a48c211196605f6c6d04b57b7cdde56752f0d3d19a11a",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_czce_table@6109",
+      "originalIndex": 151,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6109,
+        6121
+      ],
+      "functionSha256": "582c7175d14caf91b72656b9890d028a04d551879410ce941f04888c95bec4b1",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_cffex_csv@6124",
+      "originalIndex": 152,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6124,
+        6131
+      ],
+      "functionSha256": "8a46793751e78b96eb069f6f10392ef9b5156c054297f60b99351d7adc9d5771",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_cffex_daily_table@6134",
+      "originalIndex": 153,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6134,
+        6171
+      ],
+      "functionSha256": "f38058e1df0dac2f7872ddac6e05b9a344c91e59611d983112c6a174034399a7",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_cffex_rank_rows@6178",
+      "originalIndex": 154,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6178,
+        6206
+      ],
+      "functionSha256": "44960b119a426464f4b8b52473e6bcff0b512418e1c484ac5b91ae51285340e1",
+      "parentFamilyRefs": [
+        "a_crossasset"
+      ]
+    },
+    {
+      "id": "astock:_gfex_rows@6209",
+      "originalIndex": 155,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6209,
+        6233
+      ],
+      "functionSha256": "112e75c987a864b5e15eaf9c1025d7780bbd4f8031a6ed89dd616063d858b91f",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:_shfe_ine_ids@6243",
+      "originalIndex": 156,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6243,
+        6252
+      ],
+      "functionSha256": "cfa8ec955da3a7248df7ba37b86083d74db49b2e6a344c2c625d425e98e6ac65",
+      "parentFamilyRefs": [
+        "a_crossasset",
+        "a_options"
+      ]
+    },
+    {
+      "id": "astock:futures_daily@6256",
+      "originalIndex": 157,
+      "role": "public-candidate-function",
+      "family": "a_crossasset",
+      "sourceLines": [
+        6256,
+        6329
+      ],
+      "functionSha256": "80a75de022f6560d97ba4b266535e41de76c83a86568fc038a241b35b9259b15"
+    },
+    {
+      "id": "astock:options_daily@6337",
+      "originalIndex": 158,
+      "role": "public-candidate-function",
+      "family": "a_options",
+      "sourceLines": [
+        6337,
+        6452
+      ],
+      "functionSha256": "e7db5c3adb3630c8abc7ffcf7860a854705a6ee6608731d520f7ff11f26fb806"
+    },
+    {
+      "id": "astock:_rank_member@6455",
+      "originalIndex": 159,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6455,
+        6457
+      ],
+      "functionSha256": "444c3968075157ceae5246d5e08d293b7f6c7666ab55c3981a27a8cf45bac476",
+      "parentFamilyRefs": [
+        "a_crossasset"
+      ]
+    },
+    {
+      "id": "astock:futures_position_rank@6461",
+      "originalIndex": 160,
+      "role": "public-candidate-function",
+      "family": "a_crossasset",
+      "sourceLines": [
+        6461,
+        6552
+      ],
+      "functionSha256": "1997c60a91929d1b12e77b4e62ed6df7a1ec9c98e7066f865dbaa522d62fd931"
+    },
+    {
+      "id": "astock:_sina_hq@6555",
+      "originalIndex": 161,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6555,
+        6564
+      ],
+      "functionSha256": "0a1f08433da777c9ed904d5fc846b6b044987794ebc7832752c314ed2c6329ce",
+      "parentFamilyRefs": [
+        "a_crossasset"
+      ]
+    },
+    {
+      "id": "astock:futures_realtime@6568",
+      "originalIndex": 162,
+      "role": "public-candidate-function",
+      "family": "a_crossasset",
+      "sourceLines": [
+        6568,
+        6618
+      ],
+      "functionSha256": "52da8c2b503059970874e39f41c8815513b50c9d41a29c15cbf2619578127499"
+    },
+    {
+      "id": "astock:futures_kline@6622",
+      "originalIndex": 163,
+      "role": "public-candidate-function",
+      "family": "a_crossasset",
+      "sourceLines": [
+        6622,
+        6674
+      ],
+      "functionSha256": "b43226267f702f6acf61eba688077f980d16947b43657efba021e3197fb1e594"
+    },
+    {
+      "id": "astock:a50_futures@6678",
+      "originalIndex": 164,
+      "role": "public-candidate-function",
+      "family": "a_crossasset",
+      "sourceLines": [
+        6678,
+        6691
+      ],
+      "functionSha256": "81619e8c1fb656e7f750051aa89ab815e71feed22a62f9af83e195cde86940d9"
+    },
+    {
+      "id": "astock:sge_spot@6695",
+      "originalIndex": 165,
+      "role": "public-candidate-function",
+      "family": "a_crossasset",
+      "sourceLines": [
+        6695,
+        6730
+      ],
+      "functionSha256": "fab6a9095eeb558be1bf2f4844fea9e67d4902cc609cf46269138aaa0541d0f3"
+    },
+    {
+      "id": "astock:_v39_limit@6768",
+      "originalIndex": 166,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6768,
+        6772
+      ],
+      "functionSha256": "6bf3338f98388068325e7580376ef5ae4a9539cc8c85e01fa92107bcbe7acb43",
+      "parentFamilyRefs": [
+        "a_corporate"
+      ]
+    },
+    {
+      "id": "astock:_em_event_filter@6775",
+      "originalIndex": 167,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6775,
+        6786
+      ],
+      "functionSha256": "f2a61d54fac416d914118331926b9039f0b2be348218d8cd9178a1389f33fbf8",
+      "parentFamilyRefs": [
+        "a_corporate"
+      ]
+    },
+    {
+      "id": "astock:_em_event_rows@6789",
+      "originalIndex": 168,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        6789,
+        6813
+      ],
+      "functionSha256": "8d88127ba78a35e2c039b50fe34ab1f884206c3bc73d3b9665e742d7eac18aae",
+      "parentFamilyRefs": [
+        "a_corporate"
+      ]
+    },
+    {
+      "id": "astock:earnings_forecast@6822",
+      "originalIndex": 169,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        6822,
+        6849
+      ],
+      "functionSha256": "9c8c2d7a3a3f591c143af43392a79b6e2659ab094b6779d6ea7c6a133fb40f68"
+    },
+    {
+      "id": "astock:institution_survey@6857",
+      "originalIndex": 170,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        6857,
+        6888
+      ],
+      "functionSha256": "1968b9a615c687c4bc40643b7c9a61a02eff59f22c8f763b8b18cc037053fdb1"
+    },
+    {
+      "id": "astock:holder_trades@6897",
+      "originalIndex": 171,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        6897,
+        6936
+      ],
+      "functionSha256": "ce81845812688568ae41e6f6df29dc984e22ada2f310642b33f8266da4c940c4"
+    },
+    {
+      "id": "astock:share_buyback@6948",
+      "originalIndex": 172,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        6948,
+        6983
+      ],
+      "functionSha256": "f0ac095d8d739f73936ccff1d27e59019fb27011b85e5c94f4104da7759a03ab"
+    },
+    {
+      "id": "astock:equity_pledge@6991",
+      "originalIndex": 173,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        6991,
+        7034
+      ],
+      "functionSha256": "90fab86dfd4230cfdf2b333bdc53bc3eca166e147654a1cf8b1f40ecdde1204e"
+    },
+    {
+      "id": "astock:ipo_calendar@7044",
+      "originalIndex": 174,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        7044,
+        7072
+      ],
+      "functionSha256": "270afe93512d366d762c8765e2ca553f720ff8c5c7a26d19df1f6c6d2dd1b293"
+    },
+    {
+      "id": "astock:convertible_bonds@7111",
+      "originalIndex": 175,
+      "role": "public-candidate-function",
+      "family": "a_corporate",
+      "sourceLines": [
+        7111,
+        7159
+      ],
+      "functionSha256": "0825aac68a0df55598df8b44d0d8730fd85c240795ddf06d6a29add87f5bd023"
+    },
+    {
+      "id": "astock:forward_pe@7176",
+      "originalIndex": 176,
+      "role": "code-utility",
+      "family": "a_valuation_calc",
+      "sourceLines": [
+        7176,
+        7180
+      ],
+      "functionSha256": "55b68165e6aad4432d07026a3b760b154e8b68aec5c1c0968f8bab5078528a59"
+    },
+    {
+      "id": "astock:pe_digestion@7188",
+      "originalIndex": 177,
+      "role": "code-utility",
+      "family": "a_valuation_calc",
+      "sourceLines": [
+        7188,
+        7198
+      ],
+      "functionSha256": "541a6faba39e1164110d66296b9600cafe573b6f0d004538267195416acca4cf"
+    },
+    {
+      "id": "astock:calc_peg@7204",
+      "originalIndex": 178,
+      "role": "code-utility",
+      "family": "a_valuation_calc",
+      "sourceLines": [
+        7204,
+        7213
+      ],
+      "functionSha256": "419e62f98f84e9c28fbdd8b2954afa7d03c018ae1245a3e7acfb37459561b912"
+    },
+    {
+      "id": "astock:full_valuation@7246",
+      "originalIndex": 179,
+      "role": "public-candidate-function",
+      "family": "a_valuation_calc",
+      "sourceLines": [
+        7246,
+        7308
+      ],
+      "functionSha256": "ee8d544f11a92c3c5dc4ddff57f642e40b7848522da564d6b56b8d17bfbc035e"
+    },
+    {
+      "id": "astock:_official_total@7435",
+      "originalIndex": 180,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        7435,
+        7438
+      ],
+      "functionSha256": "07e3a11917fabc4689bd353135b36d33073742d12a51c883958fd09e7e8d1f48",
+      "parentFamilyRefs": [
+        "a_margin",
+        "a_quote"
+      ]
+    },
+    {
+      "id": "astock:_official_margin_code@7441",
+      "originalIndex": 181,
+      "role": "internal-support",
+      "family": "a_support",
+      "sourceLines": [
+        7441,
+        7446
+      ],
+      "functionSha256": "ef95f78f2fc97eeea25936fc0508bbcd4be45d6d14b5a860aae50a4f851a1ad9",
+      "parentFamilyRefs": [
+        "a_margin"
+      ]
+    },
+    {
+      "id": "astock:margin_trading_backup@7449",
+      "originalIndex": 182,
+      "role": "public-candidate-function",
+      "family": "a_margin",
+      "sourceLines": [
+        7449,
+        7494
+      ],
+      "functionSha256": "6d6412f12827ebfd9a84ac08af7be8b047fbc588f97e3d03aac2794e63dd9889"
+    },
+    {
+      "id": "astock:bse_quote_backup@7497",
+      "originalIndex": 183,
+      "role": "public-candidate-function",
+      "family": "a_quote",
+      "sourceLines": [
+        7497,
+        7558
+      ],
+      "functionSha256": "5a46d5e7a949cc0bfdd0daff1a3f152d96545c2e274f2ce75ab4eaf11fac3d38"
+    },
+    {
+      "id": "astock:dragon_tiger_backup@7653",
+      "originalIndex": 184,
+      "role": "public-candidate-function",
+      "family": "a_lhb",
+      "sourceLines": [
+        7653,
+        7672
+      ],
+      "functionSha256": "037f9c5eb431a4cbeac5cb705e2177a57382b565e2845a5c38a12d1bff3d0dcf"
+    },
+    {
+      "id": "astock:fund_flow_backup@7674",
+      "originalIndex": 185,
+      "role": "public-candidate-function",
+      "family": "a_flow",
+      "sourceLines": [
+        7674,
+        7686
+      ],
+      "functionSha256": "e0c3e04dec333ed49556525ccb127cead9d972c67f3fc355252eba8f3db5c8e9"
+    },
+    {
+      "id": "astock:announcements_backup@7688",
+      "originalIndex": 186,
+      "role": "public-candidate-function",
+      "family": "a_disclosure",
+      "sourceLines": [
+        7688,
+        7708
+      ],
+      "functionSha256": "c24cd01c5e9d77cba5a6804bdda304e763ca9c5eec5c46ad9786da0b57cab787"
+    }
+  ],
+  "aliases": [
+    {
+      "name": "plate_minute",
+      "target": "zzshare:trend_minute",
+      "disposition": "原别名复用目标处置，不增接口/路由独立票",
+      "runtimeAllowed": false
+    },
+    {
+      "name": "plate_fenshi",
+      "target": "zzshare:trend_minute",
+      "disposition": "原别名复用目标处置，不增接口/路由独立票",
+      "runtimeAllowed": false
+    }
+  ],
+  "documentedNotCallable": [
+    {
+      "name": "stock_moneyflow",
+      "disposition": "拒绝当前实现缺失",
+      "reason": "原审计明确文档/存根出现但无可调用实现；不探测、不计68之外新可用接口",
+      "runtimeAllowed": false
+    },
+    {
+      "name": "market_mf",
+      "disposition": "拒绝当前实现缺失",
+      "reason": "原审计明确文档/存根出现但无可调用实现；不探测、不计68之外新可用接口",
+      "runtimeAllowed": false
+    },
+    {
+      "name": "sentiment_market_top_n",
+      "disposition": "拒绝当前实现缺失",
+      "reason": "原审计明确文档/存根出现但无可调用实现；不探测、不计68之外新可用接口",
+      "runtimeAllowed": false
+    }
+  ],
+  "riskAware": {
+    "sourceCommit": "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1",
+    "disposition": "仅代码设计参考",
+    "originalEvidence": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json#/arenaReference",
+    "basis": [
+      "src/riskaware/arena.py: AgentSpec, QuoteCache, isolated account paths, New York scheduler",
+      "src/riskaware/research/bench.py: frozen tasks, seed and training-cutoff classification"
+    ],
+    "excludedDefaults": [
+      "US trading calendar and Yahoo price feed",
+      "fixed 30% cash floor",
+      "USD starting capital and float ledger without A-share precision validation",
+      "live broker adapters",
+      "paid model API or arbitrary CLI command invocation",
+      "licensed news headlines not distributed with reference project"
+    ],
+    "duplicateConsumerScope": "复用FAYO原账户账本/冻结实验/研究证据；不导入第二账本、纽约时区或模型调用",
+    "datasetOrBrokerOrModelAdmitted": false
+  },
+  "routeCountClarification": {
+    "originalStoredDistinctRoutes": 64,
+    "oldReproducibleMethod": "len({item.get('route') for item in originalInterfaces})",
+    "oldMethodIncludesMissing": true,
+    "nonemptyScalarRouteCount": 63,
+    "explicitMethodRouteStringCount": 5,
+    "declaredUnionCount": 68,
+    "unionMethod": "sorted(set(nonempty scalar route) | set(all strings in routes arrays))",
+    "scalarMissingIdentities": [
+      "rt_k",
+      "stk_mins",
+      "stock_basic"
+    ],
+    "allDeclaredRouteStrings": [
+      "v3/ai-report/detail/{post_id}",
+      "v3/ai-report/list",
+      "v3/api/review/uplimit/reason",
+      "v3/api/sentiment/market/hot/day",
+      "v3/api/sentiment/media/ths/symbol/{code}",
+      "v3/api/sentiment/trend/{model}",
+      "v3/api/sentiment/trend/{model}/range",
+      "v3/api/timing/market/style",
+      "v3/api/uplimit/market/value",
+      "v3/fundamentals/balance/{date_value}",
+      "v3/fundamentals/cash_flow/{date_value}",
+      "v3/fundamentals/income/{date_value}",
+      "v3/fundamentals/indicator/{date_value}",
+      "v3/fundamentals/valuation/{date_value}",
+      "v3/fundamentals/{table}/latest",
+      "v3/fundamentals/{table}/pit/{trade_date}",
+      "v3/fundamentals/{table}/range",
+      "v3/fundamentals/{table}/stock/{code}",
+      "v3/market/kline/day",
+      "v3/market/kline/day/{ts_code}",
+      "v3/market/kline/minute/{ts_code}",
+      "v3/market/kline/plate/{b_code}",
+      "v3/market/kline/realtime",
+      "v3/market/lhb/detail",
+      "v3/market/lhb/list",
+      "v3/market/lhb/stock/history",
+      "v3/market/lhb/trader/history",
+      "v3/market/movement/alerts",
+      "v3/market/pct-tier",
+      "v3/market/pct-tier/ladder",
+      "v3/market/plate/popular/reason",
+      "v3/market/plates/{plate_type}",
+      "v3/market/plates/{plate_type}/rank",
+      "v3/market/plates/{plate_type}/rank/days",
+      "v3/market/plates/{plate_type}/rank/days/new",
+      "v3/market/plates/{plate_type}/trend",
+      "v3/market/plates/{plate_type}/{plate_code}/stocks",
+      "v3/market/plates/{plate_type}/{plate_code}/stocks/rank",
+      "v3/market/sentiment/0/kline",
+      "v3/market/sentiment/20/kline",
+      "v3/market/ths/boards",
+      "v3/market/ths/boards/{kind}/{code}/members",
+      "v3/market/ths/coverage",
+      "v3/market/ths/stocks/{stock_code}/boards",
+      "v3/market/trade/days",
+      "v3/market/trend/{code}",
+      "v3/market/trend/{code}/date/{date}",
+      "v3/open/kline/d/{code}",
+      "v3/open/review/uplimit/hot",
+      "v3/open/review/uplimit/reason",
+      "v3/open/review/uplimit/stocks/{date1}",
+      "v3/open/sentiment/bull/data",
+      "v3/open/sentiment/hot/day",
+      "v3/open/sentiment/media/ths2/top",
+      "v3/open/sentiment/updown/disctribution",
+      "v3/open/sentiment/uplimit/trend",
+      "v3/open/stock/info",
+      "v3/open/stock/uplimit/reason/history/{stock_code}",
+      "v3/open/stock/uplimit/reason/{stock_code}",
+      "v3/open/stocks/list",
+      "v3/open/zdjk/get",
+      "v3/sentiment/data",
+      "v3/sentiment/timing",
+      "v3/topic/table/{tid}",
+      "v3/topic/table/{tid}/kline",
+      "v3/topic/table/{tid}/stocks",
+      "v3/topic/tables",
+      "v3/topic/tables/anchor-ranking"
+    ],
+    "explicitMethods": {
+      "daily": [
+        "v3/market/kline/day/{ts_code}",
+        "v3/market/kline/day"
+      ],
+      "rt_k": [
+        "v3/market/kline/realtime"
+      ],
+      "stk_mins": [
+        "v3/market/kline/minute/{ts_code}"
+      ],
+      "stock_basic": [
+        "v3/open/stocks/list"
+      ]
+    },
+    "source": {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+      "bytes": 24784,
+      "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+      "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+    },
+    "historicalMetadataNotEdited": true,
+    "activeRouteWarning": "并集包含SHORTCUTS声明和显式方法声明。daily旧SHORTCUTS被_register_shortcuts跳过；这些不是68个实测活路由、独立接口或发布者。",
+    "implementationEvidence": {
+      "file": "zzshare-client.py",
+      "skipDeclarationsAt": [
+        429,
+        433
+      ],
+      "dailyMethodAt": [
+        593,
+        790
+      ]
+    }
+  },
+  "inheritedEvidence": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-ticks-offline.log",
+      "bytes": 16649,
+      "sha256": "39706e72867d77830591cb74e783b9eea133a0ea653bfd71f16a742a10bd4334",
+      "gitBlob": "435c1db3060728a4775fa56357b84aec25cd7af3",
+      "scope": "原4类100/100离线测试，包含早期69，不叠加；没有真实数据许可/现场认证"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/szse-calendar-once-receipt.json",
+      "bytes": 571,
+      "sha256": "bf25aec56caaecd6482a50038b8d3e6d8a5fda8fe9f976983742dcfc9c9558e8",
+      "gitBlob": "03d244b7c7541f1b019d65ee020716807ee4a5d4",
+      "scope": "原一次请求HTTP503，2026-12、预算耗尽；本轮不请求/重试"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "bytes": 11175,
+      "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+      "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11",
+      "scope": "原13匿名请求12个HTTP200/1个503；不等于当前授权/覆盖/免费"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/b03-source-clarification-receipt.json",
+      "bytes": 2446,
+      "sha256": "6abfa50a2d976d4d50f00d56552ba0cf7c6ee7e888c86d44504460919a3d7b74",
+      "gitBlob": "93c99404441de33a5cf28631df4ef64e7311da04",
+      "scope": "原公告备用两分支/第一页/日期截断澄清继承"
+    }
+  ],
+  "originalEvidence": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "bytes": 39050,
+      "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+      "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+      "bytes": 289653,
+      "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+      "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+      "bytes": 24784,
+      "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+      "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+      "bytes": 2823,
+      "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+      "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+      "bytes": 5263,
+      "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+      "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+      "bytes": 3417,
+      "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+      "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+    }
+  ],
+  "fixedSources": [
+    {
+      "id": "astock-SKILL.md",
+      "repository": "simonlin1212/a-stock-data",
+      "commit": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+      "path": "SKILL.md",
+      "bytes": 453344,
+      "sha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
+      "gitBlob": "005d96ac91b47e277dae1f5a49ecebbb9bf2c37e",
+      "sourceUrl": "https://github.com/simonlin1212/a-stock-data/blob/0121f1ed0fa44025c13f96cb8b03062b31fc3938/SKILL.md",
+      "method": "readonly GitHub fixed-commit source readback; source treated as data; never imported/executed"
+    },
+    {
+      "id": "zzshare-core.py",
+      "repository": "zzquant/zzshare",
+      "commit": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "path": "zzshare/core.py",
+      "bytes": 12834,
+      "sha256": "94d43e3b591562153af72a4cf989a150d48906ca988415697cc88f0101264076",
+      "gitBlob": "6412a0a4b0d3ea0dd6740506f3eab2515fcc0c86",
+      "sourceUrl": "https://github.com/zzquant/zzshare/blob/a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4/zzshare/core.py",
+      "method": "readonly GitHub fixed-commit source readback; source treated as data; never imported/executed"
+    },
+    {
+      "id": "zzshare-README.md",
+      "repository": "zzquant/zzshare",
+      "commit": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "path": "README.md",
+      "bytes": 38634,
+      "sha256": "d4702e0214b1d6cb33d7abc43f79facca8381ee9a2d0f97640f281e1fff2419c",
+      "gitBlob": "c171535f23c3e8620cbe9a54cd91296d975c9f24",
+      "sourceUrl": "https://github.com/zzquant/zzshare/blob/a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4/README.md",
+      "method": "readonly GitHub fixed-commit source readback; source treated as data; never imported/executed"
+    },
+    {
+      "id": "zzshare-client.py",
+      "repository": "zzquant/zzshare",
+      "commit": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "path": "zzshare/client.py",
+      "bytes": 43095,
+      "sha256": "72d28c5bc7bc5c0d5d3d30d6cc47088124d4c3ccd95207c4ad590da6137da64a",
+      "gitBlob": "a58bd8364a2ccd4c46be1dc71a46519663ccf171",
+      "sourceUrl": "https://github.com/zzquant/zzshare/blob/a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4/zzshare/client.py",
+      "method": "readonly GitHub fixed-commit source readback; source treated as data; never imported/executed"
+    }
+  ],
+  "existingConsumers": {
+    "governor": {
+      "path": "V6_BO/src/core/market-request-governor.js",
+      "bytes": 26240,
+      "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+      "gitBlob": "5cac234eba9aa8c17dfbf1c328de30798439f068"
+    },
+    "lineage": {
+      "path": "V6_BO/src/core/data-source-lineage.js",
+      "bytes": 7104,
+      "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+      "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+    },
+    "basic": {
+      "path": "V6_BO/src/core/e2-baostock-security-basic.js",
+      "bytes": 4221,
+      "sha256": "9bcb0ef812fda9f4d03de10e8e4fe1d01b79b810614fbf54c6d1fccd69343fb4",
+      "gitBlob": "e5b0a8f2761942fc0e7bb79971b4a4c9274784ef"
+    },
+    "calendar": {
+      "path": "V6_BO/src/core/research-calendar-source.js",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679"
+    },
+    "quote": {
+      "path": "V6_BO/src/core/public-market.js",
+      "bytes": 9964,
+      "sha256": "6cb6e26537de29501040a0ccebbb494ee61327c4314a4129cd2fab0614c687b1",
+      "gitBlob": "85490f64c67a7ff6047c6d9873189ab2fa9b3039"
+    },
+    "history": {
+      "path": "V6_BO/src/core/public-stock-history.js",
+      "bytes": 17399,
+      "sha256": "d1254f1efa28588e809928d7209a08c6eb5c116c1f1e49cb6c593a2afccb2655",
+      "gitBlob": "156bbacd54923de57a43eedd01f280ce18d6dd97"
+    },
+    "evidence": {
+      "path": "V6_BO/src/core/market-data-evidence.js",
+      "bytes": 33275,
+      "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+      "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0"
+    },
+    "universe": {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd"
+    },
+    "pattern": {
+      "path": "V6_BO/src/core/research-pattern-candidates.js",
+      "bytes": 5497,
+      "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+      "gitBlob": "c4e2bc1f9c657a3970db0dc40259a090d234f8c7"
+    },
+    "ma20": {
+      "path": "V6_BO/src/core/command-selection-view.js",
+      "bytes": 8282,
+      "sha256": "f55f9c4027de22e25361350be716970e98723892599eedfa2dd11062b8699585",
+      "gitBlob": "65e6ef26e85198e5da5d8b3085d2a413a2000fea"
+    },
+    "microstructure": {
+      "path": "V6_BO/src/core/microstructure-evidence-review.js",
+      "bytes": 6879,
+      "sha256": "96a28c868a0d56b8a7efb2dae1b19efcb2017b83620c3499517c096384df47ac",
+      "gitBlob": "9c45b49b220500accc6128329b78e285db6a1dd9"
+    },
+    "pricebasis": {
+      "path": "V6_BO/src/core/historical-execution-price-basis.js",
+      "bytes": 2449,
+      "sha256": "a067f1668a21695d044f722b15b040ceead80a2f9975807cb732574406434d1c",
+      "gitBlob": "ac1c680ea9fb745ff153f207570fd0a8994aba66"
+    },
+    "financial": {
+      "path": "V6_BO/src/core/public-stock-financials.js",
+      "bytes": 16906,
+      "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+      "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+    },
+    "news": {
+      "path": "V6_BO/src/core/news-evidence-journal.js",
+      "bytes": 23294,
+      "sha256": "8f8a9fb1cd6783badd72551d5b396bc68ec5525a8e00f17af2a6560d3b86da70",
+      "gitBlob": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4"
+    },
+    "text": {
+      "path": "V6_BO/src/core/fayo-e3-text-evidence.js",
+      "bytes": 4551,
+      "sha256": "e03f50ef68d5096b154d6b095d89d4ec992d73548e96ae8e6f88435e2f32adbe",
+      "gitBlob": "71e6beb64af9b559611284548d00893bf21da5f1"
+    },
+    "intel": {
+      "path": "V6_BO/src/core/intelligence-research.js",
+      "bytes": 91742,
+      "sha256": "6a252445def39ee3fb038871f1c106e41b188c1490924a138bb8546a430b4151",
+      "gitBlob": "23e630c92b30a4dc3205ccd509f586f6207838e1"
+    },
+    "sector": {
+      "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "bytes": 16717,
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "gitBlob": "4f80025d938e602e3af222188e37e2321b8a8e27"
+    },
+    "membership": {
+      "path": "V6_BO/src/core/baostock-industry-membership-adapter.js",
+      "bytes": 5907,
+      "sha256": "db1dcd6ea59d4724afaab55fcda34a7fe60ae34cd87380d8aebd491446f26d06",
+      "gitBlob": "f57bb3d887ad50ba4facffcd0e39c2c2de5702f3"
+    },
+    "limit": {
+      "path": "V6_BO/src/core/limit-reason-evidence.js",
+      "bytes": 2956,
+      "sha256": "6fef880a67ae58b0631efe52c9f41d9fc9ba9526ca7d5b4f8005252c98fd92c6",
+      "gitBlob": "f60fa5e59a17c1abff2c915b79c2b0e28172a888"
+    },
+    "breadth": {
+      "path": "V6_BO/src/core/market-breadth.js",
+      "bytes": 12401,
+      "sha256": "4709b8a7cd217728dc1d2649c975d879996224802c004dbbef2b73dc8144130b",
+      "gitBlob": "fe01ede25150973ccf853f2b19fc81486e43e7e8"
+    },
+    "lhb": {
+      "path": "V6_BO/src/core/lhb-evidence.js",
+      "bytes": 7610,
+      "sha256": "94f6181791c781182877ac1722228be43e81d5e1b9858e0bd27c2febb0da6209",
+      "gitBlob": "c108a6db46efa2af7eee7909bcdf0e6eb65c8f8e"
+    },
+    "corporate": {
+      "path": "V6_BO/src/core/security-lifecycle-evidence.js",
+      "bytes": 7467,
+      "sha256": "b11a534921f058a95e816c6f4a43403bc5e32a28242f77ede30d8d4d476c4c49",
+      "gitBlob": "050f1f38935c28332917218b208f7b3cf75f9029"
+    },
+    "crossmarket": {
+      "path": "V6_BO/src/core/cross-market-lead-review.js",
+      "bytes": 12912,
+      "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54",
+      "gitBlob": "c5b588896cbcd0d2e6f7780d006ae96be2430d5c"
+    }
+  },
+  "remainingNecessaryConditions": [
+    {
+      "owner": "B02",
+      "condition": "只有先证明有独有需求且合法免费/预算可用，才做最小真实请求和同股同日字段对照；本回执不授权新请求。"
+    },
+    {
+      "owner": "B03",
+      "condition": "原始发布者、证券/市场/单位同口径及覆盖真实比较；静态host映射不认证独立性。"
+    },
+    {
+      "owner": "B04",
+      "condition": "合法历史成员/证券状态/披露修订/复权首次可知与真实档案覆盖，当前快照不得回填。"
+    },
+    {
+      "owner": "B05/B06",
+      "condition": "获准字段沿原统一快照进入既有消费者并有真实证据；模型/估计/事实边界与不可用说明继续保留。"
+    },
+    {
+      "owner": "B01处置复核",
+      "condition": "本补充回执须根代理与独立审查确认后再决定管理验收；本文件不改原台账。"
+    }
+  ],
+  "actions": {
+    "providerRequests": 0,
+    "upstreamSourceReads": "GitHub GET pinned source only",
+    "upstreamCodeExecuted": false,
+    "newTestsRun": 0,
+    "installedDependencies": 0,
+    "newSourcesRegistered": 0,
+    "fees": 0,
+    "runtimeFilesChanged": false,
+    "frozenTreeChanged": false,
+    "ledgerChanged": false,
+    "original141Changed": false
+  },
+  "rowResolution": {
+    "zzshare": "originalIndex resolves in originalInterfaces.interfaces; reconciliationIndex resolves in admissionReconciliation.zzshare.items. family supplies the shared purpose/contract/reason; reasonOverride is the exact exception. Fixed source segments bind each name.",
+    "aStockData": "originalIndex resolves in staticFunctionEvidence.functions. id includes name and original source line; sourceLines/functionSha256 bind the exact fixed source. family supplies the shared decision and reason; dispositionOverride is used only where different.",
+    "sourceContract": "The complete fixed function docstring/body is retained in the pinned GitHub source identified by fixedSources. Original description/calls/URL mapping stay in the original AST table; this supplemental receipt does not copy/re-author that table.",
+    "inheritedFlags": "All 187 original admission/permission/fees/storageRedistribution/liveTest/upstreamIndependenceVerified values were checked and remain not-admitted/unknown/unknown/unknown/null/false. All original 68 productionAdmitted and independentPublisherCertified flags remain false.",
+    "runtimeAllowed": false
+  }
+}

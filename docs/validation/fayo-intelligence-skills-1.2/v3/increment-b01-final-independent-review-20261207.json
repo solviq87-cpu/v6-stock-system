@@ -1,0 +1,1287 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "original41-B01-final-independent-disposition-review-20261207",
+  "reviewer": "/root/production_audit",
+  "reviewedAtUTC": "2026-12-07T15:43:23.895808+00:00",
+  "source": {
+    "worktree": "/workspace/scratch/60ab9e82daa8/original41-summary",
+    "commit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "actualHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "actualTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd"
+  },
+  "input": {
+    "path": "/workspace/scratch/60ab9e82daa8/verification/b01-use-disposition-review.json",
+    "bytes": 163162,
+    "sha256": "3adae6ffaa2f00d916a9c3f491483b12d559676049af59410a045dbfecbcf730"
+  },
+  "originalAuthority": {
+    "path": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt",
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "B01": {
+      "line": 136,
+      "text": "B01 新候选开源准入补齐。沿#743已有68接口登记、V3 source-evidence及上游AST/离线测试。核对zzshare、a-stock-data、risk-aware-trading-agents的未判定接口及独有利用价值；确认真实来源、原始数据许可、免费层、字段、单位、日期、历史范围、分页、覆盖、错误契约及上游独立性。已读/已拒绝的候选不再重复做初始审计。退出：合法可用、有限用途、待授权、拒绝逐项有原因，不把187个静态函数当187个接口。"
+    },
+    "B02": {
+      "line": 137,
+      "text": "B02 候选接口真实准入。只对确有增量价值且免费合规的未验证接口，按既有总预算做最小真实请求、字段/时点/样本与已有供应商对照、影子运行。接口失败如实阻塞，尊重冷却，不绕过权限，不反复试探。沿原网关复用，不增加并行请求/第二重试层。退出：实际回执和准入结论；失败接口不参与正式业务。"
+    }
+  },
+  "decision": {
+    "verdict": "original-B01-offline-disposition-exit-satisfied-candidate",
+    "noBlocker": true,
+    "originalB01DispositionLayerSatisfied": true,
+    "formalLedgerChanged": false,
+    "formalAcceptanceDeltaThisReview": 0,
+    "runtimeAdmissionGranted": false,
+    "reason": "每个原接口/函数身份已绑定固定源及具体用途/重叠价值、字段/单位、日期/可知时点、范围/分页/覆盖、错误与空值边界、对应原消费者和有理由处置；不是仅凭统一not-admitted签收。B01允许有理由待授权/拒绝，不以B02真实请求成功为新门槛。",
+    "activationBoundary": "可供原B01处置层签收登记；根代理按当前批实际准确门禁/正常合并及交付安排记录生效。本回执不自行激活台账或改变任何数据源准入。"
+  },
+  "independentVerification": {
+    "method": "独立读取原表和四份本地固定源码；使用Python ast.parse解析所有Markdown Python代码块的顶层函数与zzshare类方法/SHORTCUTS并重新计算片段SHA。未运行assemble-use-disposition.py，未依赖其布尔断言，也未导入/执行上游函数。",
+    "originalInterfaces": {
+      "original": 68,
+      "decisionRows": 68,
+      "uniqueIds": 68,
+      "namesAndBothOriginalIndicesExactlyMatch": true,
+      "allFixedSourceSegmentsMatched": true,
+      "orderedIdentitySha256": "fa2255c4fa7d3ad69f8e858dfe515a8787ffa0d7ee6eeb8918a67578150aa9dc"
+    },
+    "originalFunctions": {
+      "originalTopLevelPositions": 187,
+      "independentlyParsedTopLevelPositions": 187,
+      "decisionRows": 187,
+      "uniquePositionIds": 187,
+      "uniqueNames": 186,
+      "duplicateName": "_macro_get",
+      "duplicatePositions": [
+        5277,
+        5390
+      ],
+      "sourceRangesAndFunctionShaAllMatch": true,
+      "missing": [],
+      "extraTopLevel": [],
+      "unparsedPythonBlocks": [],
+      "nestedHelpersExcludedFromOriginalIdentityCount": [
+        {
+          "name": "wrapper",
+          "line": 956
+        },
+        {
+          "name": "_page",
+          "line": 3031
+        },
+        {
+          "name": "price_at",
+          "line": 3467
+        },
+        {
+          "name": "_month_label",
+          "line": 5333
+        },
+        {
+          "name": "grab",
+          "line": 5416
+        },
+        {
+          "name": "_pick",
+          "line": 7272
+        }
+      ],
+      "nonUnderscoreDefinitions": 104,
+      "internalUnderscoreDefinitions": 83,
+      "withoutDescription": 30,
+      "withoutDescriptionPublicDefinitions": 0,
+      "helperParentFamilyRefsMatchOriginalReachability": true,
+      "orderedIdentitySha256": "5efe5fae019f4d2fc5778c6b73ffcc95527adbd26fdcb5accc4e0c752f8f90d5",
+      "staticFunctionsAreNotDataInterfaceCount": true
+    },
+    "sourceBindings": {
+      "fixedUpstreamFiles": 4,
+      "originalAndInheritedEvidenceFiles": 10,
+      "existingConsumerFiles": 23,
+      "allBytesSha256GitBlobMatchPinnedSources": true,
+      "reconciliationCurrentEditSeparatelyReviewed": true
+    },
+    "familyCoverage": {
+      "families": 45,
+      "familiesWithActualOriginalIdentities": 45,
+      "identityHasExactlyOneFamily": true,
+      "allFamiliesHaveSpecificUseReasonAndFiveContractAxes": true,
+      "allFamilyConsumerRefsResolve": true,
+      "allPublicNamesComparedWithFixedSourceDescriptions": true
+    },
+    "routeCounting": {
+      "historicalScalarSetIncludingMissing": 64,
+      "nonemptyScalarRoutes": 63,
+      "explicitMethodRouteStrings": 5,
+      "declaredStringUnion": 68,
+      "unionExact": true,
+      "missingScalarIdentities": [
+        "rt_k",
+        "stk_mins",
+        "stock_basic"
+      ],
+      "dailyExplicitMethodOverridesOldShortcut": true,
+      "notALiveRouteOrIndependentPublisherCount": true
+    },
+    "aliasesExact": true,
+    "documentedNotCallableExact": true,
+    "allOriginal187AdmissionPermissionFeeStorageAndLiveFlagsUnchanged": true,
+    "allOriginal68ProductionAdmittedAndIndependentPublisherCertifiedRemainFalse": true,
+    "riskAwareFixedCommitBasisAndExcludedDefaultsExactlyInherited": true,
+    "errors": []
+  },
+  "familyReview": [
+    {
+      "family": "a_transport",
+      "title": "连接与通用请求支持",
+      "identities": 4,
+      "disposition": "仅代码参考",
+      "originalConsumerRefs": [
+        "governor",
+        "lineage"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_code",
+      "title": "代码和日历日期格式工具",
+      "identities": 6,
+      "disposition": "重复/仅代码参考",
+      "originalConsumerRefs": [
+        "basic",
+        "calendar",
+        "lineage"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_quote",
+      "title": "报价与K线候选",
+      "identities": 3,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "quote",
+        "history",
+        "evidence",
+        "basic"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_baidu",
+      "title": "带均线的百度K线",
+      "identities": 1,
+      "disposition": "重复/仅代码参考",
+      "originalConsumerRefs": [
+        "pattern",
+        "ma20",
+        "history"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_daily_package",
+      "title": "通达信单日盘后包",
+      "identities": 1,
+      "disposition": "有限研究候选（仍未准入）",
+      "originalConsumerRefs": [
+        "history",
+        "universe",
+        "evidence"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_ticks",
+      "title": "腾讯逐笔明细",
+      "identities": 1,
+      "disposition": "有限研究候选（仍未准入）",
+      "originalConsumerRefs": [
+        "microstructure",
+        "history",
+        "lineage"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_adjust",
+      "title": "复权序列与纯计算转换",
+      "identities": 2,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "history",
+        "pricebasis"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_reports",
+      "title": "研报目录和一致预期",
+      "identities": 5,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "financial",
+        "news",
+        "text"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_semantic",
+      "title": "自然语言查询包装",
+      "identities": 2,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "intel",
+        "financial"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_article_util",
+      "title": "文章去重纯函数",
+      "identities": 1,
+      "disposition": "仅代码参考",
+      "originalConsumerRefs": [
+        "news"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_limit",
+      "title": "涨跌停池、原因及派生情绪",
+      "identities": 7,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "limit",
+        "intel",
+        "breadth"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_flow",
+      "title": "资金流和北向流向",
+      "identities": 5,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "microstructure",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_sector",
+      "title": "概念、行业及历史归属",
+      "identities": 4,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "sector",
+        "membership",
+        "universe"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_lhb",
+      "title": "龙虎榜与席位披露",
+      "identities": 3,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "lhb",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_corporate",
+      "title": "公司事件、股本和证券条款",
+      "identities": 11,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "corporate",
+        "financial",
+        "history"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_margin",
+      "title": "融资融券日级明细",
+      "identities": 2,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "microstructure",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_chip",
+      "title": "筹码分布估算纯函数",
+      "identities": 1,
+      "disposition": "仅代码参考",
+      "originalConsumerRefs": [
+        "pattern",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_etf",
+      "title": "ETF份额快照",
+      "identities": 1,
+      "disposition": "有限研究候选（仍未准入）",
+      "originalConsumerRefs": [
+        "intel",
+        "history"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_news",
+      "title": "快讯与政策新闻",
+      "identities": 5,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "news",
+        "text"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_fundamentals",
+      "title": "财报、估值和证券状态",
+      "identities": 5,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "financial",
+        "basic",
+        "universe",
+        "evidence"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_disclosure",
+      "title": "公告链接与公司问答",
+      "identities": 4,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "news",
+        "corporate",
+        "text"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_anomaly",
+      "title": "监管监控与盘中异动",
+      "identities": 3,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "corporate",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_options",
+      "title": "期权合同与模型量",
+      "identities": 4,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "crossmarket",
+        "microstructure"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_popularity",
+      "title": "人气排行与热门标签",
+      "identities": 3,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "intel",
+        "sector"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_macro",
+      "title": "宏观和利率",
+      "identities": 6,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "crossmarket",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_index",
+      "title": "官方指数当前文件",
+      "identities": 3,
+      "disposition": "有限研究候选（仍未准入）",
+      "originalConsumerRefs": [
+        "universe",
+        "financial"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_calendar",
+      "title": "深交所单月日历",
+      "identities": 1,
+      "disposition": "拒绝当前可用性（保留原失败）",
+      "originalConsumerRefs": [
+        "calendar",
+        "governor"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_crossasset",
+      "title": "期货、A50与贵金属",
+      "identities": 6,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "crossmarket",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_valuation_calc",
+      "title": "估值公式和组合示例",
+      "identities": 4,
+      "disposition": "仅代码参考",
+      "originalConsumerRefs": [
+        "financial",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_ladder",
+      "title": "梯队与市场分布",
+      "identities": 7,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "breadth",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_limit",
+      "title": "涨停热点与原因",
+      "identities": 6,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "limit",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_sector_members",
+      "title": "板块分类和成员",
+      "identities": 8,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "membership",
+        "sector",
+        "universe"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_sector_series",
+      "title": "板块序列和区间排名",
+      "identities": 6,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "sector",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_sentiment",
+      "title": "供应商派生情绪",
+      "identities": 9,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "intel",
+        "breadth"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_popularity",
+      "title": "同花顺热榜和热度趋势",
+      "identities": 2,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_prices",
+      "title": "日线、分钟和实时快照",
+      "identities": 5,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "quote",
+        "history",
+        "evidence"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_calendar",
+      "title": "交易日历候选",
+      "identities": 1,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "calendar"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_basic",
+      "title": "证券基础信息",
+      "identities": 2,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "basic",
+        "universe"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_lhb",
+      "title": "龙虎榜历史与席位",
+      "identities": 4,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "lhb",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_regulatory",
+      "title": "监管距离与名单",
+      "identities": 2,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "corporate",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_ai",
+      "title": "AI报告",
+      "identities": 2,
+      "disposition": "仅参考候选（数据仍待授权）",
+      "originalConsumerRefs": [
+        "text",
+        "news"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_topic_tables",
+      "title": "题材库动态表",
+      "identities": 3,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "sector",
+        "intel"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_financial",
+      "title": "估值、财报及PIT查询",
+      "identities": 9,
+      "disposition": "待授权且契约未证",
+      "originalConsumerRefs": [
+        "financial",
+        "history",
+        "universe"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "z_vip",
+      "title": "收费/VIP排除",
+      "identities": 2,
+      "disposition": "拒绝（原VIP范围）",
+      "originalConsumerRefs": [
+        "lineage"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    },
+    {
+      "family": "a_support",
+      "title": "内部辅助函数及静态绑定",
+      "identities": 83,
+      "disposition": "仅代码参考/随原调用者处置",
+      "originalConsumerRefs": [
+        "governor",
+        "lineage"
+      ],
+      "purposeAndFiveContractAxesRead": true,
+      "mappingReasonable": true,
+      "reviewScope": "用途/合同边界与固定源码声明及原消费者对应；未认证实际供数、许可或金融增益。"
+    }
+  ],
+  "specificOldResidualsResolved": [
+    {
+      "subject": "baidu_kline_with_ma",
+      "originalEvidence": "固定函数1806及a_baidu；原research-pattern-candidates.js已有MA5/10，command-selection-view.js已有MA20",
+      "resolution": "重复/仅代码参考；上游自带MA便利不等于FAYO独有数据价值，不新增均线/数据源。"
+    },
+    {
+      "subject": "tdx_daily_package",
+      "originalEvidence": "固定函数1494及a_daily_package",
+      "resolution": "仅单日盘后批量取样候选；股/元与特殊指数原量分开，2022/2023样例及2022-05-06前无BJ边界保留，404/残包区分；不认证全市场或完整历史。"
+    },
+    {
+      "subject": "etf_shares",
+      "originalEvidence": "固定函数3628及a_etf",
+      "resolution": "万份、沪市按日历史/深市最新快照、T日晚预估/T+1确认、分类字段分别登记，不回填旧日，不当申赎现金流。"
+    },
+    {
+      "subject": "market_style/sentiment_trend/sentiment_trend_range",
+      "originalEvidence": "各原名的固定SHORTCUTS片段及z_sentiment",
+      "resolution": "明确派生模型/情绪用途与未知输入/公式/参数/单位/修订/时点，不能当原始事实或独立共识票；不再只有通用未准入理由。"
+    },
+    {
+      "subject": "transport/pure-computation/internal-support",
+      "originalEvidence": "原187函数、role字段与a_support parentFamilyRefs",
+      "resolution": "83内部辅助、4传输支持、12工具/纯计算、88公共候选函数分开；函数数不当接口数，不复制探活或第二重试层。"
+    },
+    {
+      "subject": "risk-aware-trading-agents",
+      "originalEvidence": "原source-evidence与arenaReference在bb7603cbe6728b26ce2bc27d2cbd97d11928eda1的记录",
+      "resolution": "仅设计参考；美股日历/资金/30%现金/券商/付费模型/许可新闻等明确排除，复用原账本和研究档案。"
+    },
+    {
+      "subject": "specific rejected/limited endpoint contracts",
+      "originalEvidence": "逐身份reasonOverride、原失败回执和固定client源码",
+      "resolution": "VIP两项、503失败、2别名和3不可调用保持；479题材关系/37证券、PIT命名非时点证据、rt_k缺原报价时间、stock_basic空字段、daily旧声明与显式方法均分列。"
+    }
+  ],
+  "dispositions": {
+    "zzshare": {
+      "待授权且契约未证": 63,
+      "拒绝当前可用性（保留原失败）": 1,
+      "拒绝（原VIP范围）": 2,
+      "仅参考候选（数据仍待授权）": 2
+    },
+    "aStockData": {
+      "仅代码参考/随原调用者处置": 83,
+      "仅代码参考": 10,
+      "重复/仅代码参考": 7,
+      "待授权且契约未证": 79,
+      "有限研究候选（仍未准入）": 6,
+      "仅代码参考（输入转换，不新增来源）": 1,
+      "拒绝当前可用性（保留原失败）": 1
+    },
+    "roles": {
+      "internal-support": 83,
+      "transport-support": 4,
+      "code-utility": 12,
+      "public-candidate-function": 88
+    },
+    "summaryCountsIndependentlyRecomputedAndMatched": true
+  },
+  "aliases": [
+    {
+      "name": "plate_minute",
+      "target": "zzshare:trend_minute",
+      "disposition": "原别名复用目标处置，不增接口/路由独立票",
+      "runtimeAllowed": false
+    },
+    {
+      "name": "plate_fenshi",
+      "target": "zzshare:trend_minute",
+      "disposition": "原别名复用目标处置，不增接口/路由独立票",
+      "runtimeAllowed": false
+    }
+  ],
+  "documentedNotCallable": [
+    {
+      "name": "stock_moneyflow",
+      "disposition": "拒绝当前实现缺失",
+      "reason": "原审计明确文档/存根出现但无可调用实现；不探测、不计68之外新可用接口",
+      "runtimeAllowed": false
+    },
+    {
+      "name": "market_mf",
+      "disposition": "拒绝当前实现缺失",
+      "reason": "原审计明确文档/存根出现但无可调用实现；不探测、不计68之外新可用接口",
+      "runtimeAllowed": false
+    },
+    {
+      "name": "sentiment_market_top_n",
+      "disposition": "拒绝当前实现缺失",
+      "reason": "原审计明确文档/存根出现但无可调用实现；不探测、不计68之外新可用接口",
+      "runtimeAllowed": false
+    }
+  ],
+  "concurrentReconciliationCorrection": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+    "baseSha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+    "reviewedCurrentSha256": "c963eb0b6e5827391ae9c2af108e4b6d5056f3edc98e85707632616b7c7926ab",
+    "reviewedCurrentGitBlob": "50ea7f43f8d70e5187f4ec2d85b5335dc19b0e1c",
+    "onlySemanticChanges": "路由声明字符串并集68、更正方法/旧64与旧hash保留、补充B01证据链接；其他变化为JSON排版。",
+    "original68ItemsIdentical": true,
+    "originalAStockMetadataIdentical": true,
+    "historicalReasonsAndAdmissionFlagsUnchanged": true,
+    "normalizedCurrentEqualsOriginalBase": true,
+    "notASourceOrPermissionMutation": true
+  },
+  "remainingConditionsOwnedByOriginalItems": [
+    {
+      "owner": "B02",
+      "condition": "只有先证明有独有需求且合法免费/预算可用，才做最小真实请求和同股同日字段对照；本回执不授权新请求。"
+    },
+    {
+      "owner": "B03",
+      "condition": "原始发布者、证券/市场/单位同口径及覆盖真实比较；静态host映射不认证独立性。"
+    },
+    {
+      "owner": "B04",
+      "condition": "合法历史成员/证券状态/披露修订/复权首次可知与真实档案覆盖，当前快照不得回填。"
+    },
+    {
+      "owner": "B05/B06",
+      "condition": "获准字段沿原统一快照进入既有消费者并有真实证据；模型/估计/事实边界与不可用说明继续保留。"
+    }
+  ],
+  "scopeReasoning": [
+    "原退出要求逐项有原因，允许有限用途/待授权/拒绝。因此不要求先成功调用、正式接线或证明所有候选合法免费。",
+    "45族不是泛化免审：每个原身份有源码片段与原表索引，104个非下划线定义均有原说明，另按具体族记录用途、原消费者重叠和五类合同边界。",
+    "待授权理由仍清楚区分代码许可与原始数据调用/存储/再分发/训练许可；匿名、HTTP200及零key不能认证长期免费。",
+    "同上游SDK、派生情绪、排名或模型计算不成为独立数据票；有限研究价值在此只指潜在用途，不认证收益或统计增益。",
+    "保持unknown是已审后的准确处置，不是发现数据不足便跳过原用途审查；本次既有具体缺口均有逐族/逐身份补充。"
+  ],
+  "materialLimits": [
+    "原100/100离线结果仅继承且包含早期69范围，不叠加；本轮未重跑任何测试。",
+    "上游docstring的实测和日期/覆盖属于源码声明，不是本轮FAYO请求或正式可用证据。",
+    "本轮没有网络/供应商读取或源码执行；固定源依靠既有commit、hash、blob和保存的证据绑定。",
+    "本回执不认证实际数据许可、持续免费、时效、全量历史、PIT、上游独立性、生产消费者或金融效果。",
+    "该结论仅限原41 B01处置层；B02—B06原真实条件保留，原141未执行、修改或重新计数。"
+  ],
+  "actions": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "original141Writes": false,
+    "providerRequests": 0,
+    "networkReads": 0,
+    "upstreamCodeExecuted": false,
+    "newTestsRun": 0,
+    "newAlgorithms": 0,
+    "dependenciesInstalled": 0,
+    "newSourcesRegistered": 0,
+    "productionCalls": 0,
+    "newFees": 0,
+    "onlyWrittenArtifact": "/workspace/scratch/60ab9e82daa8/verification/b01-final-independent-review.json"
+  },
+  "sourceManifest": [
+    {
+      "kind": "saved-fixed-upstream-source",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/b01-fixed-source/astock-SKILL.md",
+      "repository": "simonlin1212/a-stock-data",
+      "commit": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+      "sourcePath": "SKILL.md",
+      "sourceUrl": "https://github.com/simonlin1212/a-stock-data/blob/0121f1ed0fa44025c13f96cb8b03062b31fc3938/SKILL.md",
+      "bytes": 453344,
+      "sha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
+      "gitBlob": "005d96ac91b47e277dae1f5a49ecebbb9bf2c37e"
+    },
+    {
+      "kind": "saved-fixed-upstream-source",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/b01-fixed-source/zzshare-core.py",
+      "repository": "zzquant/zzshare",
+      "commit": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "sourcePath": "zzshare/core.py",
+      "sourceUrl": "https://github.com/zzquant/zzshare/blob/a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4/zzshare/core.py",
+      "bytes": 12834,
+      "sha256": "94d43e3b591562153af72a4cf989a150d48906ca988415697cc88f0101264076",
+      "gitBlob": "6412a0a4b0d3ea0dd6740506f3eab2515fcc0c86"
+    },
+    {
+      "kind": "saved-fixed-upstream-source",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/b01-fixed-source/zzshare-README.md",
+      "repository": "zzquant/zzshare",
+      "commit": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "sourcePath": "README.md",
+      "sourceUrl": "https://github.com/zzquant/zzshare/blob/a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4/README.md",
+      "bytes": 38634,
+      "sha256": "d4702e0214b1d6cb33d7abc43f79facca8381ee9a2d0f97640f281e1fff2419c",
+      "gitBlob": "c171535f23c3e8620cbe9a54cd91296d975c9f24"
+    },
+    {
+      "kind": "saved-fixed-upstream-source",
+      "path": "/workspace/scratch/60ab9e82daa8/verification/b01-fixed-source/zzshare-client.py",
+      "repository": "zzquant/zzshare",
+      "commit": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "sourcePath": "zzshare/client.py",
+      "sourceUrl": "https://github.com/zzquant/zzshare/blob/a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4/zzshare/client.py",
+      "bytes": 43095,
+      "sha256": "72d28c5bc7bc5c0d5d3d30d6cc47088124d4c3ccd95207c4ad590da6137da64a",
+      "gitBlob": "a58bd8364a2ccd4c46be1dc71a46519663ccf171"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 39050,
+      "sha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+      "gitBlob": "f471bf6ce69afd7ec38f4a622509b4717d7a0c80"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 289653,
+      "sha256": "ac23764d8ce0b04f6408aafdf6aecc0aa8222c2c333d86b03cdc5ed8537426a2",
+      "gitBlob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 24784,
+      "sha256": "b248548c5465d8992e589739abf745f9a9617c51a542b040bfaeb6ad98359821",
+      "gitBlob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 2823,
+      "sha256": "22e7a8061dd890b2ed4aaea706f47f0e2193b8f60cf4603e62ee65d88fee4e75",
+      "gitBlob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-history-dependencies.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 5263,
+      "sha256": "6da5ff0129e90cf1946121fca1aff691ad849bf3fd9324f14912e4a1435272c3",
+      "gitBlob": "91cf033f7ee5b4ac6d5eae6102d5fabaa7253ec6"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 3417,
+      "sha256": "4d08314f795d3132cdf36bafe921fa991d8277d789db66f2fa1e8892a09749ff",
+      "gitBlob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/upstream-ticks-offline.log",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/v3/upstream-ticks-offline.log",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 16649,
+      "sha256": "39706e72867d77830591cb74e783b9eea133a0ea653bfd71f16a742a10bd4334",
+      "gitBlob": "435c1db3060728a4775fa56357b84aec25cd7af3"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/szse-calendar-once-receipt.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/v3/szse-calendar-once-receipt.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 571,
+      "sha256": "bf25aec56caaecd6482a50038b8d3e6d8a5fda8fe9f976983742dcfc9c9558e8",
+      "gitBlob": "03d244b7c7541f1b019d65ee020716807ee4a5d4"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 11175,
+      "sha256": "0d94c6c6accfacb34216a60bf61da586b6865da6788d3a95e95b2fb86edb1604",
+      "gitBlob": "53bf2b7e93c05a38f8f445ff577780e825caea11"
+    },
+    {
+      "kind": "original-or-inherited-evidence-at-pinned-base",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/b03-source-clarification-receipt.json",
+      "repoPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-703-evidence-20261207/b03-source-clarification-receipt.json",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 2446,
+      "sha256": "6abfa50a2d976d4d50f00d56552ba0cf7c6ee7e888c86d44504460919a3d7b74",
+      "gitBlob": "93c99404441de33a5cf28631df4ef64e7311da04"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "governor",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/market-request-governor.js",
+      "repoPath": "V6_BO/src/core/market-request-governor.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 26240,
+      "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc",
+      "gitBlob": "5cac234eba9aa8c17dfbf1c328de30798439f068"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "lineage",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/data-source-lineage.js",
+      "repoPath": "V6_BO/src/core/data-source-lineage.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 7104,
+      "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+      "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "basic",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/e2-baostock-security-basic.js",
+      "repoPath": "V6_BO/src/core/e2-baostock-security-basic.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 4221,
+      "sha256": "9bcb0ef812fda9f4d03de10e8e4fe1d01b79b810614fbf54c6d1fccd69343fb4",
+      "gitBlob": "e5b0a8f2761942fc0e7bb79971b4a4c9274784ef"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "calendar",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/research-calendar-source.js",
+      "repoPath": "V6_BO/src/core/research-calendar-source.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "quote",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/public-market.js",
+      "repoPath": "V6_BO/src/core/public-market.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 9964,
+      "sha256": "6cb6e26537de29501040a0ccebbb494ee61327c4314a4129cd2fab0614c687b1",
+      "gitBlob": "85490f64c67a7ff6047c6d9873189ab2fa9b3039"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "history",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/public-stock-history.js",
+      "repoPath": "V6_BO/src/core/public-stock-history.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 17399,
+      "sha256": "d1254f1efa28588e809928d7209a08c6eb5c116c1f1e49cb6c593a2afccb2655",
+      "gitBlob": "156bbacd54923de57a43eedd01f280ce18d6dd97"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "evidence",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/market-data-evidence.js",
+      "repoPath": "V6_BO/src/core/market-data-evidence.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 33275,
+      "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+      "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "universe",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/historical-universe.js",
+      "repoPath": "V6_BO/src/core/historical-universe.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "pattern",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/research-pattern-candidates.js",
+      "repoPath": "V6_BO/src/core/research-pattern-candidates.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 5497,
+      "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+      "gitBlob": "c4e2bc1f9c657a3970db0dc40259a090d234f8c7"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "ma20",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/command-selection-view.js",
+      "repoPath": "V6_BO/src/core/command-selection-view.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 8282,
+      "sha256": "f55f9c4027de22e25361350be716970e98723892599eedfa2dd11062b8699585",
+      "gitBlob": "65e6ef26e85198e5da5d8b3085d2a413a2000fea"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "microstructure",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/microstructure-evidence-review.js",
+      "repoPath": "V6_BO/src/core/microstructure-evidence-review.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 6879,
+      "sha256": "96a28c868a0d56b8a7efb2dae1b19efcb2017b83620c3499517c096384df47ac",
+      "gitBlob": "9c45b49b220500accc6128329b78e285db6a1dd9"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "pricebasis",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/historical-execution-price-basis.js",
+      "repoPath": "V6_BO/src/core/historical-execution-price-basis.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 2449,
+      "sha256": "a067f1668a21695d044f722b15b040ceead80a2f9975807cb732574406434d1c",
+      "gitBlob": "ac1c680ea9fb745ff153f207570fd0a8994aba66"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "financial",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/public-stock-financials.js",
+      "repoPath": "V6_BO/src/core/public-stock-financials.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 16906,
+      "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+      "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "news",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/news-evidence-journal.js",
+      "repoPath": "V6_BO/src/core/news-evidence-journal.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 23294,
+      "sha256": "8f8a9fb1cd6783badd72551d5b396bc68ec5525a8e00f17af2a6560d3b86da70",
+      "gitBlob": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "text",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/fayo-e3-text-evidence.js",
+      "repoPath": "V6_BO/src/core/fayo-e3-text-evidence.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 4551,
+      "sha256": "e03f50ef68d5096b154d6b095d89d4ec992d73548e96ae8e6f88435e2f32adbe",
+      "gitBlob": "71e6beb64af9b559611284548d00893bf21da5f1"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "intel",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/intelligence-research.js",
+      "repoPath": "V6_BO/src/core/intelligence-research.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 91742,
+      "sha256": "6a252445def39ee3fb038871f1c106e41b188c1490924a138bb8546a430b4151",
+      "gitBlob": "23e630c92b30a4dc3205ccd509f586f6207838e1"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "sector",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/market-sector-stock-linkage.js",
+      "repoPath": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 16717,
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "gitBlob": "4f80025d938e602e3af222188e37e2321b8a8e27"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "membership",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/baostock-industry-membership-adapter.js",
+      "repoPath": "V6_BO/src/core/baostock-industry-membership-adapter.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 5907,
+      "sha256": "db1dcd6ea59d4724afaab55fcda34a7fe60ae34cd87380d8aebd491446f26d06",
+      "gitBlob": "f57bb3d887ad50ba4facffcd0e39c2c2de5702f3"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "limit",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/limit-reason-evidence.js",
+      "repoPath": "V6_BO/src/core/limit-reason-evidence.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 2956,
+      "sha256": "6fef880a67ae58b0631efe52c9f41d9fc9ba9526ca7d5b4f8005252c98fd92c6",
+      "gitBlob": "f60fa5e59a17c1abff2c915b79c2b0e28172a888"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "breadth",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/market-breadth.js",
+      "repoPath": "V6_BO/src/core/market-breadth.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 12401,
+      "sha256": "4709b8a7cd217728dc1d2649c975d879996224802c004dbbef2b73dc8144130b",
+      "gitBlob": "fe01ede25150973ccf853f2b19fc81486e43e7e8"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "lhb",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/lhb-evidence.js",
+      "repoPath": "V6_BO/src/core/lhb-evidence.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 7610,
+      "sha256": "94f6181791c781182877ac1722228be43e81d5e1b9858e0bd27c2febb0da6209",
+      "gitBlob": "c108a6db46efa2af7eee7909bcdf0e6eb65c8f8e"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "corporate",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/security-lifecycle-evidence.js",
+      "repoPath": "V6_BO/src/core/security-lifecycle-evidence.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 7467,
+      "sha256": "b11a534921f058a95e816c6f4a43403bc5e32a28242f77ede30d8d4d476c4c49",
+      "gitBlob": "050f1f38935c28332917218b208f7b3cf75f9029"
+    },
+    {
+      "kind": "existing-consumer-contract-not-new-wiring",
+      "name": "crossmarket",
+      "path": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO/src/core/cross-market-lead-review.js",
+      "repoPath": "V6_BO/src/core/cross-market-lead-review.js",
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "bytes": 12912,
+      "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54",
+      "gitBlob": "c5b588896cbcd0d2e6f7780d006ae96be2430d5c"
+    }
+  ]
+}

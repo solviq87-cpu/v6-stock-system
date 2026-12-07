@@ -1,0 +1,1982 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 C07/D02/D03/D05/D07 有界只读盘点；五行原ID供根的统一总表接续，不是新任务、通过清单或生产报告。",
+  "clientReviewDate": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "sourceIdentity": {
+    "observedHead": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "requestedFrozenHead": "d998c967573a968896fa01c133774c9ccf135e5d",
+    "requestedFrozenTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "sameFrozenTree": true,
+    "workingTreeStatus": "",
+    "repositoryRoot": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "prior834": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+  },
+  "originalTaskbook": {
+    "path": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt",
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "bytes": 41702,
+    "lines": 235,
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "version": "0",
+    "originalExitConditionPolicy": "原第106及108—118行去重和处置；第116允许符合原范围的研究不晋级/不适用，第205须单列且不假绿。",
+    "originalReadVerified": "本会话read返回1—235完整且has_more=false；本地全文字节SHA与既有原绑定相同。"
+  },
+  "sharedSources": {
+    "ledger": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+      "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+      "bytes": 24588,
+      "sameBlobAs834": false
+    },
+    "141-governance": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/config/system-governance.json",
+      "sha256": "f2244e066d3538aca7d7a767a62264480c805a844d8cb1102259e1a2b964df69",
+      "gitBlob": "7ab4b609668da48dae6bb5620134e58e285e65d0",
+      "bytes": 59119,
+      "sameBlobAs834": true
+    },
+    "141-skills": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/config/intelligence-skills.json",
+      "sha256": "3c127f5d607571926c34e8497231745d4c27e4a0322675326fd21b4f690ef455",
+      "gitBlob": "bd7563433ef010af7675318efa6cff0d21c4e5d6",
+      "bytes": 191567,
+      "sameBlobAs834": true
+    },
+    "141-authority": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1",
+      "gitBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+      "bytes": 302716,
+      "sameBlobAs834": true
+    },
+    "stage2-matrix": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage2-20261203/matrix.json",
+      "sha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "gitBlob": "d2f521bb6db14b9c332dea85c1df3fee6818c9c0",
+      "bytes": 250191,
+      "sameBlobAs834": true
+    },
+    "stage4-matrix": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/matrix.json",
+      "sha256": "bbd368fa9446f456e589677feafc6f9e26ecd1157417cc5d2225c1b9d792e753",
+      "gitBlob": "6ecbcb9a0b6af779f67ab2393f00699e446328f2",
+      "bytes": 1610896,
+      "sameBlobAs834": true
+    },
+    "834-final": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+      "sha256": "adf4e6bff90e41225513b0195a423e91e44d2c1928e0444d6fe3aa638b50729f",
+      "gitBlob": "141f5c84d9d8c03f60d43c513c960f95986a0d87",
+      "bytes": 1312,
+      "sameBlobAs834": false
+    },
+    "archive-batch": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json",
+      "sha256": "c4a766dd23e83d31c22a56e374916489318828e016e20ce755af889736963849",
+      "gitBlob": "ebdd8bbda74121cdf2f4b211987fd96dd2e1d538",
+      "bytes": 5660,
+      "sameBlobAs834": true
+    }
+  },
+  "inheritedExecutionContext": {
+    "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+    "testedCommit": "9b08b3c928bc753d1b4e87b03ad413da478ce914",
+    "mergeCommit": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "tests": 14818,
+    "passed": 14818,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "backendRun": 47829205853,
+    "backendJob": 146663836867,
+    "normalMerge": true,
+    "productionDeployed": false,
+    "independentFinalCIReceipt": "increment-834-final-evidence-20261207/ci-receipt-final.json",
+    "persistedFullEvidenceManifest": "increment-834-final-evidence-20261207/manifest.json"
+  },
+  "inheritanceLimit": "当前五项所列运行文件字节与834一致。834完整门禁是工程继承，不认证真实样本外/财务事实/成熟长期质量；#836自身最终CI由根绑定，本清单没有代签。",
+  "tasks": [
+    {
+      "id": "C07",
+      "title": "公平基准、盲测与样本外",
+      "status": "pending",
+      "scopeDisposition": "已有工程与隔离机制继承；独立真实样本外、盲态和历史完整性尚未认证，保持研究状态。",
+      "originalStageReferences": [
+        "S2-E01/E03/E05/F01/F04/F05/F07/F08/G03",
+        "S4-E01/F05/F06/F07",
+        "原41-C01/C02/C03/C04/C08已验工程只引用"
+      ],
+      "consumerChains": [
+        "原 model-experiment/runValidatedBacktest + historical-universe：固定训练截止、未来标签与原时点/股票池证据；保留所有研究身份。",
+        "原 native-strategy-experiment -> 原研究工作器/不可变 journal -> 私有 HTTP -> strategy-comparison-view；输入/版本/费用/执行协议不一致不共榜。",
+        "workspaceStatisticalRows -> commonCohorts -> strategyCompetition：同来源、版本、市场环境、成本、证券日期和成熟结果配对；unknown 不变 fail/零。",
+        "原 crossasset F06/F07 -> runStoredEvolutionDiagnostics -> 原 worker/journal/HTTP/nova：覆盖分母及先封存再看结果的协议检查，不授予晋级。"
+      ],
+      "existingEvidence": [
+        {
+          "meaning": "原 C07 已有防前视、成熟标签、隔离窗口回执；明确真实盲测未认证，不重做 C03/C04/C08 已验工程。",
+          "sourceRef": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json",
+          "sha256": "c4a766dd23e83d31c22a56e374916489318828e016e20ce755af889736963849"
+        },
+        {
+          "meaning": "真实旧来源原生回放的有界事实：sina/600000/120 bars、480 个体系日期尝试、matchedFeasibleSecurityDates=0，sourceIndependentlyCertified=false；不是足够 OOS。",
+          "sourceRef": "docs/validation/fayo-stage3/model-real-replay.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage3/model-real-replay.json",
+          "sha256": "ec4256a09b6848dc81df327d31b72751c6f0f5812261c98adc4fd6c1d1ac7d59"
+        },
+        {
+          "meaning": "固定分组/训练截止执行例是 synthetic-date-grouped-execution-test，actualMarketPerformanceVerified=false。",
+          "sourceRef": "docs/validation/fayo-stage3/model-protocol.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage3/model-protocol.json",
+          "sha256": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f"
+        },
+        {
+          "meaning": "原 F06/F07 的覆盖/盲态协议及反例已有；旧回溯研究不能补登记成当时盲测。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/crossasset-close.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.md",
+          "sha256": "7ccb8119c93c8d017a2e5fb58a3e9f65476846c3ab32ed4da0d71e2960b0128b"
+        },
+        {
+          "meaning": "原 worker/journal/HTTP/nova 接线及原双宽回执；不是独立真实研究结果。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/crossasset-wiring.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-wiring.md",
+          "sha256": "2f4d769ffe26d7822fb29763bd3882fafd18353c1e64991673a366014f5fd6dd"
+        },
+        {
+          "meaning": "固定输入、重读/重放和原实验身份回归入口，当前字节可继承834。",
+          "sourceRef": "V6_BO/tests/native-strategy-experiment.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/native-strategy-experiment.test.js",
+          "sha256": "4260ddc127efa65694cd6c457a7090eb293e857c2d7d35e6fec90393cb07d92f"
+        },
+        {
+          "meaning": "原生命周期与冻结输入保护回归入口。",
+          "sourceRef": "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+          "sha256": "48f901b54e7c232be3e825f6bc911175434099c06f4951d1bd474237a9c831a9"
+        },
+        {
+          "meaning": "共同样本、未知排除、版本/成本及统计边界回归入口。",
+          "sourceRef": "V6_BO/tests/evolution-statistics.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/evolution-statistics.test.js",
+          "sha256": "de0536fca87317334eb5445de49db0a482969617059bfae56e643b76daf5ece1"
+        }
+      ],
+      "alreadySatisfiedNotToRepeat": [
+        "不重写公平分组、四独立组合账户、分页档案或策略排行榜；原 C01—C05/C08 已完成部分直接引用。",
+        "历史池/PIT、训练标签截止、共同成本与失败分母已有校验入口，文件存在或夹具通过本身不证明真实样本外。",
+        "独立结果不足时现有输出 descriptive-only/insufficient-common-samples/research-only 及 canTrade=false，不以排序卡为晋级授权。"
+      ],
+      "remaining": [
+        "对所声明的具体实验，绑定当时的完整历史池/证券状态、训练可知截止、隔离验证/测试、封存预测及全尝试/失败分母；不能用当前成分或事后收集时点倒填。",
+        "提供同窗、同市场环境、同成本与交易限制的独立测试结果和不确定性；当前已读真实回放 matchedFeasible=0，不支持真实优越性或晋级。",
+        "原盲态计划必须由实际 journal 接收早于独立测试区间；模型训练历史记忆/污染风险仍需明确披露，不能据文本时间或哈希自证没有记忆。"
+      ],
+      "minimumFreeAction": {
+        "action": "先对原已存实验目录逐个提取 protocol/cohort/version/cost/knownAt/失败分母与 F06/F07 状态，形成仅含已有证据的缺口表；只复用已冻结数据，不重新跑或篡改旧实验。",
+        "withoutNewInputs": "可以立即完成既有回执的来源和独立性分层；若现有合法原档案没有合格共同队列，记明确不足并保留研究，不能制造 OOS。",
+        "codeNeededNow": false,
+        "promotionAllowed": false
+      },
+      "overlap141": {
+        "v3Mapping": [
+          "V3-M19",
+          "V3-M20"
+        ],
+        "ids": [
+          "B14",
+          "B16",
+          "B17",
+          "B20",
+          "B24",
+          "L05",
+          "L22",
+          "L36"
+        ],
+        "boundary": "同样本比较、模型治理/反证和原策略联动由原141唯一责任线继承；本项仅保留独立盲测/OOS实际验收身份，不修改原141状态或再计同一修复。",
+        "existingV3Mappings": [
+          {
+            "id": "V3-M19",
+            "title": "历史盲测与防未来函数",
+            "chapter": "12.1",
+            "governanceIds": [
+              14,
+              20,
+              24
+            ],
+            "linkageIds": [
+              "L22"
+            ],
+            "requiredEvidence": "冻结数据及种子、隔离训练测试、历史池、记忆局限"
+          },
+          {
+            "id": "V3-M20",
+            "title": "基准与策略排行榜",
+            "chapter": "12.2–12.4",
+            "governanceIds": [
+              14,
+              16,
+              17
+            ],
+            "linkageIds": [
+              "L05"
+            ],
+            "requiredEvidence": "匹配基准、成本与环境、统计条件和样本外状态"
+          }
+        ],
+        "authorityRefs": [
+          "141-governance",
+          "141-authority"
+        ]
+      },
+      "currentCounterexample": {
+        "confirmedNewDefect": false,
+        "newTestRun": false,
+        "note": "未确认新的运行代码缺陷；本轮是证据和条件盘点。"
+      },
+      "ledgerProposal": {
+        "status": "pending",
+        "remaining": "公平分组、历史档案及原生比较机制继承；仍需原声明实验的历史池/PIT、封存预测、完整失败分母及同窗成本/环境下独立OOS/盲态证据。已读真实回放共同可比证券日为0；无足够证据继续research-only，不重做C01—C05/C08或原141同范围工程。",
+        "lastEvidence": "/workspace/scratch/60ab9e82daa8/remaining-research-inventory.json#C07"
+      },
+      "originalRequirement": {
+        "line": 151,
+        "text": "C07 公平基准、盲测与样本外。复用既有回测、实验、历史研究和原策略注册，补齐历史股票池、训练截止、验证/测试隔离、封存预测、全样本/失败样本、基准、成本、交易限制和统计区间。确认无未来函数、幸存者偏差的已知风险及模型历史记忆局限；不同市场环境分开。退出：独立样本外证据足够才允许研究排名/晋级；否则保持研究状态和真实不确定性。"
+      },
+      "originalAcceptance": "独立样本外证据足够才允许研究排名/晋级；否则保持研究状态和真实不确定性。",
+      "observedLedgerEntry": {
+        "id": "C07",
+        "status": "pending"
+      },
+      "newAcceptanceCount": 0,
+      "evidencePolicy": "历史定向数、完整CI及本轮只读/范围见证分开；不相加，不把旧未验限制自动延续为新代码缺陷。",
+      "implementation": [
+        {
+          "sourceRef": "V6_BO/src/core/historical-universe.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/historical-universe.js",
+          "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006"
+        },
+        {
+          "sourceRef": "V6_BO/src/strategy/model-experiment.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/strategy/model-experiment.js",
+          "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06"
+        },
+        {
+          "sourceRef": "V6_BO/src/strategy/model-evidence-clock.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/strategy/model-evidence-clock.js",
+          "sha256": "900ea77d5b8315fe4533de973f54f56847b5bb8ae708c492c244de1d725cc417"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/native-strategy-experiment.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/native-strategy-experiment.js",
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/evolution-research-statistics.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/evolution-research-statistics.js",
+          "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-stage4-crossasset.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stage4-crossasset.js",
+          "sha256": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/strategy-portfolio-lab.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/strategy-portfolio-lab.js",
+          "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea"
+        },
+        {
+          "sourceRef": "V6_BO/public/nova/strategy-comparison-view.mjs",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/strategy-comparison-view.mjs",
+          "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38"
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "财务质量、市场结构及跨资产研究",
+      "status": "pending",
+      "scopeDisposition": "财报原消费者、限定字段、成员算术及跨资产原工作区接线继承；剩余按具体字段/证券/时期分层，不笼统列为全部缺数据。",
+      "originalStageReferences": [
+        "S2-C02/C03/C04/C07/D05",
+        "S4-C01—C08/D01—D08/H01/H03/H05/H06/H08"
+      ],
+      "consumerChains": [
+        "原 PDF importer/本地 inspect-once -> 不可变 news-evidence-journal -> reviewArchivedFinancialReport/reviewLocalFinancialReport -> 原财报研究/私有HTTP/证据室。",
+        "财务当前原函数已有审计语句、前五客户/供应商比例、同页分部表/毛利计算、商誉减值/业绩承诺原文声明、预告显式引用链和可比性门禁；不是仅有最初六类标题。",
+        "原 assetObservations -> 私有 journal -> runDeepResearch -> conditionalMarkets.index；原 center history -> crossMarket.leadReview；行业结构 atom 没有在缺完整真实权重/成分收益时伪接。",
+        "原 ETF 月报档案/显式跨资产导入 -> 原 crossasset 研究 -> evolution worker/journal/HTTP/nova；没有另造数据源或存储。"
+      ],
+      "existingEvidence": [
+        {
+          "meaning": "原来源段落、显式预告链、冲突隔离及原可比性消费者回执；合成原生PDF/HTTP/双宽证明工程，不等于真实发行人认证。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/financial-close.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/financial-close.json",
+          "sha256": "fba20253002c04f43d82a372eebe8bac3e56dde3913ab9ac4960f5f6e8d66072"
+        },
+        {
+          "meaning": "旧财务缺陷及回归范围保存；跨文档显式引用工程已补，不能按旧泛化remaining再写为全无链路。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/financial-close.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/financial-close.md",
+          "sha256": "52ae8065bb05a45ee44c1845daaf6d0a12ca1b63684802a674ba66ecb3085028"
+        },
+        {
+          "meaning": "真实既有公开PDF140330B、4页、SHA9632e97b…成功解析；该次官方目录announcements:null，没有宣称完成原目录绑定导入。现另有本地只检查入口，不倒填来源认证。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
+          "sha256": "e8f678c7ac1e3a5d05d413dc30991f05c1ea170479c0b08c439d7dd041867a59"
+        },
+        {
+          "meaning": "行业移除成员/HHI重复与极值/指数贡献旧反例已修；三份记录中的源码/测试SHA与当前完全相同。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+          "sha256": "04128976e14af8d859dad91ef92e8c3350ccfc2c3171a9211ed6621dbdf34fc8"
+        },
+        {
+          "meaning": "两份真实原ETF月报经原解析/档案/比较/CLI/journal读回；只有月度成交额研究，不认证实时NAV溢价或资金净流。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+          "sha256": "aae05a02e0a04031bb7a821035e6b3a33496de37c0f329770ca0ebf5c42c7101"
+        },
+        {
+          "meaning": "同主体、时点、休市/DST、压力共同截点、事前登记和原消费者证据；实际完整A/H/行业面板仍有明确缺口。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/crossasset-close.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.md",
+          "sha256": "7ccb8119c93c8d017a2e5fb58a3e9f65476846c3ab32ed4da0d71e2960b0128b"
+        },
+        {
+          "meaning": "当前源已有审计/集中度/分部表/减值等后续限定字段，原文位置、期间、冲突/缺证边界。",
+          "sourceRef": "V6_BO/tests/financial-disclosure-review.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/financial-disclosure-review.test.js",
+          "sha256": "91dfcef332ee95b297b8c3402417dd2ca22d42c81e77addebe2f2103738fdd30"
+        },
+        {
+          "meaning": "原显式公告引用、发行人/会计期间/可见前缀与撤回冲突反例。",
+          "sourceRef": "V6_BO/tests/financial-forecast-chain.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/financial-forecast-chain.test.js",
+          "sha256": "a15398455a2ea1153c1e01b26031985913d150314162523ff170d55edb165129"
+        },
+        {
+          "meaning": "继承原141 A40 本地PDF受限检查入口；不认证发行人/时间/许可，不重做此代码。",
+          "sourceRef": "V6_BO/tests/fayo-a40-local-pdf-inspection.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-a40-local-pdf-inspection.test.js",
+          "sha256": "fd3947a4fa0751feda6ddd9e5ba13150722fcc37cabaf792d42a59d039153293"
+        },
+        {
+          "meaning": "原行业结构独立算术与拒绝边界。",
+          "sourceRef": "V6_BO/tests/research-stage4-sector-d.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-sector-d.test.js",
+          "sha256": "420a5a5e51a43f6acbecd4455c2fdc9028d978b0dd811bffb8ffb82889243ef1"
+        },
+        {
+          "meaning": "原强消费者与源可知时点边界。",
+          "sourceRef": "V6_BO/tests/research-stage4-crossasset-sector.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-crossasset-sector.test.js",
+          "sha256": "1166baeab35f19cc917c3a583455a9da7e45a0be26b45d18f574fa024252e623"
+        },
+        {
+          "meaning": "跨资产身份/时点/原journal/真实协议范围的原回归。",
+          "sourceRef": "V6_BO/tests/research-stage4-crossasset.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-crossasset.test.js",
+          "sha256": "0082374def959d48b623193de5ecabecef9254222b17b62fbdea06140dba9036"
+        }
+      ],
+      "alreadySatisfiedNotToRepeat": [
+        "不重复实现财报单位、商誉/负权益、预告引用、可比性空值、同页分部表和当前限定原文字段。",
+        "不把目录暂不可用写成无披露，也不把本地 inspect-once 当已绑定官方目录的历史披露。",
+        "固定原篮子包含移出成员、HHI/指数重复及溢出边界已有修复和原消费者；不新增第二行业计算器。",
+        "真实ETF月度链已跑通；同时间NAV/价格/份额、实际A/H映射与FX是不同未认证范围。"
+      ],
+      "remaining": [
+        "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。",
+        "行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。",
+        "跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。",
+        "独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。"
+      ],
+      "minimumFreeAction": {
+        "action": "先将当前限定财务字段与旧financial-close逐项对齐，再对现有原文件/原月报/原raw capture仅做来源、期间、身份、单位和knownAt的只读清点；有原材料才沿原入口重放，缺者按字段列unknown。",
+        "withoutNewInputs": "现有真实ETF月报链和当前财务限定字段可直接更新工程证据；缺官方目录关联/可比身份/成分权重时止于明确缺项，不发起新数据请求、不购买、不做新适配器。",
+        "codeNeededNow": false,
+        "newOperationalDefectConfirmed": false
+      },
+      "overlap141": {
+        "v3Mapping": [
+          "V3-M08",
+          "V3-M11"
+        ],
+        "ids": [
+          "A19",
+          "A24",
+          "A40",
+          "B17",
+          "B19",
+          "B27",
+          "L17",
+          "L18",
+          "L25"
+        ],
+        "boundary": "原财报提取/缓存修订/排雷联动及同来源身份门禁归原141；此项只承接历史136/144/120及V3独有真实字段和统计覆盖。L25及其他已完成工程不重开，原141真实性未完条件不代签。",
+        "existingV3Mappings": [
+          {
+            "id": "V3-M08",
+            "title": "题材轮动及主线",
+            "chapter": "6.2",
+            "governanceIds": [
+              16,
+              17,
+              18,
+              28
+            ],
+            "linkageIds": [
+              "L05"
+            ],
+            "requiredEvidence": "历史成员、调入调出、多维强度及退潮证据"
+          },
+          {
+            "id": "V3-M11",
+            "title": "财务估值与深度投研",
+            "chapter": "7.1/7.3",
+            "governanceIds": [
+              1,
+              2,
+              7,
+              19,
+              27
+            ],
+            "linkageIds": [
+              "L02"
+            ],
+            "requiredEvidence": "真实披露时间、估值分母、研报及预测身份和授权"
+          }
+        ],
+        "authorityRefs": [
+          "141-governance",
+          "141-authority"
+        ]
+      },
+      "currentCounterexample": {
+        "confirmedNewDefect": false,
+        "newTestRun": false,
+        "note": "已读旧反例均有后续修复。当前 source+test 存在且绑定，不据静态未接行业 atom 即认定新缺陷。"
+      },
+      "ledgerProposal": {
+        "status": "pending",
+        "remaining": "财报单位/修订/商誉/可比性及后续审计/集中度/分部/减值原文限定字段、行业结构旧反例、原ETF月报与跨资产worker接线继承。仍按具体字段核真实完整报告及报告期/主体/首次可知、有效历史成员/权重、同时间跨资产身份和统计样本；缺项维持null/unknown，不重做原141财报/缓存及既有算法。",
+        "lastEvidence": "/workspace/scratch/60ab9e82daa8/remaining-research-inventory.json#D02"
+      },
+      "originalRequirement": {
+        "line": 157,
+        "text": "D02 财务质量、市场结构及跨资产研究。继承原财报单位、修订、商誉、可比性、行业结构、跨资产时间和同主体研究的修复；沿原任务检查剩余独有字段、原文可得时点、报告期、单位、主体、跨市场错时、成分及统计样本。退出：合法真实数据和消费者有回执；无覆盖不输出确定性或伪造关联。"
+      },
+      "originalAcceptance": "合法真实数据和消费者有回执；无覆盖不输出确定性或伪造关联。",
+      "observedLedgerEntry": {
+        "id": "D02",
+        "status": "pending"
+      },
+      "newAcceptanceCount": 0,
+      "evidencePolicy": "历史定向数、完整CI及本轮只读/范围见证分开；不相加，不把旧未验限制自动延续为新代码缺陷。",
+      "implementation": [
+        {
+          "sourceRef": "V6_BO/src/core/fayo-e3-financial-table.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/fayo-e3-financial-table.js",
+          "sha256": "0c10d85b5208755a1d980db68d3f9b19c93885c76fb891b7c0a0d181ee70db27"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/cninfo-document-import.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/cninfo-document-import.js",
+          "sha256": "d9e8b7c30d8f3108d492149cd777d611a3d221c13bf8235e8dbc96b1ca49147a"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/news-evidence-journal.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/news-evidence-journal.js",
+          "sha256": "8f8a9fb1cd6783badd72551d5b396bc68ec5525a8e00f17af2a6560d3b86da70"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-statement-comparability.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-statement-comparability.js",
+          "sha256": "e61cb7ae8b1d48fc1c5c198d290ed3ac87c50b42e9e33db017994605e684bfca"
+        },
+        {
+          "sourceRef": "V6_BO/src/research/shortline-pressure.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline-pressure.js",
+          "sha256": "af9af0bb0c944cc491fbcb2c01b0f7a2aae6b25584443797e1e043be66b42c8c"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-sector-structure.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-sector-structure.js",
+          "sha256": "f6c0e9c1a8ad5ec3fc53916752dba73524a39a204078dd246a5f31ad487c2746"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/conditional-market-research.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/conditional-market-research.js",
+          "sha256": "1cbd1a0e24a66b7097074237d87800006844eb1ec0c3fac2753834e9d2f6334e"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-stage4-crossasset.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stage4-crossasset.js",
+          "sha256": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-cross-market-clock.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-cross-market-clock.js",
+          "sha256": "640a78387415f1f4a539f1c680bbbc0728866fd1bc00c2b6129fb94bfba28321"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/cross-market-lead-review.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/cross-market-lead-review.js",
+          "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/evolution-research-statistics.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/evolution-research-statistics.js",
+          "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34"
+        },
+        {
+          "sourceRef": "V6_BO/public/nova/research.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/research.js",
+          "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d"
+        },
+        {
+          "sourceRef": "V6_BO/public/nova/evolution-view.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/evolution-view.js",
+          "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "模型评价、标签、反证和统计",
+      "status": "pending",
+      "scopeDisposition": "原成熟标签、统计数学和实际验证诊断消费者继承；无匹配业务前提的数学工具保留候选，真实研究协议及独立结果继续未认证。",
+      "originalStageReferences": [
+        "S2-E01—E08/F01/F05/F07",
+        "S4-E01/E03—E08/F01—F08"
+      ],
+      "consumerChains": [
+        "原成熟数值结算 -> numericDiagnosticInputState -> 原 fitNumericModel/numericScore；E04真实缺失/零对照，E08只用原训练行拟合边界。",
+        "原冻结候选/sourceIds/validationFingerprint/trainEnd/validationEnd -> E05 同一原训练/测试分割与训练期选交互，不把最终结果再训练。",
+        "原 workspaceStatisticalRows/commonCohorts -> F04 HAC/F05同日聚类/F08逐日影响 -> 原 evolution诊断 worker/journal/HTTP/nova；unknown/版本成本错配不变零。",
+        "E06/F01/F02 当前原 producer 有意返回候选unknown：缺同事件概率生产者、缺真实事前事件安慰剂方案、缺可证明交换性的分层排列协议。"
+      ],
+      "existingEvidence": [
+        {
+          "meaning": "原数值溢出/日历/排列工作量/候选治理实际反例已修；原模型与同样本消费者36/36旧定向回执，不等于真实OOS。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/validation-close.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/validation-close.md",
+          "sha256": "891decbd9a95689821c35d268ad969ef6c591784e8ec09e9fde6d81e1833c458"
+        },
+        {
+          "meaning": "原t临界值、组分母、重复样本身份、权重尺度及有限算术旧反例/独立参考已验。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/statistical-boundaries.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/statistical-boundaries.md",
+          "sha256": "1d9cbce97817114461fa3df104fd57922d4391ca1580fda25b7e511ec040c248"
+        },
+        {
+          "meaning": "未来趋势扫描仅成熟标签、最远观察终点用于隔离；不能从数值已计算推导当时可知。",
+          "sourceRef": "docs/validation/fayo-stage4-20261203/label-maturity.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/label-maturity.md",
+          "sha256": "fae6e26b1210073cf67e262bb0d19aa15d00bbbff52f6683bb53e0196f90aebc"
+        },
+        {
+          "meaning": "独立稠密矩阵截距OLS/HAC参考；非市场绩效证据。",
+          "sourceRef": "V6_BO/tests/fixtures/stage4-hac-reference.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fixtures/stage4-hac-reference.json",
+          "sha256": "4648f6420d6370065838dc57a2602d672225bc374b3fa67e1b99004410c28f8c"
+        },
+        {
+          "meaning": "原模型/冻结候选/同窗配对/定义漂移/截止预算与未来标签不泄露。",
+          "sourceRef": "V6_BO/tests/research-stage4-validation-review.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-validation-review.test.js",
+          "sha256": "ccf3732ca63bebd6880255b0f94a42cd12ccdfaec803dad8e601cf2ac5f10759"
+        },
+        {
+          "meaning": "原真实工作区与HTTP投影入口，不建立第二研究服务。",
+          "sourceRef": "V6_BO/tests/stage4-validation-wiring-http.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/stage4-validation-wiring-http.test.js",
+          "sha256": "994975f0e7a3df9206381182541f2288f55cf0804b314a67165aaf365dbcf4e8"
+        },
+        {
+          "meaning": "排列工作量/有限数值/原日历反例。",
+          "sourceRef": "V6_BO/tests/research-stage4-validation-boundaries.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-validation-boundaries.test.js",
+          "sha256": "127d1336b8ed8a9079cfa6364e208f14102e5b2a87025c497ef66736af952111"
+        },
+        {
+          "meaning": "原HAC/配对/安慰剂/条件排列/影响诊断数学回归。",
+          "sourceRef": "V6_BO/tests/research-stage4-stats-f.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-stats-f.test.js",
+          "sha256": "6ac7428257b4b094961c1a8ce15be66825407aaa3811cc129378f0f12aa8ddb6"
+        },
+        {
+          "meaning": "原141概率目标与成熟标签/校准责任只引用，不把规则分数当概率。",
+          "sourceRef": "V6_BO/tests/probability-reliability.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/probability-reliability.test.js",
+          "sha256": "b5a364f2e7c72de4abb4da486a96e6c1731deed6ab7958c26ebb8097c93a1b02"
+        }
+      ],
+      "alreadySatisfiedNotToRepeat": [
+        "不重写 HAC、t 区间、条件排列、样本权重、缺失/OOD或独立指标公式；旧实际边界缺陷和原oracle已保留。",
+        "六类 E04/E05/E08/F04/F05/F08 已有原诊断消费者；不能仅因旧matrix的offline标签就再做接线。",
+        "重叠五日标签的跨期依赖、观测日间距未认证和描述性推断限制已明确；不是以同日聚类就声称独立。",
+        "原 S2 E03 唯一性/Sequential Bootstrap验收未认证，只是原矩阵剩余线索；本轮不据此要求再写算法或认定缺失函数。"
+      ],
+      "remaining": [
+        "对实际研究固定数据/版本/窗口、训练可知截点、失败/极端/重叠样本和完整试验历史，给可复现实验与不确定性；已读夹具/数学oracle不替代真实独立结果。",
+        "E06 无原同语义事件概率生产者；F01 无事前固定且保留簇结构的真实事件/错位方案；F02 无已论证交换性分层和预登记检验。没有这些前提，保留研究候选，不强接伪概率/伪事件。",
+        "概率校准和排序质量依原B23/B24/同窗IC消费者，按真实目标和成熟覆盖验收；条件概率/行业环境OOD不能由数值围栏或单一分数代签。",
+        "F06分层覆盖、F07盲态和全部失败试验，与C07共享证据但验收身份不同；不重复计数，原参数及自动晋级权限不变。"
+      ],
+      "minimumFreeAction": {
+        "action": "把已有六类实际消费者及数学oracle明确登记；对E06/F01/F02依据现有原producer输出补正式候选/未采用原因。若现有冻结共同队列足够，复用原diagnostic生成描述性HAC/配对/影响回执；否则列其精确缺口。",
+        "withoutNewInputs": "可以立即完成原ID分层处置，无需添加算法、模型、外部文献或数据；没有匹配事件/概率/协议时不运行无意义数值检验。",
+        "codeNeededNow": false,
+        "changesProductionParameters": false
+      },
+      "overlap141": {
+        "v3Mapping": [
+          "V3-M19",
+          "V3-M20"
+        ],
+        "ids": [
+          "B14",
+          "B17",
+          "B18",
+          "B20",
+          "B23",
+          "B24",
+          "L31",
+          "L36"
+        ],
+        "boundary": "原概率校准、模型治理、因子重叠/同样本比较和反证归原141；此项只记录历史统计工具与V3独有原研究实验条件，不能把B23等未完真实覆盖代签。",
+        "existingV3Mappings": [
+          {
+            "id": "V3-M19",
+            "title": "历史盲测与防未来函数",
+            "chapter": "12.1",
+            "governanceIds": [
+              14,
+              20,
+              24
+            ],
+            "linkageIds": [
+              "L22"
+            ],
+            "requiredEvidence": "冻结数据及种子、隔离训练测试、历史池、记忆局限"
+          },
+          {
+            "id": "V3-M20",
+            "title": "基准与策略排行榜",
+            "chapter": "12.2–12.4",
+            "governanceIds": [
+              14,
+              16,
+              17
+            ],
+            "linkageIds": [
+              "L05"
+            ],
+            "requiredEvidence": "匹配基准、成本与环境、统计条件和样本外状态"
+          }
+        ],
+        "authorityRefs": [
+          "141-governance",
+          "141-authority"
+        ]
+      },
+      "currentCounterexample": {
+        "confirmedNewDefect": false,
+        "newTestRun": false,
+        "note": "无新实际代码反例；现有unknown是有意缺业务前提，非缺陷证明。"
+      },
+      "ledgerProposal": {
+        "status": "pending",
+        "remaining": "成熟标签、统计数值边界及E04/E05/E08/F04/F05/F08原worker/journal/HTTP消费者继承。剩余为固定真实队列/版本/窗口和完整失败试验的可复现结果；E06缺同语义概率producer，F01缺事前事件错位协议，F02缺交换性分层预登记，按原ID保留候选不伪接。概率/排序和重叠样本的真实覆盖与原141/C07交叉引用，不新增算法或自动改参数。",
+        "lastEvidence": "/workspace/scratch/60ab9e82daa8/remaining-research-inventory.json#D03"
+      },
+      "originalRequirement": {
+        "line": 158,
+        "text": "D03 模型评价、标签、反证和统计。原成熟标签/因果时点/数值边界已做部分继承；补齐剩余独有的配对基准、分层样本外、重叠标签、时间错位安慰剂、条件排列、概率校准、排序质量、样本权重、极端值和分布外拒绝。退出：固定数据/版本/窗口、独立可复现实验、结果及不确定性；不自动改正式策略参数。"
+      },
+      "originalAcceptance": "固定数据/版本/窗口、独立可复现实验、结果及不确定性；不自动改正式策略参数。",
+      "observedLedgerEntry": {
+        "id": "D03",
+        "status": "pending"
+      },
+      "newAcceptanceCount": 0,
+      "evidencePolicy": "历史定向数、完整CI及本轮只读/范围见证分开；不相加，不把旧未验限制自动延续为新代码缺陷。",
+      "implementation": [
+        {
+          "sourceRef": "V6_BO/src/core/research-trend-scan-labels.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-trend-scan-labels.js",
+          "sha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-stats-validity.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stats-validity.js",
+          "sha256": "00d56570d86ec90bb0d22f87a0acdfe67e355026c8844ead6c591c67ea0deea0"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-group-learning.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-group-learning.js",
+          "sha256": "c70c180c0155ec9df3c8902fae3262f9e65bddcc98242f30cfac9965de34c742"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-interaction-study.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-interaction-study.js",
+          "sha256": "c9903e7eee123120415fa43d72c37426774e25e946412ef0dba82e17b0d08c46"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-crosswindow-consistency.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-crosswindow-consistency.js",
+          "sha256": "7a7e30102caca1ccd34b50a6557d07020459bc561462a52e9cf370aaec56f31f"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-stage4-validation-review.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stage4-validation-review.js",
+          "sha256": "13f03b1c7ea0ab311144fab1ad22ca951481db152aada3e1049b1479ac628660"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/evolution-model-causality.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/evolution-model-causality.js",
+          "sha256": "98549e347c7d2a237a85ffeaa7aec16866806462d6f80b38ddae142bd2481979"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/evolution-research-statistics.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/evolution-research-statistics.js",
+          "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-cohort-coverage.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-cohort-coverage.js",
+          "sha256": "8f9f1c8f3cebb7b1b9bb8e04cc2a919000afb168aeb91318ec50ea8d42064a35"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/probability-reliability.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/probability-reliability.js",
+          "sha256": "1c0283ce0af238233c95d4ddcd0a5b04680188e82fcfc234268dc02cc6691038"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/factor-model-comparison.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-model-comparison.js",
+          "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/intelligence-evolution.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/intelligence-evolution.js",
+          "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61"
+        },
+        {
+          "sourceRef": "V6_BO/src/server/research-workspace-job.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/research-workspace-job.js",
+          "sha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23"
+        },
+        {
+          "sourceRef": "V6_BO/public/nova/evolution-view.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/evolution-view.js",
+          "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "title": "新旧策略竞争及生命周期",
+      "status": "pending",
+      "scopeDisposition": "原四体系健康、受控研究参数注册和数值候选审批链已存在；V3真正独有控制待逐条件确认，真实同窗增益/成本风险仍未签。",
+      "originalStageReferences": [
+        "S2-F08",
+        "原V3-M13/M23/M24",
+        "原41-C04/C08/D06已验工程只引用"
+      ],
+      "consumerChains": [
+        "原四体系native/portfolio -> strategyHealth：同版本/同数据/完整holdout及组合风险证据；产生人工复核而非自动退役或生产授权。",
+        "原 learning-profile-registry：冻结输入/候选/门槛 -> train/validation/holdout ->受限研究active指针 -> rollback；历史事件重放，回滚候选不能凭同旧成绩再次晋级。",
+        "原 shortline store 在原锁内 registerModelTrials/closeModelTrials -> fayo-research-governance.modelComparison -> 原learn:decision；保留五关、原来源复验、实际原risk review及人工审批。",
+        "原 factor-model-comparison 三版本同成熟截面对照/原factor shadow流水；IC描述与正式净收益/组合风控合格不是同一证书。"
+      ],
+      "existingEvidence": [
+        {
+          "meaning": "原当前/候选、冻结留出、完整计划分母、结算/风险回读及人工审批合同；明确真实独立队列与原组合风险适配器边界。",
+          "sourceRef": "docs/FAYO_RESEARCH_GOVERNANCE_20261126.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/FAYO_RESEARCH_GOVERNANCE_20261126.md",
+          "sha256": "b3c6f63ff352c66f465273317d851758e89d8708ea887f51394327569cb5c633"
+        },
+        {
+          "meaning": "历史深审注册器历史/回滚隔离反例：原2通过11失败→13/13；该旧记录明确回测替身，不能冒充实际策略收益。历史A35并非原141A35。",
+          "sourceRef": "docs/validation/fayo-a-learning-registry-history-20261127.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-a-learning-registry-history-20261127.md",
+          "sha256": "afafd6f80abd53c404fb9d963c2d053143daae11eaeb3010a509ca2f30f1a52b"
+        },
+        {
+          "meaning": "原锁内发布前复核9/9及旧86/86隔离组合；历史A36不是原141A36，不代签自然样本/生产。",
+          "sourceRef": "docs/validation/fayo-a-learning-registry-publication-20261127.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-a-learning-registry-publication-20261127.md",
+          "sha256": "2c90be49da0bf95d9453a21c96982992568701598b8743c68cf94a8afe4a0230"
+        },
+        {
+          "meaning": "实际原store/完整队列/闭合失败封存/人工审批/风险回读及同结算事件去重的后续原集成回归。",
+          "sourceRef": "V6_BO/tests/fayo-model-governance-integration.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-model-governance-integration.test.js",
+          "sha256": "2707a06ee3dd4181536d7578b7470a6f80396560b0c063f7f7e27f9c1b513f76"
+        },
+        {
+          "meaning": "原四策略单独复核、数据/版本/风险错配拒绝，不自动运行。",
+          "sourceRef": "V6_BO/tests/strategy-governance-review.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/strategy-governance-review.test.js",
+          "sha256": "ffcde6c1789fe0b9f63ff43197b484ecae697869244be838d73377b360680367"
+        },
+        {
+          "meaning": "原完整注册器及受限研究消费回归入口。",
+          "sourceRef": "V6_BO/tests/learning-profile.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/learning-profile.test.js",
+          "sha256": "bb281791f67b9a093e20038c3f026f7e7a76600d6bc81876d71ec6c3099d78b7"
+        },
+        {
+          "meaning": "旧生命周期读回、回退隔离及原合法历史保留。",
+          "sourceRef": "V6_BO/tests/fayo-a-learning-registry-history.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-a-learning-registry-history.test.js",
+          "sha256": "f59063e34b285feac02fa6ac8cfccdd9922894a4ab4cc23c7096701f2b86bd6d"
+        },
+        {
+          "meaning": "原发布前再核验，不依赖另造注册器。",
+          "sourceRef": "V6_BO/tests/fayo-a-learning-registry-publication.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-a-learning-registry-publication.test.js",
+          "sha256": "835364e4b6b7502b95c8fe710d64976e9569a012e2c03b206bb4d9f228fac967"
+        },
+        {
+          "meaning": "同队列原/现/候选权重，标签重叠/重复与有限精度边界。",
+          "sourceRef": "V6_BO/tests/factor-model-comparison.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/factor-model-comparison.test.js",
+          "sha256": "0da61b274dc3a615df7e367f82bec023af70277d4b6a56472eaed2420b3f79da"
+        }
+      ],
+      "alreadySatisfiedNotToRepeat": [
+        "不新增第二策略注册器或同义生命周期状态机；研究frozen/validated/holdout-tested/active/回滚历史、原五关及人工审批现有。",
+        "撤回来源/基线变更/指纹错配/前瞻试验未结束/原风险证据未齐时原审批不改变现获批版本。",
+        "原strategyHealth不授予自动退役/晋级；原learning-profile的active仅是研究参数，不是生产策略权限。",
+        "不同研究家族的IC、纸面估算和真实模拟结算不可互相替代；不因缺单一统一状态枚举造新控制中心。"
+      ],
+      "remaining": [
+        "沿原V3-M23/M24逐条件绑定所比较的四策略/候选版本、既有状态和原审批/回退消费者；先识别确实独有且未覆盖的控制，当前只读未确认这样的运行代码缺陷。",
+        "原候选真正晋级须原同窗真实独立成熟队列，完整尝试/未成交/未结算分母、原费用和成本压力及同结果组合风险证据；单看IC或synthetic成功不满足。",
+        "原数值候选缺可信readProspectiveReview或完整独立队列时审批继续拒绝；验证实际原风险适配器是否就绪应沿原责任线，不能伪造批准回执。",
+        "研究退役/回退后原版本和历史可读已有工程；真实收益资格不足维持候选/研究，不启动自动生产变更。"
+      ],
+      "minimumFreeAction": {
+        "action": "先按原V3-M23/M24把当前四体系健康、研究注册器、数值候选五关/前瞻/人工批准逐条件映射，复用原真实store集成回归；只审已有封存候选和原风险回读绑定，不执行promote/rollback。",
+        "withoutNewInputs": "能立即完成控制/责任去重和旧回执分层；若当前没有完整合格原独立队列或原风险回读，记录准确缺项并保持候选，不请求新数据或追加状态机。",
+        "codeNeededNow": false,
+        "approvalOrStateMutation": false
+      },
+      "overlap141": {
+        "v3Mapping": [
+          "V3-M13",
+          "V3-M23",
+          "V3-M24"
+        ],
+        "ids": [
+          "B14",
+          "B15",
+          "B16",
+          "B17",
+          "B24",
+          "B48",
+          "B49",
+          "L05",
+          "L36"
+        ],
+        "boundary": "策略停用/诊断/模型治理/发布回退由原141唯一控制链处理；本项仅核V3独有Champion-Challenger条件，不重复已有注册器/批准路线，不代签真实收益或修改正式参数。",
+        "existingV3Mappings": [
+          {
+            "id": "V3-M13",
+            "title": "统一策略注册",
+            "chapter": "9.1",
+            "governanceIds": [
+              11,
+              16,
+              18,
+              48
+            ],
+            "linkageIds": [
+              "L05"
+            ],
+            "requiredEvidence": "既有策略完整ID、版本、规则、依赖及验收状态"
+          },
+          {
+            "id": "V3-M23",
+            "title": "策略生命周期",
+            "chapter": "14.1",
+            "governanceIds": [
+              15,
+              16,
+              17,
+              48
+            ],
+            "linkageIds": [
+              "L05"
+            ],
+            "requiredEvidence": "候选到退役的准入、衰减、重新验证与历史保留"
+          },
+          {
+            "id": "V3-M24",
+            "title": "新旧策略竞争",
+            "chapter": "14.2",
+            "governanceIds": [
+              14,
+              16,
+              48,
+              49
+            ],
+            "linkageIds": [
+              "L05"
+            ],
+            "requiredEvidence": "Champion-Challenger同条件、预设门禁、审查及回退"
+          }
+        ],
+        "authorityRefs": [
+          "141-governance",
+          "141-authority"
+        ]
+      },
+      "currentCounterexample": {
+        "confirmedNewDefect": false,
+        "newTestRun": false,
+        "note": "未确认当前真实生命周期缺陷；旧隔离失败已修且后续原store回归存在。"
+      },
+      "ledgerProposal": {
+        "status": "pending",
+        "remaining": "原四体系健康、同窗三版本对照、研究注册/回滚历史及数值候选五关+前瞻封存+人工审批已有实现。先按V3-M23/M24核独有未覆盖条件；晋级仍需真实独立同窗净增益、完整计划分母、成本压力及原组合风险回读。证据不足保持研究/候选，原141治理只引用，不重造生命周期或自动生产生效。",
+        "lastEvidence": "/workspace/scratch/60ab9e82daa8/remaining-research-inventory.json#D05"
+      },
+      "originalRequirement": {
+        "line": 160,
+        "text": "D05 新旧策略竞争及生命周期。沿原四套策略注册、候选研究及发布管理，核查版本、研究/影子/候选/正式状态、对照与退役、晋级失败回退；只补V3真正独有的Champion-Challenger控制和证据，不重复原141策略治理。退出：同窗真实增益、成本及风险合格后才受控审批；历史策略及原版本可以读回，自动优化不得直接生产生效。"
+      },
+      "originalAcceptance": "同窗真实增益、成本及风险合格后才受控审批；历史策略及原版本可以读回，自动优化不得直接生产生效。",
+      "observedLedgerEntry": {
+        "id": "D05",
+        "status": "pending"
+      },
+      "newAcceptanceCount": 0,
+      "evidencePolicy": "历史定向数、完整CI及本轮只读/范围见证分开；不相加，不把旧未验限制自动延续为新代码缺陷。",
+      "implementation": [
+        {
+          "sourceRef": "V6_BO/src/core/strategy-health-monitor.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/strategy-health-monitor.js",
+          "sha256": "509193eb608ec3a53993926eab51590f8decc9624ba8636fb6faebfe2c610378"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/factor-model-comparison.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-model-comparison.js",
+          "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/learning-profile-registry.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/learning-profile-registry.js",
+          "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/factor-shadow-evolution.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-shadow-evolution.js",
+          "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/factor-daily-research-cycle.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-daily-research-cycle.js",
+          "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/fayo-research-governance.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/fayo-research-governance.js",
+          "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce"
+        },
+        {
+          "sourceRef": "V6_BO/public/nova/shortline/learning.mjs",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/shortline/learning.mjs",
+          "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238"
+        },
+        {
+          "sourceRef": "V6_BO/src/research/shortline/store.mjs",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline/store.mjs",
+          "sha256": "49411663ced837e3abdc8b8cd7699336fd5f508df72e918a6470481996bdd8bd"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/native-strategy-experiment.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/native-strategy-experiment.js",
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec"
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "真实选股质量及复盘剩余证据",
+      "status": "pending",
+      "scopeDisposition": "T+10/20观察与原轮询已实现；成熟真实队列、长窗口公平比较及策略归因按原B21/B22交叉责任继续验收。",
+      "originalStageReferences": [
+        "原V3-M21/M22",
+        "原41-A03共享冻结/归档读取工程只引用",
+        "原141-B21/B22/L22同一复盘要求"
+      ],
+      "consumerChains": [
+        "原decision board -> freezeBoard：入选、原决策ID/策略身份/规则指纹及已保留对照冻结；原daily-pick-runtime轮换1/3/5/backlog/10/20，不增加timer。",
+        "dailyReview -> 原按证券交易所日历 -> 原价格档案与累计已保存回执 -> 原私有日选复盘HTTP；旧短期回执按days身份读取，不借T+5补T+20。",
+        "窗口区分目标日未收盘、待补采、缺价、停牌、冲突和成熟观察；冻结记录不因后来的来源/行情改写。",
+        "holding-period-comparison的1/3/5/10/20是原回测不同持有期的冻结同输入对照；independent-strategy-attribution是原次交易日纸面归因；两者不能冒充真实日选20日成熟回执。",
+        "当前dailyDiagnostics对照/失败/控制汇总只用windows[0]，即T+1；长窗口明细存在，不据此声称长窗口已公平汇总。"
+      ],
+      "existingEvidence": [
+        {
+          "meaning": "原1/3/5/backlog与10/20同一轮询；未到期/缺期和旧短窗歧义不伪造。",
+          "sourceRef": "V6_BO/tests/pick-review-horizons.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/pick-review-horizons.test.js",
+          "sha256": "a0863b0fce7457056cff6f81f9ba0adec29dd02a08bdc8a0e75db98bbac2e9aa"
+        },
+        {
+          "meaning": "真实原journal/HTTP、冻结/撤回/空扫描/成熟/缺价/停牌/日历与补采回归；明确包含1/3/5/10/20窗口。",
+          "sourceRef": "V6_BO/tests/daily-pick-review.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/daily-pick-review.test.js",
+          "sha256": "94f1c5af58dabdb48f5095b3b9d310a81375ea831ffc6b2aa149e952f38d5ebc"
+        },
+        {
+          "meaning": "不同持有期的原冻结回测消费者，非真实前向质量证明。",
+          "sourceRef": "V6_BO/tests/holding-period-comparison.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/holding-period-comparison.test.js",
+          "sha256": "bf2b7c660e40b25bdd367acf0d10380a929961b63e2b1394926ddc85950e9c25"
+        },
+        {
+          "meaning": "原策略身份、时点、原始回执倒序、缺失与纸面归因界限。",
+          "sourceRef": "V6_BO/tests/independent-strategy-attribution.test.js",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/independent-strategy-attribution.test.js",
+          "sha256": "ebe19f2f4f53673d45fcc7cfd8ba02cfc2774623e41d4ebf272f38b8f4dbbedc"
+        },
+        {
+          "meaning": "目标交易日收盘与较晚调度截止分开；旧1/5通过→新增最终32及原消费者95历史回执，非自然日质量认证。",
+          "sourceRef": "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+          "sha256": "31d601c2c3035779b3f9a1186136e5c20833ca033304df0c6ab0473bc954abd9"
+        },
+        {
+          "meaning": "原研究权威/冻结安全共有缺口已修，D07只关联，不重复销账。",
+          "sourceRef": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json",
+          "sha256": "4832a566e2231c86210f433c3a3ca11827b6c7b832477bab4e2d147cf7bfe09f"
+        },
+        {
+          "meaning": "原B21长窗口尚有真实全队列条件；B22失败/亏损/缺证/撤回保留工程已登记，不重复开工。",
+          "sourceRef": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+          "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+          "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1"
+        }
+      ],
+      "alreadySatisfiedNotToRepeat": [
+        "不再增加T+10/20常量、轮询或另一套观察器；原代码已有，原日历和旧记录语义保留。",
+        "已冻结selected+controls及失败/缺失分母保留工程直接继承；不能把声明的near/blocked/contrast对照扩称全市场未入选样本。",
+        "原复盘价格变化、模拟执行和净收益分开，不将holding-period回测或次日策略归因代替真实长期效果。",
+        "原B22及A03共享工程已完成部分只引用；B21真实到期长窗口和完整消费者验收不因同文件重复计数。"
+      ],
+      "remaining": [
+        "对原实际逐日冻结队列逐期限核实应到期日、原始价格/来源/实际取得时间、策略及版本、失败/缺证/撤回/未入选对照覆盖；不足覆盖须保留真实分母，未到期不得补造。",
+        "已实现长窗口明细不等同公平长窗口质量报告：当前dailyDiagnostics的对照/失败汇总是T+1。若原V3/B21仍要求T+10/20公平汇总，先核已有其他消费者是否已覆盖，单一责任线补验；本轮不据范围差异认定新产品bug。",
+        "现有已读回执多为隔离工程/合成输入，尚无可将D07整项签为真实成熟T+10/20及同窗归因的完整实际队列回执。",
+        "V3与原141同一复盘条件只关联；D07保留独有真实验收身份，既有B22失败保留机制不重开。"
+      ],
+      "minimumFreeAction": {
+        "action": "先用原冻结/观察档案只读列出每个signalId/策略版本/期限的expectedTarget、状态、来源与回执、对照覆盖，汇总已有成熟与未到期分母；不采新数据、不重跑信号。",
+        "boundedEngineeringFollowup": "若已有原输入足够且证实原要求缺长窗口汇总，沿现有dailyDiagnostics/原B21责任只补按期限读取和有意义同样本反例，保留原T+1协议；不得复制另一比较器或把不同执行合同拼榜。",
+        "withoutNewInputs": "现在即可登记已实现10/20和T+1汇总范围。实际原档案未在本轮读取，真实长期质量仍pending；未到期条件只能诚实保留。",
+        "codeNeededNow": false,
+        "newTimerOrProvider": false
+      },
+      "overlap141": {
+        "v3Mapping": [
+          "V3-M21",
+          "V3-M22"
+        ],
+        "ids": [
+          "A36",
+          "B19",
+          "B21",
+          "B22",
+          "B24",
+          "L22",
+          "L31",
+          "L36"
+        ],
+        "boundary": "原141 B21已明确1/3/5/10/20全部真实消费者，B22负责失败/缺证/撤回保留，L22负责原选股复盘联动；相同需求只引用，D07不得再次计算为新的T+10/20开发。",
+        "existingV3Mappings": [
+          {
+            "id": "V3-M21",
+            "title": "自动选股及次日复盘",
+            "chapter": "13.1–13.2",
+            "governanceIds": [
+              2,
+              21,
+              28
+            ],
+            "linkageIds": [
+              "L22"
+            ],
+            "requiredEvidence": "不可变入选、交易日T+1/3/5/10/20、缺期不补造"
+          },
+          {
+            "id": "V3-M22",
+            "title": "成败归因与研究案例库",
+            "chapter": "13.3",
+            "governanceIds": [
+              20,
+              22,
+              25
+            ],
+            "linkageIds": [
+              "L22"
+            ],
+            "requiredEvidence": "成功失败完整保留、未知归因、周期总结及可复核依据"
+          }
+        ],
+        "authorityRefs": [
+          "141-governance",
+          "141-authority"
+        ]
+      },
+      "currentCounterexample": {
+        "confirmedNewDefect": false,
+        "newTestRun": false,
+        "scopeWitness": {
+          "kind": "isolated-pure-memory-declared-synthetic-scope-witness",
+          "consumer": "pick-review-diagnostics.dailyDiagnostics",
+          "input": "固定T+1 selected=+1%、near=0%；仅将T+10/20 selected改为-40/-50%、near改为+40/+50%，其他不变。",
+          "result": "两次整个原diagnostics结果逐字相同；仍报告原T+1 selectedGross=1/comparisonGross=0。",
+          "beforeSha256": "27f68112ed7a263581688971ba09f33f472eb42ac0cdd90c7c5d54813f3c64e3",
+          "afterSha256": "27f68112ed7a263581688971ba09f33f472eb42ac0cdd90c7c5d54813f3c64e3",
+          "sourceEdits": false,
+          "filesystemWrites": false,
+          "networkCalls": 0,
+          "interpretation": "证明当前汇总的T+1范围，不是成熟市场样本或新缺陷认证。"
+        }
+      },
+      "ledgerProposal": {
+        "status": "pending",
+        "remaining": "原pick-review-horizons/daily-pick-review/runtime已支持1/3/5/10/20、冻结/缺期/补采与失败保留，不重写。仍需原真实逐日全队列各期限成熟日、来源、策略版本及公平对照回执；当前dailyDiagnostics对照/失败汇总只读T+1，长窗覆盖先沿B21唯一责任核验。价格变化、纸面执行、净收益分开，未到期不造数，B22/A03已完工程仅引用。",
+        "lastEvidence": "/workspace/scratch/60ab9e82daa8/remaining-research-inventory.json#D07"
+      },
+      "originalRequirement": {
+        "line": 162,
+        "text": "D07 真实选股质量及复盘剩余证据。原冻结信号、真实日历、T+1/3/5及补采退避、历史价格隔离已做成果继承；补V3额外T+10/20、成熟日期/来源与策略归因、失败及未入选对照的独有缺口。逐日保留当时完整样本，冻结记录不以后来数据改写；收益、价格变化和可执行结果区分。退出：真实成熟数据和公平比较回执。未到期不补造数据、不算完成；原141同一复盘要求交叉引用。"
+      },
+      "originalAcceptance": "真实成熟数据和公平比较回执。未到期不补造数据、不算完成；原141同一复盘要求交叉引用。",
+      "observedLedgerEntry": {
+        "id": "D07",
+        "status": "pending"
+      },
+      "newAcceptanceCount": 0,
+      "evidencePolicy": "历史定向数、完整CI及本轮只读/范围见证分开；不相加，不把旧未验限制自动延续为新代码缺陷。",
+      "implementation": [
+        {
+          "sourceRef": "V6_BO/src/core/pick-review-horizons.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-horizons.js",
+          "sha256": "8c0a140290865c3cb843d8acc9d4f7c42c16d51e9aff56ba1083c8df0feebfeb"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/daily-pick-review.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/daily-pick-review.js",
+          "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe"
+        },
+        {
+          "sourceRef": "V6_BO/src/server/daily-pick-runtime.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/daily-pick-runtime.js",
+          "sha256": "26bc9a79ea4b517925d7b9f724f10e0b80df96e5171cc125441fe3dbc832169f"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/decision-model.mjs",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/decision-model.mjs",
+          "sha256": "b6e985e4937a00d68e806ad7a06dad6aaa67a5f00fb426d0b8dcc5784d744757"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/pick-review-diagnostics.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-diagnostics.js",
+          "sha256": "77c3b9f578ca2145abe2ef4251f01dc16417188158f47eade66a466ac5f4aa24"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/pick-review-protocol.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-protocol.js",
+          "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/holding-period-comparison.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/holding-period-comparison.js",
+          "sha256": "991616197dae2d088f628378d6931ee98c2ab9115380ff2bc15d93a4a2918670"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/independent-strategy-attribution.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/independent-strategy-attribution.js",
+          "sha256": "cec245d24c448a5b1a1bb9648d6da00a4e80df819c5c9e014fdfd4df5d0c5bbc"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/strategy-evidence-replay.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/strategy-evidence-replay.js",
+          "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/forward-tracking-store.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/forward-tracking-store.js",
+          "sha256": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc"
+        },
+        {
+          "sourceRef": "V6_BO/src/core/research-calendar-source.js",
+          "entryPath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-calendar-source.js",
+          "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "taskIds": [
+      "C07",
+      "D02",
+      "D03",
+      "D05",
+      "D07"
+    ],
+    "rows": 5,
+    "pending": 5,
+    "newAccepted": 0,
+    "newConfirmedRuntimeDefects": 0,
+    "pureMemoryScopeWitnesses": 1,
+    "newAlgorithms": 0,
+    "newDataRequests": 0,
+    "newExternalFees": 0
+  },
+  "directLedgerFields": [
+    "tasks[].id",
+    "tasks[].ledgerProposal.status",
+    "tasks[].ledgerProposal.remaining",
+    "tasks[].ledgerProposal.lastEvidence"
+  ],
+  "nextWorkFields": [
+    "tasks[].remaining",
+    "tasks[].minimumFreeAction",
+    "tasks[].overlap141",
+    "tasks[].currentCounterexample"
+  ],
+  "actions": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "runtimeEdits": false,
+    "algorithmChanges": false,
+    "newNetworkOrProviderCalls": false,
+    "productionAccess": false,
+    "newDependencies": false,
+    "commitsPushesPRs": false,
+    "testSuiteRuns": false,
+    "scopeWitnessOnly": "一项无文件/网络的原纯函数合成范围见证；不是真实市场验收",
+    "writtenInventoryPath": "/workspace/scratch/60ab9e82daa8/remaining-research-inventory.json",
+    "additionalSourceCopyRequestedByRoot": "/workspace/scratch/60ab9e82daa8/verification/original41-taskbook-20261206-read.txt"
+  },
+  "materialLimits": [
+    "没有访问生产或当前私有真实研究档案，不能声称自然日/真实成熟数据已完成。",
+    "未确认新运行缺陷；原有未认证条件不是必须新增功能的证据。",
+    "原141保持原状态/分母/责任，历史深审A35/A36与原141同名编号不混用。",
+    "源文献均用已存原回执，本轮没有新增外部文献/网络研究。"
+  ],
+  "sourceManifest": {
+    "V6_BO/config/intelligence-skills.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/config/intelligence-skills.json",
+      "sha256": "3c127f5d607571926c34e8497231745d4c27e4a0322675326fd21b4f690ef455",
+      "gitBlob": "bd7563433ef010af7675318efa6cff0d21c4e5d6",
+      "bytes": 191567,
+      "sameBlobAs834": true
+    },
+    "V6_BO/config/system-governance.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/config/system-governance.json",
+      "sha256": "f2244e066d3538aca7d7a767a62264480c805a844d8cb1102259e1a2b964df69",
+      "gitBlob": "7ab4b609668da48dae6bb5620134e58e285e65d0",
+      "bytes": 59119,
+      "sameBlobAs834": true
+    },
+    "V6_BO/public/nova/evolution-view.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/evolution-view.js",
+      "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "gitBlob": "19577b74cbef770d51ed6a1d3eba3587643dfc25",
+      "bytes": 38728,
+      "sameBlobAs834": true
+    },
+    "V6_BO/public/nova/research.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/research.js",
+      "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d",
+      "gitBlob": "d1d2740cb0b74d24c0212a68f511f29072ea3eb5",
+      "bytes": 86761,
+      "sameBlobAs834": true
+    },
+    "V6_BO/public/nova/shortline/learning.mjs": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/shortline/learning.mjs",
+      "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238",
+      "gitBlob": "b5dd645f02a144e6965aea6bbc6283b075819610",
+      "bytes": 78275,
+      "sameBlobAs834": true
+    },
+    "V6_BO/public/nova/strategy-comparison-view.mjs": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/strategy-comparison-view.mjs",
+      "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38",
+      "gitBlob": "f39c486ad19a94bdca50d144ddcb942628224d80",
+      "bytes": 17233,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/cninfo-document-import.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/cninfo-document-import.js",
+      "sha256": "d9e8b7c30d8f3108d492149cd777d611a3d221c13bf8235e8dbc96b1ca49147a",
+      "gitBlob": "db8bc339425d1d65be8861b02696afcf6a7b6e82",
+      "bytes": 14794,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/conditional-market-research.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/conditional-market-research.js",
+      "sha256": "1cbd1a0e24a66b7097074237d87800006844eb1ec0c3fac2753834e9d2f6334e",
+      "gitBlob": "09b1bd30bcb6a81e4c487d9db9cc7a4aab106f5e",
+      "bytes": 10178,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/cross-market-lead-review.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/cross-market-lead-review.js",
+      "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54",
+      "gitBlob": "c5b588896cbcd0d2e6f7780d006ae96be2430d5c",
+      "bytes": 12912,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/daily-pick-review.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/daily-pick-review.js",
+      "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+      "gitBlob": "50a1929f29b633f7db82811358da610a691ff19b",
+      "bytes": 22543,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/decision-model.mjs": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/decision-model.mjs",
+      "sha256": "b6e985e4937a00d68e806ad7a06dad6aaa67a5f00fb426d0b8dcc5784d744757",
+      "gitBlob": "ec0dfdf1a3f3c912c011301df67bcc51f72b34ea",
+      "bytes": 32218,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/evolution-model-causality.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/evolution-model-causality.js",
+      "sha256": "98549e347c7d2a237a85ffeaa7aec16866806462d6f80b38ddae142bd2481979",
+      "gitBlob": "b494f184da19575092b0ca8c72e3b1966e05f228",
+      "bytes": 17648,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/evolution-research-statistics.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/evolution-research-statistics.js",
+      "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "gitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c",
+      "bytes": 77423,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/factor-daily-research-cycle.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-daily-research-cycle.js",
+      "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5",
+      "gitBlob": "749e636e65988861f8085ce3eb1c43ef76215179",
+      "bytes": 10997,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/factor-model-comparison.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-model-comparison.js",
+      "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14",
+      "gitBlob": "f5c1648fc81db29e08d2d0eeb07c9398edd52e1c",
+      "bytes": 15224,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/factor-shadow-evolution.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-shadow-evolution.js",
+      "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+      "gitBlob": "f2a696a2d4695c46c2adb90c08c82bd5a70c9c70",
+      "bytes": 47290,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/fayo-e3-financial-table.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/fayo-e3-financial-table.js",
+      "sha256": "0c10d85b5208755a1d980db68d3f9b19c93885c76fb891b7c0a0d181ee70db27",
+      "gitBlob": "1d613b2eee14e4cd87060a1abe6383e5905e6691",
+      "bytes": 59477,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/fayo-research-governance.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/fayo-research-governance.js",
+      "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce",
+      "gitBlob": "aecb42eb2a183e1ce301780afc1c7fd46fabdf26",
+      "bytes": 32924,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/forward-tracking-store.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/forward-tracking-store.js",
+      "sha256": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc",
+      "gitBlob": "daed89cd4f07a7cb3ebab76830db2ae21d5ff65e",
+      "bytes": 12856,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/historical-universe.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/historical-universe.js",
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd",
+      "bytes": 10641,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/holding-period-comparison.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/holding-period-comparison.js",
+      "sha256": "991616197dae2d088f628378d6931ee98c2ab9115380ff2bc15d93a4a2918670",
+      "gitBlob": "22c937e23154b596554c4a18b14d65bcdab6e821",
+      "bytes": 24680,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/independent-strategy-attribution.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/independent-strategy-attribution.js",
+      "sha256": "cec245d24c448a5b1a1bb9648d6da00a4e80df819c5c9e014fdfd4df5d0c5bbc",
+      "gitBlob": "7c370f4741ce83c5e52ddc0ea2b25e1c7a948d9d",
+      "bytes": 15511,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/intelligence-evolution.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/intelligence-evolution.js",
+      "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "gitBlob": "8472ae2ff689891087c0413ccf8211b0e7136726",
+      "bytes": 25689,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/learning-profile-registry.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/learning-profile-registry.js",
+      "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+      "gitBlob": "3bf3d2efe5cdb1cb7644257d6f87cf4423a65483",
+      "bytes": 25709,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/native-strategy-experiment.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/native-strategy-experiment.js",
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4",
+      "bytes": 20508,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/news-evidence-journal.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/news-evidence-journal.js",
+      "sha256": "8f8a9fb1cd6783badd72551d5b396bc68ec5525a8e00f17af2a6560d3b86da70",
+      "gitBlob": "d5eedefc96257ffbdc4c40e2823f2fa03eb5c3b4",
+      "bytes": 23294,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/pick-review-diagnostics.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-diagnostics.js",
+      "sha256": "77c3b9f578ca2145abe2ef4251f01dc16417188158f47eade66a466ac5f4aa24",
+      "gitBlob": "ef7b1e67e577a0945a6cceb45075d4966bbcb398",
+      "bytes": 5973,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/pick-review-horizons.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-horizons.js",
+      "sha256": "8c0a140290865c3cb843d8acc9d4f7c42c16d51e9aff56ba1083c8df0feebfeb",
+      "gitBlob": "ad01ebb07220c641141d0afd45bebf1055a24d49",
+      "bytes": 1394,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/pick-review-protocol.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-protocol.js",
+      "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+      "gitBlob": "97009c2a50bda3754e830d4087d06310447bda8d",
+      "bytes": 2579,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/probability-reliability.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/probability-reliability.js",
+      "sha256": "1c0283ce0af238233c95d4ddcd0a5b04680188e82fcfc234268dc02cc6691038",
+      "gitBlob": "94bab237db4b4c5758029f0f45764eaf66d4ede0",
+      "bytes": 25881,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-calendar-source.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-calendar-source.js",
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679",
+      "bytes": 6711,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-cohort-coverage.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-cohort-coverage.js",
+      "sha256": "8f9f1c8f3cebb7b1b9bb8e04cc2a919000afb168aeb91318ec50ea8d42064a35",
+      "gitBlob": "357871e97e004c6a9b801a16edd5556064bdf0b8",
+      "bytes": 2996,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-cross-market-clock.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-cross-market-clock.js",
+      "sha256": "640a78387415f1f4a539f1c680bbbc0728866fd1bc00c2b6129fb94bfba28321",
+      "gitBlob": "6017304d18f0f0a941c144739b03ce0c26b705e4",
+      "bytes": 1697,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-crosswindow-consistency.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-crosswindow-consistency.js",
+      "sha256": "7a7e30102caca1ccd34b50a6557d07020459bc561462a52e9cf370aaec56f31f",
+      "gitBlob": "6fe762935e6607d531d8c10973801b56874b05e0",
+      "bytes": 4244,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-group-learning.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-group-learning.js",
+      "sha256": "c70c180c0155ec9df3c8902fae3262f9e65bddcc98242f30cfac9965de34c742",
+      "gitBlob": "26305316e097e76dc46ad78556335a77ec970658",
+      "bytes": 5991,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-interaction-study.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-interaction-study.js",
+      "sha256": "c9903e7eee123120415fa43d72c37426774e25e946412ef0dba82e17b0d08c46",
+      "gitBlob": "43fc12e73291ab2a88eee5c0c6c3b7ee7c8720f7",
+      "bytes": 4145,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-sector-structure.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-sector-structure.js",
+      "sha256": "f6c0e9c1a8ad5ec3fc53916752dba73524a39a204078dd246a5f31ad487c2746",
+      "gitBlob": "bc62e9e81305873576f75feb9fef5bc90fd5ace5",
+      "bytes": 6422,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-stage4-crossasset.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stage4-crossasset.js",
+      "sha256": "508deaa07351bac89568ab8eafc776720fedf70c9b4b9ac7c082aef5fb89b50b",
+      "gitBlob": "b697f1d44c1d515abc34ddc5764f3839fff28160",
+      "bytes": 31317,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-stage4-validation-review.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stage4-validation-review.js",
+      "sha256": "13f03b1c7ea0ab311144fab1ad22ca951481db152aada3e1049b1479ac628660",
+      "gitBlob": "98c56a9eccd3f2c4293ed4bb9053a6e127fd8003",
+      "bytes": 19219,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-statement-comparability.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-statement-comparability.js",
+      "sha256": "e61cb7ae8b1d48fc1c5c198d290ed3ac87c50b42e9e33db017994605e684bfca",
+      "gitBlob": "0ff9809bf0d2d52ec2828e819cc4914beca62bfa",
+      "bytes": 5063,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-stats-validity.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-stats-validity.js",
+      "sha256": "00d56570d86ec90bb0d22f87a0acdfe67e355026c8844ead6c591c67ea0deea0",
+      "gitBlob": "75cefe2553c196cccfb44acc65aeece017bbc501",
+      "bytes": 10062,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/research-trend-scan-labels.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-trend-scan-labels.js",
+      "sha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "gitBlob": "dfaed97902664cdb66a68163e5f89a59de89aa50",
+      "bytes": 3474,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/strategy-evidence-replay.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/strategy-evidence-replay.js",
+      "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+      "gitBlob": "24dafdb7b5befafa64b76fb82ceecdf188201e62",
+      "bytes": 9341,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/strategy-health-monitor.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/strategy-health-monitor.js",
+      "sha256": "509193eb608ec3a53993926eab51590f8decc9624ba8636fb6faebfe2c610378",
+      "gitBlob": "aac9bfbe4058bd0583f93e8e83a63774e5702f0f",
+      "bytes": 17290,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/core/strategy-portfolio-lab.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/strategy-portfolio-lab.js",
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f",
+      "bytes": 34872,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/research/shortline-pressure.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline-pressure.js",
+      "sha256": "af9af0bb0c944cc491fbcb2c01b0f7a2aae6b25584443797e1e043be66b42c8c",
+      "gitBlob": "43fd439b380f8561fccd116694a294a2436dd2f1",
+      "bytes": 16319,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/research/shortline/store.mjs": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline/store.mjs",
+      "sha256": "49411663ced837e3abdc8b8cd7699336fd5f508df72e918a6470481996bdd8bd",
+      "gitBlob": "e0832c14b0f4bf6cd5a212c67386a35a513b692f",
+      "bytes": 24105,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/server/daily-pick-runtime.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/daily-pick-runtime.js",
+      "sha256": "26bc9a79ea4b517925d7b9f724f10e0b80df96e5171cc125441fe3dbc832169f",
+      "gitBlob": "fb92f4bb4fd068a3895a3e29399fac44c6bdf4f3",
+      "bytes": 6269,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/server/research-workspace-job.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/research-workspace-job.js",
+      "sha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "gitBlob": "69b0e88f5519efedec2223436df45c170a7a7679",
+      "bytes": 20896,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/strategy/model-evidence-clock.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/strategy/model-evidence-clock.js",
+      "sha256": "900ea77d5b8315fe4533de973f54f56847b5bb8ae708c492c244de1d725cc417",
+      "gitBlob": "806ae2d26aee35c7b76b14dfac72947fca281404",
+      "bytes": 3366,
+      "sameBlobAs834": true
+    },
+    "V6_BO/src/strategy/model-experiment.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/strategy/model-experiment.js",
+      "sha256": "8c5f6a51bcf9b75c04b6b0fb0ab31bcef5f0a961c65a8b1c0f6a2263cdd3ff06",
+      "gitBlob": "067a0eefcc9fb73ec024dc16fd1f9b434b9f0bfe",
+      "bytes": 14755,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/daily-pick-review.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/daily-pick-review.test.js",
+      "sha256": "94f1c5af58dabdb48f5095b3b9d310a81375ea831ffc6b2aa149e952f38d5ebc",
+      "gitBlob": "498f90e7f42fb1212c1aac86474892634d312288",
+      "bytes": 28363,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/evolution-statistics.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/evolution-statistics.test.js",
+      "sha256": "de0536fca87317334eb5445de49db0a482969617059bfae56e643b76daf5ece1",
+      "gitBlob": "e7475cbea5e4a66f6b5106246d0bf03f79e2a923",
+      "bytes": 44143,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/factor-model-comparison.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/factor-model-comparison.test.js",
+      "sha256": "0da61b274dc3a615df7e367f82bec023af70277d4b6a56472eaed2420b3f79da",
+      "gitBlob": "6797a372b893b5c93e03524203d137912402572b",
+      "bytes": 9947,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/fayo-a-learning-registry-history.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-a-learning-registry-history.test.js",
+      "sha256": "f59063e34b285feac02fa6ac8cfccdd9922894a4ab4cc23c7096701f2b86bd6d",
+      "gitBlob": "740bb709603fa632afc9b72ac3a547af07855040",
+      "bytes": 7893,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/fayo-a-learning-registry-publication.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-a-learning-registry-publication.test.js",
+      "sha256": "835364e4b6b7502b95c8fe710d64976e9569a012e2c03b206bb4d9f228fac967",
+      "gitBlob": "b80776e305e470f26d3da37eeb041e0ba2c9c1f8",
+      "bytes": 6062,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/fayo-a40-local-pdf-inspection.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-a40-local-pdf-inspection.test.js",
+      "sha256": "fd3947a4fa0751feda6ddd9e5ba13150722fcc37cabaf792d42a59d039153293",
+      "gitBlob": "fab7cffd1fa65afc723b956e437680012d59cc8a",
+      "bytes": 8658,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/fayo-model-governance-integration.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fayo-model-governance-integration.test.js",
+      "sha256": "2707a06ee3dd4181536d7578b7470a6f80396560b0c063f7f7e27f9c1b513f76",
+      "gitBlob": "68d1db9b69a800af390d051b0a5c928c0df4ab30",
+      "bytes": 22027,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/financial-disclosure-review.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/financial-disclosure-review.test.js",
+      "sha256": "91dfcef332ee95b297b8c3402417dd2ca22d42c81e77addebe2f2103738fdd30",
+      "gitBlob": "f30b2fd66cfb47af4dbe6ba6ab8585d85a7fb206",
+      "bytes": 25966,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/financial-forecast-chain.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/financial-forecast-chain.test.js",
+      "sha256": "a15398455a2ea1153c1e01b26031985913d150314162523ff170d55edb165129",
+      "gitBlob": "5c2ad61d1c4b671d79f6765373fe6fede8fd7f64",
+      "bytes": 16342,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/fixtures/stage4-hac-reference.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/fixtures/stage4-hac-reference.json",
+      "sha256": "4648f6420d6370065838dc57a2602d672225bc374b3fa67e1b99004410c28f8c",
+      "gitBlob": "a4c797775ccd486b6f45f52ce646981440575525",
+      "bytes": 2185,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/holding-period-comparison.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/holding-period-comparison.test.js",
+      "sha256": "bf2b7c660e40b25bdd367acf0d10380a929961b63e2b1394926ddc85950e9c25",
+      "gitBlob": "f5d32484a46057cb1d9d55b9947e0c29449bcbdd",
+      "bytes": 17941,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/independent-strategy-attribution.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/independent-strategy-attribution.test.js",
+      "sha256": "ebe19f2f4f53673d45fcc7cfd8ba02cfc2774623e41d4ebf272f38b8f4dbbedc",
+      "gitBlob": "bfee8b0a8d734546cae29710bcf6c72bc7cea9fb",
+      "bytes": 13546,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/learning-profile.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/learning-profile.test.js",
+      "sha256": "bb281791f67b9a093e20038c3f026f7e7a76600d6bc81876d71ec6c3099d78b7",
+      "gitBlob": "dad36d269fb9b92625b45dafbf5c5aed800faae7",
+      "bytes": 13613,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/native-strategy-experiment-lifecycle.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+      "sha256": "48f901b54e7c232be3e825f6bc911175434099c06f4951d1bd474237a9c831a9",
+      "gitBlob": "bdc9621c8a70ecd6d70a2a4eade12a7d13bb3584",
+      "bytes": 13603,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/native-strategy-experiment.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/native-strategy-experiment.test.js",
+      "sha256": "4260ddc127efa65694cd6c457a7090eb293e857c2d7d35e6fec90393cb07d92f",
+      "gitBlob": "0e4c7b66bb2f963ba00e0029bb5130fe252dfe56",
+      "bytes": 28529,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/pick-review-horizons.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/pick-review-horizons.test.js",
+      "sha256": "a0863b0fce7457056cff6f81f9ba0adec29dd02a08bdc8a0e75db98bbac2e9aa",
+      "gitBlob": "ef208f14223c7d7a704ec283d1d7d0ea16755dbb",
+      "bytes": 1962,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/probability-reliability.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/probability-reliability.test.js",
+      "sha256": "b5a364f2e7c72de4abb4da486a96e6c1731deed6ab7958c26ebb8097c93a1b02",
+      "gitBlob": "216343464bc6ac34c09354e61edd35525ed9205c",
+      "bytes": 16215,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/research-stage4-crossasset-sector.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-crossasset-sector.test.js",
+      "sha256": "1166baeab35f19cc917c3a583455a9da7e45a0be26b45d18f574fa024252e623",
+      "gitBlob": "7eb4946dea8c8dfc73829fa2a2fe47304d97c789",
+      "bytes": 3841,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/research-stage4-crossasset.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-crossasset.test.js",
+      "sha256": "0082374def959d48b623193de5ecabecef9254222b17b62fbdea06140dba9036",
+      "gitBlob": "076f409437e163d521181645128c7035b2165c8e",
+      "bytes": 17540,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/research-stage4-sector-d.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-sector-d.test.js",
+      "sha256": "420a5a5e51a43f6acbecd4455c2fdc9028d978b0dd811bffb8ffb82889243ef1",
+      "gitBlob": "c19539a25b485ee149988187941ac8e59595dd86",
+      "bytes": 4315,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/research-stage4-stats-f.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-stats-f.test.js",
+      "sha256": "6ac7428257b4b094961c1a8ce15be66825407aaa3811cc129378f0f12aa8ddb6",
+      "gitBlob": "9131b0374a8198e4070d0ca6ba633390b73f63f3",
+      "bytes": 4260,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/research-stage4-validation-boundaries.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-validation-boundaries.test.js",
+      "sha256": "127d1336b8ed8a9079cfa6364e208f14102e5b2a87025c497ef66736af952111",
+      "gitBlob": "79e3c699390e8b52a9a12a5d08ffe3e7939fa801",
+      "bytes": 2482,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/research-stage4-validation-review.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/research-stage4-validation-review.test.js",
+      "sha256": "ccf3732ca63bebd6880255b0f94a42cd12ccdfaec803dad8e601cf2ac5f10759",
+      "gitBlob": "4be439f0b444917c1febd8d3878d294ef36b02dc",
+      "bytes": 8969,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/stage4-validation-wiring-http.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/stage4-validation-wiring-http.test.js",
+      "sha256": "994975f0e7a3df9206381182541f2288f55cf0804b314a67165aaf365dbcf4e8",
+      "gitBlob": "8d1f099a4933d0c758057bdc4e12236abcdda858",
+      "bytes": 2835,
+      "sameBlobAs834": true
+    },
+    "V6_BO/tests/strategy-governance-review.test.js": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/strategy-governance-review.test.js",
+      "sha256": "ffcde6c1789fe0b9f63ff43197b484ecae697869244be838d73377b360680367",
+      "gitBlob": "41b1914286480d3711f96b34bd47f26d74d7ff47",
+      "bytes": 6877,
+      "sameBlobAs834": true
+    },
+    "docs/FAYO_RESEARCH_GOVERNANCE_20261126.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/FAYO_RESEARCH_GOVERNANCE_20261126.md",
+      "sha256": "b3c6f63ff352c66f465273317d851758e89d8708ea887f51394327569cb5c633",
+      "gitBlob": "553aa3f5f4128a9d2d62eac86f874d681ce243fb",
+      "bytes": 37420,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-a-learning-registry-history-20261127.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-a-learning-registry-history-20261127.md",
+      "sha256": "afafd6f80abd53c404fb9d963c2d053143daae11eaeb3010a509ca2f30f1a52b",
+      "gitBlob": "b3acb357d7e823b1817725ef415e946cff769d0e",
+      "bytes": 3707,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-a-learning-registry-publication-20261127.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-a-learning-registry-publication-20261127.md",
+      "sha256": "2c90be49da0bf95d9453a21c96982992568701598b8743c68cf94a8afe4a0230",
+      "gitBlob": "a933d1a896ddfbc5d855d4744f389ab9edf2fc8e",
+      "bytes": 2805,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1",
+      "gitBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+      "bytes": 302716,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+      "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+      "bytes": 24588,
+      "sameBlobAs834": false
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+      "sha256": "adf4e6bff90e41225513b0195a423e91e44d2c1928e0444d6fe3aa638b50729f",
+      "gitBlob": "141f5c84d9d8c03f60d43c513c960f95986a0d87",
+      "bytes": 1312,
+      "sameBlobAs834": false
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-a03-atomic-research-authority-20261207.json",
+      "sha256": "4832a566e2231c86210f433c3a3ca11827b6c7b832477bab4e2d147cf7bfe09f",
+      "gitBlob": "ec356d8abe0348b1d2c322dee2d587512c908745",
+      "bytes": 6139,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-archive-reproducibility-batch.json",
+      "sha256": "c4a766dd23e83d31c22a56e374916489318828e016e20ce755af889736963849",
+      "gitBlob": "ebdd8bbda74121cdf2f4b211987fd96dd2e1d538",
+      "bytes": 5660,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+      "sha256": "31d601c2c3035779b3f9a1186136e5c20833ca033304df0c6ab0473bc954abd9",
+      "gitBlob": "303a349d769b14e4c9987669d82d5aa89ae4b601",
+      "bytes": 1815,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage2-20261203/matrix.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage2-20261203/matrix.json",
+      "sha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "gitBlob": "d2f521bb6db14b9c332dea85c1df3fee6818c9c0",
+      "bytes": 250191,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage3/model-protocol.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage3/model-protocol.json",
+      "sha256": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
+      "gitBlob": "9e127d1bcf3ad7e24d836bfea283d3fe3bb43a33",
+      "bytes": 6159,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage3/model-real-replay.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage3/model-real-replay.json",
+      "sha256": "ec4256a09b6848dc81df327d31b72751c6f0f5812261c98adc4fd6c1d1ac7d59",
+      "gitBlob": "e233e0a44bb9ae19eac66b39be96d5ca2a9a0c27",
+      "bytes": 6670,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+      "sha256": "aae05a02e0a04031bb7a821035e6b3a33496de37c0f329770ca0ebf5c42c7101",
+      "gitBlob": "1b7361c565b3f10f8876951d9c9a146a7250d23e",
+      "bytes": 12147,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/crossasset-close.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.md",
+      "sha256": "7ccb8119c93c8d017a2e5fb58a3e9f65476846c3ab32ed4da0d71e2960b0128b",
+      "gitBlob": "eb85d5350a7bc2c4960531952c9c04a91337e6ac",
+      "bytes": 14743,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+      "sha256": "04128976e14af8d859dad91ef92e8c3350ccfc2c3171a9211ed6621dbdf34fc8",
+      "gitBlob": "32e023bd0d0bd9c6adbd1b3e4d9196f39ad95757",
+      "bytes": 11184,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/crossasset-wiring.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/crossasset-wiring.md",
+      "sha256": "2f4d769ffe26d7822fb29763bd3882fafd18353c1e64991673a366014f5fd6dd",
+      "gitBlob": "baea488590a78537c360324714f748b5d3961b46",
+      "bytes": 1484,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/financial-close-public-source.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/financial-close-public-source.json",
+      "sha256": "e8f678c7ac1e3a5d05d413dc30991f05c1ea170479c0b08c439d7dd041867a59",
+      "gitBlob": "3b2da4c22627efaae2dde346b9cdb891569a4cd3",
+      "bytes": 860,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/financial-close.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/financial-close.json",
+      "sha256": "fba20253002c04f43d82a372eebe8bac3e56dde3913ab9ac4960f5f6e8d66072",
+      "gitBlob": "3f8c7ab7e4870f1f8f2aa55651d2e531280fceb2",
+      "bytes": 36973,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/financial-close.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/financial-close.md",
+      "sha256": "52ae8065bb05a45ee44c1845daaf6d0a12ca1b63684802a674ba66ecb3085028",
+      "gitBlob": "1d7278eb35ce024a482e3ca431f4e67ef9a012a3",
+      "bytes": 9546,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/label-maturity.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/label-maturity.md",
+      "sha256": "fae6e26b1210073cf67e262bb0d19aa15d00bbbff52f6683bb53e0196f90aebc",
+      "gitBlob": "5e4935a67baf4b970cfe97a719e225171df5a6c6",
+      "bytes": 975,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/matrix.json": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/matrix.json",
+      "sha256": "bbd368fa9446f456e589677feafc6f9e26ecd1157417cc5d2225c1b9d792e753",
+      "gitBlob": "6ecbcb9a0b6af779f67ab2393f00699e446328f2",
+      "bytes": 1610896,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/statistical-boundaries.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/statistical-boundaries.md",
+      "sha256": "1d9cbce97817114461fa3df104fd57922d4391ca1580fda25b7e511ec040c248",
+      "gitBlob": "6ae0d73e9e1bedfd578500df300c65512974b87e",
+      "bytes": 1566,
+      "sameBlobAs834": true
+    },
+    "docs/validation/fayo-stage4-20261203/validation-close.md": {
+      "path": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage4-20261203/validation-close.md",
+      "sha256": "891decbd9a95689821c35d268ad969ef6c591784e8ec09e9fde6d81e1833c458",
+      "gitBlob": "53441e6cf14c60d35797d6102423edc9bd672fba",
+      "bytes": 11315,
+      "sameBlobAs834": true
+    }
+  },
+  "latestStatusAuthority": "increment-41-acceptance-ledger.json",
+  "scopeEvolutionNote": "原基线源码hash不变；837后已满足的原处置范围按当前唯一台账继承，原未宣称的真实数据/研究/现场范围保留。"
+}
