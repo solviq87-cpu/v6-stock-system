@@ -5,7 +5,7 @@ const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinit
 const code=c=>typeof c==='string'&&/^\d{6}$/.test(c);
 const states=['pass','fail','unknown'];
 const label={pass:'原条件命中',fail:'原条件未命中',unknown:'证据未知'};
-const names={volumeRatio:'量比（倍）',priorHigh60:'前60根最高价',close:'末根收盘价',volumeRatioAtLeast:'量比至少（倍）',closeAbove:'严格突破',priorWindow:'前置根数',
+const names={impulseOrdered:'首段收盘严格递升',pullbackWithinRange:'回撤高低点边界合格',triggerBullish:'末根收阳',downCrossAgeBars:'下穿距末根（根）',sustained:'下穿后短线持续不高于中线',volumeRatio:'量比（倍）',priorHigh60:'前60根最高价',close:'末根收盘价',volumeRatioAtLeast:'量比至少（倍）',closeAbove:'严格突破',priorWindow:'前置根数',
  ma5:'MA5',ma10:'MA10',ma20:'MA20',spreadPct:'均线离散（%）',spreadPctBelow:'离散小于（%）',advancePct:'首段涨幅（%）',retracement:'回撤占首升幅（比例）',peakHigh:'首段最高价',pullbackClose:'回撤最低收盘',triggerClose:'末根收盘',
  impulseBars:'首段根数',pullbackBars:'回撤根数',advancePctAtLeast:'首段涨幅至少（%）',retracementMin:'回撤比例下限',retracementMax:'回撤比例上限',triggerVolumeRatioAtLeast:'末量比至少（倍）',breakout:'突破条件',
  top:'箱顶',bottom:'箱底',rangeRatio:'箱体振幅（比例）',priorBars:'前置根数',rangeRatioBelow:'振幅小于（比例）',
@@ -30,12 +30,52 @@ function nativeRule(p,id,ruleId,min,observedKeys,thresholdKeys){
  }
  return {status:x.status,window:date(p.inputEndDate)?(p.barCount??'未知')+' 根原输入 · 截至 '+p.inputEndDate:'未知',observed,threshold};
 }
+// Recheck the original research predicate from its original execution facts.
+// No new thresholds, live strategy, or additional bar calculation. Legacy
+// receipts without the predicate facts cannot be upgraded to a verified row.
+const positive=v=>finite(v)&&v>0;
+const bool=v=>typeof v==='boolean';
+const near=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b));
+function researchPredicate(id,x){
+ const o=x.observed,t=x.thresholds;
+ if(!record(o)||!record(t))return null;
+ if(id==='research/n-reversal'){
+  if(t.impulseBars!==3||t.pullbackBars!==3||t.advancePctAtLeast!==6||t.retracementMin!==.2||t.retracementMax!==.65||t.triggerVolumeRatioAtLeast!==1.2||t.breakout!=='close>impulseHigh'||
+    !finite(o.advancePct)||o.advancePct<=-100||![o.peakHigh,o.pullbackClose,o.triggerClose,o.volumeRatio].every(positive)||
+    ![o.impulseOrdered,o.pullbackWithinRange,o.triggerBullish].every(bool)||
+    (o.advancePct>0?!finite(o.retracement):o.retracement!==null)||o.impulseOrdered&&o.advancePct<=0)return null;
+  return o.impulseOrdered&&o.advancePct>=t.advancePctAtLeast&&o.retracement!==null&&o.retracement>=t.retracementMin&&o.retracement<=t.retracementMax&&
+   o.pullbackWithinRange&&o.triggerClose>o.peakHigh&&o.triggerBullish&&o.volumeRatio>=t.triggerVolumeRatioAtLeast;
+ }
+ if(id==='research/web-box-break-close'){
+  if(t.priorBars!==15||t.rangeRatioBelow!==.08||t.breakout!=='close>priorHigh'||![o.top,o.bottom,o.triggerClose].every(positive)||o.top<o.bottom||
+    !near(o.rangeRatio,o.top/o.bottom-1))return null;
+  return o.rangeRatio<t.rangeRatioBelow&&o.triggerClose>o.top;
+ }
+ if(id==='research/old-duck-head'){
+  if(!Array.isArray(t.ma)||t.ma.length!==3||t.ma.some((v,i)=>v!==[5,10,60][i])||t.downCrossAgeMin!==3||t.downCrossAgeMax!==12||t.ma60RiseBars!==5||
+    t.depthMin!==.02||t.depthMax!==.15||t.pullbackVolumeRatioBelow!==1||t.triggerVolumeRatioAtLeast!==1.2||
+    ![o.ma5,o.ma10,o.ma60,o.priorMa60,o.triggerClose].every(positive)||!bool(o.recross)||o.recross&&o.ma5<=o.ma10)return null;
+  if(o.downCrossDate===null)return ['downCrossAgeBars','depth','pullbackVolumeRatio','triggerVolumeRatio','aboveLongMean','sustained'].every(k=>o[k]===null)?false:null;
+  if(!date(o.downCrossDate)||o.downCrossDate<x.windowStartDate||o.downCrossDate>=x.windowEndDate||!Number.isSafeInteger(o.downCrossAgeBars)||
+    o.downCrossAgeBars<t.downCrossAgeMin||o.downCrossAgeBars>t.downCrossAgeMax||!finite(o.depth)||o.depth>=1||
+    ![o.pullbackVolumeRatio,o.triggerVolumeRatio].every(positive)||![o.aboveLongMean,o.sustained].every(bool)||
+    o.aboveLongMean&&(o.ma5<=o.ma60||o.ma10<=o.ma60))return null;
+  return o.recross&&o.sustained&&o.aboveLongMean&&o.ma60>o.priorMa60&&o.depth>=t.depthMin&&o.depth<=t.depthMax&&
+   o.pullbackVolumeRatio<t.pullbackVolumeRatioBelow&&o.triggerVolumeRatio>=t.triggerVolumeRatioAtLeast&&o.triggerClose>o.ma5&&o.triggerClose>o.ma10;
+ }
+ return null;
+}
 function experimental(t,id,origin,expected,observedKeys,thresholdKeys){
  const r=t.researchPatterns,x=unique(r?.candidates,id);
  if(!x||r.schemaVersion!==1||r.version!=='research-bar-patterns-v1'||r.scope!=='supplied-daily-bar-research'||r.verifiedLive!==false||r.sourceAndFinalityCertified!==false||r.canTrade!==false||x.version!==r.version||x.origin!==origin||x.researchOnly!==true||x.canTrade!==false)return null;
  const window=windowText(x,expected,t.inputEndDate),threshold=fieldText(x.thresholds,thresholdKeys);
  const observed=x.observed===null&&x.status==='unknown'?'未知':fieldText(x.observed,observedKeys);
  if(threshold===null||observed===null||x.status!=='unknown'&&!window||x.eventDate!==(x.status==='pass'?t.inputEndDate:null))return null;
+ if(x.status!=='unknown'){
+  const matched=researchPredicate(id,x);
+  if(matched===null||matched!==(x.status==='pass'))return null;
+ }
  return {status:x.status,window:window||'未知',observed,threshold};
 }
 function strong(t){
@@ -63,11 +103,11 @@ export function projectSixPatternReadout(report){
  t?.schemaVersion!==1||t.scope!=='original-analysis-bar-input'||t.code!==symbol||t.verifiedLive!==false||t.canTrade!==false||t.sourceAndFinalityCertified!==false||
  !Array.isArray(p.patterns)||p.patterns.length!==4||!Array.isArray(t.patterns)||t.patterns.length!==3||p.inputEndDate!==t.inputEndDate||t.inputEndDate!==null&&!date(t.inputEndDate)||auto&&t.inputEndDate!==auto.tradeDate)return invalid;
  const rows=[
- row('research/n-reversal','N字反转','独立实验定义 v1','通用N字反转，非原N字涨停',experimental(t,'research/n-reversal','experimental-v1',7,['advancePct','retracement','peakHigh','pullbackClose','triggerClose','volumeRatio'],['impulseBars','pullbackBars','advancePctAtLeast','retracementMin','retracementMax','triggerVolumeRatioAtLeast','breakout'])),
+ row('research/n-reversal','N字反转','独立实验定义 v1','通用N字反转，非原N字涨停',experimental(t,'research/n-reversal','experimental-v1',7,['advancePct','retracement','peakHigh','pullbackClose','triggerClose','volumeRatio','impulseOrdered','pullbackWithinRange','triggerBullish'],['impulseBars','pullbackBars','advancePctAtLeast','retracementMin','retracementMax','triggerVolumeRatioAtLeast','breakout'])),
  row('fourteen/volume-left-peak','倍量过左峰','十四条原规则第13条','原倍量及前60根高点',nativeRule(p,'fourteen/volume-left-peak',13,61,['volumeRatio','priorHigh60','close'],['volumeRatioAtLeast','closeAbove','priorWindow'])),
  row('fourteen/ma-glue-break','均线粘合突破','十四条原规则第3条独立分支','粘合子条件，非第3条整体得分',nativeRule(p,'fourteen/ma-glue-break',3,60,['ma5','ma10','ma20','close','spreadPct'],['spreadPctBelow','closeAbove'])),
  row('research/web-box-break-close','箱体突破','原WEB收盘公式研究重放','非原平台突破，未执行原WEB运行时',experimental(t,'research/web-box-break-close','V6_WEB/box_break-close-replay',16,['top','bottom','rangeRatio','triggerClose'],['priorBars','rangeRatioBelow','breakout'])),
- row('research/old-duck-head','老鸭头','独立实验定义 v1','再金叉研究候选',experimental(t,'research/old-duck-head','experimental-v1',80,['ma5','ma10','ma60','priorMa60','downCrossDate','recross','depth','pullbackVolumeRatio','triggerVolumeRatio','aboveLongMean'],['ma','downCrossAgeMin','downCrossAgeMax','ma60RiseBars','depthMin','depthMax','pullbackVolumeRatioBelow','triggerVolumeRatioAtLeast'])),
+ row('research/old-duck-head','老鸭头','独立实验定义 v1','再金叉研究候选',experimental(t,'research/old-duck-head','experimental-v1',80,['ma5','ma10','ma60','priorMa60','downCrossDate','downCrossAgeBars','recross','sustained','depth','pullbackVolumeRatio','triggerVolumeRatio','aboveLongMean','triggerClose'],['ma','downCrossAgeMin','downCrossAgeMax','ma60RiseBars','depthMin','depthMax','pullbackVolumeRatioBelow','triggerVolumeRatioAtLeast'])),
  row('analysis/strong-trend-shape','强势趋势','原分析函数','仅 strongOk 形态，非正式趋势池准入',strong(t))];
  return {status:'available',symbol,provider,asOf,inputEndDate:t.inputEndDate,rows,verifiedLive:false,canTrade:false,rankingModified:false};
 }

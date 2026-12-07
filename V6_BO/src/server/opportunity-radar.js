@@ -26,9 +26,13 @@ function mergeSameQuote(left,right,now){
  if(!left||left.quoteAt!==right.quoteAt||left.quoteSource!==right.quoteSource||![left.ts,right.ts].every(t=>Number.isSafeInteger(t)&&t<=now&&now-t<=15000))return right;
  // Common source/time alone is insufficient for public rule attribution.
  // Never transfer an older rule version or a withdrawn/waiting observation.
+ // Two legacy unversioned observations may retain their source IDs and labels;
+ // their null versions remain unknown to the independent confluence projection.
+ const sameVersion=left.strategyVersion==null&&right.strategyVersion==null||
+  typeof left.strategyVersion==='string'&&left.strategyVersion.trim()!==''&&left.strategyVersion===right.strategyVersion;
  if(right.publicMarketDiscovery===true&&(
   left.publicMarketDiscovery!==true||left.code!==right.code||!finite(left.price)||left.price<=0||left.price!==right.price||
-  typeof left.strategyVersion!=='string'||!left.strategyVersion.trim()||left.strategyVersion!==right.strategyVersion||
+  !sameVersion||
   left.priceBasis!==right.priceBasis||left.retracted===true||right.retracted===true||left.status==='withdrawn'||right.status==='withdrawn'||
   left.waiting===true||right.waiting===true))return right;
  const hits=row=>row.matchedStrategies||[{id:'native/'+row.type,label:row.type||'原候选研究',family:signalFamily(row.type||'')}];
