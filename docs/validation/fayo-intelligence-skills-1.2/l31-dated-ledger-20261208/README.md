@@ -1,0 +1,5 @@
+# L31 original dated paper fills into daily review
+
+Base 137853ffe4271b8d26057bd736c8474c5c355b94. Reuse existing pool execution report, original readBook/ledger and private daily pick-review API/UI. Same-day ledger fills are matched to their original order event and fill evidence. Fees and realized P&L remain recorded ledger cents; mismatched or missing amounts remain unknown. Archived periods remain separate, sells without exact plan ownership remain unassigned, the selection denominator is untouched. No new timer, source, broker, trade permission, production action or fee. This is a dated fill slice, not complete account settlement, corporate action reconciliation, or historical holdings; L31 remains open until the original full scope is evidenced.
+
+Eight isolated control-flow/arithmetic assertions passed with synthetic dependency fixtures (crypto, account validation and journal digest substituted; not cryptographic or filesystem evidence). Actual original application service buy/sell and durable report historical readback tests added to existing native suite. Complete native and browser verification pending. No original 141 ID newly accepted.

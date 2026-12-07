@@ -4,6 +4,8 @@
 const {isAShareCalendarDate,aShareCalendarDate}=require('./a-share-calendar');
 const {digest}=require('./research-workspace-store');
 const {readPeriod}=require('./manual-decision-loop');
+const {createPaperExecutionReportStore}=require('./paper-execution-report-store');
+const {readPaperDayActivity}=require('./paper-day-activity');
 const mode='original-daily-account-review-v1';
 const flags={researchOnly:true,canTrade:false,canNotify:false,accountWrites:false,brokerVerified:false};
 function bounds(day,now){
@@ -82,8 +84,13 @@ function dailyAccountReview(options={}){
   // The original paper report certifies selected entry evidence, not all
   // holdings or a complete dated settlement. Never promote an injected
   // aggregate or today's paper balance into a historical account review.
-  const paper={source:'original-paper-ledger',status:futureDate?'future-date':'time-unverifiable',accounts:[],positions:[],operations:[],counts:null,
+  let paper={source:'original-paper-ledger',status:futureDate?'future-date':'time-unverifiable',accounts:[],positions:[],operations:[],counts:null,
     reason:futureDate?missingReasons['future-date']:'缺少可证明所选日期与知晓时点的原模拟账务读回',...flags};
+  if(!futureDate&&options.executionRoot)try{
+    const report=createPaperExecutionReportStore({root:options.executionRoot}).read({day:options.day,asOf:now});
+    const activity=readPaperDayActivity(report,{day:options.day,now});
+    if(activity)paper={...paper,status:'dated-ledger-activity',reason:activity.reason,activity};
+  }catch{/* Missing/corrupt archives remain unknown; never today's balance. */}
   const value={mode,day:options.day,knowledgeAsOf:now,period,manual,paper,selectedDenominatorChanged:false,...flags};
   return {...value,fingerprint:digest(value)};
 }
