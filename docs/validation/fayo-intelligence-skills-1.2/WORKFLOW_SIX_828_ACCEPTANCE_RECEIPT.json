@@ -1556,5 +1556,23 @@
         "blobSha": "e9ecea0e5ed82031e1ac6a82bff6badb01f29d3d"
       }
     ]
+  },
+  "additionalMainlineIntegration": {
+    "upstreamPr": 829,
+    "upstreamCommit": "f51925be23903a18a1f34a5bb8a35f2df1a4a670",
+    "previousPrHead": "11a9321f30adcb79f6685ffe16e3548e4bf16fcc",
+    "changedUpstreamFiles": [
+      "DEPLOYMENT.md",
+      "HANDOFF.md",
+      "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+      "docs/FAYO_INTELLIGENCE_RADAR_1_0.md",
+      "docs/validation/fayo-radar-r16-r20-20261207.json"
+    ],
+    "additionalBoundWorkflowFileChanges": [],
+    "businessImplementationChanged": false,
+    "conflictResolution": "Both parents complete handoff/deployment lines preserved in original order.",
+    "historicalA38State": "Still the already-disclosed 9/10 selected-file match after PR826; no new receipt identity change.",
+    "requiredGate": "The latest combined head must pass all original CI, browser, coverage and smoke checks before normal merge; preserve every previous exact-head result separately.",
+    "finalEvidenceLocation": "https://github.com/solviq87-cpu/v6-stock-system/pull/828 and its normal merge commit message"
   }
 }
