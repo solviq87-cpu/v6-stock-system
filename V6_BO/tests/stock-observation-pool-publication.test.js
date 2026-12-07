@@ -133,9 +133,16 @@ test('L23 original monitor labels a retained pool day separately from the actual
  const decisionAt=Date.now(),publication={pool:'yier',tradeDate:'2026-11-30'};
  queue.enqueueStockObservation(root,{symbol:'600000',decisionAt,trigger:'stock-pool-publication',publication});
  const modulePath=require.resolve('../src/core/stock-observation-monitor'),source=fs.readFileSync(modulePath,'utf8'),load=require('node:module').createRequire(modulePath);
- let seen,capturedAt;const mod={exports:{}};
+ let seen,capturedAt,frozen;const mod={exports:{}};
+ const bundleRoot=path.join(root,'bundle'),evidence=require('../src/core/research-evidence-bundle');
  require('node:vm').runInNewContext(source,{module:mod,setTimeout,clearTimeout,require:name=>name==='../server/stock-observation-job'?{
-  runStockObservationJob:async payload=>{seen=payload;capturedAt=Date.now();return {ok:true,result:{status:'captured',
+  runStockObservationJob:async payload=>{seen=payload;capturedAt=Date.now();
+   // Only the external supplier/worker transport is substituted. The original
+   // monitor origin must pass the actual downstream durable bundle contract.
+   frozen=evidence.freezeResearchEvidenceBundle(bundleRoot,{symbol:payload.symbol,provider:'tencent',
+    priceBasis:'unadjusted',decisionAt:capturedAt,observationHash:'a'.repeat(64),
+    history:{provider:'tencent',observedAt:capturedAt},sourceRefs:[],trigger:JSON.parse(JSON.stringify(payload.origin))});
+   return {ok:true,result:{status:'captured',
    stock:{symbol:'600000',provider:'tencent',source:'tencent',priceBasis:'unadjusted'},
    observation:{revision:1,observationHash:'a'.repeat(64)},history:{provider:'tencent',rawHash:'b'.repeat(64),observedAt:capturedAt}}};}
  }:load(name)});
@@ -144,6 +151,10 @@ test('L23 original monitor labels a retained pool day separately from the actual
  assert.equal(seen.trigger,'stock-pool-observation');assert.equal(seen.origin.kind,'stock-pool-publication');
  assert.deepEqual(seen.origin.publication,publication);assert.equal(seen.origin.publishedAt,decisionAt);assert.equal(seen.origin.pushDecisionAt,undefined);
  assert.equal(result.results[0].result.history.observedAt,capturedAt);assert.equal(result.results[0].publication.tradeDate,publication.tradeDate);
+ const saved=evidence.readResearchEvidenceBundle(bundleRoot,{symbol:'600000',provider:'tencent',hash:frozen.hash});
+ assert.equal(saved.trigger.publishedAt,decisionAt);assert.deepEqual(saved.trigger.publication,publication);
+ assert.equal(saved.trigger.intentId,result.results[0].id);assert.equal(saved.trigger.pushDecisionAt,undefined);
+ assert.equal(saved.decisionAt,capturedAt);assert.equal(saved.canTrade,false);assert.equal(saved.canNotify,false);
  assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
 });
 
