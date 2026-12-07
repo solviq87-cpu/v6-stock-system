@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {rotationTrail} from '../public/nova/opportunity-map.mjs';
+import {projectHotspotCatalysts} from '../public/nova/event-research.mjs';
 const require=createRequire(import.meta.url);
 const {createFixture}=require('./helpers/v6-studio-fixture');
 const {createOpportunityStudy}=require('../src/server/opportunity-study');
@@ -56,4 +57,33 @@ test('A47 original hotspot samples reach the authenticated HTTP replay and rotat
  assert.equal(changed.body.result.frames.at(-1).count,3);
  assert.deepEqual(rotationTrail(changed.body.result.frames,'半导体'),[],'a changed market population cannot extend the earlier rotation path');
  assert.deepEqual((await app.request(url(start))).body.result.frames,early.body.result.frames);
+});
+
+test('A47 existing editor news archive supplies only point-in-time hotspot clues, with revisions and unknowns separate',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hotspot-catalyst-http-')),clockFile=path.join(dir,'clock');
+ fs.writeFileSync(clockFile,String(start+3000));let app;
+ t.after(async()=>{try{if(app)await app.close();}finally{fs.rmSync(dir,{recursive:true,force:true});}});
+ app=await createFixture({count:1,clockFile});
+ const journal=require('../src/core/news-evidence-journal'),root=path.join(app.tmp,'data','news-evidence');
+ const original={schemaVersion:1,source:'eastmoney-fast-news',eventId:'fixture-hotspot',sourceRevisionId:'v1',kind:'original',supersedes:null,
+  url:'https://example.com/fixture',title:'半导体合成消息',body:'合成公告，非真实行情或新闻。',bodyScope:'provider-summary',
+  securities:['600001'],publishedAt:start-2000,receivedAt:start-1000,revisedAt:null};
+ const saved=journal.appendBatch(root,[original],{now:start-500}).results[0];
+ journal.appendBatch(root,[{...original,sourceRevisionId:'v2',kind:'retracted',supersedes:saved.eventHash,
+  title:'半导体合成消息撤回',receivedAt:start+500,revisedAt:start+500}],{now:start+1000});
+ const frame=at=>({at,day,groups:[{name:'半导体',relative:2,leaders:[{code:'600001'}]}]});
+ const route=at=>'/api/research/news-evidence?asOf='+at+'&offset=0&limit=200';
+ const before=await app.request(route(start-1000));assert.equal(before.body.ok,true);
+ assert.equal(projectHotspotCatalysts(before.body.result,frame(start-1000),'半导体',start+3000).items.length,0);
+ const early=await app.request(route(start)),late=await app.request(route(start+1000));
+ assert.equal(early.body.ok,true);assert.equal(late.body.ok,true);
+ const a=projectHotspotCatalysts(early.body.result,frame(start),'半导体',start+3000);
+ const b=projectHotspotCatalysts(late.body.result,frame(start+1000),'半导体',start+3000);
+ assert.equal(a.items[0].status,'timely-clue');assert.equal(a.items[0].sourceDeclaredSupport,false);
+ assert.equal(a.items[0].eventHash,saved.eventHash);assert.equal(a.cause,'unknown');assert.equal(a.canTrade,false);
+ assert.equal(b.items[0].status,'inactive');assert.equal(b.items[0].sourceDeclaredSupport,false);
+ assert.equal(projectHotspotCatalysts(late.body.result,frame(start),'半导体',start+3000).status,'unknown');
+ assert.equal(projectHotspotCatalysts(early.body.result,frame(start),'医药',start+3000).status,'unknown');
+ const viewer=await app.request(route(start),'GET',null,app.viewerToken);assert.equal(viewer.body.result,undefined);
+ assert.deepEqual((await app.request(route(start))).body.result,early.body.result);
 });
