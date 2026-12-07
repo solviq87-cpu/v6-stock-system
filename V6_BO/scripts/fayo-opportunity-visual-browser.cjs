@@ -117,9 +117,23 @@ async function run(){
    assert.equal(cohortBody.result.scope,'editor-public-radar-strategy-cohort-v1');
    assert.equal(cohortBody.result.fromDay,cohortDay);assert.equal(cohortBody.result.day,cohortDay);assert.equal(cohortBody.result.code,cohortCode);
    assert.equal(cohortBody.result.canTrade,false);assert.equal(cohortBody.result.performanceCertified,false);
-   assert.ok(['available','partial','no-public-records'].includes(cohortBody.result.status),JSON.stringify(cohortBody.result));
-   assert.ok(Array.isArray(cohortBody.result.daily),'original backend must supply daily receipts');
+   assert.equal(cohortBody.result.status,'available');
+   const cohortCounts=cohortBody.result.counts;
+   assert.ok(cohortCounts.samples>0,'the original publication must produce a nonempty archived cohort');
+   assert.equal(cohortBody.result.daily.length,1,'the requested discovery day must have a receipt');
+   const cohortDaily=cohortBody.result.daily[0];
+   assert.equal(cohortDaily.day,cohortDay);assert.equal(cohortDaily.samples,cohortCounts.samples);
+   // This existing quote fixture deliberately has no unadjusted price basis.
+   // Reading its real archive must keep unknown outcomes, never invent zero returns.
+   for(const stats of [cohortCounts,cohortDaily]){
+    assert.equal(stats.observed,0);assert.equal(stats.unknown,stats.samples);
+    assert.equal(stats.averagePriceChangePct,null);assert.equal(stats.positiveRatePct,null);
+   }
+   assert.equal(cohortBody.result.strategies.length,0,'unknown original anchors must not produce a ranking');
    await cohort.getByText(cohortHeader).waitFor();
+   const cohortSummary=await cohort.getByText(/^原根描述统计：/).textContent();
+   assert.match(cohortSummary,new RegExp('未知 '+cohortCounts.samples+' ·'));
+   assert.match(cohortSummary,/平均价格变化 — · 正向比例 未知$/);
    await cohort.getByText('每日信号战绩（按原发现日期归集）',{exact:true}).waitFor();
    await cohort.getByText('历史表现观察排序（同一原供应商、策略版本分列）',{exact:true}).waitFor();
    assert.equal(cohortRequests.length,1);
@@ -254,7 +268,7 @@ async function run(){
    await page.goto(origin+(width===390?'/m':'/')+'?'+link+'#/opportunities/intraday');
    await radar.getByText('当前日期与权限下未找到通知所引用的机会。',{exact:true}).waitFor();
    assert.equal(await radar.getByRole('button',{name:'读取通知引用的冻结依据',exact:true}).count(),0,'missing historical identity cannot fall back to the latest opportunity');
-   results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,radarViewRestored:true,focusIdentityIsolated:true,notificationIdentityExact:true,missingNotificationNeverFallsBack:true,cohortEditorNativeRead:true,cohortScopeCleared:true,cohortInvalidRangeNoRequest:true,cohortViewerDenied:true,cohortNoHorizontalOverflow:true,errors});await ctx.close();
+   results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,radarViewRestored:true,focusIdentityIsolated:true,notificationIdentityExact:true,missingNotificationNeverFallsBack:true,cohortEditorNativeRead:true,cohortSamples:cohortCounts.samples,cohortObserved:cohortCounts.observed,cohortUnknown:cohortCounts.unknown,cohortDailyConserved:true,cohortUnknownNotZero:true,cohortScopeCleared:true,cohortInvalidRangeNoRequest:true,cohortViewerDenied:true,cohortNoHorizontalOverflow:true,errors});await ctx.close();
   }
   const json=JSON.stringify({scope:'synthetic inputs through native publication; isolated browser engineering evidence',results},null,2)+'\n';
   if(out)fs.writeFileSync(path.join(out,'fixture-browser.json'),json);process.stdout.write(json);

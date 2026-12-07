@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-07",
+  "scope": "original-radar-24-R16-R20",
+  "sourceHeads": {
+    "r16": "78399b5c26ea647a939efe13f50cdb8f8e848b02",
+    "r20": "1816d5f9ab5488fa11ca50b7671e811276c88a89",
+    "r20Original": "b851b4ebd9a102e87f615f34e09c3b3662d80af3"
+  },
+  "fix": {
+    "path": "V6_BO/tests/radar-strategy-cohort.integration.test.js",
+    "oldBlob": "1774544244b6067653c3b1f67f696973ed1f5211",
+    "newBlob": "690cc89c7a4bbc634e94bfa64186a5ffbe241290",
+    "sha256": "5a8fd97e1824af8caaebe144332eefc48807b68416279c4f598c31b88f3bdafb",
+    "description": "Preserve parallel commit 1816d5f9: correct the JSON filename regex and assert the fixture contains evidence files; no original assertion removed."
+  },
+  "nativeLocal": {
+    "node": "v24.22.3",
+    "actualFilesystem": true,
+    "moduleSubstitutes": false,
+    "before": {
+      "selected": 1,
+      "pass": 0,
+      "fail": 1,
+      "errorCode": "SIGNAL_SCOPE_BUDGET"
+    },
+    "afterBudget": {
+      "selected": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "coreAndFrontend": {
+      "selected": 51,
+      "pass": 51,
+      "fail": 0,
+      "skipped": 0
+    },
+    "combinedDisk": {
+      "selected": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "exactTestBlob": "690cc89c7a4bbc634e94bfa64186a5ffbe241290"
+    },
+    "distinctTests": 53,
+    "commands": [
+      "node --test --test-name-pattern='real journal shared scope' V6_BO/tests/radar-strategy-cohort.integration.test.js",
+      "node --test V6_BO/tests/radar-strategy-cohort.test.js V6_BO/tests/radar-cohort-view.test.mjs",
+      "node --test --test-name-pattern='actual original public roots|real journal shared scope' V6_BO/tests/radar-strategy-cohort.integration.test.js"
+    ],
+    "unexecutedLocal": [
+      "editor cohort route does not expose private archive through viewer permission"
+    ],
+    "fixtureOnly": true,
+    "fullRepositoryCheckout": false,
+    "parallelFixReverified": true
+  },
+  "r16BackendCI": {
+    "head": "78399b5c26ea647a939efe13f50cdb8f8e848b02",
+    "checkout": "d51d5491f43ed4799748a09497b830a2864a065f",
+    "tree": "86e962e4c0a7202d7c99e26a2ecc0077b1c46ac7",
+    "run": 47767298250,
+    "job": 146455671919,
+    "tests": 14455,
+    "pass": 14455,
+    "fail": 0,
+    "skipped": 0
+  },
+  "combinedCI": "Pending exact-head workflow evidence",
+  "productionDeployed": false,
+  "newPaidServices": false,
+  "realExternalDelivery": false,
+  "realTrade": false,
+  "r22NativeWorkerBrowser": {
+    "scope": "original R22 engineering continuation; synthetic inputs through actual native HTTP, worker and disk archives",
+    "sourceParents": [
+      "b1d08918c3f6155bf9122ae05cbdcfe772b6f881",
+      "10b3ea65dec815fd0738913be191d7a8484f6a81"
+    ],
+    "sourceBlobs": {
+      "V6_BO/scripts/fayo-opportunity-visual-browser.cjs": "ed72782295c7c14a7612d1ad3d9c0afd5bfd2100",
+      "V6_BO/scripts/fayo-opportunity-radar-browser-check.js": "3bec0558a632ff1bd08d5ab367ecb38523788829",
+      "V6_BO/src/core/radar-strategy-cohort.js": "4ef7cc164300378276ccad714862d8577f8772a2",
+      "V6_BO/src/core/radar-next-session-review.js": "ee26691a8cabebf36c1eb6a11972d3a32d9ce591",
+      "V6_BO/src/core/production-signal-journal.js": "aa1ad06baf569ffbc6499f261b51f39641b11974",
+      "V6_BO/public/nova/radar-cohort-view.mjs": "8fb143bb52d07b7475713090f63d650e01e6d546",
+      "V6_BO/tests/helpers/v6-studio-fixture.js": "f6b590f0f1d7ad6130b855a841e1422a9b97e16b"
+    },
+    "node": "v24.22.3",
+    "playwright": "1.57.0",
+    "chromium": "143.0.7499.0",
+    "browserResults": [
+      {
+        "width": 1440,
+        "colorScheme": "light",
+        "heatGroups": 4,
+        "frames": 4,
+        "scoreSnapshots": 4,
+        "drilldown": true,
+        "namedGroupTransitions": true,
+        "viewerGroupAccessDenied": true,
+        "candleClick": true,
+        "attributionClick": true,
+        "frozenEvidence": true,
+        "replayIsolation": true,
+        "radarViewRestored": true,
+        "focusIdentityIsolated": true,
+        "notificationIdentityExact": true,
+        "missingNotificationNeverFallsBack": true,
+        "cohortEditorNativeRead": true,
+        "cohortSamples": 1,
+        "cohortObserved": 0,
+        "cohortUnknown": 1,
+        "cohortDailyConserved": true,
+        "cohortUnknownNotZero": true,
+        "cohortScopeCleared": true,
+        "cohortInvalidRangeNoRequest": true,
+        "cohortViewerDenied": true,
+        "cohortNoHorizontalOverflow": true,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "colorScheme": "light",
+        "heatGroups": 4,
+        "frames": 4,
+        "scoreSnapshots": 4,
+        "drilldown": true,
+        "namedGroupTransitions": true,
+        "viewerGroupAccessDenied": true,
+        "candleClick": true,
+        "attributionClick": true,
+        "frozenEvidence": true,
+        "replayIsolation": true,
+        "radarViewRestored": true,
+        "focusIdentityIsolated": true,
+        "notificationIdentityExact": true,
+        "missingNotificationNeverFallsBack": true,
+        "cohortEditorNativeRead": true,
+        "cohortSamples": 1,
+        "cohortObserved": 0,
+        "cohortUnknown": 1,
+        "cohortDailyConserved": true,
+        "cohortUnknownNotZero": true,
+        "cohortScopeCleared": true,
+        "cohortInvalidRangeNoRequest": true,
+        "cohortViewerDenied": true,
+        "cohortNoHorizontalOverflow": true,
+        "errors": []
+      }
+    ],
+    "browserLogSha256": "2bec7248ec1ad3603ffc52a613f40c72b143c793270288b1b14547f6e2fd8b89",
+    "nativeRegression": {
+      "tests": 64,
+      "pass": 64,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "logSha256": "ae3fd4ff32f6cb50fc47c205ee3487984b35c519eb961ea3191cadc0414b94c8",
+      "command": "node --test V6_BO/tests/radar-strategy-cohort.test.js V6_BO/tests/radar-strategy-cohort.integration.test.js V6_BO/tests/radar-cohort-view.test.mjs V6_BO/tests/fayo-ux-acceptance-group1.test.mjs"
+    },
+    "browserCommand": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium node V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+    "preservedInitialFailure": "Default /usr/bin/chromium launcher had no installed backing binary; no browser assertions executed in that attempt. Reused existing Chromium 143 and pinned Playwright 1.57, without dependency or application changes.",
+    "receiptResponsesIntercepted": false,
+    "originalAssertionsPreserved": true,
+    "productionDeployed": false,
+    "physicalDevicesVerified": false,
+    "originalHeadBackendCI": {
+      "head": "b1d08918c3f6155bf9122ae05cbdcfe772b6f881",
+      "checkout": "328cc61ec970cb44736214071d223d3b814cb8cc",
+      "tree": "20fa432ca5fa186465f3bb72cd93c17cb1feb910",
+      "run": 47771383951,
+      "job": 146468668260,
+      "tests": 14461,
+      "pass": 14461,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "appliesToCombinedCandidate": false
+    },
+    "finalCommitGate": "Use PR #829 exact final head, completed workflows and current merge tree; prior candidate CI is not inherited."
+  }
+}
