@@ -1,0 +1,947 @@
+TAP version 13
+# Subtest: only the primary collects, one research task per minute and no history before close
+ok 1 - only the primary collects, one research task per minute and no history before close
+  ---
+  duration_ms: 83.312803
+  type: 'test'
+  ...
+# Subtest: failed evidence stays missing and retries are bounded; a busy collector never overlaps
+ok 2 - failed evidence stays missing and retries are bounded; a busy collector never overlaps
+  ---
+  duration_ms: 17.316751
+  type: 'test'
+  ...
+# Subtest: holidays and lunch never start collection and next day has its own close evidence
+ok 3 - holidays and lunch never start collection and next day has its own close evidence
+  ---
+  duration_ms: 1.440502
+  type: 'test'
+  ...
+# Subtest: a prior frozen signal keeps its outcome collection after it leaves every current pool
+ok 4 - a prior frozen signal keeps its outcome collection after it leaves every current pool
+  ---
+  duration_ms: 2.39449
+  type: 'test'
+  ...
+# Subtest: pending history is paged and retains unresolved codes without confusing per-code retries
+ok 5 - pending history is paged and retains unresolved codes without confusing per-code retries
+  ---
+  duration_ms: 2.485757
+  type: 'test'
+  ...
+# Subtest: an archive lookup cannot overlap and a role change during the lookup cannot dispatch collectors
+ok 6 - an archive lookup cannot overlap and a role change during the lookup cannot dispatch collectors
+  ---
+  duration_ms: 0.777386
+  type: 'test'
+  ...
+# Subtest: a partial financial capture remains incomplete and retries instead of entering the six-hour success cache
+ok 7 - a partial financial capture remains incomplete and retries instead of entering the six-hour success cache
+  ---
+  duration_ms: 2.395235
+  type: 'test'
+  ...
+# Subtest: a new trading day clears retries but continues the bounded archive scan cursor
+ok 8 - a new trading day clears retries but continues the bounded archive scan cursor
+  ---
+  duration_ms: 0.975261
+  type: 'test'
+  ...
+# Subtest: actual background collection and incomplete receipts use one bounded parent trace without extra dispatch
+ok 9 - actual background collection and incomplete receipts use one bounded parent trace without extra dispatch
+  ---
+  duration_ms: 2.76327
+  type: 'test'
+  ...
+# Subtest: late history lookup cannot dispatch or advance its cursor across the trading-day boundary
+ok 10 - late history lookup cannot dispatch or advance its cursor across the trading-day boundary
+  ---
+  duration_ms: 4.022625
+  type: 'test'
+  ...
+# Subtest: disabled collector while awaiting archive does not consume its real attempt budget
+ok 11 - disabled collector while awaiting archive does not consume its real attempt budget
+  ---
+  duration_ms: 1.662088
+  type: 'test'
+  ...
+# Subtest: F25 delayed collector receipt cannot report current success across day, role, permission, phase or clock change
+ok 12 - F25 delayed collector receipt cannot report current success across day, role, permission, phase or clock change
+  ---
+  duration_ms: 3.024084
+  type: 'test'
+  ...
+# Subtest: F25 superseded history does not enter success cache and next trading day remains independent
+ok 13 - F25 superseded history does not enter success cache and next trading day remains independent
+  ---
+  duration_ms: 2.529458
+  type: 'test'
+  ...
+# Subtest: F25 a rejected late callback is historical, not a current failure or success
+ok 14 - F25 a rejected late callback is historical, not a current failure or success
+  ---
+  duration_ms: 1.752665
+  type: 'test'
+  ...
+# Subtest: background requires an original history receipt bound to this identity, day and collection clock
+ok 15 - background requires an original history receipt bound to this identity, day and collection clock
+  ---
+  duration_ms: 4.151833
+  type: 'test'
+  ...
+# Subtest: reused history carries the original freeze time and fingerprint across a later scheduler check
+ok 16 - reused history carries the original freeze time and fingerprint across a later scheduler check
+  ---
+  duration_ms: 1.051465
+  type: 'test'
+  ...
+# Subtest: background worker contention does not exhaust an unspent upstream attempt budget
+ok 17 - background worker contention does not exhaust an unspent upstream attempt budget
+  ---
+  duration_ms: 1.985229
+  type: 'test'
+  ...
+# Subtest: after a restart, the persisted supplier deadline takes precedence and its final cap prevents extra admissions
+ok 18 - after a restart, the persisted supplier deadline takes precedence and its final cap prevents extra admissions
+  ---
+  duration_ms: 3.281413
+  type: 'test'
+  ...
+# Subtest: a current financial score cannot certify a new refresh using an old report receipt
+ok 19 - a current financial score cannot certify a new refresh using an old report receipt
+  ---
+  duration_ms: 4.207442
+  type: 'test'
+  ...
+# Subtest: committed financial capture and later withdrawal notify once without making observers authoritative
+ok 20 - committed financial capture and later withdrawal notify once without making observers authoritative
+  ---
+  duration_ms: 3.62092
+  type: 'test'
+  ...
+# Subtest: real runtime → observer → private store → score retains exact source clocks, dedupes across restart and preserves ledger bytes
+ok 21 - real runtime → observer → private store → score retains exact source clocks, dedupes across restart and preserves ledger bytes
+  ---
+  duration_ms: 148.386807
+  type: 'test'
+  ...
+# Subtest: an unconfigured private channel records a condition but does not replay it when configured later
+ok 22 - an unconfigured private channel records a condition but does not replay it when configured later
+  ---
+  duration_ms: 106.147492
+  type: 'test'
+  ...
+# Subtest: production YYYYMMDD market session is normalized before reaching the core, preserving original continuous and primary gates
+ok 23 - production YYYYMMDD market session is normalized before reaching the core, preserving original continuous and primary gates
+  ---
+  duration_ms: 41.497119
+  type: 'test'
+  ...
+# Subtest: production observer delegates history to the single bounded background collector
+ok 24 - production observer delegates history to the single bounded background collector
+  ---
+  duration_ms: 17.32997
+  type: 'test'
+  ...
+# Subtest: real server readContext shares its post-await clock with original quote evidence, entry/exit checks and the real observer
+ok 25 - real server readContext shares its post-await clock with original quote evidence, entry/exit checks and the real observer
+  ---
+  duration_ms: 70.287386
+  type: 'test'
+  ...
+# Subtest: production exit receipts retain paused-account and original limit-down exclusions instead of certifying a window
+ok 26 - production exit receipts retain paused-account and original limit-down exclusions instead of certifying a window
+  ---
+  duration_ms: 28.014777
+  type: 'test'
+  ...
+# Subtest: production readContext prechecks only today or the historical plan bound to a currently held original purchase lot
+ok 27 - production readContext prechecks only today or the historical plan bound to a currently held original purchase lot
+  ---
+  duration_ms: 21.772471
+  type: 'test'
+  ...
+# Subtest: queued production alerts recheck enablement, original quote age, session, date and primary status before delivery
+ok 28 - queued production alerts recheck enablement, original quote age, session, date and primary status before delivery
+  ---
+  duration_ms: 480.184476
+  type: 'test'
+  ...
+# Subtest: production holding-risk classification requires a committed stop or target tied to the actual authoritative entry
+ok 29 - production holding-risk classification requires a committed stop or target tied to the actual authoritative entry
+  ---
+  duration_ms: 281.399211
+  type: 'test'
+  ...
+# Subtest: actual factory binds private research, delegates history and keeps notifications on original primary private channel
+ok 30 - actual factory binds private research, delegates history and keeps notifications on original primary private channel
+  ---
+  duration_ms: 54.751376
+  type: 'test'
+  ...
+# Subtest: production conditional queue delegates every notification to the common plan observer
+ok 31 - production conditional queue delegates every notification to the common plan observer
+  ---
+  duration_ms: 1.416792
+  type: 'test'
+  ...
+# Subtest: real factory hook survives actual pushAll composition and reaches the private queue with live validity and truthful receipt evidence
+ok 32 - real factory hook survives actual pushAll composition and reaches the private queue with live validity and truthful receipt evidence
+  ---
+  duration_ms: 203.280407
+  type: 'test'
+  ...
+# Subtest: actual pushAll preserves original news rejection before the caller hook, both at enqueue and queue retry
+ok 33 - actual pushAll preserves original news rejection before the caller hook, both at enqueue and queue retry
+  ---
+  duration_ms: 5.639781
+  type: 'test'
+  ...
+# Subtest: private plan alert binds the actual queued receipt to the immutable observation and account period
+ok 34 - private plan alert binds the actual queued receipt to the immutable observation and account period
+  ---
+  duration_ms: 51.333213
+  type: 'test'
+  ...
+# Subtest: same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto
+ok 35 - same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto
+  ---
+  duration_ms: 95.009097
+  type: 'test'
+  ...
+# Subtest: private plan review drops the historical payload upon revocation and limits concurrent reads
+ok 36 - private plan review drops the historical payload upon revocation and limits concurrent reads
+  ---
+  duration_ms: 41.910632
+  type: 'test'
+  ...
+# Subtest: current read declines conflicting simultaneous prices and declines a different plan for the same stock
+ok 37 - current read declines conflicting simultaneous prices and declines a different plan for the same stock
+  ---
+  duration_ms: 49.865364
+  type: 'test'
+  ...
+# Subtest: page reads return immediately, coalesce codes and expose only completed independent evidence
+ok 38 - page reads return immediately, coalesce codes and expose only completed independent evidence
+  ---
+  duration_ms: 38.610821
+  type: 'test'
+  ...
+# Subtest: new codes queue during an active flight and bounded batches remain strictly serial
+ok 39 - new codes queue during an active flight and bounded batches remain strictly serial
+  ---
+  duration_ms: 33.657187
+  type: 'test'
+  ...
+# Subtest: expired projections disappear until revalidated and do not acquire a fresh source clock
+ok 40 - expired projections disappear until revalidated and do not acquire a fresh source clock
+  ---
+  duration_ms: 41.029658
+  type: 'test'
+  ...
+# Subtest: invalidation during a flight discards that generation and queues its replacement once
+ok 41 - invalidation during a flight discards that generation and queues its replacement once
+  ---
+  duration_ms: 28.207379
+  type: 'test'
+  ...
+# Subtest: clock rollback cannot reuse a later verification or a later pending response
+ok 42 - clock rollback cannot reuse a later verification or a later pending response
+  ---
+  duration_ms: 28.996112
+  type: 'test'
+  ...
+# Subtest: capacity pins pending work, limits input and allows later cache eviction without expanding workers
+ok 43 - capacity pins pending work, limits input and allows later cache eviction without expanding workers
+  ---
+  duration_ms: 26.441039
+  type: 'test'
+  ...
+# Subtest: reader failures are private, back off, and reject mismatched or future returned evidence
+ok 44 - reader failures are private, back off, and reject mismatched or future returned evidence
+  ---
+  duration_ms: 44.098041
+  type: 'test'
+  ...
+# Subtest: timeout aborts work, ignores late success and never overlaps an uncooperative injected reader
+ok 45 - timeout aborts work, ignores late success and never overlaps an uncooperative injected reader
+  ---
+  duration_ms: 50.642049
+  type: 'test'
+  ...
+# Subtest: close cancels queued and active work and does not publish any late result
+ok 46 - close cancels queued and active work and does not publish any late result
+  ---
+  duration_ms: 19.796573
+  type: 'test'
+  ...
+# Subtest: real worker reads a nonexistent archive without creating files or directories
+ok 47 - real worker reads a nonexistent archive without creating files or directories
+  ---
+  duration_ms: 177.273342
+  type: 'test'
+  ...
+# Subtest: real worker keeps original receipt clocks and invalidation rechecks changed raw bytes
+ok 48 - real worker keeps original receipt clocks and invalidation rechecks changed raw bytes
+  ---
+  duration_ms: 303.323303
+  type: 'test'
+  ...
+# Subtest: background joins the original cache worker at a 60-second tick rather than perpetually missing a 30-second cache
+ok 49 - background joins the original cache worker at a 60-second tick rather than perpetually missing a 30-second cache
+  ---
+  duration_ms: 17.327033
+  type: 'test'
+  ...
+# Subtest: the original financial lookup rotates bounded batches instead of starving later candidates
+ok 50 - the original financial lookup rotates bounded batches instead of starving later candidates
+  ---
+  duration_ms: 2.205437
+  type: 'test'
+  ...
+# Subtest: a revoke and restore during async archive lookup cannot dispatch the previous authority epoch
+ok 51 - a revoke and restore during async archive lookup cannot dispatch the previous authority epoch
+  ---
+  duration_ms: 0.956894
+  type: 'test'
+  ...
+# Subtest: raw hash alone cannot authenticate altered archived financial values or report identity
+ok 52 - raw hash alone cannot authenticate altered archived financial values or report identity
+  ---
+  duration_ms: 47.290899
+  type: 'test'
+  ...
+# Subtest: booleans and mismatched raw bytes cannot replace original bytes
+ok 53 - booleans and mismatched raw bytes cannot replace original bytes
+  ---
+  duration_ms: 3.109544
+  type: 'test'
+  ...
+# Subtest: same report-period anchor is required and old editions never gain new optional values
+ok 54 - same report-period anchor is required and old editions never gain new optional values
+  ---
+  duration_ms: 6.43848
+  type: 'test'
+  ...
+# Subtest: private original files are read and normalized numbers are verified without rewriting them
+ok 55 - private original files are read and normalized numbers are verified without rewriting them
+  ---
+  duration_ms: 8.513027
+  type: 'test'
+  ...
+# Subtest: matching SHA cannot legitimize malformed UTF-8 source bytes
+ok 56 - matching SHA cannot legitimize malformed UTF-8 source bytes
+  ---
+  duration_ms: 3.962203
+  type: 'test'
+  ...
+# Subtest: L25 a committed manual revision invalidates the original worker projection before TTL and reaches financial research
+ok 57 - L25 a committed manual revision invalidates the original worker projection before TTL and reaches financial research
+  ---
+  duration_ms: 908.44993
+  type: 'test'
+  ...
+# Subtest: L25 a newly archived withdrawal or changed original bytes cannot keep a cached clean financial score
+ok 58 - L25 a newly archived withdrawal or changed original bytes cannot keep a cached clean financial score
+  ---
+  duration_ms: 391.424463
+  type: 'test'
+  ...
+# Subtest: L25 unchanged archives share one checked projection and a change during validation queues only the original next generation
+ok 59 - L25 unchanged archives share one checked projection and a change during validation queues only the original next generation
+  ---
+  duration_ms: 40.082301
+  type: 'test'
+  ...
+# Subtest: L25 a new raw hash changed after the real worker verified it cannot become the parent cache baseline
+ok 60 - L25 a new raw hash changed after the real worker verified it cannot become the parent cache baseline
+  ---
+  duration_ms: 370.070698
+  type: 'test'
+  ...
+# Subtest: L25 one bounded multi-stock read shares path observations and an unrelated raw receipt does not refresh an unchanged stock
+ok 61 - L25 one bounded multi-stock read shares path observations and an unrelated raw receipt does not refresh an unchanged stock
+  ---
+  duration_ms: 374.298198
+  type: 'test'
+  ...
+# 10 stocks: 75 unique lstat calls in one cached read; 20 repeats admitted 0 new workers; 1 revised stock admitted 1 worker
+# Subtest: L25 the original server background factory emits one revision invalidation and reuses the verified replacement without recollecting
+ok 62 - L25 the original server background factory emits one revision invalidation and reuses the verified replacement without recollecting
+  ---
+  duration_ms: 532.880109
+  type: 'test'
+  ...
+# Subtest: L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged
+ok 63 - L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged
+  ---
+  duration_ms: 10424.801344
+  type: 'test'
+  ...
+# Subtest: L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader
+ok 64 - L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader
+  ---
+  duration_ms: 3062.000715
+  type: 'test'
+  ...
+# Subtest: readout retains exact source quote, acquisition, strategy and calculation times
+ok 65 - readout retains exact source quote, acquisition, strategy and calculation times
+  ---
+  duration_ms: 5.235379
+  type: 'test'
+  ...
+# Subtest: strategy roster remains original and shared quotes are explicitly grouped
+ok 66 - strategy roster remains original and shared quotes are explicitly grouped
+  ---
+  duration_ms: 0.443494
+  type: 'test'
+  ...
+# Subtest: inconsistent or duplicate strategy identities do not produce a count
+ok 67 - inconsistent or duplicate strategy identities do not produce a count
+  ---
+  duration_ms: 0.378327
+  type: 'test'
+  ...
+# Subtest: missing or invalid shared-group receipts are distinct from a recorded empty list
+ok 68 - missing or invalid shared-group receipts are distinct from a recorded empty list
+  ---
+  duration_ms: 0.393192
+  type: 'test'
+  ...
+# Subtest: unbound quotes do not substitute the plan price or another stock
+ok 69 - unbound quotes do not substitute the plan price or another stock
+  ---
+  duration_ms: 0.484124
+  type: 'test'
+  ...
+# Subtest: future or absent strategy dates are not replaced by quote or calculation dates
+ok 70 - future or absent strategy dates are not replaced by quote or calculation dates
+  ---
+  duration_ms: 0.365167
+  type: 'test'
+  ...
+# Subtest: 83 original named routes cover all 17 workspaces and 22 pools, and all 117 mappings retain a valid declared context
+ok 71 - 83 original named routes cover all 17 workspaces and 22 pools, and all 117 mappings retain a valid declared context
+  ---
+  duration_ms: 7.113585
+  type: 'test'
+  ...
+# Subtest: original endpoint references retain declared or explicit shared/dynamic paths; migrations are not certified by the audit
+ok 72 - original endpoint references retain declared or explicit shared/dynamic paths; migrations are not certified by the audit
+  ---
+  duration_ms: 167.874511
+  type: 'test'
+  ...
+# Subtest: workspace captions reflect permitted actual leaf without exposing editor-only captions to viewer
+ok 73 - workspace captions reflect permitted actual leaf without exposing editor-only captions to viewer
+  ---
+  duration_ms: 1.059011
+  type: 'test'
+  ...
+# Subtest: ordinary and professional mode switch only passive evidence; never auto-close a marked active form
+ok 74 - ordinary and professional mode switch only passive evidence; never auto-close a marked active form
+  ---
+  duration_ms: 0.847456
+  type: 'test'
+  ...
+# Subtest: in-place marker addition/removal is reconciled without closing ordinary risk details
+ok 75 - in-place marker addition/removal is reconciled without closing ordinary risk details
+  ---
+  duration_ms: 2.422601
+  type: 'test'
+  ...
+# Subtest: manual close survives unrelated insertions and revoked session prevents future switching
+ok 76 - manual close survives unrelated insertions and revoked session prevents future switching
+  ---
+  duration_ms: 0.593647
+  type: 'test'
+  ...
+# Subtest: real report keeps explicit conclusions, supporting evidence, risk and full original evidence; release gate before metrics
+ok 77 - real report keeps explicit conclusions, supporting evidence, risk and full original evidence; release gate before metrics
+  ---
+  duration_ms: 0.390119
+  type: 'test'
+  ...
+# Subtest: risk release controls stay unmarked while read-only history and classification evidence support professional mode
+ok 78 - risk release controls stay unmarked while read-only history and classification evidence support professional mode
+  ---
+  duration_ms: 0.613438
+  type: 'test'
+  ...
+# Subtest: glossary explains original meanings without inventing results
+ok 79 - glossary explains original meanings without inventing results
+  ---
+  duration_ms: 0.687098
+  type: 'test'
+  ...
+# Subtest: shared component styles and mode guidance preserve original reading controls
+ok 80 - shared component styles and mode guidance preserve original reading controls
+  ---
+  duration_ms: 0.808068
+  type: 'test'
+  ...
+# Subtest: original archived text exposes bounded C01-C05/C07 excerpts with exact page provenance, never financial facts
+ok 81 - original archived text exposes bounded C01-C05/C07 excerpts with exact page provenance, never financial facts
+  ---
+  duration_ms: 74.052858
+  type: 'test'
+  ...
+# Subtest: attachment references and text-layer boundaries cannot become complete report, OCR or no-disclosure claims
+ok 82 - attachment references and text-layer boundaries cannot become complete report, OCR or no-disclosure claims
+  ---
+  duration_ms: 5.578752
+  type: 'test'
+  ...
+# Subtest: related-party statements remain related-party and plan/cash/revenue stages do not substitute each other
+ok 83 - related-party statements remain related-party and plan/cash/revenue stages do not substitute each other
+  ---
+  duration_ms: 7.156978
+  type: 'test'
+  ...
+# Subtest: time, issuer, body-scope and revision boundaries fail closed and do not revive removed disclosure facts
+ok 84 - time, issuer, body-scope and revision boundaries fail closed and do not revive removed disclosure facts
+  ---
+  duration_ms: 6.382364
+  type: 'test'
+  ...
+# Subtest: section excerpts are bounded and an unsupported heading ends earlier section context
+ok 85 - section excerpts are bounded and an unsupported heading ends earlier section context
+  ---
+  duration_ms: 68.096995
+  type: 'test'
+  ...
+# Subtest: issuer contracting with a supplier is not the supplier actor, and un-terminated contracts are not cancelled
+ok 86 - issuer contracting with a supplier is not the supplier actor, and un-terminated contracts are not cancelled
+  ---
+  duration_ms: 2.539276
+  type: 'test'
+  ...
+# Subtest: C05/C07 unknown progress remains null, and planned cancellation is not actual cancellation
+ok 87 - C05/C07 unknown progress remains null, and planned cancellation is not actual cancellation
+  ---
+  duration_ms: 13.807138
+  type: 'test'
+  ...
+# Subtest: C07 contradictory positive and negative progress in one excerpt cannot become one certain result
+ok 88 - C07 contradictory positive and negative progress in one excerpt cannot become one certain result
+  ---
+  duration_ms: 2.739708
+  type: 'test'
+  ...
+# Subtest: C05 plan as a noun does not erase a source-declared completed execution or terminal state
+ok 89 - C05 plan as a noun does not erase a source-declared completed execution or terminal state
+  ---
+  duration_ms: 2.828724
+  type: 'test'
+  ...
+# Subtest: H06 a company-prefixed controlling shareholder remains a related-party actor
+ok 90 - H06 a company-prefixed controlling shareholder remains a related-party actor
+  ---
+  duration_ms: 4.6551
+  type: 'test'
+  ...
+# Subtest: C01 typed original audit declaration retains fiscal period and remains uncertified
+ok 91 - C01 typed original audit declaration retains fiscal period and remains uncertified
+  ---
+  duration_ms: 10.099122
+  type: 'test'
+  ...
+# Subtest: C01 typed qualified/adverse/disclaimer opinions do not collapse into ordinary unqualified
+ok 92 - C01 typed qualified/adverse/disclaimer opinions do not collapse into ordinary unqualified
+  ---
+  duration_ms: 24.053658
+  type: 'test'
+  ...
+# Subtest: C01 negative, prospective, related-party, missing and future periods stay unknown
+ok 93 - C01 negative, prospective, related-party, missing and future periods stay unknown
+  ---
+  duration_ms: 15.315312
+  type: 'test'
+  ...
+# Subtest: C01 going-concern and emphasis source statements preserve explicit no, unknown and conflicts
+ok 94 - C01 going-concern and emphasis source statements preserve explicit no, unknown and conflicts
+  ---
+  duration_ms: 33.379605
+  type: 'test'
+  ...
+# Subtest: C04 exact declared annual top-five ratios retain the correct sales or procurement denominator
+ok 95 - C04 exact declared annual top-five ratios retain the correct sales or procurement denominator
+  ---
+  duration_ms: 17.968406
+  type: 'test'
+  ...
+# Subtest: C04 percentage endpoints preserve explicit zero and100 without inferring money or related-party disclosure
+ok 96 - C04 percentage endpoints preserve explicit zero and100 without inferring money or related-party disclosure
+  ---
+  duration_ms: 21.628253
+  type: 'test'
+  ...
+# Subtest: C04 missing, negative, excessive, mixed-denominator and monetary quantities are not concentration percentages
+ok 97 - C04 missing, negative, excessive, mixed-denominator and monetary quantities are not concentration percentages
+  ---
+  duration_ms: 20.277186
+  type: 'test'
+  ...
+# Subtest: C04 future, unspecified, multi-period, subsidiary, quoted, prospective or negated declarations remain unknown
+ok 98 - C04 future, unspecified, multi-period, subsidiary, quoted, prospective or negated declarations remain unknown
+  ---
+  duration_ms: 25.198478
+  type: 'test'
+  ...
+# Subtest: C04 incompatible same-period source declarations and section corrections quarantine the typed ratio
+ok 99 - C04 incompatible same-period source declarations and section corrections quarantine the typed ratio
+  ---
+  duration_ms: 4.295269
+  type: 'test'
+  ...
+# Subtest: C03 same-page explicitly bound segment amounts keep eliminations and reported totals separate
+ok 100 - C03 same-page explicitly bound segment amounts keep eliminations and reported totals separate
+  ---
+  duration_ms: 8.522321
+  type: 'test'
+  ...
+# Subtest: C03 exact source zeros, missing values and accounting negatives do not become fake net profit
+ok 101 - C03 exact source zeros, missing values and accounting negatives do not become fake net profit
+  ---
+  duration_ms: 4.424507
+  type: 'test'
+  ...
+# Subtest: C03 unknown table identity, future year, currency, column or subsidiary scope never borrow other report headers
+ok 102 - C03 unknown table identity, future year, currency, column or subsidiary scope never borrow other report headers
+  ---
+  duration_ms: 17.55563
+  type: 'test'
+  ...
+# Subtest: C03 cross-page continuation without repeated bound headers and conflicting duplicate rows stay unknown
+ok 103 - C03 cross-page continuation without repeated bound headers and conflicting duplicate rows stay unknown
+  ---
+  duration_ms: 6.072513
+  type: 'test'
+  ...
+# Subtest: C06 explicit zero recognition and no-recognition statements have different amount semantics
+ok 104 - C06 explicit zero recognition and no-recognition statements have different amount semantics
+  ---
+  duration_ms: 4.147414
+  type: 'test'
+  ...
+# Subtest: C06 source sign, loss type and explicit asset reversal stay separate without netting
+ok 105 - C06 source sign, loss type and explicit asset reversal stay separate without netting
+  ---
+  duration_ms: 1.495071
+  type: 'test'
+  ...
+# Subtest: C06 performance commitment and accounting estimate output only explicit source enums
+ok 106 - C06 performance commitment and accounting estimate output only explicit source enums
+  ---
+  duration_ms: 4.562798
+  type: 'test'
+  ...
+# Subtest: C06 unknown currency, units, period, subsidiaries, reported allegations or negated numbers do not make typed facts
+ok 107 - C06 unknown currency, units, period, subsidiaries, reported allegations or negated numbers do not make typed facts
+  ---
+  duration_ms: 18.910678
+  type: 'test'
+  ...
+# Subtest: C06 same-field contradictions, correction statements and incomplete reading scopes cannot certify source amounts
+ok 108 - C06 same-field contradictions, correction statements and incomplete reading scopes cannot certify source amounts
+  ---
+  duration_ms: 8.755723
+  type: 'test'
+  ...
+# Subtest: C02 explicit same-issuer same-period source reference links original and corrected forecasts without numerical forecasts
+ok 109 - C02 explicit same-issuer same-period source reference links original and corrected forecasts without numerical forecasts
+  ---
+  duration_ms: 50.26438
+  type: 'test'
+  ...
+# Subtest: C02 publication, local knowledge and missing originals cannot be backfilled from a later read
+ok 110 - C02 publication, local knowledge and missing originals cannot be backfilled from a later read
+  ---
+  duration_ms: 3.938581
+  type: 'test'
+  ...
+# Subtest: C02 wrong subject, incomparable periods, conflicting announcement numbers and missing explicit refs stay unknown
+ok 111 - C02 wrong subject, incomparable periods, conflicting announcement numbers and missing explicit refs stay unknown
+  ---
+  duration_ms: 4.400003
+  type: 'test'
+  ...
+# Subtest: C02 withdrawn, revised local PDF, removed associations and over-budget sets cannot establish a source chain
+ok 112 - C02 withdrawn, revised local PDF, removed associations and over-budget sets cannot establish a source chain
+  ---
+  duration_ms: 7.25691
+  type: 'test'
+  ...
+# Subtest: C02 importer -> immutable journal cutoff attaches the same source-only reference chain
+ok 113 - C02 importer -> immutable journal cutoff attaches the same source-only reference chain
+  ---
+  duration_ms: 156.278124
+  type: 'test'
+  ...
+# Subtest: C02 report titles never infer single-quarter vs cumulative ranges; absent and contradictory ranges cannot link
+ok 114 - C02 report titles never infer single-quarter vs cumulative ranges; absent and contradictory ranges cannot link
+  ---
+  duration_ms: 1.982161
+  type: 'test'
+  ...
+# Subtest: C02 cyclic source references are quarantined with no recursive unbounded work
+ok 115 - C02 cyclic source references are quarantined with no recursive unbounded work
+  ---
+  duration_ms: 0.960926
+  type: 'test'
+  ...
+# Subtest: H08 original field registry gates conflicting announcement identities without stopping unrelated issuer fields
+ok 116 - H08 original field registry gates conflicting announcement identities without stopping unrelated issuer fields
+  ---
+  duration_ms: 1.505681
+  type: 'test'
+  ...
+# Subtest: H08 a late conflicting identity raises conflict known-time and cannot backdate quarantine
+ok 117 - H08 a late conflicting identity raises conflict known-time and cannot backdate quarantine
+  ---
+  duration_ms: 0.840448
+  type: 'test'
+  ...
+# Subtest: C02 explicit CNY attributable-profit forecast ranges are exact source declarations, never midpoint or realized profit
+ok 118 - C02 explicit CNY attributable-profit forecast ranges are exact source declarations, never midpoint or realized profit
+  ---
+  duration_ms: 3.333309
+  type: 'test'
+  ...
+# Subtest: C02 explicit zero is an exact value and source parentheses/loss range keep correct signs and bounds
+ok 119 - C02 explicit zero is an exact value and source parentheses/loss range keep correct signs and bounds
+  ---
+  duration_ms: 2.385082
+  type: 'test'
+  ...
+# Subtest: C02 ambiguous currency/units/subject/conflicting or reversed forecast lines remain null
+ok 120 - C02 ambiguous currency/units/subject/conflicting or reversed forecast lines remain null
+  ---
+  duration_ms: 1.842425
+  type: 'test'
+  ...
+# Subtest: C02 a flash declaration is not a forecast or a formal-statement realized-profit disclosure
+ok 121 - C02 a flash declaration is not a forecast or a formal-statement realized-profit disclosure
+  ---
+  duration_ms: 1.459733
+  type: 'test'
+  ...
+# Subtest: C02 final disclosed exact profit reuses original unique consolidated current column and exact period
+ok 122 - C02 final disclosed exact profit reuses original unique consolidated current column and exact period
+  ---
+  duration_ms: 6.884875
+  type: 'test'
+  ...
+# Subtest: C02 conflicting original identity still quarantines disclosed numbers, and incomplete PDF pages never certify values
+ok 123 - C02 conflicting original identity still quarantines disclosed numbers, and incomplete PDF pages never certify values
+  ---
+  duration_ms: 1.110201
+  type: 'test'
+  ...
+# Subtest: C02 prior/related-party text and an unlinked revision cannot become the current forecast range
+ok 124 - C02 prior/related-party text and an unlinked revision cannot become the current forecast range
+  ---
+  duration_ms: 0.911387
+  type: 'test'
+  ...
+# Subtest: continuation headers, wrapped cells, prior columns and units feed the original cashflow research rule
+ok 125 - continuation headers, wrapped cells, prior columns and units feed the original cashflow research rule
+  ---
+  duration_ms: 393.053081
+  type: 'test'
+  ...
+# Subtest: binding rejects changed bytes, swapped pages, wrong issuer, misleading extra issuer and future knowledge
+ok 126 - binding rejects changed bytes, swapped pages, wrong issuer, misleading extra issuer and future knowledge
+  ---
+  duration_ms: 26.854784
+  type: 'test'
+  ...
+# Subtest: a missing current value never shifts the prior-year column into it
+ok 127 - a missing current value never shifts the prior-year column into it
+  ---
+  duration_ms: 16.403726
+  type: 'test'
+  ...
+# Subtest: dash remains unknown and an explicit financial zero remains zero
+ok 128 - dash remains unknown and an explicit financial zero remains zero
+  ---
+  duration_ms: 24.255246
+  type: 'test'
+  ...
+# Subtest: contradictory duplicate rows are quarantined together and cannot support the ratio
+ok 129 - contradictory duplicate rows are quarantined together and cannot support the ratio
+  ---
+  duration_ms: 56.923376
+  type: 'test'
+  ...
+# Subtest: unbound scope, currency, unit, accounting columns and unexplained cell text fail closed
+ok 130 - unbound scope, currency, unit, accounting columns and unexplained cell text fail closed
+  ---
+  duration_ms: 194.881484
+  type: 'test'
+  ...
+# Subtest: different cumulative and single-quarter scopes cannot be divided; matched quarters are explicitly dated
+ok 131 - different cumulative and single-quarter scopes cannot be divided; matched quarters are explicitly dated
+  ---
+  duration_ms: 53.177345
+  type: 'test'
+  ...
+# Subtest: parent-only and consolidated profit are not mixed, and unsigned text after the financial signature is not consumed
+ok 132 - parent-only and consolidated profit are not mixed, and unsigned text after the financial signature is not consumed
+  ---
+  duration_ms: 44.673223
+  type: 'test'
+  ...
+# Subtest: changed units on a continuation page require a complete new header
+ok 133 - changed units on a continuation page require a complete new header
+  ---
+  duration_ms: 21.700412
+  type: 'test'
+  ...
+# Subtest: ordinary import and original history query consume the same ratio without granting verification or probability
+ok 134 - ordinary import and original history query consume the same ratio without granting verification or probability
+  ---
+  duration_ms: 63.657387
+  type: 'test'
+  ...
+# Subtest: replacement editions and withdrawals cannot revive old facts, historical cutoffs still reproduce the original
+ok 135 - replacement editions and withdrawals cannot revive old facts, historical cutoffs still reproduce the original
+  ---
+  duration_ms: 20.466148
+  type: 'test'
+  ...
+# Subtest: original authenticated HTTP history serves table research and does not expose the private archive to anonymous/viewer requests
+ok 136 - original authenticated HTTP history serves table research and does not expose the private archive to anonymous/viewer requests
+  ---
+  duration_ms: 2778.795999
+  type: 'test'
+  ...
+# Subtest: new receipt clocks cannot renew an expired accounting period in the original research consumer
+ok 137 - new receipt clocks cannot renew an expired accounting period in the original research consumer
+  ---
+  duration_ms: 2.551084
+  type: 'test'
+  ...
+# Subtest: cash purchases of long-lived assets support the original independent free-cash-flow rule with exact CNY cells
+ok 138 - cash purchases of long-lived assets support the original independent free-cash-flow rule with exact CNY cells
+  ---
+  duration_ms: 21.929778
+  type: 'test'
+  ...
+# Subtest: H03 continuation cells accept accounting negatives and do not inherit units into another financial table
+ok 139 - H03 continuation cells accept accounting negatives and do not inherit units into another financial table
+  ---
+  duration_ms: 2.573914
+  type: 'test'
+  ...
+# Subtest: H03 another statement ends the inherited table unit and period
+ok 140 - H03 another statement ends the inherited table unit and period
+  ---
+  duration_ms: 2.111894
+  type: 'test'
+  ...
+# Subtest: H03 numbered or continuation statement titles cannot carry the preceding table unit across scopes
+ok 141 - H03 numbered or continuation statement titles cannot carry the preceding table unit across scopes
+  ---
+  duration_ms: 11.002899
+  type: 'test'
+  ...
+# Subtest: C08 original financial review exposes original helper gates without guessing prior-column entity or restatement basis
+ok 142 - C08 original financial review exposes original helper gates without guessing prior-column entity or restatement basis
+  ---
+  duration_ms: 2.048215
+  type: 'test'
+  ...
+# Subtest: C08 missing comparable basis does not remove a source-bound exact current-period free cash flow
+ok 143 - C08 missing comparable basis does not remove a source-bound exact current-period free cash flow
+  ---
+  duration_ms: 2.900481
+  type: 'test'
+  ...
+# Subtest: contradictory worker envelopes and checkedAt cannot become financial evidence
+ok 144 - contradictory worker envelopes and checkedAt cannot become financial evidence
+  ---
+  duration_ms: 9.700801
+  type: 'test'
+  ...
+# Subtest: cache preserves valid original cutoff but rejects wrong security dataset and invalid dataset kinds
+ok 145 - cache preserves valid original cutoff but rejects wrong security dataset and invalid dataset kinds
+  ---
+  duration_ms: 3.165945
+  type: 'test'
+  ...
+# Subtest: financial research rejects malformed negative flags and wrong cutoff without inventing score
+ok 146 - financial research rejects malformed negative flags and wrong cutoff without inventing score
+  ---
+  duration_ms: 25.374924
+  type: 'test'
+  ...
+# Subtest: wrong-security stop evidence cannot feed original account risk research score
+ok 147 - wrong-security stop evidence cannot feed original account risk research score
+  ---
+  duration_ms: 3.736339
+  type: 'test'
+  ...
+# Subtest: original daily watch refuses unfinished, synthetic, conflicting or wrong-security capture
+ok 148 - original daily watch refuses unfinished, synthetic, conflicting or wrong-security capture
+  ---
+  duration_ms: 38.4648
+  type: 'test'
+  ...
+# Subtest: legacy paper entry summary cannot claim malformed receipt, value or timestamp
+ok 149 - legacy paper entry summary cannot claim malformed receipt, value or timestamp
+  ---
+  duration_ms: 3.066539
+  type: 'test'
+  ...
+# Subtest: ambiguous manual plans never populate compatibility fill projection
+ok 150 - ambiguous manual plans never populate compatibility fill projection
+  ---
+  duration_ms: 1.623255
+  type: 'test'
+  ...
+# Subtest: financial raw bytes preserve real zero and null, identity, report period and revision receipt
+ok 151 - financial raw bytes preserve real zero and null, identity, report period and revision receipt
+  ---
+  duration_ms: 6.482365
+  type: 'test'
+  ...
+# Subtest: financial parser rejects wrong stock, date, currency, future revisions, duplicates and object-only responses
+ok 152 - financial parser rejects wrong stock, date, currency, future revisions, duplicates and object-only responses
+  ---
+  duration_ms: 1.466498
+  type: 'test'
+  ...
+# Subtest: single quarter percentages require matching period provenance and never use cumulative growth
+ok 153 - single quarter percentages require matching period provenance and never use cumulative growth
+  ---
+  duration_ms: 17.497693
+  type: 'test'
+  ...
+# Subtest: malformed, unsorted, simulated and retracted financial evidence fail closed
+ok 154 - malformed, unsorted, simulated and retracted financial evidence fail closed
+  ---
+  duration_ms: 0.913237
+  type: 'test'
+  ...
+# Subtest: financial transport prohibits arbitrary endpoints and unsupported securities before egress
+ok 155 - financial transport prohibits arbitrary endpoints and unsupported securities before egress
+  ---
+  duration_ms: 1.707018
+  type: 'test'
+  ...
+# Subtest: collector preserves two raw receipts, isolates a bad dataset and stops on supplier restriction
+ok 156 - collector preserves two raw receipts, isolates a bad dataset and stops on supplier restriction
+  ---
+  duration_ms: 5.368792
+  type: 'test'
+  ...
+1..156
+# tests 156
+# suites 0
+# pass 156
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15010.016147

@@ -1,0 +1,42 @@
+{
+  "source": "9dd6c087aa8213b2328ac59aef61c9f1c2512b1b",
+  "worktree": "/workspace/scratch/e861de66aa3f/pool-observation-repair",
+  "realRoute": "/api/refresh",
+  "method": "POST",
+  "role": "viewer",
+  "requestBody": {"module": "yier"},
+  "response": {
+    "ok": true,
+    "module": "yier",
+    "errors": [],
+    "skipped": [],
+    "cached": [],
+    "note": "",
+    "time": "01:39:55"
+  },
+  "queueBefore": 0,
+  "queueAfter": 1,
+  "monitorRunning": true,
+  "intents": [
+    {
+      "decisionAt": 1796665195062,
+      "publication": {"pool": "yier", "tradeDate": "2026-11-30"},
+      "signalRefs": [],
+      "symbol": "600000",
+      "trigger": "stock-pool-publication"
+    }
+  ],
+  "fixture": {
+    "helper": "V6_BO/tests/helpers/stock-observation-pool-fixture.cjs",
+    "sourceOverride": "git show 9dd6c087aa8213b2328ac59aef61c9f1c2512b1b:V6_BO/server.js",
+    "temporaryServerOnlySeed": "if(p==='/api/refresh'){S.ztDay='20261130';scanYiEr=()=>[{code:'600000',name:'isolated readonly refresh',price:10.4}];scanLianbanRelay=()=>[];}",
+    "seedAnchor": "before the original /api/research/stock-observation-status route",
+    "productRouteReplaced": false,
+    "productPermissionReplaced": false,
+    "queueReplaced": false,
+    "externalNetwork": "denied by the original v6-studio fixture",
+    "temporaryStateRemovedAfterReadback": true
+  },
+  "finding": "The existing viewer market refresh unexpectedly creates a private research intent and starts collection under the global primary opt-in.",
+  "repositoryFilesModifiedByReview": false
+}

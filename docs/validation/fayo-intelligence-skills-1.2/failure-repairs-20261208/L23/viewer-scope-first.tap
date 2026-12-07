@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: candidate refreshes have one active scan and one shared pending rescan with fresh inputs
+ok 1 - candidate refreshes have one active scan and one shared pending rescan with fresh inputs
+  ---
+  duration_ms: 6.363147
+  type: 'test'
+  ...
+# Subtest: failure, synchronous throw and unusual rejection release the slot without dropping the pending refresh
+ok 2 - failure, synchronous throw and unusual rejection release the slot without dropping the pending refresh
+  ---
+  duration_ms: 3.443291
+  type: 'test'
+  ...
+# Subtest: independent runtime states and unrelated risk work are not blocked by a scan
+ok 3 - independent runtime states and unrelated risk work are not blocked by a scan
+  ---
+  duration_ms: 0.491936
+  type: 'test'
+  ...
+# Subtest: original rebuildPool acquires and traces each serialized run, including failed source retry
+ok 4 - original rebuildPool acquires and traces each serialized run, including failed source retry
+  ---
+  duration_ms: 48.665618
+  type: 'test'
+  ...
+# Subtest: real pool refuses superseded market or parameter inputs and the pending scan reads the new version
+ok 5 - real pool refuses superseded market or parameter inputs and the pending scan reads the new version
+  ---
+  duration_ms: 56.633918
+  type: 'test'
+  ...
+# Subtest: system follow rechecks the original generation after its async rules read
+ok 6 - system follow rechecks the original generation after its async rules read
+  ---
+  duration_ms: 14.544956
+  type: 'test'
+  ...
+# Subtest: L23 original no-push strategy-card publication reaches the private observation queue through HTTP
+ok 7 - L23 original no-push strategy-card publication reaches the private observation queue through HTTP
+  ---
+  duration_ms: 1510.546409
+  type: 'test'
+  ...
+# {"originalProducer":"refreshStrategyCards","published":1,"queueBefore":0,"queueAfter":1,"pushInvoked":false,"transport":"isolated-supplier-row","production":false}
+# Subtest: L23 repeated and cross-pool HTTP publications reuse one original-day task without editing user picks
+ok 8 - L23 repeated and cross-pool HTTP publications reuse one original-day task without editing user picks
+  ---
+  duration_ms: 907.819592
+  type: 'test'
+  ...
+# Subtest: L23 viewer cannot publish a pool; disabled, replica and unknown-date publications keep the queue empty
+ok 9 - L23 viewer cannot publish a pool; disabled, replica and unknown-date publications keep the queue empty
+  ---
+  duration_ms: 2415.215702
+  type: 'test'
+  ...
+# Subtest: L23 native publisher yields before private I/O, freezes symbols and deduplicates all four shared pools
+ok 10 - L23 native publisher yields before private I/O, freezes symbols and deduplicates all four shared pools
+  ---
+  duration_ms: 34.460513
+  type: 'test'
+  ...
+# Subtest: L23 native publication loses authority on demotion or role ABA before deferred intake
+ok 11 - L23 native publication loses authority on demotion or role ABA before deferred intake
+  ---
+  duration_ms: 22.012859
+  type: 'test'
+  ...
+# Subtest: L23 durable pool intents reject guessed/future dates and unknown publishers; original push intents stay distinct
+ok 12 - L23 durable pool intents reject guessed/future dates and unknown publishers; original push intents stay distinct
+  ---
+  duration_ms: 6.281682
+  type: 'test'
+  ...
+# Subtest: L23 shared intake coalesces concurrent pools before disk scans and bounds pending work at the original 1000 intents
+ok 13 - L23 shared intake coalesces concurrent pools before disk scans and bounds pending work at the original 1000 intents
+  ---
+  duration_ms: 20.962222
+  type: 'test'
+  ...
+# Subtest: L23 concurrent native publications use one durable intake and a storage capacity failure does not scan every pending row
+ok 14 - L23 concurrent native publications use one durable intake and a storage capacity failure does not scan every pending row
+  ---
+  duration_ms: 86.410997
+  type: 'test'
+  ...
+# Subtest: L23 original monitor labels a retained pool day separately from the actual current capture time
+ok 15 - L23 original monitor labels a retained pool day separately from the actual current capture time
+  ---
+  duration_ms: 22.522627
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6246.26797

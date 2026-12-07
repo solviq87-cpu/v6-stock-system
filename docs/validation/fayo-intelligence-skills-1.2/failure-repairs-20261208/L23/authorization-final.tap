@@ -1,0 +1,277 @@
+TAP version 13
+# Subtest: candidate refreshes have one active scan and one shared pending rescan with fresh inputs
+ok 1 - candidate refreshes have one active scan and one shared pending rescan with fresh inputs
+  ---
+  duration_ms: 5.792267
+  type: 'test'
+  ...
+# Subtest: failure, synchronous throw and unusual rejection release the slot without dropping the pending refresh
+ok 2 - failure, synchronous throw and unusual rejection release the slot without dropping the pending refresh
+  ---
+  duration_ms: 3.185644
+  type: 'test'
+  ...
+# Subtest: independent runtime states and unrelated risk work are not blocked by a scan
+ok 3 - independent runtime states and unrelated risk work are not blocked by a scan
+  ---
+  duration_ms: 0.412762
+  type: 'test'
+  ...
+# Subtest: original rebuildPool acquires and traces each serialized run, including failed source retry
+ok 4 - original rebuildPool acquires and traces each serialized run, including failed source retry
+  ---
+  duration_ms: 40.385405
+  type: 'test'
+  ...
+# Subtest: real pool refuses superseded market or parameter inputs and the pending scan reads the new version
+ok 5 - real pool refuses superseded market or parameter inputs and the pending scan reads the new version
+  ---
+  duration_ms: 37.774983
+  type: 'test'
+  ...
+# Subtest: system follow rechecks the original generation after its async rules read
+ok 6 - system follow rechecks the original generation after its async rules read
+  ---
+  duration_ms: 11.647724
+  type: 'test'
+  ...
+# Subtest: GET 实际请求
+ok 7 - GET 实际请求
+  ---
+  duration_ms: 31.500952
+  type: 'test'
+  ...
+# Subtest: POST 请求体传递
+ok 8 - POST 请求体传递
+  ---
+  duration_ms: 5.236708
+  type: 'test'
+  ...
+# Subtest: POST 超限返回 413
+ok 9 - POST 超限返回 413
+  ---
+  duration_ms: 4.36082
+  type: 'test'
+  ...
+# Subtest: 跨站 API 返回 403
+ok 10 - 跨站 API 返回 403
+  ---
+  duration_ms: 4.26449
+  type: 'test'
+  ...
+# [http handler] Error: test sync
+#     at /workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/tests/http-bootstrap.test.js:29:83
+#     at /workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/src/server/bootstrap.js:59:65
+#     at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+#     at dispatch (/workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/src/server/bootstrap.js:59:37)
+#     at Server.<anonymous> (/workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/src/server/bootstrap.js:64:39)
+#     at Server.emit (node:events:514:28)
+#     at parserOnIncoming (node:_http_server:1293:12)
+#     at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+# Subtest: 同步路由异常返回 500
+ok 11 - 同步路由异常返回 500
+  ---
+  duration_ms: 5.170024
+  type: 'test'
+  ...
+# [http handler] Error: test async
+#     at /workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/tests/http-bootstrap.test.js:30:88
+#     at /workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/src/server/bootstrap.js:59:65
+#     at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+#     at dispatch (/workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/src/server/bootstrap.js:59:37)
+#     at Server.<anonymous> (/workspace/scratch/e861de66aa3f/pool-observation-repair/V6_BO/src/server/bootstrap.js:64:39)
+#     at Server.emit (node:events:514:28)
+#     at parserOnIncoming (node:_http_server:1293:12)
+#     at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+# Subtest: 异步路由异常返回 500
+ok 12 - 异步路由异常返回 500
+  ---
+  duration_ms: 3.962885
+  type: 'test'
+  ...
+# Subtest: ingest preserves a bounded independent raw execution row without fabricating field clocks
+ok 13 - ingest preserves a bounded independent raw execution row without fabricating field clocks
+  ---
+  duration_ms: 41.550954
+  type: 'test'
+  ...
+# Subtest: full cached row capacity and limit/status inputs are independent of stale stock-list changes through actual buy and save
+ok 14 - full cached row capacity and limit/status inputs are independent of stale stock-list changes through actual buy and save
+  ---
+  duration_ms: 81.62047
+  type: 'test'
+  ...
+# Subtest: price-only legacy cache marks holdings but cannot authorize automatic buy from stale stock execution fields
+ok 15 - price-only legacy cache marks holdings but cannot authorize automatic buy from stale stock execution fields
+  ---
+  duration_ms: 18.001189
+  type: 'test'
+  ...
+# Subtest: incomplete fresh cache falls back to a complete fresh stock row as a whole
+ok 16 - incomplete fresh cache falls back to a complete fresh stock row as a whole
+  ---
+  duration_ms: 220.563183
+  type: 'test'
+  ...
+# Subtest: missing execution fields reject automatic buy while complete cached holdings outside the stock list remain executable
+ok 17 - missing execution fields reject automatic buy while complete cached holdings outside the stock list remain executable
+  ---
+  duration_ms: 165.073564
+  type: 'test'
+  ...
+# Subtest: saveLegacy rejects missing execution quote atomically and savePaper restores pre-mutated legacy financial state
+ok 18 - saveLegacy rejects missing execution quote atomically and savePaper restores pre-mutated legacy financial state
+  ---
+  duration_ms: 29.961271
+  type: 'test'
+  ...
+# Subtest: authority write failure rolls real paperBuy mutations back and does not send a notice
+ok 19 - authority write failure rolls real paperBuy mutations back and does not send a notice
+  ---
+  duration_ms: 15.347735
+  type: 'test'
+  ...
+# Subtest: sell uses the complete row price even when a distinct price-only mark falls inside legacy price tolerance
+ok 20 - sell uses the complete row price even when a distinct price-only mark falls inside legacy price tolerance
+  ---
+  duration_ms: 19.737206
+  type: 'test'
+  ...
+# Subtest: sell with only a price mark leaves holdings intact and old pre-mutated sell state is rolled back on missing quote
+ok 21 - sell with only a price mark leaves holdings intact and old pre-mutated sell state is rolled back on missing quote
+  ---
+  duration_ms: 15.079354
+  type: 'test'
+  ...
+# Subtest: scheduled system picks commit once to A with the same three codes as the dashboard; display reads cannot buy
+ok 22 - scheduled system picks commit once to A with the same three codes as the dashboard; display reads cannot buy
+  ---
+  duration_ms: 120.966094
+  type: 'test'
+  ...
+# Subtest: realized curve uses dated ledger fills, including zero and an earlier opening balance
+ok 23 - realized curve uses dated ledger fills, including zero and an earlier opening balance
+  ---
+  duration_ms: 1.225831
+  type: 'test'
+  ...
+# Subtest: L23 original no-push strategy-card publication reaches the private observation queue through HTTP
+ok 24 - L23 original no-push strategy-card publication reaches the private observation queue through HTTP
+  ---
+  duration_ms: 1726.379163
+  type: 'test'
+  ...
+# {"originalProducer":"refreshStrategyCards","published":1,"queueBefore":0,"queueAfter":1,"pushInvoked":false,"transport":"isolated-supplier-row","production":false}
+# Subtest: L23 repeated and cross-pool HTTP publications reuse one original-day task without editing user picks
+ok 25 - L23 repeated and cross-pool HTTP publications reuse one original-day task without editing user picks
+  ---
+  duration_ms: 1025.584806
+  type: 'test'
+  ...
+# Subtest: L23 viewer cannot publish a pool; disabled, replica and unknown-date publications keep the queue empty
+ok 26 - L23 viewer cannot publish a pool; disabled, replica and unknown-date publications keep the queue empty
+  ---
+  duration_ms: 2921.650997
+  type: 'test'
+  ...
+# Subtest: L23 native publisher yields before private I/O, freezes symbols and deduplicates all four shared pools
+ok 27 - L23 native publisher yields before private I/O, freezes symbols and deduplicates all four shared pools
+  ---
+  duration_ms: 30.786986
+  type: 'test'
+  ...
+# Subtest: L23 native publication loses authority on demotion or role ABA before deferred intake
+ok 28 - L23 native publication loses authority on demotion or role ABA before deferred intake
+  ---
+  duration_ms: 20.367798
+  type: 'test'
+  ...
+# Subtest: L23 durable pool intents reject guessed/future dates and unknown publishers; original push intents stay distinct
+ok 29 - L23 durable pool intents reject guessed/future dates and unknown publishers; original push intents stay distinct
+  ---
+  duration_ms: 6.065642
+  type: 'test'
+  ...
+# Subtest: L23 shared intake coalesces concurrent pools before disk scans and bounds pending work at the original 1000 intents
+ok 30 - L23 shared intake coalesces concurrent pools before disk scans and bounds pending work at the original 1000 intents
+  ---
+  duration_ms: 24.618578
+  type: 'test'
+  ...
+# Subtest: L23 concurrent native publications use one durable intake and a storage capacity failure does not scan every pending row
+ok 31 - L23 concurrent native publications use one durable intake and a storage capacity failure does not scan every pending row
+  ---
+  duration_ms: 88.671816
+  type: 'test'
+  ...
+# Subtest: L23 original monitor labels a retained pool day separately from the actual current capture time
+ok 32 - L23 original monitor labels a retained pool day separately from the actual current capture time
+  ---
+  duration_ms: 30.440206
+  type: 'test'
+  ...
+# Subtest: L23 actual /api/refresh yier retains public refresh but admits private observations only for viewer
+ok 33 - L23 actual /api/refresh yier retains public refresh but admits private observations only for viewer
+  ---
+  duration_ms: 1396.51244
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"yier","role":"viewer","publicRefresh":true,"observations":0,"attempts":0,"production":false}
+# Subtest: L23 actual /api/refresh lianban retains public refresh but admits private observations only for viewer
+ok 34 - L23 actual /api/refresh lianban retains public refresh but admits private observations only for viewer
+  ---
+  duration_ms: 993.984929
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"lianban","role":"viewer","publicRefresh":true,"observations":0,"attempts":0,"production":false}
+# Subtest: L23 actual /api/refresh all retains public refresh but admits private observations only for viewer
+ok 35 - L23 actual /api/refresh all retains public refresh but admits private observations only for viewer
+  ---
+  duration_ms: 866.38741
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"all","role":"viewer","publicRefresh":true,"observations":0,"attempts":0,"production":false}
+# Subtest: L23 actual /api/refresh pool retains public refresh but admits private observations only for viewer
+ok 36 - L23 actual /api/refresh pool retains public refresh but admits private observations only for viewer
+  ---
+  duration_ms: 1003.527665
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"pool","role":"viewer","publicRefresh":true,"observations":0,"attempts":0,"production":false}
+# Subtest: L23 actual /api/refresh yier retains public refresh but admits private observations only for editor
+ok 37 - L23 actual /api/refresh yier retains public refresh but admits private observations only for editor
+  ---
+  duration_ms: 1080.476226
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"yier","role":"editor","publicRefresh":true,"observations":1,"attempts":0,"production":false}
+# Subtest: L23 actual /api/refresh lianban retains public refresh but admits private observations only for editor
+ok 38 - L23 actual /api/refresh lianban retains public refresh but admits private observations only for editor
+  ---
+  duration_ms: 1141.629588
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"lianban","role":"editor","publicRefresh":true,"observations":1,"attempts":0,"production":false}
+# Subtest: L23 actual /api/refresh all retains public refresh but admits private observations only for editor
+ok 39 - L23 actual /api/refresh all retains public refresh but admits private observations only for editor
+  ---
+  duration_ms: 843.910654
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"all","role":"editor","publicRefresh":true,"observations":2,"attempts":0,"production":false}
+# Subtest: L23 actual /api/refresh pool retains public refresh but admits private observations only for editor
+ok 40 - L23 actual /api/refresh pool retains public refresh but admits private observations only for editor
+  ---
+  duration_ms: 783.910787
+  type: 'test'
+  ...
+# {"route":"/api/refresh","module":"pool","role":"editor","publicRefresh":true,"observations":1,"attempts":0,"production":false}
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9579.678117

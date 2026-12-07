@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "originalTasks": [
+    "A12",
+    "A21",
+    "L18"
+  ],
+  "baseCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "branch": "work/fayo-141-financial-repair-20261208",
+  "recordedAt": "2026-12-08T01:36:19.858998+08:00",
+  "timeZone": "Asia/Shanghai",
+  "scope": "repair reproduced original141 financial withdrawal and original candidate/council risk consumption defects",
+  "reusedUncommittedSourceRoot": "/workspace/scratch/33ed13d7c55d/fayo-141",
+  "fixtureOnly": true,
+  "sourceAuthenticityCertified": false,
+  "originalReader": true,
+  "originalHttp": true,
+  "originalWorker": true,
+  "originalNativePage": true,
+  "productionWrites": 0,
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/evolution-market-evidence.js",
+      "sha256": "d8aef337cf16c1fc6dbd18b85e3ce5949c3beef5f3d201ff0cdd97aec4645dac"
+    },
+    {
+      "path": "V6_BO/src/core/decision-evidence.js",
+      "sha256": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c"
+    },
+    {
+      "path": "V6_BO/src/core/decision-center.js",
+      "sha256": "105bddcdffd23e25d00c23daa2be12040d7cbc6f136f649a8d8ee9e75224c86d"
+    },
+    {
+      "path": "V6_BO/src/core/command-selection-view.js",
+      "sha256": "8a2c3d369faf6f1760d4e7f55370f1ad5af780f9d0440a39841294d9f0a20781"
+    },
+    {
+      "path": "V6_BO/public/nova/decision-view.mjs",
+      "sha256": "8fb096f8fe32c8ffb83127433c043ce5a85db4a70da1931d16982505b81cc81d"
+    },
+    {
+      "path": "V6_BO/tests/helpers/financial-selection-fixture.js",
+      "sha256": "09edaaeaf00e45ffee7168452bdf960e69d45385670c6401ea62d66f940bcf2d"
+    },
+    {
+      "path": "V6_BO/tests/fayo-financial-selection-repair.test.js",
+      "sha256": "a3fefcd9803726e0815d857ffb1e8f518d3ba27b98507487ec22f5647380ed34"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-financial-selection-browser-check.cjs",
+      "sha256": "96d9240b0889dd78e528cef0bd9900736c1774364c0c402a091e1c13b209f9e0"
+    }
+  ],
+  "testBatches": [
+    {
+      "file": "baseline-counterexamples.tap.gz",
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "uncompressedSha256": "b4e6492f8e398adc4e99eee4fc79d8d5572cf58e058d276a605b26387db22bec"
+    },
+    {
+      "file": "initial-repair-targeted.tap",
+      "tests": 39,
+      "pass": 39,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "http-first.tap",
+      "tests": 4,
+      "pass": 3,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "http-second.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "related-native.tap",
+      "tests": 156,
+      "pass": 156,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "testBatchCountsOverlap": true,
+  "browser": {
+    "complete": true,
+    "viewports": [
+      1440,
+      390
+    ],
+    "scenarios": 4,
+    "overflowPixels": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "loadedOriginalViewSha256": "8fb096f8fe32c8ffb83127433c043ce5a85db4a70da1931d16982505b81cc81d",
+    "externalRequests": [],
+    "browserWrites": [],
+    "pageErrors": [],
+    "consoleErrors": [],
+    "originalArchiveBytesPreserved": true,
+    "manualVisualReview": [
+      "financial-1440-initial-risk.png",
+      "financial-390-withdrawn-disclosure.png"
+    ],
+    "executable": "/tmp/chromium",
+    "version": "Chromium 143.0.7499.0"
+  },
+  "finalChecks": {
+    "syntaxChecks": "all eight source and harness files passed node --check",
+    "gitDiffCheck": "passed"
+  },
+  "boundaries": {
+    "tradingGateRelaxed": false,
+    "productionWeightsChanged": false,
+    "privateDataExposureAllowed": false,
+    "deploymentPerformed": false,
+    "formal141CountsChanged": false,
+    "fullIntegratedCiOwnedBy": "root integration",
+    "sharedBrowserCatalogUpdate": "pending root integration",
+    "entireOriginalTasksAutomaticallyAccepted": false
+  },
+  "evidenceFiles": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/README.md",
+      "sha256": "c4001cc96a31465394905b81e8d89ab3b4ea3a913e681e0c021da6f6359110fb",
+      "bytes": 5015
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/baseline-counterexamples.tap.gz",
+      "sha256": "e29cc1b2793ed17d521af1fa27f32e7317258ea86d2ca71c629af2fd639dc32d",
+      "bytes": 6743
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-1440-initial-risk.png",
+      "sha256": "9b33402971dccbf65e0787b6051ffe8d682de0e75a114e324f7244839c6441b6",
+      "bytes": 207164
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-1440-withdrawn-disclosure.png",
+      "sha256": "4d6f3c8ba5178ae5dca3a6827ca1ece6d3cf44b15dfdf377cf187153c9fc8c23",
+      "bytes": 206855
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-390-initial-risk.png",
+      "sha256": "16ff0ed58c1fe551b6529e3218ab12c605fa84a5971a5ec2f8ee9f97779f7cfc",
+      "bytes": 95248
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-390-withdrawn-disclosure.png",
+      "sha256": "98e136aa3e2ac65b8e4e3a10e4ff98f134d2696b04f9b78c10e98202de7bd6e0",
+      "bytes": 92024
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser/financial-browser.json",
+      "sha256": "58715c3c22e5cd7b746a13c3c17f0a267b7a9570497d3ec3958118596fdb648f",
+      "bytes": 5198
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/browser-launch-failure.json",
+      "sha256": "30936fa55b26b60ef93489cb22ac581ec14016cbe747e540d083c33cdca9111a",
+      "bytes": 353
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/http-first.tap",
+      "sha256": "83384cf2f9d9b70f1293f77234d49d3863658b117dc6c387dcdb494db57db4b0",
+      "bytes": 1905
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/http-second.tap",
+      "sha256": "a4a04c12038554a9c685cdd8b6723cfa08604c840421e6e2cd1ad59b3574a673",
+      "bytes": 1472
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/initial-repair-targeted.tap",
+      "sha256": "e564d1ba418bbef4f2f78f0d9f352e50ad9cfc275dea116236114979c0d8d624",
+      "bytes": 10694
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/related-native.tap",
+      "sha256": "773cc2db72e7df43b964cb462ccc69729bb720c5450073e8f01218d7f0fde534",
+      "bytes": 41396
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/financial/related-test-files.json",
+      "sha256": "7161bcf242db72340fd5bfc915787901c1b6a3d34ac8c177c148202fa04ef24d",
+      "bytes": 733
+    }
+  ]
+}

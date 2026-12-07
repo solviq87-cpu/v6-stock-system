@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "originalId": "A36",
+  "asOfShanghai": "2026-12-08T01:33:57.724493+08:00",
+  "sourceBaseline": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "scope": "repair-original-manual-holdings-and-daily-operations-gap",
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/daily-trade-review.js",
+      "bytes": 7128,
+      "sha256": "1d850bc13e2c020c23afe77c730e43dd58bfe3a915a3d56e33bec77b3d742def",
+      "gitBlob": "ada6a769e16e8b1b2c70942642809d078a57c66c"
+    },
+    {
+      "path": "V6_BO/src/core/manual-decision-loop.js",
+      "bytes": 34354,
+      "sha256": "27e8b50338a35d29bada8b05a5d5073d8c3b3bf8338a04e7db491c4d2b786848",
+      "gitBlob": "4ca38e20cfdc6cbff6b8c221f1360d82a31a2e06"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "bytes": 28097,
+      "sha256": "4b1a0ea30f58b84c552bd80715e14229764117065828e0687af2c30a3ebb293f",
+      "gitBlob": "e4f46fb84256f738b847ae04c5f68bb93d5f473c"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "bytes": 20972,
+      "sha256": "8c6e4209bfc4d22dff5c87bad3a6d7fed1e8a25ad7fcc30cf18a533d59902dea",
+      "gitBlob": "4f8d22df5e7b678b71df5330b11fc82f20fdc2f7"
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "bytes": 34022,
+      "sha256": "273f045e394ebcb08f76c558f304b7f793f18490bec226f24abaa7376dabe356",
+      "gitBlob": "d8fb1d7bcb927ae6e9308be7f332f4779aede54d"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+      "bytes": 11075,
+      "sha256": "58cfdc470a1630ca72f9d1124daefedd32ae26c37c1e303873412cf3910f201b",
+      "gitBlob": "1ecedee50b61fb41b2c72e37a2fa288f3111ce51"
+    },
+    {
+      "path": "V6_BO/tests/daily-trade-review.test.js",
+      "bytes": 12007,
+      "sha256": "606c688501d23902d71cebdfd4d6b7e97a548cbe22d09c99cabc94b3380c2cf5",
+      "gitBlob": "c3eeff6cfd3fb479d9a017804a4fdd5c1d2b0f54"
+    },
+    {
+      "path": "V6_BO/tests/daily-trade-review-http.test.js",
+      "bytes": 2939,
+      "sha256": "a0e545b5f4ce31f8df4d15ccd571112e15aa45218df4443414aa3e4faa9fab57",
+      "gitBlob": "dc3d876c86bb8c43a60adff44a4cacf58764d0e7"
+    },
+    {
+      "path": "V6_BO/tests/helpers/daily-trade-review-fixture.js",
+      "bytes": 2034,
+      "sha256": "4ecbdfdb2d8af76b4d53187424f4dd63fa792ae787e62d6fb54ab05a50993232",
+      "gitBlob": "400946265dd0cadb7cc24ef50b472b481ec55fda"
+    }
+  ],
+  "before": {
+    "log": "before.log",
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "reason": "original no-freeze dailyReview omitted the dated manual-account section"
+  },
+  "native": {
+    "command": "node --test --test-reporter=tap tests/daily-trade-review.test.js tests/daily-trade-review-http.test.js tests/manual-decision-loop.test.js tests/manual-decision-lock-conflict.test.js tests/manual-decision-loop-http.test.js tests/confirmed-participation-ledger.test.js tests/participation-manual-import.test.js tests/daily-pick-review.test.js tests/intelligent-linkage-daily-window-closeout.test.js tests/fayo-review-receipt-readback.test.js tests/fayo-l32-strategy-review-linkage.test.js tests/intelligent-linkage-review-case-index.test.js tests/stage4-observation-execution-http.test.js tests/fayo-signal-field-review.test.js tests/fayo-ux-acceptance-group1.test.mjs",
+    "cwd": "V6_BO",
+    "log": "related-final.tap",
+    "exitCode": 0,
+    "tests": 157,
+    "pass": 157,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "httpFinal": {
+    "command": "node --test --test-reporter=tap tests/daily-trade-review-http.test.js",
+    "log": "http-final.tap",
+    "exitCode": 0,
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "browser": {
+    "command": "V6_UI_BROWSER=/tmp/chromium node scripts/fayo-pick-review-browser.cjs ../docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser",
+    "cwd": "V6_BO",
+    "exitCode": 0,
+    "summary": {
+      "views": [
+        {
+          "route": "/",
+          "width": 1440,
+          "summaryClicks": 0,
+          "detailClicks": 1,
+          "outOfOrder": "selected day retained",
+          "failedPrivateRead": "isolated card failure",
+          "external": [],
+          "writes": [],
+          "manualNoFreeze": {
+            "day": "2026-11-19",
+            "code": "600099",
+            "openingQuantity": 100,
+            "closingQuantity": 60,
+            "realizedPnlCents": 3500,
+            "visibleOperations": 1,
+            "selectedCount": null,
+            "paperStatus": "time-unverifiable"
+          }
+        },
+        {
+          "route": "/m",
+          "width": 390,
+          "summaryClicks": 0,
+          "detailClicks": 1,
+          "outOfOrder": "selected day retained",
+          "failedPrivateRead": "isolated card failure",
+          "external": [],
+          "writes": [],
+          "manualNoFreeze": {
+            "day": "2026-11-19",
+            "code": "600099",
+            "openingQuantity": 100,
+            "closingQuantity": 60,
+            "realizedPnlCents": 3500,
+            "visibleOperations": 1,
+            "selectedCount": null,
+            "paperStatus": "time-unverifiable"
+          }
+        }
+      ],
+      "hash": "9f1a359ef87d87d90acf36b81fb5937ad6375f2e7cafeb8e40e328b2d4f6d0ba"
+    },
+    "screenshotsVisuallyReviewed": [
+      "browser/manual-no-freeze-390.png",
+      "browser/manual-no-freeze-1440.png"
+    ],
+    "scope": "original HTTP and worker in isolated native server, real Chromium, synthetic journal data; no physical-device or production certification"
+  },
+  "static": {
+    "nodeSyntaxChecks": [
+      "V6_BO/src/core/daily-trade-review.js",
+      "V6_BO/src/core/manual-decision-loop.js",
+      "V6_BO/src/core/daily-pick-review.js",
+      "V6_BO/src/server/research-workspace-job.js",
+      "V6_BO/public/nova/daily-pick-review.mjs",
+      "V6_BO/scripts/fayo-pick-review-browser.cjs"
+    ],
+    "exitCode": 0,
+    "gitDiffCheck": true
+  },
+  "preservedDeferredSource": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/DEFERRED_SOURCE.patch.gz",
+    "sha256": "486dcffab77e496efbb58599e1f048b4e6cfa223173934a1c5e91530dec9cc4b",
+    "modified": false,
+    "reuse": "reviewed original daily-trade-review and dated manual projection; added original reader/UI integration and explicit unknown guards"
+  },
+  "fixtureFailurePreserved": {
+    "log": "unit-first.tap",
+    "tests": 7,
+    "pass": 6,
+    "fail": 1,
+    "reason": "new synthetic selected cohort lacked the original historical calendar parameter",
+    "resolution": "explicit historical synthetic calendar passed through original freezeBoard; production calendar guard unchanged"
+  },
+  "boundaries": {
+    "formal141StatusChanged": false,
+    "fullA36Closed": false,
+    "paperHistoricalFullLedger": "time-unverifiable",
+    "manualBrokerVerified": false,
+    "marketValueAndUnrealizedPnl": "unknown-no-dated-market-evidence",
+    "productionDeployed": false,
+    "accountWrites": false,
+    "notificationsSent": false,
+    "newFees": false,
+    "selectedDenominatorChanged": false
+  },
+  "evidenceFiles": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/README.md",
+      "bytes": 3943,
+      "sha256": "be815112e66dfa99e225186f61fe6b4d29ead265188bf98253b8299c48a83c1b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/before.log",
+      "bytes": 1075,
+      "sha256": "24fdd7df0a58f92b4a5f4704d831ec3fb2c8a44160d43eb94758841e151c2a17"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/manual-no-freeze-1440.png",
+      "bytes": 73810,
+      "sha256": "12de6a4f0221234ac8b450f6e30a324b3e59b0d2bfb3c7878209ba4c34651433"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/manual-no-freeze-390.png",
+      "bytes": 69521,
+      "sha256": "f5b6068a190da7aaa789d896a02bebfa8486653b9daa2fbe7287c5819691b04d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/逐股复盘-1440.png",
+      "bytes": 334661,
+      "sha256": "5089b3d2c011c425ffee9412a5f47c508998ff4c03958e17be637160e3856312"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/逐股复盘-390.png",
+      "bytes": 318177,
+      "sha256": "fe7edf0ea8fad8de78280624e129359e9be902377a5a831c87a2d7220373c39f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser/隔离逐股复盘.json",
+      "bytes": 8926,
+      "sha256": "7b12375e89d770961f2b6fe032a9d070cbdb05318aa7d0f5977d76a6889d4616"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/browser.log",
+      "bytes": 820,
+      "sha256": "538275ffd0b901183f280bf765fc5f69d6b00180dc4b4500ac9fa378140be5a4"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/http-final.tap",
+      "bytes": 418,
+      "sha256": "7382e91ac14025662dcce3624d8d4977f1b03558d8b9a37e0b2b1917dbc98808"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/related-final.tap",
+      "bytes": 41403,
+      "sha256": "3b6383880698de924539aebabfdf685197e6983d87b796e96363c8b69965875f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/related-first.tap",
+      "bytes": 41409,
+      "sha256": "5d9a59b0bc87d569038b83c90eadf1db6ebe723912c5aee850b0d552c816a136"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/unit-after-calendar.tap",
+      "bytes": 2135,
+      "sha256": "9ec9433ffd53d82b44aa35bd1826204116baaf48ff3c55306145262f700cfe8e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A36/unit-first.tap",
+      "bytes": 2973,
+      "sha256": "85725e6543e7f76205753366d39328ee464b0f43d9f95ebe5b440d27a6fbf07e"
+    }
+  ]
+}

@@ -211,7 +211,7 @@ function totals(plan) {
     deviations: [...new Set(deviations)],
   };
 }
-function project(events, asOf=Date.now()) {
+function project(events, asOf=Date.now(), {activityCutoff=asOf}={}) {
   const plans = new Map();
   for (const e of events) {
     if (e.kind !== 'manual-loop' || e.data?.schemaVersion !== 1)
@@ -300,9 +300,16 @@ function project(events, asOf=Date.now()) {
     } else fail('闭环历史动作无效', 'LOOP_INTEGRITY');
   }
   const allPlans=[...plans.values()];
+  // A dated review separates the original journal's knowledge prefix from the
+  // time of the executions. Later fills cannot become yesterday's holdings;
+  // a later correction changes only a later, explicitly identified prefix.
+  if(activityCutoff!==asOf)for(const p of allPlans){
+    p.fills=p.fills.filter(f=>f.executedAt<=activityCutoff);
+    p.adjustments=p.adjustments.filter(a=>a.effectiveAt<=activityCutoff);
+  }
   for(const p of allPlans)p.fills.sort((a,b)=>a.executedAt-b.executedAt ||
     (p.fillMeta[a.id]?.sequence||0)-(p.fillMeta[b.id]?.sequence||0));
-  const projection=projectConfirmedPositions(allPlans,{asOf});
+  const projection=projectConfirmedPositions(allPlans,{asOf:activityCutoff});
   for (const p of allPlans) {
     const derived=projection.planTotals[p.id];
     p.totals = p.participationPlan ? {quantity:derived.quantity,buyCents:derived.buyCents,sellCents:derived.sellCents,
@@ -383,6 +390,13 @@ function view(root, options = {}) {
     },
     ...FLAGS,
   };
+}
+function readPeriod(root,{from,through,asOf=Date.now()}={}){
+  if(![from,through,asOf].every(n=>Number.isSafeInteger(n)&&n>0)||from<=1||from>through||through>asOf)
+    fail('人工复盘日期或知晓时点无效','LOOP_INPUT');
+  const receipt=S.readEventReceipt(root,{asOf});
+  return {receipt,opening:project(receipt.rows,asOf,{activityCutoff:from-1}),
+    closing:project(receipt.rows,asOf,{activityCutoff:through})};
 }
 function protocol(v, now) {
   object(v, ['trainEnd', 'validationEnd', 'holdoutEnd', 'gates']);
@@ -768,4 +782,4 @@ function execute(root, input, options = {}) {
     ...FLAGS,
   };
 }
-module.exports = { FLAGS, view, execute, totals, participationInput };
+module.exports = { FLAGS, view, readPeriod, execute, totals, participationInput };
