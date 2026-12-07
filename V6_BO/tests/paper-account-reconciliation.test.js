@@ -136,3 +136,18 @@ test('rejects null, blank, fractional, boolean and string timestamps without coe
     assert.ok(r.errors.some(e => e.includes('有效非负整数时间戳')));
   }
 });
+
+test('A26/L31 oversold evidence does not credit cash or consume a partial FIFO lot', () => {
+  const x = sample(); x.trades[1].shares = 1200;
+  const before = JSON.stringify(x);
+  const r = reconcilePaperAccount(x);
+  assert.equal(r.ok, false); assert.equal(r.complete, false); assert.equal(r.invalidTrades, 1);
+  assert.equal(r.cash.rebuilt, 89995); assert.equal(r.realized.rebuilt, 0);
+  const position = r.positions.differences.find(p => p.symbol === '600001');
+  assert.equal(position.expectedShares, 1000); assert.equal(position.expectedBasis, 10005);
+  assert.equal(JSON.stringify(x), before);
+  x.trades.push({ t: 3, side: 'SELL', code: '600001', shares: 400, amount: 4400, fee: 5 });
+  const next = reconcilePaperAccount(x);
+  assert.equal(next.complete, false); assert.equal(next.cash.rebuilt, 94390);
+  assert.equal(next.realized.rebuilt, 393); assert.equal(next.positions.differences.length, 0);
+});

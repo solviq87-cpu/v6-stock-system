@@ -61,3 +61,12 @@ test('original A17 A23 A28 A39 A44 A45 share registered routes and cannot activa
   assert.equal(report.candidates[27].sourceRoutes.filter(r=>r.upstreamGroup==='yahoo-finance').length,2);
  }
 });
+
+test('B11 repository clone suffix and case aliases cannot register a second candidate',()=>{
+ const c=build();
+ c.candidates[0].upstreamHint='https://github.com/Example/Research';
+ c.candidates[1].upstreamHint='https://github.com/example/research.git';
+ assert.throws(()=>validateInventory(c,routes),/Duplicate candidate repository/);
+ c.candidates[1].upstreamHint='https://github.com/example/research-other.git';
+ assert.doesNotThrow(()=>validateInventory(c,routes));
+});

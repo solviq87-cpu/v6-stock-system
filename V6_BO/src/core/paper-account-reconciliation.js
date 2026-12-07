@@ -6,6 +6,7 @@
  * then compares them with the account snapshot. It never mutates either input.
  */
 const DEFAULT_TOLERANCE = 0.02;
+const { isProxy } = require('node:util').types;
 // Monetary evidence must remain representable as safe integer cents. An
 // unrepresentable calculation is unknown, never a complete reconciliation.
 const round2 = n => {
@@ -22,14 +23,14 @@ const nonnegativeMoney = n => { const v = monetary(n); return v !== null && v >=
 // Object.prototype.toString consults Symbol.toStringTag, which may invoke a
 // caller-supplied getter. Reject tagged records before classification.
 function record(v) {
-  if (v === null || typeof v !== 'object') return false;
+  if (v === null || typeof v !== 'object' || isProxy(v)) return false;
   for (let p = v; p !== null; p = Object.getPrototypeOf(p)) {
-    if (Object.getOwnPropertyDescriptor(p, Symbol.toStringTag)) return false;
+    if (isProxy(p) || Object.getOwnPropertyDescriptor(p, Symbol.toStringTag)) return false;
   }
   return Object.prototype.toString.call(v) === '[object Object]';
 }
 function own(o, k) {
-  const d = o == null ? undefined : Object.getOwnPropertyDescriptor(o, k);
+  const d = o == null || isProxy(o) ? undefined : Object.getOwnPropertyDescriptor(o, k);
   return d && Object.hasOwn(d, 'value') ? d.value : undefined;
 }
 // An explicitly supplied missing or conflicting alias is invalid evidence.
@@ -68,7 +69,7 @@ function reconcilePaperAccount(input = {}) {
   const initialCash = nonnegativeMoney(own(input, 'initialCash'));
   const account = own(input, 'account');
   const rawTrades = own(input, 'trades');
-  const trades = Array.isArray(rawTrades) ? rawTrades : null;
+  const trades = !isProxy(rawTrades) && Array.isArray(rawTrades) ? rawTrades : null;
   const rawTolerance = own(input, 'tolerance');
   const tolerance = finite(rawTolerance) ? Math.max(0, Number(rawTolerance)) : DEFAULT_TOLERANCE;
   const actualPositions = own(account, 'positions');
@@ -116,6 +117,12 @@ function reconcilePaperAccount(input = {}) {
       lots.set(code, queue);
       quantities.set(code, totalShares);
     } else {
+      // An unsupported sale is a failed evidence row, not a partial fill.
+      // Do not credit its proceeds or consume FIFO lots before checking quantity.
+      const available = quantities.get(code) || 0;
+      if (shares > available) {
+        invalidTrades++; errors.push(`第${i + 1}笔卖出超过可追溯买入数量 ${shares - available} 股`); continue;
+      }
       const credit = round2(amount - fee);
       const nextCash = credit !== null ? round2(cash + credit) : null;
       if (nextCash === null) { failArithmetic(i); break; }
