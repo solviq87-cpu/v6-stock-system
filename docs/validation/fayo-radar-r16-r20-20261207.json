@@ -179,5 +179,186 @@
       "appliesToCombinedCandidate": false
     },
     "finalCommitGate": "Use PR #829 exact final head, completed workflows and current merge tree; prior candidate CI is not inherited."
+  },
+  "originalPriceRepairAndSoftwareClosure": {
+    "baseline": "f51925be23903a18a1f34a5bb8a35f2df1a4a670",
+    "integrationBase": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+    "sourceBlobs": {
+      "V6_BO/em.js": "e7b5d4739e299daf928b7414269e271b5889460b",
+      "V6_BO/analysis.js": "46ed94c9026ac830ab5ef2c51c3d91dc9f7a0d02",
+      "V6_BO/src/strategy/opportunity-observations.js": "5292479dd56d901f4a3bf993bc0420812eccf99e",
+      "V6_BO/src/core/native-technical-pattern-evidence.js": "7ffe1078f85345cbd3084ed04a7fd000a5d1e154",
+      "V6_BO/src/core/radar-next-session-review.js": "f4cd8dae1af9919eda1c2efe5b03801185f0619d",
+      "V6_BO/public/nova/native-pattern-readout.mjs": "a945617cdb97c41878fdca3ad3fd442ae6f58d8b",
+      "V6_BO/public/nova/radar-receipt-view.mjs": "37dbb59207434114cadfe72a1c7b466413206dcf",
+      "V6_BO/public/sw.js": "0304f783efba0ddc67eaa8c1886619c8011b7b4b",
+      "V6_BO/scripts/fayo-opportunity-radar-browser-check.js": "9c17612e057842f919dcc18a1022fc2990bc1fb9"
+    },
+    "defects": [
+      {
+        "area": "Eastmoney original spot anchor",
+        "before": {
+          "tests": 4,
+          "passed": 3,
+          "failed": 1,
+          "actual": "original-anchor-unknown",
+          "expected": "pending-close"
+        },
+        "afterTargeted": {
+          "tests": 31,
+          "passed": 31,
+          "failed": 0
+        }
+      },
+      {
+        "area": "raw next-session OHLC hidden by unknown attribution",
+        "before": {
+          "targetPrices": [
+            10,
+            12,
+            9,
+            11
+          ],
+          "status": "corporate-action-unknown",
+          "displayedPrices": null
+        },
+        "after": {
+          "priceObservation": [
+            10,
+            12,
+            9,
+            11
+          ],
+          "status": "corporate-action-unknown",
+          "observed": 0,
+          "unknown": 1,
+          "performanceStillUnknown": true,
+          "newScheduler": false
+        }
+      },
+      {
+        "area": "historical metadata and strong predicate receipt",
+        "before": {
+          "tests": 47,
+          "passed": 26,
+          "failed": 21
+        },
+        "withdrawalAliasesBefore": {
+          "tests": 50,
+          "passed": 47,
+          "failed": 3
+        },
+        "afterTargeted": {
+          "tests": 116,
+          "passed": 116,
+          "failed": 0
+        },
+        "originalFormulaChanged": false,
+        "rawDrawdownBoundaryChecks": [
+          0.1999,
+          0.2,
+          0.200000001,
+          0.2004
+        ]
+      }
+    ],
+    "combinedLocal": {
+      "nativeFiles": 40,
+      "nativeTests": 442,
+      "passed": 442,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "webTests": 43,
+      "webPassed": 43,
+      "trackedWebBuildUnchanged": true,
+      "sourceBaseAtRun": "f51925be23903a18a1f34a5bb8a35f2df1a4a670"
+    },
+    "browser": {
+      "runtime": "Playwright1.57.0 / Chromium143.0.7499.0",
+      "workspaceViewports": [
+        1440,
+        390
+      ],
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "workspaceJourneys": 4,
+      "priceOnlyUnknownPerformance": true,
+      "latePriceReceiptDiscarded": true,
+      "viewerResearchRequests": 0,
+      "workspaceExternalRequests": 0,
+      "workspaceWrites": 0,
+      "pageErrors": [],
+      "patternReadoutViewports": [
+        1366,
+        390
+      ],
+      "patternReadoutCases": 12,
+      "patternPageErrors": 0,
+      "scope": "isolated original runtime and filesystem; local synthetic transport and presentation GET; no production delivery"
+    },
+    "independentReview": {
+      "priceObservationGateOrdering": "passed",
+      "historyCacheAndStrongPredicate": "passed",
+      "originalAnalysisExceptAddedFieldDeepEqual": true,
+      "blockingFindings": []
+    },
+    "closure": {
+      "earliestScopeCommit": "fa56b18409a6746e7a41814b6e3555d25f5c5658",
+      "earliestScopeBlob": "17a20ce967c690a257933d7ffc3652717227a3ab",
+      "notClaimedAsUserVerbatim": true,
+      "previousFormal": 12,
+      "existingSoftwareNowMapped": 20,
+      "afterExactCiAndSameTreeMerge": 21,
+      "engineeringEvidence": 23,
+      "existingSoftwareClosures": [
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R20",
+        "R21",
+        "R22"
+      ],
+      "newRepairClosure": [
+        "R19"
+      ],
+      "remaining": [
+        "R12",
+        "R13",
+        "R24"
+      ],
+      "r21ExistingCi": {
+        "run": 47773394211,
+        "job": 146475164357,
+        "checkout": "a2eb70ea0895cb3422c5d97b99e41283ec319d20",
+        "tap": [
+          6107,
+          6108,
+          8600,
+          8601,
+          10916,
+          10917,
+          11073,
+          11074,
+          11078,
+          11154,
+          11155,
+          11156,
+          11157
+        ]
+      },
+      "gate": "new exact candidate CI, reviews and same-tree normal merge; final PR receipt is authoritative"
+    },
+    "productionDeployed": false,
+    "serviceRestarted": false,
+    "realExternalDelivery": false,
+    "realTrade": false,
+    "newPaidServices": 0,
+    "other141And41LedgersChanged": false
   }
 }

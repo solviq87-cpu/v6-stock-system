@@ -59,7 +59,7 @@ function projectNativeTechnicalPatterns({stock,rows}={}){
    row('analysis/strong-trend-shape','强势趋势原形态条件','analysis.trendPoolCheck/strongOk',t,tResult?.strongOk,
     tResult?{nativeChannel:tResult.channel,selectedStrongChannel:tResult.channel==='强势',
      ma20up:tResult.ma20up,aboveMa10:tResult.aboveMa10,partBull:tResult.partBull,
-     drawdownPctRounded:tResult.dd60,limitGeneCount:tResult.zt60,limitStreak:tResult.lb,
+     drawdownPctRounded:tResult.dd60,drawdownRatio:tResult.dd60Ratio,limitGeneCount:tResult.zt60,limitStreak:tResult.lb,
      hiWindow:tResult.hi60Win,geneWindow:tResult.zt60Win,formalPoolAdmission:null}:null,
     !name||unlimited?'原证券名称或限幅身份不足':null)
   ],

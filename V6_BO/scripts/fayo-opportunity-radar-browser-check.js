@@ -24,7 +24,7 @@ setInterval(async()=>{
 // These additional deterministic responses exercise the full native workspace
 // DOM, including late reads. They are synthetic presentation evidence, not a
 // provider, production scheduling or receiving-device delivery certification.
-function workspaceSamples(root,now){
+async function workspaceSamples(root,now){
  const {createOpportunityRadar}=require('../src/server/opportunity-radar');
  const {createRadarPublicationCoverage}=require('../src/core/radar-publication-coverage');
  const {projectRadarStrategyCohort}=require('../src/core/radar-strategy-cohort');
@@ -63,7 +63,25 @@ function workspaceSamples(root,now){
    return {scope:'editor-original-radar-next-session',day,code,asOf:now,status:'available',rootCount:1,observedCount:missing?0:1,rows:[x],canTrade:false};
   }});
  }
- function nextSession(missing=false){
+ // Use the original parser, observation/journal writers and next-session
+ // reader for the price-only receipt. The byte transport is a local fixture;
+ // it supplies no company-action metadata and never contacts a provider.
+ const target='2026-11-23',workspaceRoot=path.join(root,'price-only-workspace');
+ const history=await require('../src/core/public-stock-history').fetchPublicStockHistory({symbol:code,provider:'tencent',historyDays:120},
+  {now:()=>now,requestJson:async()=>({raw:Buffer.from(JSON.stringify({code:0,data:{['sh'+code]:{
+   day:[[target,'10','11','12','9','90']],qt:{['sh'+code]:['1','公开回执样本',code]}}}}))})});
+ assert.equal(history.status,'observed-unverified');assert.equal(history.stock.bars[0].corporateAction,undefined);
+ const observation=require('../src/core/stock-observation-store').retainStockObservation(path.join(root,'price-only-observations'),
+  {stock:history.stock,observedAt:history.retrievedAt});
+ require('../src/core/research-workspace-store').appendEvent(workspaceRoot,'analysis',{
+  asOf:now,symbol:code,provider:history.provider,priceBasis:history.priceBasis,
+  observationHash:observation.observationHash,bars:observation.stock.bars},{requestId:'radar_browser_original_prices',now});
+ const priceOnlyReceipt=require('../src/core/radar-next-session-review').readRadarNextSessionReview({
+  root:path.join(root,historyDay),workspaceRoot,day:historyDay,code,now});
+ assert.equal(priceOnlyReceipt.rows[0].status,'corporate-action-unknown');assert.equal(priceOnlyReceipt.observedCount,0);
+ assert.deepEqual(priceOnlyReceipt.rows[0].priceObservation.ohlc,{open:10,high:12,low:9,close:11});
+ function nextSession(missing=false,priceOnly=false){
+  if(priceOnly)return priceOnlyReceipt;
   const id=hash(2),result={schemaVersion:1,scope:'editor-original-radar-next-session',day:historyDay,code,asOf:now,
    status:'available',rootCount:1,observedCount:missing?0:1,basis:'first-discovery-to-next-session-close-gross-price-change',
    returnPct:null,netReturn:null,realizedProfit:null,rankingModified:false,canTrade:false,
@@ -78,12 +96,12 @@ function workspaceSamples(root,now){
 
 async function checkRadarWorkspace(browser,f,out,errors){
  const origin='http://127.0.0.1:'+f.port,now=Date.now()+offset;
- const samples=workspaceSamples(path.join(f.tmp,'workspace-presentation'),now);
+ const samples=await workspaceSamples(path.join(f.tmp,'workspace-presentation'),now);
  const snapshots={edit:(await f.request('/api/state')).body,view:(await f.request('/api/state','GET',null,f.viewerToken)).body};
  const results=[];
  for(const width of [1440,390])for(const role of ['edit','view']){
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
-  const reads=[],writes=[],external=[];let missing=false,holdNext=null,held=null,captured=null;
+  const reads=[],writes=[],external=[];let missing=false,priceOnly=false,holdNext=null,held=null,captured=null;
   function hold(view){holdNext=view;let timer;
    const arrived=new Promise((resolve,reject)=>{captured=()=>{clearTimeout(timer);resolve();};timer=setTimeout(()=>reject(Error('radar research request was not observed: '+view)),8000);});
    return arrived;
@@ -103,7 +121,7 @@ async function checkRadarWorkspace(browser,f,out,errors){
    if(url.pathname==='/api/opportunity-radar'&&url.searchParams.has('view')){
     const view=url.searchParams.get('view');reads.push({view,day:url.searchParams.get('day'),code:url.searchParams.get('code'),method:request.method()});
     assert.equal(role,'edit','viewer must not request editor-only radar research');assert.equal(request.method(),'GET');
-    const result=view==='strategy-cohort'?samples.cohort(missing):samples.nextSession(missing);
+    const result=view==='strategy-cohort'?samples.cohort(missing):samples.nextSession(missing,priceOnly);
     if(holdNext===view){holdNext=null;held={route,result};captured();captured=null;return;}
     return route.fulfill({json:{ok:true,result}});
    }
@@ -160,6 +178,14 @@ async function checkRadarWorkspace(browser,f,out,errors){
     assert.equal(await cohort.locator('p').filter({hasText:/^第[0-9]+名 · /}).count(),0);
     await row.getByRole('button',{name:'读取本股次日复盘',exact:true}).click();await review.getByText(/原日线缺失/).waitFor();
     assert.ok(!(await review.innerText()).includes('0.00%'));
+    missing=false;priceOnly=true;
+    await row.getByRole('button',{name:'读取本股次日复盘',exact:true}).click();
+    await review.getByText(/原开\/高\/低\/收 10\.00\/12\.00\/9\.00\/11\.00/).waitFor();
+    const priceText=await review.innerText();assert.ok(priceText.includes('公司行为证据未知'));
+    assert.ok(priceText.includes('原供应商 tencent'));assert.ok(priceText.includes('不计入价格变化战绩'));
+    assert.ok(priceText.includes('已取得价格变化 0'));assert.ok(priceText.includes('未知 1'));
+    assert.ok(!priceText.includes('0.00%'));assert.ok(!priceText.includes('次日最大有利/不利幅度'));
+    if(out)await review.screenshot({path:path.join(out,'price-only-edit-'+width+'.png')});
     missing=false;const cohortArrived=hold('strategy-cohort');
     await cohort.getByRole('button',{name:'读取跨日战绩',exact:true}).click();await cohortArrived;await cohort.getByText(/正在读取 .* 原档案/).waitFor();assert.ok(held);
     await cohort.getByLabel('跨日战绩股票代码',{exact:true}).fill('600999');
@@ -171,13 +197,15 @@ async function checkRadarWorkspace(browser,f,out,errors){
     const reviewArrived=hold('next-session-review');await row.getByRole('button',{name:'读取本股次日复盘',exact:true}).click();await reviewArrived;await review.getByText(/正在读取原复盘/).waitFor();assert.ok(held);
     await panel.getByRole('button',{name:'返回当日机会',exact:true}).click();await progress.waitFor();await release();
     assert.ok((await review.innerText()).includes('未发起请求'));assert.ok(!(await review.innerText()).includes('次日最大有利'));
+    assert.ok(!(await review.innerText()).includes('原开/高/低/收'),'a late price-only receipt must not survive a changed radar day');
     assert.ok((await cohort.innerText()).includes('未发起请求'));
    }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'full radar workspace must fit '+width+'px');
    assert.deepEqual(writes,[],'the added read-only journey must not write or send');assert.deepEqual(external,[]);
    if(out)await panel.screenshot({path:path.join(out,'workspace-'+role+'-'+width+'.png')});
    results.push({width,role,scope:'synthetic core receipts and intercepted local GET; native full-workspace DOM',reads,
-    publicationProgress:true,runtimeLog:true,historicalDateClears:true,editorResearch:role==='edit',viewerResearchHidden:role==='view',externalRequests:0,writes:0});
+    publicationProgress:true,runtimeLog:true,historicalDateClears:true,editorResearch:role==='edit',viewerResearchHidden:role==='view',
+    priceOnlyUnknownPerformance:role==='edit',priceOnlyLateReceiptDiscarded:role==='edit',externalRequests:0,writes:0});
   }catch(error){
    if(out){await page.screenshot({path:path.join(out,'workspace-failed-'+role+'-'+width+'.png'),fullPage:true});
     fs.writeFileSync(path.join(out,'workspace-failed-'+role+'-'+width+'.json'),JSON.stringify({message:error.message,reads,writes,external,body:await page.locator('body').innerText()},null,2));}

@@ -343,7 +343,9 @@ function normalizeStock(d, receipt) {
   const price = numeric('f2');
   if (d.f124 != null && d.f124 !== '-' && quoteAt === null)
     (fieldIssues ||= {}).f124 = Array.isArray(d.f124) ? 'array' : typeof d.f124;
-  const observation = batchQuoteAtPublication({price,quoteSource:'eastmoney',quoteAt,receivedAt,canTrade:true},receivedAt);
+  // These are original spot prices, as in the Tencent batch adapter. Preserve
+  // that basis at ingestion so later radar reviews can freeze the original price.
+  const observation = batchQuoteAtPublication({price,quoteSource:'eastmoney',priceBasis:'unadjusted',quoteAt,receivedAt,canTrade:true},receivedAt);
   return {
     code: d.f12, name: d.f14,
     price, pct: numeric('f3'),
