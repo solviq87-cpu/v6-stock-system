@@ -63,6 +63,47 @@ test('B34 actual batched quote consumer merges twelve callers into one TLS reque
  packets[0].bytes.fill(0);assert.notDeepEqual(packets[0].bytes,packets[1].bytes);assert.equal(f.g.measure(tx).crossProcessStartBudget,false);
  receipt(t,f,tx,{logicalInflight:logical});
 });
+test('B09 equivalent Tencent member sets reuse one physical request while full and summary contracts stay separate',async t=>{
+ const f=await fixture(t);
+ const inputs=[tx,'https://qt.gtimg.cn/q=bj430047,sz000001,sh600000','https://qt.gtimg.cn/q=sz000001,sh600000,bj430047,sz000001'];
+ const packets=await Promise.all(inputs.map(url=>f.api.requestQuoteBytes(url,{withReceipt:true})));
+ assert.equal(f.wire.length,1,'member order and repetitions do not change the quote contract');
+ assert.equal(new Set(packets.map(p=>p.receivedAt)).size,1);
+ packets[0].bytes.fill(0);assert.notDeepEqual(packets[0].bytes,packets[1].bytes);
+ await f.api.requestQuoteBytes('https://qt.gtimg.cn/q=s_sh600000,s_sz000001,s_bj430047');
+ assert.equal(f.wire.length,2,'summary and full quote records are distinct contracts');
+ assert.equal(f.g.measure(tx).transports['node-https'].attempts,2);
+ t.diagnostic(JSON.stringify({task:'B09',scope:'original-process-loopback-only',logicalCalls:4,physicalRequests:2,crossProcessReuse:false}));
+});
+test('B09 original price and funds consumers share equivalent member sets with actual TLS counts and detached rows',async t=>{
+ const f=await fixture(t,{respond(req,res){
+  res.setHeader('Content-Type','application/json');
+  res.end(JSON.stringify({data:{diff:['000001','600000'].map((code,i)=>({f12:code,f2:10+i,f124:Math.floor(Date.now()/1000),f62:i}))}}));
+ }});
+ const inputs=[['000001','600000'],['600000','000001'],['600000','000001','600000']];
+ const quotes=await Promise.all(inputs.map(codes=>f.api.fetchBatchSnapshot(codes)));
+ assert.equal(f.wire.length,1);
+ for(let i=0;i<quotes.length;i++)assert.deepEqual(Array.from(quotes[i],r=>r.code),[...new Set(inputs[i])]);
+ assert.equal(quotes[0][0].receivedAt,quotes[1][1].receivedAt);
+ quotes[0][0].price=900;assert.equal(quotes[1][1].price,10);
+ const funds=await Promise.all(inputs.map(codes=>f.api.fetchBatchFlowEM(codes)));
+ assert.equal(f.wire.length,2,'price and funds field sets remain separate requests');
+ for(let i=0;i<funds.length;i++)assert.deepEqual(Array.from(funds[i],r=>r.code),[...new Set(inputs[i])]);
+ assert.equal(funds[0][0].today,0);funds[0][0].today=999;assert.equal(funds[1][1].today,0);
+ assert.equal(f.g.measure(em).transports['node-https'].attempts,2);
+ t.diagnostic(JSON.stringify({task:'B09',scope:'original-process-loopback-only',logicalCalls:6,physicalRequests:2,crossProcessReuse:false}));
+});
+test('B09 equivalent funds scopes keep canonical chunk boundaries and each caller original order',async t=>{
+ const f=await fixture(t,{respond(req,res){
+  const codes=new URL(req.url,'https://localhost').searchParams.get('secids').split(',').map(v=>v.slice(2));
+  res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data:{diff:codes.map(code=>({f12:code,f62:0}))}}));
+ }});
+ const codes=Array.from({length:105},(_,i)=>String(600000+i));
+ const [a,b]=await Promise.all([f.api.fetchBatchFlowEM(codes),f.api.fetchBatchFlowEM([...codes].reverse())]);
+ assert.equal(f.wire.length,2,'two original 100-member chunks, independent of consumer ordering');
+ assert.deepEqual(Array.from(a,r=>r.code),codes);assert.deepEqual(Array.from(b,r=>r.code),[...codes].reverse());
+ assert.ok([...a,...b].every(r=>r.today===0));assert.equal(f.g.measure(em).transports['node-https'].attempts,2);
+});
 test('B34 real native requests obey the original 1000ms supplier start interval across concurrent aliases',async t=>{
  const f=await fixture(t,{minIntervalMs:1000});
  await Promise.all([f.api.get(em+'/1'),f.api.get('https://push2his.eastmoney.com/test/2'),f.api.get(em+'/3')]);

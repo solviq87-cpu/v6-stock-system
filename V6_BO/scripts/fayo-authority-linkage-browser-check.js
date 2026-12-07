@@ -2,8 +2,13 @@
 // Real nova entry points and SSE; isolated synthetic transport only.
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
+const {dashboardView}=require('../src/core/dashboard-view');
 const fixture=require('./fayo-browser-check'),{server}=fixture;
 const fallback=server.listeners('request')[0],streams=new Set();let stream=null,learning=17,learningReads=0,stateReads=0,pushVersion=1,historyReads=0,quantFailed=false,quantIncomplete=false;
+let priceEvidence=null;
+function priceDashboard(){
+ return dashboardView({stocksAt:priceEvidence.publishedAt,stocks:[priceEvidence.current],candidatePool:[priceEvidence.record]},null,Date.now());
+}
 server.removeAllListeners('request');
 server.on('request',(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
@@ -16,7 +21,11 @@ server.on('request',(req,res)=>{
  }
  if(path==='/api/state'){
   stateReads++;const value=fixture.state();value.snapshotSchemaVersion=1;value.sessionRole='edit';value.marketClock={day:fixture.phase==='empty'?'2026-11-15':'2026-11-13',trading:false};value.pushLogRevision={boot:1,revision:pushVersion};
+  if(priceEvidence)value.dashboard=priceDashboard();
   res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(value));return;
+ }
+ if(path==='/api/quant-picks'&&priceEvidence){
+  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,items:[priceEvidence.record],count:1,completeForScope:true,asOf:priceEvidence.publishedAt,snapshotDay:priceEvidence.day}));return;
  }
  if(path==='/api/quant-picks'&&quantIncomplete){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,items:[],snapshotDay:'2026-11-13',snapshotRetained:true,isSnapshot:true,...(typeof quantIncomplete==='object'?quantIncomplete:{})}));return;}
  if(path==='/api/quant-picks'&&quantFailed){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:false,error:'合成策略读取暂不可用'}));return;}
@@ -26,7 +35,7 @@ server.on('request',(req,res)=>{
  }
  fallback(req,res);
 });
-const emit=type=>{assert.ok(stream);stream.write(`event: ${type}\nid: fayo1-${crypto.randomUUID()}\ndata: {}\n\n`);};
+const emit=type=>{assert.ok(streams.size);for(const target of streams)target.write(`event: ${type}\nid: fayo1-${crypto.randomUUID()}\ndata: {}\n\n`);};
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;const cases=[];
  try{
@@ -77,6 +86,36 @@ const emit=type=>{assert.ok(stream);stream.write(`event: ${type}\nid: fayo1-${cr
    cases.push({width,kind:'push result, missed-event recovery and unrelated-event isolation',pushUpdateReads:1,unrelatedHistoryReads:0,deviceConfirmed:false});
    await context.close();
   }
-  console.log(JSON.stringify({scope:'actual nova app, synthetic HTTP/SSE, not physical-device or production verification',browser:browser.version(),cases,stateReads,learningReads,historyReads},null,2));
+  // Two independent browser stores consume the same committed backend
+  // projection. The adjusted record is deliberately different from raw price.
+  fixture.phase='normal';const publishedAt=Date.now(),day=new Date(publishedAt+28800000).toISOString().slice(0,10);
+  const record={...fixture.stocks[0],price:8.25,pct:1,quoteAt:publishedAt-1000,vendorQuoteAt:publishedAt-1000,
+   receivedAt:publishedAt-500,poolDay:day,quoteSource:'tencent',source:'tencent',adjust:'qfq',quoteMode:'historical'};
+  priceEvidence={publishedAt,day,record,current:{code:record.code,price:14.56,pct:2,quoteAt:publishedAt-1000,receivedAt:publishedAt-500,
+   quoteSource:'tencent',priceBasis:'unadjusted',quoteMode:'public-live-unverified',canTrade:true,canNotify:true}};
+  const readers=[];
+  for(const width of [390,1366]){
+   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+   await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+   await context.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-session');localStorage.setItem('qd_role','edit');});
+   const page=await context.newPage();await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/quant');
+   const card=page.locator('.fy-pool-board .fy-stock-card').first();
+   await card.locator('[data-price-role="current"] strong').filter({hasText:'14.56'}).waitFor();
+   assert.equal(await card.locator('[data-price-role="record"] strong').innerText(),'8.25');
+   assert.match(await card.innerText(),/前复权口径/);assert.match(await card.innerText(),/未复权口径/);
+   readers.push({context,page,card,width});
+  }
+  const sameRead=await Promise.all(readers.map(r=>r.card.locator('.fy-stock-prices').innerText()));assert.equal(sameRead[0],sameRead[1]);
+  priceEvidence.current.retractedAt=Date.now();emit('signal');
+  for(const r of readers){await r.card.locator('[data-price-role="current"] strong').filter({hasText:'待核验'}).waitFor();assert.equal(await r.card.locator('[data-price-role="record"] strong').innerText(),'8.25');}
+  await readers[0].context.close();
+  delete priceEvidence.current.retractedAt;priceEvidence.current.quoteAt=Date.now()-16000;priceEvidence.current.receivedAt=Date.now()-15000;emit('signal');
+  await readers[1].page.getByRole('button',{name:'刷新云端数据',exact:true}).click();
+  assert.equal(await readers[1].card.locator('[data-price-role="current"] strong').innerText(),'待核验');
+  assert.equal(await readers[1].card.locator('[data-price-role="record"] strong').innerText(),'8.25');
+  cases.push({kind:'B05/L38 independent mobile and desktop shared prices, withdrawal and offline peer',widths:[390,1366],sameCommittedRead:true,recordPrice:8.25,currentPrice:14.56,withdrawnCurrent:'unknown',expiredCurrent:'unknown',recordBasis:'qfq',currentBasis:'unadjusted'});
+  await readers[1].context.close();priceEvidence=null;
+  const originalPublication=await require('./helpers/committed-market-browser.cjs')(browser);
+  console.log(JSON.stringify({scope:'actual nova app, isolated source/HTTP fixtures, not physical-device or production verification',browser:browser.version(),cases,stateReads,learningReads,historyReads,originalPublication},null,2));
  }finally{await browser?.close();for(const res of streams)res.destroy();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

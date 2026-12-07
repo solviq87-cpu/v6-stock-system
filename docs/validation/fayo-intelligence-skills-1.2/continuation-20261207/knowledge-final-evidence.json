@@ -1,0 +1,276 @@
+{
+  "baseline": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+  "scope": "original B22/L34/L35 engineering; root final combination review required",
+  "candidateEngineeringCloseIds": [
+    "B22",
+    "L34",
+    "L35"
+  ],
+  "sameClassKnowledgeConsumers": [
+    "original optional explain",
+    "original automatic-evidence"
+  ],
+  "allModelsConsumeKnowledge": false,
+  "productionOrRealModelInferenceVerified": false,
+  "recommendation": "本组B22/L34原链和两个原同类L35分析消费入口可提交工程结案复核。请root按该逐入口适用性表独立裁定，不把训练/预测的不同合同或未执行真实模型推理泛称为全部AI已验收。",
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/learning-outcome-integrity.js",
+      "sha256": "b8273d93393d92a07523e482b233886ce3245dda23c0c23879540de397b4e045",
+      "gitBlob": "ca6b8453dc3dc8a80349a35574b3319082301da9"
+    },
+    {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "sha256": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb",
+      "gitBlob": "68fbdcaa5bbb9425d8a09a09a0eda4f418571f8f"
+    },
+    {
+      "path": "V6_BO/src/core/research-interaction-workbench.js",
+      "sha256": "f19d3027620c90d50d5aa188a4a12c8e1a5d9004c7be042c566aae5c9b66ca62",
+      "gitBlob": "25d56a7f255fe38c911bce54a199959e76ddf0a8"
+    },
+    {
+      "path": "V6_BO/src/core/research-explanation-contract.js",
+      "sha256": "a38804957b9d4422179f0272dfe99ced4643561f50e2a2b5039ae4c613953eec",
+      "gitBlob": "537b22931c853b970d93ad80fd08914bd1a956b7"
+    },
+    {
+      "path": "V6_BO/src/research/automatic-research.js",
+      "sha256": "e62b76909f2698c6849595cd87dcb5e939f1557dd3e20e7e3d2e2a2315db36e6",
+      "gitBlob": "cd202a72a6ccd18b9c969d4eaeb694dd6493b80b"
+    },
+    {
+      "path": "V6_BO/tests/learning-outcome-integrity.test.js",
+      "sha256": "05794d787f0fc1e4a6ff6e0f500a50f0f2eb4ccddc37de5e6947e11c0154ed28",
+      "gitBlob": "a499973b4f3a9833e835e19508c64e829b41ebdf"
+    },
+    {
+      "path": "V6_BO/tests/research-knowledge-consumption.test.js",
+      "sha256": "2ec87a7a61344920e84f283855c1bf581d18bddaf71b245b4300003f3826fae2",
+      "gitBlob": "8d0958254511bd02145707ce5e1412d1943d3805"
+    },
+    {
+      "path": "V6_BO/tests/automatic-research-knowledge.test.js",
+      "sha256": "e21f9f2f3919219def7bba143e22caa410865d7e37312a62e166555df7320977",
+      "gitBlob": "ffa2e2df8099e993d89ca05807a9c5729ad730ce"
+    }
+  ],
+  "newEvidence": {
+    "B22": [
+      {
+        "testPath": "V6_BO/tests/learning-outcome-integrity.test.js",
+        "testTitle": "B22 timestamp-only withdrawals invalidate original labels and keep all loss, missing and withdrawn records"
+      }
+    ],
+    "L34": [
+      {
+        "testPath": "V6_BO/tests/research-knowledge-consumption.test.js",
+        "testTitle": "L34 original mature failure intake reaches knowledge through the real private HTTP worker, withdrawal and restart"
+      }
+    ],
+    "L35": [
+      {
+        "testPath": "V6_BO/tests/research-knowledge-consumption.test.js",
+        "testTitle": "L35 original explanation consumes only same-security and same-provider knowledge known at the decision cutoff"
+      },
+      {
+        "testPath": "V6_BO/tests/research-knowledge-consumption.test.js",
+        "testTitle": "L35 withdrawal, expiry and source revision invalidate model reuse while historical cutoff and original evidence survive"
+      },
+      {
+        "testPath": "V6_BO/tests/research-knowledge-consumption.test.js",
+        "testTitle": "L35 a withdrawal during the original async adapter response cannot return or cache stale knowledge commentary"
+      },
+      {
+        "testPath": "V6_BO/tests/research-knowledge-consumption.test.js",
+        "testTitle": "L35 unconfigured or revoked original consumers never dispatch knowledge to an adapter or mutate its journal"
+      },
+      {
+        "testPath": "V6_BO/tests/research-knowledge-consumption.test.js",
+        "testTitle": "L35 knowledge citations cannot become a security price, probability, invented count or unrelated forecast fact"
+      },
+      {
+        "testPath": "V6_BO/tests/research-knowledge-consumption.test.js",
+        "testTitle": "L35 a forecast source failing after its historical read leaves unrelated knowledge readable and its derived price basis unknown"
+      },
+      {
+        "testPath": "V6_BO/tests/automatic-research-knowledge.test.js",
+        "testTitle": "L35 original automatic research retains known same-security provider and price-basis knowledge without changing rule results"
+      },
+      {
+        "testPath": "V6_BO/tests/automatic-research-knowledge.test.js",
+        "testTitle": "L35 automatic knowledge withdrawal expiry replacement and source revision invalidate original cached results and preserve replay"
+      },
+      {
+        "testPath": "V6_BO/tests/automatic-research-knowledge.test.js",
+        "testTitle": "L35 a knowledge revision cannot join an old automatic flight or survive unreadable original private evidence"
+      },
+      {
+        "testPath": "V6_BO/tests/automatic-research-knowledge.test.js",
+        "testTitle": "L35 original adjusted knowledge cannot enter an unadjusted explanation or automatic analysis and price basis is explicit"
+      },
+      {
+        "testPath": "V6_BO/tests/automatic-research-knowledge.test.js",
+        "testTitle": "L35 original automatic HTTP exposes knowledge only through the existing editor read gate"
+      }
+    ]
+  },
+  "aiEntryInventory": [
+    {
+      "entry": "/api/research/evidence-workbench POST action=explain",
+      "paths": [
+        "V6_BO/src/server/research-interaction-http.js",
+        "V6_BO/src/server/research-workspace-job.js",
+        "V6_BO/src/core/research-interaction-workbench.js",
+        "V6_BO/src/core/single-model-interface.js"
+      ],
+      "kind": "optional-model-explanation",
+      "applicability": "covered",
+      "detail": "同一 explain 覆盖 support/opposition/missing/invalidation/history 五种原问题。原编辑设备/主实例/同源授权和回包复核；原知识按 selectedRun.asOf 与请求截点、证券、供应商、价格口径读；版本及引用进入原一次适配调用和复用身份，回执前再核对撤回。"
+    },
+    {
+      "entry": "/api/research/automatic-evidence GET",
+      "paths": [
+        "V6_BO/server.js",
+        "V6_BO/src/research/automatic-research.js",
+        "V6_BO/src/core/research-workspace.js"
+      ],
+      "kind": "original-local-rule-analysis",
+      "applicability": "covered",
+      "detail": "原 captureInputs 不再丢弃 knowledgeIndex。绑定 selectedRun.asOf/priceBasis 与记录 cutoff，仅附有效版本、来源指纹、引用及原计数；输入修订指纹覆盖撤回/过期/源修订/版本替换。原四体系与36研究得分不变，没有模型或外部行情新调用。"
+    },
+    {
+      "entry": "nova createModelTools / research-records original model controls",
+      "paths": [
+        "V6_BO/public/nova/evidence-workbench.mjs",
+        "V6_BO/public/nova/research-records.js"
+      ],
+      "kind": "same-explanation-client",
+      "applicability": "covered-by-original-explain-endpoint",
+      "detail": "全部原模型按钮走上述 action=explain，没有第二模型适配或独立缓存入口；本批不改界面。"
+    },
+    {
+      "entry": "workspaceView / exportResearch / evidence-workbench replay",
+      "paths": [
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-interaction-workbench.js",
+        "V6_BO/src/server/research-workspace-job.js"
+      ],
+      "kind": "private-index-readers-not-inference",
+      "applicability": "covered-by-original-index",
+      "detail": "原工作区/导出/回放保留知识索引版本和原截至时点；已用真实HTTP及新Worker核实持久化、撤回及历史回读。"
+    },
+    {
+      "entry": "stock observe/read, workspace review/saveObservation",
+      "paths": [
+        "V6_BO/src/core/stock-observation-research.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-workspace-decision.js"
+      ],
+      "kind": "immutable-analysis-source-producers",
+      "applicability": "not-a-second-model-explanation-consumer",
+      "detail": "生产原封存行情/证据包与四体系分析，原记录是知识sourceId。继续原原生输入合同，不把后来的知识写回旧来源或改评分；后续知识消费由 workspace/explain/automatic 两个分析读入口完成。"
+    },
+    {
+      "entry": "nova explainSealedResearch",
+      "paths": [
+        "V6_BO/public/nova/research-review.mjs"
+      ],
+      "kind": "pure-rule-presentation",
+      "applicability": "not-model-inference",
+      "detail": "只转述原封存条件，modelCalled=false；不会产生AI调用或重做知识判断，实际可选模型按钮走共同explain。"
+    },
+    {
+      "entry": "factor-shadow-worker -> proposeLocalModel",
+      "paths": [
+        "V6_BO/scripts/factor-shadow-worker.js",
+        "V6_BO/src/core/local-model-learning-proposer.js",
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+        "V6_BO/src/core/factor-research-agent.js"
+      ],
+      "kind": "independent-sealed-training-contract",
+      "applicability": "not-compatible-with-private-knowledge-features",
+      "detail": "显式本地模型只接收封存的聚合训练因子、已有权重/边界和版本化公共词典；合同排除个股原文、私有账户及未来样本。此处不是个股知识解释，硬接知识会改特征与候选绑定；本批未启用或调用它，不声称它已经消费知识。"
+    },
+    {
+      "entry": "freeze-forecast / model-forward-evaluation / conditional-model-research",
+      "paths": [
+        "V6_BO/src/core/model-forward-evaluation.js",
+        "V6_BO/src/core/research-problem-intake.js",
+        "V6_BO/src/core/conditional-model-research.js"
+      ],
+      "kind": "explicit-import-and-forward-evaluation",
+      "applicability": "not-live-model-dispatch",
+      "detail": "原外部预测结果显式导入及前向误差评估，不提供本轮额外推理入口；成熟反例源通过原问题绑定到知识。预测输入/结果/来源口径分别核对，不向预测模型硬加知识特征。"
+    },
+    {
+      "entry": "model-experiment / decision-model / intelligence-research",
+      "paths": [
+        "V6_BO/src/strategy/model-experiment.js",
+        "V6_BO/src/core/decision-model.mjs",
+        "V6_BO/src/core/intelligence-research.js"
+      ],
+      "kind": "numeric-training-or-deterministic-research",
+      "applicability": "separate-original-typed-input-contract",
+      "detail": "价格/因子样本训练、规则行情投影或原短线学习聚合，不是另一语言模型问答接口。原训练、时间外和权限合同保持；没有把这组知识计数作为新增概率/评分/训练特征。"
+    }
+  ],
+  "verification": {
+    "cwd": "V6_BO",
+    "command": "node --test --test-reporter=tap tests/research-knowledge-consumption.test.js tests/automatic-research-knowledge.test.js tests/research-knowledge-index.test.js tests/learning-outcome-integrity.test.js tests/daily-pick-review.test.js tests/forward-tracking-store.test.js tests/rejection-audit-rotation.test.js tests/research-problem-http-authority.test.js tests/fayo-r-research-problem-intake.test.js tests/increment-d08-research-problem-archive.test.js tests/intelligent-linkage-learning-knowledge.test.js tests/intelligent-linkage-automatic-research-authority.test.js tests/intelligent-linkage-automatic-history-evidence.test.js tests/automatic-research-and-close.test.js tests/fayo-r-adjacent-private-delivery.test.js tests/stage4-ai-explanation-close.test.js tests/fayo-evidence-workbench.test.js tests/research-explanation-projection.test.js tests/research-explanation-ui.test.js",
+    "testFiles": 19,
+    "log": "/tmp/fayo-knowledge-accepted.tap",
+    "counts": {
+      "tests": 219,
+      "pass": 219,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "sha256": "14e77b26d606ab9ca7c48f1776f1cc1be6761f54a5b00f80289140eafd019802",
+    "bytes": 53625,
+    "diffCheck": "passed"
+  },
+  "retainedLimits": [
+    "全部市场及模型输入为明确的隔离合成夹具，真实文件/HTTP/Worker行为不等于生产数据或真实模型准确率。",
+    "仅原进程内请求复用；新Worker/重启读回不证明跨进程请求合并、跨主机传播或共享锁。",
+    "原混合qfq/hfq与unadjusted分析历史在workspace数值比较处仍明确拒绝，未用知识接线绕过。",
+    "原自然交易日样本外/影子收益、来源权属、生产部署、真机和真实接收端均未操作或认证。"
+  ],
+  "priorFailureNotes": [
+    {
+      "log": "/tmp/fayo-knowledge-before.tap",
+      "meaning": "初版19项14通过5失败，首个L35系夹具previousId/CAS误用，不全部计业务缺口"
+    },
+    {
+      "log": "/tmp/fayo-knowledge-automatic-first.tap",
+      "meaning": "新automatic夹具遗漏锁内/观察写盘时钟导致5失败，已修夹具不放宽门禁"
+    },
+    {
+      "log": "/tmp/fayo-knowledge-automatic-retest2.tap",
+      "meaning": "夹具对跨时点evidenceIds错误作全对象相等、隐式defaultSymbol await时序、原混价格口径拒绝；已修准确断言"
+    },
+    {
+      "log": "/tmp/fayo-knowledge-price-basis-before.tap",
+      "meaning": "真实预测文件在历史读后损坏，派生口径新读取导致全索引抛错，修前0/1；已保守降为未知并隔离源"
+    },
+    {
+      "log": "/tmp/fayo-knowledge-final-complete.tap",
+      "meaning": "218通过1测试清理hook路径不存在；业务断言已通过，已修清理hook保留原测试门禁"
+    }
+  ],
+  "rootReview": {
+    "files": [
+      "em.js",
+      "historical-execution-price-basis.js",
+      "public/nova/market-evidence.js",
+      "public/nova/market.js",
+      "scripts/fayo-authority-linkage-browser-check.js",
+      "tests/fayo-shared-authority-http.test.js"
+    ],
+    "finding": "priceBasis:null从缺省变unknown的兼容回归已报告root修复；其余本批canonical batching保留端点/字段/证券/摘要身份，caller顺序由证券键恢复，未看到新增旁路。",
+    "editsToReviewedFiles": false
+  },
+  "noCommitCheckoutPushOrCommonLedgerEdits": true
+}

@@ -61,6 +61,26 @@ test('legacy omitted basis remains backward-readable, but never becomes external
  assert.equal(audit.canTrade,false);
  assert.equal(buildSession(data).session.verifiedLive,false);
 });
+test('B05 adjusted aliases cannot cross the original execution boundary at dataset, security or bar level',()=>{
+ for(const level of ['dataset','security','bar'])for(const key of ['adjust','adjustment']){
+  for(const value of ['qfq','hfq','unknown',null,1,{mode:'unadjusted'}]){
+   const data=sample();data.priceBasis='unadjusted';
+   const record=level==='dataset'?data:level==='security'?data.stocks[0]:data.stocks[0].bars[50];
+   record[key]=value;
+   assert.throws(()=>assertUnadjustedExecutionPriceBasis(data),/未复权/,`${level}.${key}=${JSON.stringify(value)}`);
+   assert.equal(validateDataset(data).stocks,1,'shape-only research remains readable');
+  }
+ }
+});
+test('B05 conflicting raw and adjusted aliases are rejected by every original fill and replay consumer',()=>{
+ for(const consume of [runValidatedBacktest,evaluateResearchSuite,replayPaperAccount,buildSession]){
+  const data=sample();data.priceBasis='unadjusted';data.stocks[0].bars[50].adjust='qfq';
+  assert.throws(()=>consume(data),/未复权/);
+ }
+ const data=sample();data.adjust='unadjusted';data.adjustment='unadjusted';
+ assert.equal(assertUnadjustedExecutionPriceBasis(data).basis,'declared-unadjusted-unverified');
+ assert.equal(buildSession(data).session.canTrade,false);
+});
 test('re-sealing a stored replay with newly declared adjusted history cannot bypass restore checks',()=>{
  const data=sample();data.priceAdjustment={mode:'unadjusted',provider:'eastmoney-public-history-fqt-0'};
  const stored=buildSession(data).session;

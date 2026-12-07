@@ -1395,7 +1395,9 @@ function batchQuoteWarn(provider, codes, reason) {
 }
 
 async function fetchBatchSnapshotEM(codes) {
-  const secids = codes.map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
+  // Member order is a consumer presentation choice, not a different supplier
+  // quote contract. Keep the outer caller's order while sharing one wire read.
+  const secids = [...new Set(codes)].sort().map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
   const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1` +
     `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124`;
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
@@ -1522,8 +1524,9 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
 //    以前只推 f62 这一个数字，等于把"主力内部打架"这种关键信息直接丢掉。
 async function fetchBatchFlowEM(codes) {
   const requested=[...new Set((Array.isArray(codes)?codes:[]).filter(code=>typeof code==='string'&&/^\d{6}$/.test(code)))];
+  const wireCodes=[...requested].sort();
   const chunks = [];
-  for (let i = 0; i < requested.length; i += 100) chunks.push(requested.slice(i, i + 100));
+  for (let i = 0; i < wireCodes.length; i += 100) chunks.push(wireCodes.slice(i, i + 100));
   const one = async batch => {
     const secids = batch.map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
     const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1&fields=f12,f62,f164,f174,f184,f66,f69,f72,f75,f78,f81,f84,f87`;
@@ -1552,7 +1555,8 @@ async function fetchBatchFlowEM(codes) {
     })));
   };
   const results = await pool(chunks, one, 4);
-  return results.filter(Boolean).flat();
+  const byCode=new Map(results.filter(Boolean).flat().map(row=>[row.code,row]));
+  return requested.map(code=>byCode.get(code)).filter(Boolean);
 }
 
 // 供应商订单大小分类的净额对比；净额不能证明投资者身份或总参与度。
@@ -1598,7 +1602,8 @@ function requestQuoteBytes(url, {withReceipt=false}={}) {
   if (target.protocol !== 'https:' || target.hostname !== 'qt.gtimg.cn' || target.port || target.username || target.password || target.search || target.hash ||
       url.length > 8192 || !/^\/q=(?:s_)?(?:sh|sz|bj)\d{6}(?:,(?:s_)?(?:sh|sz|bj)\d{6})*$/.test(target.pathname))
     return Promise.reject(Error('仅允许固定腾讯报价端点'));
-  return dedup('quote-bytes|' + url, async()=>({bytes:await txGet(url),receivedAt:Date.now()}))
+  const contract=target.origin+'/q='+[...new Set(target.pathname.slice(3).split(','))].sort().join(',');
+  return dedup('quote-bytes|' + contract, async()=>({bytes:await txGet(url),receivedAt:Date.now()}))
     .then(packet=>withReceipt?{bytes:Buffer.from(packet.bytes),receivedAt:packet.receivedAt}:Buffer.from(packet.bytes));
 }
 const txJSON = async url => JSON.parse((await txGet(url)).toString('utf8'));
@@ -1706,9 +1711,10 @@ async function fetchKlineThs(code, days = 95) {
 // 腾讯批量快照（每60只一批）：换手率/市值可直接取
 async function fetchBatchSnapshotTx(codes) {
   const requested = [...new Set(codes)], out = [];
+  const wireCodes=[...requested].sort();
   let lastError, completed = 0, consecutiveFailures = 0;
-  for (let i = 0; i < requested.length; i += 60) {
-    const batchCodes = requested.slice(i, i + 60);
+  for (let i = 0; i < wireCodes.length; i += 60) {
+    const batchCodes = wireCodes.slice(i, i + 60);
     try {
       const batch = batchCodes.map(c => txMarket(c) + c).join(',');
       const {bytes,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true});
@@ -1748,8 +1754,8 @@ async function fetchBatchSnapshotTx(codes) {
       batchQuoteWarn('tencent', batchCodes, classifyNetErr(String(e && e.message || e)));
       // Full-A callers can request thousands of stocks. A provider outage must
       // not turn one failed request into hundreds of serial timeout waits.
-      if (consecutiveFailures >= 4 && i + 60 < requested.length) {
-        batchQuoteWarn('tencent', requested.slice(i + 60), 'consecutive-failures');
+      if (consecutiveFailures >= 4 && i + 60 < wireCodes.length) {
+        batchQuoteWarn('tencent', wireCodes.slice(i + 60), 'consecutive-failures');
         break;
       }
     }

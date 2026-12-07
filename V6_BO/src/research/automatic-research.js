@@ -62,6 +62,43 @@ function immutableResult(value){
  freeze(detached);return detached;
 }
 
+// The workspace reader already verifies the original knowledge journal and
+// revalidates its sources at the requested cutoff. Preserve only its original
+// versions, references and typed counts; these are context, never score inputs.
+function workspaceKnowledge(workspace,{symbol,provider,date,asOf}){
+ const version=workspace?.selectedRun,index=workspace?.knowledgeIndex;
+ const base={mode:'original-workspace-knowledge-context-v1',symbol,provider,priceBasis:'unadjusted',decisionAt:null,runId:null,
+  status:'unavailable',rows:[],available:0,excludedAfterDecision:0,unavailableKnownVersions:0,
+  researchOnly:true,canTrade:false,canNotify:false,canTrain:false,productionWeightsChanged:false,
+  originalDecisionPreserved:true,sourceAuthenticityVerified:false};
+ if(version?.symbol!==symbol||version.provider!==provider||version.priceBasis!=='unadjusted'||version.tradeDate!==date||
+  !timeOK(version.asOf)||!timeOK(version.recordedAt)||version.asOf>version.recordedAt||version.recordedAt>asOf||
+  workspace?.readCompatibility?.selected?.numericalEvaluation&&workspace.readCompatibility.selected.numericalEvaluation!=='available')
+  return {...base,reason:'original-decision-unavailable'};
+ base.decisionAt=version.asOf;base.runId=version.id??null;
+ if(index?.mode!=='research-knowledge-v1'||index.status!=='available'||index.asOf!==asOf||!Array.isArray(index.rows)||index.rows.length>500)
+  return {...base,reason:'original-knowledge-index-unavailable'};
+ const matching=row=>row?.priceBasis==='unadjusted'&&(row?.type==='conclusion'?row.summary?.symbol===symbol&&row.summary.provider===provider:
+  row?.type==='counterexample'&&Array.isArray(row.summary?.errors)&&row.summary.errors.length>0&&
+   row.summary.errors.every(error=>error.symbol===symbol&&error.provider===provider));
+ const records=index.rows.filter(matching),known=records.filter(row=>timeOK(row.recordedAt)&&row.recordedAt<=version.asOf);
+ const eligible=known.filter(row=>row.status==='current-research'&&row.usableForResearch===true&&row.currentVersion===true&&
+  timeOK(row.validUntil)&&row.validUntil>asOf&&timeOK(row.sourceAsOf)&&row.sourceAsOf<=row.recordedAt&&
+  timeOK(row.sourceRecordedAt)&&row.sourceRecordedAt<=row.recordedAt);
+ const rows=eligible.map(row=>({recordId:row.recordId,version:row.version,type:row.type,priceBasis:row.priceBasis,sourceId:row.sourceId,
+  sourceFingerprint:row.sourceFingerprint,knownAt:row.recordedAt,validUntil:row.validUntil,
+  references:row.references.map(({kind,id,inputHash,source,receivedAt})=>({kind,id,...(inputHash?{inputHash}:{}),...(source?{source}:{}),...(receivedAt?{receivedAt}:{})})),
+  oppositionCount:row.type==='conclusion'?row.summary.opposition.length:null,
+  counterexampleCount:row.type==='counterexample'?row.summary.errors.length:null}));
+ // Do not include the advancing query clock in the reuse identity. The
+ // original reader changes status when an actual expiry/withdrawal occurs.
+ const states=records.map(row=>({recordId:row.recordId,version:row.version,sourceFingerprint:row.sourceFingerprint,
+  recordedAt:row.recordedAt,validUntil:row.validUntil,status:row.status}));
+ return {...base,status:'available',rows,available:rows.length,
+  excludedAfterDecision:records.filter(row=>row.recordedAt>version.asOf).length,unavailableKnownVersions:known.length-rows.length,
+  fingerprint:createHash('sha256').update(JSON.stringify({symbol,provider,priceBasis:'unadjusted',decisionAt:version.asOf,states,rows})).digest('hex')};
+}
+
 // A late first receipt may explain today's formation. It never becomes an
 // earlier trading signal. Keep an uninterrupted calendar segment for replay.
 function causalHistory(stock,tradeDates){
@@ -127,13 +164,15 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   const workspaceProviders=current?[current.provider]:providers;
   const workspaces=workspaceProviders.map(provider=>{
    reuse.workspaceReaderCalls++;
-   try{const w=readWorkspace(options.workspaceRoot,{symbol,provider,asOf,limit:1});return {provider,selectedRun:w?.selectedRun??null,compatibility:w?.readCompatibility?.selected??null};}
+   try{const w=readWorkspace(options.workspaceRoot,{symbol,provider,asOf,limit:1}),date=records.find(x=>x.provider===provider)?.record?.stock?.bars?.at(-1)?.date??day;
+    return {provider,selectedRun:w?.selectedRun??null,compatibility:w?.readCompatibility?.selected??null,
+     knowledge:workspaceKnowledge(w,{symbol,provider,date,asOf})};}
    catch(error){errors.set('workspace/'+provider,error);return {provider,invalidWorkspace:true};}
   });
   const dates=[...new Set([day,...records.map(x=>x.record?.stock?.bars?.at(-1)?.date),...extraDates].filter(dayOK))].sort();
   const members=dates.map(date=>{if(closeMember)reuse.closeMemberReaderCalls++;return {date,value:closeMember?.(symbol,date)??null};});
   const data=immutableResult({records,bundles,workspaces,members,calendar:{tradeDates:cal?.tradeDates??[],metadata:cal?.metadata??null,status:cal?.status??null}});
-  return {data,errors,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex')};
+  return {data,errors,capturedAt:asOf,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex')};
   }catch(error){reuse.inputValidationFailures++;throw error;}
  }
  // A reused result is scoped to the same original evidence stores, not just the ticker.
@@ -216,7 +255,8 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   reuse.patternComputations++;
   const research36=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true}).result;
   return {revision:snapshot.revision,raw:{symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
-   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,canTrade:false}};
+   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
+   knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
  }
  async function automatic(symbol){
   if(symbol!=null&&symbol!==''&&!codeOK(symbol))throw Error('研究标的代码无效');

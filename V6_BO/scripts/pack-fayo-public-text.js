@@ -12,6 +12,9 @@ function packPublicText(bundle,ts){
     return !!p&&((ts.isCallExpression(p)||ts.isNewExpression(p))&&p.arguments?.includes(node)||
       ts.isArrayLiteralExpression(p)&&p.elements.includes(node)||
       (ts.isVariableDeclaration(p)||ts.isPropertyAssignment(p))&&p.initializer===node||
+      // Assignment values and lazy fallback values remain the same immutable
+      // string; neither the assignment target nor the left operand is moved.
+      ts.isBinaryExpression(p)&&[ts.SyntaxKind.EqualsToken,ts.SyntaxKind.BarBarToken,ts.SyntaxKind.QuestionQuestionToken].includes(p.operatorToken.kind)&&p.right===node||
       ts.isReturnStatement(p)&&p.expression===node||
       ts.isConditionalExpression(p)&&(p.whenTrue===node||p.whenFalse===node)||
       ts.isBinaryExpression(p)&&p.operatorToken.kind===ts.SyntaxKind.PlusToken&&(p.left===node||p.right===node));

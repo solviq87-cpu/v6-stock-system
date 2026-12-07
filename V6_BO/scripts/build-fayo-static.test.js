@@ -364,3 +364,31 @@ test('repeated short public labels share a lossless dictionary while unique tiny
  assert.equal(JSON.stringify(after.labels),JSON.stringify(before.labels));assert.equal(JSON.stringify(after.record),JSON.stringify(before.record));
  assert.ok(Buffer.byteLength(packed.bundle)+packed.packed.length<Buffer.byteLength(source)-4096);
 });
+
+test('assigned and fallback public prose preserves setters, short circuit results and property identities',()=>{
+ const ts=require('../../V6_WEB/node_modules/typescript'),{inflateRawSync}=require('node:zlib');
+ const prose='原始研究说明必须保留完整证据与未知状态，页面读取不得改变正式判断。';
+ const key='原始公开属性名称必须保持一致不可被压缩引用替换';
+ const statements=Array.from({length:1200},(_,i)=>{
+  const literal=JSON.stringify(prose+' 第'+i+'条');
+  switch(i%5){
+   case 0:return 'sink['+JSON.stringify(key)+']='+literal+';';
+   case 1:return 'values.push(choose("")||'+literal+');';
+   case 2:return 'values.push(choose("原值")||'+literal+');';
+   case 3:return 'values.push(choose(null)??'+literal+');';
+   default:return 'values.push(choose(0)??'+literal+');';
+  }
+ }).join('');
+ const source='(()=>{"use strict";const values=[];let calls=0;const sink={set ['+JSON.stringify(key)+'](value){values.push(value)}};function choose(value){calls++;return value;}'+statements+'globalThis.out={values,calls,keys:Object.keys(sink)};})();';
+ const packed=packPublicText(source,ts);assert.ok(packed.packed,'ordinary assignments and logical fallback values use the existing public dictionary');
+ const dictionary=JSON.parse(inflateRawSync(Buffer.from(packed.packed,'base64')).toString('utf8'));
+ for(let i=0;i<5;i++)assert.ok(dictionary.includes(prose+' 第'+i+'条'));
+ assert.equal(dictionary.includes(key),false,'computed property identities stay literal');
+ assert.ok(packed.bundle.includes('sink['+JSON.stringify(key)+']'));
+ const before={},after={__fyT:Object.freeze(dictionary)};
+ vm.runInNewContext(source,before);vm.runInNewContext(packed.bundle,after);
+ assert.equal(JSON.stringify(after.out),JSON.stringify(before.out));
+ assert.equal(after.out.calls,960,'original left operands are evaluated exactly once');
+ assert.equal(after.out.values[2],'原值');assert.equal(after.out.values[4],0,'nullish fallback preserves an existing zero');
+ assert.equal(packPublicText(source,ts).packed,packed.packed,'identical source yields deterministic dictionary bytes');
+});

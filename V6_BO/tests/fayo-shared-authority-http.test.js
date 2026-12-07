@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
+const {createPublishedMarketFixture}=require('./helpers/published-market-fixture');
 const {createOpenFixture}=require('./helpers/v6-studio-fixture');
 const version=html=>/<meta\s+name="application-version"\s+content="([^"]+)"/.exec(html)?.[1];
 const readonly=r=>r?.protocol==='fayo-system-readiness-v1'&&r.readOnly===true&&r.canTrade===false&&r.canNotify===false&&r.writesAccount===false;
@@ -31,5 +32,55 @@ test('desktop and mobile share original server authority, current permission pro
    const result=await f.request(path,'GET',null,'');
    assert.notEqual(result.body?.sessionRole,'edit');assert.equal(result.body?.systemReadiness,undefined);
   }
+ }finally{await f.close();}
+});
+
+test('L38 original durable market publication reaches independent HTTP readers without advancing a failed or stale quote',{timeout:90000},async()=>{
+ const f=await createPublishedMarketFixture();
+ try{
+  const second=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'l38-second-reader',name:'second-reader'},'');
+  assert.equal(second.body?.ok,true);assert.notEqual(second.body.token,f.token);
+  const clients=[['/api/state',f.token],['/api/mobile-digest',second.body.token]];
+  const read=async()=>Promise.all(clients.map(([endpoint,token])=>f.request(endpoint,'GET',null,token)));
+  const first=await read(),commit=f.commit();
+  assert.equal(f.receipt().saved,true);
+  assert.equal(f.receipt().status.consumerVersion,commit.snapshotVersion);
+  for(const response of first){
+   assert.equal(response.status,200);assert.equal(response.body.sessionRole,'edit');
+   assert.equal(response.body.dashboard.snapshotVersion,commit.snapshotVersion);
+   assert.equal(response.body.stocksAt,commit.at);
+   const row=response.body.dashboard.rows.find(row=>row.code==='600000');
+   assert.equal(row.price,8.25);assert.equal(row.priceBasis,'qfq');assert.equal(row.canTrade,false);
+   assert.equal(row.currentQuote.price,14.56);assert.equal(row.currentQuote.priceBasis,'unadjusted');
+   assert.equal(row.currentQuote.canTrade,false);assert.equal(row.currentQuote.canNotify,false);
+   assert.deepEqual([row.currentQuote.quoteAt,row.currentQuote.receivedAt,row.currentQuote.publishedAt],
+    [commit.rows[0].quoteAt,commit.rows[0].receivedAt,commit.at]);
+  }
+  assert.deepEqual(first[0].body.dashboard.rows,first[1].body.dashboard.rows);
+  const failed=await f.publish({price:99,failWrite:true});
+  assert.equal(f.receipt().saved,false);assert.equal(f.receipt().status.reasonCode,'MARKET_SNAPSHOT_SAVE_FAILED');
+  assert.equal(failed.body.dashboard.snapshotVersion,commit.snapshotVersion);
+  assert.equal(failed.body.dashboard.rows[0].currentQuote.price,14.56);
+  assert.equal(f.commit().snapshotVersion,commit.snapshotVersion);
+  await f.publish({price:15.67});
+  const updated=await read(),newCommit=f.commit();
+  assert.notEqual(newCommit.snapshotVersion,commit.snapshotVersion);
+  assert.deepEqual(updated[0].body.dashboard.rows,updated[1].body.dashboard.rows);
+  assert.equal(updated[0].body.dashboard.rows[0].currentQuote.price,15.67);
+  assert.equal(updated[1].body.dashboard.snapshotVersion,newCommit.snapshotVersion);
+  // Absence of the other reader cannot renew source time or start collection.
+  const solo=await f.request('/api/mobile-digest','GET',null,second.body.token);
+  assert.deepEqual(solo.body.dashboard.rows,updated[0].body.dashboard.rows);
+  for(const mode of ['withdrawn','future','missing']){
+   await f.publish({mode});
+   for(const response of await read()){
+    assert.equal(response.body.dashboard.rows[0].currentQuote,null,mode);
+    assert.equal(response.body.dashboard.rows[0].price,8.25);
+   }
+  }
+  await f.publish();f.advance(16000);
+  for(const response of await read())assert.equal(response.body.dashboard.rows[0].currentQuote,null);
+  const anonymous=await f.request('/api/mobile-digest','GET',null,'');
+  assert.equal(anonymous.body?.dashboard,undefined);
  }finally{await f.close();}
 });
