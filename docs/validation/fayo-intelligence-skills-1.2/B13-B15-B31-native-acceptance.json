@@ -1,0 +1,578 @@
+{
+  "schemaVersion": 1,
+  "originalTaskIds": [
+    "B13",
+    "B15",
+    "B31"
+  ],
+  "baselineCommit": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+  "scope": "original-three-governance-items-local-native-acceptance",
+  "localOnly": true,
+  "formalAcceptance": "Pending exact combined original CI and normal merge; this local receipt changes no original task status.",
+  "originalConditions": {
+    "B13": "复用原调度，禁止新增重复常驻任务；任务按需运行；盘中核心任务保障及低优先级延迟",
+    "B15": "事务化停用及恢复仍待实现；失效异常或超预算可隔离停用且保留证据",
+    "B31": "原资源准入与实测基线，核心盘中优先；相同负载下核心业务与后台资源观测对照"
+  },
+  "implementation": {
+    "B13": "Existing shared atomic slots, six optional job wrappers and original daily-pick tick; real full-service HTTP and native reserved risk worker run while optional admission is full, duplicate tick demand coalesces and original retry resumes after capacity is released.",
+    "B15": "Existing private config.json and /api/config own two-phase optional admission pause/recovery. Close the shared live mask, persist prepare, await actual admitted lease exits, then persist completion. Recovery uses fresh editor/primary/origin/revision checks. The original process-start mask cannot be overridden. Worker failures/deadlines retain fixed counters and a bounded transaction receipt.",
+    "B31": "Explicit isolated same-load benchmark uses the unmodified original resource probe under real Linux one-CPU affinity. Compare original fixed two-slot policy with original adaptive one-slot policy; execute identical factor inputs and complete identical jobs plus actual core/advanced-risk HTTP reads."
+  },
+  "boundaries": {
+    "optionalKinds": [
+      "research",
+      "adaptive-research",
+      "research-workspace",
+      "public-factor",
+      "linked-intelligence",
+      "learning-runtime"
+    ],
+    "protectedKinds": [
+      "stock-observation",
+      "decision-financial-cache",
+      "release-provenance",
+      "advanced-account-risk"
+    ],
+    "newResidentTasks": 0,
+    "newServices": 0,
+    "newExternalFeesCny": 0,
+    "existingLeasesCancelled": false,
+    "riskReservationChanged": false,
+    "automaticRecovery": false,
+    "newMarketCalls": false,
+    "realNotificationsSent": false,
+    "realTrades": false,
+    "productionDeployment": false,
+    "productionCertified": false,
+    "historyRetention": "Last 64 completed transactions; discardedTransactions explicitly counts older receipts. A retained first row may follow a truncated prefix; all subsequent before/after states and any prepared transaction must be continuous.",
+    "failedPrepare": "If original config persistence fails, live optional admission stays paused and the exact unconfirmed transaction remains visible in this process. No successful durable pause is claimed. A fresh authorized recovery retains this interruption in the original config receipt.",
+    "interruptedDurablePrepare": "A verified prepared transaction remains paused after restart and requires a fresh authorized recovery; recovery retains the interrupted receipt.",
+    "dataScope": "Synthetic declared factor data, controlled scheduler session and original empty temporary accounts; market/portfolio coverage remains unknown or independently unverified."
+  },
+  "files": [
+    {
+      "path": "server.js",
+      "blobSha": "bae731e51d22747ef8055bcfa2644a269c5701bf"
+    },
+    {
+      "path": "src/core/system-readiness.js",
+      "blobSha": "922d95847e3cd39e83e035cdf1788b2819b6cf42"
+    },
+    {
+      "path": "src/server/worker-admission-budget.js",
+      "blobSha": "4377150bae6d700cea109fde8238210fb12a2627"
+    },
+    {
+      "path": "src/server/optional-research-control.js",
+      "blobSha": "dcb575e8ed50ab8d7d8a7b4a040a2a489d493da9"
+    },
+    {
+      "path": "src/server/user-config-store.js",
+      "blobSha": "c8e26d6e01af1d303c46e88de2eb03c5cc22efea"
+    },
+    {
+      "path": "src/server/settings-paths.js",
+      "blobSha": "8b7a5d2a80d6a2a15bf1f36ae9f8ca408336350b"
+    },
+    {
+      "path": "src/core/account-process-lock.js",
+      "blobSha": "c7fd2763d039925edaeaaf57ffd3aa927269c191"
+    },
+    {
+      "path": "src/server/research-job.js",
+      "blobSha": "68aaf4df9ba9d1a5ffa9e9c35e42d43458416964"
+    },
+    {
+      "path": "src/server/adaptive-research-job.js",
+      "blobSha": "2fd260f4894fca287ec8c015c1963991ec436603"
+    },
+    {
+      "path": "src/server/public-factor-job.js",
+      "blobSha": "3db4df3742281a0d45c6314cce0e4986366f390c"
+    },
+    {
+      "path": "src/server/linked-intelligence-job.js",
+      "blobSha": "3f8d6d4b321989e728867406a95fc6598476a1ef"
+    },
+    {
+      "path": "src/server/learning-runtime-job.js",
+      "blobSha": "0fe3497ea49f82b0d281ba441dd6e11670123784"
+    },
+    {
+      "path": "src/server/research-workspace-job.js",
+      "blobSha": "69b0e88f5519efedec2223436df45c170a7a7679"
+    },
+    {
+      "path": "src/server/daily-pick-runtime.js",
+      "blobSha": "fb92f4bb4fd068a3895a3e29399fac44c6bdf4f3"
+    },
+    {
+      "path": "src/server/advanced-account-risk-job.js",
+      "blobSha": "a349520084a8f970b3457291faad23e7c7610fea"
+    },
+    {
+      "path": "scripts/benchmark-worker-admission.js",
+      "blobSha": "aab032a4f0e91b369add705f1e5556adeb78f4c1"
+    },
+    {
+      "path": "tests/helpers/worker-admission-fixture.js",
+      "blobSha": "290e42550cc505beeb152cbc66ed0d452b238bd2"
+    },
+    {
+      "path": "tests/helpers/worker-admission-fixture-preload.cjs",
+      "blobSha": "927dd63bf1fc900c2936a0664353fff09ebe16c9"
+    },
+    {
+      "path": "tests/optional-research-control.test.js",
+      "blobSha": "636ef0ac5a64c14704db5636acb764fd9253803f"
+    },
+    {
+      "path": "tests/worker-admission-native.test.js",
+      "blobSha": "d3fd74719f5d120c690e9820aa45c3da1183b84e"
+    },
+    {
+      "path": "tests/worker-admission-cpu.test.js",
+      "blobSha": "00d47095b6a287fb88363a2caf4a0786709c50be"
+    }
+  ],
+  "newNativeChecks": [
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 64,
+      "title": "B15 durable pause drains real admitted workers and recovery only reopens optional admission",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 65,
+      "title": "B15 stale revisions, protected workers, unobserved failures and revoked editors cannot change stored admission",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 66,
+      "title": "B15 failed prepare leaves a visible conservative pause and a fresh durable recovery restores admission",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 67,
+      "title": "B15 failed completion survives a restart as paused and retains the interrupted transaction on recovery",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 68,
+      "title": "B15 real worker faults and original job deadlines retain bounded evidence for isolated stop and recovery",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 69,
+      "title": "B15 malformed durable control isolates optional work without stopping core risk",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 70,
+      "title": "B15 durable recovery rejects disconnected completed and prepared transaction states",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/optional-research-control.test.js",
+      "number": 71,
+      "title": "B15 a revoked resume remains durably prepared and needs a new authorized recovery",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/worker-admission-native.test.js",
+      "number": 100,
+      "title": "B13 actual full-service core reads and native risk remain available while every optional wrapper defers and the original scheduler retries",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/worker-admission-native.test.js",
+      "number": 101,
+      "title": "B15 original authenticated config HTTP persists pause drain and restart recovery without changing startup or risk gates",
+      "numberScope": "local-106-test-run-not-CI"
+    },
+    {
+      "testPath": "tests/worker-admission-cpu.test.js",
+      "number": 99,
+      "title": "B31 same original core HTTP and background workload retains native CPU receipts under fixed and adaptive admission",
+      "numberScope": "local-106-test-run-not-CI"
+    }
+  ],
+  "nativeValidation": {
+    "command": "node --test --test-reporter=tap --test-concurrency=2 tests/optional-research-control.test.js tests/worker-admission-native.test.js tests/worker-admission-cpu.test.js tests/worker-admission-budget.test.js tests/worker-budget-jobs.test.js tests/intelligence-batch19-final-governance-boundaries.test.js tests/system-readiness.test.js tests/intelligent-trading-day-workflows.test.js tests/daily-pick-review.test.js tests/decision-center-background.test.js",
+    "node": "v24.22.3",
+    "platform": "Linux",
+    "summary": {
+      "tests": 106,
+      "pass": 106,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 12899.932935
+    }
+  },
+  "priorFailureRetained": {
+    "log": "b13-b15-worker-first.tap",
+    "tests": 34,
+    "pass": 33,
+    "fail": 1,
+    "skipped": 0,
+    "cause": "The new expected-worker-fault test used events.once(exit), which rejects on the intentional worker error. The test now waits for its actual exit directly; runtime exception handling was not weakened. Original log retained."
+  },
+  "sameWorkloadMeasurement": {
+    "schemaVersion": 1,
+    "scope": "original-B13-B31-isolated-same-workload",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "6.18.64",
+    "clockTicksPerSecond": 100,
+    "samples": [
+      {
+        "round": 1,
+        "mode": "original-fixed-two-slots",
+        "sourceHashes": {
+          "server.js": "123a35e4c5dd1222ae3fbf08e364a7e6f2c13736dd983bcfab8b809d2529724e",
+          "src/server/worker-admission-budget.js": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+          "src/server/public-factor-job.js": "51327f60cb0ecd2e88be8e35d302e9ec9321a93e9e2a3d5e71462de9c2834774",
+          "src/strategy/public-factor-features.js": "27d631b6f9e47ab8b36fa2f19daa7f12dee407427e69b0a0834e7287d20e18fc",
+          "src/server/advanced-account-risk-job.js": "709546bd08557d649fc2c5951e0d512face9806823882695e249b6aad39b6343"
+        },
+        "inputSha256": "2414558d639b6bb3b1c777df233018ed01ab2ec67468042809d4f249d7229784",
+        "outputSha256": "398f2a5dcb222f2e6e3ca8031abb0b41f62683e4bd95ca1c21597191e44f9b68",
+        "workload": {
+          "stocks": 100,
+          "sessions": 26,
+          "jobs": 4,
+          "repetitions": 16,
+          "coreReads": 24,
+          "advancedReads": 4
+        },
+        "logicalCpus": 1,
+        "adaptiveObservation": {
+          "enabled": false,
+          "mode": "disabled-or-unavailable",
+          "maxNewBackgroundWorkers": 2,
+          "localObservation": null,
+          "riskReservationChanged": false,
+          "hostCapacityCertified": false
+        },
+        "completedJobs": 4,
+        "maxBackgroundWorkers": 2,
+        "riskWorkersAdmitted": 4,
+        "elapsedMs": 6560.989,
+        "processCpuMs": {
+          "user": 5991.429,
+          "system": 498.569
+        },
+        "mainThreadCpuTicks": {
+          "user": 8,
+          "system": 3
+        },
+        "backgroundComputationCpuTicks": {
+          "user": 408,
+          "system": 14
+        },
+        "rss": {
+          "beforeBytes": 70377472,
+          "afterBytes": 173588480,
+          "maximumSampledBytes": 186261504,
+          "processLifetimeHighWaterKiB": 182024
+        },
+        "coreRead": {
+          "samples": 24,
+          "p50Ms": 4.031,
+          "p95Ms": 13.744,
+          "maxMs": 16.522
+        },
+        "advancedRiskRead": {
+          "samples": 4,
+          "p50Ms": 476.882,
+          "p95Ms": 1012.747,
+          "maxMs": 1012.747
+        },
+        "requestFailures": 0,
+        "unknownRiskPreserved": true,
+        "backgroundCpuIncludesWorkerStartup": false,
+        "processCpuIncludesAllThreads": true
+      },
+      {
+        "round": 1,
+        "mode": "original-adaptive-one-slot",
+        "sourceHashes": {
+          "server.js": "123a35e4c5dd1222ae3fbf08e364a7e6f2c13736dd983bcfab8b809d2529724e",
+          "src/server/worker-admission-budget.js": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+          "src/server/public-factor-job.js": "51327f60cb0ecd2e88be8e35d302e9ec9321a93e9e2a3d5e71462de9c2834774",
+          "src/strategy/public-factor-features.js": "27d631b6f9e47ab8b36fa2f19daa7f12dee407427e69b0a0834e7287d20e18fc",
+          "src/server/advanced-account-risk-job.js": "709546bd08557d649fc2c5951e0d512face9806823882695e249b6aad39b6343"
+        },
+        "inputSha256": "2414558d639b6bb3b1c777df233018ed01ab2ec67468042809d4f249d7229784",
+        "outputSha256": "398f2a5dcb222f2e6e3ca8031abb0b41f62683e4bd95ca1c21597191e44f9b68",
+        "workload": {
+          "stocks": 100,
+          "sessions": 26,
+          "jobs": 4,
+          "repetitions": 16,
+          "coreReads": 24,
+          "advancedReads": 4
+        },
+        "logicalCpus": 1,
+        "adaptiveObservation": {
+          "enabled": true,
+          "mode": "limited",
+          "maxNewBackgroundWorkers": 1,
+          "localObservation": {
+            "mode": "limited",
+            "status": "observed",
+            "sample": {
+              "logicalCpus": 1,
+              "availableBytes": 8950435840
+            },
+            "cooldownMs": 60000
+          },
+          "riskReservationChanged": false,
+          "hostCapacityCertified": false
+        },
+        "completedJobs": 4,
+        "maxBackgroundWorkers": 1,
+        "riskWorkersAdmitted": 4,
+        "elapsedMs": 5984.218,
+        "processCpuMs": {
+          "user": 5664.803,
+          "system": 262.583
+        },
+        "mainThreadCpuTicks": {
+          "user": 9,
+          "system": 1
+        },
+        "backgroundComputationCpuTicks": {
+          "user": 367,
+          "system": 6
+        },
+        "rss": {
+          "beforeBytes": 70361088,
+          "afterBytes": 149749760,
+          "maximumSampledBytes": 156942336,
+          "processLifetimeHighWaterKiB": 153392
+        },
+        "coreRead": {
+          "samples": 24,
+          "p50Ms": 1.847,
+          "p95Ms": 6.781,
+          "maxMs": 7.081
+        },
+        "advancedRiskRead": {
+          "samples": 4,
+          "p50Ms": 301.25,
+          "p95Ms": 545.367,
+          "maxMs": 545.367
+        },
+        "requestFailures": 0,
+        "unknownRiskPreserved": true,
+        "backgroundCpuIncludesWorkerStartup": false,
+        "processCpuIncludesAllThreads": true
+      },
+      {
+        "round": 2,
+        "mode": "original-adaptive-one-slot",
+        "sourceHashes": {
+          "server.js": "123a35e4c5dd1222ae3fbf08e364a7e6f2c13736dd983bcfab8b809d2529724e",
+          "src/server/worker-admission-budget.js": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+          "src/server/public-factor-job.js": "51327f60cb0ecd2e88be8e35d302e9ec9321a93e9e2a3d5e71462de9c2834774",
+          "src/strategy/public-factor-features.js": "27d631b6f9e47ab8b36fa2f19daa7f12dee407427e69b0a0834e7287d20e18fc",
+          "src/server/advanced-account-risk-job.js": "709546bd08557d649fc2c5951e0d512face9806823882695e249b6aad39b6343"
+        },
+        "inputSha256": "2414558d639b6bb3b1c777df233018ed01ab2ec67468042809d4f249d7229784",
+        "outputSha256": "398f2a5dcb222f2e6e3ca8031abb0b41f62683e4bd95ca1c21597191e44f9b68",
+        "workload": {
+          "stocks": 100,
+          "sessions": 26,
+          "jobs": 4,
+          "repetitions": 16,
+          "coreReads": 24,
+          "advancedReads": 4
+        },
+        "logicalCpus": 1,
+        "adaptiveObservation": {
+          "enabled": true,
+          "mode": "limited",
+          "maxNewBackgroundWorkers": 1,
+          "localObservation": {
+            "mode": "limited",
+            "status": "observed",
+            "sample": {
+              "logicalCpus": 1,
+              "availableBytes": 8998952960
+            },
+            "cooldownMs": 60000
+          },
+          "riskReservationChanged": false,
+          "hostCapacityCertified": false
+        },
+        "completedJobs": 4,
+        "maxBackgroundWorkers": 1,
+        "riskWorkersAdmitted": 4,
+        "elapsedMs": 7234.794,
+        "processCpuMs": {
+          "user": 6751.317,
+          "system": 403.778
+        },
+        "mainThreadCpuTicks": {
+          "user": 11,
+          "system": 1
+        },
+        "backgroundComputationCpuTicks": {
+          "user": 463,
+          "system": 13
+        },
+        "rss": {
+          "beforeBytes": 70348800,
+          "afterBytes": 149073920,
+          "maximumSampledBytes": 155156480,
+          "processLifetimeHighWaterKiB": 151648
+        },
+        "coreRead": {
+          "samples": 24,
+          "p50Ms": 1.656,
+          "p95Ms": 9.968,
+          "maxMs": 13.32
+        },
+        "advancedRiskRead": {
+          "samples": 4,
+          "p50Ms": 349.097,
+          "p95Ms": 557.251,
+          "maxMs": 557.251
+        },
+        "requestFailures": 0,
+        "unknownRiskPreserved": true,
+        "backgroundCpuIncludesWorkerStartup": false,
+        "processCpuIncludesAllThreads": true
+      },
+      {
+        "round": 2,
+        "mode": "original-fixed-two-slots",
+        "sourceHashes": {
+          "server.js": "123a35e4c5dd1222ae3fbf08e364a7e6f2c13736dd983bcfab8b809d2529724e",
+          "src/server/worker-admission-budget.js": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+          "src/server/public-factor-job.js": "51327f60cb0ecd2e88be8e35d302e9ec9321a93e9e2a3d5e71462de9c2834774",
+          "src/strategy/public-factor-features.js": "27d631b6f9e47ab8b36fa2f19daa7f12dee407427e69b0a0834e7287d20e18fc",
+          "src/server/advanced-account-risk-job.js": "709546bd08557d649fc2c5951e0d512face9806823882695e249b6aad39b6343"
+        },
+        "inputSha256": "2414558d639b6bb3b1c777df233018ed01ab2ec67468042809d4f249d7229784",
+        "outputSha256": "398f2a5dcb222f2e6e3ca8031abb0b41f62683e4bd95ca1c21597191e44f9b68",
+        "workload": {
+          "stocks": 100,
+          "sessions": 26,
+          "jobs": 4,
+          "repetitions": 16,
+          "coreReads": 24,
+          "advancedReads": 4
+        },
+        "logicalCpus": 1,
+        "adaptiveObservation": {
+          "enabled": false,
+          "mode": "disabled-or-unavailable",
+          "maxNewBackgroundWorkers": 2,
+          "localObservation": null,
+          "riskReservationChanged": false,
+          "hostCapacityCertified": false
+        },
+        "completedJobs": 4,
+        "maxBackgroundWorkers": 2,
+        "riskWorkersAdmitted": 4,
+        "elapsedMs": 7073.299,
+        "processCpuMs": {
+          "user": 6444.958,
+          "system": 564.341
+        },
+        "mainThreadCpuTicks": {
+          "user": 11,
+          "system": 1
+        },
+        "backgroundComputationCpuTicks": {
+          "user": 436,
+          "system": 19
+        },
+        "rss": {
+          "beforeBytes": 70205440,
+          "afterBytes": 184348672,
+          "maximumSampledBytes": 189968384,
+          "processLifetimeHighWaterKiB": 192240
+        },
+        "coreRead": {
+          "samples": 24,
+          "p50Ms": 4.033,
+          "p95Ms": 8.303,
+          "maxMs": 15.375
+        },
+        "advancedRiskRead": {
+          "samples": 4,
+          "p50Ms": 482.049,
+          "p95Ms": 943.063,
+          "maxMs": 943.063
+        },
+        "requestFailures": 0,
+        "unknownRiskPreserved": true,
+        "backgroundCpuIncludesWorkerStartup": false,
+        "processCpuIncludesAllThreads": true
+      }
+    ],
+    "limitations": [
+      "Synthetic original factor inputs and empty private account evidence; no vendor, trading or production certification.",
+      "Both policies run with the same real single-CPU affinity; original resource probes are unmodified.",
+      "Process CPU includes server, IPC and workers; per-worker /proc ticks cover the measured factor computation only.",
+      "RSS is process-wide sampled usage and process-lifetime high water, not a per-worker heap or a sustained production baseline.",
+      "Finite local HTTP latency observations are not an operating-system reservation or a production SLA."
+    ],
+    "productionCertified": false,
+    "productionSettingsChanged": false,
+    "newResidentTasks": 0,
+    "newExternalFeesCny": 0
+  },
+  "measurementInterpretation": "All four samples have identical input/output/source hashes and complete all four background jobs and four advanced-risk worker requests. Adaptive admission uses one background slot and preserves the risk slot. Sampled RSS and advanced-risk P95 were lower in both pairs. Total CPU and core-read P95 did not improve consistently; these results do not establish a production speedup or SLA.",
+  "logs": [
+    {
+      "path": "/workspace/scratch/a11d174ce5fe/b13-b15-worker-first.tap",
+      "bytes": 8956,
+      "sha256": "cec3af9a728032cac2a115c4d77ee8bff0a4ece814ec76ed6ef1508a994b8db0"
+    },
+    {
+      "path": "/workspace/scratch/a11d174ce5fe/b13-b15-worker-recheck.tap",
+      "bytes": 8196,
+      "sha256": "32f975ca18410f4a21117faa35a11ee4d1566392fa65289cc4f8c430c655b30c"
+    },
+    {
+      "path": "/workspace/scratch/a11d174ce5fe/b13-b15-native-first.tap",
+      "bytes": 1368,
+      "sha256": "9f3f1611ffb1e20cbf57006c801456404e6b15c813fb3ba48944e0ffc50187c9"
+    },
+    {
+      "path": "/workspace/scratch/a11d174ce5fe/b15-continuity-native.tap",
+      "bytes": 2200,
+      "sha256": "cd2cd6bbc660e4da375ad978fe7a6434b676ae009b257487a4c733b6849ca14b"
+    },
+    {
+      "path": "/workspace/scratch/a11d174ce5fe/b31-cpu-native-first.tap",
+      "bytes": 4738,
+      "sha256": "65e963463fc1e1c33b82ffe6bbe0e38960b41846289aa90ceccd2fbf666086a7"
+    },
+    {
+      "path": "/workspace/scratch/a11d174ce5fe/b13-b15-b31-final-native.tap",
+      "bytes": 31819,
+      "sha256": "bfe69efd1ff558b5dac4cf43e7e5c4f0f168220a8a0cb9f2fe9f1f2f84f341a1"
+    },
+    {
+      "path": "/workspace/scratch/a11d174ce5fe/b31-same-workload-final.json",
+      "bytes": 10409,
+      "sha256": "1e85cefb984f77e96fbc759177f8214a2c94ef8a23f65baa02668fcc0b05991e"
+    }
+  ],
+  "rollback": "Keep the budget, optional-control, all six worker wrappers, readiness projection and the three original server config hooks together. Do not mix shared-buffer layouts in a running process. Preserve private configuration/history; if reverting to code without live control, carry any effective optional pause into the original startup pause setting through the existing authorized operations procedure before restart. No rollback or production setting change was performed."
+}

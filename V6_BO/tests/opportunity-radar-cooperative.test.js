@@ -6,9 +6,9 @@ const now=Date.parse('2026-12-03T10:30:00+08:00');
 const quote=(n,extra={})=>({code:String(600000+n),name:'合成行情',price:10,pct:4,speed:2,amount:3e8,turnover:4,floatCap:1e10,volume:300000,quoteAt:now-100,receivedAt:now-20,quoteSource:'eastmoney',quoteMode:'live',canNotify:true,canTrade:true,...extra});
 function fixture(t){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'radar-cooperative-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
- const radar=createOpportunityRadar({root,clock:()=>now,canWrite:()=>true}),tasks=[],batches=[],state={replica:false,fail:false},source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const radar=createOpportunityRadar({root,clock:()=>now,canWrite:()=>true}),tasks=[],batches=[],state={replica:false,fail:false,open:true},source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const start=source.indexOf('let _radarEvaluatedQuotes='),end=source.indexOf('\nfunction observeOpportunityRadar(',start);assert.ok(start>0&&end>start);
- const context=vm.createContext({require:realRequire,Date:class extends Date{static now(){return now;}},Map,Set,JSON,Number,Array,console:{warn(){}},setImmediate:fn=>tasks.push(fn),SCAN_YIELD_EVERY:10,S:{klines:new Map(),fundDays:new Map(),candidatePool:[]},isReplica:()=>state.replica,isContinuousTrading:()=>true,productionSignalVersion:()=> 'isolated-native-producer',reviewRecommendationNews:()=>({status:'clear'}),sseSend(){},opportunityRadar:()=>({...radar,observe(input){if(state.fail)throw Error('isolated disk failure');batches.push(input.quotes);return radar.observe(JSON.parse(JSON.stringify(input))); }})});
+ const context=vm.createContext({require:realRequire,Date:class extends Date{static now(){return now;}},Map,Set,JSON,Number,Array,console:{warn(){}},setImmediate:fn=>tasks.push(fn),SCAN_YIELD_EVERY:10,S:{klines:new Map(),fundDays:new Map(),candidatePool:[]},isReplica:()=>state.replica,isContinuousTrading:()=>state.open,productionSignalVersion:()=> 'isolated-native-producer',reviewRecommendationNews:()=>({status:'clear'}),sseSend(){},opportunityRadar:()=>({...radar,observe(input){if(state.fail)throw Error('isolated disk failure');batches.push(input.quotes);return radar.observe(JSON.parse(JSON.stringify(input))); }})});
  vm.runInContext(source.slice(start,end)+'\nglobalThis.enqueue=observePublicRadarQuotes;',context);
  async function drain(){let budget=50;while(tasks.length&&budget--){tasks.shift()();await new Promise(setImmediate);}assert.ok(budget>0,'bounded original consumer must stop without new input');}
  return {enqueue:rows=>context.enqueue(rows,'isolated-original-publication'),tasks,batches,state,radar,drain};
@@ -23,6 +23,72 @@ test('native public producer yields between bounded batches, coalesces pending q
 test('native optional observer failure stays unavailable, then fresh input can recover without harming the original caller',async t=>{
  const f=fixture(t);f.state.fail=true;assert.doesNotThrow(()=>f.enqueue([quote(0)]));await f.drain();let view=f.radar.view({day:'2026-12-03'});assert.equal(view.status,'data-unavailable');assert.equal(view.system.publicWork.failed,'observation-failed');
  f.state.fail=false;f.enqueue([quote(0)]);await f.drain();view=f.radar.view({day:'2026-12-03',quotes:[quote(0)]});assert.equal(view.items.length,1,JSON.stringify(view));assert.equal(view.system.publicWork.failed,undefined);
+});
+test('capacity interruption survives the active consumer finishing and empty input until actual recovery',async t=>{
+ const f=fixture(t),day='2026-12-03';
+ f.enqueue(Array.from({length:11},(_,i)=>quote(i)));f.tasks.shift()();
+ assert.deepEqual(f.batches.map(rows=>rows.length),[10]);
+ f.enqueue(Array.from({length:6501},(_,i)=>quote(i)));
+ assert.equal(f.radar.view({day}).system.publicWork.failed,'capacity-exceeded');
+ await f.drain();
+ let view=f.radar.view({day});
+ assert.equal(view.system.publicWork.failed,'capacity-exceeded','old consumer cleanup must not erase the capacity failure');
+ assert.equal(view.system.publicWork.dropped,6501);
+ assert.equal(view.scanProgress.work.status,'failed');assert.equal(view.scanProgress.work.failure,'capacity-exceeded');
+ assert.equal(view.scanProgress.runtimeLog.entries.at(-1).failure,'capacity-exceeded');
+ assert.equal(f.batches.length,1);assert.equal(f.tasks.length,0);
+ f.enqueue([]);f.enqueue([{code:'invalid'}]);await f.drain();
+ view=f.radar.view({day});assert.equal(view.scanProgress.work.failure,'capacity-exceeded');
+ assert.equal(f.batches.length,1,'empty input cannot perform a recovery observation');
+ f.enqueue([quote(20)]);
+ assert.equal(f.radar.view({day}).system.publicWork.failed,'capacity-exceeded','queued retry has not succeeded yet');
+ await f.drain();view=f.radar.view({day});
+ assert.deepEqual(f.batches.map(rows=>rows.length),[10,1]);assert.equal(f.batches[1][0].code,'600020');
+ assert.equal(view.system.publicWork.failed,undefined);assert.equal(view.system.publicWork.dropped,undefined);
+ assert.equal(view.scanProgress.work.status,'queue-empty-reported');
+ assert.ok(view.scanProgress.runtimeLog.entries.some(e=>e.failure==='capacity-exceeded'));
+});
+test('fresh input arriving before interrupted consumer cleanup recovers only after that consumer observes it',async t=>{
+ const f=fixture(t),day='2026-12-03';
+ f.enqueue(Array.from({length:11},(_,i)=>quote(i)));f.tasks.shift()();
+ f.enqueue(Array.from({length:6501},(_,i)=>quote(i)));f.enqueue([quote(21)]);
+ assert.equal(f.tasks.length,1,'retry must reuse the original active consumer');
+ assert.equal(f.batches.length,1);
+ assert.equal(f.radar.view({day}).system.publicWork.failed,'capacity-exceeded','enqueuing a retry is not a successful observation');
+ await f.drain();const view=f.radar.view({day});
+ assert.deepEqual(f.batches.map(rows=>rows.length),[10,1]);assert.equal(f.batches[1][0].code,'600021');
+ assert.equal(view.system.publicWork.failed,undefined);assert.equal(view.scanProgress.work.status,'queue-empty-reported');
+ assert.equal(f.tasks.length,0);
+});
+test('a queued capacity retry abandoned by the original role or session gate cannot report recovery',async t=>{
+ for(const gate of ['replica','closed']){
+ const f=fixture(t),day='2026-12-03';
+ f.enqueue(Array.from({length:11},(_,i)=>quote(i)));f.tasks.shift()();
+ f.enqueue(Array.from({length:6501},(_,i)=>quote(i)));f.enqueue([quote(22)]);
+ if(gate==='replica')f.state.replica=true;else f.state.open=false;
+ await f.drain();let view=f.radar.view({day});
+ assert.equal(f.batches.length,1);assert.equal(view.system.publicWork.pending,0);
+ assert.equal(view.scanProgress.work.failure,'capacity-exceeded','discarding an unprocessed retry does not prove recovery');
+ assert.equal(view.system.publicWork.dropped,6501);
+ f.state.replica=false;f.state.open=true;f.state.fail=true;f.enqueue([quote(22)]);await f.drain();
+ view=f.radar.view({day});assert.equal(view.scanProgress.work.failure,'observation-failed');
+ assert.equal(view.system.publicWork.dropped,undefined);
+ f.state.fail=false;f.enqueue([quote(22)]);await f.drain();view=f.radar.view({day});
+ assert.equal(view.system.publicWork.failed,undefined);assert.equal(view.scanProgress.work.status,'queue-empty-reported');
+ assert.deepEqual(f.batches.map(rows=>rows.length),[10,1]);
+ }
+});
+test('capacity failure before the scheduled consumer first runs does not become an empty successful scan',async t=>{
+ const f=fixture(t),day='2026-12-03';
+ f.enqueue([quote(0)]);assert.equal(f.tasks.length,1);assert.equal(f.batches.length,0);
+ f.enqueue(Array.from({length:6501},(_,i)=>quote(i)));await f.drain();
+ let view=f.radar.view({day});
+ assert.equal(f.batches.length,0);assert.equal(f.tasks.length,0);
+ assert.equal(view.status,'data-unavailable');assert.equal(view.scanProgress.work.failure,'capacity-exceeded');
+ assert.equal(view.system.publicWork.dropped,6501);
+ f.enqueue([quote(23)]);await f.drain();view=f.radar.view({day});
+ assert.equal(f.batches.length,1);assert.equal(view.system.publicWork.failed,undefined);
+ assert.equal(view.scanProgress.work.status,'queue-empty-reported');
 });
 test('a queued public observation cannot be confirmed by an unrelated newer quote',t=>{
  const f=fixture(t),old=quote(0),observation={...old,ts:now,publicMarketDiscovery:true,type:'突破观察',observationSignature:'breakout',logic:'合成原条件'};

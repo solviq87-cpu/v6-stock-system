@@ -60,6 +60,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/ci/runner.cjs reuse browser
+      - name: Install existing locked static build dependencies
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        working-directory: .
+        # verify-web runs in another job; the real single-file browser suite
+        # needs its own locked esbuild/fflate installation before building.
+        run: npm ci --prefix V6_WEB --ignore-scripts --no-audit --no-fund
       - name: Find pre-installed Chromium/Google Chrome
         if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         id: browser

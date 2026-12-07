@@ -3,14 +3,31 @@
 // No extra provider calls, future daily closes, new probability or model weight.
 const A=require('../../analysis');
 const {createHash}=require('node:crypto');
-const {createSettledDailyResearchFilter}=require('../core/kline-source-continuity');
+const {createSettledDailyResearchFilter,dailyKlineMetadataValid}=require('../core/kline-source-continuity');
 const {batchDiscoveryCodes}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
 const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
+const {patternConfig,capturePatternChecks}=require('../core/radar-pattern-execution');
 const quoteFields=['code','name','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','speed','amount','turnover','floatCap','suspended','tradable'];
 const barFields=['date','close','high','low','volume','pct','exRights','corporateAction'];
+const patternBarFields=[...barFields,'open','code','symbol','name','noPriceLimit','ipoNoLimit','complete','finalized','tradable','suspended','retracted','invalidated','sourceConflict','priceBasis','adjust','adjustment'];
 const pick=(r,keys)=>Object.fromEntries(keys.map(k=>[k,r?.[k]]));
+const historyFlags=['revoked','retracted','withdrawn','invalidated','conflict','sourceConflict','quoteSourceConflict','superseded','suspended','exRights'];
+const historyFields=['code','symbol','priceBasis','adjust','adjustment','frequency','period','source','src','provider',
+ 'receivedAt','observedAt','complete','finalized','tradable','status','corporateAction','open',...historyFlags];
+const patternIdentityFields=[...new Set([...historyFields,...patternBarFields])];
+const historyMetadata=r=>[...historyFields.map(k=>r?.[k]),r?.priceAdjustment?.mode];
+function historyIdentityValid(r,code){
+ return r&&typeof r==='object'&&!Array.isArray(r)&&[r.code,r.symbol].every(v=>v==null||v===code)&&
+  historyFlags.every(k=>r[k]==null||r[k]===false)&&(r.tradable==null||r.tradable===true)&&
+  (r.corporateAction==null||r.corporateAction===false)&&
+  !['invalidated','expired','rejected','withdrawn','conflict'].includes(r.status);
+}
+function historyPricesValid(b){
+ return [b.close,b.high,b.low,b.volume].every(v=>Number.isFinite(v)&&v>0)&&b.high>=b.close&&b.low<=b.close&&
+  (b.open==null||Number.isFinite(b.open)&&b.open>0&&b.high>=b.open&&b.low<=b.open);
+}
 // Nonfinite/undefined values cannot collide with explicit null or numbers.
 // Unrecognized object-valued data disables reuse instead of serializing it.
 function contextKey(values){
@@ -48,10 +65,25 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   const earlyWindow=Number.isFinite(q.pct)&&q.pct>=-1&&q.pct<2;
   const eligible=!blocked&&(admittedHere||sealed||native.length>0||earlyWindow)&&
    (native.length>0||[q.amount,q.turnover,q.floatCap].every(Number.isFinite)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
-  let bars=null,funds=null,original=[];
+  let bars=null,funds=null,original=[],historyRejected=false,
+   patternRows=[],patternContext=null,patternRejected=false,patternReason=eligible?'history-missing':'evaluator-not-eligible';
+  const shapeConfig=patternConfig(),noLimit=A.hasNoLimit(q.code);
   if(eligible){
-   const snapshot=getHistory(q.code),rows=snapshot?settled(snapshot).filter(b=>b.date<today).slice(-61):[];
-   if(rows.length>=27&&rows.every(b=>[b.close,b.high,b.low,b.volume].every(Number.isFinite)&&b.close>0&&b.volume>0&&b.exRights!==true&&(b.corporateAction==null||b.corporateAction===false))){
+   const snapshot=getHistory(q.code),settledRows=snapshot?settled(snapshot).filter(b=>b.date<today):[],rows=settledRows.slice(-61),shapeRows=settledRows.slice(-80);
+   if(snapshot!=null){
+    // Public quote prices are unadjusted. Legacy absent metadata stays
+    // uncertified; an explicit conflict or withdrawal cannot supply a price.
+    historyRejected=!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows})||
+     ![snapshot,...rows].every(r=>historyIdentityValid(r,q.code))||!rows.every(historyPricesValid);
+    patternRejected=!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows:shapeRows})||
+     ![snapshot,...shapeRows].every(r=>historyIdentityValid(r,q.code));
+    // The 80-bar identity covers the original 61-bar tail as well. Encode each
+    // scalar once, retaining the existing bounded cache-key budget.
+    patternContext=[historyMetadata(snapshot),shapeRows.map(r=>[...patternIdentityFields.map(k=>r[k]),r.priceAdjustment?.mode])];
+    patternReason=patternRejected?'history-incompatible':null;
+    if(!patternRejected)patternRows=shapeRows.map(b=>pick(b,patternBarFields));
+   }
+   if(!historyRejected&&rows.length>=27){
     bars=rows.map(b=>pick(b,barFields));
     const rawFunds=getFundDays(q.code),recentFunds=Array.isArray(rawFunds)?rawFunds.slice(-3):[];
     if(recentFunds.length===3&&recentFunds.every((r,i)=>r&&typeof r.date==='string'&&r.date<=today&&(!i||recentFunds[i-1].date<r.date)))funds=recentFunds.map(r=>pick(r,['date','main']));
@@ -63,11 +95,12 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     .map(c=>({label:typeof c.strategy==='string'?c.strategy:typeof c.strategyName==='string'?c.strategyName:null,quoteAt:c.quoteAt,version:c.strategyVersion}))
     .filter(c=>c.label).slice(0,24);
   }
-  const key=contextKey([today,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
-   bars?.map(b=>barFields.map(k=>b[k])),funds?.map(r=>[r.date,r.main]),
+  const key=historyRejected||patternRejected?null:contextKey([today,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
+   funds?.map(r=>[r.date,r.main]),noLimit,shapeConfig.glueSpread,shapeConfig.volRatio,patternReason,patternContext,
    original.map(c=>[c.label,c.quoteAt,c.version]),
    native.map(s=>[s.type,s.logic,s.risk,s.invalidWhen,s.version,s.signalId,s.conditionIdentity])]);
   function run(checks){
+   capturePatternChecks(checks,{stock:q,rows:patternRows,config:shapeConfig,reason:patternReason});
    if(!eligible)return [];
    const out=[],add=(id,family,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family,label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
    if(markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');

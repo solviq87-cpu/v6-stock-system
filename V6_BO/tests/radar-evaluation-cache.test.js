@@ -25,3 +25,42 @@ test('missing history still records original branch execution without fabricatin
 
 test('explicit incompatible original price basis or contradictory provider cannot borrow a current print',()=>{const q=quote(),c={...q,strategy:'原候选'};for(const patch of [{priceBasis:'qfq'},{adjustment:'hfq'},{source:'sina'},{quoteProvider:'sina'}]){const candidate=setup(q,{candidateRows:[{...c,...patch}]}).prepare(q);a.ok(!ids(candidate.run()).includes('radar/original-原候选'));const native=setup(q,{nativeSignals:[{code,type:'趋势票',originalQuote:{...q,...patch},conditionEvidence:[]}]}).prepare(q);a.ok(!ids(native.run()).includes('native/趋势票'));}});
 test('native actual condition value and observation clock changes invalidate the cache without changing the original threshold',()=>{const q=quote(),s={code,type:'趋势票',originalQuote:{...q},conditionEvidence:[{id:'x',operator:'>',threshold:1,value:2,source:'tencent',updatedAt:q.quoteAt}]};const e=setup(q,{nativeSignals:[s]}),first=e.prepare(q);s.conditionEvidence[0].value=3;const second=e.prepare(q);a.notEqual(first.key,second.key);s.conditionEvidence[0].updatedAt=q.quoteAt+1;a.notEqual(second.key,e.prepare(q).key);const expired=createOpportunityEvaluator({quotes:[q],now:q.quoteAt+15001,nativeSignals:[s]}).prepare(q);a.ok(!ids(expired.run()).includes('native/趋势票'));});
+
+for(const [label,change] of [
+ ['snapshot adjusted basis',h=>h.priceBasis='qfq'],
+ ['row adjusted basis',h=>h.rows.at(-1).priceBasis='hfq'],
+ ['nested adjusted basis',h=>h.priceAdjustment={mode:'qfq'}],
+ ['snapshot foreign security',h=>h.code='600002'],
+ ['row foreign security',h=>h.rows.at(-1).symbol='600002'],
+ ['snapshot retraction',h=>h.retracted=true],
+ ['row retraction',h=>h.rows.at(-1).retracted=true],
+ ['snapshot invalidation',h=>h.invalidated=true],
+ ['row source conflict',h=>h.rows.at(-1).sourceConflict=true],
+ ['snapshot withdrawn status',h=>h.status='withdrawn'],
+ ['snapshot withdrawn flag',h=>h.withdrawn=true],
+ ['row conflict flag',h=>h.rows.at(-1).conflict=true],
+ ['row superseded flag',h=>h.rows.at(-1).superseded=true],
+ ['row suspension',h=>h.rows.at(-1).suspended=true],
+ ['row nontradable declaration',h=>h.rows.at(-1).tradable=false],
+ ['inverted historical high and low',h=>Object.assign(h.rows.at(-1),{high:9,low:11})],
+ ['negative historical low',h=>h.rows.at(-1).low=-1],
+ ['declared open outside historical high',h=>h.rows.at(-1).open=20]
+])test('historical '+label+' removes original price comparisons and cannot reuse earlier hits',()=>{
+ const q=quote(),h=history(),e=setup(q,{getHistory:()=>h,getFundDays:fund}),before=e.prepare(q);
+ a.ok(ids(before.run()).includes('radar/prior-high'));change(h);
+ const after=e.prepare(q),checks=createRuleChecks(),matches=after.run(checks);
+ for(const id of ['radar/prior-high','radar/small-up','radar/flow-trend'])a.equal(checks[id],'not-checked',id);
+ a.ok(ids(matches).includes('radar/market-discovery'));a.equal(checks['radar/limit-observation'],'checked-no-hit');
+ a.ok(after.key===null||after.key!==before.key);a.ok(ids(before.run()).includes('radar/prior-high'));
+});
+test('accepted original historical metadata revisions change cache identity without changing native predicates',()=>{
+ const q=quote(),h=history(),e=setup(q,{getHistory:()=>h}),before=e.prepare(q),original=before.run();
+ Object.assign(h,{code,priceBasis:'unadjusted',source:'tencent',receivedAt:now-1000});
+ const declared=e.prepare(q);a.notEqual(declared.key,before.key);a.deepEqual(declared.run(),original);
+ h.rows.at(-1).retracted=false;const affirmed=e.prepare(q);a.notEqual(affirmed.key,declared.key);a.deepEqual(affirmed.run(),original);
+});
+test('unusable history cannot suppress an independent original limit observation',()=>{
+ const q={...quote(),pct:10},h={...history(),retracted:true},checks=createRuleChecks();
+ const matches=setup(q,{getHistory:()=>h})(q,checks);
+ a.ok(ids(matches).includes('radar/limit-observation'));a.equal(checks['radar/prior-high'],'not-checked');
+});

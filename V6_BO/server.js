@@ -372,6 +372,7 @@ const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
 const APP_VER = '20261205aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
+const SIGNAL_VERSION_CONTEXT = require('./src/core/release-provenance').captureSignalVersionContext({appRoot:__dirname,running:RUNNING_RELEASE,sourceManifest:SIGNAL_RULE_SOURCE_MANIFEST});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
 const assistantSettings = require('./src/server/investment-assistant-settings');
@@ -1216,6 +1217,8 @@ function captureProductionSignal(record,quote={},rows=[],extra={}) {
   const eventTarget=record.eventTarget!==undefined?record.eventTarget:record._fz?.target??'unknown';
   try{evidence=SignalEvidence.createProductionSignalEvidence({code:record.code,type:record.type,triggerAt:at,capturedAt,
     recordKind:extra.recordKind,strategyVersion:record.strategyVersion||productionSignalVersion(),strategyDependencies:SIGNAL_RULE_SOURCE_MANIFEST,supersedes:extra.supersedes,
+    versionContext:typeof SIGNAL_VERSION_CONTEXT==='undefined'?undefined:SIGNAL_VERSION_CONTEXT,
+    strategyConfigHash:record.strategyConfigHash||extra.sourceRecord?.strategyConfigHash,learnedModelIdentity:record._fz?.learnedModelIdentity,
     quote,conditions:record.conditionEvidence||[],conditionCoverage:record.conditionCoverage,
     governanceEvidence:signalGovernanceEvidence(record,record.type,capturedAt),model:{value:record.prob,kind:modelKind,target:eventTarget,
       rankingValue:record._fz?.prob,rankingKind:record._fz?.valueKind||'unknown'},
@@ -1234,6 +1237,7 @@ function captureProductionSignal(record,quote={},rows=[],extra={}) {
   try{SignalJournal.appendEvidence(process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),evidence,{clock:()=>Date.now()});archiveStatus='archived';}
   catch(error){console.error('[signal-evidence] 冻结归档不可用，不能声称可持久回放');}
   return SignalEvidence.immutableSnapshot({...record,signalId:evidence.signalId,evidenceFingerprint:evidence.evidenceFingerprint,
+    versionIdentityFingerprint:evidence.versionEvidence?.fingerprint||null,
     evidenceStatus:evidence.status,evidenceArchiveStatus:archiveStatus,evidenceMissingReasons:evidence.missingReasons,
     strategyVersion:evidence.strategyVersion,conditionEvidence:evidence.conditions,conditionCoverage:evidence.conditionCoverage,governanceEvidence:evidence.governanceEvidence,qualityEvidence,
     probKind:modelKind,eventTarget,calibrationCertified:false,
@@ -1572,6 +1576,7 @@ function logSignal(type, code, name, price, prob, extra = {}) {
   const _old = S.learn.signals.find(s => s.type === type && s.code === code && s.date === todayStr());
   const observation=captureProductionSignal({ts:Date.now(),type,code,name,price,prob:_p,
     probKind:probKindOf(type)==='score'?'score':'model-estimate',eventTarget:_fz.target!==undefined?_fz.target:'unknown',_fz,
+    strategyConfigHash:extra.sourceRecord?.strategyConfigHash,
     strategyVersion:extra.strategyVersion||productionSignalVersion(),conditionEvidence:extra.conditionEvidence||[],conditionCoverage:extra.conditionCoverage,governanceEvidence:extra.governanceEvidence,
     logic:(extra.paths||[]).join('；'),risk:extra.signalRisk||'',stopLoss:extra.stopLoss||'',invalidWhen:extra.invalidWhen||''},
     extra.quoteEvidence||{price},_rows,{recordKind:'observation',supersedes:_old?.signalId||null,
@@ -2964,6 +2969,11 @@ function laProbCached(code, name, rows, target) {
   const now = Date.now();
   if (hit && now >= hit.t && now - hit.t < LA_CACHE_TTL) return hit.v;
   const v = laProb(code, name, rows, target);
+  // Nonenumerable producer metadata leaves the prediction payload and original
+  // cache identity unchanged. The model hash is already attached to the loaded
+  // database by LEARNALL; do not manufacture it from this prediction's value.
+  if(v&&typeof v==='object')try{Object.defineProperty(v,Symbol.for('v6.learnall.evaluated-identity'),{value:Object.freeze({
+    modelFingerprint:model,inputFingerprint:input,code,target:target||'up3',evaluatedAt:now}),enumerable:false});}catch{}
   _laCache.set(key, { t: now, v });
   if (_laCache.size > 4000) {                       // 老化清理：只留最近一半，避免无上限增长
     const arr = [..._laCache.entries()].sort((a, b) => b[1].t - a[1].t).slice(0, 2000);
@@ -2984,6 +2994,7 @@ function fusedProb(code, name, rows, type, modelProb, target) {
     empReal: null, empStrong: null, empOk: null, empFake: null, empQualityN: 0,
     la: null, laBase: null, delta: 0, src: '模型原值（未独立校准）', why: ''
   };
+  out.learnedModelIdentity={source:'learnall-predictML',status:'not-used',modelFingerprint:null,inputFingerprint:null};
   if (out.prob == null || out.valueKind === 'score') return out;
   const qualityTarget = type === 'auczt' ? 'qualityToday' : 'qualityNext';
   const diagnostic = empInfo(out.model, type, qualityTarget);
@@ -3000,6 +3011,9 @@ function fusedProb(code, name, rows, type, modelProb, target) {
   const pr = shape ? laProbCached(code, name, rows, shape) : null;
   if (pr && Number.isFinite(pr.p) && pr.p >= 0 && pr.p <= 1 &&
       Number.isFinite(pr.base) && pr.base > 0 && pr.base <= 1) {
+    const identity=pr[Symbol.for('v6.learnall.evaluated-identity')];
+    out.learnedModelIdentity=identity&&identity.code===code&&identity.target===shape&&/^[a-f0-9]{64}$/.test(identity.modelFingerprint||'')?
+      {source:'learnall-predictML',status:'used',...identity}:{source:'learnall-predictML',status:'unknown',modelFingerprint:null,inputFingerprint:null};
     out.la = +(pr.p * 100).toFixed(1); out.laBase = +(pr.base * 100).toFixed(1);
     out.delta = Math.max(-LA_DELTA_CAP, Math.min(LA_DELTA_CAP, +((pr.p - pr.base) * 100).toFixed(1)));
     out.why = laWhy(pr, 2);
@@ -3744,6 +3758,10 @@ function commitUserConfig(patch, {expectedRevision} = {}) {
   try { sseSendEdit('config',{revision}); } catch (_) { /* original save remains authoritative */ }
   return {revision};
 }
+const optionalResearchControl=require('./src/server/optional-research-control').createOptionalResearchControl({
+  readConfiguration:()=>userConfigStore.readVerifiedField('optionalResearchWorkers'),
+  persistConfiguration:(value,expectedRevision)=>commitUserConfig({optionalResearchWorkers:value},{expectedRevision})
+});
 function researchNoticeConfiguration(){
   const revision=userConfigStore.verify();
   return {revision,configured:S.config.investmentAssistant!==undefined,preferences:S.config.investmentAssistant};
@@ -3780,7 +3798,8 @@ function userConfigView() {
   const revision = userConfigStore.verify();
   return {ok:true, revision, writable:S.config.pushRole !== 'replica' && userConfigStore.writable(), cfgSet:cfgSetState(), cfgRange:cfgRangeState(),
     mailReady:mailReady(), favoriteWorkspaces:favoriteWorkspaces(S.config.favoriteWorkspaces ?? []),
-    investmentAssistant:assistantSettings.readAssistantSettings(S.config,assistantLegacySettings())};
+    investmentAssistant:assistantSettings.readAssistantSettings(S.config,assistantLegacySettings()),
+    optionalResearchWorkers:optionalResearchControl.view()};
 }
 function assistantLegacySettings() {
   return {pushDailyMsgs:_govCfg('pushDailyMsgs'),pushCooldownMin:_govCfg('pushCooldownMin'),
@@ -6716,9 +6735,9 @@ function replaceQueuedWatchObservation(row) {
   return true;
 }
 let _radarEvaluatedQuotes=new Map(),_radarPublicObservations=new Map(),_radarPendingQuotes=new Map(),_radarObserving=false;
-let _radarPublicationCoverage=null;
+let _radarPublicationCoverage=null,_radarQueueFailure=null;
 function reportRadarWork(work){
- opportunityRadar().setWork({...work,publicationCoverage:_radarPublicationCoverage?.receipt()??null});
+ opportunityRadar().setWork({...work,...(_radarQueueFailure||{}),publicationCoverage:_radarPublicationCoverage?.receipt()??null});
 }
 function observePublicRadarQuotes(quotes,scope,publication=null){
  if(typeof isReplica!=='function'||isReplica()||typeof isContinuousTrading!=='function'||!isContinuousTrading()||!Array.isArray(quotes))return;
@@ -6742,12 +6761,12 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
    _radarPendingQuotes.set(code,group);
   }else _radarPublicationCoverage?.record(code,group,'superseded',queuedAt);
  }
- if(_radarPendingQuotes.size>6500){const dropped=_radarPendingQuotes.size;_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();try{reportRadarWork({pending:0,failed:'capacity-exceeded',dropped});sseSend('signal',{opportunityRadarChanged:true});}catch{}return;}
+ if(_radarPendingQuotes.size>6500){_radarQueueFailure={failed:'capacity-exceeded',dropped:_radarPendingQuotes.size};_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();try{reportRadarWork({pending:0});sseSend('signal',{opportunityRadarChanged:true});}catch{}return;}
  try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',source:scope});}catch{_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();return;}
  if(_radarObserving||!_radarPendingQuotes.size)return;_radarObserving=true;
  // The same macro-task yielding used by the original scanners. One bounded,
  // input-triggered consumer; no timer, provider loop, worker or duplicate store.
- setImmediate(async()=>{let failed=null;try{
+ setImmediate(async()=>{try{
   while(_radarPendingQuotes.size){
    if(isReplica()||!isContinuousTrading()){_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
    const selected=[..._radarPendingQuotes.keys()].slice(0,SCAN_YIELD_EVERY),selectedGroups=new Map(),rows=selected.flatMap(code=>{
@@ -6777,12 +6796,15 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
    if(ruleReceiptValid&&recordedModes.size===selected.length){
     for(const [code,mode] of recordedModes)_radarPublicationCoverage?.record(code,selectedGroups.get(code),mode,finishedAt);
    }else _radarPublicationCoverage?.abandon(finishedAt);
+   // An overflow can interrupt this consumer while it yields. Enqueuing or
+   // abandoning a retry is not recovery; a completed observation is.
+   _radarQueueFailure=null;
    reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});
    if(changed||!_radarPendingQuotes.size)sseSend('signal',{opportunityRadarChanged:true});
    await new Promise(resolve=>setImmediate(resolve));
   }
- }catch{failed='observation-failed';_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
- finally{_radarObserving=false;try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',...(failed?{failed}:{})});}catch{}if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
+ }catch{_radarQueueFailure={failed:'observation-failed'};_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
+ finally{_radarObserving=false;try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});}catch{}if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
  });
 }
 function observeOpportunityRadar(now, watchQuotes=[]) {
@@ -27187,6 +27209,16 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         if (!c || typeof c !== 'object' || Array.isArray(c))
           throw configError('CONFIG_INVALID', 400, '设置必须是 JSON 对象');
         if (!requireEditor(res, c.token, req)) return;
+        if(Object.hasOwn(c,'optionalResearchWorkers')){
+          if(Object.keys(c).some(key=>!['optionalResearchWorkers','expectedRevision','token'].includes(key)))
+            throw configError('CONFIG_INVALID',400,'请单独提交可选研究准入设置');
+          if(!sameOriginOk(req))throw configError('CONFIG_READ_ONLY',403,'请求来源不允许修改研究准入');
+          const authority=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+          const result=optionalResearchControl.change(c.optionalResearchWorkers,{expectedRevision:c.expectedRevision,
+            authorized:()=>!isReplica()&&isEditorReq(req,c.token||'')&&
+              authority===require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()});
+          return json(res,{...userConfigView(),ok:result.problem===null,optionalResearchWorkers:result},req);
+        }
         // Legacy settings clients use the same identity, probe and persistence as Nova.
         const legacyChannels = [
           ['public','feishuWebhook','feishuSecret','verify'],

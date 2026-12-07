@@ -53,3 +53,32 @@ test('N research status cannot contradict actual order, range, bullish trigger o
 test('box receipt recomputes the original range and strict breakout without accepting changed thresholds',()=>{for(const change of [x=>x.observed.rangeRatio=.05,x=>x.observed.triggerClose=x.observed.top,x=>x.thresholds.rangeRatioBelow=.2,x=>{x.status='fail';x.eventDate=null;}]){const r=boxReport();change(researchRow(r,researchId[1]));a.equal(projected(r,researchId[1]).status,'unknown');}});
 test('duck status cannot contradict sustained support, original date age, recovery volume or current close',()=>{for(const change of [x=>x.observed.sustained=false,x=>x.observed.downCrossAgeBars=2,x=>x.observed.aboveLongMean=false,x=>x.observed.triggerClose=x.observed.ma5,x=>x.observed.triggerVolumeRatio=1,x=>x.thresholds.ma=[5,10,30]]){const r=duckReport();change(researchRow(r,researchId[2]));a.equal(projected(r,researchId[2]).status,'unknown');}});
 test('genuine original nonmatches remain failed instead of being upgraded or fabricated',()=>{const r=withResearch(Array(80).fill(10));for(const id of researchId)a.equal(projected(r,id).status,'fail');const d=researchRow(r,researchId[2]);d.status='pass';d.eventDate=day;a.equal(projected(r,researchId[2]).status,'unknown');});
+
+const strongId='analysis/strong-trend-shape';
+const strongRow=r=>r.systems.fourteen.technicalPatternEvidence.patterns.find(x=>x.id===strongId);
+function strongReport(drawdownRatio=null){
+ const r=withResearch(Array.from({length:90},(_,i)=>10+i*.1));
+ const bars=Array.from({length:90},(_,i)=>{const close=10+i*.1;return {date:new Date(Date.parse(day+'T00:00:00Z')-(89-i)*86400000).toISOString().slice(0,10),open:close,close,high:close+.1,low:close-.1,volume:100,pct:i===65?10:1,amount:1000};});
+ if(drawdownRatio!==null)bars[30].high=bars.at(-1).close/(1-drawdownRatio);
+ r.systems.fourteen.technicalPatternEvidence=patterns.projectNativeTechnicalPatterns({stock:{code:symbol,name:'样本'},rows:bars});
+ return r;
+}
+test('strong trend rejects a claimed hit that contradicts its actual original factors',()=>{
+ const r=withResearch(Array(90).fill(10)),x=strongRow(r);a.equal(x.status,'fail');a.equal(x.details.partBull,false);a.equal(x.details.limitGeneCount,0);
+ x.status='pass';a.equal(projected(r,strongId).status,'unknown');
+});
+test('strong trend preserves valid native pass and fail independently of the selected channel',()=>{
+ const hit=strongReport();a.equal(strongRow(hit).status,'pass');a.equal(projected(hit,strongId).status,'pass');
+ const miss=withResearch(Array(90).fill(10));a.equal(projected(miss,strongId).status,'fail');
+ strongRow(hit).status='fail';a.equal(projected(hit,strongId).status,'unknown');
+});
+test('strong trend uses the original unrounded drawdown at the twenty percent boundary',()=>{
+ const r=strongReport(.2004),x=strongRow(r);a.equal(x.details.drawdownPctRounded,20);a.equal(x.status,'fail');
+ const view=projected(r,strongId);a.equal(view.status,'fail');a.ok(view.observed.includes('原回撤比例 '+x.details.drawdownRatio));
+ x.status='pass';a.equal(projected(r,strongId).status,'unknown');
+});
+test('legacy missing or malformed strong predicate facts cannot become a verified row',()=>{
+ for(const change of [x=>delete x.details.drawdownRatio,x=>x.details.ma20up='true',x=>x.details.limitGeneCount=-1,x=>x.details.limitStreak=1.5,x=>x.details.drawdownPctRounded=99,x=>x.details.selectedStrongChannel=!x.details.selectedStrongChannel]){
+  const r=strongReport();change(strongRow(r));a.equal(projected(r,strongId).status,'unknown');
+ }
+});

@@ -191,6 +191,8 @@ function createMarketRequestGovernor({
     if (!Number.isSafeInteger(value) || value < minimum) throw new TypeError('Invalid market request option: ' + name);
   }
   const buckets = new Map();
+  const observationId=randomBytes(12).toString('hex');
+  const emptyTransport=()=>({attempts:0,responses:0,completedTasks:0,rejectedTasks:0});
   let legacyOther = null;
   let stateUnavailable = false, lastClockAt = null;
   const clockHorizon = Math.max(minIntervalMs, maxWaitMs, cooldown429Ms, cooldown403Ms);
@@ -210,6 +212,8 @@ function createMarketRequestGovernor({
   function bucketFor(provider) {
     if (!buckets.has(provider)) buckets.set(provider, {
       provider, active: 0, queue: [], lastStartAt: null,
+      measurement:{submitted:0,dispatched:0,queued:0,rejectedBeforeStart:0,rejectedAfterStart:0,cooldownRejected:0,stateRejected:0,queueRejected:0,
+        transports:{'node-https':emptyTransport(),curl:emptyTransport()}},
       responses403: 0, responses429: 0,
       cooldownUntil: 0, restrictionStatus: null, timer: null
     });
@@ -319,20 +323,35 @@ function createMarketRequestGovernor({
     // observe the same old lastStartAt and wake into a burst.
     bucket.active++;
     bucket.lastStartAt = at;
+    item.dispatched=true;bucket.measurement.dispatched++;
+    let transport=null,responseSeen=false,settled=false;
+    const receipt=Object.freeze({
+      start(kind){
+        if(settled||transport||!Object.hasOwn(bucket.measurement.transports,kind))throw Error('Invalid market transport observation');
+        transport=kind;bucket.measurement.transports[kind].attempts++;
+      },
+      response(status){
+        if(!settled&&transport&&!responseSeen&&Number.isSafeInteger(status)&&status>=100&&status<=599){
+          responseSeen=true;bucket.measurement.transports[transport].responses++;
+        }
+      }
+    });
+    const complete=published=>{settled=true;if(transport)bucket.measurement.transports[transport][published?'completedTasks':'rejectedTasks']++;};
     let result;
-    try { result = item.task(); }
+    try { result = item.task(receipt); }
     catch (error) { result = Promise.reject(error); }
     Promise.resolve(result).then(
       value => {
         bucket.active--;
         // Successful wire completion is not publishable if the common clock
         // or persisted restriction state failed while this request was active.
-        if(readClock()===null||!refreshState())item.reject(unavailableError(bucket.provider));
-        else item.resolve(value);
+        if(readClock()===null||!refreshState()){complete(false);item.reject(unavailableError(bucket.provider));}
+        else {complete(true);item.resolve(value);}
         pump(bucket);
       },
       error => {
         bucket.active--;
+        complete(false);
         // A late transport error must not authorize a caller's supplier
         // fallback when the common state became unavailable or this family
         // entered cooldown while the request was in flight.
@@ -379,16 +398,25 @@ function createMarketRequestGovernor({
       ({provider, legacyOtherEligible} = requestIdentity(target));
       if (typeof task !== 'function') throw new TypeError('Market request task must be a function');
     } catch (error) { return Promise.reject(error); }
-    const bucket = bucketFor(provider), at = readClock();
-    if (at === null || !refreshState()) return Promise.reject(unavailableError(provider));
-    const restriction = effectiveRestriction(bucket, legacyOtherEligible);
-    if (at < restriction.resumeAt) return Promise.reject(requestRestrictionError(provider, restriction));
+    const bucket = bucketFor(provider);
+    bucket.measurement.submitted++;
     return new Promise((resolve, reject) => {
-      const item = {task, resolve, reject, deadline: at + maxWaitMs, legacyOtherEligible};
+      const item={task,resolve,legacyOtherEligible,dispatched:false,reject(error){
+        bucket.measurement[item.dispatched?'rejectedAfterStart':'rejectedBeforeStart']++;
+        if(error?.stateUnavailable)bucket.measurement.stateRejected++;
+        else if(isMarketRestrictionError(error))bucket.measurement.cooldownRejected++;
+        else if(['MARKET_QUEUE_FULL','MARKET_QUEUE_TIMEOUT'].includes(error?.code))bucket.measurement.queueRejected++;
+        reject(error);
+      }};
+      const at=readClock();
+      if(at===null||!refreshState()){item.reject(unavailableError(provider));return;}
+      const restriction=effectiveRestriction(bucket,legacyOtherEligible);
+      if(at<restriction.resumeAt){item.reject(requestRestrictionError(provider,restriction));return;}
+      item.deadline=at+maxWaitMs;
       if (!bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
         start(bucket, item, at);
-      } else if (bucket.queue.length >= maxQueue) reject(queueError('MARKET_QUEUE_FULL'));
-      else { bucket.queue.push(item); pump(bucket); }
+      } else if (bucket.queue.length >= maxQueue) item.reject(queueError('MARKET_QUEUE_FULL'));
+      else { bucket.measurement.queued++;bucket.queue.push(item); pump(bucket); }
     });
   }
   function checkResponse(target, status, headers) {
@@ -430,8 +458,22 @@ function createMarketRequestGovernor({
       lastStartAt: bucket ? bucket.lastStartAt : null, stateUnavailable
     });
   }
+  function measure(target){
+    const {provider}=requestIdentity(target),bucket=buckets.get(provider);
+    const observedAttempts=['node-https','curl'].reduce((n,kind)=>n+(bucket?.measurement.transports[kind].attempts??0),0);
+    return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,
+        meaning:'transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success',
+        submitted:bucket?.measurement.submitted??0,dispatched:bucket?.measurement.dispatched??0,queued:bucket?.measurement.queued??0,
+        rejectedBeforeStart:bucket?.measurement.rejectedBeforeStart??0,rejectedAfterStart:bucket?.measurement.rejectedAfterStart??0,
+        cooldownRejected:bucket?.measurement.cooldownRejected??0,stateRejected:bucket?.measurement.stateRejected??0,queueRejected:bucket?.measurement.queueRejected??0,
+        transports:Object.freeze(Object.fromEntries(['node-https','curl'].map(kind=>[kind,Object.freeze({...bucket?.measurement.transports[kind]??emptyTransport()})]))),
+        unobservedDispatches:(bucket?.measurement.dispatched??0)-observedAttempts,
+        observedConsumers:Object.freeze(['em.nodeGetBytes','em.curlGet']),businessSuccessObserved:false,
+        crossProcessStartBudget:false,providerEntitlementVerified:false
+    });
+  }
   refreshState();
-  return Object.freeze({run, checkResponse, state});
+  return Object.freeze({run, checkResponse, state,measure});
 }
 
 const configuredDirectory = process.env.V6_MARKET_REQUEST_STATE_DIR;

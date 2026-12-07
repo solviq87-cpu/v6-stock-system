@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": 1,
+  "purpose": "registration-ready-local-engineering-evidence-for-original-B18-B34-B48",
+  "state": "local-engineering-verified-awaiting-parent-original-ci-and-normal-merge",
+  "tasks": {
+    "B18": {
+      "title": "策略因子去重",
+      "acceptance": "相关性及边际贡献；因子相关性、信号重叠与独立贡献实测",
+      "testFiles": [
+        "V6_BO/tests/fayo-b18-signal-overlap.test.js"
+      ],
+      "checks": [
+        {
+          "number": 56,
+          "title": "B18 original rank consumer measures actual same-universe factor and model selections with unchanged labels and gates",
+          "status": "ok"
+        },
+        {
+          "number": 57,
+          "title": "B18 fractional boundary ties preserve selected slots and weighted overlap without arbitrary profitable security choice",
+          "status": "ok"
+        },
+        {
+          "number": 58,
+          "title": "B18 untouched holdout outcomes never choose overlap membership or refit the original training version",
+          "status": "ok"
+        },
+        {
+          "number": 59,
+          "title": "B18 future or duplicate observations and incomplete same-day cross sections cannot enter the overlap denominator",
+          "status": "ok"
+        },
+        {
+          "number": 60,
+          "title": "B18 overlap identities distinguish markets, reject duplicate securities and preserve null for two empty selections",
+          "status": "ok"
+        },
+        {
+          "number": 61,
+          "title": "B18 original intelligence walk-forward report consumes overlap receipts under its original causal phase cutoffs",
+          "status": "ok"
+        }
+      ],
+      "consumerChain": "buildIntelligenceResearch/buildWalkForward -> compareFrozenRankModels -> original fractional Top-K selection -> assessSignalOverlap; original correlation and marginal contribution remain intact",
+      "boundaries": [
+        "Only the admitted original causal folds and retained factors are measured.",
+        "No future or unmatured rows enter comparison denominators.",
+        "Descriptive overlap is not independent alpha, net returns, promotion, or a trading permission."
+      ]
+    },
+    "B34": {
+      "title": "网络治理",
+      "acceptance": "批量、去重、限流，实测次数；按同口径记录请求数、限流及退避结果；已知供应商DNS绝对名别名共用原冷却；旧other来源不明冷却在分类升级时保守保留，并与真实HTTP响应分开，不以清文件或旧格式回滚绕过限制",
+      "testFiles": [
+        "V6_BO/tests/fayo-b34-physical-transport.test.js"
+      ],
+      "checks": [
+        {
+          "number": 62,
+          "title": "B34 actual batched quote consumer merges twelve callers into one TLS request while keeping logical reuse separate",
+          "status": "ok"
+        },
+        {
+          "number": 63,
+          "title": "B34 real native requests obey the original 1000ms supplier start interval across concurrent aliases",
+          "status": "ok"
+        },
+        {
+          "number": 64,
+          "title": "B34 retry wire counts include two real disconnected requests and distinguish the single observed HTTP response",
+          "status": "ok"
+        },
+        {
+          "number": 65,
+          "title": "B34 actual curl 429 Retry-After persists and blocks native curl and absolute-name aliases without another wire request",
+          "status": "ok"
+        },
+        {
+          "number": 66,
+          "title": "B34 real native 403 cannot activate the curl fallback and rejected logical work never increments physical attempts",
+          "status": "ok"
+        },
+        {
+          "number": 67,
+          "title": "B34 a real 200 response followed by corrupt persisted state is observed but never reported as publishable success",
+          "status": "ok"
+        },
+        {
+          "number": 68,
+          "title": "B34 a real curl proxy CONNECT without an origin HTTP response never inflates the provider response count",
+          "status": "ok"
+        }
+      ],
+      "consumerChain": "requestQuoteBytes/rawGet -> em.nodeGetBytes/em.curlGet -> original governor admission -> actual Node HTTPS/curl subprocess -> observed HTTP status -> original cooldown persistence; backoffStats consumes separate measurement",
+      "boundaries": [
+        "All physical transport evidence is loopback only.",
+        "API invocations, origin HTTP responses, queued/rejected work, completed tasks and logical inflight reuse have separate counts.",
+        "Unobserved governor callbacks are explicit; counters apply to this instance since start and are not persisted totals or a cross-process rate budget.",
+        "Provider permission, real supplier network performance and production collection remain unverified."
+      ]
+    },
+    "B48": {
+      "title": "版本治理",
+      "acceptance": "代码、策略、数据合同和证据可追溯；源码、配置、模型、数据契约与回执身份关联",
+      "testFiles": [
+        "V6_BO/tests/fayo-b48-version-binding.test.js"
+      ],
+      "checks": [
+        {
+          "number": 1,
+          "title": "B48 real learnall producer cache fusion capture and private journal retain the same original model source config and contract identities",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 2,
+          "title": "B48 actual model updates and changed business thresholds produce distinct receipts while old journal bytes and cached model identities stay immutable",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 3,
+          "title": "B48 absent or unbound learned artifacts stay unknown and a later different bar snapshot cannot borrow the old model input identity",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 4,
+          "title": "B48 original business parameter binding never reads or serializes complete private settings or credentials",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 5,
+          "title": "B48 replay detects transplanted source configuration contract and model bindings even when outer archive hashes are recomputed",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 6,
+          "title": "B48 startup source mismatch missing contract files and future source clocks remain explicit without retroactively changing legacy hashes",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 7,
+          "title": "B48 actual strategy consumer learningSignalExtra and logSignal retain the original configuration hash in the archived version binding",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 8,
+          "title": "B48 learned model target must match the original event contract and a rehashed wrong-target binding is rejected",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        }
+      ],
+      "consumerChain": "actual LEARNALL.ingestAll/load/modelFingerprint -> original laProbCached -> fusedProb -> captureProductionSignal -> version envelope -> original private signal journal -> unchanged replay; actual strategy-service.evaluateCandidate -> learningSignalExtra -> logSignal carries the original strategyConfigHash",
+      "boundaries": [
+        "Only original frozen business thresholds and an available actual strategyConfigHash are linked; no whole private configuration or credentials are read.",
+        "Learned model identity is the existing loaded artifact hash, with the exact inference input hash and original cached evaluation time.",
+        "Missing primary model artifacts remain unknown.",
+        "Current git HEAD never substitutes for loaded source identity; no signature, CI, installed release or provider entitlement certification."
+      ]
+    }
+  },
+  "source": {
+    "mode": "uncommitted-shared-worktree",
+    "branch": "work/fayo-141-next-ten-20261207",
+    "baselineHead": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+    "files": [
+      {
+        "path": "V6_BO/em.js",
+        "bytes": 129889,
+        "sha256": "9211950a0fb3036af12eef89996eff22bb860d1545337d3c8bd5d7355f008f66"
+      },
+      {
+        "path": "V6_BO/server.js",
+        "bytes": 2005968,
+        "sha256": "c2e4ca8ae56a5531eba59285222854710a3898d42583a7c512d5db1ca1cecdf7"
+      },
+      {
+        "path": "V6_BO/src/core/factor-redundancy.js",
+        "bytes": 12263,
+        "sha256": "ee7b02cd013dd04eee658a19fb44edc15694b3646ee19d010c77572bf13b6c9b"
+      },
+      {
+        "path": "V6_BO/src/core/factor-rank-baselines.js",
+        "bytes": 10767,
+        "sha256": "44c9567d539c1668792a1c4889980a03843c34d5c44024ce24e72020ea554b6a"
+      },
+      {
+        "path": "V6_BO/src/core/market-request-governor.js",
+        "bytes": 26240,
+        "sha256": "f8f60ffb4918dad18d1e4cf477e9eec34d906fca2dfbca6c349a2558f97e95fc"
+      },
+      {
+        "path": "V6_BO/src/core/release-provenance.js",
+        "bytes": 22116,
+        "sha256": "b36c65cf2a057844c336f69b2af30c37f4c6a7286c49bf5111dde032561fbb0e"
+      },
+      {
+        "path": "V6_BO/src/core/signal-evidence-chain.js",
+        "bytes": 17744,
+        "sha256": "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327"
+      },
+      {
+        "path": "V6_BO/src/core/signal-rule-manifest.js",
+        "bytes": 1770,
+        "sha256": "c019d0210c22968f3600a5f84eabcbcc258db6a9c84803bcc00e1c35fb0bd14b"
+      },
+      {
+        "path": "V6_BO/tests/fayo-b18-signal-overlap.test.js",
+        "bytes": 7507,
+        "sha256": "2550b7b8b04317faa1f5b95055c700827ec1d75cb35d22ee84114ab7e4ca2894"
+      },
+      {
+        "path": "V6_BO/tests/fayo-b34-physical-transport.test.js",
+        "bytes": 10886,
+        "sha256": "1bc5c158045e939da05c3d16a3dc6c06265b663479db2391ba22574733599ba6"
+      },
+      {
+        "path": "V6_BO/tests/fayo-b48-version-binding.test.js",
+        "bytes": 17918,
+        "sha256": "f9bfb85c2b135fe5cf6383c0bcb3cd6b3674de01d5569ea506ad9d4130653869"
+      }
+    ]
+  },
+  "verification": {
+    "primaryRegression": {
+      "path": "/workspace/scratch/a11d174ce5fe/next-ten-b18-b34-b48-final.tap",
+      "bytes": 77511,
+      "sha256": "a63e055f77f8e23f762a45151343aec2b5f1f8758dc2e75741000cf1bfe712ea",
+      "counts": {
+        "tests": 280,
+        "suites": 0,
+        "pass": 280,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalTaskChecks": [
+        {
+          "number": 56,
+          "title": "B18 original rank consumer measures actual same-universe factor and model selections with unchanged labels and gates",
+          "status": "ok"
+        },
+        {
+          "number": 57,
+          "title": "B18 fractional boundary ties preserve selected slots and weighted overlap without arbitrary profitable security choice",
+          "status": "ok"
+        },
+        {
+          "number": 58,
+          "title": "B18 untouched holdout outcomes never choose overlap membership or refit the original training version",
+          "status": "ok"
+        },
+        {
+          "number": 59,
+          "title": "B18 future or duplicate observations and incomplete same-day cross sections cannot enter the overlap denominator",
+          "status": "ok"
+        },
+        {
+          "number": 60,
+          "title": "B18 overlap identities distinguish markets, reject duplicate securities and preserve null for two empty selections",
+          "status": "ok"
+        },
+        {
+          "number": 61,
+          "title": "B18 original intelligence walk-forward report consumes overlap receipts under its original causal phase cutoffs",
+          "status": "ok"
+        },
+        {
+          "number": 62,
+          "title": "B34 actual batched quote consumer merges twelve callers into one TLS request while keeping logical reuse separate",
+          "status": "ok"
+        },
+        {
+          "number": 63,
+          "title": "B34 real native requests obey the original 1000ms supplier start interval across concurrent aliases",
+          "status": "ok"
+        },
+        {
+          "number": 64,
+          "title": "B34 retry wire counts include two real disconnected requests and distinguish the single observed HTTP response",
+          "status": "ok"
+        },
+        {
+          "number": 65,
+          "title": "B34 actual curl 429 Retry-After persists and blocks native curl and absolute-name aliases without another wire request",
+          "status": "ok"
+        },
+        {
+          "number": 66,
+          "title": "B34 real native 403 cannot activate the curl fallback and rejected logical work never increments physical attempts",
+          "status": "ok"
+        },
+        {
+          "number": 67,
+          "title": "B34 a real 200 response followed by corrupt persisted state is observed but never reported as publishable success",
+          "status": "ok"
+        },
+        {
+          "number": 68,
+          "title": "B34 a real curl proxy CONNECT without an origin HTTP response never inflates the provider response count",
+          "status": "ok"
+        },
+        {
+          "number": 69,
+          "title": "B48 real learnall producer cache fusion capture and private journal retain the same original model source config and contract identities",
+          "status": "ok"
+        },
+        {
+          "number": 70,
+          "title": "B48 actual model updates and changed business thresholds produce distinct receipts while old journal bytes and cached model identities stay immutable",
+          "status": "ok"
+        },
+        {
+          "number": 71,
+          "title": "B48 absent or unbound learned artifacts stay unknown and a later different bar snapshot cannot borrow the old model input identity",
+          "status": "ok"
+        },
+        {
+          "number": 72,
+          "title": "B48 original business parameter binding never reads or serializes complete private settings or credentials",
+          "status": "ok"
+        },
+        {
+          "number": 73,
+          "title": "B48 replay detects transplanted source configuration contract and model bindings even when outer archive hashes are recomputed",
+          "status": "ok"
+        },
+        {
+          "number": 74,
+          "title": "B48 startup source mismatch missing contract files and future source clocks remain explicit without retroactively changing legacy hashes",
+          "status": "ok"
+        }
+      ],
+      "observations": [
+        {
+          "task": "B18",
+          "scope": "original-rank-consumer-on-isolated-causal-folds",
+          "trainingFingerprint": "0a65c8a907f4e1103412fc0ffb2f105925f88ded04119b700308d68e244f53ad",
+          "phases": {
+            "training": {
+              "attemptedRows": 90,
+              "evaluatedDays": 15,
+              "measuredCells": 15
+            },
+            "validation": {
+              "attemptedRows": 30,
+              "evaluatedDays": 5,
+              "measuredCells": 5
+            },
+            "test": {
+              "attemptedRows": 30,
+              "evaluatedDays": 5,
+              "measuredCells": 5
+            }
+          },
+          "observedFactorPair": {
+            "signalA": "factor:A",
+            "signalB": "factor:B",
+            "intersectionRows": 2,
+            "unionRows": 4,
+            "intersectionSlots": 2,
+            "unionSlots": 4,
+            "weightedJaccard": 0.5,
+            "sharedFractionA": 0.6666666666666666,
+            "sharedFractionB": 0.6666666666666666
+          },
+          "canTrade": false,
+          "productionWeightsChanged": false,
+          "outOfSampleCertified": false
+        },
+        {
+          "task": "B34",
+          "scope": "actual-loopback-transports-only",
+          "httpRequestsReceived": 1,
+          "nodeInvocations": 1,
+          "curlInvocations": 0,
+          "proxyConnects": 0,
+          "nodeStartGapsMs": [],
+          "measurement": {
+            "scope": "this-governor-instance-since-start",
+            "observationId": "04d4225729742f32166f6ad4",
+            "provider": "tencent",
+            "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+            "submitted": 1,
+            "dispatched": 1,
+            "queued": 0,
+            "rejectedBeforeStart": 0,
+            "rejectedAfterStart": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "queueRejected": 0,
+            "transports": {
+              "node-https": {
+                "attempts": 1,
+                "responses": 1,
+                "completedTasks": 1,
+                "rejectedTasks": 0
+              },
+              "curl": {
+                "attempts": 0,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 0
+              }
+            },
+            "unobservedDispatches": 0,
+            "observedConsumers": [
+              "em.nodeGetBytes",
+              "em.curlGet"
+            ],
+            "businessSuccessObserved": false,
+            "crossProcessStartBudget": false,
+            "providerEntitlementVerified": false
+          },
+          "logicalInflight": {
+            "scope": "all-em-dedup-consumers-since-start",
+            "calls": 12,
+            "reused": 11,
+            "producers": 1,
+            "physicalRequestCount": false
+          }
+        },
+        {
+          "task": "B34",
+          "scope": "actual-loopback-transports-only",
+          "httpRequestsReceived": 3,
+          "nodeInvocations": 3,
+          "curlInvocations": 0,
+          "proxyConnects": 0,
+          "nodeStartGapsMs": [
+            1000.897,
+            1000.055
+          ],
+          "measurement": {
+            "scope": "this-governor-instance-since-start",
+            "observationId": "9b702bee1cc9c37369107b39",
+            "provider": "eastmoney",
+            "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+            "submitted": 3,
+            "dispatched": 3,
+            "queued": 2,
+            "rejectedBeforeStart": 0,
+            "rejectedAfterStart": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "queueRejected": 0,
+            "transports": {
+              "node-https": {
+                "attempts": 3,
+                "responses": 3,
+                "completedTasks": 3,
+                "rejectedTasks": 0
+              },
+              "curl": {
+                "attempts": 0,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 0
+              }
+            },
+            "unobservedDispatches": 0,
+            "observedConsumers": [
+              "em.nodeGetBytes",
+              "em.curlGet"
+            ],
+            "businessSuccessObserved": false,
+            "crossProcessStartBudget": false,
+            "providerEntitlementVerified": false
+          }
+        },
+        {
+          "task": "B34",
+          "scope": "actual-loopback-transports-only",
+          "httpRequestsReceived": 3,
+          "nodeInvocations": 3,
+          "curlInvocations": 0,
+          "proxyConnects": 0,
+          "nodeStartGapsMs": [
+            438.977,
+            863.511
+          ],
+          "measurement": {
+            "scope": "this-governor-instance-since-start",
+            "observationId": "ae46dae46800e55b99ae9db4",
+            "provider": "eastmoney",
+            "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+            "submitted": 3,
+            "dispatched": 3,
+            "queued": 0,
+            "rejectedBeforeStart": 0,
+            "rejectedAfterStart": 2,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "queueRejected": 0,
+            "transports": {
+              "node-https": {
+                "attempts": 3,
+                "responses": 1,
+                "completedTasks": 1,
+                "rejectedTasks": 2
+              },
+              "curl": {
+                "attempts": 0,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 0
+              }
+            },
+            "unobservedDispatches": 0,
+            "observedConsumers": [
+              "em.nodeGetBytes",
+              "em.curlGet"
+            ],
+            "businessSuccessObserved": false,
+            "crossProcessStartBudget": false,
+            "providerEntitlementVerified": false
+          }
+        },
+        {
+          "task": "B34",
+          "scope": "actual-loopback-transports-only",
+          "httpRequestsReceived": 1,
+          "nodeInvocations": 0,
+          "curlInvocations": 1,
+          "proxyConnects": 0,
+          "nodeStartGapsMs": [],
+          "measurement": {
+            "scope": "this-governor-instance-since-start",
+            "observationId": "021b5593435ba38dc93ecbcd",
+            "provider": "eastmoney",
+            "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+            "submitted": 2,
+            "dispatched": 1,
+            "queued": 0,
+            "rejectedBeforeStart": 1,
+            "rejectedAfterStart": 1,
+            "cooldownRejected": 2,
+            "stateRejected": 0,
+            "queueRejected": 0,
+            "transports": {
+              "node-https": {
+                "attempts": 0,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 0
+              },
+              "curl": {
+                "attempts": 1,
+                "responses": 1,
+                "completedTasks": 0,
+                "rejectedTasks": 1
+              }
+            },
+            "unobservedDispatches": 0,
+            "observedConsumers": [
+              "em.nodeGetBytes",
+              "em.curlGet"
+            ],
+            "businessSuccessObserved": false,
+            "crossProcessStartBudget": false,
+            "providerEntitlementVerified": false
+          },
+          "restrictionStatus": 429,
+          "retryAfterMsAtLeast": 120000,
+          "restartedAttempts": 0
+        },
+        {
+          "task": "B34",
+          "scope": "actual-loopback-transports-only",
+          "httpRequestsReceived": 1,
+          "nodeInvocations": 1,
+          "curlInvocations": 0,
+          "proxyConnects": 0,
+          "nodeStartGapsMs": [],
+          "measurement": {
+            "scope": "this-governor-instance-since-start",
+            "observationId": "3b91c61f5a1b25a3ec8c3664",
+            "provider": "eastmoney",
+            "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+            "submitted": 2,
+            "dispatched": 1,
+            "queued": 0,
+            "rejectedBeforeStart": 1,
+            "rejectedAfterStart": 1,
+            "cooldownRejected": 2,
+            "stateRejected": 0,
+            "queueRejected": 0,
+            "transports": {
+              "node-https": {
+                "attempts": 1,
+                "responses": 1,
+                "completedTasks": 0,
+                "rejectedTasks": 1
+              },
+              "curl": {
+                "attempts": 0,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 0
+              }
+            },
+            "unobservedDispatches": 0,
+            "observedConsumers": [
+              "em.nodeGetBytes",
+              "em.curlGet"
+            ],
+            "businessSuccessObserved": false,
+            "crossProcessStartBudget": false,
+            "providerEntitlementVerified": false
+          }
+        },
+        {
+          "task": "B34",
+          "scope": "actual-loopback-transports-only",
+          "httpRequestsReceived": 1,
+          "nodeInvocations": 1,
+          "curlInvocations": 0,
+          "proxyConnects": 0,
+          "nodeStartGapsMs": [],
+          "measurement": {
+            "scope": "this-governor-instance-since-start",
+            "observationId": "5c89384694e06a2d87125d97",
+            "provider": "eastmoney",
+            "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+            "submitted": 1,
+            "dispatched": 1,
+            "queued": 0,
+            "rejectedBeforeStart": 0,
+            "rejectedAfterStart": 1,
+            "cooldownRejected": 0,
+            "stateRejected": 1,
+            "queueRejected": 0,
+            "transports": {
+              "node-https": {
+                "attempts": 1,
+                "responses": 1,
+                "completedTasks": 0,
+                "rejectedTasks": 1
+              },
+              "curl": {
+                "attempts": 0,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 0
+              }
+            },
+            "unobservedDispatches": 0,
+            "observedConsumers": [
+              "em.nodeGetBytes",
+              "em.curlGet"
+            ],
+            "businessSuccessObserved": false,
+            "crossProcessStartBudget": false,
+            "providerEntitlementVerified": false
+          },
+          "stateUnavailable": true
+        },
+        {
+          "task": "B34",
+          "scope": "actual-loopback-transports-only",
+          "httpRequestsReceived": 0,
+          "nodeInvocations": 0,
+          "curlInvocations": 1,
+          "proxyConnects": 1,
+          "nodeStartGapsMs": [],
+          "measurement": {
+            "scope": "this-governor-instance-since-start",
+            "observationId": "24a82fab3255d81d7b1f8832",
+            "provider": "eastmoney",
+            "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+            "submitted": 1,
+            "dispatched": 1,
+            "queued": 0,
+            "rejectedBeforeStart": 0,
+            "rejectedAfterStart": 1,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "queueRejected": 0,
+            "transports": {
+              "node-https": {
+                "attempts": 0,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 0
+              },
+              "curl": {
+                "attempts": 1,
+                "responses": 0,
+                "completedTasks": 0,
+                "rejectedTasks": 1
+              }
+            },
+            "unobservedDispatches": 0,
+            "observedConsumers": [
+              "em.nodeGetBytes",
+              "em.curlGet"
+            ],
+            "businessSuccessObserved": false,
+            "crossProcessStartBudget": false,
+            "providerEntitlementVerified": false
+          }
+        },
+        {
+          "task": "B48",
+          "scope": "actual-isolated-learning-and-signal-journal",
+          "signalId": "719c14e183bc8b106ecdaf5cec54c6730ca37bcfccdf03fa74cd815882adfb74",
+          "versionIdentityFingerprint": "167889cf4fbb5ee32fd07e95c24332dc5280fd3a995320dabf8e3ae8f777d94b",
+          "sourceInventoryFingerprint": "79d30e5164a8e7b5690c8aea186e417d57ef02c61f7712af5233c4a23c26eae2",
+          "serverSha256": "123a35e4c5dd1222ae3fbf08e364a7e6f2c13736dd983bcfab8b809d2529724e",
+          "appliedRulesFingerprint": "09e7a1dac172c87f0ace95d28d3cfba3254b079989dee7bc223555f65c9d08f8",
+          "learnedModelFingerprint": "224ff589edce0438e493170df161f4064084d66c99b56cbd087ae6bfc3050ed9",
+          "modelInputFingerprint": "d6d913bb0c654d4906128f3f6eeb2109f530c584c998428983553bd9ac1ad2e4",
+          "dataContractFingerprint": "60e01da488a6aa3179d5ab03d9d48002aaddf3e9cf4798d6625f8284e459c06b",
+          "originalInputsFingerprint": "85e1d9b3e2800913c5ecb567e8c16b0dfd3f06fffff545d1b2bda89f06139570",
+          "primaryArtifactStatus": "unknown",
+          "sourceSha": null,
+          "signatureVerified": false,
+          "ciVerified": false,
+          "canTrade": false
+        }
+      ],
+      "kind": "native-node-test-local-only"
+    },
+    "lastSourceManifestChange": {
+      "reason": "include the actual release identity builder in the original fixed source inventory",
+      "run": {
+        "path": "/workspace/scratch/a11d174ce5fe/next-ten-b48-final-source-manifest.tap",
+        "bytes": 3828,
+        "sha256": "7efe92cc5a47f65f0e859d0711edc9b4b0863f0d4f8734321cf3f8fbe7d41a87",
+        "counts": {
+          "tests": 9,
+          "suites": 0,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "originalTaskChecks": [
+          {
+            "number": 1,
+            "title": "B48 real learnall producer cache fusion capture and private journal retain the same original model source config and contract identities",
+            "status": "ok"
+          },
+          {
+            "number": 2,
+            "title": "B48 actual model updates and changed business thresholds produce distinct receipts while old journal bytes and cached model identities stay immutable",
+            "status": "ok"
+          },
+          {
+            "number": 3,
+            "title": "B48 absent or unbound learned artifacts stay unknown and a later different bar snapshot cannot borrow the old model input identity",
+            "status": "ok"
+          },
+          {
+            "number": 4,
+            "title": "B48 original business parameter binding never reads or serializes complete private settings or credentials",
+            "status": "ok"
+          },
+          {
+            "number": 5,
+            "title": "B48 replay detects transplanted source configuration contract and model bindings even when outer archive hashes are recomputed",
+            "status": "ok"
+          },
+          {
+            "number": 6,
+            "title": "B48 startup source mismatch missing contract files and future source clocks remain explicit without retroactively changing legacy hashes",
+            "status": "ok"
+          }
+        ],
+        "observations": [
+          {
+            "task": "B48",
+            "scope": "actual-isolated-learning-and-signal-journal",
+            "signalId": "eae187063571fc873a676fd3072bea204b5ca9350f676b1aee29592803ead16a",
+            "versionIdentityFingerprint": "09ef0d04f766f8df073a43ed783563ae3a965105670bf438dc5f33f4d3b0bacc",
+            "sourceInventoryFingerprint": "c5b8eda81d1909e6113fd980b1e62b75b662d3e7ba24942906f5f941828203ff",
+            "serverSha256": "123a35e4c5dd1222ae3fbf08e364a7e6f2c13736dd983bcfab8b809d2529724e",
+            "appliedRulesFingerprint": "09e7a1dac172c87f0ace95d28d3cfba3254b079989dee7bc223555f65c9d08f8",
+            "learnedModelFingerprint": "4cf610eb06f251ffcc5c79431d555fda9d313cf2a499ef486d33593321972acb",
+            "modelInputFingerprint": "d6d913bb0c654d4906128f3f6eeb2109f530c584c998428983553bd9ac1ad2e4",
+            "dataContractFingerprint": "60e01da488a6aa3179d5ab03d9d48002aaddf3e9cf4798d6625f8284e459c06b",
+            "originalInputsFingerprint": "976778f0941ffdd8be7ac751bff7b5cde804758f95e94787ef2ffb3de00345a5",
+            "primaryArtifactStatus": "unknown",
+            "sourceSha": null,
+            "signatureVerified": false,
+            "ciVerified": false,
+            "canTrade": false
+          }
+        ],
+        "kind": "native-node-test-local-only"
+      }
+    },
+    "uniqueNewChecks": 21,
+    "newChecksByTask": {
+      "B18": 6,
+      "B34": 7,
+      "B48": 8
+    },
+    "officialCiVerified": false,
+    "finalCommitBound": false,
+    "reviewFixes": {
+      "schemaVersion": 1,
+      "task": "B48",
+      "scope": "two-concrete-independent-review-findings-only",
+      "findings": [
+        {
+          "id": "actual-logSignal-configuration-forwarding",
+          "before": "strategy-service actual configuration hash remained in inputs.metrics.originalRecord but the version binding received null",
+          "change": "logSignal forwards the existing extra.sourceRecord.strategyConfigHash into the original capture record",
+          "actualConsumer": "strategy-service.evaluateCandidate -> learningSignalExtra -> logSignal -> captureProductionSignal -> original private journal",
+          "testTitle": "B48 actual strategy consumer learningSignalExtra and logSignal retain the original configuration hash in the archived version binding"
+        },
+        {
+          "id": "event-and-learned-model-target-match",
+          "before": "up3Next signal accepted a zt learned artifact with matching code and bars",
+          "change": "reuse original probability-contract.targetFor and shapeTarget, require the declared signal event and learned target to agree; mismatches and null/unknown/today-only targets remain unknown",
+          "testTitle": "B48 learned model target must match the original event contract and a rehashed wrong-target binding is rejected"
+        }
+      ],
+      "redReproduction": {
+        "path": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-reproduced.tap",
+        "bytes": 2425,
+        "sha256": "05a1bf1d494b252b642eca643defd1b1e118fedd27cbe6671ef36649b38facec",
+        "counts": {
+          "tests": 2,
+          "pass": 0,
+          "fail": 2,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "originalTaskChecks": []
+      },
+      "verification": {
+        "path": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap",
+        "bytes": 4465,
+        "sha256": "18d12f8312f464b2dd372f71cb06c701918e30237bb3b8d31ae9b7db96fe48d1",
+        "counts": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "originalTaskChecks": [
+          {
+            "number": 1,
+            "title": "B48 real learnall producer cache fusion capture and private journal retain the same original model source config and contract identities",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          },
+          {
+            "number": 2,
+            "title": "B48 actual model updates and changed business thresholds produce distinct receipts while old journal bytes and cached model identities stay immutable",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          },
+          {
+            "number": 3,
+            "title": "B48 absent or unbound learned artifacts stay unknown and a later different bar snapshot cannot borrow the old model input identity",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          },
+          {
+            "number": 4,
+            "title": "B48 original business parameter binding never reads or serializes complete private settings or credentials",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          },
+          {
+            "number": 5,
+            "title": "B48 replay detects transplanted source configuration contract and model bindings even when outer archive hashes are recomputed",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          },
+          {
+            "number": 6,
+            "title": "B48 startup source mismatch missing contract files and future source clocks remain explicit without retroactively changing legacy hashes",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          },
+          {
+            "number": 7,
+            "title": "B48 actual strategy consumer learningSignalExtra and logSignal retain the original configuration hash in the archived version binding",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          },
+          {
+            "number": 8,
+            "title": "B48 learned model target must match the original event contract and a rehashed wrong-target binding is rejected",
+            "status": "ok",
+            "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "V6_BO/server.js",
+          "bytes": 2005968,
+          "sha256": "c2e4ca8ae56a5531eba59285222854710a3898d42583a7c512d5db1ca1cecdf7"
+        },
+        {
+          "path": "V6_BO/src/core/release-provenance.js",
+          "bytes": 22116,
+          "sha256": "b36c65cf2a057844c336f69b2af30c37f4c6a7286c49bf5111dde032561fbb0e"
+        },
+        {
+          "path": "V6_BO/tests/fayo-b48-version-binding.test.js",
+          "bytes": 17918,
+          "sha256": "f9bfb85c2b135fe5cf6383c0bcb3cd6b3674de01d5569ea506ad9d4130653869"
+        }
+      ],
+      "prior280RunIsBeforeTheseFixes": true,
+      "officialCiVerified": false,
+      "committed": false,
+      "remoteWrites": false,
+      "unchangedBoundaries": [
+        "Existing correctly bound and legacy archive bytes retain original identity.",
+        "No probability values are used as model identifiers.",
+        "Missing primary artifact and configuration identities remain unknown.",
+        "No production calls, notifications, trading, new dependencies, new global test gates, or index changes."
+      ]
+    }
+  },
+  "preservedEarlierEvidence": [
+    "/workspace/scratch/a11d174ce5fe/next-ten-b18-b34-first.tap",
+    "/workspace/scratch/a11d174ce5fe/next-ten-b18-b34-and-existing-b48.tap",
+    "/workspace/scratch/a11d174ce5fe/next-ten-b48-first.tap",
+    "/workspace/scratch/a11d174ce5fe/next-ten-b18-b34-b48-before-proxy-cleanup.tap",
+    "/workspace/scratch/a11d174ce5fe/next-ten-b34-proxy-cleanup.tap",
+    "/workspace/scratch/a11d174ce5fe/next-ten-b18-b34-b48-before-review-receipt.json"
+  ],
+  "workScope": {
+    "changedSharedRegistries": false,
+    "changedLedgerOrDeploymentDocs": false,
+    "committed": false,
+    "remoteWrites": false,
+    "productionCalls": false,
+    "notifications": false,
+    "trading": false,
+    "newDependencies": false
+  },
+  "notes": [
+    "The primary run is 280/280; the final manifest-only change was checked by its existing manifest tests plus the complete B48 chain, 9/9. Six B48 tests repeat across these runs; do not add them as unique tests.",
+    "Earlier proxy CONNECT fixture cleanup hung; the local run was interrupted and preserved. Closing the upgraded socket and bounding that test resolved it; no application budget or CI gate was changed.",
+    "The parent owns official CI title/number binding, formal registry status and normal merge.",
+    "After independent review, two concrete B48 issues were reproduced as 2/2 failures and corrected. Latest minimal B48+manifest verification is 11/11. The original 280/280 is historical pre-correction evidence and is not a final whole-tree CI claim. New independent tests are now B18=6, B34=7, B48=8, total21."
+  ],
+  "localOnlyPendingExactSourceCi": true,
+  "crossReviewFixes": {
+    "schemaVersion": 1,
+    "task": "B48",
+    "scope": "two-concrete-independent-review-findings-only",
+    "findings": [
+      {
+        "id": "actual-logSignal-configuration-forwarding",
+        "before": "strategy-service actual configuration hash remained in inputs.metrics.originalRecord but the version binding received null",
+        "change": "logSignal forwards the existing extra.sourceRecord.strategyConfigHash into the original capture record",
+        "actualConsumer": "strategy-service.evaluateCandidate -> learningSignalExtra -> logSignal -> captureProductionSignal -> original private journal",
+        "testTitle": "B48 actual strategy consumer learningSignalExtra and logSignal retain the original configuration hash in the archived version binding"
+      },
+      {
+        "id": "event-and-learned-model-target-match",
+        "before": "up3Next signal accepted a zt learned artifact with matching code and bars",
+        "change": "reuse original probability-contract.targetFor and shapeTarget, require the declared signal event and learned target to agree; mismatches and null/unknown/today-only targets remain unknown",
+        "testTitle": "B48 learned model target must match the original event contract and a rehashed wrong-target binding is rejected"
+      }
+    ],
+    "redReproduction": {
+      "path": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-reproduced.tap",
+      "bytes": 2425,
+      "sha256": "05a1bf1d494b252b642eca643defd1b1e118fedd27cbe6671ef36649b38facec",
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalTaskChecks": []
+    },
+    "verification": {
+      "path": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap",
+      "bytes": 4465,
+      "sha256": "18d12f8312f464b2dd372f71cb06c701918e30237bb3b8d31ae9b7db96fe48d1",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalTaskChecks": [
+        {
+          "number": 1,
+          "title": "B48 real learnall producer cache fusion capture and private journal retain the same original model source config and contract identities",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 2,
+          "title": "B48 actual model updates and changed business thresholds produce distinct receipts while old journal bytes and cached model identities stay immutable",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 3,
+          "title": "B48 absent or unbound learned artifacts stay unknown and a later different bar snapshot cannot borrow the old model input identity",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 4,
+          "title": "B48 original business parameter binding never reads or serializes complete private settings or credentials",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 5,
+          "title": "B48 replay detects transplanted source configuration contract and model bindings even when outer archive hashes are recomputed",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 6,
+          "title": "B48 startup source mismatch missing contract files and future source clocks remain explicit without retroactively changing legacy hashes",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 7,
+          "title": "B48 actual strategy consumer learningSignalExtra and logSignal retain the original configuration hash in the archived version binding",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        },
+        {
+          "number": 8,
+          "title": "B48 learned model target must match the original event contract and a rehashed wrong-target binding is rejected",
+          "status": "ok",
+          "run": "/workspace/scratch/a11d174ce5fe/next-ten-b48-review-fixed.tap"
+        }
+      ]
+    },
+    "files": [
+      {
+        "path": "V6_BO/server.js",
+        "bytes": 2005968,
+        "sha256": "c2e4ca8ae56a5531eba59285222854710a3898d42583a7c512d5db1ca1cecdf7"
+      },
+      {
+        "path": "V6_BO/src/core/release-provenance.js",
+        "bytes": 22116,
+        "sha256": "b36c65cf2a057844c336f69b2af30c37f4c6a7286c49bf5111dde032561fbb0e"
+      },
+      {
+        "path": "V6_BO/tests/fayo-b48-version-binding.test.js",
+        "bytes": 17918,
+        "sha256": "f9bfb85c2b135fe5cf6383c0bcb3cd6b3674de01d5569ea506ad9d4130653869"
+      }
+    ],
+    "prior280RunIsBeforeTheseFixes": true,
+    "officialCiVerified": false,
+    "committed": false,
+    "remoteWrites": false,
+    "unchangedBoundaries": [
+      "Existing correctly bound and legacy archive bytes retain original identity.",
+      "No probability values are used as model identifiers.",
+      "Missing primary artifact and configuration identities remain unknown.",
+      "No production calls, notifications, trading, new dependencies, new global test gates, or index changes."
+    ]
+  }
+}

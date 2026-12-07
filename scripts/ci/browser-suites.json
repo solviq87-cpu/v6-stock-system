@@ -3,6 +3,9 @@
     "scripts/fayo-browser-check.js"
   ],
   [
+    "scripts/fayo-frontend-resources-browser.cjs"
+  ],
+  [
     "scripts/fayo-static-artifact-browser-check.cjs"
   ],
   [
@@ -72,6 +75,9 @@
   ],
   [
     "scripts/fayo-deep-research-browser-check.js"
+  ],
+  [
+    "scripts/fayo-research-knowledge-browser-check.js"
   ],
   [
     "scripts/fayo-evolution-browser-check.js"

@@ -10,7 +10,7 @@ const names={impulseOrdered:'首段收盘严格递升',pullbackWithinRange:'回�
  impulseBars:'首段根数',pullbackBars:'回撤根数',advancePctAtLeast:'首段涨幅至少（%）',retracementMin:'回撤比例下限',retracementMax:'回撤比例上限',triggerVolumeRatioAtLeast:'末量比至少（倍）',breakout:'突破条件',
  top:'箱顶',bottom:'箱底',rangeRatio:'箱体振幅（比例）',priorBars:'前置根数',rangeRatioBelow:'振幅小于（比例）',
  ma60:'MA60',priorMa60:'此前MA60',downCrossDate:'下穿日期',recross:'末根再上穿',depth:'回撤深度（比例）',pullbackVolumeRatio:'回撤量比',triggerVolumeRatio:'末量比',aboveLongMean:'短均线持续高于长均线',ma:'均线周期',downCrossAgeMin:'下穿距末根至少',downCrossAgeMax:'下穿距末根至多',ma60RiseBars:'长均线上升对照根数',depthMin:'深度下限',depthMax:'深度上限',pullbackVolumeRatioBelow:'回撤量比小于',
- nativeChannel:'原通道',selectedStrongChannel:'选择强势通道',ma20up:'MA20上行',aboveMa10:'收盘高于MA10',partBull:'原部分多头条件',drawdownPctRounded:'原回撤（%）',limitGeneCount:'涨停基因数',limitStreak:'连续涨停数',hiWindow:'高点窗口',geneWindow:'基因窗口'};
+ nativeChannel:'原通道',selectedStrongChannel:'选择强势通道',ma20up:'MA20上行',aboveMa10:'收盘达到MA10的99.5%',partBull:'原部分多头条件',drawdownPctRounded:'原回撤（%）',drawdownRatio:'原回撤比例',limitGeneCount:'涨停基因数',limitStreak:'连续涨停数',hiWindow:'高点窗口',geneWindow:'基因窗口'};
 const formula={prior60High:'前60根最高价','max(ma5,ma10,ma20)':'MA5/10/20最大值','close>impulseHigh':'收盘严格超过首段最高价','close>priorHigh':'收盘严格超过箱顶'};
 function scalar(v){return v===null?'未知':typeof v==='boolean'?(v?'是':'否'):finite(v)?String(v):typeof v==='string'&&v.length>0&&v.length<=160&&!/[\x00-\x1f]/.test(v)?(Object.hasOwn(formula,v)?formula[v]:v):Array.isArray(v)&&v.length<=6&&v.every(finite)?v.join(' / '):null;}
 function fieldText(o,keys){if(!record(o))return null;const out=[];for(const k of keys){if(!Object.hasOwn(o,k))return null;const value=scalar(o[k]);if(value===null)return null;out.push(names[k]+' '+value);}return out.join('；');}
@@ -82,10 +82,20 @@ function strong(t){
  const x=unique(t.patterns,'analysis/strong-trend-shape');
  if(!x||x.sourceRule!=='analysis.trendPoolCheck/strongOk')return null;
  const window=windowText(x,60,t.inputEndDate);
- const keys=['nativeChannel','selectedStrongChannel','ma20up','aboveMa10','partBull','drawdownPctRounded','limitGeneCount','limitStreak','hiWindow','geneWindow'];
+ const keys=['nativeChannel','selectedStrongChannel','ma20up','aboveMa10','partBull','drawdownPctRounded','drawdownRatio','limitGeneCount','limitStreak','hiWindow','geneWindow'];
  const observed=x.details===null&&x.status==='unknown'?'未知':fieldText(x.details,keys);
  if(observed===null||x.status!=='unknown'&&(!window||x.details.formalPoolAdmission!==null||x.details.hiWindow!==60||x.details.geneWindow!==60))return null;
- return {status:x.status,window:window||'未知',observed,threshold:'原 trendPoolCheck / strongOk；原公式与风险门槛不变'};
+ if(x.status!=='unknown'){
+  const d=x.details;
+  if(![d.ma20up,d.aboveMa10,d.partBull,d.selectedStrongChannel].every(bool)||
+   ![null,'温和','强势','V反'].includes(d.nativeChannel)||d.selectedStrongChannel!==(d.nativeChannel==='强势')||
+   ![d.limitGeneCount,d.limitStreak].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=60)||
+   !finite(d.drawdownRatio)||d.drawdownRatio<0||d.drawdownRatio>=1||
+   !near(d.drawdownPctRounded,+(d.drawdownRatio*100).toFixed(1)))return null;
+  const matched=d.ma20up&&d.aboveMa10&&d.drawdownRatio<=.20&&d.partBull&&d.limitGeneCount>=1&&d.limitStreak<4;
+  if(matched!==(x.status==='pass')||d.selectedStrongChannel&&!matched)return null;
+ }
+ return {status:x.status,window:window||'未知',observed,threshold:'原 strongOk：MA20上行、收盘≥MA10×99.5%、回撤≤20%、部分多头、60根内涨停≥1、连板<4；非正式准入'};
 }
 export function projectSixPatternReadout(report){
  const auto=report?.patternReadout,manual=report?.systems?.fourteen;

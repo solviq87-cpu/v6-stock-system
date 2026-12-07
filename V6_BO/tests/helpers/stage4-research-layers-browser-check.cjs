@@ -69,9 +69,22 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    const revisedAt=Date.now();J.appendBatch(newsRoot,[{...raw,sourceRevisionId:'withdrawn',kind:'retracted',supersedes:original,receivedAt:revisedAt,revisedAt}],{now:revisedAt});
    await automaticRead();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0,'actual source withdrawal invalidates the old result');await page.getByText(/旧研究说明已失效/).waitFor();
    const secondData={...structuredClone(d),asOf:d.asOf+1,name:'合成后续版本'},second=S.appendEvent(root,'analysis',secondData,{now:Date.now(),requestId:'layers-native-second'});
-   // A concurrent read of the previous run is not the latest-button response.
-   const latest=pending('/api/research/workspace','GET',r=>!new URL(r.url()).searchParams.has('runId'));
-   await page.evaluate(async runId=>{const r=await fetch('/api/research/workspace?runId='+runId,{headers:{Authorization:'Bearer '+localStorage.getItem('qd_device')}});if(!r.ok)throw Error('isolated concurrent read failed');await r.json();},event.hash);await page.getByRole('button',{name:'返回最新版本',exact:true}).click();const latestBody=await(await latest).json();await settled();assert.equal(latestBody.result.selectedRun.id,second.hash);await page.getByRole('heading',{name:'合成后续版本 600000',exact:true}).waitFor();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0);
+   // Keep the real previous-run read in flight without charging its latency to
+   // the latest-button response timeout. Neither response body is fabricated.
+   let releaseOldRead;const oldReadGate=new Promise(resolve=>{releaseOldRead=resolve;}),oldReadPattern='**/api/research/workspace?runId='+event.hash;
+   await page.route(oldReadPattern,async route=>{const response=await route.fetch();await oldReadGate;await route.fulfill({response});});
+   const oldRequested=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/research/workspace'&&r.method()==='GET'&&new URL(r.url()).searchParams.get('runId')===event.hash);
+   const oldRead=page.evaluate(async runId=>{const r=await fetch('/api/research/workspace?runId='+runId,{headers:{Authorization:'Bearer '+localStorage.getItem('qd_device')}});if(!r.ok)throw Error('isolated concurrent read failed');return r.json();},event.hash);
+   oldRead.catch(()=>{}); // Observed below; avoid an unhandled rejection during failed-page cleanup.
+   try{
+    await oldRequested;
+    const latest=pending('/api/research/workspace','GET',r=>!new URL(r.url()).searchParams.has('runId'));
+    const latestRequested=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/research/workspace'&&r.method()==='GET'&&!new URL(r.url()).searchParams.has('runId'));
+    await Promise.all([latestRequested,page.getByRole('button',{name:'返回最新版本',exact:true}).click()]);releaseOldRead();
+    const latestBody=await(await latest).json();await settled();assert.equal(latestBody.result.selectedRun.id,second.hash);
+    assert.equal((await oldRead).result.selectedRun.id,event.hash,'the concurrent original response retains its old run identity');
+    await page.getByRole('heading',{name:'合成后续版本 600000',exact:true}).waitFor();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0);
+   }finally{releaseOldRead();await page.unroute(oldReadPattern);}
    await page.getByRole('button',{name:'为什么入选？',exact:true}).click();const last=pending('/api/research/evidence-workbench','POST');await page.getByRole('button',{name:'明确调用已授权模型',exact:true}).click();await last;await page.getByText('事实、计算与研究推断',{exact:true}).waitFor();
    const cutoff=new Date(d.asOf+28800000).toISOString().slice(0,16),cutoffValue=Date.parse(cutoff+':00+08:00'),cutoffRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/workspace'&&new URL(r.url()).searchParams.get('asOf')===String(cutoffValue));
    await page.getByLabel('历史时点 · 北京时间',{exact:true}).fill(cutoff);const cutoffBody=await(await cutoffRead).json();await settled();assert.equal(cutoffBody.result.asOf,cutoffValue);assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0,'explicit cutoff change cannot retain the prior result');

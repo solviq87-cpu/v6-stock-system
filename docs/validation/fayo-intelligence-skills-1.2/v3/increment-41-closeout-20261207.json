@@ -655,5 +655,13 @@
       "DEPLOYMENT.md"
     ],
     "resolution": "Both conflicting additions retained. Every original line from each parent remains in original relative order; all latest-dev non-conflicting paths kept verbatim. Public frontend and static artifact identity unchanged."
+  },
+  "gateRepairContinuation": {
+    "receipt": "increment-41-gate-repair-20261207.json",
+    "originalRemoteHead": "7c0b75d0f83d77f4bfabd0d62114e34b6ff29689",
+    "integratedDev": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "historicalEvidencePreserved": true,
+    "formalProgressBeforeNewExactGatesAndMerge": "6/41",
+    "finalGateReceiptLocation": "Original PR #753 and immutable normal merge commit"
   }
 }

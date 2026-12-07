@@ -776,7 +776,9 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
     yang8, sum8, runMax, smallYang, steadyRun,
     // 强势通道（2026-10-01 新增，为奥士康这类"中途会涨停"的真趋势票开的门）
     channel, strongOk, strongWhy, ma10: ma10now == null ? null : +ma10now.toFixed(2),
-    aboveMa10, partBull, lb, zt60, hi60Win, zt60Win,
+    // Preserve the actual strongOk input; rounded display percent cannot
+    // distinguish the original <=20% boundary from a value just above it.
+    aboveMa10, partBull, lb, zt60, hi60Win, zt60Win, dd60Ratio: dd60,
     // V型反转/放量起涨通道（2026-10-22 新增，用户点名图上走势）
     vReversal, vReversalWhy, todayPct: +todayPct.toFixed(2), volRatio: amt5 > 0 ? +(todayAmt / amt5).toFixed(2) : null,
     // 经典技术指标（2026-10-01 补齐并参与打分）
