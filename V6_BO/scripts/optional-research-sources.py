@@ -77,6 +77,8 @@ def worker(provider,code,start,end):
         return {'upstream':'sina/tencent','bars':bars,'queryRangeApplied':False,'priceAdjustment':'provider-dependent','volumeUnit':'provider-native','intradayFinalityVerified':False}
     if provider=='baostock':
         import baostock as bs, contextlib, io
+        from baostock_transport import install_baostock_transport
+        install_baostock_transport()
         # BaoStock writes login messages to stdout; keep worker protocol clean.
         with contextlib.redirect_stdout(io.StringIO()):
             lg=bs.login()

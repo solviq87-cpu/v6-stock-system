@@ -75,6 +75,8 @@ def worker(ident,code,start,end,fund):
         return {'status':'returned','data':frame(df),'sdkVersion':importlib.metadata.version('efinance')}
     if e['provider']=='baostock':
         import baostock as bs
+        from baostock_transport import install_baostock_transport
+        install_baostock_transport()
         with contextlib.redirect_stdout(io.StringIO()):
             lg=bs.login()
             if lg.error_code!='0': raise ValueError('login-failed')

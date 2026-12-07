@@ -1,0 +1,196 @@
+[
+  {
+    "file": "baostock/__init__.py",
+    "sha256": "468873a54e40f1608ccd306e3742f69d4121a03d3aaee5b8e6f081409dc4b587",
+    "imports": [
+      "baostock"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/common/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/common/contants.py",
+    "sha256": "03db3240d1a7cc93fe7463a6162f3fe5de171e7f88b49a05f964d46acc6231bc",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/common/context.py",
+    "sha256": "1a76fe38c5ba69de779d791f7c277b9fc0e84f7e9701965c9fb5dd3f2af67d12",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/corpreport/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/corpreport/corp_performance.py",
+    "sha256": "fc68a032768477af812f33899c5d7ad034cd8c9f18eb800b3046228db7639b05",
+    "imports": [
+      "baostock",
+      "datetime",
+      "time",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/data/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/data/messageheader.py",
+    "sha256": "9dfe8c19a68b29d0422fe64fe7470a6d0575555a3c95bd861722ac0cfd1a106e",
+    "imports": [
+      "baostock"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/data/msg.py",
+    "sha256": "9d56a4bed06d65100b6cc2cbe2490f65a008b221c2dfdb0de2fa3a1de436269f",
+    "imports": [
+      "baostock"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/data/resultset.py",
+    "sha256": "70882a035bc9c20991255d5495c31f68fabc923d313cd35652c33563141797a6",
+    "imports": [
+      "baostock",
+      "json",
+      "pandas",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/evaluation/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/evaluation/season_index.py",
+    "sha256": "83c674c0e4c8b0052be2b52722cbbc8221ce2719bcff5914dc35bb7366b8c7f1",
+    "imports": [
+      "baostock",
+      "time",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/login/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/login/loginout.py",
+    "sha256": "52cdbce303c99bbe67b905e8b500ffaf9403290c0c9fdd3daecc13c714859dd2",
+    "imports": [
+      "baostock",
+      "datetime",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/macroscopic/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/macroscopic/economic_data.py",
+    "sha256": "df4596ce222057d7d8815e101a39d039710a6ae60fcde637b28421f97cdf35cf",
+    "imports": [
+      "baostock",
+      "datetime",
+      "time",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/metadata/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/metadata/stock_metadata.py",
+    "sha256": "f24ff4fd6586d1063ac5feeb0ebf8210705a0f139eb15dba1d871e8dd585a5da",
+    "imports": [
+      "baostock",
+      "time",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/security/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/security/history.py",
+    "sha256": "fe653aa09c0f07e9f9479407c8f2f5455b4ec60c3a9571c652cd9343f7d0094f",
+    "imports": [
+      "baostock",
+      "datetime",
+      "time",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/security/sectorinfo.py",
+    "sha256": "b20fdbde427fd14278013c91edd97f20d4fdf21e37a0419f2b19f227c0f5da8e",
+    "imports": [
+      "baostock",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/util/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imports": [],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/util/socketutil.py",
+    "sha256": "6376fc85d124ba8e082b2b3f375441be2f2123d8cca3b7c545b1f8c88cc61b7e",
+    "imports": [
+      "baostock",
+      "socket",
+      "threading",
+      "time",
+      "zlib"
+    ],
+    "topLevelCalls": []
+  },
+  {
+    "file": "baostock/util/stringutil.py",
+    "sha256": "98a9cf30f44d405d4549cbf044fddc5a4b38a5d07d5dea917caa05e341782765",
+    "imports": [
+      "baostock",
+      "datetime"
+    ],
+    "topLevelCalls": []
+  }
+]
