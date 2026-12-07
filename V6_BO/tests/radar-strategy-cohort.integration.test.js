@@ -32,7 +32,7 @@ test('real journal shared scope charges descriptor bytes and records without alt
  const signal={...quote,ts:at,type:'趋势票',publicMarketDiscovery:true,signalId:'a'.repeat(64),evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},logic:'原条件',strategyVersion:'v1',matchedStrategies:[{id:'radar/a',label:'A',family:'trend'}]};
  radar.observe({signals:[signal],quotes:[quote]});
  const {readRadarHistory}=require('../src/core/production-signal-journal');const unbounded=readRadarHistory(root,day,code);a.ok(unbounded.length>0);
- const files=fs.readdirSync(path.join(root,day,code)).filter(n=>/^[a-f0-9]{64}\\.json$/.test(n));const bytes=files.reduce((sum,n)=>sum+fs.statSync(path.join(root,day,code,n)).size+1,0);
+ const files=fs.readdirSync(path.join(root,day,code)).filter(n=>/^[a-f0-9]{64}\.json$/.test(n));a.ok(files.length>0,'original journal fixture must contain at least one evidence file');const bytes=files.reduce((sum,n)=>sum+fs.statSync(path.join(root,day,code,n)).size+1,0);
  const allowance={remainingBytes:bytes,remainingRecords:files.length};a.deepEqual(readRadarHistory(root,day,code,allowance),unbounded);a.deepEqual(allowance,{remainingBytes:0,remainingRecords:0});
  a.throws(()=>readRadarHistory(root,day,code,allowance),{code:'SIGNAL_SCOPE_BUDGET'});
  a.throws(()=>readRadarHistory(root,day,code,{remainingBytes:bytes-1,remainingRecords:files.length}),{code:'SIGNAL_SCOPE_BUDGET'});
