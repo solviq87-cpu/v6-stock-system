@@ -129,12 +129,15 @@ test('L23 concurrent native publications use one durable intake and a storage ca
 });
 
 test('L23 original monitor labels a retained pool day separately from the actual current capture time',async t=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-origin-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-origin-'));t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
+ const root=path.join(parent,'queue');
  const decisionAt=Date.now(),publication={pool:'yier',tradeDate:'2026-11-30'};
  queue.enqueueStockObservation(root,{symbol:'600000',decisionAt,trigger:'stock-pool-publication',publication});
  const modulePath=require.resolve('../src/core/stock-observation-monitor'),source=fs.readFileSync(modulePath,'utf8'),load=require('node:module').createRequire(modulePath);
  let seen,capturedAt,frozen;const mod={exports:{}};
- const bundleRoot=path.join(root,'bundle'),evidence=require('../src/core/research-evidence-bundle');
+ // The queue permits only intents/attempts under its private root. Keep the
+ // actual research evidence archive as a separate sibling, as in production.
+ const bundleRoot=path.join(parent,'bundle'),evidence=require('../src/core/research-evidence-bundle');
  require('node:vm').runInNewContext(source,{module:mod,setTimeout,clearTimeout,require:name=>name==='../server/stock-observation-job'?{
   runStockObservationJob:async payload=>{seen=payload;capturedAt=Date.now();
    // Only the external supplier/worker transport is substituted. The original
