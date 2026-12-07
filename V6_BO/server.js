@@ -138,6 +138,17 @@ async function queuePublishedStockObservations(pool,rows,sourceDate,publicationA
     {authorize:authorized,onAccepted:()=>{if(!awakened&&authorized()){awakened=true;monitor.start();monitor.wake();}}});
   await receipt.completion;
 }
+// Independent original scanner publications use their actual K-line source day.
+// Mixed or unknown-date rows never become verified current observations.
+function publishIndependentScanObservations(pool,rows,basis,callerAuthority){
+  const tradeDay=String(basis?.day||'').replace(/^(\\d{4})(\\d{2})(\\d{2})$/,'$1-$2-$3');
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(tradeDay))return;
+  const eligible=Array.isArray(rows)?rows.filter(row=>String(row?.researchEvidence?.tradeDate||'').slice(0,10)===tradeDay):[];
+  if(!eligible.length)return;
+  try{void queuePublishedStockObservations(pool,eligible,tradeDay,callerAuthority).catch(()=>
+    console.error('[research-observation] '+pool+' 原扫描观察未接收，榜单保留'));}
+  catch{console.error('[research-observation] '+pool+' 原扫描观察未接收，榜单保留');}
+}
 // Review this exact candidate row. Nothing here looks up another price by code.
 function reviewRecommendation(row, purpose = 'intraday-recommendation', now = Date.now()) {
   const boardRisk=purpose==='intraday-recommendation'?require('./src/core/recommendation-board-risk').assessRecommendationBoardRisk(row,{now,
@@ -2820,6 +2831,7 @@ function zpRefresh() { try { ZP_DB = ZTPRE.load(); } catch { } return ZP_DB; }
 //   ⛔ 批量不许放大回几百：kdc 轮实测 400 只一批每批 ~7s，接口照样超时。
 const SCAN_YIELD_EVERY = 10;
 async function scanZtPre(topN) {
+  const scanObservationAuthority=stockPoolObservationAuthority();
   if (_zpBusy) return { ok: false, running: true };
   _zpBusy = true;
   const t0 = Date.now();
@@ -2879,6 +2891,7 @@ async function scanZtPre(topN) {
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     S.ztPre = out.slice(0, topN || 20);
     S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
+    publishIndependentScanObservations('ztPre',S.ztPre,S.ztPreBasis,scanObservationAuthority);
     zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n });
     try{sseSend('strategy',{module:'ztpre'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     return { ok: true, scanned: files.length, total: out.length, top: S.ztPre.length, ms: Date.now() - t0 };
@@ -3251,6 +3264,7 @@ function basisLine(b) {
   return '';
 }
 async function scanTrendUniverse(topN) {
+  const scanObservationAuthority=stockPoolObservationAuthority();
   if (_tsBusy) return { ok: false, running: true, prog: _tsProg };
   _tsBusy = true;
   const t0 = Date.now();
@@ -3323,6 +3337,7 @@ async function scanTrendUniverse(topN) {
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     S.trendScan = out.slice(0, topN || 30);
     S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
+    publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
     tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, ver: db.ver || 0 });
     try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     console.log(`[trendscan] 全市场 ${files.length} 只票扫描完成，有效 ${out.length} 只，取 TOP ${S.trendScan.length}（${_tsProg.elapsedMs}ms）`);
@@ -3339,6 +3354,7 @@ async function scanTrendUniverse(topN) {
 // 判据（"台阶式往上抬"而不是"一根大阳拉起来"）：① 连涨≥3天且收盘一天比一天高；
 // ② 每天涨幅 0~7%；③ 累计 2%~25%；④ 期间无单日<-3% 大阴；⑤ 站上向上的20日线；⑥ 排除已封板与4连板以上。
 async function scanSteadyUp(topN) {
+  const scanObservationAuthority=stockPoolObservationAuthority();
   const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
   const out = [];
   let _expDay = '';
@@ -3420,6 +3436,7 @@ async function scanSteadyUp(topN) {
   out.sort((a, b) => (b.run - a.run) || ((b.ztP || 0) - (a.ztP || 0)));
   S.steadyUp = out.slice(0, topN || 12);
   S.steadyUpBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上，连涨形态算到哪天为止
+  publishIndependentScanObservations('steadyUp',S.steadyUp,S.steadyUpBasis,scanObservationAuthority);
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });
   try{sseSend('strategy',{module:'steadyUp'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
   return { ok: true, total: out.length, items: S.steadyUp };
