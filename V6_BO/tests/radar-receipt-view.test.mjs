@@ -90,3 +90,9 @@ test('notification readout keeps unknown and unsafe historical scope distinct',(
  a.ok(join(notificationReceiptLines(r,'edit',now)).includes('历史通道范围不一致'));
  r.notifications[0].scopeWarning='none';a.ok(join(notificationReceiptLines(r,'edit',now)).includes('待核验'));
 });
+
+function fullSession(){const r=result();Object.assign(r.rows[0],{ohlc:{open:10,high:12,low:9,close:10},sessionRange:{openChangePct:0,highChangePct:20,lowChangePct:-10,favorableExcursionPct:20,adverseExcursionPct:10}});return r;}
+test('original OHLC and relative next-session range are visible without claiming execution or drawdown',()=>{const s=join(nextSessionReadout(fullSession(),{day:d,code}));a.ok(s.includes('原开/高/低/收'));a.ok(s.includes('次日最大有利/不利幅度 20.00%/10.00%'));a.ok(s.includes('不代表日内先后'));});
+test('old close-only result explicitly lacks the full daily bar',()=>{const s=join(nextSessionReadout(result(),{day:d,code}));a.ok(s.includes('开高低及次日区间波动未提供'));a.ok(!s.includes('次日最大有利/不利幅度'));});
+test('tampered OHLC or range metrics are rejected, not rendered',()=>{for(const mutate of [x=>delete x.ohlc,x=>x.ohlc.close=11,x=>x.ohlc.low=11,x=>x.sessionRange.favorableExcursionPct=100,x=>x.sessionRange.adverseExcursionPct=-10,x=>x.sessionRange.openChangePct=null]){const r=fullSession();mutate(r.rows[0]);a.deepEqual(nextSessionReadout(r,{day:d,code}),['次日复盘结果待核验']);}});
+test('a missing bar cannot carry an observed OHLC or range',()=>{const r=fullSession();Object.assign(r.rows[0],{status:'missing-bar',changePct:null,close:null,binding:null});r.observedCount=0;a.deepEqual(nextSessionReadout(r,{day:d,code}),['次日复盘结果待核验']);});

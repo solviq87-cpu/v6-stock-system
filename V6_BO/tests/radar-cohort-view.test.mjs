@@ -86,3 +86,8 @@ test('invalid cohort receipts do not expose any rank or retain an old result',()
  const r=rankedReceipt();r.strategies[1].providers[0].assessment.status='insufficient-coverage';
  a.equal(output(r),unknown);a.deepEqual(rankLines(r),[]);
 });
+
+test('daily readout displays original dates, complete totals and no missing date as a zero',()=>{const s=output();a.ok(s.includes('每日信号战绩（按原发现日期归集）'));a.ok(s.includes('2026-11-09 · 已读证券日单元 4/4'));a.ok(s.includes('2026-11-19 · 已读证券日单元 4/4'));a.ok(!s.includes('2026-11-15 · 已读'));});
+test('daily partial and missing outcomes cannot be displayed as zero return',()=>{a.ok(output(make({unavailable:true})).includes('仅可核验子集'));a.ok(output(make({missing:true})).includes('未知 4'));const r=backend.projectRadarStrategyCohort({...req,now,listCells:()=>[cells[0]],review:()=>null});a.ok(output(r).includes('当日战绩未知（档案不可用）'));});
+test('daily duplicate dates, count drift, impossible observation days and missing rows fail closed',()=>{for(const mutate of [r=>r.daily.push(r.daily[0]),r=>r.daily[0].retainedCells++,r=>r.daily[0].observedDays=2,r=>r.daily.pop(),r=>r.daily[0].averagePriceChangePct=99,r=>r.daily[0].day='2026-11-30']){const r=make();mutate(r);a.equal(output(r),unknown);}});
+test('legacy backend may show existing aggregate but never reconstruct daily history',()=>{const r=make();delete r.daily;const s=output(r);a.ok(s.includes('每日战绩未知'));a.ok(s.includes('原根描述统计'));a.ok(!s.includes('2026-11-09 · 已读证券日单元'));});

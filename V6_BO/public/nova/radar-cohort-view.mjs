@@ -85,6 +85,33 @@ function historicalRanking(strategies,complete){
  if(groups.length>8)out.push('共有 '+groups.length+' 个原供应商，仅展示前8个来源的独立排序。');
  return [...out,'各规则观察样本可重叠或不同；这是指定留存范围内的历史描述排序，不是可比收益认证、买卖建议或实时选股权重。'];
 }
+function dailyReadout(r){
+ const header='每日信号战绩（按原发现日期归集）';
+ // An old backend may omit the additive field; never reconstruct it from totals.
+ if(r.daily===undefined)return [header,'当前服务未提供逐日回执；每日战绩未知。'];
+ const rows=r.daily,c=r.counts,keys=new Set(),cellFields=['retainedCells','readCells','unavailableCells'];
+ if(!Array.isArray(rows)||rows.length>31)return null;
+ for(const d of rows){
+  if(!stats(d)||!date(d.day)||d.day<r.fromDay||d.day>r.day||keys.has(d.day)||
+   ![...cellFields,'discardedDuplicateOccurrences','unattributedRoots'].every(k=>count(d[k]))||
+   !d.retainedCells||d.retainedCells>32||d.readCells+d.unavailableCells!==d.retainedCells||
+   d.unattributedRoots>d.samples||d.observedDays!==(d.observed?1:0)||
+   !d.readCells&&(d.samples!==0||d.discardedDuplicateOccurrences!==0))return null;
+  keys.add(d.day);
+ }
+ if(!conserve(c,rows)||rows.reduce((n,d)=>n+d.observedDays,0)!==c.observedDays||
+  !cellFields.every(k=>rows.reduce((n,d)=>n+d[k],0)===r[k])||
+  !['discardedDuplicateOccurrences','unattributedRoots'].every(k=>rows.reduce((n,d)=>n+d[k],0)===c[k]))return null;
+ const lines=[header,'仅所请求留存范围；无记录日期不补零，不代表全市场或完整历史。'];
+ if(!rows.length)return [...lines,'没有留存证券日单元。'];
+ for(const d of [...rows].sort((a,b)=>a.day.localeCompare(b.day))){
+  const detail=d.day+' · 已读证券日单元 '+d.readCells+'/'+d.retainedCells+' · 不可用 '+d.unavailableCells+
+    ' · 排除重复出现 '+d.discardedDuplicateOccurrences+' · 未归属规则根 '+d.unattributedRoots;
+  if(!d.readCells){lines.push(detail+' · 当日战绩未知（档案不可用）');continue;}
+  lines.push(detail+((d.unavailableCells||d.discardedDuplicateOccurrences)?' · 仅可核验子集：':' · 留存范围：')+summary(d));
+ }
+ return lines;
+}
 export function cohortReadout(r,request){
  const unknown=['跨日战绩回执待核验'];
  if(!validCohortScope(request)||r?.schemaVersion!==1||r.scope!=='editor-public-radar-strategy-cohort-v1'||
@@ -119,11 +146,12 @@ export function cohortReadout(r,request){
   }
  }
  if(r.status==='no-public-records'&&r.strategies.length)return unknown;
+ const daily=dailyReadout(r);if(!daily)return unknown;
  return [header,'留存证券日单元 '+r.readCells+'/'+r.retainedCells+' · 不可用 '+r.unavailableCells+(r.scopeComplete?'':' · 范围内证据有缺口'),
   '原根描述统计：'+summary(c),'歧义根 '+c.ambiguousRoots+' · 排除重复出现 '+c.discardedDuplicateOccurrences+' · 未归属规则根 '+c.unattributedRoots,
   ...(r.status==='no-public-records'?['所请求留存范围没有公开记录；不代表全市场或完整历史零信号。']:[]),
   '前期截止 '+r.splitDay+'，后期为之后至 '+r.day+'；每期至少8个观察、3个发现日、80%覆盖，仅供研究比较。',
-  ...historicalRanking(r.strategies,complete),...lines.flat(),...(r.strategies.length>24?['规则版本共 '+r.strategies.length+' 个，仅展示前24个，请缩小范围。']:[]),
+  ...daily,...historicalRanking(r.strategies,complete),...lines.flat(),...(r.strategies.length>24?['规则版本共 '+r.strategies.length+' 个，仅展示前24个，请缩小范围。']:[]),
   '不同规则样本可能重叠；价格变化不是实际盈亏、交易胜率、正式衰减认证或上涨概率。'];
 }
 export function createCohortReader(ctx,emit){
@@ -163,7 +191,7 @@ export function createRadarCohortPanel(ctx){
  const submit=h('button',{type:'submit',class:'fy-button secondary'},'读取跨日战绩');
  const form=h('form',{class:'fy-stack',onSubmit:event=>{event.preventDefault();void reader.load({fromDay:from.value,day:to.value,code:code.value.trim()||null});}},
   h('div',{class:'fy-grid two'},h('label',{},'开始日期',from),h('label',{},'结束日期',to),h('label',{},'股票代码（可选）',code)),submit);
- const host=h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'跨日策略战绩与历史表现观察'),form,
+ const host=h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'每日战绩、跨日策略与历史表现观察'),form,
   h('small',{class:'fy-muted'},'最多31个自然日、32个留存证券日单元。只读原公开归档，不增加采集或交易。'),output);
  for(const field of [from,to,code])field.addEventListener('input',reader.invalidate);
  function sync(d,loading=false){
