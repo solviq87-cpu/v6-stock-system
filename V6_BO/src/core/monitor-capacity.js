@@ -1,5 +1,6 @@
 'use strict';
 const { quoteUseEligibility } = require('./quote-observation-view');
+const { MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const { createHash } = require('node:crypto');
 const HELD_SCOPE='original-monitor-held-symbols-v1';
 // Keep individual quote times inside the issuing process; the normal monitor
@@ -13,9 +14,15 @@ function heldCodes(accounts) {
 }
 const batchCache=new WeakMap();
 function batchDiscoveryCodes(batch){
-  if(!Array.isArray(batch?.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.now<batch.receivedAt||batch.now-batch.receivedAt>90000)return [];
+  if(!Array.isArray(batch?.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||
+    !Number.isSafeInteger(batch.now)||batch.now>MAX_MARKET_INSTANT||batch.now<batch.receivedAt||batch.now-batch.receivedAt>90000)return [];
   const cached=batchCache.get(batch.rows);
-  if(cached?.at===batch.receivedAt)return cached.codes;
+  if(cached?.at===batch.receivedAt)return [...cached.codes];
+  // Only a frozen, plain, primitive-row publication has a stable identity.
+  // A mutable provider array may be corrected in place without changing its receipt.
+  const cacheable=Object.isFrozen(batch.rows)&&batch.rows.every(row=>row&&Object.isFrozen(row)&&
+    (Object.getPrototypeOf(row)===Object.prototype||Object.getPrototypeOf(row)===null)&&
+    Object.values(Object.getOwnPropertyDescriptors(row)).every(d=>Object.hasOwn(d,'value')&&(d.value===null||!['object','function'].includes(typeof d.value))));
   const seen=new Set(),duplicates=new Set();
   for(const row of batch.rows){if(seen.has(row?.code))duplicates.add(row?.code);seen.add(row?.code);}
   const {isJunkName}=require('../../analysis');
@@ -25,7 +32,7 @@ function batchDiscoveryCodes(batch){
     [row.pct,row.speed,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
     row.pct>=2&&row.pct<8&&row.speed>0&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8)
     .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code)).map(row=>row.code);
-  batchCache.set(batch.rows,{at:batch.receivedAt,codes});
+  if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,codes:Object.freeze([...codes])});
   return codes;
 }
 function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batch = null) {
