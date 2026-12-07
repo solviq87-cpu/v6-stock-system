@@ -4104,6 +4104,8 @@ function marketSnapshotRuntime() {
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
       if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication',{receivedAt:at,snapshotVersion:version});
       if(changed&&typeof publishOpportunityStudy==='function')publishOpportunityStudy(rows,at,true);
+      // Record only a committed original publication; no synchronous network call.
+      if(changed)try{observeQuoteAnomalies(rows,at,version);}catch{/* The committed market generation remains authoritative. */}
       if(changed)try{sseSend('market',{changed:true});}catch{/* Committed quotes remain authoritative. */}
     }
   }));
@@ -13177,25 +13179,40 @@ const decisionCrossChecks=new Map();
 const readBudgetedIfind=require('./src/core/ifind-stock-quote').createBudgetedIfindQuote();
 const readStockCrossCheck=createQuoteCrossCheck({isOpenDay:at=>marketDisplaySession(at).openDay,
   readIfind:(code,opts)=>isReplica()?{id:'ifind',status:'unconfigured',reason:'replica-disabled',requestAttempted:false}:readBudgetedIfind(code,opts)});
-const checkStockQuote=async code=>{
+const checkStockQuote=async (code,automatic=null)=>{
   const result=await readStockCrossCheck(code);
+  const completedAt=Date.now();
+  const scope=automatic?decisionQuoteCheckScope(completedAt):null;
+  const current=!automatic||scope.enabled&&scope.authority===automatic.authority;
+  const trigger=current&&automatic?quoteAnomalyIntake().settle(automatic.selection,result,{now:completedAt,...scope}):null;
   // Retain the diagnostic exactly as observed. It may exclude a centre input;
   // it can never certify a feed, replace a quote or grant trading permission.
-  if(result?.mode==='multi-source-price-consensus-research'&&result.code===code){
+  if(current&&result?.mode==='multi-source-price-consensus-research'&&result.code===code){
     const {ifindResearch,ifindProbe,...originalPublicResult}=result;
-    decisionCrossChecks.set(code,originalPublicResult);
+    decisionCrossChecks.set(code,trigger?{...originalPublicResult,anomalyTrigger:trigger}:originalPublicResult);
     while(decisionCrossChecks.size>60)decisionCrossChecks.delete(decisionCrossChecks.keys().next().value);
   }
   return result;
 };
-let decisionCrossCheckCursor=0;
+let _quoteAnomalyIntake=null,decisionCrossCheckPending=false;
+function quoteAnomalyIntake(){return _quoteAnomalyIntake??=require('./src/core/quote-anomaly-intake').createQuoteAnomalyIntake();}
+function decisionQuoteCheckScope(at){
+  return {enabled:!isReplica()&&researchPrimary()&&centerEvidenceEnabled()&&marketDisplaySession(at).trading,
+    authority:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()};
+}
+function observeQuoteAnomalies(rows,at,version){
+  quoteAnomalyIntake().observe(rows,{publishedAt:at,version,...decisionQuoteCheckScope(at)});
+}
 async function sampleDecisionCrossChecks(){
-  if(isReplica()||!marketDisplaySession().trading)return;
-  try{if(JSON.parse(fs.readFileSync(path.join(__dirname,'config','intelligence-center.json'),'utf8')).enabled!==true)return;}catch{return;}
-  const codes=[...new Set((S.candidatePool||[]).slice(0,3).map(row=>row.code).filter(supportsQuoteCheck))];
-  if(!codes.length)return;
-  // Uses the existing global 30-second governor and independent original rows.
-  await checkStockQuote(codes[decisionCrossCheckCursor++%codes.length]);
+  if(decisionCrossCheckPending)return;
+  const now=Date.now(),scope=decisionQuoteCheckScope(now);
+  const selection=quoteAnomalyIntake().take({now,...scope,routine:(S.candidatePool||[]).slice(0,3).map(row=>row.code)});
+  if(!selection)return;
+  // Exactly one original sampler slot; same checker, provider budget, calendar
+  // and cooldown. No timer, new source, retry loop or quote substitution.
+  decisionCrossCheckPending=true;
+  try{await checkStockQuote(selection.code,{selection,authority:scope.authority});}
+  finally{decisionCrossCheckPending=false;}
 }
 function marketDisplayState() {
   const session=marketDisplaySession();
