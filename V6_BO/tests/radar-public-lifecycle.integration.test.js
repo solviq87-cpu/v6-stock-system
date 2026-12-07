@@ -1,0 +1,21 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {createOpportunityRadar}=require('../src/server/opportunity-radar');
+const {createOpportunityStudy}=require('../src/server/opportunity-study');
+const base=Date.parse('2026-12-04T10:30:00+08:00'),day='2026-12-04',code='600001';
+const quote=now=>({code,name:'样本股份',price:10,pct:2,quoteAt:now-500,receivedAt:now,quoteSource:'tencent',quoteMode:'public-live-unverified',canNotify:true,canTrade:true});
+test('original journal lifecycle is read as of visible time and never borrows the private watch',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-radar-lifecycle-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ let now=base;const root=path.join(dir,'evidence'),opts={root,clock:()=>now,canWrite:()=>true};
+ const radar=createOpportunityRadar(opts),study=createOpportunityStudy({...opts,file:path.join(dir,'study','index.json')});
+ const signal=(t,id,patch={})=>({...quote(t),ts:t,type:'趋势票',publicMarketDiscovery:true,signalId:id.repeat(64),evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},strategyVersion:'v1',logic:'原条件',...patch});
+ radar.observe({signals:[signal(now,'a')],quotes:[quote(now)]});
+ const first=study.research({day,code,until:now}).rows[0].publicLifecycle;a.equal(first.rootCount,1);a.equal(first.roots[0].lastRevision,1);
+ now+=1000;const privateSignal=signal(now,'b',{publicMarketDiscovery:false,type:'私密条件',watchCondition:{state:'near',direction:'above',price:11,expiresAt:now+60000}});
+ radar.observe({signals:[privateSignal],quotes:[quote(now)]});
+ const pub=study.research({day,code,until:now,publicOnly:true}).rows[0].publicLifecycle;
+ const combined=study.research({day,code,until:now,publicOnly:false}).rows[0].publicLifecycle;a.deepEqual(combined,pub);a.equal(combined.rootCount,1);
+ now+=1000;radar.observe({signals:[signal(now,'c')],quotes:[quote(now)],newsReview:()=>({status:'blocked'})});
+ const later=study.research({day,code,until:now}).rows[0].publicLifecycle;a.equal(later.roots[0].lastArchivedState,'invalid');
+ const earlier=study.research({day,code,until:base}).rows[0].publicLifecycle;a.equal(earlier.roots[0].lastRevision,1);a.equal(earlier.roots[0].nextSessionReview.returnPct,null);
+});

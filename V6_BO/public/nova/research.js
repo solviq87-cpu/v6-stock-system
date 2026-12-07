@@ -1,5 +1,6 @@
 import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison,evidenceCoverageMeter,researchDisplayPhase} from './strategy-comparison-view.mjs';
+import {projectSixPatternReadout} from './native-pattern-readout.mjs';
 import {renderHoldingPeriodComparison} from './holding-period-view.mjs';
 import {h as fyNode,button as fyAction,plainResearchMeaning} from './ui.js';
 /* FAYO research workbenches. Native modules; no legacy DOM, styles or controllers. */
@@ -136,6 +137,12 @@ function renderReport(result,ctx,includeRules=true){
       facts([['证据覆盖占比',share],['评价时点',clock(density.asOf)],['可成交机会数',val(density.tradableOpportunityCount)]])));
   }
   if(r.systems&&!Array.isArray(r.systems)&&typeof r.systems==='object')el.append(append(n('div',undefined,'fy-grid'),...Object.entries(r.systems).map(([key,system])=>box(system?.name||({fourteen:'十四条',bazi:'八字口诀',gpt:'GPT 五策略',python:'Python 三轮'}[key]||key),val(system?.status||system?.verdict),evidenceTree(system)))));
+  const patternReadout=projectSixPatternReadout(r);
+  if(patternReadout)el.append(patternReadout.status==='available'?
+    box('六类形态 · 原因子实值与条件阈值',patternReadout.symbol+' · '+(patternReadout.inputEndDate||'输入末日未知')+' · '+(patternReadout.provider?'原日线来源 '+patternReadout.provider+' · 回执 '+clock(patternReadout.asOf):'导入输入，来源和收盘终态未认证'),
+      dataTable([['形态 / 原口径',x=>append(n('div'),n('strong',x.title),n('p',x.origin+' · '+x.rule,'fy-muted'))],['原条件状态',x=>x.statusText],['输入窗口',x=>x.window],['原观测值',x=>x.observed],['原条件阈值',x=>x.threshold]],patternReadout.rows),
+      n('p','通用N字与老鸭头是独立实验定义；WEB箱体是收盘公式重放。强势趋势仅为原形态条件。均线粘合子项不代表十四条第3条整体通过。未知不算未命中；这些条件不增加评分，不认证实时信号、收益、可交易性或策略共振。','fy-note')):
+    box('六类形态 · 待核验',patternReadout.reason));
   const m=r.metrics||r.backtest?.metrics||r.report?.metrics;
   if(m){const panel=box('历史研究指标','只展示原研究账本返回的数值；不代表实盘收益。',metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));panel.classList.add('fy-signal-backtest-metrics');el.append(panel);}
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
@@ -145,7 +152,7 @@ function renderReport(result,ctx,includeRules=true){
   if(r.strategyComparison)el.append(renderStrategyComparison(r.strategyComparison));
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
   if(includeRules&&r.research36)el.append(box('36项规则观察','沿用本次证据的原规则结果，未补齐的条件仍保持未知。',renderReport({result:r.research36},ctx,false)));
-  const used=new Set(['ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison']);
+  const used=new Set(['ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison','patternReadout']);
   if(includeRules&&r.research36)used.add('research36');
   if(observations.length)used.add('observations');
   const summary=Object.fromEntries(Object.entries(r).filter(([key])=>!used.has(key)));

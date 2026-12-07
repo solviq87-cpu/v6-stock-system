@@ -415,3 +415,11 @@ test('closing snapshot preserves the intraday identity of an earlier index quote
  const parts=marketOverviewParts({closeSession:{day},marketClock:{trading:false},dashboard:{indices:[{code:'1.000001',price:3210,pct:1,quoteAt:at,quoteSource:'fixture'}]}});
  assert.match(textOf(parts.indices[0]),/盘中/);assert.doesNotMatch(textOf(parts.indices[0]),/收盘/);
 });
+
+test('homepage radar receipt mounts in the existing preview layout without issuing a research read',async()=>{
+ dom();const {opportunityRadarPanel}=await import('../public/nova/opportunity-radar.js'),ctx=context({});
+ const view=opportunityRadarPanel(ctx,{preview:true});
+ assert.match(textOf(view),/公开扫描回执待核验/);
+ assert.equal(ctx.calls.some(x=>x.path.includes('strategy-cohort')||x.path.includes('next-session-review')),false);
+ ctx.controller.abort();
+});

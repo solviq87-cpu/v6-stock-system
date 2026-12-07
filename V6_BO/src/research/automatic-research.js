@@ -211,12 +211,12 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    if(Object.keys(fields).length)inputs.fourteenEvidence={symbol,date,knownAt:member.knownAt,source:'v6.close-watch',stock:fields};
   }
   reuse.decisionComputations++;
-  const decision=buildWorkspaceDecision({stock,asOf,marketContext},inputs,{publicHistory:true});
+  const decision=buildWorkspaceDecision({stock,asOf,marketContext},inputs,{publicHistory:true,includePatternReadout:true});
   const observationHash=record?.observationHash||record?.observations?.at(-1)?.observationHash;
   reuse.patternComputations++;
   const research36=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true}).result;
   return {revision:snapshot.revision,raw:{symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
-   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,research36,canTrade:false}};
+   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,canTrade:false}};
  }
  async function automatic(symbol){
   if(symbol!=null&&symbol!==''&&!codeOK(symbol))throw Error('研究标的代码无效');

@@ -1,0 +1,16 @@
+'use strict';
+const {test}=require('node:test');const a=require('node:assert/strict');
+const {RULES,createRuleChecks,markRule,createRadarRuleBatch,projectRuleBatch}=require('../src/core/radar-rule-execution');
+const hit=()=>{const c=createRuleChecks();markRule(c,RULES[0],true);markRule(c,RULES[1],false);return c;};
+const fixture=()=>{const b=createRadarRuleBatch(7);b.record('600001','evaluated',hit());b.record('600002','reused',hit());b.record('600003','reused');b.record('600004','duplicate');b.record('600005','quote-blocked');b.record('600006','older-quote');return b.finish();};
+test('real evaluation and cached result separated, no unexecuted branch counted as miss',()=>{const v=fixture();a.deepEqual(v.modes,{evaluated:1,reused:2,duplicate:1,'quote-blocked':1,'older-quote':1});a.equal(v.rules[0].matched,1);a.equal(v.rules[0].reusedMatched,1);a.equal(v.rules[0].reusedUnknown,1);a.equal(v.rules[1].checkedNoHit,1);a.equal(v.rules[2].notChecked,1);});
+test('duplicate securities cannot inflate denominator',()=>{const b=createRadarRuleBatch(2);b.record('600001','duplicate');a.throws(()=>b.record('600001','evaluated',hit()));});
+test('evaluated without real branch receipt rejected',()=>{const b=createRadarRuleBatch(1);a.throws(()=>b.record('600001','evaluated',{}));a.equal(b.finish().distinctSecurities,0);});
+test('malformed code or mode rejected',()=>{const b=createRadarRuleBatch(1);a.throws(()=>b.record('bad','evaluated',hit()));a.throws(()=>b.record('600001','fake',hit()));});
+test('actual row bound retained',()=>{const b=createRadarRuleBatch(0);a.throws(()=>b.record('600001','quote-blocked'));});
+test('exact subbatch denominator accepted, no private extras',()=>{const v=fixture();v.rules[0].secret='not projected';const r=projectRuleBatch(v,{received:7,qualified:4});a.equal(r.distinctSecurities,6);a.equal(r.rules[0].secret,undefined);});
+test('wrong row count, qualification or mode sum rejected',()=>{const v=fixture();a.equal(projectRuleBatch(v,{received:8,qualified:4}),null);a.equal(projectRuleBatch(v,{received:7,qualified:2}),null);v.modes.evaluated=3;a.equal(projectRuleBatch(v,{received:7,qualified:5}),null);});
+test('unknown duplicate or missing rule rejected',()=>{const v=fixture();v.rules[1].id=RULES[0];a.equal(projectRuleBatch(v,{received:7,qualified:4}),null);});
+test('inconsistent branch or cached counts rejected',()=>{for(const k of ['matched','reusedUnknown']){const v=fixture();v.rules[0][k]++;a.equal(projectRuleBatch(v,{received:7,qualified:4}),null);}});
+test('no executions differs from zero matches',()=>{const b=createRadarRuleBatch(2);b.record('600001','duplicate');const r=projectRuleBatch(b.finish(),{received:2,qualified:0});a.equal(r.modes.evaluated,0);a.equal(r.rules[0].notChecked,0);a.equal(r.rules[0].matched,0);});
+test('returned objects are independent snapshots',()=>{const b=createRadarRuleBatch(2);b.record('600001','evaluated',hit());const v=b.finish();b.record('600002','reused',hit());a.equal(v.distinctSecurities,1);a.equal(v.rules[0].reusedMatched,0);});
