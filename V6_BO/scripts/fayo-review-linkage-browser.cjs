@@ -90,13 +90,25 @@ async function run(){
    await r.section.locator('[data-review-case-index]').getByText(new RegExp('匹配 '+result.caseIndex.matchedCases+' 条')).waitFor();
    assert.deepEqual(result.caseIndex.counts,initialCases.counts);assert.equal(result.counts.selected,1);assert.equal(result.counts.down,1);return result;
   }
+  async function assertCaseBasis(r,result){
+   const panel=r.section.locator('[data-review-case-index]'),receipt=panel.locator('[data-review-case-receipt]');
+   const matches=result.reviewHistory.rows.filter(row=>row.reviewHash===result.caseIndex.reviewHash);assert.equal(matches.length,1);
+   await receipt.filter({hasText:new RegExp(result.caseIndex.reviewHash)}).waitFor();
+   assert.equal(await receipt.getAttribute('data-recorded-at'),String(matches[0].recordedAt));
+   assert.match(await receipt.innerText(),/案例所用原回验：保存时点/);
+   assert.equal(await r.section.getByLabel('回验记录',{exact:true}).locator('option[value=""]').innerText(),'最新已保存回验记录');
+   assert.match(await panel.locator('[data-review-case-basis]').innerText(),/窗口结果和执行案例按所用已保存回验读取；模型反例按查阅截止时点的原知识版本读取。旧回验记录不认证当前价格来源仍有效。/);
+   assert.match(await r.section.locator('[data-review-strategy-cutoff]').innerText(),/按查阅截止 .* 重核原行情档案/);
+  }
   for(const width of [1440,390]){
    const r=await open(width),panel=r.section.locator('[data-review-case-index]');
+   await assertCaseBasis(r,original);
    for(const kind of ['window-loss','window-evidence','manual-nonexecution','model-counterexample'])assert.ok(await panel.locator('[data-review-case="'+kind+'"]').count()>0);
    assert.match(await panel.innerText(),/原范围 65 条/);assert.match(await panel.innerText(),/仅按同股同源关联，不认证该次选股误判/);
    const model=panel.locator('[data-review-case="model-counterexample"]').first();await model.getByText('原证据引用',{exact:true}).click();
    const originalModel=initialCases.cases.find(c=>c.kind==='model-counterexample');
    for(const key of ['forecastId','modelKey','outcomeRunId','knowledgeRecordId','knowledgeKey','sourceId','sourceFingerprint'])assert.match(await model.innerText(),new RegExp(originalModel[key]));
+   assert.match(await model.innerText(),/结果知晓时点 .*知识记录时点 .*知识有效期至/);
    const notExecuted=panel.locator('[data-review-case="manual-nonexecution"]');await notExecuted.getByText('原证据引用',{exact:true}).click();
    assert.match(await notExecuted.innerText(),new RegExp(manual.frozen.recordId));
    const summary=await r.section.locator('.fy-pick-review-summary').innerText();
@@ -118,6 +130,18 @@ async function run(){
    await changeDay(r,f.day);release();await settled;await r.page.unroute(matcher,handler);
    assert.match(await r.section.locator('h2').innerText(),new RegExp(f.day));assert.equal(await panel.locator('[data-review-case="window-loss"]').count(),0);
    assert.equal(await r.section.getByRole('heading',{name:/600000.*首次入选/}).count(),0);await changeDay(r,mainDay);
+   // Display-only metadata negatives use the actual read response. Missing or
+   // unmatched case hashes must not borrow the latest history time or asOf.
+   for(const unknownHash of [null,'f'.repeat(64)]){
+    const metadataOnly=async route=>{const response=await route.fetch(),body=await response.json();body.result.caseIndex.reviewHash=unknownHash;await route.fulfill({response,json:body});};
+    await r.page.route(matcher,metadataOnly);
+    await requestVia(r,()=>r.section.getByRole('button',{name:'检索原案例',exact:true}).click());
+    const receipt=panel.locator('[data-review-case-receipt]');await receipt.filter({hasText:/保存时点未知，未找到唯一匹配的原回验记录/}).waitFor();
+    assert.equal(await receipt.getAttribute('data-recorded-at'),'');
+    assert.match(await receipt.innerText(),unknownHash?new RegExp(unknownHash):/回验哈希未知/);
+    await r.page.unroute(matcher,metadataOnly);
+   }
+   await requestVia(r,()=>r.section.getByRole('button',{name:'检索原案例',exact:true}).click());await assertCaseBasis(r,original);
    assert.ok(await r.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'native viewport must not overflow');
    await panel.scrollIntoViewIfNeeded();await r.page.screenshot({path:path.join(output,'review-linkage-'+width+'.png')});
   }
@@ -125,6 +149,26 @@ async function run(){
   // An original source withdrawal and a real later outcome receipt keep the
   // old failure addressable via the existing review-history selector.
   f.append([],f.after+2000,{status:'withdrawn'});
+  f.now=f.after+2500;fs.writeFileSync(f.clockFile,String(f.now));
+  const sourceOnly=await read(),sourceOnlyPeriod=await read(f.day),sourceOnlyGroup=sourceOnlyPeriod.strategyEvaluation.groups.find(g=>g.strategy==='volume'&&g.horizon===1);
+  const oldLoss=initialCases.cases.find(c=>c.kind==='window-loss'),retainedLoss=sourceOnly.caseIndex.cases.find(c=>c.id===oldLoss.id);
+  assert.deepEqual(retainedLoss,oldLoss);assert.equal(sourceOnly.reviewHash,original.reviewHash);
+  assert.deepEqual(sourceOnly.caseIndex.counts,initialCases.counts);assert.deepEqual([sourceOnlyGroup.expectedSamples,sourceOnlyGroup.observed,sourceOnlyGroup.unknown],[3,0,3]);
+  const sourceOnlyJournal=journalState(f);assert.deepEqual(sourceOnlyJournal.picks,initialJournal.picks,'price withdrawal alone has no new outcome receipt');
+  for(const r of readers){
+   await requestVia(r,()=>r.section.getByRole('button',{name:'检索原案例',exact:true}).click());await assertCaseBasis(r,sourceOnly);
+   const panel=r.section.locator('[data-review-case-index]');assert.equal(await panel.locator('[data-review-case="window-loss"]').count(),1);
+   const evaluation=r.section.locator('[data-review-strategy-evaluation]'),groups=sourceOnly.strategyEvaluation.groups;
+   await evaluation.getByText('查看 '+groups.length+' / '+sourceOnly.strategyEvaluation.totalGroups+' 组只读评估',{exact:true}).click();
+   const group=groups.find(g=>g.strategy==='volume'&&g.horizon===1);assert.equal(group.observed,0);
+   assert.match(await evaluation.locator('details > p').filter({hasText:'volume · T+1 ·'}).innerText(),new RegExp('已回验 0，收低 0，未知 '+group.unknown));
+   assert.ok(await r.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await panel.locator('[data-review-case-receipt]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   const receiptBox=await panel.locator('[data-review-case-receipt]').boundingBox(),basisBox=await panel.locator('[data-review-case-basis]').boundingBox();
+   assert.ok(receiptBox&&basisBox&&receiptBox.y>=0&&basisBox.y+basisBox.height<=r.page.viewportSize().height,'saved receipt time/hash and evidence basis must be inside the new scenario screenshot');
+   await r.page.screenshot({path:path.join(output,'review-linkage-source-withdrawn-only-'+r.width+'.png')});
+  }
+  assert.deepEqual(journalState(f),sourceOnlyJournal,'current source recheck and saved case reads never write new outcomes');
   const changed=dailyReview({...f.cfg,day:mainDay,now:f.after+3000,save:true});
   const withdrawn=clock(f.after+4000,()=>W.saveSettings(f.cfg.workspaceRoot,{action:'withdraw-knowledge',requestId:'review_browser_knowledge_withdrawal',expectedRevision:2,
    value:{recordId:knowledge.saved.hash}},{beforeCommit:()=>true}));
@@ -144,9 +188,11 @@ async function run(){
    const history=r.section.getByLabel('回验记录',{exact:true});await history.waitFor();
    const replay=await requestVia(r,()=>history.selectOption(String(f.after+1200)),mainDay,{asOf:f.after+1200});
    await panel.locator('[data-review-case="window-loss"]').waitFor();assert.equal(replay.reviewHash,original.reviewHash);
+   await assertCaseBasis(r,replay);
    assert.deepEqual(replay.caseIndex.counts,original.caseIndex.counts);
    assert.ok(replay.caseIndex.cases.filter(c=>c.kind==='model-counterexample').every(c=>c.status==='current-research'&&c.usableForResearch));
    await requestVia(r,()=>history.selectOption(''));await panel.getByText(new RegExp('原范围 '+current.caseIndex.counts.total+' 条')).waitFor();
+   await assertCaseBasis(r,current);
    assert.equal(await panel.locator('[data-review-case="window-loss"]').count(),0);
    assert.ok(await r.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await panel.scrollIntoViewIfNeeded();await r.page.screenshot({path:path.join(output,'review-linkage-withdrawn-'+r.width+'.png')});
@@ -171,6 +217,9 @@ async function run(){
   const report={passed:true,formalAcceptance:false,scope:'synthetic-original-journals-authenticated-worker-http-native-nova',productionDeployed:false,physicalDevices:false,realMarketCertified:false,
    views:readers.map(r=>({width:r.width,route:r.route,reads:r.reads,overflow:false})),originalReviewHash:original.reviewHash,currentReviewHash:current.reviewHash,
    originalCaseCounts:initialCases.counts,withdrawnCaseCounts:current.caseIndex.counts,strategyBefore:[3,2,1],strategyAfter:[3,0,3],
+   sourceWithdrawalBeforeNewOutcome:{savedReviewHash:sourceOnly.reviewHash,retainedLossCaseId:retainedLoss.id,savedReceiptRecordedAt:sourceOnly.reviewHistory.rows.find(r=>r.reviewHash===sourceOnly.reviewHash).recordedAt,
+    originalStatus:retainedLoss.status,originalReceiptUsableForResearch:retainedLoss.usableForResearch,currentStrategy:[3,0,3],noNewOutcomes:true,bothViewportsExplicitlyDistinguishSavedReceipt:true},
+   exactSavedReceiptHashAndTimeVisible:true,modelOutcomeAndKnowledgeTimeLabelsDistinct:true,unknownReceiptMetadataDisplay:{nullHash:true,unmatchedHash:true,scope:'display-only-negative-response-over-original-read'},
    strategyGroupDisplay:{shown:wholePeriod.strategyEvaluation.groups.length,total:wholePeriod.strategyEvaluation.totalGroups,omitted:wholePeriod.strategyEvaluation.truncatedGroups,
     originalSourceBasisVisible:true,expandedCountVerified:true,truncatedGroupNoticeExercised:wholePeriod.strategyEvaluation.truncatedGroups>0},
    allFourCaseKindsVisible:true,originalReferencesVerified:true,paginationPreservesDenominators:true,filtersBeforePagination:true,lateDayResponseIgnored:true,

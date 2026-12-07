@@ -80,7 +80,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  const stateFilter=optionSelect('次日回验状态',[['all','全部 T+1 状态'],['observed','T+1 已回验'],['pending','T+1 待收盘'],['unknown','T+1 待核验']]);
  const caseCode=h('input',{type:'search',inputmode:'numeric',maxLength:6,'aria-label':'案例证券代码',placeholder:'六位证券代码'});
  const caseCategory=optionSelect('案例类型',[['','全部案例'],['loss','后续收低'],['missing','证据缺失'],['nonexecution','未执行记录'],['modelCounterexample','原模型反例'],['pending','等待成熟']]);
- const caseHistory=optionSelect('回验记录',[['','当前可得证据']]);
+ const caseHistory=optionSelect('回验记录',[['','最新已保存回验记录']]);
  const caseNotice=h('p',{role:'status'});
  const caseForm=h('form',{class:'fy-review-filter-bar',onSubmit:e=>{e.preventDefault();if(caseCode.value&&!/^\d{6}$/.test(caseCode.value)){caseNotice.textContent='请输入六位证券代码';return;}caseNotice.textContent='';caseOffset=0;void refresh();}},
   h('label',{class:'fy-field'},h('span',{},'案例证券'),caseCode),h('label',{class:'fy-field'},h('span',{},'案例类型'),caseCategory),
@@ -113,6 +113,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   if(evaluation?.mode==='original-frozen-strategy-evidence-v1'){
    const s=evaluation.summary,groups=Array.isArray(evaluation.groups)?evaluation.groups:[];
    body.append(h('section',{'data-review-strategy-evaluation':true,style:'overflow-wrap:anywhere'},h('h3',{},'原策略的后续结果'),
+    h('p',{'data-review-strategy-cutoff':true},'按查阅截止 '+dateTime(data.asOf)+' 重核原行情档案；本区使用该时点可核对的原证据。'),
     h('p',{},(evaluation.period?.from||'日期未知')+' 至 '+(evaluation.period?.through||'日期未知')+' · 冻结 '+s.selected+' 条 · '+s.noFreezeDays+' 天缺少冻结 · '+s.unavailableDays+' 天档案不可读'),
     h('p',{},evaluation.status==='available'?'按原规则版本、来源、价格口径与期限分组。':'部分证据待核对，缺项保留在样本分母。'),
     h('details',{},h('summary',{},'查看 '+groups.length+' / '+evaluation.totalGroups+' 组只读评估'),...groups.map(g=>h('p',{},g.strategy+' · T+'+g.horizon+' · 原规则 '+(g.ruleFingerprint?.slice(0,12)||'未知')+' · '+(g.source||'来源未知')+' / '+(g.priceBasis==='unadjusted'?'未复权':'价格口径未知')+
@@ -123,10 +124,15 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   }
   const cases=data.caseIndex;
   if(cases?.mode==='original-review-case-index-v1'){
-   caseHistory.replaceChildren(h('option',{value:''},'当前可得证据'),...(data.reviewHistory?.rows||[]).map(r=>h('option',{value:String(r.recordedAt)},dateTime(r.recordedAt)+' · '+r.reviewHash.slice(0,10))));caseHistory.value=reviewAsOf;
+   caseHistory.replaceChildren(h('option',{value:''},'最新已保存回验记录'),...(data.reviewHistory?.rows||[]).map(r=>h('option',{value:String(r.recordedAt)},dateTime(r.recordedAt)+' · '+r.reviewHash.slice(0,10))));caseHistory.value=reviewAsOf;
+   const receiptHash=typeof cases.reviewHash==='string'&&/^[a-f0-9]{64}$/.test(cases.reviewHash)?cases.reviewHash:null;
+   const matches=(data.reviewHistory?.rows||[]).filter(r=>receiptHash&&r.reviewHash===receiptHash);
+   const receipt=matches.length===1&&Number.isSafeInteger(matches[0].recordedAt)&&matches[0].recordedAt>0&&matches[0].recordedAt<=data.asOf?matches[0]:null;
    const c=cases.counts,p=cases.pagination,names={'window-loss':'后续收低','window-evidence':'证据缺失','window-pending':'等待成熟','manual-nonexecution':'人工未执行','paper-nonexecution':'模拟意图结束','execution-evidence':'执行证据缺失','model-counterexample':'相关原模型反例'};
    const states={'current-research':'当前原版本',withdrawn:'已撤回',expired:'已过期',superseded:'已被后续版本替代','source-unavailable':'原来源不可用','recorded-not-executed':'原人工记录未执行',cancelled:'原模拟意图已取消',unauthorized:'原模拟意图授权失效'};
    const section=h('section',{'data-review-case-index':true,style:'overflow-wrap:anywhere'},h('h3',{},'复盘案例'),
+    h('p',{'data-review-case-receipt':true,'data-recorded-at':receipt?.recordedAt??''},'案例所用原回验：'+(receipt?'保存时点 '+dateTime(receipt.recordedAt):'保存时点未知，未找到唯一匹配的原回验记录')+' · '+(receiptHash?'完整哈希 '+receiptHash:'回验哈希未知')),
+    h('p',{'data-review-case-basis':true},'窗口结果和执行案例按所用已保存回验读取；模型反例按查阅截止时点的原知识版本读取。旧回验记录不认证当前价格来源仍有效。'),
     h('p',{},'原范围 '+c.total+' 条：收低 '+c.loss+'、缺证 '+c.missing+'、未执行 '+c.nonexecution+'、模型反例 '+c.modelCounterexample+'、待成熟 '+c.pending+'。案例数不等于独立样本数。'),
     h('p',{},(cases.status==='available'?'原冻结、执行和知识引用可回查。':'部分案例证据或知识档案不可核对，保留未知状态。')+'查阅截至 '+dateTime(data.asOf)+(data.reviewHistory?.earlierOmitted?'；更早 '+data.reviewHistory.earlierOmitted+' 份原档案仍保留。':'')),caseForm,
     h('p',{},'匹配 '+p.total+' 条 · 当前 '+Math.min(p.total,p.offset+1)+'–'+Math.min(p.total,p.offset+p.limit)));
@@ -134,7 +140,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     h('p',{},(item.target||cases.day)+' · '+(states[item.status]||labels[item.status]||(item.usableForResearch?'原回执已核对':'原证据待核对'))+(item.nonexecutionReason?' · '+item.nonexecutionReason:'')+(Number.isFinite(item.changePct)?' · 原价变化 '+format(item.changePct,2)+'%':'')),
     item.kind==='model-counterexample'?h('p',{},'原模型误差 '+format(item.absoluteError,4)+'，同输入参考误差 '+format(item.naiveError,4)+'；仅按同股同源关联，不认证该次选股误判。'):null,
     h('details',{},h('summary',{},'原证据引用'),...Object.entries({freezeHash:'冻结记录',archiveHash:'原行情归档',planRecordId:'人工计划',reportHash:'执行回执',forecastId:'原预测',modelKey:'模型版本',outcomeRunId:'结果归档',knowledgeRecordId:'知识记录',knowledgeKey:'知识身份',sourceId:'原来源',sourceFingerprint:'来源摘要'}).filter(([k])=>item[k]).map(([k,label])=>h('p',{},label+' · '+item[k])),
-     h('p',{},'原知晓时点 '+dateTime(item.knownAt)+(item.knowledgeVersion?' · 知识版本 '+item.knowledgeVersion:'')))));
+     h('p',{},(item.kind==='model-counterexample'?'结果知晓时点 '+dateTime(item.outcomeKnownAt)+' · 知识记录时点 '+dateTime(item.knowledgeRecordedAt)+' · 知识有效期至 '+dateTime(item.validUntil):'原知晓时点 '+dateTime(item.knownAt))+(item.knowledgeVersion?' · 知识版本 '+item.knowledgeVersion:'')))));
    const page=(offset,text)=>h('button',{type:'button',class:'fy-button quiet',onClick:()=>{caseOffset=offset;void refresh();}},text);
    if(p.offset>0)section.append(page(Math.max(0,p.offset-p.limit),'上一页案例'));
    if(p.hasMore)section.append(page(p.nextOffset,'下一页案例'));
