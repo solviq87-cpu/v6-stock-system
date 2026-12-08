@@ -9,7 +9,7 @@ const row=(code='600001',extra={})=>({code,quoteSource:'tencent',quoteMode:'publ
  sourceConflict:true,quoteFreshness:'unknown',canTrade:false,canNotify:false,...extra});
 const observe=(q,rows,options={})=>q.observe(rows,{publishedAt:at,version,...scope,...options});
 const take=(q,now=at,routine=[],options={})=>q.take({now,routine,...scope,...options});
-const result=(code,when)=>({code,mode:'multi-source-price-consensus-research',checkedAt:new Date(when).toISOString(),status:'sources-agree-unverified',referencePrice:11});
+const result=(code,when,startedAt=when)=>({code,mode:'multi-source-price-consensus-research',comparisonStartedAt:startedAt,checkedAt:new Date(when).toISOString(),status:'sources-agree-unverified',referencePrice:11});
 const settle=(q,s,r,now=at,options={})=>q.settle(s,r,{now,...scope,...options});
 test('L02 only a fresh explicit conflict from an original public publication nominates a symbol',()=>{
  const q=createQuoteAnomalyIntake();
@@ -41,6 +41,10 @@ test('L02 rate limit, old cache and mismatched code do not fabricate a compariso
  const s=take(q);
  assert.equal(settle(q,s,{code:s.code,status:'rate-limited'}),null);
  assert.equal(settle(q,s,result(s.code,at-1)),null);
+ assert.equal(settle(q,s,result(s.code,at,at-1)),null,'an in-flight check starting before publication is not caused by the new anomaly');
+ assert.equal(settle(q,s,result(s.code,at,at+1)),null,'start cannot follow completion');
+ const legacy=result(s.code,at);delete legacy.comparisonStartedAt;
+ assert.equal(settle(q,s,legacy),null,'a legacy completion clock cannot prove the start');
  assert.equal(settle(q,s,result('600002',at)),null);
  assert.equal(take(q,at+30000).code,s.code);
  assert.equal(settle(q,s,result(s.code,at+30000),at+30000).comparisonCheckedAt,at+30000);
@@ -101,8 +105,22 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
   extract(em,'batchQuoteAtPublication')+'\nasync '+extract(em,'fetchAllStocksTx')+'\nreturn fetchAllStocksTx;')(
   DateClock,1000,()=>[],async requested=>{fetches++;assert.deepEqual(requested,codes);return supplier;});
  const S={candidatePool:[{code:'600099'}],lastPx:new Map()},decisionCrossChecks=new Map(),requests=[],responses=[];
- let pendingTransport=null,ingested=0;
- const readStockCrossCheck=async code=>{requests.push(code);if(pendingTransport)await pendingTransport;return responses.shift()||result(code,now);};
+ let pendingTransport=null,ingested=0,useActualCheck=true;
+ // Reuse the original comparator and governor for the positive path. Only
+ // provider HTTP responses are fixtures; subsequent fault cases retain their
+ // existing controlled comparison responses.
+ const {createQuoteCrossCheck}=load('./src/core/quote-cross-check');
+ const {createMarketRequestGovernor}=load('./src/core/market-request-governor');
+ const governor=createMarketRequestGovernor({now:()=>now,minIntervalMs:0}),transportReads=[];
+ const actualCheck=createQuoteCrossCheck({clock:()=>now,isOpenDay:()=>true,governor,fetchImpl:async(url,options)=>{
+  assert.equal(options.redirect,'manual');const provider=governor.state(url).provider;transportReads.push(provider);
+  if(provider==='sina')return new Response(null,{status:403});
+  if(provider==='eastmoney')return new Response(JSON.stringify({rc:0,data:{f43:10,f47:12,f57:'600001',f60:9.9,f86:now/1000}}));
+  assert.equal(provider,'tencent');const fields=Array(31).fill('');fields[2]='600001';fields[3]=10;fields[4]=9.9;fields[6]=12;
+  fields[30]=new Date(now+28800000).toISOString().replace(/[-:T]/g,'').slice(0,14);
+  return new Response(`v_sh600001="${fields.join('~')}";`);
+ }});
+ const readStockCrossCheck=async code=>{requests.push(code);if(pendingTransport)await pendingTransport;return useActualCheck?await actualCheck(code):responses.shift()||result(code,now);};
  const start=server.indexOf('const checkStockQuote=async (code,automatic=null)=>'),end=server.indexOf('\nfunction marketDisplayState()',start);
  assert.ok(start>=0&&end>start);
  const scopeRequire=name=>name==='./src/research/shortline-notice-scheduler'?{noticeAuthorityVersion:()=>authority}:load(name);
@@ -118,7 +136,11 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
  assert.equal(saved.snapshotVersion,version);assert.equal(S.stocksVersion,version);assert.equal(runtime.status().consumerVersion,version);
  assert.equal(rows[0].quoteFreshness,'unknown');assert.equal(rows[0].canTrade,false);assert.equal(rows[0].canNotify,false);
  await sampler.sampleDecisionCrossChecks();assert.deepEqual(requests,['600001']);
- const receipt=decisionCrossChecks.get('600001').anomalyTrigger;
+ const compared=decisionCrossChecks.get('600001'),receipt=compared.anomalyTrigger;
+ assert.equal(compared.status,'sources-agree-unverified');assert.deepEqual(compared.supportingProviders,['eastmoney','tencent']);
+ assert.deepEqual(transportReads.sort(),['eastmoney','sina','tencent']);
+ assert.equal(receipt.comparisonStartedAt,at);assert.equal(receipt.comparisonCheckedAt,at);
+ useActualCheck=false;
  assert.equal(receipt.snapshotVersion,version);assert.equal(receipt.price,10);assert.equal(receipt.quoteAt,at-1000);
  assert.equal(receipt.receivedAt,at);assert.equal(receipt.originalPriceReplaced,false);assert.equal(receipt.canTrade,false);
  now+=30000;await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099');
