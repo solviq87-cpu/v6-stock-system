@@ -359,3 +359,67 @@ test('homepage checklist diagnostics with private storage failures expose no raw
   cache.read({day:entryDay});await cache.tick();assert.doesNotMatch(JSON.stringify([cache.read({day:entryDay}),cache.status()]),/internal-path-fixture/);
   assert.match(cache.status().lastError,/暂不可用/);
 });
+
+test('L31 original dated paper activity is read from durable reports without rewriting selected sample or ledger',t=>{
+ const x=fixture(t),file=path.join(x.base,'account.json');let now=stamp(entryDay,'09:30:00');
+ const app=createPaperApplicationService({file,clock:()=>now,calendar});
+ app.initialize(100000);
+ const order={orderId:'l31-buy',symbol:'600000',side:'buy',quantity:100,limitPrice:10.2,tradeDate:entryDay};
+ const simulated=(day,price)=>({symbol:'600000',tradeDate:day,timestamp:now,source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume:100000,price,lowerLimit:9,upperLimit:11});
+ app.submit(order);now=stamp(entryDay,'10:00:00');app.fill(order.orderId,'l31-buy-event',simulated(entryDay,10));
+ const firstBook=app.read(),first=x.store.save(reportInput(x.state.now,firstBook));
+ const reader=require('../src/core/daily-trade-review').dailyAccountReview;
+ const early=reader({executionRoot:x.root,day:entryDay,now:x.state.now-1});
+ assert.equal(early.paper.status,'time-unverifiable');
+ const read=(day,at=x.state.now)=>reader({executionRoot:x.root,day,now:at});
+ const review=read(entryDay);
+ assert.equal(review.paper.status,'dated-ledger-activity');assert.equal(review.paper.counts,null);
+ assert.equal(review.paper.activity.counts.datedFills,1);assert.equal(review.paper.activity.operations[0].eventId,'l31-buy-event');
+ assert.equal(review.paper.activity.operations[0].planId,null);assert.equal(review.paper.activity.operations[0].quoteMode,'simulated');
+ assert.equal(review.paper.activity.counts.feesCents,500);assert.equal(review.paper.activity.sourceReceipt.reportHash,first.reportHash);
+ assert.equal(review.paper.activity.fullAccountCoverage,false);assert.equal(review.selectedDenominatorChanged,false);
+ now=stamp(exitDay,'10:00:00');app.submit({...order,orderId:'l31-sell',side:'sell',limitPrice:10,tradeDate:exitDay});
+ app.fill('l31-sell','l31-sell-event',simulated(exitDay,10.5));
+ const b=app.read(),before=fs.readFileSync(file);x.state.now=stamp(exitDay,'15:15:00');
+ const saved=x.store.save(reportInput(x.state.now,b,exitDay)),sale=read(exitDay);
+ assert.equal(sale.paper.activity.counts.datedFills,1);assert.equal(sale.paper.activity.operations[0].eventId,'l31-sell-event');
+ const ledger=b.account.events.find(e=>e.eventId==='l31-sell-event');
+ assert.equal(sale.paper.activity.counts.realizedPnlCents,Math.round(ledger.realizedPnl*100));
+ assert.equal(sale.paper.activity.counts.feesCents,Math.round(ledger.fee*100));assert.equal(sale.paper.activity.operations[0].planId,null);
+ assert.equal(sale.paper.activity.sourceReceipt.reportHash,saved.reportHash);
+ assert.deepEqual(read(entryDay,review.knowledgeAsOf),review);
+ assert.deepEqual(fs.readFileSync(file),before);
+ const {projectPaperDayActivity,readPaperDayActivity}=require('../src/core/paper-day-activity');
+ assert.equal(projectPaperDayActivity({day:exitDay,throughAt:stamp(exitDay,'15:00:00'),ledgerReadAt:x.state.now,book:{...b,fingerprint:'0'.repeat(64)}}).status,'unavailable');
+ assert.equal(projectPaperDayActivity({day:exitDay,throughAt:stamp(exitDay,'15:00:00'),book:b}).status,'unavailable');
+ assert.equal(readPaperDayActivity(saved,{day:exitDay,now:x.state.now-1}),null);
+ const changed=clone(saved);changed.report.dayActivity.operations[0].feeCents=0;
+ assert.equal(readPaperDayActivity(changed,{day:exitDay,now:x.state.now}),null);
+});
+
+test('L31 original account reset retains dated fills with a reused event ID in separate periods',t=>{
+ const x=fixture(t),file=path.join(x.base,'account-epochs.json');let now=stamp(entryDay,'09:30:00');
+ const app=createPaperApplicationService({file,clock:()=>now,calendar});
+ const empty=()=>({initial:100000,cash:100000,realized:0,enabled:true,positions:{},trades:[]});
+ app.adoptLegacy(empty());
+ function buy(day){
+  app.submit({orderId:'l31-reset-order',symbol:'600000',side:'buy',quantity:100,limitPrice:10.2,tradeDate:day});
+  now=stamp(day,'10:00:00');app.fill('l31-reset-order','l31-reset-fill',{symbol:'600000',tradeDate:day,timestamp:now,
+   source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume:100000,price:10,lowerLimit:9,upperLimit:11});
+ }
+ buy(entryDay);
+ now=stamp(exitDay,'09:30:00');app.saveLegacy(empty(),app.read().revision,{action:'reset'});
+ buy(exitDay);const b=app.read(),before=fs.readFileSync(file),ledgerReadAt=stamp(exitDay,'15:15:00');
+ assert.equal(b.archives.length,1);assert.equal(b.archives[0].account.events[0].eventId,b.account.events[0].eventId);
+ const {projectPaperDayActivity}=require('../src/core/paper-day-activity');
+ const item={state:'entered',planId,planVersion:'a'.repeat(64),decisionId:'b'.repeat(64),code:'600000',
+  entry:{eventId:'l31-reset-fill',tradeDate:entryDay,executionAt:stamp(entryDay,'10:00:00'),quantity:100,price:10}};
+ for(const [day,periodIndex] of [[entryDay,0],[exitDay,1]]){
+  const slice=projectPaperDayActivity({day,throughAt:stamp(day,'15:00:00'),ledgerReadAt,book:b,items:[item]});
+  assert.equal(slice.status,'observed-ledger-slice');assert.equal(slice.counts.datedFills,1);
+  assert.equal(slice.operations[0].periodIndex,periodIndex);assert.equal(slice.operations[0].eventId,'l31-reset-fill');
+  assert.equal(slice.operations[0].planId,null);assert.equal(slice.operations[0].planVersion,null);
+  assert.equal(slice.operations[0].decisionId,null);assert.equal(slice.fullAccountCoverage,false);
+ }
+ assert.deepEqual(fs.readFileSync(file),before);
+});

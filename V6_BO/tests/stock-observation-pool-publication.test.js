@@ -129,13 +129,23 @@ test('L23 concurrent native publications use one durable intake and a storage ca
 });
 
 test('L23 original monitor labels a retained pool day separately from the actual current capture time',async t=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-origin-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-origin-'));t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
+ const root=path.join(parent,'queue');
  const decisionAt=Date.now(),publication={pool:'yier',tradeDate:'2026-11-30'};
  queue.enqueueStockObservation(root,{symbol:'600000',decisionAt,trigger:'stock-pool-publication',publication});
  const modulePath=require.resolve('../src/core/stock-observation-monitor'),source=fs.readFileSync(modulePath,'utf8'),load=require('node:module').createRequire(modulePath);
- let seen,capturedAt;const mod={exports:{}};
+ let seen,capturedAt,frozen;const mod={exports:{}};
+ // The queue permits only intents/attempts under its private root. Keep the
+ // actual research evidence archive as a separate sibling, as in production.
+ const bundleRoot=path.join(parent,'bundle'),evidence=require('../src/core/research-evidence-bundle');
  require('node:vm').runInNewContext(source,{module:mod,setTimeout,clearTimeout,require:name=>name==='../server/stock-observation-job'?{
-  runStockObservationJob:async payload=>{seen=payload;capturedAt=Date.now();return {ok:true,result:{status:'captured',
+  runStockObservationJob:async payload=>{seen=payload;capturedAt=Date.now();
+   // Only the external supplier/worker transport is substituted. The original
+   // monitor origin must pass the actual downstream durable bundle contract.
+   frozen=evidence.freezeResearchEvidenceBundle(bundleRoot,{symbol:payload.symbol,provider:'tencent',
+    priceBasis:'unadjusted',decisionAt:capturedAt,observationHash:'a'.repeat(64),
+    history:{provider:'tencent',observedAt:capturedAt},sourceRefs:[],trigger:JSON.parse(JSON.stringify(payload.origin))});
+   return {ok:true,result:{status:'captured',
    stock:{symbol:'600000',provider:'tencent',source:'tencent',priceBasis:'unadjusted'},
    observation:{revision:1,observationHash:'a'.repeat(64)},history:{provider:'tencent',rawHash:'b'.repeat(64),observedAt:capturedAt}}};}
  }:load(name)});
@@ -144,5 +154,100 @@ test('L23 original monitor labels a retained pool day separately from the actual
  assert.equal(seen.trigger,'stock-pool-observation');assert.equal(seen.origin.kind,'stock-pool-publication');
  assert.deepEqual(seen.origin.publication,publication);assert.equal(seen.origin.publishedAt,decisionAt);assert.equal(seen.origin.pushDecisionAt,undefined);
  assert.equal(result.results[0].result.history.observedAt,capturedAt);assert.equal(result.results[0].publication.tradeDate,publication.tradeDate);
+ const saved=evidence.readResearchEvidenceBundle(bundleRoot,{symbol:'600000',provider:'tencent',hash:frozen.hash});
+ assert.equal(saved.trigger.publishedAt,decisionAt);assert.deepEqual(saved.trigger.publication,publication);
+ assert.equal(saved.trigger.intentId,result.results[0].id);assert.equal(saved.trigger.pushDecisionAt,undefined);
+ assert.equal(saved.decisionAt,capturedAt);assert.equal(saved.canTrade,false);assert.equal(saved.canNotify,false);
  assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
+});
+
+
+test('L23 independent original scanners publish only their own dated K-line observations',async()=>{
+ const source=fs.readFileSync(require.resolve('../server'),'utf8');
+ for(const [scanner,pool,slot] of [
+  ['scanTrendUniverse','trendScan','trendScan'],['scanSteadyUp','steadyUp','steadyUp'],['scanZtPre','ztPre','ztPre']
+ ]){
+  const start=source.indexOf('async function '+scanner+'('),end=source.indexOf('\n}\n',start)+2;
+  assert.ok(start>=0&&end>start,scanner+' must retain its original function');
+  const body=source.slice(start,end),assign=body.indexOf('S.'+slot+' ='),publication=body.indexOf("publishIndependentScanObservations('"+pool+"',");
+  assert.ok(assign>=0&&publication>assign,scanner+' must publish after the original immutable result');
+  assert.ok(body.indexOf('const scanObservationAuthority=stockPoolObservationAuthority(true)')>=0,scanner+' must capture original request authority before yielding');
+ }
+ const begin=source.indexOf('function publishIndependentScanObservations('),end=source.indexOf('\n}\n',begin)+2;
+ assert.ok(begin>=0&&end>begin);
+ const sent=[],publish=(...args)=>{sent.push(args);return Promise.resolve();};
+ const helper=require('node:vm').runInNewContext('('+source.slice(begin,end)+')',{queuePublishedStockObservations:publish,console:{error(){}}});
+ const auth=()=>true,rows=[
+  {code:'600000',researchEvidence:{tradeDate:'2026-11-30'}},
+  {code:'600001',researchEvidence:{tradeDate:'2026-11-27'}},
+  {code:'600002',researchEvidence:{}},
+  {code:'600003',researchEvidence:{tradeDate:'2026-11-30garbage'}},
+  {code:'600004',researchEvidence:{tradeDate:'2999-01-01'}},
+  {code:'600005',researchEvidence:{tradeDate:'2026-02-30'}},
+  {code:'600006',researchEvidence:{tradeDate:'20261130'}},
+  {code:'600007',researchEvidence:{tradeDate:'2026-11-30'}},
+  {code:'600007',researchEvidence:{tradeDate:'2026-11-27'}}
+ ];
+ for(const pool of ['ztPre','trendScan','steadyUp'])helper(pool,rows,{day:'2026-11-30'},auth);
+ assert.equal(sent.length,6);
+ for(let i=0;i<3;i++){
+  const [current,older]=sent.slice(i*2,i*2+2);
+  assert.equal(current[0],['ztPre','trendScan','steadyUp'][i]);assert.equal(older[0],current[0]);
+  assert.equal(current[2],'2026-11-30');assert.equal(older[2],'2026-11-27');
+  assert.equal(current[3],auth);assert.equal(older[3],auth);
+  assert.equal(current[1].map(r=>r.code).join(','),'600000,600006');
+  assert.equal(older[1].map(r=>r.code).join(','),'600001');
+ }
+ for(const day of ['', '2026-02-30','2999-01-01'])helper('ztPre',rows,{day},auth);
+ assert.equal(sent.length,6,'unknown, impossible and future basis cannot publish');
+ helper('ztPre',rows,{day:'20261130'},auth);
+ assert.equal(sent.length,8,'compact source date stays compatible without re-dating older rows');
+ helper('ztPre',rows,{day:'2026-12-01'},auth);
+ assert.equal(sent.length,10,'population mode is not the original day of every selected row');
+});
+
+test('L23 three independent scan pools reuse original durable single-day research while disabling trade and notify',async t=>{
+ const f=nativePublisher(t);
+ for(const pool of ['ztPre','trendScan','steadyUp'])await f.publish(pool,[{code:'600000'}],'2026-11-30');
+ const day=queue.readStockObservationQueue(f.root);
+ assert.equal(day.counts.total,1);
+ assert.equal(day.pending[0].publication.pool,'ztPre');
+ assert.equal(day.pending[0].publication.tradeDate,'2026-11-30');
+ assert.equal(day.pending[0].trigger,'stock-pool-publication');
+ assert.equal(day.canTrade,false);assert.equal(day.canNotify,false);
+ await f.publish('steadyUp',[{code:'600000'}],'2026-12-01');
+ assert.equal(queue.readStockObservationQueue(f.root).counts.total,2);
+ const demoted=nativePublisher(t),running=demoted.publish('trendScan',[{code:'600001'}],'2026-11-30');
+ demoted.state.config.pushRole='replica';await running;
+ assert.equal(queue.readStockObservationQueue(demoted.root).counts.total,0);
+});
+
+
+test('L23 original manual scanner requests bind editor and primary epoch across ingestion and deferred publication',()=>{
+ const source=fs.readFileSync(require.resolve('../server'),'utf8');
+ assert.ok(source.includes('withIndependentScanRequest(req,tsTok,()=>scanTrendUniverse(tsN || 30))'));
+ assert.ok(source.includes('withIndependentScanRequest(req,suTok,()=>scanSteadyUp(suN || 12))'));
+ assert.ok(source.includes('withIndependentScanRequest(req,zpTok,async () => {'));
+ const begin=source.indexOf('function stockPoolObservationAuthority('),end=source.indexOf('function stockObservationOptions(',begin);
+ assert.ok(begin>=0&&end>begin);
+ let store=null,manual=true,editor=true,epoch=0,replica=false;
+ const state={config:{pushRole:'primary'}},env={V6_AUTO_STOCK_OBSERVATIONS:'1'};
+ const context={getStore:()=>store,run:(next,work)=>{const old=store;store=next;try{return work();}finally{store=old;}}};
+ const vm=require('node:vm'),ctx=vm.createContext({_stockPoolPublicationContext:context,inManualPush:()=>manual,
+  require:name=>{assert.equal(name,'./src/research/shortline-notice-scheduler');return {noticeAuthorityVersion:()=>epoch};},
+  isEditorReq:(req,token)=>editor&&req.token===token,S:state,process:{env},isReplica:()=>replica});
+ vm.runInContext(source.slice(begin,end),ctx);
+ const capture=()=>ctx.stockPoolObservationAuthority(true);
+ const request=()=>ctx.withIndependentScanRequest({token:'editor-test'},'editor-test',capture);
+ assert.equal(capture()(),false,'HTTP path without bound editor fails closed');
+ const admitted=request();assert.equal(admitted(),true);
+ editor=false;assert.equal(admitted(),false,'editor revoked before publish');assert.equal(request()(),false);
+ editor=true;const beforeEpoch=request();epoch++;assert.equal(beforeEpoch(),false,'primary ABA cannot revive an admitted scan');
+ const beforeIngest=ctx.withIndependentScanRequest({token:'editor-test'},'editor-test',()=>{epoch++;return capture();});
+ assert.equal(beforeIngest(),false,'ztpre ingestion cannot cross the original request epoch');
+ assert.equal(request()(),true,'a fresh authorized request remains eligible');
+ manual=false;const scheduled=capture();assert.equal(scheduled(),true);epoch++;assert.equal(scheduled(),false);
+ replica=true;const startedReplica=capture();replica=false;assert.equal(startedReplica(),false,'replica admission cannot be revived');
+ env.V6_AUTO_STOCK_OBSERVATIONS='0';const disabled=capture();env.V6_AUTO_STOCK_OBSERVATIONS='1';assert.equal(disabled(),false);
+ const later=capture();state.config.pushRole='replica';assert.equal(later(),false);
 });

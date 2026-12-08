@@ -243,7 +243,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // A real holding need not have appeared in the frozen selection. Read the
  // original manual journal separately; never add it to the selected sample,
  // its outcome hash, or the five-window performance denominator.
- const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,day,now})}:{};
+ const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
  const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
   e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
    {...e,data:{...e.data,status:'unavailable'}}:e);

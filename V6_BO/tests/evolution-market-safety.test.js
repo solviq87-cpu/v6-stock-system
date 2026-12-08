@@ -161,3 +161,43 @@ test('59 future or invalid parent snapshots cannot backdate typed disclosures an
  }
  for(const envelope of [{...version,sampleSet:'test'},{sampleSet:'test',versions:[version]},{retracted:true,versions:[version]}])assert.equal(read(envelope).disclosures.coverage.observed,0);
 });
+
+test('A19 A21 typed financial evidence rejects contradictory symbol aliases and future child clocks',()=>{
+ const d=disclosure(),v=valuation(),read=(input,asOf=at)=>financial({financials:input,code,asOf});
+ const opposite=code==='600001'?'600002':'600001';
+ const audit=r=>r.disclosures.categories[0];
+ for(const patch of [{symbol:opposite},{asOf:at+1},{observedAt:at+1},{publishedAt:'invalid',publicationDate:'2026-10-30'}]){
+  assert.equal(audit(read({symbol:code,disclosures:[{...d,...patch}]})).status,'unknown',JSON.stringify(patch));
+ }
+ assert.equal(audit(read({symbol:code,code:opposite,disclosures:[d]})).status,'unknown');
+ assert.equal(read({symbol:code,valuationObservations:[{...v,symbol:opposite}]}).valuation.metrics[0].value,null);
+ assert.equal(read({symbol:code,code:opposite,valuationObservations:[v]}).valuation.metrics[0].value,null);
+ assert.equal(read({symbol:code,valuationObservations:[{...v,asOf:at+1}]}).valuation.metrics[0].value,null);
+ assert.equal(audit(read({symbol:code,disclosures:[d]})).status,'observed');
+ assert.equal(read({symbol:code,valuationObservations:[v]}).valuation.metrics[0].value,12);
+});
+test('A19 industry comparisons reject explicitly mismatched metric and future enclosing clocks',()=>{
+ const v=valuation(),read=entry=>financial({financials:{symbol:code,valuationObservations:[entry]},code,asOf:at}).valuation.metrics[0];
+ for(const patch of [{metric:'pb'},{asOf:at+1},{createdAt:at+1},{updatedAt:'invalid'}]){
+  const value=read({...v,industry:{...v.industry,...patch}});
+  assert.equal(value.value,12);assert.equal(value.industryComparison.status,'unknown',JSON.stringify(patch));
+ }
+ const {metric,...legacy}=v.industry;
+ assert.equal(read({...v,industry:legacy}).industryComparison.status,'comparable');
+ assert.equal(read(v).industryComparison.status,'comparable');
+});
+test('A21 old contradictory audit receipts remain replayable but cannot suppress a later correction in any input order',()=>{
+ const a=disclosure(),b={...a,description:'历史冲突的同一时点原证据'};
+ const newer={...a,knownAt:at-5000,availableAt:at-5000,revisionId:'v2',description:'后续原报告更正',auditOpinion:'unmodified'};
+ const read=(rows,asOf=at)=>financial({financials:{symbol:code,disclosures:rows},code,asOf}).disclosures;
+ const permutations=[[a,b,newer],[a,newer,b],[b,a,newer],[b,newer,a],[newer,a,b],[newer,b,a]];
+ const canonical=read(permutations[0]);
+ for(const rows of permutations){
+  const result=read(rows);assert.deepEqual(result,canonical);
+  assert.equal(result.categories[0].items[0].auditOpinion,'unmodified');assert.deepEqual(result.conflicts,[]);
+  assert.equal(result.revisions.length,3);
+  const old=read(rows,at-7500);assert.equal(old.categories[0].status,'unknown');assert.equal(old.conflicts.length,1);assert.equal(old.revisions.length,2);
+ }
+ const conflict=read([newer,{...newer,auditOpinion:'qualified'}]);
+ assert.equal(conflict.categories[0].status,'unknown');assert.equal(conflict.conflicts.length,1);
+});

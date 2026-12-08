@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const {validPublication}=require('./corporate-actions');
+const {cleanStockPoolPublication}=require('./stock-observation-queue');
 const MAX_EVENTS=500,MAX_OBJECT=1024*1024,MAX_TOTAL=128*1024*1024,MAX_RECEIPT=2048;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,weightsChanged:false};
 const hex=/^[a-f0-9]{64}$/,instant=x=>Number.isSafeInteger(x)&&x>0;
@@ -47,14 +48,24 @@ function validateTimes(value,decisionAt){
 function cleanTrigger(value,decisionAt){
  const kind=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160&&/^[\p{L}\p{N}_.: -]+$/u.test(v);
  if(typeof value==='string'){if(!kind(value))throw Error('invalid trigger');return value;}
- if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['kind','intentId','pushDecisionAt','signalRefs','messageHash'].includes(k))||!kind(value.kind))throw Error('invalid trigger metadata');
+ if(!value||typeof value!=='object'||Array.isArray(value)||!kind(value.kind))throw Error('invalid trigger metadata');
+ const pool=value.kind==='stock-pool-publication';
+ const allowed=pool?['kind','intentId','publishedAt','publication','signalRefs','messageHash']:['kind','intentId','pushDecisionAt','signalRefs','messageHash'];
+ if(Object.keys(value).some(k=>!allowed.includes(k)))throw Error('invalid trigger metadata');
  const out=canonical(value);for(const key of ['intentId','messageHash'])if(out[key]!==undefined&&out[key]!==null&&!validHash(out[key]))throw Error('invalid trigger hash');
+ // A research capture takes place after publication. Preserve the original
+ // source day and publication clock, not the current capture day or a push.
+ if(pool){
+  if(!validHash(out.intentId)||!instant(out.publishedAt)||out.publishedAt>decisionAt||out.messageHash!=null)
+   throw Error('invalid stock pool trigger identity or time');
+  out.publication=cleanStockPoolPublication(out.publication,out.publishedAt);
+ }
  if(out.pushDecisionAt!==undefined&&out.pushDecisionAt!==null&&(!instant(out.pushDecisionAt)||out.pushDecisionAt>decisionAt))throw Error('future push decision');
  if(out.signalRefs!==undefined){
   if(!Array.isArray(out.signalRefs)||out.signalRefs.length>100)throw Error('trigger reference limit');
   for(const ref of out.signalRefs)if(!ref||Object.keys(ref).some(k=>!['code','type','ts','id'].includes(k))||
    typeof ref.code!=='string'||!/^\d{6}$/.test(ref.code)||!kind(ref.type)||
-   ref.ts!==undefined&&(!instant(ref.ts)||ref.ts>decisionAt)||
+   ref.ts!==undefined&&(!instant(ref.ts)||ref.ts>(pool?out.publishedAt:decisionAt))||
    ref.id!==undefined&&(typeof ref.id!=='string'||!validHash(ref.id)))throw Error('invalid trigger reference');
  }
  if(Buffer.byteLength(encode(out))>8192)throw Error('trigger size limit');return out;
