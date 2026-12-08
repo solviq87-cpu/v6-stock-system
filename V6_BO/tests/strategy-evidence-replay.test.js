@@ -76,4 +76,23 @@ test('original replay preserves explicit availability and rejects source clocks 
  assert.equal(r.windows.inSample.records[0].outcome.status,'blocked');
  assert.equal(r.windows.inSample.matchedAttribution.systems.fourteen.funnel.selectedUnobservable,1);
  assert.throws(()=>replayStrategyEvidence(history,bundle([{...s,revisedAt:'2026-11-06T00:00:00Z'}])),/生成时间/);
+ // L27: use the actual replay producer, not a manually manufactured entryPrice.
+ const {buildPaperIntentPlan}=require('../src/core/strategy-paper-intent-plan');
+ const {simulatePaperIntents}=require('../src/core/paper-intent-simulator');
+ const limits={capital:10000,maxPositionPct:20};
+ const replay=replayStrategyEvidence(history,bundle([sig(31)]));
+ const record=replay.windows.inSample.records[0],bar=history.stocks[0].bars[32];
+ const plan=buildPaperIntentPlan(replay,limits);
+ assert.equal(plan.intentCount,1);assert.equal(plan.intents[0].referencePrice,bar.open);
+ assert.equal(plan.intents[0].referencePriceBasis,'historical-entry-session-open');
+ assert.equal(plan.canTrade,false);assert.equal(plan.executed,false);
+ const account={cash:10000,positions:{},ledger:[]},before=JSON.stringify(account);
+ const snapshot={datasetFingerprint:plan.datasetFingerprint,asOf:bar.date,symbols:[{symbol:record.symbol,price:bar.open,open:bar.open,volume:bar.volume,complete:true,tradable:true,stale:false}]};
+ const applied=simulatePaperIntents(plan,snapshot,account);
+ assert.equal(applied.fills.length,1);assert.equal(applied.accountMutated,false);assert.equal(applied.brokerConnected,false);assert.equal(JSON.stringify(account),before);
+ assert.equal(simulatePaperIntents(plan,{...snapshot,symbols:[{...snapshot.symbols[0],suspended:true}]},account).fills.length,0);
+ assert.equal(buildPaperIntentPlan(r,limits).intentCount,0);
+ for(const patch of [{signalDate:bar.date},{signalDate:'2026-02-30'},{receipt:{status:'invalid-or-late'}},{outcome:{...record.outcome,status:'blocked'}}]){
+  assert.equal(buildPaperIntentPlan({...replay,windows:{inSample:{records:[{...record,...patch}]}}},limits).intentCount,0);
+ }
 });

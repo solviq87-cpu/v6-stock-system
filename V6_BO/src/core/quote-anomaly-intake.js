@@ -98,10 +98,14 @@ function createQuoteAnomalyIntake(){
   // A cached earlier receipt cannot be attributed to a later anomaly. The
   // original governor may decline a slot; retain it only until its bounded TTL.
   const checkedAt=typeof result.checkedAt==='number'?result.checkedAt:Date.parse(result.checkedAt||'');
-  if(result.mode!=='multi-source-price-consensus-research'||!clockOK(checkedAt)||
-     checkedAt<event.publishedAt||checkedAt>now)return null;
+  const startedAt=result.comparisonStartedAt;
+  // Completion alone is not causal evidence: a manual or shared comparison
+  // already in flight before this publication may finish after the anomaly.
+  // Leave that diagnostic intact but do not consume this later nomination.
+  if(result.mode!=='multi-source-price-consensus-research'||!clockOK(checkedAt)||!clockOK(startedAt)||
+     startedAt<event.publishedAt||startedAt>checkedAt||checkedAt>now)return null;
   pending.delete(selection.code);
-  return {...event,comparisonCheckedAt:checkedAt,originalPriceReplaced:false,
+  return {...event,comparisonStartedAt:startedAt,comparisonCheckedAt:checkedAt,originalPriceReplaced:false,
    confirmsOriginalQuote:false,canTrade:false,canNotify:false};
  }
  return {observe,take,settle};
