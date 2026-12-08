@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-08",
+  "sourceCommit": "d2a78f7cf2ef10dc6526719bc2421fe23df2f7ef",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L11_L13_L26.json",
+  "activation": {
+    "merged": false,
+    "prerequisitePRs": [
+      883,
+      884
+    ],
+    "registration": "候选；#882已正常合并d2a78f7c，现正式91/141+26/41=117/182。仅在#883和#884各自正式生效、当前登记准确组合原必要门禁和正常合并dev后按唯一原ID生效。原现场缺口不得被登记抹去。"
+  },
+  "summary": {
+    "denominator": 141,
+    "priorAcceptedAfterPrerequisites": 95,
+    "accepted": 97,
+    "remaining": 44,
+    "familyAccepted": {
+      "A": 39,
+      "B": 32,
+      "L": 26
+    },
+    "newIds": [
+      "B46",
+      "L04"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "inheritedCI": {
+    "source": "已合并#881及#882保留源码",
+    "run": 48089954315,
+    "job": 147561177558,
+    "tests": 15033,
+    "pass": 15033,
+    "conclusion": "success",
+    "browserRun": 48089954413,
+    "browserJob": 147560570200,
+    "browserConclusion": "success",
+    "rerunInThisReview": false
+  },
+  "changes": [
+    {
+      "id": "B46",
+      "accepted": true,
+      "assessment": "original-engineering-scope-candidate",
+      "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+      "originalTarget": "有限次数重试、备用源切换、任务恢复及异常隔离；严重故障保留证据并按授权处理。",
+      "finding": "按原三级故障机制独立登记，不以全部生产故障消失为条件。一级：原备用适配实际运行，单次同步每源最多配置0至3次重试，限制响应立即停止本源，已持久化回执/档案校验失败不冒充可用缓存；真实隔离文件写失败的warmDetails保留旧内存和原文件，29秒不再发、31秒恢复后补齐并持久化，之后不重复采集。二级：原工作线程真实抛异常/超时，经现有控制记录脱敏失败，暂停/恢复；坏持久化控制隔离非核心而保留核心风险槽；原队列时钟不可信保留pending，恢复后继续。三级：原严重报价reader中断的riskLevel=4、独立账户事件及证据持久化、原发送器排队（隔离发送，不声称送达）、主实例撤权阻断，恢复必须新同一事实及合格原报价，原中断证据保留；原模拟账户恢复默认只读检查，当前有效时拒绝旧备份覆盖，损坏字节先另存，显式恢复并锁保护，原隔离加密恢复对账验证失败不发布。原F01带外启动、F03完整备份、B49完整回滚演练、L37真实通知送达另按各自原条件，不宣称真实生产故障已恢复。",
+      "sourceBlobs": {
+        "V6_BO/src/research/market-recovery.js": "89412e96031911dd45888ac329e3844ef96ab4ee",
+        "V6_BO/src/core/market-failover.js": "4c46d77a942e3060b7539d946ce9e823dc7ba456",
+        "V6_BO/src/core/stock-observation-queue.js": "a9a8ed44c45f43286a128e3d70a23d070cbf8bfd",
+        "V6_BO/scripts/paper-recover.js": "b86f117485b730c708614b02be515adaacc68972",
+        "V6_BO/src/core/paper-session.js": "4a1685489d8b49dc448f47133c3982df49b201dd",
+        "V6_BO/tests/paper-recovery.test.js": "71c2a0e205eda67a6f47ea974a7f071ab52f1b0d",
+        "V6_BO/tests/optional-research-control.test.js": "636ef0ac5a64c14704db5636acb764fd9253803f",
+        "V6_BO/tests/market-recovery-detail-commit.test.js": "94036693b8f955b716e113c732019351e699f6f0",
+        "V6_BO/tests/risk-workbench-runtime-notifications.test.js": "e1a772dc4ecad51bbaec3dd5dc218995c0ba637a",
+        "V6_BO/tests/phase4-market-failover-recovery.test.js": "23b3ffac8c02c40515e50e1f3a2f84c835657d34",
+        "V6_BO/tests/intelligent-resource-recovery-boundaries.test.js": "387148cccea2fe7944b8a088debfe98b5d4b8989",
+        "V6_BO/tests/advanced-safety-operations.test.js": "0f1ec438fa3e4f5eaef14591c3be893e0671b354"
+      },
+      "native": [
+        {
+          "number": 255,
+          "title": "an original account writer lock yields a failed report and never publishes a restored account",
+          "result": "ok"
+        },
+        {
+          "number": 7429,
+          "title": "capture completion with regressed clock does not append a successful or failed attempt and can resume",
+          "result": "ok"
+        },
+        {
+          "number": 8288,
+          "title": "failed detail publication preserves prior in-memory evidence and retries after writer recovery",
+          "result": "ok"
+        },
+        {
+          "number": 8297,
+          "title": "429 rejects queued and new requests across the supplier family, and never sends them after cooldown",
+          "result": "ok"
+        },
+        {
+          "number": 9023,
+          "title": "B15 real worker faults and original job deadlines retain bounded evidence for isolated stop and recovery",
+          "result": "ok"
+        },
+        {
+          "number": 9024,
+          "title": "B15 malformed durable control isolates optional work without stopping core risk",
+          "result": "ok"
+        },
+        {
+          "number": 9340,
+          "title": "每次版本更新前保留可校验备份，损坏后需要显式恢复",
+          "result": "ok"
+        },
+        {
+          "number": 9341,
+          "title": "拒绝用损坏账户覆盖备份、拒绝跳版本及符号链接目标",
+          "result": "ok"
+        },
+        {
+          "number": 9903,
+          "title": "a primary success receipt must bind its actual persisted data before recovering primary status",
+          "result": "ok"
+        },
+        {
+          "number": 9905,
+          "title": "bad successful source file cannot be reclassified as an eligible cached fallback in the same pass",
+          "result": "ok"
+        },
+        {
+          "number": 12862,
+          "title": "a proven quote-reader outage uses the original sender and rechecks the same failure without inventing a price or delivery",
+          "result": "ok"
+        },
+        {
+          "number": 12863,
+          "title": "quote-reader recovery needs newer matching proof and current original quotes, with old outage records retained",
+          "result": "ok"
+        },
+        {
+          "number": 13523,
+          "title": "供应商失败后有界重试，恢复后自动归档",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+      "originalTarget": "仅向通过现有成交门禁的流程提供价格证据。",
+      "finding": "原B05的HTTP真实隔离服务已从决策卡通过preparePlan、executePlan进入原模拟账户，成交和成交证据10.4，不借用独立估值12或复权信号8；原计划检查实际拒绝陈旧、无权限、资金不足、新闻风险、非连续时段、封板、停牌、参与率及容量冲突；原手动模拟/自动路径保留原报价、实际接收、执行时间与模式，拒绝冲突、撤回、复权、错时，实际买卖只用已检查原价，T+1反例账本不写。实际隔离临时账本与原应用服务原子提交及重启去重正负执行回执齐备。按原L04实际接线的工程范围登记候选，不把测试输入宣称真实供应商，真实生产账户、自然交易日全链及独立审批/执行现场仍按原相关现场项处理；如后续原适用标准确需L04本身现场回执，则保持候选未生效而非降低标准。",
+      "sourceBlobs": {
+        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+        "V6_BO/src/core/paper-fill-evidence.js": "30b439b0f4dda5ef9d1badd05426b12b34f8de87",
+        "V6_BO/tests/paper-application-service.test.js": "c1989a93a66e3091fd9173635a47442fac12f641",
+        "V6_BO/tests/paper-execution-observed-price.test.js": "24100a1144afa4d7b62c5ae1d0eb59e9e3dcf2c9",
+        "V6_BO/tests/paper-fill-evidence.test.js": "bc9948dc85a8ede3439f0e8f1d8d81a71e8d1652",
+        "V6_BO/tests/paper-plan-entry-check.test.js": "370bcbcd27e74467d51856bb1fef965ffc4efaac",
+        "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb",
+        "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70"
+      },
+      "native": [
+        {
+          "number": 2355,
+          "title": "same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto",
+          "result": "ok"
+        },
+        {
+          "number": 3457,
+          "title": "L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote",
+          "result": "ok"
+        },
+        {
+          "number": 4077,
+          "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices",
+          "result": "ok"
+        },
+        {
+          "number": 9118,
+          "title": "atomic service commits partial order and ledger together; duplicate fills survive restart",
+          "result": "ok"
+        },
+        {
+          "number": 9120,
+          "title": "T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles",
+          "result": "ok"
+        },
+        {
+          "number": 9121,
+          "title": "unknown calendar, stale data and writer lock fail without writing",
+          "result": "ok"
+        },
+        {
+          "number": 9206,
+          "title": "paper buy executes at the checked observation, not a different pool price",
+          "result": "ok"
+        },
+        {
+          "number": 9207,
+          "title": "paper sell ignores stale pool price and does not raise profit peak from it",
+          "result": "ok"
+        },
+        {
+          "number": 9246,
+          "title": "manual fill persists original provider, mode and separate quote/receive/execution clocks across restart",
+          "result": "ok"
+        },
+        {
+          "number": 9248,
+          "title": "automatic legacy fills preserve the exact execution time and public quote inputs without certification",
+          "result": "ok"
+        },
+        {
+          "number": 9254,
+          "title": "conflicting, future or borrowed source clocks fail atomically instead of generating audit proof",
+          "result": "ok"
+        }
+      ]
+    }
+  ],
+  "unchanged": "仅登记已有原运行证据，不改变任何原编号的真实现场条件、不增加测试或费用、不改源码/生产配置/权限、不部署/重启/实发/交易。未满足的原外部条件保留。"
+}
