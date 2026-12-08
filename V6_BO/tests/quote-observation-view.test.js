@@ -60,6 +60,19 @@ test('negative quote mode aliases and malformed supplied date survive candidate 
    assert.equal(use(q,now).canNotify,false,JSON.stringify(patch));
   }
  }
+ // B04: the original delay declaration must survive the shared projection,
+ // without borrowing a new clock or granting current-price use.
+ for(const patch of [{mode:'delayed'},{quoteMode:'15-minute-delay'},{quoteStatus:'delayed'},
+  {quoteFreshness:'delayed'},{freshness:'delayed'},{evidenceStatus:'delayed'},{quoteSource:'tencent-delayed'}]){
+  const original={...valid,...patch},copied={...valid,...snapshot(original)};
+  for(const q of [original,copied]){
+   const v=view(q,now);
+   assert.equal(v.mode,'delayed',JSON.stringify(patch));assert.equal(v.quoteStatus,'unknown');
+   assert.equal(v.missingReason,'declared-delayed-quote');assert.equal(v.quoteAt,valid.quoteAt);
+   assert.equal(v.receivedAt,valid.receivedAt);assert.equal(use(q,now).canTrade,false);
+   assert.equal(use(q,now).canNotify,false);
+  }
+ }
  assert.equal(use({...valid,mode:'public-live-unverified'},now).canTrade,true);
  assert.equal(use({...valid,mode:'public-unverified'},now).canNotify,true);
 });

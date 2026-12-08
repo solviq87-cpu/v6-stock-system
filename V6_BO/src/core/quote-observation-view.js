@@ -19,6 +19,9 @@ function explicitQuoteConflict(row){
    ['vendorQuoteAt','quoteTimestamp'].some(key=>row?.[key]!=null&&row[key]!==row.quoteAt)||
    row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
 }
+// A delayed feed remains delayed even if its wrapper declares a recent clock.
+const declaredDelayedQuote=row=>['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider'].some(key=>
+ typeof row?.[key]==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed)(?:$|[-_:/\.\s])/i.test(row[key].trim()));
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
  if(!validObservationTime(now))throw Error('报价视图时钟无效');
@@ -31,7 +34,8 @@ function quoteObservationView(row,now=Date.now()){
  const invalidReceipt=row?.receivedAt!=null&&receivedAt===null;
  if(invalidReceipt)quoteStatus='unknown';
  if(quoteAt!==null&&receivedAt!==null&&(quoteAt>receivedAt||receivedAt>now))quoteStatus='future';
- const mode=typeof (row?.quoteMode||row?.mode)==='string'?String(row.quoteMode||row.mode).slice(0,80):'public-unverified';
+ const delayed=declaredDelayedQuote(row);
+ const mode=delayed?'delayed':typeof (row?.quoteMode||row?.mode)==='string'?String(row.quoteMode||row.mode).slice(0,80):'public-unverified';
  const tradeDate=quoteAt!==null?aShareCalendarDate(quoteAt):/^\d{4}-\d{2}-\d{2}$/.test(row?.tradeDate||'')?row.tradeDate:null;
  const crossDateRecent=quoteStatus==='recent-unverified'&&tradeDate!==aShareCalendarDate(now);
  if(crossDateRecent)quoteStatus='stale';
@@ -41,7 +45,7 @@ function quoteObservationView(row,now=Date.now()){
  // Share the existing use-basis gate, without granting permissions or hiding dated historical marks.
  const unsupportedFreshBasis=quoteStatus==='recent-unverified'&&!sourceObservationBasis(row);
  if(conflicting||withdrawn||unsupportedFreshBasis)quoteStatus='unknown';
- const missingReason=conflicting?'conflicting-quote-evidence':withdrawn||unsupportedFreshBasis?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
+ const missingReason=conflicting?'conflicting-quote-evidence':withdrawn||unsupportedFreshBasis&&!delayed?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':delayed?'declared-delayed-quote':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
  return {quoteAt,quoteSource:quoteSource||null,source:quoteSource||null,receivedAt,tradeDate,mode,
    quoteAgeMs,quoteStatus,freshness:quoteStatus,missingReason,canTrade:false,canNotify:false,verifiedLive:false};
 }
@@ -70,7 +74,7 @@ function quoteSourceIsOffline(row){
  return sources.some(source=>typeof source==='string'&&(explicitlyOfflineLabel(source)||/simulat|readOnlyBackup/i.test(source)||/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)));
 }
 function sourceObservationBasis(row,options){
- return quoteModesAllowUse(row)&&!negativeQuoteDeclaration(row,options)&&!invalidBooleanFlags(row,observationFlags)&&
+ return quoteModesAllowUse(row)&&!declaredDelayedQuote(row)&&!negativeQuoteDeclaration(row,options)&&!invalidBooleanFlags(row,observationFlags)&&
    !quoteSourceIsOffline(row)&&
    !observationFlags.some(flag=>row?.[flag]===true);
 }
@@ -106,13 +110,15 @@ function quoteSnapshotFields(row){
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
  const flags=Object.fromEntries([...observationFlags,'tradable','suspended','halt']
    .filter(flag=>typeof row?.[flag]==='boolean').map(flag=>[flag,row[flag]]));
- const blockedMode=!quoteModesAllowUse(row)||negativeQuoteDeclaration(row)||quoteSourceIsOffline(row);
+ const delayed=declaredDelayedQuote(row);
+ const blockedMode=delayed||!quoteModesAllowUse(row)||negativeQuoteDeclaration(row)||quoteSourceIsOffline(row);
  const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
  return {quoteAt,quoteSource:source||null,receivedAt,
    ...(Object.hasOwn(row||{},'priceBasis')?{priceBasis:['unadjusted','qfq','hfq'].includes(row.priceBasis)?row.priceBasis:'unknown'}:{}),
    ...(row?.canTrade===false||blockedMode||invalidUse||row?.receivedAt!=null&&receivedAt===null?{canTrade:false}:{}),
    ...flags,...(explicitQuoteConflict(row)||row?.tradeDate!=null&&typeof row.tradeDate!=='string'?{sourceConflict:true}:{}),
    ...((negativeQuoteDeclaration(row)||quoteSourceIsOffline(row)||invalidBooleanFlags(row,observationFlags))?{evidenceStatus:'invalidated'}:{}),
+   ...(delayed?{quoteFreshness:'delayed'}:{}),
    ...(typeof (row?.quoteMode||row?.mode)==='string'?{quoteMode:row.quoteMode||row.mode}:{}),
    ...(typeof row?.mode==='string'&&typeof row?.quoteMode==='string'&&row.mode!==row.quoteMode?{mode:row.mode}:{}),
    ...(typeof row?.tradeDate==='string'?{tradeDate:row.tradeDate}:{}),
