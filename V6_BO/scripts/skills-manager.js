@@ -193,7 +193,9 @@ function validateInventory(config, routes) {
       aliases.set(key, c.id);
     }
   }
+  const usedGroups=new Set(config.candidates.map(c=>c.group));
   for (const [id, group] of Object.entries(groups)) {
+    if(!usedGroups.has(id))throw Error('Unused local evidence group: '+id);
     if (!validId(id) || !exactKeys(group,['scripts','files']) || !uniqueList(group.scripts) || !uniqueList(group.files) || group.scripts.some(x => typeof x !== 'string' || !/^[a-z0-9:-]+$/.test(x)) || group.files.some(x => typeof x !== 'string' || !/^(src|scripts|config|public|docs)\/[a-zA-Z0-9_./-]+$/.test(x) || x.split('/').some(p => p === '..' || p === '.' || p === ''))) throw Error('Invalid local evidence group');
   }
   validateReferenceIndex(config.candidates);

@@ -5,6 +5,9 @@ const time=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const numberFields=['mainInflow','superInflow','bigInflow','pct','upCount','downCount','totalCount','observedDirectionalCount','leaderPct'];
 const textFields=['code','name','sector','category','kind','leader','leaderCode','source','upstream','fundsMethod','fundsUnit','unit','mode','freshness','missingReason'];
+const withdrawnFlags=['retracted','withdrawn','revoked','invalidated','superseded','expired','fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired'];
+const invalidFunds=row=>withdrawnFlags.some(k=>row?.[k]!=null&&row[k]!==false||row?.[k+'At']!=null)||
+ ['fundsStatus','fundsEvidenceStatus','fundsFreshness'].some(k=>typeof row?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|unknown|unavailable|missing|invalid)$/i.test(row[k].trim()));
 function normalizeDay(value){
  if(typeof value!=='string')return null;
  const day=value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),at=Date.parse(day+'T00:00:00Z');
@@ -14,10 +17,17 @@ function projectSectors(snapshot,{day,now=Date.now()}={}){
  day=normalizeDay(day);
  const sourceDay=normalizeDay(snapshot?.sectorsDay||snapshot?.day),sourceRows=Array.isArray(snapshot?.rows)?snapshot.rows:snapshot?.sectors;
  if(!day||sourceDay!==day||!Array.isArray(sourceRows)||sourceRows.length>2000)return {rows:[],input:0,rejected:0,unknownSourceTime:0};
- const industry=new Set((snapshot.ind||snapshot.sectorsInd||[]).map(row=>row?.code)),rows=new Map(),conflicts=new Set();
+ const industry=new Set((snapshot.ind||snapshot.sectorsInd||[]).map(row=>row?.code)),rows=new Map(),conflicts=new Set(),withdrawnThrough=new Map();
  let rejected=0,unknownSourceTime=0;
  for(const original of sourceRows){
   const source=original?.source||original?.upstream,at=original?.retrievedAt,declared=original?.tradeDate||original?.sourceTradeDate;
+  if(invalidFunds(original)){
+   // A visible withdrawal fences the earlier board in this exact snapshot.
+   // A future withdrawal cannot rewrite the selected historical observation.
+   const key=original?.code||original?.name;
+   if(typeof key==='string'&&key&&time(at)&&at<=now&&at>=Date.parse(day+'T00:00:00+08:00')&&(!declared||normalizeDay(declared)===day))withdrawnThrough.set(key,Math.max(at,withdrawnThrough.get(key)||0));
+   rejected++;continue;
+  }
   const aliases=[original?.source,original?.upstream,original?.fundsSource].filter(v=>v!=null);
   const units=[original?.fundsUnit,original?.unit].filter(v=>v!=null);
   const amountAliases=[original?.mainInflowYuan,original?.netInflowYuan].filter(v=>v!=null);
@@ -47,6 +57,7 @@ function projectSectors(snapshot,{day,now=Date.now()}={}){
   if(!previous||row.retrievedAt>previous.retrievedAt)rows.set(key,row);
  }
  for(const key of conflicts){rows.delete(key);rejected++;}
+ for(const [key,at] of withdrawnThrough)if(rows.has(key)&&rows.get(key).retrievedAt<=at){rows.delete(key);rejected++;}
  const result=[...rows.values()];unknownSourceTime=result.filter(row=>row.sourceTimestamp===null).length;
  return {rows:result,input:sourceRows.length,rejected,unknownSourceTime};
 }
