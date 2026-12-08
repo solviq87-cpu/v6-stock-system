@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "e516c0c0a74680affef40cc2eb24a6e3e1a20cea",
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+    "blob": "54c3d9bba04a3ca288f9413d264e02e13d6456f4",
+    "line": 209
+  },
+  "scopeRule": "原L27：选股→模拟盘，只生成候选，按原有模拟流程及权限独立审批/执行。区分研究回放的proposal-only与原服务决策候选→原授权模拟计划→独立执行。不得将两条路径拼成同一生产成交，不以离线撮合代替正式账户权限。",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B09_SHARED_CACHE.json",
+  "inheritedCI": {
+    "sourcePR": 892,
+    "exactHead": "ab2c403ce251350ff81ef4dd26fd480265e5f47f",
+    "testedMerge": "44fc360653d49318bfd8551da437c4f7b52093f8",
+    "mergedSource": "e516c0c0a74680affef40cc2eb24a6e3e1a20cea",
+    "native": {
+      "run": 48115959898,
+      "job": 147654044622,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "run": 48115960118,
+      "job": 147653308480,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48115959908,
+      "conclusion": "success"
+    },
+    "basis": "实际读取已完成原作业日志；#892只增原台账，当前实际运行代码保留已过完整门禁的#890。原#870修复及后续原HTTP回归继承，当前候选仍须准确新组合门禁。未重跑或新增业务测试。"
+  },
+  "activation": {
+    "merged": false,
+    "currentFormal": {
+      "original141": 105,
+      "original41": 26,
+      "total": 131
+    },
+    "condition": "原编号自身全部条件经审核，准确新组合原必要门禁成功，正常dev合并后唯一ID加1；若原L27须有尚未覆盖的现场实际选股或权限路径证据，则保持未结案，不提前记数。"
+  },
+  "summary": {
+    "denominator": 141,
+    "newIds": [
+      "L27"
+    ],
+    "acceptedIfOnlyThisCandidateActivated": 106,
+    "remainingIfOnlyThisCandidateActivated": 35,
+    "original41": 26,
+    "totalIfOnlyThisCandidateActivated": 132,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "L27",
+      "acceptedCandidate": true,
+      "assessment": "original-candidate-only-and-independent-authorized-paper-execution",
+      "originalTarget": "只生成候选，按原有模拟流程及权限独立审批/执行。",
+      "finding": "原#870真实回放生产者replayStrategyEvidence→buildPaperIntentPlan保留下一合法历史交易日开盘参考价、同数据指纹、证券/交易日及proposal-only，canTrade=false、executed=false。原实际原生ok14152执行候选→独立只读preflight→离线simulatePaperIntents，明确不写输入账户、不连接券商；停牌、错日、晚到、撤回及无效回放被拒，不能由此取得原模拟账户权限。独立的原服务业务链不是上述离线输出：既有B05隔离HTTP回归以明确合成策略候选置入原S.candidatePool，经真实/原/api/decision-center读取权威card，使用同code/day/decisionId经editor身份POST /api/paper preparePlan，得到冻结plan；另一次明确POST executePlan绑定原planId，实际原服务账本产生10.4模拟成交，独立估值/日报读回同事件；夹具创建editor正常登录。源码preparePlan仅接受证券、日期、服务器决策ID，拒绝副本、重查当前card并在持久原计划写前后验证editor及原角色；明确返回尚未提交买入。executePlan再次读取原冻结计划和当前决策、再次requireEditor，executePaperCenterPlan独立复核候选、策略入选、原风险、时段、报价、账户和绑定版本才进入原paperBuy；不由候选授予执行权。原实际HTTP条件意图链独立测试显式授权前只读、未授权及viewer拒绝、原背景适配器一次账本提交；撤权、取消、过期、旧策略批次/移出候选、资金与最小手数门禁均拒绝额外成交，原T+1及同股票新一轮交易独立。以上证明原候选和原授权模拟执行之间的现有工程接线、独立权限、失败拒绝及真实隔离账本消费。隔离输入为合成，不声称真实供应商或用户生产成交。",
+      "sourceBlobs": {
+        "V6_BO/server.js": "22a8fe024554d208e0e6ad1df2999721229b4d03",
+        "V6_BO/src/core/strategy-paper-intent-plan.js": "4eec35b17aa3c9637f3c9cbbc87caaa7040a16f7",
+        "V6_BO/src/core/paper-intent-simulator.js": "da6f4b47d318309086c75268b66611257859849b",
+        "V6_BO/src/core/paper-execution-preflight.js": "c1c708e350a416ee6d27be443bef8548de27583d",
+        "V6_BO/src/core/strategy-evidence-replay.js": "24dafdb7b5befafa64b76fb82ceecdf188201e62",
+        "V6_BO/src/core/independent-strategy-attribution.js": "764c7bb024eda02a8d24f0cd4e2b85342679a57e",
+        "V6_BO/src/core/paper-decision-plan.js": "89db6b6f981bd0905471e321623cc7304db3fa28",
+        "V6_BO/src/core/decision-plan-research.js": "64f2d44096a09c7f8ea33a6d04a306f31e00702b",
+        "V6_BO/src/core/paper-plan-entry-binding.js": "d5fa32a328f5b26f571e4e2fcccce1c0d2c4dd4f",
+        "V6_BO/src/core/paper-plan-entry-check.js": "4571330bbe3feb4a87a0ae4404e4de432efdfadf",
+        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+        "V6_BO/tests/strategy-evidence-replay.test.js": "02c4c4fe6f2ea48ca48e5263664a408c04157436",
+        "V6_BO/tests/fayo-141-risk-intent-disclosure-boundaries.test.js": "ea2817d450f955e2f52dd062a1d8456fdd91472b",
+        "V6_BO/tests/intelligent-linkage-candidates-budget.test.js": "8b484030efef1f571e351306627f0dc246d8b1d5",
+        "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb",
+        "V6_BO/tests/paper-conditional-http.test.js": "b8e90941f107b2656fcf48c48207ecaa0c382e19",
+        "V6_BO/tests/helpers/v6-studio-fixture.js": "f6b590f0f1d7ad6130b855a841e1422a9b97e16b"
+      },
+      "nativeEvidence": [
+        {
+          "number": 3476,
+          "title": "L27 original strategy-to-intent producer rejects impossible dates and nonnumeric prices"
+        },
+        {
+          "number": 3477,
+          "title": "L27 original preflight and offline simulator reject withdrawn or wrong-session prices at either evidence boundary"
+        },
+        {
+          "number": 4077,
+          "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices"
+        },
+        {
+          "number": 7208,
+          "title": "L27 impossible date, sparse intent list and quote alias conflict fail closed"
+        },
+        {
+          "number": 7209,
+          "title": "L27 malformed status, synthetic source and wrong intent security never pass read-only preflight"
+        },
+        {
+          "number": 9151,
+          "title": "real HTTP queue is private, read-only until explicitly created, and the background adapter commits once through the original ledger"
+        },
+        {
+          "number": 9152,
+          "title": "outside-range and stale prices keep a durable intent waiting; cancellation cannot later fill"
+        },
+        {
+          "number": 9153,
+          "title": "revoking the device through the original HTTP API stops its queued intent before any original buy"
+        },
+        {
+          "number": 9154,
+          "title": "a changed strategy batch or removed candidate cannot execute an older frozen plan through the HTTP background path"
+        },
+        {
+          "number": 9155,
+          "title": "original full-position and minimum-lot budget gates reject queued execution without extra ledger events"
+        },
+        {
+          "number": 9156,
+          "title": "original T+1 sale ends monitoring and a later same-stock round trip cannot inherit the earlier plan"
+        },
+        {
+          "number": 9157,
+          "title": "real decision endpoint withholds a low reward-risk plan without writing an account or intent"
+        },
+        {
+          "number": 14152,
+          "title": "original replay preserves explicit availability and rejects source clocks later than the bundle",
+          "note": "同一已有用例包含#870正负向实际回放→候选→离线撮合断言"
+        }
+      ],
+      "retainedBoundary": "原真实生产授权用户、真实市场候选与实际生产模拟成交未认证；不将历史回放proposal直接连接生产订单，不声称每套策略驱动真实模拟成交或真实收益。原41现场、L04独立价源现场及其他原编号的真实生产条件保持。"
+    }
+  ],
+  "unchanged": "仅新增一份原验收证据登记JSON；不修改运行代码、测试、配置、依赖、账户、权限、生产、真实交易或通知；不新增费用。"
+}
