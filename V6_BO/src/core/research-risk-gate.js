@@ -1,7 +1,7 @@
 'use strict';
 /** Read-only evidence gate. No orders, no rewriting legacy scores. */
 const {isDeepStrictEqual}=require('node:util');
-const {classifyQuoteTime}=require('./market-snapshot-quote-time');
+const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
 const {hasQuoteConflict}=require('../strategy/feed-quality');
 const declared=x=>typeof x==='string'&&x.trim().length>0?x:null;
 const rank=x=>Number.isSafeInteger(x)&&x>0?x:null;
@@ -98,9 +98,9 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
   if(matchReady&&requireOriginalQuoteTime===true&&timeStatus==='recent-source-unverified'){
    // Use the same original provider-time classifier. The later decision clock
    // may increase age relative to the receipt; it cannot decrease that age.
-   const receipt=typeof snapshot.retrievedAt==='string'&&/(?:Z|[+-]\d{2}:\d{2})$/.test(snapshot.retrievedAt)?Date.parse(snapshot.retrievedAt):NaN;
-   if(Number.isSafeInteger(receipt)&&receipt>0){
-    const original=classifyQuoteTime(observed,{requestDate:snapshot.date,retrievedAt:receipt});
+   const {originalRetrievedAt:receipt,invalidStart}=snapshotCaptureWindow(snapshot);
+   if(receipt!==null&&!invalidStart){
+    const original=classifyQuoteTime(observed,{requestDate:snapshot.date,retrievedAt:receipt,invalidStart});
     timeReady=original.quoteTimeStatus==='recent-source-unverified'&&match.source===snapshot.source&&match.requestDate===snapshot.date&&
      match.quoteAt===original.quoteAt&&match.quoteDate===original.quoteDate&&Number.isSafeInteger(match.quoteAgeMs)&&
      match.quoteAgeMs>=original.quoteAgeMs&&match.quoteAgeMs<=90000;
