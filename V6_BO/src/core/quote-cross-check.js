@@ -102,7 +102,10 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     if(active||at<nextStart)return status(code,'rate-limited',at);
     nextStart=at+INTERVAL_MS;
     const faultMark=clockFaults;
-    const promise=compare(code,faultMark).catch(()=>{
+    // Preserve the start of the actual shared comparison, not the time at
+    // which a later caller joined or consumed its cached result.
+    const promise=compare(code,faultMark).then(result=>result?.mode==='multi-source-price-consensus-research'?
+      {...result,comparisonStartedAt:at}:result).catch(()=>{
       const ended=readClock();
       return ended===null||clockFaults!==faultMark?status(code,'clock-invalid',null):status(code,'unavailable',ended);
     }).then(result=>{

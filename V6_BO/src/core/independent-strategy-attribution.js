@@ -164,7 +164,10 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
     const favorable=(Math.max(entry,buy.high,sell.open)/entry-1)*100;
     const excursion={maxAdversePct:round(adverse),maxFavorablePct:round(favorable),
      basis:'modeled-entry-price-to-entry-session-extrema-and-exit-opening-print',executionCertified:false};
-    opportunity=attribution?{status:'paper-estimate',costAssumptions:{feeBps,slippageBps,sellTaxBps},excursion,entryDate:dates[i+1],exitDate:dates[i+2],netReturnPct:attribution.netReturnPct,attribution}:
+    // Retain the original historical opening reference for the existing offline
+     // proposal consumer. It is not a prospective quote or a certified fill;
+     // the simulator applies its own slippage and execution gates.
+     opportunity=attribution?{status:'paper-estimate',costAssumptions:{feeBps,slippageBps,sellTaxBps},excursion,entryDate:dates[i+1],exitDate:dates[i+2],entryPrice:buy.open,entryPriceBasis:'historical-entry-session-open',netReturnPct:attribution.netReturnPct,attribution}:
      {status:'blocked',reason:'收益或成本数值无法进行有限值对账'};
    }
   }
