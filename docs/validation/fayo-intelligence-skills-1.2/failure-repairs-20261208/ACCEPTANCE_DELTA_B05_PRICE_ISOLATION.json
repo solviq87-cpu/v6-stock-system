@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-08",
+  "sourceCommit": "132a93e05120881d28efced2eefe0a961bef0d6c",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_ORIGINAL_SCOPE.json",
+  "activation": {
+    "registration": "仅在#882六项正式生效后、此登记准确组合必要门禁及正常合并dev后生效；未合并前不得增加计数。若主线另有有效增量，按唯一ID去重并继承最新正式链。",
+    "merged": false,
+    "prerequisitePR": 882,
+    "prerequisiteHead": "c03118c9374addcd5af8a5330acf9f95afc38ffa",
+    "currentFormal": {
+      "original141": 85,
+      "original41": 26,
+      "total": 111
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "priorAcceptedAfterPrerequisite": 91,
+    "accepted": 92,
+    "remaining": 49,
+    "familyAccepted": {
+      "A": 39,
+      "B": 31,
+      "L": 22
+    },
+    "newIds": [
+      "B05"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "B05",
+      "accepted": true,
+      "assessment": "original-engineering-scope-candidate",
+      "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+      "originalTarget": "实时行情、历史选股价格、模拟成交、复权价格、测试数据严格分离。",
+      "priorEvidence": "FINAL_ACCEPTANCE_839.json B05；原#833修复及#881准确已合并全量原生与浏览器回执。#882原剩余分类B05：原不同价格用途和测试数据隔离的适用消费者对账。",
+      "finding": "按原B05数据用途隔离而非B10双端生产同口径对账、B02原上游时点、L04真实生产模拟成交验收。继承现有实际工程运行：冻结信号原价与独立当前报价分别投影；明确复权记录仍可用于历史形态研究，但不得成为模拟成交、账户估值或执行回放的未复权价格；错股、撤回、复权冲突和显式测试来源不进入正式使用。原HTTP隔离账户链在真实服务代码上以固定夹具执行：模拟成交10.4，独立当前原价12，历史复权信号8，账本及日报保持成交10.4；撤回当前价时回到明确的携带价而不借用复权价。原账本文件在只读估值和日报消费后字节不变。测试/模拟、导入、只读备份、fixture/mock/synthetic、测试来源与畸形标志均在行情观察、资格、风险和仪表盘拒绝冒作当前有效行情；原正式与测试分区冲突不相互污染。原研究执行消费者在数据集、证券及bar层拒绝复权别名和矛盾参数，允许明确未复权的离线研究而不授予真实交易权限。按原B05已有工程证据提出完整结案候选，不把隔离固定输入称为真实供应商报价、真实用户成交或生产运行认证。",
+      "sourceBlobs": {
+        "V6_BO/src/core/quote-observation-view.js": "fc96c8e67b4bc42d1ce6e9250910b906425fcd18",
+        "V6_BO/src/core/historical-execution-price-basis.js": "37e31794de90be8ed91f8e0754142eca56f8660f",
+        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+        "V6_BO/src/core/paper-fill-evidence.js": "30b439b0f4dda5ef9d1badd05426b12b34f8de87",
+        "V6_BO/src/core/pick-execution-evidence.js": "2d592b4769a7e76644ababab4d32b9b21c24e0ca",
+        "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb",
+        "V6_BO/tests/fayo-market-recovery-ui.test.js": "5fdf0060800e637083c591be647ff31506eef15d",
+        "V6_BO/tests/historical-execution-price-basis.test.js": "b1529e8fb4d12ad2ce69d400a2828d32a4f61111",
+        "V6_BO/tests/quote-observation-view.test.js": "6e0093329f984f8629666461bf031b36368af25a"
+      },
+      "nativeEvidence": {
+        "run": 48089954315,
+        "job": 147561177558,
+        "conclusion": "success",
+        "tests": 15033,
+        "pass": 15033,
+        "rerunInThisReview": false,
+        "titles": [
+          {
+            "number": 54,
+            "title": "original quote time at 15 seconds is accepted, older/unknown/future/conflicting or historical marks leave equity unknown",
+            "result": "ok"
+          },
+          {
+            "number": 69,
+            "title": "account cache rejects read-only, imported and synthetic rows even with a recent timestamp and canTrade true",
+            "result": "ok"
+          },
+          {
+            "number": 2943,
+            "title": "contradictory identities are quarantined and formal/test partitions cannot poison each other",
+            "result": "ok"
+          },
+          {
+            "number": 3457,
+            "title": "L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote",
+            "result": "ok"
+          },
+          {
+            "number": 4076,
+            "title": "B05 original valuation selector rejects adjusted and withdrawn marks, preserves legacy unknowns and never grants execution",
+            "result": "ok"
+          },
+          {
+            "number": 4077,
+            "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices",
+            "result": "ok"
+          },
+          {
+            "number": 5324,
+            "title": "P0 separates frozen stock prices and independent current source quotes",
+            "result": "ok"
+          },
+          {
+            "number": 5325,
+            "title": "B05 card price bases preserve adjusted historical records without admitting adjusted or withdrawn current quotes",
+            "result": "ok"
+          },
+          {
+            "number": 5326,
+            "title": "B05 original dashboard null price basis keeps its unverified display contract without erasing an explicit adjusted alias",
+            "result": "ok"
+          },
+          {
+            "number": 5328,
+            "title": "P0 dashboard projects independent original market quote, not frozen candidate price",
+            "result": "ok"
+          },
+          {
+            "number": 6728,
+            "title": "qfq/hfq are fine for shape-only research but never for simulated fills, P&L or paper sessions",
+            "result": "ok"
+          },
+          {
+            "number": 6733,
+            "title": "B05 adjusted aliases cannot cross the original execution boundary at dataset, security or bar level",
+            "result": "ok"
+          },
+          {
+            "number": 6734,
+            "title": "B05 conflicting raw and adjusted aliases are rejected by every original fill and replay consumer",
+            "result": "ok"
+          },
+          {
+            "number": 7495,
+            "title": "a recent receipt cannot rescue an old, missing, future, conflicting or simulated original quote",
+            "result": "ok"
+          },
+          {
+            "number": 11176,
+            "title": "explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence",
+            "result": "ok"
+          },
+          {
+            "number": 11177,
+            "title": "ordinary observed prices and dated historical marks keep their distinct display semantics",
+            "result": "ok"
+          }
+        ]
+      },
+      "browserEvidence": {
+        "run": 48089954413,
+        "job": 147560570200,
+        "conclusion": "success",
+        "scope": "继承#881原浏览器门禁；9 CSS视口、research36和WorkBuddy静态交互步骤均成功。不宣称本次重跑、真机或线上双端对账。"
+      },
+      "remainingBoundary": "B02/B03/B04/B10、L01/L04及原41生产账户、真实手机和实际运行身份仍按各自原要求独立验收。原B05不把测试成功冒充实际生产价格认证。"
+    }
+  ],
+  "unchanged": "仅原141 B05候选登记，原#882六项及原41不改，不修改业务代码、测试、依赖、配置、生产、权限、历史数据，不部署/重启/实发/交易。回退仅撤本登记。"
+}
