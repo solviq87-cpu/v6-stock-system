@@ -12466,44 +12466,81 @@ function logAuctionSignals(tickMap) {
 }
 // 次日结果（nd 口径，与回测一致：看次日最高价是否触板 / 达+3% / 收涨）：纯函数，便于单测。
 // rows 为 klineRows 返回的日K（按日期升序）。判不出一律走 pending（不硬判为失败）。
-function computeNdOutcome(rows, dateStr, code, name) {
-  if (!rows || !rows.length) return { pending: true, reason: '无K线' };
-  const d = String(dateStr).replace(/-/g, '');
-  const di = rows.findIndex(r => String(r.date).replace(/-/g, '') === d);
-  if (di < 0) return { pending: true, reason: '信号日无K线' };
-  // ⛔⛔ dz+ 轮（决策表 D3）：**当日封板**必须先算出来，不能塞在「次日K线」之后。
-  //    prob 预测的是「信号日当天封板」（§8bis 实证），而次日结果在 T+1 收盘前根本不存在 ——
-  //    原来 pending 提前 return，等于 prob 永远等不到同口径的检验，面板只能拿
-  //    「次日最高≥3%」去对「当日封板」的预测，这就是 §8bis 记录的口径错配。
-  //    涨停价用 G1 轮定的**严口径**：round(前收 × (1+limitPct/100), 2)，
-  //    ⛔ 不用宽口径 isLimitUp —— 它会把「触板后收在板下 1 分钱」算成封板（300006 实证）。
-  //    ⛔ 前收缺失 → sameDayLimit=null（判不出就不判，不给 false 也不给 true）。
+function computeNdOutcome(rows, dateStr, code, name, options) {
+  if (!Array.isArray(rows) || !rows.length) return { pending: true, reason: '无K线' };
+  const dayKey = value => {
+    if (typeof value !== 'string' || !/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value)) return null;
+    const key=value.replace(/-/g,''), iso=key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6,8);
+    const stamp=Date.parse(iso+'T00:00:00Z');
+    return Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===iso?key:null;
+  };
+  const positive = value => {
+    if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value))) return null;
+    const n=Number(value);return Number.isFinite(n)&&n>0?n:null;
+  };
+  const basis = row => {
+    const values=['adjust','adjustment','priceBasis'].map(k=>row?.[k]).filter(v=>v!=null);
+    if(values.some(v=>!['qfq','unadjusted'].includes(v))||new Set(values).size>1)return false;
+    return values[0]??null;
+  };
+  const admissible = row => !!row && ['code','symbol'].every(k=>row[k]==null||row[k]===code) &&
+    (row.tradeDate==null||dayKey(row.tradeDate)===dayKey(row.date)) && basis(row)!==false &&
+    !['sourceConflict','quoteSourceConflict','conflict','simulated','synthetic','fixture','mock','imported','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row[k]!=null&&row[k]!==false) &&
+    !['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>row[k]!=null) &&
+    !['status','evidenceStatus','quoteStatus'].some(k=>typeof row[k]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|invalidated|superseded|expired|synthetic|simulated|mock|fixture|future|unknown)$/i.test(row[k].trim()));
+  const compatible = (a,b) => basis(a)==null||basis(b)==null||basis(a)===basis(b);
+  const ohlc = row => {
+    if(!admissible(row))return null;
+    const open=positive(row.open),high=positive(row.high),low=positive(row.low),close=positive(row.close);
+    return [open,high,low,close].every(v=>v!==null)&&low<=Math.min(open,close)&&high>=Math.max(open,close)&&low<=high
+      ? {open,high,low,close,volume:row.volume??null}:null;
+  };
+  const d=dayKey(dateStr), dates=rows.map(row=>dayKey(row?.date));
+  if(!d||dates.some((day,i)=>!day||(i>0&&day<=dates[i-1])))return {pending:true,reason:'K线日期无效、重复或非升序'};
+  const di=dates.indexOf(d);
+  if(di<0)return {pending:true,reason:'信号日无K线'};
+  const final = key => !options || typeof options.isFinal==='function' && options.isFinal(key)===true;
+  const current=rows[di], previous=rows[di-1];
+  if(!admissible(current)||!final(d))return {pending:true,reason:'信号日K线未定稿或证据无效'};
+  // Preserve the original two outcome definitions; invalid/missing observations
+  // remain outside the denominator, not zero-price or failed signals.
   let limitPct = 10;
   try { const v = Number(A.limitPctOf(code, name)); if (isFinite(v) && v > 0) limitPct = v; } catch (e) {}
-  const sigClose = Number(rows[di].close) || 0;
-  const sigPre = di > 0 ? (Number(rows[di - 1].close) || 0) : 0;
-  const limPx = sigPre > 0 ? Math.round(sigPre * (1 + limitPct / 100) * 100) / 100 : null;
-  const sameDay = {
-    sigClose: sigClose || null,
-    sigPre: sigPre || null,
-    limitPx: limPx,
-    sameDayLimit: (limPx == null || !sigClose) ? null : (sigClose >= limPx - 1e-9),
-    sameDayPct: (sigPre > 0 && sigClose) ? (sigClose / sigPre - 1) : null,
-  };
-  const nx = rows[di + 1];
-  if (!nx) return Object.assign({ pending: true, reason: '次日K线未生成（T+1 收盘后可见）' }, sameDay);
-  const pre = sigClose;
-  if (!pre) return Object.assign({ pending: true, reason: '信号日收盘缺失' }, sameDay);
-  const open = Number(nx.open) || 0, high = Number(nx.high) || 0, low = Number(nx.low) || 0, close = Number(nx.close) || 0;
-  const openGap = (open / pre - 1), highPct = (high / pre - 1), lowPct = (low / pre - 1), closePct = (close / pre - 1);
-  const nd_limit = highPct >= (limitPct / 100) - 1e-9;   // 次日最高价触板（nd 口径核心；limitPct 是百分比，highPct 是小数，需同单位）
-  const nd_p3 = highPct >= 0.03;                  // 次日最高 ≥ +3%
-  const closeUp = closePct > 0;
-  return Object.assign({ pending: false, date: String(nx.date).replace(/-/g, ''), open, high, low, close, volume: nx.volume, openGap, highPct, lowPct, closePct, limitPct, nd_limit, nd_p3, closeUp }, sameDay);
+  const sigClose=positive(current.close);
+  const prevEligible=di>0&&admissible(previous)&&compatible(previous,current)&&final(dates[di-1])&&
+    (!options||dayKey(options.expectedPrevDay)===dates[di-1]);
+  const sigPre=prevEligible?positive(previous.close):null;
+  const limPx=sigPre!==null?Math.round(sigPre*(1+limitPct/100)*100)/100:null;
+  const signalBar=ohlc(current);
+  const sameDay={sigClose,sigPre,limitPx:limPx,
+    sameDayLimit:limPx===null||sigClose===null?null:sigClose>=limPx-1e-9,
+    sameDayPct:sigPre!==null&&sigClose!==null?sigClose/sigPre-1:null,
+    signalDay:signalBar?{date:d,...signalBar}:null};
+  const pending=reason=>Object.assign({pending:true,reason},sameDay);
+  const nx=rows[di+1], nextDate=dates[di+1];
+  if(!nx)return pending('次日K线未生成（T+1 收盘后可见）');
+  if(options&&dayKey(options.expectedNextDay)!==nextDate)return pending('次交易日K线缺失或交易日历未知');
+  if(!final(nextDate))return pending('次交易日K线尚未定稿');
+  if(sigClose===null)return pending('信号日收盘缺失');
+  const prices=ohlc(nx);
+  if(!prices||!compatible(current,nx))return pending('次日K线价格或原始证据无效');
+  const {open,high,low,close,volume}=prices,pre=sigClose;
+  const openGap=open/pre-1,highPct=high/pre-1,lowPct=low/pre-1,closePct=close/pre-1;
+  return Object.assign({pending:false,date:nextDate,open,high,low,close,volume,openGap,highPct,lowPct,closePct,limitPct,
+    nd_limit:highPct>=limitPct/100-1e-9,nd_p3:highPct>=0.03,closeUp:closePct>0},sameDay);
 }
 async function auctionNextDayOutcome(code, name, dateStr) {
-  try { const rows = await klineRows(code); return computeNdOutcome(rows, dateStr, code, name); }
-  catch (e) { return { pending: true, reason: (e && e.message) || '计算失败' }; }
+  try {
+    const rows=await klineRows(code),now=Date.now(),raw=String(dateStr);
+    const day=/^\d{8}$/.test(raw)?raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8):raw;
+    const from=new Date(day+'T12:00:00+08:00');
+    const {assessDailyBarFinality}=require('./src/core/a-share-calendar');
+    const observedAt=_klineReadMeta.get(code)?.snapshot?.receivedAt??null;
+    return computeNdOutcome(rows,dateStr,code,name,{
+      expectedPrevDay:prevTradeDay(from),expectedNextDay:nextTradeDay(from),
+      isFinal:key=>assessDailyBarFinality(key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6,8),{observedAt,now}).usable
+    });
+  } catch (e) { return {pending:true,reason:(e&&e.message)||'计算失败'}; }
 }
 
 function nextPlanNewsOptions(){
@@ -24088,8 +24125,9 @@ function handle(req, res, u, body) {
         const rec = log.find(r => r.code === code && r.date === date);
         if (!rec) return json(res, { ok: false, error: '未找到该日竞价信号留档（可能早于留档启用日，或当日未进强势池）', code, date });
         const outcome = await auctionNextDayOutcome(code, rec.name, date);
-        let sigDay = null;
-        try { const rows = await klineRows(code); const di = rows.findIndex(r => String(r.date).replace(/-/g, '') === date); if (di >= 0) { const s = rows[di]; sigDay = { date: String(s.date).replace(/-/g, ''), open: s.open, high: s.high, low: s.low, close: s.close, volume: s.volume }; } } catch (e) {}
+        // Both projections use the same checked K-line receipt; never refetch
+        // a second snapshot or display an unfinished day as a completed bar.
+        const sigDay = outcome.signalDay || null;
         json(res, { ok: true, signal: rec, outcome, sigDay });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
     })();

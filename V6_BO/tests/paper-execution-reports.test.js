@@ -423,3 +423,37 @@ test('L31 original account reset retains dated fills with a reused event ID in s
  }
  assert.deepEqual(fs.readFileSync(file),before);
 });
+
+
+test('L31 dated activity rejects detached current and archived order-fill idempotency hashes even with a resealed book',t=>{
+ const x=fixture(t),file=path.join(x.base,'l31-hash-index.json');let now=stamp(entryDay,'09:30:00');
+ const app=createPaperApplicationService({file,clock:()=>now,calendar});
+ const empty=()=>({initial:100000,cash:100000,realized:0,enabled:true,positions:{},trades:[]});
+ app.adoptLegacy(empty());
+ function buy(day,orderId,eventId){
+  app.submit({orderId,symbol:'600000',side:'buy',quantity:100,limitPrice:10.2,tradeDate:day});
+  now=stamp(day,'10:00:00');app.fill(orderId,eventId,{symbol:'600000',tradeDate:day,timestamp:now,
+   source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume:100000,price:10,lowerLimit:9,upperLimit:11});
+ }
+ buy(entryDay,'hash-old-order','hash-old-fill');
+ now=stamp(exitDay,'09:30:00');app.saveLegacy(empty(),app.read().revision,{action:'reset'});
+ buy(exitDay,'hash-new-order','hash-new-fill');
+ const original=app.read(),before=fs.readFileSync(file),ledgerReadAt=stamp(exitDay,'15:15:00');
+ const {projectPaperDayActivity}=require('../src/core/paper-day-activity');
+ const project=(book,day)=>projectPaperDayActivity({book,day,throughAt:stamp(day,'15:00:00'),ledgerReadAt});
+ const reseal=book=>{delete book.fingerprint;book.fingerprint=require('node:crypto').createHash('sha256').update(JSON.stringify(book)).digest('hex');return book;};
+ for(const day of [entryDay,exitDay])assert.equal(project(original,day).counts.datedFills,1);
+ for(const [day,otherDay,archived,eventId] of [[entryDay,exitDay,true,'hash-old-fill'],[exitDay,entryDay,false,'hash-new-fill']]){
+  const changed=clone(original),period=archived?changed.archives[0]:changed;
+  period.account.eventHashes[eventId]=period.account.eventHashes[eventId]==='0'.repeat(64)?'1'.repeat(64):'0'.repeat(64);
+  reseal(changed);
+  const result=project(changed,day);
+  assert.equal(result.status,'observed-ledger-slice');
+  assert.deepEqual(result.operations,[]);
+  assert.equal(result.counts.excluded,1);
+  assert.equal(result.counts.feesCents,null);
+  assert.equal(result.counts.realizedPnlCents,null);
+  assert.equal(project(changed,otherDay).counts.datedFills,1,'independent valid period stays visible');
+ }
+ assert.deepEqual(fs.readFileSync(file),before);
+});
