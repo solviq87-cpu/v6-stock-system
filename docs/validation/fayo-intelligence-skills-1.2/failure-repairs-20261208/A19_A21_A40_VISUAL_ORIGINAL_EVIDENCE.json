@@ -14,7 +14,13 @@
     "reportPeriod": "2026-09-30",
     "disclosureDate": "2026-10-31",
     "publicationTime": null,
-    "visualPages": [
+    "visualPages": [],
+    "historicalRawSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
+    "historicalReceipt": "docs/function-integration/validation/financial-real-review.json",
+    "historicalReceiptBlob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
+    "currentRawBytesRetrieved": false,
+    "currentRawHashVerified": false,
+    "historicalReferencedPages": [
       1,
       2,
       3,
@@ -25,14 +31,9 @@
       9,
       10,
       11
-    ],
-    "historicalRawSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
-    "historicalReceipt": "docs/function-integration/validation/financial-real-review.json",
-    "historicalReceiptBlob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
-    "currentRawBytesRetrieved": false,
-    "currentRawHashVerified": false
+    ]
   },
-  "scope": "对已有真实原件解析回执补其此前明确缺失的视觉核对；未改写原回执，不重跑或增加原生测试。",
+  "scope": "保留既有真实原件解析回执的引用与数值对照；独立视觉复核未建立。",
   "checks": [
     {
       "metric": "cash-and-bank",
@@ -40,8 +41,6 @@
       "cellPage": 5,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "49926813769.81",
-      "visualPrior": "51690610946.50",
       "originalRows": [
         {
           "metric": "cash-and-bank",
@@ -72,7 +71,11 @@
           "cellTextHash": "e7b4290bf55ea71aacba2a92894e97500d709fa5288ddf54007a7330e26c3953"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "49926813769.81",
+      "receiptPrior": "51690610946.50"
     },
     {
       "metric": "inventory",
@@ -80,8 +83,6 @@
       "cellPage": 6,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "61390820964.46",
-      "visualPrior": "61427421796.18",
       "originalRows": [
         {
           "metric": "inventory",
@@ -112,7 +113,11 @@
           "cellTextHash": "78d23cc7668a5fa77f0149dece41f816b88fb96c7e40de5eb01bc46bc518e904"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "61390820964.46",
+      "receiptPrior": "61427421796.18"
     },
     {
       "metric": "total-assets",
@@ -120,8 +125,6 @@
       "cellPage": 6,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "318304891882.72",
-      "visualPrior": "303834844021.44",
       "originalRows": [
         {
           "metric": "total-assets",
@@ -152,7 +155,11 @@
           "cellTextHash": "78d23cc7668a5fa77f0149dece41f816b88fb96c7e40de5eb01bc46bc518e904"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "318304891882.72",
+      "receiptPrior": "303834844021.44"
     },
     {
       "metric": "total-liabilities",
@@ -160,8 +167,6 @@
       "cellPage": 7,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "37883274859.87",
-      "visualPrior": "49875590112.37",
       "originalRows": [
         {
           "metric": "total-liabilities",
@@ -192,7 +197,11 @@
           "cellTextHash": "bdacb8f3b3bf2de729972e6929104ffe2b4646f59ef8930b4f0410c4f50bd38d"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "37883274859.87",
+      "receiptPrior": "49875590112.37"
     },
     {
       "metric": "revenue",
@@ -200,8 +209,6 @@
       "cellPage": 8,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "130970743649.04",
-      "visualPrior": "128453707655.86",
       "originalRows": [
         {
           "metric": "revenue",
@@ -232,7 +239,11 @@
           "cellTextHash": "07b75aa2979c30028b315757c98389166f00906bd179ca07326e972c09dfce94"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "130970743649.04",
+      "receiptPrior": "128453707655.86"
     },
     {
       "metric": "net-profit",
@@ -240,8 +251,6 @@
       "cellPage": 9,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "66717143218.04",
-      "visualPrior": "66898804746.17",
       "originalRows": [
         {
           "metric": "net-profit",
@@ -272,7 +281,11 @@
           "cellTextHash": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "66717143218.04",
+      "receiptPrior": "66898804746.17"
     },
     {
       "metric": "parent-net-profit",
@@ -280,8 +293,6 @@
       "cellPage": 9,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "64467425981.95",
-      "visualPrior": "64626746712.18",
       "originalRows": [
         {
           "metric": "parent-net-profit",
@@ -312,7 +323,11 @@
           "cellTextHash": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "64467425981.95",
+      "receiptPrior": "64626746712.18"
     },
     {
       "metric": "operating-cash-flow",
@@ -320,8 +335,6 @@
       "cellPage": 11,
       "currency": "CNY",
       "unit": "元",
-      "visualCurrent": "84058979832.29",
-      "visualPrior": "38196802155.27",
       "originalRows": [
         {
           "metric": "operating-cash-flow",
@@ -352,7 +365,11 @@
           "cellTextHash": "5a343ec90610072fa7fef38528eb03e00d7d154d6cee27c768d65d5e4f67c238"
         }
       ],
-      "matched": true
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "84058979832.29",
+      "receiptPrior": "38196802155.27"
     },
     {
       "metric": "audit-status",
@@ -363,8 +380,9 @@
         10
       ],
       "visual": "季度报表未经审计；审计意见不适用",
-      "conclusion": "不得推断标准无保留意见，亦不得判定无风险",
-      "matched": true
+      "conclusion": "未独立核实本报告审计状态；不得推断任何审计意见。",
+      "matched": false,
+      "independentVisualVerified": false
     },
     {
       "metric": "operating-cash-to-consolidated-net-profit",
@@ -380,21 +398,29 @@
       "ratio": 1.259930743101135,
       "originalRatio": 1.259930743101135,
       "matched": true,
-      "context": "报告第3页将经营现金流增长归因于财务公司同业存款到期收回及集团成员存款净增加额变动；不能仅据比值认定经营质量改善。"
+      "context": "比值沿用历史原件解析收据；本次未独立核实原报告对现金流变动的解释。",
+      "independentVisualVerified": false
     }
   ],
   "summary": {
     "originalFieldPairs": 8,
     "matchedCells": 16,
-    "completedVisualChecks": 10,
+    "completedVisualChecks": 0,
     "originalIdsClosed": 0,
     "newTests": 0,
     "productionWrites": 0,
-    "additionalFees": 0
+    "additionalFees": 0,
+    "historicalReceiptFieldPairs": 8,
+    "historicalReceiptCells": 16
   },
   "limitations": [
-    "公开PDF网页逐页视觉复核与既有真实本地沙箱回执16单元格一致；本次下载原始字节失败，不能证明网页返回二进制与历史哈希同一，也不能声称当前主线实际重跑原PDF。",
-    "视觉表头包含审计类型，但既有真实原件运行记录曾提取16行；未能重现当前准确解码字节，禁止据视觉布局猜测解析器故障并盲改。",
-    "A19同行及估值、A21完整附注与实际审计意见、A40其他授权文档种类及原解析不足边界仍未完整验收；本批不能提前关闭原编号。"
-  ]
+    "原已取得的真实本地沙箱历史收据保留，未重新验证PDF原始字节或独立视觉页证据。",
+    "原同行及估值、完整附注及审计意见、其他授权PDF种类等原验收条件保留。"
+  ],
+  "evidenceCorrection": {
+    "scope": "保留既有历史原件沙箱解析收据及其数值，不重复财报核验",
+    "independentVisualEvidenceEstablished": false,
+    "reason": "本候选的可追溯执行记录只有既有财报收据读回与数值对照，未附实际公开PDF逐页视觉证据或当前原始字节核对，不能将对照历史收据写成独立视觉复验。",
+    "acceptanceUse": "仅作为原历史收据索引；不计新增完整原编号，不计新增视觉验收，不用于关闭A19/A21/A40。"
+  }
 }
