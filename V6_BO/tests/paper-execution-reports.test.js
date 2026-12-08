@@ -457,3 +457,58 @@ test('L31 dated activity rejects detached current and archived order-fill idempo
  }
  assert.deepEqual(fs.readFileSync(file),before);
 });
+
+function archivedOrderReplayFixture(t){
+ const x=fixture(t),file=path.join(x.base,'l31-order-replay.json');let now=stamp(entryDay,'09:30:00');
+ const app=createPaperApplicationService({file,clock:()=>now,calendar});
+ const empty=()=>({initial:100000,cash:100000,realized:0,enabled:true,positions:{},trades:[]});
+ app.adoptLegacy(empty());
+ function buy(day,orderId,eventId){
+  app.submit({orderId,symbol:'600000',side:'buy',quantity:100,limitPrice:10.2,tradeDate:day});
+  now=stamp(day,'10:00:00');app.fill(orderId,eventId,{symbol:'600000',tradeDate:day,timestamp:now,
+   source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume:100000,price:10,lowerLimit:9,upperLimit:11});
+ }
+ buy(entryDay,'replay-old-order','replay-old-fill');
+ now=stamp(exitDay,'09:30:00');app.saveLegacy(empty(),app.read().revision,{action:'reset'});
+ buy(exitDay,'replay-new-order','replay-new-fill');
+ const original=app.read(),before=fs.readFileSync(file),ledgerReadAt=stamp(exitDay,'15:15:00');
+ const {projectPaperDayActivity}=require('../src/core/paper-day-activity');
+ const project=(book,day)=>projectPaperDayActivity({book,day,throughAt:stamp(day,'15:00:00'),ledgerReadAt});
+ const reseal=book=>{delete book.fingerprint;book.fingerprint=require('node:crypto').createHash('sha256').update(JSON.stringify(book)).digest('hex');return book;};
+ return {original,project,reseal,assertUnchanged:()=>assert.deepEqual(fs.readFileSync(file),before)};
+}
+
+test('L31 archived journal state must be replayable before the original fill is credited',t=>{
+ const x=archivedOrderReplayFixture(t);
+ assert.equal(x.project(x.original,entryDay).counts.datedFills,1);
+ assert.equal(x.project(x.original,exitDay).counts.datedFills,1);
+ const changed=clone(x.original),order=changed.archives[0].orders['replay-old-order'];
+ order.state.fingerprint='0'.repeat(64);
+ const slice=x.project(x.reseal(changed),entryDay);
+ assert.equal(slice.status,'observed-ledger-slice');
+ assert.deepEqual(slice.operations,[]);
+ assert.equal(slice.counts.excluded,1);
+ assert.equal(slice.counts.feesCents,null);
+ assert.equal(slice.counts.realizedPnlCents,null);
+ assert.equal(x.project(changed,exitDay).counts.datedFills,1);
+ x.assertUnchanged();
+});
+
+test('L31 duplicate archived fill identity across order journals cannot be credited to either order',t=>{
+ const x=archivedOrderReplayFixture(t);
+ assert.equal(x.project(x.original,entryDay).counts.datedFills,1);
+ const changed=clone(x.original),orders=changed.archives[0].orders;
+ const duplicate=clone(orders['replay-old-order']);
+ duplicate.order.orderId='replay-other-order';
+ duplicate.events[0].orderId='replay-other-order';
+ duplicate.state=require('../src/core/paper-order-state-machine').reducePaperOrderEvents(duplicate.order,duplicate.events);
+ orders['replay-other-order']=duplicate;
+ const slice=x.project(x.reseal(changed),entryDay);
+ assert.equal(slice.status,'observed-ledger-slice');
+ assert.deepEqual(slice.operations,[]);
+ assert.equal(slice.counts.excluded,1);
+ assert.equal(slice.counts.feesCents,null);
+ assert.equal(slice.counts.realizedPnlCents,null);
+ assert.equal(x.project(changed,exitDay).counts.datedFills,1);
+ x.assertUnchanged();
+});
