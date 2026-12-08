@@ -60,8 +60,9 @@ function etfReview(rows,asOf,monthlyComparisons=[]){
   const valid=months.every(x=>/^20\d{2}-(?:0[1-9]|1[0-2])$/.test(x.month)&&hash(x.receipt)&&time(x.availableAt)&&x.availableAt<=r.decisionAt&&x.row?.symbol===r.symbol&&finite(x.row.monthlyTurnoverWanCny)&&x.row.monthlyTurnoverWanCny>=0);
   const number=x=>Number(x.slice(0,4))*12+Number(x.slice(5)),[a,b]=months;
   if(!valid)return {...base,months,reason:'monthly-archive-or-fund-unavailable-at-query'};
-  const ratio=a.row.monthlyTurnoverWanCny>0&&number(b.month)===number(a.month)+1&&text(a.row.trackingIndex)&&a.row.trackingIndex===b.row.trackingIndex?b.row.monthlyTurnoverWanCny/a.row.monthlyTurnoverWanCny:null;
-  return {...base,status:ratio===null?'partial-monthly-evidence':'descriptive-monthly-turnover',months,turnoverRatio:ratio,reason:ratio===null?'non-adjacent-changed-index-or-zero-denominator':null,
+  const rawRatio=a.row.monthlyTurnoverWanCny>0&&number(b.month)===number(a.month)+1&&text(a.row.trackingIndex)&&a.row.trackingIndex===b.row.trackingIndex?b.row.monthlyTurnoverWanCny/a.row.monthlyTurnoverWanCny:null;
+  const ratio=finite(rawRatio)?rawRatio:null;
+  return {...base,status:ratio===null?'partial-monthly-evidence':'descriptive-monthly-turnover',months,turnoverRatio:ratio,reason:ratio===null?(rawRatio===null?'non-adjacent-changed-index-or-zero-denominator':'non-finite-monthly-turnover-ratio'):null,
    inputKnownAt:Math.max(a.availableAt,b.availableAt),evidenceIds:[a.receipt,b.receipt],premiumPct:null,nav:null,netSubscriptions:null,realTimeFundFlow:null,unit:'万元人民币',frequency:'calendar-month',pointInTimeBacktestReady:false};
  });
  return out('D04',values.length||monthly.length?'research-only':'unknown',{metrics:{rows:values,covered:values.filter(x=>x.premiumPct!==null).length,denominator:values.length,monthlyComparisons:monthly,monthlyCovered:monthly.filter(x=>x.turnoverRatio!==null).length},reason:values.length||monthly.length?null:'no-original-etf-evidence',
@@ -113,8 +114,8 @@ function sensitivityReview(plans,asOf,registrations=[]){
   const all=list(p?.rows),counts=new Map(),valid=[],excluded=[];
   for(const r of all)counts.set(r?.id,(counts.get(r?.id)||0)+1);
   for(const r of all){const id=r?.id;if(!text(id)||counts.get(id)!==1){excluded.push({id:id||null,reason:'duplicate-or-missing-pair-id'});continue;}const v=teaching(p)?null:pairedChanges(r,asOf);if(v)valid.push(v);else excluded.push({id,reason:'unavailable-mismatched-or-not-known-before-target-open'});}
-  const panels=new Set(valid.map(x=>x.panelFingerprint)),dates=valid.map(x=>x.signalAt),ends=valid.map(x=>x.endAt),expected=list(p.expectedPairIds);
-  const declared=expected.length>0&&expected.length<=MAX_ROWS&&new Set(expected).size===expected.length&&expected.every(text)&&all.every(x=>expected.includes(x.id))&&['positive','negative','unspecified'].includes(p.direction);
+  const panels=new Set(valid.map(x=>x.panelFingerprint)),dates=valid.map(x=>x.signalAt),ends=valid.map(x=>x.endAt),expected=list(p?.expectedPairIds);
+  const declared=expected.length>0&&expected.length<=MAX_ROWS&&new Set(expected).size===expected.length&&expected.every(text)&&all.every(x=>plain(x)&&expected.includes(x.id))&&['positive','negative','unspecified'].includes(p.direction);
   const registered=dates.length&&panels.size===1&&declared?registeredReviewPlan(p,Math.min(...dates),Math.max(...ends),registrations,{objective:'industry-driver-matched-excess-correlation',
    featureFingerprint:digest({method:'known-before-open-driver-excess-v1',panelFingerprint:valid[0].panelFingerprint,direction:p.direction}),datasetFingerprint:digest({method:'known-before-open-driver-excess-v1',expectedPairIds:expected.slice().sort()})}):null;
   const corr=valid.length>=20&&panels.size===1?correlation(valid.map(x=>x.driverChange),valid.map(x=>x.excessReturn)):null;
