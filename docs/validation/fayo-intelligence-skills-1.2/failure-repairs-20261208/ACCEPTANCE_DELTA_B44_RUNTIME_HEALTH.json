@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "f17262673214742be74459a1d03de2087a73fdf4",
+  "sourceTree": "804100d1c3eef84c718484d51d4229fcd05d7fd5",
+  "stackedOn": {
+    "pr": 898,
+    "head": "1d521acb6f65442a74edf34e33f447b226c5fb25",
+    "scope": "B03 unchanged; B44 is the only additional candidate; count unique IDs only"
+  },
+  "priorFormal": {
+    "original141": 111,
+    "original41": 26,
+    "total": 137
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "item": "44"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "B44自身原条件审核、新准确组合原必要门禁成功且正常dev合并树一致后计入唯一编号；不将监控功能验收等同于生产全部健康、生产完整现场验收或B44以外编号的通过。"
+  },
+  "inheritedCI": {
+    "pr": 897,
+    "head": "5da079b9a536cbdda42bc22ea876f3af7847d384",
+    "run": 48129483867,
+    "job": 147702051369,
+    "nativePassed": 15033,
+    "nativeTotal": 15033,
+    "browserRun": 48129483956,
+    "commitCoverageRun": 48129483793,
+    "perCommitRun": 48129448784,
+    "source": "actual completed CI log, scoped named receipts and fixed source blobs; no new tests run"
+  },
+  "changes": [
+    {
+      "id": "B44",
+      "acceptedCandidate": true,
+      "originalTarget": "记录实际业务链路、原始数据时效、任务进度、失败原因及资源状态，不把HTTP 200等同于业务正常。",
+      "assessment": "original-runtime-health-evidence-and-unknown-state-preservation",
+      "finding": "原server.js执行路径已接入有界trace，原行情采集、策略、候选发布、风险、模拟账本、研究worker和通知分开计量；实际隔离原tick测试执行一次采集、策略及持仓巡查且保留链路归属，失败、缺报价、busy、撤权保留独立结果。原readiness基于实际原报价时点/接收时点及任务、账户、计划、后台回执身份判定，不能靠查询刷新成功，假造/错误/过期/缺失回执明确降级或拒绝。原调度观察记录预期注册、回调、超时、未完成、失败及旧时点，回调成功不代替业务成功。原资源投影区分线程预算/占用与实测RSS，原运行采集读取实际本地RSS、耗时、日志存储证据，不把缺失值或坏时间变为健康。旧生产只读证据实际有行情恢复partial、连续3次miss、14个锁定API，虽HTTP200但不认证业务正常。本次原生回归证明原监控记录/投影机制，不冒充真实供应商、飞书接收或生产全域正常。20健康域静态目录仍明确未采集，不把目录或8个汇总模块当成20域全部现场实测。",
+      "sourceBlobs": {
+        "V6_BO/server.js": "22a8fe024554d208e0e6ad1df2999721229b4d03",
+        "V6_BO/src/core/system-readiness.js": "922d95847e3cd39e83e035cdf1788b2819b6cf42",
+        "V6_BO/src/core/runtime-acceptance.js": "57efcec83601a5a183263d2e160cadde153f9a2e",
+        "V6_BO/src/core/runtime-trace.js": "34631421c3146b233908e7cbb24f406aee937e5a",
+        "V6_BO/src/core/evidence-gap-ledger.js": "609bc247cba01f5176a3113a29af4f8fc15bfdf5",
+        "V6_BO/scripts/system-governance.js": "8d4245a77da895a874f5a0e0114278824d1600fb",
+        "V6_BO/tests/system-readiness.test.js": "c9badbc80cd07563356c69e67bc92b4a4de7964c",
+        "V6_BO/tests/runtime-trace-integration.test.js": "86978338d8888506345d865308ce4610b6d76b2a",
+        "V6_BO/tests/runtime-trace-worker.test.js": "4458e6078c5bf9501969a56a31a31363695ea4e7",
+        "V6_BO/tests/runtime-acceptance.test.js": "5dc161fd5faaa682073731f5f9b65a6471ac3a83",
+        "V6_BO/tests/runtime-acceptance-attempt-failure.test.js": "edd0b866c5aca7e2389f241b33f41af37aef1977",
+        "V6_BO/tests/fayo-scheduler-liveness.test.js": "7305f76c47beb234537a74122e7036f17fd9c94d",
+        "V6_BO/tests/intelligent-resource-recovery-boundaries.test.js": "387148cccea2fe7944b8a088debfe98b5d4b8989"
+      },
+      "nativeEvidence": [
+        {
+          "number": 13002,
+          "title": "actual tick connects fetched original quote, executed strategy and root without replacing holding patrol"
+        },
+        {
+          "number": 13003,
+          "title": "actual tick retains failure, missing quote and busy outcomes without running extra business work"
+        },
+        {
+          "number": 13004,
+          "title": "actual rebuild root records provider failure and leaves original exception intact"
+        },
+        {
+          "number": 13006,
+          "title": "original editor readiness receives aggregate executed hooks but neither private payloads nor delivery certification"
+        },
+        {
+          "number": 13008,
+          "title": "actual workspace worker correlates a coalesced read with one real execution receipt"
+        },
+        {
+          "number": 13009,
+          "title": "real worker authority revocation is observed as blocked, not a write or a success"
+        },
+        {
+          "number": 14238,
+          "title": "readiness retains actual writer times, does not expose private details or create success on reads"
+        },
+        {
+          "number": 14239,
+          "title": "exact original quote age boundary, invalid reception, fake or readonly observations and closed snapshots stay distinct"
+        },
+        {
+          "number": 14243,
+          "title": "a completed yielding periodic task needs its own success receipt, not an older or impossible timestamp"
+        },
+        {
+          "number": 14245,
+          "title": "historical completion receipts cannot certify an in-flight or mismatched current task"
+        },
+        {
+          "number": 14246,
+          "title": "eight receipt groups retain missing, fault, degraded and unconfigured states without certifying production"
+        },
+        {
+          "number": 5954,
+          "title": "a declared task that never registers is detected separately from an idle registered timer"
+        },
+        {
+          "number": 5955,
+          "title": "a previously returning callback becomes overdue without a new receipt"
+        },
+        {
+          "number": 5956,
+          "title": "never-settling callback is detected without releasing original task or auto-retry"
+        },
+        {
+          "number": 5957,
+          "title": "throw and promise rejection are not swallowed by the observer"
+        },
+        {
+          "number": 5960,
+          "title": "real server registration uses a declared schedule before startup and does not await multi-minute full-market retry"
+        },
+        {
+          "number": 5962,
+          "title": "old callback receipts cannot masquerade as current scheduler health"
+        },
+        {
+          "number": 7102,
+          "title": "protected readiness projection accepts a real callback observed during receipt collection"
+        },
+        {
+          "number": 7433,
+          "title": "B44 malformed component evidence cannot become a normal readiness receipt"
+        },
+        {
+          "number": 7434,
+          "title": "B44 an external-ready flag cannot hide malformed or nonempty missing evidence"
+        },
+        {
+          "number": 12898,
+          "title": "known negative safety evidence in a qualified failed-quote minute survives later healthy observations"
+        },
+        {
+          "number": 12947,
+          "title": "later failed qualified attempt is preserved in the same day instead of averaging only successes"
+        },
+        {
+          "number": 12959,
+          "title": "H12 qualified runtime resources and journal bytes are reported read-only with explicit boundaries"
+        },
+        {
+          "number": 12960,
+          "title": "H11 unknown and invalid historical timing and RSS never become positive performance evidence"
+        },
+        {
+          "number": 14247,
+          "title": "H11 readiness keeps elapsed and batch timing populations separate and verifies counts"
+        },
+        {
+          "number": 14248,
+          "title": "H09 impossible worker occupancy is unknown; full slots do not certify host exhaustion"
+        },
+        {
+          "number": 14250,
+          "title": "H09/H11 readiness respects the shared adaptive limit and existing draining workers"
+        }
+      ],
+      "historicalProductionEvidence": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/PRODUCTION_READONLY.json",
+        "blob": "81119a711382b649fecc26b9ac972ca09aae0bbe",
+        "asOf": "2026-12-07T16:40:15.207Z",
+        "displayVersion": "20261205aa",
+        "marketRecoveryPhase": "partial",
+        "consecutiveMisses": 3,
+        "lockedBusinessEndpoints": 14,
+        "inspectedEndpoints": 16,
+        "productionCertified": false,
+        "limitation": "Historical readonly receipt only; no fresh production call, no claim current dev deployed or private health body accessed."
+      },
+      "retainedBoundary": "原B44记录及识别监控机制的工程证据，不要求所有域现场正常；20域真实业务观测不足的记录仍为未知。若原任务书明确要求20域逐项现场执行作为B44自身必要条件而非单独生产验收，则保留未结案；不把其他编号现场阻塞删除。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "B44"
+    ],
+    "combinedCandidateIds": [
+      "B03",
+      "B44"
+    ],
+    "conditionalFormal141": 113,
+    "conditionalCombined": 139,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}
