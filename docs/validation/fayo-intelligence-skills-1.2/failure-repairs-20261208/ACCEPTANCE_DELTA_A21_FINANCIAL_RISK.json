@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+    "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+    "item": "21",
+    "target": "财报体检、附注、审计意见与财务风险排查；不依赖付费Tushare权限，优先采用合法免费公开财报及本地规则实现。"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "原A21独立原范围审查、准确头必要CI/浏览器门禁及正常同内容合并后方可计唯一编号。既有工程反例已修复；若审查认定原A21自身必须补齐真实年度报告本地解析及同一报告的正式结构化消费者证据，则仅保存本证据、保持待验，不用隔离测试拼接真实消费。不得代签A19/A40、41-D02、生产供数或全报告覆盖。"
+  },
+  "changes": [
+    {
+      "id": "A21",
+      "acceptedCandidate": true,
+      "assessment": "original-local-financial-risk-review-with-historical-real-report-and-audit-page-evidence",
+      "finding": "原财务体检复用本地PDF解析、表格证据、原披露及风险规则。原839已知撤回审计意见仍成为正常观察的反例，由合并版原生测试5014直接覆盖，撤回不能复活旧审计披露；2952、2962、2964核验实际修订时点、同报告主体、矛盾及未来时钟。原本地披露规则保留附注/审计原文定位，区分保留/否定/无法表示意见、持续经营、关联方、减值、显式零和未知；不将原文线索写为已独立认证风险。原真实贵州茅台三季报历史解析16个单元格的现金/资产/负债/利润/经营现金流证据，与原已保存的两份年度报告的审计及附注目视补证各自独立。年度报告标准无保留意见不能替代三季报的未审计状态；审计关键事项不等于已证实风险，五粮液版本差异不能倒填早期历史。现有原证据足以提交A21自身本地规则及财报风险审查候选，不冒充真实年度报告程序消费、完整生产供数或全部附注穷尽解析。",
+      "sourceBlobs": {
+        "V6_BO/src/core/evolution-market-evidence.js": "032a18dfae85137afab0636a287d9d295a6ae77a",
+        "V6_BO/src/core/fayo-e3-financial-table.js": "2fa647983dc7c803ca6ddb3fd446cfeb15f7a1ce",
+        "V6_BO/src/core/fayo-e3-pdf-pages.js": "b0f293570e2363c65ade6e78f1fe8a4c55ca5314",
+        "V6_BO/tests/evolution-market-safety.test.js": "c13fcce100b459460dbea4c801338d52b12c6fef",
+        "V6_BO/tests/financial-disclosure-review.test.js": "8b3748de83614797290e8febb434a10a5624e0cb",
+        "V6_BO/tests/fayo-l17-financial-linkage.test.js": "bae4b6dfee66f7fefb9c4d2984f49d94c29e64f5"
+      },
+      "nativeEvidence": {
+        "sourcePR": 899,
+        "run": 48136516902,
+        "job": 147726913710,
+        "matchedActualTap": [
+          {
+            "number": 2952,
+            "title": "59 audit disclosures preserve actual revision time, conflicts, missing evidence and test isolation"
+          },
+          {
+            "number": 2962,
+            "title": "A19 A21 typed financial evidence rejects contradictory symbol aliases and future child clocks"
+          },
+          {
+            "number": 2964,
+            "title": "A21 old contradictory audit receipts remain replayable but cannot suppress a later correction in any input order"
+          },
+          {
+            "number": 4034,
+            "title": "A40/A21 local PDF fields and risk clues retain original page and exact text, not financial assertions"
+          },
+          {
+            "number": 5014,
+            "title": "A12/A21 a withdrawn typed disclosure is unknown and cannot revive the older same disclosure"
+          },
+          {
+            "number": 5016,
+            "title": "L18 the original verified raw reader feeds complete candidates and council with the same full financial risks"
+          },
+          {
+            "number": 6502,
+            "title": "related-party statements remain related-party and plan/cash/revenue stages do not substitute each other"
+          },
+          {
+            "number": 6510,
+            "title": "C01 typed original audit declaration retains fiscal period and remains uncertified"
+          },
+          {
+            "number": 6512,
+            "title": "C01 negative, prospective, related-party, missing and future periods stay unknown"
+          },
+          {
+            "number": 6513,
+            "title": "C01 going-concern and emphasis source statements preserve explicit no, unknown and conflicts"
+          },
+          {
+            "number": 6528,
+            "title": "A21 audit statement cannot assign an opinion to an ambiguous fiscal year"
+          },
+          {
+            "number": 6529,
+            "title": "A21 separate contradictory audit statements quarantine only disputed fields for the same fiscal year"
+          },
+          {
+            "number": 6530,
+            "title": "A21 withdrawal or incomplete audit section preserves raw excerpts without typed conclusions"
+          }
+        ]
+      },
+      "historicalRealEvidence": [
+        {
+          "path": "docs/function-integration/validation/financial-real-review.json",
+          "blob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
+          "security": "600519",
+          "period": "2026-09-30",
+          "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649896.PDF",
+          "rawSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
+          "rows": 16,
+          "pages": 12,
+          "scope": "历史本地受限解析，非本轮重新下载/执行。研究结论未启用生产；缺freeCashflow保留。"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_A21_A40_VISUAL_ORIGINAL_EVIDENCE.json",
+          "blob": "800ef51f7e675707e8934e6659282683ebcb356c",
+          "section": "visualSourceSupplement20261208",
+          "sourcePR": 880,
+          "scope": "读取已存独立历史目视补证；本轮不重新下载、不声称新原件解析。",
+          "reports": [
+            {
+              "security": "600519",
+              "period": "2026-09-30",
+              "pages": [
+                1,
+                3
+              ],
+              "fact": "季度报告未审计；经营现金流变动解释涉及受限同业存款到期与集团成员存款变化，不单凭现金流认定主营质量。"
+            },
+            {
+              "security": "600519",
+              "period": "2025-12-31",
+              "pages": [
+                2,
+                53,
+                54,
+                55,
+                124,
+                125
+              ],
+              "fact": "年度审计标准无保留、收入确认及关联方交易关键审计事项、原关联方附注。"
+            },
+            {
+              "security": "000858",
+              "period": "2025-12-31",
+              "pages": [
+                8,
+                48
+              ],
+              "fact": "年度审计标准无保留、货币资金存在性及完整性事项；披露年度与先前分季指标重大差异及收入确认核算调整。"
+            }
+          ]
+        }
+      ],
+      "retainedBoundary": "实际读取原源码及真实CI日志的13条匹配通过回执；未运行新的本地解析或生产测试，不将历史目视和隔离回归拼接为同一次执行。未知原始公告精确时间、年度报告原字节、实际解析消费、完整附注及后续修订覆盖保留待验。原A21目标不额外扩展为全部估值/行业/供应商及全部生产验收；仍须满足本编号自身明确的原定条件。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "A21"
+    ],
+    "conditionalFormal141IfOnlyThisAccepted": 114,
+    "conditionalCombinedIfOnlyThisAccepted": 140,
+    "formalCountUnchangedUntilAccepted": true,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true,
+  "noProductionWrites": true
+}
