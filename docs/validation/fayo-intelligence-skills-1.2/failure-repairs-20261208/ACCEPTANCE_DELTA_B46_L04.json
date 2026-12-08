@@ -3,28 +3,28 @@
   "kind": "original141-post-merge-acceptance-delta-candidate",
   "date": "2026-12-08",
   "sourceCommit": "d2a78f7cf2ef10dc6526719bc2421fe23df2f7ef",
-  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L11_L13_L26.json",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L03_L04_L30_L40.json",
   "activation": {
     "merged": false,
     "prerequisitePRs": [
       883,
-      884
+      884,
+      885
     ],
-    "registration": "候选；#882已正常合并d2a78f7c，现正式91/141+26/41=117/182。仅在#883和#884各自正式生效、当前登记准确组合原必要门禁和正常合并dev后按唯一原ID生效。原现场缺口不得被登记抹去。"
+    "registration": "候选，#882已正式合并117/182；必须先#883、#884、#885依次正常合并并正式生效，再核本批准确组合原门禁后正常合并。L04以先行#885登记为唯一计数，原L04补充证据保留但不增加编号。"
   },
   "summary": {
     "denominator": 141,
-    "priorAcceptedAfterPrerequisites": 95,
-    "accepted": 97,
-    "remaining": 44,
+    "priorAcceptedAfterPrerequisites": 99,
+    "accepted": 100,
+    "remaining": 41,
     "familyAccepted": {
       "A": 39,
       "B": 32,
-      "L": 26
+      "L": 29
     },
     "newIds": [
-      "B46",
-      "L04"
+      "B46"
     ],
     "productionFullyAccepted": false,
     "additionalFees": 0
@@ -130,82 +130,81 @@
           "result": "ok"
         }
       ]
-    },
-    {
-      "id": "L04",
-      "accepted": true,
-      "assessment": "original-engineering-linkage-candidate",
-      "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
-      "originalTarget": "仅向通过现有成交门禁的流程提供价格证据。",
-      "finding": "原B05的HTTP真实隔离服务已从决策卡通过preparePlan、executePlan进入原模拟账户，成交和成交证据10.4，不借用独立估值12或复权信号8；原计划检查实际拒绝陈旧、无权限、资金不足、新闻风险、非连续时段、封板、停牌、参与率及容量冲突；原手动模拟/自动路径保留原报价、实际接收、执行时间与模式，拒绝冲突、撤回、复权、错时，实际买卖只用已检查原价，T+1反例账本不写。实际隔离临时账本与原应用服务原子提交及重启去重正负执行回执齐备。按原L04实际接线的工程范围登记候选，不把测试输入宣称真实供应商，真实生产账户、自然交易日全链及独立审批/执行现场仍按原相关现场项处理；如后续原适用标准确需L04本身现场回执，则保持候选未生效而非降低标准。",
-      "sourceBlobs": {
-        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
-        "V6_BO/src/core/paper-fill-evidence.js": "30b439b0f4dda5ef9d1badd05426b12b34f8de87",
-        "V6_BO/tests/paper-application-service.test.js": "c1989a93a66e3091fd9173635a47442fac12f641",
-        "V6_BO/tests/paper-execution-observed-price.test.js": "24100a1144afa4d7b62c5ae1d0eb59e9e3dcf2c9",
-        "V6_BO/tests/paper-fill-evidence.test.js": "bc9948dc85a8ede3439f0e8f1d8d81a71e8d1652",
-        "V6_BO/tests/paper-plan-entry-check.test.js": "370bcbcd27e74467d51856bb1fef965ffc4efaac",
-        "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb",
-        "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70"
-      },
-      "native": [
-        {
-          "number": 2355,
-          "title": "same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto",
-          "result": "ok"
-        },
-        {
-          "number": 3457,
-          "title": "L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote",
-          "result": "ok"
-        },
-        {
-          "number": 4077,
-          "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices",
-          "result": "ok"
-        },
-        {
-          "number": 9118,
-          "title": "atomic service commits partial order and ledger together; duplicate fills survive restart",
-          "result": "ok"
-        },
-        {
-          "number": 9120,
-          "title": "T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles",
-          "result": "ok"
-        },
-        {
-          "number": 9121,
-          "title": "unknown calendar, stale data and writer lock fail without writing",
-          "result": "ok"
-        },
-        {
-          "number": 9206,
-          "title": "paper buy executes at the checked observation, not a different pool price",
-          "result": "ok"
-        },
-        {
-          "number": 9207,
-          "title": "paper sell ignores stale pool price and does not raise profit peak from it",
-          "result": "ok"
-        },
-        {
-          "number": 9246,
-          "title": "manual fill persists original provider, mode and separate quote/receive/execution clocks across restart",
-          "result": "ok"
-        },
-        {
-          "number": 9248,
-          "title": "automatic legacy fills preserve the exact execution time and public quote inputs without certification",
-          "result": "ok"
-        },
-        {
-          "number": 9254,
-          "title": "conflicting, future or borrowed source clocks fail atomically instead of generating audit proof",
-          "result": "ok"
-        }
-      ]
     }
   ],
-  "unchanged": "仅登记已有原运行证据，不改变任何原编号的真实现场条件、不增加测试或费用、不改源码/生产配置/权限、不部署/重启/实发/交易。未满足的原外部条件保留。"
+  "unchanged": "仅登记已有原运行证据，不改变任何原编号的真实现场条件、不增加测试或费用、不改源码/生产配置/权限、不部署/重启/实发/交易。未满足的原外部条件保留。",
+  "inheritedSupplement": {
+    "id": "L04",
+    "counted": false,
+    "canonicalPR": 885,
+    "scope": "并行PR已登记L04，以下只作可追溯补充，不能重复计数。",
+    "finding": "原B05的HTTP真实隔离服务已从决策卡通过preparePlan、executePlan进入原模拟账户，成交和成交证据10.4，不借用独立估值12或复权信号8；原计划检查实际拒绝陈旧、无权限、资金不足、新闻风险、非连续时段、封板、停牌、参与率及容量冲突；原手动模拟/自动路径保留原报价、实际接收、执行时间与模式，拒绝冲突、撤回、复权、错时，实际买卖只用已检查原价，T+1反例账本不写。实际隔离临时账本与原应用服务原子提交及重启去重正负执行回执齐备。按原L04实际接线的工程范围登记候选，不把测试输入宣称真实供应商，真实生产账户、自然交易日全链及独立审批/执行现场仍按原相关现场项处理；如后续原适用标准确需L04本身现场回执，则保持候选未生效而非降低标准。",
+    "sourceBlobs": {
+      "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+      "V6_BO/src/core/paper-fill-evidence.js": "30b439b0f4dda5ef9d1badd05426b12b34f8de87",
+      "V6_BO/tests/paper-application-service.test.js": "c1989a93a66e3091fd9173635a47442fac12f641",
+      "V6_BO/tests/paper-execution-observed-price.test.js": "24100a1144afa4d7b62c5ae1d0eb59e9e3dcf2c9",
+      "V6_BO/tests/paper-fill-evidence.test.js": "bc9948dc85a8ede3439f0e8f1d8d81a71e8d1652",
+      "V6_BO/tests/paper-plan-entry-check.test.js": "370bcbcd27e74467d51856bb1fef965ffc4efaac",
+      "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb",
+      "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70"
+    },
+    "native": [
+      {
+        "number": 2355,
+        "title": "same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto",
+        "result": "ok"
+      },
+      {
+        "number": 3457,
+        "title": "L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote",
+        "result": "ok"
+      },
+      {
+        "number": 4077,
+        "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices",
+        "result": "ok"
+      },
+      {
+        "number": 9118,
+        "title": "atomic service commits partial order and ledger together; duplicate fills survive restart",
+        "result": "ok"
+      },
+      {
+        "number": 9120,
+        "title": "T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles",
+        "result": "ok"
+      },
+      {
+        "number": 9121,
+        "title": "unknown calendar, stale data and writer lock fail without writing",
+        "result": "ok"
+      },
+      {
+        "number": 9206,
+        "title": "paper buy executes at the checked observation, not a different pool price",
+        "result": "ok"
+      },
+      {
+        "number": 9207,
+        "title": "paper sell ignores stale pool price and does not raise profit peak from it",
+        "result": "ok"
+      },
+      {
+        "number": 9246,
+        "title": "manual fill persists original provider, mode and separate quote/receive/execution clocks across restart",
+        "result": "ok"
+      },
+      {
+        "number": 9248,
+        "title": "automatic legacy fills preserve the exact execution time and public quote inputs without certification",
+        "result": "ok"
+      },
+      {
+        "number": 9254,
+        "title": "conflicting, future or borrowed source clocks fail atomically instead of generating audit proof",
+        "result": "ok"
+      }
+    ]
+  }
 }
