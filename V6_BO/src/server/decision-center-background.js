@@ -113,7 +113,11 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     if (day !== currentDay) { day=currentDay;attempts.clear();financialCursor=0;historyCache={day:'',at:0,codes:[],cursor:historyCache.cursor}; }
     const codesOf = (rows,limit=30) => [...new Set((Array.isArray(rows)?rows:[]).map(row => typeof row === 'string' ? row : row?.code)
       .filter(code => typeof code === 'string' && /^\d{6}$/.test(code)))].slice(0,limit);
-    const codes=codesOf(candidates() || []), afterClose=current.minute>=960;
+    // The local financial archive lookup can yield to the original live
+    // candidate publisher. Recheck that same bounded universe before starting
+    // research; a historical frozen signal is a separate outcome obligation.
+    const currentCodes=()=>codesOf(candidates() || []);
+    const codes=currentCodes(), afterClose=current.minute>=960;
     if (!afterClose&&!current.trading) return null;
     // Hold the busy guard across the asynchronous archive read too. A previous
     // signal still needs its outcome after it leaves today's candidate pool.
@@ -177,7 +181,8 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
            reasonCode:check.reasonCode,reason:previous.success?null:'本次财报尚未由原决策档案读回同一版本'};
          if(previous.success)state.lastSuccessAt=check.at;
        }
-       financialCodes=review.codes.filter(code=>due('financials',code,now));
+       const currentCandidates=new Set(currentCodes());
+       financialCodes=review.codes.filter(code=>currentCandidates.has(code)&&due('financials',code,now));
       }
       const tasks=[...historyCodes.map(code=>({kind:'history',code})),...financialCodes.map(code=>({kind:'financials',code}))];
       if(!tasks.length){root.mark('skipped','NO_CANDIDATE');return null;}
@@ -185,6 +190,9 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       // Recheck before admission; rejected attempts must not consume retries.
       const dispatchAt=clock();
       if (!stillEligible(dispatchAt)){root.mark('blocked','BUSINESS_REJECTED');return null;}
+      if(task.kind==='financials'&&!currentCodes().includes(task.code)){
+       root.mark('skipped','NO_CANDIDATE');return null;
+      }
       const row={at:dispatchAt,count:(prior?.success?0:prior?.count||0)+1,success:false};
       attempts.set(key,row);state.lastAttempt={kind:task.kind,code:task.code,day,at:dispatchAt};
       let receiptAt=null,admitted=false,deferredReason=null,historyReceipt=null,reasonCode=null,checkFailure=null;

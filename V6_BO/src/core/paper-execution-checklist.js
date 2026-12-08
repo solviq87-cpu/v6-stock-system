@@ -8,6 +8,7 @@ const {aShareCalendarDate} = require('./a-share-calendar');
 const {validatePlan, paperExecutionScore} = require('./paper-decision-plan');
 const {executionTimeOf} = require('./paper-fill-evidence');
 const observer = require('./paper-plan-observer');
+const {projectPaperDayActivity}=require('./paper-day-activity');
 
 const PROTOCOL = 'paper-execution-daily-report-v1', RULE_VERSION = 'original-paper-score-v1';
 const LABELS = Object.freeze({'not-planned':'未计划', frozen:'已冻结', 'waiting-condition':'待条件',
@@ -195,6 +196,7 @@ function buildPaperExecutionReport({day, now = Date.now(), plans = [], book, obs
     observations:sequenceFingerprint(observations.filter(row=>row.day===day).map(row=>row.fingerprint)),
     conditionalOrders:sequenceFingerprint(conditionalOrders.filter(order=>relevant.has(order.planId)).map(order=>({
       id:order.id,status:order.status,fill:order.fill||null,observations:order.observations||[]})))};
+  const dayActivity=projectPaperDayActivity({day,throughAt:closeAt(day),ledgerReadAt:sources.ledgerReadAt,book,items:checklist.items});
   const proof = {ledger:{source:'original-paper-ledger', revision:book.revision??null, fingerprint:book.fingerprint??null,
       receivedAt:sources.ledgerReadAt??now},
     plans:{source:'original-shortline-frozen-plans',revision:sources.archiveRevision??null,count:planFingerprints.length,fingerprint:evidence.plans},
@@ -202,8 +204,8 @@ function buildPaperExecutionReport({day, now = Date.now(), plans = [], book, obs
     conditionalOrders:{source:'original-paper-conditional-orders',revision:sources.conditionalRevision??null,
       count:conditionalOrders.filter(o=>relevant.has(o.planId)).length,fingerprint:evidence.conditionalOrders}};
   return {protocol:PROTOCOL, schemaVersion:1, ruleVersion:RULE_VERSION, account:'pool', day, closedAt:closeAt(day),
-    calculatedAt:now, inputFingerprint:digest({day,ruleVersion:RULE_VERSION,evidence,score}),
-    score, checklist, sources:proof, missing:checklist.missing, ...flags,
+    calculatedAt:now, inputFingerprint:digest({day,ruleVersion:RULE_VERSION,evidence,score,dayActivity:dayActivity.fingerprint}),
+    score, checklist, dayActivity, sources:proof, missing:checklist.missing, ...flags,
     note:'日报保存当次实际读取的原始证据；迟到成交或观察只追加新版本，不回填首次可知时间，不覆盖既有日报。'};
 }
 

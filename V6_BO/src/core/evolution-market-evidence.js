@@ -251,9 +251,14 @@ function financialEnvelopeVisible(value,asOf,{allowInvalidated=false}={}){
  return ['knownAt','receivedAt','recordedAt','availableAt','createdAt','observedAt','observedAtMs','capturedAt','decisionAt','asOf','publishedAt','updatedAt','publicationDate','updatedDate']
   .filter(key=>Object.hasOwn(value,key)).every(key=>{const at=instant(value[key],['publicationDate','updatedDate'].includes(key));return at!==null&&at<=asOf;});
 }
+// Explicitly supplied code and symbol aliases must describe the same security.
+function matchesFinancialCode(record,code){
+ if(!record||String(record.code||record.symbol)!==String(code))return false;
+ return ['code','symbol'].every(key=>record[key]==null||String(record[key])===String(code));
+}
 function financialRecordMeta(record,code,at,{disclosure=false,allowInvalidated=false}={}){
  const received=receipt(record),available=instant(record?.availableAt),published=instant(record?.publishedAt)||instant(record?.publicationDate,true),updated=instant(record?.updatedAt)||instant(record?.updatedDate,true);
- if(!record||String(record.code||record.symbol)!==String(code)||!source(record)||isTest(record)||!allowInvalidated&&financialDeclarationIssue(record)||received===null||available===null||received>at||available>at||!hashOK(record.evidenceHash)||!safeText(record.revisionId,120))return null;
+ if(!matchesFinancialCode(record,code)||!source(record)||!financialEnvelopeVisible(record,at,{allowInvalidated})||received===null||available===null||received>at||available>at||!hashOK(record.evidenceHash)||!safeText(record.revisionId,120))return null;
  if(disclosure&&(published===null||updated===null||published>updated||updated>received||updated>available||record.reportDate&&(!dayOK(record.reportDate)||instant(record.reportDate)>published)))return null;
  return {source:source(record),recordedAt:received,availableAt:available,publishedAt:published,updatedAt:updated,reportDate:dayOK(record.reportDate)?record.reportDate:null,
   revisionId:safeText(record.revisionId,120),evidenceHash:record.evidenceHash,url:/^https:\/\/[^\s]+$/.test(record.url||'')?record.url:null};
@@ -262,12 +267,14 @@ function financialDisclosures({versions,archive={},code,asOf}){
  const accepted=[],clues=[],coverage=[],seen=new Map(),conflicts=new Set();
  const add=row=>{
   const key=row.category+'/'+row.id,prior=seen.get(key);
-  if(prior&&row.evidence.recordedAt===prior.evidence.recordedAt&&hash(row)!==hash(prior)){conflicts.add(key);return;}
-  if(!prior||row.evidence.recordedAt>prior.evidence.recordedAt)seen.set(key,row);
+  // Quarantine contradictions at the current receipt, but retain earlier
+  // conflicting rows for replay. A newer receipt supersedes an older conflict.
   accepted.push(row);
+  if(!prior||row.evidence.recordedAt>prior.evidence.recordedAt){seen.set(key,row);conflicts.delete(key);}
+  else if(row.evidence.recordedAt===prior.evidence.recordedAt&&hash(row)!==hash(prior))conflicts.add(key);
  };
  for(const version of versions.slice(0,1000)){
-  if(!version||isTest(version)||String(version.symbol||version.code)!==String(code))continue;
+  if(!matchesFinancialCode(version,code)||isTest(version))continue;
   for(const e of list(version.disclosures).slice(0,1000)){
    const category=disclosureType(e?.category),meta=financialRecordMeta(e,code,asOf,{disclosure:true,allowInvalidated:true}),description=safeText(e?.description||e?.title),id=safeText(e?.id,160);
    if(!meta||!id||!DISCLOSURE_TYPES.some(([type])=>type===category))continue;
@@ -310,17 +317,17 @@ function financialDisclosures({versions,archive={},code,asOf}){
    }
   }
  }
- const invalidations=[...seen.values()].filter(row=>row.invalidationReason);
+ const invalidations=[...seen].filter(([key,row])=>!conflicts.has(key)&&row.invalidationReason).map(([,row])=>row);
  const visible=[...seen].filter(([key,value])=>!conflicts.has(key)&&!value.invalidationReason).map(([,value])=>value).sort((a,b)=>b.evidence.recordedAt-a.evidence.recordedAt||a.id.localeCompare(b.id));
  const categories=DISCLOSURE_TYPES.map(([id,label])=>{const items=visible.filter(row=>row.category===id),unverified=[...new Map(clues.filter(row=>row.category===id).map(row=>[row.id,row])).values()],invalid=invalidations.filter(row=>row.category===id);return {id,label,status:items.length?'observed':unverified.length?'clues-only':'unknown',items,clues:unverified,missingReason:items.length?null:invalid.length?'原'+label+'披露已撤回或失效，不沿用历史值；不能据此断定无风险':'尚无当时已知、同股且可核对的'+label+'证据；不能据此断定无风险'};});
  return {categories,coverage:{observed:categories.filter(c=>c.items.length).length,total:categories.length},sourceCoverage:[...new Map(coverage.map(c=>[c.id,c])).values()],conflicts:[...conflicts].sort(),
-  revisions:accepted.sort((a,b)=>a.evidence.recordedAt-b.evidence.recordedAt||a.id.localeCompare(b.id)),invalidations,absenceIsNotNoRisk:true};
+  revisions:accepted.sort((a,b)=>a.evidence.recordedAt-b.evidence.recordedAt||a.id.localeCompare(b.id)||hash(a).localeCompare(hash(b))),invalidations,absenceIsNotNoRisk:true};
 }
 const VALUATION_FIELDS=[['peTtm','滚动市盈率','ratio','TTM'],['pb','市净率','ratio','latest-disclosed-book'],['dividendYieldPct','近12个月现金股息率','percent','trailing-12m-cash-dividend']];
 function financialValuation({versions,code,asOf}){
  const observations=[],conflicts=new Set(),byIdentity=new Map();
  for(const version of versions.slice(0,1000)){
-  if(!version||isTest(version)||String(version.symbol||version.code)!==String(code))continue;
+  if(!matchesFinancialCode(version,code)||isTest(version))continue;
   for(const row of list(version.valuationObservations).slice(0,1000)){
    const meta=financialRecordMeta(row,code,asOf,{allowInvalidated:true}),observed=instant(row?.observedAt),definition=VALUATION_FIELDS.find(([id])=>id===row?.metric),published=instant(row?.financialPublishedAt);
    const invalidationReason=financialDeclarationIssue(version)||financialDeclarationIssue(row);
@@ -338,7 +345,7 @@ function financialValuation({versions,code,asOf}){
    industryComparison:{status:'unknown',value:null,difference:null,premiumPct:null,reason:'缺少同期同口径行业样本及当时归属证据'}};
   if(!e)return base;
   const p=e.industry,received=receipt(p),available=instant(p?.availableAt),observed=instant(p?.observedAt),membership=instant(p?.membershipKnownAt);
-  if(!p||!source(p)||isTest(p)||financialDeclarationIssue(p)||!safeText(p.code,80)||!safeText(p.classificationVersion,120)||membership===null||membership>e.observedAt||received===null||received>asOf||available===null||available>asOf||observed!==e.observedAt||observed>received||observed>available||p.unit!==unit||p.basis!==basis||p.currency!==e.currency||p.priceBasis!==e.priceBasis||p.method!=='median'||!Number.isSafeInteger(p.sampleSize)||p.sampleSize<3||!finite(p.value)||!hashOK(p.evidenceHash)||!safeText(p.revisionId,120))return base;
+  if(!p||!source(p)||!financialEnvelopeVisible(p,asOf)||p.metric!==undefined&&p.metric!==id||!safeText(p.code,80)||!safeText(p.classificationVersion,120)||membership===null||membership>e.observedAt||received===null||received>asOf||available===null||available>asOf||observed!==e.observedAt||observed>received||observed>available||p.unit!==unit||p.basis!==basis||p.currency!==e.currency||p.priceBasis!==e.priceBasis||p.method!=='median'||!Number.isSafeInteger(p.sampleSize)||p.sampleSize<3||!finite(p.value)||!hashOK(p.evidenceHash)||!safeText(p.revisionId,120))return base;
   const meaningful=(id==='dividendYieldPct'?e.value>=0&&p.value>=0:e.value>0&&p.value>0);
   base.industryComparison={status:meaningful?'comparable':'not-comparable',industryCode:p.code,classificationVersion:p.classificationVersion,membershipKnownAt:membership,method:'median',sampleSize:p.sampleSize,
    value:p.value,difference:meaningful?round(e.value-p.value):null,premiumPct:meaningful&&p.value>0?round((e.value/p.value-1)*100):null,
@@ -382,7 +389,7 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
    // that same source cannot substitute for any current missing field.
    if(latest&&version?.features?.[key]?.source===latest.source)continue;
    const e=version?.features?.[key],meta=financialRecordMeta(e,code,at,{disclosure:true,allowInvalidated:true}),invalidationReason=versionIssue||financialDeclarationIssue(e);
-   if(version?.symbol===String(code)&&meta&&dayOK(e.reportDate)&&e.unit===unit&&(invalidationReason||finite(e.value)))fields[key]={...e,value:invalidationReason?null:e.value,recordedAt:meta.recordedAt,availableAt:meta.availableAt,...(invalidationReason?{invalidationReason}:{})};
+   if(version?.symbol===String(code)&&matchesFinancialCode(version,code)&&meta&&dayOK(e.reportDate)&&e.unit===unit&&(invalidationReason||finite(e.value)))fields[key]={...e,value:invalidationReason?null:e.value,recordedAt:meta.recordedAt,availableAt:meta.availableAt,...(invalidationReason?{invalidationReason}:{})};
   }
   for(const [key,e] of Object.entries(fields)){
    const old=features[key],id=e.evidenceId||e.evidenceHash;

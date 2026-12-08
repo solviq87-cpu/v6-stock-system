@@ -43,3 +43,41 @@ test('L29 alternate candidate signal containers cannot hide conflicting original
  }
  assert.equal(candidatePlanFromRow({code,researchSignal:first,signal:{...first},researchContext:{code}},{now:at}).signalId,'s1');
 });
+
+test('L07 declared member aliases and effective interval cannot authorize a mismatched stock',()=>{
+ const effective={members:ids,memberCodes:ids.slice().reverse(),memberSetHash:hash,memberCount:ids.length,effectiveFrom:at-2000,effectiveTo:at+1000};
+ const good=link(effective);assert.equal(good.multipleDomainSupport,true);assert.equal(good.sectorMembership.status,'declared-member-effective-unverified');
+ assert.equal(good.sectorMembership.providerVerified,false);assert.equal(good.sectorMembership.memberSetHash,hash);
+ for(const patch of [{members:['000001']},{securities:[code,'000001']},{memberCount:99},{memberSetHash:'f'.repeat(64)},
+  {effectiveFrom:at-500},{effectiveTo:at},{effectiveTo:'bad'},{effectiveFrom:'2026-11-31T10:00:00+08:00'}]){
+  const bad=link({...effective,...patch});assert.equal(bad.sectorStatus,'stale-or-invalid',JSON.stringify(patch));
+  assert.equal(bad.multipleDomainSupport,false);assert.equal(bad.sectorMembership.status,'invalid');assert.equal(bad.marketStatus,'observed-unverified');
+ }
+ const legacy=link();assert.equal(legacy.multipleDomainSupport,true);assert.equal(legacy.sectorMembership.status,'membership-unknown');
+ assert.equal(link({members:ids,effectiveTo:at+1000}).sectorMembership.status,'declared-member-time-unknown');
+});
+
+test('L09 rotation checks all constituent aliases and effective interval at the archived market frame',()=>{
+ const prepared=prepareSectorRotationResearch(rotation([{symbol:code,changePct:5}]),at);
+ const evidence={symbol:code,tradeDate:day,source:'declared-members',observedAt:at-1000,category:'concept',code:'GN1',name:'概念',
+  membershipProvider:'declared-members',classificationVersion:'v1',memberSetHash:hash,members:ids,effectiveFrom:at-600000,effectiveTo:at+1000};
+ const read=extra=>bindSectorRotationResearch(prepared,{symbol:code,asOf:at,sector:{...evidence,...extra}});
+ const good=read({memberCodes:ids.slice().reverse()});assert.equal(good.uniqueLeader,code);assert.equal(good.roleVerified,false);
+ assert.equal(good.membershipTimeStatus,'declared-member-effective-unverified');
+ for(const patch of [{memberCodes:[code,'000001']},{memberCount:99},{effectiveTo:at},{effectiveFrom:at-1000},{effectiveFrom:'bad'}]){
+  const bad=read(patch);assert.equal(bad.status,'unknown',JSON.stringify(patch));assert.notEqual(bad.uniqueLeader,code);
+ }
+});
+
+// A later frozen frame cannot move an older original constituent receipt forward.
+test('L09 an effective window must also cover the actual member observation before the frame',()=>{
+ const prepared=prepareSectorRotationResearch(rotation([{symbol:code,changePct:5}]),at),frame=prepared.observedAt;
+ const sector={symbol:code,tradeDate:day,source:'declared-members',observedAt:frame-1000,category:'concept',code:'GN1',name:'概念',
+  membershipProvider:'declared-members',classificationVersion:'v1',memberSetHash:hash,members:ids,effectiveFrom:frame-500,effectiveTo:at+1};
+ const read=extra=>bindSectorRotationResearch(prepared,{symbol:code,asOf:at,sector:{...sector,...extra}});
+ assert.equal(read({}).status,'unknown');
+ assert.equal(read({effectiveFrom:frame-2000}).uniqueLeader,code);
+ assert.equal(read({effectiveFrom:frame-2000,sourceTimestamp:frame-3000}).status,'unknown');
+ assert.equal(read({observedAt:frame+1000,effectiveFrom:frame-2000,sourceTimestamp:frame+1}).status,'unknown');
+ assert.equal(read({observedAt:frame+1000,effectiveFrom:frame-2000,sourceTimestamp:frame-1}).uniqueLeader,code);
+});

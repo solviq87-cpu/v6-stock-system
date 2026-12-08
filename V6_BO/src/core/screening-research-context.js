@@ -3,7 +3,7 @@
 // The scanner's original order, eligibility and immutable event identity stay intact.
 const {FLAGS}=require('./research-workspace-store');
 const {researchInstant}=require('./observed-market-timing');
-const {contextVisible}=require('../strategy/research-context-evidence');
+const {contextVisible,sectorMembershipWindow}=require('../strategy/research-context-evidence');
 const own=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
 const instant=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
@@ -90,7 +90,14 @@ function freezeContext(item,screenAsOf){
    // can otherwise turn a withdrawn source into an apparently usable one.
    for(const key of [...evidenceFlags,...evidenceClocks,'evidenceStatus','mode','closed','isClosed','quality','missingReason','missingReasons'])
     if(own(ref,key)&&!own(value,key))value[key]=copy(ref[key],'evidenceReferences.'+i+'.'+key);
-   const unusable=!contextVisible(ref,sourceAsOf)||evidenceFlags.some(k=>declaredTrue(value[k]))||unusableStatus(value.status)||unusableStatus(value.evidenceStatus)||
+   if(ref.kind==='sector')for(const key of ['effectiveFrom','effectiveTo'])
+    if(ref[key]!=null)value[key]=stamp(ref[key])??'invalid';
+   const invalidMembership=ref.kind==='sector'&&(ref.effectiveFrom!=null||ref.effectiveTo!=null)&&!sectorMembershipWindow(ref,{asOf:sourceAsOf}).valid;
+   if(invalidMembership){
+    value.reportedStatus=value.status;value.status='unknown';
+    if(context.sector)context.sector={status:'unknown',name:null,relativeStrength:null,source:null};
+   }
+   const unusable=invalidMembership||!contextVisible(ref,sourceAsOf)||evidenceFlags.some(k=>declaredTrue(value[k]))||unusableStatus(value.status)||unusableStatus(value.evidenceStatus)||
     ['simulation','simulated','synthetic','mock','fixture'].includes(value.mode)||
     typeof value.source==='string'&&['simulated','synthetic','mock','fixture'].includes(value.source.trim().toLowerCase())||
     ['retractedAt','supersededAt','invalidatedAt'].some(k=>value[k]!=null)||

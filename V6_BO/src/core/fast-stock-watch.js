@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {writePrivateSettings} = require('../server/settings-paths');
 const {isProxy}=require('node:util').types;
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 
 const MAX_WATCH = 20;
 const isWatchCode = code => typeof code === 'string' && /^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(code);
@@ -18,23 +19,20 @@ function validCondition(value) {
 }
 function createFastStockWatch(file) {
   function read() {
-    let descriptor;
-    try {
-      descriptor = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
-      const stat = fs.fstatSync(descriptor);
-      if (!stat.isFile() || stat.size > 8192 || (stat.mode & 0o077)) throw Error('invalid watch file');
-      const { schemaVersion, items } = JSON.parse(fs.readFileSync(descriptor, 'utf8'));
-      if (schemaVersion !== 1 || !Array.isArray(items) || items.length > MAX_WATCH ||
-          items.some(item => !isWatchCode(item?.code) || typeof item.name !== 'string' || item.name.length > 50) ||
-          items.some(item => item.condition !== undefined && !validCondition(item.condition)) ||
-          new Set(items.map(item => item.code)).size !== items.length) throw Error('invalid watch list');
-      return items.map(({ code, name, condition }) => ({ code, name, ...(condition ? {condition} : {}) }));
-    } catch (error) {
-      if (error.code === 'ENOENT') return [];
-      throw error;
-    } finally {
-      if (descriptor !== undefined) fs.closeSync(descriptor);
-    }
+    // An absent initial file is an empty list. A disappearing/replaced file
+    // after that observation is a failed read, not an empty authoritative list.
+    let initial;
+    try { initial=fs.lstatSync(file,{bigint:true}); }
+    catch(error){if(error.code==='ENOENT')return [];throw error;}
+    if(!initial.isFile()||initial.isSymbolicLink()||initial.size>8192n||(initial.mode&0o077n))throw Error('invalid watch file');
+    const {data,stat}=readBoundedJsonEvidence(file,{maxBytes:8192,localOnly:true,rejectPublic:true});
+    if((stat.mode&0o077n)!==0n||stat.dev!==initial.dev||stat.ino!==initial.ino||stat.size!==initial.size||stat.mtimeNs!==initial.mtimeNs||stat.ctimeNs!==initial.ctimeNs)throw Error('invalid watch file identity');
+    const {schemaVersion,items}=data;
+    if(schemaVersion!==1||!Array.isArray(items)||items.length>MAX_WATCH||
+       items.some(item=>!isWatchCode(item?.code)||typeof item.name!=='string'||item.name.length>50)||
+       items.some(item=>item.condition!==undefined&&!validCondition(item.condition))||
+       new Set(items.map(item=>item.code)).size!==items.length)throw Error('invalid watch list');
+    return items.map(({code,name,condition})=>({code,name,...(condition?{condition}:{})}));
   }
 
   function set(code, enabled, officialName, condition) {

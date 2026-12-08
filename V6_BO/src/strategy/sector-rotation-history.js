@@ -184,7 +184,7 @@ function evaluateSectorRotation(records,{tradeDates,asOf=Date.now()}={}){
 }
 
 // Strict opt-in phase projection from the original frozen rotation archive.
-const {contextVisible,contextFresh}=require('./research-context-evidence');
+const {contextVisible,contextFresh,sectorMembershipEvidence}=require('./research-context-evidence');
 const {researchInstant}=require('../core/observed-market-timing');
 const phaseContexts=new WeakSet();
 const phaseFlags=()=>({researchOnly:true,canTrade:false,canNotify:false,weightsChanged:false,effectVerified:false,mainlineVerified:false});
@@ -238,15 +238,18 @@ function bindSectorRotationResearch(prepared,{symbol,sector,asOf}={}){
   typeof sector.source!=='string'||!sector.source.trim())return phaseUnknown('unbound-sector-membership');
  const row=prepared.phases.find(x=>x.category===sector.category&&x.code===sector.code&&x.memberSetHash===sector.memberSetHash&&x.name===sector.name);
  if(!row)return phaseUnknown('unmatched-frozen-sector-identity');
- const declaredMembers=sector.members!==undefined&&sector.members!==null;
- const membershipMatches=declaredMembers&&memberHash(sector.members)===row.memberSetHash&&sector.members.includes(symbol);
+ const proof=sectorMembershipEvidence(sector,{symbol,asOf,observedAt:prepared.observedAt,minMembers:5});
+ if(!proof.valid)return phaseUnknown(proof.reason);
+ const declaredMembers=proof.members!==null;
+ const membershipMatches=declaredMembers&&proof.memberSetHash===row.memberSetHash;
  // A hash or selected-security alias alone does not prove the leader belongs
  // to this membership. Legacy hash-only phase reads retain unknown stock role.
  if(declaredMembers&&!membershipMatches)return phaseUnknown('declared-membership-mismatch');
- const boundLeaders=membershipMatches&&row.leaders!==null&&row.leaders.every(x=>sector.members.includes(x.symbol))?row.leaders:null;
+ const boundLeaders=membershipMatches&&row.leaders!==null&&row.leaders.every(x=>proof.members.includes(x.symbol))?row.leaders:null;
  const uniqueLeader=boundLeaders?.length&&(boundLeaders.length===1||boundLeaders[0].changePct>boundLeaders[1].changePct)?boundLeaders[0].symbol:null;
  return {...row,leaders:boundLeaders,uniqueLeader,leaderMembershipStatus:boundLeaders!==null?'same-declared-frozen-membership':'unknown',status:'descriptive-unverified',tradeDate:prepared.tradeDate,observedAt:prepared.observedAt,quoteProvider:prepared.source,
   membershipProvider:prepared.membershipProvider,classificationVersion:prepared.classificationVersion,membershipDeclaredNotCertified:true,
+  membershipTimeStatus:proof.status,membershipEffectiveFrom:proof.effectiveFrom,membershipEffectiveTo:proof.effectiveTo,
   stockRole:boundLeaders!==null?(boundLeaders.some(x=>x.symbol===symbol)?'observed-leading-return':'other-observed-member'):'unknown',
   roleVerified:false,fundsAndRelations:prepared.relations.find(x=>x.category===row.category&&x.code===row.code)??null,
   holdingRiskReview:row.riskReview,...phaseFlags()};

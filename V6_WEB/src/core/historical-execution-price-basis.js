@@ -24,8 +24,10 @@ function assertDeclaredBasis(record){
   if(!adjustment||typeof adjustment!=='object'||Array.isArray(adjustment)||adjustment.mode!=='unadjusted')
    throw Error('历史模拟成交必须使用未复权价格：禁止前复权、后复权或未知 priceAdjustment');
   assertVendorBasis(adjustment.provider);
+  assertVendorBasis(adjustment.source);
  }
  assertVendorBasis(record.provider);
+ assertVendorBasis(record.source);
 }
 function assertUnadjustedExecutionPriceBasis(history){
  if(!history||typeof history!=='object'||Array.isArray(history))

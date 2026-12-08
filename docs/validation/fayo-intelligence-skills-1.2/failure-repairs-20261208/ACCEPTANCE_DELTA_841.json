@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta",
+  "date": "2026-12-08",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_842.json",
+  "activation": {
+    "pr": 841,
+    "merged": true,
+    "mergeCommit": "aba0e585aa50bc543d35bccf7e98fb7834b5a64b",
+    "exactHead": "a84f1201fd385ae95c4a88de4a55d2471d32a7f0",
+    "testedMergeCommit": "67047f0b2a3a60c8cb97e6ad8b019f8d0d34c358",
+    "testedTree": "bc574a3cfb0132badea7dee5ae7c39e1a22ed722",
+    "compareHeadToMergeFiles": 0,
+    "mergedOriginalPrs": [
+      841,
+      846,
+      848
+    ],
+    "checks": {
+      "native": {
+        "run": 47942004502,
+        "job": 147058197709,
+        "tests": 14968,
+        "pass": 14968,
+        "fail": 0
+      },
+      "browser": {
+        "run": 47942004651,
+        "job": 147057648951,
+        "reused": false,
+        "batch": "success",
+        "research36": "success",
+        "staticBrowser": "success",
+        "artifact": 16115409156
+      },
+      "commitCoverage": {
+        "run": 47942004373,
+        "job": 147057647731,
+        "conclusion": "success"
+      },
+      "pushSmoke": {
+        "run": 47941993962,
+        "conclusion": "success"
+      }
+    },
+    "reviews": 0,
+    "reviewThreads": 0
+  },
+  "summary": {
+    "denominator": 141,
+    "accepted": 81,
+    "remaining": 60,
+    "familyAccepted": {
+      "A": 38,
+      "B": 24,
+      "L": 19
+    },
+    "newIds": [
+      "L23"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "L23",
+      "accepted": true,
+      "assessment": "accepted-original-engineering",
+      "pr": 841,
+      "paths": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/stock-observation-queue.js",
+        "V6_BO/src/core/research-evidence-bundle.js",
+        "V6_BO/tests/stock-observation-pool-publication.test.js",
+        "V6_BO/tests/research-evidence-bundle.test.js"
+      ],
+      "finding": "Original four publishers plus three independent scanners; actual original native HTTP/private queue/durable bundle readback; TAP 12063-12064,13878-13889,13915-13922. Original target deduplication, source dates, no watch mutation, epoch/role and opt-in boundaries satisfied. Natural-day production separately uncertified per original #839 adjudication, no new condition.",
+      "remaining": "Production natural trading day and live source not certified; no deployment."
+    },
+    {
+      "id": "L24",
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "pr": 848,
+      "paths": [
+        "V6_BO/src/server/decision-center-background.js",
+        "V6_BO/tests/decision-center-background.test.js"
+      ],
+      "finding": "TAP 2320-2321 recheck needs-based candidate after async archive lookup; disappeared candidate no retry consumption.",
+      "remaining": "Full original authorized needs-based candidate-to-research positive trigger receipt remains; no external AI required."
+    },
+    {
+      "id": "L31",
+      "accepted": false,
+      "assessment": "partial-merged-remains-open",
+      "pr": 846,
+      "paths": [
+        "V6_BO/src/core/paper-day-activity.js",
+        "V6_BO/src/core/paper-execution-checklist.js",
+        "V6_BO/src/core/daily-trade-review.js",
+        "V6_BO/tests/paper-execution-reports.test.js"
+      ],
+      "finding": "TAP 9185-9186 durable dated paper report fill and reset-period collision, preserves denominator and ledger.",
+      "remaining": "Original complete account settlement/plan ownership and historical holdings receipt still missing."
+    }
+  ],
+  "unchanged": "All original IDs and scopes preserved; no production operation, fee, model/API authorization or external requests."
+}

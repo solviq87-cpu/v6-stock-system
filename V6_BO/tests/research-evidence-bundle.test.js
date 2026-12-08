@@ -208,3 +208,36 @@ test('submillisecond evidence time uses conservative availability and rejects ma
   assert.throws(()=>clock(at,()=>freeze(root,input({decisionAt:at,marketContext:{observedAt:stamp}}))),/校验/);
  const stamp='2026-12-02T10:30:00.550999+08:00';const valid=clock(at,()=>freeze(root,input({decisionAt:at,marketContext:{observedAt:stamp}})));assert.equal(valid.marketContext.observedAt,stamp);
 }));
+
+test('L23 durable stock pool origins retain original publisher and source day through research freeze and readback',()=>temporary(root=>{
+ const pools=['candidate-pool','trend-pool','yier','lianban','trendScan','steadyUp','ztPre'];
+ const original=clock(epoch+1000,()=>freeze(root,input()));
+ const receipts=[];
+ for(const pool of pools){
+  const trigger={kind:'stock-pool-publication',intentId:a,publishedAt:epoch-1000,
+   publication:{pool,tradeDate:'2026-01-02'},signalRefs:[],messageHash:null};
+  const frozen=clock(epoch+2000,()=>freeze(root,input({trigger})));
+  assert.deepEqual(frozen.trigger,trigger);assert.equal(frozen.canTrade,false);assert.equal(frozen.canNotify,false);
+  assert.equal(frozen.verifiedLive,false);assert.equal(frozen.decisionAt,epoch);
+  receipts.push({hash:frozen.hash,trigger});
+ }
+ assert.equal(new Set(receipts.map(r=>r.hash)).size,pools.length);
+ delete require.cache[require.resolve('../src/core/research-evidence-bundle')];
+ const restarted=require('../src/core/research-evidence-bundle');
+ for(const receipt of receipts)assert.deepEqual(restarted.readResearchEvidenceBundle(root,{symbol:'600001',provider:'eastmoney',hash:receipt.hash,asOf:epoch+2000}).trigger,receipt.trigger);
+ assert.equal(restarted.readResearchEvidenceBundle(root,{symbol:'600001',provider:'eastmoney',hash:original.hash,asOf:epoch+2000}).trigger,'push-attempt');
+}));
+
+test('L23 pool origin rejects missing or future clocks, unknown publisher, mixed push metadata and forged fields',()=>temporary(root=>{
+ const trigger={kind:'stock-pool-publication',intentId:a,publishedAt:epoch-1000,publication:{pool:'yier',tradeDate:'2026-01-02'},signalRefs:[],messageHash:null};
+ for(const bad of [
+  {...trigger,publishedAt:undefined},{...trigger,publishedAt:epoch+1},{...trigger,publication:undefined},
+  {...trigger,intentId:null},{...trigger,intentId:'fake'},{...trigger,publication:{pool:'unknown',tradeDate:'2026-01-02'}},
+  {...trigger,publication:{pool:'yier',tradeDate:'2026-02-30'}},{...trigger,publication:{pool:'yier',tradeDate:'2026-01-06'}},
+  {...trigger,publication:{pool:'yier',tradeDate:'2026-01-02',trusted:true}},
+  {...trigger,pushDecisionAt:epoch-1000},{...trigger,messageHash:b},
+  {...trigger,kind:'manual-research'},{...trigger,token:'private'},
+  {...trigger,signalRefs:[{code:'600001',type:'trend',ts:epoch-500}]}
+ ])assert.throws(()=>clock(epoch+1000,()=>freeze(root,input({trigger:bad}))),/校验/);
+ assert.equal(files(root,'receipts').length,0);
+}));

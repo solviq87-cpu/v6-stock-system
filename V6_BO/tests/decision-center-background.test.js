@@ -275,3 +275,36 @@ test('committed financial capture and later withdrawal notify once without makin
  now+=60000;archived=null;await worker.tick();assert.equal(events.length,2);assert.equal(events[1].available,false);assert.equal(worker.status().lastResult.status,'incomplete');
  now+=60000;await worker.tick();assert.equal(events.length,2);assert.equal(collections,1,'withdrawal does not bypass original retry cooldown');
 });
+
+test('L24 needs-based financial collection skips removed candidates after the original async archive lookup',async()=>{
+ let now=Date.parse('2026-11-25T10:00:00+08:00'),candidates=['600000','600001'],release,reads=0;const calls=[],lookups=[];
+ const missing=codes=>({validationByCode:Object.fromEntries(codes.map(code=>[code,{status:'ready',asOf:now,completedAt:now,expiresAt:now+1000}])),
+  byCode:{},missingByCode:Object.fromEntries(codes.map(code=>[code,'尚无已封存的原始财报回执']))});
+ const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+  session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>candidates,
+  readExistingFinancials:codes=>{reads++;lookups.push(codes.slice());return reads===1?new Promise(r=>{release=r;}):Promise.resolve(missing(codes));},
+  collectHistory:async()=>assert.fail('intraday must not start historical outcome collection'),
+  collectFinancials:async({code})=>{calls.push(code);return {ok:false};}});
+ const running=worker.tick();await new Promise(setImmediate);
+ candidates=['600001','600002'];release(missing(['600000','600001']));await running;
+ assert.deepEqual(calls,['600001']);assert.deepEqual(lookups,[['600000','600001']]);
+ assert.equal(worker.status().lastAttempt.code,'600001');
+ now+=60000;await worker.tick();assert.deepEqual(calls,['600001','600002']);
+ assert.deepEqual(lookups[1],['600002']);
+});
+
+test('L24 disappearing candidates do not consume a financial retry or start an unreviewed new code',async()=>{
+ let now=Date.parse('2026-11-25T10:00:00+08:00'),candidates=['600000'],release,reads=0;const calls=[];
+ const missing=codes=>({validationByCode:Object.fromEntries(codes.map(code=>[code,{status:'ready',asOf:now,completedAt:now,expiresAt:now+1000}])),
+  byCode:{},missingByCode:Object.fromEntries(codes.map(code=>[code,'尚无已封存的原始财报回执']))});
+ const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+  session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>candidates,
+  readExistingFinancials:codes=>++reads===1?new Promise(r=>{release=r;}):Promise.resolve(missing(codes)),
+  collectHistory:async()=>assert.fail('unexpected historical collection'),
+  collectFinancials:async({code})=>{calls.push(code);return {ok:false};}});
+ const running=worker.tick();await new Promise(setImmediate);
+ candidates=['600099'];release(missing(['600000']));assert.equal(await running,null);
+ assert.deepEqual(calls,[]);assert.equal(worker.status().lastAttempt,null);
+ candidates=['600000'];now+=60000;await worker.tick();
+ assert.deepEqual(calls,['600000']);
+});
