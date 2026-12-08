@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "originalWorkItem": "B02",
+  "scope": "原41 B02固定原候选范围的负向准入结案提案；非正向来源准入、非B03/B05验收、非正式台账。",
+  "basis": {
+    "originalTaskbook": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "line": 137,
+    "text": "B02 候选接口真实准入。只对确有增量价值且免费合规的未验证接口，按既有总预算做最小真实请求、字段/时点/样本与已有供应商对照、影子运行。接口失败如实阻塞，尊重冷却，不绕过权限，不反复试探。沿原网关复用，不增加并行请求/第二重试层。退出：实际回执和准入结论；失败接口不参与正式业务。",
+    "dispositionRuleLine": 116,
+    "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab"
+  },
+  "candidate": {
+    "baseline": "c3f72ff1896671830d1bc85a98fd8f25dfb6db22",
+    "baselineTree": "2d18197e04e5866adeb5a20ec042036a362f7b1f",
+    "decision": "propose-negative-admission-exit-for-original-fixed-candidate-scope",
+    "requiresManagerDecision": true,
+    "existingLedgerStatus": "pending",
+    "formalAcceptanceDelta": 0,
+    "originalLedgerUnchanged": true,
+    "interpretation": "原条款仅要求对已证明免费合规且确有独有价值的未验证接口执行请求/比较/影子运行。本次固定候选没有同时满足该前置条件者；不为取得正向结论重复请求或启用。既有13个实际一次性请求回执均有明确当前不准入结论，失败接口继续阻塞。若总管依据原要求认定必须另取得合格真实接口的比较及影子运行才允许整个B02结案，则保留B02 pending，不以本文件代签该条件。"
+  },
+  "inheritedEvidence": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "blob": "53bf2b7e93c05a38f8f445ff577780e825caea11",
+      "scope": "原13个实际HTTP请求回执；非原始响应字节重新采集"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json",
+      "blob": "50ea7f43f8d70e5187f4ec2d85b5335dc19b0e1c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json",
+      "blob": "ff51a675da2543aeb536aac9a341dd2a98d49a24"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+      "blob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json",
+      "blob": "7447c22f42bc4c9ca81ad8b54a317d79554a0aca"
+    },
+    {
+      "path": "V6_BO/src/core/data-source-lineage.js",
+      "blob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+    },
+    {
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "blob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+    },
+    {
+      "path": "V6_BO/config/data-source-catalog.json",
+      "blob": "33817eaee4ef039127b9624bbbc9ac9d3e74802d"
+    }
+  ],
+  "receiptAndDisposition": {
+    "retainedActualHttpRequests": 13,
+    "matchedReceiptHashTimeAndHttpStatus": 13,
+    "eachMaxAttempts": 1,
+    "http200": 12,
+    "http503": 1,
+    "failedInterface": "uplimit_hot",
+    "failedReceiptSha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+    "failedDisposition": "not-admitted-failed-probe",
+    "zzshareOriginalInterfaces": 68,
+    "allProductionAdmittedFalse": true,
+    "counts": {
+      "authorization-and-probe-pending": 53,
+      "not-admitted-failed-probe": 1,
+      "authorization-and-contract-pending": 11,
+      "excluded-zero-cost-scope": 2,
+      "authorization-pending": 1
+    },
+    "astockStaticFunctionPositions": 187,
+    "allNotAdmitted": true,
+    "allAuthorizationCostStorageUnknown": true,
+    "riskAware": "code-design-reference-only",
+    "qualifiedNewCandidateCountOnRetainedEvidence": 0,
+    "admittedNewSources": 0,
+    "decision": "deny-current-admission; prerequisites not evidenced; preserve candidate-specific missing conditions",
+    "sourceTerms": "Pinned zzshare README declares free initial token, anonymous access limits, VIP exceptions, MIT code licence; a-stock-data README Apache-2.0 and disclaimer. Neither establishes exact underlying data entitlement or continued zero-cost permission for intended use. No blanket claim of illegal data."
+  },
+  "actualProductionDiskReadback": {
+    "method": "Read three complete production files via existing read-only FAYO gateway. Execute exact production-disk lineage source in isolated JS with actual two JSON catalogues and only those two require paths allowed. No network or persistence API supplied. Gateway SHA256 receipts below; not full process loaded-source proof.",
+    "files": [
+      {
+        "path": "config/data-source-registry-2026.json",
+        "sha256": "437e4712a24214752380d240635fa4365b4f9f9a031d98f2c4a3927c6afe1e66",
+        "bytes": 46074
+      },
+      {
+        "path": "config/data-source-catalog.json",
+        "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+        "bytes": 2109
+      },
+      {
+        "path": "src/core/data-source-lineage.js",
+        "sha256": "e40e37b2761b633305d3581b98e1e27a2934a569071ab4f4754072e1c9bcd022",
+        "bytes": 6554
+      }
+    ],
+    "strictOriginalConsumer": [
+      {
+        "id": "zzshare",
+        "ok": false,
+        "reason": "UNRESOLVED_UPSTREAM",
+        "group": null,
+        "verifiedIndependent": false,
+        "canTrade": false
+      },
+      {
+        "id": "a-stock-data",
+        "ok": false,
+        "reason": "UNRESOLVED_UPSTREAM",
+        "group": null,
+        "verifiedIndependent": false,
+        "canTrade": false
+      },
+      {
+        "id": "risk-aware-trading-agents",
+        "ok": false,
+        "reason": "UNRESOLVED_UPSTREAM",
+        "group": null,
+        "verifiedIndependent": false,
+        "canTrade": false
+      }
+    ],
+    "routeCount": 122,
+    "autoEnableNewProviders": false,
+    "authorizedLiveFeedsVerified": 0,
+    "guardedResearchExistingOnly": [
+      "baostock",
+      "eastmoney-public-history"
+    ],
+    "candidateIdsRegistered": [],
+    "sourceSearch": {
+      "zzshareInSource": "V6_BO/src/core/market-request-governor.js",
+      "candidateHostOccurrences": [
+        "V6_BO/src/core/market-request-governor.js",
+        "V6_BO/tests/zzshare-supplier-isolation.test.js",
+        "V6_BO/tests/market-governor-classification-compat.test.js"
+      ],
+      "limits": "source search plus strict catalogue readback, not exhaustive live traffic proof"
+    }
+  },
+  "retainedBlockers": {
+    "B02": "No positive authorized source admission. If original B02 requires a positive live comparison despite no qualified candidate, retain blocked/pending; no new provider request authorized.",
+    "B03": "Same-scope new-source comparison and shadow evidence absent.",
+    "B05": "No approved new adapter and no formal consumer invocation."
+  },
+  "actions": {
+    "productionWrites": 0,
+    "newProviderRequests": 0,
+    "newTestFiles": 0,
+    "newTestCases": 0,
+    "newRuntimeFiles": 0,
+    "dependenciesAdded": 0,
+    "newFees": 0,
+    "devWrites": 0,
+    "officialLedgerChanges": 0
+  }
+}
