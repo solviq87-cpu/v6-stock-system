@@ -1,6 +1,6 @@
 'use strict';
 /** Read-only diagnostic for sector research evidence; never repairs missing data. */
-const {classifyQuoteTime}=require('./market-snapshot-quote-time');
+const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 function auditSectorResearchInputs(snapshot,membership,{asOf,maxQuoteAgeMs=300000}={}){
@@ -13,8 +13,8 @@ function auditSectorResearchInputs(snapshot,membership,{asOf,maxQuoteAgeMs=30000
   !membership||!Array.isArray(membership.sectors)||
   !Number.isSafeInteger(maxQuoteAgeMs)||maxQuoteAgeMs<1000||maxQuoteAgeMs>300000)
   return fail('invalid-input-contract');
- const ended=Date.parse(snapshot.retrievedAt||''),clock=asOf??ended;
- if(!Number.isSafeInteger(clock)||!Number.isSafeInteger(ended)||clock<ended||
+ const {originalRetrievedAt:ended,invalidStart}=snapshotCaptureWindow(snapshot),clock=asOf??ended;
+ if(!Number.isSafeInteger(clock)||!Number.isSafeInteger(ended)||invalidStart||clock<ended||
   clock-ended>600000||aShareCalendarDate(clock)!==snapshot.date||
   membership.tradeDate!==snapshot.date)
   return fail('inconsistent-snapshot-or-membership-date');
@@ -42,7 +42,7 @@ function auditSectorResearchInputs(snapshot,membership,{asOf,maxQuoteAgeMs=30000
   if(duplicates.has(symbol))continue;
   if(assigned.has(symbol))tally.classified++;else tally.unmapped++;
   if(mixed)continue;
-  const q=classifyQuoteTime(stock,{requestDate:snapshot.date,retrievedAt:clock,maxAgeMs:maxQuoteAgeMs});
+  const q=classifyQuoteTime(stock,{requestDate:snapshot.date,retrievedAt:clock,originalRetrievedAt:ended,maxAgeMs:maxQuoteAgeMs});
   if(q.quoteTimeStatus!=='recent-source-unverified'){
    if(stock.vendorQuoteAt===undefined||stock.vendorQuoteAt===null)tally.missingTime++;
    else tally.stale++;

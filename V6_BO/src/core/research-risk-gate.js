@@ -14,13 +14,20 @@ const riskFlags=['isST','suspended','halt','riskWarning','blocked','riskBlocked'
 const negativeFlags=['tradable','canOpen','currentSourceConfirmed'];
 const artificialFlags=['simulated','synthetic','fixture','mock','imported','readOnlyBackup'];
 const conflict=hasQuoteConflict;
+// A fresh receipt or a favorable rank cannot rehabilitate an explicitly
+// withdrawn original price, risk input or market-regime observation.
+const invalidationFlags=['retracted','withdrawn','revoked','invalidated','superseded','expired'];
+const invalidated=x=>invalidationFlags.some(k=>x?.[k]!=null&&x[k]!==false)||
+ invalidationFlags.some(k=>x?.[k+'At']!=null)||
+ ['quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>x?.[k]!=null)||
+ ['quoteStatus','quoteFreshness','freshness','evidenceStatus','status'].some(k=>typeof x?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|stale|future|not-realtime)$/i.test(x[k].trim()));
 const artificial=x=>artificialFlags.some(k=>x?.[k]===true)||/simulat|synthetic|fixture|mock|demo/i.test(typeof x?.source==='string'?x.source:'');
 const identityOK=x=>!!codeOf(x)&&(x.code==null||x.symbol==null||codeValue(x.code)===codeValue(x.symbol));
 const knownRisk=x=>riskFlags.some(k=>x[k]===true)||negativeFlags.some(k=>x[k]===false)||
  x.cap==='空仓'||x.decisionReview?.action==='sell'||(Number.isFinite(x.riskScore)&&x.riskScore>=85);
 const missingRisk=x=>[...riskFlags,...negativeFlags,...artificialFlags].some(k=>x[k]!==undefined&&typeof x[k]!=='boolean')||
  (x.riskScore!==undefined&&!scoreOK(x.riskScore))||
- (x.selectionEvidenceStatus!==undefined&&x.selectionEvidenceStatus!=='complete')||conflict(x)||artificial(x);
+ (x.selectionEvidenceStatus!==undefined&&x.selectionEvidenceStatus!=='complete')||conflict(x)||invalidated(x)||artificial(x);
 function groupRows(rows){
  const groups=new Map(),badCodes=new Set(),positions=new Map();
  const supplied=Array.isArray(rows)?rows:[];
@@ -40,7 +47,7 @@ function groupRows(rows){
 function sameRows(rows){return rows.length>0&&rows.every(row=>isDeepStrictEqual(rows[0],row));}
 function compatibleContext(value,snapshot){
  return record(value)&&(value.date===undefined||value.date===snapshot?.date)&&
-  (value.source===undefined||value.source===snapshot?.source)&&!conflict(value)&&!artificial(value);
+  (value.source===undefined||value.source===snapshot?.source)&&!conflict(value)&&!invalidated(value)&&!artificial(value);
 }
 // 保留各策略的原始引用与排序；同股冲突证据不能因去重而被隐藏。
 function candidateOrigin(c,inputPosition){
@@ -59,7 +66,7 @@ function compatibleCandidates(rows){
 function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], intersection={}, {requireOriginalQuoteTime=false}={}) {
  const originals=groupRows(snapshot?.stocks),joined=groupRows(intersection?.items),candidateGroups=groupRows(candidates);
  const snapshotReady=record(snapshot)&&dateOK(snapshot.date)&&typeof snapshot.source==='string'&&!!snapshot.source.trim()&&
-  !conflict(snapshot)&&!artificial(snapshot)&&Array.isArray(snapshot.stocks);
+  !conflict(snapshot)&&!invalidated(snapshot)&&!artificial(snapshot)&&Array.isArray(snapshot.stocks);
  const breadthReady=snapshotReady&&breadth?.usable===true&&breadth.decisionUsable!==false&&compatibleContext(breadth,snapshot);
  const regimeReady=snapshotReady&&regime?.usable===true&&compatibleContext(regime,snapshot)&&
   (regime.breadth===undefined||(regime.breadth?.usable===true&&compatibleContext(regime.breadth,snapshot)));
@@ -79,7 +86,7 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
   const risk=riskEvidence.some(knownRisk),riskUnknown=riskEvidence.some(missingRisk);
   const identityReady=!candidateGroups.badCodes.has(code)&&compatibleCandidates(rows);
   const scoreReady=scoreOK(c.finalScore)&&(match?.candidateScore===undefined||Object.is(match.candidateScore,c.finalScore));
-  const rawReady=!originals.badCodes.has(code)&&sameRows(raws)&&!conflict(observed)&&!artificial(observed)&&
+  const rawReady=!originals.badCodes.has(code)&&sameRows(raws)&&!conflict(observed)&&!invalidated(observed)&&!artificial(observed)&&
    (observed?.source===undefined||observed.source===snapshot?.source)&&
    Number.isFinite(observed?.pctChange)&&Math.abs(observed.pctChange)<=100;
   const matchReady=intersectionReady&&rawReady&&!joined.badCodes.has(code)&&sameRows(matches)&&

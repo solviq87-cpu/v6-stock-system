@@ -1,6 +1,7 @@
 'use strict';
 // Research diagnostics only. A sealed export is not independent source attestation.
 const {createHash}=require('node:crypto');
+const {isProxy}=require('node:util').types;
 const {createTradingCalendar}=require('./trading-calendar');
 const TARGETS=Object.freeze({ztToday:'当日收盘封板',ztNext:'下一交易日收盘封板',upNext:'下一交易日收盘涨幅大于零',up3Next:'下一交易日最高涨幅达到3%',netProfitAfterFill:'实际模拟成交后净盈利'});
 const POLICY=Object.freeze({minSamples:100,minDays:20,minClass:10,minBin:20,minBinDays:5,bins:10});
@@ -13,7 +14,7 @@ const day=x=>new Date(x+28800000).toISOString().slice(0,10);
 const close=d=>Date.parse(d+'T15:00:00+08:00');
 // Only explicit own data fields can supply evidence. Copy without invoking getters.
 function record(x){
- if(!x||typeof x!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(x)))return null;
+ if(!x||typeof x!=='object'||isProxy(x)||![Object.prototype,null].includes(Object.getPrototypeOf(x)))return null;
  const out=Object.create(null);
  for(const k of Reflect.ownKeys(x)){
   const d=Object.getOwnPropertyDescriptor(x,k);
@@ -22,7 +23,15 @@ function record(x){
  }
  return out;
 }
-const sourceFor=(x,scope)=>!!x&&x.scope===scope&&str(x.source)&&(scope==='test'||(scope==='formal'&&
+// Explicit source withdrawal or conflict is not a standard mature label or
+// a current market regime. Missing legacy flags remain compatible; affirmative
+// or ambiguous veto declarations fail closed without inventing a zero outcome.
+const adverseFlags=['retracted','withdrawn','sourceConflict','conflict','revoked','invalidated','superseded','expired'];
+const adverseEvidence=x=>adverseFlags.some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
+ adverseFlags.some(k=>Object.hasOwn(x,k+'At')&&x[k+'At']!=null)||
+ ['status','evidenceStatus','sourceStatus','freshness','quoteStatus'].some(k=>typeof x[k]==='string'&&
+  /^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|stale)$/i.test(x[k].trim()));
+const sourceFor=(x,scope)=>!!x&&x.scope===scope&&str(x.source)&&(scope==='test'||(scope==='formal'&&!adverseEvidence(x)&&
  ['synthetic','mock','testSample','isTest','demo','simulated','blackSwan','extreme','extremeMarket'].every(k=>!Object.hasOwn(x,k)||x[k]===false)&&
  !['test','demo','synthetic','fixture'].includes(x.sampleSet)&&['repeatable','replicable'].every(k=>!Object.hasOwn(x,k)||x[k]===true)&&
  !['教学样本','演示样本','黑天鹅','不可复制极端行情'].includes(x.quality)&&!/(?:fixture|synthetic|mock|demo|test)/i.test(x.source)));
@@ -46,7 +55,7 @@ function freezeRegimeEvidence(value,predictedAt,signalDay,scope){
  value=record(value);
  // A formal forecast cannot borrow a fixture or disputed regime label.
  assert(value&&sourceFor({...value,scope},scope)&&
-  ['retracted','withdrawn','sourceConflict','conflict','revoked'].every(k=>!Object.hasOwn(value,k)||value[k]===false)&&
+  !adverseEvidence(value)&&
   REGIMES.includes(value.regime)&&
   str(value.source)&&str(value.version)&&hex(value.fingerprint)&&ms(value.knownAt)&&
   value.knownAt<=predictedAt&&value.date===signalDay&&day(value.knownAt)===signalDay&&value.usable===true,

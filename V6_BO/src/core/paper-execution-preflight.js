@@ -5,6 +5,13 @@ const SYSTEMS = new Set(['fourteen', 'bazi', 'gpt', 'python']);
 const codeOK = v => typeof v==='string' && /^\d{6}$/.test(v);
 const dateOK = v => typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v+'T00:00:00Z')) && new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
 const flags=['suspended','tradable','atUpperLimit','atLowerLimit','complete','stale','sourceConflict','conflict','synthetic','mock','fixture','simulated'];
+// This is offline replay, so a dated historical price is not inherently bad.
+// But an explicitly revoked, conflicting or wrong-session receipt cannot
+// authorize even a hypothetical fill, including at the snapshot boundary.
+const negative=['retracted','withdrawn','revoked','invalidated','superseded','expired','sourceConflict','quoteSourceConflict','conflict'];
+const rejectedReceipt=value=>negative.some(k=>value?.[k]!=null&&value[k]!==false)||
+ negative.some(k=>value?.[k+'At']!=null)||['quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>value?.[k]!=null)||
+ ['status','quoteStatus','evidenceStatus','freshness'].some(k=>typeof value?.[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|stale|future)$/i.test(value[k].trim()));
 const n = v => (typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v)) ? Number(v) : null;
 // The same frozen price band must be checked again at the modeled fill.
 // Compare bounds directly so an exact 3% boundary is not lost to subtraction.
@@ -34,6 +41,7 @@ function preflightPaperExecution(plan, snapshot, account = {}) {
     else if (intent.side !== 'buy' || intent.status !== 'proposal-only') reason = '委托方向或状态无效';
     else if (intent.executionDate !== snapshot.asOf) reason = '委托日期与行情快照日期不一致';
     else if (!row) reason = '缺少当日行情';
+    else if (rejectedReceipt(snapshot)||rejectedReceipt(row)||['tradeDate','date'].some(k=>row[k]!=null&&row[k]!==snapshot.asOf)) reason = '行情证据失效或原交易日期冲突';
     else if (flags.some(k=>Object.hasOwn(row,k)&&typeof row[k]!=='boolean') ||
       ['sourceConflict','conflict','synthetic','mock','fixture','simulated'].some(k=>row[k]===true)) reason = '行情来源或状态标记冲突';
     else if (row.suspended === true) reason = '停牌';

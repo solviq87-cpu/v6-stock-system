@@ -43,3 +43,22 @@ test('date mismatch and future clock are rejected',()=>{
  x.membership.tradeDate='2026-11-10';
  assert.equal(audit(x.snapshot,x.membership,{asOf:now-1}).status,'blocked');
 });
+
+
+test('B06/L07 sector evidence cannot borrow a later review clock to repair a future-at-capture quote',()=>{
+ const x=sample();
+ for(const row of x.snapshot.stocks)row.vendorQuoteAt=now+1000;
+ const rejected=audit(x.snapshot,x.membership,{asOf:now+2000});
+ assert.equal(rejected.status,'blocked');assert.equal(rejected.tally.fresh,0);
+ assert.equal(rejected.metrics.freshMappedCoveragePct,0);
+ const good=sample();assert.equal(audit(good.snapshot,good.membership,{asOf:now+2000}).status,'observed-unverified');
+});
+
+test('B06/L07 sector snapshot refuses invalid original capture clocks instead of replacing them with read time',()=>{
+ for(const patch of [{startedAt:new Date(now+1).toISOString()},{startedAt:'unknown'},{retrievedAt:'2026-11-10 10:30:00+08:00'}]){
+  const x=sample();Object.assign(x.snapshot,patch);
+  assert.equal(audit(x.snapshot,x.membership,{asOf:now+2000}).status,'blocked');
+ }
+ const x=sample();x.snapshot.startedAt=new Date(now-1000).toISOString();
+ assert.equal(audit(x.snapshot,x.membership,{asOf:now+2000}).status,'observed-unverified');
+});
