@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "d2a78f7cf2ef10dc6526719bc2421fe23df2f7ef",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_ORIGINAL_SCOPE.json",
+  "originalTaskbooks": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+      "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+      "line": 62
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+      "blob": "54c3d9bba04a3ca288f9413d264e02e13d6456f4",
+      "line": 221
+    }
+  ],
+  "scopeRule": "原编号自身退出条件；工程与现场分开。不得把既有隔离运行、历史点样本当当前生产正常。仅追加原有证据绑定，不新增业务、测试、需求、费用或正式运行权限。",
+  "inheritedCI": {
+    "sourcePR": 881,
+    "mergedSource": "132a93e05120881d28efced2eefe0a961bef0d6c",
+    "exactHead": "b87895826be12930c5b6ccb81a1ab3cd05a02fbe",
+    "testedMerge": "7bf64c74e249f29551b247e605e8e7739d186b39",
+    "native": {
+      "run": 48089954315,
+      "job": 147561177558,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0,
+      "skipped": 0,
+      "conclusion": "success"
+    },
+    "browser": {
+      "run": 48089954413,
+      "job": 147560570200,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48089954384,
+      "conclusion": "success"
+    },
+    "basis": "本次实际读取已存在的完整作业日志、dev准确源码/原测试blob与#882既有正式登记；未重跑测试。"
+  },
+  "activation": {
+    "merged": false,
+    "currentFormal": {
+      "original141": 91,
+      "original41": 26,
+      "total": 117
+    },
+    "predecessors": [
+      883,
+      884,
+      885,
+      886
+    ],
+    "rule": "上述原PR正常原门禁合并生效并按原编号去重后，本登记必须按准确当前组合完成既有CI、浏览器及提交覆盖、正常合并dev并核对同树才计入；不提前计入。"
+  },
+  "summary": {
+    "denominator": 141,
+    "acceptedAfterThisAndPredecessors": 102,
+    "remainingAfterThisAndPredecessors": 39,
+    "original41": 26,
+    "totalAfterThisAndPredecessors": 128,
+    "newIds": [
+      "B33",
+      "L39"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "B33",
+      "acceptedCandidate": true,
+      "assessment": "original-disk-governance-scope",
+      "originalTarget": "建立容量监控、有效归档和安全清理，禁止误删历史、有效备份及生产数据。",
+      "finding": "原历史只读磁盘观测已记录256G总量、5.4G已用、249G可用、3%，data 312M、durable 420K；保留为历史点样本而非本轮现场。原host-audit实际Node OS/filesystem读取得到容量与可用字节，合法零与未知区别；原归档保持UTF-8 envelope/digest、150MiB+1实际序列化与分块回读，原归档与原配置、撤权、自选、账户、研究、候选、评价备份恢复已实际在隔离临时目录运行。原静态发布保留机制实际执行38次受控发布，32个快照上限内保留当前、回退前驱及加密legacy，并在篡改或无效备份时停止而不删除；受控回退读回一致。容量不足或不明先拒绝，保留原数据；原分块清单超限在写输出前拒绝。#879取消固定150MiB人工配额并保留技术边界，不能视为生产归档已恢复。",
+      "sourceBlobs": {
+        "V6_BO/deploy/windows-host/host-audit.js": "c3371f3d000727cb2e263f3b99db4d015e18047e",
+        "V6_BO/tests/fayo-h01-host-resources.test.js": "09e72ca031a5e11aeb314654d44e57063357d770",
+        "V6_BO/src/research/shortline-archive-capacity.js": "a483c7bb0b381e586e9d05b19433f8e4acb27e9d",
+        "V6_BO/src/research/shortline-archive-byte-pack.js": "bfef6dce9964c0cce4452100aa589c998ec0f0f7",
+        "V6_BO/tests/shortline-archive-capacity.test.js": "d7111eb2c5d2711bd278c28edf1ef4dc854a191a",
+        "V6_BO/tests/shortline-archive-byte-pack-extended.test.js": "d16bf9280aeaec88167380533ee5ba1de107fd7e",
+        "V6_BO/tests/cloud-persistence-restore-rehearsal.test.js": "538ea51ab00127e52ef9e9dadf2a4e5ad1574781",
+        "V6_BO/src/core/workbuddy-static-publisher.js": "9bd6f36764ad59b380e04db9d82da22422011608",
+        "V6_BO/tests/workbuddy-static-publisher.test.js": "5635cc1558dc224df4fdc993b1805b221cc71a86"
+      },
+      "nativeEvidence": [
+        {
+          "number": 253,
+          "title": "isolated drill consumes the real encrypted backup and original restore tools with measured local RPO/RTO"
+        },
+        {
+          "number": 258,
+          "title": "insufficient or unknown disk capacity rejects before creating plaintext or changing original inputs"
+        },
+        {
+          "number": 1814,
+          "title": "original backup restores configuration, revocations, watchlist, reconciled account, research, candidates and evaluation"
+        },
+        {
+          "number": 5050,
+          "title": "H01.9 real local Node OS and filesystem sample is read-only and bounded"
+        },
+        {
+          "number": 5069,
+          "title": "H02 actual archive writer preserves legacy envelope and returns committed capacity on no-op replay"
+        },
+        {
+          "number": 13395,
+          "title": "archive just beyond legacy 64 MiB is preserved without a whole-file allocation"
+        },
+        {
+          "number": 13396,
+          "title": "archive beyond former writer ceiling round-trips with fixed small buffers and bounded manifest"
+        },
+        {
+          "number": 13397,
+          "title": "native representation overflow and oversized part manifest fail before creating output"
+        },
+        {
+          "number": 13407,
+          "title": "archive beyond the removed 150 MiB quota can be serialized without changing the envelope"
+        },
+        {
+          "number": 13409,
+          "title": "large source stamp is bounded and reads exact bytes without rewriting the source"
+        },
+        {
+          "number": 14952,
+          "title": "retention rejects invalid backup files and preserves all evidence without a write"
+        },
+        {
+          "number": 14953,
+          "title": "more than 35 publications retain current, rollback predecessor and encrypted legacy within 32 backups"
+        },
+        {
+          "number": 14954,
+          "title": "retention halts on authenticated backup tampering rather than deleting it"
+        }
+      ],
+      "priorEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "https://github.com/solviq87-cpu/v6-stock-system/pull/879"
+      ],
+      "retainedBoundary": "仅原容量监控、有效归档和安全清理机制及历史实测证据；不宣称现生产长期增长已实测、全部历史完成实际生产恢复或#879已部署。全量生产回滚及保留运行期间新增数据属B49自身条件，不叠加至B33；B33保护历史及有效备份原条件保持。"
+    },
+    {
+      "id": "L39",
+      "acceptedCandidate": true,
+      "assessment": "original-data-anomaly-to-scheduling-linkage",
+      "originalTarget": "熔断、合法备用源切换、暂停不满足质量门禁的任务。",
+      "finding": "继承已正常合并#882中B08原故障切换证据及旧生产东财熔断、腾讯/同花顺无有效日线返回null的记录。原market-data-center默认真实请求共用原governor；原日线链在普通东财熔断时不启动东财传输，先腾讯、无数据再独立同花顺，全部无效返回null且熔断保持；明确供应商限制只允许合规独立来源且不绕过冷却，403禁止curl旁路、429 Retry-After跨别名持续阻断。原market-failover实际写入回执必须绑定持久数据，主源错误和畸形响应可继续原合格备用，不能把无效缓存标成功。既有原自动与手动复盘生产者在共享刷新失败时停止，不进入下游复盘，恢复后才允许明确重试；归档失败不刷新当前成功/缓存历史。此为数据异常到原调度、质量暂停和恢复的消费证据，不是单纯存在治理器。",
+      "sourceBlobs": {
+        "V6_BO/em.js": "9db88c9f56609cba0043fafe4a4e11f02405120d",
+        "V6_BO/src/core/market-request-governor.js": "5cac234eba9aa8c17dfbf1c328de30798439f068",
+        "V6_BO/src/core/market-failover.js": "4c46d77a942e3060b7539d946ce9e823dc7ba456",
+        "V6_BO/src/core/market-data-center.js": "0fb0c0602597338d8a2fe1c14f8578cd99444dca",
+        "V6_BO/tests/em-request-budget.test.js": "52839b4fe87c6703f0276f6c51303d4a8195085e",
+        "V6_BO/tests/phase4-market-failover-recovery.test.js": "23b3ffac8c02c40515e50e1f3a2f84c835657d34",
+        "V6_BO/tests/assistant-review-producer.test.js": "2c61aa2006b136e0ff8ba8a97d44e2293282fa67"
+      },
+      "nativeEvidence": [
+        {
+          "number": 668,
+          "title": "actual automatic review stops on a failed shared refresh and can explicitly retry after recovery"
+        },
+        {
+          "number": 669,
+          "title": "actual manual review stops on a failed shared refresh and can explicitly retry after recovery"
+        },
+        {
+          "number": 1982,
+          "title": "multi-source retry falls back with provenance isolation then labels stale cache"
+        },
+        {
+          "number": 2849,
+          "title": "ordinary Eastmoney Kline circuit selects Tencent without an Eastmoney wire start"
+        },
+        {
+          "number": 2850,
+          "title": "empty Tencent response during ordinary Eastmoney circuit selects independent THS"
+        },
+        {
+          "number": 2851,
+          "title": "both fallback sources empty: active EM circuit never reopens or duplicates requests"
+        },
+        {
+          "number": 2852,
+          "title": "explicit supplier restriction still stops the current Kline chain"
+        },
+        {
+          "number": 4093,
+          "title": "B34 actual curl 429 Retry-After persists and blocks native curl and absolute-name aliases without another wire request"
+        },
+        {
+          "number": 4094,
+          "title": "B34 real native 403 cannot activate the curl fallback and rejected logical work never increments physical attempts"
+        },
+        {
+          "number": 4368,
+          "title": "shared governor prevents a restricted source retry, allows independent backup and recovers at expiry"
+        },
+        {
+          "number": 5059,
+          "title": "H02 failed archive never refreshes current success or cached history"
+        },
+        {
+          "number": 9903,
+          "title": "a primary success receipt must bind its actual persisted data before recovering primary status"
+        },
+        {
+          "number": 9904,
+          "title": "busy, thrown and malformed primary replies do not abort the original fallback chain"
+        },
+        {
+          "number": 10517,
+          "title": "HTTP403 and rate limits never trigger retries or fallback to paid/login endpoints"
+        }
+      ],
+      "retainedBoundary": "原适用调度路径的正反向运行、原质量暂停与B08正式历史证据绑定；隔离请求不代表真实供应商供数恢复或授权新增来源，不发起外部调用，不绕过原限制；原实际生产及独立供应商权限、跨进程预算等自身编号继续保留。"
+    }
+  ],
+  "unchanged": "L07当前正向成分回执仍明确observed/imported-unverified，L27原独立受权审批和实际模拟账务、A43上游安全检查等仍保持待验，未降低标准。仅新增原台账续接JSON，不改业务、测试、配置、生产或权限；29项外部/自然条件不重复检查。"
+}
