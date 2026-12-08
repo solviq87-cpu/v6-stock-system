@@ -30,6 +30,10 @@ function auditSectorResearchInputs(snapshot,membership,{asOf,maxQuoteAgeMs=30000
  if(identities.size>snapshot.universeSize)return fail('snapshot-universe-count-conflict');
  for(const stock of snapshot.stocks){
   const symbol=stock?.code;
+  // Preserve every explicit mixed-provider diagnostic even when the identity
+  // is independently ambiguous; such a row can never count as coverage.
+  const mixed=stock?.source!==undefined&&stock.source!==snapshot.source;
+  if(mixed)tally.mixedSource++;
   if(typeof symbol!=='string'||!/^[0-9]{6}$/.test(symbol)||seen.has(symbol)){
    tally.duplicateSymbol++;continue;
   }
@@ -37,9 +41,7 @@ function auditSectorResearchInputs(snapshot,membership,{asOf,maxQuoteAgeMs=30000
   // An ambiguous identity cannot contribute its first row either.
   if(duplicates.has(symbol))continue;
   if(assigned.has(symbol))tally.classified++;else tally.unmapped++;
-  if(stock.source!==undefined&&stock.source!==snapshot.source){
-   tally.mixedSource++;continue;
-  }
+  if(mixed)continue;
   const q=classifyQuoteTime(stock,{requestDate:snapshot.date,retrievedAt:clock,maxAgeMs:maxQuoteAgeMs});
   if(q.quoteTimeStatus!=='recent-source-unverified'){
    if(stock.vendorQuoteAt===undefined||stock.vendorQuoteAt===null)tally.missingTime++;
