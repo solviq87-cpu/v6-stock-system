@@ -41,7 +41,7 @@ function identityCodes(item){
 }
 function knownMetadata(item,published,now){
  const times={};
- for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt','revokedAt','withdrawnAt','supersededAt']){
+ for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt','revokedAt','withdrawnAt','supersededAt','invalidatedAt','expiredAt']){
   if(!declared(item,key))continue;
   const t=timeOf(item[key],now);
   if(t===null||t<published)return null;
@@ -59,8 +59,9 @@ const negativeMetadata=item=>item.kind==='model-generated'||item.evidenceType===
  ['simulation','synthetic','mock','test','demo'].includes(item.mode)||
  ['source','provider','provenance','mode','dataMode','sampleSource'].some(k=>typeof item[k]==='string'&&
  /(?:^|[-_:/\.\s])(?:simulat(?:ed|ion)?|fixture|mock|synthetic|test|demo)(?:$|[-_:/\.\s])/i.test(item[k]));
-const revoked=item=>item.retracted===true||item.revoked===true||item.withdrawn===true||
- ['retracted','revoked','withdrawn','superseded'].includes(item.kind)||['retracted','revoked','withdrawn','superseded'].includes(item.status);
+const withdrawalFlags=['retracted','revoked','withdrawn','superseded','invalidated','expired'];
+const revoked=item=>withdrawalFlags.some(k=>item[k]===true)||
+ withdrawalFlags.includes(item.kind)||withdrawalFlags.includes(item.status);
 function documentKey(url,now){
  // Only the narrow CNINFO PDF path is accepted. Normalize case for identity
  // comparison, but never rewrite the supplied original link for display.
@@ -100,9 +101,9 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
   if(!title||!source||published===null||publicationFields(published).publishedAt===null&&!metadata?.knownAt||now-published>maxAgeDays*86400000||
     !key||!metadata||negativeMetadata(item)){unusableCount++;continue;}
   if(!groups.has(key))groups.set(key,[]);
-  const withdrawn=revoked(item)||['retractedAt','revokedAt','withdrawnAt','supersededAt'].some(k=>declared(item,k));
+  const withdrawn=revoked(item)||withdrawalFlags.some(k=>declared(item,k+'At'));
   const disputed=item.sourceConflict===true||item.conflict===true||['conflict','conflicting'].includes(item.status)||
-   ['sourceConflict','conflict','retracted','revoked','withdrawn'].some(k=>declared(item,k)&&typeof item[k]!=='boolean');
+   ['sourceConflict','conflict',...withdrawalFlags].some(k=>declared(item,k)&&typeof item[k]!=='boolean');
   groups.get(key).push({title,source,url,published,metadata,withdrawn,disputed});
  }
  for(const [key,group] of groups){
