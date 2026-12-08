@@ -395,3 +395,45 @@ test('L24 original server automatic worker permission is revoked before a suppli
  assert.equal(s.calls.length,1);assert.deepEqual(s.invalidated,[]);assert.deepEqual(s.events,[]);
  assert.equal(s.archives.has('600001'),false);
 });
+
+
+test('L24 removed live candidate cannot revive the in-flight original automatic worker even after reappearance',async()=>{
+ const {s,worker}=originalServerBackgroundFixture();
+ s.beforeCommit=async(payload,opts,permission)=>{
+  assert.equal(payload.symbol,'600001');
+  s.candidatePool=s.candidatePool.filter(row=>row.code!==payload.symbol);
+  s.trendPool=s.trendPool.filter(row=>row.code!==payload.symbol);
+  assert.equal(permission.authorize(),false,'the original worker commit permit loses candidate eligibility');
+  s.candidatePool.push({code:payload.symbol});
+  assert.equal(permission.authorize(),false,'a fresh selection cannot revive the prior revoked capture');
+  const denied=await require('../src/server/stock-observation-job').runStockObservationJob(payload,opts,permission);
+  assert.equal(denied.httpStatus,403);
+  assert.equal(denied.code,'WORKSPACE_AUTH_REVOKED');
+  return denied;
+ };
+ const result=await worker.tick();
+ assert.equal(result.status,'superseded');
+ assert.equal(worker.status().lastSuccessAt,null);
+ assert.equal(s.calls.length,1);assert.deepEqual(s.events,[]);assert.deepEqual(s.invalidated,[]);
+ assert.equal(s.archives.has('600001'),false);
+});
+
+test('L24 financial receipt already archived is not published as current success after candidate removal during readback',async()=>{
+ const now=Date.parse('2026-11-25T10:00:00+08:00'),code='600000',evidence=financialEvidence(code,now);
+ let codes=[code],release,reads=0,permission;const events=[];
+ const validation={status:'ready',asOf:now,completedAt:now,expiresAt:now+1000};
+ const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+  session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>codes,
+  readExistingFinancials:()=>++reads===1?Promise.resolve({validationByCode:{[code]:validation},byCode:{},
+   missingByCode:{[code]:'尚无已封存的原始财报回执'}}):new Promise(r=>{release=r;}),
+  collectHistory:async()=>assert.fail('not a historical outcome task'),
+  collectFinancials:async(payload,permit)=>{permission=permit;assert.equal(payload.code,code);assert.equal(permit.authorize(),true);
+   return {ok:true,result:{marketContext:{financials:evidence}}};},
+  onChange:event=>events.push(event)});
+ const running=worker.tick();await new Promise(setImmediate);
+ assert.equal(reads,2);assert.equal(typeof release,'function');
+ codes=[];release({validationByCode:{[code]:validation},byCode:{[code]:evidence},missingByCode:{}});
+ const result=await running;
+ assert.equal(result.status,'superseded');assert.equal(worker.status().lastSuccessAt,null);
+ assert.deepEqual(events,[]);assert.equal(permission.authorize(),false);
+});

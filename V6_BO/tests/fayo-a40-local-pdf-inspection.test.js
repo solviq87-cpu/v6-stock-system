@@ -128,3 +128,24 @@ test('A40 local inspection preserves wholly empty pages and exposes mixed-page m
  assert.deepEqual(warned.pages,[]);
  assert.ok(warned.manualReviewReasons.includes('PARSER_WARNING'));
 });
+
+
+test('A40 manual review projection checks scanned-page identity and text hash before presenting page evidence',()=>{
+ const {projectLocalPdfInspection}=require('../src/core/cninfo-document-import');
+ const original=P.decodeLocalPdfOutput(pdf,Buffer.from('first\f\f'),meta);
+ assert.deepEqual(projectLocalPdfInspection(original).ocrOrManualReviewPages,[2]);
+ for(const change of [
+  rows=>{rows[1].pageNumber=1;},
+  rows=>{rows[1].textHash='0'.repeat(64);},
+  rows=>{rows[1].text='hidden';rows[1].textHash=sha('hidden');},
+  rows=>{rows[0].status='text-empty-or-scanned';},
+  rows=>{delete rows[1];}
+ ]){
+  const bad=structuredClone(original);change(bad.pages);
+  assert.throws(()=>projectLocalPdfInspection(bad),/LOCAL_PDF_PAGE_RECEIPT_INVALID/);
+ }
+ const empty=P.decodeLocalPdfOutput(pdf,Buffer.from('\f'),meta);
+ assert.equal(projectLocalPdfInspection(empty).manualReviewRequired,true);
+ const badEmpty=structuredClone(empty);badEmpty.pages[0].textHash='0'.repeat(64);
+ assert.throws(()=>projectLocalPdfInspection(badEmpty),/LOCAL_PDF_PAGE_RECEIPT_INVALID/);
+});

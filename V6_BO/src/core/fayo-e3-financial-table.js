@@ -449,7 +449,7 @@ const disclosureHeadings=[
 function auditStatement(quote,knownAt){
  const out={stage:'context-only',auditOpinionType:null,auditPeriod:null,emphasisMatter:null,goingConcernUncertainty:null,
   auditConclusion:null,auditorFirmChange:null,statementCertification:'source-text-only'};
- const text=compactText(quote),year=/20\d{2}(?=年度)/.exec(text)?.[0];
+ const text=compactText(quote),years=[...new Set([...text.matchAll(/20\d{2}(?=年度)/g)].map(m=>m[0]))],year=years.length===1?years[0]:null;
  // A source-literal opinion is not a certified opinion or a regulatory finding.
  // Do not transfer a subsidiary's, planned, quoted or period-less declaration.
  if(!time(knownAt)||!year||Date.parse(year+'-12-31T23:59:59.999+08:00')>knownAt||
@@ -600,6 +600,34 @@ function reviewDisclosureSections(evidence,{knownAt,asOf},pages,local=false){
    if(!active||/^(?:证券代码|股票代码)[：:]|年度报告$|季度报告$/.test(trim))continue;
    if(active.excerpts.length>=8||raw.length>1200){truncated=true;active.excerptsTruncated=true;continue;}
    active.excerpts.push(ref);active.statements.push(statementStage(active.taskId,trim,{knownAt}));
+  }
+ }
+ // Audit statements can disagree on different lines of the same original
+ // section. Preserve each raw excerpt, but quarantine disputed typed fields
+ // instead of relying on arbitrary page order. A truncated section or explicit
+ // correction is not complete evidence for any opinion in that section.
+ for(const section of sections.filter(s=>s.taskId==='C01')){
+  const fields=['auditOpinionType','emphasisMatter','goingConcernUncertainty'];
+  const groups=new Map();
+  const corrected=section.statements.some(s=>/更正|重述|撤回|撤销|不属实|有误|转载|澄清|传闻/.test(s.quote));
+  for(const row of section.statements){
+   if(!row.auditPeriod?.year)continue;
+   for(const field of fields){
+    if(row[field]==null)continue;
+    const key=row.auditPeriod.year+':'+field;
+    if(!groups.has(key))groups.set(key,new Set());
+    groups.get(key).add(row[field]);
+   }
+  }
+  for(const row of section.statements){
+   let quarantined=false;
+   for(const field of fields){
+    if(row[field]==null)continue;
+    if(section.excerptsTruncated||corrected||groups.get(row.auditPeriod?.year+':'+field)?.size>1){
+     row[field]=null;quarantined=true;
+    }
+   }
+   if(quarantined)row.stage=section.excerptsTruncated?'context-only':'conflicting-source-words';
   }
  }
  // The original bounded section is the evidence scope. Mutually inconsistent
