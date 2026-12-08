@@ -1,0 +1,69 @@
+{
+  "originalId": "B06",
+  "base": "3196ff4b2ee65c3871f2653df45dac4062646c7c",
+  "source": "production read-only receipts, no supplier request",
+  "snapshot": {
+    "path": "stocks_snapshot.json",
+    "sha256": "df0f31b9070969bfcc517dfb566b888e5c494ac2212d4310f1ca9e0c23acb8d3",
+    "at": "2026-12-07T05:15:46.292Z",
+    "unique": 5576,
+    "duplicate": 0,
+    "extra": 0,
+    "missingQuoteAt": 5576,
+    "missingTradeDate": 5576,
+    "missingFunds": 5576,
+    "missingUnit": 5576,
+    "canTrade": 0,
+    "canNotify": 0
+  },
+  "roster": {
+    "sha256": "7062c1af8f47de00083be081a11dc4559de008824d9a724cbb556cd9d2e79b5e",
+    "knownAt": "2026-12-07T05:54:12.485Z",
+    "expected": 5581,
+    "missing": 5,
+    "subsequentHaltMatched": 4,
+    "unexplained": 1,
+    "retrospectiveOnly": true
+  },
+  "historicalCoverage": {
+    "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "externalVerified": false,
+    "SSE_SZSE": [
+      {
+        "code": "000001",
+        "rows": 60,
+        "expected": 60,
+        "sha256": "d578442252894795af1666edfa96d484d9838d2147e6b6d317d9da3474a983a2"
+      },
+      {
+        "code": "600519",
+        "rows": 95,
+        "expected": 96,
+        "sha256": "662f1576c1de6f8dba46d3ce4d04f9fd7d76ba7fb5357f6db99c05e75cc0f693"
+      },
+      {
+        "code": "603213",
+        "rows": 60,
+        "expected": 64,
+        "sha256": "e32c2aaf11f5986ce108a22eda4aa6d0e5e3c6fc48539bbf787d6612a6f04a74"
+      }
+    ],
+    "BSE": "not verified by calendar"
+  },
+  "fix": {
+    "firstBarBefore": 0,
+    "firstBarAfter": 100000,
+    "transportFixture": true,
+    "method": "close-times-volume-estimate",
+    "legacyProjection": [
+      null,
+      0
+    ],
+    "legacyInputUnchanged": true,
+    "rawAndDuplicateRejected": true
+  },
+  "formalAcceptance": false,
+  "ciPending": true,
+  "newCosts": 0,
+  "productionWrite": false
+}

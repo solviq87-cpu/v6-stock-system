@@ -37,7 +37,10 @@ function paginateKlineRows(rows,{n=60,end=''}={}){
   upper=lo;
  }
  const start=Math.max(0,upper-limit);
- const page=rows.slice(start,upper);
+ // Legacy caches can carry a placeholder zero amount on a traded bar.
+ // It is unknown, not a confirmed zero. Do not rewrite the source cache.
+ const page=rows.slice(start,upper).map(row=>
+  Number.isFinite(row.volume)&&row.volume>0&&row.amount===0?{...row,amount:null}:row);
  const hasMore=start>0&&page.length>0;
  return {rows:page,n:page.length,asOf:page.at(-1)?.date||null,
   hasMore,nextEnd:hasMore?dateKey(page[0].date):null};
