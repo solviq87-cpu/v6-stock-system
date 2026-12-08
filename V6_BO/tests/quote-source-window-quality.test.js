@@ -95,3 +95,18 @@ test('offline CLI accepts bounded evidence and refuses symlinks and oversized in
  assert.equal(run(link).status,2);
  fs.truncateSync(file,4*1024*1024+1);assert.equal(run(file).status,2);
 });
+
+
+test('B07 withdrawn diagnostic receipts never earn fresh-source coverage',()=>{
+ for(const patch of [{withdrawn:true},{quoteRevokedAt:base},{expired:true},{evidenceStatus:'retracted'},{quoteStatus:'SUPERSEDED'},{invalidated:'unknown'}]){
+  for(const scope of ['report','provider']){
+   const x=sample(),r=x.observations[0].report;
+   Object.assign(scope==='report'?r:r.sourceStatuses[0],patch);
+   assert.equal(audit(x).status,'blocked');
+  }
+ }
+ const valid=sample();valid.observations[0].report.sourceStatuses[0].retracted=false;
+ assert.equal(audit(valid).sourceCoverage[0].freshCoveragePct,100);
+ const conflict=sample();conflict.observations[0].report=report(expectedSlots[0],{priceBps:150});
+ assert.equal(audit(conflict).pair.alignedPriceDisagreements,1);
+});
