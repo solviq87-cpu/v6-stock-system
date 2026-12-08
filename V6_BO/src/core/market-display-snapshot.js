@@ -218,6 +218,13 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       const fields={};
       for(const key of MARKET_FIELDS) if(key in saved.fields &&
           (retained || ((!sourceDay || sourceDay===saved.day) && !populated(state[key])))) fields[key]=safe(saved.fields[key]);
+      // This display cache stores the original receipt clock, not the complete
+      // stock universe. Never pair a restored clock with another live generation
+      // or project that generation's rows as members of the frozen snapshot.
+      if(Object.hasOwn(fields,'stocksAt') && fields.stocksAt!==state.stocksAt) {
+        fields.stocksVersion=null;
+        fields.stocks=[];
+      }
       return {state:{...state,...fields},mood:retained?safe(saved.mood):mood,
         meta:{trading,isSnapshot:retained,snapshotRetained:retained,snapshotDay:saved.day,
           snapshotCapturedAt:saved.capturedAt,snapshotFieldDays:{...saved.fieldDays},snapshotSource:'last-valid-provider-quotes',marketFrozen:retained,canTrade:false}};

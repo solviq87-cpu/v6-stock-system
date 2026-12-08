@@ -241,3 +241,29 @@ test('malformed container withdrawal survives display persistence and restart wi
  assert.equal(restored.state.idxRt.items[0].price,3200);
  assert.equal(restored.meta.canTrade,false);
 });
+
+test('L01 a recovered display clock never borrows a different committed stock generation',t=>{
+ const h=fixture(t),store=h.open(),at=friday,version='a'.repeat(64),nextVersion='b'.repeat(64);
+ const row={code:'600001',price:10,quoteAt:at-1000,receivedAt:at-500,quoteSource:'tencent',quoteMode:'public-live-unverified',priceBasis:'unadjusted',canTrade:true,canNotify:true};
+ const initial={...market(),stocksAt:at,stocksVersion:version,stocks:[row],candidatePool:[{code:row.code,price:8,quoteAt:at-10000,priceBasis:'qfq'}]};
+ const first=store.select(initial,{trading:true,openDay:true});
+ assert.equal(first.state.stocksVersion,version);assert.equal(first.state.stocks,initial.stocks);
+ const actual=require('../src/core/dashboard-view').dashboardView(first.state,null,at);
+ assert.equal(actual.snapshotVersion,version);assert.equal(actual.rows[0].currentQuote.price,10);
+ h.setNow(at+10*60000);
+ const newerAt=at+9*60000,newer={...initial,stocksAt:newerAt,stocksVersion:nextVersion,
+  stocks:[{...row,price:99,quoteAt:newerAt-1000,receivedAt:newerAt-500}]};
+ for(const selected of [store.select(newer,{openDay:true}),h.open().select(newer,{openDay:true})]){
+  assert.equal(selected.meta.snapshotRetained,true);
+  assert.equal(selected.state.stocksAt,at);
+  assert.equal(selected.state.stocksVersion,null);
+  assert.deepEqual(selected.state.stocks,[]);
+  assert.equal(selected.state.candidatePool[0].price,8);
+  const frozen=require('../src/core/dashboard-view').dashboardView(selected.state,null,at+10*60000);
+  assert.equal(frozen.snapshotVersion,null);assert.equal(frozen.rows[0].currentQuote,null);
+ }
+ assert.equal(newer.stocksVersion,nextVersion);assert.equal(newer.stocks[0].price,99);
+ // A retained publication with the same actual receipt is still correctly identified.
+ const same=h.open().select(initial,{openDay:true});
+ assert.equal(same.state.stocksVersion,version);assert.equal(same.state.stocks,initial.stocks);
+});
