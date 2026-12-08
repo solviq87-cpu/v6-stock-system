@@ -1356,6 +1356,11 @@ test('local model auto-registration writes audited candidate once while holding 
  for(let i=0;i<56;i++){const e=episode(i),ff=path.join(dir,'f'+i+'.json'),rf=path.join(dir,'r'+i+'.json');fs.writeFileSync(ff,JSON.stringify(e.features));fs.writeFileSync(rf,JSON.stringify(e.report));entries.push({featuresFile:ff,reportFile:rf});}
  fs.writeFileSync(manifestFile,JSON.stringify({schemaVersion:1,episodes:entries}));const now=at(dates[60],'16:05:00');
  assert.equal(runShadowWorker({manifestFile,outputDir,now}).status,'shadow-updated');
+ // The original asynchronous registration deliberately seals the actual
+ // response-receipt wall clock. Keep this synthetic timeline consistent
+ // with the real completion clock rather than backdating the candidate.
+ let wallNow=now+1000;
+ t.mock.method(Date,'now',()=>wallNow);
  let calls=0,locked=false,onInference=null;const model='qwen3:4b',digest='a'.repeat(64);
  const server=http.createServer((req,res)=>{calls++;let body='';req.on('data',x=>body+=x);req.on('end',()=>{locked=fs.existsSync(path.join(outputDir,'.shadow-worker.lock'));res.setHeader('content-type','application/json');if(req.url==='/api/tags')return res.end(JSON.stringify({models:[{name:model,digest}]}));const p=JSON.parse(body),f=JSON.parse(p.messages[1].content).factors;const candidateWeights=Object.fromEntries(f.map(x=>[x.id,x.referenceCandidateWeight]));onInference?.();res.end(JSON.stringify({model,done:true,message:{role:'assistant',content:JSON.stringify({candidateWeights,rationale:'research'})}}));});});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
@@ -1386,7 +1391,8 @@ test('local model auto-registration writes audited candidate once while holding 
  // The endpoint and price/feature episodes are synthetic protocol fixtures.
  // No actual model accuracy, live prices or production promotion is claimed.
  assert.equal(registration.fingerprint,result.fingerprint);
- const waiting=runShadowWorker({manifestFile,outputDir,now,requirePreRegistration:true});
+ assert.equal(registration.registeredAt,wallNow);
+ const waiting=runShadowWorker({manifestFile,outputDir,now:wallNow,requirePreRegistration:true});
  assert.equal(waiting.status,'skipped-awaiting-post-prereg-signals');
  assert.equal(waiting.preregistrationFingerprint,registration.fingerprint);
  for(let i=61;i<66;i++){
@@ -1395,7 +1401,8 @@ test('local model auto-registration writes audited candidate once while holding 
   entries.push({featuresFile:ff,reportFile:rf});
  }
  fs.writeFileSync(manifestFile,JSON.stringify({schemaVersion:1,episodes:entries}));
- const checked=runShadowWorker({manifestFile,outputDir,now:at(dates[70],'16:05:00'),requirePreRegistration:true});
+ wallNow=at(dates[70],'16:05:00');
+ const checked=runShadowWorker({manifestFile,outputDir,now:wallNow,requirePreRegistration:true});
  assert.ok(['shadow-updated','shadow-retained','paused-shadow-decay'].includes(checked.status),checked.status);
  const reportFile=fs.readdirSync(outputDir).find(x=>x.startsWith('shadow-')&&x.includes(checked.fingerprint.slice(0,12)));
  assert.ok(reportFile);

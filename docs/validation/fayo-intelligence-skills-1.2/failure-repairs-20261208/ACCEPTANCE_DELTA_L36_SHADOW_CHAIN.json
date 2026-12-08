@@ -22,7 +22,7 @@
     "V6_BO/src/core/factor-research-agent.js": "91a7a5947ad17027ae67ba3ac596ee8a261d8be7",
     "V6_BO/src/core/research-problem-intake.js": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6",
     "V6_BO/src/core/model-forward-evaluation.js": "423800ed58fa701b4a7713cef98fb283855477db",
-    "V6_BO/tests/factor-shadow-evolution.test.js": "c8b440ccf8442b8c39fa63ed2f2c9fb0038d15f2",
+    "V6_BO/tests/factor-shadow-evolution.test.js": "bc8102b1204c898f3cfd3d4beb00665be6be8a31",
     "V6_BO/tests/factor-prereg-window-integrity.test.js": "58778867e78df12bbec3f3f0587dce3f30e9e681",
     "V6_BO/tests/fayo-r-research-problem-intake.test.js": "1ba4fa7fe0f32c71d78bae3d1de047fe25234cfe"
   },
@@ -103,10 +103,18 @@
     ]
   },
   "newRegression": {
-    "status": "syntax-parsed-native-not-run",
+    "status": "corrected-test-timeline-syntax-parsed-native-not-yet-run",
     "scope": "existing test extended; no runtime modification",
     "expected": "same model registration identity, five later matured holdout days, immutable archived evaluated weights, no production authority and no new hypothesis call",
-    "fixtureLimit": "loopback fake model response and synthetic feature/price episodes; no live LLM, actual market sample, profitable result, actual production shadow or independent real-world efficacy claim"
+    "fixtureLimit": "loopback fake model response and synthetic feature/price episodes; no live LLM, actual market sample, profitable result, actual production shadow or independent real-world efficacy claim",
+    "failedAttempt": {
+      "head": "3cb73a388313b8c29405a371977b766da0adb876",
+      "run": 48148645249,
+      "job": 147770168276,
+      "test": 3409,
+      "reason": "actual wall-clock model receipt was in December; synthetic holdout captures were earlier, original preregistration gate refused",
+      "fix": "test-only mock of actual Date.now with forward-moving fixture timeline; registration receipt asserted, no runtime gate relaxed"
+    }
   },
   "activation": {
     "merged": false,
