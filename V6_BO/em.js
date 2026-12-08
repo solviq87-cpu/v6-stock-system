@@ -1644,7 +1644,12 @@ async function fetchKlineTx(code, days = 95) {
   }));
   for (let i = 1; i < rows.length; i++) {
     rows[i].pct = +(((rows[i].close - rows[i - 1].close) / rows[i - 1].close) * 100).toFixed(2);
-    rows[i].amount = rows[i].volume * rows[i].close * 100;
+  }
+  // The original estimate does not require a prior bar. Include the first row.
+  for (const row of rows) {
+    const amount = row.volume * row.close * 100;
+    if (!Number.isFinite(amount)) return null;
+    row.amount = amount;
   }
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
   return { name: '', rows, src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
