@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "6c0a870ed16c46b5cab558b86925cdf93628025d",
+  "sourceTree": "4b013243d89ebf6438454b07fdcb6b0a354443b4",
+  "priorFormal": {
+    "original141": 109,
+    "original41": 26,
+    "total": 135
+  },
+  "activation": {
+    "condition": "仅在各自原编号的完整原范围证据经审核、新候选的必要门禁成功、正常合并dev且合并树与受测树一致后按唯一ID计数；不得预计候选，不认证生产现场。",
+    "merged": false
+  },
+  "inheritedCI": {
+    "sourcePR": 893,
+    "native": {
+      "run": 48123681859,
+      "job": 147681443487,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0
+    },
+    "browser": {
+      "run": 48123681997,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48123681700,
+      "conclusion": "success"
+    },
+    "basis": "实际读取已完成原CI作业日志，以下列精确TAP标题、编号及当前固定dev源码blob作证；未新增或执行业务测试。"
+  },
+  "changes": [
+    {
+      "id": "A27",
+      "acceptedCandidate": true,
+      "originalTaskbook": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+        "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+        "line": 46
+      },
+      "originalTarget": "watchlist-monitor：自选股监控。",
+      "assessment": "existing-local-watch-storage-monitor-and-original-condition-consumer",
+      "finding": "原有私有自选读写、条件保存和持久身份、容量20、行情总预算220和持仓优先。原真实server.js tick前缀隔离执行：自选300001进入实际请求，但不进入策略价格和公开市场覆盖；持仓耗尽容量时不抢占。原真实tick告警片段实际读取保存条件、仅允许请求且唯一合格的报价；撤回、读取失败、条件已变、重复及冲突报价、未请求和禁止提醒均不生成信号。原有私有文件读取拒绝越界、畸形、权限及符号链接；旧自选条目可编辑并验证阈值。A38仍保留自身提醒身份和通知边界。",
+      "sourceBlobs": {
+        "V6_BO/server.js": "22a8fe024554d208e0e6ad1df2999721229b4d03",
+        "V6_BO/src/core/fast-stock-watch.js": "f48e6e952b9270089ce72d63b7946aeeb521fb47",
+        "V6_BO/src/core/monitor-capacity.js": "36f41e1c21f9ab1c3ceb821192263543af1bd9b7",
+        "V6_BO/src/core/watch-condition-alert.js": "1cf5877537508a9b881044a3f5822be4f208a02e",
+        "V6_BO/tests/monitor-capacity.test.js": "6fc755bcd3e74e7a15ea7b342a1c5426583eded3",
+        "V6_BO/tests/fast-stock-watch-identity.test.js": "e9f23740d80d38df19b205852c38ea5b76cbaba6",
+        "V6_BO/tests/fayo-141-observation-boundaries.test.js": "bf81a23e803d4b1ca49bab2956e6886cb00ec80e"
+      },
+      "nativeEvidence": [
+        {
+          "number": 3446,
+          "title": "A27 actual tick admits only the still-saved condition and one requested quote after collection"
+        },
+        {
+          "number": 3469,
+          "title": "141-07 bounded private watch read rejects malformed bytes, permissions, symlinks and excessive size"
+        },
+        {
+          "number": 8503,
+          "title": "private watch uses spare capacity without entering strategy prices or public coverage"
+        },
+        {
+          "number": 8517,
+          "title": "A27 watch budget refuses malformed, duplicate and over-cap identities while keeping private quotes out of strategy"
+        },
+        {
+          "number": 3443,
+          "title": "A38 the same saved condition has one identity across JSON field order and journal restart"
+        },
+        {
+          "number": 3445,
+          "title": "A38 stable condition identity preserves the original quote and expiry gates"
+        },
+        {
+          "number": 8966,
+          "title": "legacy watch rows survive editing and invalid user thresholds are rejected"
+        },
+        {
+          "number": 8976,
+          "title": "a failed private watch update cannot certify its newer quote or leak the failure to public viewers"
+        }
+      ],
+      "retainedBoundary": "实际工程回归使用隔离输入和受控时间；不声称生产自然交易日、真实飞书接收或真实供应商供数已认证，不重复计A38或原41。"
+    },
+    {
+      "id": "B32",
+      "acceptedCandidate": true,
+      "originalTaskbook": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+        "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+        "line": 61
+      },
+      "originalTarget": "内存优化：限制并发、缓存、队列和子进程，防止积压及内存泄漏。",
+      "assessment": "existing-bounded-resource-admission-cache-queue-and-worker-lifecycle",
+      "finding": "原并发限制：原worker admission共享两个后台槽和独立风险槽，声明V8旧生代上限，真实嵌套工作线程共享原子槽，父线程停止回收子租约；不确定终止直到退出才释放，失效/未知或回拨资源样本不开放后台槽，实际本地OS/进程资源采样。缓存：原财务缓存最多60、批10，容量驱逐、挂起保护、关闭清空缓存及队列、迟到响应不发布；既有真实缓存测试验证串行批和容量。队列：原行情治理每供应商默认活动1、排队100、等待30秒；原观察队列1000条、总16MiB、单条8KiB及有限重试；既有作业验证容量、串行及有界等待。真实子进程及外部依赖边界：未审查可选SDK在启动子进程之前被拒绝；原sector H5 CLI隔离子进程有界状态/超时回执。分别保留工作线程与OS子进程区别。上述是具体既有防积压、防失控及释放措施，不将全部运行时RSS或长时零泄漏作为已测事实。",
+      "sourceBlobs": {
+        "V6_BO/src/server/worker-admission-budget.js": "4377150bae6d700cea109fde8238210fb12a2627",
+        "V6_BO/tests/worker-admission-budget.test.js": "f7cdf7b22f2d6fb4f8140faa442119aabac02196",
+        "V6_BO/src/server/decision-financial-cache.js": "d60814713715833df1a7cd1531d3da0272023538",
+        "V6_BO/tests/decision-financial-cache.test.js": "41214157188bf33b92e046998081aa42264752fc",
+        "V6_BO/src/core/market-request-governor.js": "5cac234eba9aa8c17dfbf1c328de30798439f068",
+        "V6_BO/tests/market-request-governor.test.js": "038a25c52623b22fc83e7383bf28e03b8e25b6af",
+        "V6_BO/src/core/stock-observation-queue.js": "a9a8ed44c45f43286a128e3d70a23d070cbf8bfd",
+        "V6_BO/tests/stock-observation-queue.test.js": "5cf796d85b4e4f3f03100cf080bd22a5639eb2a3",
+        "V6_BO/tests/sector-h5-evidence-readiness-cli.test.js": "3ba750458eb1f22c29ef58707ce843659645fd8a"
+      },
+      "nativeEvidence": [
+        {
+          "number": 2390,
+          "title": "new codes queue during an active flight and bounded batches remain strictly serial"
+        },
+        {
+          "number": 2394,
+          "title": "capacity pins pending work, limits input and allows later cache eviction without expanding workers"
+        },
+        {
+          "number": 2397,
+          "title": "close cancels queued and active work and does not publish any late result"
+        },
+        {
+          "number": 8300,
+          "title": "queue capacity and the 30s deadline bound work even if the active request hangs"
+        },
+        {
+          "number": 13960,
+          "title": "process guard is serial per queue and maxJobs bounds requests"
+        },
+        {
+          "number": 13975,
+          "title": "intent capacity is 1000, duplicates still reuse the archive at capacity"
+        },
+        {
+          "number": 14977,
+          "title": "two background declarations cannot consume the independent risk reservation"
+        },
+        {
+          "number": 14978,
+          "title": "uncertain termination retains admission until exit and a late stop cannot clear a reused slot"
+        },
+        {
+          "number": 14979,
+          "title": "real nested workers share the same admission and parent termination reclaims orphaned child leases"
+        },
+        {
+          "number": 14980,
+          "title": "simultaneous child admissions use atomic shared slots, not a budget per worker"
+        },
+        {
+          "number": 14981,
+          "title": "an unbound child cannot manufacture a new independent budget"
+        },
+        {
+          "number": 14983,
+          "title": "H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown"
+        },
+        {
+          "number": 14985,
+          "title": "H06 local resource probe uses only actual bounded OS/process readings"
+        },
+        {
+          "number": 14986,
+          "title": "H06 opt-in adaptive budget limits new background work without borrowing risk slot"
+        },
+        {
+          "number": 14987,
+          "title": "adaptive admission limits background workers when a previously normal resource probe becomes unknown"
+        },
+        {
+          "number": 14988,
+          "title": "adaptive admission clock regression cannot leave two background slots available"
+        },
+        {
+          "number": 14989,
+          "title": "adaptive admission resets recovery window on intermediate memory and missing observations"
+        },
+        {
+          "number": 2235,
+          "title": "unreviewed optional SDK collector is blocked before launching any subprocess"
+        },
+        {
+          "number": 13123,
+          "title": "real child process gives one bounded JSON status without revealing private input"
+        }
+      ],
+      "retainedBoundary": "工程资源上限、队列和具体释放路径已存在；不认证生产长时RSS、峰值或全进程零泄漏。如B32自身仍缺适用业务子进程的运行限额或实际泄漏防护证据，保留未结案，不以CLI一个例子替代所有适用子进程。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "A27",
+      "B32"
+    ],
+    "candidateIncrement": 2,
+    "conditionalFormal141": 111,
+    "conditionalCombined": 137,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}
