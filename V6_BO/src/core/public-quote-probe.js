@@ -24,16 +24,24 @@ function projectProbe(input, now = Date.now()) {
   options(input.code, input.sources.map(s => s?.id));
   const sources = input.sources.map(s => {
     if (!['ok', 'stale-or-invalid', 'unavailable'].includes(s.status)) throw Error('来源状态无效');
-    let q = null;
+    let q = null, receivedAt = null;
     if (s.status === 'ok') {
       const snap = s.snapshot;
       if (!snap || snap.provider !== s.id || snap.schemaVersion !== 1 || !safeClock(snap.observedAt) ||
           snap.observedAt > input.generatedAt || !Array.isArray(snap.quotes) || snap.quotes.length !== 1) throw Error('快照来源或数量无效');
       q = quote(snap.quotes[0], input.code, now);
       if (q.timestamp > snap.observedAt) throw Error('报价时间晚于采集');
+      receivedAt = snap.observedAt;
+      if (Object.hasOwn(s,'receivedAt') && s.receivedAt !== receivedAt) throw Error('采集时点声明冲突');
     } else if (s.status === 'stale-or-invalid') {
       q = quote(s.lastQuote, input.code, now);
       if (q.timestamp > input.generatedAt) throw Error('报价时间晚于检查');
+      // Legacy dated snapshots may lack a per-provider receipt. Keep it unknown;
+      // the final batch clock is not evidence of when that response arrived.
+      if (s.receivedAt != null) {
+        if (!safeClock(s.receivedAt) || s.receivedAt < q.timestamp || s.receivedAt > input.generatedAt) throw Error('历史报价接收时点无效');
+        receivedAt = s.receivedAt;
+      }
     } else if (s.snapshot || s.lastQuote) throw Error('失败来源不能携带有效报价');
     // A recent vendor timestamp does not make a halted stock tradable.
     // Preserve the validated underlying trading state rather than masking it.
@@ -41,7 +49,7 @@ function projectProbe(input, now = Date.now()) {
     const fresh = s.status==='ok' && normalTrading && now - q.timestamp <= 15000 && input.generatedAt-q.timestamp<=15000;
     const status = !q ? 'unavailable' : !normalTrading ? 'dated-snapshot' :
       fresh ? 'fresh-unverified' : 'dated-snapshot';
-    return { id: s.id, status, quote: q ? { ...q,
+    return { id: s.id, status, receivedAt, quote: q ? { ...q,
       status: normalTrading ? 'market-state-unverified' : q.status, quoteAt: q.timestamp,
       quoteTime: new Date(q.timestamp).toISOString(), freshness: fresh ? 'within-15-seconds-unverified' : 'not-realtime' } : null,
       ...(!q ? summarizePublicQuoteFailure(s) : {}) };
@@ -65,7 +73,7 @@ async function probePublicQuotes({ code, providers = ['tencent', 'eastmoney'], t
     if (s.status === 'unavailable') return s;
     try {
       const q = quote(s.snapshot?.quotes?.[0] || s.lastQuote, code, generatedAt);
-      const observedAt = s.snapshot?.observedAt ?? generatedAt;
+      const observedAt = s.snapshot?.observedAt ?? s.receivedAt ?? generatedAt;
       if (q.timestamp > observedAt || observedAt > generatedAt) throw Error('time');
       return s;
     } catch { return { id: s.id, status: 'unavailable', error: '证券、原始时点或报价结构无效', failureKind: 'invalid-quote-evidence' }; }
