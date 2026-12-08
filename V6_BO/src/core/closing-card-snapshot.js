@@ -180,6 +180,11 @@ function selectPayload(kind, value, capturedAt) {
   if (value.dashboard) {
     const {indices, ...dashboard} = value.dashboard;
     fields.dashboard = pick(dashboard, DASHBOARD_FIELDS);
+    // The frozen dashboard owns its observedAt/version pair. Legacy or
+    // inconsistent receipts must not inherit the current dashboard's version.
+    const at=fields.dashboard.observedAt,version=dashboard.snapshotVersion;
+    fields.dashboard.snapshotVersion=Number.isSafeInteger(at)&&at>0&&at<=capturedAt&&
+      fields.stocksAt===at&&typeof version==='string'&&/^[a-f0-9]{64}$/.test(version)?version:null;
     if (Array.isArray(indices)) {
       // Check the unsanitized observation against its own capture cutoff. A
       // future tick or malformed clock must not become credible on restart.

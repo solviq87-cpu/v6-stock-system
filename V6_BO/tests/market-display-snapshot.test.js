@@ -241,3 +241,76 @@ test('malformed container withdrawal survives display persistence and restart wi
  assert.equal(restored.state.idxRt.items[0].price,3200);
  assert.equal(restored.meta.canTrade,false);
 });
+
+test('L01 original saved stock receipt retains its generation without borrowing a later universe or rewriting historical cards',t=>{
+ const h=fixture(t),at=friday,version='a'.repeat(64),newVersion='b'.repeat(64);
+ const old={...market(),stocksAt:at,stocksVersion:version};
+ const store=h.open();
+ const live=store.select(old,{trading:true,openDay:true});
+ assert.equal(live.state.stocksVersion,version);
+ assert.equal(live.state.stocks,old.stocks);
+ const saved=JSON.parse(fs.readFileSync(h.file,'utf8'));
+ assert.deepEqual(saved.stockPublication,{at,version});
+ assert.equal(Object.hasOwn(saved.fields,'stocks'),false);
+ h.setNow(sunday);
+ const newer={...old,stocksAt:at+10000,stocksVersion:newVersion,stocks:[{code:'600001',price:99,quoteAt:friday}]};
+ for(const current of [newer,{...newer,stocksAt:at},{...newer,stocksVersion:version},{}]){
+  const r=h.open().select(current,{openDay:false});
+  assert.equal(r.state.stocksAt,at);
+  assert.equal(r.state.stocksVersion,version);
+  assert.deepEqual(r.state.stocks,[]);
+  assert.equal(r.state.candidatePool[0].price,10);
+  assert.equal(r.meta.canTrade,false);
+ }
+ assert.equal(h.open().select(old,{openDay:false}).state.stocks,old.stocks);
+ assert.equal(newer.stocks[0].price,99);
+ assert.equal(newer.stocksVersion,newVersion);
+ for(const receipt of [undefined,{at:at+1,version},{at,version:'invalid'}]){
+  const legacy=structuredClone(saved);
+  if(receipt===undefined)delete legacy.stockPublication;else legacy.stockPublication=receipt;
+  fs.writeFileSync(h.file,JSON.stringify(legacy));
+  const r=h.open().select(newer,{openDay:false});
+  assert.equal(r.state.stocksVersion,null);
+  assert.deepEqual(r.state.stocks,[]);
+  assert.equal(r.state.candidatePool[0].price,10);
+ }
+});
+test('L01 same-session fill of another historical field cannot rebind the original stock receipt',t=>{
+ const h=fixture(t),at=friday,version='a'.repeat(64),store=h.open();
+ store.select({...market(),stocksAt:at,stocksVersion:version,trendPool:[]},{openDay:true,trading:true});
+ h.setNow(sunday);
+ const r=store.select({...market(),stocksAt:at+1000,stocksVersion:'b'.repeat(64)},{openDay:false});
+ assert.equal(r.state.stocksAt,at);
+ assert.equal(r.state.stocksVersion,version);
+ assert.equal(r.state.trendPool.length,1);
+ assert.deepEqual(r.state.stocks,[]);
+ assert.deepEqual(JSON.parse(fs.readFileSync(h.file,'utf8')).stockPublication,{at,version});
+});
+
+// Inherit #913's actual dashboard consumer assertions. The combined cache
+// now preserves the known original version, rather than falling back to null.
+test('L01 a recovered display clock never borrows a different committed stock generation',t=>{
+ const h=fixture(t),store=h.open(),at=friday,version='a'.repeat(64),nextVersion='b'.repeat(64);
+ const row={code:'600001',price:10,quoteAt:at-1000,receivedAt:at-500,quoteSource:'tencent',quoteMode:'public-live-unverified',priceBasis:'unadjusted',canTrade:true,canNotify:true};
+ const initial={...market(),stocksAt:at,stocksVersion:version,stocks:[row],candidatePool:[{code:row.code,price:8,quoteAt:at-10000,priceBasis:'qfq'}]};
+ const first=store.select(initial,{trading:true,openDay:true});
+ assert.equal(first.state.stocksVersion,version);assert.equal(first.state.stocks,initial.stocks);
+ const actual=require('../src/core/dashboard-view').dashboardView(first.state,null,at);
+ assert.equal(actual.snapshotVersion,version);assert.equal(actual.rows[0].currentQuote.price,10);
+ h.setNow(at+10*60000);
+ const newerAt=at+9*60000,newer={...initial,stocksAt:newerAt,stocksVersion:nextVersion,
+  stocks:[{...row,price:99,quoteAt:newerAt-1000,receivedAt:newerAt-500}]};
+ for(const selected of [store.select(newer,{openDay:true}),h.open().select(newer,{openDay:true})]){
+  assert.equal(selected.meta.snapshotRetained,true);
+  assert.equal(selected.state.stocksAt,at);
+  assert.equal(selected.state.stocksVersion,version);
+  assert.deepEqual(selected.state.stocks,[]);
+  assert.equal(selected.state.candidatePool[0].price,8);
+  const frozen=require('../src/core/dashboard-view').dashboardView(selected.state,null,at+10*60000);
+  assert.equal(frozen.snapshotVersion,version);assert.equal(frozen.rows[0].currentQuote,null);
+ }
+ assert.equal(newer.stocksVersion,nextVersion);assert.equal(newer.stocks[0].price,99);
+ // A retained publication with the same actual receipt is still correctly identified.
+ const same=h.open().select(initial,{openDay:true});
+ assert.equal(same.state.stocksVersion,version);assert.equal(same.state.stocks,initial.stocks);
+});
