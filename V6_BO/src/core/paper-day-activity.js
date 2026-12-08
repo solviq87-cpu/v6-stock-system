@@ -75,6 +75,9 @@ function projectPaperDayActivity({day,throughAt,ledgerReadAt,book,items=[]}={}){
        String(order.order.symbol)!==String(event.symbol)||order.order.side!==event.side||
        !['buy','sell'].includes(event.side)||!/^\d{6}$/.test(String(event.symbol))||
        original.quantity!==event.quantity||original.price!==event.price||original.fee!==event.fee||
+       // The account fingerprint does not include eventHashes. Reuse the original
+       // application request-hash contract for archived as well as active periods.
+       period.account.eventHashes[event.eventId]!==hash({orderId:event.orderId,fill:original,tradeDate:day})||
        original.date!==day||executionTimeOf(original)!==at||!integer(event.quantity)||event.quantity<=0||
        typeof event.price!=='number'||!Number.isFinite(event.price)||event.price<=0){excluded++;continue;}
     const item=event.side==='buy'&&!ambiguous.has(event.eventId)?refs.get(event.eventId):null;
