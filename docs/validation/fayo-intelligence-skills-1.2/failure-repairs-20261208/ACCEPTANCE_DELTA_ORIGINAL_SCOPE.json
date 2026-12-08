@@ -25,24 +25,26 @@
     "smokeRun": 48047423759
   },
   "activation": {
-    "registration": "候选，准确登记原必要门禁和正常合并dev后生效；#881 B06独立处理，不阻塞此5项。",
+    "registration": "候选，准确登记原必要门禁及正常合并dev后生效。#881已经按准确头完整门禁正常合并，B06实际回执已继承，和原五项在同一现有PR完成登记，不重复开发。",
     "merged": false,
     "currentFormal": {
       "original141": 85,
       "original41": 26,
       "total": 111
-    }
+    },
+    "priorSourceAdvance": "dev已合并#881至132a93e05120881d28efced2eefe0a961bef0d6c；原五项引用的历史源保持，B06单独绑定新已合并证据。登记PR准确新头/当前组合以实际门禁为准。"
   },
   "summary": {
     "denominator": 141,
-    "accepted": 90,
-    "remaining": 51,
+    "accepted": 91,
+    "remaining": 50,
     "familyAccepted": {
       "A": 39,
-      "B": 29,
+      "B": 30,
       "L": 22
     },
     "newIds": [
+      "B06",
       "B07",
       "B08",
       "B23",
@@ -53,6 +55,57 @@
     "additionalFees": 0
   },
   "changes": [
+    {
+      "id": "B06",
+      "accepted": true,
+      "originalTarget": "识别缺字段、空值、历史断层、单位错误和异常变化；缺失不得填零或伪造。",
+      "assessment": "original-completeness-detection-and-honest-recording",
+      "finding": "原生产只读快照5576唯一证券，对照稍后取得5581名册，回顾性缺5（后获停牌资料匹配4、1未知），重复及额外0；5576原报价时点、交易日、资金和单位缺失如实保留unknown，无交易及通知资格。真实沪深缓存连续性分别60/60、95/96、60/64，北交所日历未核不冒认。#881复用原成交额估算覆盖首根，正量旧零额读侧置null、合法双零保留、原档案不改。估算仍明确不是供应商真实额。原B06要求识别、记录和阻断伪造，不要求100%供数、B02/B04独立条件通过或生产部署。已有真实缺失及原门禁实证足够支持本项登记。",
+      "sources": [
+        "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/B06-actual-cache-evidence.json",
+        "V6_BO/em.js",
+        "V6_BO/src/core/kline-read-pagination.js",
+        "V6_BO/src/core/kline-source-continuity.js",
+        "V6_BO/tests/fayo-third-batch-kline.test.js"
+      ],
+      "evidenceBlob": "c91a8cc7e7a520859f0308dfd1e4db15d93669cc",
+      "mergedSource": {
+        "pr": 881,
+        "exactHead": "b87895826be12930c5b6ccb81a1ab3cd05a02fbe",
+        "base": "3196ff4b2ee65c3871f2653df45dac4062646c7c",
+        "testedMerge": "7bf64c74e249f29551b247e605e8e7739d186b39",
+        "mergeCommit": "132a93e05120881d28efced2eefe0a961bef0d6c",
+        "mergedAt": "2026-12-08T15:34:16Z",
+        "compareFilesBothDirections": [
+          0,
+          0
+        ],
+        "native": {
+          "run": 48089954315,
+          "job": 147561177558,
+          "tests": 15033,
+          "pass": 15033,
+          "fail": 0,
+          "skipped": 0,
+          "conclusion": "success"
+        },
+        "browser": {
+          "run": 48089954413,
+          "job": 147560570200,
+          "artifact": 16182572810,
+          "geometry": "success",
+          "research36": "success",
+          "staticBrowser": "success",
+          "conclusion": "success"
+        },
+        "commitCoverage": {
+          "run": 48089954384,
+          "job": 147560572999,
+          "conclusion": "success"
+        }
+      },
+      "retainedBoundary": "旧证据文件的ciPending/formalAcceptance是创建时历史状态；本登记追加真实合并回执，不改写历史。当前实际供数缺失、未知原时点、未核北交所日历等保持如实，不能把本项当作B02/B04或全系统生产正常。"
+    },
     {
       "id": "B07",
       "accepted": true,
@@ -180,10 +233,9 @@
   "remainingReview": {
     "atBaselineTotal": 71,
     "counts": {
-      "ready-registration": 5,
+      "ready-registration": 6,
       "external-or-natural-condition": 29,
-      "existing-evidence-binding-or-necessary-gap": 36,
-      "ready-after-existing-881-gates": 1
+      "existing-evidence-binding-or-necessary-gap": 36
     },
     "items": [
       {
@@ -316,8 +368,8 @@
       {
         "special": "141",
         "id": "B06",
-        "status": "ready-after-existing-881-gates",
-        "missing": "#881的原CI与正常合并是唯一当前待办；既有5576/5581真实范围、缺5（4后获停牌回执、1未知）、重复0、缺时点/单位与历史断层实证，允许真实缺失；不得附加B02/B04全通过或100%供数。"
+        "status": "ready-registration",
+        "evidence": "#881已于2026-12-08T15:34:16Z正常合并；实际原必要门禁全部通过，仅待本PR正式登记。"
       },
       {
         "special": "141",
@@ -609,5 +661,5 @@
       }
     ]
   },
-  "unchanged": "只登记证据和逐编号剩余条件，原41台账不变。不修改业务、测试、配置、生产、权限或新增费用；未实际发送、部署或进行交易。"
+  "unchanged": "本追加只修改本原台账续接文件，原41台账不变。不改业务、测试、配置、生产、权限或新增费用；不重新核验外部阻塞。正式数字以本PR正常合并生效为准。"
 }
