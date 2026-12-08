@@ -93,8 +93,9 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     const at=readClock();
     if(at===null)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
-    if(active?.code===code)return active.promise;
-    if(last?.code===code&&at<last.reuseUntil)return reuse(last.result,at);
+    // Never expose the original shared or cached receipt to a mutable caller.
+    if(active?.code===code)return structuredClone(await active.promise);
+    if(last?.code===code&&at<last.reuseUntil)return structuredClone(reuse(last.result,at));
     if(active||at<nextStart)return status(code,'rate-limited',at);
     nextStart=at+INTERVAL_MS;
     const faultMark=clockFaults;
@@ -106,7 +107,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
       return result;
     }).finally(()=>{active=null;});
     active={code,promise};
-    return promise;
+    return structuredClone(await promise);
   };
 }
 

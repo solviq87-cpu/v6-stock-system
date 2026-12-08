@@ -173,6 +173,7 @@ function fundsObservationView(row,now=Date.now()){
  const unsupportedSource=invalidBooleanFlags(row,['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])||
   !!source&&(/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||explicitlyOfflineLabel(source))||
   [row?.fundsMode,row?.fundsEvidenceStatus,row?.fundsStatus,row?.fundsFreshness].some(explicitlyOfflineLabel)||
+  (row?.fundsMode!=null&&(typeof row.fundsMode!=='string'||/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(row.fundsMode)))||
   ['simulated','mock','fixture','synthetic','imported','fundsSynthetic'].some(k=>row?.[k]===true);
  // A historical amount remains displayable; only the separately qualified
  // value can be consumed as current funds analysis. Never convert missing to 0.
