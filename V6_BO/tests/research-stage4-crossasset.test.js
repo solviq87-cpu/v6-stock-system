@@ -6,9 +6,18 @@ const {fixture,native,event,at}=require('./helpers/research-workspace-fixtures')
 const T=Date.parse('2026-01-05T07:00:00Z'),H=x=>S.digest(x),asOf=T+10*86400000;
 const ref=(extra={})=>({hash:H(extra),source:'declared-public-document',publishedAt:T-1000,receivedAt:T,...extra});
 const m=(value,extra={})=>ref({value,unit:'currency-per-fund-unit',currency:'CNY',symbol:'159915',valuationAt:T-2000,...extra});
-const etf=()=>({symbol:'159915',identity:ref({symbol:'159915'}),price:m(1.1),nav:m(1,{kind:'official-nav'}),shares:m(0,{unit:'fund-units'}),previousShares:m(10,{unit:'fund-units',valuationAt:T-86400000})});
+const etf=()=>({symbol:'159915',identity:ref({symbol:'159915'}),price:m(1.1),nav:m(1,{kind:'official-nav'}),shares:m(0,{unit:'fund-units',shareScope:'total'}),previousShares:m(10,{unit:'fund-units',shareScope:'total',valuationAt:T-86400000})});
 test('D04 same-valued NAV premium and explicit zero shares are distinct from flow',()=>{
  const r=R.etfReview([etf()],asOf).metrics.rows[0];assert.ok(Math.abs(r.premiumPct-10)<1e-10);assert.equal(r.shareChange,-10);assert.equal(r.realTimeFundFlow,null);assert.equal(r.netSubscriptions,null);assert.equal(r.valuationAt,T-2000);
+ assert.equal(r.shareChangeScope,'total');
+ // 159915 2026 Q2/Q3 issuer reports, §6: actual quantities; fixture clocks/hashes only.
+ const e=etf();e.shares=m(20615471290,{unit:'fund-units',shareScope:'total'});
+ e.previousShares=m(10746454936,{unit:'fund-units',shareScope:'exchange-listed',valuationAt:T-86400000});
+ let row=R.etfReview([e],asOf).metrics.rows[0];assert.equal(row.shareChange,null);assert.equal(row.shareChangeScope,null);assert.ok(Math.abs(row.premiumPct-10)<1e-10);
+ e.previousShares=m(10750023559,{unit:'fund-units',shareScope:'total',valuationAt:T-86400000});
+ row=R.etfReview([e],asOf).metrics.rows[0];assert.equal(row.shareChange,9865447731);assert.equal(row.shareChangeScope,'total');
+ delete e.shares.shareScope;delete e.previousShares.shareScope;
+ row=R.etfReview([e],asOf).metrics.rows[0];assert.equal(row.shareChange,null);assert.equal(row.shareChangeScope,null);
 });
 for(const defect of ['valuation','currency','unit','late-nav','missing-nav','no-currency','conflict'])test('D04 '+defect+' cannot create premium',()=>{
  const e=etf();if(defect==='valuation')e.nav.valuationAt--;
