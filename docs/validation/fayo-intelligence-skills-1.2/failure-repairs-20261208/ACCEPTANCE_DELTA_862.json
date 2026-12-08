@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta",
+  "date": "2026-12-08",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_841.json",
+  "priorAccepted": 81,
+  "activation": {
+    "pr": 862,
+    "merged": true,
+    "mergeCommit": "eabb4772c6473ef1a1af2677240d96024d3652b8",
+    "exactHead": "b7d4810ffded5a1f48cbf6d207e5c8458313fe43",
+    "testedMergeCommit": "ce4a0328dc5897722937d966de17f40f7a425755",
+    "testedTree": "9a0f1a711133552264540200ebf94af600496f39",
+    "compareHeadToMergeFiles": 0,
+    "registration": "Activate this delta only after it is normally merged into dev; source tree already verified and merged via #862.",
+    "checks": {
+      "native": {
+        "run": 47999844820,
+        "job": 147252401254,
+        "tests": 15022,
+        "pass": 15022,
+        "fail": 0,
+        "skip": 0,
+        "cancel": 0,
+        "todo": 0
+      },
+      "browser": {
+        "run": 47999844933,
+        "job": 147252033614,
+        "reused": false,
+        "batch": "success",
+        "research36": "success",
+        "staticBrowser": "success"
+      },
+      "commitCoverage": {
+        "run": 47999844824,
+        "job": 147252031787,
+        "conclusion": "success"
+      },
+      "pushSmoke": {
+        "run": 47999837813,
+        "conclusion": "success"
+      }
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "accepted": 83,
+    "remaining": 58,
+    "familyAccepted": {
+      "A": 38,
+      "B": 24,
+      "L": 21
+    },
+    "newIds": [
+      "L24",
+      "L31"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "L24",
+      "accepted": true,
+      "assessment": "accepted-original-engineering",
+      "pr": 862,
+      "originalTarget": "仅对需要深入分析的候选启动免费且授权的研究任务。",
+      "finding": "Original taskbook §3.3 permits existing rule/research workflow without a free authorized model. Exact original factory/background candidate eligibility, deduplication, intact archive reuse, missing-only initiation, no fetch for pending/corrupt receipts and revocation at original worker admission/commit/readback are covered by native TAP 2320–2326 and 7192. Existing native server→scheduler→real worker→original observeStock→raw archive→original HTTP decision/readiness path executes positive and damaged cases with bounded fixture provider responses at TAP 6597; positive score 100 and collected, damaged raw evidence unknown/failed. Existing automatic rule research TAP 999 retained. Original engineering trigger and permission requirements satisfied; no separate AI/model purchase or external enablement is added.",
+      "paths": [
+        "V6_BO/server.js",
+        "V6_BO/src/server/decision-center-background.js",
+        "V6_BO/src/server/stock-observation-job.js",
+        "V6_BO/src/core/stock-observation-research.js",
+        "V6_BO/tests/function-integration-closed-loop.test.js",
+        "V6_BO/tests/decision-center-background.test.js",
+        "V6_BO/tests/automatic-research-and-close.test.js",
+        "V6_BO/tests/intelligent-linkage-automatic-research-authority.test.js"
+      ],
+      "sourceBlobs": {
+        "V6_BO/server.js": "68e7a32bda16b937699a5179716c5a05206eca0e",
+        "V6_BO/src/server/decision-center-background.js": "14f93c2943ad37f026dd81b5496ec642164609d5",
+        "V6_BO/src/server/stock-observation-job.js": "b3166d1dadc7840807665b9b474e40eb9c2a5684",
+        "V6_BO/src/core/stock-observation-research.js": "68418e31f364365051ca11cf0d9ebd2a87e06d5b",
+        "V6_BO/tests/function-integration-closed-loop.test.js": "cebe81c2ae05743e057758f08996563f1833bbe7",
+        "V6_BO/tests/decision-center-background.test.js": "733b42ae88e7d5fd990c88878f4edefd31aeba0e"
+      },
+      "nativeTAP": [
+        999,
+        2320,
+        2321,
+        2322,
+        2323,
+        2324,
+        2325,
+        2326,
+        6597,
+        7192
+      ],
+      "remaining": "Isolated provider responses are not live market supply or new provider entitlement; actual external AI invocation and production deployment are not claimed. Original external-source and production tasks remain independently open."
+    },
+    {
+      "id": "L31",
+      "accepted": true,
+      "assessment": "accepted-original-engineering",
+      "pr": 862,
+      "originalTarget": "区分策略信号、理论收益、成交和真实模拟账务。",
+      "finding": "Preserves original dated settlement work #846/#857/#858. Native TAP 9232–9236 validates durable report readback, reset period identity, detached hashes, replayed order state and duplicate fill rejection. TAP 13556 and 13559 execute the original persistent simulated account, frozen plan and original pick freeze, buy, later complete FIFO exit, daily report actual archived settlement and readback, reconcile net P&L and cost to account events, preserve early asOf unknown and selected denominator, reject corrupted report, never substitute for theoretical or manual returns, and do not change ledger bytes on review. Original UI projection separates the four evidence classes. Original actual simulated-account software scope satisfied; no actual brokerage/production claim.",
+      "paths": [
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/pick-execution-evidence.js",
+        "V6_BO/src/core/observation-execution-projection.js",
+        "V6_BO/src/core/paper-application-service.js",
+        "V6_BO/src/core/paper-execution-checklist.js",
+        "V6_BO/src/core/paper-day-activity.js",
+        "V6_BO/src/research/shortline-paper-import.js",
+        "V6_BO/public/nova/daily-pick-review.mjs",
+        "V6_BO/tests/shortline-paper-import.test.js",
+        "V6_BO/tests/paper-execution-reports.test.js",
+        "V6_BO/tests/paper-ledger-reconciliation.test.js"
+      ],
+      "sourceBlobs": {
+        "V6_BO/src/core/daily-pick-review.js": "604944007e8e096531615a70616e6c62c9c28d07",
+        "V6_BO/src/core/pick-execution-evidence.js": "2d592b4769a7e76644ababab4d32b9b21c24e0ca",
+        "V6_BO/src/core/observation-execution-projection.js": "b4a7f7be80f14dbf5f206a20b0a89a04f2106b52",
+        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+        "V6_BO/src/core/paper-execution-checklist.js": "c71b5c7b0c8fa27f8920a009287e9b49e0852da3",
+        "V6_BO/src/core/paper-day-activity.js": "83ca87c4766b03760cce2680889495efd168643e",
+        "V6_BO/src/research/shortline-paper-import.js": "55f8839c06a686a7c94d2a88a60e4612aeaabf24",
+        "V6_BO/public/nova/daily-pick-review.mjs": "3b34411e7937ea41b1927d4d30d111641ddba94d",
+        "V6_BO/tests/shortline-paper-import.test.js": "026339a653126745afed5251c59c84c513429102",
+        "V6_BO/tests/paper-execution-reports.test.js": "bd678bcbd0629700fd6ca39969763176694a4ea6",
+        "V6_BO/tests/paper-ledger-reconciliation.test.js": "5bf4832a383cab2d3d7ebab3e61ccbdb7c88282c"
+      },
+      "nativeTAP": [
+        9232,
+        9233,
+        9234,
+        9235,
+        9236,
+        13556,
+        13559
+      ],
+      "remaining": "The persistent isolated simulated-account receipt is not production private account evidence, brokerage verification, live trades, or natural trading-day certification; independent original production tasks remain open."
+    }
+  ],
+  "unchanged": "All other original IDs retain their prior status and scope. No source, production, permission, notification, external service or fee change. No new tests."
+}
