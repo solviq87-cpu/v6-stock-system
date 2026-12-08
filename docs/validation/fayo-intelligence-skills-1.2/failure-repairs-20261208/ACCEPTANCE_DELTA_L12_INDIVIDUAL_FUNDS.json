@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+    "blob": "54c3d9bba04a3ca288f9413d264e02e13d6456f4",
+    "item": "12"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "原L12自身范围审核，准确新头原必要门禁成功、正常合并dev且受测与合并内容一致后才计入唯一原编号；不代签外部真实资金接口授权或原B02/B10及生产现场。"
+  },
+  "inheritedCI": {
+    "sourcePR": 899,
+    "exactHead": "67e00528f571b8f6bd2c8f4e4ccd54c7359d7747",
+    "mergedCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+    "native": {
+      "run": 48136516902,
+      "job": 147726913710,
+      "conclusion": "success",
+      "matchedReceiptCount": 22
+    },
+    "browser": {
+      "run": 48136516893,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48136516863,
+      "conclusion": "success"
+    },
+    "basis": "本轮读取准确固定dev相关源文件与既有原生日志，逐个匹配实际TAP成功标题；#899受测头与正式合并内容比较files=[]。"
+  },
+  "changes": [
+    {
+      "id": "L12",
+      "acceptedCandidate": true,
+      "originalTarget": "资金→个股：补充个股资金异常证据。",
+      "assessment": "original-individual-funds-evidence-linkage",
+      "finding": "原server.js资金输入applyObservedFunds保留供应商、方法、独立接收/原始时点和真实零值；fundsHistoryObservation使用原共享质量视图，按证券维护inflowHistory，fundsWindowDelta与countStreak要求连续、同交易日、同资金来源/方法、有界时距，断层或错误后重新建立连续基线。原tick按证券计算有界一分钟净额差与持续性，消费候选池身份，不混同成交授权；原个股K线资金消费者、真实执行的隔离tick、原个股研究助理投影均有正向或反例。quoteObservationView区分源端时点可核验的当前分析、接收证据、旧供应商估计和未知，保留正负零，不把缺失或成交额当作已核实资金净额；原持仓投影另带fundsQuality。原目标是补充个股资金异常证据，工程联动及拒绝条件与独立真实供应商现场验收分开。",
+      "sourceBlobs": {
+        "V6_BO/server.js": "22a8fe024554d208e0e6ad1df2999721229b4d03",
+        "V6_BO/src/core/quote-observation-view.js": "718cc6cf574c60fe681e81cccbfcbfade7f67f00",
+        "V6_BO/src/core/investment-assistant-message.js": "eec82fcc24c7aacef692083bc0bd3a3e1d056a6d",
+        "V6_BO/holdings.js": "47513ca1f75b87d74f21676f47ca8c0c8067971a",
+        "V6_BO/tests/funds-linkage-integrity.test.js": "e46c23fc5a6aeca145ecdfc9c8c13ca0b5699784",
+        "V6_BO/tests/funds-monitor-continuity.test.js": "7a8a66d61dbcbeb67a61ead87e4055f51cb0a562",
+        "V6_BO/tests/fayo-third-batch-quote-funds.test.js": "c8b0595f126def7e2518781689dfc1eb89f4805a",
+        "V6_BO/tests/quant-assistant-funds-contract.test.js": "3e8520d6882a07acaab1d41f28e8580535ef3f8b"
+      },
+      "nativeEvidence": [
+        {
+          "number": 6247,
+          "title": "current funds analysis preserves actual zero and negative amounts without authorizing trading"
+        },
+        {
+          "number": 6248,
+          "title": "funds aliases, units and amounts must agree; unknown and historical data are not current inputs"
+        },
+        {
+          "number": 6249,
+          "title": "separately identified quote and funds providers are not confused"
+        },
+        {
+          "number": 6252,
+          "title": "expired funds clocks disable reported, source-time and receipt-only analyses"
+        },
+        {
+          "number": 6634,
+          "title": "funds updates clear stale fields and preserve observed zero with separate provenance"
+        },
+        {
+          "number": 6635,
+          "title": "historical funds windows require every observation and retain zero and negative totals"
+        },
+        {
+          "number": 6637,
+          "title": "K-line funds consumer keeps partial EM evidence unknown and handles THS zero without substitution"
+        },
+        {
+          "number": 6639,
+          "title": "K-line funds UI renders unknown explicitly while displaying genuine zero"
+        },
+        {
+          "number": 6641,
+          "title": "accumulation path displays actual big-plus-super net without counting main again"
+        },
+        {
+          "number": 6644,
+          "title": "funds observations store unknown and replace prior sector baseline with unknown"
+        },
+        {
+          "number": 6645,
+          "title": "normal funds windows keep observed zero, signed deltas and independently unknown vendor time"
+        },
+        {
+          "number": 6646,
+          "title": "funds source and method changes invalidate a window independently of price source"
+        },
+        {
+          "number": 6647,
+          "title": "missing funds, legacy histories and unknown provenance never authorize a pulse"
+        },
+        {
+          "number": 6648,
+          "title": "cross-day, time reversal, repeated observations and sampling gaps break continuity"
+        },
+        {
+          "number": 6649,
+          "title": "known vendor timestamps cannot be future, stale, replayed or replaced with reception time"
+        },
+        {
+          "number": 6650,
+          "title": "minute pulses enforce elapsed time while ten-minute retention keeps its own window"
+        },
+        {
+          "number": 6651,
+          "title": "real tick clears the baseline after omitted and rearms only after a new valid window"
+        },
+        {
+          "number": 6652,
+          "title": "real tick clears the baseline after fetch-failure and rearms only after a new valid window"
+        },
+        {
+          "number": 6653,
+          "title": "real tick clears the baseline after unknown and rearms only after a new valid window"
+        },
+        {
+          "number": 6654,
+          "title": "real tick clears the baseline after changed-source and rearms only after a new valid window"
+        },
+        {
+          "number": 7341,
+          "title": "L11/L12/L13 shared funds identity mismatch cannot feed sector, individual or current/receipt research evidence"
+        },
+        {
+          "number": 10957,
+          "title": "the original assistant preserves stale source-reported estimate distinctly from current analysis and keeps real zero"
+        }
+      ],
+      "retainedBoundary": "隔离测试中的受控输入、模拟供应商响应及真实函数执行不等同实际交易日真实资金供给；资金供应商权利、真实时点/覆盖、独立源和自然盘中运行仍未认证。未知时点不补造，接收窗口不等于源端实时数据。若原L12自身另有不可分离的真实现场条款未满足，则保持未结案。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "L12"
+    ],
+    "candidateIncrement": 1,
+    "conditionalFormal141": 114,
+    "conditionalCombined": 140,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}

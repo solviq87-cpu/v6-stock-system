@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+    "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+    "item": "40"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "原A40自身条件的独立审核、新准确组合必要门禁及正常同内容合并后按唯一原编号计入；若仍缺原要求的真实文件或必要扫描件OCR证据，则仅登记部分证据，不提前结案。"
+  },
+  "inheritedCI": {
+    "sourcePR": 899,
+    "exactHead": "67e00528f571b8f6bd2c8f4e4ccd54c7359d7747",
+    "mergedCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+    "native": {
+      "run": 48136516902,
+      "job": 147726913710,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0,
+      "matchedReceiptCount": 15
+    },
+    "browser": {
+      "run": 48136516893,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48136516863,
+      "conclusion": "success"
+    },
+    "basis": "实际读取固定dev原任务书、原历史实证收据、源文件与原生TAP成功回执；无新PDF读取、下载或执行。"
+  },
+  "changes": [
+    {
+      "id": "A40",
+      "acceptedCandidate": true,
+      "originalTarget": "Report-Extractor：财报、研报、公告PDF解析与结构化提取；仅处理有权访问的文件，优先本地免费解析工具，保留页码证据。",
+      "assessment": "original-local-report-extraction-with-page-and-field-evidence",
+      "finding": "原parseLocalPdfDocument通过本地Poppler、bwrap、prlimit受限解析，缺沙箱或解析错误安全停止；原inspectLocalPdf校验私有文件权限、inspect-once范围及原字节hash，不主动联网、不写新闻档案。三类文档通过同一页码/文本hash保留合同，原字段/表格/风险线定位精确到页面、offset及原文本，财务结构化提取严格校验证券、报告期、币种、单位、列与证据。扫描页、警告、布局不可靠等保持人工核验而非伪造数字；不宣称自动OCR已实际执行。已有真实600519报告历史沙箱解码并结构化16个单元格的回执，含12页及跨页继承表头定位；#880独立历史视觉补充另有两份年度报告及季度报告的审计/附注证据，但不写作当前程序重新解析。受控三类文档样本与真实财报历史回执分类记录。原最终验收明确要求文件页码及字段证据；不无条件扩成穷尽所有PDF版式，但真实研报/公告独立执行及必要扫描件OCR未认证。",
+      "historicalRealEvidence": {
+        "path": "docs/function-integration/validation/financial-real-review.json",
+        "blob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
+        "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649896.PDF",
+        "rawSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
+        "bytes": 193430,
+        "pages": 12,
+        "acceptedFinancialRows": 16,
+        "decodedInHistoricalRun": true,
+        "permissionScope": "inspect-once",
+        "archived": false,
+        "productionEnabled": false,
+        "claimVerified": false,
+        "limitations": "原收据标明历史来源未在原运行中新获取，文本层非视觉验证；本次只读取原收据，不声称重新取得原PDF字节、哈希或运行原解析器。"
+      },
+      "historicalVisualSupplement": {
+        "sourcePR": 880,
+        "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_A21_A40_VISUAL_ORIGINAL_EVIDENCE.json",
+        "blob": "800ef51f7e675707e8934e6659282683ebcb356c",
+        "limitation": "既有公开财报逐页目视补充不等于程序解析、源文件hash、真实研报公告实测或生产消费者证据。"
+      },
+      "sourceBlobs": {
+        "V6_BO/src/core/cninfo-document-import.js": "974ab86084cf54de58b602eb1e49a785961d1fd8",
+        "V6_BO/src/core/fayo-e3-pdf-pages.js": "b0f293570e2363c65ade6e78f1fe8a4c55ca5314",
+        "V6_BO/src/core/fayo-e3-financial-table.js": "2fa647983dc7c803ca6ddb3fd446cfeb15f7a1ce",
+        "V6_BO/tests/fayo-a40-local-pdf-inspection.test.js": "09e2d98e9f3a740172582b7525fdfb88b0f470ec",
+        "V6_BO/tests/fayo-e3-financial-table.test.js": "6e20ae58660ccf3ee33a00217bd547175da740a4"
+      },
+      "nativeEvidence": [
+        {
+          "number": 4030,
+          "title": "A40 authorized local PDF text preserves independent page numbers, bytes and hashes without publisher claims"
+        },
+        {
+          "number": 4031,
+          "title": "A40 local PDF rejects missing permission, false identity, backdated clock and invalid byte receipts without relaxing CNINFO"
+        },
+        {
+          "number": 4032,
+          "title": "A40 local extraction limits, scanned pages and warnings are not certified as complete report text"
+        },
+        {
+          "number": 4033,
+          "title": "A40 local operator command rejects unapproved scope, symlinks, public files and changed hashes before parsing"
+        },
+        {
+          "number": 4034,
+          "title": "A40/A21 local PDF fields and risk clues retain original page and exact text, not financial assertions"
+        },
+        {
+          "number": 4035,
+          "title": "A40 local report binds strict columns and disclosure evidence without issuer authority"
+        },
+        {
+          "number": 4036,
+          "title": "A40 local inspection preserves wholly empty pages and exposes mixed-page manual review without claiming OCR"
+        },
+        {
+          "number": 4037,
+          "title": "A40 manual review projection checks scanned-page identity and text hash before presenting page evidence"
+        },
+        {
+          "number": 4808,
+          "title": "exact reported decimals including negative values and missing markers"
+        },
+        {
+          "number": 4809,
+          "title": "point in time balance sheet, no flow metric mixed in"
+        },
+        {
+          "number": 4813,
+          "title": "duplicate metric quarantines all versions rather than choosing first"
+        },
+        {
+          "number": 4815,
+          "title": "layout position must match exact text, not detached number"
+        },
+        {
+          "number": 4817,
+          "title": "financial statement type is not interchangeable and credential URL rejected"
+        },
+        {
+          "number": 4818,
+          "title": "H03 accounting parentheses retain a negative exact amount and missing remains distinct from zero"
+        },
+        {
+          "number": 7436,
+          "title": "A40 malformed UTF8 and contradictory raw financial identity do not enter extracted data"
+        }
+      ],
+      "retainedBoundary": "不代签A19/A21/原41-D02财务业务消费、不认证全部文档格式、出版商授权、真实研报和公告程序解析或OCR；不获取收费研报、不外传文件、不降低本地隔离权限。若原A40自身仍要求未取得的独立真实文件或OCR，则保持未结案。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "A40"
+    ],
+    "candidateIncrement": 1,
+    "conditionalFormal141": 114,
+    "conditionalCombined": 140,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}
