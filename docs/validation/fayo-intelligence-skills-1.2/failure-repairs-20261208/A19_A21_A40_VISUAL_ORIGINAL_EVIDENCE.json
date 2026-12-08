@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-A19-A21-A40-visual-original-report-evidence",
+  "date": "2026-12-08",
+  "base": "3839079f1aedbfdb06d84a49807fc238e78deb6f",
+  "originalIds": [
+    "A19",
+    "A21",
+    "A40"
+  ],
+  "source": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649896.PDF",
+    "security": "600519",
+    "reportPeriod": "2026-09-30",
+    "disclosureDate": "2026-10-31",
+    "publicationTime": null,
+    "visualPages": [],
+    "historicalRawSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
+    "historicalReceipt": "docs/function-integration/validation/financial-real-review.json",
+    "historicalReceiptBlob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
+    "currentRawBytesRetrieved": false,
+    "currentRawHashVerified": false,
+    "historicalReferencedPages": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "scope": "保留既有真实原件解析回执的引用与数值对照；独立视觉复核未建立。",
+  "checks": [
+    {
+      "metric": "cash-and-bank",
+      "headerPage": 5,
+      "cellPage": 5,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "cash-and-bank",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "49926813769.81",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2026-09-30"
+          },
+          "cellPage": 5,
+          "headerPage": 5,
+          "cellTextHash": "e7b4290bf55ea71aacba2a92894e97500d709fa5288ddf54007a7330e26c3953"
+        },
+        {
+          "metric": "cash-and-bank",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "51690610946.5",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2025-12-31"
+          },
+          "cellPage": 5,
+          "headerPage": 5,
+          "cellTextHash": "e7b4290bf55ea71aacba2a92894e97500d709fa5288ddf54007a7330e26c3953"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "49926813769.81",
+      "receiptPrior": "51690610946.50"
+    },
+    {
+      "metric": "inventory",
+      "headerPage": 5,
+      "cellPage": 6,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "inventory",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "61390820964.46",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2026-09-30"
+          },
+          "cellPage": 6,
+          "headerPage": 5,
+          "cellTextHash": "78d23cc7668a5fa77f0149dece41f816b88fb96c7e40de5eb01bc46bc518e904"
+        },
+        {
+          "metric": "inventory",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "61427421796.18",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2025-12-31"
+          },
+          "cellPage": 6,
+          "headerPage": 5,
+          "cellTextHash": "78d23cc7668a5fa77f0149dece41f816b88fb96c7e40de5eb01bc46bc518e904"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "61390820964.46",
+      "receiptPrior": "61427421796.18"
+    },
+    {
+      "metric": "total-assets",
+      "headerPage": 5,
+      "cellPage": 6,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "total-assets",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "318304891882.72",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2026-09-30"
+          },
+          "cellPage": 6,
+          "headerPage": 5,
+          "cellTextHash": "78d23cc7668a5fa77f0149dece41f816b88fb96c7e40de5eb01bc46bc518e904"
+        },
+        {
+          "metric": "total-assets",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "303834844021.44",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2025-12-31"
+          },
+          "cellPage": 6,
+          "headerPage": 5,
+          "cellTextHash": "78d23cc7668a5fa77f0149dece41f816b88fb96c7e40de5eb01bc46bc518e904"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "318304891882.72",
+      "receiptPrior": "303834844021.44"
+    },
+    {
+      "metric": "total-liabilities",
+      "headerPage": 5,
+      "cellPage": 7,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "total-liabilities",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "37883274859.87",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2026-09-30"
+          },
+          "cellPage": 7,
+          "headerPage": 5,
+          "cellTextHash": "bdacb8f3b3bf2de729972e6929104ffe2b4646f59ef8930b4f0410c4f50bd38d"
+        },
+        {
+          "metric": "total-liabilities",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "49875590112.37",
+          "period": {
+            "kind": "point",
+            "start": null,
+            "end": "2025-12-31"
+          },
+          "cellPage": 7,
+          "headerPage": 5,
+          "cellTextHash": "bdacb8f3b3bf2de729972e6929104ffe2b4646f59ef8930b4f0410c4f50bd38d"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "37883274859.87",
+      "receiptPrior": "49875590112.37"
+    },
+    {
+      "metric": "revenue",
+      "headerPage": 8,
+      "cellPage": 8,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "revenue",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "130970743649.04",
+          "period": {
+            "kind": "interval",
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "cellPage": 8,
+          "headerPage": 8,
+          "cellTextHash": "07b75aa2979c30028b315757c98389166f00906bd179ca07326e972c09dfce94"
+        },
+        {
+          "metric": "revenue",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "128453707655.86",
+          "period": {
+            "kind": "interval",
+            "start": "2025-01-01",
+            "end": "2025-09-30"
+          },
+          "cellPage": 8,
+          "headerPage": 8,
+          "cellTextHash": "07b75aa2979c30028b315757c98389166f00906bd179ca07326e972c09dfce94"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "130970743649.04",
+      "receiptPrior": "128453707655.86"
+    },
+    {
+      "metric": "net-profit",
+      "headerPage": 8,
+      "cellPage": 9,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "net-profit",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "66717143218.04",
+          "period": {
+            "kind": "interval",
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "cellPage": 9,
+          "headerPage": 8,
+          "cellTextHash": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f"
+        },
+        {
+          "metric": "net-profit",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "66898804746.17",
+          "period": {
+            "kind": "interval",
+            "start": "2025-01-01",
+            "end": "2025-09-30"
+          },
+          "cellPage": 9,
+          "headerPage": 8,
+          "cellTextHash": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "66717143218.04",
+      "receiptPrior": "66898804746.17"
+    },
+    {
+      "metric": "parent-net-profit",
+      "headerPage": 8,
+      "cellPage": 9,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "parent-net-profit",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "64467425981.95",
+          "period": {
+            "kind": "interval",
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "cellPage": 9,
+          "headerPage": 8,
+          "cellTextHash": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f"
+        },
+        {
+          "metric": "parent-net-profit",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "64626746712.18",
+          "period": {
+            "kind": "interval",
+            "start": "2025-01-01",
+            "end": "2025-09-30"
+          },
+          "cellPage": 9,
+          "headerPage": 8,
+          "cellTextHash": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "64467425981.95",
+      "receiptPrior": "64626746712.18"
+    },
+    {
+      "metric": "operating-cash-flow",
+      "headerPage": 10,
+      "cellPage": 11,
+      "currency": "CNY",
+      "unit": "元",
+      "originalRows": [
+        {
+          "metric": "operating-cash-flow",
+          "column": 0,
+          "scope": "consolidated",
+          "valueCnyDecimal": "84058979832.29",
+          "period": {
+            "kind": "interval",
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "cellPage": 11,
+          "headerPage": 10,
+          "cellTextHash": "5a343ec90610072fa7fef38528eb03e00d7d154d6cee27c768d65d5e4f67c238"
+        },
+        {
+          "metric": "operating-cash-flow",
+          "column": 1,
+          "scope": "consolidated",
+          "valueCnyDecimal": "38196802155.27",
+          "period": {
+            "kind": "interval",
+            "start": "2025-01-01",
+            "end": "2025-09-30"
+          },
+          "cellPage": 11,
+          "headerPage": 10,
+          "cellTextHash": "5a343ec90610072fa7fef38528eb03e00d7d154d6cee27c768d65d5e4f67c238"
+        }
+      ],
+      "matched": true,
+      "independentVisualVerified": false,
+      "historicalReceiptOnly": true,
+      "receiptCurrent": "84058979832.29",
+      "receiptPrior": "38196802155.27"
+    },
+    {
+      "metric": "audit-status",
+      "pages": [
+        1,
+        5,
+        8,
+        10
+      ],
+      "visual": "季度报表未经审计；审计意见不适用",
+      "conclusion": "未独立核实本报告审计状态；不得推断任何审计意见。",
+      "matched": false,
+      "independentVisualVerified": false
+    },
+    {
+      "metric": "operating-cash-to-consolidated-net-profit",
+      "pages": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "numerator": "84058979832.29",
+      "denominator": "66717143218.04",
+      "period": "2026-01-01/2026-09-30",
+      "ratio": 1.259930743101135,
+      "originalRatio": 1.259930743101135,
+      "matched": true,
+      "context": "比值沿用历史原件解析收据；本次未独立核实原报告对现金流变动的解释。",
+      "independentVisualVerified": false
+    }
+  ],
+  "summary": {
+    "originalFieldPairs": 8,
+    "matchedCells": 16,
+    "completedVisualChecks": 0,
+    "originalIdsClosed": 0,
+    "newTests": 0,
+    "productionWrites": 0,
+    "additionalFees": 0,
+    "historicalReceiptFieldPairs": 8,
+    "historicalReceiptCells": 16
+  },
+  "limitations": [
+    "原已取得的真实本地沙箱历史收据保留，未重新验证PDF原始字节或独立视觉页证据。",
+    "原同行及估值、完整附注及审计意见、其他授权PDF种类等原验收条件保留。"
+  ],
+  "evidenceCorrection": {
+    "scope": "保留既有历史原件沙箱解析收据及其数值，不重复财报核验",
+    "independentVisualEvidenceEstablished": false,
+    "reason": "本候选的可追溯执行记录只有既有财报收据读回与数值对照，未附实际公开PDF逐页视觉证据或当前原始字节核对，不能将对照历史收据写成独立视觉复验。",
+    "acceptanceUse": "仅作为原历史收据索引；不计新增完整原编号，不计新增视觉验收，不用于关闭A19/A21/A40。"
+  }
+}
