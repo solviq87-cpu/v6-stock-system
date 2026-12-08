@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-08",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_A15.json",
+  "priorAccepted": 85,
+  "sourceCommit": "3196ff4b2ee65c3871f2653df45dac4062646c7c",
+  "originalTaskbooks": [
+    "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt"
+  ],
+  "scopeRule": "依用户最新明确纠偏：原编号自身退出条件，参考/工程/现场分离。原真实现场验收及历史证据保留，不能无原文依据叠加其他编号条件。不得把工程结果称为生产正常，也不得以真实缺失否决本来要求识别、拒绝、降级或记录未知的工程目标。",
+  "inheritedCI": {
+    "testedMerge": "3aca8618d3a7e7cd78620e693328e7238c6a0a87",
+    "mergedSource": "ae60168fbe836bdf92befa5d82a9e6bffcf1880f",
+    "run": 48047434816,
+    "job": 147412662301,
+    "tests": 15033,
+    "pass": 15033,
+    "fail": 0,
+    "skipped": 0,
+    "baseComparison": "仅#880财报证据JSON变化；源码与测试无变化。各native编号来自该实际作业日志，不是新测试。",
+    "browserRun": 48047434774,
+    "commitCoverageRun": 48047434802,
+    "smokeRun": 48047423759
+  },
+  "activation": {
+    "registration": "候选，准确登记原必要门禁及正常合并dev后生效。#881已经按准确头完整门禁正常合并，B06实际回执已继承，和原五项在同一现有PR完成登记，不重复开发。",
+    "merged": false,
+    "currentFormal": {
+      "original141": 85,
+      "original41": 26,
+      "total": 111
+    },
+    "priorSourceAdvance": "dev已合并#881至132a93e05120881d28efced2eefe0a961bef0d6c；原五项引用的历史源保持，B06单独绑定新已合并证据。登记PR准确新头/当前组合以实际门禁为准。"
+  },
+  "summary": {
+    "denominator": 141,
+    "accepted": 91,
+    "remaining": 50,
+    "familyAccepted": {
+      "A": 39,
+      "B": 30,
+      "L": 22
+    },
+    "newIds": [
+      "B06",
+      "B07",
+      "B08",
+      "B23",
+      "B30",
+      "L02"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "B06",
+      "accepted": true,
+      "originalTarget": "识别缺字段、空值、历史断层、单位错误和异常变化；缺失不得填零或伪造。",
+      "assessment": "original-completeness-detection-and-honest-recording",
+      "finding": "原生产只读快照5576唯一证券，对照稍后取得5581名册，回顾性缺5（后获停牌资料匹配4、1未知），重复及额外0；5576原报价时点、交易日、资金和单位缺失如实保留unknown，无交易及通知资格。真实沪深缓存连续性分别60/60、95/96、60/64，北交所日历未核不冒认。#881复用原成交额估算覆盖首根，正量旧零额读侧置null、合法双零保留、原档案不改。估算仍明确不是供应商真实额。原B06要求识别、记录和阻断伪造，不要求100%供数、B02/B04独立条件通过或生产部署。已有真实缺失及原门禁实证足够支持本项登记。",
+      "sources": [
+        "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/B06-actual-cache-evidence.json",
+        "V6_BO/em.js",
+        "V6_BO/src/core/kline-read-pagination.js",
+        "V6_BO/src/core/kline-source-continuity.js",
+        "V6_BO/tests/fayo-third-batch-kline.test.js"
+      ],
+      "evidenceBlob": "c91a8cc7e7a520859f0308dfd1e4db15d93669cc",
+      "mergedSource": {
+        "pr": 881,
+        "exactHead": "b87895826be12930c5b6ccb81a1ab3cd05a02fbe",
+        "base": "3196ff4b2ee65c3871f2653df45dac4062646c7c",
+        "testedMerge": "7bf64c74e249f29551b247e605e8e7739d186b39",
+        "mergeCommit": "132a93e05120881d28efced2eefe0a961bef0d6c",
+        "mergedAt": "2026-12-08T15:34:16Z",
+        "compareFilesBothDirections": [
+          0,
+          0
+        ],
+        "native": {
+          "run": 48089954315,
+          "job": 147561177558,
+          "tests": 15033,
+          "pass": 15033,
+          "fail": 0,
+          "skipped": 0,
+          "conclusion": "success"
+        },
+        "browser": {
+          "run": 48089954413,
+          "job": 147560570200,
+          "artifact": 16182572810,
+          "geometry": "success",
+          "research36": "success",
+          "staticBrowser": "success",
+          "conclusion": "success"
+        },
+        "commitCoverage": {
+          "run": 48089954384,
+          "job": 147560572999,
+          "conclusion": "success"
+        }
+      },
+      "retainedBoundary": "旧证据文件的ciPending/formalAcceptance是创建时历史状态；本登记追加真实合并回执，不改写历史。当前实际供数缺失、未知原时点、未核北交所日历等保持如实，不能把本项当作B02/B04或全系统生产正常。"
+    },
+    {
+      "id": "B07",
+      "accepted": true,
+      "originalTarget": "按来源独立性、有效时点、覆盖率和核验结果分级，不使用未经校准的虚假准确率。",
+      "assessment": "original-engineering-scope",
+      "finding": "继承现有证据完整度与来源分级机制，重复上游不增加独立票；覆盖分母、原始时钟、冲突/撤回参与判定，缺证不能获得有效等级。12月7日真实5576条新浪原行情缺原时点，原状态unknown且无交易/通知权限。分级机制已验，不要求原始供应商都获最高等级，不以完整度评分作正确率；实际独立源对账和许可另归原B02/B03及数据源条款。",
+      "sources": [
+        "V6_BO/src/core/market-evidence-quality.js",
+        "V6_BO/src/core/runtime-acceptance.js",
+        "V6_BO/src/core/multi-source-price-consensus.js"
+      ],
+      "native": [
+        2256,
+        4679,
+        4709,
+        11187,
+        12946,
+        12984
+      ]
+    },
+    {
+      "id": "B08",
+      "accepted": true,
+      "originalTarget": "超时、有界重试、指数退避、熔断和合法免费备用源；无可靠来源时明确降级。",
+      "assessment": "original-engineering-scope",
+      "finding": "现有有界重试、供应商治理、独立备用及历史缓存降级的原执行机制有正反例；限制、超时、缺证及全部不可用时停止，保留原时点/来源。历史生产日志中原东财熔断、腾讯和同花顺无有效日线时返回null，非伪造。验收原故障切换及无可靠来源时明确降级，不将隔离传输成功冒作线上实际供应商恢复；各源合法免费授权及真实供给另按原编号验收，绝不自动启用未知来源。",
+      "sources": [
+        "V6_BO/em.js",
+        "V6_BO/src/core/market-request-governor.js",
+        "V6_BO/src/core/market-failover.js",
+        "V6_BO/tests/phase4-market-failover-recovery.test.js"
+      ],
+      "native": [
+        1982,
+        2836,
+        2837,
+        2838,
+        2850,
+        2851,
+        2852,
+        4368,
+        9903,
+        9904
+      ]
+    },
+    {
+      "id": "B23",
+      "accepted": true,
+      "originalTarget": "在充分样本和一致定义下对比预测概率与真实频率；样本不足明确标记。",
+      "assessment": "original-engineering-scope-including-insufficiency",
+      "finding": "原预测登记、目标/模型身份、成熟标签、分箱、校准误差、相同留出分母与不足/未知分支均有实际原生回归；当前未取得有效生产正式概率档案（目录不存在或不可读），不得声称真实样本数为零或已经校准。原目标明确允许样本不足时标记，工程验收不要求不存在的成熟样本或正向校准效果。独立成熟样本与真实效果仍待原研究现场任务。",
+      "sources": [
+        "V6_BO/src/core/probability-reliability.js",
+        "V6_BO/src/core/probability-reliability-store.js",
+        "V6_BO/tests/probability-reliability-store.test.js",
+        "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js"
+      ],
+      "native": [
+        3915,
+        3916,
+        3918,
+        3919,
+        3923,
+        3929,
+        10330,
+        10332,
+        10336,
+        10339,
+        10340,
+        10343,
+        10346
+      ]
+    },
+    {
+      "id": "B30",
+      "accepted": true,
+      "originalTarget": "飞书去重、冷却、幂等及优先级管理；私密信息不得降级发送到公共通道。",
+      "assessment": "original-engineering-scope",
+      "finding": "原持久通知预留、重启幂等、四级优先级与FIFO、冷却、权限和未知结果不重发均有原生实际执行回执；#874的矛盾网关回执修复已合并。仅验收原B30治理；真实接收与送达、真机及当前配置连续性仍按L37和41-E05原条件单独处理，不以隔离发送替代现场，不降低最终双通道要求。",
+      "sources": [
+        "V6_BO/src/core/private-risk-feishu-delivery.js",
+        "V6_BO/src/core/notification-delivery-view.js",
+        "V6_BO/src/research/shortline-notice-scheduler.js",
+        "V6_BO/tests/assistant-priority-queue.test.js",
+        "V6_BO/tests/private-risk-feishu-delivery.test.js"
+      ],
+      "native": [
+        403,
+        482,
+        503,
+        614,
+        621,
+        622,
+        624,
+        3479,
+        720,
+        9056
+      ]
+    },
+    {
+      "id": "L02",
+      "accepted": true,
+      "originalTarget": "异常报价触发必要的独立来源核验。",
+      "assessment": "original-engineering-linkage",
+      "finding": "继承已合并#845/#871/#872。原full-A持久发布、异常接收、单一采样时片至现有核验器和请求治理器的实际源码/磁盘/传输夹具闭环已通过。错误来源、旧/过期/复权数据、错误权限、旧在途请求、未提交发布及重复触发均拒绝；不增加请求频率。此处只验异常到独立核验的自动触发，不认证供应商的真实价格、权限或生产部署。",
+      "sources": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/quote-anomaly-intake.js",
+        "V6_BO/src/core/quote-cross-check.js",
+        "V6_BO/tests/quote-anomaly-intake.test.js"
+      ],
+      "native": [
+        11125,
+        11126,
+        11127,
+        11128,
+        11129,
+        11131,
+        11132,
+        11133,
+        11147
+      ]
+    }
+  ],
+  "remainingReview": {
+    "atBaselineTotal": 71,
+    "counts": {
+      "ready-registration": 6,
+      "external-or-natural-condition": 29,
+      "existing-evidence-binding-or-necessary-gap": 36
+    },
+    "items": [
+      {
+        "special": "141",
+        "id": "B07",
+        "status": "ready-registration"
+      },
+      {
+        "special": "141",
+        "id": "B08",
+        "status": "ready-registration"
+      },
+      {
+        "special": "141",
+        "id": "B23",
+        "status": "ready-registration"
+      },
+      {
+        "special": "141",
+        "id": "B30",
+        "status": "ready-registration"
+      },
+      {
+        "special": "141",
+        "id": "L02",
+        "status": "ready-registration"
+      },
+      {
+        "special": "141",
+        "id": "A17",
+        "status": "external-or-natural-condition",
+        "missing": "原适用AKShare目标与具体接口免费权利、兼容证据"
+      },
+      {
+        "special": "141",
+        "id": "A19",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原财务筛选、同行比较、估值及盈利质量消费者回执；继承#880，不重验原文"
+      },
+      {
+        "special": "141",
+        "id": "A20",
+        "status": "external-or-natural-condition",
+        "missing": "原查价、备用与缓存的真实业务供数回执"
+      },
+      {
+        "special": "141",
+        "id": "A21",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "真实报告附注、审计、风险原字段与排雷消费者绑定"
+      },
+      {
+        "special": "141",
+        "id": "A23",
+        "status": "external-or-natural-condition",
+        "missing": "原历史补充入口真实有效数据或合法替代"
+      },
+      {
+        "special": "141",
+        "id": "A27",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原自选条件到风险、资讯、财务实际消费者的正向回执"
+      },
+      {
+        "special": "141",
+        "id": "A28",
+        "status": "external-or-natural-condition",
+        "missing": "多市场行情权利及真实覆盖、币种、时区、延迟"
+      },
+      {
+        "special": "141",
+        "id": "A39",
+        "status": "external-or-natural-condition",
+        "missing": "原A股行情之外基础/财务/资金/历史目标的合法真实供数"
+      },
+      {
+        "special": "141",
+        "id": "A40",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "有权访问的研报与公告适用原件、原页及字段解析回执；不扩大版式范围"
+      },
+      {
+        "special": "141",
+        "id": "A43",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原适用候选的SKILL、依赖、安装、代码、网络、许可、费用审查；未审者拒绝"
+      },
+      {
+        "special": "141",
+        "id": "A44",
+        "status": "external-or-natural-condition",
+        "missing": "原逐接口审查与多源目标范围证据，不要求宣传34源均接通"
+      },
+      {
+        "special": "141",
+        "id": "A45",
+        "status": "external-or-natural-condition",
+        "missing": "原外围市场目标合法免费数据及市场语义"
+      },
+      {
+        "special": "141",
+        "id": "B01",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原数据合同到全部适用业务消费者的逐链绑定"
+      },
+      {
+        "special": "141",
+        "id": "B02",
+        "status": "external-or-natural-condition",
+        "missing": "真实上游来源、原时点、交易日、取得时点与口径正向样本"
+      },
+      {
+        "special": "141",
+        "id": "B03",
+        "status": "external-or-natural-condition",
+        "missing": "同证券/日期/原时点/口径独立真实对账与冲突处置"
+      },
+      {
+        "special": "141",
+        "id": "B04",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原各时效状态到适用消费者的真实区分与拒绝"
+      },
+      {
+        "special": "141",
+        "id": "B05",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原不同价格用途和测试数据隔离的适用消费者对账"
+      },
+      {
+        "special": "141",
+        "id": "B06",
+        "status": "ready-registration",
+        "evidence": "#881已于2026-12-08T15:34:16Z正常合并；实际原必要门禁全部通过，仅待本PR正式登记。"
+      },
+      {
+        "special": "141",
+        "id": "B09",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原同口径物理请求次数与跨进程复用的适用路径证据"
+      },
+      {
+        "special": "141",
+        "id": "B10",
+        "status": "external-or-natural-condition",
+        "missing": "原双端、后台、股票池和飞书同口径实际回执"
+      },
+      {
+        "special": "141",
+        "id": "B12",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "适用第三方真实受限执行及凭据/生产写权限隔离"
+      },
+      {
+        "special": "141",
+        "id": "B17",
+        "status": "external-or-natural-condition",
+        "missing": "原市场环境分层的真实时间外/样本外策略表现"
+      },
+      {
+        "special": "141",
+        "id": "B21",
+        "status": "external-or-natural-condition",
+        "missing": "实际全量入选和1/3/5/10/20真实结果及未成熟/缺失记录"
+      },
+      {
+        "special": "141",
+        "id": "B28",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原业务模块联动中缺少的适用消费回执，不要求其他编号先全绿"
+      },
+      {
+        "special": "141",
+        "id": "B32",
+        "status": "external-or-natural-condition",
+        "missing": "原负载、缓存、队列、工作者及实际RSS峰值/限制回执"
+      },
+      {
+        "special": "141",
+        "id": "B33",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原容量、有效归档、安全清理和历史保护实证"
+      },
+      {
+        "special": "141",
+        "id": "B40",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原适用依赖的漏洞、许可、版本校验、安装脚本与兼容性；继承80 npm锁项"
+      },
+      {
+        "special": "141",
+        "id": "B43",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原适用运行路径收费、未知费用、超额/授权过期阻断"
+      },
+      {
+        "special": "141",
+        "id": "B44",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原20健康域真实状态、业务时效、进度、失败及资源；允许异常状态"
+      },
+      {
+        "special": "141",
+        "id": "B46",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原恢复、隔离、保留重大故障证据及授权处置实证，不要求没有故障"
+      },
+      {
+        "special": "141",
+        "id": "B47",
+        "status": "external-or-natural-condition",
+        "missing": "唯一正式签名发布责任、旧责任撤权及在途治理回执"
+      },
+      {
+        "special": "141",
+        "id": "B49",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原代码配置、适用结构兼容与不丢新增有效数据的实际回滚演练"
+      },
+      {
+        "special": "141",
+        "id": "B50",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原101项分层证据与版本、费用及实际业务状态；不是要求全部源成功"
+      },
+      {
+        "special": "141",
+        "id": "L01",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原当前行情共同版本到适用卡片/消费者"
+      },
+      {
+        "special": "141",
+        "id": "L03",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原有效价格事件到风险监测实际触发，不要求飞书收件"
+      },
+      {
+        "special": "141",
+        "id": "L04",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原价格证据进入适用独立成交门禁的实际接线，不要求真实盈利"
+      },
+      {
+        "special": "141",
+        "id": "L07",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "有效期内板块成分与原股票消费者回执"
+      },
+      {
+        "special": "141",
+        "id": "L09",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "可追溯核心候选识别、跟踪档案"
+      },
+      {
+        "special": "141",
+        "id": "L11",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "统一口径板块资金的适用范围及正向消费"
+      },
+      {
+        "special": "141",
+        "id": "L12",
+        "status": "external-or-natural-condition",
+        "missing": "个股资金异常真实来源、时点与消费者"
+      },
+      {
+        "special": "141",
+        "id": "L13",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原策略实际消费资金时点、有效范围，不要求所有资金值齐全"
+      },
+      {
+        "special": "141",
+        "id": "L16",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原公告正文到减持/问询/重大风险事实消费；不附加实际飞书收件"
+      },
+      {
+        "special": "141",
+        "id": "L19",
+        "status": "external-or-natural-condition",
+        "missing": "原竞价时点冻结及后续盘中表现"
+      },
+      {
+        "special": "141",
+        "id": "L26",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原候选质量、信号及风险限制审查的适用路径证据；独立审批另归L27"
+      },
+      {
+        "special": "141",
+        "id": "L27",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原候选到原有独立模拟审批/执行接线；继承#870"
+      },
+      {
+        "special": "141",
+        "id": "L28",
+        "status": "external-or-natural-condition",
+        "missing": "实际全量入选冻结与后续任务登记；不以成熟收益为本项新增条件"
+      },
+      {
+        "special": "141",
+        "id": "L30",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原私密权限下持仓、成交、资金与账务风险实际检查"
+      },
+      {
+        "special": "141",
+        "id": "L36",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "改进假设到离线与独立影子验证原身份回执，不要求盈利"
+      },
+      {
+        "special": "141",
+        "id": "L37",
+        "status": "external-or-natural-condition",
+        "missing": "原授权风险飞书实际发送与接收，最后集中处理"
+      },
+      {
+        "special": "141",
+        "id": "L39",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "异常调度、熔断、合格备用与暂停不合格任务的原适用消费回执"
+      },
+      {
+        "special": "141",
+        "id": "L40",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原负载触发并发限制、主服务保护与适用恢复进度"
+      },
+      {
+        "special": "41",
+        "id": "B03",
+        "status": "external-or-natural-condition",
+        "missing": "原新源与现有同口径对照"
+      },
+      {
+        "special": "41",
+        "id": "B04",
+        "status": "external-or-natural-condition",
+        "missing": "真实历史PIT、成分/公告/停牌/复权等原档案"
+      },
+      {
+        "special": "41",
+        "id": "B05",
+        "status": "external-or-natural-condition",
+        "missing": "获准新源正式消费者实际调用与价值证据"
+      },
+      {
+        "special": "41",
+        "id": "C07",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原历史池、事前隔离、封存预测、失败样本、基准和成本的独立研究证据"
+      },
+      {
+        "special": "41",
+        "id": "D02",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原财务、跨资产和市场结构合法真实输入及原消费者回执；继承#880"
+      },
+      {
+        "special": "41",
+        "id": "D03",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原固定输入、版本、窗口和独立实验及不确定性"
+      },
+      {
+        "special": "41",
+        "id": "D07",
+        "status": "external-or-natural-condition",
+        "missing": "原真实入选/失败/未入选及成熟长窗公平对照"
+      },
+      {
+        "special": "41",
+        "id": "E03",
+        "status": "external-or-natural-condition",
+        "missing": "真实手机可读性、键盘和触控，继承九视口"
+      },
+      {
+        "special": "41",
+        "id": "E05",
+        "status": "external-or-natural-condition",
+        "missing": "原授权双通道真实接收与连续性"
+      },
+      {
+        "special": "41",
+        "id": "F01",
+        "status": "external-or-natural-condition",
+        "missing": "独立平台管理恢复及断线/重启实证"
+      },
+      {
+        "special": "41",
+        "id": "F02",
+        "status": "existing-evidence-binding-or-necessary-gap",
+        "missing": "原实际运行完整加载身份与对应构建树、异常及未知条件"
+      },
+      {
+        "special": "41",
+        "id": "F03",
+        "status": "external-or-natural-condition",
+        "missing": "原完整备份、隔离恢复、回滚与最新数据保留"
+      },
+      {
+        "special": "41",
+        "id": "F05",
+        "status": "external-or-natural-condition",
+        "missing": "原六交易阶段实际业务闭环"
+      },
+      {
+        "special": "41",
+        "id": "F06",
+        "status": "external-or-natural-condition",
+        "missing": "原到期成熟样本、各独立真实现场条件"
+      },
+      {
+        "special": "41",
+        "id": "F07",
+        "status": "external-or-natural-condition",
+        "missing": "原正式发布及回滚门禁、准确版本、备份/恢复和双端连续性"
+      }
+    ]
+  },
+  "unchanged": "本追加只修改本原台账续接文件，原41台账不变。不改业务、测试、配置、生产、权限或新增费用；不重新核验外部阻塞。正式数字以本PR正常合并生效为准。"
+}
