@@ -58,3 +58,28 @@ test('A38 stable condition identity preserves the original quote and expiry gate
  assert.equal(changed.watchCondition.state,'near');
  assert.notEqual(changed.watchCondition.key,first.watchCondition.key);
 });
+
+test('A27 actual tick admits only the still-saved condition and one requested quote after collection',()=>{
+ const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const start=source.indexOf('    const alerts = [];let watchChanged=false;');
+ const end=source.indexOf('    for (const s of snaps) {',start);
+ assert.ok(start>=0&&end>start);
+ const run=new Function('require','watchedItems','fastStockWatch','watchQuotes','codes','now','opportunityRadar','captureProductionSignal','S','dataCapOf','replaceQueuedWatchObservation',source.slice(start,end)+'\nreturn {alerts,watchChanged};');
+ const item={code:'600001',name:'自选样本',condition};
+ const check=(current,rows,codes=['600001'])=>{
+  const S={signals:[]};
+  const result=run(id=>{assert.equal(id,'./src/core/watch-condition-alert');return require('../src/core/watch-condition-alert');},
+   [item],{read:()=>{if(current===null)throw Error('watch unavailable');return current;}},rows,codes,at,
+   ()=>({watchState:()=>null}),record=>({...record,evidenceArchiveStatus:'archived'}),S,()=>100,()=>false);
+  assert.equal(result.alerts.length,S.signals.length);
+  assert.equal(result.watchChanged,S.signals.length>0);
+  return S.signals;
+ };
+ assert.equal(check([item],[quote()]).length,1);
+ assert.equal(check([{...item,condition:reordered}],[quote()]).length,1);
+ for(const current of [[],null,[{...item,condition:{...condition,price:10.2}}]])assert.equal(check(current,[quote()]).length,0);
+ assert.equal(check([item],[quote(),quote(at,10.2)]).length,0);
+ assert.equal(check([item],[quote(),{...quote(),sourceConflict:true}]).length,0);
+ assert.equal(check([item],[quote()],[]).length,0);
+ assert.equal(check([item],[{...quote(),canNotify:false}]).length,0);
+});
