@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-08",
+  "sourceCommit": "d2a78f7cf2ef10dc6526719bc2421fe23df2f7ef",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L11_L13_L26.json",
+  "originalTaskbooks": [
+    "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt"
+  ],
+  "activation": {
+    "registration": "候选；先#883、#884按准确组合原门禁正常合并，再本批原必要门禁正常同树合并生效。只登记四个唯一原编号，不把现场条件转为已完成。",
+    "merged": false,
+    "prerequisitePRs": [
+      883,
+      884
+    ],
+    "currentFormal": {
+      "original141": 91,
+      "original41": 26,
+      "total": 117
+    },
+    "previousFormal": {
+      "pr": 882,
+      "mergeCommit": "d2a78f7cf2ef10dc6526719bc2421fe23df2f7ef",
+      "testedMerge": "02fc9054915727acd5daebcf7d298e934a6e8684",
+      "matchedLedgerBlob": "33b18aab49f376105707402b2a4a88db76c946ca",
+      "sameChangedPathFromCommonBase": true
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "priorAcceptedAfterPrerequisites": 95,
+    "accepted": 99,
+    "remaining": 42,
+    "familyAccepted": {
+      "A": 39,
+      "B": 32,
+      "L": 28
+    },
+    "newIds": [
+      "B46",
+      "L03",
+      "L04",
+      "L30"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "inheritedCI": {
+    "run": 48095480248,
+    "job": 147580945831,
+    "tests": 15033,
+    "pass": 15033,
+    "conclusion": "success",
+    "browserRun": 48095480181,
+    "browserJob": 147580282946,
+    "browserConclusion": "success",
+    "commitCoverageRun": 48095480857,
+    "commitCoverageConclusion": "success",
+    "scope": "继承已合并#882准确运行源码及实际CI；此次只绑定已有回执，不重跑、不添加测试。隔离执行证据不是生产真实行情、真机或实际飞书交付。"
+  },
+  "changes": [
+    {
+      "id": "B46",
+      "accepted": true,
+      "assessment": "original-engineering-recovery-candidate",
+      "originalTarget": "有限次数重试、备用源切换、任务恢复及异常隔离；严重故障保留证据并按授权处理。",
+      "finding": "原市场故障切换有限源数与每源0–3次重试，原真实运行回归覆盖忙、异常、错误收据时切换至独立配置备用路径，缓存降级明确stale且不授予交易；不可用返回无数据，不覆盖旧证据。市场恢复保留原有界退避，原文件写失败保留先前内容、冷却后重新尝试并实际写回；局部供应者失败不删除其他证据。原私有采集队列每任务最多三次、固定退避，时钟倒退或授权撤回暂停、不伪造完成，重新授权可恢复原任务；副本不写私有数据。重大账本损坏拒绝启动/自动重置，原recoverSession默认只读检查、明确restore才执行并持原账户锁，先保存损坏原始字节后原子发布已核验备份，当前有效账本拒绝覆盖；实际原生隔离文件/锁/恢复回执均存在。历史生产archive-failed/partial和真实恢复尚未完成的状态继续如实保留；本项是有限恢复与安全处置机制，不冒充全生产恢复成功，不叠加F01独立平台入口、F03全量恢复或B49完整版本回滚条件。",
+      "sourceBlobs": {
+        "V6_BO/src/research/market-recovery.js": "89412e96031911dd45888ac329e3844ef96ab4ee",
+        "V6_BO/src/core/market-failover.js": "4c46d77a942e3060b7539d946ce9e823dc7ba456",
+        "V6_BO/src/core/stock-observation-queue.js": "a9a8ed44c45f43286a128e3d70a23d070cbf8bfd",
+        "V6_BO/scripts/paper-recover.js": "b86f117485b730c708614b02be515adaacc68972",
+        "V6_BO/src/core/paper-session.js": "4a1685489d8b49dc448f47133c3982df49b201dd",
+        "V6_BO/tests/market-recovery-detail-commit.test.js": "94036693b8f955b716e113c732019351e699f6f0",
+        "V6_BO/tests/intelligent-resource-recovery-boundaries.test.js": "387148cccea2fe7944b8a088debfe98b5d4b8989",
+        "V6_BO/tests/paper-recovery.test.js": "71c2a0e205eda67a6f47ea974a7f071ab52f1b0d",
+        "V6_BO/tests/phase4-market-failover-recovery.test.js": "23b3ffac8c02c40515e50e1f3a2f84c835657d34",
+        "V6_BO/tests/shortline-market-recovery.test.js": "5e9ea26d7b56bdb806029cc239a5a02463fd6e24"
+      },
+      "native": [
+        {
+          "number": 5753,
+          "title": "original queue cannot acknowledge a capture revoked while awaiting, and fresh authorization can retry",
+          "result": "ok"
+        },
+        {
+          "number": 7428,
+          "title": "initial queue clock regression does not dispatch and leaves the intent pending",
+          "result": "ok"
+        },
+        {
+          "number": 7429,
+          "title": "capture completion with regressed clock does not append a successful or failed attempt and can resume",
+          "result": "ok"
+        },
+        {
+          "number": 8288,
+          "title": "failed detail publication preserves prior in-memory evidence and retries after writer recovery",
+          "result": "ok"
+        },
+        {
+          "number": 9184,
+          "title": "corrupted authoritative ledger is rejected on startup and recovery; it is never reset",
+          "result": "ok"
+        },
+        {
+          "number": 9340,
+          "title": "每次版本更新前保留可校验备份，损坏后需要显式恢复",
+          "result": "ok"
+        },
+        {
+          "number": 9341,
+          "title": "拒绝用损坏账户覆盖备份、拒绝跳版本及符号链接目标",
+          "result": "ok"
+        },
+        {
+          "number": 9342,
+          "title": "账户备份路径不允许符号链接",
+          "result": "ok"
+        },
+        {
+          "number": 9609,
+          "title": "normal dry run and explicit restore preserve all original bytes and schema",
+          "result": "ok"
+        },
+        {
+          "number": 9903,
+          "title": "a primary success receipt must bind its actual persisted data before recovering primary status",
+          "result": "ok"
+        },
+        {
+          "number": 9904,
+          "title": "busy, thrown and malformed primary replies do not abort the original fallback chain",
+          "result": "ok"
+        },
+        {
+          "number": 9905,
+          "title": "bad successful source file cannot be reclassified as an eligible cached fallback in the same pass",
+          "result": "ok"
+        },
+        {
+          "number": 9906,
+          "title": "clock rollback during a sync cannot publish a recovered or cached feed",
+          "result": "ok"
+        },
+        {
+          "number": 9907,
+          "title": "a normal cached degraded result retains its source identity and stale flag",
+          "result": "ok"
+        },
+        {
+          "number": 10064,
+          "title": "session save and explicit recovery share the original kernel account guard",
+          "result": "ok"
+        },
+        {
+          "number": 10065,
+          "title": "corrupt existing backup is preserved instead of overwritten by a new snapshot",
+          "result": "ok"
+        },
+        {
+          "number": 10067,
+          "title": "missing primary with a preserved backup requires explicit recovery, not initialization",
+          "result": "ok"
+        },
+        {
+          "number": 13523,
+          "title": "供应商失败后有界重试，恢复后自动归档",
+          "result": "ok"
+        },
+        {
+          "number": 13524,
+          "title": "没有股票池也能取得市场补采证据，互不依赖的供应商失败不清空已证据",
+          "result": "ok"
+        },
+        {
+          "number": 13525,
+          "title": "副本可独立读取公开行情，保持私有研究与磁盘只读",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "符合时效的价格变化触发风险监测。",
+      "finding": "原冻结计划和原持仓批次→逐票原报价证据→原observePaperPlans风险条件及持久观察→原risk-workbench-runtime风险事实。原观察器实际执行合格9.3隔离报价触发stop，输出含原来源时点、冻结版本、持仓批次和observationId，不改账本；新5秒后原10元报价消解旧止损条件，超过15秒或未知/冲突来源仅保留旧触发为历史，不推导新清仓。原真实运行模块/临时私有档案与HTTP回归验证恢复、重复触发去重、风控事实保留和只读界限；未提交观察不冒充已持久风险证据。现有固定输入测试不代表生产供应商实时行情或飞书送达。本项仅判定原有效价格到风险监测联动机制，原生产行情、独立风险审批、真实飞书和自然交易周期条件仍按其适用编号验收。",
+      "sourceBlobs": {
+        "V6_BO/src/server/risk-workbench-runtime.js": "e0d94bf0762adb15d2279095a0d2700b496aa024",
+        "V6_BO/src/core/paper-plan-observer.js": "dead6b779bed02fd8736c852ca8e7f26a5298676",
+        "V6_BO/src/core/risk-workbench.js": "2374f285547f1e6aadadcf173ee58fd94f7fbf6e",
+        "V6_BO/tests/risk-workbench-http.test.js": "9dbff58818f5a187a0ccde6dd7943d30874c3851",
+        "V6_BO/tests/risk-workbench-runtime-notifications.test.js": "e1a772dc4ecad51bbaec3dd5dc218995c0ba637a",
+        "V6_BO/tests/paper-plan-observer.test.js": "a7f51a4132919af57552aa1eaa24fc1eb1c91222",
+        "V6_BO/tests/risk-workbench.test.js": "4b6eebfb0e437d7949f431a4d7561475eaef604c",
+        "V6_BO/tests/decision-evidence-integration.test.js": "e23b928cd691441710449df0c11f0c6a2c9c4c29"
+      },
+      "native": [
+        {
+          "number": 2327,
+          "title": "real runtime → observer → private store → score retains exact source clocks, dedupes across restart and preserves ledger bytes",
+          "result": "ok"
+        },
+        {
+          "number": 9323,
+          "title": "observer retains original provenance and frozen version without mutating account; alert availability is bounded to paper constraints",
+          "result": "ok"
+        },
+        {
+          "number": 9324,
+          "title": "stale, missing, future, wrong-day, fabricated and conflicting-source quotes produce no usable observation or alert",
+          "result": "ok"
+        },
+        {
+          "number": 12734,
+          "title": "post-entry risk cannot use a still-fresh quote from before the original buy",
+          "result": "ok"
+        },
+        {
+          "number": 12835,
+          "title": "real runtime tick writes only account-separated derived evidence and repeated reads or ticks do not trade",
+          "result": "ok"
+        },
+        {
+          "number": 12846,
+          "title": "committed plan alerts use original rows and one reservation across callback repeats and runtime restart",
+          "result": "ok"
+        },
+        {
+          "number": 12847,
+          "title": "an authentic in-memory observation cannot reserve a notification before its original trigger is durably committed",
+          "result": "ok"
+        },
+        {
+          "number": 12870,
+          "title": "same-root price conflict is one actionable row retaining both source facts",
+          "result": "ok"
+        },
+        {
+          "number": 12874,
+          "title": "a newer same-plan observation supersedes an old trigger instead of reopening it",
+          "result": "ok"
+        },
+        {
+          "number": 12875,
+          "title": "stale price with retained historical trigger produces unknown and cannot derive a new liquidation",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "仅向通过现有成交门禁的流程提供价格证据。",
+      "finding": "原报价→原独立成交门禁（证券/时点/时段/来源/复权、停牌涨跌停、账户及参与率）→原createFillEvidence及原权威模拟账本。原HTTP隔离账户真实代码执行preparePlan/executePlan：成交价10.4和原来源时点持久记录，之后独立当前价12和历史复权信号8不替换实际模拟成交证据；原日报/账本字节及成交身份保留。原独立成交服务实际回归覆盖部分成交、重复幂等、资金预留、T+1、参与率、锁、停牌、旧/撤回报价拒绝；原自动买卖15秒边界，最后持久化时超期及批内只读报价会拒绝整个原写入。原只读计划预检不发出交易许可、不改输入或账本。此处为原行情到已有成交门禁的工程实际接线，固定测试输入不代表真实生产模拟账户或真实供应商执行，原生产模拟审批/自然交易日/真实复盘仍按L27、L28、原41相关原条件独立验收。",
+      "sourceBlobs": {
+        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+        "V6_BO/src/core/paper-fill-evidence.js": "30b439b0f4dda5ef9d1badd05426b12b34f8de87",
+        "V6_BO/src/core/paper-plan-entry-check.js": "4571330bbe3feb4a87a0ae4404e4de432efdfadf",
+        "V6_BO/src/core/paper-ledger-reconciliation.js": "66d3967da99e31f2e6e3de0ea8a0850d1170677b",
+        "V6_BO/tests/paper-application-service.test.js": "c1989a93a66e3091fd9173635a47442fac12f641",
+        "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb",
+        "V6_BO/tests/paper-plan-entry-check.test.js": "370bcbcd27e74467d51856bb1fef965ffc4efaac",
+        "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70"
+      },
+      "native": [
+        {
+          "number": 976,
+          "title": "new automatic buys and sells accept exactly 15 seconds but reject 15001 ms and older original quotes",
+          "result": "ok"
+        },
+        {
+          "number": 980,
+          "title": "one read-only quote rolls back a whole automatic batch after an earlier fill was staged",
+          "result": "ok"
+        },
+        {
+          "number": 986,
+          "title": "automatic buy cannot publish when final snapshot fsync takes the quote to 15001 ms",
+          "result": "ok"
+        },
+        {
+          "number": 989,
+          "title": "automatic sell cannot publish when final snapshot fsync takes the quote to 15001 ms",
+          "result": "ok"
+        },
+        {
+          "number": 997,
+          "title": "a limit quote in a later automatic fill rolls back earlier staged fills",
+          "result": "ok"
+        },
+        {
+          "number": 2297,
+          "title": "fill rechecks current risk policy; rejection leaves cash and order events unchanged",
+          "result": "ok"
+        },
+        {
+          "number": 3457,
+          "title": "L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote",
+          "result": "ok"
+        },
+        {
+          "number": 4077,
+          "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices",
+          "result": "ok"
+        },
+        {
+          "number": 9118,
+          "title": "atomic service commits partial order and ledger together; duplicate fills survive restart",
+          "result": "ok"
+        },
+        {
+          "number": 9120,
+          "title": "T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles",
+          "result": "ok"
+        },
+        {
+          "number": 9121,
+          "title": "unknown calendar, stale data and writer lock fail without writing",
+          "result": "ok"
+        },
+        {
+          "number": 9189,
+          "title": "replica, midday, wrong day, risk, forged or incomplete plans and budget conflicts leave the ledger byte-identical",
+          "result": "ok"
+        },
+        {
+          "number": 9319,
+          "title": "read-only entry observation reuses the real plan checks and preserves all input state",
+          "result": "ok"
+        },
+        {
+          "number": 9320,
+          "title": "original plan exclusions and account capacity cannot become buy opportunities",
+          "result": "ok"
+        },
+        {
+          "number": 9321,
+          "title": "risk policies, pending orders and malformed provenance remain unassessed, without bypassing original checks",
+          "result": "ok"
+        },
+        {
+          "number": 9322,
+          "title": "suspension, limit lock, missing size and daily volume participation never certify a window",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L30",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "按私密权限检查持仓、成交、资金及账务异常。",
+      "finding": "原权威模拟账户→原equity/effective risk/ledger reconciliation→原risk-workbench私密检查。已有实际原HTTP服务回归无凭据与viewer拒绝，editor按原pool/pre独立账户读取，no-store且无原账本写入；原runtime tick只写各账户派生风险证据，复读/重复tick不交易、不增加虚构观察。实际隔离权威账本正例有真实代码成交、持仓、待成交资金占用、仓位和总风险限额；全量匹配退出才解除风险，部分退出保留剩余持仓，订单/账本冲突待对账，未确认防御解除不因报价恢复而通过，负现金不冒充已对账。原已有权限撤回、账户epoch及源校验保持，手工持仓不冒充权威账户。以上覆盖本编号四类风险检查和实际原权限机制，不读取/外发用户私密账户，不冒充生产私密权限现场、真实成交或实发通知；独立的真实生产验收保留。",
+      "sourceBlobs": {
+        "V6_BO/src/server/risk-workbench-runtime.js": "e0d94bf0762adb15d2279095a0d2700b496aa024",
+        "V6_BO/src/core/paper-plan-observer.js": "dead6b779bed02fd8736c852ca8e7f26a5298676",
+        "V6_BO/src/core/risk-workbench.js": "2374f285547f1e6aadadcf173ee58fd94f7fbf6e",
+        "V6_BO/tests/risk-workbench-http.test.js": "9dbff58818f5a187a0ccde6dd7943d30874c3851",
+        "V6_BO/tests/risk-workbench-runtime-notifications.test.js": "e1a772dc4ecad51bbaec3dd5dc218995c0ba637a",
+        "V6_BO/tests/paper-plan-observer.test.js": "a7f51a4132919af57552aa1eaa24fc1eb1c91222",
+        "V6_BO/tests/risk-workbench.test.js": "4b6eebfb0e437d7949f431a4d7561475eaef604c",
+        "V6_BO/src/core/account-equity-evidence.js": "83b8028dc12db4abc41f05a707958328c179ad70",
+        "V6_BO/src/core/paper-ledger-reconciliation.js": "66d3967da99e31f2e6e3de0ea8a0850d1170677b",
+        "V6_BO/src/core/effective-risk-evidence.js": "0c861826746b881f52a8513f88afc29087d0c24f",
+        "V6_BO/tests/risk-workbench-account-safety-integration.test.js": "7c2666a67798938198d1ade830c4a103f4f2c681"
+      },
+      "native": [
+        {
+          "number": 738,
+          "title": "original persisted risk observations reach the actual center as paper-account facts without new risk work or writes",
+          "result": "ok"
+        },
+        {
+          "number": 739,
+          "title": "risk source reader rejects replicas, changed account periods and corrupt original archives",
+          "result": "ok"
+        },
+        {
+          "number": 740,
+          "title": "manual holdings edit clocks and arbitrary row alerts cannot create broker or account risk evidence",
+          "result": "ok"
+        },
+        {
+          "number": 5576,
+          "title": "actual risk runtime merges one current event across two authoritative holdings and original risk cards consume its facts read-only",
+          "result": "ok"
+        },
+        {
+          "number": 9980,
+          "title": "negative account cash is not a reconciled balance",
+          "result": "ok"
+        },
+        {
+          "number": 9983,
+          "title": "correct order and account reconcile without mutating original evidence",
+          "result": "ok"
+        },
+        {
+          "number": 12820,
+          "title": "account incidents require the matching reconciliation receipt; quote recovery cannot clear them",
+          "result": "ok"
+        },
+        {
+          "number": 12826,
+          "title": "original loss recovery cannot clear the latched defense without its approved original receipt",
+          "result": "ok"
+        },
+        {
+          "number": 12834,
+          "title": "real risk HTTP reads are editor-only, no-store, scoped to original accounts and do not write evidence or ledgers",
+          "result": "ok"
+        },
+        {
+          "number": 12835,
+          "title": "real runtime tick writes only account-separated derived evidence and repeated reads or ticks do not trade",
+          "result": "ok"
+        },
+        {
+          "number": 12838,
+          "title": "original reset starts a new risk epoch and rejects prior view or mute operations without changing either historical evidence or new ledger",
+          "result": "ok"
+        },
+        {
+          "number": 12845,
+          "title": "a current risk pass has its own two-account completion receipt; in-flight or revoked observations cannot reuse history",
+          "result": "ok"
+        },
+        {
+          "number": 12868,
+          "title": "real authority, effective pending exposure and execution constraints are composed without changing the ledger",
+          "result": "ok"
+        },
+        {
+          "number": 12871,
+          "title": "fully matched original exit resolves independently of any present quote or old trigger",
+          "result": "ok"
+        },
+        {
+          "number": 12873,
+          "title": "an exit order and ledger mismatch stays pending reconciliation and cannot resolve the risk",
+          "result": "ok"
+        }
+      ]
+    }
+  ],
+  "unchanged": "仅原四项验收增量记录。不修改业务源码、生产、测试、配置、权限、策略及依赖；零新增费用；不部署、重启、发送或交易；其余原编号依原自身条件，不重复改外部29项。"
+}
