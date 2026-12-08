@@ -48,9 +48,27 @@ const SIGNAL_RULE_SOURCE_HASH = SIGNAL_RULE_SOURCE_MANIFEST.fingerprint;
 // Opt-in durable research observer. Push delivery, ranking and accounts remain independent.
 let _stockObservationMonitor=null,_stockObservationMonitorError=null,_stockPoolObservationIntake=null;
 const _stockPoolPublicationContext=new(require('node:async_hooks').AsyncLocalStorage)();
-function stockPoolObservationAuthority(){
+function stockPoolObservationAuthority(freezeScanEpoch=false){
   const request=_stockPoolPublicationContext.getStore(),fromRequest=typeof inManualPush==='function'&&inManualPush();
-  return ()=>request?typeof request.authorize==='function'&&request.authorize()===true:!fromRequest;
+  const caller=()=>request?typeof request.authorize==='function'&&request.authorize()===true:!fromRequest;
+  if(!freezeScanEpoch)return caller;
+  // A scan may yield for seconds. A new primary epoch must not revive work
+  // admitted before demotion, even if the process is primary again on publish.
+  try{
+    const scheduler=require('./src/research/shortline-notice-scheduler'),epoch=scheduler.noticeAuthorityVersion();
+    const current=()=>{try{return caller()===true&&epoch===scheduler.noticeAuthorityVersion()&&
+      process.env.V6_AUTO_STOCK_OBSERVATIONS==='1'&&String(S.config?.pushRole||'primary')==='primary'&&!isReplica();}catch{return false;}};
+    const admitted=current();return ()=>admitted&&current();
+  }catch{return ()=>false;}
+}
+function withIndependentScanRequest(req,token,work){
+  // The HTTP bootstrap marks all HTTP continuations as manual, including
+  // these three editor-only POST routes. Bind the original editor predicate
+  // before any scan/ingestion await, not at the later publication.
+  let epoch=null,scheduler=null;
+  try{scheduler=require('./src/research/shortline-notice-scheduler');epoch=scheduler.noticeAuthorityVersion();}catch{}
+  const authorize=()=>{try{return epoch!==null&&epoch===scheduler.noticeAuthorityVersion()&&isEditorReq(req,token)===true;}catch{return false;}};
+  return _stockPoolPublicationContext.run({authorize},work);
 }
 function stockObservationOptions(){
   return {observationRoot:process.env.V6_STOCK_OBSERVATIONS_DIR||path.join(__dirname,'data','stock-observations'),
@@ -137,6 +155,37 @@ async function queuePublishedStockObservations(pool,rows,sourceDate,publicationA
   const receipt=_stockPoolObservationIntake.enqueue(symbols.map(symbol=>({symbol,decisionAt,trigger:'stock-pool-publication',publication:{pool,tradeDate}})),
     {authorize:authorized,onAccepted:()=>{if(!awakened&&authorized()){awakened=true;monitor.start();monitor.wake();}}});
   await receipt.completion;
+}
+// Independent original scanner publications use their actual K-line source day.
+// Mixed dates are retained only under their own valid source day; never verified live.
+function publishIndependentScanObservations(pool,rows,basis,callerAuthority){
+  const sourceDay=value=>{
+    if(typeof value!=='string')return null;
+    const day=value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+    return /^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day?day:null;
+  };
+  const today=new Date(Date.now()+28800000).toISOString().slice(0,10),basisDay=sourceDay(basis?.day);
+  if(!basisDay||basisDay>today||!Array.isArray(rows))return;
+  // basis.day is only the modal day of the whole input population. Use each
+  // selected row's own original date, never assign the mode to older rows.
+  const selected=new Map(),conflicts=new Set();
+  for(const row of rows){
+    const code=row?.code,day=sourceDay(row?.researchEvidence?.tradeDate);
+    if(typeof code!=='string'||!/^\d{6}$/.test(code)||!day||day>today)continue;
+    const previous=selected.get(code);
+    if(previous&&previous.day!==day){conflicts.add(code);continue;}
+    if(!previous)selected.set(code,{day,row});
+  }
+  const groups=new Map();
+  for(const [code,{day,row}] of selected){
+    if(conflicts.has(code))continue;
+    if(!groups.has(day))groups.set(day,[]);groups.get(day).push(row);
+  }
+  for(const [day,eligible] of groups){
+    try{void queuePublishedStockObservations(pool,eligible,day,callerAuthority).catch(()=>
+      console.error('[research-observation] '+pool+' 原扫描观察未接收，榜单保留'));}
+    catch{console.error('[research-observation] '+pool+' 原扫描观察未接收，榜单保留');}
+  }
 }
 // Review this exact candidate row. Nothing here looks up another price by code.
 function reviewRecommendation(row, purpose = 'intraday-recommendation', now = Date.now()) {
@@ -2820,6 +2869,7 @@ function zpRefresh() { try { ZP_DB = ZTPRE.load(); } catch { } return ZP_DB; }
 //   ⛔ 批量不许放大回几百：kdc 轮实测 400 只一批每批 ~7s，接口照样超时。
 const SCAN_YIELD_EVERY = 10;
 async function scanZtPre(topN) {
+  const scanObservationAuthority=stockPoolObservationAuthority(true);
   if (_zpBusy) return { ok: false, running: true };
   _zpBusy = true;
   const t0 = Date.now();
@@ -2879,6 +2929,7 @@ async function scanZtPre(topN) {
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     S.ztPre = out.slice(0, topN || 20);
     S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
+    publishIndependentScanObservations('ztPre',S.ztPre,S.ztPreBasis,scanObservationAuthority);
     zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n });
     try{sseSend('strategy',{module:'ztpre'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     return { ok: true, scanned: files.length, total: out.length, top: S.ztPre.length, ms: Date.now() - t0 };
@@ -3251,6 +3302,7 @@ function basisLine(b) {
   return '';
 }
 async function scanTrendUniverse(topN) {
+  const scanObservationAuthority=stockPoolObservationAuthority(true);
   if (_tsBusy) return { ok: false, running: true, prog: _tsProg };
   _tsBusy = true;
   const t0 = Date.now();
@@ -3323,6 +3375,7 @@ async function scanTrendUniverse(topN) {
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     S.trendScan = out.slice(0, topN || 30);
     S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
+    publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
     tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, ver: db.ver || 0 });
     try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     console.log(`[trendscan] 全市场 ${files.length} 只票扫描完成，有效 ${out.length} 只，取 TOP ${S.trendScan.length}（${_tsProg.elapsedMs}ms）`);
@@ -3339,6 +3392,7 @@ async function scanTrendUniverse(topN) {
 // 判据（"台阶式往上抬"而不是"一根大阳拉起来"）：① 连涨≥3天且收盘一天比一天高；
 // ② 每天涨幅 0~7%；③ 累计 2%~25%；④ 期间无单日<-3% 大阴；⑤ 站上向上的20日线；⑥ 排除已封板与4连板以上。
 async function scanSteadyUp(topN) {
+  const scanObservationAuthority=stockPoolObservationAuthority(true);
   const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
   const out = [];
   let _expDay = '';
@@ -3420,6 +3474,7 @@ async function scanSteadyUp(topN) {
   out.sort((a, b) => (b.run - a.run) || ((b.ztP || 0) - (a.ztP || 0)));
   S.steadyUp = out.slice(0, topN || 12);
   S.steadyUpBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上，连涨形态算到哪天为止
+  publishIndependentScanObservations('steadyUp',S.steadyUp,S.steadyUpBasis,scanObservationAuthority);
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });
   try{sseSend('strategy',{module:'steadyUp'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
   return { ok: true, total: out.length, items: S.steadyUp };
@@ -23902,7 +23957,7 @@ function handle(req, res, u, body) {
     try { const b = JSON.parse(body || '{}'); tsTok = b.token || ''; tsN = _clampInt(b.n, 1, 200, 0); } catch {}
     if (!requireEditor(res, tsTok, req)) return;
     json(res, { ok: true, pending: true, note: '全市场扫描中（遍历K线缓存，约10-40秒）' });
-    scanTrendUniverse(tsN || 30).then(r => {
+    withIndependentScanRequest(req,tsTok,()=>scanTrendUniverse(tsN || 30)).then(r => {
       // ⛔ 2026-10-06 补（本轮角度：pending 承诺必须有收尾）：
       //    scanTrendUniverse 内部有 _tsBusy，忙时返回 { ok:false, running:true } —— 这次**根本没启动**。
       //    而接口早已秒回「扫描中」，用户自然以为是自己点的这一轮在跑，其实跑的是上一轮
@@ -23941,7 +23996,7 @@ function handle(req, res, u, body) {
     try { const b = JSON.parse(body || '{}'); suTok = b.token || ''; suN = _clampInt(b.n, 1, 200, 0); } catch {}
     if (!requireEditor(res, suTok, req)) return;
     json(res, { ok: true, pending: true, note: '连续收涨扫描中' });
-    scanSteadyUp(suN || 12).then(r => {
+    withIndependentScanRequest(req,suTok,()=>scanSteadyUp(suN || 12)).then(r => {
       if (r && r.running) {
         pushLog('⏭ 连续收涨扫描未启动', '═══ 📈 连续收涨 ═══',
           { note: '上一轮仍在跑，本次未重复启动；稍后直接看结果即可' });
@@ -23964,14 +24019,14 @@ function handle(req, res, u, body) {
     let zpN = 20;
     try { const _z = (JSON.parse(body || '{}') || {}); zpTok = _z.token || ''; zpN = _clampInt(_z.n, 1, 200, 20); } catch {}
     if (!requireEditor(res, zpTok, req)) return;
-    (async () => {
+    withIndependentScanRequest(req,zpTok,async () => {
       try {
         const iz = await runZtpreIngest();
         // ⚠️ body 是原始字符串，不能写 (body && body.n) —— 那样永远取不到调用方给的条数
         const rz = await scanZtPre(zpN);
         json(res, { ok: true, ingest: iz, scan: rz, items: (S.ztPre || []).slice(0, 20) });
       } catch (e) { json(res, { ok: false, error: e && e.message }); }
-    })();
+    });
     return;
   }
   if (p === '/api/ztpre' && req.method === 'GET') {
