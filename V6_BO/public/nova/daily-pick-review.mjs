@@ -89,6 +89,21 @@ function accountReviewReadout(value,{limit,more}){
  }
  return node;
 }
+function matchedPaperSettlement(row){
+ const e=row?.execution,r=e?.observationExecution,p=r?.paperSettlement,f=r?.paperFill,s=e?.paperReturn;
+ const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ if(!p||!f||r.symbol!==row.code||r.decisionId!==row.decisionId||p.symbol!==row.code||p.decisionId!==row.decisionId||
+    p.basis!=='original-paper-ledger-round-trip'||p.account!=='pool'||p.brokerVerified!==false||p.researchOnly!==true||
+    r.canTrade!==false||r.canNotify!==false||r.accountMutated!==false||p.entryEventId!==f.eventId||p.planId!==f.planId||
+    p.entryAt!==f.executionAt||p.entryPrice!==f.price||p.quantity!==f.quantity||!hash(p.reportHash)||p.reportHash!==f.reportHash||
+    !hash(p.sourceFingerprint)||!hash(p.ledgerFingerprint)||!Number.isSafeInteger(p.exitAt)||p.exitAt<=p.entryAt||
+    !Number.isSafeInteger(p.ledgerReadAt)||p.exitAt>p.ledgerReadAt||!Number.isSafeInteger(p.recordedAt)||p.ledgerReadAt>p.recordedAt||
+    !Number.isFinite(p.costBasisCny)||p.costBasisCny<=0||!Number.isFinite(p.netPnlCny)||!Number.isFinite(p.feesCny)||p.feesCny<0||
+    !Number.isFinite(p.netReturnPct)||Math.abs(p.netReturnPct-100*p.netPnlCny/p.costBasisCny)>1e-8||
+    r.paperLedgerNetReturnPct!==p.netReturnPct||s?.status!=='reconciled-paper-outcome'||s.brokerVerified!==false||
+    s.netReturnPct!==p.netReturnPct||s.netPnlCny!==p.netPnlCny||s.costBasisCny!==p.costBasisCny||s.feesCny!==p.feesCny||s.reportHash!==p.reportHash)return null;
+ return p;
+}
 function observationExecutionReadout(row){
  const detail=h('details',{class:'fy-details','data-observation-execution':true,style:'overflow-wrap:anywhere'},h('summary',{},'原发现与执行证据（分口径）'));
  const r=row.execution?.observationExecution,time=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
@@ -112,7 +127,8 @@ function observationExecutionReadout(row){
  const fill=r.paperFill,validPaper=fill?.source==='original-paper-ledger'&&typeof fill.eventId==='string'&&hash(fill.reportHash)&&positive(fill.price)&&Number.isSafeInteger(fill.quantity)&&fill.quantity>0&&time(fill.executionAt);
  detail.append(h('p',{},validPaper?'原模拟入场 '+price(fill.price)+' × '+fill.quantity+' 股 · 成交 '+stamp(fill.executionAt)+' · 费用 '+(Number.isFinite(fill.feeCny)&&fill.feeCny>=0?format(fill.feeCny,2)+' 元':'未知'):'原模拟成交：未知（缺少唯一匹配的原账本入场回执）'),
   ...(validPaper?[h('small',{},'原模拟事件 '+fill.eventId+' · 执行报告 '+fill.reportHash)]:[]),
-  h('p',{},'原模拟账本净收益：未知；本回执未提供完整模拟往返结算。'));
+  h('p',{},matchedPaperSettlement(row)?'原模拟账本净收益 '+format(r.paperSettlement.netReturnPct,2)+'% · 净盈亏 '+format(r.paperSettlement.netPnlCny,2)+' 元 · 含费成本 '+format(r.paperSettlement.costBasisCny,2)+' 元 · 往返费用 '+format(r.paperSettlement.feesCny,2)+' 元（仅模拟账本）':'原模拟账本净收益：未知；本回执未提供完整模拟往返结算。'));
+ if(matchedPaperSettlement(row))detail.append(h('small',{},'原离场 '+stamp(r.paperSettlement.exitAt)+' · 归档 '+stamp(r.paperSettlement.recordedAt)+' · 结算凭据 '+r.paperSettlement.sourceFingerprint));
  const manual=Array.isArray(r.manualFills)&&r.manualFills.every(f=>f?.source==='user-entered-manual-journal'&&f.brokerVerified===false&&hash(f.id)&&
   ['buy','sell'].includes(f.side)&&positive(f.price)&&Number.isSafeInteger(f.quantity)&&f.quantity>0&&Number.isFinite(f.feeCny)&&f.feeCny>=0&&time(f.executedAt)&&time(f.recordedAt)&&f.recordedAt>=f.executedAt)?r.manualFills:null;
  detail.append(h('p',{},manual===null?'人工成交记录：未取得唯一匹配的原人工档案':manual.length?'原人工录入成交 '+manual.length+' 条（未获券商核验）':'原人工档案明确 0 条成交'),
@@ -256,7 +272,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     ...row.scenario.hypotheses.map(hyp=>h('p',{},hyp.name+' · 核对 '+hyp.confirm+' · 失效 '+hyp.invalidate+' · '+(hyp.evidence||[hyp.friday,hyp.monday].join(' / '))))));
    const execution=row.execution, paper=execution?.paper;
    if(execution?.plan)section.append(h('p',{},'原执行计划 · '+execution.plan.reason));
-   section.append(h('p',{class:'fy-pick-review-execution'},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+' · 模拟净收益未知'),
+   section.append(h('p',{class:'fy-pick-review-execution'},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+(matchedPaperSettlement(row)?' · 模拟净收益 '+format(execution.paperReturn.netReturnPct,2)+'%':' · 模拟净收益未知')),
     h('p',{},execution?.confirmed?.length?'人工确认 '+execution.confirmed.map(f=>(f.side==='buy'?'买入 ':'卖出 ')+format(f.price,2)+' × '+f.quantity+'，费用 '+format(f.fee,2)).join('；'):'人工确认成交未知'),
     h('p',{},settledReturnText(execution?.settledReturn)),
     observationExecutionReadout(row),
