@@ -269,3 +269,41 @@ test('C06 same-field contradictions, correction statements and incomplete readin
   for(const row of rows){assert.equal(row.impairmentStatement??null,null);assert.equal(row.commitmentStatement??null,null);assert.equal(row.estimateChangeStatement??null,null);}
  }
 });
+
+
+test('A21 audit statement cannot assign an opinion to an ambiguous fiscal year',()=>{
+ const row=auditReview('会计师对本公司2024年度和2025年度合并财务报表出具了标准无保留意见的审计报告。');
+ assert.equal(row.auditPeriod,null);
+ assert.equal(row.auditOpinionType,null);
+ assert.equal(row.stage,'context-only');
+ assert.equal(auditReview('会计师对本公司2025年度合并财务报表出具了标准无保留意见的审计报告。').auditOpinionType,'unqualified');
+});
+
+test('A21 separate contradictory audit statements quarantine only disputed fields for the same fiscal year',()=>{
+ const lines=['会计师对本公司2025年度合并财务报表出具了标准无保留意见的审计报告。',
+  '会计师对本公司2025年度合并财务报表出具了保留意见的审计报告。',
+  '本公司2025年度审计报告指出，不存在与持续经营相关的重大不确定性。',
+  '本公司2025年度审计报告指出，存在与持续经营相关的重大不确定性。',
+  '本公司2025年度审计报告包含强调事项段。',
+  '会计师对本公司2024年度合并财务报表出具了标准无保留意见的审计报告。'];
+ const base='证券代码：600001\n示例公司2025年年度报告\n审计意见\n';
+ const d=review(base+lines.join('\n')+'\f').disclosureReview.sections[0];
+ assert.equal(d.excerpts.length,6);assert.equal(d.statements.length,6);
+ assert.equal(d.statements[0].auditOpinionType,null);assert.equal(d.statements[1].auditOpinionType,null);
+ assert.equal(d.statements[2].goingConcernUncertainty,null);assert.equal(d.statements[3].goingConcernUncertainty,null);
+ assert.ok(d.statements.slice(0,4).every(s=>s.stage==='conflicting-source-words'));
+ assert.equal(d.statements[4].emphasisMatter,true);
+ assert.equal(d.statements[5].auditOpinionType,'unqualified');
+ assert.deepEqual(d.excerpts.map(r=>r.excerpt),lines);
+});
+
+test('A21 withdrawal or incomplete audit section preserves raw excerpts without typed conclusions',()=>{
+ const opinion='会计师对本公司2025年度合并财务报表出具了标准无保留意见的审计报告。';
+ const base='证券代码：600001\n示例公司2025年年度报告\n审计意见\n';
+ for(const suffix of ['上述审计意见披露有误，已撤回。',Array(8).fill('其他原文内容。').join('\n')]){
+  const d=review(base+opinion+'\n'+suffix+'\f').disclosureReview.sections[0];
+  assert.equal(d.statements[0].auditOpinionType,null);
+  assert.equal(d.statements[0].auditConclusion,null);
+  assert.equal(d.excerpts[0].excerpt,opinion);
+ }
+});
