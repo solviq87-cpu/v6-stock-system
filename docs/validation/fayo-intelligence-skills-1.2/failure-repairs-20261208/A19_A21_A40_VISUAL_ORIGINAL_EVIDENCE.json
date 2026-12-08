@@ -422,5 +422,164 @@
     "independentVisualEvidenceEstablished": false,
     "reason": "本候选的可追溯执行记录只有既有财报收据读回与数值对照，未附实际公开PDF逐页视觉证据或当前原始字节核对，不能将对照历史收据写成独立视觉复验。",
     "acceptanceUse": "仅作为原历史收据索引；不计新增完整原编号，不计新增视觉验收，不用于关闭A19/A21/A40。"
+  },
+  "visualSourceSupplement20261208": {
+    "scope": "原A19/A21/A40与41-D02所需公开财报来源页证据补缺。仅阅读公开披露文件、实际渲染页目视核对及同期间同行财务字段对照，不重跑历史16单元格、不改变任何原任务验收条件或正式计数。",
+    "method": "本次实际由网页工具打开公开PDF并检查指定原页截图。未将原始PDF下载至本地；两次不同公开宿主的下载均失败，不能声称取得原始字节、新哈希、原程序解析、OCR、生产业务消费或独立供应商认证。",
+    "sourceReviews": [
+      {
+        "security": "600519",
+        "reportPeriod": "2026-09-30",
+        "disclosureDate": "2026-10-31",
+        "publicationTime": null,
+        "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649896.PDF",
+        "issuerListedAt": "https://wwwhy.moutai.com.cn/mtgf/tzzgx/cwbg/index.html",
+        "issuerCopyUrl": "https://wwwhy.moutai.com.cn/mtgf/articleFileDir/2026-11/10/2cc56d1a831c4563abd5f9fc75f45116.pdf",
+        "pageCount": 12,
+        "visuallyReviewedPages": [
+          1,
+          3
+        ],
+        "facts": [
+          {
+            "page": 1,
+            "field": "audit-status",
+            "value": "unaudited",
+            "evidence": "是否审计一栏明确勾选否。不得与其他报告期的审计意见合并。"
+          },
+          {
+            "page": 3,
+            "field": "cashflow-change-context",
+            "value": "经营现金净流量同比增加120.07%，发行人说明涉及财务公司受限同业存款到期及集团成员存款净增加额变化。不能据此单独推断主营业务经营质量。"
+          }
+        ]
+      },
+      {
+        "security": "600519",
+        "reportPeriod": "2025-12-31",
+        "disclosureDate": "2026-04-17",
+        "publicationTime": null,
+        "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-04-17/1225114741.PDF",
+        "issuerCopyUrl": "https://wwwhy.moutai.com.cn/mtgf/articleFileDir/2026-04/17/1b9fae59825c41bf9a776892a00565f7.pdf",
+        "pageCount": 143,
+        "visuallyReviewedPages": [
+          2,
+          6,
+          53,
+          54,
+          55,
+          124,
+          125
+        ],
+        "facts": [
+          {
+            "page": 2,
+            "field": "audit-opinion",
+            "value": "standard-unqualified",
+            "auditor": "天健会计师事务所（特殊普通合伙）"
+          },
+          {
+            "page": 53,
+            "field": "audit-report-number",
+            "value": "天健审〔2026〕8-346号"
+          },
+          {
+            "pages": [
+              53,
+              54,
+              55
+            ],
+            "field": "key-audit-matters",
+            "value": [
+              "收入确认",
+              "关联方及其交易"
+            ],
+            "boundary": "关键审计事项不等于已经发生错报或违规，不能解释成审计保留意见。"
+          },
+          {
+            "pages": [
+              124,
+              125
+            ],
+            "field": "related-party-note",
+            "value": "第十四节关联方及关联交易有母公司持股及表决权披露，均54.40%；2025-09-19共同发起设立生物科技研发企业，上市公司认缴49%及截至期末实缴14700万元。仅为原文披露，不认定风险事件或外发授权。"
+          }
+        ]
+      },
+      {
+        "security": "000858",
+        "reportPeriod": "2025-12-31",
+        "disclosureDate": "2026-04-30",
+        "publicationTime": null,
+        "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225273091.PDF",
+        "pageCount": 141,
+        "visuallyReviewedPages": [
+          7,
+          8,
+          48
+        ],
+        "facts": [
+          {
+            "page": 48,
+            "field": "audit-opinion",
+            "value": "standard-unqualified",
+            "auditDate": "2026-04-28",
+            "auditor": "天职国际会计师事务所（特殊普通合伙）",
+            "auditReportNumber": "天职业字[2026]25376号"
+          },
+          {
+            "page": 48,
+            "field": "observed-key-audit-matter",
+            "value": "货币资金存在性及完整性",
+            "boundary": "本次不推断其他未看页的全部关键审计事项。"
+          },
+          {
+            "page": 8,
+            "field": "within-year-disclosure-difference",
+            "value": "年度报告明确披露2025年度分季指标与此前已披露季度及半年度指标有重大差异，说明涉及部分业务收入确认核算调整。保留此版本差异，不把后披露数倒填成早期可知值。"
+          }
+        ]
+      }
+    ],
+    "samePeriodPeerComparison": {
+      "periodStart": "2025-01-01",
+      "periodEnd": "2025-12-31",
+      "industry": "白酒",
+      "scope": "两个实际年度报告版本、人民币元、归母利润与合并营业收入；描述性对照而非完整行业、系统正式打分或估值认证。",
+      "earliestSharedDisclosureDate": "2026-04-30",
+      "revisionStatus": "未穷尽后续修订；只能说明所引用披露版本，精确公告时点未取得。",
+      "rows": [
+        {
+          "security": "600519",
+          "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-04-17/1225114741.PDF",
+          "page": 6,
+          "disclosureDate": "2026-04-17",
+          "revenueCny": "168838102514.79",
+          "parentNetProfitCny": "82320067101.68",
+          "operatingCashflowCny": "61522204989.35",
+          "weightedRoePct": "32.53",
+          "parentProfitToRevenuePct": 48.75680659
+        },
+        {
+          "security": "000858",
+          "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225273091.PDF",
+          "page": 7,
+          "disclosureDate": "2026-04-30",
+          "revenueCny": "40528509770.23",
+          "parentNetProfitCny": "8954257202.51",
+          "operatingCashflowCny": "29706259919.13",
+          "weightedRoePct": "6.89",
+          "parentProfitToRevenuePct": 22.09372428
+        }
+      ],
+      "derivedMetric": "归母净利润除以营业收入，仅为明确命名的描述性利润比例，不与合并净利润/经营现金流比混用。",
+      "valuationStatus": "缺同估值时点合格原价及完整消费回执，继续unknown。"
+    },
+    "remaining": "原有历史解析回执保持不变；需实际有权访问的原始文件字节和原本地解析/消费者回执；适用研报与公告、OCR或人工处理条件、完整财务范围及估值仍按原验收要求。",
+    "originalIdsClosed": 0,
+    "formalLedgerChanges": 0,
+    "newTests": 0,
+    "productionWrites": 0,
+    "additionalFees": 0
   }
 }
