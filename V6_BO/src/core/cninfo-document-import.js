@@ -186,10 +186,21 @@ function inspectLocalPdf(files,{clock=Date.now}={}){
 }
 // Keep empty/scanned page evidence distinct from trusted financial extraction.
 function projectLocalPdfInspection(parsed){
+ // Both empty and nonempty pages are evidence. Validate the same original
+ // parser's ordered page identity and bytes before projecting manual-review
+ // status; an empty-page claim must not erase real text or bypass its hash.
+ if(!parsed||!Array.isArray(parsed.pages)||parsed.pages.length>100)throw Error('LOCAL_PDF_PAGE_RECEIPT_INVALID');
+ let total=0;
+ for(let i=0;i<parsed.pages.length;i++){
+  const p=parsed.pages[i];
+  if(!p||p.pageNumber!==i+1||typeof p.text!=='string'||sha(p.text)!==p.textHash||
+   p.status!==(p.text.trim()?'extracted-text-unverified':'text-empty-or-scanned')||
+   (total+=Buffer.byteLength(p.text))>2*1024*1024)throw Error('LOCAL_PDF_PAGE_RECEIPT_INVALID');
+ }
  const reviewPages=parsed.pages.filter(p=>p.status==='text-empty-or-scanned').map(p=>p.pageNumber);
  const reviewReasons=[];
  if(reviewPages.length)reviewReasons.push('EMPTY_OR_SCANNED_PAGE');
- if(parsed.status!=='text-extracted-review')reviewReasons.push('TEXT_EXTRACTION_NOT_RELIABLE');
+ if(parsed.status!=='text-extracted-review'||!parsed.pages.some(p=>p.status==='extracted-text-unverified'))reviewReasons.push('TEXT_EXTRACTION_NOT_RELIABLE');
  if(parsed.limited===true)reviewReasons.push('PAGE_LIMIT_REACHED');
  if(parsed.parserWarnings===true)reviewReasons.push('PARSER_WARNING');
  const result={schemaVersion:1,source:parsed.source,status:parsed.status,parser:parsed.parser??'poppler-pdftotext-layout',
