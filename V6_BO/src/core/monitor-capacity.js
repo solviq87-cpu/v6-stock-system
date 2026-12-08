@@ -2,6 +2,7 @@
 const { quoteUseEligibility } = require('./quote-observation-view');
 const { MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const { createHash } = require('node:crypto');
+const { isProxy } = require('node:util').types;
 const HELD_SCOPE='original-monitor-held-symbols-v1';
 // Keep individual quote times inside the issuing process; the normal monitor
 // status and runtime journal expose counts, never the extra symbol list.
@@ -14,8 +15,14 @@ function heldCodes(accounts) {
 }
 const batchCache=new WeakMap();
 function batchDiscoveryCodes(batch){
-  if(!Array.isArray(batch?.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||
+  if(!Array.isArray(batch?.rows)||isProxy(batch.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||
     !Number.isSafeInteger(batch.now)||batch.now>MAX_MARKET_INSTANT||batch.now<batch.receivedAt||batch.now-batch.receivedAt>90000)return [];
+  // Frozen arrays may still contain accessors with changing row identities.
+  // Reject sparse/accessor slots before iteration or cache lookup.
+  for(let i=0;i<batch.rows.length;i++){
+    const d=Object.getOwnPropertyDescriptor(batch.rows,String(i));
+    if(!d||!Object.hasOwn(d,'value'))return [];
+  }
   const cached=batchCache.get(batch.rows);
   if(cached?.at===batch.receivedAt)return [...cached.codes];
   // Only a frozen, plain, primitive-row publication has a stable identity.

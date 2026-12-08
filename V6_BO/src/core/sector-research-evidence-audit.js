@@ -23,17 +23,25 @@ function auditSectorResearchInputs(snapshot,membership,{asOf,maxQuoteAgeMs=30000
   if(!Array.isArray(sector?.members))return fail('malformed-sector-members');
   for(const symbol of sector.members)assigned.add(symbol);
  }
- const seen=new Set();tally.total=snapshot.stocks.length;
+ const identities=new Map();
+ for(const stock of snapshot.stocks)if(typeof stock?.code==='string'&&/^\d{6}$/.test(stock.code))identities.set(stock.code,(identities.get(stock.code)||0)+1);
+ const duplicates=new Set([...identities].filter(([,n])=>n>1).map(([code])=>code));
+ const seen=new Set();let freshMapped=0;tally.total=snapshot.stocks.length;
+ if(identities.size>snapshot.universeSize)return fail('snapshot-universe-count-conflict');
  for(const stock of snapshot.stocks){
   const symbol=stock?.code;
+  // Preserve every explicit mixed-provider diagnostic even when the identity
+  // is independently ambiguous; such a row can never count as coverage.
+  const mixed=stock?.source!==undefined&&stock.source!==snapshot.source;
+  if(mixed)tally.mixedSource++;
   if(typeof symbol!=='string'||!/^[0-9]{6}$/.test(symbol)||seen.has(symbol)){
    tally.duplicateSymbol++;continue;
   }
   seen.add(symbol);
+  // An ambiguous identity cannot contribute its first row either.
+  if(duplicates.has(symbol))continue;
   if(assigned.has(symbol))tally.classified++;else tally.unmapped++;
-  if(stock.source!==undefined&&stock.source!==snapshot.source){
-   tally.mixedSource++;continue;
-  }
+  if(mixed)continue;
   const q=classifyQuoteTime(stock,{requestDate:snapshot.date,retrievedAt:clock,maxAgeMs:maxQuoteAgeMs});
   if(q.quoteTimeStatus!=='recent-source-unverified'){
    if(stock.vendorQuoteAt===undefined||stock.vendorQuoteAt===null)tally.missingTime++;
@@ -44,17 +52,13 @@ function auditSectorResearchInputs(snapshot,membership,{asOf,maxQuoteAgeMs=30000
    tally.invalidReturn++;continue;
   }
   tally.fresh++;
+  if(assigned.has(symbol))freshMapped++;
  }
  const ratio=(x,d)=>d?Number((100*x/d).toFixed(3)):0;
- const metrics={snapshotCompletenessPct:ratio(tally.total,snapshot.universeSize),
+ const metrics={snapshotCompletenessPct:ratio(seen.size-duplicates.size,snapshot.universeSize),
   freshQuoteCoveragePct:ratio(tally.fresh,snapshot.universeSize),
   mappedStockCoveragePct:ratio(tally.classified,snapshot.universeSize),
-  freshMappedCoveragePct:ratio(snapshot.stocks.filter(s=>
-   seen.has(s?.code)&&assigned.has(s?.code)&&
-   (s.source===undefined||s.source===snapshot.source)&&
-   finite(s.pctChange)&&s.pctChange>=-100&&s.pctChange<=100&&
-   classifyQuoteTime(s,{requestDate:snapshot.date,retrievedAt:clock,maxAgeMs:maxQuoteAgeMs})
-    .quoteTimeStatus==='recent-source-unverified').length,snapshot.universeSize)};
+  freshMappedCoveragePct:ratio(freshMapped,snapshot.universeSize)};
  if(tally.duplicateSymbol)reasons.push('duplicate-or-invalid-symbol');
  if(tally.mixedSource)reasons.push('mixed-quote-providers');
  if(metrics.snapshotCompletenessPct<80)reasons.push('snapshot-incomplete');

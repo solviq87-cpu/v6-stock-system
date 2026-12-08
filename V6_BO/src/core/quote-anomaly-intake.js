@@ -18,7 +18,7 @@ function invalidOriginalAlias(row){
  // A recognized price-source alias cannot mask a different or offline source.
  // Keep independent funds provenance separate, as in the shared quote view.
  const family=providerFamily(row.source);
- return !!(family&&row.source!==row.fundsSource&&(family!==row.quoteSource||nonMarketAlias(row.source)));
+ return row.source!==row.fundsSource&&(nonMarketAlias(row.source)||!!(family&&family!==row.quoteSource));
 }
 const badStatus=/^(?:stale|expired|historical|future|simulated|simulation|synthetic|fixture|mock|test|demo|paper|backtest|retracted|withdrawn|revoked|invalidated|superseded|not-realtime)$/i;
 

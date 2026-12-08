@@ -5,6 +5,7 @@ const crypto=require('node:crypto');
 const {digest}=require('./research-workspace-store');
 const {isAShareCalendarDate,aShareCalendarDate}=require('./a-share-calendar');
 const {validateAccount}=require('./paper-account-ledger');
+const {rebuildPaperOrderState}=require('./paper-order-state-machine');
 const {fillEvidenceOf,executionTimeOf}=require('./paper-fill-evidence');
 const {cents}=require('./corporate-settlements');
 const MODE='original-paper-day-activity-v1';
@@ -53,10 +54,27 @@ function projectPaperDayActivity({day,throughAt,ledgerReadAt,book,items=[]}={}){
   // An original reset starts a new account period: fill IDs are unique
   // within that period, not across all archived periods. A repeated ID
   // across periods must never establish frozen-plan ownership by itself.
-  const operations=[],eventOwners=new Set();let excluded=0,scanned=0;
+  const operations=[],eventOwners=new Set();let excluded=0,scanned=0,scannedOrderEvents=0,scannedOrders=0;
   for(const [periodIndex,period] of periods.entries()){
    validateAccount(period.account);
    if(!integer(period.revision)||period.revision<1||!period.orders||typeof period.orders!=='object'||Array.isArray(period.orders))throw Error('period identity');
+   // Current application reads replay order state and require a one-to-one
+   // relationship between orders and posted fills. Archives are not passed
+   // through that current-account reader. Check each original journal once;
+   // an inconsistent journal cannot authenticate a fill or plan attribution.
+   const fillCounts=new Map(),validOrders=new Set();
+   for(const [orderId,order] of Object.entries(period.orders)){
+    if(++scannedOrders>100000)throw Error('order capacity');
+    if(!Array.isArray(order?.events))continue;
+    for(const row of order.events){
+     if(++scannedOrderEvents>100000)throw Error('order event capacity');
+     if(row?.type==='fill'&&id(row.eventId))fillCounts.set(row.eventId,(fillCounts.get(row.eventId)||0)+1);
+    }
+    if(order.order?.orderId!==orderId||!order.state)continue;
+    try{
+     if(hash(rebuildPaperOrderState(order.order,order.events,order.state))===hash(order.state))validOrders.add(orderId);
+    }catch{/* Invalid original order state must not authorize its fills. */}
+   }
    const seen=new Set();
    for(const event of period.account.events){
     if(++scanned>100000||!id(event.eventId)||seen.has(event.eventId))throw Error('event identity or capacity');
@@ -70,7 +88,8 @@ function projectPaperDayActivity({day,throughAt,ledgerReadAt,book,items=[]}={}){
     const evidence=fillEvidenceOf(event),order=Object.hasOwn(period.orders,event.orderId)?period.orders[event.orderId]:null;
     const matches=Array.isArray(order?.events)?order.events.filter(e=>e.type==='fill'&&e.eventId===event.eventId):[];
     const original=matches.length===1?matches[0]:null,orderEvidence=original?fillEvidenceOf(original):null;
-    if(!evidence||!orderEvidence||evidence.fingerprint!==orderEvidence.fingerprint||
+    if(!validOrders.has(event.orderId)||fillCounts.get(event.eventId)!==1||
+       !evidence||!orderEvidence||evidence.fingerprint!==orderEvidence.fingerprint||
        !id(event.orderId)||order?.order?.orderId!==event.orderId||original.orderId!==event.orderId||
        String(order.order.symbol)!==String(event.symbol)||order.order.side!==event.side||
        !['buy','sell'].includes(event.side)||!/^\d{6}$/.test(String(event.symbol))||

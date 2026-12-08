@@ -18,7 +18,8 @@ function describeTail(net,attempted){
 }
 function environmentEvidence(group){
  const known=['index-up','index-down','index-flat'].includes(group?.regime);
- const enough=known&&[group.modeledCount,group.independentSignalDays,group.nonOverlappingWindows,group.distinctSymbols].every(count)&&group.modeledCount>=30&&group.independentSignalDays>=10&&group.nonOverlappingWindows>=10&&group.distinctSymbols>=10;
+ const enough=known&&[group.modeledCount,group.independentSignalDays,group.nonOverlappingWindows,group.distinctSymbols].every(count)&&group.modeledCount>=30&&group.independentSignalDays>=10&&group.nonOverlappingWindows>=10&&group.distinctSymbols>=10&&
+  [group.independentSignalDays,group.nonOverlappingWindows,group.distinctSymbols].every(n=>n<=group.modeledCount);
  return {status:!known?'unknown-frozen-environment':enough?'descriptive-only':'insufficient-independent-samples',basis:'original-frozen-signal-day-index-direction',regime:known?group.regime:null,minimumModeled:30,minimumSignalDays:10,minimumNonOverlapping:10,minimumSymbols:10,independentSignalDays:count(group?.independentSignalDays)?group.independentSignalDays:null,nonOverlappingWindows:count(group?.nonOverlappingWindows)?group.nonOverlappingWindows:null,productionRegimeCertified:false,canApprove:false};
 }
 // Reconcile only the selected analysis receipt against existing modeled rows.

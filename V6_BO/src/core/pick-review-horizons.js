@@ -4,9 +4,13 @@ const horizons=Object.freeze([1,3,5,10,20]);
 // Preserve the original three priority slots and backlog slot. Rotate longer cohorts
 // through the existing minute sweep; never create another timer or fetch worker.
 const rotation=Object.freeze([1,3,5,null,10,20]);
+const {isAShareCalendarDate}=require('./a-share-calendar');
 function nextReviewSlot(slot){return Number.isInteger(slot)&&slot>=0&&slot<rotation.length?(slot+1)%rotation.length:0;}
 function dueReviewDay(days,tradeDates,{after='',through,prioritySlot=3}){
- const available=days.filter(d=>d<=through),dates=tradeDates.filter(d=>d<=through);
+ // Count distinct chronological sessions; never mature a cohort with duplicates.
+ if(!isAShareCalendarDate(through)||!Array.isArray(days)||!Array.isArray(tradeDates)||
+  !Array.from(days).every(isAShareCalendarDate)||!Array.from(tradeDates).every(isAShareCalendarDate)||after!==''&&!isAShareCalendarDate(after))return {day:null,backlog:true};
+ const available=[...new Set(days.filter(d=>d<=through))].sort(),dates=[...new Set(tradeDates.filter(d=>d<=through))].sort();
  const last=dates.at(-1),i=dates.indexOf(last);
  const horizon=Number.isInteger(prioritySlot)?rotation[prioritySlot]:null;
  const focused=horizon&&i>=horizon?dates[i-horizon]:null;
