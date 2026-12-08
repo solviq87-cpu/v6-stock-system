@@ -2,8 +2,9 @@
 // Offline backup/recovery rehearsal. This is a byte transport, not a new live
 // research database. No production-path discovery, replacement or deletion.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-// Byte transport follows the original writer ceiling without increasing its
-// fixed per-part allocation or the separate semantic rehearsal memory limit.
+// Byte transport follows the native representation boundary, not a fixed
+// archive quota. The per-part and manifest allocations remain bounded; the
+// separate semantic rehearsal keeps its own original memory limit.
 const {MAX_ARCHIVE_BYTES:MAX_SOURCE_BYTES}=require('./shortline-archive-capacity');
 const MIN_PART_BYTES=64*1024,MAX_PART_BYTES=4*1024*1024;
 const MAX_MANIFEST_BYTES=512*1024,FORMAT='fayo-shortline-byte-pack-v1';
@@ -45,11 +46,25 @@ function exclusiveFile(file,bytes){const fd=fs.openSync(file,'wx',0o600);try{wri
 function publish(pending,final,dir){fs.linkSync(pending,final);fs.unlinkSync(pending);syncDir(dir);}
 const partName=i=>'part-'+String(i).padStart(6,'0')+'.bin';
 const manifestName='manifest.json';
+// The manifest format stays byte-exact. Reject a too-small chunk choice before
+// creating any output or allocating its parts; use larger existing chunks.
+function manifestFits(sourceBytes,partBytes){
+ const placeholder='0'.repeat(64);
+ let bytes=Buffer.byteLength(JSON.stringify({format:FORMAT,sourceSha256:placeholder,sourceBytes,partBytes,parts:[]}));
+ for(let offset=0,index=0;offset<sourceBytes;index++){
+  const length=Math.min(partBytes,sourceBytes-offset);
+  bytes+=Buffer.byteLength(JSON.stringify({index,bytes:length,sha256:placeholder}))+(index===0?0:1);
+  if(bytes>MAX_MANIFEST_BYTES)return false;
+  offset+=length;
+ }
+ return true;
+}
 function guarded(fn){try{return fn();}catch{invalid();}}
 function packArchiveBytes({sourceFile,scratchRoot,packName,expectedSha256,partBytes=2*1024*1024}={}){return guarded(()=>{
  if(!hashOk(expectedSha256)||!integer(partBytes,MIN_PART_BYTES,MAX_PART_BYTES))invalid();
  const r=openRead(sourceFile,MAX_SOURCE_BYTES);let dir;
  try{
+  if(!manifestFits(r.size,partBytes))invalid();
   dir=newDir(scratchRoot,packName);
   const buffer=Buffer.allocUnsafe(partBytes),whole=hash(),parts=[];
   for(let offset=0,index=0;offset<r.size;index++){

@@ -67,7 +67,8 @@ function runWorker(payload,authorize){
       answerCommit(permit,!done&&allowed());return;
     }
     void finish(value);
-   });worker.once('error',()=>finish(failed('研究档案任务未完成，原档案保留','MARKET_ARCHIVE_WORKER_ERROR')));
+   });worker.once('error',error=>finish(failed('研究档案任务未完成，原档案保留',
+    error?.code==='ERR_WORKER_OUT_OF_MEMORY'?archiveWorkerIssue(error):'MARKET_ARCHIVE_WORKER_ERROR')));
    worker.once('exit',()=>finish(failed('研究档案任务已停止，原档案保留','MARKET_ARCHIVE_WORKER_EXIT')));
    timer=setTimeout(()=>finish(failed('研究档案任务超过55秒，原档案保留','MARKET_ARCHIVE_WORKER_TIMEOUT'),'timeout'),55000);
   }catch{void finish(failed('研究档案任务无法启动','MARKET_ARCHIVE_WORKER_START'),'start-failed');}
@@ -210,7 +211,8 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       return {ok:true,result:await saveRecoveredMarket(p.root,p.rows,p.day)};
     }catch(error){
       const code=archiveWorkerIssue(error);
-      return {ok:false,httpStatus:code==='MARKET_ARCHIVE_CAPACITY'?413:code==='MARKET_ARCHIVE_AUTHORITY'?403:422,
+      return {ok:false,httpStatus:code==='MARKET_ARCHIVE_CAPACITY'?413:code==='MARKET_ARCHIVE_AUTHORITY'?403:
+        ['MARKET_ARCHIVE_MEMORY_PRESSURE','MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY'].includes(code)?503:422,
         code,...(code==='MARKET_ARCHIVE_CAPACITY'&&error?.archiveCapacityState==='over-limit'?{archiveCapacityState:'over-limit'}:{}),
         error:'公开市场研究归档未完成，原档案保留'};
     }
