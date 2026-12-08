@@ -49,8 +49,9 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
     throw Error('成交报价证据与原报价证券或交易日不一致');
   // Preserve the separate offline manual/simulated modes. Never erase an
   // explicitly disputed quote or an adjusted price by sealing a clean receipt.
-  if(['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked'].some(k=>Object.hasOwn(quote||{},k)&&quote[k]!==false)||
-     ['quoteStatus','evidenceStatus'].some(k=>['conflict','retracted','withdrawn','revoked'].includes(quote?.[k]))||
+  if(['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>Object.hasOwn(quote||{},k)&&quote[k]!==false)||
+     ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>quote?.[k]!=null)||
+     ['quoteStatus','evidenceStatus','quoteFreshness','freshness'].some(k=>typeof quote?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(quote[k].trim()))||
      ['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]!=null&&quote[k]!=='unadjusted')||
      ['vendorQuoteAt','quoteTimestamp'].some(k=>quote?.[k]!=null&&quote[k]!== (quote?.quoteAt??quote?.timestamp)))
     throw Error('成交报价证据来源、口径或原时点冲突');

@@ -9,6 +9,9 @@ const {marketRequests}=require('./market-request-governor');
 const PROVIDERS=['tencent','eastmoney','sina'];
 const INTERVAL_MS=30000;
 const QUOTE_MAX_AGE_MS=15000;
+// Consensus receipts are bounded, plain JSON data. Copy at the publication
+// boundary, including when the module runs in a restricted VM context.
+const copyReceipt=value=>JSON.parse(JSON.stringify(value));
 const supportsQuoteCheck=code=>typeof code==='string'&&/^(?:60|68|00|30)\d{4}$/.test(code);
 
 function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketRequests, fetchImpl=globalThis.fetch, readIfind}) {
@@ -93,8 +96,9 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     const at=readClock();
     if(at===null)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
-    if(active?.code===code)return active.promise;
-    if(last?.code===code&&at<last.reuseUntil)return reuse(last.result,at);
+    // Never expose the original shared or cached receipt to a mutable caller.
+    if(active?.code===code)return copyReceipt(await active.promise);
+    if(last?.code===code&&at<last.reuseUntil)return copyReceipt(reuse(last.result,at));
     if(active||at<nextStart)return status(code,'rate-limited',at);
     nextStart=at+INTERVAL_MS;
     const faultMark=clockFaults;
@@ -106,7 +110,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
       return result;
     }).finally(()=>{active=null;});
     active={code,promise};
-    return promise;
+    return copyReceipt(await promise);
   };
 }
 
