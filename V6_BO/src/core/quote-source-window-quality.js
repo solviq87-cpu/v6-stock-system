@@ -10,11 +10,17 @@ const PROVIDERS = Object.freeze(['tencent','eastmoney']);
 const STATUS = new Set(['fresh-unverified','dated-snapshot','unavailable']);
 const PAIRS = new Set(['sources-agree-unverified','source-conflict','insufficient-fresh-sources','outside-weekday-session-window']);
 const validTime = x => Number.isSafeInteger(x) && x > 946684800000 && x < 4102444800000;
+// A report cannot certify fresh coverage after an explicit withdrawal or
+// invalidation of its own evidence. Actual source-conflict verdicts are still
+// observed by the original diagnostic; these flags describe receipt validity.
+const invalidations=['retracted','withdrawn','revoked','invalidated','superseded','expired','quoteRetracted','quoteWithdrawn','quoteRevoked','quoteInvalidated','quoteSuperseded','quoteExpired'];
+const invalidated=x=>invalidations.some(k=>Object.hasOwn(x,k)&&x[k]!==false||x[k+'At']!=null)||
+ ['evidenceStatus','quoteStatus'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(x[k].trim()));
 // Optional assertions must not contradict the explicitly read-only evidence contract.
 const unsafe = x => ['synthetic','simulated','fixture','mock','testSample','canTrade','canNotify','canTrain',
  'verifiedLive','certifiedLive','exchangeVerified','providerLicensed','calendarVerified','canAutoSelectProvider',
  'releaseReady','autoPromotion','canExecute','sourceConflict','quoteSourceConflict','conflict'].some(k=>x[k]!==undefined&&x[k]!==false)||
- x.evidenceStatus==='conflict'||x.quoteStatus==='conflict';
+ x.evidenceStatus==='conflict'||x.quoteStatus==='conflict'||invalidated(x);
 const roundedPct = (a,b) => b?Math.round(a*1000/b)/10:null;
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const dense=x=>Array.isArray(x)&&Array.from(x,(_,i)=>Object.hasOwn(x,i)).every(Boolean);

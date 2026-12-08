@@ -156,3 +156,35 @@ test('average precision groups ties and preserves the frozen event base rate and
  const withheld=run(fs,ys,time(55)).validationRaw.classification;
  assert.equal(withheld.averagePrecision,null);assert.equal(withheld.baseEventRate,null);
 });
+
+
+test('B23 withdrawn or conflicting formal forecasts and outcomes remain excluded without reducing the frozen denominator',()=>{
+ const f=freeze(31,0,.5,formal);
+ for(const patch of [{retracted:true},{revokedAt:time(32)},{sourceConflict:null},{evidenceStatus:'withdrawn'},{sourceStatus:'conflicting'},{expired:true}]){
+  assert.throws(()=>freezePrediction(formal,{...input(31,0,.5,formal),...patch},calendar,{now:time(31,'10:00')}),/预测证据/);
+  const r=run([f],[label(f,true,patch)],time(70),formal);
+  assert.equal(r.expectedValidation,1);assert.equal(r.validationRaw.samples,0);
+  assert.equal(r.exclusions['invalid-or-unmatured-label'],1);assert.equal(r.canTrade,false);
+ }
+ const good=run([f],[label(f,false,{withdrawn:false,withdrawnAt:null})],time(70),formal);
+ assert.equal(good.validationRaw.samples,1);
+});
+
+test('B17 explicitly invalidated market regime cannot be frozen as an eligible cohort',()=>{
+ const x=input(31),regime={regime:'trend',source:'test-fixture',version:'r1',fingerprint:sourceFingerprint,
+  date:dates[31],knownAt:x.predictedAt,usable:true};
+ for(const patch of [{superseded:true},{expiredAt:x.predictedAt},{evidenceStatus:'revoked'},{freshness:'stale'}])
+  assert.throws(()=>freezePrediction(plan,{...x,regimeEvidence:{...regime,...patch}},calendar,{now:x.predictedAt}),/行情分类证据/);
+ assert.equal(freezePrediction(plan,{...x,regimeEvidence:regime},calendar,{now:x.predictedAt}).regimeEvidence.regime,'trend');
+});
+
+test('B23 explicit probability records reject proxy reflection before any caller code runs',()=>{
+ let calls=0;
+ const wrap=value=>new Proxy(value,{getPrototypeOf(){calls++;throw Error('prototype trap');},ownKeys(){calls++;throw Error('keys trap');}});
+ assert.throws(()=>register(wrap(spec),{now:registeredAt}),/登记/);
+ assert.throws(()=>freezePrediction(plan,wrap(input(31)),calendar,{now:time(31,'10:00')}),/预测证据/);
+ const f=freeze(31);
+ assert.throws(()=>run([wrap(f)],[]),/显式数据/);
+ assert.throws(()=>run([f],[wrap(label(f,true))]),/显式数据标签/);
+ assert.equal(calls,0);
+});

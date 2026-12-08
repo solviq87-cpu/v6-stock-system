@@ -8,6 +8,11 @@ const {createHash} = require('node:crypto');
 const {createPaperApplicationService} = require('../core/paper-application-service');
 const {executionTimeOf} = require('../core/paper-fill-evidence');
 const {frozenFeedbackQuote,planIdOf} = require('../core/paper-decision-plan');
+const {validateAccount}=require('../core/paper-account-ledger');
+const {indexOriginalOrders,verifiedOriginalFill,moneyFields}=require('../core/paper-day-activity');
+const {planVersion}=require('../core/paper-plan-observer');
+const {digest:canonicalDigest}=require('../core/research-workspace-store');
+const {isAShareCalendarDate}=require('../core/a-share-calendar');
 
 const CN = 8 * 3600000;
 const money = n => Math.round((n + Number.EPSILON) * 100);
@@ -254,4 +259,134 @@ function importSettledPaperTrades(state,{accountDir=process.env.V6_ORDER_ACCOUNT
   if(report.skipped)report.issues.push('部分模拟成交的开仓批次、成交时间或净成本无法完整核对');
   return report;
 }
-module.exports={importSettledPaperTrades};
+
+const SETTLEMENT_MODE='original-paper-plan-settlements-v1';
+const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+const identity=v=>typeof v==='string'&&v.length>0&&v.length<=200&&!/[\x00-\x1f\x7f]/.test(v);
+const safeSum=values=>{let sum=0;for(const v of values){if(!Number.isSafeInteger(v)||!Number.isSafeInteger(sum+v))throw Error('unsafe settlement sum');sum+=v;}return sum;};
+function sealSettlements(day,status,rows){
+ const value={mode:SETTLEMENT_MODE,day,status,rows,researchOnly:true,brokerVerified:false,canTrade:false,canNotify:false,accountMutated:false};
+ return {...value,fingerprint:canonicalDigest(value)};
+}
+// Reuse the original FIFO settlement importer, without touching either ledger
+// or research state. A report stores only the original single-entry plan's
+// complete, attributable exit set. Partial, mixed and unknown lots remain unknown.
+function projectPaperPlanSettlements({book,plans,items,day,ledgerReadAt,now}){
+ try{
+  if(!isAShareCalendarDate(day)||!stamp(ledgerReadAt)||!stamp(now)||ledgerReadAt>now||ledgerReadAt<Date.parse(day+'T15:00:00+08:00')||
+     !book||book.paperOnly!==true||book.brokerConnected!==false||!hex(book.fingerprint)||
+     !Number.isSafeInteger(book.revision)||book.revision<1||!Array.isArray(items)||items.length>1000||!Array.isArray(plans)||plans.length>10000||
+     book.archives!=null&&!Array.isArray(book.archives))throw Error('unavailable original book');
+  const {fingerprint,...payload}=book;if(digest(payload)!==fingerprint)throw Error('book fingerprint');
+  const relevant=items.filter(item=>item?.intendedDate===day&&item.state!=='unknown'&&identity(item.planId)&&hex(item.decisionId)&&hex(item.planVersion)&&identity(item.entry?.eventId));
+  if(!relevant.length)return sealSettlements(day,'observed',[]);
+  const symbols=new Set(relevant.map(item=>item.code)),periods=[...(book.archives||[]),book],owners=new Map(),proofs=new Map(),bad=new Set(),budget={orders:0,orderEvents:0};
+  if(periods.length>1000)throw Error('period limit');
+  let scanned=0,actions=0;
+  for(const [periodIndex,period] of periods.entries()){
+   validateAccount(period.account);
+   if(!Number.isSafeInteger(period.revision)||period.revision<1||!period.orders||typeof period.orders!=='object'||Array.isArray(period.orders))throw Error('period identity');
+   const orderIndex=indexOriginalOrders(period,budget),lastTime=new Map();
+   for(const event of period.account.events){
+    if(++scanned>100000||!identity(event.eventId))throw Error('event limit');
+    owners.set(event.eventId,(owners.get(event.eventId)||0)+1);
+    const code=String(event.symbol);if(!symbols.has(code))continue;
+    const key=periodIndex+'/'+code,proof=verifiedOriginalFill(period,event,orderIndex,event.tradeDate,ledgerReadAt),amount=moneyFields(event);
+    if(!proof||amount.amountStatus!=='recorded-ledger-amounts'||proof.at<(lastTime.get(code)||0)){bad.add(key);continue;}
+    lastTime.set(code,proof.at);
+    proofs.set(event.eventId,{event,periodIndex,at:proof.at,evidence:proof.evidence,amount});
+   }
+   for(const action of period.corporateEvents||[]){
+    if(++actions>100000)throw Error('corporate capacity');
+    if(symbols.has(String(action.symbol)))bad.add(periodIndex+'/'+String(action.symbol));
+   }
+  }
+  // Reconstruct the exact already-implemented FIFO lots and integer-cent
+  // settlement amounts. The local array is not the persisted research journal.
+  const samples=accountSamples(book,'pool',ledgerReadAt,{skipped:0},{plans,scope:'real'});
+  const byEntry=new Map();
+  for(const row of samples){
+   for(const id of new Set(row.settlement.paperSettlement.entryFills.map(leg=>leg.eventId))){
+    if(!byEntry.has(id))byEntry.set(id,[]);byEntry.get(id).push(row);
+   }
+  }
+  const rows=[];let exits=0;
+  for(const item of relevant){
+   const entry=proofs.get(item.entry.eventId),matches=plans.filter(p=>p.id===item.planId),parts=byEntry.get(item.entry.eventId)||[];
+   if(!entry||owners.get(item.entry.eventId)!==1||matches.length!==1||!parts.length||bad.has(entry.periodIndex+'/'+item.code))continue;
+   const plan=matches[0],frozen=Date.parse(plan.frozenAt),e=entry.event,a=entry.amount;
+   if(plan.code!==item.code||plan.decisionId!==item.decisionId||plan.intendedDate!==day||planVersion(plan)!==item.planVersion||
+      !frozenFeedbackQuote(plan,entry.at)||!stamp(frozen)||entry.at<frozen||e.side!=='buy'||String(e.symbol)!==item.code||
+      e.tradeDate!==day||entry.at!==item.entry.executionAt||e.price!==item.entry.price||e.quantity!==item.entry.quantity||
+      entry.evidence.executionKind!=='automatic-paper'||entry.evidence.mode!=='public-live-unverified')continue;
+   const seen=new Set(),exitFills=[];let invalid=false;
+   for(const part of parts){
+    if(++exits>10000)throw Error('settlement capacity');
+    const row=part.sample,s=row.paperSettlement,exit=proofs.get(s.exitEventId),leg=s.entryFills[0];
+    if(!exit||owners.get(s.exitEventId)!==1||seen.has(s.exitEventId)||exit.periodIndex!==entry.periodIndex||exit.event.side!=='sell'||
+       row.planVerified!==true||row.snapshotVerified!==true||row.planId!==plan.id||row.decisionLink?.decisionId!==item.decisionId||
+       row.decisionLink?.planFingerprint!==digest(plan)||s.accountId!=='pool'||s.symbol!==item.code||s.entryFills.length!==1||
+       leg.eventId!==e.eventId||leg.orderId!==e.orderId||leg.time!==entry.at||leg.price!==e.price||
+       leg.quantity!==s.exitQuantity||s.exitTimestamp!==exit.at||exit.at<=entry.at||exit.event.quantity!==s.exitQuantity||
+       exit.event.orderId!==s.exitOrderId||exit.event.price!==s.exitPrice||exit.amount.grossCents!==s.exitGrossCents||
+       exit.amount.feeCents!==s.exitFeeCents||exit.amount.costBasisCents!==s.costBasisCents||exit.amount.realizedPnlCents!==s.realizedCents||
+       !hex(row.sourceFingerprint)){invalid=true;break;}
+    seen.add(s.exitEventId);
+    exitFills.push({eventId:s.exitEventId,orderId:s.exitOrderId,executedAt:exit.at,tradeDate:s.tradeDate,quantity:s.exitQuantity,
+     price:s.exitPrice,grossCents:s.exitGrossCents,feeCents:s.exitFeeCents,costBasisCents:s.costBasisCents,netPnlCents:s.realizedCents,
+     fillFingerprint:exit.evidence.fingerprint,quoteMode:exit.evidence.mode,sourceFingerprint:row.sourceFingerprint});
+   }
+   if(invalid||!exitFills.length)continue;
+   const quantity=safeSum(exitFills.map(f=>f.quantity)),costBasisCents=safeSum(exitFills.map(f=>f.costBasisCents)),
+    netPnlCents=safeSum(exitFills.map(f=>f.netPnlCents)),exitGrossCents=safeSum(exitFills.map(f=>f.grossCents)),
+    exitFeesCents=safeSum(exitFills.map(f=>f.feeCents)),feesCents=safeSum([a.feeCents,exitFeesCents]);
+   if(quantity!==e.quantity||costBasisCents<=0||costBasisCents!==safeSum([a.grossCents,a.feeCents])||
+      netPnlCents!==safeSum([exitGrossCents,-exitFeesCents,-costBasisCents]))continue;
+   exitFills.sort((a,b)=>a.executedAt-b.executedAt||a.eventId.localeCompare(b.eventId));
+   rows.push({account:'pool',periodIndex:entry.periodIndex,planId:plan.id,planVersion:item.planVersion,decisionId:item.decisionId,symbol:item.code,
+    frozenAt:frozen,entryEventId:e.eventId,entryOrderId:e.orderId,entryAt:entry.at,entryPrice:e.price,quantity,
+    entryGrossCents:a.grossCents,entryFeeCents:a.feeCents,entryFillFingerprint:entry.evidence.fingerprint,
+    exitAt:exitFills.at(-1).executedAt,exitFills,costBasisCents,exitGrossCents,exitFeesCents,netPnlCents,feesCents});
+  }
+  return sealSettlements(day,'observed',rows);
+ }catch{return sealSettlements(day,'unavailable',[]);}
+}
+// Consume a saved report, not the current account at the historical cutoff.
+// Its actual receipt time is a knowledge boundary, never the exit timestamp.
+function readPaperPlanSettlement(report,{pick,day,now,linked,fill}){
+ try{
+  const value=report?.report?.planSettlements,ledger=report?.report?.sources?.ledger;
+  if(!fill||!linked||!value||report.status!=='observed'||report.day!==day||!stamp(now)||!stamp(report.recordedAt)||report.recordedAt>now||
+     !hex(report.reportHash)||report.reportHash!==fill.reportHash||!Number.isSafeInteger(report.reportVersion)||report.reportVersion<1||
+     !stamp(ledger?.receivedAt)||ledger.receivedAt>report.recordedAt||!hex(ledger.fingerprint)||!Number.isSafeInteger(ledger.revision)||ledger.revision<1||
+     value.mode!==SETTLEMENT_MODE||value.status!=='observed'||value.day!==day||value.researchOnly!==true||value.brokerVerified!==false||
+     value.canTrade!==false||value.canNotify!==false||value.accountMutated!==false||!Array.isArray(value.rows)||value.rows.length>1000)return null;
+  const {fingerprint,...payload}=value;if(!hex(fingerprint)||canonicalDigest(payload)!==fingerprint)return null;
+  const rows=value.rows.filter(row=>row?.planId===linked.planId||row?.entryEventId===fill.eventId||row?.decisionId===pick.decisionId);
+  if(rows.length!==1)return null;
+  const row=rows[0],exits=row.exitFills;
+  if(row.account!=='pool'||row.planId!==linked.planId||row.planVersion!==linked.planVersion||row.symbol!==pick.code||
+     row.decisionId!==pick.decisionId||row.entryEventId!==fill.eventId||row.entryAt!==fill.executionAt||row.entryPrice!==fill.price||row.quantity!==fill.quantity||
+     !stamp(row.frozenAt)||row.frozenAt!==Date.parse(linked.frozenAt)||row.frozenAt<pick.at||row.frozenAt>row.entryAt||
+     !stamp(row.exitAt)||row.exitAt<=row.entryAt||row.exitAt>ledger.receivedAt||!hex(row.entryFillFingerprint)||
+     !identity(row.entryOrderId)||!Number.isSafeInteger(row.periodIndex)||row.periodIndex<0||
+     !Array.isArray(exits)||!exits.length||exits.length>10000||new Set(exits.map(e=>e.eventId)).size!==exits.length||
+     exits.some(e=>!identity(e.eventId)||e.eventId===row.entryEventId||!identity(e.orderId)||!stamp(e.executedAt)||e.executedAt<=row.entryAt||
+      e.executedAt>row.exitAt||!Number.isSafeInteger(e.quantity)||e.quantity<=0||!Number.isFinite(e.price)||e.price<=0||
+      !hex(e.sourceFingerprint)||!hex(e.fillFingerprint)||!Number.isSafeInteger(e.grossCents)||e.grossCents<=0||
+      !Number.isSafeInteger(e.feeCents)||e.feeCents<0||!Number.isSafeInteger(e.costBasisCents)||e.costBasisCents<=0||
+      e.netPnlCents!==safeSum([e.grossCents,-e.feeCents,-e.costBasisCents]))||
+     !Number.isSafeInteger(row.entryGrossCents)||row.entryGrossCents<=0||!Number.isSafeInteger(row.entryFeeCents)||row.entryFeeCents<0||
+     row.costBasisCents!==safeSum([row.entryGrossCents,row.entryFeeCents])||
+     row.costBasisCents!==safeSum(exits.map(e=>e.costBasisCents))||row.quantity!==safeSum(exits.map(e=>e.quantity))||
+     row.exitGrossCents!==safeSum(exits.map(e=>e.grossCents))||row.exitFeesCents!==safeSum(exits.map(e=>e.feeCents))||
+     row.netPnlCents!==safeSum(exits.map(e=>e.netPnlCents))||row.feesCents!==safeSum([row.entryFeeCents,row.exitFeesCents])||
+     row.exitAt!==Math.max(...exits.map(e=>e.executedAt)))return null;
+  return {...row,basis:'original-paper-ledger-round-trip',netReturnPct:100*row.netPnlCents/row.costBasisCents,
+   netPnlCny:row.netPnlCents/100,costBasisCny:row.costBasisCents/100,feesCny:row.feesCents/100,
+   reportHash:report.reportHash,reportVersion:report.reportVersion,recordedAt:report.recordedAt,ledgerReadAt:ledger.receivedAt,
+   ledgerFingerprint:ledger.fingerprint,sourceFingerprint:fingerprint,brokerVerified:false,researchOnly:true};
+ }catch{return null;}
+}
+module.exports={importSettledPaperTrades,projectPaperPlanSettlements,readPaperPlanSettlement};
