@@ -1,0 +1,1005 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-A43-preinstall-audit-candidate",
+  "date": "2026-12-08",
+  "base": "3839079f1aedbfdb06d84a49807fc238e78deb6f",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B11.json",
+  "originalTask": "A43",
+  "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+  "target": "第三方技能许可证、安全、权限、数据外发与计费风险审计；必须先于所有新技能安装实施，可在现有系统内自主开发规则。",
+  "decision": "原51候选逐项前置拒绝与本地审计机制验收候选；不把外部依赖审计未完成视为通过，不自动改变正式验收数字。",
+  "sourceBlobs": {
+    "V6_BO/config/intelligence-skills.json": "8dbc8b9ea088660153087a868d60ffd6add58958",
+    "V6_BO/scripts/skills-manager.js": "ddb2363ed68048d11d7ee88c528a70b549bb3b7f",
+    "V6_BO/src/core/skill-zero-cost-gate.js": "db81a3f3edfa4a3874062a982d5528cfbe20ec02",
+    "V6_BO/tests/system-governance.test.js": "e8b943db3f182960aa7112675089ea595f1b0c1e",
+    "V6_BO/tests/skills-manager.test.js": "8dcd4f26ec923ba37b44257c8f2a776c245b93a8"
+  },
+  "inheritedNative": {
+    "run": 48004638473,
+    "job": 147268237033,
+    "tap": [
+      {
+        "number": 4079,
+        "title": "B11 the original four CLI modes remain one read only inventory path for all 51 candidates"
+      },
+      {
+        "number": 13728,
+        "title": "51 candidates are counted once and route entitlement is not implied"
+      },
+      {
+        "number": 13730,
+        "title": "fees, auto-enable, unknown routes and unsafe evidence paths are rejected"
+      },
+      {
+        "number": 13731,
+        "title": "mutating modes are rejected; absence remains absence"
+      },
+      {
+        "number": 13732,
+        "title": "fixed documentation and license observations do not imply approved versions or entitlement"
+      },
+      {
+        "number": 13733,
+        "title": "invalid pins, fabricated license labels, escaping paths and duplicate or unrelated resource links are refused"
+      },
+      {
+        "number": 14217,
+        "title": "paid, trial, quota and payment-method risks are refused before requests"
+      },
+      {
+        "number": 14218,
+        "title": "unknown, expired or self-asserted approval cannot allow execution"
+      },
+      {
+        "number": 14219,
+        "title": "unsafe execution, private-data transfer and privilege escalation are blocked"
+      },
+      {
+        "number": 14220,
+        "title": "reference and local-only candidates do not obtain execution rights"
+      },
+      {
+        "number": 14221,
+        "title": "real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims"
+      }
+    ]
+  },
+  "actualAudit": {
+    "method": "读取固定dev真实注册表，执行原skill-zero-cost-gate.js的默认前置判定，V8环境仅替代未涉及普通JSON的node:util.types.isProxy；代理等原生安全行为继承原CI，不新增测试。",
+    "candidateCount": 51,
+    "counts": {
+      "REFERENCE_ONLY": 19,
+      "LICENSE_OR_ACCESS_PENDING": 8,
+      "COST_UNVERIFIED": 22,
+      "EXCLUDED_PAID": 2
+    },
+    "externalAllowed": 0,
+    "rows": [
+      {
+        "id": "A01",
+        "candidate": "openbb",
+        "policy": "reference",
+        "observedUpstream": "97d575ea360144bafb71e986040f27f9df5d6cef",
+        "observedLicense": "Apache-2.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A02",
+        "candidate": "daily-stock-analysis",
+        "policy": "reference",
+        "observedUpstream": "43125e7e27bfc980d142a725d67fc573a9853ee4",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A03",
+        "candidate": "ai-hedge-fund",
+        "policy": "reference",
+        "observedUpstream": "5c553b5222044f6a5527bd377b4104c50ee0ad28",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A04",
+        "candidate": "qlib",
+        "policy": "reference",
+        "observedUpstream": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A05",
+        "candidate": "vnpy",
+        "policy": "reference",
+        "observedUpstream": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A06",
+        "candidate": "fincept-terminal",
+        "policy": "reference",
+        "observedUpstream": "914134de5fd227fe66969c4591ac9ca7e461cdf4",
+        "observedLicense": "AGPL-3.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A07",
+        "candidate": "backtrader",
+        "policy": "reference",
+        "observedUpstream": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+        "observedLicense": "GPL-3.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A08",
+        "candidate": "lean",
+        "policy": "reference",
+        "observedUpstream": "5871a1d2832b2e604d65060abce3ecd5d9a14c6a",
+        "observedLicense": "Apache-2.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A09",
+        "candidate": "vibe-trading",
+        "policy": "reference",
+        "observedUpstream": "2f8db2da0a3a1ba880260758ed9dd648778a01dc",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A10",
+        "candidate": "fingpt",
+        "policy": "reference",
+        "observedUpstream": "464916bdf91afaaecb5a504aee1b2a66bc444653",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A11",
+        "candidate": "nofx",
+        "policy": "reference",
+        "observedUpstream": "65e9037b452707c216d9746ea2c942fd1843badc",
+        "observedLicense": "AGPL-3.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A12",
+        "candidate": "ai-berkshire",
+        "policy": "reference",
+        "observedUpstream": "2fe0a6557c8a380a61fdf325a337998eb0187a65",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A13",
+        "candidate": "trading-agents",
+        "policy": "reference",
+        "observedUpstream": "647ae8b7dde9571767a466cae08fe4290ef58f22",
+        "observedLicense": "Apache-2.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A14",
+        "candidate": "finrobot",
+        "policy": "reference",
+        "observedUpstream": "6950e9a712ec76f382b7bc34c017077a742b6fad",
+        "observedLicense": "Apache-2.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A15",
+        "candidate": "go-stock",
+        "policy": "reference",
+        "observedUpstream": "d3081db45d35a99df10bb6a0cf3b8e9fa4d2ad13",
+        "observedLicense": "GPL-3.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A16",
+        "candidate": "mars",
+        "policy": "reference",
+        "observedUpstream": "f04dd87a4d56342a6a2fc271cdb158fbacd83674",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A17",
+        "candidate": "akshare",
+        "policy": "source-pending",
+        "observedUpstream": "0aa4d480560b67493da1af3ef40055c1d0590beb",
+        "observedLicense": "MIT",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A18",
+        "candidate": "tushare-data",
+        "policy": "source-pending",
+        "observedUpstream": "5e12b31d09123e262c5fb38564e80c26d05cb830",
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A19",
+        "candidate": "china-stock-analysis",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A20",
+        "candidate": "astock-data-source",
+        "policy": "source-pending",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A21",
+        "candidate": "minesweeper",
+        "policy": "local-workflow",
+        "observedUpstream": "483d3fcd65da32c2de2898ab6f9529ae87e92353",
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A22",
+        "candidate": "alphaear-news",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A23",
+        "candidate": "baostock",
+        "policy": "reuse-candidate",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A24",
+        "candidate": "astock-cache",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A25",
+        "candidate": "astock-utils",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A26",
+        "candidate": "trade-journal",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A27",
+        "candidate": "watchlist-monitor",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A28",
+        "candidate": "alphaear-stock",
+        "policy": "source-pending",
+        "observedUpstream": "853f09b4d0baae747759ed31e21ed5c5b2316a5f",
+        "observedLicense": "Apache-2.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A29",
+        "candidate": "alphaear-sentiment",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A30",
+        "candidate": "alphaear-signal-tracker",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A31",
+        "candidate": "alphaear-logic-visualizer",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A32",
+        "candidate": "alphaear-reporter",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A33",
+        "candidate": "fayo-design-skill",
+        "policy": "reference",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A34",
+        "candidate": "policy-monitor",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A35",
+        "candidate": "stock-analyst",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A36",
+        "candidate": "daily-trade-review",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A37",
+        "candidate": "quant-kb",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A38",
+        "candidate": "stock-watcher",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A39",
+        "candidate": "a-shares-data",
+        "policy": "source-pending",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A40",
+        "candidate": "report-extractor",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A41",
+        "candidate": "risk-alert-system",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A42",
+        "candidate": "backtest-engine",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A43",
+        "candidate": "skill-vetter",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A44",
+        "candidate": "a-stock-data",
+        "policy": "source-pending",
+        "observedUpstream": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+        "observedLicense": "Apache-2.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A45",
+        "candidate": "global-stock-data",
+        "policy": "source-pending",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A46",
+        "candidate": "cls-morning-briefing",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "COST_UNVERIFIED",
+          "reason": "NO_APPROVED_EXTERNAL_PROPOSAL",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A47",
+        "candidate": "cue-hotspot-tracker",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "EXCLUDED_PAID",
+          "reason": "LOCAL_WORKFLOW_ONLY",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A48",
+        "candidate": "cue-after-market-assistant",
+        "policy": "local-workflow",
+        "observedUpstream": null,
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "EXCLUDED_PAID",
+          "reason": "LOCAL_WORKFLOW_ONLY",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A49",
+        "candidate": "nautilus-trader",
+        "policy": "reference",
+        "observedUpstream": "7b3fbd6af2f3a46e2d54ab82fb7d28563e8b6ba2",
+        "observedLicense": "LGPL-3.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A50",
+        "candidate": "awesome-quant",
+        "policy": "reference",
+        "observedUpstream": "c285428fce3da53b9a3b0c5ef3594310046a2b52",
+        "observedLicense": null,
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "REFERENCE_ONLY",
+          "reason": "REFERENCE_NOT_EXECUTABLE",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "id": "A51",
+        "candidate": "yfinance",
+        "policy": "source-pending",
+        "observedUpstream": "8bbe0698f6894af24caec2f06606b42bbb55b7c4",
+        "observedLicense": "Apache-2.0",
+        "upstreamAudit": "pending",
+        "externalDecision": {
+          "allowed": false,
+          "status": "LICENSE_OR_ACCESS_PENDING",
+          "reason": "EXACT_ROUTE_ENTITLEMENT_NOT_VERIFIED",
+          "networkAllowed": false,
+          "installAllowed": false,
+          "productionEnableAllowed": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      }
+    ]
+  },
+  "remaining": "未实际审阅各未安装候选的全部上游SKILL.md/依赖/安装脚本/网络目标和数据权利；原全部适用依赖链和实际沙箱待验。外部授权未知时保持拒绝，不申请收费、不安装；请总管按原A43条件决定是否能单独验收本地审计机制，不能把本回执写成全部第三方已认证。",
+  "productionWrites": 0,
+  "newTests": 0,
+  "newDependencies": 0,
+  "newFeesCny": 0,
+  "accepted": false
+}

@@ -3,7 +3,7 @@
 const {createHash}=require('node:crypto');
 const OFFICIAL_PDF=/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i;
 const TIME=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
-const RISK=/立案调查|行政处罚|退市风险|终止上市|债务违约|资金占用|业绩预亏|重大亏损|净利润下降|业绩下滑|冻结|失信被执行|被执行人|停产|重大诉讼|减持计划|减持股份|财务造假|终止回购|终止合同|取消分红|终止重组/;
+const RISK=/立案调查|行政处罚|退市风险|终止上市|债务违约|资金占用|业绩预亏|重大亏损|净利润下降|业绩下滑|冻结|失信被执行|被执行人|停产|重大诉讼|减持计划|减持股份|股份减持|减持公司股份|监管问询|问询函|关注函|重大经营风险|持续经营重大不确定性|财务造假|终止回购|终止合同|取消分红|终止重组/;
 const STRENGTH=/回购股份|股份回购|增持股份|增持计划|现金分红|利润分配|业绩预增|业绩增长|净利润增长|扭亏为盈|中标|签订重大合同|重大订单|技术突破|获批|订单增长/;
 function clean(value,max=180){return typeof value==='string'?value.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';}
 function strictInstant(value,now){
@@ -24,7 +24,9 @@ const UNCERTAIN=/传闻|谣言|澄清|否认|尚未|暂未|未收到|未发生|�
 function classifyTitle(title){
  if(typeof title!=='string'||!title.trim())return 'neutral-review';
  const risk=RISK.test(title),strength=STRENGTH.test(title);
- return (risk||strength)&&UNCERTAIN.test(title)||risk&&strength?'conflicting':risk?'risk-clue':strength?'strength-clue':'neutral-review';
+ // A reply or correction is a clue for review, not proof of a newly issued letter.
+ const inquiryReply=/监管问询|问询函|关注函/.test(title)&&/回复|答复|撤回|撤销|更正/.test(title);
+ return inquiryReply||(risk||strength)&&UNCERTAIN.test(title)||risk&&strength?'conflicting':risk?'risk-clue':strength?'strength-clue':'neutral-review';
 }
 const knownClock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const timeOf=(x,now)=>knownClock(x)&&x<=now?x:strictInstant(x,now);

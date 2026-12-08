@@ -21,7 +21,8 @@ function projectPushLogDelivery(row) {
   // The opposite contradiction is just as uncertain: a claimed gateway
   // acceptance cannot coexist with an explicit local rejection/no-send.
   const contradictoryRejection=value.gatewayAccepted===true&&(
-    value.notSent===true||value.blocked===true||original==='gateway-rejected'||
+    value.notSent===true||value.blocked===true||value.ok===false||
+    texts.some(v=>typeof v==='string'&&rejection.test(v))||original==='gateway-rejected'||
     /未发送|未送达|不外发|拦截|未配置|条数闸门|拒绝|拒收|失败/.test(original));
   let status='unknown',label=original||'投递状态未知',gatewayAccepted=null;
   let basis='原流水未提供可核验的接收端回执', attemptFailed=false;

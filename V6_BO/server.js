@@ -6947,9 +6947,15 @@ async function tick() {
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
     ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
     const alerts = [];let watchChanged=false;
-    for(const watched of watchedItems) {
-      const q=watchQuotes.find(row=>row.code===watched.code);
-      const event=require('./src/core/watch-condition-alert').watchConditionAlert(watched,q,
+    // The provider await may outlive a user edit/removal. Re-read the original
+    // private authority before admitting an event; never trigger a new condition
+    // from a batch started for an earlier one.
+    let currentWatched=[];
+    if(watchedItems.length)try { currentWatched=fastStockWatch.read(); }
+    catch { /* Unknown private authority cannot authorize an event. */ }
+    const watchAlerts=require('./src/core/watch-condition-alert');
+    for(const {watched,quote:q} of watchAlerts.currentWatchInputs(watchedItems,currentWatched,watchQuotes,codes)) {
+      const event=watchAlerts.watchConditionAlert(watched,q,
         {now,previous:opportunityRadar().watchState(watched.code)});
       if(event){
         const record={...event,ts:now};
