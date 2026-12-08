@@ -238,3 +238,28 @@ test('corrupt private snapshot reports a bounded code and keeps current data unt
   assert.equal(s.read('state:all'), null);
   assert.deepEqual(x.errors, ['closing-card-snapshot-read']);
 });
+
+test('L01 closing dashboard preserves its observed stock publication version and legacy identity stays unknown',t=>{
+ const x=setup(t),s=x.open(),version='a'.repeat(64),observedAt=at('14:59:30');
+ const old={...frame(1),stocksAt:observedAt,dashboard:{...frame(1).dashboard,observedAt,snapshotVersion:version}};
+ for(const kind of ['state','mobile'])s.project(kind,old,x.context());
+ x.set(at('15:00:00'));s.flush(true);
+ const current={...frame(99),stocksAt:at('15:00:00'),dashboard:{...frame(99).dashboard,observedAt:at('15:00:00'),snapshotVersion:'b'.repeat(64)}};
+ for(const kind of ['state','mobile']){
+  const r=x.open().project(kind,current,x.context());
+  assert.equal(r.stocksAt,observedAt);
+  assert.equal(r.dashboard.observedAt,observedAt);
+  assert.equal(r.dashboard.snapshotVersion,version);
+  assert.equal(r.dashboard.rows[0].price,1);
+ }
+ assert.equal(current.dashboard.snapshotVersion,'b'.repeat(64));
+ const disk=JSON.parse(fs.readFileSync(x.file,'utf8'));
+ delete disk.entries['state:all'].value.dashboard.snapshotVersion;
+ disk.entries['mobile:all'].value.dashboard.observedAt=observedAt-1;
+ fs.writeFileSync(x.file,JSON.stringify(disk));
+ for(const kind of ['state','mobile']){
+  const r=x.open().project(kind,current,x.context());
+  assert.equal(r.dashboard.snapshotVersion,null);
+  assert.equal(r.dashboard.rows[0].price,1);
+ }
+});

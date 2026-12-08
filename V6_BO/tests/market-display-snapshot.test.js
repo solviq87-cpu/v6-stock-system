@@ -241,3 +241,48 @@ test('malformed container withdrawal survives display persistence and restart wi
  assert.equal(restored.state.idxRt.items[0].price,3200);
  assert.equal(restored.meta.canTrade,false);
 });
+
+test('L01 original saved stock receipt retains its generation without borrowing a later universe or rewriting historical cards',t=>{
+ const h=fixture(t),at=friday,version='a'.repeat(64),newVersion='b'.repeat(64);
+ const old={...market(),stocksAt:at,stocksVersion:version};
+ const store=h.open();
+ const live=store.select(old,{trading:true,openDay:true});
+ assert.equal(live.state.stocksVersion,version);
+ assert.equal(live.state.stocks,old.stocks);
+ const saved=JSON.parse(fs.readFileSync(h.file,'utf8'));
+ assert.deepEqual(saved.stockPublication,{at,version});
+ assert.equal(Object.hasOwn(saved.fields,'stocks'),false);
+ h.setNow(sunday);
+ const newer={...old,stocksAt:at+10000,stocksVersion:newVersion,stocks:[{code:'600001',price:99,quoteAt:friday}]};
+ for(const current of [newer,{...newer,stocksAt:at},{...newer,stocksVersion:version},{}]){
+  const r=h.open().select(current,{openDay:false});
+  assert.equal(r.state.stocksAt,at);
+  assert.equal(r.state.stocksVersion,version);
+  assert.deepEqual(r.state.stocks,[]);
+  assert.equal(r.state.candidatePool[0].price,10);
+  assert.equal(r.meta.canTrade,false);
+ }
+ assert.equal(h.open().select(old,{openDay:false}).state.stocks,old.stocks);
+ assert.equal(newer.stocks[0].price,99);
+ assert.equal(newer.stocksVersion,newVersion);
+ for(const receipt of [undefined,{at:at+1,version},{at,version:'invalid'}]){
+  const legacy=structuredClone(saved);
+  if(receipt===undefined)delete legacy.stockPublication;else legacy.stockPublication=receipt;
+  fs.writeFileSync(h.file,JSON.stringify(legacy));
+  const r=h.open().select(newer,{openDay:false});
+  assert.equal(r.state.stocksVersion,null);
+  assert.deepEqual(r.state.stocks,[]);
+  assert.equal(r.state.candidatePool[0].price,10);
+ }
+});
+test('L01 same-session fill of another historical field cannot rebind the original stock receipt',t=>{
+ const h=fixture(t),at=friday,version='a'.repeat(64),store=h.open();
+ store.select({...market(),stocksAt:at,stocksVersion:version,trendPool:[]},{openDay:true,trading:true});
+ h.setNow(sunday);
+ const r=store.select({...market(),stocksAt:at+1000,stocksVersion:'b'.repeat(64)},{openDay:false});
+ assert.equal(r.state.stocksAt,at);
+ assert.equal(r.state.stocksVersion,version);
+ assert.equal(r.state.trendPool.length,1);
+ assert.deepEqual(r.state.stocks,[]);
+ assert.deepEqual(JSON.parse(fs.readFileSync(h.file,'utf8')).stockPublication,{at,version});
+});
