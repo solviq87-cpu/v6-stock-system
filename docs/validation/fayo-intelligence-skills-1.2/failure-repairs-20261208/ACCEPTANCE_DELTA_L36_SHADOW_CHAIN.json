@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-l36-shadow-chain-acceptance-candidate",
+  "originalId": "L36",
+  "sourceTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+    "blob": "54c3d9bba04a3ca288f9413d264e02e13d6456f4",
+    "line": 218,
+    "originalTarget": "AI分析→策略研究：输出改进假设，必须离线与影子验证。"
+  },
+  "base": "607b293500ad8b2a9bc6e954ff28dc702db149fb",
+  "baseTree": "53cfc971a5d60660ac7c8825954866ce21ff1803",
+  "assessment": "candidate-not-formally-accepted",
+  "finding": "原研究链已有两条互补路径：原research-problem-intake基于分离成熟结果登记假设，绑定新输入、候选版本及目标，原model-forward-evaluation按冻结输入和后续结果对照；原local-model-learning-proposer经本地HTTP受控结构化输出产生有模型摘要、输入输出摘要和候选绑定的假设，factor-candidate-prereg及factor-shadow-worker要求候选在新增信号之前冻结并独立留出，训练/验证/留出时间隔离、失败样本消耗预算、权重与正式生产隔离。原本地模型注册测试和独立留出测试原来分开执行，本次仅延伸既有原测试，将同一model-bound registration fingerprint和精确权重贯穿等待、5个新成熟保留日及持久评估，检查留出消耗、无正式权重/交易权限、无重复模型请求。",
+  "sourceBlobs": {
+    "V6_BO/src/core/local-model-learning-proposer.js": "79141ce63999f5051c400d08c8e655242d0134be",
+    "V6_BO/src/core/factor-shadow-candidate-proposer.js": "8ed63b9869e7cafd29934b762b46931b80d577a6",
+    "V6_BO/src/core/factor-candidate-prereg.js": "042b58fbc5244cff8253aa8c7ad027e1e8f0167e",
+    "V6_BO/scripts/factor-shadow-worker.js": "4450acad366de240c60519ee3483d8aae07980b8",
+    "V6_BO/src/core/factor-shadow-evolution.js": "f2a696a2d4695c46c2adb90c08c82bd5a70c9c70",
+    "V6_BO/src/core/factor-daily-research-cycle.js": "749e636e65988861f8085ce3eb1c43ef76215179",
+    "V6_BO/src/core/factor-research-agent.js": "91a7a5947ad17027ae67ba3ac596ee8a261d8be7",
+    "V6_BO/src/core/research-problem-intake.js": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6",
+    "V6_BO/src/core/model-forward-evaluation.js": "423800ed58fa701b4a7713cef98fb283855477db",
+    "V6_BO/tests/factor-shadow-evolution.test.js": "c8b440ccf8442b8c39fa63ed2f2c9fb0038d15f2",
+    "V6_BO/tests/factor-prereg-window-integrity.test.js": "58778867e78df12bbec3f3f0587dce3f30e9e681",
+    "V6_BO/tests/fayo-r-research-problem-intake.test.js": "1ba4fa7fe0f32c71d78bae3d1de047fe25234cfe"
+  },
+  "inheritedNative": {
+    "pr": 905,
+    "head": "c910a3e0534ca16d8d3b037dd4b5adf61cfead48",
+    "run": 48142795645,
+    "job": 147749306704,
+    "tests": 15034,
+    "pass": 15034,
+    "fail": 0,
+    "originalTestBlob": "1b03fd7ac63fce13ba30fa847a06f3f3898136ac",
+    "receipts": [
+      {
+        "number": 3266,
+        "title": "every holdout day must match a new frozen receipt, not only its first member"
+      },
+      {
+        "number": 3285,
+        "title": "waiting model archive still checks the actual model response binding"
+      },
+      {
+        "number": 3367,
+        "title": "autonomous shadow update uses training + purged validation + untouched holdout"
+      },
+      {
+        "number": 3369,
+        "title": "a crash or bad-market regime can retain the previous shadow model without formal promotion"
+      },
+      {
+        "number": 3374,
+        "title": "future shadow upgrades require at least five genuinely unseen holdout days"
+      },
+      {
+        "number": 3387,
+        "title": "rejected candidate consumes its holdout; a further trial needs five new mature independent days"
+      },
+      {
+        "number": 3389,
+        "title": "worker persists rejected-trial audit across restart and refuses overlapping holdout replay"
+      },
+      {
+        "number": 3390,
+        "title": "market-shock pause still spends an inspected holdout and a later context toggle cannot replay it"
+      },
+      {
+        "number": 3392,
+        "title": "strict candidate preregistration seals exact bounded weights before NEXT signal and preserves them in restarted shadow evaluations"
+      },
+      {
+        "number": 3393,
+        "title": "strict worker refuses unregistered candidate before reading its forward reports"
+      },
+      {
+        "number": 3401,
+        "title": "automatic registration uses only the last sealed research model and truly precedes future H5 holdouts"
+      },
+      {
+        "number": 3409,
+        "title": "local model auto-registration writes audited candidate once while holding research lock"
+      },
+      {
+        "number": 3410,
+        "title": "unchanged local review is sealed once and reused without inference or a trial"
+      },
+      {
+        "number": 5714,
+        "title": "F37.4 controlled writer derives stable issue identity from separate matured source receipts"
+      },
+      {
+        "number": 5729,
+        "title": "F37.4 forecast consumer freezes future same-target candidate and evaluator consumes it"
+      },
+      {
+        "number": 5734,
+        "title": "F37.4 original worker consumes controlled registration and real commit authorization"
+      }
+    ]
+  },
+  "newRegression": {
+    "status": "syntax-parsed-native-not-run",
+    "scope": "existing test extended; no runtime modification",
+    "expected": "same model registration identity, five later matured holdout days, immutable archived evaluated weights, no production authority and no new hypothesis call",
+    "fixtureLimit": "loopback fake model response and synthetic feature/price episodes; no live LLM, actual market sample, profitable result, actual production shadow or independent real-world efficacy claim"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "新准确头原生回归、全部必要原门禁成功并正常同树合并，且逐项审查确认原L36自身离线与影子验证工程范围满足后方可计一次。若原L36仍要求真实市场/模型影子运行证据而现有证据不足，继续未结案；不代签B17、D03、D07、生产策略改权或收益验证。"
+  },
+  "additionalExternalFee": 0
+}

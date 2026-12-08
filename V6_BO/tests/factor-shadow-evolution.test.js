@@ -1382,6 +1382,35 @@ test('local model auto-registration writes audited candidate once while holding 
  assert.equal(calls,3);noPublication();calls=0;
  const result=await runRegisterAuto({manifestFile,outputDir,now});assert.equal(result.candidateMethod,'ollama-native-structured');assert.equal(locked,true);assert.equal(calls,3);assert.equal(fs.existsSync(path.join(outputDir,'.shadow-worker.lock')),false);
  const registration=latestCandidateRegistration(outputDir,latestAccepted(outputDir),null);assert.equal(registration.modelProvenance.method,'ollama-native-structured');assert.equal(registration.modelProvenance.digest,digest);assert.equal(registration.modelProvenance.hypothesis.label,'model-hypothesis');assert.equal(registration.modelProvenance.hypothesis.rationale,'research');assert.match(registration.modelProvenance.candidateBindingFingerprint,/^[a-f0-9]{64}$/);assert.equal(registration.modelProvenance.outputReview.autoPromotion,false);assert.throws(()=>runRegisterAuto({manifestFile,outputDir,now}),/已存在预注册候选/);assert.equal(calls,3);
+ // L36: consume the SAME model-bound preregistration in the original worker.
+ // The endpoint and price/feature episodes are synthetic protocol fixtures.
+ // No actual model accuracy, live prices or production promotion is claimed.
+ assert.equal(registration.fingerprint,result.fingerprint);
+ const waiting=runShadowWorker({manifestFile,outputDir,now,requirePreRegistration:true});
+ assert.equal(waiting.status,'skipped-awaiting-post-prereg-signals');
+ assert.equal(waiting.preregistrationFingerprint,registration.fingerprint);
+ for(let i=61;i<66;i++){
+  const e=episode(i),ff=path.join(dir,'f'+i+'.json'),rf=path.join(dir,'r'+i+'.json');
+  fs.writeFileSync(ff,JSON.stringify(e.features));fs.writeFileSync(rf,JSON.stringify(e.report));
+  entries.push({featuresFile:ff,reportFile:rf});
+ }
+ fs.writeFileSync(manifestFile,JSON.stringify({schemaVersion:1,episodes:entries}));
+ const checked=runShadowWorker({manifestFile,outputDir,now:at(dates[70],'16:05:00'),requirePreRegistration:true});
+ assert.ok(['shadow-updated','shadow-retained','paused-shadow-decay'].includes(checked.status),checked.status);
+ const reportFile=fs.readdirSync(outputDir).find(x=>x.startsWith('shadow-')&&x.includes(checked.fingerprint.slice(0,12)));
+ assert.ok(reportFile);
+ const evaluated=JSON.parse(fs.readFileSync(path.join(outputDir,reportFile),'utf8'));
+ assert.equal(evaluated.preregistration.registrationFingerprint,registration.fingerprint);
+ assert.equal(evaluated.preregistration.status,'candidate-committed-before-new-signal');
+ assert.equal(evaluated.preregistration.holdoutFirstDay,dates[61]);
+ assert.deepEqual(evaluated.proposedShadowWeights,registration.candidateWeights);
+ assert.equal(evaluated.freshHoldoutOnly,true);
+ assert.equal(evaluated.trialAudit.status,'consumed');
+ assert.equal(evaluated.globalTrialBudget.consumedThisRun,true);
+ assert.equal(evaluated.productionWeightsChanged,false);
+ assert.equal(evaluated.canTrade,false);
+ assert.equal(calls,3,'evaluating a sealed candidate must not request a new hypothesis');
+
 });
 test('unchanged local review is sealed once and reused without inference or a trial',async t=>{
  const http=require('node:http'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-local-model-retain-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const outputDir=path.join(dir,'private'),manifestFile=path.join(dir,'manifest.json'),entries=[];
