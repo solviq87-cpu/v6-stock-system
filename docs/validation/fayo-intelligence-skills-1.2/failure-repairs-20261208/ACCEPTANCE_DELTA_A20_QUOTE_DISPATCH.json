@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+    "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+    "item": "20"
+  },
+  "activation": {
+    "merged": false,
+    "prerequisitePRs": [
+      904
+    ],
+    "condition": "按原A20个股查价、调度、备用源、缓存四项自身目标独立审查。原技能注册表仍为source-pending，未取得合法真实供数、实际备用源及适用授权的部分不标绿；若其为完整原A20验收必要条件，本项保持未结案。仅准确新组合门禁成功、原条件独立裁决和正常合并内容一致后才计入唯一原ID。"
+  },
+  "changes": [
+    {
+      "id": "A20",
+      "acceptedCandidate": true,
+      "originalTarget": "个股查价、行情调度、备用源及缓存。",
+      "assessment": "original-reused-quote-dispatch-mechanism-with-real-observation-boundaries",
+      "finding": "原三条路线东财、腾讯、新浪共用原public-market和quote-cross-check。原check支持沪深A股代码验证、市场时段、30秒请求节奏、同股并发共享、15秒原报价新鲜度重查、缓存报告副本隔离、回拨拒绝。原请求治理按供应商家族限速、记录429和403，拒绝绕过。原实际隔离TLS测试证明12调用合一、同合同缓存复用及用途隔离，不能作为生产供应商物理请求计数。原独立备用源与市场恢复采用有界重试，源失败保留既有证据，不冒充当前报价。继承#898仓库历史600519真实样本：2026-11-10两源原时间差6秒，默认5秒窗冲突拒绝；原测试也校验原价、昨收、单位。真实历史观测与受控运输分开，未取得新实时交易日样本、完整合法权限或真实故障切换正向回执。",
+      "sourceBlobs": {
+        "V6_BO/src/core/market-data-center.js": "0fb0c0602597338d8a2fe1c14f8578cd99444dca",
+        "V6_BO/src/core/market-request-governor.js": "5cac234eba9aa8c17dfbf1c328de30798439f068",
+        "V6_BO/src/core/quote-cross-check.js": "4d5694cba70f1974e66963452e215153798b71d8",
+        "V6_BO/src/research/shortline-quote-fallback.js": "d446174b075d138ba5e9cebd5c7b67fc645ea7ff",
+        "V6_BO/tests/fayo-b34-physical-transport.test.js": "1ad701cb81bffdc84142af044326c4be16d29888",
+        "V6_BO/tests/public-quote-real-sample-20261110.test.js": "d8756d10e5a9ef10cc6f1d08ea411ac56e8e07eb",
+        "V6_BO/tests/quote-cross-check.test.js": "aff56126b02841ce8ad0b9214bfd065bca10eada"
+      },
+      "inheritedEvidence": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B03_CONFLICT.json",
+          "blob": "de2ed7fd85496b0d046e5c09a65abb6411f0d2dd",
+          "scope": "历史真实报价原始字段留存及当前隔离回放，不认证合法供数或真实同步报价"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B09_SHARED_CACHE.json",
+          "blob": "23192e5dd28fc1b93b603bad0306b619d6f2a0ae",
+          "scope": "实际隔离TLS物理请求数、缓存和用途隔离"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_ORIGINAL_SCOPE.json",
+          "blob": "33b18aab49f376105707402b2a4a88db76c946ca",
+          "scope": "B08有界备用和实际历史无有效来源降级，非真实正向备用恢复"
+        }
+      ],
+      "nativeEvidence": {
+        "run": 48136516902,
+        "job": 147726913710,
+        "tests": 15033,
+        "pass": 15033,
+        "fail": 0,
+        "receipts": [
+          {
+            "number": 4087,
+            "title": "B34 actual batched quote consumer merges twelve callers into one TLS request while keeping logical reuse separate"
+          },
+          {
+            "number": 4088,
+            "title": "B09 equivalent Tencent member sets reuse one physical request while full and summary contracts stay separate"
+          },
+          {
+            "number": 4089,
+            "title": "B09 original price and funds consumers share equivalent member sets with actual TLS counts and detached rows"
+          },
+          {
+            "number": 4091,
+            "title": "B34 real native requests obey the original 1000ms supplier start interval across concurrent aliases"
+          },
+          {
+            "number": 4092,
+            "title": "B34 retry wire counts include two real disconnected requests and distinguish the single observed HTTP response"
+          },
+          {
+            "number": 4093,
+            "title": "B34 actual curl 429 Retry-After persists and blocks native curl and absolute-name aliases without another wire request"
+          },
+          {
+            "number": 4094,
+            "title": "B34 real native 403 cannot activate the curl fallback and rejected logical work never increments physical attempts"
+          },
+          {
+            "number": 10527,
+            "title": "Eastmoney fltt=2 f43/f60 are already quoted in CNY, no implicit 100x adjustment"
+          },
+          {
+            "number": 10528,
+            "title": "Tencent share-volume, price and vendor-original timestamp are independently parsed"
+          },
+          {
+            "number": 10529,
+            "title": "actual 6-second vendor time gap is not silently collapsed to a single timestamp"
+          },
+          {
+            "number": 11147,
+            "title": "three sources share a per-process request budget, same-stock callers and original supplier times"
+          },
+          {
+            "number": 11149,
+            "title": "a 429 is recorded without retry or promotion of the remaining single source"
+          },
+          {
+            "number": 11151,
+            "title": "cross-check consumes the original per-provider receipt instead of losing or restamping it"
+          },
+          {
+            "number": 11152,
+            "title": "official source uses existing single flight; original public decision reference stays separate"
+          },
+          {
+            "number": 11153,
+            "title": "optional provider failure preserves original public consensus"
+          },
+          {
+            "number": 11156,
+            "title": "two timestamped public sources agree but NEVER become exchange-certified live"
+          },
+          {
+            "number": 11157,
+            "title": "cross-source conflict, missing and stale quote fail closed"
+          },
+          {
+            "number": 13522,
+            "title": "首次自动跨日补采共享请求、保存获知时间，逐指标回看及重启保留原日"
+          },
+          {
+            "number": 13523,
+            "title": "供应商失败后有界重试，恢复后自动归档"
+          }
+        ]
+      },
+      "retainedBoundary": "不新增供应商、不重复A39/A44、不代签B02/B10，不把source-pending改为已授权，不宣称生产供数、许可或备用源实测已完成。若#900影响引用源码，必须在最终组合重核变更路径与相关断言，不直接继承旧blob。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "A20"
+    ],
+    "combinedCandidateIds": [
+      "A40",
+      "A20"
+    ],
+    "conditionalFormal141": 115,
+    "conditionalCombined": 141,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}
