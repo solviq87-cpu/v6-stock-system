@@ -5,7 +5,7 @@ const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const MAX_INTENTS=1000,MAX_INTENT_BYTES=8192,MAX_ATTEMPT_BYTES=2048,MAX_TOTAL_BYTES=16*1024*1024;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,triggerStatus:'unverified',exactlyOnce:false};
 const active=new Set(),hex=/^[a-f0-9]{64}$/;
-const stockPools=new Set(['candidate-pool','trend-pool','yier','lianban']);
+const stockPools=new Set(['candidate-pool','trend-pool','yier','lianban','trendScan','steadyUp','ztPre']);
 const validTime=n=>Number.isSafeInteger(n)&&n>0;
 function canonical(x,depth=0){
  if(depth>12)throw Error('invalid JSON');
@@ -48,6 +48,16 @@ function names(dir){
  }
  return out.sort();
 }
+// One publication contract for queue intake and the downstream research archive.
+function cleanStockPoolPublication(p,decisionAt){
+ const day=p?.tradeDate;
+ if(!p||typeof p!=='object'||Array.isArray(p)||!validTime(decisionAt)||
+    Object.keys(p).some(k=>!['pool','tradeDate'].includes(k))||!stockPools.has(p.pool)||
+    typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||
+    new Date(day).toISOString().slice(0,10)!==day||
+    day>new Date(decisionAt+28800000).toISOString().slice(0,10))throw Error('invalid stock pool publication');
+ return {pool:p.pool,tradeDate:day};
+}
 function cleanIntent(input){
  if(!input||!/^\d{6}$/.test(input.symbol||'')||!validTime(input.decisionAt)||!['push-attempt','stock-pool-publication'].includes(input.trigger))throw Error('invalid intent');
  const refs=input.signalRefs===undefined?[]:input.signalRefs;if(!Array.isArray(refs)||refs.length>100)throw Error('invalid refs');
@@ -56,13 +66,7 @@ function cleanIntent(input){
   return canonical(ref);
  }).sort((a,b)=>encode(a).localeCompare(encode(b)));
  const out={symbol:input.symbol,decisionAt:input.decisionAt,trigger:input.trigger,signalRefs:[...new Map(signalRefs.map(r=>[encode(r),r])).values()]};
- if(input.trigger==='stock-pool-publication'){
-  const p=input.publication,day=p?.tradeDate;
-  if(!p||Object.keys(p).some(k=>!['pool','tradeDate'].includes(k))||!stockPools.has(p.pool)||
-   !/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||
-   day>new Date(input.decisionAt+28800000).toISOString().slice(0,10))throw Error('invalid stock pool publication');
-  out.publication={pool:p.pool,tradeDate:day};
- }
+ if(input.trigger==='stock-pool-publication')out.publication=cleanStockPoolPublication(input.publication,input.decisionAt);
  if(input.messageHash!==undefined){if(!hex.test(input.messageHash))throw Error('invalid message hash');out.messageHash=input.messageHash;}
  if(input.quote!==undefined){
   const quote=input.quote;if(!quote||typeof quote!=='object'||Array.isArray(quote)||Object.keys(quote).some(k=>!['source','quoteSource','quoteAt','receivedAt','sourceTimestamp','firstObservedAt','retrievedAt','price','quoteFreshness','quoteStatus'].includes(k)))throw Error('invalid quote');
@@ -275,4 +279,4 @@ function createStockPoolObservationIntake(root,{enqueue=enqueueStockObservation,
   status:()=>({pending:pending.size,running:!!activeRun,capacity:MAX_INTENTS})
  };
 }
-module.exports={enqueueStockObservation,readStockObservationQueue,processStockObservationQueue,createStockPoolObservationIntake};
+module.exports={enqueueStockObservation,readStockObservationQueue,processStockObservationQueue,createStockPoolObservationIntake,cleanStockPoolPublication};

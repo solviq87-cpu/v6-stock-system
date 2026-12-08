@@ -74,6 +74,19 @@ function accountReviewReadout(value,{limit,more}){
  }
  node.append(h('h4',{},'当日模拟账务'),h('p',{'data-daily-paper-status':value.paper?.status||'unknown'},
   value.paper?.reason||'缺少可证明所选日期与知晓时点的原模拟账务读回；模拟收益未知。'));
+ const activity=value.paper?.activity,ac=activity?.counts,receipt=activity?.sourceReceipt;
+ if(value.paper?.status==='dated-ledger-activity'&&activity?.mode==='original-paper-day-activity-v1'&&activity.day===value.day&&
+    activity.fullAccountCoverage===false&&activity.accountWrites===false&&activity.canTrade===false&&activity.brokerVerified===false&&
+    Array.isArray(activity.operations)&&Number.isSafeInteger(ac?.datedFills)&&ac.datedFills===activity.operations.length&&
+    Number.isSafeInteger(receipt?.recordedAt)&&receipt.recordedAt<=value.knowledgeAsOf){
+  node.append(h('p',{'data-daily-paper-counts':true},'原模拟账本当日已核流水 '+ac.datedFills+' 条（买 '+ac.buyFills+'、卖 '+ac.sellFills+'） · 未纳入 '+ac.excluded+' 条'),
+   h('p',{},'本切片账面费用 '+cents(ac.feesCents)+' · 本切片账面已实现盈亏 '+cents(ac.realizedPnlCents)+' · 全账户结算、持仓和收益率仍未知'),
+   h('small',{},'原执行日报版本 '+receipt.reportVersion+' · 归档 '+dateTime(receipt.recordedAt)+' · 原账本读取 '+dateTime(receipt.ledgerReadAt)));
+  for(const o of activity.operations.slice(0,limit))node.append(h('p',{'data-daily-paper-operation':o.eventId,'data-daily-paper-period':o.periodIndex},
+    '账本期次 '+(Number.isSafeInteger(o.periodIndex)&&o.periodIndex>=0?o.periodIndex+1:'未知')+' · '+o.code+' · '+(o.side==='buy'?'模拟买入 ':'模拟卖出 ')+quantity(o.quantity)+' · 价格 '+format(o.price,2)+' 元 · 费用 '+cents(o.feeCents)+
+    ' · 执行 '+dateTime(o.executedAt)+(o.planId?' · 原冻结计划 '+o.planId:' · 计划归属未核验')));
+  if(activity.operations.length>limit)node.append(h('button',{type:'button',class:'fy-button quiet',onClick:more},'显示更多模拟流水'));
+ }
  return node;
 }
 function observationExecutionReadout(row){
