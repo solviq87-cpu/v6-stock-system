@@ -1,7 +1,12 @@
 'use strict';
 const fs=require('node:fs'),crypto=require('node:crypto'),v8=require('node:v8');
+const {constants:bufferLimits}=require('node:buffer');
 const MiB=1024*1024,LEGACY_ARCHIVE_BYTES=64*MiB;
-const MAX_ARCHIVE_BYTES=150*MiB;
+// No administratively fixed archive quota. A native JSON string is still
+// finite: each UTF-16 code unit needs at most three UTF-8 bytes. Derive only
+// the maximum representable byte count from the current Node/V8 runtime.
+// Actual string length and whole-file operation headroom remain independent.
+const MAX_ARCHIVE_BYTES=Math.min(bufferLimits.MAX_LENGTH,3*bufferLimits.MAX_STRING_LENGTH);
 const WARN_REMAINING_BYTES=8*1024*1024,CRITICAL_REMAINING_BYTES=1024*1024;
 const STAMP_BUFFER_BYTES=1024*1024;
 const states=new Set(['normal','warning','critical','full','over-limit']);
@@ -16,9 +21,9 @@ function capacityState(bytes){
 }
 // Only this fixed enum may cross from a private archive into public diagnostics.
 function safeCapacityState(value){return states.has(value)?value:null;}
-function capacityError(){return Object.assign(Error('研究档案超过 150 MiB，保留已有记录'),{httpStatus:413,archiveCapacityState:'over-limit'});}
-// An emergency, bounded increase; do not force a larger whole-file parse or
-// atomic replacement when the native process reports insufficient memory.
+function capacityError(){return Object.assign(Error('研究档案超出当前 Node.js 单文件 JSON 表示能力，保留已有记录'),{httpStatus:413,archiveCapacityState:'over-limit'});}
+// No business size quota: do not force a larger whole-file parse or atomic
+// replacement when the native process reports insufficient memory.
 // This is a conservative headroom gate, not a guarantee against arbitrary JSON.
 function extendedArchiveHeadroom(bytes,stage,availableBytes,heapBytes){
  if(!Number.isSafeInteger(bytes)||bytes<0||!['read','write'].includes(stage))return false;
@@ -38,9 +43,15 @@ function assertExtendedArchiveHeadroom(bytes,stage){
 // Preserve the byte-exact v1 envelope and digest contract. Serialize state once,
 // count UTF-8 bytes before building the final envelope; never truncate records.
 function encodeArchive(state){
- const body=JSON.stringify(state);
+ let body;
+ try{body=JSON.stringify(state);}catch(error){
+  if(error?.code==='ERR_STRING_TOO_LONG'||error instanceof RangeError&&error.message==='Invalid string length')throw capacityError();
+  throw error;
+ }
  if(typeof body!=='string')throw Error('研究档案序列化无效');
- const bytes=Buffer.byteLength(body)+Buffer.byteLength('{"digest":"'+'0'.repeat(64)+'","state":}');
+ const overhead='{"digest":"'+'0'.repeat(64)+'","state":}';
+ if(body.length>bufferLimits.MAX_STRING_LENGTH-overhead.length)throw capacityError();
+ const bytes=Buffer.byteLength(body)+Buffer.byteLength(overhead);
  const status=capacityState(bytes);
  if(status==='over-limit')throw capacityError();
  assertExtendedArchiveHeadroom(bytes,'write');
