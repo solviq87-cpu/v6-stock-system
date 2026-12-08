@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-a44-interface-disposition-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "870d0d1570b679b3ac787fe34995ab0698645d48",
+  "sourceTree": "f8a827a4b44f84e05d29612536c5d93412d0318f",
+  "priorFormal": {
+    "original141": 117,
+    "original41": 26,
+    "total": 143
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+    "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+    "line": 68,
+    "originalText": "a-stock-data：A股多来源数据工具；图片宣称34个公开数据源，仅作为待核验线索，逐接口审查、去重，不将宣传数量当作接通数量。",
+    "relatedLines": [
+      13,
+      16,
+      78,
+      97,
+      179,
+      209
+    ]
+  },
+  "activation": {
+    "merged": false,
+    "condition": "原A44逐接口审查、去重及不虚报接通数量自身范围独立审查、准确头原必要门禁成功及正常同树合并后方可计一次。若独立审查确认原A44自身仍有未审接口则保持未结；不代签A20/A39真实供数、原41-B03/B05、生产授权。"
+  },
+  "changes": [
+    {
+      "id": "A44",
+      "acceptedCandidate": true,
+      "originalTarget": "逐接口审查与来源去重；宣传34来源不当接通数量",
+      "finding": "实际读回原187个AST函数位置与原逐位置处置，按原索引/名称/起止行、唯一ID、固定片段摘要格式、用途族五合同轴、风险处置、禁止执行字段逐项比对；187/187一致，0错误，186唯一名称（_macro_get保留两个位置），88公开候选函数、83内部支持、4运输支持、12工具函数，并非187数据接口。30个实际aStock用途族具有原合同与具体理由。继承原41-B01独立固定源AST复核及已签收处置层；原A44单独目标不重复计原41-B01。原20/39/44共享同三路线与原public-quotes适配器，三条均permission-pending；外部候选默认不准入。39个静态主机重合位置、14个歧义位置只是线索，不认证独立源。原任务明确允许未核验只登记/跳过，A44没有强行接通34个数据源要求。",
+      "sourceBlobs": {
+        "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json": "082fb6fb1081d8844d06181748f0b759bdf96993",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-use-disposition-review-20261207.json": "7447c22f42bc4c9ca81ad8b54a317d79554a0aca",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b01-final-independent-review-20261207.json": "94302842b9e155a61f28439383a9aa92365053e6",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/source-admission-reconciliation-20261206.json": "50ea7f43f8d70e5187f4ec2d85b5335dc19b0e1c",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json": "89dbb026ce044f0503f8a84e4a04f2cd8c32130a",
+        "V6_BO/config/intelligence-skills.json": "8dbc8b9ea088660153087a868d60ffd6add58958",
+        "V6_BO/config/data-source-catalog.json": "33817eaee4ef039127b9624bbbc9ac9d3e74802d",
+        "V6_BO/src/core/data-source-lineage.js": "00140268194bbb909fddb87a87f691cbaedbd50e",
+        "V6_BO/src/core/skill-zero-cost-gate.js": "db81a3f3edfa4a3874062a982d5528cfbe20ec02",
+        "V6_BO/scripts/skills-manager.js": "ddb2363ed68048d11d7ee88c528a70b549bb3b7f"
+      },
+      "fixedSource": {
+        "repository": "simonlin1212/a-stock-data",
+        "commit": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+        "path": "SKILL.md",
+        "blob": "005d96ac91b47e277dae1f5a49ecebbb9bf2c37e",
+        "sha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
+        "license": "Apache-2.0（原观察，仅软件许可）",
+        "priorIndependentVerification": "原187个顶层位置独立AST重读与固定片段SHA核对，无漏项/多项/未解析Python块；本轮只读对账原归档，不重复下载、执行或重新解析上游。"
+      },
+      "actualAudit": {
+        "positions": 187,
+        "uniquePositions": 187,
+        "uniqueNames": 186,
+        "errors": 0,
+        "families": 30,
+        "sourceMappedPositions": 39,
+        "ambiguousPositions": 14,
+        "roles": {
+          "internal-support": 83,
+          "transport-support": 4,
+          "code-utility": 12,
+          "public-candidate-function": 88
+        },
+        "dispositions": {
+          "仅代码参考/随原调用者处置": 83,
+          "仅代码参考": 10,
+          "重复/仅代码参考": 7,
+          "待授权且契约未证": 79,
+          "有限研究候选（仍未准入）": 6,
+          "仅代码参考（输入转换，不新增来源）": 1,
+          "拒绝当前可用性（保留原失败）": 1
+        },
+        "newProviderAdmitted": 0,
+        "liveTestAllNull": true,
+        "allPermissionFeesStorageUnknown": true,
+        "independenceVerified": 0,
+        "advertisedSourceCount": 34,
+        "actualConnectedCountFromAdvertisement": null
+      },
+      "routeReuse": {
+        "candidateIds": [
+          "A20",
+          "A39",
+          "A44"
+        ],
+        "routes": [
+          "eastmoney",
+          "tencent",
+          "sina"
+        ],
+        "adapter": "public-quotes",
+        "access": "permission-pending",
+        "independentVotesAdded": 0
+      },
+      "actualGate": {
+        "method": "V8加载准确原skill-zero-cost-gate普通JSON对象；isProxy替身仅对普通输入返回false；原Node安全反例继承真实日志。",
+        "cases": 5,
+        "defaultStatus": "LICENSE_OR_ACCESS_PENDING",
+        "fourSelfDeclaredZeroCostRightCases": "REVIEW_REQUIRED",
+        "allowed": 0,
+        "allNetworkInstallEnableTradeNotifyFlagsFalse": true
+      },
+      "nativeEvidence": {
+        "sourcePR": 910,
+        "exactHead": "91cde9b72a57635a71c29dfd8797412a8d642312",
+        "run": 48147427464,
+        "job": 147765711188,
+        "tests": 15034,
+        "pass": 15034,
+        "fail": 0,
+        "receipts": [
+          {
+            "number": 2256,
+            "title": "six SDK labels are only three underlying tapes; no 6-vote false independence"
+          },
+          {
+            "number": 2625,
+            "title": "same upstream and same raw bytes across labels cannot produce extra votes"
+          },
+          {
+            "number": 13746,
+            "title": "original A17 A23 A28 A39 A44 A45 share registered routes and cannot activate unreviewed external candidates"
+          },
+          {
+            "number": 14229,
+            "title": "paid, trial, quota and payment-method risks are refused before requests"
+          },
+          {
+            "number": 14230,
+            "title": "unknown, expired or self-asserted approval cannot allow execution"
+          },
+          {
+            "number": 14232,
+            "title": "reference and local-only candidates do not obtain execution rights"
+          }
+        ]
+      },
+      "retainedBoundary": "仅原A44已有固定源逐位置审查与复用去重；所有未获准数据继续未准入，广告34不作为任何已接通数量，问财API Key/未知费用不调用。未认证当前供应商实际供数、授权、完整历史及生产。原41-B01已验，不再次计数。无新增依赖、供应商请求、生产操作或外部费用。"
+    }
+  ],
+  "actions": {
+    "newExternalFeeCny": 0,
+    "newProviderRequests": 0,
+    "productionWrites": 0,
+    "upstreamExecutions": 0
+  }
+}
