@@ -67,13 +67,9 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     if(clockFaults!==faultMark)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
     const projected=projectProbe({...capture,code,mode:'public-quote-probe',probeOnly:true,paidServicesUsed:false},at);
-    // The public adapter already records each completed response's local receipt.
-    // Projection preserves the vendor quote time but intentionally discards the
-    // envelope; restore ONLY the matched successful snapshot receipt. Never
-    // substitute batch completion time or a cached check time for a receipt.
-    const receipts=new Map(capture.sources.filter(s=>s.status==='ok')
-      .map(s=>[s.id,s.snapshot.observedAt]));
-    const sources=projected.sources.map(s=>({...s,receivedAt:receipts.get(s.id)??null}));
+    // The validated projection keeps the original per-provider receipt for
+    // both current and dated quotes. Unknown remains unknown; never restamp.
+    const sources=projected.sources.map(s=>({...s,receivedAt:s.receivedAt??null}));
     const result=fuseMultiSourcePrices({code,now:at,sources});
     if(!ifind)return result;
     const reasons=['replica-disabled','credentials-required','invalid-credential-format','free-entitlement-or-budget-unconfirmed','free-budget-unavailable','outside-weekday-session','trading-calendar-unavailable','outside-research-trading-calendar','provider-request-blocked','provider-or-contract-failure'];

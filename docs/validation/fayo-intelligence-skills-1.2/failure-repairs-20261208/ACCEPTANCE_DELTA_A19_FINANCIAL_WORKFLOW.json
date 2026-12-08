@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+    "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+    "item": "19"
+  },
+  "activation": {
+    "merged": false,
+    "prerequisitePRs": [
+      901
+    ],
+    "condition": "仅按原A19自身四项本地工作流目标审查。准确新组合必要门禁成功、正常合并dev且受测/合并内容一致后按唯一编号登记。若审查认为原A19自身必须具备同点真实估值正向证据，则维持未结案。不得代签A21/A40、原41 D02或生产供数。"
+  },
+  "changes": [
+    {
+      "id": "A19",
+      "acceptedCandidate": true,
+      "originalTarget": "财务筛选、行业比较、估值与盈利质量。",
+      "assessment": "original-local-financial-workflow-evidence",
+      "finding": "原51候选注册表A19为local-workflow，外部执行策略为DENY_UNREVIEWED_EXTERNAL_USE，无新增外部路线。原本地财务reader按证券、报告期、原证据和修订时钟筛选；实际原生回归验证原财报特征、现金流和风险进入决策中心、会商及候选，财务缺失、未来、错股、撤回和不一致证据不获满分。原buildFinancialHealthEvidence调用原financialValuation，支持滚动PE、PB及近12个月现金股息率的时点、单位和范围校验及同期行业中位数比较；隔离正例验证估值12、行业中位10、差2、溢价20%，并拒绝错指标、未来所属、错币种、复权或不匹配报告。原同期间现金流、周转、利润率与盈利质量保留真实零与负值、明确缺失及风险。#880已记录真实财报页证据：600519三季报历史原件解析回执及2025年度600519/000858的同期同口径描述性同行比较。实际历史财报来源和隔离估值正例分开，不拼接为同点真实估值或完整实际行业统计。",
+      "sourceBlobs": {
+        "V6_BO/config/intelligence-skills.json": "8dbc8b9ea088660153087a868d60ffd6add58958",
+        "V6_BO/src/core/decision-evidence.js": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce",
+        "V6_BO/src/core/decision-center.js": "cb3c1d732219f9ff23c9708cb1be31657bc67efb",
+        "V6_BO/src/core/evolution-market-evidence.js": "032a18dfae85137afab0636a287d9d295a6ae77a",
+        "V6_BO/tests/decision-evidence.test.js": "5f9e4fd76e6a84e45ee44141f78189b7bd5deff2",
+        "V6_BO/tests/evolution-market-safety.test.js": "c13fcce100b459460dbea4c801338d52b12c6fef",
+        "V6_BO/tests/fayo-l17-financial-linkage.test.js": "bae4b6dfee66f7fefb9c4d2984f49d94c29e64f5",
+        "docs/function-integration/validation/financial-real-review.json": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
+        "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_A21_A40_VISUAL_ORIGINAL_EVIDENCE.json": "800ef51f7e675707e8934e6659282683ebcb356c"
+      },
+      "nativeEvidence": {
+        "run": 48136516902,
+        "job": 147726913710,
+        "tests": 15033,
+        "pass": 15033,
+        "fail": 0,
+        "receipts": [
+          {
+            "number": 2358,
+            "title": "financial bridge evaluates frozen actual report features without changing their receipt clocks"
+          },
+          {
+            "number": 2359,
+            "title": "missing, future, mismatched, stale and synthetic financial features never receive a partial perfect score"
+          },
+          {
+            "number": 2360,
+            "title": "actual zero and negative financial values are assessed as values rather than missing data"
+          },
+          {
+            "number": 2365,
+            "title": "financial reader verifies both original private raw files and rejects deletion, corruption, links and open permissions after cache expiry"
+          },
+          {
+            "number": 2366,
+            "title": "real receipt bridge reaches all four council views and all nine radar axes through the decision center"
+          },
+          {
+            "number": 2369,
+            "title": "F19.1 preserves cash-flow same-period values, receipt and raw identity without changing four-rule score"
+          },
+          {
+            "number": 2370,
+            "title": "F19.1 treats zero and negative cash flow as observed values rather than missing or growth ratios"
+          },
+          {
+            "number": 2371,
+            "title": "F19.1 leaves missing, invalid and nonmatching quarters unknown without substituting zeros"
+          },
+          {
+            "number": 2372,
+            "title": "F19.1 refuses future receipt, stale or wrong day, synthetic or withdrawn evidence"
+          },
+          {
+            "number": 2373,
+            "title": "F19.3/4 same-period turnover and margin evidence retains units and explicit deterioration without invented industry or valuation"
+          },
+          {
+            "number": 2954,
+            "title": "59 valuation comparison requires contemporaneous price, disclosed fundamentals, units and membership"
+          },
+          {
+            "number": 2963,
+            "title": "A19 industry comparisons reject explicitly mismatched metric and future enclosing clocks"
+          },
+          {
+            "number": 5016,
+            "title": "L18 the original verified raw reader feeds complete candidates and council with the same full financial risks"
+          },
+          {
+            "number": 5017,
+            "title": "L18 original private HTTP worker updates withdrawn financial evidence and retains historical reader facts"
+          },
+          {
+            "number": 5018,
+            "title": "L18 complete, incomplete and risk evidence preserve original scores, plans and execution gates"
+          }
+        ]
+      },
+      "historicalRealEvidence": {
+        "sourcePR": 880,
+        "report": "docs/function-integration/validation/financial-real-review.json",
+        "rawSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
+        "sourceSupplement": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_A21_A40_VISUAL_ORIGINAL_EVIDENCE.json",
+        "scope": "继承已有真实报告解析和原页目视记录；本轮未重新下载原始PDF，未声称新解析、独立视觉核验、真实同期估值或正式生产输入。"
+      },
+      "retainedBoundary": "原A19本地工作流登记；同点真实估值、持续合法真实财报供给、适用供应商数据权利及完整生产消费者仍未获完整认证，不改变原未知值，不将隔离估值测试标为真实行情。原A21/A40、41-D02独立保留。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "A19"
+    ],
+    "combinedCandidateIds": [
+      "L12",
+      "A19"
+    ],
+    "conditionalFormal141": 115,
+    "conditionalCombined": 141,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}

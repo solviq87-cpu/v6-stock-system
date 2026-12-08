@@ -322,6 +322,13 @@ test('original public probe receipts survive the consensus adapter without refre
  const r=await checkMultiPublicPrices({code:'600519',now,probe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
  assert.equal(r.status,'sources-agree-unverified');assert.deepEqual(r.sourceStatuses.slice(0,3).map(x=>x.receivedAt),[now,now-100,now-200]);
  assert.equal(r.receiptCoverage.supportingWithLocalReceipt,3);assert.equal(r.receiptCoverage.independentReceiptVerification,false);
+ const staleProbe=async args=>{const report=await probe(args), row=report.sources[0];
+  row.lastQuote={...row.snapshot.quotes[0],timestamp:now-20000};row.receivedAt=now-3000;
+  row.status='stale-or-invalid';delete row.snapshot;return report;};
+ const stale=await checkMultiPublicPrices({code:'600519',now,probe:staleProbe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
+ assert.equal(stale.sourceStatuses[0].status,'dated-snapshot');assert.equal(stale.sourceStatuses[0].receivedAt,now-3000);
+ assert.equal(stale.sourceStatuses[0].quoteAt,now-20000);assert.equal(stale.sourceStatuses[0].inConsensus,false);
+ assert.equal(stale.canTrade,false);
 });
 
 

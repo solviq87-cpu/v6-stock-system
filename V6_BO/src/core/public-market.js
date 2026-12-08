@@ -109,7 +109,7 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
      if(q.timestamp>observedAt)reject('invalid-quote-evidence');
      const snapshot={schemaVersion:1,provider:id,observedAt,quotes:[q]};
      try{validateSnapshot(snapshot,id,observedAt);return {id,status:'ok',snapshot};}
-     catch{return {id,status:'stale-or-invalid',lastQuote:q};}
+     catch{return {id,status:'stale-or-invalid',lastQuote:q,receivedAt:observedAt};}
     }catch(e){
      const transport=quoteTransportFailureKind(e);
      const kind=c.signal.aborted?'timeout':failureKind||
@@ -120,7 +120,7 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
    }));
    const now=timing.read();if(timing.failed)throw Error('检查时钟倒退或无效');
    for(const s of sources)if(s.snapshot){try{validateSnapshot(s.snapshot,s.id,now);}
-    catch{s.lastQuote=s.snapshot.quotes[0];delete s.snapshot;s.status='stale-or-invalid';}}
+    catch{s.lastQuote=s.snapshot.quotes[0];s.receivedAt=s.snapshot.observedAt;delete s.snapshot;s.status='stale-or-invalid';}}
    return {schemaVersion:1,mode:'parallel-public-quotes',generatedAt:now,validUntil:now+15000,
     canTrade:false,verifiedLive:false,sources,analysis:analyze(sources,now),
     warning:'公开网页报价，非授权稳定API；无商业转发权限声明。停牌状态未独立核验，不用于下单'};
