@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "73dbc06cee8396752fbf6756e44b534a728a2080",
+  "sourceTree": "eeda7adf369a670abfe2fb3871c40a3e51b3d867",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_DISK_SCHEDULING_SCOPE.json",
+  "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+  "activation": {
+    "merged": false,
+    "prerequisitePRs": [
+      885,
+      886,
+      888
+    ],
+    "registration": "原B09自身完整验收候选，准确原必要门禁及正常同树合并后按唯一ID加1。未合并不计数，后续继承其他真实增量。",
+    "currentFormal": {
+      "original141": 102,
+      "original41": 26,
+      "total": 128
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "priorAccepted": 102,
+    "accepted": 103,
+    "remaining": 38,
+    "familyAccepted": {
+      "A": 39,
+      "B": 34,
+      "L": 30
+    },
+    "newIds": [
+      "B09"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "inheritedCI": {
+    "sourceCommit": "6aeadc7a852be2c06078a8915ef556e8d19671df",
+    "run": 48104572818,
+    "job": 147613351599,
+    "tests": 15033,
+    "pass": 15033,
+    "browserRun": 48104572866,
+    "commitCoverageRun": 48104572767,
+    "scope": "继承#885真实原生日志的具体原测试标题及编号，#886/#888仅增登记文件；本轮未重跑原测试。"
+  },
+  "changes": [
+    {
+      "id": "B09",
+      "accepted": true,
+      "assessment": "original-engineering-scope-candidate",
+      "originalTarget": "同口径数据采集一次、按需共享；避免重复请求，同时隔离不同用途和时效要求。",
+      "finding": "原B09单独按原B任务书及原登记“按实际请求计数验收”。实际隔离TLS运输计数：12个并发同合同消费者合并为1次真实loopback TLS请求；腾讯同成员集合乱序/重复共3个全量逻辑调用仅1个物理请求，新增摘要用途另发1次，总4/2；东财等价集合3个价格调用+3个资金调用共6/2，价格、资金字段隔离，真实零保留且返回对象隔离；105证券反序两批逻辑请求实际只发2个原100成员分块。原em.js并发计数明确physicalRequestCount=false，不以逻辑计数替代wire。原共享交叉核验缓存实码在受控运输替身下保留原时点15秒边界，过期撤下参考价且不重新请求直到原30秒调度边界；同股票合并、异股票冷却、会话及回拨门禁保持。原K线实际读路径区分内存、磁盘、来源与失败保留，原两个缓存适配器共享基础合同但保留版本用途，原研究缓存对相同字节、适配器、证券和市场日复用验证，原写租约隔离并发修改。原生产者的持久市场发布到两个独立HTTP消费者共享既有提交状态；错误或过期不推进原报价。资金与财务修订按原版本失效，不能以新读取时间刷新旧内容。上述为原机制实际运行和消费范围证据，非全市场现场请求次数或新生产部署。",
+      "sourceBlobs": {
+        "V6_BO/em.js": "9db88c9f56609cba0043fafe4a4e11f02405120d",
+        "V6_BO/server.js": "22a8fe024554d208e0e6ad1df2999721229b4d03",
+        "V6_BO/src/core/quote-cross-check.js": "4d5694cba70f1974e66963452e215153798b71d8",
+        "V6_BO/src/core/market-request-governor.js": "5cac234eba9aa8c17dfbf1c328de30798439f068",
+        "V6_BO/tests/fayo-b34-physical-transport.test.js": "1ad701cb81bffdc84142af044326c4be16d29888",
+        "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70",
+        "V6_BO/tests/fayo-d-cross-check-cache-integrity.test.js": "0114f127fcea381d58d346e4e751498f1bcb6b00",
+        "V6_BO/tests/market-consumer-contract.test.js": "98d927e073f6dff101e9448a2fe9b9a168ced4c1",
+        "V6_BO/tests/fayo-shared-authority-http.test.js": "3a0d27fccc65fc634caa4f8e1521b8cbcbcbd8c9",
+        "V6_BO/tests/cached-kline-contract-reuse.test.js": "c72b8549024afb387d13e087a021f193e3e92aee",
+        "V6_BO/tests/intelligence-cache-efficiency.test.js": "260066e0a07334bcb62e18dd36f96935a0a313fb",
+        "V6_BO/tests/fayo-financial-revision-continuation.test.js": "5c1c022cb5f86a9cee520a825340ef277ca3785f"
+      },
+      "native": [
+        {
+          "number": 1619,
+          "title": "both cache adapters agree on the base OHLCV contract and research-only evidence",
+          "result": "ok"
+        },
+        {
+          "number": 3452,
+          "title": "B09 shared comparison receipt remains isolated across concurrent and cached callers",
+          "result": "ok"
+        },
+        {
+          "number": 4087,
+          "title": "B34 actual batched quote consumer merges twelve callers into one TLS request while keeping logical reuse separate",
+          "result": "ok"
+        },
+        {
+          "number": 4088,
+          "title": "B09 equivalent Tencent member sets reuse one physical request while full and summary contracts stay separate",
+          "result": "ok"
+        },
+        {
+          "number": 4089,
+          "title": "B09 original price and funds consumers share equivalent member sets with actual TLS counts and detached rows",
+          "result": "ok"
+        },
+        {
+          "number": 4090,
+          "title": "B09 equivalent funds scopes keep canonical chunk boundaries and each caller original order",
+          "result": "ok"
+        },
+        {
+          "number": 4211,
+          "title": "cache reuses an original pair through 15000 ms then withdraws the reference without a new wire call",
+          "result": "ok"
+        },
+        {
+          "number": 4212,
+          "title": "expired conflict evidence cannot keep appearing as a current conflict",
+          "result": "ok"
+        },
+        {
+          "number": 4217,
+          "title": "failed no-evidence capture retains its original diagnostic and cooldown",
+          "result": "ok"
+        },
+        {
+          "number": 4218,
+          "title": "same-stock pending deduplication, different-stock cooldown and session gate remain intact",
+          "result": "ok"
+        },
+        {
+          "number": 5010,
+          "title": "L25 unchanged archives share one checked projection and a change during validation queues only the original next generation",
+          "result": "ok"
+        },
+        {
+          "number": 5012,
+          "title": "L25 one bounded multi-stock read shares path observations and an unrelated raw receipt does not refresh an unchanged stock",
+          "result": "ok"
+        },
+        {
+          "number": 5995,
+          "title": "L38 original durable market publication reaches independent HTTP readers without advancing a failed or stale quote",
+          "result": "ok"
+        },
+        {
+          "number": 7056,
+          "title": "research writer leases reject competing updates and release after worker death",
+          "result": "ok"
+        },
+        {
+          "number": 7057,
+          "title": "repeated reads skip validation only for identical bytes, adapter, symbol and market day, with bounded retention",
+          "result": "ok"
+        },
+        {
+          "number": 8115,
+          "title": "actual Kline read reports memory, disk, fresh source and held-source-failure paths",
+          "result": "ok"
+        },
+        {
+          "number": 8309,
+          "title": "queued physical dispatch reloads a restriction written by another instance",
+          "result": "ok"
+        }
+      ],
+      "physicalTransportEvidence": [
+        {
+          "scope": "original-process-loopback-only",
+          "logicalCalls": 12,
+          "physicalRequests": 1,
+          "case": 4087
+        },
+        {
+          "scope": "original-process-loopback-only",
+          "logicalCalls": 4,
+          "physicalRequests": 2,
+          "case": 4088,
+          "crossProcessReuse": false
+        },
+        {
+          "scope": "original-process-loopback-only",
+          "logicalCalls": 6,
+          "physicalRequests": 2,
+          "case": 4089,
+          "crossProcessReuse": false
+        },
+        {
+          "scope": "original-process-loopback-only",
+          "logicalCalls": 2,
+          "physicalRequests": 2,
+          "reason": "two required 100-member chunks shared across two equivalent 105-member requests",
+          "case": 4090
+        }
+      ],
+      "retainedBoundary": "原物理证据明确为同进程loopback，不认证跨进程同合同共享、全部生产调用路径、真实供应商接通或实际长期节省率。跨进程持久限额读取仅是限额共享证据，不冒充共享数据；原L1.4对应全局跨进程/消费者/现场验收仍按原相关编号保留。按原B09自身共享缓存与实际请求计数提出工程候选，若原适用部署存在尚未覆盖的同合同重复采集或原退出明确要求另有证据，保留B09未结案，不以本文替代缺失条件。"
+    }
+  ],
+  "unchanged": "仅登记B09候选；未修改业务代码、测试、配置、依赖、生产数据或权限；不外呼供应商、不部署、不交易、不发通知、不新增费用；回退只撤本登记。"
+}
