@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "c910a3e0534ca16d8d3b037dd4b5adf61cfead48",
+  "sourceTree": "53cfc971a5d60660ac7c8825954866ce21ff1803",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "item": "02"
+  },
+  "activation": {
+    "merged": false,
+    "prerequisitePRs": [
+      905
+    ],
+    "condition": "沿原B02自身条款，仅在准确组合必要门禁、原范围独立审查和正常dev合并内容一致后按唯一编号计数。原始旧档案不补写；若B02自身必须覆盖仍未取得的其他真实源样本，维持待验。不代签B01/B03/B10或生产供数。"
+  },
+  "changes": [
+    {
+      "id": "B02",
+      "acceptedCandidate": true,
+      "originalTarget": "保留真实上游来源、证券代码、交易日期、原始报价时点、获取时间和口径。",
+      "finding": "继承#900已实际15034/15034通过的逐来源接收时点保留修复；此次读取2026-12-01已保存的原公开腾讯单次实际HTTP回执与同一证券原probe结果。URL与原adapter生成地址精确一致，单来源、单回执、HTTP200、完整限长响应、原SHA256存在，原报价时点≤请求接收时点≤批次结束时点。原旧档案缺逐源字段，本次不重写旧档案。直接执行#905原投影代码验证旧档案逐源接收时间保持null，再用历史独立运输回执作明确受控绑定输入验证保留实际接收时间而非批次结束时间；不冒称旧生产记录原已具有逐源字段。原交易日从原报价时点按中国交易日历时区派生；口径为沪市人民币未复权原报价、成交量股。旧报价始终历史状态，不授予成交或实时认证。另保留12月4日三来源失败记录，不能以失败或缺字段伪造数据。",
+      "sourceBlobs": {
+        "V6_BO/src/core/public-quote-probe.js": "c26cff744b83dc75751ee60a428b1a6ef1cf4bdc",
+        "V6_BO/src/core/public-market.js": "4162520c91f2015130f03e6e782f9fa3c4a6df1f",
+        "V6_BO/src/core/parallel-market.js": "d01a8b7bb6ce78f6592ccbb6fdae6ef371b7f769",
+        "V6_BO/src/core/public-quote-redirect-policy.js": "2c0f3656e26d22f49026dc1027f681230e0e2cef",
+        "V6_BO/public/assets/stock-provider-links.js": "502178385f9a14453b799a0e27e759bdf6bc3c8c",
+        "V6_BO/src/core/quote-cross-check.js": "ae41c2fe1c981651f8f53802cf17853401daa499",
+        "V6_BO/src/core/multi-source-price-consensus.js": "3ed0f381ce05339563b2963ba90b7c98708a97d7",
+        "docs/real-world-quality/validation/real-quote-chain.json": "1ebf86aebf0def46e1b8ebaad3c580a985fcd327",
+        "docs/real-world-quality/real-quote-chain.cjs": "435456a2a925b4dc4f4ce0b178c8cbfff367a1ae",
+        "docs/validation/fayo-data-quality-20261204/evidence/fayo-dq-002197-public-probe-20261204.json": "633092abea48d7de69414a0cb0565b69b2f49e79"
+      },
+      "historicalTransport": {
+        "source": "tencent",
+        "url": "https://qt.gtimg.cn/q=sh600000",
+        "status": 200,
+        "startedAt": 1796136893531,
+        "receivedAt": 1796136894430,
+        "capturedBytes": 528,
+        "completeBodyWithinLimit": true,
+        "recordedRawSha256": "54efcc9dede7c8cf89ee467e349e56a445f30f9e45d4888be318b7412591e470",
+        "rawBytesRehashedInThisReplay": false
+      },
+      "actualOfflineReplay": {
+        "method": "V8执行准确Git blob的public-quote-probe、public-market、parallel-market、redirect-policy及provider-links；未使用的fs和URL验证I/O为拒绝执行替身；没有网络或生产操作。非本机Node原生测试，原Node CI独立继承。",
+        "legacyOriginalReceivedAt": null,
+        "explicitHistoricalTransportBoundReceivedAt": 1796136894430,
+        "originalBatchGeneratedAt": 1796136894433,
+        "batchMinusReceiptMs": 3,
+        "quote": {
+          "source": "tencent",
+          "exchange": "SH",
+          "code": "600000",
+          "tradeDateShanghai": "2026-12-01",
+          "quoteAt": 1796112887000,
+          "currency": "CNY",
+          "adjustment": "unadjusted",
+          "volumeUnit": "share",
+          "price": 10.26,
+          "previousClose": 10.23,
+          "volume": 73191500
+        },
+        "result": {
+          "sourceStatus": "dated-snapshot",
+          "batchStatus": "snapshot-only",
+          "freshness": "not-realtime",
+          "canTrade": false,
+          "verifiedLive": false
+        },
+        "rejects": [
+          {
+            "name": "pre-quote",
+            "rejected": true
+          },
+          {
+            "name": "after-check",
+            "rejected": true
+          },
+          {
+            "name": "non-integer",
+            "rejected": true
+          },
+          {
+            "name": "string",
+            "rejected": true
+          }
+        ],
+        "networkRequests": 0
+      },
+      "nativeEvidence": {
+        "sourcePR": 900,
+        "exactHead": "8707f0961069e1c0fed3ac28ff7d71c870c6bbc5",
+        "run": 48139945540,
+        "job": 147739115320,
+        "tests": 15034,
+        "pass": 15034,
+        "fail": 0,
+        "receipts": [
+          {
+            "number": 10515,
+            "title": "stale close data retains its original date and is never promoted by recent reception or persisted status"
+          },
+          {
+            "number": 10516,
+            "title": "a slow peer demotes the earlier quote without replacing its original receipt"
+          },
+          {
+            "number": 10520,
+            "title": "quote freshness is recomputed at read time and a failed new check does not show a cached successful price"
+          },
+          {
+            "number": 10521,
+            "title": "corrupt provider identity, quote dates, duplicated symbols and future clocks fail closed"
+          },
+          {
+            "number": 10525,
+            "title": "a report published after 16 seconds downgrades all initially fresh sources"
+          },
+          {
+            "number": 10528,
+            "title": "Eastmoney fltt=2 f43/f60 are already quoted in CNY, no implicit 100x adjustment"
+          },
+          {
+            "number": 10529,
+            "title": "Tencent share-volume, price and vendor-original timestamp are independently parsed"
+          },
+          {
+            "number": 11148,
+            "title": "three sources share a per-process request budget, same-stock callers and original supplier times"
+          },
+          {
+            "number": 11152,
+            "title": "cross-check consumes the original per-provider receipt instead of losing or restamping it"
+          }
+        ]
+      },
+      "retainedBoundary": "历史回执与原隔离回归证明该溯源合同及有真实接收时点样本的保留，不等于本轮重新取得原始响应字节、重新计算历史SHA、所有源权利/当前市场供数/全部字段全市场认证；受控绑定仅来自同一既存回执，不改旧数据。12月4日002197三源均连接失败保留为异常，不计成功。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "B02"
+    ],
+    "combinedCandidateIds": [
+      "L12",
+      "A19",
+      "B17",
+      "A40",
+      "B02"
+    ],
+    "conditionalFormal141": 118,
+    "conditionalCombined": 144,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}
