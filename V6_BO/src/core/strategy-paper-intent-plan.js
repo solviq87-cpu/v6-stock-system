@@ -28,7 +28,10 @@ function buildPaperIntentPlan(strategyReplay, options = {}) {
     const system = String(r?.system || ''), symbol = String(r?.symbol || ''), day = String(r?.outcome?.entryDate || '');
     if (!SYSTEMS.has(system)) { rejected.push({ system, symbol, day, reason: '未知策略来源' }); continue; }
     if (r.verdict !== 'pass') { rejected.push({ system, symbol, day, reason: r.verdict === 'unknown' ? '策略证据未知' : '策略未通过' }); continue; }
-    if (!/^\d{6}$/.test(symbol) || !dateOK(day)) { rejected.push({ system, symbol, day, reason: '股票代码或执行日期无效' }); continue; }
+    const signalDate = r.signalDate;
+    if (!/^\d{6}$/.test(symbol) || !dateOK(day) || !dateOK(signalDate) || signalDate >= day) { rejected.push({ system, symbol, day, reason: '股票代码、信号日期或执行日期无效' }); continue; }
+    // A blocked or late audited outcome cannot be revived by a legacy price.
+    if (r.receipt?.status === 'invalid-or-late' || (r.outcome?.status !== undefined && r.outcome.status !== 'paper-estimate')) { rejected.push({ system, symbol, day, reason: '原回放未通过纸面执行证据门禁' }); continue; }
     const key = `${system}/${symbol}/${day}`;
     if (seen.has(key)) { rejected.push({ system, symbol, day, reason: '重复策略信号' }); continue; }
     seen.add(key);
@@ -38,7 +41,7 @@ function buildPaperIntentPlan(strategyReplay, options = {}) {
     const quantity = Math.floor(budget / price / 100) * 100;
     if (!Number.isSafeInteger(quantity) || !safeCents(quantity*price)) { rejected.push({ system, symbol, day, reason: '单票委托数量或金额超出安全范围' }); continue; }
     if (quantity < 100) { rejected.push({ system, symbol, day, reason: '单票预算不足一手' }); continue; }
-    intents.push({ system, symbol, signalDate: String(r.signalDate || ''), executionDate: day, side: 'buy', referencePrice: price, quantity, estimatedGross: Math.round(quantity * price * 100) / 100, status: 'proposal-only' });
+    intents.push({ system, symbol, signalDate, executionDate: day, side: 'buy', referencePrice: price, ...(r.outcome?.entryPriceBasis === 'historical-entry-session-open' ? {referencePriceBasis: r.outcome.entryPriceBasis} : {}), quantity, estimatedGross: Math.round(quantity * price * 100) / 100, status: 'proposal-only' });
   }
   intents.sort((a,b) => a.executionDate.localeCompare(b.executionDate) || a.system.localeCompare(b.system) || a.symbol.localeCompare(b.symbol));
   const counts = new Map();
