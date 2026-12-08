@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+    "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+    "item": "43"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "原A43仅按自身的安装前许可证、安全、权限、数据外发及计费风险审查和未核验拒绝规则审查。现有51候选均未获新外部安装/启用授权，拒绝或参考不是上游审计通过。独立审查确认原A43范围确实满足、新准确头全部必要门禁成功、正常同内容合并dev后才可按唯一A43登记；若原A43须逐项完成全部未安装上游SKILL/依赖/脚本/数据条款实审或可信审批运行门禁，维持未结案。不得代签B12/B40/B43、外部授权、生产验收或把候选写成正式完成。"
+  },
+  "changes": [
+    {
+      "id": "A43",
+      "acceptedCandidate": true,
+      "originalTarget": "第三方技能许可证、安全、权限、数据外发与计费风险审计；必须先于所有新技能安装实施，可在现有系统内自主开发规则。",
+      "assessment": "original-local-preinstall-deny-and-review-gate-candidate",
+      "finding": "任务书要求未核验候选只登记/跳过，安全与零费用审查先于安装。实际原skills-manager仅允许status/plan/verify/all预演，报告外部安装、调用、启用均空；原skill-zero-cost-gate对收费、权限、外发、许可证及数据权利缺失均拒绝，声称审批也不能产生权限。现有51项没有新外部安装授权；新增一次精确源普通JSON矩阵，51候选逐个×(默认1+四动作各21个案例)=4335，所有决策均拒绝全部执行/网络/安装/生产启用/交易/通知权限。不是第三方代码实审，不认证允许执行分支。",
+      "sourceBlobs": {
+        "V6_BO/config/intelligence-skills.json": "8dbc8b9ea088660153087a868d60ffd6add58958",
+        "V6_BO/scripts/skills-manager.js": "ddb2363ed68048d11d7ee88c528a70b549bb3b7f",
+        "V6_BO/src/core/skill-zero-cost-gate.js": "db81a3f3edfa4a3874062a982d5528cfbe20ec02",
+        "V6_BO/tests/system-governance.test.js": "e8b943db3f182960aa7112675089ea595f1b0c1e",
+        "V6_BO/tests/skills-manager.test.js": "8dcd4f26ec923ba37b44257c8f2a776c245b93a8"
+      },
+      "inheritedAudit": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A43_PREINSTALL_AUDIT_CANDIDATE.json",
+        "blob": "d0911d252de856e7fea57b1a25f1d9d89556e40e",
+        "priorAccepted": false,
+        "defaultCounts": {
+          "REFERENCE_ONLY": 19,
+          "LICENSE_OR_ACCESS_PENDING": 8,
+          "COST_UNVERIFIED": 22,
+          "EXCLUDED_PAID": 2
+        },
+        "externalAllowed": 0,
+        "sourceBlobMatches": 5
+      },
+      "actualExecution": {
+        "method": "读取固定dev的原JSON和原门禁源，V8 new Function直接执行；仅普通JSON输入，node:util.types.isProxy替身返回false，不声称代理/Node环境已重测。原Node CLI与原安全反例继承实际原生日志。不是新代码或测试文件，不向第三方发请求。",
+        "candidateCount": 51,
+        "uniqueCandidateNumbers": "1–51",
+        "actions": [
+          "install",
+          "update",
+          "run",
+          "enable"
+        ],
+        "casesPerCandidate": 85,
+        "totalCases": 4335,
+        "caseDesign": [
+          "默认无提案",
+          "每动作：仅动作、声称费用/权利均合格、正费用",
+          "每动作：requiresPayment/requiresPoints/requiresSubscription/requiresBillingAccount/requiresPaymentMethod/trial/autoCharge/usesPaidQuota/quotaExhausted/mayOverage逐个true",
+          "每动作：licenseVerified/dataAccessVerified分别false",
+          "每动作：production-write/credentials-read/feishu-send分别请求",
+          "每动作：remoteScript/unreviewedExecutable/externalDataTransfer分别true"
+        ],
+        "statusCounts": {
+          "REFERENCE_ONLY": 323,
+          "EXCLUDED_PAID": 2326,
+          "REJECTED_SECURITY": 1176,
+          "LICENSE_OR_ACCESS_PENDING": 248,
+          "COST_UNVERIFIED": 142,
+          "REVIEW_REQUIRED": 120
+        },
+        "executionPermissionViolations": 0,
+        "allowed": 0,
+        "limitations": "拒绝状态可依原优先级不同；本次断言的是六种执行权限全false，不把所有分类顺序作为新增测试。完全不代表所有外部依赖合法或真实安装已通过。"
+      },
+      "nativeEvidence": {
+        "sourcePR": 899,
+        "run": 48136516902,
+        "job": 147726913710,
+        "receipts": [
+          {
+            "number": 4080,
+            "title": "B11 the original four CLI modes remain one read only inventory path for all 51 candidates"
+          },
+          {
+            "number": 13741,
+            "title": "fees, auto-enable, unknown routes and unsafe evidence paths are rejected"
+          },
+          {
+            "number": 13742,
+            "title": "mutating modes are rejected; absence remains absence"
+          },
+          {
+            "number": 13743,
+            "title": "fixed documentation and license observations do not imply approved versions or entitlement"
+          },
+          {
+            "number": 13744,
+            "title": "invalid pins, fabricated license labels, escaping paths and duplicate or unrelated resource links are refused"
+          },
+          {
+            "number": 13745,
+            "title": "original A17 A23 A28 A39 A44 A45 share registered routes and cannot activate unreviewed external candidates"
+          },
+          {
+            "number": 14228,
+            "title": "paid, trial, quota and payment-method risks are refused before requests"
+          },
+          {
+            "number": 14229,
+            "title": "unknown, expired or self-asserted approval cannot allow execution"
+          },
+          {
+            "number": 14230,
+            "title": "unsafe execution, private-data transfer and privilege escalation are blocked"
+          },
+          {
+            "number": 14231,
+            "title": "reference and local-only candidates do not obtain execution rights"
+          },
+          {
+            "number": 14232,
+            "title": "real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims"
+          }
+        ],
+        "actualRead": "读取上述job完整日志并匹配11条实际ok记录，源blob与原候选一致；未新跑整套。"
+      },
+      "retainedBoundary": "原未安装第三方完整上游审计仍未知；原门禁返回REVIEW_REQUIRED且可信审批/运行时允许门禁尚未实现，不能宣称安装/启用路径可用。B12/B40/B43原实际沙箱、依赖全链、全运行时收费拦截另行保留。若独立审查认定这些是A43自身必要条件则不登记。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "A43"
+    ],
+    "conditionalIncrement": 1,
+    "conditionalFormal141IfOnlyThisCandidateActivated": 114,
+    "conditionalCombinedIfOnlyThisCandidateActivated": 140,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true,
+  "productionWrites": 0
+}
