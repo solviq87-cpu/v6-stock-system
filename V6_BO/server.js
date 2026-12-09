@@ -21852,9 +21852,19 @@ async function init() {
     try {
       if (!marketReady()) return { skip: 'reviewNoPool' };          // 行情源没回来 ≠ 今天没涨停
       let it = (S.review && S.review.items) || [];
-      if (!it.length) { try { await computeReview(); } catch (e) { console.error('[health] 补推复盘 computeReview 失败:', e && e.message); } }
+      // A populated retained report does not certify today's close. Recompute
+      // only against the confirmed original pool for the expected closed day.
+      if (!it.length || reviewIsStale() || staleOf('review')==='held') {
+        if(S.ztDayProbed!==true||String(S.ztDay||'').replace(/-/g,'')!==reviewDataDay())
+          return { skip: 'reviewNoPool' };
+        try { await computeReview(); } catch (e) {
+          console.error('[health] 补推复盘 computeReview 失败:', e && e.message);
+          return { ok:false,error:'复盘重算失败' };
+        }
+      }
       it = (S.review && S.review.items) || [];
       if (!it.length) return { skip: 'reviewNoPool' };
+      if (reviewIsStale() || staleOf('review')==='held') return { skip: 'reviewNoPool' };
       if (pushReviewMessage() !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
       return { ok: false, error: '被闸门拦下' };
     } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
@@ -22319,7 +22329,18 @@ const _httpBootstrap = createDashboardServer({
         root:shortlineResearchDir(),getMarketSession:marketDisplaySession,isPrimary:researchPrimary,
         runJob:require('./src/server/research-workspace-job').runWorkspaceJob});
       void marketRecovery().tick().catch(()=>{});
-      let displayWarmDay='';
+      const displayWarmup=require('./src/core/closing-card-snapshot').createClosingCardWarmup({
+        jobs:{
+          quant:()=>quantPicksScan({max:50,board:'all'}),
+          auction:()=>auctionResonanceScan({max:50,board:'all'}),
+          intraday:()=>intradayStrongScan({max:50,board:'all'}),
+          shortline:()=>analyzeShortline(S,em)
+        },
+        save:(kind,value,day)=>{
+          const context=marketCardContext();
+          return context.session.day===day&&closingCardSnapshots.remember(kind+':all',value,context);
+        }
+      });
       const displaySnapshotTimer=setInterval(()=>{try{
         const session=marketDisplaySession();marketDisplayState();
         if(!isReplica())exchangeRoster.refresh(session);
@@ -22333,11 +22354,8 @@ const _httpBootstrap = createDashboardServer({
           marketCardState('state',buildDashboardState(false));marketCardState('mobile',buildMobileDigest(false));
           marketCardResponse('preseal','all',presealAggregate());
           if(S.washTrend)marketCardResponse('wash',['all','main','gem'].includes(S.washTrend.board)?S.washTrend.board:'all',S.washTrend);
-          if(session.minute>=14*60+55&&displayWarmDay!==session.day){displayWarmDay=session.day;
-            // Observe existing read-only card calculators before close; never dispatch signals.
-            const save=(kind,job)=>Promise.resolve(job).then(value=>marketCardResponse(kind,'all',value));
-            Promise.allSettled([save('quant',quantPicksScan({max:50,board:'all'})),save('auction',auctionResonanceScan({max:50,board:'all'})),save('intraday',intradayStrongScan({max:50,board:'all'})),save('shortline',analyzeShortline(S,em))]);
-          }
+          // Existing read-only calculators; only a failed admission may retry.
+          displayWarmup(session);
         }else {closingCardSnapshots.flush(true);runShortlineClose().catch(()=>console.error('[shortline] 收盘研究待下次重试'));}
       }catch{console.error('[display-snapshot] capture-failed');}},30000);
       displaySnapshotTimer.unref();

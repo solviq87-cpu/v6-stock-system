@@ -6,6 +6,7 @@ const test = require('node:test'),
   os = require('node:os');
 const {
   createClosingCardSnapshot,
+  createClosingCardWarmup,
   beforeClose,
 } = require('../src/core/closing-card-snapshot');
 const at = (s) => Date.parse('2026-11-16T' + s + '+08:00'),
@@ -262,4 +263,46 @@ test('L01 closing dashboard preserves its observed stock publication version and
   assert.equal(r.dashboard.snapshotVersion,null);
   assert.equal(r.dashboard.rows[0].price,1);
  }
+});
+
+test('pending or explicitly wrong-session cards cannot replace a dated frozen observation',t=>{
+ const x=setup(t),s=x.open(),first={items:[{code:'600001'}],day,asOf:at('14:59:30')};
+ assert.equal(s.remember('quant:all',first,x.context()),true);
+ const next='20261117',now=Date.parse('2026-11-17T14:59:00+08:00');
+ x.set(now);
+ const ctx={sourceDay:next,session:{day:next,trading:true}};
+ for(const value of [
+   {status:'computing',items:[],asOf:now},
+   {pending:true,items:[],asOf:now},
+   {items:[{code:'600002'}],day,asOf:now},
+   {items:[{code:'600002'}],tradeDate:'2026-11-16',asOf:now},
+   {items:[{code:'600002'}],snapshotDay:day,asOf:now},
+   {items:[{code:'600002'}],asOf:at('14:59:30')},
+   {items:[{code:'600002'}],generatedAt:now+1000}
+ ])assert.equal(s.remember('quant:all',value,ctx),false);
+ assert.equal(s.read('quant:all').meta.snapshotDay,day);
+ assert.equal(s.read('quant:all').value.items[0].code,'600001');
+ assert.equal(s.remember('quant:all',{status:'empty',day:next,items:[],asOf:now},ctx),true);
+ assert.equal(s.read('quant:all').meta.snapshotDay,next);
+ assert.deepEqual(s.read('quant:all').value.items,[]);
+});
+
+test('late-session warming retries only non-admitted cards once, never overlaps or writes after close',async()=>{
+ let now=at('14:53:59'),calls={quant:0,auction:0,intraday:0,shortline:0},saved=[],release;
+ const slow=new Promise(resolve=>{release=resolve;});
+ const warm=createClosingCardWarmup({clock:()=>now,jobs:{
+   quant:()=>{calls.quant++;return {status:'ready'};},
+   auction:()=>{calls.auction++;return {status:calls.auction===1?'computing':'ready'};},
+   intraday:()=>{calls.intraday++;throw Error('source unavailable');},
+   shortline:()=>{calls.shortline++;return slow;}
+ },save:(kind,value,day)=>{saved.push([kind,day,value.status]);return value.status==='ready';}});
+ const session=()=>({day,trading:beforeClose(now),minute:new Date(now+28800000).getUTCHours()*60+new Date(now+28800000).getUTCMinutes()});
+ assert.deepEqual(warm(session()),[]);
+ now=at('14:54:00');const first=warm(session());assert.equal(first.length,4);
+ await Promise.all(first.slice(0,3));assert.equal(warm(session()).length,0);
+ now=at('14:55:30');const retry=warm(session());assert.equal(retry.length,2);await Promise.all(retry);
+ now=at('14:58:00');assert.equal(warm(session()).length,0);
+ assert.deepEqual(calls,{quant:1,auction:2,intraday:2,shortline:1});
+ now=at('15:00:00');release({status:'ready'});assert.equal(await first[3],false);
+ assert.equal(warm(session()).length,0);assert.equal(saved.some(x=>x[0]==='shortline'),false);
 });
