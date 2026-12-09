@@ -25,7 +25,7 @@ v6-stock-system/
 
 ## 本地测试
 
-**原生 Windows 安全兼容说明（2026-11-28）**：Streamlit 官方 [CVE-2026-33682](https://github.com/advisories/GHSA-7p48-42j8-8846) 与 [CVE-2024-42474](https://github.com/advisories/GHSA-rxff-vr5r-8cj5) 涉及 Windows 部署。原生 Windows 必须使用 Python 3.10 或更高版本与 Streamlit >=1.54.0；推荐原有 WSL/Linux 隔离方案。旧 Python 3.9 Windows 不允许解析回旧版。现有环境须重新安装、核对实际版本后才能启动，不以本文件修改证明已更新。Linux/WSL 原托管依赖条件保持，不能理解为全部软件无漏洞。独立 streamlit-release 仍须单独审查更新，未在本专项部署。
+**原B40安全依赖说明（2026-12-09候选）**：可选预览统一固定 Streamlit 1.54.0。已审查 [CVE-2026-10804](https://github.com/advisories/GHSA-vqwp-45wm-r9r5)（修复1.53.1）、[CVE-2026-33682](https://github.com/advisories/GHSA-7p48-42j8-8846)（Windows，修复1.54.0）及原 [CVE-2024-42474](https://github.com/advisories/GHSA-rxff-vr5r-8cj5)。[PyPI发布记录](https://pypi.org/project/streamlit/1.54.0/) 明示 Python >=3.10、Apache-2.0 和发布来源；旧 Python 3.9 不再允许回退到1.32.0。若现有免费托管只支持3.9，保持本可选预览待启用，不购买、不强制升级平台，也不改变正式FAYO。已安装环境仍需实际版本、兼容性及依赖审查；本候选未验证全部传递依赖，不宣称已部署。独立 streamlit-release 仍须沿原发布流程单独核验，未修改该分支。
 
 运行时工作目录应是 `streamlit_readonly/`，不可从仓库根目录将所有 Python 依赖装到正式 V6 Node 工程：
 
@@ -63,7 +63,7 @@ python -m pytest -q streamlit_readonly/tests
 - 安全：在**平台环境变量**配置 `DASHBOARD_PASSWORD`，不可提交到 GitHub
 - 仅提供 AKShare 公开行情、条件选股和教学回测；未连接完整 V6/FAYO
 
-该发布分支已在 GitHub Actions 以 Python 3.9 和 3.12 完成真实依赖安装、模块导入、离线测试；这**不等于** OpenXLab 现场联网成功。
+独立发布分支历史上曾以 Python 3.9 和 3.12 完成依赖安装、模块导入、离线测试；该历史回执不适用于本次安全固定版本。当前候选需 Python >=3.10，并须重新核验实际安装与原平台条件；不据此宣称 OpenXLab 现场联网或运行成功。
 
 ## 源码与独立部署
 
