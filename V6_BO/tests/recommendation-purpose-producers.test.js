@@ -115,14 +115,22 @@ test('board-card consumers use one committed quote batch, not independent or cac
   assert.equal(S.pre,oldPre);assert.equal(S.buzhang,oldBz);
   assert.equal(marks.pre,'held');assert.equal(marks.buzhang,'held');
   c.em.fetchBoardStocks=async()=>[f.board];
-  let release;
-  c.klineRows=()=>new Promise(resolve=>{release=resolve;});
-  const pending=c.scanPreBreakout(true);await Promise.resolve();
-  assert.equal(typeof release,'function');
+  let releaseKline,enteredKline;
+  const klineEntered=new Promise(resolve=>{enteredKline=resolve;});
+  c.klineRows=()=>new Promise(resolve=>{releaseKline=resolve;enteredKline();});
+  const pending=c.scanPreBreakout(true);
+  // Wait for the actual asynchronous reader, not an assumed number of VM
+  // microtasks. Early completion is a failure, not permission to skip the race.
+  await Promise.race([klineEntered,pending.then(()=>{throw Error('pre-breakout completed before K-line read');})]);
+  assert.equal(typeof releaseKline,'function');
   S.stocks=[quote(13)];S.stocksAt=102;S.stocksVersion='c';
-  release(bars);assert.equal((await pending).length,0);assert.equal(S.pre,oldPre);
-  c.em.fetchBoardStocks=()=>new Promise(resolve=>{release=resolve;});
+  releaseKline(bars);assert.equal((await pending).length,0);assert.equal(S.pre,oldPre);
+  let releaseBoard,enteredBoard;
+  const boardEntered=new Promise(resolve=>{enteredBoard=resolve;});
+  c.em.fetchBoardStocks=()=>new Promise(resolve=>{releaseBoard=resolve;enteredBoard();});
   const bzPending=c.computeBuZhang();
+  await Promise.race([boardEntered,bzPending.then(()=>{throw Error('catch-up completed before board read');})]);
+  assert.equal(typeof releaseBoard,'function');
   S.stocks=[quote(14)];S.stocksAt=103;S.stocksVersion='d';
-  release([f.board]);await bzPending;assert.equal(S.buzhang,oldBz);
+  releaseBoard([f.board]);await bzPending;assert.equal(S.buzhang,oldBz);
 });
