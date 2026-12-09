@@ -20,6 +20,9 @@ function createParallelMarket({sources,fetchImpl=globalThis.fetch,clock=Date.now
  const entries=sources.map(s=>({id:s.id,url:validateSourceUrl(s.url),tokenEnv:s.tokenEnv}));
  if(new Set(entries.map(s=>s.url)).size!==3)throw Error('三路地址必须独立');
  for(const e of entries)if(e.tokenEnv!==undefined&&!/^[A-Z][A-Z0-9_]{0,79}$/.test(e.tokenEnv))throw Error('凭证环境变量名无效');
+ // Operator-supplied addresses and credentials do not establish a free plan.
+ // No trusted zero-cost admission exists for these arbitrary gateway URLs.
+ if(fetchImpl===globalThis.fetch)throw Object.assign(Error('并行授权网关费用未核验，未发起请求'),{code:'COST_UNVERIFIED'});
  let busy=false;
  async function sync(){if(busy)return {busy:true,canTrade:false};busy=true;try{
  const startedAt=clock();if(!validClock(startedAt))throw Error('行情采集时钟无效');
