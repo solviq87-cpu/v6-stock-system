@@ -28,13 +28,17 @@ class OptionalPreviewSecurityTests(unittest.TestCase):
                 self.assertTrue(spec.contains("1.54.0"))
                 self.assertFalse(spec.contains("2.0.0"))
 
-    def test_existing_non_windows_hosting_constraints_remain_compatible(self):
-        for platform in ("linux", "darwin"):
-            with self.subTest(platform=platform):
-                self.assertEqual(str(streamlit_spec(platform, "3.9")), "==1.32.0")
-                self.assertEqual(str(streamlit_spec(platform, "3.10")), "==1.32.0")
-                self.assertEqual(str(streamlit_spec(platform, "3.11")), "<2.0,>=1.42")
-                self.assertEqual(str(streamlit_spec(platform, "3.12")), "<2.0,>=1.42")
+    def test_b40_all_platforms_pin_reviewed_streamlit_and_never_select_legacy_versions(self):
+        for platform in ("linux", "darwin", "win32"):
+            for version in ("3.9", "3.10", "3.11", "3.12", "3.13"):
+                with self.subTest(platform=platform, python=version):
+                    spec = streamlit_spec(platform, version)
+                    self.assertEqual(str(spec), "==1.54.0")
+                    for affected in ("1.32.0", "1.42.0", "1.53.0", "1.53.1"):
+                        self.assertFalse(spec.contains(affected))
+                    self.assertTrue(spec.contains("1.54.0"))
+                    self.assertFalse(spec.contains("1.54.1"))
+                    self.assertFalse(spec.contains("2.0.0"))
 
 
 if __name__ == "__main__":

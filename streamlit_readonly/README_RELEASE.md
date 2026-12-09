@@ -7,7 +7,7 @@
 - 网页：AKShare 公开行情、条件筛选、个股日线和教学型均线回测
 - 安全：必须在部署平台的**私有环境变量**设置 `DASHBOARD_PASSWORD` 才会允许查看面板；不要把密码提交到 Git
 - 限制：数据可能延迟或暂不可用；不伪造旧价、未知报价或上涨概率；没有交易能力
-- 资源：OpenXLab 文档的预装 Python 3.9 可使用本分支按环境选择的旧版依赖；如平台提供新的 Python，可选择新版
+- 资源：主线原B40安全候选要求 Streamlit 1.54.0 与 Python >=3.10。若平台只有 Python 3.9，保持可选预览待启用，不采购资源或回退旧漏洞版本。此文档位于主线导出源码，不能证明独立发布分支已更新或部署。
 - OpenXLab 建议：组件 Streamlit、仓库 `solviq87-cpu/v6-stock-system`、分支 `streamlit-release`、入口 `app.py`、启动命令追加 `--server.port 7860`；上海节点仅在平台实际提供时选择
 - Zeabur 备用：可直接绑定 `streamlit-release` 分支；自动 GitHub push 部署以平台账户资源和当前状态为准
 - **OpenXLab GitHub push 后自动重建尚未获得官方保证**。若平台要求「同步代码」，需要使用该操作，不得当作已开启自动更新
