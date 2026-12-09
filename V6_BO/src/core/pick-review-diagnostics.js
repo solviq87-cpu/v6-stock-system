@@ -1,15 +1,15 @@
 'use strict';
 // Compare original simultaneous decision receipts. Multiple stocks in a session do not become independent days.
-function dailyDiagnostics(frozen,rows,prior=null){
+function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  const warnings=[],first=frozen[0],last=frozen.at(-1);
  // A duplicate outcome is disputed evidence for one frozen security, not
  // two independent samples or whichever copy appeared last.
- const unique=new Map();let duplicateReviewRows=0;
+ const unique=new Map(),disputedRows=new Set();let duplicateReviewRows=0;
  for(const [i,row] of rows.entries()){
   const key=typeof row.freezeHash==='string'&&typeof row.code==='string'?JSON.stringify([row.freezeHash,row.code]):i;
   const old=unique.get(key);
   if(!old){unique.set(key,row);continue;}
-  duplicateReviewRows++;
+  duplicateReviewRows++;disputedRows.add(key);
   const base=old.role==='selected'?old:row.role==='selected'?row:old;
   unique.set(key,{...base,windows:[{...(base.windows?.[0]||{}),status:'conflict',changePct:null},...(base.windows||[]).slice(1)]});
  }
@@ -75,6 +75,7 @@ function dailyDiagnostics(frozen,rows,prior=null){
  return {warnings,recent,pairedDay,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
   controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>r.windows[0].changePct>0).length,
    down:observedControls.filter(r=>r.windows[0].changePct<0).length},comparisons,failureCases,
+  horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,rows,disputedRows,asOf):null,
   cohortDays:1,independentEffect:null,netEffect:null,changesWeights:false};
 }
 // This is a bounded read index of the original receipts. It neither replaces
@@ -101,6 +102,68 @@ function originalWindowObserved(row,w,asOf){
   o&&['open','high','low','close'].every(k=>caseFinite(o[k])&&o[k]>0)&&
   o.high>=Math.max(o.open,o.close,o.low)&&o.low<=Math.min(o.open,o.close,o.high)&&
   Math.abs(w.changePct-100*(o.close/row.price-1))<=1e-8&&complete;
+}
+// Descriptive long-window comparisons of the same frozen decisions. The
+// registered T+1 pairedDay, outcome journal, and original denominator stay
+// unchanged; these windows grant no research promotion or net-return claim.
+function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
+ const key=(freeze,code)=>JSON.stringify([freeze,code]);
+ const events=new Map(frozen.map(e=>[e.hash,e])),members=new Map(rows.map(r=>[key(r.freezeHash,r.code),r]));
+ const roleOK=r=>['selected','near','blocked','contrast'].includes(r.role);
+ function outcome(row,h){
+  if(disputedRows.has(key(row.freezeHash,row.code)))return {status:'conflict'};
+  const event=events.get(row.freezeHash),registered=event&&[...event.data.selected,...(event.data.controls||[])].find(x=>x.code===row.code&&
+   (x.role|| (event.data.selected.includes(x)?'selected':null))===row.role);
+  if(!registered||!roleOK(row)||!caseTime(row.at)||row.at!==event.data.at||row.at>asOf||
+   row.price!==registered.price||row.source!==registered.source||row.priceBasis!==registered.priceBasis)return {status:'identity-unverified'};
+  const matches=Array.isArray(row.windows)?row.windows.filter(w=>w?.days===h):[];
+  if(matches.length!==1)return {status:matches.length?'conflict':'missing-window'};
+  const w=matches[0];
+  if(w.status==='observed')return originalWindowObserved(row,w,asOf)?{status:'observed',window:w}:{status:'invalid-observed-window'};
+  if(w.status==='pending-close')return {status:caseDay(w.target)&&w.target>event.data.day&&caseClose(w.target)>asOf?'pending-close':'invalid-pending-window'};
+  return {status:caseText(w.status,80)?w.status:'unknown'};
+ }
+ return {scope:'descriptive-original-frozen-gross-change',asOf,registeredPrimaryHorizon:1,
+  preRegisteredLongWindowEffect:false,independentEffect:null,netEffect:null,changesWeights:false,
+  horizons:[3,5,10,20].map(h=>{
+   const outcomes=new Map(rows.map(row=>[row,outcome(row,h)]));
+   function summarize(group){
+    const statuses={},counts={total:group.length,observed:0,up:0,down:0,flat:0,pending:0,unknown:0,statuses};
+    for(const row of group){
+     const o=outcomes.get(row);
+     statuses[o.status]=(statuses[o.status]||0)+1;
+     if(o.status==='observed'){counts.observed++;counts[o.window.changePct>0?'up':o.window.changePct<0?'down':'flat']++;}
+     else counts[o.status==='pending-close'?'pending':'unknown']++;
+    }
+    return counts;
+   }
+   const comparisons=[];
+   for(const event of frozen){
+    const codes=event.data.selected.map(x=>x.code),study=event.data.study;
+    if(!study||!codes.length)continue;
+    function compare(alternative){
+     const valid=Array.isArray(alternative)&&alternative.length>0&&new Set(alternative).size===alternative.length&&
+      codes.length===new Set(codes).size;
+     const other=Array.isArray(alternative)?alternative:[];
+     const union=[...new Set([...codes,...other])];
+     const relevant=union.map(code=>members.get(key(event.hash,code)));
+     const observed=relevant.map(row=>outcomes.get(row));
+     const complete=valid&&observed.every(o=>o?.status==='observed');
+     const first=complete?observed[0].window:null;
+     const paired=Boolean(complete&&observed.every(o=>o.window.source===first.source&&o.window.target===first.target&&
+      o.window.windowEvidenceDates.every((d,i)=>d===first.windowEvidenceDates[i])));
+     const mean=list=>paired?list.reduce((sum,code)=>sum+outcomes.get(members.get(key(event.hash,code))).window.changePct/list.length,0):null;
+     return {paired,reason:paired?null:!valid?'invalid-original-cohort':!complete?'incomplete-original-cohort':'incomparable-source-or-window',
+      selectedCount:codes.length,comparisonCount:other.length,uniqueRequired:union.length,
+      observedRequired:observed.filter(o=>o?.status==='observed').length,target:paired?first.target:null,
+      selectedGross:mean(codes),comparisonGross:mean(other)};
+    }
+    comparisons.push({freezeHash:event.hash,at:event.data.at,baseline:compare(study.baseline),
+     without:(Array.isArray(study.without)?study.without:[]).map(s=>({remove:s.remove,...compare(s.codes)}))});
+   }
+   return {days:h,selected:summarize(rows.filter(r=>r.role==='selected')),
+    controls:summarize(rows.filter(r=>['near','blocked','contrast'].includes(r.role))),comparisons};
+  })};
 }
 function buildReviewCaseIndex({day,rows,knowledge,asOf,reviewHash=null,offset=0,limit=50,code,category}={}){
  const coverage={inputRows:Array.isArray(rows)?rows.length:null,inspectedRows:0,invalidRows:0,duplicateRows:0,

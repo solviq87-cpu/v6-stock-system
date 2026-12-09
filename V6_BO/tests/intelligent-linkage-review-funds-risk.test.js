@@ -76,3 +76,47 @@ test('L33 separate down, missing, conflict and invalid returns; bad coverage and
  assert.deepEqual(r.recent.failureCounts,{down:1,missing:1,conflict:1,suspended:0,invalid:1,unknown:0,pending:0});
  assert.equal(r.failureCases.length,4);assert.equal(r.changesWeights,false);
 });
+
+test('original D07/B21 long comparisons retain T+1 and require complete same-source frozen windows',()=>{
+ const hash='a'.repeat(64),cutoff=Date.parse('2026-12-19T16:00:00+08:00');
+ const dates=['2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18'];
+ const stock=(code,role,source='tencent')=>({code,role,source,price:10,priceBasis:'unadjusted'});
+ const selected=stock('600000','selected'),near=stock('000001','near');
+ const freeze={hash,data:{day,at,rule:'fixture',status:'selected',scan:{status:'finished',examined:2,validQuotes:2},
+  selected:[selected],controls:[near],study:{baseline:[near.code],without:[{remove:'factor',codes:[near.code]}]}}};
+ const window=(row,days,changePct)=>{
+  const target=dates[days-1],close=10*(1+changePct/100);
+  return {days,target,status:'observed',changePct,source:row.source,receivedAt:Date.parse(target+'T16:00:00+08:00'),
+   archiveHash:'b'.repeat(64),observationHash:'c'.repeat(64),ohlc:{open:10,high:Math.max(10,close),low:Math.min(10,close),close},
+   windowEvidenceVersion:'complete-original-window-v1',windowEvidenceDates:dates.slice(0,days)};
+ };
+ const a={...selected,freezeHash:hash,at,windows:[1,3,5,10,20].map(h=>window(selected,h,h===10?-40:h===20?-50:1))};
+ const b={...near,freezeHash:hash,at,windows:[1,3,5,10,20].map(h=>window(near,h,h===10?40:h===20?50:0))};
+ const run=(rows,clock=cutoff,event=freeze)=>dailyDiagnostics([event],rows,null,clock);
+ const lookup=(d,h)=>d.horizonDiagnostics.horizons.find(x=>x.days===h);
+ const d=run([a,b]);assert.equal(d.comparisons[0].baseline.selectedGross,1);assert.equal(d.comparisons[0].baseline.comparisonGross,0);
+ assert.equal(d.horizonDiagnostics.preRegisteredLongWindowEffect,false);assert.equal(d.horizonDiagnostics.netEffect,null);
+ assert.equal(lookup(d,10).comparisons[0].baseline.selectedGross,-40);assert.equal(lookup(d,10).comparisons[0].baseline.comparisonGross,40);
+ assert.equal(lookup(d,20).comparisons[0].without[0].selectedGross,-50);assert.equal(lookup(d,20).selected.down,1);
+ assert.equal(lookup(d,20).controls.up,1);assert.equal(lookup(d,20).comparisons[0].baseline.paired,true);
+ const missing={...b,windows:b.windows.filter(w=>w.days!==20)};
+ assert.equal(lookup(run([a,missing]),20).controls.statuses['missing-window'],1);
+ assert.equal(lookup(run([a,missing]),20).comparisons[0].baseline.paired,false);
+ assert.equal(lookup(run([a,missing]),20).comparisons[0].baseline.observedRequired,1);
+ const duplicate=lookup(run([a,b,b]),20);
+ assert.equal(duplicate.controls.total,1);assert.equal(duplicate.controls.statuses.conflict,1);assert.equal(duplicate.comparisons[0].baseline.comparisonGross,null);
+ const duplicateWindow={...b,windows:[...b.windows,b.windows.at(-1)]};
+ assert.equal(lookup(run([a,duplicateWindow]),20).controls.statuses.conflict,1);
+ const old={...b,windows:b.windows.map(w=>w.days===20?{...w,windowEvidenceVersion:undefined}:w)};
+ assert.equal(lookup(run([a,old]),20).controls.statuses['invalid-observed-window'],1);
+ const future=lookup(run([a,b],Date.parse('2026-12-05T16:00:00+08:00')),20);
+ assert.equal(future.selected.observed,0);assert.equal(future.comparisons[0].baseline.paired,false);
+ const pending={...a,windows:a.windows.map(w=>w.days===20?{...w,status:'pending-close',changePct:null}:w)};
+ assert.equal(lookup(run([pending,b],Date.parse('2026-12-05T16:00:00+08:00')),20).selected.pending,1);
+ assert.equal(lookup(run([pending,b]),20).selected.statuses['invalid-pending-window'],1);
+ const other=stock(near.code,'near','eastmoney');
+ const cross={...other,freezeHash:hash,at,windows:[1,3,5,10,20].map(h=>window(other,h,0))};
+ const crossFreeze={...freeze,data:{...freeze.data,controls:[other]}};
+ assert.equal(lookup(run([a,cross],cutoff,crossFreeze),20).comparisons[0].baseline.reason,'incomparable-source-or-window');
+ const wrong={...b,price:20};assert.equal(lookup(run([a,wrong]),20).controls.statuses['identity-unverified'],1);
+});
