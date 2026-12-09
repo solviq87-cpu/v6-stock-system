@@ -62,7 +62,9 @@ function dailyDiagnostics(frozen,rows,prior=null){
  const currentDown=priced.filter(r=>r.windows[0].changePct<0).length;
  const screenedEmpty=frozen.every(e=>e.data.status==='screened-empty');
  const priorZeros=prior?.zeroBasis==='completed-source-scan'&&Number.isSafeInteger(prior.zeroObservedSessions)?prior.zeroObservedSessions:0;
- const recent={day:last.data.day,zeroBasis:'completed-source-scan',zeroObservedSessions:picked.length?0:screenedEmpty?1+priorZeros:null,
+ // A recorded selection or unavailable/risk-blocked scan cannot certify an empty completed scan.
+ const zeroBasis=picked.length?'selected-recorded':screenedEmpty?'completed-source-scan':'source-scan-unverified';
+ const recent={day:last.data.day,zeroBasis,zeroObservedSessions:picked.length?0:screenedEmpty?1+priorZeros:null,
   peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length,failureCounts,duplicateReviewRows};
  if(prior?.coverage!=null&&end!==null&&end<prior.coverage)add('有效报价覆盖低于上一交易日最后留存时段',last);
  if(prior?.peakLagMs!=null&&peakLagMs!==null&&peakLagMs>prior.peakLagMs)add('最大报价接收延迟高于上一交易日已冻结样本',last);
