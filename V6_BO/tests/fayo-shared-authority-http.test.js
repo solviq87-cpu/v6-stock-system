@@ -26,6 +26,22 @@ test('desktop and mobile share original server authority, current permission pro
     assert.equal(direct.status,200);assert.ok(readonly(direct.body.result));assert.deepEqual(ids(direct.body.result),ids(a.body.systemReadiness));
    }
   }
+  // Files that become readable after startup must not create a mobile-only
+  // market snapshot or attach yesterday's sector data to a different pool day.
+  const fs=require('node:fs'),path=require('node:path');
+  fs.writeFileSync(path.join(f.tmp,'ztPool_snapshot.json'),JSON.stringify({day:'20261113',pool:[{code:'600000',name:'合成股票',price:10,pct:10,sector:'合成板块',tradeDate:'2026-11-13'}]}));
+  fs.writeFileSync(path.join(f.tmp,'sectors.json'),JSON.stringify({day:'20261112',at:Date.parse('2026-11-12T15:10:00+08:00'),rows:[{name:'合成板块',pct:2,mainInflow:1000,tradeDate:'2026-11-12'}]}));
+  const [legacyDesktop,legacyMobile]=await Promise.all(['/api/state','/api/mobile-digest'].map(p=>f.request(p,'GET',null,f.token)));
+  assert.equal(legacyDesktop.status,200);assert.equal(legacyMobile.status,200);
+  assert.equal(legacyDesktop.body.ztDay,'20261113');assert.equal(legacyMobile.body.ztPool.day,'20261113');
+  assert.equal(legacyDesktop.body.sectorsDay,'20261112');assert.equal(legacyMobile.body.sectorsDay,'20261112');
+  assert.equal(legacyDesktop.body.ztPool.length,legacyMobile.body.ztPool.count);
+  assert.equal(legacyDesktop.body.ztPool[0].code,legacyMobile.body.ztPool.top[0].code);
+  assert.equal(legacyMobile.body.ztPool.top[0].sectorPct,null);
+  assert.equal(legacyMobile.body.ztPool.top[0].sectorInflow,null);
+  assert.equal(legacyDesktop.body.snapshotDay,legacyMobile.body.snapshotDay);
+  assert.equal(legacyDesktop.body.dashboard.snapshotVersion??null,null);
+  assert.equal(legacyMobile.body.dashboard.snapshotVersion??null,null);
   const denied=await f.request('/api/system/readiness','GET',null,f.viewerToken);
   assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined);
   for(const path of ['/api/state','/api/mobile-digest']){

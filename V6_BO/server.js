@@ -13341,7 +13341,17 @@ async function sampleDecisionCrossChecks(){
 function marketDisplayState() {
   const session=marketDisplaySession();
   const selected=marketDisplaySnapshots.select(S,{trading:session.trading,openDay:session.openDay,mood:marketMood()});
-  return {...selected,state:require('./src/core/limit-review-pool').selectLimitReviewDisplay(S,selected.state)};
+  const state=require('./src/core/limit-review-pool').selectLimitReviewDisplay(S,selected.state);
+  // Both clients recover the same original legacy files. A pool date is not
+  // a stock publication identity, and the two files can belong to different days.
+  if(!marketReady()&&!state.ztPool?.length&&!state.sectors?.length){
+    const retained=loadMarketSnapshot();
+    if(retained)return {...selected,state:{...state,...retained.fields},meta:{...selected.meta,
+      isSnapshot:true,marketFrozen:true,
+      snapshotSource:selected.meta.snapshotDay?selected.meta.snapshotSource:'legacy-pool-snapshots',
+      snapshotFieldDays:{...selected.meta.snapshotFieldDays,...retained.fieldDays}}};
+  }
+  return {...selected,state};
 }
 
 let _decisionSectorContext;
@@ -13791,30 +13801,34 @@ function dashboardPushMeta(includePrivate = false) {
 // ⛔⛔ 字段必须复用同源数据（marketMood / S.auction / S.ztPool / S.sectors / S.mainline / S.nextplan），
 //    绝不新写聚合口径 —— 否则「速览页说涨、主面板说跌」就是新的「两份实现」铁律违规。
 
-// 休市/未开盘时回退到最近交易日快照（ztPool_snapshot.json / sectors.json），让 /m 周末也能看上周五数据。
-// 数据来源与生产口径同源：ztPool_snapshot.json 由 S.ztPool 写入，sectors.json 由 S.sectors 写入。
+// Shared display-only recovery; legacy pool files never establish stock identity.
 function loadMarketSnapshot() {
-  try {
-    const ztFile = path.join(__dirname, 'ztPool_snapshot.json');
-    const secFile = path.join(__dirname, 'sectors.json');
-    const ztRaw = fs.existsSync(ztFile) ? fs.readFileSync(ztFile, 'utf8') : '';
-    const secRaw = fs.existsSync(secFile) ? fs.readFileSync(secFile, 'utf8') : '';
-    if (!ztRaw && !secRaw) return null;
-    const ztSnap = ztRaw ? JSON.parse(ztRaw) : {};
-    const secSnap = secRaw ? JSON.parse(secRaw) : {};
-    const day = ztSnap.day || secSnap.day || '';
-    if (!day) return null;
-    const parsedDay = Date.parse(String(day).slice(0,4)+'-'+String(day).slice(4,6)+'-'+String(day).slice(6,8)+'T00:00:00+08:00');
-    if (!Number.isFinite(parsedDay) || parsedDay > Date.now()) return null; // 休市长假仍保留最后实际快照，不作整数日期减法
-    return {
-      day,
-      ztPool: Array.isArray(ztSnap.pool) ? ztSnap.pool : [],
-      sectors: Array.isArray(secSnap.rows) ? secSnap.rows : (Array.isArray(secSnap) ? secSnap : [])
-    };
-  } catch (e) {
-    console.error('[mobile-digest] 读取历史快照失败', e && e.message);
-    return null;
+  const now=Date.now(),fields={},fieldDays={};
+  const {marketFieldDay}=require('./src/core/market-display-snapshot');
+  const isSessionDay=day=>isTradeDay(new Date(Number(day.slice(0,4)),Number(day.slice(4,6))-1,Number(day.slice(6,8)),12));
+  const read=file=>{
+    try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch{return null;}
+  };
+  const z=read(ZTPOOL_SNAP_FILE);
+  if(Array.isArray(z?.pool)&&z.pool.length){
+    const day=marketFieldDay('ztPool',{ztPool:z.pool,ztDay:z.day},now,isSessionDay);
+    if(day){
+      const pool=A.ztTallyOf(z.pool),dropped=A.ztDroppedOf(z.pool);
+      fields.ztPool=pool;fields.ztDay=day;fields.ztDayProbed=false;
+      fields.ztExcluded={day,count:dropped.length,items:dropped.map(x=>({code:x.code,name:x.name,pct:x.pct!=null?+x.pct:null}))};
+      fieldDays.ztPool=day;
+    }
   }
+  const sec=read(SECTORS_FILE);
+  if(Array.isArray(sec?.rows)&&sec.rows.length){
+    const day=marketFieldDay('sectors',{sectors:sec.rows,sectorsDay:sec.day},now,isSessionDay);
+    if(day){
+      fields.sectors=sec.rows;fields.sectorsDay=day;
+      fields.sectorsAt=Number.isSafeInteger(sec.at)&&sec.at>0&&sec.at<=now?sec.at:0;
+      fieldDays.sectors=day;
+    }
+  }
+  return Object.keys(fieldDays).length?{fields,fieldDays}:null;
 }
 
 // ── 量化选股扫描（手机速览页「量化选股」卡片，仅开发者可见）────────────────────
@@ -16381,22 +16395,10 @@ function buildMobileDigest(includePrivate = false) {
       signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
   const mood = display.mood;
   const auc = D.auction || {};
-  let zt = D.ztPool || [];
-  let ztDay = D.ztDay || '';
-  let sectors = D.sectors || [];
-  let isSnapshot = display.meta.isSnapshot;
-  let snapshotDay = display.meta.snapshotDay;
-  // 未开盘且当前内存无实时数据 → 尝试历史快照
-  if (!marketReady() && !zt.length && !sectors.length) {
-    const snap = loadMarketSnapshot();
-    if (snap) {
-      isSnapshot = true;
-      snapshotDay = snap.day;
-      zt = snap.ztPool || [];
-      ztDay = snap.day || ztDay;
-      sectors = snap.sectors || [];
-    }
-  }
+  const zt = D.ztPool || [];
+  const ztDay = D.ztDay || '';
+  const sectors = D.sectors || [];
+  const {isSnapshot,snapshotDay}=display.meta;
   return {
     dashboard: {...require('./src/core/dashboard-view').dashboardView(newsEvidenceVisibleState(D),mood,Date.now(),dashboardPushMeta(includePrivate)),...display.meta},
     marketRecovery:marketRecovery().display(),
@@ -16420,7 +16422,7 @@ function buildMobileDigest(includePrivate = false) {
       day: ztDay, tag: ztDayTag(ztDay), count: zt.length,
       excluded: (D.ztExcluded && +D.ztExcluded.count) || 0,   // 剔除的退市整理期股只数（不计入 count）
       top: zt.slice(0, 8).map(z => {
-        const sec = (D.sectors || []).find(s => s && s.name && s.name === (z && z.sector));
+        const sec = ztDay && ztDay===D.sectorsDay ? sectors.find(s => s && s.name && s.name === (z && z.sector)) : null;
         return {
           name: z && z.name, code: z && z.code, pct: z && z.pct != null ? +z.pct : null, sector: z && z.sector,
           sectorPct: sec && sec.pct != null ? +sec.pct : null,
