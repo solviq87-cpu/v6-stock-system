@@ -183,3 +183,28 @@ test('actual trend consumer preserves the external rule result and does not clai
  const row=outputs[1][0];assert.equal(row.conditionInputs[0].values.trendResult.trendScore,70);assert.equal(row.conditionCoverage.status,'partial');
  assert.ok(row.conditionCoverage.missing.some(gap=>gap.id==='ANALYSIS_TREND_POOL_CHECK_INTERNAL_CHANNEL_OR_GATES_NOT_EXPANDED'));
 });
+
+test('original L01/B01 similar scanner never mixes publications or replaces the old card after an asynchronous batch change',async()=>{
+ const {c,rows,logs,messages,run}=sandbox();
+ c.S.stocks=[stock({code:'000008',pct:8}),stock({code:'000001',pct:2,price:10})];
+ c.S.stocksVersion='original-1';
+ run('findSimilarStocks');
+ const before=await c.findSimilarStocks();
+ assert.equal(before.length,1);assert.equal(before[0].price,10);
+ const old={time:'09:30:00',items:before};c.S.similar=old;
+ c._similarPublished={rows:c.S.stocks,at:c.S.stocksAt,version:c.S.stocksVersion};
+ run('similarPublicationCurrent');run('scanSimilarPush');
+ const status=[];c.taskSet=(name,value)=>status.push({name,value});c.outN=()=>0;c.outWhy=()=>null;
+ let release,entered;const pending=new Promise(resolve=>{release=resolve;});const started=new Promise(resolve=>{entered=resolve;});
+ c._simRows=async()=>{entered();await pending;return rows;};
+ const scan=c.scanSimilarPush();await started;
+ c.S.stocks=[stock({code:'000008',pct:8}),stock({code:'000001',pct:2,price:11})];
+ c.S.stocksAt=now+1000;c.S.stocksVersion='original-2';release();await scan;
+ assert.equal(c.S.similar,old);assert.equal(c.similarPublicationCurrent(),false);
+ assert.equal(status.length,1);assert.equal(status[0].value.ok,false);
+ assert.match(status[0].value.error,/SIMILAR_MARKET_PUBLICATION_CHANGED/);
+ assert.equal(logs.length,0);assert.equal(messages.length,0);
+ c._simRows=async()=>rows;
+ const after=await c.findSimilarStocks();assert.equal(after.length,1);assert.equal(after[0].price,11);
+ c.S.stocks=[];await assert.rejects(c.findSimilarStocks(),/SIMILAR_MARKET_PUBLICATION_UNAVAILABLE/);
+});

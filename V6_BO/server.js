@@ -8892,25 +8892,38 @@ function _simScore(a, b) {
   const ampScore = Math.max(0, 1 - mad / 8);      // 日均涨跌差 8% 以上视为完全不像
   return Math.max(0, Math.min(100, Math.round(((corr + 1) / 2) * 70 + ampScore * 30)));
 }
+let _similarPublished = null;
+function similarPublicationCurrent(batch = _similarPublished) {
+  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion;
+}
 async function findSimilarStocks() {
+  const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
+  const requireCurrent = () => {
+    if (publication.rows !== S.stocks || publication.at !== S.stocksAt || publication.version !== S.stocksVersion)
+      throw new Error('SIMILAR_MARKET_PUBLICATION_CHANGED');
+  };
+  if (!Array.isArray(publication.rows) || !publication.rows.length) throw new Error('SIMILAR_MARKET_PUBLICATION_UNAVAILABLE');
   const gate = _govCfg('simGate');
   let _best = 0, _checked = 0, _noRows = 0;   // 诊断：相似度到底落在什么区间
   // 样板：当日最强的几只（涨幅榜前列，且已明显走强）
-  const refs = (S.stocks || []).filter(s => (s.pct || 0) >= 5 && s.price > 0)
+  const refs = publication.rows.filter(s => (s.pct || 0) >= 5 && s.price > 0)
     .sort((a, b) => (b.pct || 0) - (a.pct || 0)).slice(0, 3);
   if (!refs.length) return [];
   const out = [];
   for (const ref of refs) {
     const refRows = await _simRows(ref.code);
+    requireCurrent();
     if (refRows.length < 6) continue;
     const refRet = _retSeries(refRows);
     // 候选：涨了一点但没涨停的（0.5%~7%），才有跟随空间
-    const cands = (S.stocks || []).filter(s => s.code !== ref.code && (s.pct || 0) >= 0.5 && (s.pct || 0) <= 7 && s.price > 0)
+    const cands = publication.rows.filter(s => s.code !== ref.code && (s.pct || 0) >= 0.5 && (s.pct || 0) <= 7 && s.price > 0)
       .sort((a, b) => (b.pct || 0) - (a.pct || 0)).slice(0, 14);
     // 并发预取K线（每批6个），串行会把这一步拖到几分钟
     await _mapLimit(cands, 6, async c => { await _simRows(c.code); });
+    requireCurrent();
     for (const c of cands) {
       const rows = await _simRows(c.code);
+      requireCurrent();
       if (rows.length < 6) { _noRows++; continue; }
       const sim = _simScore(refRet, _retSeries(rows));
       _checked++; if (sim > _best) _best = sim;
@@ -8946,13 +8959,17 @@ async function findSimilarStocks() {
       // CONDITION_EVIDENCE_END
     }
   }
+  requireCurrent();
   console.log(`[similar] 样板${refs.length}个 · 比对${_checked}只(K线缺失${_noRows}只) · 最高相似度${_best}（门槛${gate}）· 入围${out.length}只`);
   return out.sort((a, b) => b.sim - a.sim || b.prob - a.prob).slice(0, 6);
 }
 async function scanSimilarPush() {
   try {
+    const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
     const list = await findSimilarStocks();
+    if (!similarPublicationCurrent(publication)) throw new Error('SIMILAR_MARKET_PUBLICATION_CHANGED');
     S.similar = { time: new Date().toLocaleTimeString('zh-CN'), items: list };
+    _similarPublished = publication;
     taskSet('similar', { ok: true, error: '', n: outN('similar', list.length), empty: outWhy(list.length) });
     if (!list.length) return;
     sseSend('similar', { time: new Date().toLocaleTimeString('zh-CN'), items: list });
@@ -26455,13 +26472,18 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //    原来 `.catch(() => ...)` 把错误整个吞掉 —— 既不打日志也不回原因，
     //    用户只看到三个字「扫描失败」，既不知道是哪一步挂的，也不知道该重试还是该等，
     //    而这个接口恰恰是会被反复点的（面板上一键扫描）。现在回传原因并提示多半是限流。
-    return done.then(() => json(res, {
-      ok: true,
-      time: (S.similar && S.similar.time) || '',
-      items: (S.similar && S.similar.items) || [],
-      gate: _govCfg('simGate'),
-      stats: S.learn.similar || { n: 0 }
-    })).catch(e => {
+    return done.then(() => {
+      const current = similarPublicationCurrent();
+      return json(res, {
+        ok: true,
+        time: current ? (S.similar?.time || '') : '',
+        items: current ? (S.similar?.items || []) : [],
+        freshness: current ? 'current' : (S.similar?.time ? 'held' : 'unknown'),
+        lastTime: S.similar?.time || '',
+        gate: _govCfg('simGate'),
+        stats: S.learn.similar || { n: 0 }
+      });
+    }).catch(e => {
       const _sm = (e && e.message) || String(e);
       console.error('[similar] 扫描失败', _sm);
       json(res, { ok: false, error: '扫描失败：' + _sm + '（可稍后重试一次；若反复失败多为行情源限流，等几分钟再点）' });
